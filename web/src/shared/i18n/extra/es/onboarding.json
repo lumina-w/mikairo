@@ -5,6 +5,34 @@
   "step2": {
     "quit": "Hábito a dejar",
     "build": "Hábito a implementar",
-    "created": "Listo. Ya tienes tu primer hábito."
+    "created": "Listo. Ya tienes tu primer hábito.",
+    "rulesHelp": "Recordatorios y calendario se configuran después, desde el hábito."
+  },
+  "progress": {
+    "part": "Parte {{current}} de {{total}}"
+  },
+  "firstHabit": {
+    "search": {
+      "label": "Buscar en el árbol",
+      "placeholder": "Agua",
+      "clear": "Borrar la búsqueda",
+      "noMatches": "Ninguna subcategoría coincide. Abre un área para ver todas.",
+      "results_one": "{{count}} resultado",
+      "results_other": "{{count}} resultados"
+    },
+    "serving": {
+      "label": "Medir en vasos",
+      "helper": "Cada toque suma un vaso, y el mínimo y el objetivo cuentan vasos.",
+      "size": "Tamaño del vaso",
+      "sizeHelper": "Cuánto cabe en un vaso.",
+      "glasses": "vasos"
+    },
+    "volume": {
+      "liters": "L",
+      "milliliters": "ml",
+      "unit": "Unidad",
+      "litersDescription": "1000 ml"
+    },
+    "polarityNotChosen": "Elegiste otro tipo de hábito al empezar; podrás crear de este tipo al terminar."
   }
 }

@@ -1,0 +1,453 @@
+import * as PeriodNavigatorStories from './period-navigator.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={PeriodNavigatorStories} />
+
+# PeriodNavigator
+
+## Overview
+
+**Status:** `beta`
+
+A period navigator moves a screen through its periods, one at a time: the weeks of the week view, the quarters, months and weeks of the goals (flows 13 and 14) and of the reports (flow 17). It is a named group with a previous button, the period in words, a next button and, while another period shows, a button back to the current one. The product formats every text, such as Week 46 and Nov 9 to 15, and decides which period each button opens; the navigator only reports the request. An edge the person cannot pass, such as a week before their history starts or a goal period too far ahead, keeps its button focusable and says why in a tooltip. An edge that leads to something unread, such as the reports not opened yet (flow 17), carries a dot.
+
+It is built from these library components:
+
+- [IconButton](?path=/docs/atoms-iconbutton--docs): the previous and next buttons, `secondary`, with `ChevronLeft` and `ChevronRight` (mirrored in a right-to-left page), named by `previousLabel` and `nextLabel`; a disabled one shows its reason in the [Tooltip](?path=/docs/atoms-tooltip--docs) of the IconButton.
+- [Text](?path=/docs/atoms-text--docs): the label in `label` at the `semibold` weight, and the description in `caption` and `muted`.
+- [Button](?path=/docs/atoms-button--docs): the button back to the current period, `ghost` at `sm`, with `currentLabel` as its text.
+- [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): the words of the unread dot over the top end corner of the previous or next button, `previousUnreadLabel` or `nextUnreadLabel`.
+
+## When to use
+
+- **Moving through periods of one length:** weeks, months, quarters or years, in order.
+- **A screen that shows one period at a time:** the week view, the goals of a period, the report of a period.
+- **Choosing the length of the period:** Use [Tabs](?path=/docs/molecules-tabs--docs) or a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs), with the navigator under them.
+- **Picking any date:** Use a [FormField](?path=/docs/molecules-formfield--docs) of type `date` or the [Calendar](?path=/docs/molecules-calendar--docs).
+
+## Anatomy
+
+1. **Group:** a `group` named by `aria-label`, such as Week, that wraps the current button onto its own line when the row is too narrow.
+2. **Previous button:** an [IconButton](?path=/docs/atoms-iconbutton--docs) `secondary`, 44 px, with `ChevronLeft`, named by `previousLabel`.
+3. **Period:** the `label` in [Text](?path=/docs/atoms-text--docs) `label` at the `semibold` weight, with the optional `description` under it in `caption` and `muted`, centred, at least 132 px wide so the buttons do not move while the label changes. It is a polite live region read as one block.
+4. **Next button:** an [IconButton](?path=/docs/atoms-iconbutton--docs) `secondary` with `ChevronRight`, named by `nextLabel`.
+5. **Unread dot (optional):** an 8 px dot (`indicator-dot`) in `action` with a `surface` ring, 4 px out from the top end corner of the previous or next button. Its label describes the button; the dot itself is hidden from assistive technology.
+6. **Current button (optional):** a [Button](?path=/docs/atoms-button--docs) `ghost` at `sm` with `currentLabel`, 8 px after the next button.
+
+<ThemePreview of={PeriodNavigatorStories.Playground} layout="light" />
+
+## Variants
+
+The period with or without its dates, and with the optional current button and unread dots.
+
+### With dates
+
+The label and, under it, the dates of the period, as the week view and the weekly report show it.
+
+**When to use:** a week, whose number alone does not say which days it holds.
+
+**When not to use:** a month or a quarter, whose name already says it.
+
+<ThemePreview of={PeriodNavigatorStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Dates',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      value: 'caption, muted',
+    },
+  ]}
+/>
+
+### Label only
+
+The label alone, such as November 2026 or Q4 2026.
+
+**When to use:** months, quarters and years.
+
+**When not to use:** a week; add its dates as the `description`.
+
+<ThemePreview of={PeriodNavigatorStories.Quarter} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Period', utility: 'min-w-33', value: 'at least 132 px' }]}
+/>
+
+### With the current button
+
+A past or a later period, with the button back to the one that holds today.
+
+**When to use:** while the period shown is not the current one; pass `currentLabel` and `onCurrent`.
+
+**When not to use:** on the current period; leave both out, and the button goes away. If it had the focus, the focus moves to the previous button.
+
+<ThemePreview of={PeriodNavigatorStories.WithCurrent} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Current button',
+      component: 'Atoms/Button',
+      token: '--mk-color-action-text',
+      value: 'ghost, sm',
+    },
+    { part: 'Gap before it', token: '--mk-gap-inline', utility: 'gap-x-inline' },
+  ]}
+/>
+
+### With an unread period
+
+A dot over the previous or next button when a period that way holds something unread, such as a report not opened yet.
+
+**When to use:** the reports, while earlier or later periods have reports the person has not opened; pass `previousUnreadLabel` or `nextUnreadLabel`.
+
+**When not to use:** to count the unread periods; the dot only says there is something. A disabled edge never shows it.
+
+<ThemePreview of={PeriodNavigatorStories.UnreadMonth} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Unread dot', token: '--mk-color-action', utility: 'bg-action' },
+    { part: 'Dot size', token: '--mk-size-indicator-dot' },
+    { part: 'Dot ring', token: '--mk-shadow-marker' },
+    { part: 'Dot words', component: 'Atoms/VisuallyHidden', value: 'describes the button' },
+  ]}
+/>
+
+## Sizes
+
+PeriodNavigator has one size.
+
+### Default
+
+Its buttons are 44 px (`size-tap`), the label line follows the `label` text style and the description the `caption` one. The current button is 36 px high with a 44 px hit area.
+
+**When to use:** every period view: the week, the reports and the goals.
+
+**When not to use:** a toolbar of smaller controls; the buttons stay 44 px.
+
+<ThemePreview of={PeriodNavigatorStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Edge buttons',
+      component: 'Atoms/IconButton',
+      token: '--mk-size-tap',
+      utility: 'size-tap',
+    },
+    {
+      part: 'Current button',
+      component: 'Atoms/Button',
+      token: '--mk-size-control-sm',
+      value: 'sm',
+    },
+  ]}
+/>
+
+## States
+
+One state per pointer, focus and edge the person cannot pass.
+
+### Rest
+
+Both edges can be passed.
+
+**When to use:** any period between the first and the last one.
+
+**When not to use:** at an edge; pass its disabled reason.
+
+<ThemePreview of={PeriodNavigatorStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Edge buttons',
+      component: 'Atoms/IconButton',
+      token: '--mk-color-surface',
+      value: 'secondary',
+    },
+    { part: 'Edge border', component: 'Atoms/IconButton', token: '--mk-color-border-control' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over a button: its fill turns `surface-sunken`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark the current period; the label says it.
+
+<ThemePreview of={PeriodNavigatorStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fill', component: 'Atoms/IconButton', token: '--mk-color-surface-sunken' }]}
+/>
+
+### Focus
+
+A chevron button has keyboard focus: the focus outline is around it.
+
+**When to use:** shown by itself when the keyboard reaches a button.
+
+**When not to use:** a pointer press; the outline shows for the keyboard only.
+
+<ThemePreview of={PeriodNavigatorStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Outline', token: '--mk-color-focus-ring' },
+    { part: 'Outline width', token: '--mk-border-width-focus' },
+  ]}
+/>
+
+### Current button focus
+
+The button back to the current period has keyboard focus.
+
+**When to use:** shown by itself when the keyboard reaches it.
+
+**When not to use:** on the current period; the button is gone.
+
+<ThemePreview of={PeriodNavigatorStories.CurrentFocus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Outline', component: 'Atoms/Button', token: '--mk-offset-focus' }]}
+/>
+
+### Previous disabled
+
+`previousDisabledReason`: no earlier period can be shown, such as before the history starts. The button is dimmed, stays focusable, ignores presses and shows the reason in a tooltip.
+
+**When to use:** the first period the product can show.
+
+**When not to use:** to hide the button; it stays in place.
+
+<ThemePreview of={PeriodNavigatorStories.PreviousDisabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Previous button', component: 'Atoms/IconButton', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+### Next disabled
+
+`nextDisabledReason`: no later period can be shown, such as a goal period past the next one. The same look and behaviour on the next button.
+
+**When to use:** the last period the product can show.
+
+**When not to use:** a later period that is empty but can be shown.
+
+<ThemePreview of={PeriodNavigatorStories.NextDisabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Next button', component: 'Atoms/IconButton', token: '--mk-opacity-disabled' }]}
+/>
+
+## Responsive
+
+The navigator keeps its size; the current button wraps onto its own line when the row is too narrow.
+
+### Phone
+
+Below 768 px the current button may wrap under the period, 8 px below.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={PeriodNavigatorStories.WithCurrentNarrow} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Group', utility: 'flex flex-wrap', value: 'current button wraps' },
+    { part: 'Gap between lines', token: '--mk-space-2', utility: 'gap-y-2' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the group fits one line, with the current button after the next button when there is one.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={PeriodNavigatorStories.Unread} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Group', value: 'one line' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={PeriodNavigatorStories.LabelOnly} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Group', value: 'one line' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Button corner', component: 'Atoms/IconButton', token: '--mk-radius-control' },
+    {
+      part: 'Label',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label-font-size',
+      value: 'label',
+    },
+    { part: 'Label weight', token: '--mk-font-weight-semibold', utility: 'tabular-nums' },
+    { part: 'Gap around the period', token: '--mk-space-1', utility: 'gap-1' },
+  ]}
+/>
+
+## Props
+
+<PropsTable
+  of={PeriodNavigatorStories}
+  requiredWhen={{ currentLabel: 'With onCurrent', onCurrent: 'With currentLabel' }}
+/>
+
+The navigator holds no period of its own: the product keeps the period, changes it in `onPrevious`, `onNext` and `onCurrent`, and passes the new `label`. `currentLabel` and `onCurrent` come together or not at all. `previousUnreadLabel` and `nextUnreadLabel` are ignored while their button is disabled.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The buttons and the label sit in a `group` named by `aria-label`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Every button is reached with Tab and pressed with Enter or Space.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. When the current button goes away while it has the focus, the focus moves to the previous button instead of the start of the page.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The previous and next buttons are 44 by 44 px, and the current button keeps a 44 px hit area.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The chevron buttons are named by `previousLabel` and `nextLabel`; a disabled one is `aria-disabled`, stays focusable and is described by its reason. An unread dot is hidden from assistive technology, and its label describes its button through `aria-describedby`, so the dot is not told by colour alone.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving the focus. The period is a polite, atomic live region, so the new period is read while the focus stays on the button.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the previous button, the next button, then the current button.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>Presses the focused button; a disabled one does nothing.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Group name:** the length of the period, such as Week, Month or Quarter.
+- **Label:** the period in the product's words, such as Week 46, November 2026 or Q4 2026, formatted with `Intl.DateTimeFormat` and the person's locale.
+- **Description:** the dates of a week, such as Nov 9 to 15, formatted the same way.
+- **Button names:** the direction and the length, such as Previous week and Next week.
+- **Current button:** an action, such as Go to this week.
+- **Disabled reasons:** why the edge stops, such as Your history starts this week.
+- **Unread labels:** what waits that way, such as Unread reports.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name the buttons by the period they move.
+        <PracticeExample>
+          <code>{'previousLabel="Previous week"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name them by their icon.
+        <PracticeExample>
+          <code>{'previousLabel="Left"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say why an edge stops.
+        <PracticeExample>
+          <code>{'nextDisabledReason="Goals can be set up to next week"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Let a button do nothing without saying why.
+        <PracticeExample>
+          <code>{'onNext={() => canGoNext && setOffset(offset + 1)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the current button only away from the current period.
+        <PracticeExample>
+          <code>
+            {
+              'const current: PeriodNavigatorCurrentProps = offset === 0 ? {} : { currentLabel, onCurrent }'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show it on the current period too.
+        <PracticeExample>
+          <code>{'currentLabel="Go to this week" on this week'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Format the period with the person's locale.
+        <PracticeExample>
+          <code>
+            {
+              "label={new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(start)}"
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass a raw date.
+        <PracticeExample>
+          <code>{'label="2026-11-01"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

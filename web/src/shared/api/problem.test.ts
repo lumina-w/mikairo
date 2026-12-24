@@ -66,3 +66,17 @@ describe('RFC 9457 errors', () => {
     expect(isApiError(new Error('x'))).toBe(false);
   });
 });
+
+describe('request id', () => {
+  it('comes from the problem body, else from the X-Request-ID header', () => {
+    const headers = { 'X-Request-ID': 'from-header' };
+    const fromBody = toApiError(
+      { type: 'x', title: 'Boom', status: 500, code: 'server_error', request_id: 'from-body' },
+      new Response(null, { status: 500, headers }),
+    );
+    expect(fromBody.requestId).toBe('from-body');
+    const fromHeader = toApiError(undefined, new Response(null, { status: 502, headers }));
+    expect(fromHeader.requestId).toBe('from-header');
+    expect(networkError(undefined).requestId).toBeUndefined();
+  });
+});

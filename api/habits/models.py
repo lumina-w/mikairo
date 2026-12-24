@@ -1,21 +1,29 @@
+from datetime import date
+
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 
-from core.enums import Frequency, HabitKind, LinkType, Unit
+from core.enums import (
+    Currency,
+    Frequency,
+    HabitKind,
+    HorizonBonus,
+    HorizonResult,
+    LinkType,
+    MeasureUnit,
+    Moment,
+    MonthlyMode,
+    RecurrenceEnd,
+    StreakHorizon,
+)
 from core.models import BaseModel, ChangeSeqModel
-
-TIME_UNITS = (Unit.MINUTES, Unit.HOURS)
+from habits.schedule import Schedule
 
 
 class HabitStatus(models.TextChoices):
     ACTIVE = "active", "active"
     ARCHIVED = "archived", "archived"
-
-
-class ArchivedReason(models.TextChoices):
-    AUTO_CONSOLIDATED = "auto_consolidated", "auto_consolidated"
-    MANUAL = "manual", "manual"
 
 
 class HabitQuerySet(models.QuerySet["Habit"]):
@@ -24,24 +32,32 @@ class HabitQuerySet(models.QuerySet["Habit"]):
 
 
 RULE_FIELDS = (
-    "unit",
     "minimum",
     "target",
+    "serving",
     "frequency",
     "schedule_days",
     "times_per_period",
-    "checkins_per_day",
+    "monthly_mode",
+    "nth_week",
+    "month_days",
 )
 
 
 class RuleFieldsMixin(models.Model):
-    unit = models.CharField(max_length=12, choices=Unit.choices)
-    minimum = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    target = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    frequency = models.CharField(max_length=8, choices=Frequency.choices)
+    """The fields a period is judged by; changes apply from the next period (R6)."""
+
+    minimum = models.BigIntegerField()
+    target = models.BigIntegerField()
+    serving = models.BigIntegerField(null=True, blank=True)
+    frequency = models.CharField(max_length=10, choices=Frequency.choices)
     schedule_days = ArrayField(models.PositiveSmallIntegerField(), null=True, blank=True)
     times_per_period = models.PositiveSmallIntegerField(null=True, blank=True)
-    checkins_per_day = models.PositiveSmallIntegerField(default=1)
+    monthly_mode = models.CharField(
+        max_length=12, choices=MonthlyMode.choices, null=True, blank=True
+    )
+    nth_week = models.PositiveSmallIntegerField(null=True, blank=True)
+    month_days = ArrayField(models.PositiveSmallIntegerField(), null=True, blank=True)
 
     class Meta:
         abstract = True
@@ -51,13 +67,16 @@ class RuleFieldsMixin(models.Model):
 
 
 class Habit(BaseModel, ChangeSeqModel, RuleFieldsMixin):
-    """A habit; its rule fields are the ones governing the current period (R6)."""
+    """A habit in the tree (ADR 0019, ADR 0020); its rule fields govern the current period."""
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="habits"
     )
-    category = models.ForeignKey(
-        "categories.Category",
+    subcategory = models.ForeignKey(
+        "categories.Subcategory", on_delete=models.PROTECT, related_name="habits"
+    )
+    label = models.ForeignKey(
+        "categories.Label",
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
@@ -65,28 +84,33 @@ class Habit(BaseModel, ChangeSeqModel, RuleFieldsMixin):
     )
     kind = models.CharField(max_length=8, choices=HabitKind.choices)
     title = models.CharField(max_length=60)
-    description = models.CharField(max_length=500, null=True, blank=True)
+    title_key = models.CharField(max_length=60)
+    description = models.CharField(max_length=280, null=True, blank=True)
+    goal = models.ForeignKey(
+        "goals.Goal", null=True, blank=True, on_delete=models.SET_NULL, related_name="habits"
+    )
     link_type = models.CharField(max_length=8, choices=LinkType.choices, default=LinkType.FREE)
-    # FK to integrations.CalendarEventSeries once that app exists (module 5).
     calendar_series_id = models.UUIDField(null=True, blank=True)
     calendar_link_broken = models.BooleanField(default=False)
+    unit = models.CharField(max_length=16, choices=MeasureUnit.choices)
+    currency = models.CharField(max_length=3, choices=Currency.choices, null=True, blank=True)
+    extra_unit = models.CharField(max_length=16, choices=MeasureUnit.choices, null=True, blank=True)
+    repeatable = models.BooleanField(default=False)
+    moments = ArrayField(
+        models.CharField(max_length=10, choices=Moment.choices), null=True, blank=True
+    )
+    recurrence_end = models.CharField(
+        max_length=12, choices=RecurrenceEnd.choices, default=RecurrenceEnd.NEVER
+    )
+    end_date = models.DateField(null=True, blank=True)
+    end_count = models.PositiveSmallIntegerField(null=True, blank=True)
+    start_date = models.DateField()
+    horizon_days = models.PositiveSmallIntegerField(null=True, blank=True)
     status = models.CharField(max_length=8, choices=HabitStatus.choices, default=HabitStatus.ACTIVE)
     archived_at = models.DateTimeField(null=True, blank=True)
-    archived_reason = models.CharField(
-        max_length=20, choices=ArchivedReason.choices, null=True, blank=True
-    )
-    # R8: only has an effect while archived; false pauses the evaluation.
-    keep_logging = models.BooleanField(default=True)
-    # Presentation only, never versioned (R6).
-    checkin_labels = ArrayField(models.CharField(max_length=24), null=True, blank=True)
-    quick_adds = ArrayField(
-        models.DecimalField(max_digits=10, decimal_places=2), null=True, blank=True
-    )
+    # Cached streak of the habit's own horizon (HabitStreak keeps every horizon).
     current_streak = models.PositiveIntegerField(default=0)
     best_streak = models.PositiveIntegerField(default=0)
-    consecutive_met_periods = models.PositiveIntegerField(default=0)
-    consolidation_from = models.DateField(null=True, blank=True)
-    start_date = models.DateField()
     config_effective_from = models.DateField()
     sort_order = models.IntegerField(default=0)
     deleted_at = models.DateTimeField(null=True, blank=True)
@@ -96,19 +120,54 @@ class Habit(BaseModel, ChangeSeqModel, RuleFieldsMixin):
     class Meta:
         ordering = ["sort_order", "created_at"]
         indexes = [models.Index(fields=["user", "status"])]
+        constraints = [
+            models.UniqueConstraint(
+                "user",
+                "subcategory",
+                "title_key",
+                condition=models.Q(deleted_at__isnull=True),
+                name="uniq_live_habit_title",
+            ),
+            models.UniqueConstraint(
+                "calendar_series_id",
+                condition=models.Q(
+                    deleted_at__isnull=True,
+                    status="active",
+                    link_type="calendar",
+                    calendar_series_id__isnull=False,
+                ),
+                name="uniq_active_habit_series",
+            ),
+        ]
 
     def __str__(self) -> str:
         return self.title
 
     @property
-    def logging_off(self) -> bool:
-        """R8: archived with `keep_logging = false`, so not evaluated and closed to new logs."""
-        return self.status == HabitStatus.ARCHIVED and not self.keep_logging
+    def is_session_tracked(self) -> bool:
+        """Calendar habits get their time from focus sessions (R16)."""
+        return self.link_type == LinkType.CALENDAR
 
     @property
-    def is_session_tracked(self) -> bool:
-        """Calendar-linked time habits get their value from sessions (R16)."""
-        return self.link_type == LinkType.CALENDAR and self.unit in TIME_UNITS
+    def is_archived(self) -> bool:
+        return self.status == HabitStatus.ARCHIVED
+
+    def schedule(self, rules: RuleFieldsMixin | None = None, start: date | None = None) -> Schedule:
+        """The due pattern of `rules` (a configuration version, or the habit itself)."""
+        rules = rules or self
+        return Schedule(
+            frequency=rules.frequency,
+            start_date=start or self.start_date,
+            week_start_day=self.user.weeks,
+            schedule_days=tuple(rules.schedule_days or ()),
+            times_per_period=rules.times_per_period,
+            monthly_mode=rules.monthly_mode,
+            nth_week=rules.nth_week,
+            month_days=tuple(rules.month_days or ()),
+            recurrence_end=self.recurrence_end,
+            end_date=self.end_date,
+            end_count=self.end_count,
+        )
 
 
 class HabitConfigVersion(BaseModel, RuleFieldsMixin):
@@ -130,18 +189,19 @@ class HabitConfigVersion(BaseModel, RuleFieldsMixin):
         return f"{self.habit_id} from {self.effective_from}"
 
 
-class HabitPause(BaseModel):
-    """Local days an archived habit with `keep_logging = false` is not evaluated (R8).
+class HabitArchivedRange(BaseModel):
+    """Local days an archived habit is frozen (ADR 0019 section 5).
 
-    The range starts on `starts_on` (the local day logging was turned off or
-    the habit was archived with it off) and ends before `ends_on` (the local
-    day it was turned back on or the habit was unarchived); `ends_on` is null
-    while the pause lasts. Internal bookkeeping: not exposed by the API, not
-    pulled by sync (api/docs/architecture.md, "Paused habits").
+    The range starts on `starts_on` (the local day of the archive) and ends
+    before `ends_on` (the local day of the unarchive); `ends_on` is null while
+    the habit stays archived. Periods touching a range are never evaluated, so
+    streaks resume where they stopped. Internal bookkeeping: not serialized
+    and not pulled by sync, but exported (api/docs/architecture.md, "Archived
+    habits").
     """
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
-    habit = models.ForeignKey(Habit, on_delete=models.CASCADE, related_name="pauses")
+    habit = models.ForeignKey(Habit, on_delete=models.CASCADE, related_name="archived_ranges")
     starts_on = models.DateField()
     ends_on = models.DateField(null=True, blank=True)
 
@@ -151,17 +211,63 @@ class HabitPause(BaseModel):
             models.UniqueConstraint(
                 fields=["habit"],
                 condition=models.Q(ends_on__isnull=True),
-                name="uniq_open_habit_pause",
+                name="uniq_open_habit_archived_range",
             ),
             models.CheckConstraint(
                 condition=models.Q(ends_on__isnull=True)
                 | models.Q(ends_on__gt=models.F("starts_on")),
-                name="habit_pause_not_empty",
+                name="habit_archived_range_not_empty",
             ),
         ]
 
     def __str__(self) -> str:
         return f"{self.habit_id} {self.starts_on} to {self.ends_on or 'now'}"
+
+
+class HabitHorizon(BaseModel, ChangeSeqModel):
+    """The implementation horizon of a habit (ADR 0019 section 5): 7, 30 or 90
+    days, or the period of the goal it is linked to (`goal`)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    habit = models.ForeignKey(Habit, on_delete=models.CASCADE, related_name="horizons")
+    goal = models.ForeignKey(
+        "goals.Goal", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    start_date = models.DateField()
+    end_date = models.DateField()
+    result = models.CharField(
+        max_length=8, choices=HorizonResult.choices, default=HorizonResult.OPEN
+    )
+    compliance_pct = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    archive_offered_at = models.DateTimeField(null=True, blank=True)
+    bonus = models.CharField(max_length=6, choices=HorizonBonus.choices, null=True, blank=True)
+
+    class Meta:
+        ordering = ["start_date"]
+        constraints = [
+            models.UniqueConstraint(fields=["habit", "start_date"], name="uniq_habit_horizon"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.habit_id} {self.start_date} to {self.end_date}"
+
+
+class HabitStreak(BaseModel):
+    """Streak of one horizon, in units of the horizon (ADR 0019 section 4)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    habit = models.ForeignKey(Habit, on_delete=models.CASCADE, related_name="streaks")
+    horizon = models.CharField(max_length=8, choices=StreakHorizon.choices)
+    current = models.PositiveIntegerField(default=0)
+    best = models.PositiveIntegerField(default=0)
+    started_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["habit", "horizon"], name="uniq_habit_streak"),
+        ]
 
 
 class Reminder(BaseModel, ChangeSeqModel):

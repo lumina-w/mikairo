@@ -37,7 +37,7 @@ def test_export_is_built_and_downloadable(auth_client, user):
     assert download.status_code == 200
     assert download["Content-Type"] == "application/zip"
     archive = zipfile.ZipFile(io.BytesIO(b"".join(download.streaming_content)))
-    assert {"data.json", "profile.csv", "categories.csv", "habits.csv", "habit_logs.csv"} <= set(
+    assert {"data.json", "profile.csv", "subcategories.csv", "habits.csv", "habit_logs.csv"} <= set(
         archive.namelist()
     )
     data = json.loads(archive.read("data.json"))
@@ -104,3 +104,35 @@ def test_csv_cells_are_neutralized(value):
 def test_plain_cells_are_untouched():
     assert neutralize("Drink water") == "Drink water"
     assert neutralize(3) == 3
+
+
+class TestLatestExport:
+    def test_none_answers_404(self, auth_client):
+        response = auth_client.get("/api/v1/me/exports/latest")
+        assert response.status_code == 404
+        assert response.json()["code"] == "not_found"
+
+    def test_answers_the_newest_export_as_json(self, auth_client, user):
+        DataExport.objects.create(user=user, status=ExportStatus.FAILED)
+        auth_client.post("/api/v1/me/export", **KEY)
+        newest = DataExport.objects.order_by("-created_at").first()
+
+        body = auth_client.get("/api/v1/me/exports/latest").json()
+
+        assert body["id"] == str(newest.id)
+        assert body["status"] == "ready"
+        assert body["size_bytes"] > 0
+        assert body["ready_at"] and body["expires_at"]
+
+    def test_a_ready_export_past_its_link_reads_expired(self, auth_client, user):
+        DataExport.objects.create(
+            user=user,
+            status=ExportStatus.READY,
+            ready_at=timezone.now() - timedelta(days=4),
+            expires_at=timezone.now() - timedelta(hours=1),
+        )
+        assert auth_client.get("/api/v1/me/exports/latest").json()["status"] == "expired"
+
+    def test_another_persons_export_is_not_shown(self, auth_client, other_user):
+        DataExport.objects.create(user=other_user)
+        assert auth_client.get("/api/v1/me/exports/latest").status_code == 404

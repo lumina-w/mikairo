@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { needsOnboarding, useMe } from '@/features/account/use-me';
-import { isApiError } from '@/shared/api/problem';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { forgetSession, isSignedOut, needsOnboarding, useMe } from '@/features/account/use-me';
+import { PageLoader } from '@/app/layout/page-loader';
 import { safeNext } from '@/shared/lib/safe-next';
 
 /**
@@ -12,12 +12,18 @@ import { safeNext } from '@/shared/lib/safe-next';
 export function RequireAuth({ children }: { children?: ReactNode }) {
   const me = useMe();
   const location = useLocation();
-  if (me.data) return children ?? <Outlet />;
-  if (me.isPending) return <PageSkeleton />;
-  if (isApiError(me.error) && me.error.status === 401) {
+  const client = useQueryClient();
+  const signedOut = isSignedOut(me.error);
+  const stale = signedOut && me.data !== undefined;
+  useEffect(() => {
+    if (stale) void forgetSession(client);
+  }, [client, stale]);
+  if (signedOut) {
     const next = encodeURIComponent(location.pathname + location.search);
     return <Navigate to={`/login?next=${next}`} replace />;
   }
+  if (me.data) return children ?? <Outlet />;
+  if (me.isPending) return <PageLoader whole />;
   throw me.error;
 }
 
@@ -25,7 +31,14 @@ export function RequireAuth({ children }: { children?: ReactNode }) {
 export function RequireGuest({ children }: { children?: ReactNode }) {
   const me = useMe();
   const location = useLocation();
-  if (me.data) {
+  const client = useQueryClient();
+  const stale = isSignedOut(me.error) && me.data !== undefined;
+  useEffect(() => {
+    if (stale) void forgetSession(client);
+  }, [client, stale]);
+  // A stale account being checked again may be signed out already: stay until the answer.
+  const checking = me.isStale && me.isFetching;
+  if (me.data && !isSignedOut(me.error) && !checking) {
     const next = new URLSearchParams(location.search).get('next');
     return <Navigate to={safeNext(next ?? '/today')} replace />;
   }
@@ -39,6 +52,6 @@ export function RequireGuest({ children }: { children?: ReactNode }) {
  */
 export function RequireOnboarded({ children }: { children?: ReactNode }) {
   const me = useMe();
-  if (me.data && needsOnboarding(me.data)) return <Navigate to="/welcome/1" replace />;
+  if (me.data && needsOnboarding(me.data)) return <Navigate to="/welcome" replace />;
   return children ?? <Outlet />;
 }

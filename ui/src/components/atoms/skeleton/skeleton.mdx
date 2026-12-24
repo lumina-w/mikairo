@@ -1,0 +1,272 @@
+import { Skeleton } from '@/components/atoms/skeleton';
+import * as SkeletonStories from './skeleton.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { Spinner } from '@/components/atoms/spinner';
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={SkeletonStories} />
+
+# Skeleton
+
+## Overview
+
+**Status:** `beta`
+
+A skeleton holds the place of content that is loading, in its shape, so the layout does not jump when it arrives. It never moves. Skeletons always sit inside a [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs), which names the wait for screen readers, appears only after the loading delay and draws the thin loading bar across its top.
+
+Skeleton uses no other component of the library.
+
+## When to use
+
+- **Content whose shape is known:** a list, a card or a profile header, inside a [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs).
+- **A short wait of unknown shape:** Use [Spinner](?path=/docs/atoms-spinner--docs) instead.
+- **An action that runs after a click:** Use the `loading` state of [Button](?path=/docs/atoms-button--docs) instead.
+- **A whole page that loads, before or after signing in:** Use [PageLoading](?path=/docs/templates-pageloading--docs), its title and habit cards already in a SkeletonRegion.
+- **Nothing to show once loaded:** Use an empty state with an [Illustration](?path=/docs/atoms-illustration--docs) and text instead.
+
+## Anatomy
+
+1. **Shape:** an empty `span` with `aria-hidden="true"`, shown as a block: a line, a circle or a block in `skeleton`, sized by `width` and `height`. It has no animation.
+
+<ThemePreview of={SkeletonStories.Playground} layout="light" />
+
+## Variants
+
+`shape` sets what the skeleton stands for: a line of text, a round item or a block.
+
+### Line
+
+The default (`shape="line"`): one line of text, 1em high, so it takes the size of the text style around it, with the `sm` radius.
+
+**When to use:** a title or a line of body text; give it a `width` shorter than the full line, such as 60%, so it reads as text.
+
+**When not to use:** an avatar or a card; use `circle` or `block`.
+
+<ThemePreview of={SkeletonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Line corners', token: '--mk-radius-sm', utility: 'rounded-sm' },
+    { part: 'Line height', utility: 'h-[1em]', value: '1em' },
+  ]}
+/>
+
+### Circle
+
+`shape="circle"`: a circle, `tap` (44 px) wide by default. A `height` alone sets both sides.
+
+**When to use:** an avatar or a round icon.
+
+**When not to use:** text; use `line`.
+
+<ThemePreview of={SkeletonStories.Circle} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Circle size', token: '--mk-size-tap', utility: 'size-tap' },
+    { part: 'Circle corners', token: '--mk-radius-full', utility: 'rounded-full' },
+  ]}
+/>
+
+### Block
+
+`shape="block"`: a rectangle with the `card` radius, as wide as its container and `control-lg` (48 px) high by default.
+
+**When to use:** a card, an image or a chart.
+
+**When not to use:** a line of text; use `line`.
+
+<ThemePreview of={SkeletonStories.Block} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Block height', token: '--mk-size-control-lg', utility: 'h-control-lg' },
+    { part: 'Block corners', token: '--mk-radius-card', utility: 'rounded-card' },
+  ]}
+/>
+
+## Sizes
+
+Skeleton has no size scale: `width` and `height` take any CSS length, or a number of pixels, so it matches the content it stands for.
+
+### Default
+
+Without `width` and `height` a line is 1em high and a block `control-lg` high, both as wide as their container, and a circle is `tap` wide and high.
+
+**When to use:** every skeleton; set the size of the content it stands for.
+
+**When not to use:** to draw a placeholder shape that matches no content.
+
+<ThemePreview of={SkeletonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Width', value: 'width prop' },
+    { part: 'Height', value: 'height prop' },
+  ]}
+/>
+
+## States
+
+Skeleton has one state.
+
+### Loading
+
+It stays still while its content loads, inside a SkeletonRegion that sets `aria-busy` and moves only its loading bar. The product removes it with the region when the content arrives.
+
+**When to use:** every load longer than 400 ms, inside a SkeletonRegion.
+
+**When not to use:** on its own, outside a SkeletonRegion, or for an action in a button; use a Spinner.
+
+<ThemePreview of={SkeletonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Region', component: 'Molecules/SkeletonRegion', value: 'aria-busy, bar' }]}
+/>
+
+## Responsive
+
+A line and a block fill their container at every width; a circle keeps its size.
+
+### Phone
+
+Below 768 px a line and a block take the width of their container unless `width` sets one.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SkeletonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width at phone', utility: 'w-full', value: 'container' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SkeletonStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Width at tablet', value: 'container' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SkeletonStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Width at desktop', value: 'container' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill', token: '--mk-color-skeleton', utility: 'bg-skeleton' },
+    { part: 'Motion', value: 'none' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SkeletonStories} />
+
+`shape` picks the outline and its defaults; `width` and `height` override them, and a number is read as pixels (`height={80}` is 80 px). A circle takes its `height` as its width when `width` is left out. Skeleton takes no text and no `aria-label`: it is always hidden, and the [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs) around it speaks for it.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The skeleton is `aria-hidden`, so it adds no structure of its own; the [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs) around it says what loads.
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving content that starts on its own and lasts more than five seconds can be stopped. The skeleton never moves: it has no animation.
+
+Skeleton has no keyboard interaction.
+
+## Content
+
+- **Text:** Skeleton has no text; the `label` of its SkeletonRegion says what loads, such as Loading today.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Match the shape of the content.
+        <PracticeExample>
+          <span className="flex items-center gap-2">
+            <Skeleton shape="circle" />
+            <Skeleton width="8rem" />
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Use one block for a whole list.
+        <PracticeExample>
+          <Skeleton shape="block" width="12rem" height={96} />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put skeletons in a SkeletonRegion.
+        <PracticeExample>
+          <code>{'<SkeletonRegion label="Loading today">…</SkeletonRegion>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Announce each skeleton.
+        <PracticeExample>
+          <code>{'<Skeleton aria-label="Loading" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a spinner for a short wait of unknown shape.
+        <PracticeExample>
+          <Spinner />
+        </PracticeExample>
+      </td>
+      <td>
+        Show skeletons for a button action.
+        <PracticeExample>
+          <Skeleton width="6rem" height={44} />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the skeleton colour.
+        <PracticeExample>
+          <Skeleton width="8rem" />
+        </PracticeExample>
+      </td>
+      <td>
+        Colour a skeleton.
+        <PracticeExample>
+          <code>{'<Skeleton className="bg-action-subtle" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -1,6 +1,5 @@
 """Write services for the product catalog (ADR 0016)."""
 
-from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
@@ -526,7 +525,3 @@ def delete_faq(
         request_id=request_id,
     )
     schedule_catalog_rebuild()
-
-
-def format_http_datetime(dt: datetime) -> str:
-    return dt.isoformat().replace("+00:00", "Z")

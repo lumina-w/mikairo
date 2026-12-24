@@ -1,6 +1,6 @@
 # Component inventory
 
-Every visual value below maps to a token in `tokens/`. Tailwind class names in `code` use the theme from `tokens/tailwind.config.ts`. Icons come from `lucide-react` with `strokeWidth={1.75}` unless the entry says otherwise. Reference: `design-references/kairo-componentes.dc.html` shows light (2a) and dark (2b) versions.
+Every visual value below maps to a token in `tokens/`. Tailwind class names in `code` use the theme from `tokens/tailwind.config.ts`. Icons come from `lucide-react` with `strokeWidth={1.75}` unless the entry says otherwise. Reference: `design-references/mikairo-componentes.dc.html` shows light (2a) and dark (2b) versions.
 
 Conventions:
 - Every interactive element has a hit area of at least 44 × 44 px (`min-h-tap min-w-tap`).
@@ -35,7 +35,7 @@ Props: `children`. Reads the global stores (session, sync, coins).
 - **Inactive item:** `text-ink-2`, weight 500.
 
 ### `Sidebar` / `SideRail` (≥ 768)
-- **Content:** logo (26 px isotype + "Mikairo" 18/700 display), then items Today, Week, Calendar, Sessions, Dashboard, a divider, then Archive, Categories, Settings.
+- **Content:** logo (26 px isotype + "Mi Kairo" 18/700 display), then items Today, Week, Calendar, Sessions, Dashboard, a divider, then Archive, Categories, Settings.
 - **Items:** 44 px high, 8 px radius, 20 px icon, 14 px label. Active state is the same as `BottomNav`.
 - **Rail variant:** hides labels; each item keeps its `aria-label`.
 
@@ -120,7 +120,7 @@ Optional note line (13/18 `text-ink-2`) for the `missed`, `protected` and `goal-
 - **Minimum marker:** 2 × 14 px `bg-ink` at `min/goal`, with a 2 px `surface` halo (box-shadow) and centered vertically (`top:-3px`). Hidden when `min === goal`, and for the `negative` kind.
 - **Goal marker:** same shape in `bg-ink-3`, at the right end.
 - **Accessibility:** `role="progressbar"`, `aria-valuenow={value}`, `aria-valuemin={0}`, `aria-valuemax={goal}`, and an `aria-valuetext` such as "1,2 L de 2 L, mínimo 1,5 L".
-- **Animation:** width 200 ms `ease-kairo`.
+- **Animation:** width 200 ms `ease-mikairo`.
 
 ### `StatusPill`
 - 24 px high, horizontal padding 8 px, full radius, 12/500 text, 13 px icon, `whitespace-nowrap flex-none`.
@@ -151,7 +151,7 @@ Optional note line (13/18 `text-ink-2`) for the `missed`, `protected` and `goal-
 ## Gamification
 
 ### `CoinCounter`
-- **Shape:** 36 px pill with `border-border bg-surface`, holding the coin icon (`assets/icons/coin.svg`, 18 px) and the balance (14/600 tabular).
+- **Shape:** 36 px pill with `border-border bg-surface`, holding the Lucide `Coins` icon (18 px) and the balance (14/600 tabular).
 - **On earn:** the pill turns `bg-gold-soft border-gold` for 600 ms, a "+N" label (13/700 `text-gold-text`) runs `coin-rise` above it, and the number counts up over 250 ms.
 - **Accessibility:** `aria-label="{{count}} monedas"`. Coin changes are announced through the toast region, not the counter.
 

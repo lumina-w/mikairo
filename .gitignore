@@ -74,3 +74,8 @@ deploy/front-dist/
 
 # Generated on the VPS by deploy/scripts/cloudflare-ips.sh
 deploy/nginx/real-ip/*.conf
+
+# Brand files materialized from the UI library for each consumer.
+/web/public/brands/
+/page/public/brands/
+/docs/public/brands/

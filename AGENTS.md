@@ -36,7 +36,7 @@ the task touches.
 ## Task workflow
 
 1. Read the full task and identify the app and files it touches.
-2. Check the rule ids (R1 to R20) and security requirements (SR-n) involved.
+2. Check the rule ids (R1 to R31) and security requirements (SR-n) involved.
 3. Update the design first (`api/openapi.yaml`, `api/docs/`) when an
    endpoint, entity or rule changes.
 4. Implement, test, commit, push the task branch, open a PR against `dev`.

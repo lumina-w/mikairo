@@ -3,7 +3,6 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { i18n } from '@/shared/i18n/i18n';
-import { errorReference } from '@/shared/lib/error-reference';
 import { setupMockServer } from '@/test/msw';
 import { useAccountPreferences } from '@/app/layout/use-account-preferences';
 import { useWeekLabel } from '@/app/layout/use-week-label';
@@ -31,9 +30,5 @@ describe('layout hooks', () => {
     renderHook(() => useAccountPreferences(), { wrapper });
     await waitFor(() => expect(i18n.language).toBe('es'));
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
-  });
-
-  it('creates short random error references', () => {
-    expect(errorReference()).toMatch(/^[0-9A-F]{4}-[0-9A-F]{4}$/);
   });
 });

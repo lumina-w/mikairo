@@ -56,9 +56,13 @@ truth.
 - **No visual design invented here.** Only tokens of the handoff (no colors,
   sizes or spacing written by hand). States the handoff lacks are composed
   from existing components and tokens.
-- **Atomic design.** `src/shared/ui/` is split into `atoms`, `molecules`,
-  `organisms` and `templates`; pages live in `src/features/<module>/`. A level
-  only imports from the levels below it.
+- **Library components only.** Screens are built from `@mikairo/ui` (the
+  `ui` workspace package, imported from its `dist/`; its tokens, theme and
+  base styles are loaded in `src/app/styles/app.css`). A missing component is
+  asked of the `ui` component, never made here. Every screen and every
+  loading state (`PageLoading`, through `src/app/layout/page-loader.tsx`)
+  uses it since 24-12-2026, and web keeps no component kit of its
+  own (`src/shared/ui/` is gone). Pages live in `src/features/<module>/`.
 - **Contract first.** No endpoint, field or enum outside `api/openapi.yaml`.
   A missing field is reported as a contract change, never worked around with
   fixed data. `src/shared/api/schema.gen.ts` and `src/mocks/examples.gen.json`
@@ -81,11 +85,10 @@ component through Turborepo; the table is this component alone.
 | Typecheck | `pnpm --filter web run typecheck` |
 | Unit and component tests | `pnpm --filter web run test` (`test:coverage` for the thresholds) |
 | E2E with axe | `pnpm --filter web run test:e2e` |
+| E2E on a production build (`*.build.spec.ts`: the offline cold start served by the service worker) | `pnpm --filter web run test:e2e:build` (builds into `dist/e2e`, then `vite preview` on port 4174) |
 | API types from the contract | `pnpm --filter web run api:types` (root alias `pnpm run web:types`); `pnpm --filter web run api:check` fails when they are stale |
 | Sync the handoff strings | `pnpm --filter web run i18n:sync` (reads `ui/docs/design/i18n`; `KAIRO_DESIGN_DIR` overrides the design folder) |
-| SVG assets to components | `pnpm --filter web run svg:components` |
 | Bundle budget (200 KB gzip) | `pnpm --filter web run size` after a build |
-| Storybook | `pnpm --filter web run storybook`; static build with `storybook:build` |
 | Audit | `pnpm --filter web run audit` |
 | Production image (unprivileged Nginx on 8080) | `docker build --target runtime --build-arg NODE_VERSION=$(cat .nvmrc) --file web/Dockerfile .` from the repository root |
 

@@ -1,0 +1,243 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Mail } from 'lucide-react';
+import { Icon } from '@/components/atoms/icon';
+import { VisuallyHidden } from '@/components/atoms/visually-hidden';
+import * as VisuallyHiddenStories from './visually-hidden.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={VisuallyHiddenStories} />
+
+# VisuallyHidden
+
+## Overview
+
+**Status:** `beta`
+
+VisuallyHidden holds text that a screen reader reads and the screen does not show. It completes what the eye gets from the layout, such as the meaning of a count next to an icon.
+
+Other components use it for the text only a screen reader needs: [Tooltip](?path=/docs/atoms-tooltip--docs) keeps its description in one, [Spinner](?path=/docs/atoms-spinner--docs) its status `label`, [Link](?path=/docs/atoms-link--docs) the note that a link opens in a new tab, [FormField](?path=/docs/molecules-formfield--docs) the spoken form of its character counter, [PasswordRequirements](?path=/docs/molecules-passwordrequirements--docs) the status of each rule and [Calendar](?path=/docs/molecules-calendar--docs) the hint of the heading button that opens the month or year view.
+
+## When to use
+
+- **Completing a visual cue:** the meaning of a number, a status dot or an icon.
+- **Naming a control that shows only an icon:** Use [IconButton](?path=/docs/atoms-iconbutton--docs) instead, which requires its name.
+- **Hiding content from everyone:** Use the `hidden` attribute instead.
+
+## Anatomy
+
+1. **Text:** a `span` clipped to one pixel and taken out of the layout with the `sr-only` utility.
+
+The preview puts it after a mail [Icon](?path=/docs/atoms-icon--docs) and a count hidden from assistive technology, so the screen shows the icon and 3 while a screen reader reads 3 unread messages. The icon and the count belong to the preview, not to the component.
+
+<ThemePreview of={VisuallyHiddenStories.Playground} layout="light" />
+
+## Variants
+
+### Default
+
+VisuallyHidden has one look: none. Its text is read by assistive technology and takes no space on the screen.
+
+**When to use:** text that completes a visual cue, such as the meaning of a count next to an icon.
+
+**When not to use:** content hidden from everyone; use the `hidden` attribute.
+
+<ThemePreview of={VisuallyHiddenStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Hidden text', utility: 'sr-only', value: '1 px, clipped' }]}
+/>
+
+## Sizes
+
+### Default
+
+VisuallyHidden has no size: it is 1 by 1 px, absolutely positioned, so it takes no space in the layout.
+
+**When to use:** every hidden text; there is no other size.
+
+**When not to use:** text that sighted people also need; show it.
+
+<ThemePreview of={VisuallyHiddenStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Box', utility: 'sr-only', value: '1 by 1 px, absolute' }]}
+/>
+
+## States
+
+### Static
+
+VisuallyHidden has one state: hidden from sight and present in the accessibility tree. It has nothing to show in a preview, so the preview shows what it completes.
+
+**When to use:** always; it does not change.
+
+**When not to use:** text that should appear on focus, such as a skip link; that needs its own visible focus style.
+
+<ThemePreview of={VisuallyHiddenStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Accessibility tree', value: 'kept, never aria-hidden' }]}
+/>
+
+## Responsive
+
+The hidden text takes no space at any width.
+
+### Phone
+
+Below 768 px nothing shows and nothing moves.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={VisuallyHiddenStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Space taken', value: 'none' }]} />
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={VisuallyHiddenStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Space at tablet', value: 'none' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={VisuallyHiddenStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Space at desktop', value: 'none' }]} />
+
+## Shared tokens
+
+VisuallyHidden reads no token: `sr-only` is a Tailwind utility with fixed values.
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Hidden text', utility: 'sr-only', value: 'fixed values' }]}
+/>
+
+## Props
+
+<PropsTable of={VisuallyHiddenStories} />
+
+VisuallyHidden also takes every attribute of a `span` and passes it on. `id` is the one used most: [Tooltip](?path=/docs/atoms-tooltip--docs) gives its hidden description an id that the trigger's `aria-describedby` points at. `className` is merged after `sr-only`; never pass a class that makes the text visible again.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Information conveyed by presentation is available as text. The hidden text says what the layout shows, and stays in the accessibility tree.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name. Hidden text inside a control, such as a button, gives it its accessible name.
+
+VisuallyHidden has no keyboard interaction and never holds a focusable element.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Passes over the hidden text: it is not focusable.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Completeness:** the hidden text plus the visible content reads as one sentence (3 unread messages).
+- **Language:** the text comes in through `children`, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Complete a visual cue with words.
+        <PracticeExample>
+          <span className="inline-flex items-center gap-inline">
+            <Icon icon={Mail} />
+            <span aria-hidden="true">3</span>
+            <VisuallyHidden>3 unread messages</VisuallyHidden>
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a bare number next to an icon.
+        <PracticeExample>
+          <span className="inline-flex items-center gap-inline">
+            <Icon icon={Mail} />
+            <span>3</span>
+          </span>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Hide text only.
+        <PracticeExample>
+          <code>{'<VisuallyHidden>Opens in a new tab</VisuallyHidden>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide a focusable element.
+        <PracticeExample>
+          <code>{'<VisuallyHidden><a href="/help">Help</a></VisuallyHidden>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the component.
+        <PracticeExample>
+          <code>{'<VisuallyHidden>Loading your habits</VisuallyHidden>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide text with <code>display: none</code>, which removes it for everyone.
+        <PracticeExample>
+          <code>{'<span className="hidden">Loading your habits</span>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the hidden text short.
+        <PracticeExample>
+          <code>{'<VisuallyHidden>(optional)</VisuallyHidden>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide instructions sighted people also need.
+        <PracticeExample>
+          <code>{'<VisuallyHidden>Use at least 10 characters</VisuallyHidden>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

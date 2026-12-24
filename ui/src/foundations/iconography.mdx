@@ -1,0 +1,227 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Search } from 'lucide-react';
+import * as assets from '@/assets';
+import {
+  IconCatalog,
+  IconColors,
+  PracticeExample,
+  PreviewCell,
+  TokenTable,
+  tokens,
+} from '@/foundations/blocks';
+
+<Meta title="Foundations/Iconography" />
+
+# Iconography
+
+## Overview
+
+All interface icons come from Lucide React and use a consistent 1.75-unit stroke. Icons communicate meaning through familiar shapes and an appropriate size. In an interface, render a glyph through the [Icon](?path=/docs/atoms-icon--docs) atom and an icon-only control through the [IconButton](?path=/docs/atoms-iconbutton--docs) atom.
+
+## When to use which
+
+- **Actions:** use a Lucide icon whose meaning matches the action; pair ambiguous actions with a visible label.
+- **Brand:** use the Logo atom for product identity. See [Brand](?path=/docs/foundations-brand--docs). A vendor mark, such as the Google mark of a sign-in button, keeps its supplied geometry and colors.
+- **Color:** icons inherit the foreground role of their surrounding text or control. Use explicit status text roles for semantic status indicators.
+- **Graphics:** illustrations and data visualizations may use dedicated artwork.
+- **Interaction:** decorative icons are hidden from assistive technology. A meaningful icon or icon-only action requires an accessible name. The clickable target is independent of icon size; see [Spacing](?path=/docs/foundations-spacing--docs).
+- **Rewards:** use the package's coin icons (Product icons below) for currency and reward balances, never Lucide `Coins`.
+- **Sizes:** use medium for standard inline interface icons, small for dense text and compact indicators, large for navigation and prominent actions and extra-large for emphasized empty or informational surfaces. Use extra-small only when adjacent text carries the meaning. The Icon `size` prop takes `xs` to `xl`; the hero size belongs to illustrations and the largest Logo, not to interface icons.
+
+## Tokens
+
+### Sizes
+
+<TokenTable
+  group="size"
+  values={Object.fromEntries(
+    Object.entries(tokens.size).filter(([name]) => /^icon(?:Xs|Sm|Md|Lg|Xl|Hero)$/.test(name)),
+  )}
+  preview="icon"
+  scale
+/>
+
+Every icon is drawn with a 1.75 stroke on a 24 px grid. The stroke has no token: the Icon atom applies `strokeWidth={1.75}` itself, so set it by hand only where Lucide is rendered outside Icon.
+
+### Color variants
+
+The Search icon demonstrates how the same glyph inherits a semantic foreground on its intended background. The color roles resolve independently in light and dark mode. Use the ordinary foreground on neutral surfaces, the action color for actionable icons, and the matching on-color for icons inside filled controls. Status icons use their approved semantic color; on tinted or low-contrast surfaces use the corresponding text role. Each example displays the measured contrast against its background. Meaningful icons require at least 3:1. The Icon `tone` prop takes the same color roles as Text; without a tone the icon inherits `currentColor` from the text or control around it.
+
+<IconColors />
+
+### Catalog
+
+The following Lucide exports are used in the current product design. The displayed name is the exact React import name, and every icon a library component or its stories import is listed (a test checks it). Lucide's older aliases, such as `AlertCircle` for `CircleAlert`, draw the same glyphs: import the current names shown here. Additional icons must use the same icon family and stroke convention.
+
+<IconCatalog />
+
+### Product icons
+
+Glyphs Lucide does not have, published by the package under `@mikairo/ui/icons/*` and as URLs from `@mikairo/ui/assets`. They follow the same 24 px grid and 1.75 stroke where they are outlines. They have no component: render one as an image at its size token, with `alt=""` beside visible text or a name that says what it shows.
+
+<table>
+  <thead>
+    <tr>
+      <th>Export</th>
+      <th>File</th>
+      <th>Use</th>
+      <th>Preview</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>coinIcon</code>
+      </td>
+      <td>
+        <code>icons/coin.svg</code>
+      </td>
+      <td>Filled coin of a reward balance or an earned reward</td>
+      <PreviewCell>
+        <img src={assets.coinIcon} width={24} height={24} alt="" />
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <code>coinOutlineIcon</code>
+      </td>
+      <td>
+        <code>icons/coin-outline.svg</code>
+      </td>
+      <td>Outline coin next to other interface icons, such as a wallet entry</td>
+      <PreviewCell>
+        <img src={assets.coinOutlineIcon} width={24} height={24} alt="" />
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <code>googleMark</code>
+      </td>
+      <td>
+        <code>icons/google-mark.svg</code>
+      </td>
+      <td>Vendor mark of the Google sign-in and calendar actions</td>
+      <PreviewCell>
+        <img src={assets.googleMark} width={24} height={24} alt="" />
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <code>progressMarkersIcon</code>
+      </td>
+      <td>
+        <code>icons/progress-markers.svg</code>
+      </td>
+      <td>Marker strip drawn over a progress track</td>
+      <PreviewCell>
+        <img src={assets.progressMarkersIcon} width={120} height={14} alt="" />
+      </PreviewCell>
+    </tr>
+  </tbody>
+</table>
+
+## Modes and preferences
+
+Light and dark modes change the inherited foreground role. Lucide glyphs draw in `currentColor`, so under forced colors they take the system foreground of their text or control with no extra work. The product icons are images with their own colors and do not adapt; keep a visible text label beside any that carries meaning. Static icons are unaffected by reduced motion. Animated status icons are governed by [Motion](?path=/docs/foundations-motion--docs).
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Provide a name for an icon that communicates meaning independently, and hide icons that only accompany visible text. Icon is decorative (`aria-hidden`) without `label` and an image with that name when it has one; IconButton requires `aria-label` in its type.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Meaningful graphical elements require 3:1 with their adjacent colors; every variant in Color variants shows its measured ratio.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name of an icon control with visible text includes the visible text. A Button with an icon and text takes its name from that text, so the icon stays decorative; IconButton has no visible text, so the criterion does not apply to it.
+
+## In code
+
+```tsx
+import { Search } from 'lucide-react';
+import { Icon, IconButton } from '@mikairo/ui';
+
+// Decorative, beside visible text
+<Icon icon={Search} />;
+
+// Meaningful on its own
+<Icon icon={Search} label="Search" tone="muted" size="sm" />;
+
+// Icon-only control
+<IconButton icon={Search} aria-label="Search" />;
+```
+
+A text-labeled button keeps its icon decorative because the button's text provides its name. An icon-only control is always an IconButton, whose type requires the name.
+
+Use the Lucide exports for every interface icon and the product icons above for what Lucide lacks. Load the package first ([Installation](?path=/docs/guides-installation--docs)).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Choose the Lucide icon by its meaning.
+        <PracticeExample>
+          <span className="inline-flex items-center gap-inline">
+            <Search size={20} strokeWidth={1.75} />
+            {'Search'}
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Mix icon families or create custom interface glyphs.
+        <PracticeExample>
+          <code>{'<CustomSearchGlyph />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a consistent 1.75 stroke.
+        <PracticeExample>
+          <Search size={24} strokeWidth={1.75} />
+        </PracticeExample>
+      </td>
+      <td>
+        Change the stroke thickness for one component.
+        <PracticeExample>
+          <Search size={24} strokeWidth={3} />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep a 20 px icon inside a 44 px touch target.
+        <PracticeExample>
+          <span className="inline-grid size-tap place-items-center rounded-control border border-border-control">
+            <Search size={20} strokeWidth={1.75} />
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Treat a small icon as the complete touch target.
+        <PracticeExample>
+          <span className="inline-grid size-5 place-items-center border border-border-control">
+            <Search size={20} strokeWidth={1.75} />
+          </span>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Provide an accessible name for an icon-only control.
+        <PracticeExample>
+          <code>{'<IconButton icon={Search} aria-label="Search" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Depend on the visual shape to communicate the action.
+        <PracticeExample>
+          <code>{'<button><Search /></button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -20,7 +20,7 @@ const fullTitle = title ? `${title} | ${t.siteTitle}` : t.siteTitle;
 const desc = description ?? t.siteDescription;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site).href;
-const ogImage = new URL('/icons/icon-512.png', Astro.site).href;
+const ogImage = new URL('/brands/icon-512.png', Astro.site).href;
 ---
 
 <!doctype html>
@@ -49,10 +49,13 @@ const ogImage = new URL('/icons/icon-512.png', Astro.site).href;
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#0E7C7B" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="icon" href="/icons/favicon-16.png" sizes="16x16" type="image/png" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link
+      rel="icon"
+      href="/brands/favicon.ico"
+      sizes="16x16 32x32 48x48"
+      type="image/vnd.microsoft.icon"
+    />
+    <link rel="apple-touch-icon" href="/brands/apple-touch-icon.png" sizes="180x180" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={APP_NAME} />
     <meta property="og:locale" content={LOCALE[lang].replace('-', '_')} />

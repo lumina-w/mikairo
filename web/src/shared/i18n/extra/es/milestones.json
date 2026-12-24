@@ -1,5 +1,23 @@
 {
   "consolidated": {
     "keepLoggingArchived": "Seguir registrándolo"
-  }
+  },
+  "byUnit": {
+    "weeks": {
+      "kicker": "Hito · {{count}} semanas",
+      "buildTitle": "{{count}} semanas seguidas de {{habit}}",
+      "quitTitle": "{{count}} semanas sin {{what}}",
+      "buildBody": "{{count}} semanas cumpliendo tu mínimo. Cada semana cuenta.",
+      "next": "Próximo hito: {{count}} semanas"
+    },
+    "months": {
+      "kicker": "Hito · {{count}} meses",
+      "buildTitle": "{{count}} meses seguidos de {{habit}}",
+      "quitTitle": "{{count}} meses sin {{what}}",
+      "buildBody": "{{count}} meses cumpliendo tu mínimo. Cada mes cuenta.",
+      "next": "Próximo hito: {{count}} meses"
+    }
+  },
+  "queue": "{{position}} de {{total}}",
+  "close": "Cerrar"
 }

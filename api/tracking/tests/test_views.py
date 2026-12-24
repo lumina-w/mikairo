@@ -2,7 +2,6 @@
 
 import uuid
 from datetime import UTC, datetime, timedelta
-from decimal import Decimal
 from unittest import mock
 
 import pytest
@@ -25,13 +24,13 @@ def today(user):
 
 @pytest.fixture
 def water(user, today):
-    return make_habit(user, today - timedelta(days=6), minimum=Decimal("1.5"), target=Decimal("2"))
+    return make_habit(user, today - timedelta(days=6), minimum=1500, target=2000)
 
 
 def test_today_lists_progress_summary_and_counts(auth_client, user, water, today):
-    log(water, today, 1)
-    quit_ = make_habit(user, today - timedelta(days=3), kind="negative")
-    log(quit_, today - timedelta(days=1), negative_status="relapse")
+    log(water, today, 1000)
+    quit_ = make_habit(user, today - timedelta(days=3), kind="negative", unit="times")
+    log(quit_, today - timedelta(days=1), 1)
     evaluate_habit(water)
     evaluate_habit(quit_)
     body = auth_client.get("/api/v1/today").json()
@@ -39,12 +38,36 @@ def test_today_lists_progress_summary_and_counts(auth_client, user, water, today
     assert body["week"]["start"] == str(week_start(today, user.week_start_day))
     lines = {line["habit"]["id"]: line for line in body["habits"]}
     water_line = lines[str(water.id)]
-    assert water_line["today"]["total_value"] == 1.0 and water_line["today"]["logs_count"] == 1
-    assert water_line["period"]["minimum"] == 1.5 and not water_line["period"]["met_minimum"]
+    assert water_line["today"]["total_value"] == 1000 and water_line["today"]["logs_count"] == 1
+    assert water_line["period"]["minimum"] == 1500 and not water_line["period"]["met_minimum"]
     assert lines[str(quit_.id)]["period"]["at_risk"] is True
-    assert body["summary"]["due"] == 2 and body["summary"]["met"] == 0
-    assert body["wallet"] == {"balance": 10, "available_freezes": 0}  # two clean days
+    # A quit habit with nothing logged today is within its limit so far.
+    assert body["summary"]["due"] == 2 and body["summary"]["met"] == 1
+    # Two clean days, each at the target of the quit habit: minimum and target coins.
+    # Two clean days at the target (6 each) and a relapse (-4), flow 19.
+    assert body["wallet"] == {"balance": 8, "available_freezes": 0}
     assert body["unread_notifications"] == 0 and body["calendar_blocks"] == []
+
+
+def test_today_carries_what_the_log_sheet_needs(auth_client, user, today):
+    habit = make_habit(
+        user,
+        today - timedelta(days=2),
+        repeatable=True,
+        serving=250,
+        moments=["morning", "evening"],
+        extra_unit="times",
+    )
+    line = auth_client.get("/api/v1/today").json()["habits"][0]["habit"]
+    assert line["id"] == str(habit.id)
+    assert {k: line[k] for k in ("repeatable", "serving", "moments", "extra_unit")} == {
+        "repeatable": True,
+        "serving": 250,
+        "moments": ["morning", "evening"],
+        "extra_unit": "times",
+    }
+    assert line["currency"] is None
+    assert line["start_date"] == str(today - timedelta(days=2))
 
 
 def test_r8_today_never_lists_archived_habits(auth_client, user, water, today):
@@ -71,12 +94,15 @@ def test_at_risk_after_most_of_the_period(user, water, today):
 
 
 def test_day_statuses(user, water, today):
-    log(water, today - timedelta(days=1), 2)
-    log(water, today - timedelta(days=2), 0.5)
+    log(water, today - timedelta(days=1), 2000)
+    log(water, today - timedelta(days=2), 500)
+    log(water, today - timedelta(days=4), 1500)
+    log(water, today - timedelta(days=5), 1700)
     evaluate_habit(water)
     data = load([water], today - timedelta(days=7), today + timedelta(days=1))[water.id]
     status = {n: day_status(data, today - timedelta(days=n), today) for n in range(-1, 8)}
-    assert status[1] == "met" and status[2] == "partial" and status[3] == "missed"
+    assert (status[1], status[2], status[3]) == ("target", "failed", "failed")
+    assert (status[4], status[5]) == ("minimum", "partial")
     assert status[0] == "pending" and status[-1] == "pending" and status[7] == "not_due"
     PeriodResult.objects.filter(habit=water, period_start=today - timedelta(days=3)).update(
         protected_by_freeze=True
@@ -87,13 +113,20 @@ def test_day_statuses(user, water, today):
 
 def test_week_view(auth_client, user, water, today):
     start = week_start(today, user.week_start_day)
-    weekly = make_habit(user, start - timedelta(days=7), frequency="weekly", minimum=Decimal("3"))
-    log(weekly, start, 2)
+    weekly = make_habit(
+        user,
+        start - timedelta(days=7),
+        frequency="weekly",
+        schedule_days=[1, 2, 3, 4, 5, 6, 7],
+        times_per_period=3,
+        minimum=1500,
+    )
+    log(weekly, start, 2000)
     body = auth_client.get("/api/v1/week").json()
     assert body["days"][0] == str(start) and len(body["days"]) == 7
     rows = {row["habit"]["id"]: row for row in body["habits"]}
     assert {c["status"] for c in rows[str(weekly.id)]["cells"]} <= {"logged", "empty"}
-    assert rows[str(weekly.id)]["counters"]["total_value"] == 2.0
+    assert rows[str(weekly.id)]["counters"]["total_value"] == 2000
     assert body["report_available"] is False
     bad = auth_client.get("/api/v1/week", {"start": str(start + timedelta(days=1))})
     assert bad.status_code == 400
@@ -103,16 +136,16 @@ def test_week_counters_daily(user, today):
     start = week_start(today, user.week_start_day) - timedelta(days=7)
     # The shared `water` habit starts six days ago, so on the last day of a
     # week it does not exist yet in the previous week; start this one earlier.
-    habit = make_habit(user, start - timedelta(days=7), minimum=Decimal("1.5"), target=Decimal("2"))
+    habit = make_habit(user, start - timedelta(days=7), minimum=1500, target=2000)
     for n in range(7):
-        log(habit, start + timedelta(days=n), 2)
+        log(habit, start + timedelta(days=n), 2000)
     row = next(r for r in week_view(user, start)["habits"] if r["habit"]["id"] == habit.id)
     counters = row["counters"]
     assert counters["met_days"] == counters["due_days"] and counters["met_minimum"]
 
 
 def test_month_view(auth_client, user, water, today):
-    log(water, today - timedelta(days=1), 2)
+    log(water, today - timedelta(days=1), 2000)
     evaluate_habit(water)
     body = auth_client.get("/api/v1/calendar/month", {"year": today.year, "month": today.month})
     assert body.status_code == 200
@@ -130,9 +163,9 @@ def test_month_rates_only_closed_days(user, water, today):
 
 
 def test_calendar_day_and_isolation(auth_client, user, other_user, water, today):
-    log(water, today, 1)
+    log(water, today, 1000)
     theirs = make_habit(other_user, today)
-    log(theirs, today, 1)
+    log(theirs, today, 1000)
     body = auth_client.get(f"/api/v1/calendar/days/{today}").json()
     assert [h["habit"]["id"] for h in body["habits"]] == [str(water.id)]
     assert len(body["habits"][0]["logs"]) == 1 and body["events"] == []
@@ -158,7 +191,7 @@ def test_linked_block_in_progress_has_priority(user, today):
     series = CalendarEventSeries.objects.create(
         user=user, source=source, external_id="s", title="Deep"
     )
-    linked = make_habit(user, today - timedelta(days=1), unit="hours", minimum=Decimal("1"))
+    linked = make_habit(user, today - timedelta(days=1), unit="minutes", minimum=60)
     Habit.objects.filter(id=linked.id).update(link_type="calendar", calendar_series_id=series.id)
     make_habit(user, today - timedelta(days=1))
     now = datetime.now(UTC)
@@ -178,7 +211,7 @@ def test_linked_block_in_progress_has_priority(user, today):
 def test_r12_today_week_days_match_the_calendar_month(auth_client, user, water, today):
     from core.periods import week_start
 
-    log(water, today - timedelta(days=1), 2)
+    log(water, today - timedelta(days=1), 2000)
     evaluate_habit(water)
     body = auth_client.get("/api/v1/today").json()
     first = week_start(today, user.week_start_day)

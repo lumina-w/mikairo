@@ -1,0 +1,447 @@
+import * as MenuStories from './menu.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={MenuStories} />
+
+# Menu
+
+## Overview
+
+**Status:** `beta`
+
+A menu is a button that opens a short list of actions on one object, such as rename, move or delete an item of a backlog. It follows the ARIA menu button pattern: the list is a `menu` of `menuitem` buttons inside a [Popover](?path=/docs/atoms-popover--docs) panel, the arrow keys move between the items, and choosing one closes the menu and runs it. An item may carry a decorative [Icon](?path=/docs/atoms-icon--docs); a destructive item shows in the danger colour, set apart by a [Divider](?path=/docs/atoms-divider--docs); a disabled item stays in the list and says why in a [Tooltip](?path=/docs/atoms-tooltip--docs).
+
+The menu draws the list only. The button that opens it comes from the product through `trigger`, usually an [IconButton](?path=/docs/atoms-iconbutton--docs) with the `Ellipsis` icon named after the object, as in every preview on this page.
+
+## When to use
+
+- **Actions on one object that do not fit on its row:** rename, move to a stage or delete an item of a backlog, or rename and delete a stage.
+- **Two to six actions:** a short list the person scans at a glance.
+- **The main action of a row:** Put it on the row as a [Button](?path=/docs/atoms-button--docs) or a checkbox, never only in the menu.
+- **Choosing a value, such as a stage or a time:** Use a [SelectField](?path=/docs/molecules-selectfield--docs) or a [Popover](?path=/docs/atoms-popover--docs) with the controls; a menu runs actions, it does not hold a value.
+
+## Anatomy
+
+1. **Trigger:** the button passed as `trigger`. The menu adds `aria-haspopup="menu"`, `aria-expanded`, while open `aria-controls`, and the up and down arrow keys that open it.
+2. **Panel:** the [Popover](?path=/docs/atoms-popover--docs) panel, 4 px from the trigger, below it and lined up with its end edge by default, with 4 px of padding and at least 12 rem wide.
+3. **Menu:** a `menu` named by `label`, in a vertical column.
+4. **Item:** a `menuitem` button at least `control-md` high, with the `control` radius, 12 px of side padding and the `body` text style; `surface-sunken` under the pointer and with the focus.
+5. **Icon (optional):** a Lucide icon at `md` before the label, in `fg-muted`, hidden from assistive technology.
+6. **Divider:** a decorative line before the first `danger` item that follows other items.
+7. **Destructive item (optional):** an item with `tone="danger"`, in `danger-text`, `danger-subtle` under the pointer and with the focus.
+
+<ThemePreview of={MenuStories.Playground} layout="light" />
+
+## Variants
+
+The items, with or without a destructive action, and where the panel opens from its trigger.
+
+### With a destructive action
+
+The actions end with one that deletes or cannot be undone, such as Delete, with `tone="danger"`: it shows in the danger colour after a divider.
+
+**When to use:** an object the person can delete from its row, such as a backlog item or a stage.
+
+**When not to use:** an action that can be undone in one step, such as Mark as done; keep it in the default tone.
+
+<ThemePreview of={MenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Destructive label', token: '--mk-color-danger-text', utility: 'text-danger-text' },
+    { part: 'Divider', component: 'Atoms/Divider', utility: 'my-1' },
+  ]}
+/>
+
+### Plain actions
+
+Every item in the default tone, with no divider.
+
+**When to use:** actions that change the object without removing it, such as Rename, Move to stage or Mark as done.
+
+**When not to use:** a list that ends with Delete; mark that item `danger`.
+
+<ThemePreview of={MenuStories.Plain} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Item label', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Item icon', component: 'Atoms/Icon', token: '--mk-color-fg-muted', value: 'muted' },
+  ]}
+/>
+
+### Align start
+
+`align="start"`: the panel lines up with the start edge of the trigger, so it grows toward the end (`align="end"`, the default, grows toward the start).
+
+**When to use:** a trigger at the start of a row or a header.
+
+**When not to use:** a trigger at the end of a row, where the menu would run off the screen; keep the default.
+
+<ThemePreview of={MenuStories.AlignStart} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel', component: 'Atoms/Popover', value: 'align start' }]}
+/>
+
+### Side top
+
+`side="top"`: the panel opens above the trigger instead of below it (`side="bottom"`, the default).
+
+**When to use:** a trigger near the bottom of the screen, such as the last row of a long list.
+
+**When not to use:** most triggers; with `avoidCollisions` on, the panel already flips up when there is no room below.
+
+<ThemePreview of={MenuStories.SideTop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel', component: 'Atoms/Popover', value: 'side top' }]}
+/>
+
+## Sizes
+
+Menu has one size.
+
+### Default
+
+Each item is at least `control-md` high, and the panel is at least 12 rem wide and grows with the longest label. When the list is taller than the room on screen, the panel scrolls inside.
+
+**When to use:** every menu of two to six actions.
+
+**When not to use:** a long list to choose a value from; use a SelectField.
+
+<ThemePreview of={MenuStories.Plain} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Item height', token: '--mk-size-control-md', utility: 'min-h-control-md' },
+    { part: 'Item padding', token: '--mk-space-3', utility: 'px-3 py-2' },
+    { part: 'Panel width', utility: 'min-w-48', value: '12 rem at least' },
+    { part: 'Panel padding', token: '--mk-space-1', utility: 'p-1' },
+  ]}
+/>
+
+## States
+
+The menu opens and closes, and each item reacts to the pointer and the keyboard or waits disabled.
+
+### Closed
+
+`aria-expanded="false"`: before the trigger is used, and after an item runs, Escape, Tab or a click outside.
+
+**When to use:** the menu as the page shows it.
+
+**When not to use:** to hide actions the person needs often; put them on the row.
+
+<ThemePreview of={MenuStories.Closed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Trigger', component: 'Atoms/IconButton', value: 'aria-expanded false' }]}
+/>
+
+### Open
+
+`aria-expanded="true"`: the trigger was clicked or pressed, or `open` or `defaultOpen` is true. Opened by the person, the focus moves to the first item, or to the last with the up arrow; opened from the first render, the focus stays where it is.
+
+**When to use:** shown by itself when the person opens the menu.
+
+**When not to use:** to open the menu on its own when the page loads.
+
+<ThemePreview of={MenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Panel', component: 'Atoms/Popover', token: '--mk-color-surface-elevated' },
+    { part: 'Panel shadow', component: 'Atoms/Popover', token: '--mk-shadow-float' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over an item: its fill turns `surface-sunken`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark the current choice; a menu holds no value.
+
+<ThemePreview of={MenuStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Item fill',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+    { part: 'Fill change', token: '--mk-motion-duration-micro', utility: 'transition-control' },
+  ]}
+/>
+
+### Focus
+
+The arrow keys reached an item: the `surface-sunken` fill and the focus outline.
+
+**When to use:** shown by itself when the keyboard moves in the menu.
+
+**When not to use:** to draw another ring; the outline is global.
+
+<ThemePreview of={MenuStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Item fill', token: '--mk-color-surface-sunken', utility: 'focus:bg-surface-sunken' },
+    { part: 'Focus outline', token: '--mk-color-action', value: '2 px' },
+  ]}
+/>
+
+### Destructive focus
+
+The focus is on an item with `tone="danger"`: the `danger-subtle` fill under the `danger-text` label.
+
+**When to use:** shown by itself when the pointer or the keyboard reaches a destructive item.
+
+**When not to use:** an item that does not delete or cannot be undone.
+
+<ThemePreview of={MenuStories.DangerFocus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Item fill', token: '--mk-color-danger-subtle', utility: 'focus:bg-danger-subtle' },
+  ]}
+/>
+
+### Disabled item
+
+`disabled`: the action cannot run now, such as while offline, so the label is in `fg-subtle` and the icon dimmed. It keeps the focus, ignores Enter, Space and clicks, and shows `disabledReason` in a tooltip while it has the focus or the pointer.
+
+**When to use:** an action that is out of reach for a reason the person can fix.
+
+**When not to use:** an action that never applies to the object; leave it out.
+
+<ThemePreview of={MenuStories.DisabledItem} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Label', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+## Responsive
+
+The panel floats over the page at every size and keeps its own width.
+
+### Phone
+
+Below 768 px the panel keeps its width and flips to the side with room when `avoidCollisions` is on, so it never runs off the screen.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={MenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel', component: 'Atoms/Popover', value: 'avoidCollisions' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes; the panel opens below the trigger, lined up with its end edge.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={MenuStories.AlignStart} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel offset', token: '--mk-space-1', value: '4 px from the trigger' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the panel grows with the longest label.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={MenuStories.SideTop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel', utility: 'min-w-48', value: 'width of the longest label' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Panel border', component: 'Atoms/Popover', token: '--mk-color-border' },
+    { part: 'Panel corner', component: 'Atoms/Popover', token: '--mk-radius-card' },
+    { part: 'Item corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Item text', token: '--mk-text-style-body', utility: 'text-style-body' },
+    { part: 'Gap after the icon', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-md', value: 'md' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={MenuStories} />
+
+Each item has a `value`, unique among the items, a `label` and an `onSelect`, and may have an `icon`, `tone="danger"`, and `disabled` with its required `disabledReason`. `onSelect` runs when the person chooses the item, in the same step that closes the menu; the focus then returns to the trigger.
+
+- **Open state:** leave it to the menu, or own it with `open` and `onOpenChange` together; `onOpenChange` runs with `true` when the person opens it and with `false` when an item runs, on Escape, on Tab and on a click outside. `defaultOpen` opens an uncontrolled menu on the first render.
+- **Trigger:** one focusable element that takes `aria-*` props and `onKeyDown`, such as an [IconButton](?path=/docs/atoms-iconbutton--docs) whose `aria-label` names the object. Its own `onKeyDown` runs first. A trigger with `aria-disabled` does not open the menu from the arrow keys.
+- **Collisions:** `avoidCollisions` (on by default) flips the panel to the other side when there is no room. Turn it off only in documentation previews, where the card would clip a panel that flips.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The trigger exposes `aria-haspopup="menu"` and controls the open menu, the menu is named by `label`, and the divider and the icons are hidden from assistive technology.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A destructive item says what it does in its label, such as Delete, and sits after a divider; a disabled item says why in its tooltip.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Enter, Space and the arrow keys open the menu, the arrow keys, Home, End and the first letter of a label move between the items, and Enter or Space runs one.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus moves in an order that keeps meaning. It moves into the menu on open and back to the trigger when an item runs, on Escape and on Tab.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every item is at least `control-md` (44 px) high and as wide as the panel.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The trigger exposes `aria-expanded`, each item has the `menuitem` role and its label as name, and a disabled item exposes `aria-disabled` and is described by its reason.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>
+        On the trigger, opens the menu on the first item. On an item, runs it, closes the menu and
+        returns the focus to the trigger; a disabled item ignores it.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↓</kbd> <kbd>↑</kbd>
+      </td>
+      <td>
+        On the trigger, open the menu on the first or the last item. In the menu, move to the next
+        or the previous item, wrapping around.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Home</kbd> <kbd>End</kbd>
+      </td>
+      <td>Move to the first or the last item.</td>
+    </tr>
+    <tr>
+      <td>A letter</td>
+      <td>Moves to the next item whose label starts with that letter.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd> or <kbd>Tab</kbd>
+      </td>
+      <td>Close the menu and return the focus to the trigger.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/). The items are out of the tab order: only the trigger is a Tab stop.
+
+## Content
+
+- **Label:** names the menu with its object, such as Actions for Buy running shoes; the trigger's `aria-label` can be the same text.
+- **Items:** a verb first, sentence case, no final period: Rename, Move to stage, Delete.
+- **Order:** the most used action first, destructive actions last.
+- **Disabled reason:** one short sentence on why the action cannot run and what unlocks it, such as Editing the backlog needs a connection.
+- **Language:** every text comes in through props, translated by the product; the menu adds none.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Put Delete last, as a destructive item.
+        <PracticeExample>
+          <code>{"[rename, move, { value: 'delete', tone: 'danger', … }]"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put Delete first, where a quick choice runs it.
+        <PracticeExample>
+          <code>{"[{ value: 'delete', tone: 'danger', … }, rename, move]"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the menu and its trigger after the object.
+        <PracticeExample>
+          <code>{'label="Actions for Buy running shoes"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Give every menu on the screen the same name.
+        <PracticeExample>
+          <code>{'label="Actions"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep an action that cannot run now, with its reason.
+        <PracticeExample>
+          <code>{"{ disabled: true, disabledReason: 'Editing needs a connection' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Drop the action while offline, so the menu changes with no reason.
+        <PracticeExample>
+          <code>{'items={online ? [rename, move] : [rename]}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the main action of a row on the row.
+        <PracticeExample>
+          <code>{'<Checkbox label="Done" /> + <Menu items={[rename, remove]} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the only way to finish an item in the menu.
+        <PracticeExample>
+          <code>{'<Menu items={[markDone, rename, remove]} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

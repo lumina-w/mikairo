@@ -1,0 +1,309 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as DayDotStories from './day-dot.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={DayDotStories} />
+
+# DayDot
+
+## Overview
+
+**Status:** `beta`
+
+A day dot shows one day of the week of a periodic habit, such as a habit due three times a week: a round dot with the day letter, filled once the day is done, ringed when the day is scheduled and plain when it is not. Seven of them make the period row of a HabitCard, next to the count of the week, such as 2/3 this week. It is a display, never a control: each dot is named by the full day and its state.
+
+DayDot renders no other component of the library. It is built for the HabitCard organism and the PeriodCounter molecule, which no screen shows yet; no other component of the library renders it.
+
+## When to use
+
+- **The days of the week of a periodic habit:** seven dots in a row, in the order of the person's week.
+- **The status of a habit today:** Use a [StatusControl](?path=/docs/atoms-statuscontrol--docs).
+- **Picking the days a habit is due:** Use a toggle button for each day, such as an [IconButton](?path=/docs/atoms-iconbutton--docs) or a 44 px day picker; a dot is never pressed.
+- **A day of a month calendar:** Use a [CalendarCell](?path=/docs/atoms-calendarcell--docs).
+
+## Anatomy
+
+1. **Dot:** a `span` with the `img` role, 28 px (`sm`, `day-dot`) or 36 px (`md`, `day-dot-lg`) with the `full` radius and a 1.5 px ring (`emphasis`), transparent unless the day is scheduled.
+2. **Letter:** the `letter`, 11 px (`2xs`) or 12 px (`xs`) at the `semibold` weight, centred and hidden from assistive technology, since `label` names the day in full.
+
+<ThemePreview of={DayDotStories.Playground} layout="light" />
+
+## Variants
+
+`state` picks the fill, the ring and the letter colour; the product lays the dots of a week in a row.
+
+### Done
+
+A filled dot: the day counted towards the period.
+
+**When to use:** a day the habit was logged as done.
+
+**When not to use:** a day only planned; use `scheduled`.
+
+<ThemePreview of={DayDotStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill, done', token: '--mk-color-action', utility: 'bg-action' },
+    { part: 'Letter, done', token: '--mk-color-on-action', utility: 'text-on-action' },
+  ]}
+/>
+
+### Scheduled
+
+A ringed dot: the day is planned and not done yet.
+
+**When to use:** a due day still to come, or today before the log.
+
+**When not to use:** a day the habit is not due; use `not-scheduled`.
+
+<ThemePreview of={DayDotStories.Scheduled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ring, scheduled', token: '--mk-color-fg-subtle', utility: 'border-fg-subtle' },
+    { part: 'Letter, scheduled', token: '--mk-color-fg', utility: 'text-fg' },
+  ]}
+/>
+
+### Not scheduled
+
+Only the letter: the habit is not planned that day.
+
+**When to use:** every day outside the habit's days.
+
+**When not to use:** a due day that was missed; it stays `scheduled`.
+
+<ThemePreview of={DayDotStories.NotScheduled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Letter, not scheduled', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' },
+  ]}
+/>
+
+### Week row
+
+The product lays seven dots in a named list, one `li` each, 3 px apart in a card and 6 px in a PeriodCounter. The list and its name belong to the product, not to the dot.
+
+**When to use:** every periodic habit with a weekly target.
+
+**When not to use:** a monthly target; the PeriodCounter shows a bar of segments instead.
+
+<ThemePreview of={DayDotStories.Week} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap in a card', value: '3px' },
+    { part: 'Gap in a PeriodCounter', value: '6px' },
+  ]}
+/>
+
+## Sizes
+
+`size` sets the dot and its letter.
+
+### Small
+
+The default, 28 px with an 11 px letter: the period row of a HabitCard.
+
+**When to use:** inside a card.
+
+**When not to use:** a standalone PeriodCounter; use `md`.
+
+<ThemePreview of={DayDotStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Dot', token: '--mk-size-day-dot', utility: 'size-(--mk-size-day-dot)' },
+    { part: 'Letter', token: '--mk-font-size-2xs', utility: 'text-2xs' },
+  ]}
+/>
+
+### Medium
+
+36 px with a 12 px letter: a standalone PeriodCounter, with more room.
+
+**When to use:** a PeriodCounter outside a card.
+
+**When not to use:** mixed with small dots in one row.
+
+<ThemePreview of={DayDotStories.Medium} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Dot', token: '--mk-size-day-dot-lg', utility: 'size-(--mk-size-day-dot-lg)' },
+    { part: 'Letter', token: '--mk-font-size-xs', utility: 'text-xs' },
+  ]}
+/>
+
+## States
+
+DayDot is static and never interactive, so it has no hover, focus, pressed or disabled look, and it adds no animation, so reduced motion changes nothing.
+
+### Static
+
+The one interaction state. The design shows no emphasis for today; the count next to the row and the HabitCard say where the week stands. A day that changes is shown by a new `state`.
+
+**When to use:** every dot.
+
+**When not to use:** to pick days; use a toggle button for each day.
+
+<ThemePreview of={DayDotStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Dot element', value: 'image, no focus stop' }]} />
+
+## Responsive
+
+A dot keeps its size at every width; the row of seven fits a 320 px card.
+
+### Phone
+
+Below 768 px the dot never shrinks in the row.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={DayDotStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Dot', utility: 'shrink-0', value: 'never shrinks' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={DayDotStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Dot layout', utility: 'inline-flex', value: 'width of the dot' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={DayDotStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Letter in the dot', utility: 'items-center', value: 'centred' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Dot shape', token: '--mk-radius-full', utility: 'rounded-full' },
+    { part: 'Ring width', token: '--mk-border-width-emphasis' },
+    { part: 'Letter weight', token: '--mk-font-weight-semibold' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={DayDotStories} />
+
+`letter`, `label` and `state` are required: the letter is seen, the label is read. DayDot takes no `className` or `onClick`: its look is fixed, and a dot is never a control.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. Each dot has the `img` role and its `label`, the full day and its state; the letter is `aria-hidden`, since one letter can stand for two days.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Done is a filled dot, scheduled a ring and not scheduled a bare letter: three shapes, and the label says the state in words.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The letter of each state on its fill or on the card, in both themes.
+
+DayDot takes no keyboard input: it is not focusable, and a screen reader reads each dot by its label in the list.
+
+## Content
+
+- **Letter:** one letter, the initial of the day in the product's language: M, T, W.
+- **Label:** the full day and the state, in a few words: Monday, done.
+- **Language:** both come in through props, translated by the product, which also starts the row on the person's first day of the week.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name the day in full with its state.
+        <PracticeExample>
+          <code>{'<DayDot letter="T" label="Tuesday, done" state="done" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name the dot by its letter alone.
+        <PracticeExample>
+          <code>{'<DayDot letter="T" label="T" state="done" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put the seven dots in a named list.
+        <PracticeExample>
+          <code>{'<ul aria-label="This week"><li><DayDot … /></li>…</ul>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the row as loose dots.
+        <PracticeExample>
+          <code>{'<div><DayDot … /><DayDot … /></div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the small size in a card.
+        <PracticeExample>
+          <code>{'<DayDot size="sm" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Mix sizes in one row.
+        <PracticeExample>
+          <code>{'<DayDot size="sm" … /><DayDot size="md" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a toggle button to pick the due days.
+        <PracticeExample>
+          <code>{'<button aria-pressed="true">M</button>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Make a dot a button.
+        <PracticeExample>
+          <code>{'<button><DayDot … /></button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

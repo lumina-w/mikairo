@@ -15,11 +15,15 @@ export function nextMilestone(streakDays: number): number | null {
   return MILESTONES.find((threshold) => threshold > streakDays) ?? null;
 }
 
-export function useHabitStats(id: string, period: 'week' | 'month' | 'quarter') {
+export function useHabitStats(id: string, period: 'week' | 'month' | 'quarter', anchor?: string) {
   return useQuery({
-    queryKey: queryKeys.habits.stats(id, { period }),
+    queryKey: queryKeys.habits.stats(id, { period, anchor }),
     queryFn: () =>
-      unwrap(api.GET('/habits/{id}/stats', { params: { path: { id }, query: { period } } })),
+      unwrap(
+        api.GET('/habits/{id}/stats', {
+          params: { path: { id }, query: { period, ...(anchor ? { anchor } : {}) } },
+        }),
+      ),
   });
 }
 

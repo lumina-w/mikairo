@@ -1,0 +1,409 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Mail, Trash2 } from 'lucide-react';
+import { Icon } from '@/components/atoms/icon';
+import * as IconStories from './icon.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={IconStories} />
+
+# Icon
+
+## Overview
+
+**Status:** `beta`
+
+Icon draws a Lucide glyph at a size of the [Iconography](?path=/docs/foundations-iconography--docs) foundation, with the library's 1.75 stroke; the `strong` weight (3) is only for the check mark of the [Checkbox](?path=/docs/atoms-checkbox--docs), which must read at 16 px inside a filled box. The library owns the `lucide-react` dependency, so a product imports Icon and never Lucide's components directly. Its tones are the colour roles of [Text](?path=/docs/atoms-text--docs), so an icon and the words next to it share one palette.
+
+These components draw their glyphs through Icon: [Button](?path=/docs/atoms-button--docs) and [IconButton](?path=/docs/atoms-iconbutton--docs) for their icon, [Spinner](?path=/docs/atoms-spinner--docs) for its ring, [Label](?path=/docs/atoms-label--docs) for the required asterisk, [Link](?path=/docs/atoms-link--docs) for the external mark, [StatusPill](?path=/docs/atoms-statuspill--docs) for its status glyph, and [Banner](?path=/docs/molecules-banner--docs), [FieldMessage](?path=/docs/molecules-fieldmessage--docs), [PasswordRequirements](?path=/docs/molecules-passwordrequirements--docs), [Toast](?path=/docs/molecules-toast--docs) and [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs) for their status glyphs.
+
+## When to use
+
+- **A glyph next to text:** in a button, a field, a list row or a message.
+- **A glyph that is the only content of a control:** Use [IconButton](?path=/docs/atoms-iconbutton--docs) instead, which carries the accessible name.
+- **A picture that explains a whole screen:** Use [Illustration](?path=/docs/atoms-illustration--docs) instead.
+
+## Anatomy
+
+1. **Box:** an `svg` square of the size token, which never shrinks in a flex row and is never focusable (`focusable="false"`).
+2. **Glyph:** the Lucide paths, with a 1.75 stroke, in the current text colour or the colour of the [Text](?path=/docs/atoms-text--docs) tone.
+
+<ThemePreview of={IconStories.Playground} layout="light" />
+
+## Variants
+
+Icon has no variant prop: the glyph comes from `icon`. `tone` fixes the colour to one of the seven text roles of [Text](?path=/docs/atoms-text--docs); without it the icon follows the text around it.
+
+### Inherited colour
+
+Without `tone`, the icon takes the text colour around it (`currentColor`).
+
+**When to use:** inside a button, a link or a message, which already set the colour.
+
+**When not to use:** an icon that must keep its own colour; give it a tone.
+
+<ThemePreview of={IconStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Glyph colour', value: 'currentColor' }]} />
+
+### Default
+
+`tone="default"`. The main text colour, when the icon must not follow its parent.
+
+**When to use:** an icon that must keep the main colour inside a coloured control.
+
+**When not to use:** inside a button or a link; let it follow the control.
+
+<ThemePreview of={IconStories.Default} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Glyph, default', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Muted
+
+`tone="muted"`. A secondary icon next to muted text.
+
+**When to use:** a field or a list row next to muted text.
+
+**When not to use:** an icon that is the only sign of a state.
+
+<ThemePreview of={IconStories.Muted} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Glyph, muted', token: '--mk-color-fg-muted', utility: 'text-fg-muted' }]}
+/>
+
+### Subtle
+
+`tone="subtle"`. The quietest icon: a hint or a placeholder.
+
+**When to use:** a hint or a placeholder.
+
+**When not to use:** an icon the person must notice.
+
+<ThemePreview of={IconStories.Subtle} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Glyph, subtle', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' }]}
+/>
+
+### Danger
+
+`tone="danger"`. An error, always next to words.
+
+**When to use:** an error message or a destructive action, with its words.
+
+**When not to use:** alone, with no words; colour never says it alone.
+
+<ThemePreview of={IconStories.Danger} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Glyph, danger', token: '--mk-color-danger-text', utility: 'text-danger-text' }]}
+/>
+
+### Success
+
+`tone="success"`. A confirmation.
+
+**When to use:** a confirmation with its words.
+
+**When not to use:** a decoration with no state behind it.
+
+<ThemePreview of={IconStories.Success} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Glyph, success', token: '--mk-color-success-text', utility: 'text-success-text' },
+  ]}
+/>
+
+### Warning
+
+`tone="warning"`. A warning.
+
+**When to use:** a warning with its words.
+
+**When not to use:** an error; use danger.
+
+<ThemePreview of={IconStories.Warning} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Glyph, warning', token: '--mk-color-warning-text', utility: 'text-warning-text' },
+  ]}
+/>
+
+### Info
+
+`tone="info"`. A neutral notice.
+
+**When to use:** a neutral notice with its words.
+
+**When not to use:** a link or an action; let it follow the control.
+
+<ThemePreview of={IconStories.Info} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Glyph, info', token: '--mk-color-info-text', utility: 'text-info-text' }]}
+/>
+
+## Sizes
+
+`size` takes one of the five icon size tokens; the box is square.
+
+### Extra small
+
+`size="xs"`. Inside a caption or a status pill.
+
+**When to use:** a caption or a status pill.
+
+**When not to use:** a button; use sm.
+
+<ThemePreview of={IconStories.ExtraSmall} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Box, xs', token: '--mk-size-icon-xs', utility: 'size-(--mk-size-icon-xs)' }]}
+/>
+
+### Small
+
+`size="sm"`. Inside a button or a field.
+
+**When to use:** a button, a chip or a field.
+
+**When not to use:** a list row; use md.
+
+<ThemePreview of={IconStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Box, sm', token: '--mk-size-icon-sm', utility: 'size-(--mk-size-icon-sm)' }]}
+/>
+
+### Medium
+
+`size="md"`. The default, next to body text and in a list row.
+
+**When to use:** body text, a list row and an IconButton.
+
+**When not to use:** a caption; use xs.
+
+<ThemePreview of={IconStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Box, md', token: '--mk-size-icon-md', utility: 'size-(--mk-size-icon-md)' }]}
+/>
+
+### Large
+
+`size="lg"`. A navigation bar icon; no component of the library uses it yet (IconButton draws `md`).
+
+**When to use:** a navigation bar.
+
+**When not to use:** inside a button; it outgrows the text.
+
+<ThemePreview of={IconStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Box, lg', token: '--mk-size-icon-lg', utility: 'size-(--mk-size-icon-lg)' }]}
+/>
+
+### Extra large
+
+`size="xl"`. In an empty state or a confirmation.
+
+**When to use:** an empty state or a confirmation.
+
+**When not to use:** a whole-screen picture; use an Illustration.
+
+<ThemePreview of={IconStories.ExtraLarge} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Box, xl', token: '--mk-size-icon-xl', utility: 'size-(--mk-size-icon-xl)' }]}
+/>
+
+## States
+
+Icon is never interactive, so it has no hover, focus, pressed or disabled look; the control around it has them.
+
+### Decorative
+
+The default: `aria-hidden`, since the text next to the icon already says what it means.
+
+**When to use:** every icon next to words.
+
+**When not to use:** an icon that carries meaning no text gives; name it.
+
+<ThemePreview of={IconStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Glyph, decorative', value: 'hidden' }]} />
+
+### Labelled
+
+With `label`, the glyph becomes `role="img"` named by it.
+
+**When to use:** an icon that carries meaning no text around it gives.
+
+**When not to use:** an icon that repeats its text.
+
+<ThemePreview of={IconStories.Labelled} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Glyph, labelled', value: 'image, named' }]} />
+
+## Responsive
+
+An icon keeps its size at every width; the text around it reflows.
+
+### Phone
+
+Below 768 px the icon never shrinks in a flex row.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={IconStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Box', utility: 'shrink-0', value: 'never shrinks' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={IconStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Box at tablet', value: 'size token, fixed' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={IconStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Box at desktop', value: 'size token, fixed' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Stroke width', value: '1.75, or 3 with weight="strong"' },
+    { part: 'Focus stop', value: 'none' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={IconStories} />
+
+`icon` takes the component of a Lucide glyph, such as `Mail`, not an element: Icon renders it with the library's stroke, size and accessibility attributes. Icon renders the bare `svg` and takes no other attribute; wrap it to add a click or a tooltip, or use [IconButton](?path=/docs/atoms-iconbutton--docs).
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative, or is hidden when decorative. An icon is `aria-hidden` unless `label` names it.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A graphic needed to understand content has 3:1. Every tone is a text role, which also meets 4.5:1.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). A control's name contains its visible text. An icon inside a labelled control stays decorative, so it adds nothing to the name.
+
+Icon has no keyboard interaction.
+
+## Content
+
+- **Label:** a noun for what the icon shows (Email, Warning), passed by the product in its language.
+- **Meaning:** one glyph per meaning across the product, as the Iconography catalog lists it.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Import the icon through the library.
+        <PracticeExample>
+          <code>{'<Icon icon={Mail} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Render a Lucide component directly in a product.
+        <PracticeExample>
+          <code>{'<Mail size={18} strokeWidth={2} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Leave an icon decorative when text says the same.
+        <PracticeExample>
+          <span className="inline-flex items-center gap-inline">
+            <Icon icon={Mail} size="sm" /> Email
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Label an icon that repeats its text.
+        <PracticeExample>
+          <code>{'<Icon icon={Mail} label="Email" /> Email'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let the icon follow the colour of its control.
+        <PracticeExample>
+          <span className="inline-flex items-center gap-inline text-danger-text">
+            <Icon icon={Trash2} size="sm" /> Delete
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Give an icon a colour that differs from its label.
+        <PracticeExample>
+          <span className="inline-flex items-center gap-inline text-danger-text">
+            <Icon icon={Trash2} size="sm" tone="info" /> Delete
+          </span>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the size tokens.
+        <PracticeExample>
+          <Icon icon={Mail} size="lg" />
+        </PracticeExample>
+      </td>
+      <td>
+        Set a size by hand.
+        <PracticeExample>
+          <code>{'<Icon icon={Mail} className="size-[22px]" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

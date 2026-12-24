@@ -1,0 +1,413 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as ReadingRowStories from './reading-row.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={ReadingRowStories} />
+
+# ReadingRow
+
+## Overview
+
+**Status:** `beta`
+
+A reading row shows one value the person recorded on an outcome metric, in the metric's history on the goal detail: the day, the value and an optional note. The starting value, written when the metric was created, carries a "Starting value" pill and can never be deleted; any other reading may carry a delete button.
+
+ReadingRow renders three other components of the library: a [Text](?path=/docs/atoms-text--docs) day, note and value, a neutral [StatusPill](?path=/docs/atoms-statuspill--docs) on the starting value and a danger [IconButton](?path=/docs/atoms-iconbutton--docs) that deletes the reading.
+
+## When to use
+
+- **The history of an outcome metric:** one row per reading, newest day first, in a list under the metric.
+- **The metric itself, with its bar and its target:** Use a [MetricRow](?path=/docs/molecules-metricrow--docs).
+- **A session of a habit or of focus:** Use the row of that history, which has its own fields.
+- **Recording a new value:** Use the [ReadingSheet](?path=/docs/organisms-readingsheet--docs).
+
+## Anatomy
+
+1. **Day:** a [Text](?path=/docs/atoms-text--docs) in the `label` style inside a `time` element whose `datetime` is `date`, formatted with `Intl.DateTimeFormat` in `locale` as a calendar day, so no time zone moves it.
+2. **Starting value:** a neutral [StatusPill](?path=/docs/atoms-statuspill--docs) with a flag icon next to the day, with `startLabel` as its words, on the starting value only.
+3. **Note:** an optional second line in the `caption` style in `fg-muted`; a long note wraps.
+4. **Value:** the value in the `body-sm` style with tabular figures, formatted with `Intl.NumberFormat` and followed by `unit`; it never wraps.
+5. **Delete:** an optional danger [IconButton](?path=/docs/atoms-iconbutton--docs) with a trash icon at the end, named by `deleteLabel` with the formatted day; never on the starting value.
+
+<ThemePreview of={ReadingRowStories.Playground} layout="light" />
+
+## Variants
+
+A reading the person recorded, or the starting value of the metric.
+
+### Reading
+
+A value the person recorded, with the delete button when the product passes `onDelete`, or without it, such as on a closed goal.
+
+**When to use:** every reading other than the starting value.
+
+**When not to use:** the starting value; mark it with `isStart`.
+
+<ThemePreview of={ReadingRowStories.WithNote} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Delete',
+      component: 'Atoms/IconButton',
+      token: '--mk-color-danger-text',
+      value: 'danger, Trash2',
+    },
+    {
+      part: 'Note',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      value: 'caption, muted',
+    },
+  ]}
+/>
+
+### Starting value
+
+`isStart` with `startLabel`: the pill marks the value the metric started from, and the row has no delete button, since the API refuses to delete it (`reading_is_start`).
+
+**When to use:** the reading with `is_start`, the oldest of the history.
+
+**When not to use:** any other reading.
+
+<ThemePreview of={ReadingRowStories.StartWithNote} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-surface-sunken',
+      value: 'neutral, Flag',
+    },
+    { part: 'Pill height', component: 'Atoms/StatusPill', token: '--mk-size-status-pill' },
+    { part: 'Pill text', component: 'Atoms/StatusPill', token: '--mk-font-size-xs' },
+    { part: 'Gap, day and pill', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+## Sizes
+
+ReadingRow has one size; its height follows the note.
+
+### Default
+
+The full width of its container and at least 44 px high, with 10 px above and below and 12 px between the day, the value and the button. A note adds a second line under the day, and the row grows with it. The delete button takes 44 px and lines up with the end of the container.
+
+**When to use:** every reading of a metric history.
+
+**When not to use:** a summary of the latest value; use the metric's own row.
+
+<ThemePreview of={ReadingRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Height', token: '--mk-size-tap', utility: 'min-h-tap' },
+    { part: 'Padding', token: '--mk-space-2-5', utility: 'py-2.5' },
+    { part: 'Gap', token: '--mk-gap-stack', utility: 'gap-stack' },
+  ]}
+/>
+
+## States
+
+The row itself is not interactive: only its delete button has hover, focus, disabled and loading looks.
+
+### Rest
+
+The row is in the history and nothing has focus or a pointer.
+
+**When to use:** every reading at rest.
+
+**When not to use:** a reading the product is deleting; use deleting.
+
+<ThemePreview of={ReadingRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Day, value', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Read only
+
+No `onDelete`: the row has no delete button, such as on a closed goal.
+
+**When to use:** a history the person can no longer change.
+
+**When not to use:** offline; disable the button with its reason instead.
+
+<ThemePreview of={ReadingRowStories.ReadOnly} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Delete', component: 'Atoms/IconButton', value: 'left out' }]}
+/>
+
+### Delete hover
+
+A pointer is over the delete button: it fills with `danger-subtle` and the icon stays `danger-text`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** a read-only row; it has no button.
+
+<ThemePreview of={ReadingRowStories.DeleteHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill', component: 'Atoms/IconButton', token: '--mk-color-danger-subtle' },
+    { part: 'Icon', component: 'Atoms/IconButton', token: '--mk-color-danger-text' },
+  ]}
+/>
+
+### Delete focus
+
+The delete button has keyboard focus: the shared focus outline appears around it.
+
+**When to use:** shown by itself when the keyboard reaches the button.
+
+**When not to use:** a pointer press; the outline shows for the keyboard only.
+
+<ThemePreview of={ReadingRowStories.DeleteFocus} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Outline', token: '--mk-color-focus-ring' }]} />
+
+### Delete disabled
+
+`deleteDisabled`, such as offline: the button dims, stays focusable and shows `deleteDisabledReason` in a tooltip on hover and on focus.
+
+**When to use:** a delete the person cannot do now.
+
+**When not to use:** the starting value; it has no button.
+
+<ThemePreview of={ReadingRowStories.DeleteDisabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Delete',
+      component: 'Atoms/IconButton',
+      token: '--mk-opacity-disabled',
+      value: 'aria-disabled',
+    },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'deleteDisabledReason' },
+  ]}
+/>
+
+### Deleting
+
+`deleting`: a spinner takes the place of the icon, the button is busy and ignores presses, and `deletingReason` says what is running.
+
+**When to use:** from the delete until the API answers.
+
+**When not to use:** before the person deletes.
+
+<ThemePreview of={ReadingRowStories.Deleting} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Spinner', component: 'Atoms/Spinner', value: 'in place of the icon' },
+    { part: 'Delete', component: 'Atoms/IconButton', value: 'aria-busy' },
+  ]}
+/>
+
+### In a list
+
+`as="li"` with `divider` inside a `ul`: a `border` line separates each row from the one above.
+
+**When to use:** every metric history.
+
+**When not to use:** a single reading outside a list; keep the default `div`.
+
+<ThemePreview of={ReadingRowStories.History} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Divider', token: '--mk-color-border', utility: 'not-first:border-t' }]}
+/>
+
+## Responsive
+
+The row fills its container at every size; the note wraps and the value never does.
+
+### Phone
+
+Below 768 px a long note wraps under the day; the value and the button keep their place at the end.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={ReadingRowStories.WithNote} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Note', utility: 'break-words', value: 'wraps' },
+    { part: 'Value', utility: 'whitespace-nowrap', value: 'one line' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px most notes fit one line.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ReadingRowStories.History} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex w-full', value: 'width of the history' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the row keeps the width of the history.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ReadingRowStories.Percentage} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Value', value: 'Intl.NumberFormat' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day', component: 'Atoms/Text', token: '--mk-text-style-label', value: 'label' },
+    { part: 'Value', token: '--mk-text-style-body-sm', utility: 'tabular-nums' },
+    { part: 'Note', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    {
+      part: 'Delete button',
+      component: 'Atoms/IconButton',
+      token: '--mk-size-tap',
+      utility: 'size-tap',
+    },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={ReadingRowStories} />
+
+`date`, `locale` and `value` are required. `isStart` needs `startLabel` and takes no delete button. `onDelete` and `deleteLabel` go together; `deleteDisabled` needs `deleteDisabledReason`, and `deleting` needs `deletingReason`. `dateFormat` and `numberFormat` change how the day and the value are written.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The day is a `time` element with the machine-readable date, and in a history the rows are items of a list.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The starting value is marked by the words of its pill.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Tab reaches the delete button, also while it is disabled, so its reason can be read, and Enter or Space runs it.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The delete button is 44 by 44 px.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The delete button is named with the day it deletes, such as "Delete the value of Dec 14, 2026", and is `aria-busy` while deleting.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves the focus to the delete button; the rest of the row is not focusable.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Runs the delete button, unless it is disabled or deleting.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Day:** the short date by default (Dec 14, 2026); pass `dateFormat` for another form, such as the weekday.
+- **Value:** the number with the metric's unit (76 kg); leave `unit` out when `numberFormat` writes it, as percentages do.
+- **Note:** what the person wrote, as they wrote it.
+- **Starting value:** two words (Starting value).
+- **Delete name:** a verb and the day (Delete the value of Dec 14, 2026), so each button in the list has its own name.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Mark the starting value and leave its delete button out.
+        <PracticeExample>
+          <code>{'<ReadingRow isStart startLabel={t("startingValue")} value={80} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Offer to delete the starting value.
+        <PracticeExample>
+          <code>{'<ReadingRow value={80} onDelete={remove} deleteLabel={label} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name each delete button with its day.
+        <PracticeExample>
+          <code>{'deleteLabel={(day) => t("deleteValueOf", { day })}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Give every delete button of the list the same name.
+        <PracticeExample>
+          <code>{'deleteLabel={() => "Delete"}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the API's day as <code>YYYY-MM-DD</code>.
+        <PracticeExample>
+          <code>{'<ReadingRow date={reading.local_date} locale={locale} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Turn the day into a <code>Date</code> at midnight.
+        <PracticeExample>
+          <code>{'<ReadingRow date={new Date(reading.local_date).toString()} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        List the readings as items of a list, newest first.
+        <PracticeExample>
+          <code>{'<ul>{readings.map((r) => <ReadingRow as="li" divider />)}</ul>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Stack the rows in a plain container.
+        <PracticeExample>
+          <code>{'<div>{readings.map((r) => <ReadingRow />)}</div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -1,0 +1,327 @@
+import * as CalendarDayDetailStories from './calendar-day-detail.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={CalendarDayDetailStories} />
+
+# CalendarDayDetail
+
+## Overview
+
+**Status:** `beta`
+
+A calendar day detail shows everything that happened on one day, the `/calendar/:date` screen: the date and an optional summary, then the day's habits with their status and value, its logs and focus sessions with their time, title and source, and its calendar blocks. Its headings and texts are [Text](?path=/docs/atoms-text--docs). It lays the sections out and leaves every item to the product, which renders it through `renderItem` with the rows and cards of the library, such as a [ListRow](?path=/docs/molecules-listrow--docs). It holds no overlay: on a phone the product puts it in a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) or a [Dialog](?path=/docs/organisms-dialog--docs), on a wide screen in the side panel of the calendar.
+
+## When to use
+
+- **When the person opens a day of the month calendar:** in a sheet on a phone, in the side panel on a wide screen.
+- **To show the history of one habit:** Use the history of the habit detail instead.
+- **To show today, with actions to log:** Use the Today screen instead; the day detail only reads.
+
+## Anatomy
+
+1. **Date:** an `h2` in the `heading-3` style with a `time` element, written by `formatCalendarDayDate` in `locale` with a capital first letter; left out with `showHeading={false}`.
+2. **Summary (optional):** one line in the `body-sm` style in `fg-muted`, such as how many habits met their minimum.
+3. **Section heading:** an `h3` in the `label` style in `fg-muted`, which names the section's list.
+4. **Items:** a list of what `renderItem` returns, 8 px (`gap-inline`) apart.
+5. **Empty text:** the section's `emptyLabel` in the `body-sm` style in `fg-muted`, in place of the list.
+6. **Sections:** habits, then logs and sessions, then calendar blocks, 24 px (`gap-section`) apart; the blocks section shows only with `blocks`.
+
+<ThemePreview of={CalendarDayDetailStories.Playground} layout="light" />
+
+## Variants
+
+With its own date heading for the side panel, or without it inside a sheet that already names the day.
+
+### Panel
+
+The date heading and the summary on top, for the side panel of the calendar.
+
+**When to use:** on a wide screen, next to the month grid.
+
+**When not to use:** inside a Dialog or a BottomSheet, whose title already says the date.
+
+<ThemePreview of={CalendarDayDetailStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Date', component: 'Atoms/Text', value: 'heading3, h2' }]}
+/>
+
+### Inside a sheet
+
+`showHeading={false}`: the title of the [BottomSheet](?path=/docs/organisms-bottomsheet--docs) says the date, from `formatCalendarDayDate`, and the detail starts with the summary.
+
+**When to use:** on a phone, where the day opens in a sheet; or in a Dialog.
+
+**When not to use:** in the side panel, which has no title of its own.
+
+<ThemePreview of={CalendarDayDetailStories.InSheet} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Shell',
+      component: 'Organisms/BottomSheet',
+      value: 'title from formatCalendarDayDate',
+    },
+    { part: 'Summary', component: 'Atoms/Text', value: 'bodySm, muted' },
+  ]}
+/>
+
+## Sizes
+
+CalendarDayDetail has one size: it fills the width of its container and grows with its items; the sheet or the panel that holds it scrolls.
+
+### Default
+
+The items take the full width and long titles wrap inside them; the previews show it at most 320 px wide, a phone's width.
+
+**When to use:** every day detail, in a panel or a sheet.
+
+**When not to use:** a cell of the month grid; it only shows dots.
+
+<ThemePreview of={CalendarDayDetailStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between items', token: '--mk-gap-inline', utility: 'gap-inline' },
+    { part: 'Gap between sections', token: '--mk-gap-section', utility: 'gap-section' },
+    { part: 'Date to summary', utility: 'gap-0.5', value: '2 px' },
+  ]}
+/>
+
+## States
+
+The detail is static: its rows carry their own states.
+
+### Default
+
+Every section has items, and the calendar is connected (`blocks`).
+
+**When to use:** a day with habits, logs and calendar blocks.
+
+**When not to use:** a day without a connected calendar; leave `blocks` out.
+
+<ThemePreview of={CalendarDayDetailStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Section heading',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      value: 'label, h3',
+    },
+  ]}
+/>
+
+### Without calendar
+
+With no `blocks`, the calendar blocks section does not show.
+
+**When to use:** the person has no calendar connected.
+
+**When not to use:** a connected calendar with no blocks on the day; pass `blocks` with no items.
+
+<ThemePreview of={CalendarDayDetailStories.WithoutCalendar} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Sections', token: '--mk-gap-section', value: 'two sections' }]}
+/>
+
+### Empty day
+
+A section with no `items` keeps its heading and shows its `emptyLabel` in place of the list.
+
+**When to use:** shown by itself for a day with nothing in a section.
+
+**When not to use:** to hide a section; its heading stays.
+
+<ThemePreview of={CalendarDayDetailStories.EmptyDay} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Empty text',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      value: 'bodySm, muted',
+    },
+  ]}
+/>
+
+## Responsive
+
+The detail fills whatever holds it; the product picks the holder by the screen width.
+
+### Phone
+
+Below 768 px the day opens in a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) whose title is the date, so the heading is off.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={CalendarDayDetailStories.InSheet} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Heading', value: 'showHeading false' }]} />
+
+### Tablet
+
+From 768 px the sheet turns into a modal; the detail still fills its width.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={CalendarDayDetailStories.WithoutCalendar} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Detail', utility: 'flex min-w-0 flex-col', value: 'the width of the modal' }]}
+/>
+
+### Desktop
+
+From 1024 px the detail sits in the side panel of the calendar, with its own date heading.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={CalendarDayDetailStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Heading', component: 'Atoms/Text', value: 'heading3, h2' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Summary, headings and empty text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+    { part: 'Items', component: 'Molecules/ListRow', value: 'from renderItem' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={CalendarDayDetailStories} />
+
+Each section is an object with `title`, `emptyLabel`, `items`, `getKey` and `renderItem`; its items can be of any type, and `renderItem` returns the row or the card for one of them. `formatCalendarDayDate(date, locale)` writes the same date as the heading, for the title of the sheet or the dialog.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The date is an `h2` holding a `time` element with the ISO date, each section an `h3`, and each section's items a list named by its heading.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the date, the summary, then the habits, the logs and the blocks, in source order.
+- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings describe their content. Inside a sheet the date heading gives way to the sheet's title, so the outline never repeats it.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        The detail adds no tab stop of its own; Tab reaches the controls of the items the product
+        renders, in reading order.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Date:** written by the component from `date` and `locale`; never pass a written date.
+- **Summary:** one line about the whole day, numbers formatted by the product with its locale (5 of 7 met the minimum · 71 %).
+- **Section titles:** one or a few words (Habits, Logs and sessions, Calendar blocks).
+- **Empty texts:** say what the day lacks, in one short sentence (No logs or sessions on this day.).
+- **Items:** each with its value or time, such as 20 of 45 min or 8:00 to 12:00, formatted by the product.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the date as an ISO day and the locale.
+        <PracticeExample>
+          <code>{'date="2026-10-27" locale="es"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass a written date.
+        <PracticeExample>
+          <code>{'date="27/10/2026"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Leave the date to the sheet's title inside a sheet.
+        <PracticeExample>
+          <code>{'title={formatCalendarDayDate(date, locale)} … showHeading={false}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show the date twice.
+        <PracticeExample>
+          <code>{'title="Tuesday 27 October" … showHeading'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Render the items with library rows.
+        <PracticeExample>
+          <code>{'renderItem: (log) => <ListRow title={log.title} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Draw the rows by hand.
+        <PracticeExample>
+          <code>{'renderItem: (log) => <div style={…}>…</div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say why a section is empty.
+        <PracticeExample>
+          <code>{'emptyLabel: "No logs or sessions on this day."'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave an empty heading with nothing under it.
+        <PracticeExample>
+          <code>{'emptyLabel: ""'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

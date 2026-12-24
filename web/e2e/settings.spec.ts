@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from '@e2e/fixtures';
+import { expect, expectAccessible, test, toastWith } from '@e2e/fixtures';
 
 test.describe('settings', () => {
   test('changes preferences and opens every section', async ({ page }) => {
@@ -6,15 +6,7 @@ test.describe('settings', () => {
     await page.goto('/settings');
     await expect(page.getByRole('heading', { level: 1, name: 'Ajustes' })).toBeVisible();
     await expectAccessible(page);
-    for (const path of [
-      'calendar',
-      'notifications',
-      'focus',
-      'import',
-      'privacy',
-      'sessions',
-      'sync',
-    ]) {
+    for (const path of ['calendar', 'notifications', 'focus', 'privacy', 'sessions', 'sync']) {
       await page.goto(`/settings/${path}`);
       await expect(page.locator('main')).toBeVisible();
       await expectAccessible(page);
@@ -26,8 +18,8 @@ test.describe('settings', () => {
 
   test('saves the device alerts on the account', async ({ page }) => {
     await page.goto('/settings/notifications');
-    await expect(page.getByText('Lunes, 9:00')).toBeVisible();
-    const report = page.getByRole('switch', { name: 'Reporte semanal' });
+    await expect(page.getByText('Primer día de cada semana, mes y trimestre, 9:00')).toBeVisible();
+    const report = page.getByRole('switch', { name: 'Reportes', exact: true });
     await expect(report).toHaveAttribute('aria-checked', 'true');
     await report.click();
     // The server copy of PATCH /me (the mock echoes it) keeps the switch off.
@@ -48,12 +40,10 @@ test.describe('settings', () => {
     await consent.click();
     const dialog = page.getByRole('alertdialog');
     await expect(dialog).toContainText('¿Retirar la autorización de datos sensibles?');
-    await expect(dialog).toContainText('Tus hábitos y registros no se borran.');
+    await expect(dialog).toContainText('No borramos nada');
     await dialog.getByRole('button', { name: 'Retirar' }).click();
     await expect(consent).toHaveAttribute('aria-checked', 'false');
-    await expect(
-      page.getByRole('status').filter({ hasText: 'Retiraste la autorización de datos sensibles.' }),
-    ).toBeAttached();
+    await expect(toastWith(page, 'Retiraste la autorización de datos sensibles.')).toBeAttached();
     await consent.click();
     await expect(consent).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByRole('alertdialog')).toBeHidden();

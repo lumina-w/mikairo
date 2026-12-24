@@ -21,6 +21,7 @@ interface Props {
 
 const { locale, meta, site, page, jsonLd = [], noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const shareCard = new URL(`/social-card-${locale}.png`, SITE_URL).href;
 const langAlternates = page ? alternates(page) : [];
 const organization = {
   '@context': 'https://schema.org',
@@ -58,9 +59,8 @@ const csp = `default-src 'self'; script-src 'self' https://www.googletagmanager.
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#F7F8FA" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/brands/favicon.ico" sizes="16x16 32x32 48x48" type="image/vnd.microsoft.icon" />
+    <link rel="apple-touch-icon" href="/brands/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link
@@ -76,9 +76,16 @@ const csp = `default-src 'self'; script-src 'self' https://www.googletagmanager.
     <meta property="og:description" content={meta.description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={locale === 'es' ? 'es_CO' : 'en_US'} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={shareCard} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={site.shareCardAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={meta.title} />
     <meta name="twitter:description" content={meta.description} />
+    <meta name="twitter:image" content={shareCard} />
+    <meta name="twitter:image:alt" content={site.shareCardAlt} />
     <script type="application/ld+json" set:html={JSON.stringify(structured)} />
   </head>
   <body>

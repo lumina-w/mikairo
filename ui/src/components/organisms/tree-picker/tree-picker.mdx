@@ -1,0 +1,471 @@
+import * as TreePickerStories from './tree-picker.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={TreePickerStories} />
+
+# TreePicker
+
+## Overview
+
+**Status:** `beta`
+
+A tree picker places a habit in the life area tree, in step 1 of the create a habit form. It is a fieldset named by its legend, shown in a [Text](?path=/docs/atoms-text--docs) or kept for screen readers in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text, that shows one level at a time. The areas and the categories are [ListRow](?path=/docs/molecules-listrow--docs) buttons with a chevron; the subcategories of the open category are a radio group of rows, each a [Radio](?path=/docs/atoms-radio--docs) named by a [Label](?path=/docs/atoms-label--docs) and a [StatusPill](?path=/docs/atoms-statuspill--docs) with its polarity, factory ones first, then the person's own. A secondary [Button](?path=/docs/atoms-button--docs) "Other" after them asks the product to create a subcategory. Each inner level names itself in a heading with an [IconButton](?path=/docs/atoms-iconbutton--docs) that goes back. While `GET /life-areas/tree` loads it draws four [Skeleton](?path=/docs/atoms-skeleton--docs) rows in a [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs), which says `labels.loading`, or the legend, once. A hint and an error show under it in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs). With `searchLabel`, a [SearchField](?path=/docs/molecules-searchfield--docs) under the legend finds subcategories in the whole tree by name and by keyword, ignoring case and accents.
+
+## When to use
+
+- **The subcategory of a habit:** in the create a habit form, and in the onboarding step that reuses it with the areas the person chose.
+- **Moving a habit to another subcategory:** in the edit habit form, opened at the current one.
+- **A label of a habit:** Use the [LabelPicker](?path=/docs/molecules-labelpicker--docs); labels cross the tree.
+- **A choice between a few written answers:** Use a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs).
+
+## Anatomy
+
+1. **Legend:** `legend` in the `label` text style; with `legendHidden` it stays only as the name of the group.
+2. **Back button:** a ghost IconButton with a chevron, named by `backToAreas` or `backToCategories`, at the start of the heading row of an inner level.
+3. **Heading:** the open area or category in the `heading3` text style, at level `headingLevel`; a category also shows its area above it in the `caption` style.
+4. **List:** the areas or the categories as ListRow buttons in a `surface` box with a 1 px `border` line and the `card` radius. A row that holds the chosen subcategory shows its name as the row value.
+5. **Subcategories:** a radio group in the same box, each row a radio, its name and a StatusPill: `build` in the success tone with a rising trend icon, `quit` in the warning tone with a falling one.
+6. **Other:** a small secondary Button with a plus icon, under the subcategories.
+7. **Hint and error (optional):** FieldMessages in the helper and the error tones, under the picker.
+8. **Search (optional):** a SearchField under the legend, with the count of matches under it. While it holds text, the matches replace the level: a radio group named by the legend, each row with its area and category in the `caption` style above its name.
+
+<ThemePreview of={TreePickerStories.Playground} layout="light" />
+
+## Variants
+
+One per level of the tree, and the search across all of them.
+
+### Areas
+
+The first level: every area of `areas` with its description.
+
+**When to use:** when nothing is chosen yet, and after going back from the categories.
+
+**When not to use:** to filter the areas; the product passes only the areas it offers.
+
+<ThemePreview of={TreePickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', component: 'Molecules/ListRow', value: 'button, description' }]}
+/>
+
+### Categories
+
+The categories of the open area, under its heading and back button.
+
+**When to use:** after the person opens an area, or with `defaultPath` set to an area.
+
+**When not to use:** to skip the areas when the product offers one; pass `defaultPath` and keep the back button.
+
+<ThemePreview of={TreePickerStories.Categories} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Back', component: 'Atoms/IconButton', value: 'ghost, ChevronLeft' },
+    { part: 'Heading', component: 'Atoms/Text', value: 'heading3' },
+  ]}
+/>
+
+### Subcategories
+
+The subcategories of the open category as radios, then Other. It opens here when `value` or `defaultValue` names a subcategory.
+
+**When to use:** to choose the subcategory; the polarity of the chosen one decides the kind of habit.
+
+**When not to use:** to rename or delete the person's own subcategories; that lives in the habit settings.
+
+<ThemePreview of={TreePickerStories.Subcategories} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Build',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, TrendingUp',
+    },
+    {
+      part: 'Quit',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning, TrendingDown',
+    },
+    { part: 'Other', component: 'Atoms/Button', value: 'secondary, sm, Plus' },
+  ]}
+/>
+
+### Search
+
+The SearchField finds subcategories in every area and category at once: by name, and by the keywords of the factory ones (`keywords_es` or `keywords_en`), with every word typed and no matter the case or the accents, so "hidratacion" finds Hidratación and "agua" finds it too. Those found by name come first. Choosing one checks it; clearing the search shows its category.
+
+**When to use:** in the habit form, so the person can type what they want to track instead of walking the tree.
+
+**When not to use:** to filter the areas the product offers; pass only those in `areas`.
+
+<ThemePreview of={TreePickerStories.Search} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Search', component: 'Molecules/SearchField', value: 'searchLabel' },
+    {
+      part: 'Path above a match',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      value: 'caption',
+    },
+  ]}
+/>
+
+## Sizes
+
+TreePicker has one size.
+
+### Default
+
+The width of the form column, every row at least 44 px high, 12 px between its parts.
+
+**When to use:** every screen, from a 320 px phone.
+
+**When not to use:** beside other fields in a row; give it the column.
+
+<ThemePreview of={TreePickerStories.Chosen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Row height',
+      component: 'Molecules/ListRow',
+      token: '--mk-size-tap',
+      utility: 'min-h-tap',
+    },
+    { part: 'Gap between parts', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+## States
+
+The rows, the pills, the buttons, the skeletons and the messages keep their own states; see their pages.
+
+### Rest
+
+The areas listed, nothing chosen.
+
+**When to use:** a new habit.
+
+**When not to use:** a habit that has its subcategory; pass `value`.
+
+<ThemePreview of={TreePickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row hover', component: 'Molecules/ListRow', token: '--mk-color-surface-sunken' }]}
+/>
+
+### Chosen
+
+`value`: a subcategory is checked, and the rows above it show its name.
+
+**When to use:** editing a habit, or after the person chose.
+
+**When not to use:** to suggest a subcategory the person did not pick.
+
+<ThemePreview of={TreePickerStories.Chosen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Checked', component: 'Atoms/Radio', token: '--mk-color-action' }]}
+/>
+
+### Other blocked
+
+`otherDisabled`: the person has 30 subcategories of their own, so Other stays focusable and says why in its tooltip.
+
+**When to use:** the limit of own subcategories is reached.
+
+**When not to use:** to hide Other; it stays with its reason.
+
+<ThemePreview of={TreePickerStories.OtherBlocked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Other, blocked',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+### Loading
+
+`loading`: the tree is being fetched, so four still skeleton rows sit under the loading bar, busy.
+
+**When to use:** while the tree is fetched.
+
+**When not to use:** a spinner over the list; the skeleton rows keep its shape.
+
+<ThemePreview of={TreePickerStories.Loading} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Region', component: 'Molecules/SkeletonRegion', value: 'after 400 ms' },
+    { part: 'Rows', component: 'Atoms/Skeleton', value: 'four, still' },
+  ]}
+/>
+
+### Error
+
+`error`: the person went on without a subcategory. The message shows under the picker, is announced, and the group is marked invalid.
+
+**When to use:** a required subcategory left unchosen.
+
+**When not to use:** a blocked Other; it says why in its tooltip.
+
+<ThemePreview of={TreePickerStories.WithError} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Message',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-danger-text',
+      value: 'error',
+    },
+  ]}
+/>
+
+### No matches
+
+`noMatchesLabel`: nothing in the tree matches the search, so the sentence takes the place of the results.
+
+**When to use:** shown by itself when the search finds nothing.
+
+**When not to use:** an empty tree; use `emptyLabel`.
+
+<ThemePreview of={TreePickerStories.NoMatches} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Sentence', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'bodySm' },
+  ]}
+/>
+
+### Empty
+
+`emptyLabel`: the tree has no areas, so the sentence takes the place of the list and the search field hides.
+
+**When to use:** shown by itself when `areas` is empty.
+
+**When not to use:** while loading.
+
+<ThemePreview of={TreePickerStories.Empty} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Sentence', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'bodySm' },
+  ]}
+/>
+
+## Responsive
+
+The picker fills the form column at every size; the rows wrap their text.
+
+### Phone
+
+Below 768 px the picker takes the width of the page; one level shows at a time.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TreePickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', component: 'Molecules/ListRow', value: 'wraps' }]}
+/>
+
+### Tablet
+
+From 768 px the picker takes the form column; nothing else changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TreePickerStories.Categories} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Picker', value: 'width of the form column' }]} />
+
+### Desktop
+
+From 1024 px the picker keeps the width of its column; still one level at a time.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TreePickerStories.Subcategories} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Picker', value: 'width of the form column' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'List', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'List line and dividers', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'List corner', token: '--mk-radius-card', utility: 'rounded-card' },
+    {
+      part: 'Legend',
+      component: 'Atoms/Label',
+      token: '--mk-text-style-label-font-size',
+      value: 'label',
+    },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={TreePickerStories} />
+
+TreePicker works controlled, with `value` and `onValueChange`, or uncontrolled, with `defaultValue`; the level it shows is its own state, which `defaultPath` sets at first. The product maps `GET /life-areas/tree` to `areas` in the person's language, with `custom` from `is_custom`. `onOther` receives the key of the open category; the product asks for the name and the polarity, calls `POST /subcategories`, adds the new one to `areas` and sets it as the value. Search turns on with `searchLabel`, `searchPlaceholder`, `searchClearLabel` and `noMatchesLabel`; `searchResultsLabel` words the count, `defaultQuery` opens with a search, such as the one typed before going back, and `locale` folds case in the person's language. The product passes each subcategory's `keywords` from `keywords_es` or `keywords_en`, empty for custom ones. `emptyLabel` replaces the list when `areas` is empty.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The picker is a fieldset named by its legend; each level is a list or a `radiogroup` named by its heading, and the radio group is described by the hint and the error.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The polarity shows a word and an icon besides its tone.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Every row and back button is a button, and the subcategories are one tab stop moved with the arrow keys.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. Opening a level moves the focus to its heading, and going back returns it to the row that opened the level.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). Errors are described in text. The error shows under the picker, describes the radio group and marks it `aria-invalid`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each subcategory is a radio named by its name and described by its polarity; a blocked Other is `aria-disabled`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>Moves between the back button, the rows, the radio group and Other.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>Opens the focused area or category, goes back, or asks for Other.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↓</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>←</kbd>
+      </td>
+      <td>Moves the focus and the choice to the next or the previous subcategory.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Checks the focused subcategory.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Legend:** the question the picker answers, in sentence case: Where does this habit belong?
+- **Names:** the names of the tree in the person's language, from `name_es` or `name_en`.
+- **Polarity:** one word each: Build, Quit.
+- **Back buttons:** say where they go: Back to areas, Back to categories.
+- **Other:** one word: Other.
+- **Error:** one short sentence that says what to do: Choose a subcategory for this habit.
+- **Search:** a label that says what it searches, Search the tree, an example as the placeholder, Water, and a no-matches sentence that points to the way out: No subcategory matches. Open an area to create your own with Other.
+- **Language:** every text comes in through props; the library ships no copy.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Open the picker at the current subcategory when editing.
+        <PracticeExample>
+          <code>{'<TreePicker value={habit.subcategory} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Make the person find it again from the areas.
+        <PracticeExample>
+          <code>{"<TreePicker defaultPath={{ area: '' }} … />"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep Other visible at the limit, blocked with a reason.
+        <PracticeExample>
+          <code>
+            {'otherDisabled otherDisabledReason="You have 30 subcategories of your own."'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide Other at the limit.
+        <PracticeExample>
+          <code>{'{count < 30 && <TreePicker … />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass only the areas the person chose in the onboarding.
+        <PracticeExample>
+          <code>{'areas={tree.filter((area) => chosen.includes(area.key))}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show areas the step does not offer.
+        <PracticeExample>
+          <code>{'areas={tree}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show skeleton rows while the tree loads.
+        <PracticeExample>
+          <code>{'<TreePicker loading={query.isPending} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show an empty list while it loads.
+        <PracticeExample>
+          <code>{'<TreePicker areas={query.data ?? []} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

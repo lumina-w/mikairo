@@ -1,20 +1,20 @@
 # Internal commercial API
 
-Last updated: 02-12-2026
+Last updated: 20-12-2026
 
 Mikairo's profile of the Lúmina W internal commercial API: the read-only
 namespace Lúmina OS uses to read account and activity facts. The contract
 and the rules are not defined here; they are the Internal Product Integration
-Standard (LW-STD-IPI) 1.2.0 and its OpenAPI contract v1.0.2 in
-`@lumina-w/dev-standards` at tag `v0.9.0`:
+Standard (LW-STD-IPI) 1.3.0 and its OpenAPI contract v1.1.0, vendored in
+`api/contract/internal-commercial/v1/` from `@lumina-w/dev-standards`:
 
 - Standard: `docs/internal-product-integration/standard.md`.
 - Contract: `contracts/internal-commercial/v1/openapi.yaml` and `SHA256SUMS`.
 
 This page only records the choices the standard leaves to each product.
-Decision record: `/docs/adr/0015-internal-commercial-integration-with-lumina-os.md`.
-This namespace is separate from the public API of `README.md` and
-`openapi.yaml`: none of the conventions of `README.md` (session
+Decision record: `api/docs/adr/0015-internal-commercial-integration-with-lumina-os.md`.
+This namespace is separate from the public API of `conventions.md` and
+`openapi.yaml`: none of the conventions of `conventions.md` (session
 authentication, CSRF, `Idempotency-Key`, user scoping) apply to it, and none
 of its paths appear in `openapi.yaml`.
 
@@ -30,7 +30,7 @@ of its paths appear in `openapi.yaml`.
 ## Capabilities
 
 `/meta` reports `product = mikairo`, `capabilities = [accounts, events,
-activity]`, `reporting_timezone = America/Bogota` and
+activity, profile, plans, subscriptions, payments]`, `reporting_timezone = America/Bogota` and
 `event_retention_days = 180`.
 
 | Path | Scope | Served |
@@ -39,7 +39,9 @@ activity]`, `reporting_timezone = America/Bogota` and
 | `GET /accounts`, `GET /accounts/{account_id}` | `commercial.accounts:read` | Yes |
 | `GET /events` | `commercial.events:read` | Yes |
 | `GET /activity/daily` | `commercial.activity:read` | Yes |
-| `GET /plans`, `GET /subscriptions`, `GET /payments` | | No: `404 capability_not_supported` |
+| `GET /profile` | `commercial.meta:read` | Yes (built from the catalog `/technical` record, ADR 0017) |
+| `GET /plans`, `GET /subscriptions` | `commercial.subscriptions:read` | Yes: plans from the catalog, one per paid interval; subscriptions empty until Mikairo charges (`selectors/billing.py`) |
+| `GET /payments` | `commercial.payments:read` | Yes: empty until Mikairo charges |
 
 `commercial.contacts:read` is never granted: Mikairo has only `individual`
 accounts, which never expose contact data.
@@ -98,7 +100,7 @@ technique as ADR 0013).
 ## Activity
 
 One `ActivityDaily` row per day, cut at `America/Bogota`, computed by
-`snapshot_daily_activity` (`/docs/architecture/background-jobs.md`).
+`snapshot_daily_activity` (`api/docs/architecture/background-jobs.md`).
 
 | Field | Definition |
 |---|---|
@@ -115,13 +117,12 @@ Qualifying actions: a `HabitLog` created or edited by the user, a
 | `habits` | a `HabitLog` created or edited in 30 days | `HabitLog` rows created that day |
 | `focus` | a completed `FocusSession` in 30 days | sessions completed that day |
 | `calendar` | an active `CalendarConnection` at the end of the day | connections created that day |
-| `imports` | a confirmed `ImportJob` in 30 days | jobs confirmed that day |
-| `gamification` | a `CoinTransaction` with reason `streak_freeze_purchase` in 30 days | such transactions that day |
+| `gamification` | a `CoinTransaction` with reason `freeze_purchase` in 30 days | such transactions that day |
 
 ## Security
 
-SR-27 to SR-30 (`/docs/security/security-requirements.md`) and the "Internal
-commercial API" section of `/docs/security/threat-model.md`. In short: a private
+SR-27 to SR-30 (`api/docs/security/security-requirements.md`) and the "Internal
+commercial API" section of `api/docs/security/threat-model.md`. In short: a private
 Nginx server on port 8081, published on no host port, that allows only the
 private network's subnet and denies its gateway (the VPS host), with its own
 rate limit and a hop header Django requires; then a JWT client assertion from

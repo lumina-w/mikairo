@@ -1,0 +1,376 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as OnboardingTemplateStories from './onboarding-template.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
+
+<Meta of={OnboardingTemplateStories} />
+
+# OnboardingTemplate
+
+## Overview
+
+**Status:** `beta`
+
+The onboarding template is the page of each step of the journey after the first sign in: one question per screen, from the profile to the calendar. Each screen has the back button, the progress of the journey, the question, its controls and the footer action that saves the answer and goes on.
+
+OnboardingTemplate has the frame of the [AuthTemplate](?path=/docs/templates-authtemplate--docs): one column on a phone, a centred 400 px column from 768 px and the brand panel beside it from 1024 px of its own width. It renders the back [IconButton](?path=/docs/atoms-iconbutton--docs), the step in [Text](?path=/docs/atoms-text--docs), the [ProgressBar](?path=/docs/atoms-progressbar--docs) and the [Text](?path=/docs/atoms-text--docs) title and subtitle; the controls and the footer action come from the product, such as a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs), a [ScaleField](?path=/docs/molecules-scalefield--docs) and [Buttons](?path=/docs/atoms-button--docs).
+
+## When to use
+
+- **A step of the onboarding journey:** one question per screen, from the profile to the calendar.
+- **Signing in, signing up or recovering the password:** Use the [AuthTemplate](?path=/docs/templates-authtemplate--docs).
+- **A question the person must answer before the app, outside the journey:** Use the [InterstitialTemplate](?path=/docs/templates-interstitialtemplate--docs).
+- **A question inside the app:** Use a [BottomSheet](?path=/docs/organisms-bottomsheet--docs).
+
+## Anatomy
+
+1. **Brand panel:** from 1024 px of the template's width, the half on the start side in `action` with the full logo, the tagline and a week-grid motif; hidden from assistive technology.
+2. **Banner:** an optional [Banner](?path=/docs/molecules-banner--docs) at the top of the column, such as an answer that could not be saved.
+3. **Logo:** the full [Logo](?path=/docs/atoms-logo--docs), named by the product, below 1024 px only.
+4. **Back button:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with a left chevron, 44 px, named by `back.label`; left out on the first step.
+5. **Step:** the step in words, such as Step 4 of 12, and on a step split in parts the part after a middle dot, such as Step 11 of 12 · Part 2 of 5; a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-muted`, hidden from assistive technology.
+6. **Progress bar:** a `sm` [ProgressBar](?path=/docs/atoms-progressbar--docs) under the step, filled to the step of the total (a step in parts advances by a fraction for each part), named by `progress.name` and reading the step in words as its value.
+7. **Title:** the question of the step, a [Text](?path=/docs/atoms-text--docs) `h1` in the `heading-1` style.
+8. **Subtitle:** an optional sentence in the `body` style in `fg-muted` that says why it is asked, 8 px under the title.
+9. **Controls:** the question's controls, 16 px apart (20 px from 768 px), such as a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs).
+10. **Footer action:** a [Button](?path=/docs/atoms-button--docs) at full width, such as Continue, and an optional second one, 12 px apart.
+
+The parts of the column are 16 px apart, 24 px from 768 px. The back button, the step and the bar share one row at least 44 px high, 8 px apart. With `onSubmit`, the controls and the footer action are one form, 20 px apart (24 px from 768 px).
+
+<ThemePreview of={OnboardingTemplateStories.Playground} layout="light" />
+
+## Variants
+
+Where the person is in the journey and what the step asks.
+
+### Step
+
+The back button, the progress, the question with its subtitle, the controls and Continue.
+
+**When to use:** every step after the first.
+
+**When not to use:** the first step; it has nothing to go back to.
+
+<ThemePreview of={OnboardingTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Back', component: 'Atoms/IconButton', value: 'ghost, ChevronLeft' },
+    { part: 'Continue', component: 'Atoms/Button', value: 'primary, fullWidth' },
+  ]}
+/>
+
+### First step
+
+The same page without the back button; the progress takes the whole row.
+
+**When to use:** the first step of the journey.
+
+**When not to use:** any later step; the person must be able to change an earlier answer.
+
+<ThemePreview of={OnboardingTemplateStories.FirstStep} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Back', value: 'left out' },
+    { part: 'Progress', component: 'Atoms/ProgressBar', value: 'size sm' },
+  ]}
+/>
+
+### With skip
+
+A primary action and a ghost Skip for now under it, on a step the person may leave unanswered.
+
+**When to use:** an optional step, such as connecting the calendar.
+
+**When not to use:** a step the journey needs; Continue stays the only action.
+
+<ThemePreview of={OnboardingTemplateStories.WithSkip} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Skip', component: 'Atoms/Button', value: 'ghost, fullWidth' },
+    { part: 'Gap between actions', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+### Step in parts
+
+One step split in several screens, such as the first habit: area, name and unit, minimum and target, frequency and days, then the horizon. The step's words gain the part, and the bar moves forward a fraction of the step with each part, so the journey keeps its count of steps.
+
+**When to use:** a step with more fields than fit one screen without scrolling.
+
+**When not to use:** a step that fits one screen; and never to count the steps of the journey, which is `progress.step`.
+
+<ThemePreview of={OnboardingTemplateStories.SubStep} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Step words',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      value: 'caption',
+    },
+    { part: 'Bar value', component: 'Atoms/ProgressBar', value: 'step - 1 + part / parts' },
+  ]}
+/>
+
+## Sizes
+
+The template is as high as the window and lays out by its own width; only the column has a size of its own.
+
+### Column
+
+At most 400 px wide and centred, with the progress row at least 44 px high.
+
+**When to use:** every step; one question reads as one block.
+
+**When not to use:** a step that needs a wide grid; split it into parts.
+
+<ThemePreview of={OnboardingTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column', utility: 'mx-auto max-w-100', value: '400px at most' },
+    { part: 'Progress row', token: '--mk-size-tap', utility: 'min-h-tap' },
+  ]}
+/>
+
+## States
+
+The template has no interactive state of its own; the controls and the actions carry theirs, such as a [Button](?path=/docs/atoms-button--docs) with `loading` while the answer is saved.
+
+### Asking
+
+The question with its controls and the footer action.
+
+**When to use:** until the person answers the step.
+
+**When not to use:** while the journey loads; use [PageLoading](?path=/docs/templates-pageloading--docs) with `mainId`.
+
+<ThemePreview of={OnboardingTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title', component: 'Atoms/Text', token: '--mk-text-style-heading-1', value: 'h1' },
+    { part: 'Subtitle', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'muted' },
+  ]}
+/>
+
+### With banner
+
+An answer that could not be saved opens the column with a Banner, above the logo and the progress.
+
+**When to use:** the last answer failed, such as without a connection.
+
+**When not to use:** an error of one control; the control shows it.
+
+<ThemePreview of={OnboardingTemplateStories.WithBanner} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Banner', component: 'Molecules/Banner', value: 'tone error' }]}
+/>
+
+## Responsive
+
+The template lays out by its own width (a container query), not the window's, with the frame of the [AuthTemplate](?path=/docs/templates-authtemplate--docs).
+
+### Phone
+
+Below 768 px one column with the logo above the progress; the controls sit 16 px apart and only the column scrolls when it cannot fit.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={OnboardingTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column padding', token: '--mk-space-6', utility: 'px-6 py-4' },
+    { part: 'Gap between controls', token: '--mk-space-4', utility: 'gap-4' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the column stays 400 px wide and centred, with 40 px all round; the controls sit 20 px apart.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={OnboardingTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column padding', token: '--mk-space-10', utility: '@tablet:p-10' },
+    { part: 'Gap between controls', token: '--mk-space-5', utility: '@tablet:gap-5' },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px the brand panel takes the start half and the column sits in the end half; the logo leaves the column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<DesktopPreview of={OnboardingTemplateStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Brand panel', token: '--mk-color-action', utility: '@desktop:flex bg-action' },
+    { part: 'Panel padding', token: '--mk-space-12', utility: 'p-12' },
+  ]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Page', token: '--mk-color-bg', utility: 'bg-bg' },
+    { part: 'Step words', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Column gap', token: '--mk-space-4', utility: 'gap-4 @tablet:gap-6' },
+    { part: 'Scrollbar thumb', token: '--mk-color-action' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={OnboardingTemplateStories} />
+
+`productName`, `tagline`, `title`, `progress`, `children` and `actions` are required. `progress` takes the `step` from 1, the `total` of steps the `label` in words, such as Step 4 of 12, which is the visible step and the value the bar reads, and the `name` of the bar, such as Onboarding progress. On a step split in screens, `progress.subStep` takes the `current` part from 1, the `total` of parts and their `label` in words, such as Part 2 of 5: the visible words and the bar's value become Step 11 of 12 · Part 2 of 5, and the bar fills to the step minus one plus the parts done, the value `onboardingProgressValue` returns. `back` takes the `label` of the back button and `onBack`; left out, there is no back button. `subtitle` says why the question is asked and `banner` puts an error at the top. `onSubmit` wraps the controls and the actions in one `form` with native validation off, so the primary action needs `type="submit"`; left out, the product handles the actions itself. `mainId` is the target of the product's skip link, and `documentTitle` sets the browser tab. `className` is for documentation previews.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The page is the `main` landmark with one `h1`, the question.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. Below 1024 px the page is one column, and only the column scrolls when it cannot fit.
+- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A mechanism skips repeated content. `mainId` gives the `main` landmark the id the product's skip link targets.
+- [2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled). Web pages have titles that describe topic or purpose. `documentTitle` names the browser tab after the question.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Components expose their name, role and value. The bar is a `progressbar` named by `progress.name`, with the step as its value, the step in words as its value text and the total as its maximum; the visible step is `aria-hidden`, so it is not read twice. The back button is named by `back.label`.
+
+OnboardingTemplate takes no keyboard input of its own. Tab moves through the back button, the controls and the actions, in order; their keys are in their own pages.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the back button, the controls and the actions, in order.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>
+        In a text field, submits the step when the template has <code>onSubmit</code> and the
+        primary action is a submit button.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** the question, in the person's words (What do you want to do?).
+- **Subtitle:** why it is asked, in one sentence (We use it to suggest where to start).
+- **Step:** the step and the total in words (Step 4 of 12), never a fraction alone.
+- **Actions:** Continue on every step; a ghost Skip for now under the primary action on an optional step.
+- **Language:** every text comes in through props, translated by the product; the product name comes from its settings.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Leave the back button out on the first step.
+        <PracticeExample>
+          <code>{"back={step > 1 ? { label: 'Back', onBack } : undefined}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a back button with nowhere to go.
+        <PracticeExample>
+          <code>{"back={{ label: 'Back', onBack: () => undefined }}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let the template hold the form, with a submit button.
+        <PracticeExample>
+          <code>
+            {'onSubmit={save} actions={<Button type="submit" fullWidth>Continue</Button>}'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Wrap the controls in a form of your own; the actions fall outside it.
+        <PracticeExample>
+          <code>{'<OnboardingTemplate …><form onSubmit={save}>…</form></OnboardingTemplate>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Ask one question per screen.
+        <PracticeExample>
+          <code>{'title="What do you want to do?"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put several questions under a section name.
+        <PracticeExample>
+          <code>{'title="About your habits"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put a failed save in the banner slot.
+        <PracticeExample>
+          <code>{'banner={<Banner tone="error" …>…</Banner>}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put it among the controls.
+        <PracticeExample>
+          <code>{'<OnboardingTemplate …><Banner …/><RadioCardGroup …/></OnboardingTemplate>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

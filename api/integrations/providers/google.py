@@ -62,7 +62,7 @@ class GoogleCalendarProvider:
         self.client_secret = settings.GOOGLE_CALENDAR_CLIENT_SECRET
         self.redirect_uri = settings.GOOGLE_CALENDAR_REDIRECT_URI
 
-    def authorization_url(self, state: str, code_challenge: str) -> str:
+    def authorization_url(self, state: str, code_challenge: str, login_hint: str = "") -> str:
         params = {
             "client_id": self.client_id,
             "redirect_uri": self.redirect_uri,
@@ -75,6 +75,8 @@ class GoogleCalendarProvider:
             "code_challenge": code_challenge,
             "code_challenge_method": "S256",
         }
+        if login_hint:
+            params["login_hint"] = login_hint
         return f"{AUTH_URL}?{urlencode(params)}"
 
     def _tokens(self, data: dict[str, Any], refresh_token: str = "") -> TokenSet:  # nosec B107

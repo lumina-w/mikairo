@@ -43,5 +43,3 @@ Thumbs.db
 .claude/hooks/guard_branch_scoped_git.sh
 .claude/hooks/guard_merge_confirmation.sh
 
-# Storybook build output (pnpm build-storybook)
-storybook-static/

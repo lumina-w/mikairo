@@ -2,12 +2,27 @@ import createClient from 'openapi-fetch';
 import { env } from '@/app/env/env';
 import { i18n } from '@/shared/i18n/i18n';
 import { UNSAFE_METHODS, getCsrfToken, resetCsrfToken } from '@/shared/api/csrf';
-import { networkError, toApiError } from '@/shared/api/problem';
+import { ApiError, networkError, timeoutError, toApiError } from '@/shared/api/problem';
 import type { paths } from '@/shared/api/schema.gen';
 
 /** Fired on a 401 outside the auth endpoints so the app can show "session expired" (16b). */
 export const apiEvents = new EventTarget();
 export const UNAUTHORIZED_EVENT = 'kairo:unauthorized';
+
+/** How long a request may wait for the server before the app says it took too long. */
+export const REQUEST_TIMEOUT_MS = 30_000;
+
+/**
+ * Races a fetch against the timeout. The request is not aborted (signals of the test DOM and of
+ * fetch do not mix), only no longer awaited.
+ */
+function fetchInTime(request: Request): Promise<Response> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(timeoutError()), REQUEST_TIMEOUT_MS);
+  });
+  return Promise.race([fetch(request), late]).finally(() => clearTimeout(timer));
+}
 
 function withHeaders(request: Request, csrf: string | null): Request {
   const headers = new Headers(request.headers);
@@ -28,11 +43,11 @@ export async function apiFetch(input: Request): Promise<Response> {
   const retryCopy = unsafe ? input.clone() : null;
   try {
     const csrf = unsafe ? await getCsrfToken(env.apiBaseUrl) : null;
-    let response = await fetch(withHeaders(input, csrf));
+    let response = await fetchInTime(withHeaders(input, csrf));
     if (unsafe && response.status === 403 && retryCopy) {
       resetCsrfToken();
       const fresh = await getCsrfToken(env.apiBaseUrl);
-      response = await fetch(withHeaders(retryCopy, fresh));
+      response = await fetchInTime(withHeaders(retryCopy, fresh));
     }
     if (
       response.status === 401 &&
@@ -43,6 +58,7 @@ export async function apiFetch(input: Request): Promise<Response> {
     return response;
   } catch (cause) {
     if (cause instanceof DOMException && cause.name === 'AbortError') throw cause;
+    if (cause instanceof ApiError) throw cause;
     throw networkError(cause);
   }
 }

@@ -1,10 +1,10 @@
 # Environment variables
 
-Last updated: 10-11-2026
+Last updated: 20-12-2026
 
 Variables the backend will read. Names and descriptions only: values live in
-the VPS `.env` files and the CI secret stores, never in a repository. When the
-project exists, `.env.example` carries the same names with placeholder values,
+the VPS `.env` files and the CI secret stores, never in a repository. `.env.example`
+carries the same names with placeholder values,
 and every change here updates it in the same PR. Deployment view:
 `deploy/docs/vps-hostinger.md`.
 
@@ -15,6 +15,7 @@ production.
 
 | Variable | Kind | Description |
 |---|---|---|
+| `APP_ENV` | C | Guard of the destructive root scripts (`infra:nuke`, `db:reset`, `db:restore`): they refuse to run unless it is `local`. Not read by Django |
 | `DJANGO_SETTINGS_MODULE` | C, R | `config.settings.production` (staging and production), `local`, `test`; `ci` is the alias the shared CI uses |
 | `SECRET_KEY` | S, R | Django secret key |
 | `DEBUG` | C | Always false outside local development |
@@ -29,8 +30,8 @@ production.
 | `SECURE_SSL_REDIRECT` | C | Default true in production; the proxy terminates TLS |
 | `SECURE_HSTS_SECONDS` | C | Default one year |
 | `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` | C | Forced true in production |
-| `DEFAULT_LANGUAGE` | C | `es` or `en`, fallback when no preference exists |
-| `SESSION_COOKIE_AGE` | C | Session lifetime in seconds (SR-4) |
+| `SESSION_COOKIE_AGE` | C | Idle session lifetime in seconds, sliding (SR-4) |
+| `SESSION_ABSOLUTE_AGE` | C | Absolute session lifetime from login in seconds, default 180 days (SR-4) |
 | `LOG_LEVEL` | C | Logging level |
 
 ## Database and cache
@@ -39,7 +40,7 @@ production.
 |---|---|---|
 | `DATABASE_URL` | S, R | PostgreSQL connection URL; without it the settings read `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` (what the shared CI sets) |
 | `DB_CONN_MAX_AGE` | C | Persistent connection seconds, default 60 |
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | S, R | Used by the Compose `postgres` service and to build `DATABASE_URL` there |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | S, R | Used by the Compose `db` service and to build `DATABASE_URL` there |
 | `REDIS_URL` | S, R | Redis URL for cache, sessions and throttling (locmem without it) |
 | `CELERY_BROKER_URL` | S, R | Celery broker (Redis) |
 | `CELERY_RESULT_BACKEND` | S, R | Celery result backend (Redis) |
@@ -51,6 +52,15 @@ production.
 | `GOOGLE_OAUTH_CLIENT_ID` | C, R | OAuth client for sign-in (scopes `openid email profile`) |
 | `GOOGLE_OAUTH_CLIENT_SECRET` | S, R | Its secret |
 
+Locally, Google answers `Error 400: invalid_request` to a sign-in started
+from `http://app.mikairo.localhost:5174`: it accepts plain `http` redirect
+URIs only on the host `localhost`. Open the app at `http://localhost:5174` to
+sign in with Google, with `localhost` added to `ALLOWED_HOSTS` and
+`http://localhost:5174` to `CSRF_TRUSTED_ORIGINS` and `CORS_ALLOWED_ORIGINS`
+in `.env.local`, and register
+`http://localhost:5174/api/v1/auth/accounts/google/login/callback/` as a
+redirect URI of the OAuth client.
+
 ## Calendar integration
 
 | Variable | Kind | Description |
@@ -59,7 +69,6 @@ production.
 | `GOOGLE_CALENDAR_CLIENT_SECRET` | S, R | Its secret |
 | `GOOGLE_CALENDAR_REDIRECT_URI` | C, R | Exact callback URI registered with Google |
 | `CALENDAR_TOKEN_KEYS` | S, R | Fernet keys for OAuth tokens at rest, comma separated, newest first (MultiFernet, SR-11); never stored in the database or backups |
-| `CALENDAR_SYNC_INTERVAL_MINUTES` | C | Incremental sync interval, default 15 |
 | `CALENDAR_WINDOW_PAST_DAYS` | C | Cached window into the past, default 30 |
 | `CALENDAR_WINDOW_FUTURE_DAYS` | C | Cached window into the future, default 60 |
 
@@ -71,14 +80,17 @@ production.
 | `EMAIL_BACKEND` | C | Console by default outside production; production uses the anymail Brevo backend |
 | `EMAIL_FROM_ADDRESS` | C, R | Verified sender address on `PRODUCT_DOMAIN` (`mikairo.co`) |
 | `EMAIL_FROM_NAME` | C | Sender name (defaults to `APP_NAME`) |
-| `SUPPORT_EMAIL` | C, R | Support and privacy mailbox shown in emails (`contact@luminaw.co` for now) |
+| `EMAIL_HOST`, `EMAIL_PORT` | C | Local settings only: the SMTP server of the local stack, default `mailpit` and `1025` |
+| `SUPPORT_EMAIL` | C, R | Support and privacy mailbox shown in emails and served as `support_email` in `GET /meta/enums` (`contact@luminaw.co` for now) |
+| `PRODUCT_SITE_URL` | C, R | Landing with the legal pages; `GET /meta/enums` builds the terms, privacy and data protection `links` from it (default `https://mikairo.co`) |
 
 ## Gamification parameters
 
 | Variable | Kind | Description |
 |---|---|---|
-| `COINS_PER_MINIMUM` | C | Coins for a period that closes meeting the minimum (R18), 5 |
-| `COINS_PER_TARGET` | C | Extra coins when it also meets the target (R18), 5 |
+| `COINS_MINIMUM` | C | Daily coins for a period that closes at the minimum (R18), 2; scaled by `COIN_FREQUENCY_MULTIPLIER` (1, 3, 6, 12, 36) for the other frequencies; a failure deducts twice it |
+| `COINS_PARTIAL` | C | Daily coins for a partial period (R18), 4 |
+| `COINS_TARGET` | C | Daily coins for a period that closes at the target (R18), 6 |
 | `STREAK_FREEZE_PRICE` | C | Price of a streak freeze (R19), 100 |
 | `STREAK_FREEZE_WINDOW_HOURS` | C | Hours after a period closes to protect it (R19), 48 |
 | `STREAK_FREEZE_MAX_AVAILABLE` | C | Most freezes with status `available` a user can hold (R19), 3; a purchase at the limit answers `422 freeze_limit_reached` |
@@ -97,7 +109,7 @@ production.
 | `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` | C | `cloudflare-access` mode only: Cloudflare Access team domain and application audience tag of `/internal/*`; empty skips the edge check (local and tests only) |
 | `INTERNAL_CATALOG_API_ENABLED` | C | Serves `/internal/catalog/v1/` for Lúmina OS catalog writes (ADR 0016), default `false`; while off the namespace answers `404`. Shares the Lúmina OS key/edge checks above in production |
 | `CATALOG_PRODUCT_SLUG` | C, R | Stable snake_case product identifier, used only when the catalog's product record is first created; no default in code |
-| `CATALOG_DOCS_URL` | C, R | Public documentation site URL, used only when the catalog's product record is first created (then edited from Lúmina OS); no default in code |
+| `CATALOG_DOCS_URL` | C, R | Public documentation site URL, used when the catalog's product record is first created (then edited from Lúmina OS) and for the guide `links` of `GET /meta/enums`; no default in code |
 | `CATALOG_PUBLIC_CACHE_CONTROL` | C | `Cache-Control` header on `/api/v1/public/*` responses, default `public, max-age=300, stale-while-revalidate=600` |
 | `CATALOG_REBUILD_WEBHOOK_URLS` | S | Comma-separated HTTPS deploy hook URLs (e.g. Vercel) triggered by Celery after catalog writes |
 | `CATALOG_REBUILD_DEBOUNCE_SECONDS` | C | Debounce window in seconds before firing `CATALOG_REBUILD_WEBHOOK_URLS`, default `15` |
@@ -115,12 +127,12 @@ A local Lúmina OS (luminaw-os-back) pulls this stack's internal APIs with ficti
 | Variable | Kind | Description |
 |---|---|---|
 | `SYNC_MAX_OPERATIONS` | constant | Operations per push, 500; fixed by the contract (`maxItems`), not read from the environment |
-| `IMPORT_TTL_HOURS` | C | Lifetime of a CSV import job before confirm (R20), default 24 |
 | `TOMBSTONE_RETENTION_DAYS` | C | Retention of soft deletes, default 90 |
+| `AUDIT_LOG_RETENTION_DAYS` | C | Retention of `AuditLog` rows, default 365 (SR-13) |
 | `EXPORT_STORAGE_PATH` | C | Directory for export archives (outside the web root) |
 | `EXPORT_LINK_TTL_HOURS` | C | Lifetime of an export download link, default 72 |
 | `ACCOUNT_DELETION_GRACE_DAYS` | C | Grace period before deletion runs, default 7 |
-| `API_RATE_LIMITS` | C | Overrides of the DRF throttle scopes as `scope=rate` pairs (`anon`, `user`, `sync`, `calendar_sync`, `calendar_connect`, `export`, `import`, `purchase`, `account_delete`) |
+| `API_RATE_LIMITS` | C | Overrides of the DRF throttle scopes as `scope=rate` pairs (`anon`, `internal`, `user`, `sync`, `calendar_sync`, `calendar_connect`, `export`, `purchase`, `account_delete`, `account_restore`) |
 
 ## Deployment, proxy and backups
 
@@ -135,7 +147,7 @@ The application never reads them.
 | `APP_DOMAIN` | C, R | Hostname the proxy serves and the certificate covers |
 | `ACME_EMAIL` | C, R | Contact for Let's Encrypt |
 | `PROXY_HTTP_PORT`, `PROXY_HTTPS_PORT` | C | Published ports, default 80 and 443; staging uses others on the shared VPS |
-| `PROXY_MODE` | C | `tls` (default: the proxy owns its ports and certificate) or `behind-edge` (see deployment.md, "Behind a shared edge proxy") |
+| `PROXY_MODE` | C | `tls` (default: the proxy owns its ports and certificate) or `behind-edge` (see `deploy/DEPLOYMENT.md`, "Behind a shared edge proxy") |
 | `EDGE_NETWORK`, `EDGE_ALIAS` | C | `behind-edge` only: Docker network of the shared edge and this proxy's name on it |
 | `EDGE_SUBNET` | C | `behind-edge` only: IPv4 subnet of `EDGE_NETWORK`; the only source trusted for `X-Real-IP` |
 | `INTERNAL_NETWORK`, `INTERNAL_SUBNET`, `INTERNAL_GATEWAY` | C | Production behind the shared VPS edge only: the private network shared with Lúmina OS production (`luminaw-os-mikairo`, `172.30.50.0/24`, created by root), its subnet and its gateway (`172.30.50.1`, the VPS host itself: `docker network inspect luminaw-os-mikairo -f '{{(index .IPAM.Config 0).Gateway}}'`). The proxy serves `/internal/` on port 8081 only to that subnet and denies the gateway; the three are set together and `deploy.sh` checks them against the network. Empty elsewhere (staging has no internal API) |

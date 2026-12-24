@@ -84,6 +84,9 @@ class FocusSession(ChangeSeqModel):
     status = models.CharField(max_length=12, choices=FocusStatus.choices)
     source = models.CharField(max_length=6, choices=FocusSource.choices)
     note = models.CharField(max_length=280, null=True, blank=True)
+    planned_items = models.PositiveSmallIntegerField(default=0)
+    done_items = models.PositiveSmallIntegerField(default=0)
+    plan_progress_pct = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     is_deleted = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField()
@@ -97,5 +100,81 @@ class FocusSession(ChangeSeqModel):
                 fields=["user"],
                 condition=Q(status="in_progress", is_deleted=False),
                 name="uniq_running_session_per_user",
+            ),
+        ]
+
+
+class BacklogStage(BaseModel, ChangeSeqModel):
+    """A heading of a calendar habit's backlog (flow 15). Soft deleted."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    habit = models.ForeignKey(
+        "habits.Habit", on_delete=models.CASCADE, related_name="backlog_stages"
+    )
+    title = models.CharField(max_length=80)
+    position = models.PositiveIntegerField(default=0)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["position", "created_at"]
+        indexes = [models.Index(fields=["habit", "position"])]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class BacklogItem(BaseModel, ChangeSeqModel):
+    """A thing the habit's calendar blocks will work on (flow 15). Soft deleted,
+    so past session plans keep it (decision 4)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    habit = models.ForeignKey(
+        "habits.Habit", on_delete=models.CASCADE, related_name="backlog_items"
+    )
+    stage = models.ForeignKey(
+        BacklogStage, null=True, blank=True, on_delete=models.SET_NULL, related_name="items"
+    )
+    title = models.CharField(max_length=120)
+    position = models.PositiveIntegerField(default=0)
+    done_at = models.DateTimeField(null=True, blank=True)
+    # The session whose plan ticked it: only that session unticks it (flow 16, decision 7).
+    done_session = models.ForeignKey(
+        FocusSession, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    deleted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["position", "created_at"]
+        indexes = [models.Index(fields=["habit", "position"])]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class SessionPlanItem(ChangeSeqModel):
+    """A backlog item planned for one focus session (flow 16, R27).
+
+    `id` and `updated_at` come from the device, so the plan is edited offline
+    through `/sync/push`; a removed row is a tombstone (`is_deleted`).
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    session = models.ForeignKey(FocusSession, on_delete=models.CASCADE, related_name="plan_items")
+    item = models.ForeignKey(BacklogItem, on_delete=models.CASCADE, related_name="plan_rows")
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    moved = models.BooleanField(default=False)
+    done = models.BooleanField(default=False)
+    is_deleted = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["sort_order", "created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["session", "item"],
+                condition=Q(is_deleted=False),
+                name="uniq_live_plan_item_per_session",
             ),
         ]

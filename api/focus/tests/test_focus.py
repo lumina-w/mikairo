@@ -2,7 +2,6 @@
 
 import uuid
 from datetime import UTC, datetime, timedelta
-from decimal import Decimal
 
 import pytest
 
@@ -34,7 +33,7 @@ def linked(user):
         user=user, source=source, external_id="s", title="Focus"
     )
     habit = make_habit(
-        user, datetime.now(UTC).date() - timedelta(days=3), unit="hours", minimum=Decimal("2")
+        user, datetime.now(UTC).date() - timedelta(days=3), unit="minutes", minimum=120
     )
     Habit.objects.filter(id=habit.id).update(link_type="calendar", calendar_series_id=series.id)
     habit.refresh_from_db()
@@ -46,7 +45,6 @@ def start(client, habit, **extra):
     data = {
         "id": str(uuid.uuid4()),
         "habit": str(habit.id),
-        "source": "timer",
         "config": CONFIG,
         "started_at": now.isoformat(),
         "updated_at": now.isoformat(),
@@ -95,12 +93,12 @@ class TestPresets:
 
 class TestPreconditions:
     def test_free_habit_is_refused(self, auth_client, user):
-        habit = make_habit(user, datetime.now(UTC).date(), unit="hours", minimum=Decimal("1"))
+        habit = make_habit(user, datetime.now(UTC).date(), unit="minutes", minimum=60)
         assert start(auth_client, habit).json()["code"] == "focus_habit_not_linked"
 
     def test_non_time_unit_is_refused(self, auth_client, linked):
         habit, _series = linked
-        Habit.objects.filter(id=habit.id).update(unit="liters")
+        Habit.objects.filter(id=habit.id).update(unit="milliliters")
         assert start(auth_client, habit).json()["code"] == "focus_unit_not_time"
 
     def test_needs_an_active_connection(self, auth_client, user, linked):
@@ -114,44 +112,74 @@ class TestPreconditions:
         assert start(auth_client, habit).json()["code"] == "focus_calendar_link_broken"
 
 
+def block(user, series, start_at, end_at, external_id="i"):
+    return CalendarEventInstance.objects.create(
+        user=user, series=series, external_id=external_id, start_at=start_at, end_at=end_at
+    )
+
+
 class TestSessions:
-    def test_start_suggests_the_block_in_progress_and_is_idempotent(
-        self, auth_client, user, linked
-    ):
+    def test_start_attaches_the_block_and_is_idempotent(self, auth_client, user, linked):
         habit, series = linked
         now = datetime.now(UTC)
-        block = CalendarEventInstance.objects.create(
-            user=user,
-            series=series,
-            external_id="i",
-            start_at=now - timedelta(minutes=10),
-            end_at=now + timedelta(hours=1),
-        )
+        current = block(user, series, now - timedelta(minutes=10), now + timedelta(hours=1))
         response = start(auth_client, habit)
         assert response.status_code == 201
         body = response.json()
         assert body["session"]["status"] == "in_progress"
-        assert body["suggested_event_instance"]["id"] == str(block.id)
-        replay = (
-            auth_client.post(
-                SESSIONS, {**response.request_data, "id": body["session"]["id"]}, format="json"
-            )
-            if hasattr(response, "request_data")
-            else None
-        )
-        assert replay is None or replay.status_code == 200
-        current = auth_client.get("/api/v1/focus/current-block", {"habit": str(habit.id)}).json()
-        assert current["instance"]["id"] == str(block.id)
+        assert body["session"]["event_instance"] == str(current.id)
+        assert body["session"]["source"] == "timer"
+        assert body["suggested_event_instance"] is None
+        replay = start(auth_client, habit, id=body["session"]["id"])
+        assert replay.status_code == 200
+        found = auth_client.get("/api/v1/focus/current-block", {"habit": str(habit.id)}).json()
+        assert found["instance"]["id"] == str(current.id)
 
-    def test_only_one_running_session(self, auth_client, linked):
-        habit, _series = linked
+    def test_the_block_window(self, auth_client, user, linked):
+        habit, series = linked
+        now = datetime.now(UTC)
+        soon = block(user, series, now + timedelta(minutes=4), now + timedelta(hours=1))
+        later = block(user, series, now + timedelta(hours=3), now + timedelta(hours=4), "j")
+        early = start(auth_client, habit, started_at=(now - timedelta(minutes=2)).isoformat())
+        assert early.status_code == 422
+        assert early.json()["code"] == "focus_no_block"
+        assert early.json()["next_block_start"] == soon.start_at.isoformat()
+        response = start(auth_client, habit)
+        assert response.json()["session"]["event_instance"] == str(soon.id)
+        FocusSession.objects.all().delete()
+        named = start(auth_client, habit, event_instance=str(later.id))
+        assert named.json()["code"] == "focus_no_block"
+        after = start(auth_client, habit, started_at=(now + timedelta(hours=5)).isoformat())
+        assert (after.json()["code"], after.json()["next_block_start"]) == ("focus_no_block", None)
+
+    def test_manual_sessions_are_refused(self, auth_client, user, linked):
+        habit, series = linked
+        now = datetime.now(UTC)
+        block(user, series, now - timedelta(minutes=10), now + timedelta(hours=1))
+        manual = start(
+            auth_client,
+            habit,
+            source="manual",
+            ended_at=now.isoformat(),
+            focused_seconds=60,
+        )
+        assert manual.status_code == 400 and "source" in manual.json()["errors"]
+        assert start(auth_client, habit, source="timer").status_code == 201
+
+    def test_only_one_running_session(self, auth_client, user, linked):
+        habit, series = linked
+        now = datetime.now(UTC)
+        block(user, series, now - timedelta(minutes=10), now + timedelta(hours=1))
         start(auth_client, habit)
         second = start(auth_client, habit)
         assert second.status_code == 409 and second.json()["code"] == "focus_session_running"
 
-    def test_close_counts_focused_time_into_the_habit(self, auth_client, linked):
-        habit, _series = linked
+    def test_close_counts_focused_time_and_past_manual_sessions(self, auth_client, user, linked):
+        habit, series = linked
         started = datetime.now(UTC) - timedelta(hours=2)
+        block(
+            user, series, started - timedelta(minutes=5), started + timedelta(hours=1, minutes=30)
+        )
         session = start(auth_client, habit, started_at=started.isoformat()).json()["session"]
         closed = auth_client.patch(
             f"{SESSIONS}/{session['id']}",
@@ -164,48 +192,47 @@ class TestSessions:
             format="json",
         )
         assert closed.status_code == 200 and closed.json()["status"] == "completed"
-        manual = start(
-            auth_client,
-            habit,
-            source="manual",
-            started_at=(started - timedelta(hours=3)).isoformat(),
-            ended_at=(started - timedelta(hours=1)).isoformat(),
+        FocusSession.objects.create(  # recorded by hand before flow 16: it still counts
+            user=user,
+            habit=habit,
+            config=CONFIG,
+            started_at=started - timedelta(hours=3),
+            ended_at=started - timedelta(hours=1),
             focused_seconds=75 * 60,
+            status="completed",
+            source="manual",
+            updated_at=started,
         )
-        assert manual.json()["session"]["status"] == "completed"
         from focus.services.sessions import session_values
 
         today = datetime.now(UTC).date()
         values = session_values(habit, today - timedelta(days=1), today)
-        assert sum(values.values()) == Decimal("2.50")
+        assert sum(values.values()) == 150
 
-    def test_focused_seconds_cannot_exceed_the_duration(self, auth_client, linked):
-        habit, _series = linked
+    def test_focused_time_stops_at_the_block_end(self, auth_client, user, linked):
+        habit, series = linked
         now = datetime.now(UTC)
-        response = start(
-            auth_client,
-            habit,
-            source="manual",
-            started_at=(now - timedelta(minutes=30)).isoformat(),
-            ended_at=now.isoformat(),
-            focused_seconds=31 * 60,
-        )
-        assert (
-            response.status_code == 422
-            and response.json()["code"] == "focus_seconds_exceed_duration"
-        )
-        too_long = start(
-            auth_client,
-            habit,
-            source="manual",
-            started_at=(now - timedelta(hours=25)).isoformat(),
-            ended_at=now.isoformat(),
-            focused_seconds=60,
+        started = now - timedelta(minutes=40)
+        block(user, series, started + timedelta(minutes=3), now - timedelta(minutes=10))
+        session = start(auth_client, habit, started_at=started.isoformat()).json()["session"]
+        path = f"{SESSIONS}/{session['id']}"
+        body = {"status": "completed", "ended_at": now.isoformat()}
+        beyond = auth_client.patch(path, {**body, "focused_seconds": 31 * 60}, format="json")
+        assert beyond.status_code == 422
+        assert beyond.json()["code"] == "focus_seconds_exceed_duration"
+        within = auth_client.patch(path, {**body, "focused_seconds": 30 * 60}, format="json")
+        assert within.status_code == 200
+        too_long = auth_client.patch(
+            path,
+            {**body, "ended_at": (started + timedelta(hours=25)).isoformat()},
+            format="json",
         )
         assert too_long.status_code == 400
 
-    def test_list_delete_and_isolation(self, auth_client, other_user, linked):
-        habit, _series = linked
+    def test_list_delete_and_isolation(self, auth_client, user, other_user, linked):
+        habit, series = linked
+        now = datetime.now(UTC)
+        block(user, series, now - timedelta(minutes=10), now + timedelta(hours=1))
         session_id = start(auth_client, habit).json()["session"]["id"]
         listing = auth_client.get(SESSIONS).json()
         assert [s["id"] for s in listing["results"]] == [session_id] and set(listing) == {
@@ -267,26 +294,20 @@ class TestMidnight:
         )
         evaluate_habit(habit)
         result = PeriodResult.objects.get(habit=habit, period_start=day_start.date())
-        assert result.total_value == Decimal("2.17") and result.met_minimum
+        assert result.total_value == 130 and result.met_minimum
 
 
-def test_r8_session_on_an_archived_habit_with_logging_off_is_refused(auth_client, linked):
+def test_session_on_an_archived_habit_is_refused(auth_client, linked):
     habit, _series = linked
-    Habit.objects.filter(id=habit.id).update(status="archived", keep_logging=False)
+    Habit.objects.filter(id=habit.id).update(status="archived")
     response = start(auth_client, habit)
-    assert response.status_code == 422 and response.json()["code"] == "habit_logging_off"
+    assert response.status_code == 422 and response.json()["code"] == "habit_archived"
     assert not FocusSession.objects.filter(habit=habit).exists()
 
 
-def test_r8_session_on_an_archived_habit_that_keeps_logging_is_accepted(auth_client, linked):
+def test_sync_push_rejects_a_new_session_on_an_archived_habit(auth_client, linked):
     habit, _series = linked
     Habit.objects.filter(id=habit.id).update(status="archived")
-    assert start(auth_client, habit).status_code == 201
-
-
-def test_r8_sync_push_rejects_a_new_session_with_logging_off(auth_client, linked):
-    habit, _series = linked
-    Habit.objects.filter(id=habit.id).update(status="archived", keep_logging=False)
     started = datetime.now(UTC) - timedelta(hours=1)
     state = {
         "id": str(uuid.uuid4()),
@@ -311,5 +332,34 @@ def test_r8_sync_push_rejects_a_new_session_with_logging_off(auth_client, linked
     ).json()
     assert (body["results"][0]["status"], body["results"][0]["code"]) == (
         "rejected",
-        "habit_logging_off",
+        "habit_archived",
     )
+
+
+def test_a_removed_preset_or_block_reaches_devices(auth_client, user, linked):
+    """SET_NULL alone skips change_seq: the sessions are pulled again without the link."""
+    habit, series = linked
+    now = datetime.now(UTC)
+    preset = FocusPreset.objects.create(
+        user=user, name="Deep", work_minutes=50, break_minutes=10, cycles=2
+    )
+    block = CalendarEventInstance.objects.create(
+        user=user, series=series, external_id="b", start_at=now, end_at=now + timedelta(hours=1)
+    )
+    session = FocusSession.objects.create(
+        user=user,
+        habit=habit,
+        config=CONFIG,
+        started_at=now,
+        status="in_progress",
+        preset=preset,
+        event_instance=block,
+        updated_at=now,
+    )
+    cursor = auth_client.get("/api/v1/sync/pull").json()["next_cursor"]
+    preset.delete()
+    block.delete()
+    changes = auth_client.get("/api/v1/sync/pull", {"cursor": cursor}).json()["changes"]
+    pulled = [c["data"] for c in changes if c["entity"] == "focus_session"]
+    assert pulled and pulled[-1]["id"] == str(session.id)
+    assert pulled[-1]["preset"] is None and pulled[-1]["event_instance"] is None

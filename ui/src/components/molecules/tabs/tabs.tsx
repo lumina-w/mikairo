@@ -1,0 +1,118 @@
+import * as RadixTabs from '@radix-ui/react-tabs';
+import { CircleAlert } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Icon } from '@/components/atoms/icon/icon';
+import { Tab } from '@/components/atoms/tab/tab';
+import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
+import { cn } from '@/lib/cn';
+
+export type TabsSize = 'sm' | 'md';
+
+export type TabsItem = TabsItemDisabled & {
+  /** Marks a panel that holds an error, such as a form field to fix: an icon and `invalidLabel`. */
+  invalid?: boolean;
+  /** The visible text of the tab, one or two words in the product's language. */
+  label: string;
+  /** The content shown while the tab is selected. */
+  panel: ReactNode;
+  /** The value the tabs report and select the tab by, unique among the items. */
+  value: string;
+};
+
+/** A disabled tab, such as a part with nothing to show yet, says why in a tooltip. */
+export type TabsItemDisabled =
+  { disabled?: false; disabledReason?: never } | { disabled: true; disabledReason: string };
+
+export interface TabsProps {
+  /** Says what the tabs switch, such as "Sign-up steps"; names the tab list. */
+  'aria-label': string;
+  /** Extra classes for layout, such as width or margin; never to restyle the component. */
+  className?: string;
+  /** The tab selected first when the tabs are uncontrolled. */
+  defaultValue?: string;
+  /**
+   * @deprecated The tab list sets its own width now (it fills a narrow container and fits its tabs
+   * in a wide one), so this prop is ignored; it goes once the product stops passing it.
+   */
+  fullWidth?: boolean;
+  /** Read after the label of an invalid tab, such as "has errors"; translated by the product. */
+  invalidLabel: string;
+  /** Two to four tabs, each with its panel. */
+  items: TabsItem[];
+  /** Called with the value of the tab the person selects. */
+  onValueChange?: (value: string) => void;
+  /** The height of the tab list: `control-sm` (36 px) or `control-md` (44 px). */
+  size?: TabsSize;
+  /** The selected tab when the tabs are controlled. */
+  value?: string;
+}
+
+const sizeClasses: Record<TabsSize, string> = {
+  sm: 'h-control-sm',
+  md: 'h-control-md',
+};
+
+/**
+ * A named tab list with a panel for each tab, built on the Radix tabs and the Tab atom: one tab
+ * stop, the arrow keys move the selection and its panel shows at once. Every panel stays mounted
+ * and only the selected one is shown, so a form split across tabs keeps its values and its
+ * validation. A tab whose panel holds an error shows an alert icon and says so in text.
+ */
+export function Tabs({
+  'aria-label': ariaLabel,
+  className,
+  defaultValue,
+  invalidLabel,
+  items,
+  onValueChange,
+  size = 'md',
+  value,
+}: TabsProps) {
+  return (
+    <RadixTabs.Root
+      className={cn('@container flex flex-col gap-4', className)}
+      value={value}
+      defaultValue={value === undefined ? (defaultValue ?? items[0]?.value) : undefined}
+      onValueChange={onValueChange}
+    >
+      <RadixTabs.List
+        aria-label={ariaLabel}
+        className={cn(
+          // Fills a narrow column; from 480 px of its own width it fits its tabs, so they never stretch.
+          'flex w-full rounded-control bg-surface-sunken p-1 @regular:w-fit',
+          sizeClasses[size],
+        )}
+      >
+        {items.map((item) => (
+          <Tab
+            key={item.value}
+            value={item.value}
+            {...(item.disabled
+              ? { disabled: true, disabledReason: item.disabledReason }
+              : { disabled: false })}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              {item.label}
+              {item.invalid && (
+                <>
+                  <Icon icon={CircleAlert} size="sm" tone="danger" />
+                  <VisuallyHidden>{`, ${invalidLabel}`}</VisuallyHidden>
+                </>
+              )}
+            </span>
+          </Tab>
+        ))}
+      </RadixTabs.List>
+      {items.map((item) => (
+        <RadixTabs.Content
+          key={item.value}
+          value={item.value}
+          forceMount
+          className="data-[state=inactive]:hidden"
+        >
+          {item.panel}
+        </RadixTabs.Content>
+      ))}
+    </RadixTabs.Root>
+  );
+}

@@ -1,0 +1,352 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as FilterSheetStories from './filter-sheet.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={FilterSheetStories} />
+
+# FilterSheet
+
+## Overview
+
+**Status:** `beta`
+
+A filter sheet holds the filters of a report on a phone, on the Reports screen (`/reports`): build or quit, approved or failed, area, category, subcategory, goal and label. Each filter is a labelled group of chips; the chosen filters form one group, and every section of the report recomputes for it once the person applies them. The choices are a draft: the apply button hands them to the product, the clear button empties every filter, and closing the sheet drops the draft. The product passes every option and every word, and computes the group on the device, offline too.
+
+FilterSheet renders three other components of the library: a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) as its panel, a [ChipGroup](?path=/docs/molecules-chipgroup--docs) per filter and two [Buttons](?path=/docs/atoms-button--docs) in its footer.
+
+## When to use
+
+- **Several filters on a phone:** the filters of a report or a list, behind a filter chip of the screen.
+- **One filter with a few options:** Use a [ChipGroup](?path=/docs/molecules-chipgroup--docs) on the screen itself.
+- **Choosing one item from a long list:** Use a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with a list of choices.
+- **Switching between views:** Use [Tabs](?path=/docs/molecules-tabs--docs) or a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
+
+## Anatomy
+
+1. **Panel:** a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with `title`, an optional `description` and its close button named `closeLabel`.
+2. **Filters:** a [ChipGroup](?path=/docs/molecules-chipgroup--docs) per filter that has options, labelled by its `label`, with an optional all chip (`allLabel`), the category dots of its options and the `outlined` border; 20 px between filters.
+3. **Clear:** a ghost [Button](?path=/docs/atoms-button--docs) with `clearLabel` that empties every filter.
+4. **Apply:** a primary [Button](?path=/docs/atoms-button--docs) with a check and `applyLabel` that calls `onApply` with the chosen values.
+
+<ThemePreview of={FilterSheetStories.Playground} layout="light" />
+
+## Variants
+
+The same panel rises as a sheet on a phone or opens as a modal from 768 px.
+
+### Sheet
+
+Below 768 px the panel rises from the bottom edge with a handle, as every [BottomSheet](?path=/docs/organisms-bottomsheet--docs).
+
+**When to use:** the filters on a phone.
+
+**When not to use:** a desktop layout with room for the filters beside the report; show the chip groups there.
+
+<ThemePreview of={FilterSheetStories.Chosen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Panel',
+      component: 'Organisms/BottomSheet',
+      token: '--mk-radius-sheet',
+      value: 'sheet',
+    },
+  ]}
+/>
+
+### Modal
+
+From 768 px the same panel is a centred modal with no handle.
+
+**When to use:** a tablet, or a desktop layout that keeps the filters behind a button.
+
+**When not to use:** a layout where the filters fit on the screen.
+
+<ThemePreview of={FilterSheetStories.ModalChosen} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Panel width',
+      token: '--mk-container-modal',
+      utility: 'md:max-w-(--mk-container-modal)',
+    },
+  ]}
+/>
+
+## Sizes
+
+FilterSheet has one size, the [BottomSheet](?path=/docs/organisms-bottomsheet--docs)'s.
+
+### Default
+
+The full width of a phone and at most 480 px as a modal, with 20 px between filters. Chips are `sm` (36 px with a 44 px hit area) and wrap onto new lines; the two footer buttons share the width.
+
+**When to use:** every set of report filters.
+
+**When not to use:** one filter alone; put its ChipGroup in the page.
+
+<ThemePreview of={FilterSheetStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between filters', token: '--mk-space-5', utility: 'gap-5' },
+    {
+      part: 'Chips',
+      component: 'Molecules/ChipGroup',
+      token: '--mk-size-tap',
+      value: 'size sm, wrap',
+    },
+  ]}
+/>
+
+## States
+
+A filter with no options is not shown. Each opening of an uncontrolled sheet starts from `defaultValue`, so the draft of a sheet closed without applying is dropped; a controlled sheet shows `value` and reports each change with `onValueChange`. Hover, focus and pressed states are those of the [ChipGroup](?path=/docs/molecules-chipgroup--docs) and the [Button](?path=/docs/atoms-button--docs); the panel's entrance is the BottomSheet's, which reduced motion turns off.
+
+### Nothing chosen
+
+Every filter is on its all chip, or has no chip pressed.
+
+**When to use:** the sheet before the person narrows the report.
+
+**When not to use:** to hide filters with no choice; they stay on their all chip.
+
+<ThemePreview of={FilterSheetStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'All chip', component: 'Atoms/Chip', value: 'pressed' }]}
+/>
+
+### Chosen
+
+Some filters have chips pressed; the product can count the result in `applyLabel`.
+
+**When to use:** once the person picks at least one chip.
+
+**When not to use:** to apply each chip at once; the report changes on Apply.
+
+<ThemePreview of={FilterSheetStories.Chosen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Pressed chip', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+    { part: 'Pressed chip text', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Outlined border', token: '--mk-color-action', utility: 'border-action' },
+  ]}
+/>
+
+### Filter disabled
+
+A filter with `disabledReason`, such as a subcategory before a category: its chips stay focusable but inert and show the reason in a tooltip.
+
+**When to use:** a filter that depends on another one.
+
+**When not to use:** a filter with no options; leave it out.
+
+<ThemePreview of={FilterSheetStories.DependentFilter} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Disabled chips',
+      component: 'Atoms/Chip',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+## Responsive
+
+The [BottomSheet](?path=/docs/organisms-bottomsheet--docs) switches the panel by the screen width; the chips wrap at any width.
+
+### Phone
+
+Below 768 px the panel rises from the bottom edge, the full width, with the handle.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={FilterSheetStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chips', utility: 'flex-wrap', value: 'new lines as needed' }]}
+/>
+
+### Tablet
+
+From 768 px the panel turns into a modal up to 480 px wide, centred, without the handle.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={FilterSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Layout switch', token: '--mk-breakpoint-md', value: 'sheet to modal' }]}
+/>
+
+### Desktop
+
+From 1024 px the modal keeps its 480 px.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={FilterSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel width', token: '--mk-container-modal', value: '480 px' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Panel', token: '--mk-color-surface-elevated', utility: 'bg-surface-elevated' },
+    { part: 'Scrim', token: '--mk-color-scrim', utility: 'bg-scrim' },
+    { part: 'Filter labels', component: 'Atoms/Text', value: 'label' },
+    {
+      part: 'Apply',
+      component: 'Atoms/Button',
+      token: '--mk-color-action',
+      value: 'primary, Check',
+    },
+    { part: 'Clear', component: 'Atoms/Button', value: 'ghost' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={FilterSheetStories} />
+
+`open`, `title`, `closeLabel`, `filters`, `applyLabel`, `clearLabel`, `onApply` and `onClose` are required. Each filter needs an `id`, a `label` and its `options`; the values are a record of string arrays keyed by the filter's `id`, `[]` or missing for a filter with nothing chosen. Give a `single` filter an `allLabel`, since its pressed chip cannot be unpressed by itself.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a modal dialog named by its title and described by its description, and each filter is a `group` named by its label.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Every chip and button is reached with Tab and toggled with Space or Enter, and Escape closes the sheet.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus order preserves meaning. The focus starts on the panel, stays inside it and returns to the control that opened it.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each chip is a toggle button with `aria-pressed`, and a disabled filter keeps its chips focusable with `aria-disabled` and its reason in a tooltip.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves through the close button, the chips and the footer buttons, inside the sheet.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd> / <kbd>Enter</kbd>
+      </td>
+      <td>Toggles the focused chip, or presses the focused button.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the sheet and drops the draft.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** one word (Filters).
+- **Filter labels:** a noun each (Type, Result, Area, Category, Subcategory, Goal, Label).
+- **All chip:** one word (All).
+- **Apply:** what the person gets, with a count when the product has it (Show 4 habits).
+- **Clear:** a short verb (Clear all).
+- **Language:** every string comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Start each opening from the filters applied now.
+        <PracticeExample>
+          <code>{'<FilterSheet defaultValue={applied} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Apply each chip as it is pressed and keep an apply button.
+        <PracticeExample>
+          <code>{'onValueChange={setApplied}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say why a dependent filter cannot be used yet.
+        <PracticeExample>
+          <code>{"disabledReason: t('chooseCategoryFirst')"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide a dependent filter with no explanation.
+        <PracticeExample>
+          <code>{'filters.filter((f) => f.id !== "subcategory")'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give a single filter an all chip.
+        <PracticeExample>
+          <code>{"{ id: 'kind', allLabel: t('all') }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a single filter with no way back to all.
+        <PracticeExample>
+          <code>{"{ id: 'kind', allLabel: undefined }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Count the result in the apply button.
+        <PracticeExample>
+          <code>{"applyLabel={t('showHabits', { count })}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a vague apply label.
+        <PracticeExample>
+          <code>{'applyLabel="OK"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
