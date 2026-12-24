@@ -394,13 +394,17 @@ It follows the WAI-ARIA Authoring Practices [switch pattern](https://www.w3.org/
       <td>
         Say why a switch is disabled.
         <PracticeExample>
-          <code>{'<Switch label="Google Fit" disabled disabledReason="Not available yet" />'}</code>
+          <code>
+            {
+              '<Switch label="Focus phase alerts" disabled disabledReason="Not available offline" />'
+            }
+          </code>
         </PracticeExample>
       </td>
       <td>
         Hide an unavailable setting with no reason.
         <PracticeExample>
-          <code>{'<Switch label="Google Fit" aria-hidden />'}</code>
+          <code>{'<Switch label="Focus phase alerts" aria-hidden />'}</code>
         </PracticeExample>
       </td>
     </tr>

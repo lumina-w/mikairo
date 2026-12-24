@@ -62,24 +62,26 @@ describe('Switch', () => {
     const onCheckedChange = vi.fn();
     render(
       <Switch
-        label="Google Fit"
+        label="Focus phase alerts"
         disabled
-        disabledReason="Not available yet"
+        disabledReason="Not available offline"
         onCheckedChange={onCheckedChange}
       />,
     );
-    const control = screen.getByRole('switch', { name: 'Google Fit' });
+    const control = screen.getByRole('switch', { name: 'Focus phase alerts' });
     expect(control).toHaveAttribute('aria-disabled', 'true');
     expect(control).not.toBeDisabled();
-    expect(control).toHaveAccessibleDescription('Not available yet');
+    expect(control).toHaveAccessibleDescription('Not available offline');
     expect(control.className).toContain('opacity-(--mk-opacity-disabled)');
-    expect(screen.getByText('Google Fit').className).toContain('text-fg-subtle');
+    expect(screen.getByText('Focus phase alerts').className).toContain('text-fg-subtle');
     await user.tab();
     expect(control).toHaveFocus();
-    expect(await screen.findByText('Not available yet', { selector: '[data-side]' })).toBeVisible();
+    expect(
+      await screen.findByText('Not available offline', { selector: '[data-side]' }),
+    ).toBeVisible();
     await user.keyboard(' ');
     await user.click(control);
-    await user.click(screen.getByText('Google Fit'));
+    await user.click(screen.getByText('Focus phase alerts'));
     expect(control).toHaveAttribute('aria-checked', 'false');
     expect(onCheckedChange).not.toHaveBeenCalled();
   });
@@ -155,12 +157,14 @@ describe('Switch', () => {
 
   it('closes the reason of a disabled switch with Escape (WCAG 1.4.13)', async () => {
     const user = userEvent.setup();
-    render(<Switch label="Google Fit" disabled disabledReason="Not available yet" />);
+    render(<Switch label="Focus phase alerts" disabled disabledReason="Not available offline" />);
     await user.tab();
-    expect(screen.getByRole('switch', { name: 'Google Fit' })).toHaveFocus();
-    expect(await screen.findByText('Not available yet', { selector: '[data-side]' })).toBeVisible();
+    expect(screen.getByRole('switch', { name: 'Focus phase alerts' })).toHaveFocus();
+    expect(
+      await screen.findByText('Not available offline', { selector: '[data-side]' }),
+    ).toBeVisible();
     await user.keyboard('{Escape}');
-    expect(screen.queryByText('Not available yet', { selector: '[data-side]' })).toBeNull();
+    expect(screen.queryByText('Not available offline', { selector: '[data-side]' })).toBeNull();
   });
 
   it('the thumb keeps 3:1 against its track in both themes, on and off (WCAG 1.4.11)', () => {

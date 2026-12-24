@@ -46,7 +46,7 @@ export const Focus: Story = {
 };
 export const Disabled: Story = {
   tags: ['!dev'],
-  args: { label: 'Google Fit', disabled: true, disabledReason: 'Not available yet' },
+  args: { label: 'Focus phase alerts', disabled: true, disabledReason: 'Not available offline' },
 };
 export const DisabledOn: Story = {
   tags: ['!dev'],
