@@ -54,7 +54,7 @@ describe('Radio', () => {
     expect(screen.getByRole('radio', { name: 'Both' })).toBeChecked();
   });
 
-  it('marks itself invalid with the danger border, kept under the pointer (WCAG 1.4.1, 4.1.2)', () => {
+  it('marks itself invalid with the danger border, kept under the pointer (WCAG 4.1.2)', () => {
     render(<Intent invalid />);
     const build = screen.getByRole('radio', { name: 'Build habits' });
     expect(build).toHaveAttribute('aria-invalid', 'true');
