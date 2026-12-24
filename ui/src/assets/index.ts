@@ -11,7 +11,6 @@ import mikairoLogo from '@/brands/source/mikairo-logo.svg?url';
 import mikairoLogoDark from '@/brands/source/mikairo-logo-dark.svg?url';
 import mikairoLogoOnAction from '@/brands/source/mikairo-logo-on-action.svg?url';
 import milestoneCleanDaysIllustration from '@/assets/illustrations/milestone-clean-days.svg?url';
-import milestoneConsolidatedIllustration from '@/assets/illustrations/milestone-consolidated.svg?url';
 import milestoneStreakIllustration from '@/assets/illustrations/milestone-streak.svg?url';
 import notificationsBlockedIllustration from '@/assets/illustrations/notifications-blocked.svg?url';
 import offlineIllustration from '@/assets/illustrations/offline.svg?url';
@@ -47,7 +46,6 @@ export {
   mikairoLogoDark,
   mikairoLogoOnAction,
   milestoneCleanDaysIllustration,
-  milestoneConsolidatedIllustration,
   milestoneStreakIllustration,
   notificationsBlockedIllustration,
   offlineIllustration,

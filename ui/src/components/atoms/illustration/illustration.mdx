@@ -14,12 +14,12 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 An illustration shows one of the drawings of `src/assets/illustrations` by its file name, such as `verify-email`. It is decorative by default: the text next to it says what the screen means.
 
-Illustration uses no other component of the library and no library component renders it yet: a product places it above the [Text](?path=/docs/atoms-text--docs) of an empty or waiting screen, as the examples on this page do.
+Illustration uses no other component of the library. The [EmptyState](?path=/docs/molecules-emptystate--docs) renders it above its [Text](?path=/docs/atoms-text--docs), and a product can place it above the text of a waiting screen, as the examples on this page do.
 
 ## When to use
 
 - **Empty and waiting screens:** check your email, nothing here yet, connect once to load this screen.
-- **Milestones:** the clean days, consolidated and streak drawings, when the person reaches one.
+- **Milestones:** the clean days and streak drawings, when the person reaches one.
 - **An icon inside text or a control:** Use [Icon](?path=/docs/atoms-icon--docs) instead.
 - **The brand mark:** Use [Logo](?path=/docs/atoms-logo--docs) instead.
 - **Content that is loading:** Use [Skeleton](?path=/docs/atoms-skeleton--docs) or [Spinner](?path=/docs/atoms-spinner--docs) instead.
@@ -51,9 +51,9 @@ Illustration has one look; `name` picks the drawing, one per file of `src/assets
 
 ### Empty dashboard
 
-`name="empty-dashboard"`. A dashboard or report with no data yet.
+`name="empty-dashboard"`. Reports with no data yet.
 
-**When to use:** a dashboard or report before its first data.
+**When to use:** Reports before their first data.
 
 **When not to use:** a report that failed to load; show the error.
 
@@ -104,21 +104,6 @@ Illustration has one look; `name` picks the drawing, one per file of `src/assets
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Drawing, milestone-clean-days', value: '200px canvas' }]}
-/>
-
-### Milestone consolidated
-
-`name="milestone-consolidated"`. A habit the person has consolidated.
-
-**When to use:** the message that a habit is consolidated.
-
-**When not to use:** a single streak milestone.
-
-<ThemePreview of={IllustrationStories.MilestoneConsolidated} />
-
-<ComponentTokens
-  componentColumn
-  rows={[{ part: 'Drawing, milestone-consolidated', value: '200px canvas' }]}
 />
 
 ### Milestone streak

@@ -24,10 +24,6 @@ export const EmptyDashboard: Story = { tags: ['!dev'], args: { name: 'empty-dash
 export const EmptySessions: Story = { tags: ['!dev'], args: { name: 'empty-sessions' } };
 export const EmptyToday: Story = { tags: ['!dev'], args: { name: 'empty-today' } };
 export const MilestoneCleanDays: Story = { tags: ['!dev'], args: { name: 'milestone-clean-days' } };
-export const MilestoneConsolidated: Story = {
-  tags: ['!dev'],
-  args: { name: 'milestone-consolidated' },
-};
 export const MilestoneStreak: Story = { tags: ['!dev'], args: { name: 'milestone-streak' } };
 export const NotificationsBlocked: Story = {
   tags: ['!dev'],
