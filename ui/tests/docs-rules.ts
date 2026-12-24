@@ -261,7 +261,6 @@ export const standardSections = [
  * every new one, follows standardPageProblems.
  */
 export const legacyPages = new Set<string>([
-  'atoms/textarea',
 ]);
 
 /** The H3 blocks of a section: each heading with the text up to the next H3. */

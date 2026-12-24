@@ -27,134 +27,250 @@ It builds on [Input](?path=/docs/atoms-input--docs): it shares the Input's box, 
 2. **Text:** the value in the `body` text style, or the placeholder in `fg-subtle`.
 3. **Tooltip (disabled or read-only only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the box with the reason, linked to the `textarea` through `aria-describedby`.
 
-<ThemePreview of={TextareaStories.Playground} />
+<ThemePreview of={TextareaStories.Playground} layout="light" />
 
 ## Variants
 
-Textarea has no variants: it has one look, the Input's box.
+Textarea has one look, the box of the [Input](?path=/docs/atoms-input--docs).
+
+### Default
+
+A bordered `surface` box with the `control` radius and the value in the `body` style.
+
+**When to use:** a note, a reason or a reflection that can take several lines.
+
+**When not to use:** a single line, such as a name; use an Input.
+
+<ThemePreview of={TextareaStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Container', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Border', token: '--mk-color-border-control', utility: 'border-border-control' },
+    { part: 'Text', token: '--mk-text-style-body', utility: 'text-style-body' },
+    { part: 'Placeholder', token: '--mk-color-fg-subtle', utility: 'placeholder:text-fg-subtle' },
+  ]}
+/>
 
 ## Sizes
 
-Textarea takes the width of its container. Its height comes from `rows`, the lines it shows before it scrolls (3 by default), and never goes under `control-md`, so it lines up with an Input of the `md` size. The person can drag it taller.
+Textarea takes the width of its container. Its height comes from `rows`, the lines it shows before it scrolls, and never goes under `control-md`, so it lines up with an Input of the `md` size. The person can drag it taller.
 
-<table>
-  <thead>
-    <tr>
-      <th>
-        <code>rows</code>
-      </th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>3</code> (default)
-      </td>
-      <td>A short note or a reason.</td>
-      <ThemePreview of={TextareaStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>6</code>
-      </td>
-      <td>A longer text the person is expected to write, such as a reflection.</td>
-      <ThemePreview of={TextareaStories.Tall} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Three rows
+
+`rows={3}`, the default.
+
+**When to use:** a short note or a reason.
+
+**When not to use:** a long reflection; give it more rows.
+
+<ThemePreview of={TextareaStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Minimum height', token: '--mk-size-control-md', utility: 'min-h-control-md' },
+    { part: 'Resize', utility: 'resize-y', value: 'vertical' },
+  ]}
+/>
+
+### Six rows
+
+`rows={6}`: a taller box.
+
+**When to use:** a longer text the person is expected to write, such as a reflection.
+
+**When not to use:** a short reason; three rows are enough.
+
+<ThemePreview of={TextareaStories.Tall} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Rows, tall', value: '6' }]} />
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>Empty, with its placeholder.</td>
-      <ThemePreview of={TextareaStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Filled</td>
-      <td>It holds a value.</td>
-      <ThemePreview of={TextareaStories.Filled} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        The pointer is over it: the border turns <code>fg-subtle</code>. An invalid, disabled or
-        read-only textarea keeps its border.
-      </td>
-      <ThemePreview of={TextareaStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>It has keyboard focus: the focus outline appears.</td>
-      <ThemePreview of={TextareaStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Invalid (<code>aria-invalid</code>)
-      </td>
-      <td>
-        The value fails a check: the border turns <code>danger</code>; pair it with an error
-        message.
-      </td>
-      <ThemePreview of={TextareaStories.Invalid} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>aria-disabled</code>)
-      </td>
-      <td>
-        It cannot change now: it stays focusable and read-only, fades to the disabled opacity on{' '}
-        <code>surface-sunken</code>, can no longer be resized, and a tooltip on hover and focus
-        gives the <code>disabledReason</code>.
-      </td>
-      <ThemePreview of={TextareaStories.Disabled} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Read-only (<code>readonly</code>)
-      </td>
-      <td>
-        Its value can be read, copied and is sent with the form, but not edited; it sits on{' '}
-        <code>surface-sunken</code> with full-contrast text, and a tooltip on hover and focus gives
-        the <code>readOnlyReason</code>.
-      </td>
-      <ThemePreview of={TextareaStories.ReadOnly} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The change between states is a `micro` transition with the `standard` easing.
+
+### Rest
+
+Empty, with its placeholder.
+
+**When to use:** every empty textarea.
+
+**When not to use:** a placeholder that holds the only label; give it a name.
+
+<ThemePreview of={TextareaStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Rest', value: 'placeholder' }]} />
+
+### Filled
+
+It holds a value, in `fg`.
+
+**When to use:** every textarea with a value.
+
+**When not to use:** as a read-only display; use read-only.
+
+<ThemePreview of={TextareaStories.Filled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Value', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Hover
+
+The pointer is over it: the border turns `fg-subtle`. An invalid, disabled or read-only textarea keeps its border.
+
+**When to use:** shown by itself under the pointer.
+
+**When not to use:** as a resting look.
+
+<ThemePreview of={TextareaStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Border on hover', token: '--mk-color-fg-subtle', utility: 'hover:border-fg-subtle' },
+  ]}
+/>
+
+### Focus
+
+It has keyboard focus: the 2 px `action` outline appears, 2 px away.
+
+**When to use:** shown by itself on focus.
+
+**When not to use:** as an invalid look.
+
+<ThemePreview of={TextareaStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+  ]}
+/>
+
+### Invalid
+
+`invalid` sets `aria-invalid`: the value fails a check and the border turns `danger`; pair it with an error message.
+
+**When to use:** a value that fails a check, with the message of the form.
+
+**When not to use:** a warning that does not block; use text.
+
+<ThemePreview of={TextareaStories.Invalid} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Border, invalid', token: '--mk-color-danger', utility: 'border-danger' }]}
+/>
+
+### Disabled
+
+`aria-disabled`: it cannot change now. It stays focusable and read-only, fades on `surface-sunken`, can no longer be resized, and a [Tooltip](?path=/docs/atoms-tooltip--docs) on hover and focus gives the `disabledReason`.
+
+**When to use:** a field that depends on something else, with the reason.
+
+**When not to use:** a field that never applies; leave it out.
+
+<ThemePreview of={TextareaStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Disabled',
+      token: '--mk-opacity-disabled',
+      utility: 'opacity-(--mk-opacity-disabled)',
+    },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+### Read-only
+
+`readonly`: its value can be read, copied and is sent with the form, but not edited. It sits on `surface-sunken` with full-contrast text, and a Tooltip gives the `readOnlyReason`.
+
+**When to use:** a value that came from elsewhere, such as a calendar.
+
+**When not to use:** a value the person may still change.
+
+<ThemePreview of={TextareaStories.ReadOnly} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Container, read-only',
+      token: '--mk-color-surface-sunken',
+      utility: 'bg-surface-sunken',
+    },
+    { part: 'Reason, read-only', component: 'Atoms/Tooltip', value: 'readOnlyReason' },
+  ]}
+/>
+
+## Responsive
+
+A textarea fills its container at every width.
+
+### Phone
+
+Below 768 px the box spans the column.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TextareaStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width at phone', utility: 'w-full', value: 'container' }]}
+/>
+
+### Tablet
+
+From 768 px the box still spans its container.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TextareaStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Width at tablet', value: 'container' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TextareaStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Width at desktop', value: 'container' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Container', token: '--mk-color-surface' },
-    { part: 'Border', token: '--mk-color-border-control' },
-    { part: 'Border on hover', token: '--mk-color-fg-subtle' },
-    { part: 'Border (invalid)', token: '--mk-color-danger' },
-    { part: 'Container (read-only, disabled)', token: '--mk-color-surface-sunken' },
-    { part: 'Container', token: '--mk-radius-control' },
-    { part: 'Minimum height', token: '--mk-size-control-md' },
-    { part: 'Text', token: '--mk-text-style-body' },
-    { part: 'Text', token: '--mk-color-fg' },
-    { part: 'Placeholder', token: '--mk-color-fg-subtle' },
-    { part: 'Focus outline', token: '--mk-border-width-focus' },
-    { part: 'Focus outline', token: '--mk-offset-focus' },
-    { part: 'Disabled', token: '--mk-opacity-disabled' },
-    { part: 'Transition', token: '--mk-motion-duration-micro' },
-    { part: 'Transition', token: '--mk-motion-easing-standard' },
+    { part: 'Corners', token: '--mk-radius-control', utility: 'rounded-control' },
+    {
+      part: 'Transition duration',
+      token: '--mk-motion-duration-micro',
+      utility: 'transition-control',
+    },
+    {
+      part: 'Transition easing',
+      token: '--mk-motion-easing-standard',
+      utility: 'transition-control',
+    },
   ]}
 />
 
@@ -175,14 +291,14 @@ Every other attribute of a native `textarea` (`name`, `value`, `defaultValue`, `
 
 ## Accessibility
 
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid textarea sets `aria-invalid` and its form shows an error message. Verified by `src/components/atoms/textarea/textarea.test.tsx`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The border is `border-control`, a non-text pair on `bg`, `surface` and `surface-sunken`. Verified by `tests/foundations.test.ts`.
-- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled or read-only textarea closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native `textarea`. Verified by `src/components/atoms/textarea/textarea.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs to the control and reads the computed outline.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Its minimum height is `control-md`, 44 px. Verified by `src/components/atoms/textarea/textarea.test.tsx` and `tests/foundations.test.ts`.
-- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. `invalid` sets `aria-invalid`; the message comes from the form. Verified by `src/components/atoms/textarea/textarea.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The type requires a name, `aria-disabled` and `aria-invalid` expose the state, and the tooltip describes a disabled or read-only textarea. Verified by `src/components/atoms/textarea/textarea.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid textarea sets `aria-invalid` and its form shows an error message.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The border is `border-control`, at least 3:1 on `bg`, `surface` and `surface-sunken`, and the invalid `danger` border too, in both themes.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled or read-only textarea closes with Escape and stays open while the pointer is over it.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native `textarea`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Its minimum height is `control-md`, 44 px.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. `invalid` sets `aria-invalid`; the message comes from the form.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The type requires a name, `aria-disabled` and `aria-invalid` expose the state, and the tooltip describes a disabled or read-only textarea.
 
 <table>
   <thead>
