@@ -36,6 +36,31 @@ describe('TrendLine', () => {
     expect(screen.getByText('Minimum')).toBeInTheDocument();
   });
 
+  it('names the guides in a legend under the chart, each key drawn with its own dash', () => {
+    const { container } = render(
+      <TrendLine
+        {...props}
+        guides={[
+          { label: 'Minimum', value: 8 },
+          { label: 'Target', value: 10 },
+        ]}
+      />,
+    );
+    const chart = screen.getByRole('img');
+    const legend = container.querySelector('[data-part="legend"]')!;
+    expect(chart).not.toContainElement(screen.getByText('Minimum'));
+    expect(legend).toContainElement(screen.getByText('Minimum'));
+    expect(legend).toContainElement(screen.getByText('Target'));
+    const lines = [...container.querySelectorAll('[data-part="guide"]')].map((line) =>
+      line.getAttribute('stroke-dasharray'),
+    );
+    const keys = [...legend.querySelectorAll('[data-part="legend-key"]')].map((line) =>
+      line.getAttribute('stroke-dasharray'),
+    );
+    expect(keys).toEqual(lines);
+    expect(new Set(lines).size).toBe(2);
+  });
+
   it('reaches a running period with a dashed segment and a hollow point (WCAG 1.4.1)', () => {
     const { container } = render(
       <TrendLine {...props} points={[...points.slice(0, 2), { ...points[2]!, open: true }]} />,

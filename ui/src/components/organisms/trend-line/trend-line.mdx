@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A trend line shows a value over periods, such as the weekly total of a habit from the `series` of `GET /habits/{id}/stats`, or its monthly compliance. A 140 px chart, as wide as its column, draws the line over a soft area, with dashed reference lines such as the minimum and the target named in [Text](?path=/docs/atoms-text--docs). A running period is reached by a dashed segment and drawn hollow. The period labels sit under the chart, and a visually hidden table repeats every period in words.
+A trend line shows a value over periods, such as the weekly total of a habit from the `series` of `GET /habits/{id}/stats`, or its monthly compliance. A 140 px chart, as wide as its column, draws the line over a soft area, with dashed reference lines such as the minimum and the target, each named in a legend under the chart in [Text](?path=/docs/atoms-text--docs). A running period is reached by a dashed segment and drawn hollow. The period labels sit under the chart, and a visually hidden table repeats every period in words.
 
 ## When to use
 
@@ -22,10 +22,11 @@ A trend line shows a value over periods, such as the weekly total of a habit fro
 
 1. **Area:** the soft fill under the line, in `action-subtle`.
 2. **Line:** 2.5 px in `action`, round joins; it keeps its width at any size.
-3. **Guides (optional):** dashed `border` lines with their names at the right end.
+3. **Guides (optional):** dashed `border` lines, each with its own dash, named in a legend under the chart.
 4. **Last point:** filled for a closed period, hollow for a running one.
 5. **Labels:** the short names of the periods, every `labelEvery` counted from the newest.
-6. **Table:** visually hidden, one row per period.
+6. **Legend (with guides):** under the labels, a short key of each guide's dash and its name.
+7. **Table:** visually hidden, one row per period.
 
 <ThemePreview of={TrendLineStories.Playground} layout="light" />
 
@@ -41,7 +42,7 @@ The line through every period, ending on a filled point.
 
 **When not to use:** with a running period last; mark it `open`.
 
-<ThemePreview of={TrendLineStories.Playground} layout="rows" />
+<ThemePreview of={TrendLineStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -59,7 +60,7 @@ The last segment dashed, to a hollow point (`open`).
 
 **When not to use:** for a closed period with a low value.
 
-<ThemePreview of={TrendLineStories.OpenPeriod} layout="rows" />
+<ThemePreview of={TrendLineStories.OpenPeriod} />
 
 <ComponentTokens
   componentColumn
@@ -77,13 +78,18 @@ A compliance from 0 to 100, with the thresholds as guides.
 
 **When not to use:** without `max`; the top would follow the best period.
 
-<ThemePreview of={TrendLineStories.Compliance} layout="rows" />
+<ThemePreview of={TrendLineStories.Compliance} />
 
 <ComponentTokens
   componentColumn
   rows={[
     { part: 'Guides', token: '--mk-color-border', utility: 'stroke-border', value: 'dashed, 1 px' },
-    { part: 'Guide names', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    {
+      part: 'Legend',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+      value: 'under the chart, one key per guide',
+    },
   ]}
 />
 
@@ -95,7 +101,7 @@ Every nth label, counted from the newest (`labelEvery`).
 
 **When not to use:** to hide periods from the table; it keeps them all.
 
-<ThemePreview of={TrendLineStories.ManyPeriods} layout="rows" />
+<ThemePreview of={TrendLineStories.ManyPeriods} />
 
 <ComponentTokens
   componentColumn
@@ -121,7 +127,7 @@ TrendLine has one size.
 
 **When not to use:** a sparkline inside a row; it needs its own column.
 
-<ThemePreview of={TrendLineStories.Playground} layout="rows" />
+<ThemePreview of={TrendLineStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -140,7 +146,7 @@ Every period closed: a solid line to a filled point.
 
 **When not to use:** a running period; it would read as a drop.
 
-<ThemePreview of={TrendLineStories.Playground} layout="rows" />
+<ThemePreview of={TrendLineStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -155,7 +161,7 @@ Every period closed: a solid line to a filled point.
 
 **When not to use:** a closed period.
 
-<ThemePreview of={TrendLineStories.OpenPeriod} layout="rows" />
+<ThemePreview of={TrendLineStories.OpenPeriod} />
 
 <ComponentTokens
   componentColumn
@@ -181,7 +187,7 @@ Below 768 px the chart takes the width of the page; with many periods, set `labe
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={TrendLineStories.ManyPeriods} layout="rows" />
+<ThemePreview of={TrendLineStories.ManyPeriods} />
 
 <ComponentTokens
   componentColumn
@@ -196,7 +202,7 @@ From 768 px the chart takes the width of its column; the height stays 140 px.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={TrendLineStories.Compliance} layout="rows" />
+<ThemePreview of={TrendLineStories.Compliance} />
 
 <ComponentTokens
   componentColumn
@@ -211,7 +217,7 @@ From 1024 px the chart keeps the width of its column; the line stretches, its st
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={TrendLineStories.Playground} layout="rows" />
+<ThemePreview of={TrendLineStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -240,7 +246,7 @@ Each point takes the period's `total_value` in the unit the person sees, or its 
 ## Accessibility
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The chart is an image named by `label`, and a hidden table repeats every period with its value in words.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A running period differs by its dashed segment and its hollow point, and each guide carries its name.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A running period differs by its dashed segment and its hollow point, and each guide has its own dash, repeated by its key in the legend with its name.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphical objects reach 3:1. The line in `action` reaches 3:1 against `surface` in both themes.
 
 <table>

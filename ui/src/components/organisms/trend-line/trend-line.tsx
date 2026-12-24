@@ -15,7 +15,7 @@ export interface TrendLinePoint {
 
 /** A dashed reference line, such as the minimum or the target. */
 export interface TrendLineGuide {
-  /** The name of the line, shown at its right end, such as "Minimum". */
+  /** The name of the line, shown in the legend under the chart, such as "Minimum". */
   label: string;
   /** Where the line sits, in the unit of the points. */
   value: number;
@@ -38,12 +38,17 @@ export interface TrendLineProps {
   tableHeaders: { period: string; value: string };
 }
 
+// Each guide takes its own dash, repeated in its legend key, so two guides never look alike.
+const guideDashes = ['3 3', '1 3', '8 4'] as const;
+const guideDash = (index: number) => guideDashes[index % guideDashes.length];
+
 const clampShare = (value: number, max: number) =>
   max > 0 && Number.isFinite(value) ? Math.min(Math.max(value / max, 0), 1) : 0;
 
 /**
  * A value over periods as a line over a soft area, 140 px high and as wide as its column, with
- * dashed reference lines such as the minimum and the target. A running period is reached by a
+ * dashed reference lines such as the minimum and the target, named in a legend under the chart.
+ * A running period is reached by a
  * dashed segment and drawn hollow. The chart is an image named by `label`; a visually hidden
  * table repeats every period in words.
  */
@@ -78,7 +83,7 @@ export function TrendLine({
           preserveAspectRatio="none"
           className="absolute inset-0 size-full overflow-visible"
         >
-          {guides.map((guide) => {
+          {guides.map((guide, index) => {
             const y = 100 - clampShare(guide.value, top) * 100;
             return (
               <line
@@ -89,7 +94,7 @@ export function TrendLine({
                 y1={y}
                 y2={y}
                 className="stroke-border"
-                strokeDasharray="3 3"
+                strokeDasharray={guideDash(index)}
                 strokeWidth={1}
                 vectorEffect="non-scaling-stroke"
               />
@@ -121,19 +126,6 @@ export function TrendLine({
             />
           )}
         </svg>
-        {guides.map((guide) => (
-          <Text
-            key={guide.label}
-            as="span"
-            variant="caption"
-            tone="muted"
-            aria-hidden="true"
-            className="absolute end-0 -translate-y-full bg-surface/80 px-1 leading-none"
-            style={{ top: `${100 - clampShare(guide.value, top) * 100}%` }}
-          >
-            {guide.label}
-          </Text>
-        ))}
         {count > 0 && (
           <span
             aria-hidden="true"
@@ -170,6 +162,33 @@ export function TrendLine({
           ) : null,
         )}
       </div>
+      {guides.length > 0 && (
+        <ul
+          aria-hidden="true"
+          data-part="legend"
+          className="flex flex-wrap items-center gap-x-4 gap-y-1"
+        >
+          {guides.map((guide, index) => (
+            <li key={guide.label} className="flex items-center gap-1.5">
+              <svg aria-hidden="true" viewBox="0 0 16 2" className="h-0.5 w-4 shrink-0">
+                <line
+                  data-part="legend-key"
+                  x1={0}
+                  x2={16}
+                  y1={1}
+                  y2={1}
+                  className="stroke-border"
+                  strokeDasharray={guideDash(index)}
+                  strokeWidth={2}
+                />
+              </svg>
+              <Text as="span" variant="caption" tone="muted">
+                {guide.label}
+              </Text>
+            </li>
+          ))}
+        </ul>
+      )}
       {/* A table ignores its own 1 px width, so the hidden wrapper clips it. */}
       <div className="sr-only">
         <table>
