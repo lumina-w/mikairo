@@ -7,6 +7,7 @@ import {
   milestoneConsolidatedIllustration,
   milestoneStreakIllustration,
   notificationsBlockedIllustration,
+  offlineIllustration,
   sessionsLockedCalendarIllustration,
   verifyEmailIllustration,
 } from '@/assets';
@@ -21,6 +22,7 @@ const sources = {
   'milestone-consolidated': milestoneConsolidatedIllustration,
   'milestone-streak': milestoneStreakIllustration,
   'notifications-blocked': notificationsBlockedIllustration,
+  offline: offlineIllustration,
   'sessions-locked-calendar': sessionsLockedCalendarIllustration,
   'verify-email': verifyEmailIllustration,
 } as const;

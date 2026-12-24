@@ -14,6 +14,7 @@ import milestoneCleanDaysIllustration from '@/assets/illustrations/milestone-cle
 import milestoneConsolidatedIllustration from '@/assets/illustrations/milestone-consolidated.svg?url';
 import milestoneStreakIllustration from '@/assets/illustrations/milestone-streak.svg?url';
 import notificationsBlockedIllustration from '@/assets/illustrations/notifications-blocked.svg?url';
+import offlineIllustration from '@/assets/illustrations/offline.svg?url';
 import progressMarkersIcon from '@/assets/icons/progress-markers.svg?url';
 import sessionsLockedCalendarIllustration from '@/assets/illustrations/sessions-locked-calendar.svg?url';
 import verifyEmailIllustration from '@/assets/illustrations/verify-email.svg?url';
@@ -49,6 +50,7 @@ export {
   milestoneConsolidatedIllustration,
   milestoneStreakIllustration,
   notificationsBlockedIllustration,
+  offlineIllustration,
   progressMarkersIcon,
   sessionsLockedCalendarIllustration,
   verifyEmailIllustration,

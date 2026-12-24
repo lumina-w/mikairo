@@ -18,7 +18,7 @@ Illustration uses no other component of the library and no library component ren
 
 ## When to use
 
-- **Empty and waiting screens:** check your email, nothing here yet.
+- **Empty and waiting screens:** check your email, nothing here yet, connect once to load this screen.
 - **Milestones:** the clean days, consolidated and streak drawings, when the person reaches one.
 - **An icon inside text or a control:** Use [Icon](?path=/docs/atoms-icon--docs) instead.
 - **The brand mark:** Use [Logo](?path=/docs/atoms-logo--docs) instead.
@@ -150,6 +150,18 @@ Illustration has one look; `name` picks the drawing, one per file of `src/assets
   componentColumn
   rows={[{ part: 'Drawing, notifications-blocked', value: '120px canvas' }]}
 />
+
+### Offline
+
+`name="offline"`. A screen whose data was never loaded on this device, so it cannot open without a connection.
+
+**When to use:** the "Connect once to load this screen" message of a screen read offline before its first load.
+
+**When not to use:** a screen already loaded that is only offline now; it shows its cached data and the header says it is offline.
+
+<ThemePreview of={IllustrationStories.Offline} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Drawing, offline', value: '120px canvas' }]} />
 
 ### Sessions locked calendar
 

@@ -33,6 +33,7 @@ export const NotificationsBlocked: Story = {
   tags: ['!dev'],
   args: { name: 'notifications-blocked' },
 };
+export const Offline: Story = { tags: ['!dev'], args: { name: 'offline' } };
 export const SessionsLockedCalendar: Story = {
   tags: ['!dev'],
   args: { name: 'sessions-locked-calendar' },
