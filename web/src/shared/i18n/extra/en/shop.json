@@ -1,8 +1,8 @@
 {
   "earn": {
     "min": "+{{coins}} when a daily habit closes the day with the minimum",
-    "goal": "+{{coins}} when it reaches the goal",
-    "partial": "+{{coins}} when it passes the minimum without reaching the goal",
+    "goal": "+{{coins}} when it reaches the target",
+    "partial": "+{{coins}} when it passes the minimum without reaching the target",
     "failed": "{{coins}} when the day closes without the minimum",
     "longer": "Weekly, monthly and quarterly habits earn more for each period.",
     "intro": "Each habit earns when a period of its frequency closes, by its result, and loses coins when it misses the minimum. An approved implementation horizon gives you a shield, or {{coins}} coins when you already hold {{max}}."

@@ -23,7 +23,7 @@
   },
   "stale": "This habit changed on another device. We loaded the current version; review it and save again.",
   "changesFrom": "Measure and frequency changes apply from the next period. On the day you create the habit, at once.",
-  "negativeHelp": "Habits to quit are logged as a clean day or a relapse, with no minimum or goal.",
+  "negativeHelp": "Habits to quit are logged as a clean day or a relapse, with no minimum or target.",
   "errors": {
     "invalidNumber": "Enter a valid number.",
     "labelTooLong": "{{max}} characters at most.",

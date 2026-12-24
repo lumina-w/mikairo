@@ -60,7 +60,11 @@
     "kcal": "kcal"
   },
   "status": {
-    "partial": "Partial"
+    "partial": "Partial",
+    "goalMet": "Target reached"
+  },
+  "toast": {
+    "goalMet": "Target reached for {{habit}}."
   },
   "calendarConnect": {
     "connectedTitle": "Google Calendar connected",
