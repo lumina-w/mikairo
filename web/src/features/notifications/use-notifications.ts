@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { pendingMarks } from '@/features/notifications/notice-marks';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
+import { db } from '@/shared/offline/db';
 
 export type AppNotification = components['schemas']['Notification'];
 
@@ -39,7 +42,7 @@ export function noticePayload(notice: AppNotification): Record<string, unknown> 
   return notice.payload;
 }
 
-/** Where a notice leads: the habit, its report or the calendar settings. */
+/** Where a notice leads: the habit, the goal, its report or the calendar settings (flow 18). */
 export function noticeTarget(notice: AppNotification): string | null {
   const payload = noticePayload(notice);
   const habit = typeof payload.habit_id === 'string' ? payload.habit_id : null;
@@ -62,6 +65,27 @@ export function noticeTarget(notice: AppNotification): string | null {
         : '/settings/privacy';
     case 'goal_closed':
     case 'goal_progress':
-      return null; // the goal screens wait for their @mikairo/ui components (flow 14)
+      return typeof payload.goal_id === 'string' ? `/goals/${payload.goal_id}` : null;
   }
+}
+
+/**
+ * The synced notices on the device, newest first, readable offline (flow 18); a read mark still
+ * waiting to be sent counts as read (flow 20, decision 5). Undefined while the table loads.
+ */
+export function useLocalNotices(): AppNotification[] | undefined {
+  return useLiveQuery(async () => {
+    const [rows, pending] = await Promise.all([db.notifications.toArray(), pendingMarks('notice')]);
+    const marked = new Set(pending);
+    return rows
+      .map((row) =>
+        row.read_at === null && marked.has(row.id) ? { ...row, read_at: row.created_at } : row,
+      )
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  }, []);
+}
+
+/** The unread count of the header bell. */
+export function useUnreadNoticeCount(): number {
+  return useLocalNotices()?.filter((notice) => notice.read_at === null).length ?? 0;
 }

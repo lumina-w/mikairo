@@ -40,7 +40,8 @@ export const syncHandlers = [
       cursor: `c${Date.now()}`,
     });
   }),
-  // The first pull (no cursor) brings habits and the evaluated period results (R19 offers).
+  // The first pull (no cursor) brings habits, the evaluated period results (R19 offers),
+  // milestones and notices (flow 18).
   http.get('/sync/pull', ({ query }) =>
     HttpResponse.json({
       changes: query.get('cursor')
@@ -48,6 +49,11 @@ export const syncHandlers = [
         : [
             ...mockDb.habits.map((data) => ({ entity: 'habit' as const, data })),
             ...gamificationDb.periods.map((data) => ({ entity: 'period_result' as const, data })),
+            ...gamificationDb.milestones.map((data) => ({ entity: 'milestone' as const, data })),
+            ...gamificationDb.notifications.map((data) => ({
+              entity: 'notification' as const,
+              data,
+            })),
           ].map((change, index) => ({
             entity: change.entity,
             id: change.data.id,

@@ -1,12 +1,13 @@
-import { AppHeader, CoinCounter, IconButton, Tooltip } from '@mikairo/ui';
+import { AppHeader, CoinCounter, IconButton, NotificationBell, Tooltip } from '@mikairo/ui';
 import { Languages, Moon, Sun } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { env } from '@/app/env/env';
 import { applyTheme, storedTheme, type ThemePreference } from '@/app/theme';
 import { useMe, useUpdateMe } from '@/features/account/use-me';
 import { useWallet } from '@/features/gamification/use-wallet';
+import { useUnreadNoticeCount } from '@/features/notifications/use-notifications';
 import { useOnline } from '@/shared/hooks/use-online';
 import { useUnreadSyncReport } from '@/shared/offline/sync-report';
 import { useSyncStore } from '@/shared/offline/sync-store';
@@ -31,6 +32,8 @@ export function Header({
   const online = useOnline();
   const sync = useSyncStore();
   const review = useUnreadSyncReport();
+  const unread = useUnreadNoticeCount();
+  const { pathname } = useLocation();
   const me = useMe();
   const preferences = useUpdateMe();
   const { t, i18n } = useTranslation(['common', 'settings']);
@@ -127,6 +130,20 @@ export function Header({
       )}
       {toggle(languageLabel, Languages, () => changeLocale(nextLocale))}
       {toggle(themeLabel, nextTheme === 'dark' ? Moon : Sun, () => changeTheme(nextTheme))}
+      {/* The bell opens the Notifications page with the unread count (flow 18, decision 7). */}
+      <NotificationBell
+        asChild
+        count={unread}
+        current={pathname === '/notifications'}
+        label={
+          unread === 0
+            ? t('header.notifications_zero')
+            : t('header.notifications', { count: unread })
+        }
+        locale={i18n.language}
+      >
+        <Link to="/notifications" />
+      </NotificationBell>
       <Tooltip content={coinsLabel}>
         <Link to="/shop" aria-label={coinsLabel}>
           <CoinCounter balance={coins} label={coinsLabel} locale={i18n.language} />

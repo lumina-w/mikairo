@@ -122,7 +122,10 @@
   },
   "header": {
     "changeLanguageTo": "Cambiar idioma a {{language}}",
-    "changeThemeTo": "Cambiar tema a {{theme}}"
+    "changeThemeTo": "Cambiar tema a {{theme}}",
+    "notifications_zero": "Notificaciones",
+    "notifications_one": "Notificaciones, {{count}} sin leer",
+    "notifications_other": "Notificaciones, {{count}} sin leer"
   },
   "sidebar": {
     "profile": "Perfil",

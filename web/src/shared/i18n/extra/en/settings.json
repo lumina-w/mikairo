@@ -215,7 +215,27 @@
       "months": "New milestone: {{count}} months"
     },
     "horizonApproved": "Your habit's horizon closed approved",
-    "horizonFailed": "Your habit's horizon closed unmet"
+    "horizonFailed": "Your habit's horizon closed unmet",
+    "emptyTitle": "No notices",
+    "gone": {
+      "habit": "Deleted habit",
+      "goal": "Deleted goal"
+    },
+    "proposal": {
+      "title": "Lower the limit of {{habit}}",
+      "description": "Your approved week shows you can do with less. The new limit counts from the next period.",
+      "period": "Week of {{date}}",
+      "current": "Current limit",
+      "proposed": "Proposed",
+      "accept": "Lower the limit",
+      "dismiss": "Not now"
+    },
+    "page": {
+      "title": "Notifications",
+      "description": "Your notices, newest first.",
+      "offlineTitle": "Offline",
+      "offline": "You are reading the saved notices; what you mark read is sent when you are back online."
+    }
   },
   "edit": {
     "save": "Save",

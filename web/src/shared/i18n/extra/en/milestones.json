@@ -17,5 +17,7 @@
       "buildBody": "{{count}} months hitting your minimum. Every month counts.",
       "next": "Next milestone: {{count}} months"
     }
-  }
+  },
+  "queue": "{{position}} of {{total}}",
+  "close": "Close"
 }

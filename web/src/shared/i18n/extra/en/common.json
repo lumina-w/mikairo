@@ -122,7 +122,10 @@
   },
   "header": {
     "changeLanguageTo": "Change language to {{language}}",
-    "changeThemeTo": "Change theme to {{theme}}"
+    "changeThemeTo": "Change theme to {{theme}}",
+    "notifications_zero": "Notifications",
+    "notifications_one": "Notifications, {{count}} unread",
+    "notifications_other": "Notifications, {{count}} unread"
   },
   "sidebar": {
     "profile": "Profile",

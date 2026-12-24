@@ -22,7 +22,6 @@ import {
   type AlertPreference,
 } from '@/features/notifications/local-notifications';
 import { useOnline } from '@/shared/hooks/use-online';
-import { NoticesSection } from '@/features/notifications/notices-section';
 import { api, unwrap } from '@/shared/api/client';
 import { db } from '@/shared/offline/db';
 
@@ -64,7 +63,6 @@ export function SettingsNotifications() {
 
   return (
     <Stack gap={6}>
-      <NoticesSection />
       {permission === 'default' ? (
         <Banner
           tone="info"

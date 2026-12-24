@@ -240,6 +240,14 @@ export const routes: RouteObject[] = [
                           'onboarding',
                         ]),
                       },
+                      {
+                        path: '/notifications',
+                        ...page(
+                          () => import('@/features/notifications/notifications-page'),
+                          'NotificationsPage',
+                          ['settings'],
+                        ),
+                      },
                       { path: '/archive', element: <Navigate to="/habits?tab=archived" replace /> },
                       {
                         path: '/shop',

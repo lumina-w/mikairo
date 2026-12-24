@@ -215,7 +215,27 @@
       "months": "Nuevo hito: {{count}} meses"
     },
     "horizonApproved": "El horizonte de tu hábito se cerró aprobado",
-    "horizonFailed": "El horizonte de tu hábito se cerró sin cumplirse"
+    "horizonFailed": "El horizonte de tu hábito se cerró sin cumplirse",
+    "emptyTitle": "Sin avisos",
+    "gone": {
+      "habit": "Hábito eliminado",
+      "goal": "Meta eliminada"
+    },
+    "proposal": {
+      "title": "Baja el límite de {{habit}}",
+      "description": "Tu semana aprobada muestra que puedes con menos. El nuevo límite cuenta desde el próximo periodo.",
+      "period": "Semana del {{date}}",
+      "current": "Límite actual",
+      "proposed": "Propuesto",
+      "accept": "Bajar el límite",
+      "dismiss": "Ahora no"
+    },
+    "page": {
+      "title": "Notificaciones",
+      "description": "Tus avisos, del más reciente al más antiguo.",
+      "offlineTitle": "Sin conexión",
+      "offline": "Ves los avisos guardados; lo que marques como leído se envía al volver la conexión."
+    }
   },
   "edit": {
     "save": "Guardar",
