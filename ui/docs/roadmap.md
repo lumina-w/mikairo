@@ -177,7 +177,8 @@ order). Everything under "Done" is pushed; the rest is for
   `asideBelowDesktop="hide"` (the calendar day detail only beside the grid
   from 1024 px) and `heatmapLevel(share)` with the API's thresholds (the
   Heatmap docs said 40 and 70 %; the API uses 25 and 50 %).
-- Missing: `tests/component-docs.test.ts` "menu shows its tooltips outside
-  the component" fails on 24-12-2026 with the Menu files untouched (no
-  story whose tooltip opens); not looked into yet.
+- Fixed on 24-12-2026 (6c294ab5): `tests/component-docs.test.ts` "menu shows
+  its tooltips outside the component" found no trigger because the Menu
+  renders its items outside the story root; the check now looks for triggers
+  in the whole document.
 - Depends on: nothing; it is library work.
