@@ -158,7 +158,8 @@ gate, inside the `dev` image), `api / production image`, `web / verify`,
 `web / end-to-end and accessibility` (Playwright with axe on the dev server,
 then the `*.build.spec.ts` specs on a production build, such as the offline
 cold start served by the service worker), `web / production image`,
-`ui / verify`, `page / verify`, `docs / verify` (each JavaScript job inside
+`ui / verify`, `ui / storybook accessibility` (outside `gate`: it reports,
+never blocks), `page / verify`, `docs / verify` (each JavaScript job inside
 its component's `dev` image), `workspace` (frozen lockfile,
 script descriptions, Turborepo, `pnpm audit`), `deploy / scripts` (shellcheck,
 `docker compose config`, deploy, backup and restore tests) and `gitleaks`.

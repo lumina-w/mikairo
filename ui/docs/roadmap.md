@@ -9,6 +9,7 @@ against the React Design System Standard, is in `api/docs/roadmap.md`.
 
 <!-- toc -->
 
+- [Storybook accessibility failures](#storybook-accessibility-failures)
 - [Documentation site](#documentation-site)
 - [DTCG token source](#dtcg-token-source)
 - [Logo clear space and minimum size](#logo-clear-space-and-minimum-size)
@@ -20,6 +21,21 @@ against the React Design System Standard, is in `api/docs/roadmap.md`.
 - [Library work left by the orchestrator](#library-work-left-by-the-orchestrator)
 
 <!-- tocstop -->
+
+## Storybook accessibility failures
+
+`test:a11y` runs in the `ui / storybook accessibility` job of CI, outside
+`gate` since 24-12-2026 (owner): about 30 minutes for 1275 checks, it reports
+and never blocks a merge. Its first complete CI run on `feature/app-improvements`
+(24-12-2026) left these failures, each failed on its retry too. Popover,
+Tooltip and Icon are frozen atoms: fixing them needs the owner's approval.
+
+- [ ] `atoms-popover--playground keeps a border in forced colors`.
+- [ ] `atoms-tooltip--playground keeps a border in forced colors`.
+- [ ] `atoms-icon fits 800 px` (docs overflow check).
+- [ ] `organisms-heatmap fits 390 px` (times out after 35 s).
+- [ ] Put `ui / storybook accessibility` back in `gate` once it is green and
+  fits its timeout.
 
 ## Documentation site
 

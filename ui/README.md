@@ -59,7 +59,7 @@ pnpm --filter @mikairo/ui run storybook:build
 pnpm --filter @mikairo/ui run test:a11y
 ```
 
-`pnpm --filter @mikairo/ui run storybook` serves the catalog at `http://ui.mikairo.localhost:6007`; after `storybook:build`, `preview-storybook` serves the built catalog at `http://ui.mikairo.localhost:6009`, which `test:a11y` uses. The root `pnpm run lint`, `typecheck`, `test`, `build` and `format:check` run every component through Turborepo. CI runs the `ui / verify` job of `.github/workflows/ci.yml`.
+`pnpm --filter @mikairo/ui run storybook` serves the catalog at `http://ui.mikairo.localhost:6007`; after `storybook:build`, `preview-storybook` serves the built catalog at `http://ui.mikairo.localhost:6009`, which `test:a11y` uses. The root `pnpm run lint`, `typecheck`, `test`, `build` and `format:check` run every component through Turborepo. CI runs the `ui / verify` job of `.github/workflows/ci.yml` (format, lint, types, tests, build) and, outside `gate`, `ui / storybook accessibility` (`storybook:build` and `test:a11y`).
 
 `pnpm --filter @mikairo/ui run new:component <atoms|molecules|organisms|templates> <kebab-name>` scaffolds a component folder (`name.tsx`, `index.ts`, stories, test and a Docs page with every H2 section and the H3 blocks of Variants, Sizes, States and Responsive in place); the component is then exported from its level's `index.ts` and every `TODO` replaced.
 
