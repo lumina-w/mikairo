@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import { Icon } from '@/components/atoms/icon/icon';
 import { type ChangeEvent, type ComponentProps, type MouseEvent, useId } from 'react';
 import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 import { cn } from '@/lib/cn';
@@ -88,9 +89,11 @@ export function Checkbox({
           disabled && 'opacity-(--mk-opacity-disabled)',
         )}
       >
-        <Check
-          strokeWidth={3}
-          className="size-(--mk-size-icon-sm) scale-50 opacity-0 transition-control"
+        <Icon
+          icon={Check}
+          size="sm"
+          weight="strong"
+          className="scale-50 opacity-0 transition-control"
         />
       </span>
     </span>

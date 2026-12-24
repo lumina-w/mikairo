@@ -72,7 +72,10 @@ describe('Checkbox', () => {
   it('draws a check mark when checked and keeps the danger border of an invalid box (WCAG 1.4.1)', () => {
     const { container } = render(<Checkbox aria-label="Accept" invalid defaultChecked />);
     const box = container.querySelector('input + span') as HTMLElement;
-    expect(box.querySelector('svg')).not.toBeNull();
+    const check = box.querySelector('svg');
+    expect(check).toHaveAttribute('aria-hidden', 'true');
+    expect(check).toHaveAttribute('stroke-width', '3');
+    expect(check).toHaveClass('size-(--mk-size-icon-sm)');
     expect(box.className).toContain('peer-checked:[&>svg]:opacity-100');
     expect(box.className).toContain('peer-checked:border-danger');
     expect(box.className).not.toContain('peer-checked:border-action');

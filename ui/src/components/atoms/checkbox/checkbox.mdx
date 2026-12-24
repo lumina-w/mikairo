@@ -13,20 +13,20 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 A checkbox turns one option on or off, such as accepting the terms. It is a native checkbox, invisible over a 44 px hit area, that drives a 22 px box drawn under it.
 
-A disabled checkbox is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus. It renders no text of its own: a [Label](?path=/docs/atoms-label--docs) points at its `id`, or it takes an `aria-label`. [CheckboxField](?path=/docs/molecules-checkboxfield--docs) renders it with its Label and a [FieldMessage](?path=/docs/molecules-fieldmessage--docs), and is the way to use it in a form.
+It draws its check mark with an [Icon](?path=/docs/atoms-icon--docs) at the `sm` size and the `strong` weight. A disabled checkbox is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus. It renders no text of its own: a [Label](?path=/docs/atoms-label--docs) points at its `id`, or it takes an `aria-label`. [CheckboxField](?path=/docs/molecules-checkboxfield--docs) renders it with its Label and a [FieldMessage](?path=/docs/molecules-fieldmessage--docs), and is the way to use it in a form.
 
 ## When to use
 
 - **A yes or no that takes effect on submit:** accept the terms, remember this device.
 - **Several independent options:** one checkbox each.
 - **A checkbox with a visible label in a form:** Use [CheckboxField](?path=/docs/molecules-checkboxfield--docs) instead, which adds the Label, the helper and the error.
-- **A setting that applies at once:** Use a switch, still to come, instead.
+- **A setting that applies at once:** Use a [Switch](?path=/docs/atoms-switch--docs) instead.
 
 ## Anatomy
 
 1. **Hit area:** the invisible native input, `tap` square; `className` lands on the span around it.
 2. **Box:** a 22 px square with an emphasis border, filled with `action` when checked, hidden from assistive technology.
-3. **Check:** the [Lucide](?path=/docs/foundations-iconography--docs) Check glyph at `icon-sm` in `on-action`, drawn inside the box (not through Icon) and shown only when checked.
+3. **Check:** an [Icon](?path=/docs/atoms-icon--docs) with the Lucide Check glyph at `icon-sm` and the `strong` 3 stroke, in `on-action`, shown only when checked.
 4. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the hit area with the `disabledReason`, linked to the input through `aria-describedby`.
 
 <ThemePreview of={CheckboxStories.Playground} layout="light" />
@@ -41,7 +41,7 @@ A box with the control border on the surface, empty until it is checked.
 
 **When to use:** every checkbox.
 
-**When not to use:** a setting that applies at once; use a switch, still to come.
+**When not to use:** a setting that applies at once; use a [Switch](?path=/docs/atoms-switch--docs).
 
 <ThemePreview of={CheckboxStories.Playground} />
 
@@ -325,7 +325,7 @@ Every other attribute of a native checkbox (`id`, `name`, `value`, `checked`, `d
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Checked shows a check mark, not only a fill, and an invalid box keeps its danger border when checked and under the pointer.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The border is `border-control`, a non-text pair on `bg` and `surface`, and the checked fill is `action`, a non-text pair on `bg` and `surface`.
-- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled checkbox closes with Escape and stays open while the pointer is over it.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled checkbox closes with Escape and leaves the focus on the box; it stays open while the pointer is over it, as every [Tooltip](?path=/docs/atoms-tooltip--docs) does.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native checkbox, toggled with Space.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The box shows the 2 px `action` outline, offset 2 px.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The hit area is 44 by 44.
