@@ -12,31 +12,33 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A feature list shows the value points of a feature before the person turns it on, such as the three things connecting the calendar gives (link habits to blocks, focus sessions, planned against logged) on the calendar step of onboarding and in the Calendar section of Settings. It is a `ul`: each point is an icon on a tinted tile, a title and a one-sentence description. It is static text, with no control of its own. It is built from these library components:
+A feature list shows the value points of a feature before the person turns it on, such as the three things connecting the calendar gives (link habits to blocks, focus sessions, planned against logged) on the calendar step of onboarding and in the Calendar section of Settings. It is a `ul`: each point is an icon on a tinted tile, a title and a one-sentence description. With `ordered` it is an `ol` of numbered steps, such as the install steps of the iOS sheet. It is static text, with no control of its own. It is built from these library components:
 
 - [Icon](?path=/docs/atoms-icon--docs): the Lucide glyph of each point, decorative, in the text colour of its tile.
-- [Text](?path=/docs/atoms-text--docs): the title in semibold and the description in `fg-muted`.
+- [Text](?path=/docs/atoms-text--docs): the title in semibold, the description in `fg-muted` and, with `ordered`, the number of each step.
 
 ## When to use
 
 - **What a feature gives, before the person turns it on:** the value points of the calendar connection, of a goal or of the shop.
 - **Two to four points of the same weight:** each one with a title and a sentence.
-- **Steps the person has to follow in order:** Use a numbered list in the content instead; a feature list has no order of steps.
+- **A few steps the person follows in order, each with an icon:** `ordered`, such as Share, Add to Home Screen and Add on iOS.
+- **A long procedure or steps with fields to fill:** Use a page or a form of its own instead; an ordered feature list is two to four short steps.
 - **Options to choose from:** Use a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs) or a [CheckboxGroup](?path=/docs/molecules-checkboxgroup--docs) instead; a feature list is not a control.
 
 ## Anatomy
 
-1. **List:** a `ul`, optionally named with `aria-label` or `aria-labelledby`, its points 14 px apart (`gap-feature-list`).
-2. **Tile:** a square with the `control` radius on the `-subtle` surface of the point's `tone`, aligned with the top of the title.
-3. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) centred in the tile, in the `-text` colour of the tone, hidden from assistive technology.
-4. **Title:** the point in a few words, in a [Text](?path=/docs/atoms-text--docs) in semibold, 12 px after the tile.
-5. **Description:** what the point gives, in a [Text](?path=/docs/atoms-text--docs) `caption` in `fg-muted`, 2 px under the title.
+1. **List:** a `ul`, or an `ol` with `ordered`, optionally named with `aria-label` or `aria-labelledby`, its points 14 px apart (`gap-feature-list`).
+2. **Number:** with `ordered` only, the number of the step before its tile, in the title's text style, semibold, `fg-muted` and tabular figures, centred on the height of the tile.
+3. **Tile:** a square with the `control` radius on the `-subtle` surface of the point's `tone`, aligned with the top of the title.
+4. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) centred in the tile, in the `-text` colour of the tone, hidden from assistive technology.
+5. **Title:** the point in a few words, in a [Text](?path=/docs/atoms-text--docs) in semibold, 12 px after the tile.
+6. **Description:** what the point gives, in a [Text](?path=/docs/atoms-text--docs) `caption` in `fg-muted`, 2 px under the title.
 
 <ThemePreview of={FeatureListStories.Playground} layout="light" />
 
 ## Variants
 
-Tiles tinted by topic, one tone for every point, and the five tile tones.
+Tiles tinted by topic, one tone for every point, the five tile tones, and numbered steps.
 
 ### Tinted by topic
 
@@ -93,6 +95,37 @@ The five tones of the tile, one per kind of topic: `action` by default, `info`, 
     { part: 'Success icon', token: '--mk-color-success-text', utility: 'text-success-text' },
     { part: 'Reward tile', token: '--mk-color-reward-subtle', utility: 'bg-reward-subtle' },
     { part: 'Reward icon', token: '--mk-color-reward-text', utility: 'text-reward-text' },
+  ]}
+/>
+
+### Ordered
+
+`ordered`: an `ol` of steps to follow in order, each with its number before the tile. The number is text, read before the step, so the order holds even where a list with no list style is not announced as a list. It works at both densities.
+
+**When to use:** two to four short steps the person follows outside the app, such as installing it on iOS: Share, Add to Home Screen, Add.
+
+**When not to use:** points of the same weight with no order; leave `ordered` off. A procedure with fields or choices; give it a form of its own.
+
+<ThemePreview of={FeatureListStories.Ordered} layout="rows" />
+
+<ThemePreview of={FeatureListStories.OrderedCompact} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Number',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted tabular-nums',
+    },
+    { part: 'Number weight', token: '--mk-font-weight-semibold' },
+    { part: 'Number height, comfortable', token: '--mk-size-control-sm', utility: 'h-control-sm' },
+    {
+      part: 'Number height, compact',
+      token: '--mk-size-feature-tile-sm',
+      utility: 'h-(--mk-size-feature-tile-sm)',
+    },
   ]}
 />
 
@@ -258,12 +291,12 @@ From 1024 px nothing changes; the list keeps one point per row.
 
 <PropsTable of={FeatureListStories} />
 
-Each item of `items` has an `icon` (a Lucide icon imported from `lucide-react`), a `title`, a `description` and an optional `tone` for its tile (`action` by default). The points show in the order of `items`. Name the list with `aria-label` or `aria-labelledby` when the heading above it does not already say what the points are about. FeatureList spreads the remaining attributes of a `ul` on the list.
+Each item of `items` has an `icon` (a Lucide icon imported from `lucide-react`), a `title`, a `description` and an optional `tone` for its tile (`action` by default). The points show in the order of `items`. `ordered` renders an `ol` and numbers each step from 1 before its tile; without it the list is a `ul` with no numbers. Name the list with `aria-label` or `aria-labelledby` when the heading above it does not already say what the points are about. FeatureList spreads the remaining attributes of a `ul` on the list.
 
 ## Accessibility
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Pure decoration is ignored by assistive technology. Each icon is `aria-hidden`, since the title says the point in words.
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure conveyed visually is in the code. The points are the items of a `ul`, so a screen reader says how many there are and moves between them.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure conveyed visually is in the code. The points are the items of a `ul`, so a screen reader says how many there are and moves between them; with `ordered` they are the items of an `ol`, each with its number in text.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The tone of a tile only groups points by topic; the title says what each point is.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. The title is `fg` and the description `fg-muted` on `surface` or `bg`.
 
@@ -275,6 +308,7 @@ The list has no control, so the keyboard passes over it.
 - **Icon:** a glyph of the topic of the point (Calendar, Timer, BarChart3), never a check mark for every point.
 - **Language:** the titles, the descriptions and the name of the list come in through props, translated by the product.
 - **Number of points:** two to four; more than four turns the list into a wall of text.
+- **Steps:** with `ordered`, each title is an instruction that starts with a verb (Tap Share), and the description says where to find it.
 - **Title:** the benefit in a few words, sentence case, no full stop.
 
 ## Do and don't

@@ -23,6 +23,11 @@ export interface FeatureListProps extends Omit<ComponentProps<'ul'>, 'children' 
   density?: FeatureListDensity;
   /** The points, in the order they are read: two to four of them. */
   items: FeatureListItem[];
+  /**
+   * Steps to follow in order, such as the install steps on iOS: an `ol` with the number of each
+   * step before its tile. `false` by default, a `ul` of points with no order.
+   */
+  ordered?: boolean;
 }
 
 const tones: Record<FeatureListTone, string> = {
@@ -40,6 +45,7 @@ const densities: Record<
     icon: IconSize;
     item: string;
     list: string;
+    number: string;
     text: string;
     tile: string;
     title: TextVariant;
@@ -50,6 +56,7 @@ const densities: Record<
     icon: 'md',
     item: 'gap-stack',
     list: 'gap-feature-list',
+    number: 'h-control-sm',
     text: 'gap-0.5',
     tile: 'size-control-sm',
     title: 'body',
@@ -59,6 +66,7 @@ const densities: Record<
     icon: 'sm',
     item: 'gap-inline',
     list: 'gap-stack',
+    number: 'h-(--mk-size-feature-tile-sm)',
     text: '',
     tile: 'size-(--mk-size-feature-tile-sm)',
     title: 'label',
@@ -68,23 +76,40 @@ const densities: Record<
 /**
  * The value points of a feature, such as what connecting the calendar gives: a list where each
  * point is an icon on a tinted tile, a title and a one-sentence description. The icons are
- * decorative; the words carry each point.
+ * decorative; the words carry each point. `ordered` turns the points into numbered steps.
  */
 export function FeatureList({
   className,
   density = 'comfortable',
   items,
+  ordered = false,
   ...props
 }: FeatureListProps) {
   const look = densities[density];
+  const List = ordered ? 'ol' : 'ul';
   return (
-    <ul
+    <List
       data-density={density}
       className={cn('m-0 flex list-none flex-col p-0', look.list, className)}
       {...props}
     >
       {items.map(({ description, icon, title, tone = 'action' }, index) => (
         <li key={`${index}-${title}`} className={cn('flex items-start', look.item)}>
+          {/* The number is read too, so the order survives where a list style of none drops it. */}
+          {ordered && (
+            <Text
+              as="span"
+              variant={look.title}
+              tone="muted"
+              data-part="number"
+              className={cn(
+                'flex shrink-0 items-center font-(weight:--mk-font-weight-semibold) tabular-nums',
+                look.number,
+              )}
+            >
+              {index + 1}
+            </Text>
+          )}
           <span
             data-tone={tone}
             className={cn(
@@ -109,6 +134,6 @@ export function FeatureList({
           </span>
         </li>
       ))}
-    </ul>
+    </List>
   );
 }

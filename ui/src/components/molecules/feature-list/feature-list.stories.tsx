@@ -1,5 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BarChart3, Calendar, Coins, Target, Timer, Trophy } from 'lucide-react';
+import {
+  BarChart3,
+  Calendar,
+  CircleCheck,
+  Coins,
+  Share,
+  SquarePlus,
+  Target,
+  Timer,
+  Trophy,
+} from 'lucide-react';
 import { FeatureList, type FeatureListItem } from '@/components/molecules/feature-list';
 
 /** The three value points of connecting the calendar (flow 12). */
@@ -19,7 +29,29 @@ const calendarPoints: FeatureListItem[] = [
   {
     icon: BarChart3,
     title: 'Planned against logged',
-    description: 'The dashboard compares the hours of your calendar with the ones you did.',
+    description: 'The dashboard compares your planned hours with the ones you did.',
+  },
+];
+
+/** The install steps of the iOS sheet (flow 20). */
+const iosSteps: FeatureListItem[] = [
+  {
+    icon: Share,
+    tone: 'info',
+    title: 'Tap Share',
+    description: 'The square with an arrow, in the bar of Safari.',
+  },
+  {
+    icon: SquarePlus,
+    tone: 'info',
+    title: 'Choose Add to Home Screen',
+    description: 'Scroll the list of the menu down if you do not see it.',
+  },
+  {
+    icon: CircleCheck,
+    tone: 'info',
+    title: 'Tap Add',
+    description: 'It opens from your home screen, even offline.',
   },
 ];
 
@@ -59,6 +91,16 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 export const Compact: Story = { tags: ['!dev'], args: { density: 'compact' } };
+
+export const Ordered: Story = {
+  tags: ['!dev'],
+  args: { 'aria-label': 'Install on iPhone', items: iosSteps, ordered: true },
+};
+
+export const OrderedCompact: Story = {
+  tags: ['!dev'],
+  args: { 'aria-label': 'Install on iPhone', items: iosSteps, ordered: true, density: 'compact' },
+};
 
 export const Tones: Story = {
   tags: ['!dev'],

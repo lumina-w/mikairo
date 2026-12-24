@@ -43,6 +43,40 @@ describe('FeatureList', () => {
     expect(points[2]).toHaveTextContent('Planned against logged');
   });
 
+  it('numbers the steps of an ordered list in an ol, the number read before each step (WCAG 1.3.1)', () => {
+    const { container } = render(
+      <FeatureList ordered aria-label="Install on iPhone" items={items} />,
+    );
+    const list = screen.getByRole('list', { name: 'Install on iPhone' });
+    expect(list.tagName).toBe('OL');
+    const steps = within(list).getAllByRole('listitem');
+    expect(steps.map((step) => step.querySelector('[data-part="number"]')?.textContent)).toEqual([
+      '1',
+      '2',
+      '3',
+    ]);
+    expect(steps[1]).toHaveTextContent('2Time it with focus sessions');
+    expect(container.querySelector('ul')).toBeNull();
+  });
+
+  it.each<[FeatureListDensity, string]>([
+    ['comfortable', 'h-control-sm'],
+    ['compact', 'h-(--mk-size-feature-tile-sm)'],
+  ])(
+    'lines the %s step number up with its tile, in the muted colour (WCAG 1.4.3)',
+    (density, height) => {
+      const { container } = render(<FeatureList ordered density={density} items={items} />);
+      const number = container.querySelector('[data-part="number"]');
+      expect(number).toHaveClass(height, 'text-fg-muted', 'tabular-nums', 'shrink-0');
+    },
+  );
+
+  it('is an unordered list with no numbers by default', () => {
+    const { container } = render(<FeatureList items={items} />);
+    expect(container.querySelector('ol')).toBeNull();
+    expect(container.querySelector('[data-part="number"]')).toBeNull();
+  });
+
   it('hides every icon from assistive technology, since the words carry each point (WCAG 1.1.1)', () => {
     const { container } = render(<FeatureList items={items} />);
     const icons = container.querySelectorAll('svg');
