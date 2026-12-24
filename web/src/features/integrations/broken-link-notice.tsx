@@ -1,42 +1,82 @@
+import {
+  Banner,
+  Button,
+  type ButtonDisabledProps,
+  type ButtonLoadingProps,
+  toast,
+} from '@mikairo/ui';
+import { CalendarX2, Link2, Unlink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useArchiveHabit, useUpdateHabit } from '@/features/habits/use-habits';
 import { useOnline } from '@/shared/hooks/use-online';
-import { BrokenLinkCard } from '@/shared/ui/organisms/broken-link-card';
-import { toast } from '@mikairo/ui';
 
 /**
  * Broken calendar link (R14): the series of a linked habit no longer exists.
- * Offers relinking, converting to a free habit or archiving. Built from the
- * Banner pattern and Button atoms (state not drawn in the handoff).
+ * Offers relinking, converting to a free habit or archiving. It stays until
+ * the link is fixed, so the banner has no close button.
  */
 export function BrokenLinkNotice({ habitId, habitTitle }: { habitId: string; habitTitle: string }) {
-  const { t } = useTranslation('settings');
+  const { t } = useTranslation(['settings', 'common']);
   const navigate = useNavigate();
   const online = useOnline();
   const update = useUpdateHabit();
   const archive = useArchiveHabit();
+  const offline: ButtonDisabledProps = online
+    ? {}
+    : { disabled: true, disabledReason: t('common:onlineOnly') };
+  const updating: ButtonLoadingProps = update.isPending
+    ? { loading: true, loadingReason: t('broken.toFree') }
+    : {};
+  const archiving: ButtonLoadingProps = archive.isPending
+    ? { loading: true, loadingReason: t('broken.archive') }
+    : {};
   return (
-    <BrokenLinkCard
+    <Banner
       id={`broken-${habitId}`}
+      tone="warning"
+      icon={CalendarX2}
       title={t('broken.title', { habit: habitTitle })}
-      body={t('broken.body')}
-      relinkLabel={t('broken.relink')}
-      freeLabel={t('broken.toFree')}
-      archiveLabel={t('broken.archive')}
-      disabled={!online}
-      updating={update.isPending}
-      archiving={archive.isPending}
-      onRelink={() => void navigate(`/habits/${habitId}/edit`)}
-      onFree={() =>
-        void update
-          .mutateAsync({
-            id: habitId,
-            body: { calendar_series: null, month_days_confirmed: false },
-          })
-          .then(() => toast(t('broken.done')))
+      action={
+        <>
+          <Button
+            size="sm"
+            icon={Link2}
+            {...offline}
+            onClick={() => void navigate(`/habits/${habitId}/edit`)}
+          >
+            {t('broken.relink')}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={Unlink}
+            {...offline}
+            {...updating}
+            onClick={() =>
+              void update
+                .mutateAsync({
+                  id: habitId,
+                  body: { calendar_series: null, month_days_confirmed: false },
+                })
+                .then(() => toast(t('broken.done')))
+            }
+          >
+            {t('broken.toFree')}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            {...offline}
+            {...archiving}
+            onClick={() => void archive.mutateAsync({ id: habitId, archive: true })}
+          >
+            {t('broken.archive')}
+          </Button>
+        </>
       }
-      onArchive={() => void archive.mutateAsync({ id: habitId, archive: true })}
-    />
+    >
+      {t('broken.body')}
+    </Banner>
   );
 }
