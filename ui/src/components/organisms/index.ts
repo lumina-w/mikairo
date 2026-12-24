@@ -138,12 +138,9 @@ export type {
 } from '@/components/organisms/log-sheet';
 export { MilestoneDialog } from '@/components/organisms/milestone-dialog';
 export type {
-  MilestoneDialogCoins,
-  MilestoneDialogConsolidatedProps,
   MilestoneDialogHeadingLevel,
   MilestoneDialogProps,
   MilestoneDialogQueue,
-  MilestoneDialogStreakProps,
   MilestoneDialogVariant,
 } from '@/components/organisms/milestone-dialog';
 export { MiniTimer } from '@/components/organisms/mini-timer';

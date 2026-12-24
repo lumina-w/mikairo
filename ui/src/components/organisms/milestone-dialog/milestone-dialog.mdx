@@ -10,14 +10,14 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A milestone dialog celebrates one milestone of a habit's streak (flow 18): 7 days in a row of a daily habit, 4 weeks of a weekly one, 3 months of a monthly one, or a clean run of a habit to quit. It shows what was reached (`habit_title` with the `threshold` and `threshold_unit`), the `message` the API serves translated, the coins and the next milestone. The product queues the unseen milestones and shows one at a time; closing the dialog or its action marks it seen (`seen_at`). A consolidated habit adds a note on the Archive and a second action.
+A milestone dialog celebrates one milestone of a habit's streak (flow 18): 7 days in a row of a daily habit, 4 weeks of a weekly one, 3 months of a monthly one, or a clean run of a habit to quit. It shows what was reached (`habit_title` with the `threshold` and `threshold_unit`), the `message` the API serves translated and the next milestone; milestones pay no coins (R18). The product queues the unseen milestones and shows one at a time; closing the dialog or its action marks it seen (`seen_at`).
 
-MilestoneDialog renders four other components of the library: a [Dialog](?path=/docs/organisms-dialog--docs) with its title, X and actions, a decorative [Icon](?path=/docs/atoms-icon--docs) in the disc and in the note, a [Text](?path=/docs/atoms-text--docs) kicker, next line, note and queue line, and a [CoinAmount](?path=/docs/atoms-coinamount--docs) with the coins earned.
+MilestoneDialog renders three other components of the library: a [Dialog](?path=/docs/organisms-dialog--docs) with its title, X and actions, a decorative [Icon](?path=/docs/atoms-icon--docs) in the disc, and a [Text](?path=/docs/atoms-text--docs) kicker, next line and queue line.
 
 ## When to use
 
 - **An unseen milestone:** on the next app open or right after the log that reached it, one dialog per milestone, in order.
-- **A habit that became routine:** the `consolidated` variant, with the Archive note.
+- **An approved horizon:** Use the archive offer of the [HorizonCard](?path=/docs/organisms-horizoncard--docs); a habit is never archived by itself (R8).
 - **The list of past milestones and other notices:** Use a [NoticeRow](?path=/docs/molecules-noticerow--docs) on the Notifications page.
 - **A small confirmation after a log:** Use a [Toast](?path=/docs/molecules-toast--docs).
 
@@ -28,10 +28,9 @@ MilestoneDialog renders four other components of the library: a [Dialog](?path=/
 3. **Message:** the API's `message`, the dialog's description.
 4. **Art:** hidden from assistive technology: a halo, a ring and a disc of twice the `icon-hero` size with an Icon of the `icon-hero` size, and three small sparks in `streak`, `reward` and `action`. The disc and the icon change by variant.
 5. **Kicker:** a [Text](?path=/docs/atoms-text--docs) in the `eyebrow` style with the kind and size of the milestone, in the variant's text colour.
-6. **Pills:** a [CoinAmount](?path=/docs/atoms-coinamount--docs) on `reward-subtle` when `coins` is set, and the `next` line in the `caption` style in `fg-muted` on `surface-sunken`, both 36 px high and fully rounded.
-7. **Note:** only when consolidated: a box on `surface` with a `border` line and the `card` corner, an Archive Icon on `success-subtle`, then `noteTitle` in bold and `note` in the `caption` style.
-8. **Queue:** a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-subtle`, from `queue.label`, only when more than one milestone waits.
-9. **Actions:** one primary action with an arrow, or, when consolidated, a primary action with an Archive icon and a ghost one.
+6. **Next:** when `next` is set, the line in the `caption` style in `fg-muted` on `surface-sunken`, 36 px high and fully rounded.
+7. **Queue:** a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-subtle`, from `queue.label`, only when more than one milestone waits.
+8. **Action:** one primary action with an arrow.
 
 <ThemePreview of={MilestoneDialogStories.Playground} layout="light" />
 
@@ -47,7 +46,7 @@ The default: a streak of a habit to build, a flame on a `streak` disc over a `st
 
 **When not to use:** a habit to quit; use `quit`.
 
-<ThemePreview of={MilestoneDialogStories.Playground} layout="rows" />
+<ThemePreview of={MilestoneDialogStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -65,9 +64,9 @@ A clean run of a habit to quit: a check on a `success` disc over a `success-subt
 
 **When to use:** every milestone of a habit to quit.
 
-**When not to use:** a habit that became routine; use `consolidated`.
+**When not to use:** a habit to build; use `build`.
 
-<ThemePreview of={MilestoneDialogStories.Quit} layout="rows" />
+<ThemePreview of={MilestoneDialogStories.Quit} />
 
 <ComponentTokens
   componentColumn
@@ -76,34 +75,6 @@ A clean run of a habit to quit: a check on a `success` disc over a `success-subt
     { part: 'Icon', component: 'Atoms/Icon', token: '--mk-color-on-success', value: 'Check' },
     { part: 'Halo', token: '--mk-color-success-subtle', utility: 'bg-success-subtle' },
     { part: 'Kicker', component: 'Atoms/Text', token: '--mk-color-success-text', value: 'eyebrow' },
-  ]}
-/>
-
-### Consolidated
-
-A habit that became routine and moves to the Archive: a sprout on an `achievement` disc over a `success-subtle` halo, the Archive note, a primary action to open the Archive and a ghost one to keep it in Today.
-
-**When to use:** the habit was consolidated and leaves Today.
-
-**When not to use:** a milestone that changes nothing in Today; use `build` or `quit`.
-
-<ThemePreview of={MilestoneDialogStories.Consolidated} layout="rows" />
-
-<ComponentTokens
-  componentColumn
-  rows={[
-    { part: 'Disc, ring', token: '--mk-color-achievement', utility: 'bg-achievement' },
-    {
-      part: 'Icon',
-      component: 'Atoms/Icon',
-      token: '--mk-color-on-achievement',
-      utility: 'text-on-achievement',
-      value: 'Sprout',
-    },
-    { part: 'Note', token: '--mk-color-surface', utility: 'bg-surface' },
-    { part: 'Note line', token: '--mk-color-border', utility: 'border-border' },
-    { part: 'Note corner', token: '--mk-radius-card', utility: 'rounded-card' },
-    { part: 'Actions', component: 'Atoms/Button', value: 'primary, ghost' },
   ]}
 />
 
@@ -119,7 +90,7 @@ A Dialog of the `sm` size, up to 360 px wide and as wide as the screen less 16 p
 
 **When not to use:** a reward that is not a milestone, such as coins for a day; use a Toast.
 
-<ThemePreview of={MilestoneDialogStories.Spanish} layout="rows" />
+<ThemePreview of={MilestoneDialogStories.Spanish} />
 
 <ComponentTokens
   componentColumn
@@ -142,7 +113,7 @@ Closed, nothing renders, and the focus goes back to the control that had it. The
 
 **When not to use:** a milestone already seen; the product marks it.
 
-<ThemePreview of={MilestoneDialogStories.Playground} layout="rows" />
+<ThemePreview of={MilestoneDialogStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -152,17 +123,17 @@ Closed, nothing renders, and the focus goes back to the control that had it. The
   ]}
 />
 
-### Without coins or next
+### Without next
 
-No `coins` and no `next`: the pills row is left out.
+No `next`: the next line is left out.
 
-**When to use:** a milestone that pays no coins and is the last of its kind.
+**When to use:** the last milestone of its kind, with none after it.
 
-**When not to use:** to hide coins the person earned.
+**When not to use:** a milestone with a next one; say which.
 
-<ThemePreview of={MilestoneDialogStories.WithoutExtras} layout="rows" />
+<ThemePreview of={MilestoneDialogStories.WithoutExtras} />
 
-<ComponentTokens componentColumn rows={[{ part: 'Pills', value: 'not rendered' }]} />
+<ComponentTokens componentColumn rows={[{ part: 'Next', value: 'not rendered' }]} />
 
 ### Queued
 
@@ -172,7 +143,7 @@ No `coins` and no `next`: the pills row is left out.
 
 **When not to use:** a single milestone; the line hides by itself.
 
-<ThemePreview of={MilestoneDialogStories.Queued} layout="rows" />
+<ThemePreview of={MilestoneDialogStories.Queued} />
 
 <ComponentTokens
   componentColumn
@@ -187,17 +158,17 @@ The [Dialog](?path=/docs/organisms-dialog--docs) keeps the card centred at every
 
 ### Phone
 
-Below 768 px the card is 360 px wide, or the screen less 16 px on each side on a narrower phone; the pills wrap.
+Below 768 px the card is 360 px wide, or the screen less 16 px on each side on a narrower phone; a long next line wraps.
 
 **Applies:** container below 768 px.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={MilestoneDialogStories.BuildWeeks} layout="rows" />
+<ThemePreview of={MilestoneDialogStories.BuildWeeks} />
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Pills', utility: 'flex flex-wrap justify-center gap-2', value: 'wrap' }]}
+  rows={[{ part: 'Card', component: 'Organisms/Dialog', value: 'screen less 16 px' }]}
 />
 
 ### Tablet
@@ -208,7 +179,7 @@ From 768 px the card keeps its 360 px, centred over the scrim.
 
 **Behaviour:** `fixed`.
 
-<ThemePreview of={MilestoneDialogStories.QuitMonths} layout="rows" />
+<ThemePreview of={MilestoneDialogStories.QuitMonths} />
 
 <ComponentTokens
   componentColumn
@@ -225,7 +196,7 @@ From 1024 px nothing changes; the card stays 360 px wide.
 
 **Behaviour:** `fixed`.
 
-<ThemePreview of={MilestoneDialogStories.ConsolidatedWithoutCoins} layout="rows" />
+<ThemePreview of={MilestoneDialogStories.QuitMonths} />
 
 <ComponentTokens
   componentColumn
@@ -247,34 +218,16 @@ From 1024 px nothing changes; the card stays 360 px wide.
       token: '--mk-text-style-eyebrow-font-size',
       value: 'eyebrow',
     },
-    { part: 'Pill height', token: '--mk-size-control-sm' },
-    {
-      part: 'Coins pill',
-      component: 'Atoms/CoinAmount',
-      token: '--mk-color-reward-subtle',
-      utility: 'bg-reward-subtle',
-    },
+    { part: 'Next height', token: '--mk-size-control-sm' },
     { part: 'Next pill', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
   ]}
 />
 
 ## Props
 
-<PropsTable
-  of={MilestoneDialogStories}
-  requiredWhen={{
-    archiveLabel: 'When variant is consolidated',
-    keepLabel: 'When variant is consolidated',
-    note: 'When variant is consolidated',
-    noteTitle: 'When variant is consolidated',
-    onArchive: 'When variant is consolidated',
-    onKeep: 'When variant is consolidated',
-    continueLabel: 'When variant is build or quit',
-    onContinue: 'When variant is build or quit',
-  }}
-/>
+<PropsTable of={MilestoneDialogStories} />
 
-`title`, `message`, `kicker`, `closeLabel`, `locale`, `open` and `onClose` are required. A `build` or `quit` milestone takes `continueLabel` and `onContinue`; a `consolidated` one takes `noteTitle`, `note`, `archiveLabel`, `onArchive`, `keepLabel` and `onKeep`. `coins`, `next` and `queue` are optional. `inline` renders the card in place for documentation previews only.
+`title`, `message`, `kicker`, `closeLabel`, `continueLabel`, `locale`, `open`, `onClose` and `onContinue` are required. `variant` is `build` by default or `quit`. `next` and `queue` are optional. There is no coins prop: milestones pay no coins (R18). `inline` renders the card in place for documentation previews only.
 
 ## Accessibility
 
@@ -320,10 +273,10 @@ It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www
 
 - **Title:** what was reached, with the habit's name, such as "7 days in a row of Water" or "30 days without Smoking".
 - **Message:** the API's `message` as it comes, such as "7 days in a row. Keep going!".
-- **Kicker:** the kind and size in a few words, such as "Milestone · 4 weeks" or "Consolidated habit", with the unit from `threshold_unit`.
+- **Kicker:** the kind and size in a few words, such as "Milestone · 4 weeks", with the unit from `threshold_unit`.
 - **Next:** the next threshold of the same unit, such as "Next milestone: 14 days".
-- **Actions:** a verb, such as "Keep going"; when consolidated, "See it in the Archive" and "Keep logging it in Today".
-- **Language:** every label comes in through props, translated by the product; the coins and the queue numbers follow `locale`.
+- **Action:** a verb, such as "Keep going".
+- **Language:** every label comes in through props, translated by the product; the queue numbers follow `locale`.
 
 ## Do and don't
 

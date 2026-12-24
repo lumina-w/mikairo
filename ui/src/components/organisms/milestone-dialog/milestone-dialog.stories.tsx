@@ -14,7 +14,6 @@ const meta = {
     kicker: 'Milestone · 7 days',
     title: '7 days in a row of Water',
     message: '7 days in a row. Keep going!',
-    coins: { amount: 20, label: '20 coins earned' },
     next: 'Next milestone: 14 days',
     locale: 'en-US',
     continueLabel: 'Keep going',
@@ -46,7 +45,6 @@ export const BuildWeeks: Story = {
     kicker: 'Milestone · 4 weeks',
     title: '4 weeks in a row of Gym',
     message: '4 weeks in a row. Keep going!',
-    coins: { amount: 30, label: '30 coins earned' },
     next: 'Next milestone: 12 weeks',
   },
 };
@@ -58,7 +56,6 @@ export const Quit: Story = {
     kicker: 'Milestone · 30 days',
     title: '30 days without Smoking',
     message: '30 days clean. Keep it up!',
-    coins: { amount: 50, label: '50 coins earned' },
     next: 'Next milestone: 90 days',
   },
 };
@@ -70,34 +67,8 @@ export const QuitMonths: Story = {
     kicker: 'Milestone · 3 months',
     title: '3 months without Social media at night',
     message: '3 months clean. Keep it up!',
-    coins: undefined,
     next: 'Next milestone: 6 months',
   },
-};
-
-export const Consolidated: Story = {
-  tags: ['!dev'],
-  args: {
-    variant: 'consolidated',
-    kicker: 'Consolidated habit',
-    title: 'Reading is part of you now',
-    message: '30 days in a row with your minimum. It became routine.',
-    coins: { amount: 100, label: '100 coins earned' },
-    next: 'Streak: 31 days',
-    continueLabel: undefined,
-    onContinue: undefined,
-    noteTitle: 'It moves to the Archive as consolidated.',
-    note: 'It leaves Today to make room for new habits. You can keep logging it or bring it back.',
-    archiveLabel: 'See it in the Archive',
-    keepLabel: 'Keep logging it in Today',
-    onArchive: () => undefined,
-    onKeep: () => undefined,
-  },
-};
-
-export const ConsolidatedWithoutCoins: Story = {
-  tags: ['!dev'],
-  args: { ...Consolidated.args, coins: undefined, next: undefined },
 };
 
 export const Queued: Story = {
@@ -109,7 +80,7 @@ export const Queued: Story = {
 
 export const WithoutExtras: Story = {
   tags: ['!dev'],
-  args: { coins: undefined, next: undefined },
+  args: { next: undefined },
 };
 
 export const Spanish: Story = {
@@ -119,7 +90,6 @@ export const Spanish: Story = {
     kicker: 'Hito · 7 días',
     title: '7 días seguidos de Agua',
     message: '7 días seguidos. ¡Sigue así!',
-    coins: { amount: 20, label: '20 monedas ganadas' },
     next: 'Próximo hito: 14 días',
     locale: 'es-CO',
     continueLabel: 'Seguir',

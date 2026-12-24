@@ -6,7 +6,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import {
   MilestoneDialog,
-  type MilestoneDialogConsolidatedProps,
   type MilestoneDialogProps,
 } from '@/components/organisms/milestone-dialog';
 
@@ -21,21 +20,6 @@ const base = {
   onContinue: () => undefined,
   onClose: () => undefined,
 } satisfies MilestoneDialogProps;
-
-const consolidated = {
-  ...base,
-  continueLabel: undefined,
-  onContinue: undefined,
-  variant: 'consolidated',
-  kicker: 'Consolidated habit',
-  title: 'Reading is part of you now',
-  noteTitle: 'It moves to the Archive as consolidated.',
-  note: 'It leaves Today to make room for new habits.',
-  archiveLabel: 'See it in the Archive',
-  keepLabel: 'Keep logging it in Today',
-  onArchive: () => undefined,
-  onKeep: () => undefined,
-} satisfies MilestoneDialogProps & MilestoneDialogConsolidatedProps;
 
 function Harness(props: Partial<MilestoneDialogProps> & { onSeen?: () => void }) {
   const [open, setOpen] = useState(false);
@@ -139,24 +123,30 @@ describe('MilestoneDialog', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
   });
 
-  it('shows the coins and the next milestone in the locale', () => {
+  it('shows the next milestone and no coins, since milestones pay none (R18)', () => {
+    const { container } = render(
+      <MilestoneDialog {...base} inline next="Next milestone: 14 days" />,
+    );
+    expect(screen.getByText('Next milestone: 14 days')).toBeInTheDocument();
+    expect(container.querySelector('[data-part="coins"]')).toBeNull();
+  });
+
+  it('leaves the next line out without next', () => {
+    const { container } = render(<MilestoneDialog {...base} inline />);
+    expect(container.querySelector('[data-part="next"]')).toBeNull();
+  });
+
+  it('formats the queue numbers in the locale', () => {
+    const label = (position: string, total: string) => `${position} of ${total}`;
     render(
       <MilestoneDialog
         {...base}
         inline
         locale="de-DE"
-        coins={{ amount: 1000, label: '1000 coins earned' }}
-        next="Next milestone: 14 days"
+        queue={{ position: 2, total: 1000, label }}
       />,
     );
-    const coins = screen.getByRole('img', { name: '1000 coins earned' });
-    expect(coins).toHaveTextContent('+1.000');
-    expect(screen.getByText('Next milestone: 14 days')).toBeInTheDocument();
-  });
-
-  it('leaves the pills out without coins and next', () => {
-    const { container } = render(<MilestoneDialog {...base} inline />);
-    expect(container.querySelector('[data-part="pills"]')).toBeNull();
+    expect(screen.getByText('2 of 1.000')).toBeInTheDocument();
   });
 
   it('shows the queue line only when more than one milestone waits', () => {
@@ -167,23 +157,6 @@ describe('MilestoneDialog', () => {
     expect(screen.queryByText('1 of 1')).toBeNull();
     rerender(<MilestoneDialog {...base} inline queue={{ position: 2, total: 3, label }} />);
     expect(screen.getByText('2 of 3')).toBeInTheDocument();
-  });
-
-  it('shows the Archive note and two actions when consolidated', async () => {
-    const onArchive = vi.fn();
-    const onKeep = vi.fn();
-    const user = userEvent.setup();
-    const { container } = render(
-      <MilestoneDialog {...consolidated} inline onArchive={onArchive} onKeep={onKeep} />,
-    );
-    expect(container.querySelector('[data-part="disc"]')).toHaveClass('bg-achievement');
-    expect(screen.getByText('It moves to the Archive as consolidated.').tagName).toBe('STRONG');
-    expect(screen.getByText(/It leaves Today/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Keep going' })).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'See it in the Archive' }));
-    expect(onArchive).toHaveBeenCalledTimes(1);
-    await user.click(screen.getByRole('button', { name: 'Keep logging it in Today' }));
-    expect(onKeep).toHaveBeenCalledTimes(1);
   });
 
   it('has actions and an X at least 44 px high (WCAG 2.5.8)', () => {
