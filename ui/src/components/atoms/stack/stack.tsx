@@ -73,6 +73,25 @@ export function Stack({
 }: StackProps) {
   // Every element of `as` takes the same attributes here; typing it as one keeps JSX simple.
   const Element = as as 'div';
+  const gridClasses = cn(
+    'm-0 grid min-w-0 list-none grid-cols-1 border-0 p-0 @tablet:grid-cols-2',
+    gapClasses[gap],
+    alignClasses[align],
+    className,
+  );
+  if (columns === 2 && direction === 'vertical' && as === 'li')
+    // A list item must stay the child of its list, so the item is the container and the grid
+    // sits inside it.
+    return (
+      <li
+        data-direction={direction}
+        data-columns={columns}
+        className="@container min-w-0"
+        {...props}
+      >
+        <div className={gridClasses}>{props.children}</div>
+      </li>
+    );
   if (columns === 2 && direction === 'vertical')
     // A container query reads the width of an ancestor, so the grid sits in its own container.
     return (
@@ -80,12 +99,7 @@ export function Stack({
         <Element
           data-direction={direction}
           data-columns={columns}
-          className={cn(
-            'm-0 grid min-w-0 list-none grid-cols-1 border-0 p-0 @tablet:grid-cols-2',
-            gapClasses[gap],
-            alignClasses[align],
-            className,
-          )}
+          className={gridClasses}
           {...props}
         />
       </div>

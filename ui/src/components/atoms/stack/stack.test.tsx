@@ -91,4 +91,20 @@ describe('Stack', () => {
     expect(container.firstElementChild).toHaveClass('flex-row');
     expect(container.firstElementChild).not.toHaveClass('grid');
   });
+
+  it('keeps a two-column list item the child of its list (WCAG 1.3.1)', () => {
+    render(
+      <ul aria-label="Fields">
+        <Stack as="li" columns={2}>
+          <span>One</span>
+          <span>Two</span>
+        </Stack>
+      </ul>,
+    );
+    const item = screen.getByRole('listitem');
+    expect(item.parentElement).toBe(screen.getByRole('list', { name: 'Fields' }));
+    expect(item).toHaveAttribute('data-columns', '2');
+    expect(item.firstElementChild).toHaveClass('grid', '@tablet:grid-cols-2');
+    expect(item.firstElementChild).toHaveTextContent('OneTwo');
+  });
 });
