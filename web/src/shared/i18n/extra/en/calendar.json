@@ -1,0 +1,14 @@
+{
+  "list": {
+    "completion": "Completion",
+    "date": "Date"
+  },
+  "day": {
+    "noHabits": "No habits scheduled on this day.",
+    "noLogs": "No logs or sessions on this day.",
+    "noBlocks": "No calendar blocks on this day.",
+    "session": "Session",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min"
+  }
+}
