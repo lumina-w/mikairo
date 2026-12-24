@@ -235,7 +235,10 @@ export const routes: RouteObject[] = [
                       },
                       {
                         path: '/reports/:horizon?/:periodStart?',
-                        ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
+                        ...page(() => import('@/features/reports/reports-page'), 'ReportsPage', [
+                          'report',
+                          'onboarding',
+                        ]),
                       },
                       { path: '/archive', element: <Navigate to="/habits?tab=archived" replace /> },
                       {
