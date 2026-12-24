@@ -4,6 +4,8 @@ import { Eye, EyeOff, X } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { IconButton } from '@/components/atoms/icon-button';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 describe('IconButton', () => {
   it('renders on the server as a 44 px type="button" named by aria-label (WCAG 2.5.8)', () => {
@@ -118,6 +120,31 @@ describe('IconButton', () => {
     expect(button.className).not.toMatch(/outline-none|outline-0|outline-hidden/);
     rerender(<IconButton variant="toast" icon={X} aria-label="Close" />);
     expect(button.className).toContain('focus-visible:outline-toast-action-text');
+  });
+
+  it('keeps the danger icon at 3:1 on the page, a card and its hover fill, in both themes (WCAG 1.4.11)', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      for (const surface of ['bg', 'surface', 'danger-subtle'] as const)
+        expect(
+          contrastRatio(color['danger-text'], color[surface]),
+          `danger-text on ${surface} in ${mode}`,
+        ).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('paints the danger variant in the danger roles and keeps the base focus outline (WCAG 2.4.7)', async () => {
+    const user = userEvent.setup();
+    render(<IconButton variant="danger" icon={X} aria-label="Delete" />);
+    await user.tab();
+    const button = screen.getByRole('button', { name: 'Delete' });
+    expect(button).toHaveFocus();
+    expect(button.className.split(' ')).toEqual(
+      expect.arrayContaining(['text-danger-text', 'not-data-inactive:hover:bg-danger-subtle']),
+    );
+    expect(button.className).not.toMatch(
+      /outline-none|outline-0|outline-hidden|focus-visible:outline-/,
+    );
   });
 
   it('closes the reason with Escape and keeps the focus on the button (WCAG 1.4.13)', async () => {

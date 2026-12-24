@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A reading row shows one value the person recorded on an outcome metric, in the metric's history on the goal detail: the day, the value and an optional note. The starting value, written when the metric was created, carries a "Starting value" pill and can never be deleted; any other reading may carry a delete button.
 
-ReadingRow renders three other components of the library: a [Text](?path=/docs/atoms-text--docs) day, note and value, a neutral [StatusPill](?path=/docs/atoms-statuspill--docs) on the starting value and a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that deletes the reading.
+ReadingRow renders three other components of the library: a [Text](?path=/docs/atoms-text--docs) day, note and value, a neutral [StatusPill](?path=/docs/atoms-statuspill--docs) on the starting value and a danger [IconButton](?path=/docs/atoms-iconbutton--docs) that deletes the reading.
 
 ## When to use
 
@@ -27,7 +27,7 @@ ReadingRow renders three other components of the library: a [Text](?path=/docs/a
 2. **Starting value:** a neutral [StatusPill](?path=/docs/atoms-statuspill--docs) with a flag icon next to the day, with `startLabel` as its words, on the starting value only.
 3. **Note:** an optional second line in the `caption` style in `fg-muted`; a long note wraps.
 4. **Value:** the value in the `body-sm` style with tabular figures, formatted with `Intl.NumberFormat` and followed by `unit`; it never wraps.
-5. **Delete:** an optional ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with a trash icon at the end, named by `deleteLabel` with the formatted day; never on the starting value.
+5. **Delete:** an optional danger [IconButton](?path=/docs/atoms-iconbutton--docs) with a trash icon at the end, named by `deleteLabel` with the formatted day; never on the starting value.
 
 <ThemePreview of={ReadingRowStories.Playground} layout="light" />
 
@@ -51,8 +51,8 @@ A value the person recorded, with the delete button when the product passes `onD
     {
       part: 'Delete',
       component: 'Atoms/IconButton',
-      token: '--mk-color-fg-muted',
-      value: 'ghost, Trash2',
+      token: '--mk-color-danger-text',
+      value: 'danger, Trash2',
     },
     {
       part: 'Note',
@@ -147,7 +147,7 @@ No `onDelete`: the row has no delete button, such as on a closed goal.
 
 ### Delete hover
 
-A pointer is over the delete button: it fills with `surface-sunken` and the icon turns from `fg-muted` to `fg`.
+A pointer is over the delete button: it fills with `danger-subtle` and the icon stays `danger-text`.
 
 **When to use:** shown by itself under a pointer.
 
@@ -158,8 +158,8 @@ A pointer is over the delete button: it fills with `surface-sunken` and the icon
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Fill', component: 'Atoms/IconButton', token: '--mk-color-surface-sunken' },
-    { part: 'Icon', component: 'Atoms/IconButton', token: '--mk-color-fg' },
+    { part: 'Fill', component: 'Atoms/IconButton', token: '--mk-color-danger-subtle' },
+    { part: 'Icon', component: 'Atoms/IconButton', token: '--mk-color-danger-text' },
   ]}
 />
 

@@ -88,6 +88,28 @@ An outlined container, so the button reads as a control on its own.
   ]}
 />
 
+### Danger
+
+A ghost in the danger roles: a red icon with no container until hover, which fills `danger-subtle`.
+
+**When to use:** an action that deletes something, such as the trash icon of a row; the deletion itself still asks first or can be undone.
+
+**When not to use:** removing an item from a list or a selection, such as the X of a chip; use `ghost`. Closing or clearing; use `ghost` or `field`.
+
+<ThemePreview of={IconButtonStories.Danger} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon, danger', token: '--mk-color-danger-text', utility: 'text-danger-text' },
+    {
+      part: 'Fill on hover, active and pressed, danger',
+      token: '--mk-color-danger-subtle',
+      utility: 'hover:bg-danger-subtle',
+    },
+  ]}
+/>
+
 ### Field
 
 Only for a control inside a field, such as the password toggle of [Input](?path=/docs/atoms-input--docs). It never has a fill, so it does not cover the field: hover and pressed only darken the icon, and a toggle swaps its glyph with `pressedIcon`.
@@ -395,8 +417,9 @@ IconButton also takes every attribute of the native `button` except `children`, 
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. `aria-label` is required by the type and names the button; the icon is hidden.
 - [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled or loading icon button closes with Escape and stays open while the pointer is over it.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The `danger` icon keeps 3:1 on the page, on a card and on its own hover fill, in both themes.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native `button`, activated with Enter and Space.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px; the `toast` variant draws it in `toast-action-text`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px, also on `danger`; the `toast` variant draws it in `toast-action-text`.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every icon button is 44 by 44.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. `aria-label` names it, `aria-pressed`, `aria-disabled` and `aria-busy` expose the state, and the tooltip of a disabled or loading icon button describes it through `aria-describedby`.
 

@@ -138,6 +138,6 @@ describe('ReadingRow', () => {
         deleteLabel={deleteLabel}
       />,
     );
-    expect(screen.getByRole('button')).toHaveClass('size-tap');
+    expect(screen.getByRole('button')).toHaveClass('size-tap', 'text-danger-text');
   });
 });

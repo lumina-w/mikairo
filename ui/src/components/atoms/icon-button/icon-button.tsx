@@ -6,7 +6,7 @@ import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 import { cn } from '@/lib/cn';
 
 export type IconButtonShape = 'square' | 'circle';
-export type IconButtonVariant = 'field' | 'ghost' | 'secondary' | 'toast';
+export type IconButtonVariant = 'danger' | 'field' | 'ghost' | 'secondary' | 'toast';
 
 /** A disabled icon button always says why, in a tooltip shown on hover and focus. */
 export type IconButtonDisabledProps =
@@ -67,6 +67,7 @@ interface IconButtonOwnProps {
   shape?: IconButtonShape;
   /**
    * `ghost` (the default) has no fill until hover; `secondary` is outlined on a surface.
+   * `danger` is a ghost in the danger roles, for an action that deletes, such as a trash icon.
    * `field` is only for a control inside a field, such as an Input's password toggle: it has
    * no fill in any state, so it never covers the field. `toast` is only the close button of a
    * Toast, on its inverse surface.
@@ -75,6 +76,8 @@ interface IconButtonOwnProps {
 }
 
 const variantClasses: Record<IconButtonVariant, string> = {
+  danger:
+    'bg-transparent text-danger-text not-data-inactive:hover:bg-danger-subtle not-data-inactive:active:bg-danger-subtle',
   field: 'bg-transparent text-fg-muted not-data-inactive:hover:text-fg',
   ghost:
     'bg-transparent text-fg-muted not-data-inactive:hover:bg-surface-sunken not-data-inactive:hover:text-fg not-data-inactive:active:bg-surface-sunken',
@@ -85,6 +88,7 @@ const variantClasses: Record<IconButtonVariant, string> = {
 };
 
 const pressedClasses: Record<IconButtonVariant, string> = {
+  danger: 'bg-danger-subtle',
   field: 'text-fg',
   ghost: 'bg-action-subtle text-action-text',
   secondary: 'bg-action-subtle text-action-text',

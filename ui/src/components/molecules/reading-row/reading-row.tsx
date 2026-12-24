@@ -165,6 +165,7 @@ export function ReadingRow(props: ReadingRowProps) {
       </Text>
       {props.onDelete && (
         <IconButton
+          variant="danger"
           icon={Trash2}
           aria-label={props.deleteLabel(formattedDate)}
           onClick={props.onDelete}

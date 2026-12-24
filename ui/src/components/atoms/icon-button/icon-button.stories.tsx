@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Bell, Eye, EyeOff, X } from 'lucide-react';
+import { Bell, Eye, EyeOff, Trash2, X } from 'lucide-react';
 import { IconButton } from '@/components/atoms/icon-button';
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
@@ -30,6 +30,16 @@ export const Toast: Story = {
       </div>
     ),
   ],
+};
+
+export const Danger: Story = {
+  tags: ['!dev'],
+  args: { variant: 'danger', icon: Trash2, 'aria-label': 'Delete the value' },
+};
+export const DangerHover: Story = {
+  tags: ['!dev'],
+  args: { variant: 'danger', icon: Trash2, 'aria-label': 'Delete the value' },
+  parameters: { pseudo: { hover: ['button'] } },
 };
 
 export const Field: Story = {
