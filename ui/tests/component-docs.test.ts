@@ -180,8 +180,9 @@ describe('component docs', () => {
     if (!module) throw new Error(`no stories module for ${base}`);
     let opened = 0;
     for (const [name, Story] of Object.entries(composeStories(module))) {
-      const { container } = render(createElement(Story as ComponentType));
-      for (const trigger of container.querySelectorAll('[data-tooltip-trigger]')) {
+      const { container, baseElement } = render(createElement(Story as ComponentType));
+      // A floating component (Menu) portals its items, and their triggers, out of the story root.
+      for (const trigger of baseElement.querySelectorAll('[data-tooltip-trigger]')) {
         fireEvent.focusIn(trigger);
         opened += document.querySelectorAll('[data-tooltip-content]').length > 0 ? 1 : 0;
         expect(tooltipContainmentProblems(container), `${base} ${name}`).toEqual([]);
