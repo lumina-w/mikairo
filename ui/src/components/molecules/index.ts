@@ -58,8 +58,6 @@ export type {
   CoinTableResult,
   CoinTableRow,
 } from '@/components/molecules/coin-table';
-export { ColorPicker } from '@/components/molecules/color-picker';
-export type { ColorPickerLabels, ColorPickerProps } from '@/components/molecules/color-picker';
 export { DayPicker } from '@/components/molecules/day-picker';
 export type {
   DayPickerDayLabel,
