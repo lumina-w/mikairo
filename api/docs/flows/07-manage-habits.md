@@ -2,7 +2,7 @@
 
 Status: approved by the owner on 18-12-2026. The API
 was built with flows 06, 08 and 10 in the habit core block; the web screens
-wait for their `@mikairo/ui` components.
+are built on `@mikairo/ui` by 24-12-2026 (`web/src/features/habits/`).
 
 The user lists, edits, archives, unarchives and deletes habits, and manages
 their reminders. Rules: R6, R7, R8, R14, R21 to R26 of

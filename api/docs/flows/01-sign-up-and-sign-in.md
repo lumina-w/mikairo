@@ -219,5 +219,6 @@ Most of this flow is built. What changes:
 - Web: after sign in, go to the first incomplete onboarding step instead of
   always `/welcome/preferences` (flow 03).
 - Web: rebuild the screens with `@mikairo/ui` components once they exist,
-  replacing the local ones in `web/src/shared/ui`.
+  replacing the local ones web had (done on 24-12-2026: web has no
+  components of its own).
 - API: no change.

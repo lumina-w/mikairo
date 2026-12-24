@@ -2,7 +2,7 @@
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
 recommended); API built on 19-12-2026. The Profile, preference and week
-start screens wait for their `@mikairo/ui` components.
+start screens are built on `@mikairo/ui` by 24-12-2026 (`web/src/features/settings/`).
 
 How the user reviews and changes their profile and preferences after the
 onboarding: personal details, password, onboarding answers and starting

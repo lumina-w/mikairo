@@ -38,9 +38,9 @@ modules (`me,wallet,...`) to mock only some, or leave it empty and set
   and consumer of the public product catalog (`/api/v1/public/*`).
 - Works offline: reads from IndexedDB, writes through an outbox, syncs when
   the connection returns.
-- Renders the onboarding, Week, Monthly calendar, Sessions, Shop and
-  Settings views in Spanish and English (Today, Archive and Reports return
-  with the habit rules redesign).
+- Renders every MVP view (flows 01 to 20: onboarding, Today, Habits, Goals,
+  Calendar with its Week and Month tabs, Sessions, Stopwatch, Reports,
+  Notifications, Shop and Settings) in Spanish and English.
 - Runs the focus session timer from timestamps and fires local notifications
   for reminders and session transitions.
 
@@ -55,7 +55,7 @@ modules (`me,wallet,...`) to mock only some, or leave it empty and set
 | Tests and quality | Vitest, Testing Library, MSW, Playwright, axe-core, ESLint, Prettier | |
 | PWA | vite-plugin-pwa (Workbox) | ADR 0002, ADR 0003 |
 | Local data | Dexie.js (IndexedDB) with an outbox of pending changes | ADR 0003 |
-| Charts | Recharts; GitHub-style heatmap as an own component | ADR 0002 |
+| Charts | The `@mikairo/ui` Heatmap and TrendLine | ADR 0002 |
 | i18n | react-i18next, `es` and `en` | ADR 0008 |
 | Hosting | Nginx Docker image `ghcr.io/lumina-w/mikairo-web`, served behind the reverse proxy on the Hostinger VPS | ADR 0007 |
 

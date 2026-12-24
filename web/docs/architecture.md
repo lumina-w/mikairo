@@ -1,6 +1,6 @@
 # Frontend architecture
 
-Last updated: 22-12-2026
+Last updated: 24-12-2026
 
 Repository view of the PWA architecture. The canonical document is
 `web/docs/frontend-architecture.md` (routes, state
@@ -11,17 +11,18 @@ the canonical document wins and this file is fixed.
 
 ```
 src/
-  app/               # bootstrap, providers, router and guards, layout containers, error pages, theme
+  app/               # bootstrap, providers, router and guards, layout containers and nav items, error pages, theme, styles (app.css, tokens.css)
   shared/
     api/             # typed client (openapi-fetch), generated types, CSRF, RFC 9457 errors, query keys
     offline/         # Dexie database, outbox, sync engine and state, persisted query cache
-    lib/             # dates and periods (account timezone), formats, decimals, week completion
+    lib/             # dates and periods (account timezone), formats, decimals, recurrence, life areas, day status
+    rules/           # client mirror of the business rules, named after the rule ids
     i18n/            # i18next setup; handoff strings in locales/, app-only strings in extra/
     hooks/           # cross-cutting hooks (online, reduced motion, media query)
   features/<module>/ # pages (the atomic "pages" level), module components, data hooks, schemas, tests
   mocks/             # MSW handlers per module, built from the contract examples
   test/              # test setup, i18n, axe and render helpers
-e2e/                 # Playwright specs with axe checks
+e2e/                 # Playwright specs with axe checks; *.build.spec.ts run on a production build (playwright.build.config.ts)
 ```
 
 Screens compose `@mikairo/ui` components only (web has no component kit of
@@ -31,13 +32,12 @@ its own) and own the data access.
 
 As in `web/docs/frontend-architecture.md`: `/today`,
 `/calendar/:view?/:param?` (tabs Week and Month; `/week/:isoWeek?`
-redirects to the Week tab), `/sessions` (plus `/active` and
-`/:id/summary`), `/reports/:horizon?/:periodStart?`, `/archive`,
-`/shop`, `/habits/new`, `/habits/:id(/edit)`, `/categories/:id?`,
-`/settings/*`, `/welcome/:step?` and the auth routes. `/today`, `/archive`,
-`/reports`, the habit routes and `/categories/:id?` render the redesign notice
-(`features/redesign/`) while the habit rules redesign (ADR 0020) rebuilds
-their screens. Route strings are stable
+redirects to the Week tab), `/habits` (plus `/new`, `/:id` and `/:id/edit`;
+`/archive` and `/categories/:id?` redirect to it), `/goals` (plus `/new`,
+`/:id` and `/:id/edit`), `/sessions` (plus `/setup`, `/active` and
+`/:id/summary`), `/stopwatch`, `/reports/:horizon?/:periodStart?`,
+`/notifications`, `/shop`, `/settings/*`, `/welcome/:step?` and the auth
+routes. Route strings are stable
 English identifiers; screen titles are translated. Each route is a lazy chunk
 that loads its translation namespaces together with its code.
 
@@ -75,8 +75,7 @@ created before i18n resolves). The `common` and `errors` strings of both
 languages ship in the entry bundle; every other namespace loads with its
 route. Budget: 200 KB gzip for the initial load (`pnpm size`, 176.3 KB on
 23-12-2026); the error pages and the Toaster load on demand, since they pull
-the library Button and Tooltip the first screen does not need. No route loads Recharts while the habit detail and Reports show
-the redesign notice. A local database this build cannot open (left by an
+the library Button and Tooltip the first screen does not need. A local database this build cannot open (left by an
 older build or a mocked dev server on the same origin) is deleted once and
 the page reloads (`openLocalDatabase` in
 `src/shared/offline/query-persister.ts`).

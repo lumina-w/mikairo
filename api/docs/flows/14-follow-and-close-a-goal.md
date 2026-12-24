@@ -1,7 +1,7 @@
 # Flow 14. Follow and close a goal
 
 Status: approved by the owner on 18-12-2026. API built on 19-12-2026; the web
-screens wait for their `@mikairo/ui` components.
+screens are built on `@mikairo/ui` by 24-12-2026 (`web/src/features/goals/`).
 
 During its period the user records the values of a goal's outcome
 metrics, the app computes its process metrics from the linked habits, and

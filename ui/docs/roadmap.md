@@ -169,14 +169,21 @@ order). Everything under "Done" is pushed; the rest is for
   HorizonCard (C11), not started.
 - Missing: docs previews in two columns (`cards`) for ListRow, FeatureList,
   CoinTable and FreezeCard.
-- Done on 24-12-2026, so web can drop its own pieces
+- Done on 24-12-2026 for the pieces web drew itself
   (`web/docs/library-pending.md`): SyncIndicator `onOpen` (a plain trigger
   with no panel), the new UpdateNotice molecule (floating, non-modal, Later
   and Update now, `updateDisabledReason` while a focus session runs),
   PeriodResultRow `note` (the freeze deadline), SplitTemplate
   `asideBelowDesktop="hide"` (the calendar day detail only beside the grid
   from 1024 px) and `heatmapLevel(share)` with the API's thresholds (the
-  Heatmap docs said 40 and 70 %; the API uses 25 and 50 %).
+  Heatmap docs said 40 and 70 %; the API uses 25 and 50 %). Web uses them
+  since 58544961 and has no components of its own left; its calendar picks
+  the day detail aside or dialog on the window width in code, so it does not
+  pass `asideBelowDesktop`.
+- Fixed on 24-12-2026 (b3515bd6): WeekTable, CoinTable and CalendarGrid
+  position their horizontal scroll container, so the sr-only texts of their
+  cells no longer widen the page (web `/calendar` scrolled 130 px sideways at
+  360 px).
 - Fixed on 24-12-2026 (6c294ab5): `tests/component-docs.test.ts` "menu shows
   its tooltips outside the component" found no trigger because the Menu
   renders its items outside the story root; the check now looks for triggers

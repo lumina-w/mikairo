@@ -3,8 +3,8 @@
 Status: definition closed by the owner on 18-12-2026, except the exact copy
 of each screen (es and en), which is written and approved with the screen
 designs. The API is built (contract, birth date, answers, completion
-check, `GET /life-areas`); the web steps wait for their `@mikairo/ui`
-components. The functional spec is `api/docs/flows/03-onboarding.md`.
+check, `GET /life-areas`); the web steps are built on `@mikairo/ui` by
+24-12-2026. The functional spec is `api/docs/flows/03-onboarding.md`.
 
 ## Contents
 

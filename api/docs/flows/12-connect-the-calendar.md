@@ -3,7 +3,7 @@
 Status: approved by the owner on 18-12-2026. API built on 18-12-2026
 (`integrations/services/oauth.py`, `cache.py`, `habits/services/rules.py`;
 tests in `integrations/tests/test_calendar_connection.py`); the web screens
-wait for their `@mikairo/ui` components.
+are built on `@mikairo/ui` by 24-12-2026 (`web/src/features/integrations/`, `settings/`).
 
 The user connects one Google account read-only, chooses which of its
 calendars count, keeps them in sync and can disconnect at any time. Linked

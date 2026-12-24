@@ -1,9 +1,9 @@
 # Frontend architecture
 
-Last updated: 22-12-2026
+Last updated: 24-12-2026
 
 `web` is an offline-first PWA built with React, Vite, TypeScript,
-Tailwind, vite-plugin-pwa, Dexie.js (IndexedDB), Recharts and react-i18next.
+Tailwind, vite-plugin-pwa, Dexie.js (IndexedDB) and react-i18next.
 This document describes routes, state, the offline layer, the service worker
 and the caching strategy. No visual design is specified here. Screens and
 application containers compose `@mikairo/ui` components only, without native
@@ -20,11 +20,14 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/login`, `/register`, `/forgot-password`, `/reset-password` | Auth screens | Public; redirect to `next` (or `/today`) when signed in |
 | `/verify-email`, `/auth/google` | Email verification and the Google sign-in return | Public |
 | `/welcome/:step?` | The twelve onboarding steps of flow 03 | Signed in; a user with `onboarding_completed_at = null` is sent to the first incomplete step (`src/features/onboarding/steps.ts`), and a later step opened by URL goes back there |
-| `/today` | Today; shows the redesign notice (`features/redesign/redesign-page.tsx`) until flows 08 and 10 rebuild it | Signed in |
+| `/today` | Today (flows 08 and 10): the day's habits, logging sheet, missed reminders summary | Signed in |
 | `/calendar/:view?/:param?` | Calendar with the tabs Week (`/calendar`, `/calendar/week/:isoWeek`: per-day compliance, link to the week's report) and Month (`/calendar/month/:month-or-date`: monthly compliance and the day detail); an old `/calendar/:month-or-date` opens the Month tab | Signed in |
 | `/week/:isoWeek?` | Redirects to `/calendar/week/:isoWeek?` (Calendar absorbed Week) | Signed in |
-| `/sessions`, `/sessions/active`, `/sessions/:id/summary` | Sessions (start, running timer, day history, summary) | Signed in; actions require a calendar connection |
-| `/reports/:horizon?/:periodStart?` | Weekly, monthly and quarterly reports (flow 17, replaces the Dashboard); shows the redesign notice until its `@mikairo/ui` components exist | Signed in |
+| `/sessions`, `/sessions/setup`, `/sessions/active`, `/sessions/:id/summary` | Sessions (start, plan, running timer, day history, summary) | Signed in; actions require a calendar connection |
+| `/stopwatch` | Stopwatch (flow 09) | Signed in |
+| `/goals`, `/goals/new`, `/goals/:id`, `/goals/:id/edit` | Goals (flows 13 and 14): list, create, detail with metrics and readings, edit | Signed in |
+| `/notifications` | Notification center (flow 18) | Signed in |
+| `/reports/:horizon?/:periodStart?` | Weekly, monthly and quarterly reports (flow 17, replaces the Dashboard) | Signed in |
 | `/habits` | Habits (flow 07): tabs Active and Archived, views list, by area and by label, title search and filters, kept in the address | Signed in |
 | `/archive`, `/categories/:id?` | Redirect to `/habits` (archived tab, by-area view): Habits absorbs them (navigation.md) | Signed in |
 | `/habits/new` | Create a habit (flow 06): full-screen stepped form, draft kept on the device | Signed in |
@@ -69,9 +72,7 @@ Three layers, each with one job:
 Business rule computations that the UI needs offline (period value, met /
 met target, streak, at risk, week header) live in a pure TypeScript module
 mirroring `api/docs/product/business-rules.md`, with the same identifiers (R3,
-R5, ...) in test names. The module of the old rules was removed with the
-habit rules redesign (ADR 0020); it returns with the rebuilt habit screens
-(`web/docs/roadmap.md`). The server remains the source of truth: after a sync, the
+R5, ...) in test names (`src/shared/rules/r3-r4-evaluation.ts`). The server remains the source of truth: after a sync, the
 server-computed evaluations replace local estimates.
 
 ## Offline layer and outbox
@@ -185,7 +186,7 @@ numbers through `Intl` with the user's locale and timezone. Detail in
 
 ## Charts
 
-Recharts for bars, donut and line; a custom GitHub-style heatmap component
-(SVG grid, one cell per local date, color scale by compliance). Data is
-aggregated locally for the selected filter and replaced by server aggregates
-when available.
+Charts are library components (`@mikairo/ui`): the GitHub-style `Heatmap`
+(one cell per local date, level from `heatmapLevel`, also used by the
+Calendar month) and `TrendLine`; web draws none of its own. Data is aggregated locally for the
+selected filter and replaced by server aggregates when available.

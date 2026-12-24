@@ -145,10 +145,13 @@ documented per endpoint; there is no free `ordering` parameter.
 - Scopes (defaults, configuration not code, `API_RATE_LIMITS`): `anon`
   60/min per IP, `user` 600/min, `sync` 60/min, `calendar_sync` 1/min,
   `calendar_connect` 10/hour, `export` 2/day, `purchase`
-  20/hour, `account_delete` 3/hour (`DELETE /me` only), `account_restore` 20/hour per IP. Allauth (`ACCOUNT_RATE_LIMITS`): `login`
-  30/min per IP, `login_failed` 10/min per IP and 5 per 5 min per account
-  with progressive lockout, `signup` 20/hour per IP, `confirm_email` 1 per 3
-  min per address, `reset_password` 20/min per IP and 1 per 20 s per address.
+  20/hour, `account_delete` 3/hour (`DELETE /me` only), `account_restore` 20/hour per IP, and `internal` 120/min per signing key
+  (the internal APIs for Lúmina OS only). Allauth (`ACCOUNT_RATE_LIMITS`):
+  `login` 30/min per IP, `login_failed` 10/min per IP and 5 per 5 min per
+  account with progressive lockout, `signup` 20/hour per IP, `confirm_email`
+  1 per 3 min per address, `reset_password` 20/min per IP and 5/min per
+  address, `reset_password_from_key` 20/min per IP, `change_password` 5/min
+  and `reauthenticate` 10/min per user.
 
 ## Idempotency
 

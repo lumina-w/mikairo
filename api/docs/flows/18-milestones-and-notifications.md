@@ -2,7 +2,7 @@
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
 recommended); API built on 19-12-2026. The bell, the Notifications page and
-the unit-aware cards wait for their `@mikairo/ui` components.
+the unit-aware cards are built on `@mikairo/ui` by 24-12-2026 (`web/src/features/notifications/`, `gamification/`).
 
 How the app celebrates streaks and tells the user what happened while they
 were away: milestones by frequency, the in-app notices and the device alerts.

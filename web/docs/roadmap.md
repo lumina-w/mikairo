@@ -25,8 +25,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
   - [Documentation standard](#documentation-standard)
   - [Security testing (App)](#security-testing-app)
   - [UI library](#ui-library)
-- [Where web stopped (23-12-2026)](#where-web-stopped-23-12-2026)
-- [Tests written and not run yet (23-12-2026)](#tests-written-and-not-run-yet-23-12-2026)
+- [Where web stands (24-12-2026)](#where-web-stands-24-12-2026)
 <!-- tocstop -->
 
 ## MVP (frontend deliverables)
@@ -39,15 +38,15 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 - [x] Calendar habit backlog (flow 15), web side on 23-12-2026 with `@mikairo/ui`: the habit detail has a Plan tab for calendar habits (`src/features/habits/habit-plan/`: InlineTextField to add items and stages, BacklogItemRow with its done checkbox, rename in place, menu to move between stages, up and down and delete, StageHeading with its count, fold, rename, move and delete, a folded Done group, the empty state, offline blocked with the reason and archived read only; deleting an item planned in a past session asks first). Order changes send the whole order in one call (`backlog-order.ts`, decision 6). `/goals/:id` has a Plan tab with the read-only backlog of each calendar habit of the goal and its sub-goals (BacklogSummaryRow with a link to the habit's Plan tab) and the plan progress metric on top; the goal form offers "Plan progress" only once a calendar habit is linked. The header MiniTimer shows from 1024 px, as AppShell floats it below. Pending: dragging rows with a pointer (the handles move with the arrow keys and the menu moves up and down).
 - [x] Focus session (flow 16), web side on 23-12-2026 with `@mikairo/ui`: `/sessions` lists the calendar habits whose block is in progress or starts within 5 minutes (CalendarBlockCard from `/focus/current-block`), the others with why they cannot start (R15), and today's sessions as SessionRow. `/sessions/setup?habit=` picks the timer (RadioCardGroup, custom with Steppers) and the plan: up to 20 backlog items through the BacklogPickerSheet, the previous session's undone items first marked moved, reorder and remove (PlanItemRow `setup`). `/sessions/active` runs the FocusTimer with the plan (PlanItemRow `run`): ticks set the backlog item done, items join from the backlog or, online, are written new with the session; a warning 5 minutes before the block ends, and counting stops at the block's end (the session closes there, also after a closed app). Plan rows are written offline through the outbox (`session_plan_item`, `src/features/sessions/session-plan.ts`). `/sessions/:id/summary` is the SessionSummaryCard with the pending items and a note. The manual time log is gone. The sync engine keeps an edit made while its row is being pushed and sends it in the same run. Pending: dragging plan rows with a pointer (the handles move with the arrow keys).
 - [x] Reports (flow 17), web side on 23-12-2026 with `@mikairo/ui`: `/reports/:horizon?/:periodStart?` with Weekly, Monthly and Quarterly tabs opens on the latest closed period; the PeriodNavigator walks the stored reports with unread dots and goes to the live preview of the open period (`current`). Filters (ChipGroups on a desktop, a FilterSheet on a phone or tablet) pool the chosen habit lines on the device with the R29 mirror `src/features/reports/r29-group.ts` (decision 3). Sections: GroupResultCard summary, HabitResultRow per habit (not evaluated ones included), PeriodResultRow per branch, Heatmap, PlannedVsLogged, GoalPaceRow, PlanCountsRow, TrendLine for the extra unit and the month and week breakdown links. Opening a stored report marks it read; opened reports stay in the persisted query cache for offline reading. The redesign placeholder of `/reports` is gone.
-- [ ] Milestones and notifications (flow 18), web side on 23-12-2026 with `@mikairo/ui`, its unit tests green on 23-12-2026 (`src/features/notifications`, `gamification-hooks.test.tsx`) and `e2e/notifications.spec.ts` green on 24-12-2026 (both projects): the header NotificationBell with the unread count of the synced notices opens `/notifications` (NoticesSection, read from Dexie so it opens offline; a notice whose habit or goal is gone shows without a link; goal notices lead to `/goals/{id}`), the limit proposal as a LimitProposalCard that lowers the limit or leaves it, read and seen marks stored on the device and sent on reconnect (flow 20, decision 5), and the milestone queue on the library MilestoneDialog by unit with no consolidated state (R8, R18). Settings › Notifications no longer lists the notices.
-- [x] Shop (flow 19), web side on 23-12-2026 with `@mikairo/ui` (`src/features/gamification/shop-page.tsx`): `/shop` shows the WalletBalanceCard, "How to earn" with the CoinTable of `habit_coins`, the FreezeCard (held of the most, price, Buy, the days a freeze can still protect with Protect and a confirm), the locked goal horizons (ListRow with their summed price and Repurchase, `POST /store/goal-locks/{horizon}/repurchase`) and the cursor activity naming every reason, beside it in a SplitTemplate. Offline it reads the persisted wallet and activity and Buy, Protect and Repurchase stay with their reason. The habit detail's History offers "Protect with a freeze" under a failed day whose window is open (`habit-history.tsx`). Tests written, not run yet.
+- [x] Milestones and notifications (flow 18), web side on 23-12-2026 with `@mikairo/ui`, its unit tests green on 23-12-2026 (`src/features/notifications`, `gamification-hooks.test.tsx`) and `e2e/notifications.spec.ts` green on 24-12-2026 (both projects): the header NotificationBell with the unread count of the synced notices opens `/notifications` (NoticesSection, read from Dexie so it opens offline; a notice whose habit or goal is gone shows without a link; goal notices lead to `/goals/{id}`), the limit proposal as a LimitProposalCard that lowers the limit or leaves it, read and seen marks stored on the device and sent on reconnect (flow 20, decision 5), and the milestone queue on the library MilestoneDialog by unit with no consolidated state (R8, R18). Settings › Notifications no longer lists the notices.
+- [x] Shop (flow 19), web side on 23-12-2026 with `@mikairo/ui` (`src/features/gamification/shop-page.tsx`): `/shop` shows the WalletBalanceCard, "How to earn" with the CoinTable of `habit_coins`, the FreezeCard (held of the most, price, Buy, the days a freeze can still protect with Protect and a confirm), the locked goal horizons (ListRow with their summed price and Repurchase, `POST /store/goal-locks/{horizon}/repurchase`) and the cursor activity naming every reason, beside it in a SplitTemplate. Offline it reads the persisted wallet and activity and Buy, Protect and Repurchase stay with their reason. The habit detail's History offers "Protect with a freeze" as the action of a failed day's PeriodResultRow while its window is open, the deadline as its note (`habit-history.tsx`). Tests green on 24-12-2026.
 - [x] Log the day (flow 08, approved on 18-12-2026), built on 23-12-2026 with `@mikairo/ui` (`src/features/today/`): `/today` shows the WeekStrip of `week_days` (each day links to its calendar day), the SummaryCard, today's CalendarBlockCards (Start session on the block in progress) and a HabitCard per habit, to build and to quit, by `priority`, in two columns from `@tablet` (Stack `columns`). A weekly habit shows the day dots of the current week from `GET /week` (`not_due` is not scheduled); today's dot follows Today, which a local log patches with the day state estimated from the minimum and target (R3), so it stays right offline. A yes or no habit logs with one tap on its control, a repeatable habit with a serving logs one serving per tap, and the LogSheet takes the value in the habit's unit, the extra value, the moment, the day from `start_date` to tomorrow and a note; a habit that takes one log a day edits that day's log. Every log goes to Dexie and the outbox and patches Today at once ("Sin sincronizar" until pushed).
 - [x] Stopwatch (flow 09), built on 23-12-2026 with `@mikairo/ui` (`src/features/stopwatch/`): `/stopwatch` lists the active free habits counted in minutes (unit or extra unit) in a HabitPickerList and times one with the StopwatchPanel (start, pause, resume, stop, discard after a ConfirmDialog), the progress of the day from Today. The run lives in Dexie and goes through the outbox as its sync state (`StopwatchRunSync`), so it keeps its time from its instants offline and with the app closed; one open run at a time, and a habit that takes one log a day is blocked once logged. Stop opens the StopwatchStopSheet with the measured minutes rounded half up (1 to 1440), the main value when the minutes are the extra unit, the moment and a note; the pushed stop creates the log on the run's start day, and the device writes it to Dexie at once with the same id and patches Today. A refused run is dropped with its log. Today offers "Cronómetro" on those habits, the shell shows the library MiniTimer of the open run (floating below 768 px, in the header above) and a local notification shows while it runs, removed on stop or discard
-- [ ] End-to-end specs red before flow 08: fixed on 24-12-2026 (`auth.spec.ts`, `gamification.spec.ts`, `settings.spec.ts`, `reports.spec.ts` and `shell.spec.ts` followed the screens: the library Toaster is an `aria-live` region with no `status` role, matched by `toastWith` in `e2e/fixtures.ts`; register opens the email tab first; the consent dialog copy; the shop's freeze card and its protect dialog; the notices list moved to `/notifications`; the report filters are toggle chips; Week is the Week tab of Calendar). Still red, in `shell.spec.ts`: on `/calendar` at 360 and 390 px the week table pushes the page 130 px sideways and `main` covers the bottom nav's "Más" button, and axe color contrast fails on `/calendar` (desktop), all with Calendar absorbs Week below
-- [ ] `src/app/layout/use-report-alert.test.tsx` "checks again when the app becomes visible" fails in full runs on a busy machine (its 3 s wait runs out) and passes on its own
+- [x] End-to-end specs red before flow 08: fixed on 24-12-2026 (`auth.spec.ts`, `gamification.spec.ts`, `settings.spec.ts`, `reports.spec.ts` and `shell.spec.ts` followed the screens: the library Toaster is an `aria-live` region with no `status` role, matched by `toastWith` in `e2e/fixtures.ts`; register opens the email tab first; the consent dialog copy; the shop's freeze card and its protect dialog; the notices list moved to `/notifications`; the report filters are toggle chips; Week is the Week tab of Calendar). The last `shell.spec.ts` failures on `/calendar` (the page 130 px wider at 360 and 390 px, `main` over the bottom nav's "Más", the desktop contrast) came from sr-only cell texts escaping the WeekTable scroll container; the library scroll containers are positioned since b3515bd6 and the spec is green on both projects.
+- [x] `src/app/layout/use-report-alert.test.tsx` "checks again when the app becomes visible" failed in full runs on a busy machine: it toggled permission and visibility before the hook subscribed. It waits for the mocked `/me` answer since 69a9c302.
 - [x] Calendar absorbs Week (owner, 23-12-2026; `navigation.md` and `mvp-scope.md` section 12), built on 24-12-2026 with `@mikairo/ui`: `/calendar/:view?/:param?` (`src/features/calendar/`) is one PageTemplate with Tabs Week and Month, each with its PeriodNavigator; the Week tab (`week-view.tsx`, the default at `/calendar`, `/calendar/week/:isoWeek`) holds the old week view and the Month tab (`/calendar/month/:month-or-date`) the month grid and the day detail. `/week` and `/week/:isoWeek` redirect to the Week tab and an old `/calendar/:month-or-date` opens the Month tab, so old links keep working; Week left the side nav and the More sheet. `e2e/week-calendar.spec.ts` passes with axe on both tabs
-- [ ] Missed habit reminders summarized in the Today view (`docs/pwa.md`): reminders fire while the app is alive and an occurrence older than 10 minutes is dropped; the summary needs copy and a design state
-- [ ] Installable and offline app (flow 20 in `api/docs/flows/`, approved on 19-12-2026). Built on 23-12-2026, tests written and not run yet: the install offer on Today (Banner) and the iOS steps sheet (BottomSheet with an ordered FeatureList), the manifest from the translations with shortcuts Today, Focus session and Stopwatch and no orientation lock, `navigator.storage.persist()` after the first sign-in, outcome metric readings written offline through the outbox (`metric_reading`), the header sync indicator hidden while synced and showing "Review" for a new sync report entry, and `e2e/installable-offline.spec.ts`. Done since on 23-12-2026: Settings › Sync with `PersistentStorageNotice`, the report marked seen on open, the pending changes by kind and Sync now (91e1f771), the header indicator opening it (727c8a6b), read and seen marks sent on reconnect (309ca045). On 24-12-2026 the offline cold start runs on a production build: `e2e/offline-cold-start.build.spec.ts` with `playwright.build.config.ts` (`pnpm --filter web run test:e2e:build`: `vite build` into `dist/e2e` with every module mocked, the mocks answering from a wrapped `fetch` so the Workbox worker keeps the scope, then `vite preview` on port 4174) opens Today with the browser offline, the shell from the service worker and the data from the device; CI runs it in `web / end-to-end and accessibility`. `e2e/installable-offline.spec.ts` and the other flow 20 specs are green.
+- [x] Missed habit reminders summarized in the Today view (`docs/pwa.md`), built on 24-12-2026 with the owner's copy: `src/features/today/missed-reminders.tsx` shows an info Banner naming today's habits whose reminder passed its 10 minute window without firing (`missedReminders` in `src/features/notifications/local-notifications.ts`), leaves out the habits already logged, offers "Log now" for the first one and stays dismissed for the day; only while notifications are allowed.
+- [x] Installable and offline app (flow 20 in `api/docs/flows/`, approved on 19-12-2026). Built on 23-12-2026, every unit and e2e test green on 24-12-2026: the install offer on Today (Banner) and the iOS steps sheet (BottomSheet with an ordered FeatureList), the manifest from the translations with shortcuts Today, Focus session and Stopwatch and no orientation lock, `navigator.storage.persist()` after the first sign-in, outcome metric readings written offline through the outbox (`metric_reading`), the header sync indicator hidden while synced and showing "Review" for a new sync report entry, and `e2e/installable-offline.spec.ts`. Done since on 23-12-2026: Settings › Sync with `PersistentStorageNotice`, the report marked seen on open, the pending changes by kind and Sync now (91e1f771), the header indicator opening it (727c8a6b), read and seen marks sent on reconnect (309ca045). On 24-12-2026 the offline cold start runs on a production build: `e2e/offline-cold-start.build.spec.ts` with `playwright.build.config.ts` (`pnpm --filter web run test:e2e:build`: `vite build` into `dist/e2e` with every module mocked, the mocks answering from a wrapped `fetch` so the Workbox worker keeps the scope, then `vite preview` on port 4174) opens Today with the browser offline, the shell from the service worker and the data from the device; CI runs it in `web / end-to-end and accessibility`. `e2e/installable-offline.spec.ts` and the other flow 20 specs are green.
 - [ ] Profile and settings (flow 04 in `api/docs/flows/`, approved on 19-12-2026): week views that accept a transition week shorter than seven days, with the week screens. Done on 21-12-2026 with `@mikairo/ui` (`src/features/settings/`): Settings › Profile with each field in its own edit sheet that sends the `updated_at` it read, the onboarding answers and the starting point; the timezone mismatch notice with "Use this device's timezone"; the week start sheet that previews the transition week from `week_starts`; "Sign out" per session and on the other devices
 - [x] Account privacy (flow 05 in `api/docs/flows/`, approved on 19-12-2026): built on 22-12-2026 with `@mikairo/ui` (`src/features/privacy/`, `src/features/settings/settings-privacy.tsx`). Settings › Privacy shows the accepted policy version and its link, the ExportStatusCard (idle, preparing, the ZIP with its size and expiry, failed with try again, expired; read from `/me/exports/latest`, the ZIP downloaded only on click), the consent switch with its ConfirmDialog and the delete row; `RequireCurrentPolicy` shows the renewal InterstitialTemplate before the onboarding and the app while `privacy_policy_current` is false and accepts the version of `/meta/enums`; Today shows a Banner while the consent is withdrawn; the DeletionSheet (password or Google, typed email, "Export first") opens from Settings, the renewal screen and the under 18 screen. The outbox keeps changes rejected with `sensitive_consent_required`. Open: Google reauthentication before deleting is not verified against real Google (the API accepts a recent Google sign-in for accounts without a password)
 - [x] Onboarding (flow 03 in `api/docs/flows/`): done on 22-12-2026 with `@mikairo/ui` (`src/features/onboarding/`); step 11 runs the flow 06 form (`HabitForm`) inside the onboarding frame, with the areas and the polarity of steps 4 and 5 and no free or calendar part (the first habit is free; the calendar is step 12), and keeps its own draft
@@ -128,69 +127,21 @@ No open items.
 
 - [ ] `web` depends on `@mikairo/ui` (`workspace:*`, ADR 0018) instead of a published `@lumina-w/*-ui` package (exception pending, `api/docs/roadmap.md`, component library step 1). Done on 24-12-2026: every screen uses the library only; `src/shared/ui` is gone (the last pieces moved to the library's SyncIndicator `onOpen`, UpdateNotice, PeriodResultRow `note`, `heatmapLevel` and SplitTemplate), the app tokens live in `src/app/styles/tokens.css`, area colors and day status keys in `src/shared/lib`, the nav order in `src/app/layout/nav-items.ts`, and web has no Storybook of its own.
 
-## Where web stopped (23-12-2026)
+## Where web stands (24-12-2026)
 
-Every flow, 01 to 20, is built on `@mikairo/ui` against the API and pushed to
-`feature/app-improvements` (draft PR 226, no PR opened by owner order). Left
-for 24-12-2026, in this order:
+Every flow, 01 to 20, is built on `@mikairo/ui` against the API, and every
+screen uses only library components (`src/shared/ui` and the web Storybook
+are gone). The verification pass the owner moved to 24-12-2026 ran: the unit
+tests of flows 17 to 20 (three fixes: `navigator.storage` missing in
+insecure contexts, a stale report view test, the shop offline test leaving
+the app offline), every e2e spec on both projects, the offline cold start on
+a production build, the full suite with coverage, the build and the bundle
+budget. Calendar absorbs Week, the missed reminders summary, the navigation
+order of `api/docs/product/navigation.md`, the Settings › Sync test, the
+mock modules and the dead local components were done the same day.
 
-1. The verification pass of the next section, then the full web suite,
-   every e2e spec and the build.
-2. The e2e specs already red (`auth.spec.ts`, `gamification.spec.ts`
-   "buys a freeze", `settings.spec.ts` consent copy, `shell.spec.ts`
-   desktop, axe contrast on `/calendar`), listed under MVP above.
-3. Calendar absorbs Week (owner, 23-12-2026), listed under MVP above: done
-   on 24-12-2026.
-4. Missed habit reminders summarized in Today: needs the owner's copy and a
-   design state before it is built.
-5. Done on 24-12-2026: `src/features/settings/settings-sync.test.tsx` covers
-   the sync status section (pending changes by kind, last sync, the
-   persistent storage notice, Sync now online and offline, the report
-   marked seen on open).
-6. Done on 24-12-2026: the pieces web drew itself (header SyncIndicator,
-   floating update notice, calendar day detail visibility, "Protect with a
-   freeze" row) now come from the library; `src/shared/ui` is gone.
-7. Done on 24-12-2026: the 113 `src/shared/ui` files no app code reached
-   (checked on the import graph from every non-test file) are deleted with
-   their stories and tests; the last 12 went with item 6. The app's own
-   unused `sync.*` strings (`sheetTitle`, `rejectedTitle`, `openReport`) left
-   `src/shared/i18n/extra`; `offlineBanner`, `errorBanner`, `retry` and the
-   other unused handoff strings stay in `src/shared/i18n/locales`, a copy of
-   `ui/docs/design/i18n` that `i18n:sync` rewrites, until the handoff drops
-   them.
-8. Done on 24-12-2026: the habit history mock serves the seeded failed day
-   of the gamification mock, so `pnpm run dev:web` offers "Protect with a
-   freeze"; every contract path but `/health` now maps to a `VITE_MOCKS`
-   module (`src/mocks/handlers/generic.test.ts`).
-
-## Tests written and not run yet (23-12-2026)
-
-The owner moved every test run of flows 17 to 20 to one verification pass on
-24-12-2026: vitest per feature with `--maxWorkers=1`, then each e2e spec on its
-own with `--workers=1`, then the build and the bundle budget. Lint, format and
-typecheck are already green for all of them.
-
-- [ ] Flow 17, reports: `src/features/reports/r29-group.test.ts` (one test
-  failed before the rounding fix and was not run again),
-  `src/features/reports/report-view.test.ts`, `e2e/reports.spec.ts` (green on
-  24-12-2026 after its locators followed the chips and the months region).
-- [x] Flow 18, milestones and notifications: `e2e/notifications.spec.ts` green
-  on 24-12-2026 (the unit tests already passed).
-- [ ] Flow 19, gamification: `src/features/gamification/shop-page.test.tsx`,
-  `src/features/habits/habit-detail/habit-detail-page.test.tsx`.
-- [ ] Flow 20, installable and offline app:
-  `src/features/pwa/install-prompt.test.ts`,
-  `src/features/pwa/use-install-offer.test.ts`,
-  `src/features/pwa/manifest.test.ts`,
-  `src/features/goals/reading-writes.test.ts`,
-  `src/shared/offline/persistent-storage.test.ts`,
-  `src/shared/offline/sync-report.test.ts`,
-  `src/shared/offline/sync-engine-readings.test.ts`, and the changed
-  `src/app/layout/layout-library.test.tsx`; then the suites the change touches,
-  `src/shared/offline/sync-engine.test.ts`,
-  `src/features/goals/goals-page.test.tsx`,
-  `src/features/today/today-page.test.tsx`; e2e
-  `e2e/installable-offline.spec.ts`, `e2e/goal-follow-close.spec.ts`,
-  `e2e/today.spec.ts` (all green on 24-12-2026, plus
-  `e2e/offline-cold-start.build.spec.ts` on the build), `e2e/shell.spec.ts`
-  (red only on `/calendar`, see the end-to-end line under MVP).
+Open: Lighthouse in CI (MVP, CI line above); the handoff `sync.*` strings
+web no longer uses (`offlineBanner`, `errorBanner`, `retry` and others) stay
+in `src/shared/i18n/locales` until `ui/docs/design/i18n` drops them, since
+`i18n:sync` rewrites that folder; Google reauthentication before deleting an
+account is verified only against the real Google, on stg (owner).

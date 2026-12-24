@@ -1,6 +1,6 @@
 # Flow 03. Onboarding
 
-Status: approved, 18-12-2026. API built; web pending its components. Built from the definition the owner closed in
+Status: approved, 18-12-2026. API built; the web steps are built on `@mikairo/ui` by 24-12-2026 (`web/src/features/onboarding/`). Built from the definition the owner closed in
 `api/docs/product/onboarding.md`; that file keeps the reasons and the starting
 point rules.
 

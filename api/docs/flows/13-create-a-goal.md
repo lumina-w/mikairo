@@ -1,7 +1,7 @@
 # Flow 13. Create a goal
 
 Status: approved by the owner on 18-12-2026. API built on 18-12-2026 (the
-`goals` app); the screens wait for their `@mikairo/ui` components.
+`goals` app); the screens are built on `@mikairo/ui` by 24-12-2026 (`web/src/features/goals/`).
 
 The user sets a SMART goal for a week, a month or a quarter, places it in a
 life area, measures it with metrics, splits it into sub-goals and links the

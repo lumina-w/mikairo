@@ -41,7 +41,9 @@ checked against `api/contract/catalog/v1/openapi.yaml` (initial data via
 `python manage.py seed_catalog`). Its `/technical` resource (ADR 0017) holds
 the commercial status and technical map Lúmina OS edits, and
 `/internal/commercial/v1/profile` is built from it, never from env vars. The
-monorepo migration and what is still open: `api/docs/roadmap.md`.
+PWA builds every MVP flow (01 to 20) against the API, every screen made of
+`@mikairo/ui` components (24-12-2026; web keeps no component kit of its own).
+The monorepo migration and what is still open: `api/docs/roadmap.md`.
 
 ## Read before acting
 
@@ -153,7 +155,9 @@ CI (`.github/workflows/ci.yml`): `changes` decides which components a PR
 touches, and only those run: `api / lint, types and tests` (ruff, black, mypy,
 check, migrations, bandit, pytest with PostgreSQL and Redis and the coverage
 gate, inside the `dev` image), `api / production image`, `web / verify`,
-`web / end-to-end and accessibility`, `web / production image`,
+`web / end-to-end and accessibility` (Playwright with axe on the dev server,
+then the `*.build.spec.ts` specs on a production build, such as the offline
+cold start served by the service worker), `web / production image`,
 `ui / verify`, `page / verify`, `docs / verify` (each JavaScript job inside
 its component's `dev` image), `workspace` (frozen lockfile,
 script descriptions, Turborepo, `pnpm audit`), `deploy / scripts` (shellcheck,

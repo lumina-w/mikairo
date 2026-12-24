@@ -16,9 +16,9 @@ Each app follows the same layout:
   `fields`, server-computed fields read-only.
 - `services/`: business rules (`api/docs/product/business-rules.md`), the only
   layer that writes more than one model in a transaction. One module per use
-  case when it helps (`services/evaluation.py`, `services/streaks.py`).
+  case when it helps (`tracking/services/evaluation.py`, `gamification/services/coins.py`).
 - `selectors/`: read-side queries that are more than a filtered queryset
-  (aggregated views, dashboards, stats).
+  (aggregated views, reports, stats).
 - `views.py`: thin DRF views and ViewSets; permissions and user scoping; call
   a service or a selector and return the serializer output.
 - `tasks.py`: Celery tasks that only call services.

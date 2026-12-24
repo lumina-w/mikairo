@@ -43,10 +43,10 @@ Coverage gate: 85 percent on `*/services/*` and `*/selectors/*`
 | Layer | Tool | Scope |
 |---|---|---|
 | Unit | Vitest | Rule mirror module (R3, R5, R10, R12), timer computation from timestamps (R16), outbox ordering and backoff, midnight attribution of session seconds |
-| Component | Vitest + Testing Library | Forms validation (habit, preset), Today check-in, session controls state machine, dashboard filters, language switch |
+| Component | Vitest + Testing Library | Forms validation (habit, preset), Today check-in, session controls state machine, report horizon filters, language switch |
 | Integration | Vitest with fake IndexedDB | Dexie schema and migrations, outbox replay against a mocked `/sync/`, conflict display, account switch wipe |
-| E2E | Playwright | Register (mocked email), create category and habit, offline check-in (network off), reconnect and sync, start and finish a session, weekly report display, export request, language switch, install prompt presence |
-| PWA | Lighthouse CI (shared workflow) | Installable, service worker registered, offline shell |
+| E2E | Playwright | Register (mocked email), create category and habit, offline check-in (network off), reconnect and sync, start and finish a session, report display, export request, language switch, install prompt presence |
+| PWA | Playwright on a production build (`test:e2e:build`, `*.build.spec.ts`) | Offline cold start served by the service worker; installability is checked by `installable-offline.spec.ts`. Lighthouse CI is planned, not wired yet |
 | Static | ESLint, Prettier check, `tsc -b` | CI gate |
 | Security | pnpm audit (blocking at high), gitleaks | CI gate |
 
@@ -56,7 +56,7 @@ Coverage gate: 85 percent on `*/services/*` and `*/selectors/*`
 |---|---|---|
 | Unit | Vitest | Typed content data, i18n helpers |
 | E2E | Playwright | Both locales render, navigation, legal pages, waitlist form (success, repeated email, validation, honeypot), WhatsApp links with the prefilled message, no console errors |
-| Quality | Lighthouse CI | Performance, accessibility, SEO, best practices thresholds |
+| Quality | Lighthouse CI (planned, not wired yet) | Performance, accessibility, SEO, best practices thresholds |
 | Static | ESLint, Prettier, `astro check` | CI gate |
 
 ## Manual checks before a release
@@ -71,7 +71,12 @@ Coverage gate: 85 percent on `*/services/*` and `*/selectors/*`
 
 ## CI wiring
 
-Each repository's `ci.yml` is a thin caller of `lumina-w/agents`
-(`shared-ci-django.yml`, `shared-ci-vite-react.yml`, `shared-ci-astro.yml`,
-plus gitleaks and the audits). Required checks follow `rules/flow.json` of
-`@lumina-w/dev-standards`. Nothing is wired until application code exists.
+The monorepo's `.github/workflows/ci.yml` holds its own jobs (ADR 0018):
+`changes` picks the components a PR touches, and only those run (`api / lint,
+types and tests`, `api / production image`, `web / verify`, `web / end-to-end
+and accessibility`, `web / production image`, `ui / verify`, `page / verify`,
+`docs / verify`, `workspace`, `deploy / scripts`, `gitleaks`), each
+JavaScript job inside its component's `dev` image. `gate` is the only
+required check. The audits run in `security.yml` (pip-audit and bandit) and
+`security-node.yml` (`pnpm audit`), callers of the engineering-standards
+shared workflows; `codeql.yml` analyzes Python and JavaScript.

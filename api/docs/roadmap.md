@@ -201,10 +201,9 @@ In progress on `feature/app-improvements` (PR #226, a draft, 22-12-2026):
 - [ ] Waiting for the owner: the Foundations and Guides reorganization
   proposal; wiring the docs checks into the Claude Code hooks and lefthook
   (`.claude/settings.json`, `lefthook.yml`); the review of the
-  engineering-standards amendments before their push and PR; and what `web`
-  does when a flow needs a component the library lacks (ask UI and wait,
-  or build it by hand and list it in `web/docs/library-pending.md`), since
-  the rule is that nothing in `web` is hand-built.
+  engineering-standards amendments before their push and PR. Decided on
+  24-12-2026 (owner): `web` uses library components only, always; a
+  component the library lacks is built in `ui` first, then `web` takes it.
 
 Foundation (phase 2):
 
@@ -226,9 +225,10 @@ Foundation (phase 2):
 
 Catalog (phase 3):
 
-- [ ] 4. Inventory every visual element of `web/src/shared/ui`,
-  `page/src/components` and `docs/src/components` against the library: same
-  component, variant of one, or missing.
+- [ ] 4. Inventory every visual element of `page/src/components` and
+  `docs/src/components` against the library: same component, variant of
+  one, or missing. `web` needs none: it has no components of its own since
+  24-12-2026.
 - [ ] 5. For each missing one, an issue with the proposal (name, atomic
   level, props, variants, states, accessibility, where it is used), the
   owner's approval, then the component in the library in React. Astro
@@ -243,10 +243,11 @@ Consumers (phase 4), one pull request per component and per atomic layer:
 - [ ] 7. `page`: the same for its 60 Astro components, keeping the CSP
   (`style-src 'self'`) and the visual design of the owner
   (`page/docs/roadmap.md`).
-- [ ] 8. `web`: the same for `src/shared/ui`, layer by layer (atoms,
+- [x] 8. `web`: the same for `src/shared/ui`, layer by layer (atoms,
   molecules, organisms, templates), keeping the 200 KB budget, the offline
   behaviour and the end-to-end and accessibility suites green
-  (`web/docs/roadmap.md`).
+  (`web/docs/roadmap.md`). Done on 24-12-2026: every screen uses
+  `@mikairo/ui` only, `src/shared/ui` and the web Storybook are gone.
 - [ ] 9. Enforcement: a lint rule in the three consumers that refuses local
   visual components, hard-coded colours, spacing, radii and fonts, and CSS
   outside the library's tokens; the emails and templates of `api` use the

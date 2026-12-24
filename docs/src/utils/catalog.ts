@@ -279,12 +279,6 @@ const DEFAULT_PLANS: CatalogPlan[] = [
         value_type: 'boolean',
         label: { es: 'Integración con Google Calendar', en: 'Google Calendar integration' },
       },
-      {
-        key: 'csv_import',
-        value: false,
-        value_type: 'boolean',
-        label: { es: 'Importación de historial CSV', en: 'CSV history import' },
-      },
     ],
     cta_label: { es: 'Empezar gratis', en: 'Start for free' },
     updated_at: '',
@@ -318,7 +312,10 @@ const DEFAULT_PLANS: CatalogPlan[] = [
         key: 'history_days',
         value: null,
         value_type: 'integer',
-        label: { es: 'Historial completo y reporte semanal', en: 'Full history and weekly report' },
+        label: {
+          es: 'Historial completo y reportes por periodo',
+          en: 'Full history and period reports',
+        },
       },
       {
         key: 'offline_sync',
@@ -334,12 +331,6 @@ const DEFAULT_PLANS: CatalogPlan[] = [
           es: 'Integración con Google Calendar (planeado vs. realizado)',
           en: 'Google Calendar integration (planned vs. actual)',
         },
-      },
-      {
-        key: 'csv_import',
-        value: true,
-        value_type: 'boolean',
-        label: { es: 'Importación de historial CSV', en: 'CSV history import' },
       },
     ],
     cta_label: { es: 'Elegir Pro', en: 'Choose Pro' },

@@ -1,8 +1,8 @@
 # Flow 15. Calendar habit backlog
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
-recommended). API built on 19-12-2026; the web screens wait for their
-`@mikairo/ui` components.
+recommended). API built on 19-12-2026; the web screens are
+built on `@mikairo/ui` by 24-12-2026 (`web/src/features/habits/habit-plan/`, `goals/`).
 
 Each calendar habit keeps a backlog: the list of things its calendar blocks
 will work on, optionally grouped into stages. The user builds and orders it,

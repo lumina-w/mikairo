@@ -1,8 +1,8 @@
 # Flow 16. Focus session
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
-recommended). API built on 19-12-2026; the web screens wait for their
-`@mikairo/ui` components (the manual log sheet is already gone).
+recommended). API built on 19-12-2026; the web screens are
+built on `@mikairo/ui` by 24-12-2026 (`web/src/features/sessions/`; no manual log sheet).
 
 A focus session is the only way a calendar habit gets time. The user starts
 it during a block of the habit's calendar series, picks the backlog items

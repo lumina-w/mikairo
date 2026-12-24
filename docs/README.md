@@ -20,10 +20,10 @@ site".
 A progressive web app (mobile and desktop) to create, track and measure
 positive habits (to build) and negative habits (to quit). Habits can optionally
 be linked to blocks of a connected calendar (Google Calendar in the MVP, read
-only). It includes a focus session module (pomodoro style), a progress
-dashboard and basic gamification. It is a commercial multi-user product that
-starts empty: the user enters every habit, category and minimum by hand or by
-CSV import. There is no default data.
+only). It includes a focus session module (pomodoro style), a stopwatch,
+SMART goals, weekly, monthly and quarterly reports and basic gamification. It
+is a commercial multi-user product that starts empty: the user enters every
+habit, category and minimum by hand. There is no default data.
 
 ## Map of this component
 

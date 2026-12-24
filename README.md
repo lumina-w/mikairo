@@ -3,11 +3,13 @@
 Monorepo of **Mi Kairo**, the habit tracking PWA by Lúmina W: API, PWA, design
 system, landing, public guide and deployment in one repository (ADR 0018).
 
-Last updated: 22-12-2026
+Last updated: 24-12-2026
 
 **Status: build phase; the API is in its first beta (contract
 `1.0.0-beta.1`, see [`api/README.md`](api/README.md)).** Every MVP module of
-the API exists and every operation of the approved contract is served. What is still open, the
+the API exists and every operation of the approved contract is served. The
+PWA builds every MVP flow (01 to 20) against it, with every screen made of
+`@mikairo/ui` components ([`web/docs/roadmap.md`](web/docs/roadmap.md)). What is still open, the
 monorepo migration included: [`api/docs/roadmap.md`](api/docs/roadmap.md).
 
 ## Layout

@@ -1,6 +1,6 @@
 # Offline layer
 
-Last updated: 23-12-2026
+Last updated: 24-12-2026
 
 Client side of the sync protocol in
 `api/docs/architecture/offline-sync.md` (rule R13), which is canonical.
@@ -14,13 +14,13 @@ Code: `src/shared/offline/`.
 | `habit_logs`, `focus_sessions` | `id` (client UUID) | Written on the device and pushed; also pulled |
 | `metric_readings` | `id` (client UUID) | Outcome metric readings written on the device and pushed as `MetricReadingSync`; also pulled. A value for a day that has one edits that reading; the server's row for the day replaces the device's id; a refused reading is dropped and reported (flow 20, decision 4) |
 | `stopwatch_runs` | `id` (client UUID) | Written on the device and pushed as `StopwatchRunSync` (the stop carries its log: `log_id`, `value`, `moment`, `note`); also pulled. A refused run is dropped with the log its stop wrote (flow 09) |
-| `session_plan_items` | `id` (client UUID) | Pulled; written on the device and pushed once the session plan screen exists (flow 16) |
+| `session_plan_items` | `id` (client UUID) | Written on the device by the session plan (`features/sessions/session-plan.ts`) and pushed; also pulled (flow 16) |
 | `period_results`, `milestones`, `notifications` | `id` | Pulled, server generated |
 | `outbox` | `seq` (insertion order), unique `[entity+id]` | Pending `upsert` or `delete` operations |
 | `sync_rejections` | `seq` | Conflicts and rejections for the sync report |
 | `sync_state` | `key` | `cursor`, `device_id`, `owner_user_id`, `last_synced_at`, `storage_persistence` (the browser's answer to `navigator.storage.persist()`), `sync_report_seen_at` (the header's "Review") |
 | `query_cache` | `key` | Persisted TanStack Query cache (REST reads such as `/today`, `/week`, `/me`, `/meta/enums`) |
-| `ui_state` | `key` | Device-only state: the running focus session, the reminder occurrences this device already showed today (`alert:reminders_shown`) and the day whose report alert it already showed (`alert:report_shown`) |
+| `ui_state` | `key` | Device-only state: the running focus session, the reminder occurrences this device already showed today (`alert:reminders_shown`), the day whose missed reminders summary was dismissed (`alert:missed_reminders_dismissed`) and the day whose report alert it already showed (`alert:report_shown`) |
 
 ## Writing (`outbox.ts`)
 

@@ -1,8 +1,8 @@
 # Flow 17. Reports
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
-recommended); API built on 19-12-2026. The Reports screen waits for its
-`@mikairo/ui` components.
+recommended); API built on 19-12-2026. The Reports screen is
+built on `@mikairo/ui` by 24-12-2026 (`web/src/features/reports/`).
 
 Reports tell the user how a week, a month or a quarter went: habits, branches
 of the tree, goals, focus time and session plans, with any filter of the

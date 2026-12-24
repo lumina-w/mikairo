@@ -1,8 +1,8 @@
 # Flow 05. Account privacy
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
-recommended); API built on 19-12-2026. The privacy screens wait for their
-`@mikairo/ui` components.
+recommended); API built on 19-12-2026. The privacy screens are
+built on `@mikairo/ui` by 24-12-2026 (`web/src/features/privacy/`).
 
 How the user exercises their privacy rights in the app: export their data,
 withdraw or give again the sensitive data consent, accept a new privacy

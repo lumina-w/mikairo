@@ -46,7 +46,7 @@ export const GAMIFICATION = {
 } as const;
 
 /** Date the guide content was last reviewed against the product (ISO). */
-export const LAST_REVIEWED = '2026-11-10';
+export const LAST_REVIEWED = '2026-12-24';
 
 export interface NavGroup {
   id: string;
@@ -89,6 +89,12 @@ export const GROUPS: NavGroup[] = [
     ],
   },
   {
+    id: 'goals',
+    label: { es: 'Metas', en: 'Goals' },
+    icon: 'goal',
+    pages: ['goals/create', 'goals/follow-and-close'],
+  },
+  {
     id: 'days',
     label: { es: 'Tu día y tu semana', en: 'Your day and week' },
     icon: 'calendar-days',
@@ -103,9 +109,15 @@ export const GROUPS: NavGroup[] = [
   },
   {
     id: 'sessions',
-    label: { es: 'Sesiones de enfoque', en: 'Focus sessions' },
+    label: { es: 'Sesiones y cronómetro', en: 'Sessions and stopwatch' },
     icon: 'timer',
-    pages: ['sessions/start', 'sessions/timer', 'sessions/manual-time', 'sessions/focus-setups'],
+    pages: [
+      'sessions/start',
+      'sessions/timer',
+      'sessions/manual-time',
+      'sessions/focus-setups',
+      'sessions/stopwatch',
+    ],
   },
   {
     id: 'google-calendar',
@@ -127,15 +139,15 @@ export const GROUPS: NavGroup[] = [
   },
   {
     id: 'progress',
-    label: { es: 'Dashboard y reporte', en: 'Dashboard and report' },
+    label: { es: 'Reportes', en: 'Reports' },
     icon: 'chart-column',
-    pages: ['progress/dashboard', 'progress/weekly-report'],
+    pages: ['progress/reports'],
   },
   {
     id: 'data',
     label: { es: 'Tus datos', en: 'Your data' },
     icon: 'database',
-    pages: ['data/offline', 'data/sync-report', 'data/import-csv', 'data/export'],
+    pages: ['data/offline', 'data/sync-report', 'data/export'],
   },
   {
     id: 'account',

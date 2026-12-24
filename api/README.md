@@ -77,6 +77,8 @@ The API answers on `http://api.mikairo.localhost:8000/api/v1/health`.
 | Contract | `pnpm run api:openapi:check`, then `pnpm run web:types` |
 | Translations | `pnpm --filter api run i18n` (es and en; the `.mo` files are committed) |
 | Dependency audit | `pnpm --filter api run audit` (pip-audit of `uv.lock`) |
+| Initial product catalog | `pnpm --filter api run db:seed` (`manage.py seed_catalog`, idempotent, ADR 0016) |
+| Any management command | `pnpm --filter api run manage <command>` |
 
 ## Contract and reference
 

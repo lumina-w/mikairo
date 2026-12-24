@@ -3,9 +3,10 @@
 Last updated: 18-12-2026
 
 How the PWA is organized, approved by the owner on 18-12-2026 (ADR 0020
-section 13). It replaces the view list of `mvp-scope.md` §12 and the current
-sidebar of `web/src/shared/ui/organisms/nav-items.ts` (today, week,
-calendar, sessions, dashboard, archive, categories, settings, shop). Screens
+section 13). It replaced the view list of `mvp-scope.md` §12 and the
+sidebar web had then (today, week, calendar, sessions, dashboard, archive,
+categories, settings, shop); web follows it in
+`web/src/app/layout/nav-items.ts` since 24-12-2026. Screens
 are designed in `ui/docs/design` before they are built.
 
 ## Contents
