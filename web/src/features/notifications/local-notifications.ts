@@ -125,6 +125,14 @@ export interface ReminderSlot {
   at: Date;
 }
 
+/** Device state: the reminder occurrences this device already showed today. */
+export const REMINDERS_SHOWN_KEY = 'alert:reminders_shown';
+
+export interface ShownReminders {
+  date: LocalDate;
+  keys: string[];
+}
+
 /** A reminder fires only within this window after its time; older ones are missed, never shown late (PWA notifications). */
 export const REMINDER_GRACE_MS = 10 * 60_000;
 
@@ -178,6 +186,22 @@ export function dueReminders(
     const elapsed = now.getTime() - slot.at.getTime();
     return elapsed >= 0 && elapsed <= REMINDER_GRACE_MS && !shown.has(slot.key);
   });
+}
+
+/**
+ * Occurrences of today this device never showed and can no longer show: their time passed more
+ * than `REMINDER_GRACE_MS` ago while the app was closed or hidden. Today summarizes them.
+ */
+export function missedReminders(
+  now: Date,
+  timeZone: string,
+  reminders: readonly ReminderRule[],
+  habits: readonly ReminderHabit[],
+  shown: ReadonlySet<string>,
+): ReminderSlot[] {
+  return reminderSlotsOn(todayIn(timeZone, now), timeZone, reminders, habits).filter(
+    (slot) => now.getTime() - slot.at.getTime() > REMINDER_GRACE_MS && !shown.has(slot.key),
+  );
 }
 
 /** Next instant to look for due reminders: the next occurrence today or tomorrow, else in a day. */

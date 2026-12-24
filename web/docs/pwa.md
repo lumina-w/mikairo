@@ -69,8 +69,10 @@ Implementation notes:
   browser keeps the app or its service worker alive. Reminders are therefore
   best effort (`useHabitReminders`): an occurrence fires once per device
   within 10 minutes of its time and is dropped after that instead of firing
-  late. Summarizing missed reminders in the Today view is pending
-  (`roadmap.md`). Scheduled notification APIs are used
+  late. Today summarizes the missed ones (`src/features/today/missed-reminders.tsx`): an
+  info Banner names today's habits whose reminder passed its window without firing, leaves out
+  the habits already logged today, offers "Log now" for the first one and stays dismissed for
+  the day; it shows only while notifications are allowed. Scheduled notification APIs are used
   where the platform supports them; nothing depends on them.
 - Session catch-up: when the app regains focus, the timer recomputes from the
   stored timestamps and the session state machine jumps to the correct

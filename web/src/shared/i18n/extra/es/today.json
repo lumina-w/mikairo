@@ -89,5 +89,11 @@
       "placeholder": "Con el almuerzo",
       "counter": "{{length}} de {{max}}"
     }
+  },
+  "missedReminders": {
+    "title_one": "Mientras no estabas: {{count}} recordatorio de hoy",
+    "title_other": "Mientras no estabas: {{count}} recordatorios de hoy",
+    "log": "Registrar ahora",
+    "dismiss": "Descartar"
   }
 }

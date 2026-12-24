@@ -22,6 +22,7 @@ import { useLifeTree } from '@/features/categories/use-life-tree';
 import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
 import { CalendarConnectResult } from '@/features/integrations/calendar-connect-result';
 import { InstallOffer } from '@/features/pwa/install-offer';
+import { MissedReminders } from '@/features/today/missed-reminders';
 import { TodayHabitCard } from '@/features/today/today-habit-card';
 import { TodayLogSheet } from '@/features/today/today-log-sheet';
 import {
@@ -118,7 +119,7 @@ export function TodayPage() {
         day.due === 0
           ? t('week.dayFree', { day: name })
           : t('week.day', { day: name, met: day.met, due: day.due }),
-      link: <Link to={`/calendar/${day.date}`} />,
+      link: <Link to={`/calendar/month/${day.date}`} />,
     };
   });
 
@@ -177,6 +178,7 @@ export function TodayPage() {
       <Stack gap={6}>
         <CalendarConnectResult returnTo="today" />
         <InstallOffer />
+        <MissedReminders habits={data.habits} timeZone={timeZone} onLog={setSheetFor} />
         <WeekStrip label={t('week.label')} days={days} today={data.date} />
         {data.habits.length === 0 ? (
           <EmptyState

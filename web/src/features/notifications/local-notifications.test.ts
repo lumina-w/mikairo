@@ -3,6 +3,7 @@ import {
   alertEnabled,
   closedHorizon,
   dueReminders,
+  missedReminders,
   nextReminderCheck,
   nextReportAlert,
   reminderSlotsOn,
@@ -107,6 +108,19 @@ describe('habit reminders (MVP item 3)', () => {
     ).toEqual([]);
     expect(
       dueReminders(new Date('2026-11-16T12:41:00Z'), ZONE, reminders, habits, new Set()),
+    ).toEqual([]);
+  });
+
+  it('counts as missed only the occurrences past their grace window that never fired', () => {
+    // Monday 08:00 in Bogota: Leer at 07:30 is past its 10 minutes; Correr at 18:00 is still ahead.
+    const at = new Date('2026-11-16T13:00:00Z');
+    expect(missedReminders(at, ZONE, reminders, habits, new Set()).map((s) => s.key)).toEqual([
+      '2026-11-16:r1',
+    ]);
+    expect(missedReminders(at, ZONE, reminders, habits, new Set(['2026-11-16:r1']))).toEqual([]);
+    // Inside the grace window the reminder is due, not missed.
+    expect(
+      missedReminders(new Date('2026-11-16T12:35:00Z'), ZONE, reminders, habits, new Set()),
     ).toEqual([]);
   });
 
