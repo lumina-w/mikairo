@@ -1,5 +1,6 @@
 # CI of the Mi Kairo monorepo. `changes` decides which components a PR touches;
-# each component job runs only when its folder (or a root file) changed.
+# each component job runs only when its folder (or a root file) changed, and
+# never on a promotion PR into stg or main.
 # Branch protection requires only `gate`, so a skipped component never blocks
 # a merge and a failed or cancelled one always does.
 #
@@ -30,15 +31,20 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      api: ${{ steps.filter.outputs.api == 'true' || steps.filter.outputs.root == 'true' }}
-      deploy: ${{ steps.filter.outputs.deploy == 'true' || steps.filter.outputs.root == 'true' }}
+      api: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.api == 'true' || steps.filter.outputs.root == 'true') }}
+      deploy: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.deploy == 'true' || steps.filter.outputs.root == 'true') }}
       # web builds against api/openapi.yaml, so a contract change runs web again.
-      web: ${{ steps.filter.outputs.web == 'true' || steps.filter.outputs.contract == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true' }}
-      ui: ${{ steps.filter.outputs.ui == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true' }}
-      page: ${{ steps.filter.outputs.page == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true' }}
-      docs: ${{ steps.filter.outputs.docs == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true' }}
-      workspace: ${{ steps.filter.outputs.workspace == 'true' || steps.filter.outputs.scripts == 'true' || steps.filter.outputs.root == 'true' }}
+      web: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.web == 'true' || steps.filter.outputs.contract == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true') }}
+      ui: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.ui == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true') }}
+      page: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.page == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true') }}
+      docs: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.docs == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true') }}
+      workspace: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.workspace == 'true' || steps.filter.outputs.scripts == 'true' || steps.filter.outputs.root == 'true') }}
     steps:
+      # A promotion (dev -> stg, stg -> main) carries a tree its PR into dev
+      # already proved, so only the branch checks run on it: gitleaks here,
+      # validate-base, commit-lint and pr-title in their own workflows.
+      - id: base
+        run: echo "promotion=${{ github.base_ref == 'stg' || github.base_ref == 'main' }}" >> "$GITHUB_OUTPUT"
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:

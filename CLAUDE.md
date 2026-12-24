@@ -162,7 +162,9 @@ cold start served by the service worker), `web / production image`,
 its component's `dev` image), `workspace` (frozen lockfile,
 script descriptions, Turborepo, `pnpm audit`), `deploy / scripts` (shellcheck,
 `docker compose config`, deploy, backup and restore tests) and `gitleaks`.
-`gate` is the only required check. `security-node.yml` audits the pnpm
+`gate` is the only required check. On a promotion PR into `stg` or
+`main` no component job runs (its tree already passed on its PR into `dev`):
+`gate` waits only on `changes` and `gitleaks`. `security-node.yml` audits the pnpm
 lockfile (`audit / pnpm-audit`, blocking at high). `security.yml` audits `api/uv.lock` and
 runs bandit (blocking, also weekly); `codeql.yml` analyzes Python and
 JavaScript. CD (`cd.yml`, push to `stg` or `main`): builds, scans and pushes
