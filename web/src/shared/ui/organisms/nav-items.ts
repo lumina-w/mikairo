@@ -29,27 +29,29 @@ export const navItems = {
   shop: { to: '/shop', labelKey: 'nav.shop', icon: Coins },
 } satisfies Record<string, NavItem>;
 
-/** Mobile bottom bar: four destinations plus "More" (Layout spec: BottomNav). */
+/** Mobile bottom bar: four destinations plus "More" (`api/docs/product/navigation.md`, Mobile). */
 export const bottomNav: NavItem[] = [
   navItems.today,
-  navItems.calendar,
+  navItems.goals,
   navItems.sessions,
   navItems.reports,
 ];
 export const moreNav: NavItem[] = [
-  navItems.stopwatch,
-  navItems.goals,
   navItems.habits,
-  navItems.settings,
+  navItems.stopwatch,
+  navItems.calendar,
   navItems.shop,
+  navItems.settings,
 ];
 
-/** Sidebar and rail (768 px and up): primary items, a divider, then secondary items. */
+/** Sidebar and rail (768 px and up): the primary items in the order of `navigation.md`, a divider, then Shop and Settings. */
 export const sideNavPrimary: NavItem[] = [
   navItems.today,
-  navItems.calendar,
+  navItems.goals,
+  navItems.habits,
   navItems.sessions,
   navItems.stopwatch,
+  navItems.calendar,
   navItems.reports,
 ];
-export const sideNavSecondary: NavItem[] = [navItems.goals, navItems.habits, navItems.settings];
+export const sideNavSecondary: NavItem[] = [navItems.shop, navItems.settings];
