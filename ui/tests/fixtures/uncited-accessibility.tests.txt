@@ -1,0 +1,4 @@
+describe('SampleThing', () => {
+  it('shows a focus outline (WCAG 2.4.7)', () => {});
+  it('is named by its label', () => {});
+});

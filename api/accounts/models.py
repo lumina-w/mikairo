@@ -1,12 +1,16 @@
 import uuid
+from functools import cached_property
 from typing import Any, ClassVar
 
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import PermissionsMixin
+from django.contrib.postgres.fields import ArrayField
 from django.db import models, transaction
 from django.db.models.functions import Lower
 
+from core.enums import LifeAreaKey
 from core.models import BaseModel
+from core.periods import Weeks
 
 
 class Locale(models.TextChoices):
@@ -69,10 +73,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     privacy_policy_version = models.CharField(max_length=16, blank=True)
     privacy_accepted_at = models.DateTimeField(null=True, blank=True)
     sensitive_data_consent_at = models.DateTimeField(null=True, blank=True)
+    birth_date = models.DateField(null=True, blank=True)
     last_period_evaluation_at = models.DateTimeField(null=True, blank=True)
     onboarding_completed_at = models.DateTimeField(null=True, blank=True)
     notify_focus_phase_end = models.BooleanField(default=True)
-    notify_weekly_report = models.BooleanField(default=True)
+    notify_reports = models.BooleanField(default=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
     purge_after = models.DateTimeField(null=True, blank=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -107,6 +112,64 @@ class User(AbstractBaseUser, PermissionsMixin):
         with transaction.atomic():
             super().save(*args, **kwargs)
 
+    @cached_property
+    def weeks(self) -> Weeks:
+        """The week start history (flow 04): every week boundary reads it, so
+        weeks before a change keep theirs."""
+        rows = tuple(
+            self.week_start_changes.order_by("effective_on").values_list("effective_on", "day")
+        )
+        return Weeks(rows) if rows else Weeks.fixed(self.week_start_day)
+
+
+class WeekStartChange(models.Model):
+    """From `effective_on` on, the user's weeks start on `day` (0 = Monday).
+    The first row keeps the value in force before the first change (flow 04,
+    decision 3); `User.week_start_day` holds the latest one."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="week_start_changes")
+    day = models.PositiveSmallIntegerField()
+    effective_on = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["effective_on"]
+        constraints = [
+            models.UniqueConstraint("user", "effective_on", name="uniq_week_start_change_per_day"),
+            models.CheckConstraint(
+                condition=models.Q(day__gte=0, day__lte=6), name="week_start_change_day_range"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.effective_on}: {self.day}"
+
+
+class ConsentKind(models.TextChoices):
+    PRIVACY_POLICY = "privacy_policy", "privacy_policy"
+    SENSITIVE_DATA = "sensitive_data", "sensitive_data"
+
+
+class ConsentEvent(models.Model):
+    """Proof of each authorization given or withdrawn (Law 1581 art. 8.b,
+    flow 05 decision 7): the privacy policy accepted at sign up and on each
+    renewal, and the sensitive data consent given or withdrawn. Append only."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="consent_events")
+    kind = models.CharField(max_length=16, choices=ConsentKind.choices)
+    given = models.BooleanField()
+    policy_version = models.CharField(max_length=16, blank=True)
+    created_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["created_at"]
+        indexes = [models.Index(fields=["user", "created_at"], name="consent_event_user_created")]
+
+    def __str__(self) -> str:
+        return f"{self.kind} {'given' if self.given else 'withdrawn'}"
+
 
 class ExportStatus(models.TextChoices):
     PENDING = "pending", "pending"
@@ -127,3 +190,68 @@ class DataExport(BaseModel):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class OnboardingIntent(models.TextChoices):
+    BUILD = "build", "build"
+    QUIT = "quit", "quit"
+    BOTH = "both", "both"
+
+
+class OnboardingObstacle(models.TextChoices):
+    TIME = "time", "time"
+    MOTIVATION = "motivation", "motivation"
+    FORGETTING = "forgetting", "forgetting"
+    CONSISTENCY = "consistency", "consistency"
+
+
+class OnboardingDailyMinutes(models.TextChoices):
+    FIVE = "5", "5"
+    FIFTEEN = "15", "15"
+    THIRTY = "30", "30"
+    SIXTY_PLUS = "60_plus", "60_plus"
+
+
+class OnboardingTracking(models.TextChoices):
+    NONE = "none", "none"
+    PAPER = "paper", "paper"
+    OTHER_APP = "other_app", "other_app"
+
+
+class OnboardingAnswers(BaseModel):
+    """The six profiling answers of the onboarding (flow 03); null until answered."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="onboarding_answers")
+    intent = models.CharField(max_length=5, choices=OnboardingIntent.choices, null=True)
+    focus_area_keys = ArrayField(
+        models.CharField(max_length=16, choices=LifeAreaKey.choices), size=3, null=True
+    )
+    experience_level = models.PositiveSmallIntegerField(null=True)
+    main_obstacle = models.CharField(max_length=12, choices=OnboardingObstacle.choices, null=True)
+    daily_minutes = models.CharField(
+        max_length=8, choices=OnboardingDailyMinutes.choices, null=True
+    )
+    current_tracking = models.CharField(
+        max_length=10, choices=OnboardingTracking.choices, null=True
+    )
+
+    ANSWER_FIELDS: ClassVar[tuple[str, ...]] = (
+        "intent",
+        "focus_area_keys",
+        "experience_level",
+        "main_obstacle",
+        "daily_minutes",
+        "current_tracking",
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(experience_level__gte=1, experience_level__lte=10)
+                | models.Q(experience_level__isnull=True),
+                name="onboarding_experience_range",
+            ),
+        ]
+
+    def is_complete(self) -> bool:
+        return all(getattr(self, name) is not None for name in self.ANSWER_FIELDS)

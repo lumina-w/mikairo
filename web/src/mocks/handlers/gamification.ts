@@ -5,9 +5,10 @@ import { example } from '@/mocks/examples';
 import { http, problem } from '@/mocks/http';
 import { mockSeenMilestones } from '@/mocks/state';
 import { lastClosedWeek } from '@/mocks/handlers/reports';
+import { mockDb } from '@/mocks/handlers/habits';
 
 type S = components['schemas'];
-type Cursor<T> = { next: null; previous: null; results: T[] };
+type Cursor<T> = { next: string | null; previous: string | null; results: T[] };
 type Page<T> = { count: number; next: null; previous: null; results: T[] };
 
 const HOUR = 60 * 60 * 1000;
@@ -46,8 +47,8 @@ export const gamificationDb = {
   notifications: [
     {
       id: crypto.randomUUID(),
-      type: 'weekly_report',
-      payload: { week_start: lastClosedWeek() } as never,
+      type: 'report_ready',
+      payload: { horizon: 'week', period_start: lastClosedWeek() } as never,
       read_at: null,
       created_at: iso(),
     },
@@ -59,9 +60,21 @@ const cursor = <T>(results: T[]): Cursor<T> => ({ next: null, previous: null, re
 
 export const gamificationHandlers = [
   http.get('/wallet', () => HttpResponse.json(gamificationDb.wallet)),
-  http.get('/wallet/transactions', () =>
-    HttpResponse.json(cursor([...gamificationDb.transactions].reverse())),
-  ),
+  http.get('/wallet/transactions', ({ request }) => {
+    // The cursor is the offset into the newest-first list; opaque to the client, as the API's.
+    const url = new URL(request.url);
+    const limit = Number(url.searchParams.get('limit') ?? 50);
+    const offset = Number(url.searchParams.get('cursor') ?? 0);
+    const all = [...gamificationDb.transactions].reverse();
+    const end = offset + limit;
+    const next = new URL(url);
+    next.searchParams.set('cursor', String(end));
+    return HttpResponse.json({
+      next: end < all.length ? next.toString() : null,
+      previous: null,
+      results: all.slice(offset, end),
+    });
+  }),
   http.post('/store/streak-freezes/purchase', () => {
     const wallet = gamificationDb.wallet;
     if (wallet.available_freezes >= wallet.streak_freeze_max_available) {
@@ -79,22 +92,65 @@ export const gamificationHandlers = [
     const freeze: S['StreakFreeze'] = {
       id: crypto.randomUUID(),
       status: 'available',
+      source: 'purchase',
       purchased_at: iso(),
       used_on_habit: null,
-      used_for_period_start: null,
+      used_on_date: null,
       used_at: null,
     };
     gamificationDb.transactions.push({
       id: crypto.randomUUID(),
       amount: -wallet.streak_freeze_price,
-      reason: 'streak_freeze_purchase',
+      reason: 'freeze_purchase',
       habit: null,
       period_start: null,
+      goal: null,
+      horizon: null,
       streak_freeze: freeze.id,
       balance_after: wallet.balance,
       created_at: iso(),
     });
     return HttpResponse.json({ freeze, wallet: { ...wallet } }, { status: 201 });
+  }),
+  http.post('/store/goal-locks/{horizon}/repurchase', ({ params }) => {
+    const open = mockDb.goalLocks.filter((lock) => lock.horizon === params.horizon);
+    if (open.length === 0)
+      return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+    const price = open.reduce((sum, lock) => sum + lock.price, 0);
+    const wallet = gamificationDb.wallet;
+    if (wallet.balance < price) {
+      return HttpResponse.json(problem(422, 'insufficient_coins', 'Not enough coins'), {
+        status: 422,
+      });
+    }
+    wallet.balance -= price;
+    mockDb.goalLocks = mockDb.goalLocks.filter((lock) => lock.horizon !== params.horizon);
+    gamificationDb.transactions.push({
+      id: crypto.randomUUID(),
+      amount: -price,
+      reason: 'goal_lock_repurchase',
+      habit: null,
+      period_start: null,
+      goal: null,
+      horizon: null,
+      streak_freeze: null,
+      balance_after: wallet.balance,
+      created_at: iso(),
+    });
+    return HttpResponse.json({ ...wallet });
+  }),
+  // The habit history adds the seeded failed day to the contract example, so the History tab of
+  // the habit detail offers "Protect with a freeze" in `pnpm run dev:web` too (flow 19).
+  http.get('/habits/{id}/history', ({ params }) => {
+    const base = example<Page<S['PeriodResult']>>('getHabitHistory').results.map((result) => ({
+      ...result,
+      habit: params.id,
+    }));
+    const results = [
+      ...gamificationDb.periods.filter((period) => period.habit === params.id),
+      ...base,
+    ];
+    return HttpResponse.json({ count: results.length, next: null, previous: null, results });
   }),
   http.post('/habits/{id}/streak-freeze', async ({ params, request }) => {
     const body = await request.json();
@@ -122,9 +178,10 @@ export const gamificationHandlers = [
       freeze: {
         id: crypto.randomUUID(),
         status: 'used',
+        source: 'purchase',
         purchased_at: iso(),
         used_on_habit: period.habit,
-        used_for_period_start: period.period_start,
+        used_on_date: period.period_start,
         used_at: iso(),
       },
       current_streak: period.streak_after,

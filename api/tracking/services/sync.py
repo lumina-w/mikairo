@@ -13,8 +13,16 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
+from core.consent import ensure_sensitive_consent
 from core.errors import ApiError, ErrorCode
-from core.models import SyncTombstone, committed_change_seq, lock_change_seq, next_change_seq
+from core.models import (
+    SyncTombstone,
+    committed_change_seq,
+    is_account_delete,
+    lock_change_seq,
+    next_change_seq,
+)
+from core.time import local_today
 from tracking.models import HabitLog
 from tracking.services.logs import clamp_updated_at, create_log, delete_log, update_log
 
@@ -26,8 +34,11 @@ APPLIED, DUPLICATE, CONFLICT, REJECTED = "applied", "duplicate", "conflict", "re
 # ------------------------------------------------------------------ tombstones
 
 
-def record_tombstone(user_id: Any, entity: str, object_id: Any) -> None:
-    if user_id is None:
+def record_tombstone(user_id: Any, entity: str, object_id: Any, origin: Any = None) -> None:
+    """`origin` is the object whose delete cascaded here (Django's `post_delete`
+    argument). When it is the account itself no device will pull again, and the
+    tombstone would point at a user row the same transaction removes."""
+    if user_id is None or is_account_delete(origin):
         return
     SyncTombstone.objects.create(
         user_id=user_id, entity=entity, object_id=object_id, change_seq=next_change_seq()
@@ -183,16 +194,88 @@ def _push_session(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, b
     return sync_session(user, values, existing, updated_at), APPLIED, skew
 
 
-PUSHERS = {"habit_log": _push_log, "focus_session": _push_session}
+def _push_run(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool]:
+    """A run is never deleted: a pushed delete discards it."""
+    from tracking.models import StopwatchRun, StopwatchStatus
+    from tracking.serializers import StopwatchRunSyncSerializer
+    from tracking.services.stopwatch import discard_run, sync_run
+    from tracking.view_serializers import SyncDeleteSerializer
+
+    serializer: Any = SyncDeleteSerializer if op == "delete" else StopwatchRunSyncSerializer
+    payload = serializer(data=data)
+    payload.is_valid(raise_exception=True)
+    values = dict(payload.validated_data)
+    updated_at, skew = clamp_updated_at(values["updated_at"])
+    existing = _owned(StopwatchRun, user, values["id"])
+    if existing is not None:
+        if updated_at == existing.updated_at:
+            return existing, DUPLICATE, skew
+        if updated_at < existing.updated_at:
+            return existing, CONFLICT, skew
+    if op == "delete":
+        if existing is None:
+            raise ApiError(404, ErrorCode.NOT_FOUND)
+        if existing.status == StopwatchStatus.DISCARDED:
+            return existing, DUPLICATE, skew
+        return discard_run(existing, updated_at), APPLIED, skew
+    return sync_run(user, values, existing, updated_at), APPLIED, skew
+
+
+def _push_plan_item(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool]:
+    from focus.models import SessionPlanItem
+    from focus.serializers import SessionPlanItemSyncSerializer
+    from focus.services.plans import push_row
+    from tracking.view_serializers import SyncDeleteSerializer
+
+    serializer: Any = SyncDeleteSerializer if op == "delete" else SessionPlanItemSyncSerializer
+    payload = serializer(data=data)
+    payload.is_valid(raise_exception=True)
+    values = dict(payload.validated_data)
+    updated_at, skew = clamp_updated_at(values["updated_at"])
+    existing = _owned(SessionPlanItem, user, values["id"])
+    if existing is not None:
+        if updated_at == existing.updated_at:
+            return existing, DUPLICATE, skew
+        if updated_at < existing.updated_at:
+            return existing, CONFLICT, skew
+    return push_row(user, op, values, existing, updated_at), APPLIED, skew
+
+
+def _push_reading(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool]:
+    from goals.serializers import MetricReadingSyncSerializer
+    from goals.services.readings import push_reading
+    from tracking.view_serializers import SyncDeleteSerializer
+
+    serializer: Any = SyncDeleteSerializer if op == "delete" else MetricReadingSyncSerializer
+    payload = serializer(data=data)
+    payload.is_valid(raise_exception=True)
+    values = dict(payload.validated_data)
+    updated_at, skew = clamp_updated_at(values["updated_at"])
+    row, status = push_reading(user, op, values, updated_at)
+    return row, status, skew
+
+
+PUSHERS = {
+    "habit_log": _push_log,
+    "focus_session": _push_session,
+    "stopwatch_run": _push_run,
+    "session_plan_item": _push_plan_item,
+    "metric_reading": _push_reading,
+}
 
 
 def push(user: Any, operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Apply each operation in order, each in its own transaction (R13)."""
+    """Apply each operation in order, each in its own transaction (R13). While
+    the sensitive data consent is withdrawn, every write but a deletion is
+    rejected with `sensitive_consent_required` and the device keeps it queued
+    (flow 05, decision 4)."""
     results = []
     for index, operation in enumerate(operations):
         entity, op, data = operation["entity"], operation["op"], operation["data"]
         item_id = data.get("id") if isinstance(data, dict) else None
         try:
+            if op != "delete":
+                ensure_sensitive_consent(user)
             with transaction.atomic():
                 lock_change_seq()  # before the row lock in _owned (ADR 0013)
                 row, status, skew = PUSHERS[entity](user, op, data)
@@ -207,24 +290,79 @@ def push(user: Any, operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
     """(entity, queryset, tombstone filter, serializer class) for every pulled table."""
-    from django.db.models import Q
+    from django.db.models import Count, Q
 
-    from categories.models import Category
-    from categories.serializers import CategorySerializer
-    from focus.models import FocusPreset, FocusSession
-    from focus.serializers import FocusPresetSerializer, FocusSessionSerializer
-    from habits.models import Habit, Reminder
-    from habits.serializers import HabitSerializer, ReminderSerializer
+    from categories.models import Label, Subcategory
+    from categories.serializers import LabelSerializer, SubcategorySerializer
+    from focus.models import (
+        BacklogItem,
+        BacklogStage,
+        FocusPreset,
+        FocusSession,
+        SessionPlanItem,
+    )
+    from focus.serializers import (
+        BacklogItemSerializer,
+        BacklogStageSerializer,
+        FocusPresetSerializer,
+        FocusSessionSerializer,
+        SessionPlanItemSerializer,
+    )
+    from goals.models import Goal, GoalMetric, MetricReading
+    from goals.serializers import (
+        GoalMetricSerializer,
+        GoalSyncSerializer,
+        MetricReadingSerializer,
+    )
+    from habits.models import Habit, HabitHorizon, Reminder
+    from habits.selectors.habits import with_details
+    from habits.serializers import HabitHorizonSyncSerializer, HabitSerializer, ReminderSerializer
     from notifications.models import Notification
     from notifications.serializers import MilestoneSerializer, NotificationSerializer
-    from tracking.models import Milestone, PeriodResult
-    from tracking.serializers import HabitLogSerializer, PeriodResultSerializer
+    from tracking.models import Milestone, PeriodResult, StopwatchRun
+    from tracking.serializers import (
+        HabitLogSerializer,
+        PeriodResultSerializer,
+        StopwatchRunSerializer,
+    )
 
     deleted_at = Q(deleted_at__isnull=False)
     tombstone = Q(is_deleted=True)
     return [
-        ("category", Category.objects.filter(user=user), deleted_at, CategorySerializer),
-        ("habit", Habit.objects.filter(user=user), deleted_at, HabitSerializer),
+        (
+            "subcategory",
+            Subcategory.objects.filter(user=user).select_related("category"),
+            deleted_at,
+            SubcategorySerializer,
+        ),
+        (
+            "label",
+            Label.objects.filter(user=user).annotate(
+                habits_count=Count("habits", filter=Q(habits__deleted_at__isnull=True))
+            ),
+            deleted_at,
+            LabelSerializer,
+        ),
+        (
+            "goal",
+            Goal.objects.filter(user=user).select_related("area", "category"),
+            deleted_at,
+            GoalSyncSerializer,
+        ),
+        ("goal_metric", GoalMetric.objects.filter(user=user), deleted_at, GoalMetricSerializer),
+        (
+            "metric_reading",
+            MetricReading.objects.filter(user=user),
+            None,
+            MetricReadingSerializer,
+        ),
+        (
+            "habit",
+            with_details(Habit.objects.filter(user=user), user),
+            deleted_at,
+            HabitSerializer,
+        ),
+        ("habit_horizon", HabitHorizon.objects.filter(user=user), None, HabitHorizonSyncSerializer),
         ("reminder", Reminder.objects.filter(user=user), None, ReminderSerializer),
         ("habit_log", HabitLog.objects.filter(user=user), tombstone, HabitLogSerializer),
         (
@@ -239,6 +377,20 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
             None,
             FocusPresetSerializer,
         ),
+        (
+            "backlog_stage",
+            BacklogStage.objects.filter(user=user),
+            deleted_at,
+            BacklogStageSerializer,
+        ),
+        ("backlog_item", BacklogItem.objects.filter(user=user), deleted_at, BacklogItemSerializer),
+        (
+            "session_plan_item",
+            SessionPlanItem.objects.filter(user=user).select_related("item"),
+            tombstone,
+            SessionPlanItemSerializer,
+        ),
+        ("stopwatch_run", StopwatchRun.objects.filter(user=user), None, StopwatchRunSerializer),
         (
             "period_result",
             PeriodResult.objects.filter(user=user).select_related("config_version", "user"),
@@ -301,7 +453,9 @@ def pull(user: Any, cursor: str | None, limit: int) -> dict[str, Any]:
     # A full page continues after its last row; otherwise everything up to the
     # watermark has been seen, gaps included.
     last = page[-1]["change_seq"] if has_more else max(watermark, after, 0)
+    # The habit's horizon is the one in force today, as GET /habits gives it.
+    context = {"today": local_today(user)}
     for change in page:
         row, serializer = change.pop("row"), change.pop("serializer")
-        change["data"] = serializer(row).data if row is not None else None
+        change["data"] = serializer(row, context=context).data if row is not None else None
     return {"changes": page, "next_cursor": encode_cursor(last), "has_more": has_more}

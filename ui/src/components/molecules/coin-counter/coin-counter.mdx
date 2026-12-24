@@ -1,0 +1,317 @@
+import { CoinCounter } from '@/components/molecules/coin-counter';
+import * as CoinCounterStories from './coin-counter.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={CoinCounterStories} />
+
+# CoinCounter
+
+## Overview
+
+**Status:** `beta`
+
+A coin counter shows the coin balance of the person: the coin and the number in tabular figures, in a pill. Coins settle when a period closes, never at check-in (R18): when the person earns coins, such as 2 for a day closed at its minimum (`habit_minimum`) or 100 for an approved monthly goal (`goal_approved`), the product passes the gain: the pill turns gold and a "+N" rises over it once. A failed period or goal deducts coins (`habit_failed`, `goal_failed`); the counter then shows the new balance without animating the loss.
+
+CoinCounter renders no other component of the library. It draws the package coin, `coinIcon` from `@mikairo/ui/assets` (see [Iconography](?path=/docs/foundations-iconography--docs)), never the Lucide `Coins` glyph, and formats the balance and the gain itself with `Intl.NumberFormat` and `locale`. It is built for the header of the app shell and the coin shop, which no screen shows yet; no other component of the library renders it.
+
+## When to use
+
+- **The coin balance of the person:** in the header, next to the sync state, and at the top of the coin shop.
+- **The coins earned in a period:** Use a [KpiCard](?path=/docs/molecules-kpicard--docs) in its `coins` variant.
+- **Telling the person what they earned and why:** Use a [Toast](?path=/docs/molecules-toast--docs), such as "+20 coins: weekly goal approved"; the counter only shows the new balance.
+- **A price on a button:** write the price in the button's words, such as "Buy for 50".
+
+## Anatomy
+
+1. **Pill:** an inline `span` with `role="img"`, named by `label`, 36 px high (`control-sm`), with the `full` radius, a 1 px `border` on `surface`, 8 px of padding before the coin and 12 px after the number.
+2. **Coin:** the package coin, an `img` with an empty `alt`, 18 px (`icon-coin`), 6 px before the number.
+3. **Number:** `balance` formatted with `Intl.NumberFormat(locale)` as a whole number, 14 px (`font-size-sm`) at the `semibold` weight in `fg`, with tabular figures, on one line.
+4. **Gain:** only while `gain` is above 0: the gain with its sign, such as "+10", 13 px (`font-size-caption`) at the `bold` weight in `reward-text`, placed over the top end of the pill and hidden from assistive technology.
+
+<ThemePreview of={CoinCounterStories.Playground} layout="light" />
+
+## Variants
+
+The balance at rest, or the balance with the coins just earned.
+
+### Balance
+
+The pill at rest: the coin and the balance. The number is formatted for the `locale` the product passes, with the grouping of that language, and a fraction is rounded to a whole coin.
+
+**When to use:** always; the counter shows the balance the product holds for the person.
+
+**When not to use:** a count of something that is not coins, such as sessions; use [Text](?path=/docs/atoms-text--docs) with `tabular-nums`.
+
+<ThemePreview of={CoinCounterStories.Thousands} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Number', token: '--mk-color-fg', utility: 'text-fg tabular-nums' },
+    { part: 'Number size', token: '--mk-font-size-sm', utility: 'text-sm' },
+    { part: 'Number weight', token: '--mk-font-weight-semibold' },
+  ]}
+/>
+
+### Gain
+
+`gain` above 0 turns the pill to `reward-subtle` with a `reward` border, and the "+N" plays `coin-rise` once: it rises 24 px, from 8 px below its place to 16 px above it, as it fades in and out over `motion-duration-sheet` (250 ms), then stays hidden. Under reduced motion it does not move: it fades in over `motion-reduced-fade` (150 ms) and stays visible. The pill stays gold for as long as `gain` is set; `onGainEnd` is called when the "+N" animation ends, so the product clears `gain`. A new `balance` with a `gain` plays the rise again.
+
+**When to use:** right after coins are settled in the person's favour, with the new `balance` and the amount earned.
+
+**When not to use:** a purchase in the shop or a deduction, such as a failed period; leave `gain` unset and pass the new balance.
+
+<ThemePreview of={CoinCounterStories.Earning} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Pill', token: '--mk-color-reward-subtle', utility: 'bg-reward-subtle' },
+    { part: 'Border', token: '--mk-color-reward', utility: 'border-reward' },
+    { part: 'Gain', token: '--mk-color-reward-text', utility: 'text-reward-text' },
+    { part: 'Gain size', token: '--mk-font-size-caption', utility: 'text-caption' },
+    { part: 'Gain weight', token: '--mk-font-weight-bold' },
+    { part: 'Rise', token: '--mk-motion-duration-sheet', utility: 'animate-coin-rise' },
+    { part: 'Rise easing', token: '--mk-motion-easing-standard' },
+    { part: 'Rise, reduced motion', token: '--mk-motion-reduced-fade' },
+  ]}
+/>
+
+## Sizes
+
+CoinCounter has one size, the height of a small control.
+
+### Default
+
+36 px high, with an 18 px coin (`icon-coin`), so it sits in the 56 px header next to the sync state without changing its height. Its width follows the number: a longer balance widens the pill, and the number never wraps.
+
+**When to use:** the header, and anywhere the balance shows.
+
+**When not to use:** a large balance hero; the counter stays a pill.
+
+<ThemePreview of={CoinCounterStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Pill height', token: '--mk-size-control-sm', utility: 'h-control-sm' },
+    { part: 'Coin', token: '--mk-size-icon-coin', utility: 'size-(--mk-size-icon-coin)' },
+    { part: 'Padding before the coin', token: '--mk-space-2', utility: 'ps-2' },
+    { part: 'Padding after the number', token: '--mk-space-3', utility: 'pe-3' },
+  ]}
+/>
+
+## States
+
+CoinCounter is never interactive: it has no hover, focus, pressed or disabled look.
+
+### Rest
+
+No `gain`: the pill on `surface` with its `border`.
+
+**When to use:** the balance between gains.
+
+**When not to use:** right after a gain; pass `gain`.
+
+<ThemePreview of={CoinCounterStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Pill', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Border', token: '--mk-color-border', utility: 'border-border' },
+  ]}
+/>
+
+### Earning
+
+`gain`: the person just earned coins; the pill is gold and the "+N" rises once. Its border and fill change over `motion-duration-base`. The preview shows the pill after the "+N" has risen and faded.
+
+**When to use:** the moment after a reward, such as an approved goal.
+
+**When not to use:** a loss; a negative gain is never shown.
+
+<ThemePreview of={CoinCounterStories.GoalGain} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Colour change', token: '--mk-motion-duration-base', utility: 'duration-base' }]}
+/>
+
+### No coins
+
+A `balance` of 0, such as a new account: the pill shows 0, never an empty pill.
+
+**When to use:** a new account, or a balance spent to zero.
+
+**When not to use:** hiding the counter; it always shows.
+
+<ThemePreview of={CoinCounterStories.Empty} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Number', value: '0' }]} />
+
+### Another locale
+
+`locale` groups the balance for the language the product passes, here `es-CO`.
+
+**When to use:** always pass the person's locale.
+
+**When not to use:** a fixed grouping; never format the number yourself.
+
+<ThemePreview of={CoinCounterStories.Spanish} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Number', value: 'Intl.NumberFormat of locale' }]}
+/>
+
+## Responsive
+
+The pill keeps its size everywhere; the header around it moves.
+
+### Phone
+
+Below 768 px the pill keeps its 36 px and the width of its number in the header.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CoinCounterStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Pill', utility: 'flex-none whitespace-nowrap', value: 'never wraps or shrinks' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CoinCounterStories.Thousands} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Pill height', token: '--mk-size-control-sm', value: '36px' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; a balance in the thousands widens the pill, never wraps it.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CoinCounterStories.GoalGain} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Pill width', value: 'the width of its number' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Pill corner', token: '--mk-radius-full', utility: 'rounded-full' },
+    { part: 'Number line height', token: '--mk-line-height-sm' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={CoinCounterStories} />
+
+`balance` is the coin balance and `locale` the language it is formatted in. `label` is the accessible name with the balance in words, written by the product, such as "120 coins" or "120 monedas"; the visible number is not read on its own. `gain` is the amount just earned, and `onGainEnd` tells the product when the "+N" animation has ended. CoinCounter takes no `className` or `onClick`: its look is fixed and it is not a control.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The pill is `role="img"` named by `label`, which carries the balance; the coin has an empty `alt` and the "+N" is `aria-hidden`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A gain shows its amount in figures ("+10"); the gold pill only repeats it.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The number is `fg` on `surface` or `reward-subtle`, and the gain is `reward-text` on the page, `bg` or `surface`.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. Under reduced motion the "+N" does not rise: it only fades in over `motion-reduced-fade`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The counter is not a live region: the product announces what was earned with a Toast, so a gain is said once, in words.
+
+CoinCounter takes no keyboard input: it is not focusable, and a screen reader reads its `label` as one image.
+
+## Content
+
+- **Label:** the balance and the word for coins, in the product's language, with the number formatted as on screen: "120 coins", "1.250 monedas".
+- **Gain:** the amount of one settlement, such as a closed period or an approved goal, never a running total of the day.
+- **Language:** the label comes in through props and the figures follow `locale`; the counter writes no words of its own.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Put the balance in the label.
+        <PracticeExample>
+          <CoinCounter balance={120} label="120 coins" locale="en-US" />
+        </PracticeExample>
+      </td>
+      <td>
+        Name the counter without its number.
+        <PracticeExample>
+          <code>{'<CoinCounter balance={120} label="Coins" locale="en-US" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the new balance and the amount earned.
+        <PracticeExample>
+          <code>{'<CoinCounter balance={130} gain={10} label="130 coins" locale="en-US" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a purchase as a gain.
+        <PracticeExample>
+          <code>{'<CoinCounter balance={70} gain={-50} label="70 coins" locale="en-US" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Format the balance in the person's language.
+        <PracticeExample>
+          <CoinCounter balance={1250} label="1.250 monedas" locale="es-CO" />
+        </PracticeExample>
+      </td>
+      <td>
+        Format the number in another language than the label.
+        <PracticeExample>
+          <code>{'<CoinCounter balance={1250} label="1.250 monedas" locale="en-US" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say what was earned in a Toast.
+        <PracticeExample>
+          <code>{"toast('+20 coins: weekly goal approved', { tone: 'success' })"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Make the counter a live region.
+        <PracticeExample>
+          <code>{'<div aria-live="polite"><CoinCounter … /></div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

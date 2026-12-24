@@ -1,30 +1,41 @@
 from typing import Any
 
-from habits.models import Habit
+from habits.models import Habit, HabitArchivedRange, HabitConfigVersion, HabitHorizon
 
 
 def export_habits(user: Any) -> list[dict[str, Any]]:
     rows = []
-    for h in Habit.objects.live().filter(user=user).select_related("category"):
+    for h in Habit.objects.live().filter(user=user).select_related("subcategory", "label"):
         rows.append(
             {
                 "id": str(h.id),
                 "title": h.title,
                 "description": h.description or "",
                 "kind": h.kind,
-                "category": h.category.name if h.category else "",
+                "subcategory": h.subcategory.key or h.subcategory.name_key,
+                "label": h.label.name if h.label else "",
                 "link_type": h.link_type,
                 "unit": h.unit,
+                "currency": h.currency or "",
+                "extra_unit": h.extra_unit or "",
                 "minimum": h.minimum,
                 "target": h.target,
+                "repeatable": h.repeatable,
+                "serving": h.serving,
+                "moments": ";".join(h.moments or []),
                 "frequency": h.frequency,
                 "schedule_days": ";".join(str(d) for d in h.schedule_days or []),
                 "times_per_period": h.times_per_period,
-                "checkins_per_day": h.checkins_per_day,
-                "checkin_labels": ";".join(h.checkin_labels or []),
-                "quick_adds": ";".join(str(v) for v in h.quick_adds or []),
+                "monthly_mode": h.monthly_mode or "",
+                "nth_week": h.nth_week,
+                "month_days": ";".join(str(d) for d in h.month_days or []),
+                "recurrence_end": h.recurrence_end,
+                "end_date": h.end_date,
+                "end_count": h.end_count,
+                "start_date": h.start_date,
+                "horizon_days": h.horizon_days,
+                "calendar_series_id": h.calendar_series_id or "",
                 "status": h.status,
-                "keep_logging": h.keep_logging,
                 "current_streak": h.current_streak,
                 "best_streak": h.best_streak,
                 "created_at": h.created_at,
@@ -45,4 +56,48 @@ def export_reminders(user: Any) -> list[dict[str, Any]]:
             "enabled": r.enabled,
         }
         for r in Reminder.objects.filter(user=user, habit__deleted_at__isnull=True)
+    ]
+
+
+def export_rule_versions(user: Any) -> list[dict[str, Any]]:
+    """The rule fields in force from each date (R6, flow 05 decision 2)."""
+    return [
+        {
+            "habit": str(v.habit_id),
+            "effective_from": v.effective_from,
+            "minimum": v.minimum,
+            "target": v.target,
+            "serving": v.serving,
+            "frequency": v.frequency,
+            "schedule_days": ";".join(str(d) for d in v.schedule_days or []),
+            "times_per_period": v.times_per_period,
+            "monthly_mode": v.monthly_mode or "",
+            "nth_week": v.nth_week,
+            "month_days": ";".join(str(d) for d in v.month_days or []),
+        }
+        for v in HabitConfigVersion.objects.filter(user=user, habit__deleted_at__isnull=True)
+    ]
+
+
+def export_horizons(user: Any) -> list[dict[str, Any]]:
+    return [
+        {
+            "id": str(h.id),
+            "habit": str(h.habit_id),
+            "goal": str(h.goal_id) if h.goal_id else "",
+            "start_date": h.start_date,
+            "end_date": h.end_date,
+            "result": h.result,
+            "compliance_pct": h.compliance_pct,
+            "bonus": h.bonus or "",
+            "closed_at": h.closed_at,
+        }
+        for h in HabitHorizon.objects.filter(user=user, habit__deleted_at__isnull=True)
+    ]
+
+
+def export_archived_ranges(user: Any) -> list[dict[str, Any]]:
+    return [
+        {"habit": str(r.habit_id), "starts_on": r.starts_on, "ends_on": r.ends_on}
+        for r in HabitArchivedRange.objects.filter(user=user, habit__deleted_at__isnull=True)
     ]

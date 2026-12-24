@@ -126,17 +126,19 @@ INITIAL_FEATURES: list[dict[str, Any]] = [
         "sort_order": 10,
         "name": {"es": "Seguimiento flexible de hábitos", "en": "Flexible habit tracking"},
         "summary": {
-            "es": "Hábitos diarios, semanales o personalizados con meta mínima y objetivo.",
-            "en": "Daily, weekly or custom-frequency habits with minimum and target goals.",
+            "es": "Hábitos por áreas de vida, con mínimo y objetivo, ligados a tus metas.",
+            "en": "Habits organized by life area, with minimum and target, linked to your goals.",
         },
         "description": {
             "es": (
-                "Registra hábitos binarios, cuantitativos o por tiempo. Cada periodo evalúa "
-                "tu mínimo y tu meta objetivo para mantener constancia realista."
+                "Registra hábitos de sí o no, de cantidad o de tiempo, ordenados por área, "
+                "categoría y subcategoría de vida. Cada periodo evalúa tu mínimo y tu objetivo, "
+                "y tus metas semanales, mensuales o trimestrales miden su avance con ellos."
             ),
             "en": (
-                "Track boolean, quantitative or time-based habits. Each period evaluates "
-                "your minimum and target goals to keep consistency realistic."
+                "Track yes-or-no, quantity or time habits, organized by life area, category "
+                "and subcategory. Each period evaluates your minimum and target, and your "
+                "weekly, monthly or quarterly goals measure their progress with them."
             ),
         },
         "docs_path": "/guide/habits",
@@ -172,17 +174,17 @@ INITIAL_FEATURES: list[dict[str, Any]] = [
         "sort_order": 30,
         "name": {"es": "Sesiones de enfoque integradas", "en": "Integrated focus sessions"},
         "summary": {
-            "es": "Temporizador Pomodoro o bloques libres vinculados a tus hábitos de tiempo.",
-            "en": "Pomodoro timer or custom focus blocks linked to your time-based habits.",
+            "es": "Temporizador de enfoque dentro de los bloques de tu calendario.",
+            "en": "A focus timer that runs inside your calendar blocks.",
         },
         "description": {
             "es": (
-                "Inicia bloques de concentración con presets personalizables. Al completar "
-                "una sesión, el tiempo se registra automáticamente como evidencia en el hábito."
+                "Inicia una sesión con presets personalizables en el bloque del hábito, planea "
+                "qué tareas avanzar y el tiempo enfocado queda registrado en el hábito."
             ),
             "en": (
-                "Run concentration blocks with customizable presets. Completed sessions "
-                "automatically log time as evidence in the linked habit."
+                "Start a session with customizable presets in the habit's block, plan which "
+                "tasks to move forward, and the focused time is logged on the habit."
             ),
         },
         "docs_path": "/guide/focus",
@@ -242,19 +244,22 @@ INITIAL_FEATURES: list[dict[str, Any]] = [
         "status": FeatureStatus.AVAILABLE,
         "is_highlighted": True,
         "sort_order": 60,
-        "name": {"es": "Dashboard y reporte semanal", "en": "Dashboard and weekly report"},
+        "name": {
+            "es": "Reportes semanales, mensuales y trimestrales",
+            "en": "Weekly, monthly and quarterly reports",
+        },
         "summary": {
-            "es": "Mapa de calor de constancia, cumplimiento por categoría y resumen semanal.",
-            "en": "Consistency heatmap, completion by category and weekly progress summary.",
+            "es": "Resultado de cada periodo por área, categoría, meta y hábito.",
+            "en": "The result of each period by area, category, goal and habit.",
         },
         "description": {
             "es": (
-                "Visualiza 30 semanas de constancia, horas planeadas frente a registradas "
-                "y qué hábitos lideraron o necesitan ajuste cada semana."
+                "Al cerrar cada semana, mes y trimestre recibes su reporte: cumplimiento, días "
+                "del periodo, tiempo enfocado frente al planeado y el avance de tus metas."
             ),
             "en": (
-                "View 30 weeks of consistency, planned versus logged hours "
-                "and which habits led or need attention each week."
+                "When each week, month and quarter closes you get its report: completion, the "
+                "days of the period, focused versus scheduled time and the progress of your goals."
             ),
         },
         "docs_path": "/guide/reports",
@@ -292,21 +297,21 @@ INITIAL_FEATURES: list[dict[str, Any]] = [
         "is_highlighted": False,
         "sort_order": 80,
         "name": {
-            "es": "Importación CSV, exportación y privacidad",
-            "en": "CSV import, export and privacy",
+            "es": "Exportación y privacidad",
+            "en": "Export and privacy",
         },
         "summary": {
-            "es": "Importa tu historial, exporta todos tus datos o elimina tu cuenta cuando quieras.",
-            "en": "Import history, export all your data or delete your account anytime.",
+            "es": "Exporta todos tus datos o elimina tu cuenta cuando quieras.",
+            "en": "Export all your data or delete your account anytime.",
         },
         "description": {
             "es": (
                 "Tus datos siempre son tuyos: exportación completa y eliminación con periodo "
-                "de gracia incluidos gratis en todos los planes, más importación CSV en Pro."
+                "de gracia incluidos gratis en todos los planes."
             ),
             "en": (
                 "Your data always belongs to you: full data export and grace-period deletion "
-                "included free on every plan, plus CSV history import on Pro."
+                "included free on every plan."
             ),
         },
         "docs_path": "/guide/privacy",
@@ -412,12 +417,6 @@ INITIAL_PLANS: list[dict[str, Any]] = [
                     "en": "Google Calendar integration",
                 },
             },
-            {
-                "key": "csv_import",
-                "value": False,
-                "value_type": LimitValueType.BOOLEAN,
-                "label": {"es": "Importación de historial CSV", "en": "CSV history import"},
-            },
         ],
         "feature_codes": [
             "habit_tracking",
@@ -479,8 +478,8 @@ INITIAL_PLANS: list[dict[str, Any]] = [
                 "value": None,
                 "value_type": LimitValueType.INTEGER,
                 "label": {
-                    "es": "Historial completo y reporte semanal",
-                    "en": "Full history and weekly report",
+                    "es": "Historial completo y reportes por periodo",
+                    "en": "Full history and period reports",
                 },
             },
             {
@@ -500,12 +499,6 @@ INITIAL_PLANS: list[dict[str, Any]] = [
                     "es": "Integración con Google Calendar (planeado vs. realizado)",
                     "en": "Google Calendar integration (planned vs. actual)",
                 },
-            },
-            {
-                "key": "csv_import",
-                "value": True,
-                "value_type": LimitValueType.BOOLEAN,
-                "label": {"es": "Importación de historial CSV", "en": "CSV history import"},
             },
         ],
         "feature_codes": [
@@ -538,12 +531,12 @@ INITIAL_FAQS: list[dict[str, Any]] = [
             "es": (
                 "El plan Gratis incluye hasta 5 hábitos activos, modo offline, rachas y 30 días de "
                 "historial sin costo. El plan Pro desbloquea hábitos ilimitados, Google Calendar, "
-                "reporte semanal e historial completo con precio especial de lanzamiento desde "
+                "reportes por periodo e historial completo con precio especial de lanzamiento desde "
                 "$12.900 COP/mes ($3.99 USD/mes) o $99.900 COP/año ($29.99 USD/año)."
             ),
             "en": (
                 "The Free plan includes up to 5 active habits, offline mode, streaks and 30 days "
-                "of history at no cost. Pro unlocks unlimited habits, Google Calendar, weekly "
+                "of history at no cost. Pro unlocks unlimited habits, Google Calendar, period "
                 "reports and full history at launch pricing from $3.99 USD/month ($12,900 COP/month) "
                 "or $29.99 USD/year ($99,900 COP/year)."
             ),

@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useInstallPrompt } from '@/features/settings/use-install-prompt';
-import { useWeek } from '@/features/week/use-week';
+import { useWeek } from '@/features/calendar/use-week';
 import { useSyncEngine } from '@/app/layout/use-sync-engine';
 import { db, wipeLocalData } from '@/shared/offline/db';
 import { setupMockServer } from '@/test/msw';
@@ -150,9 +150,9 @@ describe('preset, week and install hooks', () => {
       habit: 'h',
       local_date: '2026-11-09',
       value: 1,
-      checkin_index: null,
-      negative_status: null,
-      source: 'quick',
+      extra_value: null,
+      moment: null,
+      source: 'manual',
       note: null,
       client_created_at: '',
       is_deleted: false,

@@ -14,13 +14,13 @@ api_v1 = [
     path("", include("accounts.urls")),
     path("", include("categories.urls")),
     path("", include("habits.urls")),
+    path("", include("goals.urls")),
     path("", include("tracking.urls")),
     path("", include("integrations.urls")),
     path("", include("focus.urls")),
     path("", include("gamification.urls")),
     path("", include("notifications.urls")),
     path("", include("reports.urls")),
-    path("", include("imports.urls")),
     path("public/", include("catalog.public_urls")),
 ]
 

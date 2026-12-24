@@ -12,12 +12,7 @@ import {
   useVerifyEmail,
   checkResetKey,
 } from '@/features/auth/use-auth';
-import {
-  useCategories,
-  useCreateCategory,
-  useDeleteCategory,
-  useUpdateCategory,
-} from '@/features/categories/use-categories';
+import { useLifeTree } from '@/features/categories/use-life-tree';
 import {
   nextMilestone,
   useHabitHistory,
@@ -34,7 +29,6 @@ import {
   useUpdateHabit,
 } from '@/features/habits/use-habits';
 import { useReminders, useSaveReminders } from '@/features/habits/use-reminders';
-import { checkCsvFile, useConfirmImport, useUploadImport } from '@/features/imports/use-imports';
 import {
   useCalendarIntegration,
   useCalendarSeries,
@@ -93,6 +87,7 @@ describe('auth hooks (allauth)', () => {
       display_name: 'Ana',
       email: 'a@b.co',
       password: 'habitos2026',
+      repeat: 'habitos2026',
       terms: true,
       sensitive_data_consent: true,
     });
@@ -120,28 +115,10 @@ describe('auth hooks (allauth)', () => {
 });
 
 describe('category and habit hooks', () => {
-  it('creates, updates and deletes categories', async () => {
+  it('reads the life area tree', async () => {
     const { Wrapper } = wrapper();
-    const { result } = renderHook(
-      () => ({
-        list: useCategories(),
-        create: useCreateCategory(),
-        update: useUpdateCategory(),
-        remove: useDeleteCategory(),
-      }),
-      { wrapper: Wrapper },
-    );
-    await waitFor(() => expect(result.current.list.data).toBeDefined());
-    const created = await result.current.create.mutateAsync({ name: 'Test hooks', color: 'blue' });
-    const updated = await result.current.update.mutateAsync({
-      id: created.id,
-      body: { name: 'Renamed' },
-    });
-    expect(updated.name).toBe('Renamed');
-    await result.current.remove.mutateAsync({ id: created.id });
-    await expect(
-      result.current.create.mutateAsync({ name: 'Health', color: 'teal' }),
-    ).rejects.toMatchObject({ code: 'duplicate_name' });
+    const { result } = renderHook(() => useLifeTree(), { wrapper: Wrapper });
+    await waitFor(() => expect(result.current.data?.[0]?.key).toBe('health'));
   });
 
   it('creates, edits, archives and deletes a habit with reminders', async () => {
@@ -158,16 +135,26 @@ describe('category and habit hooks', () => {
       { wrapper: Wrapper },
     );
     const habit = await result.current.create.mutateAsync({
-      kind: 'positive',
+      subcategory: '7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817',
       title: 'Hook habit',
       link_type: 'free',
       frequency: 'daily',
-      unit: 'times',
-      minimum: 1,
-      keep_logging: true,
+      unit: 'milliliters',
+      minimum: 1500,
+      target: 2000,
+      repeatable: true,
+      month_days_confirmed: false,
+      recurrence_end: 'never',
+      start: 'today',
+      horizon_days: 30,
     });
     expect(
-      (await result.current.update.mutateAsync({ id: habit.id, body: { title: 'Edited' } })).title,
+      (
+        await result.current.update.mutateAsync({
+          id: habit.id,
+          body: { title: 'Edited', month_days_confirmed: false },
+        })
+      ).title,
     ).toBe('Edited');
     expect((await result.current.archive.mutateAsync({ id: habit.id, archive: true })).status).toBe(
       'archived',
@@ -221,25 +208,7 @@ describe('category and habit hooks', () => {
   });
 });
 
-describe('imports and calendar hooks', () => {
-  it('checks files on the client and uploads and confirms an import', async () => {
-    expect(checkCsvFile(new File(['a'], 'h.csv', { type: 'text/csv' }))).toBeNull();
-    expect(checkCsvFile(new File(['a'], 'h.txt', { type: 'text/plain' }))).toBe('notCsv');
-    expect(
-      checkCsvFile(new File([new Uint8Array(1024 * 1024 + 1)], 'h.csv', { type: 'text/csv' })),
-    ).toBe('tooLarge');
-    const { Wrapper } = wrapper();
-    const { result } = renderHook(
-      () => ({ upload: useUploadImport(), confirm: useConfirmImport() }),
-      { wrapper: Wrapper },
-    );
-    const job = await result.current.upload.mutateAsync(
-      new File(['title\n'], 'h.csv', { type: 'text/csv' }),
-    );
-    expect(job.status).toBe('validated');
-    await result.current.confirm.mutateAsync({ id: job.id, mode: 'valid_only' });
-  });
-
+describe('calendar hooks', () => {
   it('reads the calendar connection, sources and series and runs its actions', async () => {
     const { Wrapper } = wrapper();
     const { result } = renderHook(
@@ -265,7 +234,7 @@ describe('imports and calendar hooks', () => {
 });
 
 describe('today logging hooks', () => {
-  it('logs, subtracts, toggles check-ins and sets negative days optimistically', async () => {
+  it('logs and subtracts quantity optimistically', async () => {
     const { Wrapper } = wrapper();
     const { result } = renderHook(
       () => {
@@ -277,19 +246,13 @@ describe('today logging hooks', () => {
     await waitFor(() => expect(result.current.today.data).toBeDefined());
     const water = () => result.current.today.data!.habits[0]!;
     const before = water().today.total_value;
-    await act(() => result.current.actions.logQuantity(water(), 1));
-    await waitFor(() => expect(water().today.total_value).toBe(before + 1));
+    const delta = Math.max(1, water().period.minimum - water().period.total_value);
+    await act(() => result.current.actions.logQuantity(water(), delta));
+    await waitFor(() => expect(water().today.total_value).toBe(before + delta));
     expect(water().period.met_minimum).toBe(true);
     await waitFor(async () => expect(await db.habit_logs.count()).toBe(1));
-    await act(() => result.current.actions.logQuantity(water(), -0.5));
-    await waitFor(() => expect(water().today.total_value).toBe(before + 0.5));
-    await act(() => result.current.actions.toggleCheckin(water(), 1));
-    await waitFor(() => expect(water().today.checkins_done).toEqual([1]));
-    await act(() => result.current.actions.toggleCheckin(water(), 1));
-    await waitFor(() => expect(water().today.checkins_done).toEqual([]));
-    await act(() => result.current.actions.setNegative(water(), 'clean'));
-    await act(() => result.current.actions.setNegative(water(), 'relapse'));
-    await waitFor(() => expect(water().streak.current).toBe(0));
+    await act(() => result.current.actions.logQuantity(water(), -1));
+    await waitFor(() => expect(water().today.total_value).toBe(before + delta - 1));
     expect(await db.outbox.count()).toBeGreaterThan(0);
   });
 

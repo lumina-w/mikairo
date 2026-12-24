@@ -5,23 +5,18 @@ import { useMe } from '@/features/account/use-me';
 import {
   dueReminders,
   nextReminderCheck,
+  REMINDERS_SHOWN_KEY,
   permissionState,
   showLocalNotification,
   type ReminderHabit,
   type ReminderRule,
+  type ShownReminders,
 } from '@/features/notifications/local-notifications';
 import { todayIn } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
-/** Device state: the reminder occurrences this device already showed today. */
-const SHOWN_KEY = 'alert:reminders_shown';
 /** setTimeout keeps at most about 24.8 days. */
 const MAX_DELAY_MS = 2 ** 31 - 1;
-
-interface Shown {
-  date: string;
-  keys: string[];
-}
 
 /**
  * Habit reminders (MVP item 3): local notifications at the reminder times in
@@ -47,12 +42,13 @@ export function useHabitReminders(): void {
       if (permissionState() !== 'granted') return;
       const now = new Date();
       const today = todayIn(timeZone, now);
-      const stored = (await db.ui_state.get(SHOWN_KEY))?.value as Shown | undefined;
+      const stored = (await db.ui_state.get(REMINDERS_SHOWN_KEY))?.value as
+        ShownReminders | undefined;
       const shown = new Set(stored?.date === today ? stored.keys : []);
       const due = dueReminders(now, timeZone, rules, owners, shown);
       if (due.length === 0 || cancelled) return;
       for (const slot of due) shown.add(slot.key);
-      await db.ui_state.put({ key: SHOWN_KEY, value: { date: today, keys: [...shown] } });
+      await db.ui_state.put({ key: REMINDERS_SHOWN_KEY, value: { date: today, keys: [...shown] } });
       for (const slot of due)
         await showLocalNotification(
           slot.title,

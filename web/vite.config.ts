@@ -1,10 +1,13 @@
 /// <reference types="vitest/config" />
+import { execFileSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { buildManifest, manifestCopyOf, type WebAppManifest } from './src/features/pwa/manifest';
 
 /**
  * Content Security Policy for the production build. The reverse proxy sends
@@ -84,9 +87,40 @@ function appNameInHtml(appName: string): Plugin {
   };
 }
 
+/**
+ * Serves the manifest and its link in development too, as vite-plugin-pwa does in the build, so
+ * the end-to-end tests check the same manifest (flow 20, decision 7). The service worker stays
+ * off in development: the mocks run their own.
+ */
+function devManifest(manifest: WebAppManifest): Plugin {
+  return {
+    name: 'kairo-dev-manifest',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/manifest.webmanifest', (_request, response) => {
+        response.setHeader('Content-Type', 'application/manifest+json');
+        response.end(JSON.stringify(manifest));
+      });
+    },
+    transformIndexHtml: () => [
+      { tag: 'link', attrs: { rel: 'manifest', href: '/manifest.webmanifest' }, injectTo: 'head' },
+    ],
+  };
+}
+
+execFileSync(process.execPath, [
+  join(dirname(process.cwd()), 'ui/scripts/sync-brand-files.mjs'),
+  'web',
+]);
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   const appName = env.VITE_APP_NAME || 'Mi Kairo';
+  const lang = env.VITE_DEFAULT_LANGUAGE === 'en' ? 'en' : 'es';
+  const common: unknown = JSON.parse(
+    readFileSync(new URL(`./src/shared/i18n/extra/${lang}/common.json`, import.meta.url), 'utf8'),
+  );
+  const manifest = buildManifest(appName, lang, manifestCopyOf(common));
 
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
     version: string;
@@ -96,6 +130,8 @@ export default defineConfig(({ mode }) => {
     define: { __APP_VERSION__: JSON.stringify(pkg.version) },
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+      // @mikairo/ui resolves its peers from its own folder; one copy of each for the whole app.
+      dedupe: ['react', 'react-dom', 'lucide-react'],
     },
     plugins: [
       appNameInHtml(appName),
@@ -103,51 +139,12 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       cspMeta(),
       preloadCriticalFonts(),
+      devManifest(manifest),
       VitePWA({
         registerType: 'prompt',
         injectRegister: false,
-        includeAssets: ['favicon.svg', 'icons/*.png', 'theme-init.js', 'robots.txt'],
-        manifest: {
-          name: appName,
-          short_name: appName,
-          description: 'Constancia mínima, progreso real.',
-          lang: 'es',
-          start_url: '/today',
-          scope: '/',
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#F7F8FA',
-          theme_color: '#0E7C7B',
-          icons: [
-            { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-            { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-            {
-              src: '/icons/icon-maskable-192.png',
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'maskable',
-            },
-            {
-              src: '/icons/icon-maskable-512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable',
-            },
-          ],
-          shortcuts: [
-            {
-              name: 'Hoy',
-              url: '/today',
-              icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }],
-            },
-            {
-              name: 'Iniciar sesión de enfoque',
-              short_name: 'Sesión',
-              url: '/sessions',
-              icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }],
-            },
-          ],
-        },
+        includeAssets: ['brands/favicon.ico', 'brands/*.png', 'theme-init.js', 'robots.txt'],
+        manifest,
         workbox: {
           globPatterns: ['**/*.{js,css,html,woff2,svg,png,webmanifest}'],
           navigateFallback: '/index.html',
@@ -162,6 +159,11 @@ export default defineConfig(({ mode }) => {
     ],
     // Port and host of the registry (environment standard): inside a container
     // the server listens on every interface; Compose publishes 127.0.0.1 only.
+    // The library is a linked workspace package built with one file per module, so a page asks
+    // for some 240 of them. The server Playwright starts (E2E_PREBUNDLE_UI) bundles it once, or
+    // parallel workers on a busy machine wait past the expect timeout; the dev server keeps it
+    // unbundled so a rebuild of `ui` shows up without a restart.
+    ...(process.env.E2E_PREBUNDLE_UI ? { optimizeDeps: { include: ['@mikairo/ui'] } } : {}),
     server: {
       host: '0.0.0.0',
       port: 5174,
@@ -185,6 +187,9 @@ export default defineConfig(({ mode }) => {
       include: ['src/**/*.test.{ts,tsx}'],
       css: false,
       restoreMocks: true,
+      // Form tests type whole passphrases and walk several steps; on a busy machine they outlast
+      // the 5 s default, so the suite failed at random. Waits for the DOM get 3 s (setup.ts).
+      testTimeout: 15000,
       coverage: {
         provider: 'v8',
         include: [

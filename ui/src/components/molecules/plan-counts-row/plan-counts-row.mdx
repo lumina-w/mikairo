@@ -1,0 +1,351 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as PlanCountsRowStories from './plan-counts-row.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={PlanCountsRowStories} />
+
+# PlanCountsRow
+
+## Overview
+
+**Status:** `beta`
+
+A plan counts row shows the session plans of one calendar habit in the Plans section of a report: its focus sessions in the period, the plan items planned, done and moved in those sessions, and the backlog items done in the period. A bar shows the items done out of the items planned, with the same count in words next to it.
+
+PlanCountsRow renders three other components of the library: a [Text](?path=/docs/atoms-text--docs) name and done line, an optional [CategoryDot](?path=/docs/atoms-categorydot--docs) and a small [ProgressBar](?path=/docs/atoms-progressbar--docs) of the items done.
+
+## When to use
+
+- **The plans of a report:** one row per calendar habit with sessions or backlog items in the period, in a list.
+- **One focus session:** Use a [SessionRow](?path=/docs/molecules-sessionrow--docs) in the history of sessions.
+- **The backlog of a goal's habit today:** Use a [BacklogSummaryRow](?path=/docs/molecules-backlogsummaryrow--docs) on the goal's Plan tab.
+- **One count on its own:** Use a [KpiCard](?path=/docs/molecules-kpicard--docs).
+
+## Anatomy
+
+1. **Category dot:** an optional [CategoryDot](?path=/docs/atoms-categorydot--docs) in the habit's category colour, aligned with the first line of the name.
+2. **Name:** a [Text](?path=/docs/atoms-text--docs) in the `label` style that wraps onto more lines; it also names the bar.
+3. **Done bar:** a [ProgressBar](?path=/docs/atoms-progressbar--docs) 4 px high filled to the items done out of the items planned, followed by the line `doneText` builds from both counts, in the `body-sm` style with tabular figures. Both are left out when no item was planned.
+4. **Counts:** a description list in the `caption` style: each name in `fg-muted`, each count in `fg` with tabular figures, formatted with `Intl.NumberFormat` in `locale`, in the order sessions, planned, done, moved and backlog done.
+
+<ThemePreview of={PlanCountsRowStories.Playground} layout="light" />
+
+## Variants
+
+A habit whose sessions had plan items, or one with counts alone.
+
+### With a plan
+
+The habit's sessions had plan items, so the row shows the bar of the items done out of the items planned, and the counts.
+
+**When to use:** a calendar habit whose `items_planned` is above 0.
+
+**When not to use:** a habit with no plan items in the period; a bar of 0 out of 0 says nothing.
+
+<ThemePreview of={PlanCountsRowStories.WithCategory} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Done bar',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-size-progress-track-sm',
+      value: 'size sm',
+    },
+    {
+      part: 'Done line',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body-sm',
+      value: 'bodySm',
+    },
+    { part: 'Gap after the bar', token: '--mk-gap-stack', utility: 'gap-stack' },
+  ]}
+/>
+
+### Without a plan
+
+The habit had sessions with no plan, or only backlog items done outside them, so the row shows the counts alone.
+
+**When to use:** a calendar habit whose `items_planned` is 0, with sessions or backlog items done in the period.
+
+**When not to use:** a habit with no session and no backlog item done; leave it out of the section.
+
+<ThemePreview of={PlanCountsRowStories.BacklogOnly} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Counts', value: 'shown alone' }]} />
+
+## Sizes
+
+PlanCountsRow has one size; its height follows the name and the counts.
+
+### Default
+
+The full width of its container, with 12 px above and below and 12 px between its lines. The name wraps and the counts wrap onto more lines. The row has no controls, so it has no tap targets.
+
+**When to use:** every calendar habit of the Plans section of a report.
+
+**When not to use:** a habit with actions; the row is read only.
+
+<ThemePreview of={PlanCountsRowStories.WithCategory} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Padding, gap between lines', token: '--mk-space-3', utility: 'gap-3 py-3' }]}
+/>
+
+## States
+
+One state per share of the plan done. The bar's fill moves to a new value with the `base` duration; under reduced motion the duration is 0, so the fill jumps to its new width. The row has no hover, focus or disabled state, since nothing in it is a control.
+
+### In part done
+
+Fewer items done than planned: the bar fills in `action`.
+
+**When to use:** shown by itself while items are left.
+
+**When not to use:** to scold; the row only shows the counts.
+
+<ThemePreview of={PlanCountsRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Fill',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-color-action',
+      value: 'tone action',
+    },
+  ]}
+/>
+
+### All done
+
+Every planned item is done: the bar fills in `success` to the end of the track.
+
+**When to use:** shown by itself once every planned item is done.
+
+**When not to use:** a plan with items moved undone; it is in part done.
+
+<ThemePreview of={PlanCountsRowStories.AllDone} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Fill',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-color-success',
+      value: 'tone success',
+    },
+  ]}
+/>
+
+### No plan
+
+No item was planned (`planned` is 0): the bar and the done line are left out.
+
+**When to use:** shown by itself for a habit with sessions and no plan.
+
+**When not to use:** to show a bar of 0 out of 0.
+
+<ThemePreview of={PlanCountsRowStories.NoPlan} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Done bar', component: 'Atoms/ProgressBar', value: 'left out' }]}
+/>
+
+## Responsive
+
+The row fills its container at every size; the name and the counts wrap.
+
+### Phone
+
+Below 768 px a long name wraps and the counts wrap onto more lines; the done line keeps one line next to the bar.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={PlanCountsRowStories.WithCategory} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Counts', utility: 'flex flex-wrap gap-x-4 gap-y-1', value: 'wrap onto more lines' },
+    { part: 'Done line', utility: 'whitespace-nowrap', value: 'one line' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the counts fit one line in a report column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PlanCountsRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex flex-col', value: 'width of the report column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the bar stretches with the row.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PlanCountsRowStories.AllDone} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', component: 'Atoms/ProgressBar', value: 'takes the free width' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Name', component: 'Atoms/Text', token: '--mk-text-style-label', value: 'label' },
+    { part: 'Counts', token: '--mk-text-style-caption', utility: 'text-style-caption' },
+    { part: 'Count names', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Count values', token: '--mk-color-fg', utility: 'text-fg tabular-nums' },
+    {
+      part: 'Dot alignment',
+      component: 'Atoms/CategoryDot',
+      token: '--mk-text-style-label-line-height',
+    },
+    { part: 'Gap after the dot', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'Gap between counts', token: '--mk-space-4', utility: 'gap-x-4' },
+    { part: 'Divider', token: '--mk-color-border', utility: 'not-first:border-t' },
+    { part: 'Track', component: 'Atoms/ProgressBar', token: '--mk-color-track' },
+    { part: 'Fill motion', component: 'Atoms/ProgressBar', token: '--mk-motion-duration-base' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={PlanCountsRowStories} />
+
+`title`, `locale`, `counts`, `labels` and `doneText` are required. `counts` takes the API's `ReportPlan` (`sessions`, `items_planned`, `items_done`, `items_moved` and `backlog_done`) under shorter names. `doneText` builds the done line, shown and read as the bar's value, from both formatted counts.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The counts are a description list of names and values, and the bar is a `progressbar` named by the habit with the items planned as its maximum.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The done line says in words what the bar's fill and colour draw.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The bar is named by the habit and gives its value in words with `doneText`, such as "6 of 8 done".
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Passes over the row: nothing in it is focusable, and a screen reader reads it in order.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Name:** the calendar habit's title as the person wrote it (Deep work).
+- **Done line:** both counts and what they are (6 of 8 done).
+- **Count names:** one or two words each (Sessions, Planned, Done, Moved, Backlog done).
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the counts the report stored.
+        <PracticeExample>
+          <code>
+            {
+              '<PlanCountsRow counts={{ sessions, planned: items_planned, done: items_done, moved: items_moved, backlogDone: backlog_done }} />'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Count the items again on the device.
+        <PracticeExample>
+          <code>{'counts={{ done: items.filter((item) => item.done).length }}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Build the done line from the formatted counts.
+        <PracticeExample>
+          <code>{'doneText={(done, planned) => t("planDone", { done, planned })}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the counts into the line by hand.
+        <PracticeExample>
+          <code>{'doneText={() => `${items_done}/${items_planned}`}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep a habit with sessions but no plan, with its counts.
+        <PracticeExample>
+          <code>
+            {
+              '<PlanCountsRow counts={{ sessions: 2, planned: 0, done: 0, moved: 0, backlogDone: 1 }} />'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        List a habit with no session and no backlog item done.
+        <PracticeExample>
+          <code>
+            {
+              '<PlanCountsRow counts={{ sessions: 0, planned: 0, done: 0, moved: 0, backlogDone: 0 }} />'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the plans in a list, one row per habit.
+        <PracticeExample>
+          <code>{'<ul>{plans.map((plan) => <PlanCountsRow as="li" divider />)}</ul>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put a plan row inside a habit row.
+        <PracticeExample>
+          <code>{'<HabitResultRow><PlanCountsRow /></HabitResultRow>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

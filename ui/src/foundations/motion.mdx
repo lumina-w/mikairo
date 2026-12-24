@@ -1,0 +1,197 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Spinner } from '@/components/atoms';
+import { AnimationTable, PracticeExample, TokenTable, tokens } from '@/foundations/blocks';
+
+<Meta title="Foundations/Motion" />
+
+# Motion
+
+## Overview
+
+Motion communicates changes in state and hierarchy through shared duration and easing roles. Effects must remain understandable when animation is disabled.
+
+## When to use which
+
+- **Base:** use for ordinary state changes, entrances and exits.
+- **Linear:** use for a continuous uniform progression or rotation.
+- **Micro:** use for short tactile feedback and subtle UI transitions.
+- **Sheet:** use for movement of a large floating surface.
+- **Loading bar and sync:** the two loops. `loading-bar` is the thin bar that crosses the top of a SkeletonRegion and `sync` the rotation of the Spinner, for any operation in progress. Both stop under reduced motion, so the state also needs a static status, such as the region's or the Spinner's `label`; the loop ends when the operation ends and the component is removed. The skeleton blocks themselves never move.
+- **Standard:** use for state transitions that settle into their destination.
+- Delay, duration and easing must communicate state. Do not delay access to functionality merely to complete an effect.
+
+## Tokens
+
+### Durations
+
+The bars share a timeline from zero to the longest duration, so their lengths show the relative duration of each role. Each preview replays its transition in a continuous loop, unless the operating system requests reduced motion. The button in the Preview header pauses and resumes every preview of the table.
+
+<TokenTable
+  group="motion-duration"
+  values={tokens.motion.duration}
+  preview="duration"
+  scale
+  uses={{
+    micro: 'Tactile feedback',
+    base: 'Ordinary state changes',
+    sheet: 'Large surface transitions',
+    loadingBar: 'Loading bar sweep',
+    sync: 'Spinner rotation',
+  }}
+/>
+
+### Easings
+
+Each graph plots progress against elapsed time. A straight line maintains constant speed; the standard curve changes speed and settles into the destination. The looping previews share the sheet duration so the easing itself can be compared, and the button in the Preview header pauses them.
+
+<TokenTable
+  group="motion-easing"
+  values={tokens.motion.easing}
+  preview="easing"
+  uses={{ linear: 'Continuous rotation or progression', standard: 'State changes and entrances' }}
+/>
+
+### Animations
+
+Each animation of the theme combines a keyframe set with the duration and easing roles above. The Reduced motion column shows what replaces it when reduced motion is requested. Today `fade-in` (Tooltip, Popover, Banner, FieldMessage, PasswordRequirements and the ConfirmDialog overlay), `dialog-in` (ConfirmDialog), `toast-in` (Toast), `loading-in` and `loading-bar` (SkeletonRegion) and `sync` (Spinner) are in use; `check-pop`, `coin-rise`, `flame-grow`, `milestone-disc` and `sheet-in` wait for their components.
+
+<AnimationTable
+  uses={{
+    'check-pop': 'Check mark of a completed item',
+    'coin-rise': 'Coin earned',
+    'dialog-in': 'Dialog entrance',
+    'fade-in': 'Opacity entrance, and the reduced-motion replacement',
+    'flame-grow': 'Streak flame growing',
+    'milestone-disc': 'Milestone badge entrance',
+    'sheet-in': 'Sheet entrance',
+    'loading-bar': 'Loading bar of a SkeletonRegion',
+    'loading-in': 'SkeletonRegion entrance after the loading delay',
+    sync: 'Spinner rotation',
+    'toast-in': 'Toast entrance',
+  }}
+/>
+
+### Timing
+
+How long content stays before it leaves on its own. A timing is not motion: it keeps its value under reduced motion, and the content it governs pauses while the pointer or the focus is on it. Each preview plays its timing in a continuous loop, the bar on a timeline of the longest timing, unless the operating system requests reduced motion; the button in the Preview header pauses them.
+
+<TokenTable
+  group="timing"
+  values={tokens.timing}
+  preview="duration"
+  uses={{
+    loadingDelay: 'Wait before a SkeletonRegion appears, so a fast load shows no skeleton',
+    toastDwell: 'Time a toast stays before it dismisses itself',
+  }}
+/>
+
+## Modes and preferences
+
+Dark mode and forced colors retain the motion scale. The generated duration variables become `0ms` in reduced-motion mode; the timing variables keep their value. The theme additionally replaces every entrance animation with an opacity fade of `motion-reduced-fade` (150 ms), the one value reduced motion keeps because a fade is not movement, and stops the loading bar and sync loops (the Reduced motion column above). Transitions (hover, press, exits) read the zeroed durations, so they become instant. Consumers must respect reduced motion and use static feedback for nonessential movement. See [Installation](?path=/docs/guides-installation--docs) for theme configuration.
+
+## Accessibility
+
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). When nonessential automatically moving content lasts more than five seconds alongside other content, give the user a way to pause, stop or hide it. In the product the only loops are `loading-bar` (SkeletonRegion) and `sync` (Spinner), which run while their operation is active and stop under reduced motion; on this page each table of looping previews has one pause button. Neither component knows the operation, so the screen that shows one removes it when the work ends.
+- [2.3.1 Three Flashes or Below Threshold](https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold). Keep flashing effects within the criterion's limit. No animation flashes: each one moves, scales or fades once, or pulses slower than once a second. Not yet verified by a test: a check that every keyframe animation runs once or slower than once a second, added when Motion moves to the docs standard.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). AAA, required by the corporate design-system standard. Nonessential interaction animation must be disableable: every duration becomes `0ms` under reduced motion, and entrances keep only the `motion-reduced-fade` opacity fade.
+
+## In code
+
+```css
+.feedback {
+  transition: opacity var(--mk-motion-duration-micro) var(--mk-motion-easing-standard);
+}
+```
+
+```html
+<div class="transition-opacity duration-micro ease-standard">...</div>
+<div class="transition-[opacity,translate] duration-base ease-standard motion-reduce:translate-y-0">
+  ...
+</div>
+```
+
+The durations already become `0ms` under reduced motion, so a transition built on them needs no media query. Add a `motion-reduce:` override only to remove movement itself, such as a translate on exit. Use the CSS variables for custom transitions inside the library rather than hard-coded timing values, and use Spinner and SkeletonRegion instead of `animate-sync`, `animate-loading-in` and `animate-loading-bar` directly.
+
+Code that waits for a transition to end reads the duration at run time instead of hard-coding it, and falls back to the reduced fade when the duration is `0ms`, as Input, Toast and Banner do:
+
+```ts
+const style = getComputedStyle(element);
+const base = Number.parseFloat(style.getPropertyValue('--mk-motion-duration-base'));
+const wait =
+  base > 0 ? base : Number.parseFloat(style.getPropertyValue('--mk-motion-reduced-fade'));
+```
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Choose duration by the amount of change.
+        <PracticeExample>
+          <code>duration-micro</code> for feedback
+        </PracticeExample>
+      </td>
+      <td>
+        Apply the longest duration to every interaction.
+        <PracticeExample>
+          <code>var(--mk-motion-duration-sync)</code> for feedback
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the shared easing.
+        <PracticeExample>
+          <code>ease-standard</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Introduce a one-off timing curve.
+        <PracticeExample>
+          <code>cubic-bezier(0.8, 0, 0.9, 1)</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Stop a loading animation when loading completes.
+        <PracticeExample>
+          <span className="text-success-text">Saved</span>
+        </PracticeExample>
+      </td>
+      <td>
+        Keep the loop running indefinitely.
+        <PracticeExample>
+          <span className="inline-flex items-center gap-inline">
+            <Spinner size="sm" />
+            {'Still loading'}
+          </span>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Provide static feedback under reduced motion.
+        <PracticeExample>
+          <span className="inline-flex items-center gap-inline text-fg">
+            <Spinner size="sm" />
+            {'Syncing…'}
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Require motion to communicate the only state change.
+        <PracticeExample>
+          <Spinner size="sm" />
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -9,5 +9,163 @@
   "link": {
     "free": "Libre",
     "broken": "El bloque del calendario ya no existe."
+  },
+  "page": {
+    "back": "Volver a hábitos",
+    "breadcrumb": "Dónde está este hábito",
+    "loading": "Cargando el hábito",
+    "dismiss": "Cerrar el aviso",
+    "retry": "Reintentar",
+    "notFoundTitle": "No encontramos este hábito",
+    "notFound": "Puede que lo hayas eliminado. Vuelve a tus hábitos.",
+    "failedTitle": "No pudimos cargar el hábito",
+    "failed": "Revisa tu conexión e intenta de nuevo.",
+    "menu": "Acciones del hábito",
+    "offlineReason": "Necesitas conexión para cambiar el hábito.",
+    "cancel": "Cancelar",
+    "closeDialog": "Cerrar",
+    "deleting": "Eliminando el hábito",
+    "unarchived": "Hábito reactivado.",
+    "archiveDialog": {
+      "title": "¿Archivar {{habit}}?",
+      "body": "Sale de Hoy, no recibe registros ni sesiones y no se evalúa. Conservas su historia y sus rachas, y puedes reactivarlo cuando quieras.",
+      "confirm": "Archivar",
+      "saving": "Guardando"
+    },
+    "unarchiveDialog": {
+      "title": "¿Reactivar {{habit}}?",
+      "body": "Vuelve a Hoy desde hoy. Los días archivados no cuentan y sus rachas siguen donde quedaron.",
+      "confirm": "Reactivar"
+    },
+    "archivedTitle": "Este hábito está archivado",
+    "archivedBody": "No recibe registros ni se evalúa. Reactívalo desde el menú para volver a llevarlo.",
+    "goal": "Parte de la meta {{goal}}",
+    "goalBody": "Su horizonte sigue el periodo de la meta.",
+    "tabs": "Secciones del hábito",
+    "tabsInvalid": "Revisa esta sección",
+    "summary": "Resumen",
+    "range": "{{start}} al {{end}}",
+    "rules": "Regla",
+    "link": "Vínculo",
+    "calendarLink": "De calendario",
+    "started": "Empezó",
+    "yesNo_one": "Hecho",
+    "yesNo_other": "Hecho {{count}} veces",
+    "pending": {
+      "title": "La regla cambia el {{date}}",
+      "body": "Desde ese periodo: mínimo {{minimum}}, objetivo {{target}}, {{frequency}}."
+    },
+    "brokenTitle": "El vínculo con el calendario se rompió",
+    "horizon": {
+      "title": "Horizonte de implementación",
+      "compliance": "{{value}} % cumplido; se aprueba con {{threshold}} %",
+      "offer": "Archivar el hábito",
+      "result": {
+        "open": "En curso",
+        "approved": "Aprobado",
+        "failed": "No aprobado",
+        "dropped": "Cerrado"
+      }
+    },
+    "periods": {
+      "name": "Periodo de las estadísticas",
+      "navigator": "Periodo mostrado",
+      "week": "Semana",
+      "month": "Mes",
+      "quarter": "Trimestre",
+      "current": "Ir al actual",
+      "noFuture": "Aún no llega el siguiente periodo.",
+      "previous": {
+        "week": "Semana anterior",
+        "month": "Mes anterior",
+        "quarter": "Trimestre anterior"
+      },
+      "next": {
+        "week": "Semana siguiente",
+        "month": "Mes siguiente",
+        "quarter": "Trimestre siguiente"
+      }
+    },
+    "met": "{{met}} de {{due}} cumplidos",
+    "total": "Total del periodo",
+    "trend": "Tendencia del periodo",
+    "trendPeriod": "Fecha",
+    "trendValue": "Registrado",
+    "results": "Resultados",
+    "noResults": "Aún no hay periodos cerrados.",
+    "compliance": "{{value}} %",
+    "freeze": "Protegido con un congelador",
+    "state": {
+      "failed": "No cumplido",
+      "minimum": "Mínimo",
+      "partial": "Parcial",
+      "target": "Objetivo",
+      "approved": "Aprobado",
+      "approved_target": "Aprobado en objetivo"
+    },
+    "source": {
+      "manual": "Manual",
+      "serving": "Porción",
+      "stopwatch": "Cronómetro"
+    },
+    "actionFailed": "No pudimos guardar el cambio"
+  },
+  "plan": {
+    "tab": "Plan",
+    "offline": "Conéctate para editar el plan",
+    "archived": "El hábito está archivado",
+    "limit": "Llegaste al máximo de {{limit}} en este plan.",
+    "newItem": "Nuevo elemento",
+    "itemPlaceholder": "Nombre del elemento",
+    "newStage": "Nueva etapa",
+    "stagePlaceholder": "Nombre de la etapa",
+    "addHelper": "Enter lo añade, Esc lo borra",
+    "renameHelper": "Enter lo guarda, Esc lo cancela",
+    "titleRequired": "Escribe un nombre.",
+    "counter": "{{length}} de {{max}} caracteres",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "rename": "Renombrar",
+    "delete": "Borrar",
+    "deleteStage": "Borrar la etapa",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "moveToStage": "Mover a {{stage}}",
+    "unstage": "Sacar de la etapa",
+    "moveItem": "Mover {{item}}",
+    "moveStage": "Mover {{stage}}",
+    "moveInstructions": "Usa las flechas arriba y abajo para moverlo.",
+    "itemActions": "Acciones de {{item}}",
+    "stageActions": "Acciones de {{stage}}",
+    "renameItem": "Renombrar {{item}}",
+    "renameStage": "Renombrar {{stage}}",
+    "doneOn": "Hecho el {{day}}",
+    "pendingCount_one": "{{n}} pendiente",
+    "pendingCount_other": "{{n}} pendientes",
+    "doneCount_one": "{{n}} hecho",
+    "doneCount_other": "{{n}} hechos",
+    "looseItems": "Elementos sin etapa",
+    "stageItems": "Elementos de {{stage}}",
+    "stageEmpty": "Esta etapa no tiene elementos pendientes.",
+    "done": "Hechos",
+    "emptyTitle": "Tu plan está vacío",
+    "emptyBody": "Anota lo que trabajarás en los bloques de este hábito. Puedes agruparlo por etapas y ordenarlo.",
+    "emptyArchived": "Este hábito archivado no tiene plan.",
+    "itemDeleted": "Elemento borrado.",
+    "stageDeleted": "Etapa borrada. Sus elementos quedaron sin etapa.",
+    "deleteTitle": "¿Borrar {{item}}?",
+    "deleteBody": "Lo planeaste en una sesión pasada; esa sesión seguirá mostrándolo.",
+    "deleting": "Borrando el elemento",
+    "sessions": {
+      "title": "Sesiones anteriores",
+      "status": {
+        "completed": "Completada",
+        "in_progress": "En curso",
+        "interrupted": "Interrumpida"
+      },
+      "planPercent": "Plan al {{percent}} %",
+      "noPlan": "Sin plan"
+    }
   }
 }

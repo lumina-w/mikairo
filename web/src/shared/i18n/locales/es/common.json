@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "{{appName}}",
+    "name": "Mi Kairo",
     "tagline": "Constancia mínima, progreso real."
   },
   "nav": {
@@ -18,15 +18,8 @@
   "header": {
     "week": "Semana {{number}}",
     "weekRange": "{{start}} al {{end}}",
-    "changeLanguageTo": "Cambiar idioma a {{language}}",
-    "changeThemeTo": "Cambiar tema a {{theme}}",
     "coins_one": "{{count}} moneda",
     "coins_other": "{{count}} monedas"
-  },
-  "sidebar": {
-    "profile": "Perfil",
-    "collapse": "Contraer barra lateral",
-    "expand": "Expandir barra lateral"
   },
   "sync": {
     "synced": "Sincronizado",

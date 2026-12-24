@@ -1,0 +1,339 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as BarListStories from './bar-list.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={BarListStories} />
+
+# BarList
+
+## Overview
+
+**Status:** `beta`
+
+A bar list is a static chart of percentages with one bar per group of habits, on the Reports screen (`/reports`): the compliance of build and quit habits, of every branch of the tree in tree order, of each goal or each label. Each row shows the group's name, its percentage and a bar whose fill says how it went: `achievement` at 100 %, `success` from 70 % and `warning` below, with an alert icon when it is at risk. As every chart of the library, the drawing is hidden from assistive technology, which reads a visually hidden table of the same data instead. The chart is information only: it takes no focus and nothing in it is a control.
+
+BarList renders two other components of the library: a [CategoryDot](?path=/docs/atoms-categorydot--docs) before the name of a branch with a colour, and an [Icon](?path=/docs/atoms-icon--docs) for the alert of a row at risk.
+
+## When to use
+
+- **Comparing groups in a report:** the branches of the tree, the goals or the labels of a period, each with its compliance or its average percentage.
+- **One figure of one group:** Use a [KpiCard](?path=/docs/molecules-kpicard--docs), or the whole [GroupResultCard](?path=/docs/organisms-groupresultcard--docs) for the result of a group.
+- **Progress of one value towards a goal:** Use a [ProgressBar](?path=/docs/atoms-progressbar--docs), which has its own name and value.
+- **Focused against scheduled time:** Use [PlannedVsLogged](?path=/docs/organisms-plannedvslogged--docs).
+
+## Anatomy
+
+1. **Dot:** an optional decorative [CategoryDot](?path=/docs/atoms-categorydot--docs) in the item's `color`.
+2. **Name:** the item's `label` in 12 px medium `fg`, on one line with an ellipsis.
+3. **Alert:** a decorative [Icon](?path=/docs/atoms-icon--docs) `CircleAlert` in `warning-text`, only on a row whose fill is `warning`.
+4. **Value:** the percentage formatted with `Intl.NumberFormat` in `locale`, in 12 px `fg-muted` tabular figures.
+5. **Bar:** an 8 px `track` filled to the percentage, capped at the end, in `achievement`, `success` or `warning`.
+6. **Data table:** a visually hidden `table` captioned by `label`, with a row header per name, the percentage and, with a `statusHeader`, each item's `statusLabel`.
+
+<ThemePreview of={BarListStories.Playground} layout="light" />
+
+## Variants
+
+A flat list of groups, or the branches of the area tree with their nesting.
+
+### Flat
+
+Items without `level` or `color`: build and quit habits, goals or labels, one row each.
+
+**When to use:** groups that are not part of the tree.
+
+**When not to use:** the branches of the tree; use the tree variant so the nesting shows.
+
+<ThemePreview of={BarListStories.Labels} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex flex-col', value: 'no indent, no dot' }]}
+/>
+
+### Tree
+
+Items with `level` (`0` an area, `1` a category, `2` a subcategory), indented 16 px per level, and the area's `color` as a dot.
+
+**When to use:** the branches of a report, in tree order.
+
+**When not to use:** a flat list of groups; indentation there reads as a hierarchy that does not exist.
+
+<ThemePreview of={BarListStories.Branches} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Indent per level', token: '--mk-space-4', utility: 'ps-4' },
+    { part: 'Dot', component: 'Atoms/CategoryDot', value: "the area's color" },
+  ]}
+/>
+
+## Sizes
+
+BarList has one size: the full width of its container.
+
+### Default
+
+12 px between rows and 6 px between a row's text and its bar. The name takes the free width and ends in an ellipsis; the value never wraps.
+
+**When to use:** every list of groups in a report.
+
+**When not to use:** a single figure; use a [ProgressBar](?path=/docs/atoms-progressbar--docs).
+
+<ThemePreview of={BarListStories.LongNames} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between rows', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Text to bar', utility: 'gap-1.5', value: '6 px' },
+    {
+      part: 'Track height',
+      token: '--mk-size-progress-track',
+      utility: 'h-(--mk-size-progress-track)',
+    },
+  ]}
+/>
+
+## States
+
+The list is static: it has no hover, focus or pressed state and no motion. With no items it renders nothing, so the product shows an [EmptyState](?path=/docs/molecules-emptystate--docs) in its place. A value over 100 fills the bar and keeps its real figure in the text; a negative or missing value reads as 0.
+
+### Mixed
+
+Some groups reach 100 % (`achievement`), some 70 % (`success`), and one is below (`warning`, with the alert icon).
+
+**When to use:** shown by itself from the percentages.
+
+**When not to use:** to rank the groups; the list keeps the order it is given.
+
+<ThemePreview of={BarListStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill at 100 %', token: '--mk-color-achievement', utility: 'bg-achievement' },
+    { part: 'Fill below 70 %', token: '--mk-color-warning', utility: 'bg-warning' },
+    {
+      part: 'Alert',
+      component: 'Atoms/Icon',
+      token: '--mk-color-warning-text',
+      value: 'CircleAlert, xs',
+    },
+  ]}
+/>
+
+### All on track
+
+Every group is at 70 % or more: no row shows the alert icon.
+
+**When to use:** shown by itself from the percentages.
+
+**When not to use:** to hide the groups below 70 %; they stay with the alert.
+
+<ThemePreview of={BarListStories.AllOnTrack} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fill from 70 %', token: '--mk-color-success', utility: 'bg-success' }]}
+/>
+
+### Product tone
+
+The item's `tone` overrides the percentage, such as a group that failed by the 90 % rule at 92 %; its `statusLabel` says so in the data table.
+
+**When to use:** a result the product decides by its own rule.
+
+**When not to use:** to restyle a percentage that already says the result.
+
+<ThemePreview of={BarListStories.ProductTone} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fill, tone warning', token: '--mk-color-warning', value: 'tone over value' }]}
+/>
+
+### Long names
+
+A name wider than the row ends in an ellipsis; the data table keeps the full name.
+
+**When to use:** shown by itself when a name does not fit.
+
+**When not to use:** to shorten the names by hand; the table needs them whole.
+
+<ThemePreview of={BarListStories.LongNames} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Name', token: '--mk-color-fg', utility: 'truncate text-fg' }]}
+/>
+
+## Responsive
+
+The list fills its container at every width; only the name takes the space left.
+
+### Phone
+
+Below 768 px the list is the width of the report column; long names truncate.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BarListStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Name', utility: 'min-w-0 flex-1 truncate', value: 'takes the free width' }]}
+/>
+
+### Tablet
+
+From 768 px the bars grow with the column; the value stays at the end.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BarListStories.Areas} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Value', token: '--mk-color-fg-muted', utility: 'shrink-0 tabular-nums' }]}
+/>
+
+### Desktop
+
+From 1024 px the list keeps filling the width of its card in the report.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BarListStories.Branches} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', utility: 'w-full', value: 'the width of the row' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Track', token: '--mk-color-track', utility: 'bg-track' },
+    { part: 'Name and value', token: '--mk-font-size-xs', utility: 'text-xs' },
+    { part: 'Name weight', token: '--mk-font-weight-medium' },
+    { part: 'Value', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Gap in a row', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={BarListStories} />
+
+`items`, `label`, `locale`, `nameHeader` and `valueHeader` are required. Each item needs an `id`, a `label` and a `value` from 0 to 100, such as a group's `compliance_pct` or `average_pct`.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). All non-text content has a text alternative. The drawing is `aria-hidden` and a visually hidden table captioned by `label` holds the same names and percentages.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The table has column headers and a row header per group.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. Every bar has its percentage in text, and a row at risk adds the alert icon.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The name in `fg` and the percentage in `fg-muted` on `bg` and `surface`, in both themes, so each fill is read from the figure beside it.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Skips the list: the chart has no controls.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Names:** the group's own name (Health, Build habits, Morning), never a sentence.
+- **Label:** what the chart compares, short (Compliance by branch).
+- **Headers:** a noun per column (Branch, Compliance, Result).
+- **Status:** the group's result in words (Approved, Approved at target, Failed), for the data table.
+- **Language:** every string comes in through props, translated by the product; percentages are formatted with `locale`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the percentage as the API sends it.
+        <PracticeExample>
+          <code>{'value: group.compliance_pct'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass a fraction.
+        <PracticeExample>
+          <code>{'value: group.compliance_pct / 100'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the product's tone when the group's result says otherwise.
+        <PracticeExample>
+          <code>{"tone: group.result === 'failed' ? 'warning' : undefined"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a failed group green because its percentage is high.
+        <PracticeExample>
+          <code>{'value: 92 // failed by the 90 % rule'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the branches in tree order with their level.
+        <PracticeExample>
+          <code>{"{ label: 'Sport', level: 1 }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Sort the branches by percentage and keep the indent.
+        <PracticeExample>
+          <code>{'items.sort((a, b) => b.value - a.value)'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show an empty state when the filter leaves no groups.
+        <PracticeExample>
+          <code>{'groups.length ? <BarList /> : <EmptyState />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass a row at 0 % to fill the space.
+        <PracticeExample>
+          <code>{"{ label: 'No data', value: 0 }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

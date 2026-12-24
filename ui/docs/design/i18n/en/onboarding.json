@@ -4,7 +4,7 @@
     "skip": "Skip"
   },
   "step1": {
-    "title": "Make Mikairo yours",
+    "title": "Make Mi Kairo yours",
     "subtitle": "Three details so your days and weeks fit your life.",
     "language": "Language",
     "timezone": "Time zone",
@@ -24,15 +24,7 @@
     "habit": "Habit",
     "help": "Daily, one log per day. Frequency, reminders and calendar can be set later.",
     "preview": "Preview",
-    "submit": "Create and continue",
-    "importCsv": "I’d rather import a CSV"
-  },
-  "csv": {
-    "title": "Import from CSV",
-    "subtitle": "Use the template: one row per habit with category, type, unit, minimum and goal.",
-    "submit_one": "Import {{count}} habit",
-    "submit_other": "Import {{count}} habits",
-    "skippedRow": "Row {{row}} will be skipped. You can fix it and upload the file again."
+    "submit": "Create and continue"
   },
   "step3": {
     "title": "Connect your calendar",

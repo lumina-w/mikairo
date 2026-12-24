@@ -73,3 +73,19 @@ def linked_habit_ids(series_ids: list[Any]) -> dict[Any, list[Any]]:
     ):
         out.setdefault(series_id, []).append(habit_id)
     return out
+
+
+def active_holders(series_ids: list[Any]) -> dict[Any, Any]:
+    """The active calendar habit holding each series (flow 12, decision 3)."""
+    from core.enums import LinkType
+    from habits.models import Habit, HabitStatus
+
+    return dict(
+        Habit.objects.live()
+        .filter(
+            calendar_series_id__in=series_ids,
+            status=HabitStatus.ACTIVE,
+            link_type=LinkType.CALENDAR,
+        )
+        .values_list("calendar_series_id", "id")
+    )

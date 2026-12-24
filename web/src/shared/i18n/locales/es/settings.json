@@ -7,7 +7,6 @@
     "notifications": "Notificaciones",
     "focus": "Enfoque",
     "notificationsAndFocus": "Notificaciones y enfoque",
-    "import": "Importar CSV",
     "privacy": "Privacidad",
     "dataPrivacy": "Datos y privacidad",
     "app": "App"
@@ -81,33 +80,6 @@
     "summary": "{{cycles}} ciclos · descanso largo de {{long}} min",
     "summaryNoLong": "{{cycles}} ciclos · sin descanso largo",
     "delete": "Eliminar configuración"
-  },
-  "import": {
-    "title": "Importar CSV",
-    "subtitle": "Una fila por hábito. Las filas con error se omiten; puedes corregirlas y volver a subir.",
-    "step1": "Descarga la plantilla",
-    "template": "Plantilla",
-    "step2": "Sube tu archivo",
-    "step3": "Revisa y confirma",
-    "fileMeta": "{{rows}} filas · {{ok}} listas · {{errors}} con error",
-    "colRow": "#",
-    "colHabit": "Hábito",
-    "colType": "Tipo",
-    "colMin": "Mínimo",
-    "colStatus": "Estado",
-    "ready": "Lista",
-    "error": "Error",
-    "positive": "Positivo",
-    "negative": "Negativo",
-    "confirm_one": "Importar {{count}} hábito",
-    "confirm_other": "Importar {{count}} hábitos",
-    "errors": {
-      "titleMissing": "Falta el título.",
-      "minMissing": "Falta el mínimo.",
-      "unitUnknown": "Unidad \"{{unit}}\" no reconocida. Usa veces, minutos, horas, litros o gramos.",
-      "goalBelowMin": "El objetivo es menor que el mínimo.",
-      "typeUnknown": "Tipo no reconocido. Usa positivo o negativo."
-    }
   },
   "privacy": {
     "export": "Exportar mis datos",

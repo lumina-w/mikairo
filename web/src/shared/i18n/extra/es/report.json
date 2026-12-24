@@ -1,15 +1,165 @@
 {
-  "byHabit": {
-    "quantityTotal": "Mínimo {{min}}, total {{total}}.",
-    "cleanDays": "{{done}} de {{total}} días limpios.",
-    "protected": "Un periodo cubierto con protector.",
-    "goal": "Objetivo cumplido"
+  "title": "Reportes",
+  "description": "Cómo te fue en la semana, el mes o el trimestre.",
+  "tabs": {
+    "label": "Horizonte del reporte",
+    "invalid": "Con errores",
+    "week": "Semanal",
+    "month": "Mensual",
+    "quarter": "Trimestral"
+  },
+  "period": {
+    "week": "Semana {{number}} · {{start}} al {{end}}",
+    "quarter": "T{{quarter}} {{year}}"
+  },
+  "nav": {
+    "label": "Periodo del reporte",
+    "previous": "Periodo anterior",
+    "next": "Periodo siguiente",
+    "current": "Ir al periodo en curso",
+    "noOlder": "No hay reportes anteriores",
+    "noNewer": "Ya estás en el periodo en curso",
+    "unreadOlder": "Hay reportes anteriores sin leer",
+    "unreadNewer": "Hay reportes más recientes sin leer",
+    "inProgress": "En curso: se actualiza cada día hasta el cierre.",
+    "generated": "Generado el {{date}}."
+  },
+  "filters": {
+    "title": "Filtros",
+    "open": "Filtros",
+    "open_one": "Filtros ({{count}})",
+    "open_other": "Filtros ({{count}})",
+    "apply": "Aplicar",
+    "clear": "Quitar filtros",
+    "close": "Cerrar",
+    "description": "Los hábitos elegidos forman un solo grupo, evaluado con la regla del 90 %.",
+    "all": "Todos",
+    "polarity": "Tipo",
+    "build": "A implementar",
+    "quit": "A dejar",
+    "result": "Resultado",
+    "approved": "Aprobado",
+    "failed": "No aprobado",
+    "area": "Área",
+    "category": "Categoría",
+    "subcategory": "Subcategoría",
+    "goal": "Meta",
+    "label": "Etiqueta"
   },
   "summary": {
-    "ratio": "Cumplimiento semanal"
+    "title": "Resumen",
+    "titleFiltered": "Resumen del filtro",
+    "description": "Aprobado si las ocurrencias cumplidas llegan al 90 % de las programadas.",
+    "compliance": "Cumplimiento",
+    "complianceDetail": "{{met}} de {{due}} ocurrencias; se necesitaban {{required}}",
+    "average": "Promedio de hábitos",
+    "averageDetail": "Informativo, no decide el resultado",
+    "habits": "Hábitos aprobados",
+    "habitsDetail_one": "de {{count}} evaluado",
+    "habitsDetail_other": "de {{count}} evaluados",
+    "coins": "Monedas ganadas",
+    "freezes": "Protectores usados",
+    "bestStreak": "Mejor racha",
+    "nothingDueTitle": "Nada programado",
+    "nothingDue": "Este periodo no tuvo ocurrencias programadas para evaluar."
   },
-  "notFound": "Este reporte todavía no existe.",
-  "stats": {
-    "bestStreakValue": "{{count}} d"
+  "result": {
+    "approved": "Aprobado",
+    "approved_target": "Aprobado en objetivo",
+    "failed": "No aprobado",
+    "not_evaluated": "Sin evaluar"
+  },
+  "habits": {
+    "title": "Hábitos",
+    "due": "Programadas",
+    "met": "Con mínimo",
+    "atTarget": "En objetivo",
+    "total": "Total",
+    "average": "Promedio",
+    "bestStreak": "Mejor racha",
+    "compliance": "{{percent}} de cumplimiento",
+    "freeze": "Cubierto con protector",
+    "notEvaluated": "Su frecuencia es más larga que este reporte."
+  },
+  "branches": {
+    "title": "Ramas del árbol",
+    "total": "{{met}} de {{due}}"
+  },
+  "heatmap": {
+    "title": "Días",
+    "label": "Cumplimiento por día",
+    "less": "Menos",
+    "more": "Más",
+    "date": "Fecha",
+    "value": "Cumplidas",
+    "day": "{{met}} de {{due}} cumplidas",
+    "none": "Nada programado"
+  },
+  "time": {
+    "title": "Tiempo",
+    "label": "Minutos de enfoque frente a los programados",
+    "focused": "Enfoque",
+    "scheduled": "Programado",
+    "name": "Hábito",
+    "value": "{{focused}} de {{scheduled}}"
+  },
+  "goals": {
+    "title": "Metas",
+    "progress": "Avance",
+    "expected": "Esperado",
+    "progressText": "{{progress}} de avance, {{expected}} esperado",
+    "status": {
+      "active": "Activa",
+      "approved": "Aprobada",
+      "failed": "No aprobada",
+      "archived": "Archivada",
+      "rescheduled": "Reprogramada"
+    },
+    "horizon": {
+      "weekly": "Semanal",
+      "monthly": "Mensual",
+      "quarterly": "Trimestral"
+    }
+  },
+  "plans": {
+    "title": "Planes de sesión",
+    "sessions": "Sesiones",
+    "planned": "Planeados",
+    "done": "Hechos",
+    "moved": "Movidos",
+    "backlogDone": "Del backlog",
+    "doneText": "{{done}} de {{planned}} hechos"
+  },
+  "extra": {
+    "title": "Unidad extra",
+    "total": "Total {{total}} en {{logs}} registros.",
+    "perLog": "{{value}} por registro",
+    "perDay": "{{value}} por día",
+    "pace": "Ritmo de {{value}} min/km",
+    "trend": "Tendencia de {{habit}}",
+    "period": "Periodo",
+    "value": "Valor"
+  },
+  "breakdown": {
+    "title": "Desglose",
+    "weeks": "Semanas del periodo",
+    "months": "Meses del trimestre",
+    "week": "Semana {{number}}",
+    "range": "{{start}} al {{end}}"
+  },
+  "state": {
+    "dismiss": "Cerrar",
+    "retry": "Reintentar",
+    "offlineTitle": "Sin conexión",
+    "offlineCached": "Ves el reporte guardado; se actualiza al volver la conexión.",
+    "offlineMissingTitle": "Este reporte no está guardado",
+    "offlineMissing": "Ábrelo una vez con conexión para leerlo sin ella.",
+    "notFoundTitle": "Aún no hay reporte",
+    "notFound": "Este periodo no tiene reporte: se crea al cerrar si había hábitos programados.",
+    "failedTitle": "No se pudo cargar el reporte",
+    "failed": "Revisa tu conexión e inténtalo de nuevo.",
+    "noHabitsTitle": "Ningún hábito con estos filtros",
+    "noHabits": "Quita o cambia algún filtro para ver resultados.",
+    "goToday": "Ir a Hoy"
   }
 }

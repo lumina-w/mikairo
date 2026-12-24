@@ -1,7 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
+import { isApiError } from '@/shared/api/problem';
 import type { components } from '@/shared/api/schema.gen';
+import { queryPersister } from '@/shared/offline/query-persister';
 
 export type User = components['schemas']['User'];
 export type UserUpdate = components['schemas']['UserUpdate'];
@@ -21,6 +23,26 @@ export function meQueryOptions() {
     staleTime: 5 * 60 * 1000,
     retryOnMount: false,
   };
+}
+
+/** The server answered `/me` with 401: any cached account is stale, whatever it says. */
+export function isSignedOut(error: unknown): boolean {
+  return isApiError(error) && error.status === 401;
+}
+
+/**
+ * Forgets a session the server no longer has: every cached query, the persisted copy and the
+ * cached account, which is checked again (and fails, so the guards show the sign in).
+ */
+export async function forgetSession(client: QueryClient): Promise<void> {
+  const account = queryKeys.me.detail();
+  client.removeQueries({
+    predicate: (query) => query.queryKey[0] !== account[0] || query.queryKey[1] !== account[1],
+  });
+  await Promise.allSettled([
+    client.resetQueries({ queryKey: account }),
+    queryPersister.removeClient(),
+  ]);
 }
 
 /** The signed-in account. Cached (and persisted) so the app opens offline. */

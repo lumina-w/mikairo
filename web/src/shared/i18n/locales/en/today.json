@@ -60,8 +60,7 @@
   "empty": {
     "title": "No habits yet",
     "body": "Start with a small one. What counts is hitting the minimum every day.",
-    "cta": "Create habit",
-    "import": "Import from CSV"
+    "cta": "Create habit"
   },
   "miniTimer": {
     "focus": "Focus · cycle {{cycle}} of {{total}}",

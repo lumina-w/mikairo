@@ -1,0 +1,325 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as PlannedVsLoggedStories from './planned-vs-logged.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={PlannedVsLoggedStories} />
+
+# PlannedVsLogged
+
+## Overview
+
+**Status:** `beta`
+
+PlannedVsLogged is a static chart of time in the Time section of a report (`/reports`): for each calendar habit, or each group of habits, the minutes its series scheduled in the period against the minutes focused (R17, R29), past manual minutes included. The scheduled time is a dashed outline bar and the focused time a filled bar under it, both on the row's own scale, so a habit that focused more than it scheduled shows the longer filled bar. A line beside the name says both times in words, and a legend under the rows names the two bars. As every chart of the library, the drawing is hidden from assistive technology, which reads a visually hidden table of the same data instead. It takes no focus.
+
+PlannedVsLogged renders one other component of the library: a [CategoryDot](?path=/docs/atoms-categorydot--docs) before the name of a row with a colour.
+
+## When to use
+
+- **Time in a report:** focused against scheduled minutes per calendar habit, per branch or for the filtered group.
+- **One session's time:** Use the [SessionSummaryCard](?path=/docs/organisms-sessionsummarycard--docs).
+- **Percentages of several groups:** Use a [BarList](?path=/docs/organisms-barlist--docs).
+- **One total on its own:** Use a [KpiCard](?path=/docs/molecules-kpicard--docs) with the focused minutes.
+
+## Anatomy
+
+1. **Dot:** an optional decorative [CategoryDot](?path=/docs/atoms-categorydot--docs) in the item's `color`.
+2. **Name:** the item's `label` in 12 px medium `fg`, on one line with an ellipsis.
+3. **Times:** `valueText(focused, scheduled)` from the formatted times, in 12 px `fg-muted` tabular figures.
+4. **Scheduled bar:** an 8 px outline with a 1.5 px dashed `fg-subtle` border, as wide as the scheduled share of the row's scale; left out when nothing was scheduled.
+5. **Focused bar:** an 8 px `action` fill under it, as wide as the focused share of the row's scale.
+6. **Legend:** a dashed swatch with `scheduledLabel` and a filled swatch with `focusedLabel`, in 12 px `fg-muted`.
+7. **Data table:** a visually hidden `table` captioned by `label`, with a row header per name and the scheduled and focused times.
+
+<ThemePreview of={PlannedVsLoggedStories.Playground} layout="light" />
+
+## Variants
+
+What each row is: a habit, or a group such as an area.
+
+### Per habit
+
+Items for the calendar habits of the period, without a colour.
+
+**When to use:** the Time section of a report, one row per calendar habit.
+
+**When not to use:** habits with no calendar series; they have no scheduled time.
+
+<ThemePreview of={PlannedVsLoggedStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Name', token: '--mk-color-fg', utility: 'text-fg truncate' }]}
+/>
+
+### Per group
+
+Items for areas or other groups, each with the area's `color` as a dot.
+
+**When to use:** comparing the time of the branches, or the filtered group as one row.
+
+**When not to use:** a mix of habits and groups in one chart; their scales are not comparable.
+
+<ThemePreview of={PlannedVsLoggedStories.Groups} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Dot',
+      component: 'Atoms/CategoryDot',
+      token: '--mk-size-indicator-dot',
+      value: 'decorative',
+    },
+  ]}
+/>
+
+## Sizes
+
+PlannedVsLogged has one size.
+
+### Default
+
+The full width of its container, with 16 px between rows and between the rows and the legend, and 6 px between a row's text and its bars. The name takes the free width and ends in an ellipsis; the times never wrap. The legend wraps onto a new line when it does not fit.
+
+**When to use:** every chart, from one total row to a row per habit.
+
+**When not to use:** a single figure; write it as text.
+
+<ThemePreview of={PlannedVsLoggedStories.OneTotal} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar height', token: '--mk-size-progress-track' },
+    { part: 'Gap between rows', token: '--mk-space-4', utility: 'gap-4' },
+    { part: 'Text to bars', utility: 'gap-1.5', value: '6 px' },
+    { part: 'Gap beside the name', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+## States
+
+The chart is static: it has no hover, focus or pressed state and no motion. With no items it renders nothing, so the product shows an [EmptyState](?path=/docs/molecules-emptystate--docs) in its place. A negative or missing time reads as 0.
+
+### Under schedule
+
+The focused time is below the scheduled time: the dashed bar is the full width.
+
+**When to use:** shown by itself when less time was focused than scheduled.
+
+**When not to use:** never set by the product; the times decide it.
+
+<ThemePreview of={PlannedVsLoggedStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Scheduled bar', token: '--mk-color-fg-subtle', value: 'full width, dashed' }]}
+/>
+
+### Over schedule
+
+The focused time is above the scheduled time: the filled bar is the full width and the dashed bar is shorter.
+
+**When to use:** shown by itself when more time was focused than scheduled.
+
+**When not to use:** to cheer the person on; the bars only show the numbers.
+
+<ThemePreview of={PlannedVsLoggedStories.OverSchedule} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focused bar', token: '--mk-color-action', value: 'full width, filled' }]}
+/>
+
+### Nothing focused or scheduled
+
+No focused time leaves only the dashed bar; no scheduled time leaves the dashed bar out.
+
+**When to use:** a habit with a series and no session, or a session with no series.
+
+**When not to use:** a period with no items; render the EmptyState.
+
+<ThemePreview of={PlannedVsLoggedStories.NothingFocused} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Scheduled bar', value: 'left out at 0' }]} />
+
+### Own format
+
+`formatMinutes` replaces the default minutes and hours, such as "3 h 20 min".
+
+**When to use:** the product formats durations its own way.
+
+**When not to use:** the default `Intl` units suit the locale.
+
+<ThemePreview of={PlannedVsLoggedStories.OwnFormat} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Times', token: '--mk-color-fg-muted', utility: 'text-fg-muted tabular-nums' }]}
+/>
+
+## Responsive
+
+The chart fills its container at every size; the bars stretch with it.
+
+### Phone
+
+Below 768 px the chart takes the width of the report column; the names truncate and the legend wraps.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PlannedVsLoggedStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Legend', utility: 'flex flex-wrap', value: 'wraps' }]}
+/>
+
+### Tablet
+
+From 768 px the names have room and the bars grow with the column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PlannedVsLoggedStories.Groups} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Bars', value: 'share of the column' }]} />
+
+### Desktop
+
+From 1024 px nothing changes; the chart stretches with its column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PlannedVsLoggedStories.OverSchedule} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Chart', value: 'width of the column' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Scheduled border',
+      token: '--mk-color-fg-subtle',
+      utility: 'border-dashed border-fg-subtle',
+    },
+    { part: 'Scheduled border width', token: '--mk-border-width-emphasis' },
+    { part: 'Focused fill', token: '--mk-color-action', utility: 'bg-action' },
+    { part: 'Times and legend', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Text', token: '--mk-font-size-xs', utility: 'text-xs' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={PlannedVsLoggedStories} />
+
+`items`, `label`, `locale`, `nameHeader`, `focusedLabel`, `scheduledLabel` and `valueText` are required. Each item needs an `id`, a `label`, `focusedMinutes` and `scheduledMinutes`, as the report's `focused_minutes` and `scheduled_minutes`. Without `formatMinutes`, a time under an hour reads in whole minutes and from an hour in hours with at most one decimal, with `Intl.NumberFormat` in `locale` (`17 h` in `es-CO`).
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). All non-text content has a text alternative. The drawing and its legend are `aria-hidden`, and a visually hidden table captioned by `label` holds the same names and times.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The table has a column header for the scheduled and the focused time and a row header per habit.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The two bars differ by shape (a dashed outline and a fill), and both times are in words beside the name.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Skips the chart: it has no controls.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Times:** focused first, then scheduled (17 h of 20 h).
+- **Legend:** one word per bar (Scheduled, Focused).
+- **Label:** what the chart compares (Focused against scheduled time).
+- **Language:** every string comes in through props, translated by the product; times are formatted with `locale` or `formatMinutes`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the minutes as the report sends them.
+        <PracticeExample>
+          <code>{'focusedMinutes: time.focused_minutes'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass hours, or a share of the scheduled time.
+        <PracticeExample>
+          <code>{'focusedMinutes: time.focused_minutes / 60'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Count past manual minutes as focused.
+        <PracticeExample>
+          <code>{"focusedLabel={t('focused')}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Split the focused time into sessions and manual logs.
+        <PracticeExample>
+          <code>{"focusedLabel={t('sessionAndManual')}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the focused time first in the line.
+        <PracticeExample>
+          <code>{'valueText={(f, s) => t("ofTime", { f, s })}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a percentage in place of the times.
+        <PracticeExample>
+          <code>{'valueText={() => "85 %"}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        List only calendar habits, which have a schedule.
+        <PracticeExample>
+          <code>{'items={time.habits.filter(isCalendar)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Add habits with no calendar series as rows of zero scheduled time.
+        <PracticeExample>
+          <code>{'scheduledMinutes: 0 // not a calendar habit'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

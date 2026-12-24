@@ -8,6 +8,13 @@ export type Local<T> = T & { change_seq?: number };
 
 export type SyncEntity = S['SyncEntity'];
 
+/** A goal or sub-goal as `/sync/pull` sends it: flat, its metrics pulled apart. */
+export type GoalRow = Omit<S['Goal'], 'metrics' | 'habits' | 'subgoals'> & {
+  category: string | null;
+  subgoal_of: string | null;
+  sort_order: number;
+};
+
 export interface OutboxEntry {
   seq?: number;
   entity: SyncEntity;
@@ -46,12 +53,21 @@ export interface KeyValue {
  * account switch.
  */
 export class KairoDb extends Dexie {
-  categories!: EntityTable<Local<S['Category']>, 'id'>;
+  subcategories!: EntityTable<Local<S['Subcategory']>, 'id'>;
+  labels!: EntityTable<Local<S['Label']>, 'id'>;
+  habit_horizons!: EntityTable<Local<S['HabitHorizon']>, 'id'>;
   habits!: EntityTable<Local<S['Habit']>, 'id'>;
+  goals!: EntityTable<Local<GoalRow>, 'id'>;
+  goal_metrics!: EntityTable<Local<S['GoalMetric']>, 'id'>;
+  metric_readings!: EntityTable<Local<S['MetricReading']>, 'id'>;
   reminders!: EntityTable<Local<S['Reminder']>, 'id'>;
   habit_logs!: EntityTable<Local<S['HabitLog']>, 'id'>;
   focus_sessions!: EntityTable<Local<S['FocusSession']>, 'id'>;
+  stopwatch_runs!: EntityTable<Local<S['StopwatchRun']>, 'id'>;
   focus_presets!: EntityTable<Local<S['FocusPreset']>, 'id'>;
+  backlog_stages!: EntityTable<Local<S['BacklogStage']>, 'id'>;
+  backlog_items!: EntityTable<Local<S['BacklogItem']>, 'id'>;
+  session_plan_items!: EntityTable<Local<S['SessionPlanItem']>, 'id'>;
   period_results!: EntityTable<Local<S['PeriodResult']>, 'id'>;
   milestones!: EntityTable<Local<S['Milestone']>, 'id'>;
   notifications!: EntityTable<Local<S['Notification']>, 'id'>;
@@ -79,6 +95,33 @@ export class KairoDb extends Dexie {
       query_cache: 'key',
       ui_state: 'key',
     });
+    // Habit rules redesign (ADR 0020): categories became the fixed tree and
+    // every old habit was deleted on the server, so the device starts over
+    // with a full pull. Only the UI preferences survive.
+    this.version(2)
+      .stores({
+        categories: null,
+        subcategories: 'id, category',
+        labels: 'id',
+        habit_horizons: 'id',
+        habits: 'id, status, subcategory, sort_order',
+      })
+      .upgrade(async (tx) => {
+        await Promise.all(
+          tx.db.tables.filter((table) => table.name !== 'ui_state').map((table) => table.clear()),
+        );
+      });
+    // Stopwatch (flow 09): a new pulled table; no run existed before it.
+    this.version(3).stores({ stopwatch_runs: 'id, habit, status' });
+    // Goals (flow 13): two new pulled tables; no goal existed before them.
+    this.version(4).stores({
+      goals: 'id, horizon, period_start, subgoal_of',
+      goal_metrics: 'id, goal',
+    });
+    // Goal readings (flow 14): a new pulled table; the next pull fills it.
+    this.version(5).stores({ metric_readings: 'id, metric, local_date' });
+    this.version(6).stores({ backlog_stages: 'id, habit', backlog_items: 'id, habit, stage' });
+    this.version(7).stores({ session_plan_items: 'id, session, item' });
   }
 }
 

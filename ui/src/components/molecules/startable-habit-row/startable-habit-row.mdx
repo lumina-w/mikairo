@@ -1,0 +1,408 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as StartableHabitRowStories from './startable-habit-row.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={StartableHabitRowStories} />
+
+# StartableHabitRow
+
+## Overview
+
+**Status:** `beta`
+
+A startable habit row is one calendar habit on the Sessions page (flow 16): its name, its block and Start. A focus session starts only from 5 minutes before a block of the habit's calendar series until the block ends, so the row says where the habit stands: its block is startable, its next block comes later (`focus_no_block`), or a precondition fails (`focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`). Start runs only in the first case; otherwise it stays focusable and says why.
+
+StartableHabitRow renders three other components of the library: a decorative [CategoryDot](?path=/docs/atoms-categorydot--docs), a [Text](?path=/docs/atoms-text--docs) name and block line, and a small primary [Button](?path=/docs/atoms-button--docs) that starts the session.
+
+## When to use
+
+- **The Sessions page:** one row per calendar habit, the startable ones first.
+- **A habit that uses a stopwatch, not a calendar:** Use the [StopwatchPanel](?path=/docs/organisms-stopwatchpanel--docs) from its card in Today.
+- **A session that already ran:** Use the [SessionRow](?path=/docs/molecules-sessionrow--docs) of today's history.
+- **A plain link to a habit:** Use a [ListRow](?path=/docs/molecules-listrow--docs).
+
+## Anatomy
+
+1. **Category:** an optional decorative [CategoryDot](?path=/docs/atoms-categorydot--docs) in the habit's colour.
+2. **Habit:** a [Text](?path=/docs/atoms-text--docs) in the `label` style; a long name wraps.
+3. **Block line:** a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-muted`: `blockLabel` with the block's range, or `nextBlockLabel` with the next block's start, both formatted with `Intl.DateTimeFormat` in `locale` and `timeZone`.
+4. **Fix:** in the `blocked` state, an optional element under the habit, such as a ghost Button that connects the calendar.
+5. **Start:** a small primary [Button](?path=/docs/atoms-button--docs) with a play icon, named by `startLabel` and the habit.
+
+<ThemePreview of={StartableHabitRowStories.Playground} layout="light" />
+
+## Variants
+
+One variant per `state`: startable now, waiting for its next block, or blocked by a precondition.
+
+### Startable
+
+`state="startable"`: a block is in progress or starts within 5 minutes; the row shows its range and Start runs.
+
+**When to use:** the habits whose block is under way or about to start (`GET /focus/current-block` answers a block).
+
+**When not to use:** a habit without a startable block; use `upcoming`.
+
+<ThemePreview of={StartableHabitRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Start',
+      component: 'Atoms/Button',
+      token: '--mk-color-action',
+      value: 'primary, Play',
+    },
+  ]}
+/>
+
+### Upcoming
+
+`state="upcoming"`: no startable block. The row shows when the next block starts, if there is one, and Start is blocked with `startDisabledReason`.
+
+**When to use:** a calendar habit with no block now (`focus_no_block`).
+
+**When not to use:** a habit that cannot start for another reason; use `blocked`.
+
+<ThemePreview of={StartableHabitRowStories.Upcoming} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Block line', component: 'Atoms/Text', value: 'nextBlockLabel' },
+    { part: 'Start', component: 'Atoms/Button', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+### Blocked
+
+`state="blocked"`: a precondition of the session fails. Start is blocked with the reason, and `fix` shows the way to fix it.
+
+**When to use:** `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken` or `focus_unit_not_time`.
+
+**When not to use:** a habit that only waits for its next block; use `upcoming`.
+
+<ThemePreview of={StartableHabitRowStories.Blocked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fix', component: 'Atoms/Button', value: 'ghost, from the product' }]}
+/>
+
+## Sizes
+
+StartableHabitRow has one size; it grows with a long name or a fix.
+
+### Default
+
+The full width of its container and at least 44 px high, with 10 px above and below and 12 px between the dot, the text and Start. Start is 36 px high with a 44 px hit area. A long name or a fix adds lines, and the row grows with them.
+
+**When to use:** every habit of the Sessions page.
+
+**When not to use:** a habit card of Today; use the HabitCard.
+
+<ThemePreview of={StartableHabitRowStories.Blocked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Height', token: '--mk-size-tap', utility: 'min-h-tap' },
+    { part: 'Padding', token: '--mk-space-2-5', utility: 'py-2.5' },
+    { part: 'Gap', token: '--mk-gap-stack', utility: 'gap-stack' },
+    { part: 'Start', component: 'Atoms/Button', token: '--mk-size-control-sm', value: 'size sm' },
+  ]}
+/>
+
+## States
+
+The row itself is not interactive: only Start, and the fix the product passes, take hover, focus and presses.
+
+### Rest
+
+A startable block, and nothing has focus or a pointer.
+
+**When to use:** every row at rest.
+
+**When not to use:** never set by the product; it is the default.
+
+<ThemePreview of={StartableHabitRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Start', component: 'Atoms/Button', token: '--mk-color-on-action' }]}
+/>
+
+### Start hover
+
+A pointer is over Start: it turns `action-hover`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={StartableHabitRowStories.StartHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Start, hover',
+      component: 'Atoms/Button',
+      token: '--mk-color-action-hover',
+    },
+  ]}
+/>
+
+### Start focus
+
+Start has keyboard focus: the shared focus outline appears around it.
+
+**When to use:** shown by the browser when Start is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={StartableHabitRowStories.StartFocus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Start disabled
+
+`aria-disabled`: another session runs, the block is not startable or a precondition fails. Start dims, ignores clicks, Enter and Space, stays focusable and shows `startDisabledReason` in a tooltip on hover and on focus.
+
+**When to use:** `startDisabled` while a session runs, and every `upcoming` or `blocked` row.
+
+**When not to use:** to hide Start; it stays in place and says why.
+
+<ThemePreview of={StartableHabitRowStories.SessionRunning} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Start', component: 'Atoms/Button', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'startDisabledReason' },
+  ]}
+/>
+
+### In a list
+
+`as="li"` with `divider` inside a `ul`: a `border` line separates each row from the one above.
+
+**When to use:** the list of habits of the Sessions page.
+
+**When not to use:** a single row on its own; leave `divider` out.
+
+<ThemePreview of={StartableHabitRowStories.SessionsList} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Divider', token: '--mk-color-border', utility: 'not-first:border-t' }]}
+/>
+
+## Responsive
+
+The row fills its container at every size; the name wraps and Start keeps its width.
+
+### Phone
+
+Below 768 px a long name wraps and the row grows; Start stays at the end, centred on the row.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={StartableHabitRowStories.UpcomingTomorrow} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Habit', utility: 'break-words', value: 'wraps' }]}
+/>
+
+### Tablet
+
+From 768 px the name and the block line fit one line each.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={StartableHabitRowStories.NoNextBlock} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text', utility: 'flex-1', value: 'width left by Start' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the row keeps the width of its column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={StartableHabitRowStories.BlockedWithoutFix} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex items-center', value: 'width of the column' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Habit',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    { part: 'Habit', token: '--mk-color-fg', utility: 'text-fg' },
+    {
+      part: 'Block line',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    { part: 'Block line', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Category', component: 'Atoms/CategoryDot', token: '--mk-size-indicator-dot' },
+  ]}
+/>
+
+## Props
+
+<PropsTable
+  of={StartableHabitRowStories}
+  requiredWhen={{
+    blockStart: 'When state is startable',
+    blockEnd: 'When state is startable',
+    blockLabel: 'When state is startable',
+    nextBlockLabel: 'When nextBlockStart is set',
+    startDisabledReason: 'When startDisabled is true, or state is upcoming or blocked',
+  }}
+/>
+
+`state` says where the habit stands. A startable row takes the block's `blockStart`, `blockEnd` and `blockLabel`; an upcoming row may take `nextBlockStart` with `nextBlockLabel`; a blocked row may take a `fix`. `startDisabledReason` explains a blocked Start. `locale`, `timeZone` and `timeFormat` format the times.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. Start is named by its label and the habit, so each Start in a list is told apart.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The category dot is decorative; the name says the habit.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Start is a native button and stays in the tab order when blocked.
+- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings and labels describe topic or purpose. Start's name carries the habit, such as "Start Write the thesis".
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked Start is `aria-disabled` and described by its reason.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves to Start and to the fix, a blocked Start included.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Starts the session, unless Start is blocked.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the tooltip of a blocked Start.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Habit:** its name as the person wrote it.
+- **Block line:** a short phrase around the time, such as "Block 8:00 to 12:00" or "Next block 14:30".
+- **Start:** one verb, such as "Start".
+- **Blocked reason:** what stops the session, such as "Your calendar is not connected" or "Starts 5 minutes before the block".
+- **Fix:** the action that removes the cause, such as "Connect Google Calendar" or "Link the habit to a series".
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say why Start is blocked.
+        <PracticeExample>
+          <code>{'state="upcoming" startDisabledReason="Starts 5 minutes before the block"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the habits that cannot start now.
+        <PracticeExample>
+          <code>{'habits.filter((habit) => habit.block)'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the block as date-times and let the row format it.
+        <PracticeExample>
+          <code>{'blockStart={block.start} blockEnd={block.end}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Format the range in the product.
+        <PracticeExample>
+          <code>{'blockLabel={() => "8:00-12:00"}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the way to fix a failed precondition.
+        <PracticeExample>
+          <code>{'fix={<Button variant="ghost">Connect Google Calendar</Button>}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show the raw error code.
+        <PracticeExample>
+          <code>{'focus_calendar_not_connected'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the person's time zone.
+        <PracticeExample>
+          <code>{'timeZone={profile.timezone}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Shift the times by hand.
+        <PracticeExample>
+          <code>{'blockStart={addHours(block.start, -5)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

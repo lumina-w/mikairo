@@ -1,0 +1,322 @@
+import { UpdateNotice } from '@/components/molecules/update-notice';
+import * as UpdateNoticeStories from './update-notice.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={UpdateNoticeStories} />
+
+# UpdateNotice
+
+## Overview
+
+**Status:** `beta`
+
+An update notice tells the person that a new version of the app is ready and lets them choose when to apply it. It is a floating, non-modal card: it never takes the focus nor blocks the page, so it never interrupts a log, and it sits where a toast sits, at the bottom of a phone, above the bottom nav or the mini timer when asked, and at the bottom right of a wide screen. Unlike a [Toast](?path=/docs/molecules-toast--docs), it stays until the person answers, and it carries two actions: Later and Update now. While a focus session runs, Update now stays visible but unavailable, with its reason in a tooltip. It is built from these library components:
+
+- [Icon](?path=/docs/atoms-icon--docs): the refresh glyph in the `info` tone, hidden from assistive technology.
+- [Text](?path=/docs/atoms-text--docs): the title in the `label` variant, in semibold, and the body in the `bodySm` variant, muted, each as a `p`.
+- [Button](?path=/docs/atoms-button--docs): Later, small and ghost, and Update now, small and primary with a refresh icon.
+
+## When to use
+
+- **A new version of the app is waiting:** once, at the root of the product, when the service worker has a new version.
+- **A short confirmation that disappears on its own:** Use a [Toast](?path=/docs/molecules-toast--docs) instead.
+- **A message about the page in front of the person:** Use a [Banner](?path=/docs/molecules-banner--docs) inside the content instead.
+- **A choice the person must make before going on:** Use a [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs) instead.
+
+## Anatomy
+
+1. **Card:** the elevated surface with a border, the card radius and the float shadow, at most 360 px wide; a region named by the title and described by the body.
+2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at `icon-md`, a refresh glyph in the `info` tone, on the line of the title.
+3. **Title:** a short heading in the `label` style, in semibold.
+4. **Body:** what the update means, in the `bodySm` style, muted.
+5. **Actions:** the Later [Button](?path=/docs/atoms-button--docs), ghost, and the Update now Button, primary with a refresh icon, both small, at the end of the card.
+
+<ThemePreview of={UpdateNoticeStories.Playground} layout="light" />
+
+## Variants
+
+One variant: a title, a body and the two actions.
+
+### Default
+
+The card with the refresh icon, the title, the body, Later and Update now.
+
+**When to use:** every new version of the app.
+
+**When not to use:** news about the product, such as a new feature; that belongs in the page, not in this notice.
+
+<ThemePreview of={UpdateNoticeStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Surface', token: '--mk-color-surface-elevated', utility: 'bg-surface-elevated' },
+    { part: 'Border', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-color-info-text' },
+  ]}
+/>
+
+## Sizes
+
+One size, at most 360 px wide.
+
+### Default
+
+The card is as wide as the screen allows on a phone, with 12 px on each side, and 360 px wide from 768 px; its text wraps.
+
+**When to use:** every screen.
+
+**When not to use:** a wider card for a longer text; keep the body to one or two sentences.
+
+<ThemePreview of={UpdateNoticeStories.LongText} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Width', token: '--mk-size-dialog-sm', value: '360 px' },
+    { part: 'Padding', token: '--mk-inset-card', utility: 'p-inset-card' },
+  ]}
+/>
+
+## States
+
+The buttons follow the states of [Button](?path=/docs/atoms-button--docs).
+
+### Default
+
+Both actions available.
+
+**When to use:** no focus session runs.
+
+**When not to use:** while a focus session runs; use Waiting for the session.
+
+<ThemePreview of={UpdateNoticeStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Update now', component: 'Atoms/Button', token: '--mk-color-action' }]}
+/>
+
+### Waiting for the session
+
+`updateDisabledReason` keeps Update now visible and focusable but unavailable, with the reason in its tooltip; the body says why too.
+
+**When to use:** a focus session runs, which an update would cut.
+
+**When not to use:** to hide the update for another reason; leave the notice out instead.
+
+<ThemePreview of={UpdateNoticeStories.WaitingForSession} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Unavailable', component: 'Atoms/Button', token: '--mk-opacity-disabled' }]}
+/>
+
+### Hover
+
+The pointer over Update now darkens its fill.
+
+**When to use:** shown on its own; nothing to set.
+
+**When not to use:** not set by the product.
+
+<ThemePreview of={UpdateNoticeStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Hover', component: 'Atoms/Button', token: '--mk-color-action-hover' }]}
+/>
+
+### Focus
+
+The keyboard focus on Update now draws the shared 2 px outline.
+
+**When to use:** shown on its own; nothing to set.
+
+**When not to use:** not set by the product.
+
+<ThemePreview of={UpdateNoticeStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focus outline', token: '--mk-color-focus-ring' }]}
+/>
+
+## Responsive
+
+The notice floats over the page; its place changes with the width.
+
+### Phone
+
+Below 768 px the card spans the screen with 12 px on each side, at the screen edge or above the bottom nav or the mini timer (`placement`).
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={UpdateNoticeStories.LongText} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Above the bottom nav', token: '--mk-size-bottom-nav' },
+    { part: 'Above the mini timer', token: '--mk-size-mini-timer' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the card is 360 px wide at the bottom right, 24 px from both edges.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={UpdateNoticeStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', token: '--mk-size-dialog-sm', value: '360 px' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the card stays at the bottom right.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={UpdateNoticeStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Layer', token: '--mk-z-index-toast', value: 'above the page, under tooltips' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', token: '--mk-radius-card', utility: 'rounded-card' },
+    { part: 'Shadow', token: '--mk-shadow-float', utility: 'shadow-float' },
+    { part: 'Gap', token: '--mk-gap-stack', utility: 'gap-stack' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={UpdateNoticeStories} />
+
+`title` names the notice and `children` describes it; both come from the product in its language. `laterLabel` and `onLater` draw Later, after which the product removes the notice; `updateLabel` and `onUpdate` draw Update now, which applies the new version. `updateDisabledReason` keeps Update now unavailable with that reason in its tooltip, such as while a focus session runs. `placement` lifts the card above the bottom nav (`bottomNav`) or the mini timer too (`miniTimer`) on a phone, as the Toaster does; on a wide screen it always sits at the bottom right. `inline` draws the card in the flow of its parent, only for documentation previews.
+
+## Accessibility
+
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Tab reaches Later and Update now; Enter or Space runs them.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Each small button keeps a 44 px hit area.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The card is a region named by its title and described by its body; an unavailable Update now has `aria-disabled` and its reason as its description.
+
+The notice never moves the focus when it appears, so the person keeps logging; it is reached with Tab like any other control.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves the focus to Later, then to Update now.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Runs the focused action.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** a few words that say a new version is ready, such as A new version is ready.
+- **Body:** what updating means, in one or two sentences, such as Update now to get the latest changes. Your logs stay on this device.
+- **Later:** one or two words, such as Later.
+- **Update now:** a verb and when, such as Update now.
+- **Reason:** why Update now waits, such as It updates when your focus session ends.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Let the person choose when to update.
+        <PracticeExample>
+          <code>{'onUpdate → updateServiceWorker(true)'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Reload on your own while the person logs.
+        <PracticeExample>
+          <code>{'onNeedRefresh → location.reload()'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Wait for the focus session, with the reason.
+        <PracticeExample>
+          <code>{"updateDisabledReason='It updates when your focus session ends.'"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Cut a running focus session.
+        <PracticeExample>
+          <code>{'onUpdate while a session runs'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Lift it above the bottom nav.
+        <PracticeExample>
+          <code>{"placement='bottomNav'"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Cover the bottom nav.
+        <PracticeExample>
+          <code>{"placement='edge' over a bottom nav"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the body short.
+        <PracticeExample>
+          <code>{"'Update now to get the latest changes.'"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        List every change of the version.
+        <PracticeExample>
+          <code>{"'Version 2.4 adds: reports, goals, …'"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

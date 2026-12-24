@@ -11,8 +11,9 @@ fixed in the same change.
 
 The offline-first React PWA of Mi Kairo. Status: build phase; the design
 handoff (`ui/docs/design/`) and the API contract (`api/openapi.yaml`) are
-the sources of truth. UI components follow atomic design
-(`src/shared/ui/{atoms,molecules,organisms,templates}`).
+the sources of truth. Every screen uses the components of `@mikairo/ui`
+(the `ui` workspace package) and nothing else; web keeps no component kit
+of its own, and a missing piece is built in `ui` first.
 
 ## Before any change
 
@@ -26,7 +27,7 @@ of `web/docs/`.
 
 1. Read the full task; identify the view, components and local tables it
    touches.
-2. Check the rule ids (R1 to R20) and the API operations involved.
+2. Check the rule ids (R1 to R31) and the API operations involved.
 3. Implement, test, commit, push the task branch, open a PR against `dev`.
 4. Report the result or the blocker.
 

@@ -10,7 +10,7 @@ const PAGES = [
   '/es/days/today/',
   '/en/habits/create/',
   '/es/coins/streak-shield/',
-  '/en/data/import-csv/',
+  '/en/goals/create/',
   '/es/account/delete-account/',
   '/es/no-existe/',
 ];

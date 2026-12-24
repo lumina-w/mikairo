@@ -14,6 +14,11 @@ pre-commit:
       glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,css,md,mdx,astro,yaml,yml,html}'
       run: bash "$(git rev-parse --show-toplevel)/scripts/node-container.sh" ui -- prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
+    # The docs page rules (ui/CLAUDE.md) block the commit, not only CI.
+    - name: ui docs rules
+      root: ui/
+      glob: '*.{mdx,ts,tsx}'
+      run: bash "$(git rev-parse --show-toplevel)/scripts/node-container.sh" ui -- vitest run tests/component-docs.test.ts tests/docs-rules.test.ts tests/new-component.test.ts
     - name: format page
       root: page/
       glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,css,md,mdx,astro,yaml,yml,html}'

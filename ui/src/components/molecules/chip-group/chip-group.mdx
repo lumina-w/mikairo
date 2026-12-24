@@ -1,0 +1,533 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as ChipGroupStories from './chip-group.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={ChipGroupStories} />
+
+# ChipGroup
+
+## Overview
+
+**Status:** `beta`
+
+A chip group is a labelled row of chips that wraps onto new lines: the filters of a list, such as the categories of Reports, or the choices of a setup, such as the focus lengths 25/5 and 50/10. In `single` mode, the default, pressing a chip moves the selection to it; in `multiple` mode each chip toggles on its own, up to an optional `max`. An optional all chip comes first, is pressed while no other chip is, and clears the selection.
+
+In both modes every chip is a toggle button (`aria-pressed`) inside a `group` named by `label`, as the design hands them off, and each chip is its own tab stop. A pressed chip shows the check mark of the Chip, so the choice never rests on its fill alone.
+
+It is built from these library components:
+
+- [Chip](?path=/docs/atoms-chip--docs): one toggle chip per option, and the all chip. The Chip draws the option's `icon`, and the check mark of a pressed chip in its place, with an [Icon](?path=/docs/atoms-icon--docs) at the `sm` size. A blocked chip uses its `disabled` and `disabledReason`, so it stays focusable and its tooltip gives the reason.
+- [CategoryDot](?path=/docs/atoms-categorydot--docs): the decorative 8 px dot of an option with a `color`, before its label.
+- [Text](?path=/docs/atoms-text--docs): the visible label in the `label` style.
+- [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): the label when `labelHidden` is set, kept as the name of the group.
+- [FieldMessage](?path=/docs/molecules-fieldmessage--docs): `maxMessage` under the chips once the maximum is reached.
+
+## When to use
+
+- **Filtering a list by one value:** the categories of Reports, with an all chip, in `single` mode.
+- **Filtering by several values at once:** `multiple` mode, with `max` when there is a limit.
+- **A setup choice among a few short values:** the focus lengths, at the `md` size.
+- **One answer in a form, two to four options:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
+- **Several answers with longer labels:** Use a [CheckboxGroup](?path=/docs/molecules-checkboxgroup--docs).
+
+## Anatomy
+
+1. **Label:** what the chips choose, in the `label` style, 8 px above the chips; it names the group through `aria-labelledby`. With `labelHidden` it is read but not shown.
+2. **Group:** a `group` that lays the chips in a row with 8 px between them and wraps them onto new lines.
+3. **All chip (optional):** with `allLabel`, a first [Chip](?path=/docs/atoms-chip--docs) pressed while nothing else is.
+4. **Chips:** one toggle [Chip](?path=/docs/atoms-chip--docs) per option, in the order of `options`, each with its optional [Icon](?path=/docs/atoms-icon--docs) (the `icon` of the option, or the check mark while pressed) and category dot before the label.
+5. **Maximum message (with `max`):** a polite live region under the chips that shows `maxMessage`, as a FieldMessage, once the maximum is reached.
+
+<ThemePreview of={ChipGroupStories.Playground} layout="light" />
+
+## Variants
+
+One chip or several, an all chip, an outline on the pressed chips, and icons or category dots.
+
+### Single select
+
+The default: one chip at most is pressed, and pressing another moves the selection to it. Pressing the pressed chip keeps it. The preview has Health pressed.
+
+**When to use:** a filter by one value, or one setup choice.
+
+**When not to use:** a filter that combines values; use the multiple mode.
+
+<ThemePreview of={ChipGroupStories.SingleSelected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Chips', component: 'Atoms/Chip', value: 'one pressed at most' },
+    { part: 'Pressed chip', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+  ]}
+/>
+
+### Multiple select
+
+`selectionMode="multiple"`: each chip toggles on its own and the group reports the pressed values in the order they were pressed. The preview has Work and Learning pressed.
+
+**When to use:** a filter that combines values, such as several categories.
+
+**When not to use:** a choice that has one answer; use the single mode.
+
+<ThemePreview of={ChipGroupStories.Multiple} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chips', component: 'Atoms/Chip', value: 'each toggles on its own' }]}
+/>
+
+### With an all chip
+
+`allLabel`: a first chip, such as All, pressed while no other chip is; pressing it clears the selection. It is never blocked by `max`.
+
+**When to use:** a filter whose empty selection means everything, as on Reports.
+
+**When not to use:** a setup choice; there is no "all" setup.
+
+<ThemePreview of={ChipGroupStories.WithAll} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'All chip', component: 'Atoms/Chip', value: 'pressed while nothing else is' }]}
+/>
+
+### Outlined
+
+`outlined`: a pressed chip also takes the emphasis `action` border, so the choice shows in its outline and not only in its fill.
+
+**When to use:** the category filters, as the design draws them.
+
+**When not to use:** the setup choices; they use the fill and the check mark alone.
+
+<ThemePreview of={ChipGroupStories.Outlined} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pressed chip border',
+      component: 'Atoms/Chip',
+      token: '--mk-color-action',
+      utility: 'border-action',
+    },
+    { part: 'Pressed chip border width', token: '--mk-border-width-emphasis' },
+  ]}
+/>
+
+### With icons
+
+An option may lead with a decorative `icon`, a Lucide icon the product imports from `lucide-react`, drawn by the Chip at the `sm` size and `aria-hidden`: the label names the chip. A pressed chip shows the check mark in place of its icon.
+
+**When to use:** icons for options a word alone does not show, such as the areas of a life.
+
+**When not to use:** icons that only repeat the label; setup choices, which are short values.
+
+<ThemePreview of={ChipGroupStories.WithIcons} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-sm' },
+    { part: 'Icon gap', utility: 'gap-1.5', value: '6px' },
+  ]}
+/>
+
+### With category colors
+
+An option may lead with the dot of its category `color` before its label, `aria-hidden` like an icon. The preview shows the category dots with the all chip.
+
+**When to use:** category dots on the category filters, as Reports draws them.
+
+**When not to use:** options that are not categories; a dot means a category everywhere in the product.
+
+<ThemePreview of={ChipGroupStories.WithColors} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Category dot', component: 'Atoms/CategoryDot', token: '--mk-size-indicator-dot' },
+    { part: 'Category dot, blue', token: '--mk-color-category-blue', utility: 'bg-category-blue' },
+  ]}
+/>
+
+## Sizes
+
+Two chip sizes: `sm` for filters, `md` for setup choices.
+
+### Small
+
+`sm`, the default: 36 px chips (`control-sm`), each keeping a 44 px hit area.
+
+**When to use:** filters over a list.
+
+**When not to use:** setup choices a person reads one by one; use `md`.
+
+<ThemePreview of={ChipGroupStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Chip height',
+      component: 'Atoms/Chip',
+      token: '--mk-size-control-sm',
+      utility: 'h-control-sm',
+    },
+    { part: 'Hit area', token: '--mk-size-tap', utility: 'before:h-tap' },
+  ]}
+/>
+
+### Medium
+
+`md`: 44 px chips (`control-md`), such as the focus lengths.
+
+**When to use:** setup choices.
+
+**When not to use:** filters; they take less room at `sm`.
+
+<ThemePreview of={ChipGroupStories.Setup} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Chip height',
+      component: 'Atoms/Chip',
+      token: '--mk-size-control-md',
+      utility: 'h-control-md',
+    },
+  ]}
+/>
+
+## States
+
+At rest, hovered, focused, pressed, at the maximum or disabled. The chips change their fill with a `micro` transition, which the reduced motion setting turns off.
+
+### Rest
+
+No chip is pressed: no `value` and no `defaultValue`.
+
+**When to use:** a filter or a choice with no answer yet.
+
+**When not to use:** a saved answer; pass it as `value`.
+
+<ThemePreview of={ChipGroupStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Chip at rest',
+      component: 'Atoms/Chip',
+      token: '--mk-color-surface',
+      utility: 'bg-surface',
+    },
+    { part: 'Chip border', token: '--mk-color-border', utility: 'border-border' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over a chip that is not pressed: it fills with `surface-sunken`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** a blocked chip, which keeps its look.
+
+<ThemePreview of={ChipGroupStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Chip on hover',
+      component: 'Atoms/Chip',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+  ]}
+/>
+
+### Focus
+
+A chip has keyboard focus: the shared 2 px `action` outline goes around it.
+
+**When to use:** shown by the browser when a chip is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={ChipGroupStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Pressed
+
+`aria-pressed="true"`: a chip is selected, with the `action-subtle` fill, the `action-text` label and the check mark in place of its icon.
+
+**When to use:** the chosen value or values.
+
+**When not to use:** a chip that is not chosen.
+
+<ThemePreview of={ChipGroupStories.SingleSelected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pressed chip',
+      component: 'Atoms/Chip',
+      token: '--mk-color-action-subtle',
+      utility: 'bg-action-subtle',
+    },
+    { part: 'Pressed chip label', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Check mark', component: 'Atoms/Icon', token: '--mk-size-icon-sm' },
+  ]}
+/>
+
+### At the maximum
+
+`max` chips are pressed: the others are blocked, stay focusable, and their tooltip says why; `maxMessage` shows under the chips and is announced. Unpressing one frees the rest.
+
+**When to use:** a multiple choice with a limit, such as two categories.
+
+**When not to use:** a single choice; it has no maximum.
+
+<ThemePreview of={ChipGroupStories.AtMax} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Blocked chip', component: 'Atoms/Chip', token: '--mk-opacity-disabled' },
+    {
+      part: 'Maximum message',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+  ]}
+/>
+
+### Disabled
+
+`disabled` with `disabledReason`: no chip can change now; every chip is dimmed, stays focusable, and its tooltip says why.
+
+**When to use:** a group that cannot change until something else is done, such as connecting the calendar.
+
+**When not to use:** a group that never applies; leave it out. Never put the reason in visible text.
+
+<ThemePreview of={ChipGroupStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Chip, disabled', component: 'Atoms/Chip', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'the disabled reason' },
+  ]}
+/>
+
+## Responsive
+
+The chips wrap onto new lines, so the group fits any width.
+
+### Phone
+
+Below 768 px the chips wrap onto as many lines as they need, 8 px apart.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={ChipGroupStories.OnPhone} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Group', token: '--mk-space-2', utility: 'flex-wrap gap-2' }]}
+/>
+
+### Tablet
+
+From 768 px most groups fit one line; a longer one still wraps.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={ChipGroupStories.Multiple} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Group', utility: 'flex-wrap', value: 'one line when it fits' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes: each chip keeps the width of its label, so the row never stretches.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ChipGroupStories.Setup} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chip', component: 'Atoms/Chip', value: 'width of its label' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Label',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    { part: 'Gap under the label', token: '--mk-space-2', utility: 'gap-2' },
+    {
+      part: 'Chip corner',
+      component: 'Atoms/Chip',
+      token: '--mk-radius-full',
+      utility: 'rounded-full',
+    },
+    { part: 'Transition', token: '--mk-motion-duration-micro' },
+  ]}
+/>
+
+## Props
+
+<PropsTable
+  of={ChipGroupStories}
+  requiredWhen={{
+    disabledReason: 'When disabled is true',
+    maxMessage: 'When max is set',
+    selectionMode: 'For multiple select',
+  }}
+/>
+
+`value` is one value or `null` in `single` mode and an array in `multiple` mode; `onValueChange` reports the same shape, `null` or `[]` after the all chip. Without `value` the group keeps its own selection, starting from `defaultValue`. `max` and `maxMessage` exist only in `multiple` mode and go together: TypeScript requires the message with the maximum. `disabled` blocks every chip, the all chip included, and requires `disabledReason`. Each option needs a `value` unique within the group and a `label`; its `icon` and its `color`, the name of a category color such as `teal`, are optional.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The chips sit in a `group` named by the label, hidden or not, and described by `maxMessage` at the maximum.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A pressed chip exposes `aria-pressed` and shows the check mark of the Chip, and the outlined variant adds a border.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Tab reaches every chip, blocked ones included, and Space or Enter presses it.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. A 36 px chip keeps a 44 px hit area and a `md` chip is 44 px high.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each chip is a `button` named by its label with `aria-pressed`; a blocked one exposes `aria-disabled` and its reason.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. `maxMessage` appears in a polite live region.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the next chip, blocked ones included.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd> <kbd>Enter</kbd>
+      </td>
+      <td>Presses the focused chip; on a blocked one, does nothing.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>On a blocked chip, closes the tooltip with its reason.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** what the chips choose, one or two words, sentence case, no final period: Category, Focus setup.
+- **Chip labels:** one or two words or a short value: Work, Health, 25/5. A category dot never replaces the name of its category.
+- **All label:** one word: All.
+- **Maximum message:** the limit and what to do, such as You can pick up to two. Unselect one to change it.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name the group, or hide the label under a heading that says it.
+        <PracticeExample>
+          <code>{'<ChipGroup label="Category" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the group with an empty name.
+        <PracticeExample>
+          <code>{'<ChipGroup label="" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say the limit and what to do when it is reached.
+        <PracticeExample>
+          <code>{'max={2} maxMessage="You can pick up to two. Unselect one to change it."'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Remove the chips past the limit.
+        <PracticeExample>
+          <code>{'options.filter((o) => value.includes(o.value))'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let the all chip clear a filter.
+        <PracticeExample>
+          <code>{'<ChipGroup allLabel="All" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Add All as one more option.
+        <PracticeExample>
+          <code>{"options={[{ value: 'all', label: 'All' }, …]}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep chip labels to a word or a short value.
+        <PracticeExample>
+          <code>{"{ value: '25-5', label: '25/5' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write a sentence in a chip.
+        <PracticeExample>
+          <code>{"{ label: '25 minutes of focus and 5 of rest' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

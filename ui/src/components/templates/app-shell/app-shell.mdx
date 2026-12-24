@@ -1,0 +1,378 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as AppShellStories from './app-shell.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
+
+<Meta of={AppShellStories} />
+
+# AppShell
+
+## Overview
+
+**Status:** `beta`
+
+The app shell is the frame of every page after sign-in. Below 768 px it stacks the header, the content and the bottom navigation, with the MiniTimer of a running session floating over the navigation; from 768 px the side navigation sits on the start edge, beside the header and the content, and from 1024 px the header holds the MiniTimer. The page passes its content as `children`; the bars come from the product, built from the library.
+
+AppShell renders the `main` landmark. It places the [SideNav](?path=/docs/organisms-sidenav--docs), the [AppHeader](?path=/docs/organisms-appheader--docs), the [BottomNav](?path=/docs/organisms-bottomnav--docs), the [MiniTimer](?path=/docs/organisms-minitimer--docs) and the layers the product passes, such as the [Toast](?path=/docs/molecules-toast--docs) region.
+
+## When to use
+
+- **Every page after sign-in:** Today, Goals, Habits, Sessions, Stopwatch, Calendar, Reports, Shop, Settings and their details.
+- **The pages before sign-in:** Use the [AuthTemplate](?path=/docs/templates-authtemplate--docs).
+- **The loading of the session before the first page:** Use [PageLoading](?path=/docs/templates-pageloading--docs) with `mainId`.
+
+## Anatomy
+
+1. **Side navigation:** the [SideNav](?path=/docs/organisms-sidenav--docs), from 768 px, sticky on the start edge and as tall as the screen.
+2. **Header:** the [AppHeader](?path=/docs/organisms-appheader--docs), sticky at the top of the content column.
+3. **Content:** the `main` landmark, up to 1200 px wide and centred; 16 px of padding on the sides below 768 px, 24 px from 768 px and 40 px from 1024 px.
+4. **MiniTimer:** the [MiniTimer](?path=/docs/organisms-minitimer--docs) of a running session or stopwatch, floating below 1024 px: 12 px from the sides and 8 px above the bottom navigation on a phone, 16 px above the bottom edge beside the rail from 768 px.
+5. **Bottom navigation:** the [BottomNav](?path=/docs/organisms-bottomnav--docs), below 768 px, fixed to the bottom edge; the content ends above it.
+6. **Overlays:** the layers the product passes, over every page.
+
+<ThemePreview of={AppShellStories.Playground} layout="light" />
+
+## Variants
+
+The phone frame and the desktop frame; `responsive`, the default, switches between them by the screen width.
+
+### Mobile
+
+The header, the content and the bottom navigation.
+
+**When to use:** below 768 px; `responsive` picks it.
+
+**When not to use:** a preview of the desktop frame; set `desktop`.
+
+<ThemePreview of={AppShellStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bottom navigation', component: 'Organisms/BottomNav', value: 'fixed to the bottom' },
+    {
+      part: 'Room for it',
+      token: '--mk-size-bottom-nav',
+      utility: 'pb-[calc(var(--spacing-nav)+…)]',
+    },
+  ]}
+/>
+
+### Desktop
+
+The side navigation beside the header and the content, without the bottom navigation.
+
+**When to use:** from 768 px; `responsive` picks it.
+
+**When not to use:** a phone; the side navigation takes the room of the content.
+
+<DesktopPreview of={AppShellStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Side navigation', component: 'Organisms/SideNav', value: 'sticky, h-dvh' },
+    { part: 'Header', component: 'Organisms/AppHeader', value: 'layout desktop' },
+  ]}
+/>
+
+## Sizes
+
+The bars bring their own sizes; the shell sets the width and the padding of the content.
+
+### Content width
+
+The content is centred and stops at 1200 px, so lines stay readable on a wide screen.
+
+**When to use:** every page after sign-in.
+
+**When not to use:** a page that needs the full screen, such as a focus session; it leaves the shell.
+
+<DesktopPreview of={AppShellStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Content',
+      token: '--mk-container-page',
+      utility: 'mx-auto max-w-(--mk-container-page)',
+    },
+  ]}
+/>
+
+### Side navigation width
+
+72 px as a rail from 768 px and 240 px with its labels from 1024 px; the SideNav decides.
+
+**When to use:** from 768 px.
+
+**When not to use:** a phone; the bottom navigation takes its place.
+
+<DesktopPreview of={AppShellStories.Tablet} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Rail', component: 'Organisms/SideNav', token: '--mk-size-rail', value: 'layout rail' },
+    {
+      part: 'Sidebar',
+      component: 'Organisms/SideNav',
+      token: '--mk-size-sidebar',
+      value: 'layout sidebar',
+    },
+  ]}
+/>
+
+## States
+
+AppShell has no interactive state of its own. The content scrolls while the bars stay put; the bars carry their own states.
+
+### Idle
+
+No session runs: the bars and the content alone.
+
+**When to use:** the usual state of every page.
+
+**When not to use:** never set by the product; it follows whether a timer runs.
+
+<ThemePreview of={AppShellStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Page', token: '--mk-color-bg', utility: 'bg-bg' }]}
+/>
+
+### Timer running
+
+A session or a stopwatch runs: below 1024 px the MiniTimer floats at the bottom and the content ends above it too.
+
+**When to use:** pass `miniTimer` while a focus session or a stopwatch runs.
+
+**When not to use:** from 1024 px; the AppHeader holds the timer through its `timer`.
+
+<ThemePreview of={AppShellStories.WithMiniTimer} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Timer', component: 'Organisms/MiniTimer', value: 'layout floating' },
+    {
+      part: 'Room for it',
+      token: '--mk-size-mini-timer',
+      utility: 'pb-[calc(…+var(--mk-size-mini-timer)+…)]',
+    },
+    {
+      part: 'Timer layer',
+      token: '--mk-z-index-mini-timer',
+      utility: 'z-(--mk-z-index-mini-timer)',
+    },
+  ]}
+/>
+
+### Timer in the header
+
+From 1024 px the MiniTimer is a pill in the AppHeader, before the controls.
+
+**When to use:** a running session on a desktop.
+
+**When not to use:** below 1024 px; it floats there.
+
+<DesktopPreview of={AppShellStories.DesktopWithTimer} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Timer', component: 'Organisms/MiniTimer', value: 'layout header' }]}
+/>
+
+## Responsive
+
+`responsive` switches the frame by the screen width.
+
+### Phone
+
+Below 768 px the header, the content and the bottom navigation stack; the MiniTimer floats over the navigation.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={AppShellStories.WithMiniTimer} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Content padding', token: '--mk-space-4', utility: 'px-4 pt-2' },
+    { part: 'Timer offset', token: '--mk-space-2', utility: 'bottom-[calc(var(--spacing-nav)+…)]' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the SideNav rail replaces the bottom navigation; while a timer runs, the MiniTimer still floats at the bottom, beside the rail. The preview draws the rail on the 1280 px screen, without a timer.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<DesktopPreview of={AppShellStories.Tablet} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Layout switch', token: '--mk-breakpoint-md', utility: 'md:flex md:hidden' },
+    { part: 'Content padding', token: '--mk-space-6', utility: 'md:p-6' },
+    {
+      part: 'Timer',
+      utility: 'md:bottom-4 md:start-[calc(var(--spacing-rail)+…)]',
+      value: 'beside the rail',
+    },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px the SideNav shows its labels and the AppHeader holds the MiniTimer.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<DesktopPreview of={AppShellStories.DesktopWithTimer} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Timer switch', token: '--mk-breakpoint-lg', utility: 'lg:hidden' },
+    { part: 'Content padding', token: '--mk-space-10', utility: 'lg:px-10 lg:pt-8' },
+  ]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Page', token: '--mk-color-bg', utility: 'bg-bg' },
+    { part: 'Bars layer', token: '--mk-z-index-header', utility: 'z-(--mk-z-index-header)' },
+    { part: 'Content end', token: '--mk-space-6', utility: 'md:pb-6' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={AppShellStories} />
+
+`header`, `sideNav` and `bottomNav` take the bars; `children` the content of the page. `miniTimer` takes the timer that floats below 1024 px, and `overlays` the layers over every page. `mainId` is the id of the `main` landmark, `main` by default. `layout` is `responsive` by default.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The content is the `main` landmark; the bars bring their own `banner` and `navigation` landmarks.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the side navigation, the header, the content, then the bottom navigation.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two directions. Below 768 px the side navigation leaves for the bottom one.
+- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A mechanism skips blocks repeated on many pages. The content is the `main` landmark and every bar brings its own `banner` or `navigation` landmark, so assistive technology jumps straight to the content.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order: the side navigation, the header, the content, then the bottom navigation.
+- [2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum). A focused control is not hidden by content the author made. The content ends above the bottom navigation and the floating MiniTimer, so neither covers a focused control at the end of the page.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        From the top of the page, moves through the side navigation, the header, the content and the
+        bottom navigation in order.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Page title:** an `h1` at the top of `children`, one per page.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the same bars on every page.
+        <PracticeExample>
+          <code>
+            {'<AppShell header={header} sideNav={sideNav} bottomNav={bottomNav}>{page}</AppShell>'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Build a frame of your own for one page.
+        <PracticeExample>
+          <code>{'<div className="flex"><SideNav ... /><main>{page}</main></div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Start the content with the page's <code>h1</code>.
+        <PracticeExample>
+          <code>{'<AppShell ...><Text as="h1" variant="heading1">Goals</Text>...</AppShell>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put a second <code>main</code> in the content.
+        <PracticeExample>
+          <code>{'<AppShell ...><main>{page}</main></AppShell>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the running session's timer as <code>miniTimer</code>.
+        <PracticeExample>
+          <code>{'<AppShell miniTimer={running && <MiniTimer ... />} ... />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Fix the timer inside the content yourself.
+        <PracticeExample>
+          <code>
+            {'<AppShell ...><div className="fixed bottom-24"><MiniTimer ... /></div></AppShell>'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put the toasts and global dialogs in <code>overlays</code>.
+        <PracticeExample>
+          <code>{'<AppShell overlays={saved && <Toast tone="success">Saved</Toast>} ... />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the bottom navigation on one page.
+        <PracticeExample>
+          <code>{'<AppShell bottomNav={null} ... />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

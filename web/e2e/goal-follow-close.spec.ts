@@ -1,0 +1,47 @@
+import { expect, expectAccessible, test } from '@e2e/fixtures';
+
+test.describe('follow and close a goal (flow 14)', () => {
+  test('records a value on an outcome metric', async ({ page }) => {
+    await page.goto('/goals');
+    await page.getByRole('link', { name: 'Abrir Correr una carrera de diez kilómetros' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Correr una carrera de diez kilómetros' }),
+    ).toBeVisible();
+    await expectAccessible(page);
+
+    await page.getByRole('tab', { name: 'Métricas' }).click();
+    await page
+      .getByRole('button', { name: /Añadir valor/ })
+      .first()
+      .click();
+    const sheet = page.getByRole('dialog');
+    await expect(sheet).toBeVisible();
+    await sheet.getByLabel(/^Valor/).fill('12000');
+    await expectAccessible(page);
+    await sheet.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText('Valor guardado.')).toBeVisible();
+    await expect(page.getByRole('list', { name: /Valores de/ }).getByRole('listitem')).toHaveCount(
+      2,
+    );
+  });
+
+  test('closes a goal in its window and archives it with a habit', async ({ page }) => {
+    await page.goto('/goals?horizon=weekly');
+    await page.getByRole('button', { name: 'Periodo anterior' }).click();
+    await expect(page.getByText('Por cerrar')).toBeVisible();
+    await page.getByRole('link', { name: 'Abrir Beber agua todos los días' }).click();
+
+    await expect(page.getByText('Registra tus valores finales')).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Cerrar ahora' }).click();
+    const dialog = page.getByRole('alertdialog');
+    await dialog.getByRole('button', { name: 'Cerrar ahora' }).click();
+
+    await expect(page.getByText('Meta aprobada')).toBeVisible();
+    await expect(page.getByRole('img', { name: '20 monedas ganadas' })).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Drink water' }).check();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Archivar la meta' }).click();
+    await expect(page.getByText('Meta archivada.')).toBeVisible();
+  });
+});

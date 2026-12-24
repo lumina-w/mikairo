@@ -4,14 +4,14 @@ Single place for product-wide values. Every other document in the Mikairo
 repository uses the variable names below instead of hardcoding a value, so a
 decision changes one line here and nothing else.
 
-Last updated: 10-11-2026
+Last updated: 21-12-2026
 
 ## Product and company
 
 | Variable | Value | Status | Notes |
 |---|---|---|---|
-| `PRODUCT_NAME` | Mikairo | Final (09-11-2026) | Name shown to users. In code it comes from one setting, `APP_NAME` (see below). |
-| `PRODUCT_SLUG` | `kairo` | Final | Repository names, package names, Docker Compose project and service prefixes. |
+| `PRODUCT_NAME` | Mi Kairo | Final (21-12-2026, owner) | Name shown to users, two words. In code it comes from one setting, `APP_NAME` (see below). |
+| `PRODUCT_SLUG` | `mikairo` | Final | Technical name, one word: repository names, package names, Docker Compose project and service prefixes. |
 | `COMPANY_NAME` | Lúmina W | Final | Owner of the product. The legal entity name used in `LICENSE` is "Lúmina W S.A.S". |
 | `GITHUB_ORG` | `lumina-w` | Final | GitHub organization of the TerraCore repositories and the Mikairo repository. |
 | `DOCS_REPO` | `mikairo` | Final | Documentation lives in the single repository `GITHUB_ORG/mikairo`: internal documents next to each component (`api/docs/`, `web/docs/`, `ui/docs/`, `deploy/docs/`), public guide site in `docs/`. |
@@ -27,7 +27,7 @@ Last updated: 10-11-2026
 | `STAGING_SITE_DOMAIN` | `www-stg.mikairo.co` | Final (02-12-2026) | Staging landing (Vercel preview built from `stg`). |
 | `SUPPORT_EMAIL` | `contact@luminaw.co` | Final for now (09-11-2026) | Support, privacy and security mailbox until a product mailbox exists. |
 | `CONTACT_WHATSAPP` | `573108283088` | Final | Lúmina W WhatsApp, digits only with the country code, no `+`. Same number the Lúmina W landing (`luminaw-page`) links to. |
-| `WHATSAPP_DEFAULT_MESSAGE` | es: "Quiero saber más sobre Mikairo"; en: "I want to know more about Mikairo" | Final | Prefilled text of the landing's WhatsApp link (`https://wa.me/<CONTACT_WHATSAPP>?text=<message>`), built from `PRODUCT_NAME`. |
+| `WHATSAPP_DEFAULT_MESSAGE` | es: "Quiero saber más sobre Mi Kairo"; en: "I want to know more about Mi Kairo" | Final | Prefilled text of the landing's WhatsApp link (`https://wa.me/<CONTACT_WHATSAPP>?text=<message>`), built from `PRODUCT_NAME`. |
 
 ## Infrastructure
 
@@ -36,7 +36,7 @@ Last updated: 10-11-2026
 | `REVERSE_PROXY` | Nginx | Final (09-11-2026) | ADR 0007. |
 | `VPS_LAYOUT` | One Hostinger VPS for staging and production | Final (09-11-2026) | Two Docker Compose projects, `kairo-stg` and `kairo-prod`, on the same VPS. |
 | `VPS_REGION` | TBD | Open | Hostinger data center region. Needed for the privacy policy (international transfers). |
-| `DNS_PROVIDER` | Cloudflare | Final (10-11-2026) | DNS of the app subdomains. `STAGING_APP_DOMAIN` is proxied with Origin Rules to the staging ports 8080 and 8443 (`deployment/vps-hostinger.md`). |
+| `DNS_PROVIDER` | Cloudflare | Final (10-11-2026) | DNS of the app subdomains. `STAGING_APP_DOMAIN` is proxied with Origin Rules to the staging ports 8080 and 8443 (`deploy/docs/vps-hostinger.md`). |
 
 ## Gamification parameters
 
@@ -46,13 +46,15 @@ approval (09-11-2026).
 
 | Variable | Value | Status |
 |---|---|---|
-| `COINS_PER_MINIMUM` | 5 | Final (09-11-2026) |
-| `COINS_PER_TARGET` | 5 (extra on top of the minimum) | Final (09-11-2026) |
+| `COINS_MINIMUM` | 2 (daily amount; times 3, 6, 12 or 36 for weekly, biweekly, monthly or quarterly) | Final (flow 19, 19-12-2026) |
+| `COINS_PARTIAL` | 4 (daily amount, same multipliers) | Final (flow 19, 19-12-2026) |
+| `COINS_TARGET` | 6 (daily amount, same multipliers); a failure deducts twice `COINS_MINIMUM` | Final (flow 19, 19-12-2026) |
 | `STREAK_FREEZE_PRICE` | 100 | Final (09-11-2026) |
 | `STREAK_FREEZE_WINDOW_HOURS` | 48 | Final (contract 09-11-2026) |
 | `STREAK_FREEZE_MAX_AVAILABLE` | 3 (freezes with status `available` per user) | Final (10-11-2026) |
 | `AT_RISK_ELAPSED_RATIO` | 0.7 | Default proposed in the documentation |
 
+Removed by flow 19 (19-12-2026): `COINS_PER_MINIMUM` and `COINS_PER_TARGET`.
 Removed by the contract of 09-11-2026: `COINS_PER_CLEAN_DAY` (a clean period
 of a negative habit is a met minimum), `COINS_MILESTONE_BONUS` (milestones
 earn no coins) and `MAX_FREEZES_PER_HABIT_WEEK` (freezes are applied by the
@@ -64,7 +66,7 @@ Backend settings read from the environment (`api/docs/environment.md`).
 
 | Variable | Value | Status | Notes |
 |---|---|---|---|
-| `PRIVACY_POLICY_VERSION` | Backend default `1` | Final (10-11-2026) | Version of the privacy policy the signup and the provider signup must accept (`privacy_policy_version`, Law 1581). Served to the PWA as `privacy_policy_version` in `GET /meta/enums`, so the frontend has no build variable for it. Raised when the policy text changes. |
+| `PRIVACY_POLICY_VERSION` | Backend default `1` | Final (10-11-2026) | Version of the privacy policy the signup and the provider signup must accept (`privacy_policy_version`, Law 1581). Served to the PWA as `privacy_policy_version` in `GET /meta/enums`, so the frontend has no build variable for it. Raised when the policy text changes; existing users then renew it through `POST /me/privacy-acceptance` (flow 05). |
 
 ## Repository
 
@@ -91,7 +93,7 @@ manifests and metadata never drift:
   `src/utils/constants.ts`, fed by `PUBLIC_APP_NAME`; MDX prose uses
   `<AppName />` and frontmatter the `{app}` placeholder.
 
-No component, template, email, guide page or test hardcodes the string "Mikairo".
+No component, template, email, guide page or test hardcodes the string "Mi Kairo".
 
 ## Open values
 
