@@ -59,7 +59,7 @@ export const Archived: Story = {
   args: {
     archived: true,
     archivedLabel: 'Archived',
-    streak: undefined,
+    streak: { count: 23, label: '23 day streak, frozen while archived' },
     title: 'Morning run',
   },
 };

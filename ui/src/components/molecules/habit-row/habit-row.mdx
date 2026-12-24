@@ -43,7 +43,7 @@ A green pill with a rising trend (`build`).
 
 **When not to use:** to say the habit is going well; the kind never changes.
 
-<ThemePreview of={HabitRowStories.Playground} layout="rows" />
+<ThemePreview of={HabitRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -65,7 +65,7 @@ An amber pill with a falling trend (`quit`).
 
 **When not to use:** to warn about the habit; amber names the kind, not a problem.
 
-<ThemePreview of={HabitRowStories.Quit} layout="rows" />
+<ThemePreview of={HabitRowStories.Quit} />
 
 <ComponentTokens
   componentColumn
@@ -87,7 +87,7 @@ The flame counts weeks or months, from the habit's frequency.
 
 **When not to use:** to count days for a habit that is not daily.
 
-<ThemePreview of={HabitRowStories.Weekly} layout="rows" />
+<ThemePreview of={HabitRowStories.Weekly} />
 
 <ComponentTokens
   componentColumn
@@ -96,13 +96,13 @@ The flame counts weeks or months, from the habit's frequency.
 
 ### Archived
 
-The archived pill, with no streak.
+The archived pill, with the streak it had when it was archived: frozen, it neither grows nor breaks (R8).
 
 **When to use:** a habit whose `status` is `archived`, in a list that shows them.
 
 **When not to use:** in the default list, which shows active habits only.
 
-<ThemePreview of={HabitRowStories.Archived} layout="rows" />
+<ThemePreview of={HabitRowStories.Archived} />
 
 <ComponentTokens
   componentColumn
@@ -128,7 +128,7 @@ A row at least 44 px high, as wide as its list; the title and the rule wrap.
 
 **When not to use:** a compact list of habits to pick; use the habit picker list.
 
-<ThemePreview of={HabitRowStories.Playground} layout="rows" />
+<ThemePreview of={HabitRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -152,7 +152,7 @@ The row in the list, with its streak when the habit has one.
 
 **When not to use:** a habit that has no streak yet; it shows no flame.
 
-<ThemePreview of={HabitRowStories.Playground} layout="rows" />
+<ThemePreview of={HabitRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -167,7 +167,7 @@ A pointer over the row: the `surface-sunken` background.
 
 **When not to use:** to mark a selected habit; the row opens the detail.
 
-<ThemePreview of={HabitRowStories.Playground} layout="rows" />
+<ThemePreview of={HabitRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -189,7 +189,7 @@ The keyboard reaches the row: the focus ring drawn inside its edge, so the list 
 
 **When not to use:** to hide the ring; it is the global focus outline.
 
-<ThemePreview of={HabitRowStories.Playground} layout="rows" />
+<ThemePreview of={HabitRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -205,21 +205,21 @@ The habit has no streak yet: no flame.
 
 **When to use:** a new habit, or one whose streak is 0.
 
-**When not to use:** an archived habit; it shows its pill instead.
+**When not to use:** an archived habit with a streak; it keeps its frozen streak next to its pill.
 
-<ThemePreview of={HabitRowStories.NoStreak} layout="rows" />
+<ThemePreview of={HabitRowStories.NoStreak} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Streak', value: 'left out' }]} />
 
 ### Archived
 
-The habit is frozen: the archived pill and no streak.
+The habit is frozen: the archived pill and its frozen streak, which resumes where it stopped when the habit is unarchived.
 
 **When to use:** a habit whose `status` is `archived`.
 
 **When not to use:** a habit that is only paused for a day; it stays active.
 
-<ThemePreview of={HabitRowStories.Archived} layout="rows" />
+<ThemePreview of={HabitRowStories.Archived} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Row', value: 'data-archived' }]} />
 
@@ -235,7 +235,7 @@ Below 768 px a long title or rule wraps under itself, and the streak and the che
 
 **Behaviour:** `reflow`.
 
-<ThemePreview of={HabitRowStories.Quit} layout="rows" />
+<ThemePreview of={HabitRowStories.Quit} />
 
 <ComponentTokens
   componentColumn
@@ -253,7 +253,7 @@ From 768 px the title and the rule fit one line each in the list column.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={HabitRowStories.Weekly} layout="rows" />
+<ThemePreview of={HabitRowStories.Weekly} />
 
 <ComponentTokens
   componentColumn
@@ -268,7 +268,7 @@ From 1024 px nothing changes; the row keeps the width of its list.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={HabitRowStories.Archived} layout="rows" />
+<ThemePreview of={HabitRowStories.Archived} />
 
 <ComponentTokens
   componentColumn

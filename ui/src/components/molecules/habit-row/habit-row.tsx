@@ -71,7 +71,10 @@ export type HabitRowProps = HabitRowLinkProps &
     kindLabel: string;
     /** The BCP 47 locale the streak number is formatted in, such as `es-CO`. */
     locale?: string;
-    /** The current streak; left out for an archived habit or one with no streak yet. */
+    /**
+     * The current streak; an archived habit keeps its frozen streak, which neither grows nor breaks
+     * (R8). Left out only for a habit with no streak yet.
+     */
     streak?: HabitRowStreak;
     /** The name of the habit, such as "Drink water". */
     title: string;
@@ -84,7 +87,7 @@ const kindStyles = {
 
 /**
  * One habit in the habits list: the dot of its category, the title and a line of its rule, its
- * kind, an archived pill when it is archived, its current streak and a chevron. The whole row is
+ * kind, an archived pill when it is archived, its current streak (frozen while archived) and a chevron. The whole row is
  * the link to the habit's detail.
  */
 export function HabitRow(props: HabitRowProps) {

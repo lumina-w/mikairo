@@ -43,7 +43,7 @@ describe('HabitRow', () => {
     expect(screen.getByText('Quit').closest('[data-tone]')).toHaveAttribute('data-tone', 'warning');
   });
 
-  it('says an archived habit is archived', () => {
+  it('says an archived habit is archived and keeps its frozen streak (R8)', () => {
     const { container } = render(
       <HabitRow
         archived
@@ -52,11 +52,16 @@ describe('HabitRow', () => {
         href="#"
         kind="build"
         kindLabel="Build"
+        locale="en"
+        streak={{ count: 23, label: '23 day streak, frozen while archived' }}
         title="Morning run"
       />,
     );
     expect(screen.getByText('Archived')).toBeInTheDocument();
     expect(container.firstElementChild).toHaveAttribute('data-archived');
+    expect(
+      screen.getByRole('img', { name: '23 day streak, frozen while archived' }),
+    ).toBeInTheDocument();
   });
 
   it('names the streak flame with its label (WCAG 1.1.1)', () => {
