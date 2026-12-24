@@ -148,9 +148,11 @@ export function BottomSheet({
         ref={bodyRef}
         data-part="body"
         // A scroll container a keyboard must reach to scroll (axe scrollable-region-focusable).
+        // Its 4 px of padding, taken back by the margins, hold the 44 px hit areas of 36 px
+        // controls, which would otherwise overflow the body and make it scroll by 4 px.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={scrollable ? 0 : undefined}
-        className="-mx-5 min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-brand px-5 focus-visible:outline-(length:--mk-border-width-focus) focus-visible:-outline-offset-(--mk-border-width-focus) focus-visible:outline-action focus-visible:outline-solid"
+        className="-mx-5 -my-1 min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-brand px-5 py-1 focus-visible:outline-(length:--mk-border-width-focus) focus-visible:-outline-offset-(--mk-border-width-focus) focus-visible:outline-action focus-visible:outline-solid"
       >
         {children}
       </div>

@@ -146,7 +146,7 @@ The product owns `open`: the X, Escape and the swipe call `onClose`, and the pro
 
 ### Scrolling
 
-The content is taller than the card: it scrolls between the title row and the footer. With nothing focusable inside, the body joins the tab order so the arrow keys scroll it.
+The content is taller than the card: it scrolls between the title row and the footer. A body that fits never scrolls: 4 px of padding, taken back by its margins, hold the 44 px hit areas of 36 px controls such as a Chip. With nothing focusable inside, the body joins the tab order so the arrow keys scroll it.
 
 **When to use:** shown by itself when the content passes the height limit.
 
@@ -157,7 +157,7 @@ The content is taller than the card: it scrolls between the title row and the fo
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Body', utility: 'overflow-y-auto scrollbar-brand', value: 'scrolls' },
+    { part: 'Body', utility: 'overflow-y-auto scrollbar-brand py-1 -my-1', value: 'scrolls' },
     {
       part: 'Body focus',
       token: '--mk-border-width-focus',

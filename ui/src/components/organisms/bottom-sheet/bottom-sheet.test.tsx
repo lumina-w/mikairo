@@ -135,6 +135,13 @@ describe('BottomSheet', () => {
     expect(body).not.toContainElement(save);
   });
 
+  it('holds the hit areas of its controls inside the body, so a body that fits never scrolls', () => {
+    render(<BottomSheet {...base} inline="sheet" />);
+    const body = document.querySelector('[data-part="body"]');
+    expect(body).toHaveClass('py-1', '-my-1');
+    expect(body).not.toHaveAttribute('tabindex');
+  });
+
   it('keeps the card apart under forced colors with a CanvasText border (WCAG 1.4.11)', () => {
     render(<BottomSheet {...base} inline="sheet" />);
     expect(screen.getByRole('dialog')).toHaveClass(
