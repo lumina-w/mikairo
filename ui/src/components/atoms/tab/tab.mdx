@@ -28,13 +28,15 @@ Tab uses no other component of the library; it is a Radix tabs trigger, so it on
 3. **Hit area:** a 44 px high area centred on the tab, whatever the list height.
 4. **Focus outline:** the base focus outline of the library, 2 px of `action`, 2 px outside the edge.
 
-<ThemePreview of={TabStories.Playground} />
+<ThemePreview of={TabStories.Playground} layout="light" />
 
 ## Variants
 
+Tab has one look; the tab list gives it its place in the track and its height.
+
 ### Default
 
-Tab has one look; the tab list gives it its place in the track and its height.
+A tab of a tab list, flat on the sunken track until it is selected.
 
 **When to use:** every tab of a tab list.
 
@@ -42,109 +44,196 @@ Tab has one look; the tab list gives it its place in the track and its height.
 
 <ThemePreview of={TabStories.Playground} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', token: '--mk-space-3', utility: 'px-3' },
+    { part: 'Label', token: '--mk-text-style-control', utility: 'text-style-control' },
+  ]}
+/>
+
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Tab has no <code>size</code> prop: it fills the height of its list. The previews draw a{' '}
-        <code>control-md</code> list (44 px); its hit area stays 44 px high in a shorter list.
-      </td>
-      <ThemePreview of={TabStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Tab has no `size` prop: it fills the height of its list.
+
+### List height
+
+The previews draw a `control-md` list (44 px); the hit area stays 44 px high in a shorter list, and every tab is at least 44 px wide.
+
+**When to use:** every tab list.
+
+**When not to use:** a list with many long labels that cannot fit; shorten the labels.
+
+<ThemePreview of={TabStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Minimum width', token: '--mk-size-tap', utility: 'min-w-tap' },
+    { part: 'Hit area', token: '--mk-size-tap', utility: 'before:h-tap' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Rest (<code>aria-selected="false"</code>)
-      </td>
-      <td>
-        Not selected: flat on the track, the label in <code>fg-muted</code>.
-      </td>
-      <ThemePreview of={TabStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over the tab: its label turns <code>fg</code> and the cursor turns into a
-        pointer.
-      </td>
-      <ThemePreview of={TabStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>
-        The tab has keyboard focus, reached with Tab or moved by the arrow keys: the focus outline
-        appears.
-      </td>
-      <ThemePreview of={TabStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Selected (<code>aria-selected="true"</code>)
-      </td>
-      <td>
-        Chosen by click, an arrow key, <kbd>Home</kbd> or <kbd>End</kbd>: <code>surface</code>, a{' '}
-        <code>border-control</code> border, the <code>sm</code> shadow and a semibold label in{' '}
-        <code>fg</code>; its panel shows.
-      </td>
-      <ThemePreview of={TabStories.Selected} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>disabled</code>)
-      </td>
-      <td>
-        A tab with nothing to show yet: dimmed with the <code>disabled</code> opacity, the cursor
-        says it is not allowed, and the arrow keys skip it.
-      </td>
-      <ThemePreview of={TabStories.Disabled} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 The change between states is a `micro` transition with the `standard` easing.
+
+### Rest
+
+`aria-selected="false"`: not selected, flat on the track, the label in `fg-muted`.
+
+**When to use:** every tab not chosen.
+
+**When not to use:** to hide a tab; leave it out.
+
+<ThemePreview of={TabStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label, rest', token: '--mk-color-fg-muted', utility: 'text-fg-muted' }]}
+/>
+
+### Hover
+
+A pointer is over the tab: its label turns `fg` and the cursor turns into a pointer.
+
+**When to use:** shown by itself under the pointer.
+
+**When not to use:** as a resting look.
+
+<ThemePreview of={TabStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label, hover', token: '--mk-color-fg', utility: 'hover:text-fg' }]}
+/>
+
+### Focus
+
+The tab has keyboard focus, reached with Tab or moved by the arrow keys: the base focus outline appears, 2 px of `action`, 2 px outside the edge.
+
+**When to use:** shown by itself on keyboard focus.
+
+**When not to use:** as a selected look; selected has its own.
+
+<ThemePreview of={TabStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+  ]}
+/>
+
+### Selected
+
+`aria-selected="true"`: chosen by click, an arrow key, Home or End. It is raised on `surface` with a `border-control` border, the `sm` shadow and a semibold label in `fg`; its panel shows.
+
+**When to use:** the tab whose panel shows.
+
+**When not to use:** two tabs at once; a list has one selected tab.
+
+<ThemePreview of={TabStories.Selected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Selected fill',
+      token: '--mk-color-surface',
+      utility: 'bg-surface',
+    },
+    {
+      part: 'Selected border',
+      token: '--mk-color-border-control',
+      utility: 'border-border-control',
+    },
+    { part: 'Selected shadow', token: '--mk-shadow-sm', utility: 'shadow-sm' },
+    { part: 'Selected label', token: '--mk-font-weight-semibold' },
+  ]}
+/>
+
+### Disabled
+
+`disabled`: a tab with nothing to show yet. It is dimmed with the `disabled` opacity, the cursor says it is not allowed, and the arrow keys skip it.
+
+**When to use:** a period with no data yet.
+
+**When not to use:** a tab that never has content; leave it out.
+
+<ThemePreview of={TabStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Disabled',
+      token: '--mk-opacity-disabled',
+      utility: 'disabled:opacity-(--mk-opacity-disabled)',
+    },
+  ]}
+/>
+
+## Responsive
+
+Tabs share the width of their list at every width.
+
+### Phone
+
+Below 768 px each tab takes an equal share of the list and keeps its label on one line.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TabStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Share at phone', utility: 'flex-1', value: 'equal share' }]}
+/>
+
+### Tablet
+
+From 768 px the tabs still share the list.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TabStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Share at tablet', value: 'equal share' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TabStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Share at desktop', value: 'equal share' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Tab', token: '--mk-radius-control' },
-    { part: 'Label', token: '--mk-text-style-control' },
-    { part: 'Label', token: '--mk-color-fg-muted' },
-    { part: 'Label on hover and selected', token: '--mk-color-fg' },
-    { part: 'Padding', token: '--mk-space-3' },
-    { part: 'Hit area and minimum width', token: '--mk-size-tap' },
-    { part: 'Selected tab', token: '--mk-color-surface' },
-    { part: 'Selected tab', token: '--mk-color-border-control' },
-    { part: 'Selected tab', token: '--mk-shadow-sm' },
-    { part: 'Selected label', token: '--mk-font-weight-semibold' },
-    { part: 'Disabled', token: '--mk-opacity-disabled' },
-    { part: 'Focus outline', token: '--mk-border-width-focus' },
-    { part: 'Focus outline', token: '--mk-offset-focus' },
-    { part: 'Transition', token: '--mk-motion-duration-micro' },
-    { part: 'Transition', token: '--mk-motion-easing-standard' },
+    { part: 'Corners', token: '--mk-radius-control', utility: 'rounded-control' },
+    {
+      part: 'Transition duration',
+      token: '--mk-motion-duration-micro',
+      utility: 'transition-control',
+    },
+    {
+      part: 'Transition easing',
+      token: '--mk-motion-easing-standard',
+      utility: 'transition-control',
+    },
   ]}
 />
 
@@ -156,12 +245,14 @@ The change between states is a `micro` transition with the `standard` easing.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. Each tab controls its panel (`aria-controls`) and the panel is labelled by its tab. Verified by `src/components/atoms/tab/tab.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The selected tab is raised with a border, a shadow and a semibold label. Verified by `src/components/atoms/tab/tab.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys move between tabs and select them, skipping a disabled one. Verified by `src/components/atoms/tab/tab.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base `:focus-visible` outline of `src/styles/base.css` draws 2 px of `action` around the tab. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs into the list and reads the computed outline.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every tab is at least 44 px wide and has a 44 px high hit area. Verified by `src/components/atoms/tab/tab.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A tab is named by its label and exposes `aria-selected`, inside a `tablist` named by the product. Verified by `src/components/atoms/tab/tab.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. Each tab controls its panel (`aria-controls`) and the panel is labelled by its tab.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The selected tab is raised with a border, a shadow and a semibold label.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The `fg-muted` label on the sunken track and the `fg` label on a selected tab, in both themes.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The `border-control` border of the selected tab on the sunken track, in both themes.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys move between tabs and select them, skipping a disabled one.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline of the library draws 2 px of `action` around the tab.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every tab is at least 44 px wide and has a 44 px high hit area.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A tab is named by its label and exposes `aria-selected`, inside a `tablist` named by the product.
 
 The keys belong to the Radix tab list: one tab stop for the whole list, and the arrow keys move the selection, which shows the panel at once.
 

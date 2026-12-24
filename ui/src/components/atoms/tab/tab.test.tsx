@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { Tab } from '@/components/atoms/tab';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 function Periods({ disabledMonth = false }: { disabledMonth?: boolean }) {
   return (
@@ -22,7 +24,7 @@ function Periods({ disabledMonth = false }: { disabledMonth?: boolean }) {
 }
 
 describe('Tab', () => {
-  it('is a tab named by its label that exposes whether it is selected', () => {
+  it('is a tab named by its label that exposes whether it is selected (WCAG 1.3.1, 4.1.2)', () => {
     render(<Periods />);
     expect(screen.getByRole('tablist', { name: 'Period' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Week' })).toHaveAttribute('aria-selected', 'true');
@@ -32,7 +34,7 @@ describe('Tab', () => {
     expect(screen.getByRole('tab', { name: 'Week' })).toHaveAttribute('aria-controls', panel.id);
   });
 
-  it('raises the selected tab with a border, a shadow and a semibold label, not colour alone', () => {
+  it('raises the selected tab with a border, a shadow and a semibold label, not colour alone (WCAG 1.4.1)', () => {
     render(<Periods />);
     const classes = screen.getByRole('tab', { name: 'Week' }).className;
     for (const name of [
@@ -43,14 +45,14 @@ describe('Tab', () => {
       expect(classes).toContain(name);
   });
 
-  it('keeps a 44 px hit area and a 44 px minimum width', () => {
+  it('keeps a 44 px hit area and a 44 px minimum width (WCAG 2.5.8)', () => {
     render(<Periods />);
     const classes = screen.getByRole('tab', { name: 'Week' }).className;
     expect(classes).toContain('min-w-tap');
     expect(classes).toContain('before:h-tap');
   });
 
-  it('moves the selection with the arrow keys and skips a disabled tab', async () => {
+  it('moves the selection with the arrow keys and skips a disabled tab (WCAG 2.1.1)', async () => {
     render(<Periods disabledMonth />);
     const month = screen.getByRole('tab', { name: 'Month' });
     expect(month).toBeDisabled();
@@ -62,5 +64,19 @@ describe('Tab', () => {
     expect(quarter).toHaveFocus();
     expect(quarter).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel')).toHaveTextContent('This quarter');
+  });
+
+  it('keeps the base focus outline, never removing it (WCAG 2.4.7)', () => {
+    render(<Periods />);
+    expect(screen.getByRole('tab', { name: 'Week' }).className).not.toContain('outline-none');
+  });
+
+  it('keeps the labels at 4.5:1 and the selected border at 3:1 on the track, in both themes (WCAG 1.4.3, 1.4.11)', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const c = tokens.color[mode];
+      expect(contrastRatio(c['fg-muted'], c['surface-sunken'])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(c.fg, c.surface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(c['border-control'], c['surface-sunken'])).toBeGreaterThanOrEqual(3);
+    }
   });
 });
