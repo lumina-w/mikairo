@@ -238,7 +238,7 @@ From 1024 px nothing changes from Tablet; a card is as tall as its content.
   rows={[
     { part: 'Surface radius', token: '--mk-radius-card' },
     { part: 'Border width', token: '--mk-border-width-default' },
-    { part: 'Content', component: 'Atoms/Text' },
+    { part: 'Content', value: 'what the product passes' },
   ]}
 />
 
@@ -288,13 +288,10 @@ Card takes no keyboard input: it is not focusable, and a screen reader reads its
     </tr>
     <tr>
       <td>
-        Mark a chosen option card with a radio as well as the tone.
+        Show a choice of cards with a RadioCardGroup, which marks the chosen card with its radio as
+        well as the tone.
         <PracticeExample>
-          <code>
-            {
-              '<Card tone="selected"><Radio value="build" id="build" /><Label htmlFor="build">Build habits</Label></Card>'
-            }
-          </code>
+          <code>{'<RadioCardGroup legend="Goal" options={options} value="build" />'}</code>
         </PracticeExample>
       </td>
       <td>
@@ -320,9 +317,9 @@ Card takes no keyboard input: it is not focusable, and a screen reader reads its
     </tr>
     <tr>
       <td>
-        Leave the choice to the radio inside the card, in a RadioCardGroup.
+        Leave the choice to the RadioCardGroup, which puts the radio inside each card.
         <PracticeExample>
-          <code>{'<Card tone="selected"><Radio value="build" id="build" />…</Card>'}</code>
+          <code>{'<RadioCardGroup legend="Goal" options={options} />'}</code>
         </PracticeExample>
       </td>
       <td>
