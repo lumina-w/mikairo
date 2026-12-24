@@ -183,7 +183,17 @@
     "kept": "Your version will be sent in the next sync.",
     "yours": "Your version: {{value}}",
     "theirs": "Saved version: {{value}}",
-    "loggingOff": "The habit is archived with \"Keep logging\" off, so it takes no logs or sessions. Turn it on in the Archive to log it again."
+    "loggingOff": "The habit is archived with \"Keep logging\" off, so it takes no logs or sessions. Turn it on in the Archive to log it again.",
+    "statusTitle": "Sync status",
+    "syncNow": "Sync now",
+    "kinds": {
+      "habit_log": "Logs",
+      "focus_session": "Focus sessions",
+      "stopwatch_run": "Stopwatch runs",
+      "session_plan_item": "Session plans",
+      "metric_reading": "Metric readings"
+    },
+    "syncing": "Syncing"
   },
   "notices": {
     "title": "Notices",

@@ -183,7 +183,17 @@
     "kept": "Tu versión se enviará en la próxima sincronización.",
     "yours": "Tu versión: {{value}}",
     "theirs": "Versión guardada: {{value}}",
-    "loggingOff": "El hábito está archivado con \"Seguir registrando\" apagado, así que no acepta registros ni sesiones. Actívalo en el Archivo para volver a registrarlo."
+    "loggingOff": "El hábito está archivado con \"Seguir registrando\" apagado, así que no acepta registros ni sesiones. Actívalo en el Archivo para volver a registrarlo.",
+    "statusTitle": "Estado de la sincronización",
+    "syncNow": "Sincronizar ahora",
+    "kinds": {
+      "habit_log": "Registros",
+      "focus_session": "Sesiones de enfoque",
+      "stopwatch_run": "Cronómetros",
+      "session_plan_item": "Planes de sesión",
+      "metric_reading": "Lecturas de métricas"
+    },
+    "syncing": "Sincronizando"
   },
   "notices": {
     "title": "Avisos",

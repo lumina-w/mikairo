@@ -1,11 +1,29 @@
-import { Button, Card, Icon, Stack, Text, toast } from '@mikairo/ui';
+import {
+  Button,
+  type ButtonDisabledProps,
+  type ButtonLoadingProps,
+  Card,
+  Icon,
+  ListRow,
+  ListSection,
+  Stack,
+  Text,
+  toast,
+} from '@mikairo/ui';
 import { RefreshCw, TriangleAlert, Undo2 } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useId } from 'react';
+import { useEffect, useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMe } from '@/features/account/use-me';
+import { PersistentStorageNotice } from '@/features/pwa/persistent-storage-notice';
+import { useOnline } from '@/shared/hooks/use-online';
+import { formatInstant } from '@/shared/lib/dates';
 import { formatNumber } from '@/shared/lib/format';
-import { db, type SyncRejection } from '@/shared/offline/db';
+import { db, type SyncEntity, type SyncRejection } from '@/shared/offline/db';
 import { writeLocal } from '@/shared/offline/outbox';
+import { runSync } from '@/shared/offline/sync-engine';
+import { markSyncReportSeen } from '@/shared/offline/sync-report';
+import { useSyncStore } from '@/shared/offline/sync-store';
 
 function describe(data: Record<string, unknown> | null, locale: string): string {
   if (!data) return '-';
@@ -16,15 +34,45 @@ function describe(data: Record<string, unknown> | null, locale: string): string 
   return '-';
 }
 
+/** The kinds of the outbox, in the order the pending list shows them. */
+const kinds: SyncEntity[] = [
+  'habit_log',
+  'focus_session',
+  'stopwatch_run',
+  'session_plan_item',
+  'metric_reading',
+];
+
 /**
- * Sync report (changes that were not applied), composed from the library:
+ * Settings › Sync (flow 20, decision 6): the pending changes by kind, the last
+ * successful sync and "Sync now", then the sync report (changes that were not
+ * applied), composed from the library:
  * conflicts show both versions and "keep mine", which re-queues the local
  * version with a fresh `updated_at` (offline doc: sync report).
  */
 export function SettingsSync() {
-  const { t, i18n } = useTranslation('settings');
+  const { t, i18n } = useTranslation(['settings', 'common']);
   const headingId = useId();
+  const statusId = useId();
   const locale = i18n.language;
+  const online = useOnline();
+  const me = useMe();
+  const sync = useSyncStore();
+  const timezone = me.data?.timezone ?? 'UTC';
+  const pending = useLiveQuery(() => db.outbox.toArray(), [], []);
+  const pendingByKind = kinds
+    .map((kind) => ({ kind, count: pending.filter((entry) => entry.entity === kind).length }))
+    .filter((row) => row.count > 0);
+  const offline: ButtonDisabledProps = online
+    ? {}
+    : { disabled: true, disabledReason: t('common:onlineOnly') };
+  const syncing: ButtonLoadingProps =
+    sync.state === 'syncing' ? { loading: true, loadingReason: t('sync.syncing') } : {};
+
+  // Opening the report reads it: the header stops asking to review it.
+  useEffect(() => {
+    void markSyncReportSeen();
+  }, []);
   const rejections = useLiveQuery(
     () => db.sync_rejections.orderBy('created_at').reverse().toArray(),
     [],
@@ -44,78 +92,116 @@ export function SettingsSync() {
   const dismiss = (rejection: SyncRejection) => db.sync_rejections.delete(rejection.seq ?? -1);
 
   return (
-    <Stack as="section" gap={4} aria-labelledby={headingId}>
-      <Stack gap={1}>
-        <Text as="h2" id={headingId} variant="title">
-          {t('sync.title')}
+    <Stack gap={6}>
+      <Stack as="section" gap={4} aria-labelledby={statusId}>
+        <Text as="h2" id={statusId} variant="title">
+          {t('sync.statusTitle')}
         </Text>
+        <PersistentStorageNotice />
         <Text as="p" variant="bodySm" tone="muted">
-          {t('sync.help')}
+          {sync.lastSyncedAt
+            ? t('common:sync.lastSynced', {
+                time: formatInstant(sync.lastSyncedAt, timezone, locale, {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                }),
+              })
+            : t('common:sync.neverSynced')}
         </Text>
+        <ListSection title={t('common:sync.pendingTitle')}>
+          {pendingByKind.length === 0 ? (
+            <ListRow as="li" title={t('common:sync.nothingPending')} />
+          ) : (
+            pendingByKind.map((row, index) => (
+              <ListRow
+                as="li"
+                key={row.kind}
+                divider={index > 0}
+                title={t(`sync.kinds.${row.kind}`)}
+                value={formatNumber(row.count, locale)}
+              />
+            ))
+          )}
+        </ListSection>
+        <Stack direction="horizontal">
+          <Button icon={RefreshCw} {...offline} {...syncing} onClick={() => void runSync()}>
+            {t('sync.syncNow')}
+          </Button>
+        </Stack>
       </Stack>
-      {rejections.length === 0 ? (
-        <Text as="p" variant="bodySm" tone="muted">
-          {t('sync.empty')}
-        </Text>
-      ) : null}
-      <Stack as="ul" gap={3}>
-        {rejections.map((rejection) => (
-          <Card key={rejection.seq} as="li">
-            <Stack gap={3}>
-              <Stack direction="horizontal" gap={3} align="start">
-                {rejection.status === 'conflict' ? (
-                  <Icon icon={RefreshCw} tone="info" />
-                ) : (
-                  <Icon icon={TriangleAlert} tone="warning" />
-                )}
-                <Stack gap={1}>
-                  <Text as="p" variant="label">
-                    {titleOf(rejection) ||
-                      (typeof rejection.local.local_date === 'string'
-                        ? rejection.local.local_date
-                        : '')}
-                  </Text>
-                  <Text as="p" variant="bodySm" tone="muted">
-                    {rejection.status === 'conflict'
-                      ? t('sync.conflict')
-                      : rejection.code === 'habit_logging_off'
-                        ? t('sync.loggingOff')
-                        : t('sync.rejected')}
-                  </Text>
-                  <Text as="p" variant="bodySm">
-                    {t('sync.yours', { value: describe(rejection.local, locale) })}
-                  </Text>
-                  {rejection.server ? (
-                    <Text as="p" variant="bodySm" tone="muted">
-                      {t('sync.theirs', { value: describe(rejection.server, locale) })}
+      <Stack as="section" gap={4} aria-labelledby={headingId}>
+        <Stack gap={1}>
+          <Text as="h2" id={headingId} variant="title">
+            {t('sync.title')}
+          </Text>
+          <Text as="p" variant="bodySm" tone="muted">
+            {t('sync.help')}
+          </Text>
+        </Stack>
+        {rejections.length === 0 ? (
+          <Text as="p" variant="bodySm" tone="muted">
+            {t('sync.empty')}
+          </Text>
+        ) : null}
+        <Stack as="ul" gap={3}>
+          {rejections.map((rejection) => (
+            <Card key={rejection.seq} as="li">
+              <Stack gap={3}>
+                <Stack direction="horizontal" gap={3} align="start">
+                  {rejection.status === 'conflict' ? (
+                    <Icon icon={RefreshCw} tone="info" />
+                  ) : (
+                    <Icon icon={TriangleAlert} tone="warning" />
+                  )}
+                  <Stack gap={1}>
+                    <Text as="p" variant="label">
+                      {titleOf(rejection) ||
+                        (typeof rejection.local.local_date === 'string'
+                          ? rejection.local.local_date
+                          : '')}
                     </Text>
-                  ) : null}
+                    <Text as="p" variant="bodySm" tone="muted">
+                      {rejection.status === 'conflict'
+                        ? t('sync.conflict')
+                        : rejection.code === 'habit_logging_off'
+                          ? t('sync.loggingOff')
+                          : t('sync.rejected')}
+                    </Text>
+                    <Text as="p" variant="bodySm">
+                      {t('sync.yours', { value: describe(rejection.local, locale) })}
+                    </Text>
+                    {rejection.server ? (
+                      <Text as="p" variant="bodySm" tone="muted">
+                        {t('sync.theirs', { value: describe(rejection.server, locale) })}
+                      </Text>
+                    ) : null}
+                  </Stack>
                 </Stack>
-              </Stack>
-              <Stack direction="horizontal" gap={2} wrap>
-                {rejection.status === 'conflict' ? (
+                <Stack direction="horizontal" gap={2} wrap>
+                  {rejection.status === 'conflict' ? (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      icon={Undo2}
+                      onClick={() => void keepMine(rejection)}
+                    >
+                      {t('sync.keepMine')}
+                    </Button>
+                  ) : null}
                   <Button
                     type="button"
-                    variant="primary"
+                    variant="ghost"
                     size="sm"
-                    icon={Undo2}
-                    onClick={() => void keepMine(rejection)}
+                    onClick={() => void dismiss(rejection)}
                   >
-                    {t('sync.keepMine')}
+                    {t('sync.dismiss')}
                   </Button>
-                ) : null}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void dismiss(rejection)}
-                >
-                  {t('sync.dismiss')}
-                </Button>
+                </Stack>
               </Stack>
-            </Stack>
-          </Card>
-        ))}
+            </Card>
+          ))}
+        </Stack>
       </Stack>
     </Stack>
   );
