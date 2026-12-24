@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from '@e2e/fixtures';
+import { expect, expectAccessible, test, toastWith } from '@e2e/fixtures';
 
 test.describe('settings', () => {
   test('changes preferences and opens every section', async ({ page }) => {
@@ -40,12 +40,10 @@ test.describe('settings', () => {
     await consent.click();
     const dialog = page.getByRole('alertdialog');
     await expect(dialog).toContainText('¿Retirar la autorización de datos sensibles?');
-    await expect(dialog).toContainText('Tus hábitos y registros no se borran.');
+    await expect(dialog).toContainText('No borramos nada');
     await dialog.getByRole('button', { name: 'Retirar' }).click();
     await expect(consent).toHaveAttribute('aria-checked', 'false');
-    await expect(
-      page.getByRole('status').filter({ hasText: 'Retiraste la autorización de datos sensibles.' }),
-    ).toBeAttached();
+    await expect(toastWith(page, 'Retiraste la autorización de datos sensibles.')).toBeAttached();
     await consent.click();
     await expect(consent).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByRole('alertdialog')).toBeHidden();

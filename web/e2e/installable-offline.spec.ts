@@ -1,5 +1,4 @@
 import { expect, expectAccessible, test } from '@e2e/fixtures';
-import type { Page } from '@playwright/test';
 
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -9,38 +8,6 @@ interface Manifest {
   short_name: string;
   icons: { src: string; sizes: string; purpose?: string }[];
   shortcuts: { name: string; url: string }[];
-}
-
-/** The persisted query cache already holds Today, so a cold start can open it from the device. */
-async function todayPersisted(page: Page): Promise<boolean> {
-  return page.evaluate(
-    () =>
-      new Promise<boolean>((resolve) => {
-        const open = indexedDB.open('kairo');
-        open.onerror = () => resolve(false);
-        open.onsuccess = () => {
-          const database = open.result;
-          if (!database.objectStoreNames.contains('query_cache')) {
-            database.close();
-            resolve(false);
-            return;
-          }
-          const read = database
-            .transaction('query_cache', 'readonly')
-            .objectStore('query_cache')
-            .get('kairo-query-cache');
-          read.onsuccess = () => {
-            const value = (read.result as { value?: unknown } | undefined)?.value;
-            database.close();
-            resolve(typeof value === 'string' && value.includes('"today"'));
-          };
-          read.onerror = () => {
-            database.close();
-            resolve(false);
-          };
-        };
-      }),
-  );
 }
 
 test.describe('installable and offline app (flow 20)', () => {
@@ -86,27 +53,6 @@ test.describe('installable and offline app (flow 20)', () => {
     expect(
       await page.evaluate(async () => Boolean((await navigator.serviceWorker.ready).active)),
     ).toBe(true);
-  });
-
-  test('opens Today cold with no connection, from its local data', async ({ page }) => {
-    await page.goto('/today');
-    await expect(page.getByRole('button', { name: 'Registrar Drink water' })).toBeVisible();
-    await expect.poll(() => todayPersisted(page)).toBe(true);
-
-    // From here every API call fails as with no network and the browser reports itself offline.
-    await page.addInitScript(() => {
-      localStorage.setItem('kairo.mock.offline', 'true');
-      Object.defineProperty(Navigator.prototype, 'onLine', {
-        configurable: true,
-        get: () => false,
-      });
-    });
-    await page.reload();
-
-    await expect(page.getByRole('heading', { level: 1, name: 'Hoy' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Registrar Drink water' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Sin conexión/ })).toBeVisible();
-    await expectAccessible(page);
   });
 
   test.describe('on iOS', () => {

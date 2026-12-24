@@ -17,6 +17,16 @@ export async function expectAccessible(page: Page): Promise<void> {
   ).toEqual([]);
 }
 
+/**
+ * The library Toaster with this text: its toasts carry no role, they sit in one `aria-live` region
+ * named by `common.toaster.label`.
+ */
+export function toastWith(page: Page, text: string | RegExp) {
+  return page
+    .getByRole('region', { name: 'Notificaciones', exact: true })
+    .filter({ hasText: text });
+}
+
 export const test = base.extend<{
   signedOut: undefined;
   milestonesSeen: boolean;

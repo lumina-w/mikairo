@@ -101,8 +101,11 @@ Implementation notes:
 
 ## Installability checks
 
-Pending: no CI job checks installability yet. Lighthouse CI (shared
-workflow of `lumina-w/engineering-standards`) is to verify installability, a
-registered service worker and an offline-capable shell on every PR, and
-flow 20 adds an end-to-end installability and offline cold start test
-(`roadmap.md`).
+`e2e/installable-offline.spec.ts` checks the manifest, its icons and
+shortcuts and the iOS install steps on the dev server, and
+`e2e/offline-cold-start.build.spec.ts` (`playwright.build.config.ts`,
+`pnpm --filter web run test:e2e:build`) opens Today with the browser offline
+on a production build, the shell served by the Workbox service worker; CI
+runs both in `web / end-to-end and accessibility`. Pending: Lighthouse CI
+(shared workflow of `lumina-w/engineering-standards`) to verify installability
+on every PR (`roadmap.md`).

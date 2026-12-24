@@ -1,9 +1,15 @@
 import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('app shell', () => {
-  test('opens the week with coins and navigation', async ({ page }, testInfo) => {
+  test('opens the calendar week with coins and navigation', async ({ page }, testInfo) => {
+    // Week is the Week tab of Calendar (navigation.md); its old route still lands there.
     await page.goto('/week');
-    await expect(page.getByRole('heading', { level: 1, name: 'Semana' })).toBeVisible();
+    await expect(page).toHaveURL(/\/calendar/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Calendario' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Semana' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     await expect(page.getByRole('link', { name: /monedas/ })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible();
     if (testInfo.project.name === 'mobile') {
@@ -14,17 +20,17 @@ test.describe('app shell', () => {
     } else {
       await page
         .getByRole('navigation', { name: 'Principal' })
-        .getByRole('link', { name: 'Calendario' })
+        .getByRole('link', { name: 'Metas' })
         .click();
-      await expect(page).toHaveURL(/\/calendar/);
+      await expect(page).toHaveURL(/\/goals/);
     }
     await expectAccessible(page);
   });
 
   test('keeps the page content in the main landmark', async ({ page }) => {
-    await page.goto('/week');
+    await page.goto('/calendar');
     await expect(
-      page.getByRole('main').getByRole('heading', { level: 1, name: 'Semana' }),
+      page.getByRole('main').getByRole('heading', { level: 1, name: 'Calendario' }),
     ).toBeVisible();
   });
 
@@ -47,13 +53,14 @@ test.describe('360 px', () => {
   test('no screen scrolls sideways at the narrowest supported width', async ({ page }) => {
     for (const route of [
       '/today',
-      '/week',
-      '/calendar',
+      '/goals',
+      '/habits',
       '/sessions',
+      '/stopwatch',
+      '/calendar',
       '/reports',
-      '/archive',
+      '/notifications',
       '/shop',
-      '/categories',
       '/habits/new',
       '/settings',
       '/settings/sync',

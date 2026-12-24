@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from '@e2e/fixtures';
+import { expect, expectAccessible, test, toastWith } from '@e2e/fixtures';
 
 test.describe('authentication and onboarding', () => {
   test('shows the credentials error, then signs in and returns to the requested page', async ({
@@ -42,7 +42,8 @@ test.describe('authentication and onboarding', () => {
     await expect(page.getByText('Escribe tu nombre.')).toBeVisible();
     await expect(page.getByRole('tab', { name: /^Permisos\s*, tiene errores$/ })).toBeVisible();
     await page.getByLabel('Nombre', { exact: true }).fill('Ana');
-    await page.getByLabel('Correo', { exact: true }).fill('ana@example.com');
+    await page.getByRole('tab', { name: /^Correo/ }).click();
+    await page.getByRole('textbox', { name: 'Correo', exact: true }).fill('ana@example.com');
     await page.getByRole('tab', { name: /^Contraseña/ }).click();
     await page.getByRole('textbox', { name: 'Contraseña', exact: true }).fill('habitos2026');
     const length = page.getByRole('listitem').filter({ hasText: 'Al menos 12 caracteres' });
@@ -110,9 +111,7 @@ test.describe('authentication and onboarding', () => {
     await dialog.getByRole('button', { name: 'Cancelar la eliminación' }).click();
     await expect(page).toHaveURL(/\/today$/);
     await expect(
-      page.getByRole('status').filter({
-        hasText: 'Cancelamos la eliminación. Tu cuenta está activa de nuevo.',
-      }),
+      toastWith(page, 'Cancelamos la eliminación. Tu cuenta está activa de nuevo.'),
     ).toBeAttached();
   });
 

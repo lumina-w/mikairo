@@ -9,6 +9,8 @@ const baseURL = process.env.E2E_BASE_URL ?? 'http://app.mikairo.localhost:5174';
 
 export default defineConfig({
   testDir: './e2e',
+  // Specs that need a production build run in playwright.build.config.ts.
+  testIgnore: /\.build\.spec\.ts$/,
   globalSetup: './e2e/warm-up.ts',
   fullyParallel: true,
   // Locally the dev server shares the machine with the other components' servers; with one
