@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useInstallPrompt } from '@/features/settings/use-install-prompt';
-import { useWeek } from '@/features/week/use-week';
+import { useWeek } from '@/features/calendar/use-week';
 import { useSyncEngine } from '@/app/layout/use-sync-engine';
 import { db, wipeLocalData } from '@/shared/offline/db';
 import { setupMockServer } from '@/test/msw';

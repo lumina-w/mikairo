@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { PageLoader } from '@/app/layout/page-loader';
-import { useWeek } from '@/features/week/use-week';
+import { useWeek } from '@/features/calendar/use-week';
 import {
   addDaysLocal,
   formatLocalDate,

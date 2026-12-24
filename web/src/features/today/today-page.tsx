@@ -32,7 +32,7 @@ import {
   usePendingHabits,
   useToday,
 } from '@/features/today/use-today';
-import { useWeek } from '@/features/week/use-week';
+import { useWeek } from '@/features/calendar/use-week';
 import { formatLocalDate } from '@/shared/lib/dates';
 
 const longDate = { weekday: 'long', day: 'numeric', month: 'long' } as const;
