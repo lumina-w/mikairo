@@ -64,7 +64,7 @@ describe('DayDot', () => {
     expect(dot).toHaveAccessibleName('Wednesday, not scheduled');
   });
 
-  it('is read as one week when the product puts the dots in a named list (WCAG 1.3.1)', () => {
+  it('is read as one week when the product puts the dots in a named list', () => {
     render(
       <ul aria-label="This week">
         <li>
