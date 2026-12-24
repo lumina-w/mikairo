@@ -29,6 +29,12 @@ export type {
   SettingsTemplateLayout,
   SettingsTemplateProps,
 } from '@/components/templates/settings-template';
+export { SplitTemplate } from '@/components/templates/split-template';
+export type {
+  SplitTemplateAlign,
+  SplitTemplateAsideWidth,
+  SplitTemplateProps,
+} from '@/components/templates/split-template';
 export { SteppedFormTemplate } from '@/components/templates/stepped-form-template';
 export type {
   SteppedFormBack,
