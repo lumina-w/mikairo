@@ -1,8 +1,8 @@
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppBottomNav } from '@/app/layout/app-bottom-nav';
+import { AppSideNav } from '@/app/layout/app-side-nav';
 import { Header } from '@/app/layout/header';
-import { SyncSheet } from '@/app/layout/sync-sheet';
 import { mockSession } from '@/mocks/state';
 import { db } from '@/shared/offline/db';
 import { markSyncReportSeen } from '@/shared/offline/sync-report';
@@ -67,11 +67,15 @@ describe('bottom navigation', () => {
   });
 });
 
-describe('sync sheet', () => {
-  it('shows the pending list and the retry action', async () => {
-    renderUi(<SyncSheet open onClose={() => undefined} />, { route: '/today' });
-    expect(await screen.findByRole('dialog', { name: 'Sincronización' })).toBeInTheDocument();
-    expect(await screen.findByText('No hay registros pendientes.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+describe('side navigation', () => {
+  it('marks the current page, folds the sidebar and links the profile', async () => {
+    const { user } = renderUi(
+      <AppSideNav profile={{ displayName: 'Ana', email: 'ana@example.com' }} />,
+      { route: '/week' },
+    );
+    expect(screen.getByRole('link', { name: 'Semana' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: /^Perfil.*Ana/ })).toHaveAttribute('href', '/settings');
+    await user.click(screen.getByRole('button', { name: 'Contraer barra lateral' }));
+    expect(screen.getByRole('button', { name: 'Expandir barra lateral' })).toBeInTheDocument();
   });
 });

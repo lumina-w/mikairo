@@ -3,12 +3,8 @@ import { MoreHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
+import { isCurrent } from '@/app/layout/nav-current';
 import { bottomNav, moreNav } from '@/shared/ui/organisms/nav-items';
-
-/** The same match as a NavLink: the page itself or one below it. */
-function isCurrent(pathname: string, to: string) {
-  return pathname === to || pathname.startsWith(`${to}/`);
-}
 
 /** Mobile navigation below 768 px; "More" opens a dialog with the secondary destinations. */
 export function AppBottomNav() {

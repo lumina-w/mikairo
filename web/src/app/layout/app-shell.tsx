@@ -1,10 +1,10 @@
 import { AppShell as AppShellLayout } from '@mikairo/ui';
-import { Suspense, useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation } from 'react-router';
+import { Suspense, useEffect, useRef } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router';
 import { markNavigated } from '@/app/routing/route-focus';
 import { PageLoader } from '@/app/layout/page-loader';
 import { AppBottomNav } from '@/app/layout/app-bottom-nav';
-import { SideNav } from '@/shared/ui/organisms/side-nav';
+import { AppSideNav } from '@/app/layout/app-side-nav';
 import { Header } from '@/app/layout/header';
 import { MilestoneQueue } from '@/app/layout/milestone-queue';
 import { SessionRunner, ShellMiniTimer } from '@/app/layout/session-runner';
@@ -15,7 +15,6 @@ import { ShellAlertBanner } from '@/app/layout/shell-alert-banner';
 import { useToasterPlacement } from '@/app/layout/toaster-placement';
 import { SessionExpired } from '@/app/layout/session-expired';
 import { useSessionExpired } from '@/app/layout/use-session-expired';
-import { SyncSheet } from '@/app/layout/sync-sheet';
 import { useSyncEngine } from '@/app/layout/use-sync-engine';
 import { UpdatePrompt } from '@/app/layout/update-prompt';
 import { useAccountPreferences } from '@/app/layout/use-account-preferences';
@@ -32,7 +31,7 @@ export function AppShell() {
   useSyncEngine();
   useReportAlert();
   useHabitReminders();
-  const [syncOpen, setSyncOpen] = useState(false);
+  const navigate = useNavigate();
   const me = useMe();
   const focusTimer = useMiniTimerShown();
   const stopwatchTimer = useStopwatchShown();
@@ -58,7 +57,7 @@ export function AppShell() {
   return (
     <AppShellLayout
       sideNav={
-        <SideNav
+        <AppSideNav
           profile={
             me.data ? { displayName: me.data.display_name, email: me.data.email } : undefined
           }
@@ -66,7 +65,7 @@ export function AppShell() {
       }
       header={
         <Header
-          onSyncClick={() => setSyncOpen(true)}
+          onSyncClick={() => void navigate('/settings/sync')}
           miniTimer={
             <>
               <ShellMiniTimer placement="header" />
@@ -87,7 +86,6 @@ export function AppShell() {
         <>
           <SessionRunner />
           <UpdatePrompt />
-          <SyncSheet open={syncOpen} onClose={() => setSyncOpen(false)} />
           <MilestoneQueue />
         </>
       }
