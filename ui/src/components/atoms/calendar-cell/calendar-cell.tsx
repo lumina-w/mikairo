@@ -83,7 +83,9 @@ export function CalendarCell({
         today && !selected && 'ring-1 ring-action ring-inset',
         selected && 'bg-action font-medium text-on-action',
         selected && !disabled && 'hover:bg-action-hover',
-        disabled && 'cursor-not-allowed text-fg-subtle opacity-(--mk-opacity-disabled)',
+        disabled && 'cursor-not-allowed opacity-(--mk-opacity-disabled)',
+        // A chosen value out of range stays selected: its ink stays on-action, never subtle.
+        disabled && !selected && 'text-fg-subtle',
         className,
       )}
       {...props}

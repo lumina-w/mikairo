@@ -130,6 +130,17 @@ describe('CalendarCell', () => {
     expect(cell).toHaveFocus();
   });
 
+  it('keeps the on-action ink of a chosen value out of range, faded but never subtle (WCAG 1.4.3)', () => {
+    render(
+      <CalendarCell aria-label="Chosen out of range" selected disabled disabledReason="Too late">
+        9
+      </CalendarCell>,
+    );
+    const cell = screen.getByRole('button', { name: /Chosen out of range/ });
+    expect(cell).toHaveClass('bg-action', 'text-on-action');
+    expect(cell).not.toHaveClass('text-fg-subtle');
+  });
+
   it('requires a reason when disabled and takes none otherwise', () => {
     // @ts-expect-error A disabled cell says why.
     render(<CalendarCell disabled>6</CalendarCell>);
