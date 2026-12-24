@@ -1,0 +1,328 @@
+import * as CoinTableStories from './coin-table.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={CoinTableStories} />
+
+# CoinTable
+
+## Overview
+
+**Status:** `beta`
+
+A coin table shows how a habit earns coins: the "How to earn" section of the shop (flow 19). It is a real `<table>`: a row per frequency of a habit (daily to quarterly), a column per result of a closed period (minimum, partial, target, failed), and in each cell the signed amount, as `habit_coins` of `GET /wallet` gives it. On a narrow container it scrolls sideways inside its own region while the page stays put. It is built from these library components:
+
+- [CoinAmount](?path=/docs/atoms-coinamount--docs): the signed amount of each cell, named by `labels.amount`, in `reward-text` when earned and `fg-muted` when taken.
+
+It sits on `surface`, such as inside a [Card](?path=/docs/atoms-card--docs) as the examples on this page do: the row headers that stay in place while it scrolls are filled with `surface`.
+
+## When to use
+
+- **The coins of each frequency and result:** the "How to earn" section of the shop.
+- **A few rows of the same results:** one frequency alone, such as daily, shows one row.
+- **A single movement of coins:** Use a [CoinAmount](?path=/docs/atoms-coinamount--docs) in a [ListRow](?path=/docs/molecules-listrow--docs) instead, as the activity of the shop does.
+- **The balance:** Use a [CoinCounter](?path=/docs/molecules-coincounter--docs) or the [WalletBalanceCard](?path=/docs/organisms-walletbalancecard--docs) instead.
+
+## Anatomy
+
+1. **Region:** a focusable scroll region named by the caption, as wide as its container, that scrolls sideways when the table does not fit.
+2. **Caption:** `caption`, read and not shown; the heading of the section says it to everyone.
+3. **Column headers:** `labels.frequency`, then `labels.minimum`, `labels.partial`, `labels.target` and `labels.failed`, each a `th` with `scope="col"`, in `caption` semibold `fg-muted`.
+4. **Row headers:** the `label` of each row, a `th` with `scope="row"`, in `sm` medium `fg`; it stays at the start while the table scrolls.
+5. **Cells:** a [CoinAmount](?path=/docs/atoms-coinamount--docs) per result, aligned to the end, with a `border` line above each row.
+
+<ThemePreview of={CoinTableStories.Playground} layout="light" />
+
+## Variants
+
+The table has one look; the rows the product passes make it longer or shorter.
+
+### By frequency
+
+Every frequency of a habit, daily to quarterly, one row each.
+
+**When to use:** the "How to earn" section of the shop, with every row of `habit_coins`.
+
+**When not to use:** a single movement of coins; use a CoinAmount.
+
+<ThemePreview of={CoinTableStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row separator', token: '--mk-color-border', utility: 'border-t border-border' },
+    { part: 'Coins earned', component: 'Atoms/CoinAmount', token: '--mk-color-reward-text' },
+    { part: 'Coins taken', component: 'Atoms/CoinAmount', token: '--mk-color-fg-muted' },
+  ]}
+/>
+
+### One frequency
+
+A single row, such as the daily amounts on a habit of that frequency.
+
+**When to use:** a place that explains the coins of one habit only.
+
+**When not to use:** the shop, which lists every frequency.
+
+<ThemePreview of={CoinTableStories.Daily} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'border-t border-border', value: 'one per frequency' }]}
+/>
+
+## Sizes
+
+The table has one size; its columns grow to the longest header or amount.
+
+### Default
+
+Headers in the `caption` text style, row headers `sm` medium, 10 px above and below each row and 16 px between the columns.
+
+**When to use:** every coin table.
+
+**When not to use:** to squeeze the columns into a phone; the region scrolls instead.
+
+<ThemePreview of={CoinTableStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column header', token: '--mk-text-style-caption', utility: 'text-caption' },
+    { part: 'Row header', token: '--mk-font-weight-medium', utility: 'text-sm' },
+    { part: 'Row padding', utility: 'py-2.5', value: '10 px' },
+    { part: 'Column gap', utility: 'ps-4 pe-4', value: '16 px' },
+  ]}
+/>
+
+### Longer labels
+
+Another language, such as Spanish, with longer headers and numbers formatted by `locale`.
+
+**When to use:** every language of the product; the columns take the width the words need.
+
+**When not to use:** to shorten the headers into abbreviations; let the region scroll.
+
+<ThemePreview of={CoinTableStories.Spanish} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Table', utility: 'w-full min-w-max', value: 'never narrower than its content' }]}
+/>
+
+## States
+
+The table is static: it has no hover, disabled or loading state of its own; the shop shows a skeleton until the wallet arrives.
+
+### Rest
+
+The table as the shop shows it.
+
+**When to use:** every coin table.
+
+**When not to use:** to mark the frequency of a habit; the table is a reference, not a choice.
+
+<ThemePreview of={CoinTableStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row header', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Focus
+
+The scroll region has keyboard focus: the shared `action` outline around it.
+
+**When to use:** shown by itself on keyboard focus.
+
+**When not to use:** a pointer press; the outline shows only for the keyboard.
+
+<ThemePreview of={CoinTableStories.Focus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline', token: '--mk-color-action', utility: 'focus-visible:outline-action' },
+    { part: 'Outline offset', token: '--mk-offset-focus' },
+  ]}
+/>
+
+## Responsive
+
+The region fills its container at every size; the table scrolls inside it when it does not fit.
+
+### Phone
+
+Below 768 px, on a container narrower than the table, the table scrolls sideways inside its region and the row headers stay at the start; the page never scrolls.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CoinTableStories.Narrow} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Region', utility: 'overflow-x-auto scrollbar-brand' },
+    { part: 'Row headers', token: '--mk-color-surface', utility: 'sticky start-0 bg-surface' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the whole table fits; nothing scrolls.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={CoinTableStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Region', utility: 'w-full', value: 'width of its container' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the table keeps the width of its section.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={CoinTableStories.Spanish} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Table', utility: 'w-full', value: 'width of the section' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column headers', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Header weight', token: '--mk-font-weight-semibold' },
+    { part: 'Region corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Amount', component: 'Atoms/CoinAmount' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={CoinTableStories} />
+
+Each row of `rows` has an `id`, a `label` and `coins`, the amounts of `minimum`, `partial`, `target` and `failed`: pass `habit_coins` of `GET /wallet` row by row, in the order of the frequencies. The columns always show in that order (`coinTableResults`). `labels` holds every header and `amount`, which names each amount in words. The table never computes an amount: the product passes them as the API gives them.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. Each CoinAmount is an image named by `labels.amount`, such as 4 coins taken.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `<table>` with a caption, a column header for each result and a row header for each frequency, so each amount is read with both.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Every amount carries its sign, so the colour never says earned or taken alone.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. Headers are `fg` and `fg-muted` and amounts `reward-text` or `fg-muted`, on `surface`.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. A data table is the exception the criterion allows: it scrolls sideways inside its own region while the page does not, and the row headers stay in view.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The scroll region takes the focus, so the arrow keys scroll it.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). The keyboard focus indicator is visible. The region draws the shared `action` outline.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves the focus to the scroll region of the table.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>←</kbd> <kbd>→</kbd>
+      </td>
+      <td>With the region focused, scroll the table sideways.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Amount label:** the amount in words with what happens to it, such as 6 coins earned or 4 coins taken.
+- **Caption:** what the table shows, such as Coins by frequency and result.
+- **Headers:** one or two words each, sentence case: Frequency, Minimum, Partial, Target, Failed.
+- **Language:** every header, row label and amount label comes in through props, translated by the product; `locale` formats the numbers.
+- **Row labels:** the frequency in one word, such as Daily or Quarterly.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the amounts as the API gives them.
+        <PracticeExample>
+          <code>{'rows={toRows(wallet.habit_coins)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Compute the amounts in the screen.
+        <PracticeExample>
+          <code>{'coins: { target: minimum * 3 }'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the signs, so taken coins read as taken.
+        <PracticeExample>
+          <code>{'failed: -4'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass the failure as a positive amount.
+        <PracticeExample>
+          <code>{'failed: 4'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name each amount in words.
+        <PracticeExample>
+          <code>{'amount: (n) => `${n} coins earned`'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the amount label as the bare number.
+        <PracticeExample>
+          <code>{'amount: (n) => String(n)'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let the table scroll in its region on a phone.
+        <PracticeExample>
+          <code>{'<CoinTable … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide columns to make it fit.
+        <PracticeExample>
+          <code>{'coinTableResults.slice(0, 2)'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

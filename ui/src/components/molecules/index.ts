@@ -51,6 +51,13 @@ export type {
 } from '@/components/molecules/chip-group';
 export { CoinCounter } from '@/components/molecules/coin-counter';
 export type { CoinCounterProps } from '@/components/molecules/coin-counter';
+export { CoinTable, coinTableResults } from '@/components/molecules/coin-table';
+export type {
+  CoinTableLabels,
+  CoinTableProps,
+  CoinTableResult,
+  CoinTableRow,
+} from '@/components/molecules/coin-table';
 export { ColorPicker } from '@/components/molecules/color-picker';
 export type { ColorPickerLabels, ColorPickerProps } from '@/components/molecules/color-picker';
 export { DayPicker } from '@/components/molecules/day-picker';
