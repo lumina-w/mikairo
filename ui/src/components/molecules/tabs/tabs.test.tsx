@@ -63,7 +63,7 @@ describe('Tabs', () => {
     expect(screen.getByRole('tab', { name: 'Account' })).toBeInTheDocument();
   });
 
-  it('follows a controlled value and skips a disabled tab', async () => {
+  it('follows a controlled value; a disabled tab keeps the focus, never the selection', async () => {
     const user = userEvent.setup();
     const { rerender } = render(<Tabs {...base} value="password" />);
     expect(screen.getByRole('tab', { name: 'Password' })).toHaveAttribute('aria-selected', 'true');
@@ -76,14 +76,17 @@ describe('Tabs', () => {
       <Tabs
         {...base}
         items={items.map((item) =>
-          item.value === 'password' ? { ...item, disabled: true } : item,
+          item.value === 'password'
+            ? { ...item, disabled: true, disabledReason: 'Set an email first' }
+            : item,
         )}
       />,
     );
-    expect(screen.getByRole('tab', { name: 'Password' })).toBeDisabled();
-    await user.tab();
-    await user.keyboard('{ArrowRight}');
-    expect(screen.getByRole('tab', { name: 'Permissions' })).toHaveFocus();
+    const password = screen.getByRole('tab', { name: 'Password' });
+    expect(password).toHaveAttribute('aria-disabled', 'true');
+    expect(password).toHaveAccessibleDescription('Set an email first');
+    await user.click(password);
+    expect(password).toHaveAttribute('aria-selected', 'false');
   });
 
   it('fills a narrow container, fits its tabs in a wide one and sizes the list', () => {

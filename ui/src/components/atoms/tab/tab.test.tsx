@@ -11,9 +11,13 @@ function Periods({ disabledMonth = false }: { disabledMonth?: boolean }) {
     <Tabs.Root defaultValue="week">
       <Tabs.List aria-label="Period">
         <Tab value="week">Week</Tab>
-        <Tab value="month" disabled={disabledMonth}>
-          Month
-        </Tab>
+        {disabledMonth ? (
+          <Tab value="month" disabled disabledReason="Nothing logged this month yet">
+            Month
+          </Tab>
+        ) : (
+          <Tab value="month">Month</Tab>
+        )}
         <Tab value="quarter">Quarter</Tab>
       </Tabs.List>
       <Tabs.Content value="week">This week</Tabs.Content>
@@ -52,18 +56,59 @@ describe('Tab', () => {
     expect(classes).toContain('before:h-tap');
   });
 
-  it('moves the selection with the arrow keys and skips a disabled tab (WCAG 2.1.1)', async () => {
+  it('moves the selection with the arrow keys; a disabled tab takes the focus, never the selection (WCAG 2.1.1, 4.1.2)', async () => {
     render(<Periods disabledMonth />);
     const month = screen.getByRole('tab', { name: 'Month' });
-    expect(month).toBeDisabled();
-    expect(month.className).toContain('disabled:opacity-(--mk-opacity-disabled)');
+    expect(month).not.toBeDisabled();
+    expect(month).toHaveAttribute('aria-disabled', 'true');
+    expect(month).toHaveClass('opacity-(--mk-opacity-disabled)');
     await userEvent.tab();
     expect(screen.getByRole('tab', { name: 'Week' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(month).toHaveFocus();
+    expect(month).toHaveAttribute('aria-selected', 'false');
+    await userEvent.keyboard('{Enter}');
+    await userEvent.click(month);
+    expect(month).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('This week');
     await userEvent.keyboard('{ArrowRight}');
     const quarter = screen.getByRole('tab', { name: 'Quarter' });
     expect(quarter).toHaveFocus();
     expect(quarter).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel')).toHaveTextContent('This quarter');
+  });
+
+  it('says why a tab is disabled in a tooltip on focus (WCAG 1.4.13)', async () => {
+    render(<Periods disabledMonth />);
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Month' })).toHaveAccessibleDescription(
+      'Nothing logged this month yet',
+    );
+    expect(
+      await screen.findByText('Nothing logged this month yet', {
+        selector: '[data-side]',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('requires a reason when disabled and takes none otherwise', () => {
+    void (
+      (
+        // @ts-expect-error A disabled tab says why.
+        <Tab value="a" disabled>
+          A
+        </Tab>
+      )
+    );
+    void (
+      (
+        // @ts-expect-error The reason belongs to a disabled tab.
+        <Tab value="b" disabledReason="Why">
+          B
+        </Tab>
+      )
+    );
   });
 
   it('keeps the base focus outline, never removing it (WCAG 2.4.7)', () => {

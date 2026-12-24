@@ -74,7 +74,11 @@ export const Invalid: Story = {
 export const Disabled: Story = {
   tags: ['!dev'],
   args: {
-    items: items.map((item) => (item.value === 'permissions' ? { ...item, disabled: true } : item)),
+    items: items.map((item) =>
+      item.value === 'permissions'
+        ? { ...item, disabled: true, disabledReason: 'Only the owner can change permissions' }
+        : item,
+    ),
   },
 };
 

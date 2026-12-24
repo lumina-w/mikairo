@@ -179,7 +179,7 @@ The list has keyboard focus: the focus outline is on the selected tab.
 
 ### Disabled
 
-`disabled`: a tab with nothing to show yet; it dims and the arrow keys skip it.
+`disabled` with `disabledReason`: a tab with nothing to show yet; it dims, keeps the focus but is never selected, and says why in a tooltip.
 
 **When to use:** a step the person cannot reach yet.
 
@@ -257,13 +257,13 @@ From 1024 px nothing changes; the list keeps the width of its tabs.
 
 <PropsTable of={TabsStories} />
 
-Each item has a `value`, a `label` and a `panel`, and may be `invalid` or `disabled`. `value` must be unique among the items: it is what `onValueChange` reports and what a controlled `value` selects. Without `value` or `defaultValue` the first tab is selected.
+Each item has a `value`, a `label` and a `panel`, and may be `invalid`, or `disabled` with its `disabledReason`. `value` must be unique among the items: it is what `onValueChange` reports and what a controlled `value` selects. Without `value` or `defaultValue` the first tab is selected.
 
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The tab list is named, each tab controls its panel and each panel is labelled by its tab.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid tab shows an alert icon and reads `invalidLabel`, not only a red colour.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys, Home and End move between tabs and select them, skipping a disabled one.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys, Home and End move between tabs and select them; a disabled one takes the focus but not the selection.
 - [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A tab whose hidden panel holds an error says so in its name, so the error is found without opening each tab.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The list has the `tablist` role and its `aria-label`, and each tab exposes `aria-selected`.
 
@@ -285,7 +285,7 @@ Each item has a `value`, a `label` and a `panel`, and may be `invalid` or `disab
       <td>
         <kbd>←</kbd> <kbd>→</kbd>
       </td>
-      <td>Move to the previous or next tab and select it, skipping a disabled tab.</td>
+      <td>Move to the previous or next tab and select it; a disabled tab takes the focus only.</td>
     </tr>
     <tr>
       <td>

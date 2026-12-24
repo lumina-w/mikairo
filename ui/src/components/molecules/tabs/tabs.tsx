@@ -8,9 +8,7 @@ import { cn } from '@/lib/cn';
 
 export type TabsSize = 'sm' | 'md';
 
-export interface TabsItem {
-  /** Keeps the tab out of reach, such as a part with nothing to show yet. */
-  disabled?: boolean;
+export type TabsItem = TabsItemDisabled & {
   /** Marks a panel that holds an error, such as a form field to fix: an icon and `invalidLabel`. */
   invalid?: boolean;
   /** The visible text of the tab, one or two words in the product's language. */
@@ -19,7 +17,11 @@ export interface TabsItem {
   panel: ReactNode;
   /** The value the tabs report and select the tab by, unique among the items. */
   value: string;
-}
+};
+
+/** A disabled tab, such as a part with nothing to show yet, says why in a tooltip. */
+export type TabsItemDisabled =
+  { disabled?: false; disabledReason?: never } | { disabled: true; disabledReason: string };
 
 export interface TabsProps {
   /** Says what the tabs switch, such as "Sign-up steps"; names the tab list. */
@@ -82,7 +84,13 @@ export function Tabs({
         )}
       >
         {items.map((item) => (
-          <Tab key={item.value} value={item.value} disabled={item.disabled}>
+          <Tab
+            key={item.value}
+            value={item.value}
+            {...(item.disabled
+              ? { disabled: true, disabledReason: item.disabledReason }
+              : { disabled: false })}
+          >
             <span className="inline-flex items-center gap-1.5">
               {item.label}
               {item.invalid && (
