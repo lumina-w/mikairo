@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Text } from '@/components/atoms/text';
-import { Disclosure } from '@/components/molecules/disclosure';
+import { Disclosure, type DisclosureProps } from '@/components/molecules/disclosure';
 
 const done = ['Buy running shoes', 'Plan the long run route', 'Book the physio'];
 
@@ -16,11 +16,20 @@ const list = (
   </ul>
 );
 
-/** A column up to 480 px, like the Plan tab of a habit; it fills a narrower preview. */
+/**
+ * A column up to 480 px, like the Plan tab of a habit; it fills a narrower preview. Under the story
+ * sits an inert, invisible open copy in the same grid cell, so a closed preview already holds the
+ * height of the open group and opening it does not push the page.
+ */
 const decorators: Meta['decorators'] = [
-  (Story) => (
-    <div className="w-full max-w-120">
-      <Story />
+  (Story, { args }) => (
+    <div className="grid w-full max-w-120">
+      <div aria-hidden inert className="invisible [grid-area:1/1]">
+        <Disclosure {...(args as DisclosureProps)} open />
+      </div>
+      <div className="[grid-area:1/1]">
+        <Story />
+      </div>
     </div>
   ),
 ];
