@@ -119,13 +119,17 @@ for (const { id, sections } of components) {
     for (const [heading, count] of Object.entries(variantPreviews))
       expect(count, `${id} ${heading}`).toBeGreaterThanOrEqual(2);
 
-    expect(await content.locator('[data-props-table] th').allTextContents()).toEqual([
-      'Name',
-      'Required',
-      'Type',
-      'Default',
-      'Description',
-    ]);
+    // A page that documents a companion component (Toast and its Toaster) has one table each.
+    const propsTables = await content.locator('[data-props-table]').all();
+    expect(propsTables.length).toBeGreaterThanOrEqual(1);
+    for (const table of propsTables)
+      expect(await table.locator('th').allTextContents()).toEqual([
+        'Name',
+        'Required',
+        'Type',
+        'Default',
+        'Description',
+      ]);
 
     // Every preview has its light and dark card, except the light-only one of Anatomy.
     expect(
