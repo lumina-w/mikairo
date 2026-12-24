@@ -29,7 +29,7 @@ export type DialogAction = DialogActionLook & {
   label: string;
   /**
    * Shows a spinner on this action and blocks the other actions, the X and Escape with this
-   * reason until it ends, such as "Saving the category".
+   * reason until it ends, such as "Saving the goal".
    */
   loadingReason?: string;
   /** Runs when the person picks it; the product then closes the dialog or keeps it open. */
@@ -75,7 +75,7 @@ export interface DialogProps {
   open: boolean;
   /** The widest the card gets: `sm` 360 px, `md` 480 px, `lg` 640 px. */
   size?: DialogSize;
-  /** What the dialog holds, in a few words, such as "Move its habits"; the dialog's name. */
+  /** What the dialog holds, in a few words, such as "Close Read 12 books"; the dialog's name. */
   title: string;
 }
 
@@ -113,7 +113,7 @@ function ActionButton({ action, blocked }: { action: DialogAction; blocked: stri
 
 /**
  * A general modal dialog over the screen, built on the Radix dialog primitive: a desktop route
- * shown as an overlay or a content dialog such as moving the habits of a deleted category. It
+ * shown as an overlay or a content dialog such as closing a goal before its deadline. It
  * covers the screen with the scrim, keeps the focus inside, starts it on the card and closes with
  * its X or Escape, unless the product blocks it; a click on the scrim does nothing. For a question
  * before a change to the person's data, use ConfirmDialog. It renders where it is placed, fixed

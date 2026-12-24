@@ -12,17 +12,17 @@ const meta = {
   args: {
     open: true,
     inline: true,
-    title: 'Move its habits',
+    title: 'Close Read 12 books',
     closeLabel: 'Close',
-    description: 'Work is deleted. Its 4 habits stay and move to the category you pick.',
+    description: 'Its window is open until 31-12. Closing now settles it with the readings so far.',
     onClose: () => undefined,
     children: (
       <Text as="p" variant="body">
-        Without a category they show under No category in Today.
+        Approved, a monthly goal pays 100 coins; failed, it deducts 200.
       </Text>
     ),
     actions: [
-      { variant: 'primary', icon: Check, label: 'Move habits', onSelect: () => undefined },
+      { variant: 'primary', icon: Check, label: 'Close now', onSelect: () => undefined },
       { variant: 'ghost', label: 'Cancel', onSelect: () => undefined },
     ],
   },
@@ -65,7 +65,8 @@ export const WithoutActions: Story = {
     description: undefined,
     children: (
       <Text as="p" variant="body">
-        You earn coins for each minimum met, each goal reached and each focus session.
+        Coins settle when a period or a goal closes: a day at its minimum, partial or target pays,
+        and a missed day or a failed goal deducts.
       </Text>
     ),
     actions: undefined,
@@ -80,8 +81,8 @@ export const Loading: Story = {
       {
         variant: 'primary',
         icon: Check,
-        label: 'Move habits',
-        loadingReason: 'Moving the habits',
+        label: 'Close now',
+        loadingReason: 'Closing the goal',
         onSelect: () => undefined,
       },
       { variant: 'ghost', label: 'Cancel', onSelect: () => undefined },

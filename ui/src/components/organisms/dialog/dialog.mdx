@@ -10,14 +10,14 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A dialog holds content over the current screen: a route that opens as an overlay on a desktop, such as the detail of a day, or a content dialog, such as moving the habits of a deleted category, deleting a habit with "Archive instead", closing a goal or a proposal of new limits. It covers the page with the scrim, keeps the focus inside and closes with its X or Escape, unless the product blocks it while something saves.
+A dialog holds content over the current screen: a route that opens as an overlay on a desktop, such as the detail of a day, or a content dialog, such as closing a goal before its deadline, deleting a habit with "Archive instead", archiving an approved goal with its habits or a proposal of new limits. It covers the page with the scrim, keeps the focus inside and closes with its X or Escape, unless the product blocks it while something saves.
 
 Dialog renders three other components of the library: a [Text](?path=/docs/atoms-text--docs) title and description, a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that closes it and up to three [Buttons](?path=/docs/atoms-button--docs) for its actions. Its content comes from the product. It is built on the Radix dialog primitive.
 
 ## When to use
 
 - **Content over the current screen on a desktop:** a route marked as a modal, a form of a few fields, a list of choices or a detail.
-- **A choice the person makes before a change, with content of its own:** such as the category the habits of a deleted one move to.
+- **A choice the person makes before a change, with content of its own:** such as the habits archived with an approved goal.
 - **A plain yes or no before a change to the person's data:** Use a [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs), an alert dialog.
 - **A short task on a phone:** Use a [BottomSheet](?path=/docs/organisms-bottomsheet--docs), which rises from the bottom edge.
 - **A message about what happened:** Use a [Toast](?path=/docs/molecules-toast--docs) or a [Banner](?path=/docs/molecules-banner--docs).
@@ -46,7 +46,7 @@ The main action and the one that keeps things as they are share one row in equal
 
 **When not to use:** a third way out, such as "Archive instead"; pass three actions.
 
-<ThemePreview of={DialogStories.Playground} layout="rows" />
+<ThemePreview of={DialogStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -61,7 +61,7 @@ Three actions always stack in full widths, from the top: the main action, the ot
 
 **When not to use:** two actions; they share one row.
 
-<ThemePreview of={DialogStories.ThreeActions} layout="rows" />
+<ThemePreview of={DialogStories.ThreeActions} />
 
 <ComponentTokens
   componentColumn
@@ -76,7 +76,7 @@ No `actions`: the content acts on its own or is only read, and the X closes the 
 
 **When not to use:** a form that has to be saved; add the actions.
 
-<ThemePreview of={DialogStories.WithoutActions} layout="rows" />
+<ThemePreview of={DialogStories.WithoutActions} />
 
 <ComponentTokens
   componentColumn
@@ -112,7 +112,7 @@ No `actions`: the content acts on its own or is only read, and the X closes the 
 
 **When not to use:** a detail with several sections; use `lg`.
 
-<ThemePreview of={DialogStories.Playground} layout="rows" />
+<ThemePreview of={DialogStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -146,7 +146,7 @@ Closed, nothing renders, and the focus goes back to the control that opened the 
 
 **When not to use:** a message that needs no answer; use a toast.
 
-<ThemePreview of={DialogStories.Playground} layout="rows" />
+<ThemePreview of={DialogStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -165,7 +165,7 @@ The `loadingReason` of an action: that action shows a spinner and its reason in 
 
 **When not to use:** to wait for the content to load; show a skeleton inside.
 
-<ThemePreview of={DialogStories.Loading} layout="rows" />
+<ThemePreview of={DialogStories.Loading} />
 
 <ComponentTokens
   componentColumn
@@ -212,7 +212,7 @@ From 768 px the `sm` and `md` cards reach their cap and stay centred.
 
 **Behaviour:** `fixed`.
 
-<ThemePreview of={DialogStories.Playground} layout="rows" />
+<ThemePreview of={DialogStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -305,9 +305,9 @@ It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www
 
 ## Content
 
-- **Title:** what the dialog holds, in a few words (Move its habits, Delete Reading?).
+- **Title:** what the dialog holds, in a few words (Close Read 12 books, Delete Reading?).
 - **Description:** one sentence only when it adds something the title does not say (Its 32 logs are deleted with it).
-- **Actions:** at most three, a verb each (Move habits, Archive instead, Cancel), the main action first in `actions`.
+- **Actions:** at most three, a verb each (Close now, Archive instead, Cancel), the main action first in `actions`.
 - **Close:** `closeLabel` names the X, such as Close.
 - **Language:** every label comes in through props, translated by the product; numbers and dates in the content are formatted by the product for its locale.
 
@@ -326,14 +326,16 @@ It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www
         Pass the actions from the main one down.
         <PracticeExample>
           <code>
-            {'actions={[{ variant: "primary", icon: Check, label: "Move habits" }, cancel]}'}
+            {'actions={[{ variant: "primary", icon: Check, label: "Close now" }, cancel]}'}
           </code>
         </PracticeExample>
       </td>
       <td>
         Put the actions at the end of a content that scrolls.
         <PracticeExample>
-          <code>{'<Dialog title="Move its habits">{fields}<Button>Save</Button></Dialog>'}</code>
+          <code>
+            {'<Dialog title="Close Read 12 books">{fields}<Button>Save</Button></Dialog>'}
+          </code>
         </PracticeExample>
       </td>
     </tr>
@@ -369,13 +371,13 @@ It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www
       <td>
         Name the X in the product's language.
         <PracticeExample>
-          <code>{'<Dialog closeLabel={t("close")} title={t("moveHabits")} />'}</code>
+          <code>{'<Dialog closeLabel={t("close")} title={t("closeGoal")} />'}</code>
         </PracticeExample>
       </td>
       <td>
         Leave the X without a name.
         <PracticeExample>
-          <code>{'<Dialog closeLabel="" title="Move its habits" />'}</code>
+          <code>{'<Dialog closeLabel="" title="Close Read 12 books" />'}</code>
         </PracticeExample>
       </td>
     </tr>

@@ -10,17 +10,17 @@ const cancel: DialogAction = { variant: 'ghost', label: 'Cancel', onSelect: () =
 const save: DialogAction = {
   variant: 'primary',
   icon: Check,
-  label: 'Move habits',
+  label: 'Close now',
   onSelect: () => undefined,
 };
 
 const base: DialogProps = {
   open: true,
-  title: 'Move its habits',
+  title: 'Close Read 12 books',
   closeLabel: 'Close',
-  description: 'Pick where the habits of Work go.',
+  description: 'Closing now settles it with the readings so far.',
   onClose: () => undefined,
-  children: <input aria-label="Category" />,
+  children: <input aria-label="Note" />,
   actions: [save, cancel],
 };
 
@@ -48,7 +48,7 @@ async function openDialog(props: Partial<DialogProps> = {}) {
   const user = userEvent.setup();
   render(<Harness {...props} />);
   await user.click(screen.getByRole('button', { name: 'Open' }));
-  return { user, dialog: await screen.findByRole('dialog', { name: 'Move its habits' }) };
+  return { user, dialog: await screen.findByRole('dialog', { name: 'Close Read 12 books' }) };
 }
 
 describe('Dialog', () => {
@@ -62,16 +62,16 @@ describe('Dialog', () => {
   it('is a named, described modal dialog that takes the focus, then Tab goes in reading order (WCAG 1.3.1, 1.3.2, 2.4.3)', async () => {
     const { dialog, user } = await openDialog();
     expect(dialog).toHaveAttribute('aria-modal', 'true');
-    expect(dialog).toHaveAccessibleDescription('Pick where the habits of Work go.');
+    expect(dialog).toHaveAccessibleDescription('Closing now settles it with the readings so far.');
     expect(dialog).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
     await user.tab();
-    expect(screen.getByRole('textbox', { name: 'Category' })).toHaveFocus();
+    expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
     await user.tab();
-    expect(screen.getByRole('button', { name: 'Move habits' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Close now' })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
   });
@@ -114,7 +114,7 @@ describe('Dialog', () => {
         ]}
       />,
     );
-    await user.click(await screen.findByRole('button', { name: 'Move habits' }));
+    await user.click(await screen.findByRole('button', { name: 'Close now' }));
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(onSave).toHaveBeenCalledOnce();
     expect(onCancel).toHaveBeenCalledOnce();
@@ -127,7 +127,7 @@ describe('Dialog', () => {
     expect(footer).toHaveClass('flex', '*:flex-[1_1_0]');
     expect(footer).not.toHaveClass('flex-col');
     expect(footer?.firstElementChild).toHaveTextContent('Cancel');
-    expect(footer?.lastElementChild).toHaveTextContent('Move habits');
+    expect(footer?.lastElementChild).toHaveTextContent('Close now');
   });
 
   it('stacks three actions with the main action on top', () => {
@@ -164,7 +164,7 @@ describe('Dialog', () => {
     render(<Dialog {...base} inline />);
     const body = document.querySelector('[data-part="body"]');
     expect(body?.className).toContain('overflow-y-auto');
-    const save = screen.getByRole('button', { name: 'Move habits' });
+    const save = screen.getByRole('button', { name: 'Close now' });
     expect(
       (body as Element).compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
@@ -184,13 +184,15 @@ describe('Dialog', () => {
 
   it.each(['h1', 'h2', 'h3'] as const)('renders the title as an %s', (level) => {
     render(<Dialog {...base} inline headingLevel={level} />);
-    const heading = screen.getByRole('heading', { name: 'Move its habits' });
+    const heading = screen.getByRole('heading', { name: 'Close Read 12 books' });
     expect(heading.tagName).toBe(level.toUpperCase());
   });
 
   it('defaults the title to an h2', () => {
     render(<Dialog {...base} inline />);
-    expect(screen.getByRole('heading', { level: 2, name: 'Move its habits' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Close Read 12 books' }),
+    ).toBeInTheDocument();
   });
 
   it('blocks the other actions, the X and Escape while an action is loading, with its reason (WCAG 4.1.2)', async () => {
@@ -199,14 +201,11 @@ describe('Dialog', () => {
     const { user } = await openDialog({
       onClose,
       actions: [
-        { ...save, loadingReason: 'Moving the habits' },
+        { ...save, loadingReason: 'Closing the goal' },
         { ...cancel, onSelect: onCancel },
       ],
     });
-    expect(screen.getByRole('button', { name: 'Move habits' })).toHaveAttribute(
-      'aria-busy',
-      'true',
-    );
+    expect(screen.getByRole('button', { name: 'Close now' })).toHaveAttribute('aria-busy', 'true');
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     await user.click(screen.getByRole('button', { name: 'Close' }));
     await user.keyboard('{Escape}');
@@ -214,7 +213,7 @@ describe('Dialog', () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Close' })).toHaveAccessibleDescription(
-      'Moving the habits',
+      'Closing the goal',
     );
   });
 
@@ -222,11 +221,11 @@ describe('Dialog', () => {
     const onSave = vi.fn();
     const { user } = await openDialog({
       actions: [{ ...save, onSelect: onSave }, cancel],
-      closeDisabledReason: 'Saving the category',
+      closeDisabledReason: 'Saving the goal',
     });
-    const move = screen.getByRole('button', { name: 'Move habits' });
+    const move = screen.getByRole('button', { name: 'Close now' });
     expect(move).toHaveAttribute('aria-disabled', 'true');
-    expect(move).toHaveAccessibleDescription('Saving the category');
+    expect(move).toHaveAccessibleDescription('Saving the goal');
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveAttribute('aria-disabled', 'true');
     await user.click(move);
     expect(onSave).not.toHaveBeenCalled();
@@ -236,7 +235,7 @@ describe('Dialog', () => {
     const { dialog } = await openDialog();
     expect(dialog).toHaveClass('forced-colors:border', 'forced-colors:border-[CanvasText]');
     expect(screen.getByRole('button', { name: 'Close' })).toHaveClass('size-tap');
-    expect(screen.getByRole('button', { name: 'Move habits' })).toHaveClass('h-control-md');
+    expect(screen.getByRole('button', { name: 'Close now' })).toHaveClass('h-control-md');
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveClass('h-control-md');
   });
 
@@ -245,7 +244,7 @@ describe('Dialog', () => {
     const { user } = await openDialog({
       onClose,
       actions: undefined,
-      closeDisabledReason: 'Saving the category',
+      closeDisabledReason: 'Saving the goal',
     });
     const close = screen.getByRole('button', { name: 'Close' });
     expect(close).toHaveAttribute('aria-disabled', 'true');
