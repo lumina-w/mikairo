@@ -10,7 +10,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A chip group is a labelled row of chips that wraps onto new lines: the filters of a list, such as the categories of the dashboard, or the choices of a setup, such as the focus lengths 25/5 and 50/10. In `single` mode, the default, pressing a chip moves the selection to it; in `multiple` mode each chip toggles on its own, up to an optional `max`. An optional all chip comes first, is pressed while no other chip is, and clears the selection.
+A chip group is a labelled row of chips that wraps onto new lines: the filters of a list, such as the categories of Reports, or the choices of a setup, such as the focus lengths 25/5 and 50/10. In `single` mode, the default, pressing a chip moves the selection to it; in `multiple` mode each chip toggles on its own, up to an optional `max`. An optional all chip comes first, is pressed while no other chip is, and clears the selection.
 
 In both modes every chip is a toggle button (`aria-pressed`) inside a `group` named by `label`, as the design hands them off, and each chip is its own tab stop. A pressed chip shows the check mark of the Chip, so the choice never rests on its fill alone.
 
@@ -24,7 +24,7 @@ It is built from these library components:
 
 ## When to use
 
-- **Filtering a list by one value:** the categories of the dashboard, with an all chip, in `single` mode.
+- **Filtering a list by one value:** the categories of Reports, with an all chip, in `single` mode.
 - **Filtering by several values at once:** `multiple` mode, with `max` when there is a limit.
 - **A setup choice among a few short values:** the focus lengths, at the `md` size.
 - **One answer in a form, two to four options:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
@@ -52,7 +52,7 @@ The default: one chip at most is pressed, and pressing another moves the selecti
 
 **When not to use:** a filter that combines values; use the multiple mode.
 
-<ThemePreview of={ChipGroupStories.SingleSelected} layout="rows" />
+<ThemePreview of={ChipGroupStories.SingleSelected} />
 
 <ComponentTokens
   componentColumn
@@ -70,7 +70,7 @@ The default: one chip at most is pressed, and pressing another moves the selecti
 
 **When not to use:** a choice that has one answer; use the single mode.
 
-<ThemePreview of={ChipGroupStories.Multiple} layout="rows" />
+<ThemePreview of={ChipGroupStories.Multiple} />
 
 <ComponentTokens
   componentColumn
@@ -81,11 +81,11 @@ The default: one chip at most is pressed, and pressing another moves the selecti
 
 `allLabel`: a first chip, such as All, pressed while no other chip is; pressing it clears the selection. It is never blocked by `max`.
 
-**When to use:** a filter whose empty selection means everything, as on the dashboard.
+**When to use:** a filter whose empty selection means everything, as on Reports.
 
 **When not to use:** a setup choice; there is no "all" setup.
 
-<ThemePreview of={ChipGroupStories.WithAll} layout="rows" />
+<ThemePreview of={ChipGroupStories.WithAll} />
 
 <ComponentTokens
   componentColumn
@@ -100,7 +100,7 @@ The default: one chip at most is pressed, and pressing another moves the selecti
 
 **When not to use:** the setup choices; they use the fill and the check mark alone.
 
-<ThemePreview of={ChipGroupStories.Outlined} layout="rows" />
+<ThemePreview of={ChipGroupStories.Outlined} />
 
 <ComponentTokens
   componentColumn
@@ -123,7 +123,7 @@ An option may lead with a decorative `icon`, a Lucide icon the product imports f
 
 **When not to use:** icons that only repeat the label; setup choices, which are short values.
 
-<ThemePreview of={ChipGroupStories.WithIcons} layout="rows" />
+<ThemePreview of={ChipGroupStories.WithIcons} />
 
 <ComponentTokens
   componentColumn
@@ -137,11 +137,11 @@ An option may lead with a decorative `icon`, a Lucide icon the product imports f
 
 An option may lead with the dot of its category `color` before its label, `aria-hidden` like an icon. The preview shows the category dots with the all chip.
 
-**When to use:** category dots on the category filters, as the dashboard draws them.
+**When to use:** category dots on the category filters, as Reports draws them.
 
 **When not to use:** options that are not categories; a dot means a category everywhere in the product.
 
-<ThemePreview of={ChipGroupStories.WithColors} layout="rows" />
+<ThemePreview of={ChipGroupStories.WithColors} />
 
 <ComponentTokens
   componentColumn
@@ -163,7 +163,7 @@ Two chip sizes: `sm` for filters, `md` for setup choices.
 
 **When not to use:** setup choices a person reads one by one; use `md`.
 
-<ThemePreview of={ChipGroupStories.Playground} layout="rows" />
+<ThemePreview of={ChipGroupStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -186,7 +186,7 @@ Two chip sizes: `sm` for filters, `md` for setup choices.
 
 **When not to use:** filters; they take less room at `sm`.
 
-<ThemePreview of={ChipGroupStories.Setup} layout="rows" />
+<ThemePreview of={ChipGroupStories.Setup} />
 
 <ComponentTokens
   componentColumn
@@ -212,7 +212,7 @@ No chip is pressed: no `value` and no `defaultValue`.
 
 **When not to use:** a saved answer; pass it as `value`.
 
-<ThemePreview of={ChipGroupStories.Playground} layout="rows" />
+<ThemePreview of={ChipGroupStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -235,7 +235,7 @@ A pointer is over a chip that is not pressed: it fills with `surface-sunken`.
 
 **When not to use:** a blocked chip, which keeps its look.
 
-<ThemePreview of={ChipGroupStories.Hover} layout="rows" />
+<ThemePreview of={ChipGroupStories.Hover} />
 
 <ComponentTokens
   componentColumn
@@ -257,7 +257,7 @@ A chip has keyboard focus: the shared 2 px `action` outline goes around it.
 
 **When not to use:** never removed or restyled.
 
-<ThemePreview of={ChipGroupStories.Focus} layout="rows" />
+<ThemePreview of={ChipGroupStories.Focus} />
 
 <ComponentTokens
   componentColumn
@@ -276,7 +276,7 @@ A chip has keyboard focus: the shared 2 px `action` outline goes around it.
 
 **When not to use:** a chip that is not chosen.
 
-<ThemePreview of={ChipGroupStories.SingleSelected} layout="rows" />
+<ThemePreview of={ChipGroupStories.SingleSelected} />
 
 <ComponentTokens
   componentColumn
@@ -300,7 +300,7 @@ A chip has keyboard focus: the shared 2 px `action` outline goes around it.
 
 **When not to use:** a single choice; it has no maximum.
 
-<ThemePreview of={ChipGroupStories.AtMax} layout="rows" />
+<ThemePreview of={ChipGroupStories.AtMax} />
 
 <ComponentTokens
   componentColumn
@@ -323,7 +323,7 @@ A chip has keyboard focus: the shared 2 px `action` outline goes around it.
 
 **When not to use:** a group that never applies; leave it out. Never put the reason in visible text.
 
-<ThemePreview of={ChipGroupStories.Disabled} layout="rows" />
+<ThemePreview of={ChipGroupStories.Disabled} />
 
 <ComponentTokens
   componentColumn
@@ -360,7 +360,7 @@ From 768 px most groups fit one line; a longer one still wraps.
 
 **Behaviour:** `reflow`.
 
-<ThemePreview of={ChipGroupStories.Multiple} layout="rows" />
+<ThemePreview of={ChipGroupStories.Multiple} />
 
 <ComponentTokens
   componentColumn
@@ -375,7 +375,7 @@ From 1024 px nothing changes: each chip keeps the width of its label, so the row
 
 **Behaviour:** `fixed`.
 
-<ThemePreview of={ChipGroupStories.Setup} layout="rows" />
+<ThemePreview of={ChipGroupStories.Setup} />
 
 <ComponentTokens
   componentColumn
