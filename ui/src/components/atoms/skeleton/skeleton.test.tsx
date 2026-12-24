@@ -20,5 +20,8 @@ describe('Skeleton', () => {
     const html = renderToStaticMarkup(<Skeleton shape="circle" height={32} />);
     expect(html).toContain('rounded-full');
     expect(html).toContain('height:32px;width:32px');
+    expect(renderToStaticMarkup(<Skeleton shape="circle" width={40} />)).toContain(
+      'height:40px;width:40px',
+    );
   });
 });

@@ -29,7 +29,8 @@ const shapeClasses: Record<SkeletonShape, string> = {
 /** A placeholder for content that is loading. The container that loads sets `aria-busy`. */
 export function Skeleton({ className, height, shape = 'line', width }: SkeletonProps) {
   const style: CSSProperties = {
-    height,
+    // A circle given one side takes it for both, so it stays round.
+    height: height ?? (shape === 'circle' ? width : undefined),
     width: width ?? (shape === 'circle' ? height : undefined),
   };
   return (
