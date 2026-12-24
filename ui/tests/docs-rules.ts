@@ -261,7 +261,6 @@ export const standardSections = [
  * every new one, follows standardPageProblems.
  */
 export const legacyPages = new Set<string>([
-  'atoms/text',
   'atoms/textarea',
 ]);
 
