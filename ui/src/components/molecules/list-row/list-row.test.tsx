@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from '@/components/atoms/button';
 import { CategoryDot } from '@/components/atoms/category-dot';
+import { CoinAmount } from '@/components/atoms/coin-amount';
 import { ListRow } from '@/components/molecules/list-row';
 import { contrastRatio } from '@/foundations/contrast';
 import tokens from '@/tokens/tokens.json';
@@ -211,6 +212,69 @@ describe('ListRow', () => {
     await user.click(screen.getByRole('button', { name: 'Sync' }));
     expect(onClick).toHaveBeenCalledOnce();
     expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('ends a static row with a trailing element, such as a signed CoinAmount, after the text (WCAG 1.3.1)', () => {
+    const { container } = render(
+      <ListRow
+        title="Streak freeze bought"
+        description="Today, 9:38"
+        trailing={<CoinAmount amount={-100} label="100 coins spent" />}
+      />,
+    );
+    const end = container.querySelector('[data-part="trailing"]');
+    expect(end).toHaveClass('shrink-0');
+    expect(screen.getByRole('img', { name: '100 coins spent' })).toBeInTheDocument();
+    const text = screen.getByText('Streak freeze bought');
+    expect(
+      text.compareDocumentPosition(end as Node) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(container.querySelector('[data-part="value"]')).toBeNull();
+  });
+
+  it('keeps a trailing element inside a row that navigates, before the chevron (WCAG 4.1.2)', () => {
+    render(
+      <ListRow
+        control="chevron"
+        href="#activity"
+        title="Habit target met"
+        trailing={<CoinAmount amount={6} label="6 coins earned" />}
+      />,
+    );
+    const link = screen.getByRole('link', { name: /Habit target met/ });
+    expect(link.querySelector('[data-part="trailing"]')).not.toBeNull();
+    expect(link.lastElementChild?.tagName.toLowerCase()).toBe('svg');
+  });
+
+  it('places a trailing price before the action of a button row (WCAG 1.3.1)', () => {
+    const { container } = render(
+      <ListRow
+        control="button"
+        title="Monthly goals"
+        trailing={<CoinAmount amount={-120} label="Costs 120 coins" />}
+        action={
+          <Button variant="secondary" size="sm" icon={RefreshCw}>
+            Repurchase
+          </Button>
+        }
+      />,
+    );
+    const end = container.querySelector('[data-part="trailing"]') as Element;
+    const button = screen.getByRole('button', { name: 'Repurchase' });
+    expect(end.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('refuses a value and a trailing element together, and a trailing element on a switch, a checkbox or an external link', () => {
+    const t = <i />;
+    const rows = [
+      // @ts-expect-error value and trailing are exclusive.
+      <ListRow key="a" title="A" value="1" trailing={t} />,
+      // @ts-expect-error a switch row has no trailing element.
+      <ListRow key="b" control="switch" title="B" trailing={t} />,
+      // @ts-expect-error an external row has no trailing element.
+      <ListRow key="c" control="external" href="#" externalLabel="(tab)" title="C" trailing={t} />,
+    ];
+    expect(rows).toHaveLength(3);
   });
 
   it('renders as a list item with as="li" and draws a divider except on the first row', () => {

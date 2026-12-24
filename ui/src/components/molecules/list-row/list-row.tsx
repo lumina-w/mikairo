@@ -46,59 +46,75 @@ interface ListRowFieldProps {
   onCheckedChange?: (checked: boolean) => void;
 }
 
-/** The control at the end of the row, which also decides what the row itself is. */
-export type ListRowControlProps =
+/**
+ * What ends the text of a static row or a row that navigates: a short `value` string, or any
+ * `trailing` element, such as a signed CoinAmount; never both.
+ */
+export type ListRowEndProps =
   | {
-      /**
-       * `none` is a static row that may show a `value`. `chevron` makes the whole row a link
-       * (`href`, or a router link with `asChild`) or a button (`onClick`) with a chevron.
-       * `external` makes it a link to another site, opened in a new tab. `switch` and
-       * `checkbox` add a control the title names. `button` places the `action` the product
-       * passes at the end.
-       */
-      control?: 'none';
       /** A short value at the end of the row, such as "Español" or "Today, 9:38". */
       value?: string;
+      trailing?: never;
     }
   | {
+      value?: never;
+      /**
+       * An element at the end of the row, where `value` sits, such as a signed CoinAmount in the
+       * shop's activity. It must not be interactive: a row that navigates is already the target.
+       */
+      trailing?: ReactNode;
+    };
+
+/** The control at the end of the row, which also decides what the row itself is. */
+export type ListRowControlProps =
+  | ({
+      /**
+       * `none` is a static row that may show a `value` or a `trailing` element. `chevron` makes
+       * the whole row a link (`href`, or a router link with `asChild`) or a button (`onClick`)
+       * with a chevron. `external` makes it a link to another site, opened in a new tab.
+       * `switch` and `checkbox` add a control the title names. `button` places the `action` the
+       * product passes at the end, after an optional `trailing` element.
+       */
+      control?: 'none';
+    } & ListRowEndProps)
+  | ({
       /** Renders its only child, such as a router's `Link` with its `to`, as the row. */
       asChild?: false;
       control: 'chevron';
       /** The address the row opens. */
       href: string;
       onClick?: never;
-      /** A short value before the chevron, such as the current language. */
-      value?: string;
-    }
-  | {
+    } & ListRowEndProps)
+  | ({
       asChild: true;
       /** The router link the row renders as, with its `to` and no content. */
       children: ReactElement;
       control: 'chevron';
       href?: never;
       onClick?: never;
-      value?: string;
-    }
-  | {
+    } & ListRowEndProps)
+  | ({
       asChild?: false;
       control: 'chevron';
       href?: never;
       /** Runs when the person activates the row, such as opening a sheet. */
       onClick: (event: MouseEvent<HTMLButtonElement>) => void;
-      value?: string;
-    }
+    } & ListRowEndProps)
   | {
       control: 'external';
       /** Visually hidden text after the title, such as "(opens in a new tab)". */
       externalLabel: string;
       href: string;
+      trailing?: never;
       value?: never;
     }
-  | (ListRowFieldProps & { control: 'switch' | 'checkbox'; value?: never })
+  | (ListRowFieldProps & { control: 'switch' | 'checkbox'; trailing?: never; value?: never })
   | {
       /** The button at the end of the row, such as a small secondary Button "Sync now". */
       action: ReactElement;
       control: 'button';
+      /** An element before the action, such as the CoinAmount of a price. */
+      trailing?: ReactNode;
       value?: never;
     };
 
@@ -139,6 +155,7 @@ export function ListRow(props: ListRowProps) {
     props.control === 'switch' || props.control === 'checkbox' ? props : undefined;
   const field = fieldProps !== undefined;
   const value = 'value' in props ? props.value : undefined;
+  const trailing = 'trailing' in props ? props.trailing : undefined;
 
   const start = icon ? (
     <span
@@ -194,6 +211,11 @@ export function ListRow(props: ListRowProps) {
         >
           {value}
         </Text>
+      )}
+      {trailing != null && trailing !== false && (
+        <span data-part="trailing" className="inline-flex shrink-0 items-center">
+          {trailing}
+        </span>
       )}
       {control === 'chevron' && (
         <Icon icon={ChevronRight} tone="subtle" className="rtl:-scale-x-100" />

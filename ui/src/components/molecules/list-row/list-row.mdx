@@ -21,6 +21,7 @@ A list row is one line of a settings group or a list: the language, a connected 
 - [Checkbox](?path=/docs/atoms-checkbox--docs): the control of `control="checkbox"`, at the start of the row, named by the title.
 - [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): the `externalLabel` after the title of a link to another site.
 - [Button](?path=/docs/atoms-button--docs), passed by the product in `action` with `control="button"`, usually small and secondary or ghost.
+- [CoinAmount](?path=/docs/atoms-coinamount--docs), passed by the product in `trailing`, such as the coins of an activity row or the price of a locked horizon.
 
 ## When to use
 
@@ -35,7 +36,7 @@ A list row is one line of a settings group or a list: the language, a connected 
 1. **Leading:** with `icon`, an [Icon](?path=/docs/atoms-icon--docs) on a 36 px `surface-sunken` tile; with `leading`, any other element, such as a [CategoryDot](?path=/docs/atoms-categorydot--docs).
 2. **Title:** the main text, in a [Text](?path=/docs/atoms-text--docs) of the `label` text style.
 3. **Description:** an optional second line, in the `caption` text style and `fg-muted`.
-4. **Value:** an optional short value at the end, in the `body-sm` text style and `fg-muted`, with tabular figures.
+4. **Value or trailing:** an optional short value at the end, in the `body-sm` text style and `fg-muted`, with tabular figures; or, in its place, the `trailing` element the product passes, such as a [CoinAmount](?path=/docs/atoms-coinamount--docs).
 5. **Control:** the chevron, the external mark, the [Switch](?path=/docs/atoms-switch--docs), the [Checkbox](?path=/docs/atoms-checkbox--docs) (at the start) or the `action`.
 
 <ThemePreview of={ListRowStories.Playground} layout="light" />
@@ -156,6 +157,44 @@ One variant per `control`: a static row, a row that navigates inside the app or 
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Action', component: 'Atoms/Button', token: '--mk-size-control-sm', value: 'sm' }]}
+/>
+
+### Trailing
+
+`trailing` on a static row or a row that navigates: the element the product passes sits where `value` would, after the text and before the chevron, and never shrinks. A row takes `value` or `trailing`, never both; a type error says so.
+
+**When to use:** an amount that is more than text, such as the signed [CoinAmount](?path=/docs/atoms-coinamount--docs) of each row of the shop's activity.
+
+**When not to use:** a plain word or date; use `value`. A control such as a button; use `control="button"`.
+
+<ThemePreview of={ListRowStories.Trailing} layout="rows" />
+
+<ThemePreview of={ListRowStories.TrailingChevron} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Trailing', utility: 'inline-flex shrink-0 items-center', value: 'never shrinks' },
+    { part: 'Coins earned', component: 'Atoms/CoinAmount', token: '--mk-color-reward-text' },
+  ]}
+/>
+
+### Button with a trailing element
+
+`control="button"` with `trailing`: the element sits before the `action`, such as the price of a locked goal horizon before its Repurchase button. A switch, a checkbox or an external link takes no `trailing`.
+
+**When to use:** a row whose action has a cost or a count to read first, such as Repurchase with its price.
+
+**When not to use:** an amount with no action; use a static row with `trailing`.
+
+<ThemePreview of={ListRowStories.ButtonWithTrailing} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Price', component: 'Atoms/CoinAmount', token: '--mk-color-fg-muted', value: 'spent' },
+    { part: 'Action', component: 'Atoms/Button', token: '--mk-size-control-sm', value: 'sm' },
+  ]}
 />
 
 ## Sizes
@@ -370,7 +409,7 @@ From 1024 px nothing changes; the row keeps the width of its card.
 
 <PropsTable of={ListRowStories} />
 
-`control` decides what the row is. Without it (`none`) the row is static and may show `value`. `chevron` needs one of `href` (an `a`), `asChild` with a router link as the only child, which gets the classes and the content of the row, or `onClick` (a `button`); it may show `value` before the chevron. `external` needs `href` and `externalLabel`, and opens in a new tab with `rel="noopener noreferrer"`. `switch` and `checkbox` take `checked` with `onCheckedChange` to own the state, or `defaultChecked` to leave it to the row, and `name` inside a form. `button` takes the element to place in `action`. `icon` and `leading` are exclusive: `icon` draws the tile, `leading` places any other element. `as="li"` makes the row a list item for a `ul`, and `divider` draws the line above every row but the first of its container.
+`control` decides what the row is. Without it (`none`) the row is static and may show `value`. `chevron` needs one of `href` (an `a`), `asChild` with a router link as the only child, which gets the classes and the content of the row, or `onClick` (a `button`); it may show `value` before the chevron. `external` needs `href` and `externalLabel`, and opens in a new tab with `rel="noopener noreferrer"`. `switch` and `checkbox` take `checked` with `onCheckedChange` to own the state, or `defaultChecked` to leave it to the row, and `name` inside a form. `button` takes the element to place in `action`. `trailing` takes any element in place of `value` on a static row or a row that navigates, and before the `action` of a button row; `value` and `trailing` are exclusive, and a `switch`, `checkbox` or `external` row takes neither `value` nor `trailing`, all checked by the types. `icon` and `leading` are exclusive: `icon` draws the tile, `leading` places any other element. `as="li"` makes the row a list item for a `ul`, and `divider` draws the line above every row but the first of its container.
 
 ## Accessibility
 
@@ -416,6 +455,7 @@ From 1024 px nothing changes; the row keeps the width of its card.
 - **Description:** one short line that adds a detail, such as an email or the time of the last sync; no full stop.
 - **Language:** the title, the description, the value and `externalLabel` come in through props, translated by the product.
 - **Title:** the setting or the item in a few words, sentence case, no full stop.
+- **Trailing:** an element, never a control, such as a [CoinAmount](?path=/docs/atoms-coinamount--docs) named in words by its `label`.
 - **Value:** the current value in one or two words, such as Español or Today, 9:38; dates and numbers formatted by the product for the locale.
 
 ## Do and don't

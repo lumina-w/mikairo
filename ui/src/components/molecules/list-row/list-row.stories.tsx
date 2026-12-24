@@ -1,7 +1,8 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
-import { CalendarDays, Clock, Globe, RefreshCw, User } from 'lucide-react';
+import { CalendarDays, Clock, Globe, RefreshCw, ShoppingBag, User } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { CategoryDot } from '@/components/atoms/category-dot';
+import { CoinAmount } from '@/components/atoms/coin-amount';
 import { ListRow } from '@/components/molecules/list-row';
 
 // A plain Decorator: inferred from ListRow, its args would be the intersection of every row kind,
@@ -23,7 +24,11 @@ const meta = {
     icon: Clock,
     value: 'Bogotá (GMT-5)',
   },
-  argTypes: { icon: { control: false }, leading: { control: false } },
+  argTypes: {
+    icon: { control: false },
+    leading: { control: false },
+    trailing: { control: false },
+  },
   decorators: [inCard],
 } satisfies Meta<typeof ListRow>;
 
@@ -154,6 +159,54 @@ export const WithButtonIcon: Story = {
     description: undefined,
     icon: User,
     value: undefined,
+  },
+};
+export const Trailing: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Habit target met',
+    description: 'Reading, yesterday',
+    icon: undefined,
+    value: undefined,
+    trailing: <CoinAmount amount={6} label="6 coins earned" />,
+  },
+};
+export const TrailingSpend: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Streak freeze bought',
+    description: 'Today, 9:38',
+    icon: undefined,
+    value: undefined,
+    trailing: <CoinAmount amount={-100} label="100 coins spent" />,
+  },
+};
+export const TrailingChevron: Story = {
+  tags: ['!dev'],
+  args: {
+    control: 'chevron',
+    href: '#activity',
+    title: 'Goal approved',
+    description: 'Read 12 books, December',
+    icon: undefined,
+    value: undefined,
+    trailing: <CoinAmount amount={40} label="40 coins earned" />,
+  },
+};
+export const ButtonWithTrailing: Story = {
+  tags: ['!dev'],
+  args: {
+    control: 'button',
+    action: (
+      <Button variant="secondary" size="sm" icon={ShoppingBag}>
+        Repurchase
+      </Button>
+    ),
+    title: 'Monthly goals',
+    description: 'Locked since 1 December',
+    icon: undefined,
+    value: undefined,
+    trailing: <CoinAmount amount={-120} label="Costs 120 coins" />,
   },
 };
 export const Wrapping: Story = {
