@@ -17,14 +17,14 @@ export interface DayDotProps {
    */
   size?: DayDotSize;
   /**
-   * The state of the day: `done` is filled with `success`, `scheduled` has a ring and
+   * The state of the day: `done` is filled with `action`, the fill of a primary Button, `scheduled` has a ring and
    * `not-scheduled` shows only a muted letter.
    */
   state: DayDotState;
 }
 
 const stateClasses: Record<DayDotState, string> = {
-  done: 'border-transparent bg-success text-on-success',
+  done: 'border-transparent bg-action text-on-action',
   'not-scheduled': 'border-transparent text-fg-subtle',
   scheduled: 'border-fg-subtle text-fg',
 };

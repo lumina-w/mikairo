@@ -26,7 +26,7 @@ describe('DayDot', () => {
   });
 
   it.each<[DayDotState, string]>([
-    ['done', 'bg-success text-on-success border-transparent'],
+    ['done', 'bg-action text-on-action border-transparent'],
     ['scheduled', 'border-fg-subtle text-fg'],
     ['not-scheduled', 'border-transparent text-fg-subtle'],
   ])('paints the %s state with its roles', (state, classes) => {
@@ -54,13 +54,13 @@ describe('DayDot', () => {
   it('tells the three states apart by shape: a fill, a ring and a bare letter (WCAG 1.4.1)', () => {
     const { rerender } = render(<DayDot letter="W" label="Wednesday, done" state="done" />);
     const dot = screen.getByRole('img');
-    expect(dot).toHaveClass('bg-success', 'border-transparent');
+    expect(dot).toHaveClass('bg-action', 'border-transparent');
     rerender(<DayDot letter="W" label="Wednesday, scheduled" state="scheduled" />);
     expect(dot).toHaveClass('border-fg-subtle');
-    expect(dot).not.toHaveClass('bg-success');
+    expect(dot).not.toHaveClass('bg-action');
     rerender(<DayDot letter="W" label="Wednesday, not scheduled" state="not-scheduled" />);
     expect(dot).toHaveClass('border-transparent');
-    expect(dot).not.toHaveClass('bg-success');
+    expect(dot).not.toHaveClass('bg-action');
     expect(dot).toHaveAccessibleName('Wednesday, not scheduled');
   });
 
@@ -84,7 +84,7 @@ describe('DayDot', () => {
     for (const mode of ['light', 'dark'] as const) {
       const color = tokens.color[mode];
       expect(
-        contrastRatio(color['on-success'], color.success),
+        contrastRatio(color['on-action'], color.action),
         `done in ${mode}`,
       ).toBeGreaterThanOrEqual(4.5);
       for (const surface of ['bg', 'surface'] as const)
