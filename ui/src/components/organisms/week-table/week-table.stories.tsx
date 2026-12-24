@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { X } from 'lucide-react';
+import type { ComponentProps } from 'react';
 import { fn } from 'storybook/test';
 import type { CategoryColor } from '@/components/atoms/category-dot';
 import { Icon } from '@/components/atoms/icon';
@@ -114,6 +115,29 @@ const labels = {
   total: 'Total',
 };
 
+/** Stands in for the product's router link: it takes `to` and renders an anchor. */
+function RouterLink({ to, children, ...rest }: ComponentProps<'a'> & { to: string }) {
+  return (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  );
+}
+
+/** Each name as a link to its habit, through the product's router link. */
+const linkedRows = current.rows.map((row) => ({
+  ...row,
+  link: <RouterLink to={`/habits/${row.id}`} />,
+}));
+
+const legend = {
+  minimum: 'Minimum met',
+  missed: 'Missed',
+  protected: 'Protected',
+  pending: 'Pending',
+  scheduled: 'Scheduled',
+};
+
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
   title: 'Organisms/WeekTable',
@@ -131,6 +155,7 @@ const meta = {
   argTypes: {
     labels: { control: false },
     rows: { control: false },
+    legend: { control: false },
   },
 } satisfies Meta<typeof WeekTable>;
 
@@ -183,4 +208,21 @@ export const Focus: Story = {
 export const Hover: Story = {
   tags: ['!dev'],
   parameters: { pseudo: { hover: ['button[aria-label="Deep work done"]'] } },
+};
+
+export const LinkedNames: Story = { tags: ['!dev'], args: { rows: linkedRows } };
+
+export const LinkFocus: Story = {
+  tags: ['!dev'],
+  args: { rows: linkedRows },
+  parameters: { pseudo: { focusVisible: ['a[href="/habits/0"]'] } },
+};
+
+export const WithLegend: Story = { tags: ['!dev'], args: { legend } };
+
+/** The legend wraps on a phone; the grid still scrolls sideways above it. */
+export const NarrowWithLegend: Story = {
+  tags: ['!dev'],
+  args: { legend, rows: linkedRows },
+  decorators: Narrow.decorators,
 };

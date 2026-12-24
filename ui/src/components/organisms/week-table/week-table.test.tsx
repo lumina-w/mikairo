@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -7,6 +8,22 @@ import {
   type WeekTableProps,
   type WeekTableRow,
 } from '@/components/organisms/week-table';
+
+function RouterLink({ to, children, ...rest }: ComponentProps<'a'> & { to: string }) {
+  return (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  );
+}
+
+const legend = {
+  minimum: 'Minimum met',
+  missed: 'Missed',
+  protected: 'Protected',
+  pending: 'Pending',
+  scheduled: 'Scheduled',
+};
 
 const labels = {
   counter: (met: number, scheduled: number) => `${met} of ${scheduled} met`,
@@ -176,5 +193,63 @@ describe('WeekTable', () => {
     expect(screen.getAllByRole('columnheader')[1]).toHaveTextContent('lunes, 9 de noviembre');
     const footer = screen.getByRole('row', { name: /^Day/ });
     expect(within(footer).getAllByRole('cell')[0]).toHaveTextContent(/^100\s%$/);
+  });
+
+  it('links each habit name to its habit, named by the name, as the row header (WCAG 2.4.4)', () => {
+    renderTable({
+      rows: [{ ...row('r', 'Reading', 'build'), link: <RouterLink to="/habits/r" /> }],
+    });
+    const header = screen.getByRole('rowheader', { name: 'Reading' });
+    const link = within(header).getByRole('link', { name: 'Reading' });
+    expect(link).toHaveAttribute('href', '/habits/r');
+    expect(link).toHaveClass('truncate', 'min-w-0');
+  });
+
+  it('reaches the habit link from the keyboard, after the scroll region (WCAG 2.1.1)', async () => {
+    const user = userEvent.setup();
+    renderTable({
+      rows: [{ ...row('r', 'Reading', 'build'), link: <RouterLink to="/habits/r" /> }],
+    });
+    await user.tab();
+    expect(screen.getByRole('region')).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Reading' })).toHaveFocus();
+  });
+
+  it('keeps the name as plain text without a link', () => {
+    renderTable();
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText('Reading')).toHaveClass('truncate');
+  });
+
+  it('lists the legend under the grid as a list of marks (WCAG 1.3.1)', () => {
+    const { container } = renderTable({ legend });
+    const list = container.querySelector('[data-part="legend"]');
+    expect(list?.tagName).toBe('UL');
+    expect(within(list as HTMLElement).getAllByRole('listitem')).toHaveLength(5);
+    expect(container.querySelector('[role="region"] [data-part="legend"]')).toBeNull();
+  });
+
+  it('names every mark of the legend in text, not by colour alone (WCAG 1.4.1)', () => {
+    const { container } = renderTable({ legend });
+    const list = container.querySelector('[data-part="legend"]') as HTMLElement;
+    const items = within(list).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Minimum met',
+      'Missed',
+      'Protected',
+      'Pending',
+      'Scheduled',
+    ]);
+    for (const item of items) {
+      expect(item.querySelector('[aria-hidden="true"]')).not.toBeNull();
+      expect(within(item).queryByRole('img')).toBeNull();
+    }
+    expect(items[4]?.querySelector('[data-scheduled]')).toHaveClass('border-dashed');
+  });
+
+  it('shows no legend unless the product passes one', () => {
+    const { container } = renderTable();
+    expect(container.querySelector('[data-part="legend"]')).toBeNull();
   });
 });

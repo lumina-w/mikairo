@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { useId } from 'react';
+import { cloneElement, isValidElement, type ReactElement, type ReactNode, useId } from 'react';
 import { Card } from '@/components/atoms/card';
 import { CategoryDot, type CategoryColor } from '@/components/atoms/category-dot';
 import { StatusControl, type StatusControlProps } from '@/components/atoms/status-control';
@@ -45,6 +44,11 @@ export interface WeekTableRow {
   id: string;
   /** Whether the row is a habit to build or a habit to quit. */
   kind: WeekTableRowKind;
+  /**
+   * The product's router link to the habit, with its `to` and no content, such as
+   * `<Link to="/habits/3f2c…" />`; the name renders inside it. Left out, the name is plain text.
+   */
+  link?: ReactElement;
   /** The days of the week with the minimum met, the first number of the counter. */
   met: number;
   /** The title of the habit, the header of its row. */
@@ -69,6 +73,20 @@ export interface WeekTableLabels {
   total: string;
 }
 
+/** The names of the marks the legend under the grid explains, passed by the product. */
+export interface WeekTableLegend {
+  /** The minimum met, such as "Minimum met". */
+  minimum: string;
+  /** A missed day, such as "Missed". */
+  missed: string;
+  /** A day pending today, such as "Pending". */
+  pending: string;
+  /** A day protected by a streak shield, such as "Protected". */
+  protected: string;
+  /** A scheduled day still to come, such as "Scheduled". */
+  scheduled: string;
+}
+
 export interface WeekTableProps {
   /** Names the table, read and not shown, such as "Completion by habit and day, week 46". */
   caption: string;
@@ -81,6 +99,8 @@ export interface WeekTableProps {
   dayPercents: (number | null)[];
   /** Every text of the WeekTable, passed by the product in its language. */
   labels: WeekTableLabels;
+  /** Names each mark of the cells in a list under the grid; left out, no legend shows. */
+  legend?: WeekTableLegend;
   /** The language of the day names and the numbers, such as `es` or `en`; the browser's by default. */
   locale?: string;
   /** The habits, in any order: the table lists the habits to build first, then those to quit. */
@@ -112,16 +132,49 @@ function capitalize(text: string) {
 }
 
 const stickyCell = 'sticky left-0 z-1 bg-surface';
+const nameClasses = 'min-w-0 truncate text-xs font-medium text-fg md:text-sm';
+const nameLinkClasses = 'rounded-sm no-underline hover:text-fg hover:underline';
+
+const scheduledRing =
+  'inline-flex size-tap shrink-0 rounded-full border border-dashed border-border';
+
+const legendMarks: { key: keyof WeekTableLegend; status?: StatusControlProps['status'] }[] = [
+  { key: 'minimum', status: 'min-met' },
+  { key: 'missed', status: 'missed' },
+  { key: 'protected', status: 'protected' },
+  { key: 'pending', status: 'pending' },
+  { key: 'scheduled' },
+];
+
+function Legend({ legend }: { legend: WeekTableLegend }) {
+  return (
+    <ul
+      data-part="legend"
+      className="m-0 mt-3 flex list-none flex-wrap gap-x-4 gap-y-2 border-t border-border p-0 pt-3"
+    >
+      {legendMarks.map(({ key, status }) => (
+        <li key={key} className="flex items-center gap-2">
+          {/* The text beside the mark names it, so the mark itself is not read. */}
+          <span aria-hidden="true" className="inline-flex">
+            {status ? (
+              <StatusControl label={legend[key]} status={status} />
+            ) : (
+              <span data-scheduled="" className={scheduledRing} />
+            )}
+          </span>
+          <span className="text-xs text-fg-muted">{legend[key]}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function Cell({ cell }: { cell: WeekTableCell | undefined }) {
   if (!cell) return null;
   if (cell.type === 'custom') return <>{cell.content}</>;
   if (cell.type === 'scheduled')
     return (
-      <span
-        data-scheduled=""
-        className="inline-flex size-tap shrink-0 rounded-full border border-dashed border-border"
-      >
+      <span data-scheduled="" className={scheduledRing}>
         <VisuallyHidden>{cell.label}</VisuallyHidden>
       </span>
     );
@@ -146,8 +199,9 @@ function Cell({ cell }: { cell: WeekTableCell | undefined }) {
  * The week grid of `/week`: a real table whose rows are habits, the habits to build first, then a
  * separator and the habits to quit, and whose seven columns are the days of the week. Each cell is
  * a StatusControl, a dashed ring for a scheduled day to come, an empty cell for an unscheduled day
- * or the product's own content; each row
- * ends with its met/scheduled counter and the footer gives the share of each day and of the week.
+ * or the product's own content; each row starts with the habit name, a link to the habit when the
+ * product passes one, and ends with its met/scheduled counter, and the footer gives the share of
+ * each day and of the week.
  * On a narrow screen the table scrolls sideways inside its card and the habit names stay in place.
  */
 export function WeekTable({
@@ -155,6 +209,7 @@ export function WeekTable({
   className,
   dayPercents,
   labels,
+  legend,
   locale,
   rows,
   today,
@@ -180,7 +235,11 @@ export function WeekTable({
       <th scope="row" className={cn(stickyCell, 'py-1 pr-2 text-left font-normal')}>
         <span className="flex max-w-24 items-center gap-2 md:max-w-60">
           <CategoryDot color={row.color} />
-          <span className="truncate text-xs font-medium text-fg md:text-sm">{row.name}</span>
+          {row.link && isValidElement<{ className?: string }>(row.link) ? (
+            cloneElement(row.link, { className: cn(nameClasses, nameLinkClasses) }, row.name)
+          ) : (
+            <span className={nameClasses}>{row.name}</span>
+          )}
         </span>
       </th>
       {days.map((time, index) => (
@@ -313,6 +372,7 @@ export function WeekTable({
           </tfoot>
         </table>
       </div>
+      {legend && <Legend legend={legend} />}
     </Card>
   );
 }

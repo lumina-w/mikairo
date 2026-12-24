@@ -3,6 +3,7 @@ export type {
   WeekTableCell,
   WeekTableCustomCell,
   WeekTableLabels,
+  WeekTableLegend,
   WeekTableProps,
   WeekTableRow,
   WeekTableRowKind,
