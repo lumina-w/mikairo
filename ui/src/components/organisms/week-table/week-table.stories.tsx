@@ -10,6 +10,7 @@ import {
   type WeekTableRow,
   type WeekTableRowKind,
 } from '@/components/organisms/week-table';
+import { DesktopFrame } from '@/foundations/desktop-frame';
 
 type Day = 'fut' | 'goal' | 'min' | 'miss' | 'off' | 'pend' | 'prot' | 'relapse';
 
@@ -225,4 +226,32 @@ export const NarrowWithLegend: Story = {
   tags: ['!dev'],
   args: { legend, rows: linkedRows },
   decorators: Narrow.decorators,
+};
+
+/** A tablet-wide column: the whole week fits, with short day names and names up to 240 px. */
+export const Tablet: Story = {
+  tags: ['!dev'],
+  args: { legend, rows: linkedRows },
+  decorators: [
+    (Story) => (
+      <div className="w-full max-w-208">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
+/** The content column of the shared 1280 px screen: names up to 320 px, more room per day. */
+export const Desktop: Story = {
+  tags: ['!dev'],
+  args: { legend, rows: linkedRows },
+  decorators: [
+    (Story) => (
+      <DesktopFrame height="auto">
+        <div className="p-8">
+          <Story />
+        </div>
+      </DesktopFrame>
+    ),
+  ],
 };

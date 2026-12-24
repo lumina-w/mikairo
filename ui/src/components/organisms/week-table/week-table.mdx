@@ -1,5 +1,11 @@
 import * as WeekTableStories from './week-table.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
 import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta of={WeekTableStories} />
@@ -10,11 +16,11 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-The WeekTable is the grid of the week screen (`/week`): one row per habit and one column per day, so the person sees at a glance which days met each habit. The habits to build come first, then a separator with its title and the habits to quit. Each day cell holds a [StatusControl](?path=/docs/atoms-statuscontrol--docs), a dashed ring for a scheduled day still to come, an empty cell for a day the habit is not scheduled, or content the product renders itself. Each row starts with a [CategoryDot](?path=/docs/atoms-categorydot--docs) and the habit name, a link to the habit when the product passes its router link, and ends with its met/scheduled counter; the footer gives the share of each day and of the whole week, and an optional legend under the grid names each mark. It is a real `<table>` inside a [Card](?path=/docs/atoms-card--docs): on a narrow screen it scrolls sideways and the habit names stay in place. The week navigation is not part of it: the page composes a [PeriodNavigator](?path=/docs/molecules-periodnavigator--docs) above it.
+The WeekTable is the grid of the Week tab of Calendar: one row per habit and one column per day, so the person sees at a glance which days met each habit. The habits to build come first, then a separator with its title and the habits to quit. Each day cell holds a [StatusControl](?path=/docs/atoms-statuscontrol--docs), a dashed ring for a scheduled day still to come, an empty cell for a day the habit is not scheduled, or content the product renders itself. Each row starts with a [CategoryDot](?path=/docs/atoms-categorydot--docs) and the habit name, a link to the habit when the product passes its router link, and ends with its met/scheduled counter; the footer gives the share of each day and of the whole week, and an optional legend under the grid names each mark. It is a real `<table>` inside a [Card](?path=/docs/atoms-card--docs) that adapts to its own column, not the window: below 768 px it scrolls sideways and the habit names stay in place; from 768 px the whole week fits, with short day names. The week navigation is not part of it: the page composes a [PeriodNavigator](?path=/docs/molecules-periodnavigator--docs) above it.
 
 ## When to use
 
-- **The week of every habit at once:** the week screen, with the days the product has closed and the days still to come.
+- **The week of every habit at once:** the Week tab, with the days the product has closed and the days still to come.
 - **A past week:** the same table, with the dates of that week from `weekOf`.
 - **One habit over time:** Use the habit detail and its heatmap; the WeekTable compares habits, not weeks.
 - **Today's habits to log:** Use the habit cards of the Today screen; the table is a summary, not the place to log amounts.
@@ -23,8 +29,8 @@ The WeekTable is the grid of the week screen (`/week`): one row per habit and on
 
 1. **Card:** a [Card](?path=/docs/atoms-card--docs) with the `sm` padding (12 px) around a scroll region named by the caption; the region takes the focus so a keyboard can scroll it.
 2. **Caption:** `caption`, read and not shown, which names the table and its scroll region.
-3. **Day headers:** the narrow day name in `fg-muted` over the day number, from `weekOf`, `weekStartDay` and `locale`; the full date is read. Today's header is filled with `action-subtle`.
-4. **Habit header:** a [CategoryDot](?path=/docs/atoms-categorydot--docs) and the name, or the product's link to the habit around it, cut with an ellipsis past 96 px (240 px from the `md` breakpoint), fixed on the left while the table scrolls.
+3. **Day headers:** the day name in `fg-muted`, one letter below a 768 px column and a short word from it, over the day number, from `weekOf`, `weekStartDay` and `locale`; the full date is read. Today's header is filled with `action-subtle`.
+4. **Habit header:** a [CategoryDot](?path=/docs/atoms-categorydot--docs) and the name, or the product's link to the habit around it, cut with an ellipsis past 96 px (240 px from a 768 px column, 320 px from 1024 px), fixed on the left while the table scrolls.
 5. **Day cell:** a [StatusControl](?path=/docs/atoms-statuscontrol--docs), a dashed 44 px ring in `border` for a scheduled day still to come, an empty 44 px cell for an unscheduled day (each reads its `label` through [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs)), or the product's own content.
 6. **Counter:** `met/scheduled` in `success-text` once every scheduled day is met, otherwise in `fg`; `labels.counter` is read in its place.
 7. **Quit separator:** a row with `labels.quit` and a top border, shown only when there are habits to quit.
@@ -41,7 +47,7 @@ The week shown, and the sections its habits fill.
 
 Today is highlighted; the closed days show their status, today's cells are buttons that log the habit and the scheduled days to come are dashed rings.
 
-**When to use:** the week screen on the current week.
+**When to use:** the Week tab on the current week.
 
 **When not to use:** a week already closed; pass that week's statuses without buttons.
 
@@ -59,7 +65,7 @@ Today is highlighted; the closed days show their status, today's cells are butto
 
 Every scheduled day shows its final status and the footer gives the share of each day; no column is today.
 
-**When to use:** the week screen after the person moves back one or more weeks.
+**When to use:** the Week tab after the person moves back one or more weeks.
 
 **When not to use:** to compare months; use the calendar.
 
@@ -89,7 +95,7 @@ With no habit to quit, the separator and its title are left out.
 
 Each `rows[].link` wraps the habit name: the product's router link to the habit, such as `/habits/:id`. The name keeps its ellipsis and underlines under the pointer.
 
-**When to use:** the week screen, so each habit opens its detail.
+**When to use:** the Week tab, so each habit opens its detail.
 
 **When not to use:** a place without a habit detail to go to; leave `link` out and the name stays text.
 
@@ -107,7 +113,7 @@ Each `rows[].link` wraps the habit name: the product's router link to the habit,
 
 `legend` names the marks under the grid: minimum met, missed, protected, pending and scheduled.
 
-**When to use:** the week screen, where the person reads the marks without opening anything.
+**When to use:** the Week tab, where the person reads the marks without opening anything.
 
 **When not to use:** a small summary of one row; the marks there carry their own labels.
 
@@ -153,7 +159,7 @@ The table keeps its width and scrolls sideways; the habit names stay on the left
 
 **When not to use:** to hide days; every day keeps its column.
 
-<ThemePreview of={WeekTableStories.Narrow} layout="rows" />
+<ThemePreview of={WeekTableStories.Narrow} />
 
 <ComponentTokens
   componentColumn
@@ -239,53 +245,64 @@ A status button, a habit link or the scroll region has keyboard focus: the share
 
 ## Responsive
 
-The table keeps its 44 px cells at every size; the card scrolls when the week does not fit.
+The table adapts to its own column, not the window, so a narrow table on a wide screen keeps its phone layout. Its 44 px cells never shrink: the card scrolls when the week does not fit.
 
 ### Phone
 
-Below 768 px the table scrolls sideways inside its card, and the habit names, cut at 96 px, stay on the left; the legend wraps under it.
+Below a 768 px column the table scrolls sideways inside its card: the day names are one letter, the habit names, cut at 96 px, stay on the left, and the legend wraps under it.
 
 **Applies:** container below 768 px.
 
 **Behaviour:** `fixed`.
 
-<ThemePreview of={WeekTableStories.Narrow} layout="rows" />
+<ThemePreview of={WeekTableStories.Narrow} />
 
-<ThemePreview of={WeekTableStories.NarrowWithLegend} layout="rows" />
+<ThemePreview of={WeekTableStories.NarrowWithLegend} />
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Habit names', utility: 'max-w-24', value: '96 px' }]}
+  rows={[
+    { part: 'Habit names', utility: 'max-w-24 text-xs', value: '96 px' },
+    { part: 'Day padding', utility: 'px-0.5', value: '2 px' },
+  ]}
 />
 
 ### Tablet
 
-From 768 px the whole week fits and the habit names grow to 240 px.
+From a 768 px column the whole week fits: the day names become short words, the habit names grow to 240 px in `sm` text and each day takes 6 px on each side.
 
-**Applies:** container from 768 to 1023 px.
+**Applies:** container from 768 to 1023 px (`@tablet`).
 
 **Behaviour:** `reflow`.
 
-<ThemePreview of={WeekTableStories.PastWeek} layout="rows" />
+<ThemePreview of={WeekTableStories.Tablet} layout="rows" />
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Habit names', utility: 'md:max-w-60', value: '240 px' }]}
+  rows={[
+    { part: 'Day names', utility: '@tablet:inline', value: 'short word' },
+    { part: 'Habit names', utility: '@tablet:max-w-60 @tablet:text-sm', value: '240 px' },
+    { part: 'Day padding', utility: '@tablet:px-1.5', value: '6 px' },
+  ]}
 />
 
 ### Desktop
 
-From 1024 px the table keeps the width of its card; nothing else changes.
+From a 1024 px column the habit names take up to 320 px and each day 8 px on each side; the table fills the width of its card.
 
-**Applies:** container from 1024 px.
+**Applies:** container from 1024 px (`@desktop`).
 
-**Behaviour:** `fill`.
+**Behaviour:** `reflow`.
 
-<ThemePreview of={WeekTableStories.Playground} layout="rows" />
+<DesktopPreview of={WeekTableStories.Desktop} />
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Table', utility: 'w-full', value: 'width of the card' }]}
+  rows={[
+    { part: 'Habit names', utility: '@desktop:max-w-80', value: '320 px' },
+    { part: 'Day padding', utility: '@desktop:px-2', value: '8 px' },
+    { part: 'Table', utility: 'w-full', value: 'width of the card' },
+  ]}
 />
 
 ## Shared tokens

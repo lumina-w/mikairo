@@ -173,6 +173,21 @@ describe('WeekTable', () => {
     expect(screen.getByRole('rowheader', { name: /Reading/ })).toHaveClass('sticky', 'left-0');
   });
 
+  it('widens on its own column, not the window: names, day padding and day names', () => {
+    const { container } = renderTable();
+    const frame = container.querySelector('[data-part="frame"]');
+    expect(frame).toHaveClass('@container');
+    expect(frame).toContainElement(screen.getByRole('table'));
+    const name = within(screen.getByRole('rowheader', { name: /Reading/ })).getByText('Reading');
+    expect(name).toHaveClass('text-xs', '@tablet:text-sm');
+    expect(name.parentElement).toHaveClass('max-w-24', '@tablet:max-w-60', '@desktop:max-w-80');
+    const day = screen.getAllByRole('columnheader')[1]!;
+    expect(day).toHaveClass('px-0.5', '@tablet:px-1.5', '@desktop:px-2');
+    expect(within(day).getByText('M')).toHaveClass('@tablet:hidden');
+    expect(within(day).getByText('Mon')).toHaveClass('hidden', '@tablet:inline');
+    expect(container.innerHTML).not.toMatch(/[\s"](sm|md|lg|xl):/);
+  });
+
   it('formats the day shares and the week total, with the empty label for a day with none', () => {
     renderTable();
     const footer = screen.getByRole('row', { name: /^Day/ });

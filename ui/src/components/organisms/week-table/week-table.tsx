@@ -132,7 +132,9 @@ function capitalize(text: string) {
 }
 
 const stickyCell = 'sticky left-0 z-1 bg-surface';
-const nameClasses = 'min-w-0 truncate text-xs font-medium text-fg md:text-sm';
+// The space around each day column grows with the table's own width, not the window's.
+const dayPadding = 'px-0.5 @tablet:px-1.5 @desktop:px-2';
+const nameClasses = 'min-w-0 truncate text-xs font-medium text-fg @tablet:text-sm';
 const nameLinkClasses = 'rounded-sm no-underline hover:text-fg hover:underline';
 
 const scheduledRing =
@@ -196,13 +198,16 @@ function Cell({ cell }: { cell: WeekTableCell | undefined }) {
 }
 
 /**
- * The week grid of `/week`: a real table whose rows are habits, the habits to build first, then a
+ * The week grid of the Week tab of Calendar: a real table whose rows are habits, the habits to build first, then a
  * separator and the habits to quit, and whose seven columns are the days of the week. Each cell is
  * a StatusControl, a dashed ring for a scheduled day to come, an empty cell for an unscheduled day
  * or the product's own content; each row starts with the habit name, a link to the habit when the
  * product passes one, and ends with its met/scheduled counter, and the footer gives the share of
  * each day and of the week.
- * On a narrow screen the table scrolls sideways inside its card and the habit names stay in place.
+ * Below 768 px of its own width the table scrolls sideways inside its card, the day names are one
+ * letter and the habit names, cut at 96 px, stay in place. From 768 px the whole week fits, the day
+ * names are short words and the habit names take up to 240 px; from 1024 px up to 320 px, with more
+ * space around each day. The switch follows the table's own column, not the window.
  */
 export function WeekTable({
   caption,
@@ -233,7 +238,7 @@ export function WeekTable({
   const renderRow = (row: WeekTableRow) => (
     <tr key={row.id}>
       <th scope="row" className={cn(stickyCell, 'py-1 pr-2 text-left font-normal')}>
-        <span className="flex max-w-24 items-center gap-2 md:max-w-60">
+        <span className="flex max-w-24 items-center gap-2 @tablet:max-w-60 @desktop:max-w-80">
           <CategoryDot color={row.color} />
           {row.link && isValidElement<{ className?: string }>(row.link) ? (
             cloneElement(row.link, { className: cn(nameClasses, nameLinkClasses) }, row.name)
@@ -243,7 +248,7 @@ export function WeekTable({
         </span>
       </th>
       {days.map((time, index) => (
-        <td key={time} className="px-0.5 py-1 text-center md:px-1.5">
+        <td key={time} className={cn(dayPadding, 'py-1 text-center')}>
           <span className="inline-flex justify-center">
             <Cell cell={row.cells[index]} />
           </span>
@@ -266,113 +271,124 @@ export function WeekTable({
 
   return (
     <Card padding="sm" className={cn('w-full min-w-0', className)}>
-      <div
-        role="region"
-        aria-labelledby={captionId}
-        // Focusable so a keyboard can scroll the table sideways on a narrow screen.
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        tabIndex={0}
-        className="overflow-x-auto scrollbar-brand rounded-control focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-offset-(--mk-offset-focus) focus-visible:outline-action focus-visible:outline-solid"
-      >
-        <table className="w-full min-w-max border-collapse">
-          <caption id={captionId} className="sr-only">
-            {caption}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" className={stickyCell}>
-                <VisuallyHidden>{labels.habit}</VisuallyHidden>
-              </th>
-              {days.map((time) => {
-                const isToday = today === toIso(time);
-                return (
-                  <th
-                    key={time}
-                    scope="col"
-                    aria-current={isToday ? 'date' : undefined}
-                    className="px-0.5 pb-1 font-normal md:px-1.5"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'flex flex-col items-center gap-0.5 rounded-control py-1',
-                        isToday ? 'bg-action-subtle text-action-text' : 'text-fg',
-                      )}
+      <div data-part="frame" className="@container min-w-0">
+        <div
+          role="region"
+          aria-labelledby={captionId}
+          // Focusable so a keyboard can scroll the table sideways on a narrow screen.
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+          className="overflow-x-auto scrollbar-brand rounded-control focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-offset-(--mk-offset-focus) focus-visible:outline-action focus-visible:outline-solid"
+        >
+          <table className="w-full min-w-max border-collapse">
+            <caption id={captionId} className="sr-only">
+              {caption}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" className={stickyCell}>
+                  <VisuallyHidden>{labels.habit}</VisuallyHidden>
+                </th>
+                {days.map((time) => {
+                  const isToday = today === toIso(time);
+                  return (
+                    <th
+                      key={time}
+                      scope="col"
+                      aria-current={isToday ? 'date' : undefined}
+                      className={cn(dayPadding, 'pb-1 font-normal')}
                     >
                       <span
+                        aria-hidden="true"
                         className={cn(
-                          'text-2xs font-semibold',
-                          isToday ? 'text-action-text' : 'text-fg-muted',
+                          'flex flex-col items-center gap-0.5 rounded-control py-1',
+                          isToday ? 'bg-action-subtle text-action-text' : 'text-fg',
                         )}
                       >
-                        {capitalize(format({ weekday: 'narrow' }, time))}
+                        <span
+                          className={cn(
+                            'text-2xs font-semibold',
+                            isToday ? 'text-action-text' : 'text-fg-muted',
+                          )}
+                        >
+                          <span className="@tablet:hidden">
+                            {capitalize(format({ weekday: 'narrow' }, time))}
+                          </span>
+                          <span className="hidden @tablet:inline">
+                            {capitalize(format({ weekday: 'short' }, time))}
+                          </span>
+                        </span>
+                        <span className="text-sm font-semibold tabular-nums">
+                          {format({ day: 'numeric' }, time)}
+                        </span>
                       </span>
-                      <span className="text-sm font-semibold tabular-nums">
-                        {format({ day: 'numeric' }, time)}
-                      </span>
-                    </span>
-                    <VisuallyHidden>
-                      {format({ weekday: 'long', day: 'numeric', month: 'long' }, time)}
-                    </VisuallyHidden>
-                  </th>
-                );
-              })}
-              <th scope="col" className="pb-1 pl-2 text-right text-2xs font-semibold text-fg-muted">
-                {labels.total}
-              </th>
-            </tr>
-          </thead>
-          {build.length > 0 && <tbody>{build.map(renderRow)}</tbody>}
-          {quit.length > 0 && (
-            <tbody>
-              <tr>
+                      <VisuallyHidden>
+                        {format({ weekday: 'long', day: 'numeric', month: 'long' }, time)}
+                      </VisuallyHidden>
+                    </th>
+                  );
+                })}
                 <th
-                  scope="rowgroup"
-                  colSpan={9}
-                  className={cn(
-                    'pt-2 pb-1 text-left text-xs font-semibold text-fg-muted',
-                    build.length > 0 && 'border-t border-border',
-                  )}
+                  scope="col"
+                  className="pb-1 pl-2 text-right text-2xs font-semibold text-fg-muted"
                 >
-                  <span className="sticky left-0">{labels.quit}</span>
+                  {labels.total}
                 </th>
               </tr>
-              {quit.map(renderRow)}
-            </tbody>
-          )}
-          <tfoot>
-            <tr className="border-t border-border">
-              <th
-                scope="row"
-                className={cn(
-                  stickyCell,
-                  'pt-2 pr-2 text-left text-xs font-semibold text-fg-muted',
-                )}
-              >
-                {labels.day}
-              </th>
-              {days.map((time, index) => {
-                const value = dayPercents[index] ?? null;
-                return (
-                  <td
-                    key={time}
+            </thead>
+            {build.length > 0 && <tbody>{build.map(renderRow)}</tbody>}
+            {quit.length > 0 && (
+              <tbody>
+                <tr>
+                  <th
+                    scope="rowgroup"
+                    colSpan={9}
                     className={cn(
-                      'px-0.5 pt-2 text-center text-xs font-semibold tabular-nums md:px-1.5',
-                      value === null ? 'text-fg-subtle' : 'text-fg',
+                      'pt-2 pb-1 text-left text-xs font-semibold text-fg-muted',
+                      build.length > 0 && 'border-t border-border',
                     )}
                   >
-                    {showPercent(value)}
-                  </td>
-                );
-              })}
-              <td className="pt-2 pl-2 text-right text-caption font-bold text-fg tabular-nums">
-                {showPercent(totalPercent)}
-              </td>
-            </tr>
-          </tfoot>
-        </table>
+                    <span className="sticky left-0">{labels.quit}</span>
+                  </th>
+                </tr>
+                {quit.map(renderRow)}
+              </tbody>
+            )}
+            <tfoot>
+              <tr className="border-t border-border">
+                <th
+                  scope="row"
+                  className={cn(
+                    stickyCell,
+                    'pt-2 pr-2 text-left text-xs font-semibold text-fg-muted',
+                  )}
+                >
+                  {labels.day}
+                </th>
+                {days.map((time, index) => {
+                  const value = dayPercents[index] ?? null;
+                  return (
+                    <td
+                      key={time}
+                      className={cn(
+                        dayPadding,
+                        'pt-2 text-center text-xs font-semibold tabular-nums',
+                        value === null ? 'text-fg-subtle' : 'text-fg',
+                      )}
+                    >
+                      {showPercent(value)}
+                    </td>
+                  );
+                })}
+                <td className="pt-2 pl-2 text-right text-caption font-bold text-fg tabular-nums">
+                  {showPercent(totalPercent)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        {legend && <Legend legend={legend} />}
       </div>
-      {legend && <Legend legend={legend} />}
     </Card>
   );
 }
