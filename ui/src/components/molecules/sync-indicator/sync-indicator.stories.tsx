@@ -103,6 +103,20 @@ export const ErrorLabel: Story = {
   args: { ...ErrorState.args, showLabel: true },
 };
 
+// With onOpen the button opens the product's own sync screen and takes none of the panel props of
+// the meta, so the story draws it on its own.
+export const Trigger: Story = {
+  tags: ['!dev'],
+  render: () => (
+    <SyncIndicator
+      state="pending"
+      label="2 records pending"
+      items={pending}
+      onOpen={() => undefined}
+    />
+  ),
+};
+
 export const Hover: Story = {
   tags: ['!dev'],
   parameters: { pseudo: { hover: ['button'] } },
@@ -113,12 +127,22 @@ export const Focus: Story = {
 };
 export const OpenSynced: Story = { tags: ['!dev'], args: { open: true } };
 export const OpenError: Story = {
-  ...ErrorState,
   tags: ['!dev'],
-  args: { ...ErrorState.args, open: true },
+  args: {
+    state: 'error',
+    label: 'Sync error',
+    description: 'We could not sync 2 records. They are still saved on this device.',
+    items: pending,
+    open: true,
+  },
 };
 export const OpenOffline: Story = {
-  ...Offline,
   tags: ['!dev'],
-  args: { ...Offline.args, open: true },
+  args: {
+    state: 'offline',
+    label: 'Offline, 2 records pending',
+    description: 'They are saved on this device and sync when you are back online.',
+    items: pending,
+    open: true,
+  },
 };

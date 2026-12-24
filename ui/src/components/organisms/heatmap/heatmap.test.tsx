@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { type HeatmapDay, Heatmap } from '@/components/organisms/heatmap';
+import { type HeatmapDay, Heatmap, heatmapLevel } from '@/components/organisms/heatmap';
 
 // Tuesday 1 Dec 2026 to Monday 14 Dec 2026: two weeks; indexes 5 and 6 are unscheduled.
 const days: HeatmapDay[] = Array.from({ length: 14 }, (_, index) => {
@@ -89,5 +89,10 @@ describe('Heatmap', () => {
     const met = screen.getByRole('img', { name: '2026-12-02: 1 of 2' });
     expect(met).not.toHaveClass('border-dashed');
     expect(screen.getAllByRole('cell', { name: '1 of 2' }).length).toBeGreaterThan(0);
+  });
+  it('maps a share of met occurrences to the levels of the API', () => {
+    expect([null, undefined, 0, 0.1, 0.25, 0.49, 0.5, 0.99, 1].map(heatmapLevel)).toEqual([
+      0, 0, 0, 1, 2, 2, 3, 3, 4,
+    ]);
   });
 });

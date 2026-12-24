@@ -401,6 +401,8 @@ export type {
   ToasterPlacement,
   ToasterProps,
 } from '@/components/molecules/toast';
+export { UpdateNotice } from '@/components/molecules/update-notice';
+export type { UpdateNoticeProps } from '@/components/molecules/update-notice';
 export { VolumeField, toMilliliters, volumeUnitFor } from '@/components/molecules/volume-field';
 export type {
   VolumeFieldLabels,

@@ -29,11 +29,7 @@ export interface SyncIndicatorItem {
 export interface SyncIndicatorBaseProps {
   /** Extra classes for layout, such as a margin; never to restyle the indicator. */
   className?: string;
-  /** A sentence under the panel title that says what the state means and what to do. */
-  description?: string;
-  /** The text of the panel when no item waits, such as "Everything is up to date." */
-  emptyLabel: string;
-  /** The records that have not reached the server yet, listed in the panel. */
+  /** The records that have not reached the server yet: their count, and the list of the panel. */
   items?: SyncIndicatorItem[];
   /**
    * The state in words, passed by the product in its language, such as "Synced" or "Offline, 2
@@ -46,6 +42,27 @@ export interface SyncIndicatorBaseProps {
    * `es-CO`; the browser's by default.
    */
   locale?: string;
+  /**
+   * Shows `label` next to the icon, as the desktop header does; without it the button is the
+   * 44 px icon alone, with the pending count next to the icon in the `pending` state. The `offline`
+   * state shows its own words either way.
+   */
+  showLabel?: boolean;
+  /**
+   * Keeps the button in the `synced` state when no item waits. Without it the indicator draws
+   * nothing then, and only its hidden live region stays to announce the change.
+   */
+  showWhenSynced?: boolean;
+}
+
+/** The panel the button opens, with the waiting records and the Retry and Review actions. */
+export interface SyncIndicatorPanelProps {
+  /** A sentence under the panel title that says what the state means and what to do. */
+  description?: string;
+  /** The text of the panel when no item waits, such as "Everything is up to date." */
+  emptyLabel: string;
+  /** Without a panel only: runs when the button is pressed. */
+  onOpen?: never;
   /** Runs when the panel opens or closes; pair it with `open` to own the state. */
   onOpenChange?: (open: boolean) => void;
   /**
@@ -61,17 +78,25 @@ export interface SyncIndicatorBaseProps {
   panelTitle: string;
   /** The label of the Retry button, shown in the panel in the `pending` and `error` states. */
   retryLabel: string;
-  /**
-   * Shows `label` next to the icon, as the desktop header does; without it the button is the
-   * 44 px icon alone, with the pending count next to the icon in the `pending` state. The `offline`
-   * state shows its own words either way.
-   */
-  showLabel?: boolean;
-  /**
-   * Keeps the button in the `synced` state when no item waits. Without it the indicator draws
-   * nothing then, and only its hidden live region stays to announce the change.
-   */
-  showWhenSynced?: boolean;
+}
+
+/**
+ * A plain trigger: the button opens the product's own sync screen, such as Settings › Sync, instead
+ * of the panel, so none of the panel props apply.
+ */
+export interface SyncIndicatorTriggerProps {
+  description?: never;
+  emptyLabel?: never;
+  /** Runs when the button is pressed, such as to open Settings › Sync; the indicator has no panel. */
+  onOpen: () => void;
+  onOpenAutoFocus?: never;
+  onOpenChange?: never;
+  onRetry?: never;
+  onReview?: never;
+  open?: never;
+  panelTitle?: never;
+  retryLabel?: never;
+  reviewLabel?: never;
 }
 
 /** The `offline` state shows a short word next to its icon, so it needs that word. */
@@ -116,7 +141,7 @@ export type SyncIndicatorReviewProps =
 
 export type SyncIndicatorProps = SyncIndicatorBaseProps &
   SyncIndicatorStateProps &
-  SyncIndicatorReviewProps;
+  ((SyncIndicatorPanelProps & SyncIndicatorReviewProps) | SyncIndicatorTriggerProps);
 
 const states: Record<SyncIndicatorState, { icon: LucideIcon; tone: IconTone }> = {
   error: { icon: CircleAlert, tone: 'danger' },
@@ -137,7 +162,8 @@ const textTones: Record<SyncIndicatorState, string> = {
 /**
  * The sync status of the header: an icon for each state, coloured and shaped differently, that
  * opens a panel listing the records still waiting, with Retry and Review actions. It draws nothing
- * when everything is synced, unless `showWhenSynced`. Offline, it shows its word and the pending
+ * when everything is synced, unless `showWhenSynced`. With `onOpen` it is a plain button that opens
+ * the product's own sync screen instead of the panel. Offline, it shows its word and the pending
  * count. The icon spins while a sync is in flight, and stops under reduced motion, where the label
  * alone says it. A polite live region announces each new label.
  */
@@ -149,6 +175,7 @@ export function SyncIndicator({
   label,
   locale,
   offlineLabel,
+  onOpen,
   onOpenAutoFocus,
   onOpenChange,
   onRetry,
@@ -171,9 +198,38 @@ export function SyncIndicator({
   // An open panel stays until the person closes it, so the focus is not lost inside it.
   const hidden = state === 'synced' && items.length === 0 && !showWhenSynced && !(open ?? ownOpen);
 
+  const button = (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={offline || showLabel ? undefined : label}
+      className={cn(
+        'inline-flex min-h-tap min-w-tap shrink-0 cursor-pointer items-center justify-center gap-inline rounded-control px-3 text-style-label transition-control hover:bg-surface-sunken active:bg-surface-sunken',
+        textTones[state],
+      )}
+    >
+      <Icon icon={icon} tone={tone} className={state === 'syncing' ? 'animate-sync' : undefined} />
+      {offline ? (
+        <span aria-hidden="true" className="whitespace-nowrap">
+          {offlineLabel}
+        </span>
+      ) : (
+        showLabel && <span className="whitespace-nowrap">{label}</span>
+      )}
+      {showCount && (
+        <span aria-hidden="true" data-part="count" className="tabular-nums">
+          {count}
+        </span>
+      )}
+      {/* Offline shows a word and a count, so it is named by content to keep them in the name. */}
+      {offline && <VisuallyHidden>{label}</VisuallyHidden>}
+    </button>
+  );
+
   return (
     <span data-state={state} className={cn('inline-flex', className)}>
-      {!hidden && (
+      {!hidden && onOpen !== undefined && button}
+      {!hidden && onOpen === undefined && (
         <Popover
           label={panelTitle}
           align="end"
@@ -183,36 +239,7 @@ export function SyncIndicator({
             onOpenChange?.(next);
           }}
           onOpenAutoFocus={onOpenAutoFocus}
-          trigger={
-            <button
-              type="button"
-              aria-label={offline || showLabel ? undefined : label}
-              className={cn(
-                'inline-flex min-h-tap min-w-tap shrink-0 cursor-pointer items-center justify-center gap-inline rounded-control px-3 text-style-label transition-control hover:bg-surface-sunken active:bg-surface-sunken',
-                textTones[state],
-              )}
-            >
-              <Icon
-                icon={icon}
-                tone={tone}
-                className={state === 'syncing' ? 'animate-sync' : undefined}
-              />
-              {offline ? (
-                <span aria-hidden="true" className="whitespace-nowrap">
-                  {offlineLabel}
-                </span>
-              ) : (
-                showLabel && <span className="whitespace-nowrap">{label}</span>
-              )}
-              {showCount && (
-                <span aria-hidden="true" data-part="count" className="tabular-nums">
-                  {count}
-                </span>
-              )}
-              {/* Offline shows a word and a count, so it is named by content to keep them in the name. */}
-              {offline && <VisuallyHidden>{label}</VisuallyHidden>}
-            </button>
-          }
+          trigger={button}
           className="w-72 max-w-full"
         >
           <div className="flex flex-col gap-stack">

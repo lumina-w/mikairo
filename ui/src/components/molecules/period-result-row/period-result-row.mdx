@@ -22,10 +22,11 @@ A period result row is one evaluated period of a habit in its history, from `GET
 
 1. **Period:** the dates of the period in the `label` style.
 2. **Total and compliance:** the total with its unit and, for a longer horizon, the compliance, in the `caption` style and `fg-muted`.
-3. **Result pill:** the state in words, with its icon and tone.
-4. **Freeze pill (optional):** a shield in the info tone when a freeze kept the streak.
-5. **Streak (optional):** the flame and the streak after the period.
-6. **Action (optional):** `action` at the end of the row, such as a [Button](?path=/docs/atoms-button--docs); it wraps under the pills when the row is narrow.
+3. **Note (optional):** `note` on its own caption line under the total, such as the deadline of the action.
+4. **Result pill:** the state in words, with its icon and tone.
+5. **Freeze pill (optional):** a shield in the info tone when a freeze kept the streak.
+6. **Streak (optional):** the flame and the streak after the period.
+7. **Action (optional):** `action` at the end of the row, such as a [Button](?path=/docs/atoms-button--docs); it wraps under the pills when the row is narrow.
 
 <ThemePreview of={PeriodResultRowStories.Playground} layout="light" />
 
@@ -283,7 +284,7 @@ One state per kind of result; the row itself has no hover, focus or disabled sta
 
 ### Protectable
 
-A failed day with an `action`, such as Protect with a freeze, while a freeze can still protect it.
+A failed day with an `action`, such as Protect with a freeze, while a freeze can still protect it, and the deadline of that action in `note`.
 
 **When to use:** a failed period the person can still act on, as the habit history offers it (flow 19).
 
@@ -304,6 +305,7 @@ A failed day with an `action`, such as Protect with a freeze, while a freeze can
       utility: 'flex shrink-0',
       value: 'end of the row, wraps',
     },
+    { part: 'Note', token: '--mk-text-style-caption', utility: 'text-fg-muted' },
   ]}
 />
 
@@ -393,13 +395,14 @@ The pills and the flame keep their own tokens; see their pages.
 
 <PropsTable of={PeriodResultRowStories} />
 
-The product formats `period`, `total` and `compliance` in the person's locale, and passes `as="li"` with `divider` inside a `ul` of periods. `action` is one control on the period, such as a secondary `sm` Button with its own `disabledReason` while offline. `streak.unit` follows the habit's frequency, as in the StreakFlame.
+The product formats `period`, `total` and `compliance` in the person's locale, and passes `as="li"` with `divider` inside a `ul` of periods. `action` is one control on the period, such as a secondary `sm` Button with its own `disabledReason` while offline; `note` adds a caption line under the total, such as the deadline of that action. `streak.unit` follows the habit's frequency, as in the StreakFlame.
 
 ## Accessibility
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The result is in words in its pill, and the icon repeats it.
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The flame is an image named by `streak.label`, with the number in words.
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. A history is a `ul` of `li` rows, read in order.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order keeps the meaning. The `note` is read with the period it qualifies, before the `action` it explains.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. The `action` comes last in the row, after the result it acts on.
 
 <table>
@@ -427,6 +430,7 @@ The product formats `period`, `total` and `compliance` in the person's locale, a
 - **Period:** a day by its weekday and date, a longer period by its first and last dates: Mon 8 Dec; 1 to 7 Dec.
 - **Compliance:** the occurrences met against the due ones, then the percentage: 4 of 5 days · 80 %.
 - **Result:** one or two words: Target, Partial, Minimum, Failed, Approved, Approved at target.
+- **Note:** one short sentence that the action depends on, such as You can protect it until Wed 10 Dec, 23:59.
 - **Language:** every text comes in through props; the library ships no copy.
 
 ## Do and don't

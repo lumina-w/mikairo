@@ -41,6 +41,8 @@ export const Playground: Story = {};
 
 export const Desktop: Story = { tags: ['!dev'], parameters: { desktop: true } };
 
+export const AsideHidden: Story = { tags: ['!dev'], args: { asideBelowDesktop: 'hide' } };
+
 export const DesktopMd: Story = {
   tags: ['!dev'],
   args: { asideWidth: 'md' },

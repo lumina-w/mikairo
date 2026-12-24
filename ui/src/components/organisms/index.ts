@@ -109,7 +109,7 @@ export type {
   HabitPickerListSearchProps,
   HabitPickerListSelectionProps,
 } from '@/components/organisms/habit-picker-list';
-export { Heatmap } from '@/components/organisms/heatmap';
+export { Heatmap, heatmapLevel } from '@/components/organisms/heatmap';
 export type {
   HeatmapDay,
   HeatmapDayText,

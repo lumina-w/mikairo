@@ -69,7 +69,8 @@ export function dismissToast() {
   emit();
 }
 
-const placementClasses: Record<ToasterPlacement, string> = {
+/** The bottom offset of each phone placement, shared by what floats like a toast, such as UpdateNotice. */
+export const placementClasses: Record<ToasterPlacement, string> = {
   bottomNav: 'bottom-[calc(var(--mk-size-bottom-nav)+var(--mk-space-3))]',
   edge: 'bottom-3',
   miniTimer: 'bottom-[calc(var(--mk-size-bottom-nav)+var(--mk-size-mini-timer)+var(--mk-space-4))]',

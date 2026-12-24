@@ -1,4 +1,4 @@
-export { Heatmap } from '@/components/organisms/heatmap/heatmap';
+export { Heatmap, heatmapLevel } from '@/components/organisms/heatmap/heatmap';
 export type {
   HeatmapDay,
   HeatmapDayText,

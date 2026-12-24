@@ -38,7 +38,7 @@ A sync indicator tells, in the header, whether the logs made on this device have
 
 ## Variants
 
-The icon alone, or the icon with its label.
+The icon alone, the icon with its label, or either one as a plain trigger with no panel.
 
 ### Icon only
 
@@ -74,6 +74,21 @@ The default: the 44 px icon alone, named by `label`. In the `pending` state the 
     { part: 'Label', token: '--mk-text-style-label', utility: 'text-style-label' },
     { part: 'Gap', token: '--mk-gap-inline', utility: 'gap-inline' },
   ]}
+/>
+
+### Trigger
+
+`onOpen` turns the button into a plain trigger: pressing it runs `onOpen`, such as to open Settings › Sync, and no panel opens, so none of the panel props apply (the types reject them). It keeps every state, the count, `showLabel`, `showWhenSynced` and the live region.
+
+**When to use:** a product that has its own sync screen and wants the header to lead there, as flow 20 (decision 6) does.
+
+**When not to use:** a header that should show the waiting records in place; leave `onOpen` out and use the panel.
+
+<ThemePreview of={SyncIndicatorStories.Trigger} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Hover', token: '--mk-color-surface-sunken', utility: 'hover:bg-surface-sunken' }]}
 />
 
 ## Sizes
@@ -323,7 +338,7 @@ From 1024 px the desktop header passes `showLabel`, so the state shows in words.
 
 <PropsTable of={SyncIndicatorStories} />
 
-`state` picks the icon and the colour; `label` says the same state in words and is required, because the icon alone never carries it. `label` names the button, shows next to the icon with `showLabel`, and fills the polite live region, which announces it when it changes. In the `synced` state with no item the indicator draws nothing but that live region; `showWhenSynced` keeps the button, for a screen that wants to confirm the sync. `state="offline"` requires `offlineLabel`, the short word shown next to its icon; the types reject the state without it. The panel is named and titled by `panelTitle`; `description` adds a sentence under the title. `items` lists the records waiting, each `{ id, title, description? }`; with none the panel shows `emptyLabel`. The Retry button, labelled `retryLabel`, shows only in the `pending` and `error` states and runs `onRetry`. The Review button shows in the `pending`, `offline` and `error` states when the product passes `onReview`, which then requires `reviewLabel`; flow 20 has it open Settings › Sync. `locale` formats the count of the `pending` and `offline` states. The panel opens on its own, or with `open` and `onOpenChange` when the product owns it, such as to close it after a retry; `onOpenAutoFocus` runs before the focus moves into it.
+`state` picks the icon and the colour; `label` says the same state in words and is required, because the icon alone never carries it. `label` names the button, shows next to the icon with `showLabel`, and fills the polite live region, which announces it when it changes. In the `synced` state with no item the indicator draws nothing but that live region; `showWhenSynced` keeps the button, for a screen that wants to confirm the sync. `state="offline"` requires `offlineLabel`, the short word shown next to its icon; the types reject the state without it. The panel is named and titled by `panelTitle`; `description` adds a sentence under the title. `items` lists the records waiting, each `{ id, title, description? }`; with none the panel shows `emptyLabel`. The Retry button, labelled `retryLabel`, shows only in the `pending` and `error` states and runs `onRetry`. The Review button shows in the `pending`, `offline` and `error` states when the product passes `onReview`, which then requires `reviewLabel`; flow 20 has it open Settings › Sync. `locale` formats the count of the `pending` and `offline` states. The panel opens on its own, or with `open` and `onOpenChange` when the product owns it, such as to close it after a retry; `onOpenAutoFocus` runs before the focus moves into it. With `onOpen` the button opens the product's own screen instead and takes none of the panel props: `panelTitle`, `description`, `emptyLabel`, `retryLabel`, `onRetry`, `onReview`, `reviewLabel`, `open`, `onOpenChange` and `onOpenAutoFocus`.
 
 ## Accessibility
 
@@ -332,7 +347,7 @@ From 1024 px the desktop header passes `showLabel`, so the state shows in words.
 - [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. The spin of the syncing icon stops under reduced motion.
 - [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The name of a control contains its visible text. In the `offline` state the button is named by `label` through visually hidden text, which starts with the `offlineLabel` it shows, such as "Offline, 2 records pending".
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The button is at least 44 by 44 px.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button is named by `label`, has `aria-haspopup="dialog"` and `aria-expanded`, and the panel is a dialog named by `panelTitle`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button is named by `label`, has `aria-haspopup="dialog"` and `aria-expanded`, and the panel is a dialog named by `panelTitle`; with `onOpen` it is a plain button with no popup.
 - [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. A `role="status"` region holds `label` and is read when it changes; it stays when the synced indicator draws nothing, so the change to synced is still announced.
 
 <table>

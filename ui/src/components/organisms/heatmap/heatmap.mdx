@@ -227,8 +227,8 @@ From 1024 px a report shows the `md` cells; the grid keeps its width.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Level 1, under 40 %', token: '--mk-color-heatmap-1' },
-    { part: 'Level 2, under 70 %', token: '--mk-color-heatmap-2' },
+    { part: 'Level 1, under 25 %', token: '--mk-color-heatmap-1' },
+    { part: 'Level 2, under 50 %', token: '--mk-color-heatmap-2' },
     { part: 'Level 3, under 100 %', token: '--mk-color-heatmap-3' },
     { part: 'Unscheduled day', token: '--mk-color-border', utility: 'border-dashed border-border' },
     { part: 'Legend', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'caption' },
@@ -239,7 +239,7 @@ From 1024 px a report shows the `md` cells; the grid keeps its width.
 
 <PropsTable of={HeatmapStories} />
 
-The API sends `level` with each day, so the product never works it out. `describe` writes each day once, for the tooltip, the accessible name and the table.
+The API sends `level` with each day, so the product passes it as it comes. A day the product rebuilds itself, such as from a calendar day's `completion_rate` or a filtered report, takes `heatmapLevel(share)`, which uses the API's thresholds (0 none, 1 under 25 %, 2 under 50 %, 3 under 100 %, 4 all). `describe` writes each day once, for the tooltip, the accessible name and the table.
 
 ## Accessibility
 
@@ -308,13 +308,13 @@ The API sends `level` with each day, so the product never works it out. `describ
   <tbody>
     <tr>
       <td>
-        Pass the API's days as they come.
+        Pass the API's days as they come, or use heatmapLevel for a day you rebuild.
         <PracticeExample>
-          <code>{'days={stats.heatmap}'}</code>
+          <code>{'level: heatmapLevel(day.completion_rate)'}</code>
         </PracticeExample>
       </td>
       <td>
-        Work out the level from the share.
+        Work out the level with your own thresholds.
         <PracticeExample>
           <code>{'level: Math.round(met / due * 4)'}</code>
         </PracticeExample>

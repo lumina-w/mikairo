@@ -93,6 +93,7 @@ export const WithAction: Story = {
         Protect with a freeze
       </Button>
     ),
+    note: 'You can protect it until Wed 10 Dec, 23:59',
     state: 'failed',
     stateLabel: 'Failed',
     streak: { count: 0, label: 'No streak after this day' },

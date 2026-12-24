@@ -54,6 +54,11 @@ export type PeriodResultRowProps = PeriodResultRowFreezeProps & {
   divider?: boolean;
   /** The BCP 47 locale the streak number is formatted in, such as `es-CO`. */
   locale?: string;
+  /**
+   * A second caption line under the total, passed by the product in its language, such as the
+   * deadline of the `action`: "You can protect it until Wed 10 Dec, 23:59".
+   */
+  note?: string;
   /** The period, formatted by the product from `period_start` and `period_end`, such as "Mon 8 Dec". */
   period: string;
   /** The result of the period. */
@@ -78,7 +83,8 @@ const stateStyles: Record<PeriodResultState, { icon: LucideIcon; tone: StatusPil
 /**
  * One evaluated period of a habit in its history: the period and its total, the compliance of a
  * longer horizon, the result in a pill, a freeze pill when a freeze kept the streak, and the
- * streak after the period, then the one action the product may pass, such as protecting the day.
+ * streak after the period, then the one action the product may pass, such as protecting the day,
+ * with its deadline in `note`.
  */
 export function PeriodResultRow(props: PeriodResultRowProps) {
   const {
@@ -88,6 +94,7 @@ export function PeriodResultRow(props: PeriodResultRowProps) {
     compliance,
     divider = false,
     locale,
+    note,
     period,
     state,
     stateLabel,
@@ -113,6 +120,11 @@ export function PeriodResultRow(props: PeriodResultRowProps) {
         <Text as="span" variant="caption" tone="muted" className="tabular-nums">
           {[total, compliance].filter(Boolean).join(' · ')}
         </Text>
+        {note && (
+          <Text as="span" variant="caption" tone="muted" data-part="note">
+            {note}
+          </Text>
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <StatusPill icon={icon} tone={tone}>

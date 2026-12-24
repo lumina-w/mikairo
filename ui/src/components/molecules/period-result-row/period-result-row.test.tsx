@@ -106,4 +106,28 @@ describe('PeriodResultRow', () => {
     expect(container.querySelector('[data-part="action"]')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
   });
+  it('adds the note on its own line under the total, read before the action (WCAG 1.3.2)', () => {
+    render(
+      <PeriodResultRow
+        action={<button type="button">Protect with a freeze</button>}
+        note="You can protect it until Wed 10 Dec, 23:59"
+        period="Mon 8 Dec"
+        state="failed"
+        stateLabel="Failed"
+        total="600 ml"
+      />,
+    );
+    const note = screen.getByText('You can protect it until Wed 10 Dec, 23:59');
+    expect(note).toHaveAttribute('data-part', 'note');
+    expect(screen.getByText('600 ml')).not.toHaveTextContent('Wed 10 Dec');
+    const button = screen.getByRole('button', { name: 'Protect with a freeze' });
+    expect(note.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('leaves the note out when none is passed', () => {
+    const { container } = render(
+      <PeriodResultRow period="Mon 8 Dec" state="target" stateLabel="Target" total="2,000 ml" />,
+    );
+    expect(container.querySelector('[data-part="note"]')).toBeNull();
+  });
 });

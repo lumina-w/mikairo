@@ -169,8 +169,15 @@ order). Everything under "Done" is pushed; the rest is for
   HorizonCard (C11), not started.
 - Missing: docs previews in two columns (`cards`) for ListRow, FeatureList,
   CoinTable and FreezeCard.
-- Missing, so web can drop its own pieces (`web/docs/library-pending.md`):
-  a SyncIndicator that can act as a plain trigger instead of opening its
-  own panel, an update notice that can float, and a place for a deadline
-  on PeriodResultRow so "Protect with a freeze" fits its action.
+- Done on 24-12-2026, so web can drop its own pieces
+  (`web/docs/library-pending.md`): SyncIndicator `onOpen` (a plain trigger
+  with no panel), the new UpdateNotice molecule (floating, non-modal, Later
+  and Update now, `updateDisabledReason` while a focus session runs),
+  PeriodResultRow `note` (the freeze deadline), SplitTemplate
+  `asideBelowDesktop="hide"` (the calendar day detail only beside the grid
+  from 1024 px) and `heatmapLevel(share)` with the API's thresholds (the
+  Heatmap docs said 40 and 70 %; the API uses 25 and 50 %).
+- Missing: `tests/component-docs.test.ts` "menu shows its tooltips outside
+  the component" fails on 24-12-2026 with the Menu files untouched (no
+  story whose tooltip opens); not looked into yet.
 - Depends on: nothing; it is library work.

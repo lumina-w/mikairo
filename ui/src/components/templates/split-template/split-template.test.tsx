@@ -80,4 +80,15 @@ describe('SplitTemplate', () => {
     for (const part of container.querySelectorAll('[data-part]'))
       expect(part).toHaveClass('min-w-0');
   });
+  it('hides the aside below 1024 px with asideBelowDesktop="hide" and shows it from there (WCAG 1.4.10)', () => {
+    const { container, rerender } = renderSplit();
+    const aside = () => container.querySelector('[data-part="aside"]');
+    expect(aside()).not.toHaveClass('hidden');
+    rerender(
+      <SplitTemplate aside={<p>Aside</p>} asideBelowDesktop="hide">
+        <p>Main</p>
+      </SplitTemplate>,
+    );
+    expect(aside()).toHaveClass('hidden', '@desktop:block');
+  });
 });

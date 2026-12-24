@@ -358,4 +358,40 @@ describe('SyncIndicator', () => {
     // @ts-expect-error The Review button needs its label when it runs an action.
     expect(<SyncIndicator {...required} onReview={() => undefined} />).toBeTruthy();
   });
+  it('opens the product screen with onOpen, a plain button with no panel (WCAG 4.1.2)', async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    render(<SyncIndicator label="2 pending" state="pending" items={items} onOpen={onOpen} />);
+    const button = screen.getByRole('button', { name: '2 pending' });
+    expect(button).not.toHaveAttribute('aria-haspopup');
+    await user.click(button);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('2 pending');
+  });
+
+  it('keeps the states of a trigger and hides it when synced (WCAG 1.4.1)', () => {
+    const onOpen = vi.fn();
+    const { container, rerender } = render(<SyncIndicator label="Synced" onOpen={onOpen} />);
+    expect(screen.queryByRole('button')).toBeNull();
+    rerender(
+      <SyncIndicator
+        label="Offline, 2 records pending"
+        offlineLabel="Offline"
+        state="offline"
+        items={items}
+        onOpen={onOpen}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Offline, 2 records pending' })).toBeInTheDocument();
+    expect(container.querySelector('[data-part="count"]')).toHaveTextContent('2');
+  });
+
+  it('takes none of the panel props with onOpen', () => {
+    // Only the types are checked: the elements are created, never rendered.
+    expect(
+      // @ts-expect-error A trigger has no panel title.
+      <SyncIndicator label="Synced" onOpen={() => undefined} panelTitle="Sync" />,
+    ).toBeTruthy();
+  });
 });
