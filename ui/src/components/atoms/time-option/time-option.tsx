@@ -48,9 +48,10 @@ export function TimeOption({
       aria-disabled={disabled || undefined}
       className={cn(
         'inline-flex h-(--mk-size-control-sm) w-full shrink-0 cursor-pointer items-center justify-center rounded-control px-2 text-style-body tabular-nums transition-control',
-        'focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-offset-[calc(var(--mk-border-width-focus)*-1)] focus-visible:outline-action focus-visible:outline-solid',
+        'focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-offset-(--mk-offset-focus) focus-visible:outline-action focus-visible:outline-solid',
         !selected && !disabled && 'text-fg hover:bg-action-subtle',
-        selected && 'bg-action font-medium text-on-action hover:bg-action-hover',
+        selected &&
+          'bg-action font-(weight:--mk-font-weight-medium) text-on-action hover:bg-action-hover',
         disabled && 'cursor-not-allowed text-fg-subtle opacity-(--mk-opacity-disabled)',
         className,
       )}

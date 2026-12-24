@@ -20,7 +20,7 @@ A time list chooses a time of day from columns: hours, minutes and, on a 12-hour
 
 ## Anatomy
 
-1. **Columns:** hours, minutes and, on a 12-hour clock, the period, side by side and sharing the width. Each is a group named by `labels` that scrolls on its own, up to 224 px high, with the brand scrollbar, and opens scrolled to its chosen option.
+1. **Columns:** hours, minutes and, on a 12-hour clock, the period, side by side and sharing the width. Each is a group named by `labels` that scrolls on its own, up to 224 px high, with the brand scrollbar and 4 px of padding that leaves room for the focus outline, and opens scrolled to its chosen option.
 2. **Options:** [TimeOption](?path=/docs/atoms-timeoption--docs) atoms, 36 px high; the chosen one of each column is filled with `action`.
 
 <ThemePreview of={TimeListStories.Playground} layout="light" />
@@ -162,7 +162,7 @@ A pointer is over an option that can be chosen: it fills with `action-subtle`; a
 
 ### Option focus
 
-An option has keyboard focus: the focus outline appears inside its edge, so the column does not clip it.
+An option has keyboard focus: the shared focus outline appears around it, and the column's 4 px padding and scroll padding keep it from being clipped.
 
 **When to use:** shown by the browser when an option is reached with the keyboard.
 
@@ -175,6 +175,8 @@ An option has keyboard focus: the focus outline appears inside its edge, so the 
   rows={[
     { part: 'Focus outline width', token: '--mk-border-width-focus' },
     { part: 'Focus outline colour', token: '--mk-color-action' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Column room for the outline', token: '--mk-space-1', utility: 'p-1 scroll-py-1' },
   ]}
 />
 

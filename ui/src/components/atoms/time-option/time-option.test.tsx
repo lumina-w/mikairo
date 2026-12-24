@@ -29,15 +29,13 @@ describe('TimeOption', () => {
     expect(option).not.toBeDisabled();
   });
 
-  it('stays 36 px high, as wide as its column, with the focus outline inside its edge (WCAG 2.4.7, 2.5.8)', () => {
+  it('stays 36 px high, as wide as its column, with the shared focus outline outside its edge (WCAG 2.4.7, 2.5.8)', () => {
     render(<TimeOption>08</TimeOption>);
     const option = screen.getByRole('button', { name: '08' });
     expect(option.className).toContain('h-(--mk-size-control-sm)');
     expect(option.className).toContain('w-full');
     expect(option.className).toContain('focus-visible:outline-action');
-    expect(option.className).toContain(
-      'focus-visible:outline-offset-[calc(var(--mk-border-width-focus)*-1)]',
-    );
+    expect(option.className).toContain('focus-visible:outline-offset-(--mk-offset-focus)');
   });
 
   it('ignores clicks while disabled and runs them otherwise', () => {

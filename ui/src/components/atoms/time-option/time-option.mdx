@@ -25,7 +25,7 @@ A disabled option is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) tha
 
 1. **Option:** a native `button` of `type="button"` with `aria-pressed`, as wide as its column, `control-sm` high (36 px), with the `control` radius and 8 px of padding on each side.
 2. **Value:** the `children`: the hour, the minute or the period, in the `body` style with tabular figures, so the column lines up. It turns medium weight when the option is selected.
-3. **Focus outline:** 2 px of `action`, drawn inside the edge, so the scrolling column never clips it.
+3. **Focus outline:** the shared 2 px `action` outline at the `--mk-offset-focus` offset; the TimeList column keeps room around its options so its scroll never clips it.
 4. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the option with the `disabledReason`, linked to it through `aria-describedby`; its wrapper keeps the option as wide as its column.
 
 <ThemePreview of={TimeOptionStories.Playground} layout="light" />
@@ -126,11 +126,11 @@ A pointer is over an option that is not selected and not disabled: it fills with
 
 ### Focus
 
-The option has keyboard focus, moved there by Tab or by the TimeList's arrow keys: the `action` outline appears inside its edge.
+The option has keyboard focus, moved there by Tab or by the TimeList's arrow keys: the shared `action` outline appears around it.
 
 **When to use:** shown by the browser when the option is reached with the keyboard, also when it is disabled.
 
-**When not to use:** never removed or drawn outside the edge, where the column would clip it.
+**When not to use:** never removed or moved inside the edge; the column's padding leaves it room.
 
 <ThemePreview of={TimeOptionStories.Focus} />
 
@@ -139,7 +139,7 @@ The option has keyboard focus, moved there by Tab or by the TimeList's arrow key
   rows={[
     { part: 'Focus outline width', token: '--mk-border-width-focus' },
     { part: 'Focus outline colour', token: '--mk-color-action', utility: 'outline-action' },
-    { part: 'Focus outline offset', value: 'minus its width, inside the edge' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
   ]}
 />
 
@@ -158,7 +158,11 @@ The option has keyboard focus, moved there by Tab or by the TimeList's arrow key
   rows={[
     { part: 'Selected fill', token: '--mk-color-action', utility: 'bg-action' },
     { part: 'Selected value', token: '--mk-color-on-action', utility: 'text-on-action' },
-    { part: 'Selected weight', token: '--mk-font-weight-medium', utility: 'font-medium' },
+    {
+      part: 'Selected weight',
+      token: '--mk-font-weight-medium',
+      utility: 'font-(weight:--mk-font-weight-medium)',
+    },
   ]}
 />
 
@@ -288,7 +292,7 @@ TimeOption takes every attribute of a native `button` except `type` (always `but
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The chosen option is `aria-pressed` and an unavailable one `aria-disabled`.
 - [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on focus can be dismissed. Escape closes the reason of a disabled option and leaves the focus on it.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. A focused option shows a 2 px `action` outline inside its edge, which the column's scroll cannot clip.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. A focused option shows the shared 2 px `action` outline, and the column's padding keeps its scroll from clipping it.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. An option is 36 px high and as wide as its column.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. An option is a toggle button named by its value and exposes `aria-pressed` and `aria-disabled`; the tooltip describes a disabled option with its reason, and the TimeList's group names its column (Hours, Minutes).
 
