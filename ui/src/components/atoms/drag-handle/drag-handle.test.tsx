@@ -18,7 +18,7 @@ describe('DragHandle', () => {
     expect(handle.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('reports a move up or down with the arrow keys, with no dragging (WCAG 2.1.1, 2.5.7)', async () => {
+  it('reports a move up or down with the arrow keys, with no dragging (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onMove = vi.fn();
     render(<DragHandle {...base} onMove={onMove} />);

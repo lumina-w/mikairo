@@ -10,7 +10,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A drag handle is the grip that moves an item of a sortable list, such as an item of a habit's backlog. A pointer drags it, and the up and down arrow keys move the item one place, so the keyboard does everything the pointer does (WCAG 2.5.7). The handle only reports the move: the list reorders its items and announces where the item landed.
+A drag handle is the grip that moves an item of a sortable list, such as an item of a habit's backlog. A pointer drags it, and the up and down arrow keys move the item one place, so the keyboard does everything the pointer does (WCAG 2.1.1). The single-pointer alternative to dragging (WCAG 2.5.7), "Move up" and "Move down" in a menu, belongs to the list that renders the handles. The handle only reports the move: the list reorders its items and announces where the item landed.
 
 It is built from two other atoms: an [IconButton](?path=/docs/atoms-iconbutton--docs) in the `ghost` variant with the grip icon, which also gives the [Tooltip](?path=/docs/atoms-tooltip--docs) of a disabled handle, and a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span with the keyboard `instructions`, which describe the handle.
 
@@ -224,7 +224,6 @@ From 1024 px a mouse drags it, with the grab cursor.
 - [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled handle closes with Escape.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. The up and down arrow keys move the item.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline, 2 px of `action`, offset 2 px.
-- [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). Dragging has a single-pointer alternative. The arrow keys move the item, and the list also offers "Move up" and "Move down" in its menu. The menu belongs to the list.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The handle is 44 by 44.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A `button` named by `aria-label`, described by its instructions and, when disabled, its reason, with `aria-disabled`.
 
