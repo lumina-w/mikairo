@@ -80,23 +80,20 @@ describe('StatusControl', () => {
     ['goal-met', 'bg-achievement text-on-achievement', 'lucide-check-check'],
     ['missed', 'bg-surface-sunken text-fg-muted', 'lucide-minus'],
     ['protected', 'bg-reward-subtle text-reward-text', 'lucide-shield'],
-  ])(
-    'paints the %s status with its roles and icon (WCAG 1.1.1, 1.4.1)',
-    (status, classes, icon) => {
-      render(<StatusControl status={status} label="Reading" onClick={vi.fn()} />);
-      const button = screen.getByRole('button', { name: 'Reading' });
-      expect(button).toHaveAttribute('data-status', status);
-      for (const name of classes.split(' ')) expect(button.className).toContain(name);
-      const svg = button.querySelector('svg');
-      if (icon === null) {
-        expect(svg).toBeNull();
-        return;
-      }
-      expect(svg).toHaveAttribute('aria-hidden', 'true');
-      expect(svg?.getAttribute('class')).toContain(icon);
-      expect(svg?.getAttribute('class')).toContain('size-(--mk-size-icon-status-control)');
-    },
-  );
+  ])('paints the %s status with its roles and icon', (status, classes, icon) => {
+    render(<StatusControl status={status} label="Reading" onClick={vi.fn()} />);
+    const button = screen.getByRole('button', { name: 'Reading' });
+    expect(button).toHaveAttribute('data-status', status);
+    for (const name of classes.split(' ')) expect(button.className).toContain(name);
+    const svg = button.querySelector('svg');
+    if (icon === null) {
+      expect(svg).toBeNull();
+      return;
+    }
+    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    expect(svg?.getAttribute('class')).toContain(icon);
+    expect(svg?.getAttribute('class')).toContain('size-(--mk-size-icon-status-control)');
+  });
 
   it('changes only the open statuses under the pointer', () => {
     const { rerender } = render(<StatusControl status="pending" label="A" onClick={vi.fn()} />);
@@ -124,5 +121,25 @@ describe('StatusControl', () => {
       expect(contrastRatio(c['fg-muted'], c['surface-sunken'])).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(c['reward-text'], c['reward-subtle'])).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it('tells every status apart by its icon or its empty ring, not by colour alone (WCAG 1.4.1)', () => {
+    const statuses: StatusControlStatus[] = [
+      'pending',
+      'in-progress',
+      'min-met',
+      'goal-met',
+      'missed',
+      'protected',
+    ];
+    const marks = statuses.map((status) => {
+      const { container, unmount } = render(<StatusControl status={status} label={status} />);
+      const icon = container.querySelector('svg')?.getAttribute('class') ?? 'empty ring';
+      unmount();
+      return (
+        icon.split(' ').find((name) => name.startsWith('lucide-') && name !== 'lucide') ?? icon
+      );
+    });
+    expect(new Set(marks).size).toBe(statuses.length);
   });
 });
