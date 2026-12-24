@@ -5,9 +5,10 @@ export interface CoinCounterProps {
   /** The coin balance of the person, as a whole number; the counter formats it with `locale`. */
   balance: number;
   /**
-   * The coins just earned, such as 10 after a focus session. While it is above 0 the pill turns
-   * gold and a "+N" in `reward-text` rises over it once; 0, a negative number or no value leaves
-   * the pill at rest, so a loss is never animated.
+   * The coins just settled, such as 2 for a day closed at its minimum (`habit_minimum`) or 100 for
+   * an approved monthly goal (`goal_approved`). While it is above 0 the pill turns gold and a "+N"
+   * in `reward-text` rises over it once; 0, a negative number or no value leaves the pill at rest,
+   * so a deduction is never animated.
    */
   gain?: number;
   /**

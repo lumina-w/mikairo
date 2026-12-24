@@ -11,7 +11,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A coin counter shows the coin balance of the person: the coin and the number in tabular figures, in a pill. When the person earns coins, such as 2 for a minimum met or 10 for a focus session, the product passes the gain: the pill turns gold and a "+N" rises over it once. Coins are never taken away by a miss, so the counter never animates a loss.
+A coin counter shows the coin balance of the person: the coin and the number in tabular figures, in a pill. Coins settle when a period closes, never at check-in (R18): when the person earns coins, such as 2 for a day closed at its minimum (`habit_minimum`) or 100 for an approved monthly goal (`goal_approved`), the product passes the gain: the pill turns gold and a "+N" rises over it once. A failed period or goal deducts coins (`habit_failed`, `goal_failed`); the counter then shows the new balance without animating the loss.
 
 CoinCounter renders no other component of the library. It draws the package coin, `coinIcon` from `@mikairo/ui/assets` (see [Iconography](?path=/docs/foundations-iconography--docs)), never the Lucide `Coins` glyph, and formats the balance and the gain itself with `Intl.NumberFormat` and `locale`. It is built for the header of the app shell and the coin shop, which no screen shows yet; no other component of the library renders it.
 
@@ -19,7 +19,7 @@ CoinCounter renders no other component of the library. It draws the package coin
 
 - **The coin balance of the person:** in the header, next to the sync state, and at the top of the coin shop.
 - **The coins earned in a period:** Use a [KpiCard](?path=/docs/molecules-kpicard--docs) in its `coins` variant.
-- **Telling the person what they earned and why:** Use a [Toast](?path=/docs/molecules-toast--docs), such as "+10 coins for your session"; the counter only shows the new balance.
+- **Telling the person what they earned and why:** Use a [Toast](?path=/docs/molecules-toast--docs), such as "+20 coins: weekly goal approved"; the counter only shows the new balance.
 - **A price on a button:** write the price in the button's words, such as "Buy for 50".
 
 ## Anatomy
@@ -58,9 +58,9 @@ The pill at rest: the coin and the balance. The number is formatted for the `loc
 
 `gain` above 0 turns the pill to `reward-subtle` with a `reward` border, and the "+N" plays `coin-rise` once: it rises 24 px, from 8 px below its place to 16 px above it, as it fades in and out over `motion-duration-sheet` (250 ms), then stays hidden. Under reduced motion it does not move: it fades in over `motion-reduced-fade` (150 ms) and stays visible. The pill stays gold for as long as `gain` is set; `onGainEnd` is called when the "+N" animation ends, so the product clears `gain`. A new `balance` with a `gain` plays the rise again.
 
-**When to use:** right after the person earns coins, with the new `balance` and the amount earned.
+**When to use:** right after coins are settled in the person's favour, with the new `balance` and the amount earned.
 
-**When not to use:** a purchase in the shop or any loss; leave `gain` unset and pass the new balance.
+**When not to use:** a purchase in the shop or a deduction, such as a failed period; leave `gain` unset and pass the new balance.
 
 <ThemePreview of={CoinCounterStories.Earning} />
 
@@ -128,11 +128,11 @@ No `gain`: the pill on `surface` with its `border`.
 
 `gain`: the person just earned coins; the pill is gold and the "+N" rises once. Its border and fill change over `motion-duration-base`. The preview shows the pill after the "+N" has risen and faded.
 
-**When to use:** the moment after a reward, such as a milestone.
+**When to use:** the moment after a reward, such as an approved goal.
 
 **When not to use:** a loss; a negative gain is never shown.
 
-<ThemePreview of={CoinCounterStories.MilestoneGain} />
+<ThemePreview of={CoinCounterStories.GoalGain} />
 
 <ComponentTokens
   componentColumn
@@ -208,7 +208,7 @@ From 1024 px nothing changes; a balance in the thousands widens the pill, never 
 
 **Behaviour:** `fixed`.
 
-<ThemePreview of={CoinCounterStories.MilestoneGain} />
+<ThemePreview of={CoinCounterStories.GoalGain} />
 
 <ComponentTokens
   componentColumn
@@ -244,7 +244,7 @@ CoinCounter takes no keyboard input: it is not focusable, and a screen reader re
 ## Content
 
 - **Label:** the balance and the word for coins, in the product's language, with the number formatted as on screen: "120 coins", "1.250 monedas".
-- **Gain:** the amount earned by one action, never a running total of the day.
+- **Gain:** the amount of one settlement, such as a closed period or an approved goal, never a running total of the day.
 - **Language:** the label comes in through props and the figures follow `locale`; the counter writes no words of its own.
 
 ## Do and don't
@@ -303,7 +303,7 @@ CoinCounter takes no keyboard input: it is not focusable, and a screen reader re
       <td>
         Say what was earned in a Toast.
         <PracticeExample>
-          <code>{"toast('+10 coins for your session', { tone: 'success' })"}</code>
+          <code>{"toast('+20 coins: weekly goal approved', { tone: 'success' })"}</code>
         </PracticeExample>
       </td>
       <td>

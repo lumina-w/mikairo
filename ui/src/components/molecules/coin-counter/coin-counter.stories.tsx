@@ -9,9 +9,9 @@ const meta = {
   args: { balance: 120, label: '120 coins', locale: 'en-US' },
   argTypes: { onGainEnd: { control: false } },
   decorators: [
-    // Room above the pill for the "+N" that rises over it, and the same below, so it stays centred.
-    (Story) => (
-      <div className="py-6">
+    // With a gain, room above the pill for the "+N" that rises over it, so both stay centred.
+    (Story, { args }) => (
+      <div className={args.gain ? 'pt-6' : undefined}>
         <Story />
       </div>
     ),
@@ -39,7 +39,7 @@ export const Earning: Story = {
   tags: ['!dev'],
   args: { balance: 130, gain: 10, label: '130 coins' },
 };
-export const MilestoneGain: Story = {
+export const GoalGain: Story = {
   tags: ['!dev'],
   args: { balance: 1250, gain: 100, label: '1,250 coins' },
 };
