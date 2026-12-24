@@ -179,7 +179,7 @@ export function PreviewCell({
 }
 
 /**
- * A mode value of a Foundations Light or Dark cell, beside its sample. It reads on one line when
+ * A mode value of a Foundations Light or Dark cell, under its sample. It reads on one line when
  * the column has room; otherwise it wraps only between its parts (the layers of a shadow, the
  * color of a layer, a `var(…)` reference), and a `var(…)` reference, the longest part, also at
  * its separators, like every code of a docs table.
@@ -846,7 +846,9 @@ export function TokenTable({
                       </td>
                       {darkValues ? (
                         (['light', 'dark'] as const).map((mode) => (
-                          <PreviewCell key={mode} inline>
+                          // The sample sits above its value, so a long shadow never widens the
+                          // table past the column.
+                          <PreviewCell key={mode}>
                             {sample(name, variable, mode)}
                             <InlineValue
                               text={String(mode === 'light' ? value : darkValues[name])}

@@ -93,6 +93,11 @@ read.
   Below 720 px of window a ComponentTokens or Props table stacks: each row a
   card, each filled cell its column name above its value. No table cell
   spills into the next (`docsOverflowProblems`, checked at 390, 800 and 1440 px).
+- Foundations tables follow the same rules: below 720 px of window they stack
+  the same way (`data-label` from `src/foundations/docs-table-labels.ts`),
+  and `e2e/docs-overflow.spec.ts` checks every Foundations page at the same
+  three widths with `tests/foundations-rules.ts`: no page, table or code
+  block scrolls sideways and no cell spills.
 - Tooltip bubbles render in a portal, so no card, cell or overflow clips them.
 - Accessibility lists the WCAG criteria and a Key and Action table, never
   "Verified by": every criterion it claims is cited in the title of a test

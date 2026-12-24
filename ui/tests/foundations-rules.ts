@@ -1,7 +1,6 @@
 // Layout rules of the Foundations pages (owner, 23-12-2026): the page, its tables and its code
-// blocks never scroll sideways and no table cell spills its content. The one exception the owner
-// accepted is Shadows (its Light and Dark samples beside their values need about 842 px), which
-// may scroll below a 1440 px window. Self-contained, so page.evaluate can run it in the browser.
+// blocks never scroll sideways and no table cell spills its content. Self-contained, so
+// page.evaluate can run it in the browser.
 
 export const foundationsPages = [
   'brand',
@@ -59,7 +58,6 @@ export function foundationsScrollProblems(): string[] {
     if (table.closest('[data-theme-preview]')) continue;
     const box = table.parentElement;
     if (!box || !scrolls(box)) continue;
-    if (table.querySelector('[data-inline-value]') && window.innerWidth < 1440) continue;
     const headers = Array.from(table.querySelectorAll(':scope > thead > tr > th'))
       .map((header) => header.textContent?.trim())
       .join(' | ');

@@ -107,7 +107,10 @@ describe('docs tables', () => {
     );
     const parts = (cell: Element | undefined) =>
       [...cell!.querySelectorAll('[data-inline-value] > span')].map((part) => part.innerHTML);
-    const [light, dark] = [...container.querySelectorAll('td[data-inline-cell]')];
+    const [light, dark] = [...container.querySelectorAll('td[data-preview-cell]')];
+    // The sample sits above the value, never beside it.
+    expect(light).not.toHaveAttribute('data-inline-cell');
+    expect(light!.firstElementChild).toHaveClass('flex-col');
     expect(parts(light)).toEqual(['0 4px 12px -2px', '#1018281A,', '0 2px 4px -2px', '#1018280F']);
     for (const part of light!.querySelectorAll('[data-inline-value] > span'))
       expect(part).toHaveStyle({ whiteSpace: 'nowrap' });

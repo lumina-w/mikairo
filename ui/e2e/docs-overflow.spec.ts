@@ -53,8 +53,8 @@ test('finds a table and a code block that scroll sideways', async ({ page }) => 
   expect(problems[1]).toMatch(/^a code block scrolls sideways: "const value/);
 });
 
-// Foundations pages: no page, table or code block scrolls sideways (Shadows may below 1440 px)
-// and no cell spills; examples cut off on purpose inside their cell are allowed.
+// Foundations pages: no page, table or code block scrolls sideways and no cell spills; examples
+// cut off on purpose inside their cell are allowed.
 for (const id of foundationsPages)
   for (const width of overflowWidths)
     test(`${id} fits ${width} px`, async ({ page }) => {
