@@ -159,7 +159,7 @@ The value sits between both buttons; both are active.
 
 ### Hover
 
-A pointer is over the group: its border turns `fg-subtle`; over the plus button, its icon turns `action-hover`.
+A pointer is over the group: its border turns `fg-subtle`; over a button, a `surface-sunken` fill shows 4 px inside it, and the plus icon turns `action-hover`.
 
 **When to use:** shown by the browser under a pointer.
 
@@ -171,6 +171,12 @@ A pointer is over the group: its border turns `fg-subtle`; over the plus button,
   componentColumn
   rows={[
     { part: 'Border, hover', token: '--mk-color-fg-subtle' },
+    {
+      part: 'Button fill, hover',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:before:bg-surface-sunken',
+    },
+    { part: 'Button fill inset', token: '--mk-space-1', utility: 'before:inset-1' },
     { part: 'Plus icon, hover', component: 'Atoms/IconButton', token: '--mk-color-action-hover' },
   ]}
 />

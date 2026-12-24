@@ -245,6 +245,17 @@ describe('Stepper', () => {
     }
   });
 
+  it('draws a hover fill 4 px inside each button, never on a button at its limit', () => {
+    render(<Stepper {...base} />);
+    for (const button of screen.getAllByRole('button'))
+      expect(button.className.split(' ')).toEqual(
+        expect.arrayContaining([
+          'before:inset-1',
+          'not-data-inactive:hover:before:bg-surface-sunken',
+        ]),
+      );
+  });
+
   it('sets the group height for each size', () => {
     const { rerender } = render(<Stepper {...base} />);
     expect(screen.getByRole('group')).toHaveClass('h-control-md');

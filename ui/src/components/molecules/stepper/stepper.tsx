@@ -260,6 +260,9 @@ export function Stepper({
         ? { disabled: true as const, disabledReason: reason }
         : {};
 
+  const hoverFill =
+    'relative isolate before:absolute before:inset-1 before:-z-10 before:rounded-sm before:transition-control not-data-inactive:hover:before:bg-surface-sunken';
+
   return (
     <div
       role="group"
@@ -274,10 +277,12 @@ export function Stepper({
         className,
       )}
     >
-      {/* The field variant has no fill in any state, so the 44 px button never covers the border. */}
+      {/* The field variant has no fill of its own, so the 44 px button never covers the border; the
+          hover fill is drawn 4 px inside it instead. */}
       <IconButton
         variant="field"
         icon={Minus}
+        className={hoverFill}
         aria-label={labels.decrease}
         onClick={() => press(-1)}
         {...reasonFor(atMin, labels.minimumReached)}
@@ -328,7 +333,7 @@ export function Stepper({
         icon={Plus}
         aria-label={labels.increase}
         onClick={() => press(1)}
-        className="text-action-text not-data-inactive:hover:text-action-hover"
+        className={cn(hoverFill, 'text-action-text not-data-inactive:hover:text-action-hover')}
         {...reasonFor(atMax, labels.maximumReached)}
       />
       {disabled && <VisuallyHidden id={reasonId}>{disabledReason}</VisuallyHidden>}
