@@ -66,6 +66,7 @@ const meta = {
       label: 'Day',
       helper: 'The day the log counts for.',
       placeholder: 'mm/dd/yyyy',
+      outOfRangeReason: 'Pick a day from Nov 2 to tomorrow.',
       errorMessages: {
         valueMissing: 'Pick a day.',
         badInput: 'Pick a day.',

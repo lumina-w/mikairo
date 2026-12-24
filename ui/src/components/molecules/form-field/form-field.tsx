@@ -22,9 +22,17 @@ import { Popover } from '@/components/atoms/popover/popover';
 import { Text } from '@/components/atoms/text/text';
 import { Textarea } from '@/components/atoms/textarea/textarea';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
-import { Calendar, type CalendarLabels } from '@/components/molecules/calendar/calendar';
+import {
+  Calendar,
+  type CalendarLabels,
+  type CalendarRange,
+} from '@/components/molecules/calendar/calendar';
 import { FieldMessage } from '@/components/molecules/field-message/field-message';
-import { TimeList, type TimeListLabels } from '@/components/molecules/time-list/time-list';
+import {
+  TimeList,
+  type TimeListLabels,
+  type TimeListRange,
+} from '@/components/molecules/time-list/time-list';
 import { cn } from '@/lib/cn';
 
 /** The kind of value; it picks the control, the keyboard and what the browser validates. */
@@ -120,6 +128,7 @@ export type FormFieldTypeProps =
        * `password` only, required there: names the toggle that shows the password, such as
        * "Show password".
        */
+      outOfRangeReason?: never;
       revealLabel?: never;
       /** `multiline` only: the visible lines before the text scrolls; 3 by default. */
       rows?: number;
@@ -147,6 +156,7 @@ export type FormFieldTypeProps =
        */
       maxLength?: number;
       min?: never;
+      outOfRangeReason?: never;
       revealLabel?: never;
       rows?: never;
       step?: never;
@@ -177,6 +187,7 @@ export type FormFieldTypeProps =
        * `password` only, required there: names the toggle that shows the password, such as
        * "Show password".
        */
+      outOfRangeReason?: never;
       revealLabel: string;
       rows?: never;
       step?: never;
@@ -186,7 +197,7 @@ export type FormFieldTypeProps =
        */
       type: 'password';
     }
-  | {
+  | ({
       /**
        * `date` only, required there: the Calendar's labels, language, today and week start; the
        * button at the end of the field opens it.
@@ -194,17 +205,7 @@ export type FormFieldTypeProps =
       calendar: FormFieldCalendar;
       clock?: never;
       counterLabel?: never;
-      /**
-       * `date`: the latest date, as `YYYY-MM-DD`. `number`: the highest value. `time`: the latest
-       * time, as `HH:MM`.
-       */
-      max?: string;
       maxLength?: never;
-      /**
-       * `date`: the earliest date, as `YYYY-MM-DD`. `number`: the lowest value. `time`: the
-       * earliest time, as `HH:MM`.
-       */
-      min?: string;
       revealLabel?: never;
       rows?: never;
       step?: never;
@@ -213,7 +214,7 @@ export type FormFieldTypeProps =
        * and what the browser validates.
        */
       type: 'date';
-    }
+    } & CalendarRange)
   | {
       calendar?: never;
       clock?: never;
@@ -229,6 +230,7 @@ export type FormFieldTypeProps =
        * earliest time, as `HH:MM`.
        */
       min?: number;
+      outOfRangeReason?: never;
       revealLabel?: never;
       rows?: never;
       /**
@@ -242,7 +244,7 @@ export type FormFieldTypeProps =
        */
       type: 'number';
     }
-  | {
+  | ({
       calendar?: never;
       /**
        * `time` only, required there: the TimeList's labels, language, clock and minute step; the
@@ -250,17 +252,7 @@ export type FormFieldTypeProps =
        */
       clock: FormFieldClock;
       counterLabel?: never;
-      /**
-       * `date`: the latest date, as `YYYY-MM-DD`. `number`: the highest value. `time`: the latest
-       * time, as `HH:MM`.
-       */
-      max?: string;
       maxLength?: never;
-      /**
-       * `date`: the earliest date, as `YYYY-MM-DD`. `number`: the lowest value. `time`: the
-       * earliest time, as `HH:MM`.
-       */
-      min?: string;
       revealLabel?: never;
       rows?: never;
       /**
@@ -273,7 +265,7 @@ export type FormFieldTypeProps =
        * and what the browser validates.
        */
       type: 'time';
-    };
+    } & TimeListRange);
 
 export type FormFieldProps = FormFieldTypeProps &
   InputDisabledProps &
@@ -354,6 +346,7 @@ export function FormField({
   min,
   onBlur,
   onChange,
+  outOfRangeReason,
   readOnly = false,
   readOnlyReason,
   ref,
@@ -485,6 +478,9 @@ export function FormField({
       max: typeof max === 'string' ? max : undefined,
       min: typeof min === 'string' ? min : undefined,
     };
+    // The types give a reason whenever a time range is set.
+    const timeRange: TimeListRange = outOfRangeReason ? { ...range, outOfRangeReason } : {};
+    const dateRange: CalendarRange = outOfRangeReason ? { ...range, outOfRangeReason } : {};
     field = (
       <div ref={anchorRef} className="flex w-full">
         <Input
@@ -523,7 +519,7 @@ export function FormField({
             >
               {calendar && (
                 <Calendar
-                  {...range}
+                  {...dateRange}
                   initialFocus={pickerFocus}
                   labels={calendar.labels}
                   locale={calendar.locale}
@@ -536,7 +532,7 @@ export function FormField({
               {clock && (
                 // The hour and the period keep the panel open; the minute completes the time.
                 <TimeList
-                  {...range}
+                  {...timeRange}
                   initialFocus={pickerFocus}
                   hourCycle={clock.hourCycle}
                   labels={clock.labels}

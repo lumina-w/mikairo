@@ -47,6 +47,7 @@ const meta = {
       label: 'Day',
       helper: 'One value per day: a new one replaces that day’s.',
       placeholder: 'mm/dd/yyyy',
+      outOfRangeReason: 'Pick a day from Dec 1 to today.',
       errorMessages: {
         valueMissing: 'Pick a day.',
         badInput: 'Pick a day.',

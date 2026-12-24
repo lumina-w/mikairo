@@ -78,6 +78,11 @@ export interface LogSheetDateField {
   helper: string;
   /** The visible label, such as "Day". */
   label: string;
+  /**
+   * Why a faded day of the Calendar cannot be chosen, such as "Pick a day from Dec 1 to tomorrow", shown in its
+   * tooltip.
+   */
+  outOfRangeReason: string;
   /** The format shown while the field is empty, such as "dd/mm/yyyy". */
   placeholder: string;
 }
@@ -370,6 +375,7 @@ export function LogSheet({
           calendar={{ ...dateField.calendar, locale, today }}
           min={firstDay}
           max={lastDay}
+          outOfRangeReason={dateField.outOfRangeReason}
           required
           value={date}
           onChange={(event) => setDate(event.currentTarget.value)}

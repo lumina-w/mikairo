@@ -124,7 +124,7 @@ A whole number, with the numeric keyboard and no counter.
 
 ### Date
 
-A calendar date and no counter. The person types it in the field, or picks it in the product's [Calendar](?path=/docs/molecules-calendar--docs), which the IconButton at the end opens in a [Popover](?path=/docs/atoms-popover--docs) as wide as the field (also <kbd>Alt</kbd> + <kbd>↓</kbd> from the field). The Calendar opens on the field's value, takes the focus, and closes the panel once a day, Today or Clear is chosen; the day is written into the field the way typing writes it, so the form, `onChange` and the checks see it. `calendar` passes its `labels` (with `open`, which names the button and the panel), the `locale`, `today` and the person's `weekStartDay`; `min` and `max` reach the Calendar too. The browser's own picker is hidden, since no CSS can style its panel; Firefox still shows its own button, and phones keep their system picker when the field is tapped.
+A calendar date and no counter. The person types it in the field, or picks it in the product's [Calendar](?path=/docs/molecules-calendar--docs), which the IconButton at the end opens in a [Popover](?path=/docs/atoms-popover--docs) as wide as the field (also <kbd>Alt</kbd> + <kbd>↓</kbd> from the field). The Calendar opens on the field's value, takes the focus, and closes the panel once a day, Today or Clear is chosen; the day is written into the field the way typing writes it, so the form, `onChange` and the checks see it. `calendar` passes its `labels` (with `open`, which names the button and the panel), the `locale`, `today` and the person's `weekStartDay`; `min` and `max` reach the Calendar too, with `outOfRangeReason`, which every day, month and year out of range shows in its tooltip. The browser's own picker is hidden, since no CSS can style its panel; Firefox still shows its own button, and phones keep their system picker when the field is tapped.
 
 **When to use:** a start or an end date, a birth date.
 
@@ -145,7 +145,7 @@ A calendar date and no counter. The person types it in the field, or picks it in
 
 ### Time
 
-A time of day and no counter. The person types it in the field, or picks it in the product's [TimeList](?path=/docs/molecules-timelist--docs), which the IconButton at the end opens in a [Popover](?path=/docs/atoms-popover--docs) as wide as the field (also <kbd>Alt</kbd> + <kbd>↓</kbd> from the field). Each choice is written into the field at once; the panel stays open while the hour and the period change and closes once the minute is chosen. `clock` passes its `labels` (with `open`), the `locale`, the `hourCycle` (12 or 24; the `locale`'s clock when left out) and the `minuteStep` of the options (5 by default; typing takes any minute); `min` and `max` reach the TimeList too. The 12 or 24-hour clock shows only in the panel: the field itself writes the time in the browser's own format. The browser's own picker is hidden, since no CSS can style its panel.
+A time of day and no counter. The person types it in the field, or picks it in the product's [TimeList](?path=/docs/molecules-timelist--docs), which the IconButton at the end opens in a [Popover](?path=/docs/atoms-popover--docs) as wide as the field (also <kbd>Alt</kbd> + <kbd>↓</kbd> from the field). Each choice is written into the field at once; the panel stays open while the hour and the period change and closes once the minute is chosen. `clock` passes its `labels` (with `open`), the `locale`, the `hourCycle` (12 or 24; the `locale`'s clock when left out) and the `minuteStep` of the options (5 by default; typing takes any minute); `min` and `max` reach the TimeList too, with `outOfRangeReason`, which every time out of range shows in its tooltip. The 12 or 24-hour clock shows only in the panel: the field itself writes the time in the browser's own format. The browser's own picker is hidden, since no CSS can style its panel.
 
 **When to use:** a reminder or the start of a block.
 
@@ -503,6 +503,7 @@ From 1024 px nothing changes; the picker panels stay as wide as the field.
     counterLabel: 'When type is text or multiline',
     disabledReason: 'When disabled is true',
     maxLength: 'When type is text or multiline',
+    outOfRangeReason: 'With min or max on a date or time field',
     readOnlyReason: 'When readOnly is true',
     revealLabel: 'When type is password',
   }}
@@ -515,8 +516,8 @@ From 1024 px nothing changes; the picker panels stay as wide as the field.
 - **`multiline`:** requires `maxLength` and `counterLabel`; also takes `rows`.
 - **`password`:** requires `revealLabel`; also takes `maxLength` and `counterLabel` (the counter shows with both).
 - **`number`:** requires nothing more; also takes `min`, `max` and `step` (numbers).
-- **`date`:** requires `calendar`; also takes `min` and `max` (`YYYY-MM-DD`).
-- **`time`:** requires `clock`; also takes `min` and `max` (`HH:MM`) and `step` (seconds).
+- **`date`:** requires `calendar`; also takes `min` and `max` (`YYYY-MM-DD`), with `outOfRangeReason` required as soon as either is set.
+- **`time`:** requires `clock`; also takes `min` and `max` (`HH:MM`), with `outOfRangeReason` required as soon as either is set, and `step` (seconds).
 
 `errorMessages` maps each failure the browser reports (`valueMissing`, `badInput`, `typeMismatch`, `patternMismatch`, `tooShort`, `tooLong`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch`) to the product's translated message; when several fail, the first of that list shows. A reason left out falls back to the browser's own message. `error` wins over every check and shows at once, before the person leaves the field.
 

@@ -29,7 +29,7 @@ LogSheet renders five other components of the library: a [BottomSheet](?path=/do
 3. **Value:** a required [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs) from 0 (up to `valueField.max` when there is one) with the habit's unit at its end, and `valueField.decimals` for a unit such as kilometres.
 4. **Extra value (optional):** a second NumberWithUnit with the extra unit, not required, only with `extraField`.
 5. **Moment (optional):** a single [ChipGroup](?path=/docs/molecules-chipgroup--docs) of the habit's moments, its first chip (`noneLabel`) pressed while none is, only with `momentField`.
-6. **Day:** a required `date` [FormField](?path=/docs/molecules-formfield--docs) limited from `firstDay` to `lastDay`, which opens the library's [Calendar](?path=/docs/molecules-calendar--docs) in `locale`.
+6. **Day:** a required `date` [FormField](?path=/docs/molecules-formfield--docs) limited from `firstDay` to `lastDay`, which opens the library's [Calendar](?path=/docs/molecules-calendar--docs) in `locale`; every day out of that range is faded and gives `dateField.outOfRangeReason` in its tooltip.
 7. **Note:** an optional multiline [FormField](?path=/docs/molecules-formfield--docs) of two rows, up to 280 characters, with its counter.
 8. **Actions:** a ghost Cancel [Button](?path=/docs/atoms-button--docs) and a primary Save Button with a check icon, in the sheet's footer, so they stay in view.
 
@@ -308,7 +308,7 @@ From 1024 px the modal keeps its 480 px; the page behind it does not change it.
 
 <PropsTable of={LogSheetStories} />
 
-`open`, `title`, `closeLabel`, `cancelLabel`, `saveLabel`, `locale`, `firstDay`, `lastDay`, `today`, `valueField`, `dateField`, `noteField`, `onClose` and `onSave` are required. `extraField` and `momentField` add their fields. `saveDisabled` needs `saveDisabledReason`, and `saving` needs `savingReason`. `inline` renders the card in place for documentation previews only. `LOG_NOTE_MAX_LENGTH` (280) is exported with the component. `onSave` returns the numbers as typed; the product turns them into the unit's base, such as kilometres into metres (R25).
+`open`, `title`, `closeLabel`, `cancelLabel`, `saveLabel`, `locale`, `firstDay`, `lastDay`, `today`, `valueField`, `dateField`, `noteField`, `onClose` and `onSave` are required. `extraField` and `momentField` add their fields. `dateField.outOfRangeReason` is required: the Calendar always has a range, and each day out of it says why. `saveDisabled` needs `saveDisabledReason`, and `saving` needs `savingReason`. `inline` renders the card in place for documentation previews only. `LOG_NOTE_MAX_LENGTH` (280) is exported with the component. `onSave` returns the numbers as typed; the product turns them into the unit's base, such as kilometres into metres (R25).
 
 ## Accessibility
 

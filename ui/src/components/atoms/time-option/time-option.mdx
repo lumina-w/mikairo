@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A time option is one choosable hour, minute or period (a.m. or p.m.) of a [TimeList](?path=/docs/molecules-timelist--docs) column. It is a toggle button: the chosen one is filled and pressed, and one out of range is faded and announced as unavailable.
 
-TimeOption uses no other component of the library. Only the [TimeList](?path=/docs/molecules-timelist--docs) renders it: the TimeList puts the options of each column in a named group, writes their values in the `locale`'s clock, gives each option its `tabIndex` and its arrow keys, and decides which option is `selected` or `disabled`. The TimeList in turn opens from the time type of [FormField](?path=/docs/molecules-formfield--docs), inside a [Popover](?path=/docs/atoms-popover--docs).
+A disabled option is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus; TimeOption uses no other component of the library. Only the [TimeList](?path=/docs/molecules-timelist--docs) renders it: the TimeList puts the options of each column in a named group, writes their values in the `locale`'s clock, gives each option its `tabIndex` and its arrow keys, decides which option is `selected` or `disabled`, and passes its `outOfRangeReason` to every disabled one. The TimeList in turn opens from the time type of [FormField](?path=/docs/molecules-formfield--docs), inside a [Popover](?path=/docs/atoms-popover--docs).
 
 ## When to use
 
@@ -26,6 +26,7 @@ TimeOption uses no other component of the library. Only the [TimeList](?path=/do
 1. **Option:** a native `button` of `type="button"` with `aria-pressed`, as wide as its column, `control-sm` high (36 px), with the `control` radius and 8 px of padding on each side.
 2. **Value:** the `children`: the hour, the minute or the period, in the `body` style with tabular figures, so the column lines up. It turns medium weight when the option is selected.
 3. **Focus outline:** 2 px of `action`, drawn inside the edge, so the scrolling column never clips it.
+4. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the option with the `disabledReason`, linked to it through `aria-describedby`; its wrapper keeps the option as wide as its column.
 
 <ThemePreview of={TimeOptionStories.Playground} layout="light" />
 
@@ -184,7 +185,7 @@ A pointer is over the chosen option: the fill darkens to `action-hover`.
 
 ### Disabled
 
-`disabled`, `aria-disabled`: out of the TimeList's `min` and `max`, `fg-subtle` at the disabled opacity, no hover fill and a not-allowed cursor. It stays focusable, so the arrow keys move through it, and its click does not run.
+`disabled`, `aria-disabled`: out of the TimeList's `min` and `max`, `fg-subtle` at the disabled opacity, no hover fill and a not-allowed cursor. It stays focusable, so the arrow keys move through it, its click does not run, and its tooltip says why on hover and on focus.
 
 **When to use:** every value out of `min` and `max`, kept in its place in the column.
 
@@ -202,6 +203,7 @@ A pointer is over the chosen option: the fill darkens to `action-hover`.
       utility: 'opacity-(--mk-opacity-disabled)',
     },
     { part: 'Cursor', utility: 'cursor-not-allowed', value: 'not-allowed' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
   ]}
 />
 
@@ -276,18 +278,19 @@ From 1024 px nothing changes.
 
 ## Props
 
-<PropsTable of={TimeOptionStories} />
+<PropsTable of={TimeOptionStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
 
 TimeOption takes every attribute of a native `button` except `type` (always `button`) and `aria-pressed` (set from `selected`). The TimeList passes the ones it needs: `tabIndex` (0 on the one option of each column that takes Tab, -1 on the others), `onKeyDown` for the arrow keys, Home and End, and `onClick`.
 
-`selected` fills the option and sets `aria-pressed="true"`. `disabled` marks a value out of `min` and `max`: the option fades, sets `aria-disabled="true"` instead of the native `disabled`, so it keeps its focus and its name, but ignores clicks: `onClick` does not run, as with the native attribute. `className` adds layout classes; it never restyles a state.
+`selected` fills the option and sets `aria-pressed="true"`. `disabled` marks a value out of `min` and `max`: the option fades, sets `aria-disabled="true"` instead of the native `disabled`, so it keeps its focus and its name, but ignores clicks: `onClick` does not run, as with the native attribute. A disabled option requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows, which the TimeList takes from its `outOfRangeReason`; an option that is not disabled takes none. `className` adds layout classes; it never restyles a state.
 
 ## Accessibility
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The chosen option is `aria-pressed` and an unavailable one `aria-disabled`.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on focus can be dismissed. Escape closes the reason of a disabled option and leaves the focus on it.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. A focused option shows a 2 px `action` outline inside its edge, which the column's scroll cannot clip.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. An option is 36 px high and as wide as its column.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. An option is a toggle button named by its value and exposes `aria-pressed` and `aria-disabled`; the TimeList's group names its column (Hours, Minutes).
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. An option is a toggle button named by its value and exposes `aria-pressed` and `aria-disabled`; the tooltip describes a disabled option with its reason, and the TimeList's group names its column (Hours, Minutes).
 
 The keys belong to the [TimeList](?path=/docs/molecules-timelist--docs), which moves the focus inside a column; the option itself answers only the native button keys.
 
@@ -352,7 +355,7 @@ The keys belong to the [TimeList](?path=/docs/molecules-timelist--docs), which m
       <td>
         Keep an option out of range in its place, <code>disabled</code>.
         <PracticeExample>
-          <code>{'<TimeOption disabled>06</TimeOption>'}</code>
+          <code>{'<TimeList min="08:00" outOfRangeReason="Pick a time after 08:00" … />'}</code>
         </PracticeExample>
       </td>
       <td>

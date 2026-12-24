@@ -1,21 +1,32 @@
 import type { ComponentProps } from 'react';
+import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 import { cn } from '@/lib/cn';
 
-export type TimeOptionProps = Omit<
-  ComponentProps<'button'>,
-  'aria-pressed' | 'disabled' | 'type'
-> & {
-  /**
-   * Out of the TimeList's `min` and `max`: faded, with no hover fill, and `aria-disabled`. It stays
-   * focusable and keeps its name, but ignores clicks: `onClick` does not run.
-   */
-  disabled?: boolean;
-  /**
-   * The chosen hour, minute or period: filled with `action`, its value in `on-action`, and
-   * exposed as `aria-pressed="true"`; `false` otherwise.
-   */
-  selected?: boolean;
-};
+/** An option out of range always says why, in a tooltip shown on hover and focus. */
+export type TimeOptionDisabledProps =
+  | { disabled?: false; disabledReason?: never }
+  | {
+      /**
+       * Out of the TimeList's `min` and `max`: faded, with no hover fill, and `aria-disabled`. It
+       * stays focusable and keeps its name, but ignores clicks: `onClick` does not run. Pair it
+       * with `disabledReason`.
+       */
+      disabled: true;
+      /**
+       * Why the option cannot be chosen, such as "Pick a time after 08:00", shown by a Tooltip on
+       * hover and focus and read as its description.
+       */
+      disabledReason: string;
+    };
+
+export type TimeOptionProps = Omit<ComponentProps<'button'>, 'aria-pressed' | 'disabled' | 'type'> &
+  TimeOptionDisabledProps & {
+    /**
+     * The chosen hour, minute or period: filled with `action`, its value in `on-action`, and
+     * exposed as `aria-pressed="true"`; `false` otherwise.
+     */
+    selected?: boolean;
+  };
 
 /**
  * One choosable hour, minute or period of a TimeList column. The TimeList moves the focus between
@@ -25,11 +36,12 @@ export function TimeOption({
   children,
   className,
   disabled = false,
+  disabledReason,
   selected = false,
   onClick,
   ...props
 }: TimeOptionProps) {
-  return (
+  const option = (
     <button
       type="button"
       aria-pressed={selected}
@@ -48,5 +60,12 @@ export function TimeOption({
     >
       {children}
     </button>
+  );
+  if (!disabled || !disabledReason) return option;
+  // The wrapper keeps the option as wide as its column.
+  return (
+    <Tooltip content={disabledReason} className="w-full">
+      {option}
+    </Tooltip>
   );
 }

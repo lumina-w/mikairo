@@ -1,11 +1,12 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { TimeList, type TimeListProps } from '@/components/molecules/time-list';
+import { TimeList, type TimeListProps, type TimeListRange } from '@/components/molecules/time-list';
 
 const labels = { hours: 'Hours', minutes: 'Minutes', period: 'AM or PM' };
+const reason = 'Pick a time between 06:00 and 21:30';
 
-function renderList(props: Partial<TimeListProps> = {}) {
+function renderList(props: Partial<Omit<TimeListProps, keyof TimeListRange>> & TimeListRange = {}) {
   const onSelect = vi.fn();
   render(<TimeList labels={labels} locale="en" onSelect={onSelect} {...props} />);
   return onSelect;
@@ -53,7 +54,13 @@ describe('TimeList', () => {
   });
 
   it('never picks a time out of min and max', async () => {
-    const onSelect = renderList({ hourCycle: 24, value: '06:00', min: '06:00', max: '21:30' });
+    const onSelect = renderList({
+      hourCycle: 24,
+      value: '06:00',
+      min: '06:00',
+      max: '21:30',
+      outOfRangeReason: reason,
+    });
     const hours = screen.getByRole('group', { name: 'Hours' });
     const early = within(hours).getByRole('button', { name: '05' });
     expect(early).toHaveAttribute('aria-disabled', 'true');
@@ -63,13 +70,18 @@ describe('TimeList', () => {
 
   it('moves an hour or a period that would leave min or max to the nearest time inside', async () => {
     const user = userEvent.setup();
-    const late = renderList({ hourCycle: 24, value: '20:45', max: '21:30' });
+    const late = renderList({
+      hourCycle: 24,
+      value: '20:45',
+      max: '21:30',
+      outOfRangeReason: reason,
+    });
     await user.click(
       within(screen.getByRole('group', { name: 'Hours' })).getByRole('button', { name: '21' }),
     );
     expect(late).toHaveBeenLastCalledWith('21:30', 'hour');
     document.body.innerHTML = '';
-    const early = renderList({ hourCycle: 12, min: '13:07' });
+    const early = renderList({ hourCycle: 12, min: '13:07', outOfRangeReason: reason });
     await user.click(
       within(screen.getByRole('group', { name: 'AM or PM' })).getByRole('button', { name: 'PM' }),
     );
@@ -106,5 +118,32 @@ describe('TimeList', () => {
       for (const option of within(column).getAllByRole('button'))
         expect(option).toHaveClass('h-(--mk-size-control-sm)', 'w-full');
     }
+  });
+
+  it('names why an out-of-range time cannot be chosen, in a tooltip (WCAG 4.1.2)', async () => {
+    const user = userEvent.setup();
+    renderList({
+      hourCycle: 24,
+      value: '06:00',
+      min: '06:00',
+      max: '21:30',
+      outOfRangeReason: reason,
+    });
+    const hours = screen.getByRole('group', { name: 'Hours' });
+    const early = within(hours).getByRole('button', { name: '05' });
+    expect(early).toHaveAccessibleDescription(reason);
+    expect(within(hours).getByRole('button', { name: '06' })).not.toHaveAccessibleDescription();
+    await user.hover(early);
+    expect(await screen.findByText(reason, { selector: '[data-side]' })).toBeVisible();
+  });
+
+  it('requires the reason exactly when a range is set', () => {
+    const base = { labels, onSelect: () => {} };
+    render(<TimeList {...base} />);
+    render(<TimeList {...base} min="06:00" outOfRangeReason={reason} />);
+    // @ts-expect-error A min without its reason would fade options with no reason.
+    render(<TimeList {...base} min="06:00" />);
+    // @ts-expect-error A max without its reason would fade options with no reason.
+    render(<TimeList {...base} max="21:30" />);
   });
 });

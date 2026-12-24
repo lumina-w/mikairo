@@ -30,7 +30,23 @@ export interface CalendarLabels {
   today?: string;
 }
 
-export interface CalendarProps {
+/** A Calendar with `min` or `max` says why the days out of range cannot be chosen. */
+export type CalendarRange =
+  | { max?: undefined; min?: undefined; outOfRangeReason?: never }
+  | {
+      /** The latest day that can be chosen, as `YYYY-MM-DD`. */
+      max?: string;
+      /** The earliest day that can be chosen, as `YYYY-MM-DD`. */
+      min?: string;
+      /**
+       * Why a faded day, month or year cannot be chosen, such as "Pick a date from today on",
+       * passed by the product in its language; every cell out of range shows it in a Tooltip.
+       * Required with `min` or `max`.
+       */
+      outOfRangeReason: string;
+    };
+
+export type CalendarProps = CalendarRange & {
   /** Extra classes for layout, such as width or margin; never to restyle the component. */
   className?: string;
   /**
@@ -42,10 +58,6 @@ export interface CalendarProps {
   labels: CalendarLabels;
   /** The language of the month and weekday names, such as `es` or `en`; the browser's by default. */
   locale?: string;
-  /** The latest day that can be chosen, as `YYYY-MM-DD`. */
-  max?: string;
-  /** The earliest day that can be chosen, as `YYYY-MM-DD`. */
-  min?: string;
   /** Runs with the chosen day as `YYYY-MM-DD`, or an empty string when the value is cleared. */
   onSelect: (value: string) => void;
   /** Today as `YYYY-MM-DD`, in the person's time zone; the device's date by default. */
@@ -54,7 +66,7 @@ export interface CalendarProps {
   value?: string;
   /** The first day of the week, as the product's `week_start_day`: 0 is Monday, 6 is Sunday. */
   weekStartDay?: number;
-}
+};
 
 type View = 'days' | 'months' | 'years';
 
@@ -137,6 +149,7 @@ export function Calendar({
   locale,
   max,
   min,
+  outOfRangeReason,
   onSelect,
   today: todayIso,
   value,
@@ -162,6 +175,11 @@ export function Calendar({
     new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(utc(day)));
   const outOfRange = (from: Day, to: Day) =>
     Boolean((maxDay && utc(from) > utc(maxDay)) || (minDay && utc(to) < utc(minDay)));
+  // The types give a reason whenever `min` or `max` is set, so every faded cell says why.
+  const blocked = (from: Day, to: Day) =>
+    outOfRange(from, to) && outOfRangeReason
+      ? { disabled: true as const, disabledReason: outOfRangeReason }
+      : {};
 
   // The header arrows keep the focus on themselves; a move from the grid follows the focused day.
   const go = (next: Day, nextView: View = view, focusGrid = true) => {
@@ -311,7 +329,7 @@ export function Calendar({
                           tabIndex={isFocused ? 0 : -1}
                           data-focus-target={isFocused || undefined}
                           onKeyDown={onDaysKey}
-                          disabled={outOfRange(day, day)}
+                          {...blocked(day, day)}
                           outside={day.month !== focused.month}
                           selected={same(selected, day)}
                           today={same(today, day)}
@@ -349,7 +367,7 @@ export function Calendar({
                   aria-pressed={selected?.year === month.year && selected.month === month.month}
                   tabIndex={isFocused ? 0 : -1}
                   data-focus-target={isFocused || undefined}
-                  disabled={outOfRange(month, last)}
+                  {...blocked(month, last)}
                   selected={selected?.year === month.year && selected.month === month.month}
                   today={today.year === month.year && today.month === month.month}
                   onClick={() => {
@@ -382,7 +400,7 @@ export function Calendar({
                   aria-pressed={selected?.year === year}
                   tabIndex={isFocused ? 0 : -1}
                   data-focus-target={isFocused || undefined}
-                  disabled={outOfRange(first, last)}
+                  {...blocked(first, last)}
                   selected={selected?.year === year}
                   today={today.year === year}
                   onClick={() => {

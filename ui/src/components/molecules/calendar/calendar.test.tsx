@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Calendar, type CalendarProps } from '@/components/molecules/calendar';
+import { Calendar, type CalendarProps, type CalendarRange } from '@/components/molecules/calendar';
 
 const labels = {
   chooseMonth: 'Choose a month',
@@ -16,7 +16,9 @@ const labels = {
   clear: 'Clear',
 };
 
-function renderCalendar(props: Partial<CalendarProps> = {}) {
+function renderCalendar(
+  props: Omit<Partial<CalendarProps>, keyof CalendarRange> & CalendarRange = {},
+) {
   const onSelect = vi.fn();
   render(
     <Calendar
@@ -133,7 +135,11 @@ describe('Calendar', () => {
   });
 
   it('never picks a day out of min and max', async () => {
-    const onSelect = renderCalendar({ min: '2026-12-14', max: '2026-12-24' });
+    const onSelect = renderCalendar({
+      min: '2026-12-14',
+      max: '2026-12-24',
+      outOfRangeReason: 'Pick a date between December 14 and 24',
+    });
     const early = screen.getByRole('button', { name: 'Thursday, December 10, 2026' });
     expect(early).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(early);
@@ -159,5 +165,40 @@ describe('Calendar', () => {
     expect(onSelect).toHaveBeenLastCalledWith('2026-12-19');
     await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
     expect(onSelect).toHaveBeenLastCalledWith('');
+  });
+
+  it('says why a day, month or year out of range cannot be chosen, in a tooltip (WCAG 4.1.2)', async () => {
+    renderCalendar({ min: '2026-12-14', outOfRangeReason: 'Pick a date from December 14 on' });
+    expect(
+      screen.getByRole('button', { name: 'Thursday, December 10, 2026' }),
+    ).toHaveAccessibleDescription('Pick a date from December 14 on');
+    expect(
+      screen.getByRole('button', { name: 'Saturday, December 19, 2026' }),
+    ).not.toHaveAccessibleDescription();
+    await userEvent.click(screen.getByRole('button', { name: /December 2026, Choose a month/ }));
+    expect(screen.getByRole('button', { name: 'Nov 2026' })).toHaveAccessibleDescription(
+      'Pick a date from December 14 on',
+    );
+  });
+
+  it('closes the reason with Escape and keeps the focus on the day (WCAG 1.4.13)', async () => {
+    const user = userEvent.setup();
+    renderCalendar({ max: '2026-12-10', outOfRangeReason: 'Pick a date up to December 10' });
+    // Today is out of range, so the focus lands on the nearest day in range; one step on is faded.
+    await user.keyboard('{ArrowRight}');
+    const day = screen.getByRole('button', { name: 'Friday, December 11, 2026' });
+    expect(day).toHaveFocus();
+    expect(
+      await screen.findByText('Pick a date up to December 10', { selector: '[data-side]' }),
+    ).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(document.querySelector('[data-side]')).toBeNull();
+    expect(day).toHaveFocus();
+  });
+
+  it('requires a reason with min or max and needs none without them', () => {
+    // @ts-expect-error A range says why the days out of it cannot be chosen.
+    render(<Calendar labels={labels} onSelect={() => undefined} min="2026-12-14" />);
+    render(<Calendar labels={labels} onSelect={() => undefined} />);
   });
 });

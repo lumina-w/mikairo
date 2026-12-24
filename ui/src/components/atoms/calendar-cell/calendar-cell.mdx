@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A calendar cell is one choosable day, month or year of a [Calendar](?path=/docs/molecules-calendar--docs). It is a native button that shows where today is, which value is chosen and which values are out of range, never by colour alone: today has a ring and `aria-current`, the chosen value a fill and a selected or pressed state, and a value out of range is faded and announced as unavailable.
 
-CalendarCell uses no other component of the library. Only the [Calendar](?path=/docs/molecules-calendar--docs) renders it: the Calendar wraps each day in a cell of its `grid` table, gives each cell its accessible name, its `tabIndex` and its arrow keys, and decides which cell is `today`, `selected`, `outside` or `disabled`. The Calendar in turn opens from the date type of [FormField](?path=/docs/molecules-formfield--docs), inside a [Popover](?path=/docs/atoms-popover--docs).
+A disabled cell is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus; CalendarCell uses no other component of the library. Only the [Calendar](?path=/docs/molecules-calendar--docs) renders it: the Calendar wraps each day in a cell of its `grid` table, gives each cell its accessible name, its `tabIndex` and its arrow keys, decides which cell is `today`, `selected`, `outside` or `disabled`, and passes its `outOfRangeReason` to every disabled one. The Calendar in turn opens from the date type of [FormField](?path=/docs/molecules-formfield--docs), inside a [Popover](?path=/docs/atoms-popover--docs).
 
 ## When to use
 
@@ -27,6 +27,7 @@ CalendarCell uses no other component of the library. Only the [Calendar](?path=/
 2. **Value:** the `children`: the day number, the short month name or the year, in the `body` style with tabular figures, so the columns line up. It turns medium weight when the cell is selected.
 3. **Today ring:** a 1 px `action` ring inside the edge, on today, the current month or the current year, unless the cell is selected.
 4. **Focus outline:** 2 px of `action`, 2 px outside the edge, when the cell has keyboard focus.
+5. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the cell with the `disabledReason`, linked to it through `aria-describedby`; around a month or a year its wrapper keeps the cell as wide as its column.
 
 <ThemePreview of={CalendarCellStories.Playground} layout="light" />
 
@@ -247,7 +248,7 @@ A day of the previous or next month that fills the first or last week (`outside`
 
 ### Disabled
 
-Out of the Calendar's `min` and `max` (`disabled`, `aria-disabled`): `fg-subtle` at the disabled opacity, no hover fill and a not-allowed cursor. It stays focusable, so the arrow keys move through it, and the Calendar ignores its click and Enter. A disabled today keeps its ring.
+Out of the Calendar's `min` and `max` (`disabled`, `aria-disabled`): `fg-subtle` at the disabled opacity, no hover fill and a not-allowed cursor. It stays focusable, so the arrow keys move through it, the Calendar ignores its click and Enter, and its tooltip says why on hover and on focus. A disabled today keeps its ring.
 
 **When to use:** every value out of `min` and `max`, kept in its place in the grid.
 
@@ -260,6 +261,7 @@ Out of the Calendar's `min` and `max` (`disabled`, `aria-disabled`): `fg-subtle`
   rows={[
     { part: 'Cell opacity', token: '--mk-opacity-disabled' },
     { part: 'Cursor', utility: 'cursor-not-allowed', value: 'not-allowed' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
   ]}
 />
 
@@ -326,19 +328,20 @@ From 1024 px nothing changes from Tablet.
 
 ## Props
 
-<PropsTable of={CalendarCellStories} />
+<PropsTable of={CalendarCellStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
 
 CalendarCell takes every attribute of a native `button` except `type` (always `button`) and `aria-selected` (the Calendar sets it on the grid cell around a day). The Calendar passes the ones it needs: `aria-label` with the full date of a day or the short name and year of a month, `tabIndex` (0 on the one cell that takes Tab, -1 on the others), `onKeyDown` for the arrow keys, `onClick`, and `aria-pressed` on a month or a year.
 
-`disabled` marks a value out of `min` and `max`: the cell fades, sets `aria-disabled="true"` instead of the native `disabled`, so it keeps its focus and its name, but ignores clicks: `onClick` does not run, as with the native attribute. `className` adds layout classes, such as a width in a preview; it never restyles a state.
+`disabled` marks a value out of `min` and `max`: the cell fades, sets `aria-disabled="true"` instead of the native `disabled`, so it keeps its focus and its name, but ignores clicks: `onClick` does not run, as with the native attribute. A disabled cell requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows, which the Calendar takes from its `outOfRangeReason`; a cell that is not disabled takes none. `className` adds layout classes, such as a width in a preview; it never restyles a state.
 
 ## Accessibility
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Today has a ring and `aria-current="date"`, the chosen value a fill and, from the Calendar, `aria-selected` on its grid cell or `aria-pressed`, and an unavailable value is faded and `aria-disabled`.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on focus can be dismissed. Escape closes the reason of a disabled cell and leaves the focus on it.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. A focused cell shows a 2 px `action` outline.
 - [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. A day is named by its full date, which holds its number; a month's name starts with its visible short name (Dec 2026); a year is named by its text.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every cell is 36 px high, and a day 36 px wide.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A cell is a button named by `aria-label` or its text, and exposes `aria-current` and `aria-disabled`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A cell is a button named by `aria-label` or its text, and exposes `aria-current` and `aria-disabled`; the tooltip describes a disabled cell with its reason.
 
 The keys belong to the [Calendar](?path=/docs/molecules-calendar--docs), which moves the focus between cells; the cell itself answers only the native button keys.
 
@@ -367,6 +370,12 @@ The keys belong to the [Calendar](?path=/docs/molecules-calendar--docs), which m
         Reaches the one cell with <code>tabIndex</code> 0, also when it is disabled; the Calendar's
         arrow keys move to the others.
       </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the reason of a disabled cell and keeps the focus on it.</td>
     </tr>
   </tbody>
 </table>
@@ -420,7 +429,9 @@ The keys belong to the [Calendar](?path=/docs/molecules-calendar--docs), which m
       <td>
         Keep a day out of range in its place, <code>disabled</code>.
         <PracticeExample>
-          <code>{'<CalendarCell disabled …>3</CalendarCell>'}</code>
+          <code>
+            {'<Calendar min="2026-12-05" outOfRangeReason="Pick a date from today on" … />'}
+          </code>
         </PracticeExample>
       </td>
       <td>

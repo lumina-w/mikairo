@@ -57,6 +57,11 @@ export interface ReadingSheetDateField {
   helper: string;
   /** The visible label, such as "Day". */
   label: string;
+  /**
+   * Why a faded day of the Calendar cannot be chosen, such as "Pick a day from 1 Dec to today", shown in its
+   * tooltip.
+   */
+  outOfRangeReason: string;
   /** The format shown while the field is empty, such as "dd/mm/yyyy". */
   placeholder: string;
 }
@@ -326,6 +331,7 @@ export function ReadingSheet({
           calendar={{ ...dateField.calendar, locale, today }}
           min={firstDay}
           max={lastDay}
+          outOfRangeReason={dateField.outOfRangeReason}
           required
           value={currentDate}
           onChange={(event) => {

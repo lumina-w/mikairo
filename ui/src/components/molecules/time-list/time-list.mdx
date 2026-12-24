@@ -58,7 +58,7 @@ Hours 00 to 23, two digits, and no period column. The preview sets `hourCycle={2
 
 ### Range
 
-Options out of `min` and `max` are faded, `aria-disabled` and cannot be chosen: an hour when none of its minutes is in range, a period when none of its hours is, and a minute out of range in the chosen hour (with none chosen, in the hour of `min`). `minuteStep` sets the minutes listed; the preview limits a 24-hour clock to 06:00 to 21:30 every 15 minutes.
+Options out of `min` and `max` are faded, `aria-disabled`, cannot be chosen and give the `outOfRangeReason` in a tooltip: an hour when none of its minutes is in range, a period when none of its hours is, and a minute out of range in the chosen hour (with none chosen, in the hour of `min`). `minuteStep` sets the minutes listed; the preview limits a 24-hour clock to 06:00 to 21:30 every 15 minutes.
 
 **When to use:** a time with limits, such as a focus block inside the day.
 
@@ -180,7 +180,7 @@ An option has keyboard focus: the focus outline appears inside its edge, so the 
 
 ### Out of range
 
-`min` and `max`: the option falls outside them. It is faded, `aria-disabled`, keeps its focus and ignores clicks, Enter and Space.
+`min` and `max`: the option falls outside them. It is faded, `aria-disabled`, keeps its focus, ignores clicks, Enter and Space, and its [Tooltip](?path=/docs/atoms-tooltip--docs) says why with the `outOfRangeReason` on hover and on focus.
 
 **When to use:** shown by itself for options outside `min` and `max`.
 
@@ -190,7 +190,10 @@ An option has keyboard focus: the focus outline appears inside its edge, so the 
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Option text', component: 'Atoms/TimeOption', token: '--mk-color-fg-subtle' }]}
+  rows={[
+    { part: 'Option text', component: 'Atoms/TimeOption', token: '--mk-color-fg-subtle' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'outOfRangeReason' },
+  ]}
 />
 
 ## Responsive
@@ -255,9 +258,9 @@ From 1024 px nothing changes.
 
 ## Props
 
-<PropsTable of={TimeListStories} />
+<PropsTable of={TimeListStories} requiredWhen={{ outOfRangeReason: 'When min or max is set' }} />
 
-Values in and out are `HH:MM` strings on a 24-hour clock, whatever the clock shown; a `value`, `min` or `max` that is not a real time is ignored. The TimeList does not keep the time itself: `onSelect` reports it and the product passes it back as `value`.
+Values in and out are `HH:MM` strings on a 24-hour clock, whatever the clock shown; a `value`, `min` or `max` that is not a real time is ignored. `outOfRangeReason` is required exactly when `min` or `max` is set: it is the text every out-of-range option shows in its tooltip, such as Pick a time between 06:00 and 22:00, passed by the product in its language. The TimeList does not keep the time itself: `onSelect` reports it and the product passes it back as `value`.
 
 `onSelect` gets the whole new time and the column that changed it (`hour`, `minute` or `period`), so a FormField keeps its panel open while the hour and the period change and closes it once the minute is chosen. Choosing an hour keeps the minute; choosing a period moves the hour to the other half of the day; choosing a minute before any hour takes the hour of `min`, or 00. When the kept minute would leave the range (21:45 against a `max` of 21:30), the time moves to the nearest listed minute inside it (21:30), so `onSelect` never reports a time out of `min` and `max`.
 
@@ -268,7 +271,7 @@ Values in and out are `HH:MM` strings on a 24-hour clock, whatever the clock sho
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. Each column is a group named by `labels` (Hours, Minutes, AM or PM), so an option is heard with its meaning.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard: Tab moves between columns, the arrows, Home and End inside one, and Enter or Space choose.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every option is 36 px high and at least 64 px wide.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each option is a button named by its visible text; the chosen option of each column is `aria-pressed` and one out of range `aria-disabled`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each option is a button named by its visible text; the chosen option of each column is `aria-pressed`, and one out of range is `aria-disabled` and described by the `outOfRangeReason` of its tooltip.
 
 <table>
   <thead>
@@ -363,9 +366,13 @@ Values in and out are `HH:MM` strings on a 24-hour clock, whatever the clock sho
     </tr>
     <tr>
       <td>
-        Limit the times with `min` and `max`.
+        Limit the times with <code>min</code> and <code>max</code>, and say why.
         <PracticeExample>
-          <code>{'<TimeList min="06:00" max="22:00" … />'}</code>
+          <code>
+            {
+              '<TimeList min="06:00" max="22:00" outOfRangeReason="Pick a time between 06:00 and 22:00" … />'
+            }
+          </code>
         </PracticeExample>
       </td>
       <td>

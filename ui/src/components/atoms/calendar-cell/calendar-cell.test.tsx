@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { CalendarCell } from '@/components/atoms/calendar-cell';
 
@@ -25,7 +26,7 @@ describe('CalendarCell', () => {
 
   it('stays focusable but exposes aria-disabled when disabled (WCAG 4.1.2)', () => {
     render(
-      <CalendarCell aria-label="Out of range" disabled>
+      <CalendarCell aria-label="Out of range" disabled disabledReason="Pick a date from today on">
         2
       </CalendarCell>,
     );
@@ -72,7 +73,7 @@ describe('CalendarCell', () => {
   it('ignores clicks while disabled and runs them otherwise', () => {
     const onClick = vi.fn();
     const { rerender } = render(
-      <CalendarCell disabled onClick={onClick}>
+      <CalendarCell disabled disabledReason="Pick a date from today on" onClick={onClick}>
         9
       </CalendarCell>,
     );
@@ -81,5 +82,59 @@ describe('CalendarCell', () => {
     rerender(<CalendarCell onClick={onClick}>9</CalendarCell>);
     fireEvent.click(screen.getByRole('button', { name: '9' }));
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('names why an out-of-range cell cannot be chosen, in a tooltip (WCAG 4.1.2)', () => {
+    render(
+      <>
+        <CalendarCell
+          aria-label="Friday, December 4, 2026"
+          disabled
+          disabledReason="Pick a date from today on"
+        >
+          4
+        </CalendarCell>
+        <CalendarCell kind="month" disabled disabledReason="Pick a date from today on">
+          Nov
+        </CalendarCell>
+      </>,
+    );
+    const day = screen.getByRole('button', { name: 'Friday, December 4, 2026' });
+    expect(day).toHaveAccessibleDescription('Pick a date from today on');
+    // A month or a year keeps the width of its column inside the wrapper; a day keeps its square.
+    expect(day.closest('[data-tooltip-trigger]')).not.toHaveClass('w-full');
+    const month = screen.getByRole('button', { name: 'Nov' });
+    expect(month).toHaveAccessibleDescription('Pick a date from today on');
+    expect(month.closest('[data-tooltip-trigger]')).toHaveClass('w-full');
+  });
+
+  it('shows the reason on focus and closes it with Escape, keeping the focus (WCAG 1.4.13)', async () => {
+    const user = userEvent.setup();
+    render(
+      <CalendarCell
+        aria-label="Friday, December 4, 2026"
+        disabled
+        disabledReason="Pick a date from today on"
+      >
+        4
+      </CalendarCell>,
+    );
+    await user.tab();
+    const cell = screen.getByRole('button', { name: 'Friday, December 4, 2026' });
+    expect(cell).toHaveFocus();
+    expect(
+      await screen.findByText('Pick a date from today on', { selector: '[data-side]' }),
+    ).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(document.querySelector('[data-side]')).toBeNull();
+    expect(cell).toHaveFocus();
+  });
+
+  it('requires a reason when disabled and takes none otherwise', () => {
+    // @ts-expect-error A disabled cell says why.
+    render(<CalendarCell disabled>6</CalendarCell>);
+    // @ts-expect-error The reason belongs to a disabled cell.
+    render(<CalendarCell disabledReason="Why">7</CalendarCell>);
+    render(<CalendarCell>8</CalendarCell>);
   });
 });

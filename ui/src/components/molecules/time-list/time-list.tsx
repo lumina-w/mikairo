@@ -14,7 +14,33 @@ export interface TimeListLabels {
 
 export type TimeListColumn = 'hour' | 'minute' | 'period';
 
-export interface TimeListProps {
+/**
+ * A TimeList with a `min` or a `max` can fade options, and a faded option always says why: the
+ * reason is required exactly when a range is set.
+ */
+export type TimeListRange =
+  | { max?: undefined; min?: undefined; outOfRangeReason?: never }
+  | {
+      /**
+       * The latest time that can be chosen, as `HH:MM`; options after it are faded, and an hour or
+       * a period whose kept minute would pass it gives the last listed minute inside instead.
+       */
+      max?: string;
+      /**
+       * The earliest time that can be chosen, as `HH:MM`; options before it are faded, and an
+       * hour or a period whose kept minute would fall before it gives the first listed minute
+       * inside instead.
+       */
+      min?: string;
+      /**
+       * Why a faded option cannot be chosen, such as "Pick a time between 08:00 and 22:00", passed
+       * by the product in its language; every out-of-range option shows it in a Tooltip. Required
+       * with `min` or `max`.
+       */
+      outOfRangeReason: string;
+    };
+
+export type TimeListProps = TimeListRange & {
   /** Extra classes for layout, such as width or margin; never to restyle the component. */
   className?: string;
   /** A 12-hour clock with a.m. and p.m., or a 24-hour one; the `locale`'s by default. */
@@ -25,23 +51,13 @@ export interface TimeListProps {
   labels: TimeListLabels;
   /** The language of the a.m. and p.m. names and of the default clock, such as `es` or `en`. */
   locale?: string;
-  /**
-   * The latest time that can be chosen, as `HH:MM`; options after it are faded, and an hour or a
-   * period whose kept minute would pass it gives the last listed minute inside instead.
-   */
-  max?: string;
-  /**
-   * The earliest time that can be chosen, as `HH:MM`; options before it are faded, and an hour or
-   * a period whose kept minute would fall before it gives the first listed minute inside instead.
-   */
-  min?: string;
   /** The minutes between options: 5 by default, so the column stays short; rounded, 1 to 30. */
   minuteStep?: number;
   /** Runs with the new time as 24-hour `HH:MM` and the column that changed it. */
   onSelect: (value: string, column: TimeListColumn) => void;
   /** The chosen time as 24-hour `HH:MM`; empty, left out or not a real time when there is none. */
   value?: string;
-}
+};
 
 function pad(value: number) {
   return String(value).padStart(2, '0');
@@ -97,6 +113,7 @@ export function TimeList({
   min,
   minuteStep = 5,
   onSelect,
+  outOfRangeReason,
   value,
 }: TimeListProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -214,20 +231,26 @@ export function TimeList({
             data-column={column}
             className="flex max-h-56 min-w-16 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain scrollbar-brand pe-1"
           >
-            {options.map((option, index) => (
-              <TimeOption
-                key={option.key}
-                tabIndex={index === focusIndex ? 0 : -1}
-                selected={option.selected}
-                disabled={option.disabled}
-                onKeyDown={onKey}
-                onClick={() => {
+            {options.map((option, index) => {
+              const shared = {
+                tabIndex: index === focusIndex ? 0 : -1,
+                selected: option.selected,
+                onKeyDown: onKey,
+                onClick: () => {
                   if (!option.disabled) onSelect(toTime(clamp(option.time)), column);
-                }}
-              >
-                {option.label}
-              </TimeOption>
-            ))}
+                },
+              };
+              // The types give a reason whenever a range can fade an option.
+              return option.disabled && outOfRangeReason ? (
+                <TimeOption key={option.key} {...shared} disabled disabledReason={outOfRangeReason}>
+                  {option.label}
+                </TimeOption>
+              ) : (
+                <TimeOption key={option.key} {...shared}>
+                  {option.label}
+                </TimeOption>
+              );
+            })}
           </div>
         );
       })}

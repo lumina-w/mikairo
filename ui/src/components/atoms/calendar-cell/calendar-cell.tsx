@@ -1,35 +1,49 @@
 import type { ComponentProps } from 'react';
+import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 import { cn } from '@/lib/cn';
 
 export type CalendarCellKind = 'day' | 'month' | 'year';
 
+/** A cell out of range always says why, in a tooltip shown on hover and focus. */
+export type CalendarCellDisabledProps =
+  | { disabled?: false; disabledReason?: never }
+  | {
+      /**
+       * Out of the Calendar's `min` and `max`: faded, with no hover fill, and `aria-disabled`. It
+       * stays focusable and keeps its name, but ignores clicks: `onClick` does not run. Pair it
+       * with `disabledReason`.
+       */
+      disabled: true;
+      /**
+       * Why the cell cannot be chosen, such as "Pick a date from today on", shown by a Tooltip on
+       * hover and focus and read as its description.
+       */
+      disabledReason: string;
+    };
+
 export type CalendarCellProps = Omit<
   ComponentProps<'button'>,
   'aria-selected' | 'disabled' | 'type'
-> & {
-  /**
-   * Out of the Calendar's `min` and `max`: faded, with no hover fill, and `aria-disabled`. It stays
-   * focusable and keeps its name, but ignores clicks: `onClick` does not run.
-   */
-  disabled?: boolean;
-  /**
-   * What the cell holds: a `day` of the days grid (a 36 px square), or a `month` or a `year` of the
-   * faster views (36 px high, as wide as its column).
-   */
-  kind?: CalendarCellKind;
-  /** A day of the previous or next month that fills the first or last week, in `fg-subtle`. */
-  outside?: boolean;
-  /**
-   * The chosen value: filled with `action`, its value in `on-action`. The Calendar exposes it with
-   * `aria-selected` on the day's grid cell, or `aria-pressed` on a month or a year.
-   */
-  selected?: boolean;
-  /**
-   * Today, or the current month or year: an inset `action` ring and `aria-current="date"`. The fill
-   * of `selected` hides the ring.
-   */
-  today?: boolean;
-};
+> &
+  CalendarCellDisabledProps & {
+    /**
+     * What the cell holds: a `day` of the days grid (a 36 px square), or a `month` or a `year` of
+     * the faster views (36 px high, as wide as its column).
+     */
+    kind?: CalendarCellKind;
+    /** A day of the previous or next month that fills the first or last week, in `fg-subtle`. */
+    outside?: boolean;
+    /**
+     * The chosen value: filled with `action`, its value in `on-action`. The Calendar exposes it
+     * with `aria-selected` on the day's grid cell, or `aria-pressed` on a month or a year.
+     */
+    selected?: boolean;
+    /**
+     * Today, or the current month or year: an inset `action` ring and `aria-current="date"`. The
+     * fill of `selected` hides the ring.
+     */
+    today?: boolean;
+  };
 
 const kindClasses: Record<CalendarCellKind, string> = {
   day: 'size-(--mk-size-control-sm)',
@@ -46,6 +60,7 @@ export function CalendarCell({
   children,
   className,
   disabled = false,
+  disabledReason,
   kind = 'day',
   outside = false,
   selected = false,
@@ -53,7 +68,7 @@ export function CalendarCell({
   onClick,
   ...props
 }: CalendarCellProps) {
-  return (
+  const cell = (
     <button
       type="button"
       aria-disabled={disabled || undefined}
@@ -77,5 +92,12 @@ export function CalendarCell({
     >
       {children}
     </button>
+  );
+  if (!disabled || !disabledReason) return cell;
+  // A month or a year keeps the width of its column inside the wrapper.
+  return (
+    <Tooltip content={disabledReason} className={kind === 'day' ? undefined : 'w-full'}>
+      {cell}
+    </Tooltip>
   );
 }

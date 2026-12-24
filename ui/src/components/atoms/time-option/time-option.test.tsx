@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { TimeOption } from '@/components/atoms/time-option';
 
@@ -18,7 +19,11 @@ describe('TimeOption', () => {
   });
 
   it('stays focusable but marked unavailable when disabled (WCAG 1.4.1, 4.1.2)', () => {
-    render(<TimeOption disabled>23</TimeOption>);
+    render(
+      <TimeOption disabled disabledReason="Pick a time before 22:00">
+        23
+      </TimeOption>,
+    );
     const option = screen.getByRole('button', { name: '23' });
     expect(option).toHaveAttribute('aria-disabled', 'true');
     expect(option).not.toBeDisabled();
@@ -38,7 +43,7 @@ describe('TimeOption', () => {
   it('ignores clicks while disabled and runs them otherwise', () => {
     const onClick = vi.fn();
     const { rerender } = render(
-      <TimeOption disabled onClick={onClick}>
+      <TimeOption disabled disabledReason="Pick a time after 10:00" onClick={onClick}>
         9
       </TimeOption>,
     );
@@ -47,5 +52,42 @@ describe('TimeOption', () => {
     rerender(<TimeOption onClick={onClick}>9</TimeOption>);
     fireEvent.click(screen.getByRole('button', { name: '9' }));
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('names why an out-of-range option cannot be chosen, in a tooltip (WCAG 4.1.2)', () => {
+    render(
+      <TimeOption disabled disabledReason="Pick a time after 08:00">
+        06
+      </TimeOption>,
+    );
+    const option = screen.getByRole('button', { name: '06' });
+    expect(option).toHaveAccessibleDescription('Pick a time after 08:00');
+    expect(option.closest('[data-tooltip-trigger]')).toHaveClass('w-full');
+  });
+
+  it('shows the reason on focus and closes it with Escape, keeping the focus (WCAG 1.4.13)', async () => {
+    const user = userEvent.setup();
+    render(
+      <TimeOption disabled disabledReason="Pick a time after 08:00">
+        06
+      </TimeOption>,
+    );
+    await user.tab();
+    const option = screen.getByRole('button', { name: '06' });
+    expect(option).toHaveFocus();
+    expect(
+      await screen.findByText('Pick a time after 08:00', { selector: '[data-side]' }),
+    ).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(document.querySelector('[data-side]')).toBeNull();
+    expect(option).toHaveFocus();
+  });
+
+  it('requires a reason when disabled and takes none otherwise', () => {
+    // @ts-expect-error A disabled option says why.
+    render(<TimeOption disabled>06</TimeOption>);
+    // @ts-expect-error The reason belongs to a disabled option.
+    render(<TimeOption disabledReason="Why">07</TimeOption>);
+    render(<TimeOption>08</TimeOption>);
   });
 });

@@ -26,7 +26,7 @@ ReadingSheet renders four other components of the library: a [BottomSheet](?path
 1. **Shell:** a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with its title, close X and optional `description`, such as the metric's minimum and target.
 2. **Banner:** an optional `banner` over the fields, such as a [Banner](?path=/docs/molecules-banner--docs) for a goal that closed (`goal_not_open`).
 3. **Value:** a required [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs) from 0 (up to `valueField.max` when there is one) with the metric's unit at its end.
-4. **Day:** a required `date` [FormField](?path=/docs/molecules-formfield--docs) limited from `firstDay` to the earlier of `deadline` and `today`, which opens the library's [Calendar](?path=/docs/molecules-calendar--docs) in `locale`.
+4. **Day:** a required `date` [FormField](?path=/docs/molecules-formfield--docs) limited from `firstDay` to the earlier of `deadline` and `today`, which opens the library's [Calendar](?path=/docs/molecules-calendar--docs) in `locale`; every day out of that range is faded and gives `dateField.outOfRangeReason` in its tooltip.
 5. **Note:** an optional multiline [FormField](?path=/docs/molecules-formfield--docs) of two rows, up to 280 characters, with its counter.
 6. **Actions:** a ghost Cancel [Button](?path=/docs/atoms-button--docs) and a primary Save Button with a check icon, in the sheet's footer, so they stay in view.
 
@@ -301,7 +301,7 @@ From 1024 px the modal keeps its 480 px; the page behind it does not change it.
 
 <PropsTable of={ReadingSheetStories} />
 
-`open`, `title`, `closeLabel`, `cancelLabel`, `saveLabel`, `locale`, `firstDay`, `deadline`, `today`, `valueField`, `dateField`, `noteField`, `onClose` and `onSave` are required. `saveDisabled` needs `saveDisabledReason`, and `saving` needs `savingReason`. `inline` renders the card in place for documentation previews only. `READING_NOTE_MAX_LENGTH` (280) is exported with the component.
+`open`, `title`, `closeLabel`, `cancelLabel`, `saveLabel`, `locale`, `firstDay`, `deadline`, `today`, `valueField`, `dateField`, `noteField`, `onClose` and `onSave` are required. `dateField.outOfRangeReason` is required: the Calendar always has a range, and each day out of it says why. `saveDisabled` needs `saveDisabledReason`, and `saving` needs `savingReason`. `inline` renders the card in place for documentation previews only. `READING_NOTE_MAX_LENGTH` (280) is exported with the component.
 
 ## Accessibility
 

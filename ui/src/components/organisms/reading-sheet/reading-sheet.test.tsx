@@ -32,6 +32,7 @@ const base: ReadingSheetProps = {
     label: 'Day',
     helper: 'One value per day',
     placeholder: 'mm/dd/yyyy',
+    outOfRangeReason: 'Pick a day from Dec 1 to today',
     errorMessages: {
       valueMissing: 'Pick a day',
       rangeUnderflow: 'Pick a day from Dec 1 to today',
@@ -275,5 +276,13 @@ describe('ReadingSheet', () => {
       'Optional, for your own record',
     ])
       expect(screen.getByText(helper)).toBeVisible();
+  });
+
+  it('says in a tooltip why a day out of range cannot be chosen (WCAG 4.1.2)', async () => {
+    render(<ReadingSheet {...base} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Choose a date' }));
+    expect(
+      screen.getByRole('button', { name: 'Tuesday, December 22, 2026' }),
+    ).toHaveAccessibleDescription('Pick a day from Dec 1 to today');
   });
 });

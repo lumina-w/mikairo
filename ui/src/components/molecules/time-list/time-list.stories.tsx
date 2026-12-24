@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
 import { TimeList, type TimeListProps } from '@/components/molecules/time-list';
@@ -18,6 +18,16 @@ function PickedTimeList({ onSelect, value, ...props }: TimeListProps) {
   );
 }
 
+// The list in a panel like the Popover of a FormField. Typed on its own: inferred inline, the union
+// of TimeList's props collapses the story args to never.
+const inPanel: Decorator = (Story) => (
+  <div className="flex justify-center p-4">
+    <div className="w-64 rounded-card border border-border bg-surface-elevated p-3 shadow-float">
+      <Story />
+    </div>
+  </div>
+);
+
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
   title: 'Molecules/TimeList',
@@ -30,15 +40,7 @@ const meta = {
     onSelect: fn(),
   },
   render: (args) => <PickedTimeList {...args} />,
-  decorators: [
-    (Story) => (
-      <div className="flex justify-center p-4">
-        <div className="w-64 rounded-card border border-border bg-surface-elevated p-3 shadow-float">
-          <Story />
-        </div>
-      </div>
-    ),
-  ],
+  decorators: [inPanel],
 } satisfies Meta<typeof TimeList>;
 
 export default meta;
@@ -50,7 +52,14 @@ export const TwentyFourHours: Story = { tags: ['!dev'], args: { hourCycle: 24 } 
 export const Empty: Story = { tags: ['!dev'], args: { value: '' } };
 export const Range: Story = {
   tags: ['!dev'],
-  args: { hourCycle: 24, value: '', min: '06:00', max: '21:30', minuteStep: 15 },
+  args: {
+    hourCycle: 24,
+    value: '',
+    min: '06:00',
+    max: '21:30',
+    minuteStep: 15,
+    outOfRangeReason: 'Pick a time between 06:00 and 21:30',
+  },
 };
 export const Spanish: Story = {
   tags: ['!dev'],

@@ -148,6 +148,7 @@ describe('FormField', () => {
         helper="The first day"
         placeholder="dd/mm/yyyy"
         min="2026-12-01"
+        outOfRangeReason="Pick a date from December 1 on"
         errorMessages={errorMessages}
       />,
     );
@@ -249,6 +250,76 @@ describe('FormField', () => {
     expect(input).toHaveValue('20:30');
     expect(onChange).toHaveBeenCalledTimes(3);
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('gives every time out of min and max the reason why, in a tooltip (WCAG 4.1.2)', async () => {
+    render(
+      <FormField
+        type="time"
+        clock={clock}
+        min="08:00"
+        max="21:00"
+        outOfRangeReason="Pick a time between 08:00 and 21:00"
+        label="Reminder"
+        helper="When to remind you"
+        placeholder="08:00"
+        errorMessages={errorMessages}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Choose a time' }));
+    const hours = screen.getByRole('group', { name: 'Hours' });
+    expect(within(hours).getByRole('button', { name: '6' })).toHaveAccessibleDescription(
+      'Pick a time between 08:00 and 21:00',
+    );
+  });
+
+  it('requires the out-of-range reason exactly when a time range is set', () => {
+    const time = {
+      type: 'time',
+      clock,
+      label: 'Reminder',
+      placeholder: '08:00',
+      errorMessages,
+    } as const;
+    render(<FormField {...time} />);
+    render(<FormField {...time} min="08:00" outOfRangeReason="Pick a later time" />);
+    // @ts-expect-error A min without its reason would fade times with no reason.
+    render(<FormField {...time} min="08:00" />);
+    // @ts-expect-error The reason belongs to a time field.
+    render(<FormField {...text} outOfRangeReason="Why" />);
+  });
+
+  it('gives every day out of min and max the reason why, in a tooltip (WCAG 4.1.2)', async () => {
+    render(
+      <FormField
+        type="date"
+        calendar={{ ...calendar, today: '2026-12-19' }}
+        min="2026-12-14"
+        outOfRangeReason="Pick a date from December 14 on"
+        label="Start date"
+        helper="The first day"
+        placeholder="dd/mm/yyyy"
+        errorMessages={errorMessages}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: calendar.labels.open }));
+    expect(
+      screen.getByRole('button', { name: 'Thursday, December 10, 2026' }),
+    ).toHaveAccessibleDescription('Pick a date from December 14 on');
+  });
+
+  it('requires the out-of-range reason exactly when a date range is set', () => {
+    const date = {
+      type: 'date',
+      calendar,
+      label: 'Start date',
+      placeholder: 'dd/mm/yyyy',
+      errorMessages,
+    } as const;
+    render(<FormField {...date} />);
+    render(<FormField {...date} max="2026-12-31" outOfRangeReason="Pick a date this year" />);
+    // @ts-expect-error A max without its reason would fade days with no reason.
+    render(<FormField {...date} max="2026-12-31" />);
   });
 
   it('gives the caller its ref on a date field that opens the calendar', () => {

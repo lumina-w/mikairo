@@ -37,6 +37,7 @@ const base: LogSheetProps = {
     label: 'Day',
     helper: 'The day the log counts for',
     placeholder: 'mm/dd/yyyy',
+    outOfRangeReason: 'Pick a day from Nov 2 to tomorrow',
     errorMessages: {
       valueMissing: 'Pick a day',
       rangeUnderflow: 'Pick a day from Nov 2 to tomorrow',
@@ -274,5 +275,13 @@ describe('LogSheet', () => {
       'Optional, for your own record',
     ])
       expect(screen.getByText(helper)).toBeVisible();
+  });
+
+  it('says in a tooltip why a day out of range cannot be chosen (WCAG 4.1.2)', async () => {
+    render(<LogSheet {...base} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Choose a date' }));
+    expect(
+      screen.getByRole('button', { name: 'Wednesday, December 23, 2026' }),
+    ).toHaveAccessibleDescription('Pick a day from Nov 2 to tomorrow');
   });
 });

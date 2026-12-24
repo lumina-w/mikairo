@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { fn, userEvent, within } from 'storybook/test';
 import { Calendar, type CalendarProps } from '@/components/molecules/calendar';
@@ -61,6 +61,16 @@ const labels = {
   clear: 'Clear',
 };
 
+// The panel a FormField opens. Typed on its own: inferred inline, the union of the Calendar's
+// props collapses the story args to never.
+const inPanel: Decorator = (Story) => (
+  <div className="flex justify-center">
+    <div className="rounded-card border border-border bg-surface-elevated p-3 shadow-float">
+      <Story />
+    </div>
+  </div>
+);
+
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
   title: 'Molecules/Calendar',
@@ -74,15 +84,7 @@ const meta = {
     onSelect: fn(),
   },
   render: (args) => <PickedCalendar {...args} />,
-  decorators: [
-    (Story) => (
-      <div className="flex justify-center">
-        <div className="rounded-card border border-border bg-surface-elevated p-3 shadow-float">
-          <Story />
-        </div>
-      </div>
-    ),
-  ],
+  decorators: [inPanel],
 } satisfies Meta<typeof Calendar>;
 
 export default meta;
@@ -93,7 +95,12 @@ export const Playground: Story = {};
 export const Empty: Story = { tags: ['!dev'], args: { value: '' } };
 export const Range: Story = {
   tags: ['!dev'],
-  args: { value: '', min: '2026-12-14', max: '2027-01-10' },
+  args: {
+    value: '',
+    min: '2026-12-14',
+    max: '2027-01-10',
+    outOfRangeReason: 'Pick a date between December 14 and January 10',
+  },
 };
 export const SundayStart: Story = { tags: ['!dev'], args: { weekStartDay: 6 } };
 export const Spanish: Story = {
@@ -128,7 +135,10 @@ export const DayFocus: Story = {
   tags: ['!dev'],
   parameters: { pseudo: { focusVisible: ['button[data-selected]'] } },
 };
-export const TodayOutOfRange: Story = { tags: ['!dev'], args: { value: '', max: '2026-12-10' } };
+export const TodayOutOfRange: Story = {
+  tags: ['!dev'],
+  args: { value: '', max: '2026-12-10', outOfRangeReason: 'Pick a date up to December 10' },
+};
 export const MonthsView: Story = {
   tags: ['!dev'],
   parameters: { docs: { story: { autoplay: true } } },
