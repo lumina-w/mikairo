@@ -244,7 +244,7 @@ export function CalendarGrid({
       .sort((a, b) => (a.date < b.date ? -1 : 1));
     return (
       <div className={cn('flex flex-col gap-3', className)}>
-        <Card padding="sm" className="overflow-x-auto scrollbar-brand">
+        <Card padding="sm" className="relative overflow-x-auto scrollbar-brand">
           <table className="w-full border-collapse text-left">
             <caption className="sr-only">{ariaLabel}</caption>
             <thead>
@@ -298,7 +298,7 @@ export function CalendarGrid({
     // card takes its full 12 px padding (366 px). The table keeps 7 x 44 px (min-w-77), so a column
     // narrower than any phone scrolls instead of squeezing the days.
     <div className={cn('@container flex flex-col gap-3', className)}>
-      <Card padding="sm" className="overflow-x-auto scrollbar-brand px-1 @regular:px-3">
+      <Card padding="sm" className="relative overflow-x-auto scrollbar-brand px-1 @regular:px-3">
         <table
           ref={gridRef}
           // The WAI-ARIA grid pattern: a table with the grid role, its cells moved by the arrows.

@@ -79,7 +79,7 @@ describe('CoinTable', () => {
     const user = userEvent.setup();
     render(<CoinTable caption={caption} labels={labels} rows={rows} />);
     const region = screen.getByRole('region', { name: caption });
-    expect(region).toHaveClass('overflow-x-auto', 'w-full', 'min-w-0');
+    expect(region).toHaveClass('relative', 'overflow-x-auto', 'w-full', 'min-w-0');
     await user.tab();
     expect(region).toHaveFocus();
     const rowHeader = screen.getByRole('rowheader', { name: 'Daily' });

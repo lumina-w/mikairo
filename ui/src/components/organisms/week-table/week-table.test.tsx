@@ -169,7 +169,8 @@ describe('WeekTable', () => {
   it('scrolls sideways inside its card with the habit names fixed on the left (WCAG 1.4.10)', () => {
     renderTable();
     const region = screen.getByRole('region', { name: 'Completion by habit and day' });
-    expect(region).toHaveClass('overflow-x-auto');
+    // Positioned, so the sr-only texts of the cells scroll with it instead of widening the page.
+    expect(region).toHaveClass('relative', 'overflow-x-auto');
     expect(screen.getByRole('rowheader', { name: /Reading/ })).toHaveClass('sticky', 'left-0');
   });
 
