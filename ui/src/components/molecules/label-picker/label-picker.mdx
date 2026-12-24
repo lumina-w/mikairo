@@ -40,7 +40,7 @@ The default: the chips and the New label button. Pressing a chip chooses that la
 
 **When not to use:** to filter a list by label; use a [ChipGroup](?path=/docs/molecules-chipgroup--docs) with an all chip.
 
-<ThemePreview of={LabelPickerStories.Playground} layout="rows" />
+<ThemePreview of={LabelPickerStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -63,7 +63,7 @@ New label opens the name field and focuses it. Add (or Enter) calls `onCreate` w
 
 **When not to use:** to rename or delete labels; that is done in the label settings.
 
-<ThemePreview of={LabelPickerStories.Creating} layout="rows" />
+<ThemePreview of={LabelPickerStories.Creating} />
 
 <ComponentTokens
   componentColumn
@@ -87,7 +87,7 @@ LabelPicker has one size.
 
 **When not to use:** a compact filter bar; use a ChipGroup there.
 
-<ThemePreview of={LabelPickerStories.Playground} layout="rows" />
+<ThemePreview of={LabelPickerStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -109,7 +109,7 @@ The chosen chip pressed, New label below.
 
 **When not to use:** a habit form that cannot change the label; show the label as text.
 
-<ThemePreview of={LabelPickerStories.Playground} layout="rows" />
+<ThemePreview of={LabelPickerStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -124,7 +124,7 @@ The person has no labels yet: only None, pressed.
 
 **When not to use:** to hide the picker; New label is how the first label is made.
 
-<ThemePreview of={LabelPickerStories.NoLabels} layout="rows" />
+<ThemePreview of={LabelPickerStories.NoLabels} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Labels', value: 'None only' }]} />
 
@@ -136,7 +136,7 @@ The name field is open, with Cancel and Add.
 
 **When not to use:** to open the field on its own when the form loads.
 
-<ThemePreview of={LabelPickerStories.Creating} layout="rows" />
+<ThemePreview of={LabelPickerStories.Creating} />
 
 <ComponentTokens
   componentColumn
@@ -151,7 +151,7 @@ Add found the field empty: the message of `valueMissing` under it, and the focus
 
 **When not to use:** while the person is typing; wait for Add.
 
-<ThemePreview of={LabelPickerStories.EmptyName} layout="rows" />
+<ThemePreview of={LabelPickerStories.EmptyName} />
 
 <ComponentTokens
   componentColumn
@@ -166,7 +166,7 @@ The API answered `label_name_taken`: the error from `createError` and the button
 
 **When not to use:** any other error from the API; pass only `createError`.
 
-<ThemePreview of={LabelPickerStories.NameTaken} layout="rows" />
+<ThemePreview of={LabelPickerStories.NameTaken} />
 
 <ComponentTokens
   componentColumn
@@ -184,7 +184,7 @@ The API answered `label_name_taken`: the error from `createError` and the button
 
 **When not to use:** after the API answered; clear `adding`.
 
-<ThemePreview of={LabelPickerStories.Adding} layout="rows" />
+<ThemePreview of={LabelPickerStories.Adding} />
 
 <ComponentTokens
   componentColumn
@@ -199,7 +199,7 @@ The API answered `label_name_taken`: the error from `createError` and the button
 
 **When not to use:** to hide New label; it stays focusable and says why.
 
-<ThemePreview of={LabelPickerStories.LimitReached} layout="rows" />
+<ThemePreview of={LabelPickerStories.LimitReached} />
 
 <ComponentTokens
   componentColumn
@@ -221,7 +221,7 @@ Below 768 px the chips wrap onto more lines and the field takes the width of the
 
 **Behaviour:** `reflow`.
 
-<ThemePreview of={LabelPickerStories.Playground} layout="rows" />
+<ThemePreview of={LabelPickerStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -236,7 +236,7 @@ From 768 px more chips fit a line; the actions stay at the end.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={LabelPickerStories.Creating} layout="rows" />
+<ThemePreview of={LabelPickerStories.Creating} />
 
 <ComponentTokens
   componentColumn
@@ -251,7 +251,7 @@ From 1024 px nothing changes; the picker keeps the width of the form column.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={LabelPickerStories.NameTaken} layout="rows" />
+<ThemePreview of={LabelPickerStories.NameTaken} />
 
 <ComponentTokens
   componentColumn

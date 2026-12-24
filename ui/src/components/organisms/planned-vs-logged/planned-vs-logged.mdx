@@ -45,7 +45,7 @@ Items for the calendar habits of the period, without a colour.
 
 **When not to use:** habits with no calendar series; they have no scheduled time.
 
-<ThemePreview of={PlannedVsLoggedStories.Playground} layout="rows" />
+<ThemePreview of={PlannedVsLoggedStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -60,7 +60,7 @@ Items for areas or other groups, each with the area's `color` as a dot.
 
 **When not to use:** a mix of habits and groups in one chart; their scales are not comparable.
 
-<ThemePreview of={PlannedVsLoggedStories.Groups} layout="rows" />
+<ThemePreview of={PlannedVsLoggedStories.Groups} />
 
 <ComponentTokens
   componentColumn
@@ -86,7 +86,7 @@ The full width of its container, with 16 px between rows and between the rows an
 
 **When not to use:** a single figure; write it as text.
 
-<ThemePreview of={PlannedVsLoggedStories.OneTotal} layout="rows" />
+<ThemePreview of={PlannedVsLoggedStories.OneTotal} />
 
 <ComponentTokens
   componentColumn
@@ -110,7 +110,7 @@ The focused time is below the scheduled time: the dashed bar is the full width.
 
 **When not to use:** never set by the product; the times decide it.
 
-<ThemePreview of={PlannedVsLoggedStories.Playground} layout="rows" />
+<ThemePreview of={PlannedVsLoggedStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -125,7 +125,7 @@ The focused time is above the scheduled time: the filled bar is the full width a
 
 **When not to use:** to cheer the person on; the bars only show the numbers.
 
-<ThemePreview of={PlannedVsLoggedStories.OverSchedule} layout="rows" />
+<ThemePreview of={PlannedVsLoggedStories.OverSchedule} />
 
 <ComponentTokens
   componentColumn
@@ -140,7 +140,7 @@ No focused time leaves only the dashed bar; no scheduled time leaves the dashed 
 
 **When not to use:** a period with no items; render the EmptyState.
 
-<ThemePreview of={PlannedVsLoggedStories.NothingFocused} layout="rows" />
+<ThemePreview of={PlannedVsLoggedStories.NothingFocused} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Scheduled bar', value: 'left out at 0' }]} />
 
@@ -152,7 +152,7 @@ No focused time leaves only the dashed bar; no scheduled time leaves the dashed 
 
 **When not to use:** the default `Intl` units suit the locale.
 
-<ThemePreview of={PlannedVsLoggedStories.OwnFormat} layout="rows" />
+<ThemePreview of={PlannedVsLoggedStories.OwnFormat} />
 
 <ComponentTokens
   componentColumn
@@ -171,7 +171,7 @@ Below 768 px the chart takes the width of the report column; the names truncate 
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={PlannedVsLoggedStories.Playground} layout="rows" />
+<ThemePreview of={PlannedVsLoggedStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -186,7 +186,7 @@ From 768 px the names have room and the bars grow with the column.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={PlannedVsLoggedStories.Groups} layout="rows" />
+<ThemePreview of={PlannedVsLoggedStories.Groups} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Bars', value: 'share of the column' }]} />
 
@@ -198,7 +198,7 @@ From 1024 px nothing changes; the chart stretches with its column.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={PlannedVsLoggedStories.OverSchedule} layout="rows" />
+<ThemePreview of={PlannedVsLoggedStories.OverSchedule} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Chart', value: 'width of the column' }]} />
 

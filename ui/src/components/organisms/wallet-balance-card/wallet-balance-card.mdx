@@ -44,7 +44,7 @@ What the product adds under the balance.
 
 **When not to use:** a screen that already explains the coins next to the card; leave it out.
 
-<ThemePreview of={WalletBalanceCardStories.Playground} layout="rows" />
+<ThemePreview of={WalletBalanceCardStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -62,7 +62,7 @@ No `waysToEarn` and no `actions`: the title and the balance.
 
 **When not to use:** the Shop's first view; the person needs to know how coins are earned.
 
-<ThemePreview of={WalletBalanceCardStories.BalanceOnly} layout="rows" />
+<ThemePreview of={WalletBalanceCardStories.BalanceOnly} />
 
 <ComponentTokens
   componentColumn
@@ -77,7 +77,7 @@ No `waysToEarn` and no `actions`: the title and the balance.
 
 **When not to use:** the buy actions of the freeze or a horizon; they belong to their own cards.
 
-<ThemePreview of={WalletBalanceCardStories.WithAction} layout="rows" />
+<ThemePreview of={WalletBalanceCardStories.WithAction} />
 
 <ComponentTokens
   componentColumn
@@ -99,7 +99,7 @@ It fills the width its layout gives it and never sets a width of its own, so the
 
 **When not to use:** to set a fixed width; pass a grid span instead.
 
-<ThemePreview of={WalletBalanceCardStories.Playground} layout="rows" />
+<ThemePreview of={WalletBalanceCardStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -123,7 +123,7 @@ The balance with the ways to earn. The card is never interactive: it has no hove
 
 **When not to use:** a stale balance; the product refreshes it first.
 
-<ThemePreview of={WalletBalanceCardStories.Playground} layout="rows" />
+<ThemePreview of={WalletBalanceCardStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -138,7 +138,7 @@ The person holds no coins: the card shows 0, in the same colours, so it never re
 
 **When not to use:** to hide the card; it still says how to earn.
 
-<ThemePreview of={WalletBalanceCardStories.Zero} layout="rows" />
+<ThemePreview of={WalletBalanceCardStories.Zero} />
 
 <ComponentTokens
   componentColumn
@@ -153,7 +153,7 @@ The person holds no coins: the card shows 0, in the same colours, so it never re
 
 **When not to use:** to format the number yourself; pass the number.
 
-<ThemePreview of={WalletBalanceCardStories.Spanish} layout="rows" />
+<ThemePreview of={WalletBalanceCardStories.Spanish} />
 
 <ComponentTokens
   componentColumn
@@ -172,7 +172,7 @@ Below 768 px the card takes the width of the page; the ways to earn wrap onto mo
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={WalletBalanceCardStories.Playground} layout="rows" />
+<ThemePreview of={WalletBalanceCardStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -187,7 +187,7 @@ From 768 px the card takes the grid span the product gives it.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={WalletBalanceCardStories.WithAction} layout="rows" />
+<ThemePreview of={WalletBalanceCardStories.WithAction} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Card', value: 'grid span in className' }]} />
 
@@ -199,7 +199,7 @@ From 1024 px the card keeps its span; a long balance breaks between digits.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={WalletBalanceCardStories.BalanceOnly} layout="rows" />
+<ThemePreview of={WalletBalanceCardStories.BalanceOnly} />
 
 <ComponentTokens
   componentColumn

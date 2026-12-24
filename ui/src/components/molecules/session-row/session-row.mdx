@@ -44,7 +44,7 @@ A row with no link, read in the history.
 
 **When not to use:** when the session has a summary to open; pass `href` or `asChild`.
 
-<ThemePreview of={SessionRowStories.Playground} layout="rows" />
+<ThemePreview of={SessionRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -59,7 +59,7 @@ A row with no link, read in the history.
 
 **When not to use:** an action on the session, such as deleting it; that belongs in the summary.
 
-<ThemePreview of={SessionRowStories.Linked} layout="rows" />
+<ThemePreview of={SessionRowStories.Linked} />
 
 <ComponentTokens
   componentColumn
@@ -86,7 +86,7 @@ The full width of its container and at least 44 px high, with 10 px above and be
 
 **When not to use:** a summary of one session; use the session summary.
 
-<ThemePreview of={SessionRowStories.LongSession} layout="rows" />
+<ThemePreview of={SessionRowStories.LongSession} />
 
 <ComponentTokens
   componentColumn
@@ -109,7 +109,7 @@ The session closed when its cycles or its block ended: a `success` pill with a c
 
 **When not to use:** a session the person ended early; it is interrupted.
 
-<ThemePreview of={SessionRowStories.Playground} layout="rows" />
+<ThemePreview of={SessionRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -131,7 +131,7 @@ The person finished early; the focused time still counts. A `neutral` pill with 
 
 **When not to use:** a session that ran its plan; it is completed.
 
-<ThemePreview of={SessionRowStories.Interrupted} layout="rows" />
+<ThemePreview of={SessionRowStories.Interrupted} />
 
 <ComponentTokens
   componentColumn
@@ -153,7 +153,7 @@ The session still runs: the start alone, and the time focused so far, with an `i
 
 **When not to use:** a closed session; pass its `endedAt`.
 
-<ThemePreview of={SessionRowStories.InProgress} layout="rows" />
+<ThemePreview of={SessionRowStories.InProgress} />
 
 <ComponentTokens
   componentColumn
@@ -175,7 +175,7 @@ The session still runs: the start alone, and the time focused so far, with an `i
 
 **When not to use:** a plan at 0%; pass `0`, which shows the percentage.
 
-<ThemePreview of={SessionRowStories.WithoutPlan} layout="rows" />
+<ThemePreview of={SessionRowStories.WithoutPlan} />
 
 <ComponentTokens
   componentColumn
@@ -190,7 +190,7 @@ A pointer is over a linked row: it fills with `surface-sunken`; with reduced mot
 
 **When not to use:** never set by the product; a static row has no hover.
 
-<ThemePreview of={SessionRowStories.LinkHover} layout="rows" />
+<ThemePreview of={SessionRowStories.LinkHover} />
 
 <ComponentTokens
   componentColumn
@@ -211,7 +211,7 @@ A linked row has keyboard focus: the shared focus outline is drawn inside its ed
 
 **When not to use:** never removed or restyled.
 
-<ThemePreview of={SessionRowStories.LinkFocus} layout="rows" />
+<ThemePreview of={SessionRowStories.LinkFocus} />
 
 <ComponentTokens
   componentColumn
@@ -229,7 +229,7 @@ A linked row has keyboard focus: the shared focus outline is drawn inside its ed
 
 **When not to use:** a single row on its own; leave `divider` out.
 
-<ThemePreview of={SessionRowStories.History} layout="rows" />
+<ThemePreview of={SessionRowStories.History} />
 
 <ComponentTokens
   componentColumn
@@ -248,7 +248,7 @@ Below 768 px a long name wraps and the status moves under it; the focused time s
 
 **Behaviour:** `reflow`.
 
-<ThemePreview of={SessionRowStories.LongSession} layout="rows" />
+<ThemePreview of={SessionRowStories.LongSession} />
 
 <ComponentTokens
   componentColumn
@@ -263,7 +263,7 @@ From 768 px the name and the status fit one line in a history column.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={SessionRowStories.Interrupted} layout="rows" />
+<ThemePreview of={SessionRowStories.Interrupted} />
 
 <ComponentTokens
   componentColumn
@@ -278,7 +278,7 @@ From 1024 px nothing changes; the row keeps the width of its column.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={SessionRowStories.Linked} layout="rows" />
+<ThemePreview of={SessionRowStories.Linked} />
 
 <ComponentTokens
   componentColumn

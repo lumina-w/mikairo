@@ -88,7 +88,9 @@ read.
   Shared tokens.
 - Previews: `cards` (light and dark side by side) for small components;
   `layout="rows"` (full width, light above dark) for organisms, templates and
-  wide molecules. A desktop layout is drawn on the shared 1280 px
+  wide molecules that need the width. Any small or narrow component, one that
+  fits half the docs column (about 480 px), such as the 320 px BottomSheet,
+  takes `cards` (owner, 23-12-2026). A desktop layout is drawn on the shared 1280 px
   `DesktopFrame` (`src/foundations/desktop-frame.tsx`) and shown as a
   `DesktopPreview` in the Desktop block of Responsive, never scaled with
   `zoom`.

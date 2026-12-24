@@ -44,7 +44,7 @@ The first level: every area of `areas` with its description.
 
 **When not to use:** to filter the areas; the product passes only the areas it offers.
 
-<ThemePreview of={TreePickerStories.Playground} layout="rows" />
+<ThemePreview of={TreePickerStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -59,7 +59,7 @@ The categories of the open area, under its heading and back button.
 
 **When not to use:** to skip the areas when the product offers one; pass `defaultPath` and keep the back button.
 
-<ThemePreview of={TreePickerStories.Categories} layout="rows" />
+<ThemePreview of={TreePickerStories.Categories} />
 
 <ComponentTokens
   componentColumn
@@ -77,7 +77,7 @@ The subcategories of the open category as radios, then Other. It opens here when
 
 **When not to use:** to rename or delete the person's own subcategories; that lives in the habit settings.
 
-<ThemePreview of={TreePickerStories.Subcategories} layout="rows" />
+<ThemePreview of={TreePickerStories.Subcategories} />
 
 <ComponentTokens
   componentColumn
@@ -106,7 +106,7 @@ The SearchField finds subcategories in every area and category at once: by name,
 
 **When not to use:** to filter the areas the product offers; pass only those in `areas`.
 
-<ThemePreview of={TreePickerStories.Search} layout="rows" />
+<ThemePreview of={TreePickerStories.Search} />
 
 <ComponentTokens
   componentColumn
@@ -133,7 +133,7 @@ The width of the form column, every row at least 44 px high, 12 px between its p
 
 **When not to use:** beside other fields in a row; give it the column.
 
-<ThemePreview of={TreePickerStories.Chosen} layout="rows" />
+<ThemePreview of={TreePickerStories.Chosen} />
 
 <ComponentTokens
   componentColumn
@@ -160,7 +160,7 @@ The areas listed, nothing chosen.
 
 **When not to use:** a habit that has its subcategory; pass `value`.
 
-<ThemePreview of={TreePickerStories.Playground} layout="rows" />
+<ThemePreview of={TreePickerStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -175,7 +175,7 @@ The areas listed, nothing chosen.
 
 **When not to use:** to suggest a subcategory the person did not pick.
 
-<ThemePreview of={TreePickerStories.Chosen} layout="rows" />
+<ThemePreview of={TreePickerStories.Chosen} />
 
 <ComponentTokens
   componentColumn
@@ -190,7 +190,7 @@ The areas listed, nothing chosen.
 
 **When not to use:** to hide Other; it stays with its reason.
 
-<ThemePreview of={TreePickerStories.OtherBlocked} layout="rows" />
+<ThemePreview of={TreePickerStories.OtherBlocked} />
 
 <ComponentTokens
   componentColumn
@@ -212,7 +212,7 @@ The areas listed, nothing chosen.
 
 **When not to use:** a spinner over the list; the skeleton rows keep its shape.
 
-<ThemePreview of={TreePickerStories.Loading} layout="rows" />
+<ThemePreview of={TreePickerStories.Loading} />
 
 <ComponentTokens
   componentColumn
@@ -230,7 +230,7 @@ The areas listed, nothing chosen.
 
 **When not to use:** a blocked Other; it says why in its tooltip.
 
-<ThemePreview of={TreePickerStories.WithError} layout="rows" />
+<ThemePreview of={TreePickerStories.WithError} />
 
 <ComponentTokens
   componentColumn
@@ -252,7 +252,7 @@ The areas listed, nothing chosen.
 
 **When not to use:** an empty tree; use `emptyLabel`.
 
-<ThemePreview of={TreePickerStories.NoMatches} layout="rows" />
+<ThemePreview of={TreePickerStories.NoMatches} />
 
 <ComponentTokens
   componentColumn
@@ -269,7 +269,7 @@ The areas listed, nothing chosen.
 
 **When not to use:** while loading.
 
-<ThemePreview of={TreePickerStories.Empty} layout="rows" />
+<ThemePreview of={TreePickerStories.Empty} />
 
 <ComponentTokens
   componentColumn
@@ -290,7 +290,7 @@ Below 768 px the picker takes the width of the page; one level shows at a time.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={TreePickerStories.Playground} layout="rows" />
+<ThemePreview of={TreePickerStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -305,7 +305,7 @@ From 768 px the picker takes the form column; nothing else changes.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={TreePickerStories.Categories} layout="rows" />
+<ThemePreview of={TreePickerStories.Categories} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Picker', value: 'width of the form column' }]} />
 
@@ -317,7 +317,7 @@ From 1024 px the picker keeps the width of its column; still one level at a time
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={TreePickerStories.Subcategories} layout="rows" />
+<ThemePreview of={TreePickerStories.Subcategories} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Picker', value: 'width of the form column' }]} />
 

@@ -42,7 +42,7 @@ A row links to the habit or only reports, and shows the bar of done items or lea
 
 **When not to use:** an archived habit, whose backlog cannot change.
 
-<ThemePreview of={BacklogSummaryRowStories.Playground} layout="rows" />
+<ThemePreview of={BacklogSummaryRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -61,7 +61,7 @@ Without `href` or `linkAs`, the row only reports the counts.
 
 **When not to use:** a live habit on the goal's Plan tab; the link is the only way to edit its backlog from there.
 
-<ThemePreview of={BacklogSummaryRowStories.WithoutLink} layout="rows" />
+<ThemePreview of={BacklogSummaryRowStories.WithoutLink} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Link, without', value: 'not rendered' }]} />
 
@@ -73,7 +73,7 @@ Without `progress`, only the counts say how far the backlog went.
 
 **When not to use:** a goal whose plan progress the person follows here; pass `progress`.
 
-<ThemePreview of={BacklogSummaryRowStories.LinkWithoutBar} layout="rows" />
+<ThemePreview of={BacklogSummaryRowStories.LinkWithoutBar} />
 
 <ComponentTokens
   componentColumn
@@ -88,7 +88,7 @@ Without `progress`, only the counts say how far the backlog went.
 
 **When not to use:** a single habit on its own; leave the default `div` without a divider.
 
-<ThemePreview of={BacklogSummaryRowStories.InList} layout="rows" />
+<ThemePreview of={BacklogSummaryRowStories.InList} />
 
 <ComponentTokens
   componentColumn
@@ -111,7 +111,7 @@ The full width of its container, with 12 px above and below and 8 px between the
 
 **When not to use:** a denser list; no compact size exists.
 
-<ThemePreview of={BacklogSummaryRowStories.LongTitle} layout="rows" />
+<ThemePreview of={BacklogSummaryRowStories.LongTitle} />
 
 <ComponentTokens
   componentColumn
@@ -137,7 +137,7 @@ The row is on the tab and nothing has focus or a pointer.
 
 **When not to use:** a backlog with no items; see Empty.
 
-<ThemePreview of={BacklogSummaryRowStories.Playground} layout="rows" />
+<ThemePreview of={BacklogSummaryRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -155,7 +155,7 @@ A pointer is over the link: its underline grows from the left.
 
 **When not to use:** a row without a link.
 
-<ThemePreview of={BacklogSummaryRowStories.LinkHover} layout="rows" />
+<ThemePreview of={BacklogSummaryRowStories.LinkHover} />
 
 <ComponentTokens
   componentColumn
@@ -174,7 +174,7 @@ The link has keyboard focus: the shared 2 px `action` outline appears around it.
 
 **When not to use:** never removed or restyled.
 
-<ThemePreview of={BacklogSummaryRowStories.LinkFocus} layout="rows" />
+<ThemePreview of={BacklogSummaryRowStories.LinkFocus} />
 
 <ComponentTokens
   componentColumn
@@ -193,7 +193,7 @@ No items: both counts are 0 and no bar shows, even with `progress`.
 
 **When not to use:** a free habit, which has no backlog; leave it out of the list.
 
-<ThemePreview of={BacklogSummaryRowStories.Empty} layout="rows" />
+<ThemePreview of={BacklogSummaryRowStories.Empty} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Bar, empty backlog', value: 'not rendered' }]} />
 
@@ -205,7 +205,7 @@ No item is pending: the bar is full.
 
 **When not to use:** a habit the person archived; leave its link out.
 
-<ThemePreview of={BacklogSummaryRowStories.AllDone} layout="rows" />
+<ThemePreview of={BacklogSummaryRowStories.AllDone} />
 
 <ComponentTokens
   componentColumn
@@ -224,7 +224,7 @@ Below 768 px the row fills the column of the Plan tab, and a long title is cut w
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={BacklogSummaryRowStories.LongTitle} layout="rows" />
+<ThemePreview of={BacklogSummaryRowStories.LongTitle} />
 
 <ComponentTokens
   componentColumn
@@ -239,7 +239,7 @@ From 768 px nothing changes but the width: the title shows more before the ellip
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={BacklogSummaryRowStories.Playground} layout="rows" />
+<ThemePreview of={BacklogSummaryRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -254,7 +254,7 @@ From 1024 px nothing changes; the list around the rows sets how wide they get.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={BacklogSummaryRowStories.InList} layout="rows" />
+<ThemePreview of={BacklogSummaryRowStories.InList} />
 
 <ComponentTokens
   componentColumn

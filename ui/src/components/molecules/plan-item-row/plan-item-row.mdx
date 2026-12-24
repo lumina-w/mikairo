@@ -43,7 +43,7 @@ The default: the row of a running session, with its checkbox. A moved item carri
 
 **When not to use:** the session setup, before anything can be done; use `setup`.
 
-<ThemePreview of={PlanItemRowStories.Moved} layout="rows" />
+<ThemePreview of={PlanItemRowStories.Moved} />
 
 <ComponentTokens
   componentColumn
@@ -66,7 +66,7 @@ The default: the row of a running session, with its checkbox. A moved item carri
 
 **When not to use:** a running session, where items get ticked.
 
-<ThemePreview of={PlanItemRowStories.SetupMoved} layout="rows" />
+<ThemePreview of={PlanItemRowStories.SetupMoved} />
 
 <ComponentTokens
   componentColumn
@@ -94,7 +94,7 @@ The default: the row of a running session, with its checkbox. A moved item carri
 
 **When not to use:** offline; every control of a plan works offline.
 
-<ThemePreview of={PlanItemRowStories.ReadOnly} layout="rows" />
+<ThemePreview of={PlanItemRowStories.ReadOnly} />
 
 <ComponentTokens
   componentColumn
@@ -121,7 +121,7 @@ The full width of its container and at least 44 px high, with 4 px between the h
 
 **When not to use:** a habit or a task outside a plan; use its own row.
 
-<ThemePreview of={PlanItemRowStories.LongTitle} layout="rows" />
+<ThemePreview of={PlanItemRowStories.LongTitle} />
 
 <ComponentTokens
   componentColumn
@@ -145,7 +145,7 @@ An item to do, and nothing has focus or a pointer.
 
 **When not to use:** an item the session has closed; use read only.
 
-<ThemePreview of={PlanItemRowStories.Playground} layout="rows" />
+<ThemePreview of={PlanItemRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -160,7 +160,7 @@ A pointer is over the checkbox: its border turns from `border-control` to `fg-su
 
 **When not to use:** a read-only row; its checkbox is inert.
 
-<ThemePreview of={PlanItemRowStories.CheckboxHover} layout="rows" />
+<ThemePreview of={PlanItemRowStories.CheckboxHover} />
 
 <ComponentTokens
   componentColumn
@@ -175,7 +175,7 @@ The checkbox has keyboard focus: the shared focus outline appears around its box
 
 **When not to use:** a pointer press; the outline shows for the keyboard only.
 
-<ThemePreview of={PlanItemRowStories.CheckboxFocus} layout="rows" />
+<ThemePreview of={PlanItemRowStories.CheckboxFocus} />
 
 <ComponentTokens
   componentColumn
@@ -190,7 +190,7 @@ The checkbox has keyboard focus: the shared focus outline appears around its box
 
 **When not to use:** an item moved to the next session; it stays undone.
 
-<ThemePreview of={PlanItemRowStories.Done} layout="rows" />
+<ThemePreview of={PlanItemRowStories.Done} />
 
 <ComponentTokens
   componentColumn
@@ -208,7 +208,7 @@ The checkbox has keyboard focus: the shared focus outline appears around its box
 
 **When not to use:** an item new in this session.
 
-<ThemePreview of={PlanItemRowStories.Moved} layout="rows" />
+<ThemePreview of={PlanItemRowStories.Moved} />
 
 <ComponentTokens
   componentColumn
@@ -230,7 +230,7 @@ The checkbox has keyboard focus: the shared focus outline appears around its box
 
 **When not to use:** a running session.
 
-<ThemePreview of={PlanItemRowStories.ReadOnlyDone} layout="rows" />
+<ThemePreview of={PlanItemRowStories.ReadOnlyDone} />
 
 <ComponentTokens
   componentColumn
@@ -252,7 +252,7 @@ The checkbox has keyboard focus: the shared focus outline appears around its box
 
 **When not to use:** a single item outside a list; keep the default `div`.
 
-<ThemePreview of={PlanItemRowStories.InList} layout="rows" />
+<ThemePreview of={PlanItemRowStories.InList} />
 
 <ComponentTokens
   componentColumn
@@ -267,7 +267,7 @@ The checkbox has keyboard focus: the shared focus outline appears around its box
 
 **When not to use:** a running session.
 
-<ThemePreview of={PlanItemRowStories.SetupList} layout="rows" />
+<ThemePreview of={PlanItemRowStories.SetupList} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Row', value: 'handle, title, remove' }]} />
 
@@ -283,7 +283,7 @@ Below 768 px a long title wraps and the badge drops under it; the controls stay 
 
 **Behaviour:** `reflow`.
 
-<ThemePreview of={PlanItemRowStories.LongTitle} layout="rows" />
+<ThemePreview of={PlanItemRowStories.LongTitle} />
 
 <ComponentTokens
   componentColumn
@@ -301,7 +301,7 @@ From 768 px most titles and their badge fit one line.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={PlanItemRowStories.InList} layout="rows" />
+<ThemePreview of={PlanItemRowStories.InList} />
 
 <ComponentTokens
   componentColumn
@@ -316,7 +316,7 @@ From 1024 px nothing changes; the plan keeps the width of its column.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={PlanItemRowStories.SetupList} layout="rows" />
+<ThemePreview of={PlanItemRowStories.SetupList} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Row', value: 'width of the plan column' }]} />
 

@@ -44,7 +44,7 @@ No archive yet, or the last one expired: the card offers the export.
 
 **When not to use:** while an export is pending; it shows the pending state.
 
-<ThemePreview of={ExportStatusCardStories.Playground} layout="rows" />
+<ThemePreview of={ExportStatusCardStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -59,7 +59,7 @@ The archive is being prepared: the pill says so and the card offers nothing, sin
 
 **When not to use:** once it is ready; link to it.
 
-<ThemePreview of={ExportStatusCardStories.Pending} layout="rows" />
+<ThemePreview of={ExportStatusCardStories.Pending} />
 
 <ComponentTokens
   componentColumn
@@ -74,7 +74,7 @@ The archive is ready: the detail gives its size and when the link expires, and t
 
 **When not to use:** after the link expired; offer the export again.
 
-<ThemePreview of={ExportStatusCardStories.Ready} layout="rows" />
+<ThemePreview of={ExportStatusCardStories.Ready} />
 
 <ComponentTokens
   componentColumn
@@ -92,7 +92,7 @@ The archive could not be made: the card says the data is safe and offers to try 
 
 **When not to use:** a network error of the request itself; show it with a Toast.
 
-<ThemePreview of={ExportStatusCardStories.Failed} layout="rows" />
+<ThemePreview of={ExportStatusCardStories.Failed} />
 
 <ComponentTokens
   componentColumn
@@ -114,7 +114,7 @@ The width of the settings column, with 16 px of padding; the pill moves under th
 
 **When not to use:** a narrow side column; the card needs the settings column.
 
-<ThemePreview of={ExportStatusCardStories.Playground} layout="rows" />
+<ThemePreview of={ExportStatusCardStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -137,7 +137,7 @@ The button and the link show their own hover and focus states. The card itself h
 
 **When not to use:** to hide the export; it stays visible with its reason. Never put the reason in visible text.
 
-<ThemePreview of={ExportStatusCardStories.Offline} layout="rows" />
+<ThemePreview of={ExportStatusCardStories.Offline} />
 
 <ComponentTokens
   componentColumn
@@ -155,7 +155,7 @@ The archive is being prepared; there is no action to block.
 
 **When not to use:** to block a ready archive; its link always works.
 
-<ThemePreview of={ExportStatusCardStories.Pending} layout="rows" />
+<ThemePreview of={ExportStatusCardStories.Pending} />
 
 <ComponentTokens componentColumn rows={[{ part: 'State region', value: 'role status, polite' }]} />
 
@@ -171,7 +171,7 @@ Below 768 px the card takes the width of the screen less its margins; a long tit
 
 **Behaviour:** `reflow`.
 
-<ThemePreview of={ExportStatusCardStories.Ready} layout="rows" />
+<ThemePreview of={ExportStatusCardStories.Ready} />
 
 <ComponentTokens
   componentColumn
@@ -192,7 +192,7 @@ From 768 px the title and the pill fit one row.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={ExportStatusCardStories.Failed} layout="rows" />
+<ThemePreview of={ExportStatusCardStories.Failed} />
 
 <ComponentTokens
   componentColumn
@@ -207,7 +207,7 @@ From 1024 px nothing changes; the card keeps the width of the settings column.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={ExportStatusCardStories.Pending} layout="rows" />
+<ThemePreview of={ExportStatusCardStories.Pending} />
 
 <ComponentTokens
   componentColumn

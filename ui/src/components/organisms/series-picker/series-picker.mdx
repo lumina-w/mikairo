@@ -40,7 +40,7 @@ The default: the series in a list, the chosen one checked, a taken one blocked.
 
 **When not to use:** to list events of a single day; use the calendar day detail.
 
-<ThemePreview of={SeriesPickerStories.Playground} layout="rows" />
+<ThemePreview of={SeriesPickerStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -58,7 +58,7 @@ With no series and no loading, the box holds an [EmptyState](?path=/docs/molecul
 
 **When not to use:** the empty state for a missing calendar connection; the form asks to connect one before this step (`calendar_connection_required`).
 
-<ThemePreview of={SeriesPickerStories.Empty} layout="rows" />
+<ThemePreview of={SeriesPickerStories.Empty} />
 
 <ComponentTokens
   componentColumn
@@ -77,7 +77,7 @@ The width of the form column, the rows as tall as their text, with 8 px between 
 
 **When not to use:** beside other fields in a row; give it the column.
 
-<ThemePreview of={SeriesPickerStories.Playground} layout="rows" />
+<ThemePreview of={SeriesPickerStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -99,7 +99,7 @@ The series listed, one checked, a taken one blocked with its reason in a tooltip
 
 **When not to use:** while they are fetched; pass `loading`.
 
-<ThemePreview of={SeriesPickerStories.Playground} layout="rows" />
+<ThemePreview of={SeriesPickerStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -121,7 +121,7 @@ The series listed, one checked, a taken one blocked with its reason in a tooltip
 
 **When not to use:** a spinner over the list; the skeleton rows keep its shape.
 
-<ThemePreview of={SeriesPickerStories.Loading} layout="rows" />
+<ThemePreview of={SeriesPickerStories.Loading} />
 
 <ComponentTokens
   componentColumn
@@ -139,7 +139,7 @@ The series listed, one checked, a taken one blocked with its reason in a tooltip
 
 **When not to use:** while loading.
 
-<ThemePreview of={SeriesPickerStories.Empty} layout="rows" />
+<ThemePreview of={SeriesPickerStories.Empty} />
 
 <ComponentTokens
   componentColumn
@@ -154,7 +154,7 @@ The series listed, one checked, a taken one blocked with its reason in a tooltip
 
 **When not to use:** a taken series; it is blocked with its reason.
 
-<ThemePreview of={SeriesPickerStories.WithError} layout="rows" />
+<ThemePreview of={SeriesPickerStories.WithError} />
 
 <ComponentTokens
   componentColumn
@@ -180,7 +180,7 @@ Below 768 px the list takes the width of the page and each row wraps its title a
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={SeriesPickerStories.Playground} layout="rows" />
+<ThemePreview of={SeriesPickerStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -195,7 +195,7 @@ From 768 px the list takes the form column; the rows fit on fewer lines.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={SeriesPickerStories.WithError} layout="rows" />
+<ThemePreview of={SeriesPickerStories.WithError} />
 
 <ComponentTokens componentColumn rows={[{ part: 'List', value: 'width of the form column' }]} />
 
@@ -207,7 +207,7 @@ From 1024 px nothing changes; the list keeps the width of its column.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={SeriesPickerStories.Empty} layout="rows" />
+<ThemePreview of={SeriesPickerStories.Empty} />
 
 <ComponentTokens componentColumn rows={[{ part: 'List', value: 'width of the form column' }]} />
 

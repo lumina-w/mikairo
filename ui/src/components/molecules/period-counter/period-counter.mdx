@@ -43,7 +43,7 @@ A week shows its seven days; a month shows a bar of segments.
 
 **When not to use:** a monthly target; thirty dots do not fit a phone.
 
-<ThemePreview of={PeriodCounterStories.WithCaption} layout="rows" />
+<ThemePreview of={PeriodCounterStories.WithCaption} />
 
 <ComponentTokens
   componentColumn
@@ -61,7 +61,7 @@ A week shows its seven days; a month shows a bar of segments.
 
 **When not to use:** a weekly target; the week row also shows which days are left.
 
-<ThemePreview of={PeriodCounterStories.Month} layout="rows" />
+<ThemePreview of={PeriodCounterStories.Month} />
 
 <ComponentTokens
   componentColumn
@@ -90,7 +90,7 @@ The week row is 288 px wide (seven 36 px dots, 6 px apart), so it fits a 320 px 
 
 **When not to use:** inside a HabitCard; it draws its own smaller row.
 
-<ThemePreview of={PeriodCounterStories.Playground} layout="rows" />
+<ThemePreview of={PeriodCounterStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -112,7 +112,7 @@ Some of the target is done: two of three days filled, the third still ringed.
 
 **When not to use:** to say the habit is late; the count only shows the numbers.
 
-<ThemePreview of={PeriodCounterStories.Playground} layout="rows" />
+<ThemePreview of={PeriodCounterStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -127,7 +127,7 @@ Some of the target is done: two of three days filled, the third still ringed.
 
 **When not to use:** to hide the counter; it shows the target from day one.
 
-<ThemePreview of={PeriodCounterStories.WeekNotStarted} layout="rows" />
+<ThemePreview of={PeriodCounterStories.WeekNotStarted} />
 
 <ComponentTokens
   componentColumn
@@ -142,7 +142,7 @@ Some of the target is done: two of three days filled, the third still ringed.
 
 **When not to use:** to celebrate; the product shows any celebration elsewhere.
 
-<ThemePreview of={PeriodCounterStories.WeekMet} layout="rows" />
+<ThemePreview of={PeriodCounterStories.WeekMet} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Root', value: 'data-met' }]} />
 
@@ -154,7 +154,7 @@ Every segment is in `track` and the count reads 0/8.
 
 **When not to use:** a weekly target; use the week row.
 
-<ThemePreview of={PeriodCounterStories.MonthNotStarted} layout="rows" />
+<ThemePreview of={PeriodCounterStories.MonthNotStarted} />
 
 <ComponentTokens
   componentColumn
@@ -169,7 +169,7 @@ Every segment is in `success` and the count reads 8/8.
 
 **When not to use:** a target still open.
 
-<ThemePreview of={PeriodCounterStories.MonthMet} layout="rows" />
+<ThemePreview of={PeriodCounterStories.MonthMet} />
 
 <ComponentTokens
   componentColumn
@@ -184,7 +184,7 @@ Every segment is in `success` and the count reads 8/8.
 
 **When not to use:** to cap the count at the target; it says the real figure.
 
-<ThemePreview of={PeriodCounterStories.MonthPastTarget} layout="rows" />
+<ThemePreview of={PeriodCounterStories.MonthPastTarget} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Count', value: 'done/target, uncapped' }]} />
 
@@ -196,7 +196,7 @@ Every segment is in `success` and the count reads 8/8.
 
 **When not to use:** to write the counts by hand; pass the numbers.
 
-<ThemePreview of={PeriodCounterStories.Spanish} layout="rows" />
+<ThemePreview of={PeriodCounterStories.Spanish} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Count', value: 'Intl.NumberFormat' }]} />
 
@@ -212,7 +212,7 @@ Below 768 px the week row keeps its 288 px and the month bar shrinks with its co
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={PeriodCounterStories.WithCaption} layout="rows" />
+<ThemePreview of={PeriodCounterStories.WithCaption} />
 
 <ComponentTokens
   componentColumn
@@ -227,7 +227,7 @@ From 768 px the caption fits; the week row keeps its width and the month bar str
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={PeriodCounterStories.Month} layout="rows" />
+<ThemePreview of={PeriodCounterStories.Month} />
 
 <ComponentTokens
   componentColumn
@@ -242,7 +242,7 @@ From 1024 px nothing changes; the count stays at the end of the row.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={PeriodCounterStories.MonthMet} layout="rows" />
+<ThemePreview of={PeriodCounterStories.MonthMet} />
 
 <ComponentTokens
   componentColumn

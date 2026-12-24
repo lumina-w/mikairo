@@ -43,7 +43,7 @@ A value the person recorded, with the delete button when the product passes `onD
 
 **When not to use:** the starting value; mark it with `isStart`.
 
-<ThemePreview of={ReadingRowStories.WithNote} layout="rows" />
+<ThemePreview of={ReadingRowStories.WithNote} />
 
 <ComponentTokens
   componentColumn
@@ -71,7 +71,7 @@ A value the person recorded, with the delete button when the product passes `onD
 
 **When not to use:** any other reading.
 
-<ThemePreview of={ReadingRowStories.StartWithNote} layout="rows" />
+<ThemePreview of={ReadingRowStories.StartWithNote} />
 
 <ComponentTokens
   componentColumn
@@ -100,7 +100,7 @@ The full width of its container and at least 44 px high, with 10 px above and be
 
 **When not to use:** a summary of the latest value; use the metric's own row.
 
-<ThemePreview of={ReadingRowStories.Playground} layout="rows" />
+<ThemePreview of={ReadingRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -123,7 +123,7 @@ The row is in the history and nothing has focus or a pointer.
 
 **When not to use:** a reading the product is deleting; use deleting.
 
-<ThemePreview of={ReadingRowStories.Playground} layout="rows" />
+<ThemePreview of={ReadingRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -138,7 +138,7 @@ No `onDelete`: the row has no delete button, such as on a closed goal.
 
 **When not to use:** offline; disable the button with its reason instead.
 
-<ThemePreview of={ReadingRowStories.ReadOnly} layout="rows" />
+<ThemePreview of={ReadingRowStories.ReadOnly} />
 
 <ComponentTokens
   componentColumn
@@ -153,7 +153,7 @@ A pointer is over the delete button: it fills with `danger-subtle` and the icon 
 
 **When not to use:** a read-only row; it has no button.
 
-<ThemePreview of={ReadingRowStories.DeleteHover} layout="rows" />
+<ThemePreview of={ReadingRowStories.DeleteHover} />
 
 <ComponentTokens
   componentColumn
@@ -171,7 +171,7 @@ The delete button has keyboard focus: the shared focus outline appears around it
 
 **When not to use:** a pointer press; the outline shows for the keyboard only.
 
-<ThemePreview of={ReadingRowStories.DeleteFocus} layout="rows" />
+<ThemePreview of={ReadingRowStories.DeleteFocus} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Outline', token: '--mk-color-focus-ring' }]} />
 
@@ -183,7 +183,7 @@ The delete button has keyboard focus: the shared focus outline appears around it
 
 **When not to use:** the starting value; it has no button.
 
-<ThemePreview of={ReadingRowStories.DeleteDisabled} layout="rows" />
+<ThemePreview of={ReadingRowStories.DeleteDisabled} />
 
 <ComponentTokens
   componentColumn
@@ -206,7 +206,7 @@ The delete button has keyboard focus: the shared focus outline appears around it
 
 **When not to use:** before the person deletes.
 
-<ThemePreview of={ReadingRowStories.Deleting} layout="rows" />
+<ThemePreview of={ReadingRowStories.Deleting} />
 
 <ComponentTokens
   componentColumn
@@ -224,7 +224,7 @@ The delete button has keyboard focus: the shared focus outline appears around it
 
 **When not to use:** a single reading outside a list; keep the default `div`.
 
-<ThemePreview of={ReadingRowStories.History} layout="rows" />
+<ThemePreview of={ReadingRowStories.History} />
 
 <ComponentTokens
   componentColumn
@@ -243,7 +243,7 @@ Below 768 px a long note wraps under the day; the value and the button keep thei
 
 **Behaviour:** `reflow`.
 
-<ThemePreview of={ReadingRowStories.WithNote} layout="rows" />
+<ThemePreview of={ReadingRowStories.WithNote} />
 
 <ComponentTokens
   componentColumn
@@ -261,7 +261,7 @@ From 768 px most notes fit one line.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={ReadingRowStories.History} layout="rows" />
+<ThemePreview of={ReadingRowStories.History} />
 
 <ComponentTokens
   componentColumn
@@ -276,7 +276,7 @@ From 1024 px nothing changes; the row keeps the width of the history.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={ReadingRowStories.Percentage} layout="rows" />
+<ThemePreview of={ReadingRowStories.Percentage} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Value', value: 'Intl.NumberFormat' }]} />
 

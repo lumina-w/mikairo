@@ -42,7 +42,7 @@ The habit's sessions had plan items, so the row shows the bar of the items done 
 
 **When not to use:** a habit with no plan items in the period; a bar of 0 out of 0 says nothing.
 
-<ThemePreview of={PlanCountsRowStories.WithCategory} layout="rows" />
+<ThemePreview of={PlanCountsRowStories.WithCategory} />
 
 <ComponentTokens
   componentColumn
@@ -71,7 +71,7 @@ The habit had sessions with no plan, or only backlog items done outside them, so
 
 **When not to use:** a habit with no session and no backlog item done; leave it out of the section.
 
-<ThemePreview of={PlanCountsRowStories.BacklogOnly} layout="rows" />
+<ThemePreview of={PlanCountsRowStories.BacklogOnly} />
 
 <ComponentTokens componentColumn rows={[{ part: 'Counts', value: 'shown alone' }]} />
 
@@ -87,7 +87,7 @@ The full width of its container, with 12 px above and below and 12 px between it
 
 **When not to use:** a habit with actions; the row is read only.
 
-<ThemePreview of={PlanCountsRowStories.WithCategory} layout="rows" />
+<ThemePreview of={PlanCountsRowStories.WithCategory} />
 
 <ComponentTokens
   componentColumn
@@ -106,7 +106,7 @@ Fewer items done than planned: the bar fills in `action`.
 
 **When not to use:** to scold; the row only shows the counts.
 
-<ThemePreview of={PlanCountsRowStories.Playground} layout="rows" />
+<ThemePreview of={PlanCountsRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -128,7 +128,7 @@ Every planned item is done: the bar fills in `success` to the end of the track.
 
 **When not to use:** a plan with items moved undone; it is in part done.
 
-<ThemePreview of={PlanCountsRowStories.AllDone} layout="rows" />
+<ThemePreview of={PlanCountsRowStories.AllDone} />
 
 <ComponentTokens
   componentColumn
@@ -150,7 +150,7 @@ No item was planned (`planned` is 0): the bar and the done line are left out.
 
 **When not to use:** to show a bar of 0 out of 0.
 
-<ThemePreview of={PlanCountsRowStories.NoPlan} layout="rows" />
+<ThemePreview of={PlanCountsRowStories.NoPlan} />
 
 <ComponentTokens
   componentColumn
@@ -169,7 +169,7 @@ Below 768 px a long name wraps and the counts wrap onto more lines; the done lin
 
 **Behaviour:** `reflow`.
 
-<ThemePreview of={PlanCountsRowStories.WithCategory} layout="rows" />
+<ThemePreview of={PlanCountsRowStories.WithCategory} />
 
 <ComponentTokens
   componentColumn
@@ -187,7 +187,7 @@ From 768 px the counts fit one line in a report column.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={PlanCountsRowStories.Playground} layout="rows" />
+<ThemePreview of={PlanCountsRowStories.Playground} />
 
 <ComponentTokens
   componentColumn
@@ -202,7 +202,7 @@ From 1024 px nothing changes; the bar stretches with the row.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={PlanCountsRowStories.AllDone} layout="rows" />
+<ThemePreview of={PlanCountsRowStories.AllDone} />
 
 <ComponentTokens
   componentColumn
