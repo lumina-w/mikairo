@@ -1,4 +1,4 @@
-import { VisuallyHidden } from '@/components/atoms/visually-hidden';
+import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 
 export interface CountBadgeProps {
   /**

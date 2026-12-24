@@ -7,8 +7,8 @@ import { cn } from '@/lib/cn';
 // The room is the bubble plus the invisible part of the trigger's 44 px hit area on the other side
 // of the icon, so what shows (bubble and icon) is what sits centered.
 const bubbleRoom: Record<TooltipSide, string> = {
-  top: 'pt-[2.625rem]',
-  bottom: 'pb-[2.625rem]',
+  top: 'pt-10.5',
+  bottom: 'pb-10.5',
   left: 'pl-56',
   right: 'pr-56',
 };

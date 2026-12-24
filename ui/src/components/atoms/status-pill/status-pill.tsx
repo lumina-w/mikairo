@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Icon } from '@/components/atoms/icon';
+import { Icon } from '@/components/atoms/icon/icon';
 import { cn } from '@/lib/cn';
 
 export type StatusPillTone = 'danger' | 'gold' | 'info' | 'neutral' | 'success' | 'warning';

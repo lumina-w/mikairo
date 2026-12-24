@@ -38,7 +38,7 @@ const meta = {
       <div
         className={cn(
           'flex',
-          args.open && (args.side === 'top' ? 'w-[17rem] pt-[6.5rem]' : 'w-[17rem] pb-[6.5rem]'),
+          args.open && (args.side === 'top' ? 'w-68 pt-26' : 'w-68 pb-26'),
           args.align === 'end' ? 'justify-end' : args.align === 'center' ? 'justify-center' : '',
         )}
       >
