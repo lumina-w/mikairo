@@ -14,6 +14,8 @@ against the React Design System Standard, is in `api/docs/roadmap.md`.
 - [Logo clear space and minimum size](#logo-clear-space-and-minimum-size)
 - [Size tokens without a component](#size-tokens-without-a-component)
 - [Atom verification](#atom-verification)
+- [Progress fill contrast](#progress-fill-contrast)
+- [Atom rule fixes after the fix batch](#atom-rule-fixes-after-the-fix-batch)
 
 <!-- tocstop -->
 
@@ -75,3 +77,37 @@ time with one worker so the shared machine holds. Stopped on 23-12-2026
   Textarea, TimeDisplay, TimeOption; Tooltip, VisuallyHidden), then every
   atom the owner-approved fix batch of 23-12-2026 changes again.
 - Depends on: nothing; it is library work, run after the fix batch lands.
+
+## Progress fill contrast
+
+Against the `track` colour (#EBEEF2) the `success` fill reaches 2.75:1 and
+the `warning` fill 2.26:1, under the 3:1 of WCAG 1.4.11 for a graphical
+object needed to understand the content (`action` reaches 4.31:1). The
+owner chose on 23-12-2026 to keep the brand colours, which many other
+components use, and to make the bar supplementary instead: its value is
+always written as visible text, so the bar is not needed to read it.
+`valueText` today reaches only assistive technology.
+
+- Missing: check that each of the 11 components that render a ProgressBar
+  (MetricRow, HabitResultRow, GoalPaceRow, PlanCountsRow,
+  BacklogSummaryRow, HorizonCard, SessionSummaryCard, StopwatchPanel,
+  HabitCard, OnboardingTemplate, SteppedFormTemplate) shows the value as
+  visible text next to the bar, StopwatchPanel first, and add it where it is
+  missing; state the rule in the Accessibility section of ProgressBar and
+  ProgressRing with a test titled with WCAG 1.4.11. A component that cannot
+  show the text uses a darker fill, only there. The decorative ring of
+  FocusTimer already writes its time in the centre.
+- Depends on: the atom fix batch of the UI session, which edits ProgressBar.
+
+## Atom rule fixes after the fix batch
+
+Rule slips found by the atom review of 23-12-2026 in files the UI session's
+fix batch edits, so they wait for its commits. The owner approved fixing
+them.
+
+- Missing: ProgressBar's marker halo as a hand-written shadow instead of
+  `--mk-shadow-marker`; `font-medium` instead of the weight token in
+  CalendarCell; `h-[1em]` in Skeleton; backticks inside `<td>` in the
+  Popover and Segment docs pages. `atoms/button/button.mdx` has backticks in
+  its cells too, but it is the frozen reference and waits for the owner.
+- Depends on: the UI session's commits of those atoms.
