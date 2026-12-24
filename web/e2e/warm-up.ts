@@ -3,7 +3,7 @@ import { chromium, type FullConfig } from '@playwright/test';
 /** Routes whose lazy chunks the specs open; the warm-up transforms them before any worker starts. */
 const ROUTES = [
   '/today',
-  '/week',
+  '/calendar/month',
   '/calendar',
   '/sessions',
   '/reports',

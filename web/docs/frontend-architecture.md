@@ -22,8 +22,8 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/verify-email`, `/auth/google` | Email verification and the Google sign-in return | Public |
 | `/welcome/:step?` | The twelve onboarding steps of flow 03 | Signed in; a user with `onboarding_completed_at = null` is sent to the first incomplete step (`src/features/onboarding/steps.ts`), and a later step opened by URL goes back there |
 | `/today` | Today; shows the redesign notice (`features/redesign/redesign-page.tsx`) until flows 08 and 10 rebuild it | Signed in |
-| `/week/:isoWeek?` | Week (header, per-day compliance, link to the week's report) | Signed in |
-| `/calendar/:param?` | Monthly calendar of compliance | Signed in |
+| `/calendar/:view?/:param?` | Calendar with the tabs Week (`/calendar`, `/calendar/week/:isoWeek`: per-day compliance, link to the week's report) and Month (`/calendar/month/:month-or-date`: monthly compliance and the day detail); an old `/calendar/:month-or-date` opens the Month tab | Signed in |
+| `/week/:isoWeek?` | Redirects to `/calendar/week/:isoWeek?` (Calendar absorbed Week) | Signed in |
 | `/sessions`, `/sessions/active`, `/sessions/:id/summary` | Sessions (start, running timer, day history, summary) | Signed in; actions require a calendar connection |
 | `/reports/:horizon?/:periodStart?` | Weekly, monthly and quarterly reports (flow 17, replaces the Dashboard); shows the redesign notice until its `@mikairo/ui` components exist | Signed in |
 | `/habits` | Habits (flow 07): tabs Active and Archived, views list, by area and by label, title search and filters, kept in the address | Signed in |

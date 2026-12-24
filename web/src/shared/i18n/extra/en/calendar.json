@@ -10,5 +10,15 @@
     "session": "Session",
     "minutes_one": "{{count}} min",
     "minutes_other": "{{count}} min"
+  },
+  "tabs": {
+    "label": "Calendar view",
+    "invalid": "Has errors",
+    "week": "Week",
+    "month": "Month"
+  },
+  "month": {
+    "label": "Month",
+    "current": "Go to this month"
   }
 }

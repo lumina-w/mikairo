@@ -1,5 +1,6 @@
+import { render, screen } from '@testing-library/react';
 import { isValidElement } from 'react';
-import type { RouteObject } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation, type RouteObject } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { RequireOnboarded } from '@/app/routing/guards';
 import { routes } from '@/app/routing/router';
@@ -34,4 +35,28 @@ describe('routes', () => {
       expect(chainTo(path).some(isShell)).toBe(true);
     },
   );
+
+  it('keeps Calendar and its tabs inside the app shell', () => {
+    expect(chainTo('/calendar/:view?/:param?').some(isShell)).toBe(true);
+  });
+
+  // Calendar absorbs Week (navigation.md): old week links land on the Week tab.
+  it.each([
+    ['/week/:isoWeek?', '/week', '/calendar/week'],
+    ['/week/:isoWeek?', '/week/2026-11-09', '/calendar/week/2026-11-09'],
+  ])('redirects %s from %s to %s', (path, from, to) => {
+    const redirect = chainTo(path).at(-1);
+    function Where() {
+      return <output aria-label="path">{useLocation().pathname}</output>;
+    }
+    render(
+      <MemoryRouter initialEntries={[from]}>
+        <Routes>
+          <Route path={path} element={redirect?.element} />
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByLabelText('path')).toHaveTextContent(to);
+  });
 });

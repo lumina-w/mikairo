@@ -5,6 +5,7 @@ import { i18n, initI18n } from '@/shared/i18n/i18n';
 import { PageLoader } from '@/app/layout/page-loader';
 import { ProviderLink, ResetPasswordLink, VerifyEmailLink } from '@/app/routing/account-links';
 import { RequireAuth, RequireGuest, RequireOnboarded } from '@/app/routing/guards';
+import { WeekRedirect } from '@/app/routing/legacy-redirects';
 
 type PageModule = Record<string, React.ComponentType>;
 
@@ -123,18 +124,15 @@ export const routes: RouteObject[] = [
                           'onboarding',
                         ]),
                       },
+                      // Calendar absorbs Week (navigation.md): one route for both tabs, so
+                      // switching tabs keeps the page; old week links redirect to the Week tab.
+                      { path: '/week/:isoWeek?', element: <WeekRedirect /> },
                       {
-                        path: '/week/:isoWeek?',
-                        ...page(() => import('@/features/week/week-page'), 'WeekPage', [
-                          'week',
-                          'today',
-                        ]),
-                      },
-                      {
-                        path: '/calendar/:param?',
+                        path: '/calendar/:view?/:param?',
                         ...page(() => import('@/features/calendar/calendar-page'), 'CalendarPage', [
                           'calendar',
                           'week',
+                          'today',
                         ]),
                       },
                       {

@@ -35,7 +35,8 @@ compose organisms and templates and own the data access.
 ## Routes
 
 As in `web/docs/frontend-architecture.md`: `/today`,
-`/week/:isoWeek?`, `/calendar/:param?`, `/sessions` (plus `/active` and
+`/calendar/:view?/:param?` (tabs Week and Month; `/week/:isoWeek?`
+redirects to the Week tab), `/sessions` (plus `/active` and
 `/:id/summary`), `/reports/:horizon?/:periodStart?`, `/archive`,
 `/shop`, `/habits/new`, `/habits/:id(/edit)`, `/categories/:id?`,
 `/settings/*`, `/welcome/:step?` and the auth routes. `/today`, `/archive`,

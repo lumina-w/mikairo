@@ -71,9 +71,13 @@ describe('side navigation', () => {
   it('marks the current page, folds the sidebar and links the profile', async () => {
     const { user } = renderUi(
       <AppSideNav profile={{ displayName: 'Ana', email: 'ana@example.com' }} />,
-      { route: '/week' },
+      { route: '/calendar/week' },
     );
-    expect(screen.getByRole('link', { name: 'Semana' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Calendario' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.queryByRole('link', { name: 'Semana' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^Perfil.*Ana/ })).toHaveAttribute('href', '/settings');
     await user.click(screen.getByRole('button', { name: 'Contraer barra lateral' }));
     expect(screen.getByRole('button', { name: 'Expandir barra lateral' })).toBeInTheDocument();
