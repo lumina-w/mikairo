@@ -114,13 +114,16 @@ export function LimitProposalCard({
         </div>
       </div>
 
-      <div data-part="limits" className="flex flex-wrap items-end gap-x-4 gap-y-2">
-        <dl data-part="current" className="m-0 flex flex-col gap-0.5">
+      <div
+        data-part="limits"
+        className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-x-4"
+      >
+        <dl data-part="current" className="m-0 flex min-w-0 flex-col gap-0.5 break-words">
           <dt className="text-style-caption text-fg-muted">{currentLabel}</dt>
           <dd className="m-0 text-style-title text-fg-muted tabular-nums">{limit(currentLimit)}</dd>
         </dl>
         <Icon icon={ArrowRight} tone="subtle" className="mb-1 rtl:-scale-x-100" />
-        <dl data-part="proposed" className="m-0 flex flex-col gap-0.5">
+        <dl data-part="proposed" className="m-0 flex min-w-0 flex-col gap-0.5 break-words">
           <dt className="text-style-caption text-fg-muted">{proposedLabel}</dt>
           <dd className="m-0 text-style-title text-action-text tabular-nums">
             {limit(proposedLimit)}

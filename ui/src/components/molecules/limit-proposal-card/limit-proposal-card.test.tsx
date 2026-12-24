@@ -61,6 +61,19 @@ describe('LimitProposalCard', () => {
     expect(values.map((value) => value.textContent)).toEqual(['5', '3']);
   });
 
+  it('lays the current and the proposed limit in two equal columns, the arrow between them', () => {
+    const { container } = render(<LimitProposalCard {...base} />);
+    const limits = container.querySelector('[data-part="limits"]');
+    expect(limits?.className.split(' ')).toEqual(
+      expect.arrayContaining(['grid', 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]']),
+    );
+    expect([...(limits?.children ?? [])].map((child) => child.tagName)).toEqual([
+      'DL',
+      'svg',
+      'DL',
+    ]);
+  });
+
   it('writes the limits with formatLimit and the locale', () => {
     render(
       <LimitProposalCard

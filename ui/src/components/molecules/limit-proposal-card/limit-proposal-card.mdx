@@ -26,7 +26,7 @@ LimitProposalCard renders four other components of the library: a [Card](?path=/
 2. **Icon:** a decorative tile of 36 px with the `control` corner on `action-subtle`, with a gauge [Icon](?path=/docs/atoms-icon--docs) of the `icon-sm` size in `action-text`.
 3. **Title:** a [Text](?path=/docs/atoms-text--docs) heading in the `label` style, an `h3` by default.
 4. **Week:** a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-muted`: `periodLabel` with the first day of the week, formatted with `Intl.DateTimeFormat` in `locale` as the short month and the day, in a `time` element.
-5. **Limits:** two description lists, each a term in the `caption` style and a value in the `title` style with tabular figures: the limit in force in `fg-muted`, a subtle arrow [Icon](?path=/docs/atoms-icon--docs) hidden from assistive technology that flips in right-to-left languages, and the proposed limit in `action-text`. Each number goes through `Intl.NumberFormat` in `locale` and then `formatLimit`.
+5. **Limits:** two description lists in two equal columns, with the arrow between them, each a term in the `caption` style and a value in the `title` style with tabular figures: the limit in force in `fg-muted`, a subtle arrow [Icon](?path=/docs/atoms-icon--docs) hidden from assistive technology that flips in right-to-left languages, and the proposed limit in `action-text`. Each number goes through `Intl.NumberFormat` in `locale` and then `formatLimit`.
 6. **Description:** an optional [Text](?path=/docs/atoms-text--docs) paragraph in the `body-sm` style in `fg-muted`.
 7. **Actions:** a ghost [Button](?path=/docs/atoms-button--docs) with `dismissLabel` and a primary Button with a check and `acceptLabel`, at the end of the card, the main action last.
 
@@ -65,7 +65,7 @@ LimitProposalCard has one size: the full width of its container.
 
 ### Default
 
-16 px between its parts. The limits and the actions wrap onto more lines in a narrow column, and the card grows with them. The actions are at least 44 px high.
+16 px between its parts. The limits keep two equal columns at every width, and a long term wraps inside its own column; the actions wrap onto more lines in a narrow column, and the card grows with them. The actions are at least 44 px high.
 
 **When to use:** every proposal, in the list of its habit or on Today.
 
@@ -152,11 +152,11 @@ An action has keyboard focus: the shared focus outline.
 
 ## Responsive
 
-The card fills its column at every size; the limits and the actions wrap.
+The card fills its column at every size; the limits keep their two equal columns and the actions wrap.
 
 ### Phone
 
-Below 768 px a long title wraps, and the limits and the actions wrap onto more lines when the words are long, as in Spanish.
+Below 768 px a long title wraps, a long term wraps inside its column, and the actions wrap onto more lines when the words are long, as in Spanish.
 
 **Applies:** container below 768 px.
 
@@ -167,14 +167,14 @@ Below 768 px a long title wraps, and the limits and the actions wrap onto more l
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Limits', utility: 'flex flex-wrap gap-y-2' },
+    { part: 'Limits', utility: 'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]' },
     { part: 'Actions', utility: 'flex flex-wrap justify-end' },
   ]}
 />
 
 ### Tablet
 
-From 768 px the limits and the actions fit one line each.
+From 768 px the actions fit one line; the limits keep their two equal columns.
 
 **Applies:** container from 768 to 1023 px.
 
