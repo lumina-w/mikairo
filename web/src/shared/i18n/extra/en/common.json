@@ -20,13 +20,10 @@
     "offline": "Offline",
     "offlinePending_one": "Offline, {{count}} pending",
     "offlinePending_other": "Offline, {{count}} pending",
-    "sheetTitle": "Sync",
     "pendingTitle": "Waiting to sync",
     "nothingPending": "Nothing is waiting to sync.",
     "lastSynced": "Last synced: {{time}}",
     "neverSynced": "This device has not synced yet.",
-    "rejectedTitle": "Changes that were not applied",
-    "openReport": "See changes that were not applied",
     "review": "Review changes"
   },
   "update": {

@@ -4,7 +4,6 @@ import {
   Coins,
   Home,
   ListChecks,
-  LayoutGrid,
   Settings,
   Target,
   Timer,
@@ -20,7 +19,6 @@ export interface NavItem {
 
 export const navItems = {
   today: { to: '/today', labelKey: 'nav.today', icon: Home },
-  week: { to: '/week', labelKey: 'nav.week', icon: LayoutGrid },
   calendar: { to: '/calendar', labelKey: 'nav.calendar', icon: CalendarDays },
   sessions: { to: '/sessions', labelKey: 'nav.sessions', icon: Timer },
   stopwatch: { to: '/stopwatch', labelKey: 'nav.stopwatch', icon: Watch },
@@ -39,7 +37,6 @@ export const bottomNav: NavItem[] = [
   navItems.reports,
 ];
 export const moreNav: NavItem[] = [
-  navItems.week,
   navItems.stopwatch,
   navItems.goals,
   navItems.habits,
@@ -50,7 +47,6 @@ export const moreNav: NavItem[] = [
 /** Sidebar and rail (768 px and up): primary items, a divider, then secondary items. */
 export const sideNavPrimary: NavItem[] = [
   navItems.today,
-  navItems.week,
   navItems.calendar,
   navItems.sessions,
   navItems.stopwatch,

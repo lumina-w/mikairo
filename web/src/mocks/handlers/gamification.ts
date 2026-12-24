@@ -139,6 +139,19 @@ export const gamificationHandlers = [
     });
     return HttpResponse.json({ ...wallet });
   }),
+  // The habit history adds the seeded failed day to the contract example, so the History tab of
+  // the habit detail offers "Protect with a freeze" in `pnpm run dev:web` too (flow 19).
+  http.get('/habits/{id}/history', ({ params }) => {
+    const base = example<Page<S['PeriodResult']>>('getHabitHistory').results.map((result) => ({
+      ...result,
+      habit: params.id,
+    }));
+    const results = [
+      ...gamificationDb.periods.filter((period) => period.habit === params.id),
+      ...base,
+    ];
+    return HttpResponse.json({ count: results.length, next: null, previous: null, results });
+  }),
   http.post('/habits/{id}/streak-freeze', async ({ params, request }) => {
     const body = await request.json();
     const period = gamificationDb.periods.find(

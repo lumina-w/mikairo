@@ -20,13 +20,10 @@
     "offline": "Sin conexión",
     "offlinePending_one": "Sin conexión, {{count}} pendiente",
     "offlinePending_other": "Sin conexión, {{count}} pendientes",
-    "sheetTitle": "Sincronización",
     "pendingTitle": "Pendientes de sincronizar",
     "nothingPending": "No hay registros pendientes.",
     "lastSynced": "Última sincronización: {{time}}",
     "neverSynced": "Todavía no se ha sincronizado este dispositivo.",
-    "rejectedTitle": "Cambios que no se aplicaron",
-    "openReport": "Ver cambios que no se aplicaron",
     "review": "Revisar cambios"
   },
   "update": {
