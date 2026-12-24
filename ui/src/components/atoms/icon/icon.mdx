@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-Icon draws a Lucide glyph at a size of the [Iconography](?path=/docs/foundations-iconography--docs) foundation, with the library's 1.75 stroke. The library owns the `lucide-react` dependency, so a product imports Icon and never Lucide's components directly. Its tones are the colour roles of [Text](?path=/docs/atoms-text--docs), so an icon and the words next to it share one palette.
+Icon draws a Lucide glyph at a size of the [Iconography](?path=/docs/foundations-iconography--docs) foundation, with the library's 1.75 stroke; the `strong` weight (3) is only for the check mark of the [Checkbox](?path=/docs/atoms-checkbox--docs), which must read at 16 px inside a filled box. The library owns the `lucide-react` dependency, so a product imports Icon and never Lucide's components directly. Its tones are the colour roles of [Text](?path=/docs/atoms-text--docs), so an icon and the words next to it share one palette.
 
 These components draw their glyphs through Icon: [Button](?path=/docs/atoms-button--docs) and [IconButton](?path=/docs/atoms-iconbutton--docs) for their icon, [Spinner](?path=/docs/atoms-spinner--docs) for its ring, [Label](?path=/docs/atoms-label--docs) for the required asterisk, [Link](?path=/docs/atoms-link--docs) for the external mark, [StatusPill](?path=/docs/atoms-statuspill--docs) for its status glyph, and [Banner](?path=/docs/molecules-banner--docs), [FieldMessage](?path=/docs/molecules-fieldmessage--docs), [PasswordRequirements](?path=/docs/molecules-passwordrequirements--docs), [Toast](?path=/docs/molecules-toast--docs) and [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs) for their status glyphs.
 
@@ -309,7 +309,7 @@ From 1024 px nothing changes.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Stroke width', value: '1.75' },
+    { part: 'Stroke width', value: '1.75, or 3 with weight="strong"' },
     { part: 'Focus stop', value: 'none' },
   ]}
 />

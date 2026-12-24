@@ -3,6 +3,7 @@ import { toneClasses, type TextTone } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
 
 export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+export type IconWeight = 'regular' | 'strong';
 export type IconTone = TextTone;
 
 export interface IconProps {
@@ -25,6 +26,11 @@ export interface IconProps {
    * around it (`currentColor`).
    */
   tone?: IconTone;
+  /**
+   * The stroke: `regular` (1.75) for every icon; `strong` (3) only for a check mark that must read
+   * at the small size inside a control, such as the Checkbox.
+   */
+  weight?: IconWeight;
 }
 
 const sizeClasses: Record<IconSize, string> = {
@@ -35,14 +41,23 @@ const sizeClasses: Record<IconSize, string> = {
   xl: 'size-(--mk-size-icon-xl)',
 };
 
-export function Icon({ className, icon: Glyph, label, size = 'md', tone }: IconProps) {
+const strokes: Record<IconWeight, number> = { regular: 1.75, strong: 3 };
+
+export function Icon({
+  className,
+  icon: Glyph,
+  label,
+  size = 'md',
+  tone,
+  weight = 'regular',
+}: IconProps) {
   return (
     <Glyph
       aria-hidden={label ? undefined : true}
       aria-label={label}
       role={label ? 'img' : undefined}
       focusable="false"
-      strokeWidth={1.75}
+      strokeWidth={strokes[weight]}
       className={cn('shrink-0', sizeClasses[size], tone && toneClasses[tone], className)}
     />
   );

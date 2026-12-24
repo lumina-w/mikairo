@@ -37,12 +37,6 @@ export type {
 } from '@/components/atoms/chip';
 export { CoinAmount } from '@/components/atoms/coin-amount';
 export type { CoinAmountProps } from '@/components/atoms/coin-amount';
-export { ColorSwatch } from '@/components/atoms/color-swatch';
-export type {
-  ColorSwatchColor,
-  ColorSwatchProps,
-  ColorSwatchVariant,
-} from '@/components/atoms/color-swatch';
 export { CountBadge } from '@/components/atoms/count-badge';
 export type { CountBadgeProps } from '@/components/atoms/count-badge';
 export { CycleDots } from '@/components/atoms/cycle-dots';
@@ -58,7 +52,7 @@ export type {
   DragHandleProps,
 } from '@/components/atoms/drag-handle';
 export { Icon } from '@/components/atoms/icon';
-export type { IconProps, IconSize, IconTone } from '@/components/atoms/icon';
+export type { IconProps, IconSize, IconTone, IconWeight } from '@/components/atoms/icon';
 export { IconButton } from '@/components/atoms/icon-button';
 export type {
   IconButtonDisabledProps,

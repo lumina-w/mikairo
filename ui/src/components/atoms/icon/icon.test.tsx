@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { Mail } from 'lucide-react';
+import { Check, Mail } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Icon } from '@/components/atoms/icon';
@@ -7,6 +7,11 @@ import { contrastRatio } from '@/foundations/contrast';
 import tokens from '@/tokens/tokens.json';
 
 describe('Icon', () => {
+  it('draws the strong 3 stroke only when asked', () => {
+    const { container } = render(<Icon icon={Check} size="sm" weight="strong" />);
+    expect(container.querySelector('svg')).toHaveAttribute('stroke-width', '3');
+  });
+
   it('is decorative by default, with the 1.75 stroke and the md size (WCAG 1.1.1)', () => {
     const html = renderToStaticMarkup(<Icon icon={Mail} />);
     expect(html).toContain('aria-hidden="true"');
