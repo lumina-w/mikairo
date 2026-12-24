@@ -5,6 +5,10 @@ import { cn } from '@/lib/cn';
 import { createFloatingLayer } from '@/lib/floating-layer';
 
 /** One layer for every bubble of a document, so a frame keeps its own. */
+/** The theme of the closest `data-theme` scope around a node. */
+const scopeTheme = (node: Element | null) =>
+  node?.closest('[data-theme]')?.getAttribute('data-theme') ?? undefined;
+
 function tooltipLayer(document: Document): HTMLElement {
   const existing = document.querySelector<HTMLElement>('body > [data-tooltip-layer]');
   if (existing) return existing;
@@ -83,16 +87,24 @@ export function Tooltip({
   const describedBy = [children.props['aria-describedby'], descriptionId].filter(Boolean).join(' ');
   const trigger = useRef<HTMLSpanElement>(null);
   // The portal leaves the trigger's theme scope, so the bubble carries that scope's theme itself.
+  // It is read again on every opening, so a theme switched after mount reaches the bubble.
   const [theme, setTheme] = useState<string>();
   const [layer, setLayer] = useState<HTMLElement>();
   useLayoutEffect(() => {
-    setTheme(trigger.current?.closest('[data-theme]')?.getAttribute('data-theme') ?? undefined);
+    setTheme(scopeTheme(trigger.current));
     if (trigger.current) setLayer(tooltipLayer(trigger.current.ownerDocument));
   }, []);
+  useLayoutEffect(() => {
+    if (open) setTheme(scopeTheme(trigger.current));
+  }, [open]);
+  const changeOpen = (next: boolean) => {
+    if (next) setTheme(scopeTheme(trigger.current));
+    onOpenChange?.(next);
+  };
 
   return (
     <RadixTooltip.Provider delayDuration={0}>
-      <RadixTooltip.Root defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
+      <RadixTooltip.Root defaultOpen={defaultOpen} open={open} onOpenChange={changeOpen}>
         <RadixTooltip.Trigger asChild>
           <span
             ref={trigger}

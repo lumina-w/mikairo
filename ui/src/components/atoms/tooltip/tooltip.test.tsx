@@ -112,6 +112,22 @@ describe('Tooltip', () => {
     expect(shown).toHaveAttribute('data-theme', 'dark');
   });
 
+  it('takes the theme the page has when it opens, also after a theme switch', async () => {
+    render(
+      <div data-theme="light" data-testid="scope">
+        <Tooltip content="Why">
+          <button type="button">Save</button>
+        </Tooltip>
+      </div>,
+    );
+    screen.getByTestId('scope').setAttribute('data-theme', 'dark');
+    await userEvent.tab();
+    expect(await screen.findByText('Why', { selector: '[data-tooltip-content]' })).toHaveAttribute(
+      'data-theme',
+      'dark',
+    );
+  });
+
   it('places its bubble in one document layer that scrolls with the page, so it never trails its trigger', () => {
     render(
       <>
