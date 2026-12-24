@@ -74,7 +74,17 @@
   "focus": {
     "save": "Guardar configuración",
     "deleted": "Configuración eliminada.",
-    "minutes": "min"
+    "minutes": "min",
+    "counter": "{{length}} de {{max}} caracteres",
+    "namePlaceholder": "Ej.: Lectura profunda",
+    "decrease": "{{label}} −",
+    "increase": "{{label}} +",
+    "minimumReached": "{{label}}: el mínimo es {{min}}",
+    "maximumReached": "{{label}}: el máximo es {{max}}",
+    "saving": "Guardando la configuración",
+    "deleting": "Eliminando la configuración",
+    "offlineTitle": "Sin conexión",
+    "close": "Cerrar"
   },
   "privacy": {
     "exportPending": "Estamos preparando tu archivo. Puede tardar unos minutos; te avisamos cuando esté listo.",

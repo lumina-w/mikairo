@@ -74,7 +74,17 @@
   "focus": {
     "save": "Save setup",
     "deleted": "Setup deleted.",
-    "minutes": "min"
+    "minutes": "min",
+    "counter": "{{length}} of {{max}} characters",
+    "namePlaceholder": "E.g. Deep reading",
+    "decrease": "{{label}} −",
+    "increase": "{{label}} +",
+    "minimumReached": "{{label}}: the minimum is {{min}}",
+    "maximumReached": "{{label}}: the maximum is {{max}}",
+    "saving": "Saving the setup",
+    "deleting": "Deleting the setup",
+    "offlineTitle": "Offline",
+    "close": "Close"
   },
   "privacy": {
     "exportPending": "We are preparing your archive. It can take a few minutes; we will tell you when it is ready.",
