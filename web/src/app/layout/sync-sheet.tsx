@@ -19,6 +19,7 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 import { runSync } from '@/shared/offline/sync-engine';
+import { markSyncReportSeen } from '@/shared/offline/sync-report';
 import { useSyncStore } from '@/shared/offline/sync-store';
 
 /** Sync sheet (artboard 16a): pending items, last sync, retry and the link to changes that were not applied. */
@@ -95,7 +96,13 @@ export function SyncSheet({ open, onClose }: { open: boolean; onClose: () => voi
         </ListSection>
         {sync.rejectedCount > 0 ? (
           <Link asChild variant="standalone">
-            <RouterLink to="/settings/sync" onClick={onClose}>
+            <RouterLink
+              to="/settings/sync"
+              onClick={() => {
+                void markSyncReportSeen();
+                onClose();
+              }}
+            >
               {t('sync.openReport')}
             </RouterLink>
           </Link>

@@ -26,7 +26,8 @@
     "lastSynced": "Última sincronización: {{time}}",
     "neverSynced": "Todavía no se ha sincronizado este dispositivo.",
     "rejectedTitle": "Cambios que no se aplicaron",
-    "openReport": "Ver cambios que no se aplicaron"
+    "openReport": "Ver cambios que no se aplicaron",
+    "review": "Revisar cambios"
   },
   "update": {
     "title": "Hay una versión nueva",
@@ -127,5 +128,57 @@
     "profile": "Perfil",
     "collapse": "Contraer barra lateral",
     "expand": "Expandir barra lateral"
+  },
+  "pwa": {
+    "manifest": {
+      "description": "Constancia mínima, progreso real.",
+      "shortcuts": {
+        "today": "Hoy",
+        "focus": "Iniciar sesión de enfoque",
+        "focusShort": "Sesión",
+        "stopwatch": "Cronómetro"
+      }
+    },
+    "install": {
+      "title": "Instala {{appName}}",
+      "body": "Ábrela desde tu pantalla de inicio y regístrate aunque no tengas conexión.",
+      "action": "Instalar",
+      "later": "Ahora no"
+    },
+    "ios": {
+      "title": "Instala {{appName}} en tu iPhone o iPad",
+      "description": "Desde Safari, en tres pasos.",
+      "close": "Cerrar",
+      "stepsLabel": "Pasos para instalar",
+      "steps": {
+        "share": {
+          "title": "Toca Compartir",
+          "description": "Es el cuadro con una flecha hacia arriba, en la barra de Safari."
+        },
+        "add": {
+          "title": "Elige Agregar a inicio",
+          "description": "Desliza el menú hacia abajo hasta encontrarlo."
+        },
+        "confirm": {
+          "title": "Toca Agregar",
+          "description": "{{appName}} aparece en tu pantalla de inicio."
+        }
+      },
+      "limitsTitle": "Ten en cuenta en iOS",
+      "limits": {
+        "notifications": {
+          "title": "Recordatorios solo en la app instalada",
+          "description": "En una pestaña de Safari no llegan notificaciones."
+        },
+        "storage": {
+          "title": "Datos aparte de Safari",
+          "description": "La app instalada guarda sus propios datos y los descarga todos al abrirla por primera vez."
+        }
+      }
+    },
+    "storage": {
+      "title": "Tus cambios podrían perderse",
+      "body": "Este navegador puede borrar tus cambios sin sincronizar. Conéctate a menudo para guardarlos."
+    }
   }
 }

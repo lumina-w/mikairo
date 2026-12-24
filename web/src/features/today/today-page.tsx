@@ -21,6 +21,7 @@ import { useMe } from '@/features/account/use-me';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
 import { CalendarConnectResult } from '@/features/integrations/calendar-connect-result';
+import { InstallOffer } from '@/features/pwa/install-offer';
 import { TodayHabitCard } from '@/features/today/today-habit-card';
 import { TodayLogSheet } from '@/features/today/today-log-sheet';
 import {
@@ -175,6 +176,7 @@ export function TodayPage() {
     >
       <Stack gap={6}>
         <CalendarConnectResult returnTo="today" />
+        <InstallOffer />
         <WeekStrip label={t('week.label')} days={days} today={data.date} />
         {data.habits.length === 0 ? (
           <EmptyState

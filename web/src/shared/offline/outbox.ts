@@ -6,6 +6,8 @@ type FocusSession = components['schemas']['FocusSession'];
 type StopwatchRun = components['schemas']['StopwatchRun'];
 type StopwatchRunSync = components['schemas']['StopwatchRunSync'];
 type SessionPlanItem = components['schemas']['SessionPlanItem'];
+type MetricReading = components['schemas']['MetricReading'];
+type MetricReadingSync = components['schemas']['MetricReadingSync'];
 
 /** Change counter listeners (the sync engine schedules a push 2 s after a write). */
 const listeners = new Set<() => void>();
@@ -22,6 +24,7 @@ export const tableOf = {
   focus_session: 'focus_sessions',
   stopwatch_run: 'stopwatch_runs',
   session_plan_item: 'session_plan_items',
+  metric_reading: 'metric_readings',
 } as const;
 type WritableEntity = keyof typeof tableOf;
 
@@ -31,7 +34,8 @@ type WritableEntity = keyof typeof tableOf;
  * a pending row collapse into one entry with the latest payload; a delete of
  * a row that never reached the server just drops both. A stopwatch run is
  * stored as the API serves it and pushed as its sync state (`StopwatchRunSync`),
- * which carries the log the stop creates.
+ * which carries the log the stop creates. An outcome metric reading is stored as the API serves
+ * it and pushed as `MetricReadingSync` (flow 20, decision 4).
  */
 export async function writeLocal(entity: 'habit_log', op: 'upsert', row: HabitLog): Promise<void>;
 export async function writeLocal(
@@ -49,6 +53,12 @@ export async function writeLocal(
   op: 'upsert',
   row: StopwatchRun,
   data: StopwatchRunSync,
+): Promise<void>;
+export async function writeLocal(
+  entity: 'metric_reading',
+  op: 'upsert',
+  row: MetricReading,
+  data: MetricReadingSync,
 ): Promise<void>;
 export async function writeLocal(
   entity: WritableEntity,

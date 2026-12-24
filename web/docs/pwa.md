@@ -1,6 +1,6 @@
 # PWA
 
-Last updated: 22-12-2026
+Last updated: 23-12-2026
 
 Manifest, service worker, caching, notifications and platform limitations of
 the Mi Kairo PWA. Canonical context: `web/docs/frontend-architecture.md`
@@ -10,16 +10,24 @@ and `api/docs/architecture/sessions-module.md`.
 
 - `name` and `short_name` from `VITE_APP_NAME` at build time (the product name
   lives in one place).
-- `display: standalone`, `start_url: /today`, `scope: /`,
-  `orientation: portrait`, theme color `#0E7C7B` and background `#F7F8FA`,
-  regular icons at 192 and 512 px and a maskable icon at 512 px, and the
-  shortcuts Today and Focus session (`vite.config.ts`). Brand files are sourced from
+- `display: standalone`, `start_url: /today`, `scope: /`, no orientation
+  lock (tablets and desktops use landscape), theme color `#0E7C7B` and
+  background `#F7F8FA`, regular icons at 192 and 512 px and a maskable icon
+  at 512 px, and the shortcuts Today, Focus session and Stopwatch
+  (`src/features/pwa/manifest.ts`, built by `vite.config.ts`). The dev
+  server serves the same manifest and its link, without a service worker. Brand files are sourced from
   `ui/src/brands/generated/` and served
   at `/brands/*` on the application origin.
-- `lang: es` and the Spanish description and shortcut names are fixed in
-  the build; manifest text from the translations, the Stopwatch shortcut, no
-  orientation lock and install screenshots are pending (flow 20,
-  `roadmap.md`).
+- `lang`, the description and the shortcut names come from the default
+  language's translations (`pwa.manifest` in `extra/<lang>/common.json`,
+  `VITE_DEFAULT_LANGUAGE`, Spanish by default) at build time. Install
+  screenshots are pending (`roadmap.md`).
+- Install (flow 20, decision 1): `beforeinstallprompt` is kept from
+  bootstrap (`src/features/pwa/install-prompt.ts`). Today offers to install
+  once after the first log while the app is not installed and the browser can
+  install it or the device is iOS; "Not now" hides it 30 days on the device
+  (`ui_state`). On iOS, Install opens a sheet with the Share, Add to Home
+  Screen and Add steps and the iOS limits.
 
 ## Service worker
 
@@ -35,10 +43,11 @@ and `api/docs/architecture/sessions-module.md`.
 
 ## Storage
 
-- Pending (flow 20, `roadmap.md`): request persistent storage after the
-  first sign-in (`navigator.storage.persist()`) and show a notice in
-  Settings › Sync if the browser denies it, since eviction would lose
-  unsynced changes. Nothing requests it yet.
+- Persistent storage is requested once per device after the first sign-in
+  (`navigator.storage.persist()`, `src/shared/offline/persistent-storage.ts`,
+  flow 20, decision 3); the answer is kept in `sync_state`. When the browser
+  denies it, `PersistentStorageNotice` warns that unsynced changes may be
+  cleared; placing it in Settings › Sync is pending (`roadmap.md`).
 - Everything local is wiped on logout and account switch.
 
 ## Notifications

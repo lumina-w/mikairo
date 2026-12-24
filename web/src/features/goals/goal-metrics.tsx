@@ -3,7 +3,6 @@ import {
   MetricRow,
   ReadingRow,
   ReadingSheet,
-  type ReadingSheetErrors,
   type ReadingSheetSaveProps,
   Stack,
   Text,
@@ -21,10 +20,12 @@ import {
 } from '@/features/goals/use-goals';
 import { metricFormat, useMetricRowProps, useUnitLabel } from '@/features/goals/goal-metric-format';
 import { describeError } from '@/shared/api/describe-error';
-import { isApiError } from '@/shared/api/problem';
 import { formatLocalDate, type WeekStartDay } from '@/shared/lib/dates';
 
-/** The readings of one outcome metric, newest day first, with delete while the goal is open. */
+/**
+ * The readings of one outcome metric, newest day first, with delete while the goal is open. Values
+ * are written on the device and synced later, so they work offline too (flow 20, decision 4).
+ */
 function ReadingHistory({
   metric,
   open,
@@ -72,18 +73,13 @@ function ReadingHistory({
             deleteLabel={(date) => t('detail.metric.delete', { date })}
             onDelete={() =>
               void remove.mutateAsync(reading.id).then(
-                () => {
-                  void readings.refetch();
-                  toast(t('detail.sheet.deleted'));
-                },
+                () => toast(t('detail.sheet.deleted')),
                 (error: unknown) => toast(describeError(error)),
               )
             }
-            {...(!online
-              ? { deleteDisabled: true as const, deleteDisabledReason: t('detail.offlineReason') }
-              : deleting
-                ? { deleting: true as const, deletingReason: t('detail.metric.deleting') }
-                : {})}
+            {...(deleting
+              ? { deleting: true as const, deletingReason: t('detail.metric.deleting') }
+              : { deleting: false as const })}
           />
         );
       })}
@@ -115,7 +111,6 @@ export function GoalMetrics({
   const unitOf = useUnitLabel();
   const record = useRecordReading();
   const [adding, setAdding] = useState<{ metric: GoalMetric; owner: Goal | Subgoal }>();
-  const [errors, setErrors] = useState<ReadingSheetErrors>();
   const [banner, setBanner] = useState<string>();
 
   const groups: { owner: Goal | Subgoal; heading?: string }[] = [
@@ -129,7 +124,6 @@ export function GoalMetrics({
     : {};
   const close = () => {
     setAdding(undefined);
-    setErrors(undefined);
     setBanner(undefined);
   };
   const save = (metric: GoalMetric, reading: { localDate: string; value: number; note: string }) =>
@@ -143,18 +137,8 @@ export function GoalMetrics({
           close();
           toast(t('detail.sheet.saved'), { tone: 'success' });
         },
-        (error: unknown) => {
-          if (isApiError(error) && error.code === 'validation_error') {
-            const first = (field: string) => error.fieldErrors[field]?.[0]?.message;
-            setErrors({ date: first('local_date'), value: first('value'), note: first('note') });
-            return;
-          }
-          setBanner(
-            isApiError(error) && error.code === 'goal_not_open'
-              ? t('detail.metric.closedReason')
-              : describeError(error),
-          );
-        },
+        // The server checks the value when it syncs; a refusal lands in the sync report.
+        (error: unknown) => setBanner(describeError(error)),
       );
 
   return (
@@ -178,21 +162,13 @@ export function GoalMetrics({
                     metric.habit ? habitTitles.get(metric.habit) : undefined,
                   );
                   const outcome = metric.kind === 'outcome';
-                  const add = !outcome
-                    ? {}
-                    : !open
-                      ? {}
-                      : !online
-                        ? {
-                            addValueLabel: t('detail.metric.add'),
-                            onAddValue: () => undefined,
-                            addDisabled: true as const,
-                            addDisabledReason: t('detail.offlineReason'),
-                          }
-                        : {
-                            addValueLabel: t('detail.metric.add'),
-                            onAddValue: () => setAdding({ metric, owner }),
-                          };
+                  const add =
+                    outcome && open
+                      ? {
+                          addValueLabel: t('detail.metric.add'),
+                          onAddValue: () => setAdding({ metric, owner }),
+                        }
+                      : {};
                   return (
                     <Stack as="li" gap={3} key={metric.id}>
                       <MetricRow {...base} {...add} closed={!open} />
@@ -226,7 +202,6 @@ export function GoalMetrics({
           cancelLabel={t('detail.sheet.cancel')}
           closeLabel={t('detail.sheet.close')}
           {...saveState}
-          {...(errors ? { errors } : {})}
           {...(banner
             ? {
                 banner: (

@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw';
 import type { components } from '@/shared/api/schema.gen';
 import { example } from '@/mocks/examples';
 import { http, problem } from '@/mocks/http';
+import type { ErrorCode } from '@/shared/api/problem';
 import { addDaysLocal, todayIn, weekStartFor } from '@/shared/lib/dates';
 
 type Habit = components['schemas']['Habit'];
@@ -157,6 +158,67 @@ function refresh(metric: GoalMetric) {
   metric.reached_minimum = up ? value >= metric.minimum : value <= metric.minimum;
   metric.reached_target = up ? value >= metric.target : value <= metric.target;
   Object.assign(metric, { updated_at: now() });
+}
+
+type MetricReadingSync = components['schemas']['MetricReadingSync'];
+type PushedReading = {
+  status: 'applied' | 'rejected';
+  code: ErrorCode | null;
+  server_version: MetricReading | null;
+};
+
+/**
+ * A reading pushed through `/sync/push` (flow 20, decision 4): the checks and the write of the REST
+ * call. A second id for a day that has a reading updates that row and answers it, so the device
+ * swaps its id.
+ */
+export function pushReading(op: 'upsert' | 'delete', data: { id: string }): PushedReading {
+  const refused = (code: ErrorCode): PushedReading => ({
+    status: 'rejected',
+    code,
+    server_version: null,
+  });
+  if (op === 'delete') {
+    const reading = mockDb.readings.find((item) => item.id === data.id);
+    if (!reading) return { status: 'applied', code: null, server_version: null };
+    if (reading.is_start) return refused('reading_is_start');
+    mockDb.readings = mockDb.readings.filter((item) => item.id !== reading.id);
+    const owner = findGoal((goal) => goal.metrics.some((metric) => metric.id === reading.metric));
+    const metric = owner?.goal.metrics.find((item) => item.id === reading.metric);
+    if (metric) refresh(metric);
+    return { status: 'applied', code: null, server_version: null };
+  }
+  const body = data as MetricReadingSync;
+  const found = findGoal((goal) => goal.metrics.some((metric) => metric.id === body.metric));
+  const metric = found?.goal.metrics.find((item) => item.id === body.metric);
+  if (!found || !metric) return refused('not_found');
+  if (metric.kind !== 'outcome') return refused('metric_not_outcome');
+  if (found.goal.status !== 'active') return refused('goal_not_open');
+  readingsOf(metric);
+  const same = mockDb.readings.find(
+    (item) =>
+      item.metric === metric.id &&
+      !item.is_start &&
+      (item.id === body.id || item.local_date === body.local_date),
+  );
+  const reading: MetricReading = same ?? {
+    id: body.id,
+    metric: metric.id,
+    local_date: body.local_date,
+    value: body.value,
+    note: null,
+    is_start: false,
+    created_at: now(),
+    updated_at: body.updated_at,
+  };
+  Object.assign(reading, {
+    value: body.value,
+    note: body.note ?? null,
+    updated_at: body.updated_at,
+  });
+  if (!same) mockDb.readings.push(reading);
+  refresh(metric);
+  return { status: 'applied', code: null, server_version: { ...reading } };
 }
 
 const GOAL_COINS = { weekly: 20, monthly: 100, quarterly: 300 } as const;

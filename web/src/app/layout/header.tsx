@@ -8,12 +8,17 @@ import { applyTheme, storedTheme, type ThemePreference } from '@/app/theme';
 import { useMe, useUpdateMe } from '@/features/account/use-me';
 import { useWallet } from '@/features/gamification/use-wallet';
 import { useOnline } from '@/shared/hooks/use-online';
+import { useUnreadSyncReport } from '@/shared/offline/sync-report';
 import { useSyncStore } from '@/shared/offline/sync-store';
 import { SyncIndicator } from '@/shared/ui/molecules/sync-indicator';
 import { shellAlert } from '@/app/layout/shell-alert';
 import { useWeekLabel } from '@/app/layout/use-week-label';
 
-/** Header container: wires the account, wallet and sync state into the library AppHeader. */
+/**
+ * Header container: wires the account, wallet and sync state into the library AppHeader. The sync
+ * indicator shows only when there is something to say: offline with the pending count, a run in
+ * progress, pending or failed changes, or a sync report to review.
+ */
 export function Header({
   miniTimer,
   onSyncClick,
@@ -25,6 +30,7 @@ export function Header({
   const wallet = useWallet();
   const online = useOnline();
   const sync = useSyncStore();
+  const review = useUnreadSyncReport();
   const me = useMe();
   const preferences = useUpdateMe();
   const { t, i18n } = useTranslation(['common', 'settings']);
@@ -109,12 +115,16 @@ export function Header({
       productName={env.appName}
       timer={miniTimer}
     >
-      <SyncIndicator
-        state={sync.state}
-        online={online}
-        pendingCount={sync.pendingCount}
-        onClick={onSyncClick}
-      />
+      {/* Nothing shows while everything is synced (flow 20, decision 6). */}
+      {online && sync.state === 'synced' && !review ? null : (
+        <SyncIndicator
+          state={sync.state}
+          online={online}
+          pendingCount={sync.pendingCount}
+          review={review}
+          onClick={onSyncClick}
+        />
+      )}
       {toggle(languageLabel, Languages, () => changeLocale(nextLocale))}
       {toggle(themeLabel, nextTheme === 'dark' ? Moon : Sun, () => changeTheme(nextTheme))}
       <Tooltip content={coinsLabel}>

@@ -7,6 +7,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { buildManifest, manifestCopyOf, type WebAppManifest } from './src/features/pwa/manifest';
 
 /**
  * Content Security Policy for the production build. The reverse proxy sends
@@ -86,6 +87,27 @@ function appNameInHtml(appName: string): Plugin {
   };
 }
 
+/**
+ * Serves the manifest and its link in development too, as vite-plugin-pwa does in the build, so
+ * the end-to-end tests check the same manifest (flow 20, decision 7). The service worker stays
+ * off in development: the mocks run their own.
+ */
+function devManifest(manifest: WebAppManifest): Plugin {
+  return {
+    name: 'kairo-dev-manifest',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/manifest.webmanifest', (_request, response) => {
+        response.setHeader('Content-Type', 'application/manifest+json');
+        response.end(JSON.stringify(manifest));
+      });
+    },
+    transformIndexHtml: () => [
+      { tag: 'link', attrs: { rel: 'manifest', href: '/manifest.webmanifest' }, injectTo: 'head' },
+    ],
+  };
+}
+
 execFileSync(process.execPath, [
   join(dirname(process.cwd()), 'ui/scripts/sync-brand-files.mjs'),
   'web',
@@ -94,6 +116,11 @@ execFileSync(process.execPath, [
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   const appName = env.VITE_APP_NAME || 'Mi Kairo';
+  const lang = env.VITE_DEFAULT_LANGUAGE === 'en' ? 'en' : 'es';
+  const common: unknown = JSON.parse(
+    readFileSync(new URL(`./src/shared/i18n/extra/${lang}/common.json`, import.meta.url), 'utf8'),
+  );
+  const manifest = buildManifest(appName, lang, manifestCopyOf(common));
 
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
     version: string;
@@ -112,45 +139,12 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       cspMeta(),
       preloadCriticalFonts(),
+      devManifest(manifest),
       VitePWA({
         registerType: 'prompt',
         injectRegister: false,
         includeAssets: ['brands/favicon.ico', 'brands/*.png', 'theme-init.js', 'robots.txt'],
-        manifest: {
-          name: appName,
-          short_name: appName,
-          description: 'Constancia mínima, progreso real.',
-          lang: 'es',
-          start_url: '/today',
-          scope: '/',
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#F7F8FA',
-          theme_color: '#0E7C7B',
-          icons: [
-            { src: '/brands/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-            { src: '/brands/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-            {
-              src: '/brands/icon-maskable-512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable',
-            },
-          ],
-          shortcuts: [
-            {
-              name: 'Hoy',
-              url: '/today',
-              icons: [{ src: '/brands/icon-192.png', sizes: '192x192' }],
-            },
-            {
-              name: 'Iniciar sesión de enfoque',
-              short_name: 'Sesión',
-              url: '/sessions',
-              icons: [{ src: '/brands/icon-192.png', sizes: '192x192' }],
-            },
-          ],
-        },
+        manifest,
         workbox: {
           globPatterns: ['**/*.{js,css,html,woff2,svg,png,webmanifest}'],
           navigateFallback: '/index.html',

@@ -10,16 +10,30 @@ export interface SyncIndicatorProps {
   state: SyncState;
   online: boolean;
   pendingCount: number;
+  /** The sync report has a conflict or a rejected change the person has not opened yet. */
+  review?: boolean;
   /** Desktop shows the label next to the icon. */
   showLabel?: boolean;
   onClick?: () => void;
 }
 
-/** Header button with the sync state; never color only (icon plus label). */
+/**
+ * Header button with the sync state; never color only (icon plus label). Offline wins, then a run
+ * in progress, then "Review" when the sync report has something new (flow 20, decision 6).
+ */
 export const SyncIndicator = forwardRef<HTMLButtonElement, SyncIndicatorProps>(
-  function SyncIndicator({ state, online, pendingCount, showLabel = false, onClick }, ref) {
+  function SyncIndicator(
+    { state, online, pendingCount, review = false, showLabel = false, onClick },
+    ref,
+  ) {
     const { t } = useTranslation('common');
-    const effective: SyncState | 'offline' = !online ? 'offline' : state;
+    const effective: SyncState | 'offline' | 'review' = !online
+      ? 'offline'
+      : state === 'syncing'
+        ? 'syncing'
+        : review
+          ? 'review'
+          : state;
     const label =
       effective === 'offline'
         ? pendingCount > 0
@@ -27,22 +41,24 @@ export const SyncIndicator = forwardRef<HTMLButtonElement, SyncIndicatorProps>(
           : t('sync.offline')
         : effective === 'syncing'
           ? t('sync.syncing')
-          : effective === 'pending'
-            ? t('sync.pending', { count: pendingCount })
-            : effective === 'error'
-              ? t('sync.error')
-              : t('sync.synced');
+          : effective === 'review'
+            ? t('sync.review')
+            : effective === 'pending'
+              ? t('sync.pending', { count: pendingCount })
+              : effective === 'error'
+                ? t('sync.error')
+                : t('sync.synced');
 
     const Icon =
       effective === 'syncing'
         ? RefreshCw
-        : effective === 'error'
+        : effective === 'error' || effective === 'review'
           ? AlertCircle
           : effective === 'synced'
             ? CloudCheck
             : CloudOff;
     const tone =
-      effective === 'syncing'
+      effective === 'syncing' || effective === 'review'
         ? 'bg-warning-soft text-warning-text'
         : effective === 'synced'
           ? 'bg-success-soft text-success-text'

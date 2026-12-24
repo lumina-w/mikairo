@@ -1,8 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
 import type { GoalHorizon } from '@/features/goals/goal-periods';
+import {
+  deleteReadingLocally,
+  mergePendingReadings,
+  recordReadingLocally,
+} from '@/features/goals/reading-writes';
+import { db } from '@/shared/offline/db';
 
 export type Goal = components['schemas']['Goal'];
 export type GoalCreate = components['schemas']['GoalCreate'];
@@ -77,33 +84,49 @@ function useGoalChanged() {
   };
 }
 
-/** The readings of an outcome metric, newest day first (flow 14, online only). */
-export function useMetricReadings(metricId: string, enabled = true) {
-  return useQuery({
+/**
+ * The readings of an outcome metric, newest day first: the last list read from the API (persisted,
+ * so it opens offline; the pulled Dexie rows when it was never loaded) with the changes of this
+ * device that are not synced yet on top (flow 20, decision 4).
+ */
+export function useMetricReadings(metricId: string, online = true) {
+  const query = useQuery({
     queryKey: queryKeys.goals.readings(metricId),
     queryFn: () =>
       unwrap(api.GET('/goal-metrics/{id}/readings', { params: { path: { id: metricId } } })),
-    enabled,
+    enabled: online,
   });
+  const local = useLiveQuery(
+    async () => ({
+      pending: await db.outbox.where('entity').equals('metric_reading').toArray(),
+      pulled: await db.metric_readings.where('metric').equals(metricId).toArray(),
+    }),
+    [metricId],
+  );
+  const pulled = local?.pulled.filter((row) => !(row as { is_deleted?: boolean }).is_deleted);
+  const base = query.data ?? (pulled && pulled.length > 0 ? pulled : undefined);
+  return { data: mergePendingReadings(base, local?.pending ?? [], metricId) };
 }
 
-/** Records a value; a second value on the same day replaces the first (decision 4). */
+/**
+ * Records a value on this device through the outbox; a second value on the same day replaces the
+ * first (flow 14, decision 4). The goal's progress moves when the sync run refreshes the goals.
+ */
 export function useRecordReading() {
-  const changed = useGoalChanged();
+  const client = useQueryClient();
   return useMutation({
     mutationFn: ({ metricId, body }: { metricId: string; body: ReadingInput }) =>
-      unwrap(api.POST('/goal-metrics/{id}/readings', { params: { path: { id: metricId } }, body })),
-    onSuccess: () => changed(),
+      recordReadingLocally(
+        metricId,
+        { local_date: body.local_date, value: body.value, note: body.note ?? null },
+        client.getQueryData<MetricReading[]>(queryKeys.goals.readings(metricId)) ?? [],
+      ),
   });
 }
 
+/** Deletes a reading on this device through the outbox. */
 export function useDeleteReading() {
-  const changed = useGoalChanged();
-  return useMutation({
-    mutationFn: (id: string) =>
-      unwrap(api.DELETE('/metric-readings/{id}', { params: { path: { id } } })),
-    onSuccess: () => changed(),
-  });
+  return useMutation({ mutationFn: (id: string) => deleteReadingLocally(id) });
 }
 
 /** Closes a goal and its sub-goals during the closing window (decision 1). */

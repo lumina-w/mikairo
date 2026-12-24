@@ -26,7 +26,8 @@
     "lastSynced": "Last synced: {{time}}",
     "neverSynced": "This device has not synced yet.",
     "rejectedTitle": "Changes that were not applied",
-    "openReport": "See changes that were not applied"
+    "openReport": "See changes that were not applied",
+    "review": "Review changes"
   },
   "update": {
     "title": "A new version is available",
@@ -127,5 +128,57 @@
     "profile": "Profile",
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar"
+  },
+  "pwa": {
+    "manifest": {
+      "description": "Minimum consistency, real progress.",
+      "shortcuts": {
+        "today": "Today",
+        "focus": "Start a focus session",
+        "focusShort": "Session",
+        "stopwatch": "Stopwatch"
+      }
+    },
+    "install": {
+      "title": "Install {{appName}}",
+      "body": "Open it from your home screen and log even without a connection.",
+      "action": "Install",
+      "later": "Not now"
+    },
+    "ios": {
+      "title": "Install {{appName}} on your iPhone or iPad",
+      "description": "From Safari, in three steps.",
+      "close": "Close",
+      "stepsLabel": "Steps to install",
+      "steps": {
+        "share": {
+          "title": "Tap Share",
+          "description": "It is the square with an arrow pointing up, in the Safari bar."
+        },
+        "add": {
+          "title": "Choose Add to Home Screen",
+          "description": "Scroll the menu down until you find it."
+        },
+        "confirm": {
+          "title": "Tap Add",
+          "description": "{{appName}} appears on your home screen."
+        }
+      },
+      "limitsTitle": "Keep in mind on iOS",
+      "limits": {
+        "notifications": {
+          "title": "Reminders only in the installed app",
+          "description": "A Safari tab gets no notifications."
+        },
+        "storage": {
+          "title": "Data apart from Safari",
+          "description": "The installed app keeps its own data and downloads all of it the first time it opens."
+        }
+      }
+    },
+    "storage": {
+      "title": "Your changes could be lost",
+      "body": "This browser may clear your unsynced changes. Go online often to keep them."
+    }
   }
 }

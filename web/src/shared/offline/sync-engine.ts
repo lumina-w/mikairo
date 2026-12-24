@@ -95,7 +95,7 @@ async function applyResult(
   result: SyncResult,
 ): Promise<'done' | 'kept' | 'edited'> {
   if (result.status === 'rejected' && result.code === KEPT_ON_REJECT) return 'kept';
-  const table = db[tableOf[entry.entity as keyof typeof tableOf]];
+  const table = db[tableOf[entry.entity]];
   const state = { edited: false };
   await db.transaction('rw', [table, db.habit_logs, db.outbox, db.sync_rejections], async () => {
     // A local edit made while this push was in flight collapsed into the same entry: the server
@@ -106,6 +106,10 @@ async function applyResult(
       state.edited = true;
       return;
     }
+    // The server kept its own row for the same day (one reading per metric and day, flow 20): the
+    // device swaps its id for the server's.
+    if (result.server_version && result.server_version.id !== entry.id)
+      await table.delete(entry.id);
     if (result.status === 'applied' || result.status === 'duplicate') {
       if (result.server_version) await table.put(result.server_version as never);
     } else if (result.status === 'conflict') {
@@ -132,6 +136,9 @@ async function applyResult(
         const logId = (entry.data as { log_id?: string | null }).log_id;
         if (logId) await db.habit_logs.delete(logId);
       }
+      // A refused reading (a closed goal, the starting value, a process metric) leaves the device
+      // and goes to the report (flow 20, decision 4).
+      if (entry.entity === 'metric_reading' && entry.op === 'upsert') await table.delete(entry.id);
       await db.sync_rejections.add({
         entity: entry.entity,
         id: entry.id,
@@ -187,7 +194,8 @@ async function applyChange(change: SyncChange): Promise<void> {
     change.entity === 'habit_log' ||
     change.entity === 'focus_session' ||
     change.entity === 'stopwatch_run' ||
-    change.entity === 'session_plan_item'
+    change.entity === 'session_plan_item' ||
+    change.entity === 'metric_reading'
   ) {
     const pending = await db.outbox.where('[entity+id]').equals([change.entity, change.id]).count();
     if (pending > 0) return;
@@ -258,6 +266,8 @@ export function runSync(): Promise<void> {
           queryKeys.wallet.all,
           queryKeys.milestones.all,
           queryKeys.notifications.all,
+          // A pushed reading moves its goal's progress (flow 20, decision 4).
+          queryKeys.goals.all,
         ]) {
           void queryClient.invalidateQueries({ queryKey: key });
         }
