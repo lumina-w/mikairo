@@ -7,6 +7,7 @@ import {
   IconButton,
   ListRow,
   PageTemplate,
+  SplitTemplate,
   Stack,
   StatusControl,
   Text,
@@ -35,7 +36,6 @@ import { controlStatus } from '@/shared/lib/status-control';
 import { dayStatusStyle } from '@/shared/ui/atoms/day-status-style';
 import { ResponsiveVisibility } from '@/shared/ui/atoms/responsive-visibility';
 import { heatLevel } from '@/shared/ui/organisms/heat-level';
-import { SplitLayout } from '@/shared/ui/templates/split-layout';
 
 type CalendarDay = components['schemas']['CalendarDay'];
 type DayHabit = CalendarDay['habits'][number];
@@ -125,7 +125,22 @@ export function CalendarPage() {
         </Stack>
       }
     >
-      <SplitLayout variant="calendar">
+      {/* The aside holds the day from 1024 px; below it the day opens in the Dialog instead. */}
+      <SplitTemplate
+        asideWidth="md"
+        aside={
+          <ResponsiveVisibility show="desktop">
+            {day ? (
+              <Card
+                as="section"
+                aria-label={formatLocalDate(day, locale, { day: 'numeric', month: 'long' })}
+              >
+                <DayDetail date={day} />
+              </Card>
+            ) : null}
+          </ResponsiveVisibility>
+        }
+      >
         <CalendarGrid
           aria-label={title}
           days={days}
@@ -160,17 +175,7 @@ export function CalendarPage() {
             </Button>
           }
         />
-        <ResponsiveVisibility show="desktop">
-          {day ? (
-            <Card
-              as="section"
-              aria-label={formatLocalDate(day, locale, { day: 'numeric', month: 'long' })}
-            >
-              <DayDetail date={day} />
-            </Card>
-          ) : null}
-        </ResponsiveVisibility>
-      </SplitLayout>
+      </SplitTemplate>
       <ResponsiveVisibility show="mobile">
         <Dialog
           open={Boolean(day)}
