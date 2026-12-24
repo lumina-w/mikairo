@@ -12,7 +12,7 @@ function renderPopover() {
 }
 
 describe('Popover', () => {
-  it('opens on its trigger as a named dialog and moves the focus inside (WCAG 2.1.1, 2.4.3, 4.1.2)', async () => {
+  it('opens on its trigger as a named dialog and moves the focus inside (WCAG 2.4.3, 4.1.2)', async () => {
     renderPopover();
     const trigger = screen.getByRole('button', { name: 'This week' });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
@@ -22,7 +22,7 @@ describe('Popover', () => {
     expect(screen.getByRole('button', { name: 'Edit plan' })).toHaveFocus();
   });
 
-  it.each(['{Enter}', ' '])('opens from the keyboard with %s', async (key) => {
+  it.each(['{Enter}', ' '])('opens from the keyboard with %s (WCAG 2.1.1)', async (key) => {
     renderPopover();
     screen.getByRole('button', { name: 'This week' }).focus();
     await userEvent.keyboard(key);
@@ -55,6 +55,35 @@ describe('Popover', () => {
     expect(panel).toHaveAttribute('data-theme', 'dark');
     unmount();
     expect(document.body).not.toContainElement(layer ?? null);
+  });
+
+  it('never hides the focus outline of its panel (WCAG 2.4.7)', () => {
+    render(
+      <Popover label="Week plan" defaultOpen trigger={<button type="button">This week</button>}>
+        Plan
+      </Popover>,
+    );
+    expect(screen.getByRole('dialog', { name: 'Week plan' }).className).not.toMatch(/outline-none/);
+  });
+
+  it('matches the anchor width at least, never past the room on screen', () => {
+    render(
+      <Popover
+        label="Week plan"
+        defaultOpen
+        matchAnchorWidth
+        trigger={<button type="button">This week</button>}
+      >
+        Plan
+      </Popover>,
+    );
+    const panel = screen.getByRole('dialog', { name: 'Week plan' });
+    expect(panel).toHaveClass(
+      'w-max',
+      'min-w-(--radix-popover-trigger-width)',
+      'max-w-(--radix-popover-content-available-width)',
+    );
+    expect(panel).not.toHaveClass('min-w-max');
   });
 
   it('keeps its side when collisions are off', () => {

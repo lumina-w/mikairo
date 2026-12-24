@@ -115,8 +115,8 @@ export function Popover({
             onOpenAutoFocus={onOpenAutoFocus}
             className={cn(
               'z-(--mk-z-index-popover) max-h-(--radix-popover-content-available-height) max-w-(--radix-popover-content-available-width) animate-fade-in overflow-y-auto overscroll-contain rounded-card border border-border bg-surface-elevated p-3 text-fg shadow-float scrollbar-brand',
-              'focus-visible:outline-none',
-              matchAnchorWidth && 'w-(--radix-popover-trigger-width) min-w-max',
+              // At least as wide as the trigger, wider for its content, never past the room on screen.
+              matchAnchorWidth && 'w-max min-w-(--radix-popover-trigger-width)',
               className,
             )}
           >

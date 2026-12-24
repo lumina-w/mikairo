@@ -225,11 +225,11 @@ From 1024 px nothing changes.
 <PropsTable of={PopoverStories} />
 
 - **Open state:** leave it to the popover, or own it with `open` and `onOpenChange` together; `onOpenChange` runs with `false` on Escape and on a click outside, and the product closes the panel after a choice by setting `open` to false. `defaultOpen` opens an uncontrolled panel on the first render.
-- **Anchor:** `anchorRef` lines the panel up with another element than the trigger, such as the whole field whose end button opens it; `matchAnchorWidth` then gives the panel that element's width.
+- **Anchor:** `anchorRef` lines the panel up with another element than the trigger, such as the whole field whose end button opens it; `matchAnchorWidth` then makes the panel at least that element's width, wider when its content needs it, never wider than the room on screen.
 - **Focus on open:** by default the focus moves to the first control of the panel. Content that focuses its own control, such as a Calendar with `initialFocus` on the chosen day, calls `event.preventDefault()` in `onOpenAutoFocus`.
 - **Collisions:** `avoidCollisions` (on by default) flips the panel and keeps it 8 px inside the screen. Turn it off only in documentation previews, where the card would clip a panel that flips.
 
-The panel is rendered next to its trigger, not in a portal, and positioned `fixed`: no container with hidden overflow clips it, and it keeps the theme of the place it opens from.
+The panel is rendered in a portal, in its own layer at the end of the page that scrolls with it: no container with hidden overflow clips it, it never trails its trigger while scrolling, and it carries the theme of the place it opens from.
 
 ## Accessibility
 
