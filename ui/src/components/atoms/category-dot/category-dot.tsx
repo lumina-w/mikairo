@@ -24,7 +24,7 @@ export type CategoryDotSize = 'md' | 'sm';
 /** A category paints its token; a connected calendar paints the colour its provider sends. */
 export type CategoryDotColorProps =
   | {
-      /** The category colour token by name, as the API stores it, such as `teal`. */
+      /** The category colour token by name, the colour the product maps to the habit's area, such as `teal`. */
       color: CategoryColor;
       hex?: never;
     }

@@ -23,7 +23,7 @@ describe('CategoryDot', () => {
       expect(element.className).toContain(name);
   });
 
-  it('becomes an image named by its label when it stands without the category name (WCAG 1.1.1, 1.4.1, 4.1.2)', () => {
+  it('becomes an image named by its label when it stands without the category name (WCAG 1.1.1, 4.1.2)', () => {
     const { container } = render(<CategoryDot color="rose" label="Health" />);
     const element = screen.getByRole('img', { name: 'Health' });
     expect(element).toBe(dot(container));
