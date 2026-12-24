@@ -36,6 +36,11 @@ the library itself win where they disagree.
   those pages render. If a change needs to touch them, stop and ask the owner
   first, saying what would change and why. Styles meant for Foundations are
   scoped to `[data-docs-section='foundations']`, never to every docs page.
+- **Atoms are finished** (owner, 23-12-2026): no agent edits an existing atom
+  in `src/components/atoms/` (code, stories, docs page or tests). The only
+  allowed atom work is adding a new atom. If a change needs to touch an
+  existing atom, stop and ask the owner first, saying what would change and
+  why.
 
 ## Rules
 
