@@ -93,7 +93,10 @@ describe('useReportAlert (local report alert, flow 17 decision 7)', () => {
   it('checks again when the app becomes visible, not while it is hidden', async () => {
     vi.useFakeTimers({ now: MONDAY_0930, toFake: ['Date'] });
     const { shown, NotificationStub } = stubNotifications('default');
+    // The visibility listener exists only once the account arrived; a busy machine can take longer than `settle`.
+    const served = accountServed();
     renderHook(() => useReportAlert(), { wrapper });
+    await served;
     await settle();
     expect(shown).not.toHaveBeenCalled();
 
