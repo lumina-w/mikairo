@@ -180,7 +180,12 @@ export type {
   SessionSummaryCardStatus,
 } from '@/components/organisms/session-summary-card';
 export { SideNav } from '@/components/organisms/side-nav';
-export type { SideNavLayout, SideNavProps } from '@/components/organisms/side-nav';
+export type {
+  SideNavCollapse,
+  SideNavLayout,
+  SideNavProfile,
+  SideNavProps,
+} from '@/components/organisms/side-nav';
 export { StopwatchPanel } from '@/components/organisms/stopwatch-panel';
 export type {
   StopwatchPanelProps,

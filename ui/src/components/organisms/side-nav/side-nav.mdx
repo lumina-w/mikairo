@@ -10,9 +10,9 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-The side navigation is how the person moves between the pages of the app from 768 px: a column on the start edge with the logo, the main destinations and, after a divider, the secondary ones. Between 768 and 1023 px it is a 72 px rail of icons; from 1024 px a 240 px sidebar with labels. The destinations come from the product: Today, Goals, Habits, Sessions, Stopwatch, Calendar and Reports, then Shop and Settings.
+The side navigation is how the person moves between the pages of the app from 768 px: a column on the start edge with the logo, the main destinations and, after a divider, the secondary ones. Between 768 and 1023 px it is a 72 px rail of icons; from 1024 px a 240 px sidebar with labels, which an optional toggle folds into the rail and opens again. The person's profile link closes the column at its foot. The destinations come from the product: Today, Goals, Habits, Sessions, Stopwatch, Calendar and Reports, then Shop and Settings.
 
-SideNav renders a [Logo](?path=/docs/atoms-logo--docs), the [NavItems](?path=/docs/molecules-navitem--docs) it is given in their row or rail layout, and a [Divider](?path=/docs/atoms-divider--docs) before the secondary items. It is a `nav` landmark, placed by the product in the AppShell.
+SideNav renders a [Logo](?path=/docs/atoms-logo--docs), the [NavItems](?path=/docs/molecules-navitem--docs) it is given in their row or rail layout, a [Divider](?path=/docs/atoms-divider--docs) before the secondary items, a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) for the toggle, a [Tooltip](?path=/docs/atoms-tooltip--docs) with the name of each icon while folded, and the profile link with an [Icon](?path=/docs/atoms-icon--docs) and its lines in [Text](?path=/docs/atoms-text--docs). It is a `nav` landmark, placed by the product in the AppShell.
 
 ## When to use
 
@@ -28,6 +28,8 @@ SideNav renders a [Logo](?path=/docs/atoms-logo--docs), the [NavItems](?path=/do
 3. **Main items:** a list of [NavItems](?path=/docs/molecules-navitem--docs), 4 px apart: rows as a sidebar, icons as a rail.
 4. **Divider:** a [Divider](?path=/docs/atoms-divider--docs) before the secondary items, only when there are some.
 5. **Secondary items:** a second list, such as Shop and Settings.
+6. **Toggle (optional):** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with a chevron, at the end of the logo row while open and under the mark while folded, named by `collapseLabel` or `expandLabel` and shown from 1024 px.
+7. **Profile (optional):** after a `border` line at the foot, the product's router link with a person [Icon](?path=/docs/atoms-icon--docs) in a 36 px `action-subtle` circle and, as a sidebar, `label`, `name` and `detail` in [Text](?path=/docs/atoms-text--docs).
 
 <ThemePreview of={SideNavStories.Playground} layout="light" />
 
@@ -83,7 +85,40 @@ The default: the rail below 1024 px and the sidebar from 1024 px, switched by th
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Layout switch', token: '--mk-breakpoint-lg', utility: 'lg:w-sidebar' }]}
+  rows={[
+    {
+      part: 'Layout switch',
+      token: '--mk-breakpoint-lg',
+      utility: 'lg:w-sidebar',
+    },
+  ]}
+/>
+
+### Folded
+
+`collapse.collapsed`: the sidebar folded into the 72 px rail by its toggle; each icon names itself in a [Tooltip](?path=/docs/atoms-tooltip--docs) on hover and focus, and the profile link shows its circle alone.
+
+**When to use:** from 1024 px, when the person folds the sidebar to give the content more room; the product keeps the choice.
+
+**When not to use:** to replace the rail between 768 and 1023 px; the responsive layout already shows it there.
+
+<ThemePreview of={SideNavStories.Collapsed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Toggle',
+      component: 'Atoms/IconButton',
+      value: 'ghost, ChevronRight',
+    },
+    { part: 'Icon names', component: 'Atoms/Tooltip', value: 'side right' },
+    {
+      part: 'Width change',
+      token: '--mk-motion-duration-base',
+      utility: 'duration-base',
+    },
+  ]}
 />
 
 ## Sizes
@@ -140,8 +175,16 @@ Its item is current: the `action-subtle` fill and the label in `action-text`.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Current fill', component: 'Molecules/NavItem', token: '--mk-color-action-subtle' },
-    { part: 'Current label', component: 'Molecules/NavItem', token: '--mk-color-action-text' },
+    {
+      part: 'Current fill',
+      component: 'Molecules/NavItem',
+      token: '--mk-color-action-subtle',
+    },
+    {
+      part: 'Current label',
+      component: 'Molecules/NavItem',
+      token: '--mk-color-action-text',
+    },
   ]}
 />
 
@@ -160,6 +203,18 @@ No `secondary`: no divider and one list.
   rows={[{ part: 'Divider', component: 'Atoms/Divider', value: 'not rendered' }]}
 />
 
+### Without profile
+
+No `profile`: the column ends with the last item.
+
+**When to use:** a screen shown before the person signs in.
+
+**When not to use:** the app once signed in; the profile link belongs at the foot.
+
+<ThemePreview of={SideNavStories.WithoutProfile} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Profile', value: 'not rendered' }]} />
+
 ## Responsive
 
 The AppShell shows the SideNav from 768 px; `responsive` picks the rail or the sidebar by the screen width.
@@ -176,7 +231,13 @@ Below 768 px the AppShell swaps the column for the [BottomNav](?path=/docs/organ
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Navigation', component: 'Organisms/BottomNav', value: 'in its place' }]}
+  rows={[
+    {
+      part: 'Navigation',
+      component: 'Organisms/BottomNav',
+      value: 'in its place',
+    },
+  ]}
 />
 
 ### Tablet
@@ -196,13 +257,13 @@ From 768 to 1023 px the column is the 72 px rail of icons.
 
 ### Desktop
 
-From 1024 px the column grows into the 240 px sidebar with the labels.
+From 1024 px the column grows into the 240 px sidebar with the labels, and the toggle, when the product passes `collapse`, folds it back into the rail.
 
 **Applies:** container from 1024 px.
 
 **Behaviour:** `reflow`.
 
-<ThemePreview of={SideNavStories.Playground} />
+<ThemePreview of={SideNavStories.Collapsible} />
 
 <ComponentTokens
   componentColumn
@@ -215,12 +276,32 @@ From 1024 px the column grows into the 240 px sidebar with the labels.
   componentColumn
   rows={[
     { part: 'Column', token: '--mk-color-surface', utility: 'bg-surface' },
-    { part: 'End border', token: '--mk-color-border', utility: 'border-e border-border' },
+    {
+      part: 'End border',
+      token: '--mk-color-border',
+      utility: 'border-e border-border',
+    },
     { part: 'End border width', token: '--mk-border-width-default' },
     { part: 'Padding', token: '--mk-space-2', utility: 'px-2' },
     { part: 'Padding', token: '--mk-space-4', utility: 'py-4 gap-4' },
     { part: 'Gap between items', token: '--mk-space-1', utility: 'gap-1' },
     { part: 'Logo row', token: '--mk-size-tap', utility: 'h-tap' },
+    {
+      part: 'Profile circle',
+      token: '--mk-color-action-subtle',
+      utility: 'bg-action-subtle',
+    },
+    {
+      part: 'Profile icon',
+      component: 'Atoms/Icon',
+      token: '--mk-color-action-text',
+    },
+    { part: 'Profile circle size', token: '--mk-size-control-sm' },
+    {
+      part: 'Profile line',
+      token: '--mk-color-border',
+      utility: 'border-t border-border',
+    },
   ]}
 />
 
@@ -228,15 +309,18 @@ From 1024 px the column grows into the 240 px sidebar with the labels.
 
 <PropsTable of={SideNavStories} />
 
-`label` names the landmark and `productName` the logo, from `APP_NAME`. `children` are the main NavItems and `secondary` the ones after the divider; SideNav gives them the row or rail layout. `layout` is `responsive` by default. `className` places the column, such as `sticky top-0 h-dvh`.
+`label` names the landmark and `productName` the logo, from `APP_NAME`. `children` are the main NavItems and `secondary` the ones after the divider; SideNav gives them the row or rail layout. `layout` is `responsive` by default. `collapse` adds the toggle from 1024 px: the product keeps `collapsed` and changes it in `onCollapsedChange`; a `rail` layout ignores it. `profile` passes the router link to the profile with no content, its `label`, the person's `name` and an optional `detail`, such as the email. `className` places the column, such as `sticky top-0 h-dvh`.
 
 ## Accessibility
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The logo is an image named by `productName`, and each icon of the rail keeps its label in the code.
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `nav` landmark named by `label`, with one list of main items and one of secondary items.
 - [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two directions. Below 1024 px the column shrinks to the rail, and below 768 px the AppShell swaps it for the [BottomNav](?path=/docs/organisms-bottomnav--docs).
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and stays while hovered. While folded, each icon shows its name in a [Tooltip](?path=/docs/atoms-tooltip--docs) on hover and on focus, which Escape closes.
 - [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A landmark lets assistive technology jump over the navigation.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link is clear. The profile link is named by its label, the person's name and the detail, also folded.
 - [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location). Information about the person's location is available. The current item carries `aria-current="page"`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The toggle is a button named by `collapseLabel` or `expandLabel` with `aria-expanded` saying whether the sidebar is open.
 
 <table>
   <thead>
@@ -258,6 +342,18 @@ From 1024 px the column grows into the 240 px sidebar with the labels.
       </td>
       <td>Opens the focused destination.</td>
     </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>On the toggle, folds the sidebar into the rail or opens it again.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the Tooltip of a folded icon.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -267,6 +363,8 @@ From 1024 px the column grows into the 240 px sidebar with the labels.
 - **Secondary items:** what the person opens now and then (Shop, Settings).
 - **Labels:** the same word as in the [BottomNav](?path=/docs/organisms-bottomnav--docs) for the same destination.
 - **Product name:** from `APP_NAME`, never written by hand.
+- **Toggle:** a verb and the menu, such as "Collapse the menu" and "Expand the menu".
+- **Profile:** the word for profile as `label`, the person's name, or the start of the email when there is none, and the email as `detail`.
 
 ## Do and don't
 
