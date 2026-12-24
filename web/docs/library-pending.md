@@ -21,3 +21,7 @@ the screen, what is missing and what the screen does meanwhile.
   `CalendarGrid` list shows each day's share only; the per-day "met/due"
   count the local list showed needs a field on `CalendarGridDay`. Meanwhile
   the list shows the share alone.
+- Habit detail history (`features/habits/habit-detail/habit-history.tsx`): the
+  library `PeriodResultRow` has no action slot, so "Protect with a freeze" for a
+  failed day sits in a `ListRow` with a Button right under that day's row. It
+  needs an optional action on `PeriodResultRow`.

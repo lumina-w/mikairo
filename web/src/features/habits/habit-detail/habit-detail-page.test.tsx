@@ -4,11 +4,14 @@ import { Route, Routes, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { HabitDetailPage } from '@/features/habits/habit-detail/habit-detail-page';
 import type { Habit } from '@/features/habits/use-habits';
+import type { components } from '@/shared/api/schema.gen';
 import { example } from '@/mocks/examples';
 import { http, problem } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
+
+type S = components['schemas'];
 
 const server = setupMockServer();
 const base = example<Habit>('getHabit');
@@ -88,6 +91,78 @@ describe('the habit detail (flow 07)', { timeout: 20000 }, () => {
     await user.click(await screen.findByRole('tab', { name: 'Historial' }));
     expect(await screen.findByRole('heading', { name: 'Resultados' })).toBeInTheDocument();
     expect(await screen.findByText(/Porción/)).toBeInTheDocument();
+  });
+
+  it('offers to protect a failed day while its freeze window is open (flow 19)', async () => {
+    const history = example<{ results: S['PeriodResult'][] }>('getHabitHistory');
+    const failed: S['PeriodResult'] = {
+      ...(history.results[0] as S['PeriodResult']),
+      id: '5b0c8f9e-1d2a-4b3c-8d4e-5f6a7b8c9d0e',
+      habit: base.id,
+      state: 'failed',
+      met_minimum: false,
+      met_target: false,
+      protected_by_freeze: false,
+      freeze_deadline: new Date(Date.now() + 20 * 60 * 60 * 1000).toISOString(),
+    };
+    let protectedDay: string | null = null;
+    server.use(
+      http.get('/habits/{id}/history', () =>
+        HttpResponse.json({ count: 1, next: null, previous: null, results: [failed] }),
+      ),
+      http.post('/habits/{id}/streak-freeze', async ({ request }) => {
+        protectedDay = (await request.json()).period_start;
+        return HttpResponse.json({
+          period: { ...failed, protected_by_freeze: true, freeze_deadline: null },
+          freeze: {
+            id: '6c1d9fa0-2e3b-4c4d-9e5f-6a7b8c9d0e1f',
+            status: 'used',
+            source: 'purchase',
+            purchased_at: '2026-12-20T12:00:00Z',
+            used_on_habit: base.id,
+            used_on_date: failed.period_start,
+            used_at: '2026-12-22T12:00:00Z',
+          },
+          current_streak: 4,
+        });
+      }),
+    );
+    const { user } = renderDetail();
+    await user.click(await screen.findByRole('tab', { name: 'Historial' }));
+    expect(await screen.findByText('Puedes proteger este día')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Proteger con un protector' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Proteger' }));
+    await waitFor(() => expect(protectedDay).toBe(failed.period_start));
+  });
+
+  it('says why a day cannot be protected when the server refuses it', async () => {
+    const history = example<{ results: S['PeriodResult'][] }>('getHabitHistory');
+    const failed: S['PeriodResult'] = {
+      ...(history.results[0] as S['PeriodResult']),
+      habit: base.id,
+      state: 'failed',
+      met_minimum: false,
+      protected_by_freeze: false,
+      freeze_deadline: new Date(Date.now() + 20 * 60 * 60 * 1000).toISOString(),
+    };
+    server.use(
+      http.get('/habits/{id}/history', () =>
+        HttpResponse.json({ count: 1, next: null, previous: null, results: [failed] }),
+      ),
+      http.post('/habits/{id}/streak-freeze', () =>
+        HttpResponse.json(problem(422, 'freeze_week_used', 'Refused'), { status: 422 }),
+      ),
+    );
+    const { user } = renderDetail();
+    await user.click(await screen.findByRole('tab', { name: 'Historial' }));
+    await user.click(await screen.findByRole('button', { name: 'Proteger con un protector' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Proteger' }),
+    );
+    expect(
+      await screen.findByText('Ya usaste un protector en este hábito esta semana.'),
+    ).toBeInTheDocument();
   });
 
   it('archives the habit after confirming', async () => {

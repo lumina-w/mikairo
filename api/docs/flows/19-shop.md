@@ -1,8 +1,8 @@
 # Flow 19. Shop
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
-recommended); API built on 19-12-2026. The coin table, the locked horizon
-row and the repurchase wait for their `@mikairo/ui` components.
+recommended); API built on 19-12-2026; web built on 23-12-2026 with
+`@mikairo/ui`.
 
 How the user earns and spends coins: habit coins by frequency and result,
 the horizon bonus, streak freezes with the rules of ADR 0019 section 6, the
@@ -219,9 +219,11 @@ and `STREAK_FREEZE_MAX_AVAILABLE` stay.
 - `POST /store/goal-locks/{horizon}/repurchase` is idempotent
   (`repurchaseGoalLock`), throttled with the purchase scope, locks the open
   `GoalLock` rows and answers the wallet.
-- The web Shop reads `habit_coins.daily` for "How to earn", names every new
-  reason in the activity and maps the four freeze errors; the locked
-  horizons and the repurchase wait for their components.
+- The web Shop (23-12-2026, `@mikairo/ui`) shows the coin table of every
+  frequency, the freeze card with the protectable days, the locked horizons
+  with Repurchase and the cursor activity naming every reason, and maps the
+  four freeze errors; the habit detail offers "Protect with a freeze" under
+  a failed day whose window is open.
 
 ## Owner decisions (approved on 19-12-2026)
 
