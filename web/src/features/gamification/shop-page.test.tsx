@@ -49,6 +49,8 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  // The offline test leaves the app's connectivity store offline until an `online` event.
+  window.dispatchEvent(new Event('online'));
 });
 
 function renderShop() {

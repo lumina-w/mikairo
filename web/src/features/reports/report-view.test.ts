@@ -47,7 +47,8 @@ describe('report view', () => {
       { date: '2026-11-03', due: 9, met: 0, level: 0 },
     ];
     expect(heatmapOf(stored, lines, {})).toEqual(stored);
-    expect(heatmapOf(stored, lines, { polarity: ['build'] })).toEqual([
+    // The body passes the lines of the filtered view, never the whole payload.
+    expect(heatmapOf(stored, [lines[0]!], { polarity: ['build'] })).toEqual([
       { date: '2026-11-02', due: 1, met: 1, level: 4 },
       { date: '2026-11-03', due: 1, met: 0, level: 0 },
     ]);
@@ -56,7 +57,7 @@ describe('report view', () => {
       { ...report.payload.groups[0]!, kind: 'area', key: base.area },
     ]);
     expect(branchesOf(groups, lines, {}).map((branch) => branch.kind)).toEqual(['area']);
-    const pooled = branchesOf(groups, lines, { polarity: ['quit'] });
+    const pooled = branchesOf(groups, [lines[1]!], { polarity: ['quit'] });
     expect(pooled).toHaveLength(1);
     expect(pooled[0]?.habits).toBe(1);
   });
