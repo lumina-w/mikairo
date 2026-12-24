@@ -50,7 +50,11 @@ const meta = {
     weekStartDay: 0,
     days: october(28),
     dayLabel,
-    labels: { date: 'Date', completion: 'Completion', unscheduled: 'Nothing scheduled' },
+    labels: {
+      date: 'Date',
+      completion: 'Completion',
+      unscheduled: 'Nothing scheduled',
+    },
     legendAction: (
       <Button variant="ghost" size="sm" onClick={fn()}>
         View as list
@@ -89,7 +93,10 @@ export const List: Story = {
   tags: ['!dev'],
   args: {
     view: 'list',
-    days: october(7),
+    // The product passes the count of each day, met over due, after its share.
+    days: october(7).map((day) =>
+      day.pct === null ? day : { ...day, detail: `${Math.round((day.pct / 100) * 7)}/7` },
+    ),
     legendAction: (
       <Button variant="ghost" size="sm" onClick={fn()}>
         View as grid

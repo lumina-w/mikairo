@@ -11,7 +11,11 @@ import {
 import { contrastRatio } from '@/foundations/contrast';
 import tokens from '@/tokens/tokens.json';
 
-const labels = { date: 'Date', completion: 'Completion', unscheduled: 'Nothing scheduled' };
+const labels = {
+  date: 'Date',
+  completion: 'Completion',
+  unscheduled: 'Nothing scheduled',
+};
 
 const days: CalendarGridDay[] = [
   { date: '2026-10-01', pct: 100, level: 4 },
@@ -77,7 +81,9 @@ describe('CalendarGrid', () => {
     renderGrid({ selectedDate: '2026-10-02' });
     const today = screen.getByRole('button', { name: '2026-10-05 0% today' });
     expect(today).toHaveAttribute('aria-current', 'date');
-    const selected = screen.getByRole('button', { name: '2026-10-02 71% selected' });
+    const selected = screen.getByRole('button', {
+      name: '2026-10-02 71% selected',
+    });
     expect(selected.closest('td')).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('button', { name: '2026-10-09 no data' })).toBeInTheDocument();
   });
@@ -243,6 +249,21 @@ describe('CalendarGrid', () => {
     expect(rows[3]).toHaveTextContent('Nothing scheduled');
     await userEvent.click(within(rows[1]!).getByRole('button'));
     expect(onSelectDay).toHaveBeenCalledWith('2026-10-02');
+  });
+
+  it('shows the count of a day after its share in the list view, never on a day with nothing scheduled', () => {
+    renderGrid({
+      view: 'list',
+      days: [
+        { date: '2026-10-01', pct: 75, level: 3, detail: '3/4' },
+        { date: '2026-10-02', pct: null, level: 0, detail: '0/0' },
+      ],
+    });
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows[0]).toHaveTextContent(/75%\s3\/4$/);
+    expect(within(rows[0]!).getByText('3/4')).toHaveClass('text-fg-muted');
+    expect(rows[1]).toHaveTextContent(/Nothing scheduled$/);
+    expect(within(rows[1]!).queryByText('0/0')).toBeNull();
   });
 
   it('formats dates and shares in the locale', () => {

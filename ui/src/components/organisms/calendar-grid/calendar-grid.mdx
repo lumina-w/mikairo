@@ -66,13 +66,17 @@ Every day has its summary, and the day whose detail is open is ringed.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Selected ring', token: '--mk-color-fg', utility: 'ring-2 ring-fg ring-offset-2' },
+    {
+      part: 'Selected ring',
+      token: '--mk-color-fg',
+      utility: 'ring-2 ring-fg ring-offset-2',
+    },
   ]}
 />
 
 ### List
 
-`view="list"` shows the days with a summary as a table in the same Card: the full date, a button that opens the day, and its share, or `labels.unscheduled`. `legendAction`, such as View as grid, sits below the table.
+`view="list"` shows the days with a summary as a table in the same Card: the full date, a button that opens the day, and its share, followed by the day's `detail` in `fg-muted` when the product passes one, such as "3/4" for 3 habits met of 4 due, or `labels.unscheduled`. `legendAction`, such as View as grid, sits below the table.
 
 **When to use:** when the person asks for the list, through the button the page passes in `legendAction`.
 
@@ -83,8 +87,21 @@ Every day has its summary, and the day whose detail is open is ringed.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Row line', token: '--mk-color-border', utility: 'border-b border-border' },
-    { part: 'Headers', token: '--mk-color-fg-muted', utility: 'text-xs font-semibold' },
+    {
+      part: 'Row line',
+      token: '--mk-color-border',
+      utility: 'border-b border-border',
+    },
+    {
+      part: 'Headers',
+      token: '--mk-color-fg-muted',
+      utility: 'text-xs font-semibold',
+    },
+    {
+      part: 'Detail',
+      token: '--mk-color-fg-muted',
+      utility: 'ms-2 font-normal text-fg-muted',
+    },
   ]}
 />
 
@@ -116,7 +133,12 @@ Square days of at least 44 px with the number and the share centred; from a 768 
       token: '--mk-space-1',
       utility: '@compact:border-spacing-1 @tablet:border-spacing-2',
     },
-    { part: 'Card padding', token: '--mk-space-3', utility: '@regular:px-3', value: 'from 480 px' },
+    {
+      part: 'Card padding',
+      token: '--mk-space-3',
+      utility: '@regular:px-3',
+      value: 'from 480 px',
+    },
   ]}
 />
 
@@ -134,8 +156,17 @@ At 320 px the days touch, 4 px inside the card, so each keeps `size-tap` (44 px)
   componentColumn
   rows={[
     { part: 'Day width', token: '--mk-size-tap', utility: 'min-w-tap' },
-    { part: 'Gap between days', utility: 'border-spacing-x-0', value: 'none below 360 px' },
-    { part: 'Card', token: '--mk-space-1', utility: 'px-1', value: '4 px on the sides' },
+    {
+      part: 'Gap between days',
+      utility: 'border-spacing-x-0',
+      value: 'none below 360 px',
+    },
+    {
+      part: 'Card',
+      token: '--mk-space-1',
+      utility: 'px-1',
+      value: '4 px on the sides',
+    },
   ]}
 />
 
@@ -155,7 +186,13 @@ The CalendarGrid has no loading or disabled state of its own: the page shows a s
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Level 0, no log', token: '--mk-color-heatmap-0', utility: 'bg-heatmap-0' }]}
+  rows={[
+    {
+      part: 'Level 0, no log',
+      token: '--mk-color-heatmap-0',
+      utility: 'bg-heatmap-0',
+    },
+  ]}
 />
 
 ### Selected and nothing scheduled
@@ -191,7 +228,13 @@ A pointer is over a day with no summary: it fills with `action-subtle`. A painte
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Hover', token: '--mk-color-action-subtle', utility: 'hover:bg-action-subtle' }]}
+  rows={[
+    {
+      part: 'Hover',
+      token: '--mk-color-action-subtle',
+      utility: 'hover:bg-action-subtle',
+    },
+  ]}
 />
 
 ### Focus
@@ -207,7 +250,11 @@ A day has keyboard focus: the shared `action` outline.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Focus outline', token: '--mk-color-action', utility: 'focus-visible:outline-action' },
+    {
+      part: 'Focus outline',
+      token: '--mk-color-action',
+      utility: 'focus-visible:outline-action',
+    },
     { part: 'Outline width', token: '--mk-border-width-focus' },
   ]}
 />
@@ -250,8 +297,15 @@ From a 768 px column each day is 96 px high, its number and share at the top sta
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Layout switch', utility: '@tablet:aspect-auto @tablet:min-h-24 @tablet:items-start' },
-    { part: 'Day number', token: '--mk-font-size-md', utility: '@tablet:text-md' },
+    {
+      part: 'Layout switch',
+      utility: '@tablet:aspect-auto @tablet:min-h-24 @tablet:items-start',
+    },
+    {
+      part: 'Day number',
+      token: '--mk-font-size-md',
+      utility: '@tablet:text-md',
+    },
   ]}
 />
 
@@ -279,10 +333,23 @@ From 1024 px the grid keeps the tablet layout and fills the width beside the day
     { part: 'Level 2, 40 to 69 %', token: '--mk-color-heatmap-2' },
     { part: 'Level 3, 70 to 99 %', token: '--mk-color-heatmap-3' },
     { part: 'Level 4, 100 %', token: '--mk-color-heatmap-4' },
-    { part: 'Text on each level', token: '--mk-color-on-heatmap-0', value: 'on-heatmap-0 to 4' },
+    {
+      part: 'Text on each level',
+      token: '--mk-color-on-heatmap-0',
+      value: 'on-heatmap-0 to 4',
+    },
     { part: 'Weekday names', token: '--mk-color-fg-muted' },
-    { part: 'Card', component: 'Atoms/Card', token: '--mk-color-surface', value: 'padding sm' },
-    { part: 'Day corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    {
+      part: 'Card',
+      component: 'Atoms/Card',
+      token: '--mk-color-surface',
+      value: 'padding sm',
+    },
+    {
+      part: 'Day corner',
+      token: '--mk-radius-control',
+      utility: 'rounded-control',
+    },
   ]}
 />
 

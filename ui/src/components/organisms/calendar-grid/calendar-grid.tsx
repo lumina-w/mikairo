@@ -17,6 +17,12 @@ export interface CalendarGridDay {
   date: string;
   /** The heat level that paints the day. */
   level: CalendarGridLevel;
+  /**
+   * A short count shown after the share in the list view, formatted by the product, such as "3/4"
+   * for 3 habits met of 4 due; left out, the share shows alone. Not shown on a day with nothing
+   * scheduled.
+   */
+  detail?: string;
   /** The share of the scheduled habits met, from 0 to 100; `null` when nothing was scheduled. */
   pct: number | null;
 }
@@ -186,7 +192,10 @@ export function CalendarGrid({
   const summaries = new Map(days.map((day) => [day.date, day]));
   const format = (options: Intl.DateTimeFormatOptions, time: number) =>
     new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(time));
-  const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
+  const percent = new Intl.NumberFormat(locale, {
+    style: 'percent',
+    maximumFractionDigits: 0,
+  });
 
   const lead = (weekday(first) - weekStartDay + 7) % 7;
   const gridStart = first - lead * DAY_MS;
@@ -263,6 +272,14 @@ export function CalendarGrid({
                     )}
                   >
                     {day.pct === null ? labels.unscheduled : percent.format(day.pct / 100)}
+                    {day.pct !== null && day.detail && (
+                      <>
+                        {' '}
+                        <span data-part="detail" className="ms-2 font-normal text-fg-muted">
+                          {day.detail}
+                        </span>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -363,7 +380,12 @@ export function CalendarGrid({
                         )}
                         {/* Named by content, not aria-label, so the visible day number stays part of the name. */}
                         <VisuallyHidden>
-                          {dayLabel({ date, selected: isSelected, summary, today: isToday })}
+                          {dayLabel({
+                            date,
+                            selected: isSelected,
+                            summary,
+                            today: isToday,
+                          })}
                         </VisuallyHidden>
                       </button>
                     </td>
