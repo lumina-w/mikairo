@@ -14,6 +14,7 @@ against the React Design System Standard, is in `api/docs/roadmap.md`.
 - [Logo clear space and minimum size](#logo-clear-space-and-minimum-size)
 - [Size tokens without a component](#size-tokens-without-a-component)
 - [Atom verification](#atom-verification)
+- [Open-room previews and adapted layouts](#open-room-previews-and-adapted-layouts)
 - [Progress fill contrast](#progress-fill-contrast)
 - [Atom rule fixes after the fix batch](#atom-rule-fixes-after-the-fix-batch)
 
@@ -111,3 +112,32 @@ them.
   Popover and Segment docs pages. `atoms/button/button.mdx` has backticks in
   its cells too, but it is the frozen reference and waits for the owner.
 - Depends on: the UI session's commits of those atoms.
+
+## Open-room previews and adapted layouts
+
+The UI session stopped on 23-12-2026 (owner order) after the owner-approved
+atom fix batch and the docs previews in two columns (`cards`) for every
+narrow component.
+
+- Done: the atom fix batch except the items below (Tab and the Tabs
+  molecule with `disabledReason`, Popover focus outline and anchor width,
+  CalendarCell, Skeleton, Stack, Tooltip, ProgressBar, the Icon `strong`
+  weight used by Checkbox, ColorSwatch and the `milestone-consolidated`
+  illustration deleted, stale and unbacked docs claims corrected); the
+  CalendarGrid square days on container queries and the SideNav rows.
+- Missing: StatusControl drawing its glyph through Icon `lg` (24 px, from
+  22 px) and StreakFlame through Icon at the nearest size of each tier
+  (from 14 and 26 px), each with screenshots before and after; the Button
+  1.4.13 claim ("stays open while the pointer is over it", only Escape is
+  tested), on a page the owner froze.
+- Missing: the open-room audit. The stories of NumberWithUnit,
+  VolumeField, ServingField and the sheets that hold them (LogSheet,
+  ReadingSheet, StopwatchStopSheet), SyncIndicator and the menus of LogRow
+  and StageHeading reserve the room of what they open.
+- Missing: real tablet and desktop layouts, on container queries
+  (`@tablet:`, `@desktop:`), for about 20 organisms and the templates;
+  window breakpoints stay only for frame-level switches (AppShell, SideNav,
+  BottomSheet to modal). The orchestrator session took this over on
+  23-12-2026, flow by flow from flow 01.
+- Depends on: nothing; it is library work. The owner still has to say where
+  FilterSheet scrolls and which organisms looked not mobile first.
