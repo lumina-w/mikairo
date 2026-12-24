@@ -288,7 +288,7 @@ export function CalendarGrid({
           // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
           role="grid"
           aria-label={ariaLabel}
-          className="w-full min-w-77 table-fixed border-separate border-spacing-x-0 border-spacing-y-1 @compact:border-spacing-1 md:border-spacing-2"
+          className="w-full min-w-77 table-fixed border-separate border-spacing-x-0 border-spacing-y-1 @compact:border-spacing-1 @tablet:border-spacing-2"
         >
           <thead>
             <tr>
@@ -332,7 +332,9 @@ export function CalendarGrid({
                           onSelectDay(date);
                         }}
                         className={cn(
-                          'flex min-h-control-lg w-full min-w-tap cursor-pointer flex-col items-center justify-between rounded-control py-1.5 transition-control md:min-h-24 md:items-start md:px-3 md:py-2.5',
+                          // Square below 768 px of the grid's own width, the number over the share in the middle;
+                          // from 768 px a taller day with both at the top start corner.
+                          'flex aspect-square w-full min-w-tap cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control py-1 transition-control @tablet:aspect-auto @tablet:min-h-24 @tablet:items-start @tablet:justify-between @tablet:px-3 @tablet:py-2.5',
                           'focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-offset-(--mk-offset-focus) focus-visible:outline-action focus-visible:outline-solid',
                           summary
                             ? summary.pct === null
@@ -345,7 +347,7 @@ export function CalendarGrid({
                         <span
                           aria-hidden="true"
                           className={cn(
-                            'text-caption font-semibold tabular-nums md:text-md',
+                            'text-caption font-semibold tabular-nums @tablet:text-md',
                             isToday && 'underline decoration-2 underline-offset-2',
                           )}
                         >
@@ -354,7 +356,7 @@ export function CalendarGrid({
                         {summary && summary.pct !== null && (
                           <span
                             aria-hidden="true"
-                            className="text-2xs font-medium whitespace-nowrap tabular-nums md:text-xs"
+                            className="text-2xs leading-none font-medium whitespace-nowrap tabular-nums @tablet:text-xs @tablet:leading-normal"
                           >
                             {percent.format(summary.pct / 100)}
                           </span>

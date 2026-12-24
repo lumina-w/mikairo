@@ -94,7 +94,7 @@ The grid takes the width it is given; its days keep a minimum size.
 
 ### Default
 
-Days at least `control-lg` (48 px) high with the number and the share centred; from the `md` breakpoint 96 px high, at the top left. 4 px between days, 8 px from `md`.
+Square days of at least 44 px with the number and the share centred; from a 768 px column 96 px high, at the top start corner. 4 px between days, 8 px from a 768 px column.
 
 **When to use:** phones, tablets and desktops.
 
@@ -105,11 +105,16 @@ Days at least `control-lg` (48 px) high with the number and the share centred; f
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Day height', token: '--mk-size-control-lg', utility: 'min-h-control-lg md:min-h-24' },
+    {
+      part: 'Day shape',
+      token: '--mk-size-tap',
+      utility: 'min-w-tap aspect-square',
+      value: 'square, 44 px at least',
+    },
     {
       part: 'Gap between days',
       token: '--mk-space-1',
-      utility: '@compact:border-spacing-1 md:border-spacing-2',
+      utility: '@compact:border-spacing-1 @tablet:border-spacing-2',
     },
     { part: 'Card padding', token: '--mk-space-3', utility: '@regular:px-3', value: 'from 480 px' },
   ]}
@@ -123,7 +128,7 @@ At 320 px the days touch, 4 px inside the card, so each keeps `size-tap` (44 px)
 
 **When not to use:** to shrink the days below 44 px; they stay a target.
 
-<ThemePreview of={CalendarGridStories.Narrow} layout="rows" />
+<ThemePreview of={CalendarGridStories.Narrow} />
 
 <ComponentTokens
   componentColumn
@@ -213,13 +218,13 @@ The days grow and their content moves to the top start corner from 768 px.
 
 ### Phone
 
-Below 768 px the days are 48 px high with the number over the share, centred, 4 px apart, touching in a column under 360 px; the grid fits a 320 px column.
+Below 768 px of its column each day is a square of at least 44 px, the number over the share in its middle, 4 px apart, touching in a column under 360 px; the grid fits a 320 px column and every share fits its day.
 
 **Applies:** container below 768 px.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={CalendarGridStories.Narrow} layout="rows" />
+<ThemePreview of={CalendarGridStories.Narrow} />
 
 <ComponentTokens
   componentColumn
@@ -234,7 +239,7 @@ Below 768 px the days are 48 px high with the number over the share, centred, 4 
 
 ### Tablet
 
-From 768 px each day is 96 px high, its number and share at the top start corner, 8 px apart.
+From a 768 px column each day is 96 px high, its number and share at the top start corner, 8 px apart. The switch follows the grid's own column, not the window, so a narrow grid on a wide screen keeps its squares.
 
 **Applies:** container from 768 to 1023 px.
 
@@ -245,8 +250,8 @@ From 768 px each day is 96 px high, its number and share at the top start corner
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Layout switch', token: '--mk-breakpoint-md', utility: 'md:min-h-24 md:items-start' },
-    { part: 'Day number', token: '--mk-font-size-md', utility: 'md:text-md' },
+    { part: 'Layout switch', utility: '@tablet:aspect-auto @tablet:min-h-24 @tablet:items-start' },
+    { part: 'Day number', token: '--mk-font-size-md', utility: '@tablet:text-md' },
   ]}
 />
 
@@ -262,7 +267,7 @@ From 1024 px the grid keeps the tablet layout and fills the width beside the day
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Share', token: '--mk-font-size-xs', utility: 'md:text-xs' }]}
+  rows={[{ part: 'Share', token: '--mk-font-size-xs', utility: '@tablet:text-xs' }]}
 />
 
 ## Shared tokens
@@ -297,7 +302,7 @@ Each level has its own text color, `on-heatmap-0` to `on-heatmap-4`, which keeps
 - [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two dimensions. Seven 44 px days fit a 320 px column, so the grid never scrolls sideways.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrows, Home, End, Page Up and Page Down move between days and months, and Enter or Space open a day.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focusable components receive focus in an order that preserves meaning. The grid is one tab stop, on the selected day, else today, else the first day, and after a month change the focus lands on the same day.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Each day is at least 44 px wide and 48 px high.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Each day is a square of at least 44 by 44 px, and 96 px high from a 768 px column.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each day is named by `dayLabel` through visually hidden text, which keeps the visible day number inside the name, today has `aria-current="date"` and the open day's cell `aria-selected="true"`.
 
 <table>

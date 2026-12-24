@@ -155,10 +155,23 @@ describe('CalendarGrid', () => {
     expect(onMonthChange).toHaveBeenCalledTimes(4);
   });
 
-  it('keeps each day at least 44 px wide and 48 px high (WCAG 2.5.8)', () => {
+  it('keeps each day a square of at least 44 px below 768 px, and 96 px high from there (WCAG 2.5.8)', () => {
     renderGrid();
     const day = screen.getByRole('button', { name: '2026-10-01 100%' });
-    expect(day).toHaveClass('min-w-tap', 'min-h-control-lg');
+    expect(day).toHaveClass(
+      'min-w-tap',
+      'aspect-square',
+      '@tablet:aspect-auto',
+      '@tablet:min-h-24',
+    );
+  });
+
+  it('switches its layout on the width of its own column, never on the window', () => {
+    renderGrid();
+    const classes = [...document.body.querySelectorAll('[class]')].flatMap((node) =>
+      node.getAttribute('class')!.split(' '),
+    );
+    expect(classes.filter((name) => /^(sm|md|lg|xl):/.test(name))).toEqual([]);
   });
 
   it('stops at the edges of the month without onMonthChange', async () => {
