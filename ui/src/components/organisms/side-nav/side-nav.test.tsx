@@ -59,6 +59,29 @@ describe('SideNav', () => {
     expect(screen.getAllByRole('img', { name: 'Mi Kairo' })).toHaveLength(2);
   });
 
+  it('puts every item on its own row, also items passed inside a fragment', () => {
+    render(
+      <SideNav
+        label="Main"
+        productName="Mi Kairo"
+        layout="rail"
+        secondary={
+          <>
+            <NavItem href="#shop" icon={Target} label="Shop" />
+            <NavItem href="#settings" icon={Settings} label="Settings" />
+          </>
+        }
+      >
+        <NavItem href="#today" icon={CalendarCheck} label="Today" />
+      </SideNav>,
+    );
+    const [, secondary] = screen.getAllByRole('list');
+    const rows = within(secondary!).getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]!).getByRole('link', { name: 'Shop' })).toBeInTheDocument();
+    expect(within(rows[1]!).getByRole('link', { name: 'Settings' })).toBeInTheDocument();
+  });
+
   it('leaves the divider out without secondary items', () => {
     renderNav('sidebar', false);
     const nav = screen.getByRole('navigation');

@@ -1,4 +1,4 @@
-import { Children, type ReactNode } from 'react';
+import { Children, Fragment, isValidElement, type ReactNode } from 'react';
 import { Divider } from '@/components/atoms/divider/divider';
 import { Logo } from '@/components/atoms/logo/logo';
 import {
@@ -46,10 +46,19 @@ const logoPadding: Record<SideNavLayout, string> = {
   sidebar: 'px-3',
 };
 
+/** Every item on its own row, also the items the product passes inside a fragment. */
+function flatItems(children: ReactNode): ReactNode[] {
+  return Children.toArray(children).flatMap((child) =>
+    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
+      ? flatItems(child.props.children)
+      : [child],
+  );
+}
+
 function ItemList({ children }: { children: ReactNode }) {
   return (
     <ul className="m-0 flex w-full list-none flex-col gap-1 p-0">
-      {Children.toArray(children).map((child, index) => (
+      {flatItems(children).map((child, index) => (
         <li key={index} className="flex justify-center">
           {child}
         </li>
