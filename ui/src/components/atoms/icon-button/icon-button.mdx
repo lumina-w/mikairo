@@ -512,7 +512,9 @@ It follows the WAI-ARIA Authoring Practices [button pattern](https://www.w3.org/
         </PracticeExample>
       </td>
       <td>
-        Use an icon alone for a destructive action.
+        Use an icon alone for a destructive action that cannot be undone, such as deleting the
+        account; that takes a danger Button with its label. The danger IconButton is for removing
+        one item of a row.
         <PracticeExample>
           <IconButton icon={Trash2} aria-label="Delete account" />
         </PracticeExample>
