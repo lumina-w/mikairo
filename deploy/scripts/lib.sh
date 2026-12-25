@@ -114,6 +114,35 @@ ensure_internal_network() {
         || die "network $INTERNAL_NETWORK has gateway(s) '${gateways% }', expected INTERNAL_GATEWAY=$INTERNAL_GATEWAY"
 }
 
+# ensure_postgres_major: refuse a deploy that would leave the database behind.
+# The db image keeps each major in its own folder of the volume, so a new major
+# next to the data of another one starts an empty cluster (or, over data from
+# before 18, does not start at all). Runs in a throwaway container of the new
+# image, before the running db is touched. KAIRO_NEW_PG_CLUSTER=1 accepts the
+# empty cluster, to restore a backup into it (DEPLOYMENT.md, PostgreSQL major
+# upgrades).
+ensure_postgres_major() {
+    local found status=0
+    # shellcheck disable=SC2016  # expanded by the shell of the db image
+    found="$(compose run --rm --no-deps -T --entrypoint sh db -c '
+        [ -s "$PGDATA/PG_VERSION" ] && exit 0
+        root="${PGDATA%/*/*}"
+        for file in "$root/PG_VERSION" "$root/data/PG_VERSION" "$root"/*/docker/PG_VERSION; do
+            if [ -s "$file" ]; then cat "$file"; exit 3; fi
+        done
+        exit 0')" || status=$?
+    case "$status" in
+        0) return 0 ;;
+        3) ;;
+        *) die "could not read the PostgreSQL version of the db volume" ;;
+    esac
+    if [[ "${KAIRO_NEW_PG_CLUSTER:-0}" == "1" ]]; then
+        log "the db volume holds PostgreSQL $found data; starting an empty cluster (KAIRO_NEW_PG_CLUSTER=1)"
+        return 0
+    fi
+    die "the db volume holds PostgreSQL $found data and the new image is another major: nothing was changed. See PostgreSQL major upgrades in deploy/DEPLOYMENT.md"
+}
+
 # valid_ipv4 <value>: a.b.c.d with octets 0-255.
 valid_ipv4() {
     local IFS=. octet

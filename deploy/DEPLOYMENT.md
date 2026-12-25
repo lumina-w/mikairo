@@ -84,11 +84,14 @@ deploy/scripts/deploy.sh prod sha256:<digest>
 
 1. Validates the environment, the env file permissions and the digest; takes
    a lock so two deploys of one environment never overlap.
-2. Pulls the image by digest; starts `db` and `redis`.
+2. Pulls the image by digest; stops if the `db` volume holds another
+   PostgreSQL major (see "PostgreSQL major upgrades"); starts `db` and `redis`.
 3. Takes an encrypted `pre-deploy` backup.
 4. Runs `manage.py migrate` in a one-off container.
 5. Starts `api`, `worker` and `beat` on the new image (waits for their
-   health checks), starts the proxy, `nginx -t`, reload.
+   health checks), starts the proxy, `nginx -t`, reload. On the first deploy
+   it also starts `front` on a placeholder image, since Nginx needs its
+   address; `deploy-front.sh` then puts the real one.
 6. Health check: `GET /api/v1/health` from the proxy container with the
    public `Host` header.
 7. Records the digest in `deploy/state/<env>.digest` and the one before in
@@ -122,14 +125,30 @@ digest in `<env>.previous`.
 ### PostgreSQL major upgrades
 
 The `db` volume is mounted at `/var/lib/postgresql`, where PostgreSQL 18 and
-later images keep each major in its own folder (`<major>/docker`). A new
-major therefore starts an empty cluster next to the old one instead of
-reading it. The move from 16 to 19 (14-12-2026) started empty on purpose:
-the environments held test data only. Once an environment holds real data,
-follow the major upgrade procedure of the container dependencies standard
-(section 8 in `lumina-w/engineering-standards`): back up with
-`backup-db.sh`, deploy the new major, restore with `restore-db.sh`, and
-rehearse it in staging first.
+later images keep each major in its own folder (`<major>/docker`). A new major
+does not read the data of the old one: it starts an empty cluster next to it,
+and over a volume from before 18 (data at the root of the volume) it refuses
+to start. `deploy.sh` checks this before it touches the running `db` and stops
+when the volume holds another major only.
+
+With data to keep, follow the major upgrade procedure of the container
+dependencies standard (section 8 in `lumina-w/engineering-standards`), and
+rehearse it in staging first:
+
+1. `deploy/scripts/backup-db.sh <env> --label major` with the old major still
+   running, and stop `api`, `worker` and `beat`.
+2. `KAIRO_NEW_PG_CLUSTER=1 deploy/scripts/deploy.sh <env> sha256:<digest>`,
+   run by hand: the CD never sets that variable.
+3. `deploy/scripts/restore-db.sh <env> <backup> --identity <key> --replace`.
+
+Without data to keep (the move from 16 to 19: production had no users on
+25-12-2026), remove the stack and its volume, then deploy as usual:
+
+```bash
+docker compose -p <project> down
+docker volume rm <project>_pgdata <project>_redisdata
+rm -f deploy/state/<env>.*   # their digests belong to the removed stack
+```
 
 ## Restore
 

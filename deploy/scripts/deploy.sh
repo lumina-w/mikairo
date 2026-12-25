@@ -4,7 +4,8 @@
 #   deploy/scripts/deploy.sh <stg|prod> sha256:<64 hex>
 #   deploy/scripts/deploy.sh <stg|prod> --rollback
 #
-# Steps: pull the image by digest, start db and redis, back up the database,
+# Steps: pull the image by digest, check that the db volume is of the PostgreSQL
+# major of the stack, start db and redis, back up the database,
 # run the migrations, start api, worker and beat on the new image, reload the
 # proxy, check health. When anything after the migrations fails, the previous
 # digest is started again (migrations are backward compatible for one release).
@@ -44,6 +45,12 @@ flock -n 9 || die "another deploy of $KAIRO_ENV is running"
 
 start_app() {
     API_IMAGE="$API_IMAGE_REPOSITORY@$1" compose up -d --wait --no-deps api worker beat
+    # Nginx exits while the name `front` does not resolve, so the first deploy
+    # starts it (on the placeholder of compose.yml) until deploy-front.sh runs.
+    if [[ -z "$(compose ps --all --quiet front)" ]]; then
+        log "no front container yet: starting it before the proxy"
+        compose up -d --no-deps front
+    fi
     API_IMAGE="$API_IMAGE_REPOSITORY@$1" compose up -d --no-deps proxy
     compose exec -T proxy nginx -t
     compose exec -T proxy nginx -s reload
@@ -73,6 +80,7 @@ log "deploying $digest$($rollback && echo ' (rollback)')"
 compose pull api
 ensure_edge_network
 ensure_internal_network
+ensure_postgres_major
 compose up -d --wait db redis
 
 if [[ "${KAIRO_SKIP_BACKUP:-0}" != "1" ]]; then

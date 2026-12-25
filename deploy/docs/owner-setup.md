@@ -84,9 +84,9 @@ Zone of `PRODUCT_DOMAIN`, with the subdomains of `/docs/VARIABLES.md`:
 - `PRODUCT_DOMAIN` and `STAGING_SITE_DOMAIN`: the records Vercel asks for
   when the landing project exists (`page/`).
 - `DOCS_DOMAIN`: the record Vercel asks for when the guide site project
-  exists (`docs/`, ADR 0014). The Vercel project builds with
-  the Astro preset (`pnpm run build`, output `dist`) from `main`, with
-  `PUBLIC_*` values only where they differ from the defaults of `.env.example`.
+  exists (`docs/`, ADR 0014). Vercel builds neither
+  site: `sites.yml` builds them from `main` and uploads them prebuilt, with the
+  `PUBLIC_*` values of the GitHub Environment `production`.
 - Email records of `PRODUCT_DOMAIN` (SPF, DKIM, DMARC) from Brevo.
 
 ## 5. VPS (Hostinger)
