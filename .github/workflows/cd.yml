@@ -38,12 +38,15 @@ jobs:
       - uses: actions/checkout@v7
       # On push the filter compares with the previous tip of the branch
       # (github.event.before), so a promotion covers every merged change.
+      # That needs `base` to name the pushed branch: by default the filter
+      # compares with dev, which a promotion never differs from.
       # deploy/ is in the list because the VPS entry point takes the image
       # digests: a change there redeploys through a (cached) build.
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         if: github.event_name == 'push'
         with:
+          base: ${{ github.ref }}
           filters: |
             build:
               - 'api/**'
