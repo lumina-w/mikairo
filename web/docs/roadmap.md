@@ -10,6 +10,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 
 <!-- toc -->
 - [MVP (frontend deliverables)](#mvp-frontend-deliverables)
+- [Staging feedback (25-12-2026)](#staging-feedback-25-12-2026)
 - [Phase 2 and later](#phase-2-and-later)
 - [Future proposal: shared product catalog](#future-proposal-shared-product-catalog)
 - [Engineering standards adoption (audit 2026-12-07)](#engineering-standards-adoption-audit-2026-12-07)
@@ -52,6 +53,22 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 - [x] Onboarding (flow 03 in `api/docs/flows/`): done on 22-12-2026 with `@mikairo/ui` (`src/features/onboarding/`); step 11 runs the flow 06 form (`HabitForm`) inside the onboarding frame, with the areas and the polarity of steps 4 and 5 and no free or calendar part (the first habit is free; the calendar is step 12), and keeps its own draft
 - [ ] Create a habit (flow 06, revision approved on 20-12-2026): `/habits/new` built on 22-12-2026 with `@mikairo/ui` (`src/features/habits/habit-form/`, `HabitForm` with a frame per screen): a SteppedFormTemplate of seven steps in the order of the journey (place with search, "Otro" subcategory and label; name and description; free or calendar with the series and an open goal of the area; frequency in its five forms with the end and the month day confirmation; the measure per due day with currency, ml or L, glasses, repeatable logs, moments and an extra unit; the horizon or the goal's period; reminders and a review). The draft stays in IndexedDB and is offered on the next visit; creating sends an `Idempotency-Key`, is blocked offline and while the sensitive data consent is withdrawn, and sends each error back to its step. Open: a calendar habit without a fitting goal cannot create it inside the form until flow 13 (the calendar card says why); money prefills COP, the API's default while the account has no currency; after saving it opens `/today?habit=<id>` or the habit detail, both still the redesign notice
 - [x] Manage habits (flow 07, approved on 18-12-2026), built on 22-12-2026 with `@mikairo/ui`: `/habits` (`src/features/habits/habit-list/`: tabs Active and Archived, views list, by area and by label, title search, FilterSheet by kind, link type, area and label, pages of 50 with LoadMore; the Habits item replaces Categories and Archive), `/habits/:id` (`habit-detail/`: breadcrumb, Summary and History tabs, menu with confirmed archive, unarchive and delete) and `/habits/:id/edit` (`habit-edit/`: changed fields only, `stale_update` keeps the changes, `limit_cannot_increase` on its field). Open: changing the calendar series or the goal of a habit (flow 13)
+
+## Staging feedback (25-12-2026)
+
+Reported by the owner while testing `stg`. All of it is fixed on one branch and merged into `dev` only. Causes marked "to confirm" come from reading the code, not from a reproduction.
+
+- [ ] **1. Onboarding language.** Step 3 has Spanish selected while the screen shows in English. The selected language and the language of the interface match from the first screen. Cause, to confirm: the interface follows the browser and the selection follows `User.locale`, which defaults to `es`.
+- [ ] **2. Onboarding step 5 shows only three areas.** The eight areas come in parts of three with nothing that says so. Add tabs for the parts, the total and the number chosen ("8 areas, 1 of 3 chosen"), and a mark on each tab with a choice; choices stay when the tab changes. The limit of one to three areas stays. Step 11 offers only the chosen areas, or all of them when none is chosen.
+- [ ] **3. No scroll in onboarding, sign in, sign up and similar screens** (password reset, email verification, account restore). Content that does not fit goes in tabs, starting with step 11. Check at 360x640 and on desktop, in both languages. Exceptions: the on-screen keyboard and enlarged text.
+- [ ] **4. Habit form: "Ubicación" reads "Categoría"** wherever it names the place of the habit in the life-area tree.
+- [ ] **5. Habit form: minimum and target of a weekly habit are not understood.** The rule stays (R3: times per week, and a minimum and target for each due day). The form asks the times per week first, labels the fields "Mínimo cada vez" and "Objetivo cada vez", explains the rule in a sentence with the person's own numbers, and asks no minimum or target for a yes or no habit.
+- [ ] **6. Step 11 is a dead end without the sensitive data consent.** The form blocks "Create" and its action opens `/settings/privacy`, out of reach until the onboarding ends. Give the consent in place. Sign up always asks for it, so today it takes a withdrawn consent or an account created by hand.
+- [ ] **7. Reminder time shows two icon buttons.** Only the one of the library's time field stays. Check every date and time field, in Firefox too. Cause, to confirm: the browser's own picker icon is not hidden.
+- [ ] **8. A full-width button loses its width when its state changes** (seen in the onboarding). It keeps the same width in every state: idle, loading, disabled or with another label. Fix it in `@mikairo/ui`, with a test.
+- [ ] **9. The stopwatch of free habits does not work.** Cause, to confirm: the web starts a run for a habit whose `start_date` is in the future and the server rejects it. Disable Start with the reason ("starts on 1 January") and tell the person when a change is rejected. Still open: whether a habit that has already started also fails, and whether the form chose that start date by itself.
+
+Related, waiting on the owner: `VITE_PRIVACY_POLICY_URL` (`https://mikairo.co/privacidad`) is not in the web build of `stg` or of production, so the privacy policy shows as plain text without a link.
 
 ## Phase 2 and later
 
