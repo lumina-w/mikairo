@@ -122,6 +122,14 @@ check "failing migration stops the deploy" bash -c "! FAKE_FAIL_MIGRATE=1 KAIRO_
 check "explicit rollback goes to the previous digest" env KAIRO_SKIP_BACKUP=1 "$scripts/deploy.sh" stg --rollback
 check "rollback recorded" grep -qx "$d1" "$work/state/stg.digest"
 
+# --- first deploy, before the front container exists
+: >"$FAKE_DOCKER_LOG"
+check "a deploy without front succeeds" env FAKE_NO_FRONT=1 KAIRO_SKIP_BACKUP=1 "$scripts/deploy.sh" stg "$d1"
+check "front starts before the proxy" bash -c "[[ \$(grep -nE '^up-front placeholder$' '$FAKE_DOCKER_LOG' | head -1 | cut -d: -f1) -lt \$(grep -nE ' up -d --no-deps proxy$' '$FAKE_DOCKER_LOG' | head -1 | cut -d: -f1) ]] && grep -q '^up-front placeholder$' '$FAKE_DOCKER_LOG'"
+: >"$FAKE_DOCKER_LOG"
+check "a deploy with front succeeds" env KAIRO_SKIP_BACKUP=1 "$scripts/deploy.sh" stg "$d1"
+check "an existing front is left alone" bash -c "! grep -q '^up-front' '$FAKE_DOCKER_LOG'"
+
 # --- PostgreSQL major of the db volume
 pg_root="$work/pg"
 pg_volume() { rm -rf "$pg_root" && mkdir -p "$pg_root/$2" && echo "$1" >"$pg_root/$2/PG_VERSION"; }

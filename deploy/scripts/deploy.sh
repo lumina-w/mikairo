@@ -45,6 +45,12 @@ flock -n 9 || die "another deploy of $KAIRO_ENV is running"
 
 start_app() {
     API_IMAGE="$API_IMAGE_REPOSITORY@$1" compose up -d --wait --no-deps api worker beat
+    # Nginx exits while the name `front` does not resolve, so the first deploy
+    # starts it (on the placeholder of compose.yml) until deploy-front.sh runs.
+    if [[ -z "$(compose ps --all --quiet front)" ]]; then
+        log "no front container yet: starting it before the proxy"
+        compose up -d --no-deps front
+    fi
     API_IMAGE="$API_IMAGE_REPOSITORY@$1" compose up -d --no-deps proxy
     compose exec -T proxy nginx -t
     compose exec -T proxy nginx -s reload
