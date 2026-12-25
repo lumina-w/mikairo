@@ -104,6 +104,11 @@ RUN pnpm exec vite build && pnpm run size
 # by root, read-only for that user.
 FROM nginxinc/nginx-unprivileged:1.31-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e AS runtime
 ENV TZ=America/Bogota
+# The published base image lags behind the Alpine security fixes (such as
+# CVE-2026-111497 in brotli), and the CD refuses an image with a fixable one.
+USER root
+RUN apk upgrade --no-cache
+USER 101
 COPY web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/web/dist /usr/share/nginx/html
 EXPOSE 8080
