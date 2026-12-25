@@ -24,6 +24,11 @@ shift || true
 case "$sub" in
     pull | stop | restart) exit 0 ;;
     ps)
+        # `ps --all --quiet front`: empty until the front container exists.
+        if [[ " $* " == *" --quiet front "* ]]; then
+            [[ "${FAKE_NO_FRONT:-0}" == "1" ]] || echo front-container
+            exit 0
+        fi
         # `ps --all --format '{{.Service}} {{.State}} {{.Health}}'`
         printf '%b' "${FAKE_PS:-proxy running\napi running healthy\nworker running healthy\nbeat running healthy\ndb running healthy\nredis running healthy\n}"
         exit 0
@@ -35,7 +40,9 @@ case "$sub" in
             printf 'up-app %s\n' "$API_IMAGE" >>"$FAKE_DOCKER_LOG"
             if [[ "${FAKE_FAIL_UP:-0}" == "1" && "$API_IMAGE" == *"${FAKE_FAIL_DIGEST:-}" ]]; then exit 1; fi
         fi
-        if [[ " $* " =~ " front " ]]; then
+        if [[ " $* " =~ " front " && -z "${FRONT_IMAGE+set}" ]]; then
+            printf 'up-front placeholder\n' >>"$FAKE_DOCKER_LOG"
+        elif [[ " $* " =~ " front " ]]; then
             [[ "${FRONT_IMAGE:-}" =~ @sha256:[0-9a-f]{64}$ ]] || { echo "fake-docker: FRONT_IMAGE not pinned" >&2; exit 1; }
             printf 'up-front %s\n' "$FRONT_IMAGE" >>"$FAKE_DOCKER_LOG"
             if [[ "${FAKE_FAIL_UP:-0}" == "1" && "$FRONT_IMAGE" == *"${FAKE_FAIL_DIGEST:-}" ]]; then exit 1; fi
