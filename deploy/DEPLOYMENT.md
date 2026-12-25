@@ -89,7 +89,9 @@ deploy/scripts/deploy.sh prod sha256:<digest>
 3. Takes an encrypted `pre-deploy` backup.
 4. Runs `manage.py migrate` in a one-off container.
 5. Starts `api`, `worker` and `beat` on the new image (waits for their
-   health checks), starts the proxy, `nginx -t`, reload.
+   health checks), starts the proxy, `nginx -t`, reload. On the first deploy
+   it also starts `front` on a placeholder image, since Nginx needs its
+   address; `deploy-front.sh` then puts the real one.
 6. Health check: `GET /api/v1/health` from the proxy container with the
    public `Host` header.
 7. Records the digest in `deploy/state/<env>.digest` and the one before in
@@ -145,6 +147,7 @@ Without data to keep (the move from 16 to 19: production had no users on
 ```bash
 docker compose -p <project> down
 docker volume rm <project>_pgdata <project>_redisdata
+rm -f deploy/state/<env>.*   # their digests belong to the removed stack
 ```
 
 ## Restore
