@@ -83,8 +83,9 @@ component through Turborepo; the table is this component alone.
 | E2E | `pnpm --filter page run test:e2e` (Playwright, builds with a test GA id so the cookie banner shows) |
 
 CI runs them in the `page / verify` job of `.github/workflows/ci.yml`. The
-landing deploys on Vercel (Root Directory `page`, Ignored Build Step
-`npx turbo-ignore`); releases are tagged `page-vX.Y.Z` with the changelog in
+landing is served by Vercel but never built there: `.github/workflows/sites.yml`
+builds it on push to `main` in the `build` stage of `page/Dockerfile` and uploads
+it with `vercel deploy --prebuilt`; releases are tagged `page-vX.Y.Z` with the changelog in
 `page/CHANGELOG.md`.
 
 ## Working here
