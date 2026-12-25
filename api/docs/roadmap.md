@@ -83,9 +83,13 @@ Waiting on the owner:
 - [ ] GitHub Environments `staging` and `production`: the `VITE_*` variables
   the front repository had (`VITE_APP_NAME`, `VITE_API_BASE_URL`,
   `VITE_DEFAULT_LANGUAGE`, `VITE_SUPPORT_EMAIL`, `VITE_PRIVACY_POLICY_URL`).
-- [ ] Vercel: relink the landing and the guide to this repository with Root
-  Directory `page` and `docs` and `npx turbo-ignore` as the ignored build
-  step.
+- [ ] Vercel: one project per site with Root Directory `page` and `docs`. In
+  the GitHub Environment `production`: secret `VERCEL_TOKEN`, variables
+  `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_PAGE`, `VERCEL_PROJECT_ID_DOCS`, the
+  `PUBLIC_*`, `CONTACT_WHATSAPP` and `CATALOG_API_URL` values of the sites, and
+  last `VERCEL_DEPLOY_ENABLED=true` (`sites.yml` only builds until then).
+- [ ] Rebuild the sites after a catalog write: `sites.yml` runs by hand today,
+  because `CATALOG_REBUILD_WEBHOOK_URLS` sends no GitHub credentials.
 - [ ] Branch protection of `dev`: add `audit / pnpm-audit` to the required
   checks (`rules/flow.json`; `security-node.yml` reports it since pull
   request 146).

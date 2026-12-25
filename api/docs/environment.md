@@ -111,7 +111,7 @@ redirect URI of the OAuth client.
 | `CATALOG_PRODUCT_SLUG` | C, R | Stable snake_case product identifier, used only when the catalog's product record is first created; no default in code |
 | `CATALOG_DOCS_URL` | C, R | Public documentation site URL, used when the catalog's product record is first created (then edited from Lúmina OS) and for the guide `links` of `GET /meta/enums`; no default in code |
 | `CATALOG_PUBLIC_CACHE_CONTROL` | C | `Cache-Control` header on `/api/v1/public/*` responses, default `public, max-age=300, stale-while-revalidate=600` |
-| `CATALOG_REBUILD_WEBHOOK_URLS` | S | Comma-separated HTTPS deploy hook URLs (e.g. Vercel) triggered by Celery after catalog writes |
+| `CATALOG_REBUILD_WEBHOOK_URLS` | S | Comma-separated HTTPS deploy hook URLs triggered by Celery after catalog writes. Not a Vercel deploy hook: Vercel no longer builds `page` and `docs`; run `sites.yml` by hand after a catalog change |
 | `CATALOG_REBUILD_DEBOUNCE_SECONDS` | C | Debounce window in seconds before firing `CATALOG_REBUILD_WEBHOOK_URLS`, default `15` |
 
 ### Local Lúmina OS integration

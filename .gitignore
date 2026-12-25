@@ -41,6 +41,7 @@ exports/
 # Workspace
 node_modules/
 .turbo/
+.vercel/
 .backups/
 .agents/worktrees/
 .pnpm-store/
