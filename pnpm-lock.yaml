@@ -319,8 +319,8 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@hookform/resolvers':
-        specifier: 7.0.22
-        version: 7.0.22(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
+        specifier: 7.0.25
+        version: 7.0.25(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
       '@mikairo/ui':
         specifier: workspace:*
         version: link:../ui
@@ -1678,8 +1678,8 @@ packages:
   '@fontsource/plus-jakarta-sans@5.3.1':
     resolution: {integrity: sha512-69CJHuzGRXTqjLASkPMomwWcv/DBC34jMnQulLyag+2hjfFtcCg8MwRcCgquIVRPx99AZq3rqvKBDOu8a/WCaQ==}
 
-  '@hookform/resolvers@7.0.22':
-    resolution: {integrity: sha512-Wmto+c1F6cpP1NUfGImUqFczpZDvUgpoE7HHXTNDfWVLheLFcoEiXfqC3OQ5YCXyYrBY9I1Sv/N/RXNNTfjCHg==}
+  '@hookform/resolvers@7.0.25':
+    resolution: {integrity: sha512-sC3RennrJRsos764wuWyEV59mgXaiGJHuBJmjqtjT8wEFsdBucNA9LGDzzjM5v61hSD5MfOGrPhuucZ5U53lnA==}
     peerDependencies:
       '@standard-schema/spec': ^1.0.0
       '@vinejs/vine': ^2.0.0 || ^3.0.0 || ^4.0.0
@@ -8513,7 +8513,7 @@ snapshots:
 
   '@fontsource/plus-jakarta-sans@5.3.1': {}
 
-  '@hookform/resolvers@7.0.22(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)':
+  '@hookform/resolvers@7.0.25(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)':
     dependencies:
       '@standard-schema/utils': 0.3.0
       react-hook-form: 7.93.0(@types/react@19.3.4)(react@19.3.1)
