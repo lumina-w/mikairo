@@ -1,17 +1,68 @@
-import { Stack } from '@/shared/ui/atoms/stack';
+import { Banner, Button, Illustration, Link, PageLoading, Stack, toast } from '@mikairo/ui';
+import { LogIn, Send } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
-import { Button } from '@/shared/ui/atoms/button';
-import { VerifyEmailArt } from '@/shared/ui/molecules/app-illustrations';
-import { Banner } from '@/shared/ui/molecules/banner';
-import { toast } from '@/shared/ui/organisms/toast-store';
-import { AuthTemplate } from '@/shared/ui/templates/auth-template';
+import {
+  Link as RouterLink,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router';
+import { AuthPage } from '@/features/auth/auth-page';
+import { busy } from '@/features/auth/field-copy';
+import { LanguageSwitch } from '@/features/auth/language-switch';
 import { useResendVerification, useVerifyEmail } from '@/features/auth/use-auth';
 
 const COOLDOWN_SECONDS = 60;
 
-/** "Check your email" with a 60 s resend cooldown (3e); with `?key=` it verifies the address. */
+/**
+ * The emailed link (flow 01, step A.4): confirms the key, which signs the user in, and goes on
+ * to the onboarding; a used or expired key says so.
+ */
+function ConfirmKey({ verificationKey }: { verificationKey: string }) {
+  const { t } = useTranslation(['auth', 'common']);
+  const verify = useVerifyEmail();
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    verify.mutate(verificationKey, {
+      onSuccess: () => toast(t('verify.verified')),
+    });
+  }, [verificationKey, verify, t]);
+
+  if (verify.isSuccess)
+    return <Navigate to={verify.data.authenticated ? '/welcome' : '/login'} replace />;
+  if (verify.isError)
+    return (
+      <AuthPage
+        title={t('verify.title')}
+        subtitle={t('verify.invalidSubtitle')}
+        banner={
+          <Banner
+            tone="error"
+            title={t('ui.bannerTitles.linkInvalid')}
+            dismissLabel={t('ui.dismiss')}
+            action={
+              <Link asChild variant="standalone">
+                <RouterLink to="/login">{t('recover.backToLogin')}</RouterLink>
+              </Link>
+            }
+          >
+            {t('errors.verifyInvalid')}
+          </Banner>
+        }
+        footer={<LanguageSwitch />}
+      >
+        <Illustration name="verify-email" />
+      </AuthPage>
+    );
+  return <PageLoading label={t('verify.verifying')} mainId="main" />;
+}
+
+/** "Check your inbox" (flow 01, step A.3) with a 60 s resend cooldown and "use another email". */
 export function VerifyEmailPage() {
   const { t } = useTranslation('auth');
   const navigate = useNavigate();
@@ -19,17 +70,9 @@ export function VerifyEmailPage() {
   const [params] = useSearchParams();
   const key = params.get('key');
   const email = (location.state as { email?: string } | null)?.email ?? '';
-  const verify = useVerifyEmail();
   const resend = useResendVerification();
   const [cooldownUntil, setCooldownUntil] = useState(() => Date.now() + COOLDOWN_SECONDS * 1000);
   const [now, setNow] = useState(() => Date.now());
-  const started = useRef(false);
-
-  useEffect(() => {
-    if (!key || started.current) return;
-    started.current = true;
-    verify.mutate(key);
-  }, [key, verify]);
 
   useEffect(() => {
     if (now >= cooldownUntil) return;
@@ -37,64 +80,47 @@ export function VerifyEmailPage() {
     return () => window.clearTimeout(id);
   }, [now, cooldownUntil]);
 
-  const remaining = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
+  if (key) return <ConfirmKey verificationKey={key} />;
 
-  if (key) {
-    const ok = verify.isSuccess;
-    return (
-      <AuthTemplate
-        title={t('verify.title')}
-        subtitle={verify.isPending ? t('verify.verifying') : undefined}
-      >
-        <VerifyEmailArt />
-        {ok ? <Banner variant="success">{t('verify.verified')}</Banner> : null}
-        {verify.isError ? <Banner variant="error">{t('errors.verifyInvalid')}</Banner> : null}
-        {ok ? (
-          <Button
-            size={48}
-            fullWidth
-            onClick={() => void navigate(verify.data.authenticated ? '/welcome/1' : '/login')}
-          >
-            {t('verify.continue')}
-          </Button>
-        ) : null}
-      </AuthTemplate>
-    );
-  }
+  const remaining = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
+  const waiting = remaining > 0;
 
   return (
-    <AuthTemplate title={t('verify.title')} subtitle={t('verify.subtitle', { email })}>
-      <VerifyEmailArt />
-      <Stack gap="3">
-        <Button size={48} fullWidth onClick={() => void navigate('/login')}>
+    <AuthPage
+      title={t('verify.title')}
+      subtitle={t('verify.subtitle', { email })}
+      footer={<LanguageSwitch />}
+    >
+      <Illustration name="verify-email" />
+      <Stack gap={3}>
+        <Button icon={LogIn} fullWidth onClick={() => void navigate('/login')}>
           {t('verify.done')}
         </Button>
         <Button
           variant="secondary"
-          size={48}
+          icon={Send}
           fullWidth
-          disabled={remaining > 0}
-          loading={resend.isPending}
+          {...(waiting
+            ? ({ disabled: true, disabledReason: t('ui.resendWait') } as const)
+            : busy(resend.isPending, t('ui.sending')))}
           onClick={() =>
             void resend.mutateAsync().then(() => {
-              toast.success(t('verify.resent'));
+              toast(t('verify.resent'));
               setCooldownUntil(Date.now() + COOLDOWN_SECONDS * 1000);
               setNow(Date.now());
             })
           }
         >
-          {remaining > 0
+          {waiting
             ? t('verify.resendIn', { time: `0:${String(remaining).padStart(2, '0')}` })
             : t('verify.resend')}
         </Button>
-        <Button
-          variant="ghost"
-          size={44}
-          onClick={() => void navigate('/register', { state: { email } })}
-        >
-          {t('verify.changeEmail')}
-        </Button>
+        <Link asChild variant="standalone">
+          <RouterLink to="/register" state={{ email }}>
+            {t('verify.changeEmail')}
+          </RouterLink>
+        </Link>
       </Stack>
-    </AuthTemplate>
+    </AuthPage>
   );
 }

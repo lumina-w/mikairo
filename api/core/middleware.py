@@ -1,8 +1,31 @@
+import time
 from collections.abc import Callable
 
 from django.conf import settings
+from django.contrib.auth import logout
 from django.http import HttpRequest, HttpResponse
 from django.utils import translation
+
+SESSION_STARTED_AT = "auth_started_at"
+
+
+class AbsoluteSessionMiddleware:
+    """Ends a session SESSION_ABSOLUTE_AGE seconds after login, even an active one (SR-4).
+
+    The sliding idle timeout alone would keep a session used every day alive for ever.
+    """
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        user = getattr(request, "user", None)
+        if user is not None and user.is_authenticated:
+            now = int(time.time())
+            started = request.session.setdefault(SESSION_STARTED_AT, now)
+            if now - int(started) > settings.SESSION_ABSOLUTE_AGE:
+                logout(request)
+        return self.get_response(request)
 
 
 class UserLocaleMiddleware:

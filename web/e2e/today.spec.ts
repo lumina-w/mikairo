@@ -1,32 +1,18 @@
 import { expect, expectAccessible, test } from '@e2e/fixtures';
 
-test.describe('today and offline logging', () => {
-  test('logs offline, shows the pending state and syncs when the connection returns', async ({
-    page,
-    context,
-  }) => {
+test.describe('today (flow 08)', () => {
+  test('shows the week and the habits, and logs from the sheet', async ({ page }) => {
     await page.goto('/today');
-    const card = page.getByRole('article', { name: 'Drink water' });
-    await expect(card).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Esta semana' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Hoy' })).toBeVisible();
     await expectAccessible(page);
-
-    await context.setOffline(true);
-    await expect(page.getByText(/Sin conexión\. Tus registros se guardan/)).toBeVisible();
-    await card.getByRole('button', { name: /Sumar 0,25/ }).click();
-    await expect(card.getByText('Sin sincronizar')).toBeVisible();
-    await expect(card.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0.75');
-
-    await context.setOffline(false);
-    await expect(card.getByText('Sin sincronizar')).toBeHidden({ timeout: 15_000 });
-  });
-
-  test('asks before logging a relapse', async ({ page }) => {
-    await page.goto('/today');
-    const relapse = page.getByRole('button', { name: 'Registrar recaída' }).first();
-    if ((await relapse.count()) === 0)
-      test.skip(true, 'The contract example has no negative habit due today');
-    await relapse.click();
-    await expect(page.getByRole('alertdialog', { name: '¿Registrar una recaída?' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Cancelar' })).toBeFocused();
+    await page.getByRole('button', { name: 'Registrar Drink water' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Registrar Drink water' });
+    await expect(sheet).toBeVisible();
+    await expectAccessible(page);
+    await sheet.getByRole('textbox', { name: /Cantidad/ }).fill('300');
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByText('800 ml · mín. 1500 ml · objetivo 2000 ml')).toBeVisible();
   });
 });

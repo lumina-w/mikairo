@@ -1,5 +1,6 @@
 """Audit events and the `email_verified` mirror (SR-13)."""
 
+import time
 from typing import Any
 
 from allauth.account.models import EmailAddress
@@ -14,6 +15,7 @@ from django.contrib.auth.signals import user_logged_out
 from django.dispatch import receiver
 
 from core.audit import record
+from core.middleware import SESSION_STARTED_AT
 from core.models import AuditAction
 
 
@@ -29,6 +31,7 @@ def _sync_email_verified(user: Any) -> None:
 @receiver(user_logged_in)
 def on_login(sender: Any, request: Any, user: Any, **kwargs: Any) -> None:
     _sync_email_verified(user)
+    request.session[SESSION_STARTED_AT] = int(time.time())
     record(AuditAction.LOGIN, user=user, request=request)
 
 

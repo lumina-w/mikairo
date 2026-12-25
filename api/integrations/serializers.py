@@ -22,6 +22,12 @@ class CalendarIntegrationSerializer(serializers.Serializer):
     connection = ConnectionSerializer(allow_null=True)
 
 
+class ConnectSerializer(serializers.Serializer):
+    return_to = serializers.ChoiceField(
+        choices=["settings", "today", "habit_form"], default="settings", required=False
+    )
+
+
 class AuthorizationUrlSerializer(serializers.Serializer):
     authorization_url = serializers.URLField()
 
@@ -76,6 +82,7 @@ class CalendarSeriesSerializer(serializers.ModelSerializer):
     recurrence = serializers.CharField(allow_null=True)
     next_instance = serializers.SerializerMethodField()
     linked_habits = serializers.SerializerMethodField()
+    held_by = serializers.SerializerMethodField()
 
     class Meta:
         model = CalendarEventSeries
@@ -89,6 +96,7 @@ class CalendarSeriesSerializer(serializers.ModelSerializer):
             "is_active",
             "next_instance",
             "linked_habits",
+            "held_by",
         ]
         read_only_fields = fields
 
@@ -106,6 +114,11 @@ class CalendarSeriesSerializer(serializers.ModelSerializer):
 
     def get_linked_habits(self, obj: CalendarEventSeries) -> list[str]:
         return [str(i) for i in self.context.get("links", {}).get(obj.id, [])]
+
+    @extend_schema_field(serializers.UUIDField(allow_null=True))
+    def get_held_by(self, obj: CalendarEventSeries) -> str | None:
+        holder = self.context.get("holders", {}).get(obj.id)
+        return str(holder) if holder else None
 
 
 class CalendarEventInstanceSerializer(serializers.ModelSerializer):

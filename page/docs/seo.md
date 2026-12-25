@@ -9,7 +9,12 @@ Last updated: 10-11-2026
 - Canonical URL from `PUBLIC_SITE_URL` with the trailing slash convention.
 - `hreflang` alternates for `es` and `en` plus `x-default` pointing at the
   Spanish page, in the head and in the sitemap.
-- Open Graph and Twitter card tags (summary card; no 1200x630 image yet).
+- Open Graph and Twitter card tags with a large card per locale:
+  `public/social-card-es.png` and `public/social-card-en.png` (1200 x 630, under
+  300 KB, content inside the 1080 x 510 safe area), with `og:image:alt` from
+  `site.shareCardAlt`. They are rendered from `src/pages/social-card/[locale].astro`
+  (the landing's copy, tokens and demos; built only with `SOCIAL_CARDS=1`) by
+  `pnpm --filter page run social-cards`; rerun it when the hero copy or those demos change.
 - `lang` attribute per page; `theme-color`; favicons and `site.webmanifest`.
 
 ## Structured data (JSON-LD)

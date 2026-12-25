@@ -1,7 +1,6 @@
 from typing import Any
 
 from django.shortcuts import get_object_or_404
-from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics, serializers
@@ -12,6 +11,7 @@ from rest_framework.views import APIView
 from core.pagination import StandardCursorPagination
 from notifications.models import Notification
 from notifications.serializers import MilestoneSerializer, NotificationSerializer, ReadAllSerializer
+from notifications.services.inbox import read_all_notifications, read_notification, see_milestone
 from tracking.models import Milestone
 
 
@@ -27,6 +27,7 @@ class NotificationPagination(StandardCursorPagination):
 
 class NotificationListView(generics.ListAPIView):
     serializer_class = NotificationSerializer
+    queryset = Notification.objects.none()  # schema model; get_queryset scopes by user
     pagination_class = NotificationPagination
 
     def get_queryset(self):
@@ -59,10 +60,7 @@ class NotificationReadView(APIView):
     def post(self, request: Request, id: str) -> Response:
         user: Any = request.user
         notification = get_object_or_404(Notification, id=id, user=user)
-        if notification.read_at is None:
-            notification.read_at = timezone.now()
-            notification.save(update_fields=["read_at", "updated_at"])
-        return Response(NotificationSerializer(notification).data)
+        return Response(NotificationSerializer(read_notification(notification)).data)
 
 
 class NotificationReadAllView(APIView):
@@ -73,17 +71,12 @@ class NotificationReadAllView(APIView):
         responses={200: ReadAllSerializer},
     )
     def post(self, request: Request) -> Response:
-        user: Any = request.user
-        updated = 0
-        for notification in Notification.objects.filter(user=user, read_at__isnull=True):
-            notification.read_at = timezone.now()
-            notification.save(update_fields=["read_at", "updated_at"])
-            updated += 1
-        return Response({"updated": updated})
+        return Response({"updated": read_all_notifications(request.user)})
 
 
 class MilestoneListView(generics.ListAPIView):
     serializer_class = MilestoneSerializer
+    queryset = Milestone.objects.none()  # schema model; get_queryset scopes by user
 
     def get_queryset(self):
         user: Any = self.request.user
@@ -117,7 +110,4 @@ class MilestoneSeenView(APIView):
     def post(self, request: Request, id: str) -> Response:
         user: Any = request.user
         milestone = get_object_or_404(Milestone, id=id, user=user, revoked_at__isnull=True)
-        if milestone.seen_at is None:
-            milestone.seen_at = timezone.now()
-            milestone.save(update_fields=["seen_at", "updated_at"])
-        return Response(MilestoneSerializer(milestone).data)
+        return Response(MilestoneSerializer(see_milestone(milestone)).data)

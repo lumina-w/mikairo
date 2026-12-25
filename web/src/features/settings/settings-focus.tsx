@@ -1,10 +1,19 @@
-import { FieldLabel } from '@/shared/ui/atoms/field-label';
-import { Inline } from '@/shared/ui/atoms/inline';
-import { SupportingText } from '@/shared/ui/atoms/supporting-text';
-import { Stack } from '@/shared/ui/atoms/stack';
-import { StackedForm } from '@/shared/ui/molecules/stacked-form';
-import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import {
+  Banner,
+  Button,
+  type ButtonLoadingProps,
+  Dialog,
+  FormField,
+  Label,
+  ListRow,
+  ListSection,
+  Stack,
+  Stepper,
+  Text,
+  toast,
+} from '@mikairo/ui';
+import { Plus, Save } from 'lucide-react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
@@ -13,15 +22,8 @@ import {
   useSavePreset,
   type FocusPreset,
 } from '@/features/sessions/use-presets';
-import { isApiError } from '@/shared/api/problem';
+import { describeError } from '@/shared/api/describe-error';
 import { useOnline } from '@/shared/hooks/use-online';
-import { Button } from '@/shared/ui/atoms/button';
-import { Banner } from '@/shared/ui/molecules/banner';
-import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
-import { Stepper } from '@/shared/ui/molecules/stepper';
-import { TextField } from '@/shared/ui/molecules/text-field';
-import { Dialog } from '@/shared/ui/organisms/dialog';
-import { toast } from '@/shared/ui/organisms/toast-store';
 
 function summary(preset: FocusPreset, t: TFunction<['settings', 'categories']>) {
   const base = `${preset.work_minutes}/${preset.break_minutes} · `;
@@ -33,8 +35,51 @@ function summary(preset: FocusPreset, t: TFunction<['settings', 'categories']>) 
   );
 }
 
+/** One length of the setup: its label on the left and a Stepper the label names. */
+function LengthField({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  unit,
+}: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  min: number;
+  max: number;
+  step?: number;
+  unit?: string;
+}) {
+  const { t, i18n } = useTranslation('settings');
+  const id = useId();
+  return (
+    <Stack direction="horizontal" justify="between" align="center" gap={3}>
+      <Label htmlFor={id}>{label}</Label>
+      <Stepper
+        id={id}
+        value={value}
+        onValueChange={onChange}
+        step={step}
+        min={min}
+        max={max}
+        locale={i18n.language}
+        {...(unit ? { unit } : {})}
+        labels={{
+          decrease: t('focus.decrease', { label }),
+          increase: t('focus.increase', { label }),
+          minimumReached: t('focus.minimumReached', { label, min }),
+          maximumReached: t('focus.maximumReached', { label, max }),
+        }}
+      />
+    </Stack>
+  );
+}
+
 function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: () => void }) {
-  const { t } = useTranslation('settings');
+  const { t } = useTranslation(['settings', 'categories']);
   const save = useSavePreset();
   const remove = useDeletePreset();
   const [name, setName] = useState(preset?.name ?? '');
@@ -43,31 +88,18 @@ function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: ()
   const [cycles, setCycles] = useState(preset?.cycles ?? 4);
   const [longBreak, setLongBreak] = useState(preset?.long_break_minutes ?? 0);
   const [error, setError] = useState<string | undefined>();
-  const stepper = (
-    label: string,
-    value: number,
-    set: (v: number) => void,
-    min: number,
-    max: number,
-    step = 1,
-  ) => (
-    <Inline variant="between">
-      <FieldLabel>{label}</FieldLabel>
-      <Stepper
-        value={value}
-        step={step}
-        min={min}
-        max={max}
-        unitLabel={label === t('focus.cycles') ? undefined : t('focus.minutes')}
-        decreaseLabel={`${label} −`}
-        increaseLabel={`${label} +`}
-        onChange={set}
-        size={44}
-      />
-    </Inline>
-  );
+  const minutes = t('focus.minutes');
+  const saving: ButtonLoadingProps = save.isPending
+    ? { loading: true, loadingReason: t('focus.saving') }
+    : {};
+  const deleting: ButtonLoadingProps = remove.isPending
+    ? { loading: true, loadingReason: t('focus.deleting') }
+    : {};
   return (
-    <StackedForm
+    <Stack
+      as="form"
+      gap={4}
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
         if (!name.trim()) {
@@ -86,29 +118,58 @@ function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: ()
             },
           })
           .then(onDone)
-          .catch((problem: unknown) => setError(isApiError(problem) ? problem.title : undefined));
+          .catch((problem: unknown) => setError(describeError(problem)));
       }}
     >
-      <TextField
+      <FormField
         label={t('focus.name')}
         value={name}
         maxLength={40}
-        error={error}
+        counterLabel={(length, max) => t('focus.counter', { length, max })}
+        placeholder={t('focus.namePlaceholder')}
+        errorMessages={{}}
+        {...(error ? { error } : {})}
         onChange={(event) => setName(event.target.value)}
       />
-      {stepper(t('focus.focusLen'), work, setWork, 1, 180, 5)}
-      {stepper(t('focus.breakLen'), rest, setRest, 0, 60)}
-      {stepper(t('focus.cycles'), cycles, setCycles, 1, 12)}
-      {stepper(t('focus.longBreak'), longBreak, setLongBreak, 0, 60, 5)}
-      <SupportingText size="xs">{t('focus.longBreakHelp')}</SupportingText>
-      <Inline variant="equal">
+      <LengthField
+        label={t('focus.focusLen')}
+        value={work}
+        onChange={setWork}
+        min={1}
+        max={180}
+        step={5}
+        unit={minutes}
+      />
+      <LengthField
+        label={t('focus.breakLen')}
+        value={rest}
+        onChange={setRest}
+        min={0}
+        max={60}
+        unit={minutes}
+      />
+      <LengthField label={t('focus.cycles')} value={cycles} onChange={setCycles} min={1} max={12} />
+      <LengthField
+        label={t('focus.longBreak')}
+        value={longBreak}
+        onChange={setLongBreak}
+        min={0}
+        max={60}
+        step={5}
+        unit={minutes}
+      />
+      <Text as="p" variant="caption" tone="muted">
+        {t('focus.longBreakHelp')}
+      </Text>
+      <Stack direction="horizontal" gap={2} justify="end" wrap>
         {preset ? (
           <Button
+            type="button"
             variant="dangerGhost"
-            loading={remove.isPending}
+            {...deleting}
             onClick={() =>
               void remove.mutateAsync(preset.id).then(() => {
-                toast.success(t('focus.deleted'));
+                toast(t('focus.deleted'));
                 onDone();
               })
             }
@@ -116,52 +177,81 @@ function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: ()
             {t('focus.delete')}
           </Button>
         ) : null}
-        <Button type="submit" loading={save.isPending}>
+        <Button type="submit" variant="primary" icon={Save} {...saving}>
           {t('focus.save')}
         </Button>
-      </Inline>
-    </StackedForm>
+      </Stack>
+    </Stack>
   );
 }
 
 /** Focus setups (15e): read-only defaults and the user's own, edited in a sheet. */
 export function SettingsFocus() {
-  const { t } = useTranslation(['settings', 'categories']);
+  const { t } = useTranslation(['settings', 'categories', 'common']);
   const online = useOnline();
   const presets = useFocusPresets();
   const [editing, setEditing] = useState<FocusPreset | null | 'new'>(null);
   const defaults = (presets.data ?? []).filter((p) => p.is_default);
   const custom = (presets.data ?? []).filter((p) => !p.is_default);
+  const offline = online
+    ? {}
+    : ({ disabled: true, disabledReason: t('common:onlineOnly') } as const);
   return (
-    <Stack gap="6">
-      {!online ? <Banner variant="offline">{t('common:onlineOnly')}</Banner> : null}
+    <Stack gap={6}>
+      {!online ? (
+        <Banner tone="warning" title={t('focus.offlineTitle')} action={null}>
+          {t('common:onlineOnly')}
+        </Banner>
+      ) : null}
       <ListSection title={t('focus.defaults')}>
-        {defaults.map((preset) => (
-          <ListRow key={preset.id} title={preset.name} subtitle={summary(preset, t)} />
-        ))}
-      </ListSection>
-      <ListSection title={t('focus.custom')}>
-        {custom.map((preset) => (
+        {defaults.map((preset, index) => (
           <ListRow
             key={preset.id}
+            as="li"
+            divider={index > 0}
             title={preset.name}
-            subtitle={summary(preset, t)}
-            disabled={!online}
-            onClick={() => setEditing(preset)}
+            description={summary(preset, t)}
           />
         ))}
       </ListSection>
-      <Button
-        variant="outline"
-        icon={<Plus size={18} strokeWidth={1.75} aria-hidden="true" />}
-        disabled={!online}
-        onClick={() => setEditing('new')}
-      >
-        {t('focus.new')}
-      </Button>
+      <ListSection title={t('focus.custom')}>
+        {custom.map((preset, index) =>
+          online ? (
+            <ListRow
+              key={preset.id}
+              as="li"
+              divider={index > 0}
+              title={preset.name}
+              description={summary(preset, t)}
+              control="chevron"
+              onClick={() => setEditing(preset)}
+            />
+          ) : (
+            <ListRow
+              key={preset.id}
+              as="li"
+              divider={index > 0}
+              title={preset.name}
+              description={summary(preset, t)}
+            />
+          ),
+        )}
+      </ListSection>
+      <Stack direction="horizontal">
+        <Button
+          type="button"
+          variant="secondary"
+          icon={Plus}
+          {...offline}
+          onClick={() => setEditing('new')}
+        >
+          {t('focus.new')}
+        </Button>
+      </Stack>
       <Dialog
         open={editing !== null}
         onClose={() => setEditing(null)}
+        closeLabel={t('focus.close')}
         title={
           editing && editing !== 'new' ? t('focus.edit', { name: editing.name }) : t('focus.new')
         }

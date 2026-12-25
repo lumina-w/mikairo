@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss';
 
-// Mikairo Tailwind theme. All colors resolve to CSS variables from tokens.css,
+// Mi Kairo Tailwind theme. All colors resolve to CSS variables from tokens.css,
 // so light/dark/system switching needs no Tailwind "dark:" variants for color.
 const v = (name: string) => `var(--k-${name})`;
 
@@ -47,7 +47,7 @@ export default {
       spacing: { tap: '44px', header: '56px', 'header-lg': '64px', nav: '84px', sidebar: '240px', rail: '72px' },
       borderRadius: { control: '8px', card: '12px', sheet: '16px' },
       boxShadow: { sm: v('shadow-sm'), md: v('shadow-md'), lg: v('shadow-lg'), float: v('shadow-float'), focus: `0 0 0 3px ${v('focus-ring')}` },
-      transitionTimingFunction: { kairo: 'cubic-bezier(0.2, 0, 0, 1)' },
+      transitionTimingFunction: { mikairo: 'cubic-bezier(0.2, 0, 0, 1)' },
       transitionDuration: { micro: '150ms', base: '200ms', sheet: '250ms' },
       keyframes: {
         'check-pop': { '0%': { transform: 'scale(0.9)' }, '100%': { transform: 'scale(1)' } },

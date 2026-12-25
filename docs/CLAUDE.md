@@ -98,7 +98,7 @@ reviewed against the product. Repository-level pending work is in
 ### Design system
 
 - `src/styles/tokens.css` is a verbatim copy of the design tokens of `web`
-  (`web/src/shared/ui/styles/tokens.css`); only its header comment differs.
+  (`web/src/app/styles/tokens.css`); only its header comment differs.
   `src/styles/scale.css` transcribes the type scale, spacing and layout sizes
   of the design handoff (`ui/docs/design/tokens/tailwind.config.ts`). Components use only `var(--k-*)` names: no color
   literal outside `tokens.css` (a test checks it), no invented spacing, radius

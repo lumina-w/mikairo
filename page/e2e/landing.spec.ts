@@ -126,3 +126,19 @@ test('serves the 404 page for unknown routes', async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('No encontramos esta página.');
 });
+
+for (const [path, locale] of [
+  ['/', 'es'],
+  ['/en/', 'en'],
+] as const) {
+  test(`${locale} home shares its large card`, async ({ page, request }) => {
+    await page.goto(path);
+    const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(image).toMatch(new RegExp(`/social-card-${locale}\\.png$`));
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', image ?? '');
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', /.+/);
+    const response = await request.get(new URL(image ?? '').pathname);
+    expect(response.headers()['content-type']).toBe('image/png');
+  });
+}

@@ -1,6 +1,6 @@
 # API conventions
 
-Last updated: 10-11-2026
+Last updated: 20-12-2026
 
 Conventions of the Mikairo REST API. The API is **contract-first**:
 `api/openapi.yaml` (OpenAPI 3.1, at the repository root's `api/` folder) is
@@ -57,15 +57,16 @@ first.
 
 ## Content types and formats
 
-- JSON (`application/json; charset=utf-8`) with snake_case names, except: CSV
-  template (`text/csv`), CSV upload (`multipart/form-data`), export download
-  (`application/zip`) and errors (`application/problem+json`).
-- Ids: UUID strings on every model. `HabitLog` and `FocusSession` accept the
-  UUID generated on the client.
+- JSON (`application/json; charset=utf-8`) with snake_case names, except:
+  export download (`application/zip`) and errors (`application/problem+json`).
+- Ids: UUID strings on every model. `HabitLog`, `FocusSession` and
+  `StopwatchRun` accept the UUID generated on the client.
 - Instants: RFC 3339 in UTC (`2026-11-09T14:30:00Z`). Local days
   (`local_date`, `from`, `to`, `period_start`): `YYYY-MM-DD`, interpreted in
   the user's timezone.
-- Quantities: JSON numbers with at most two decimals, parsed as `Decimal`.
+- Quantities: JSON integers in the base unit of their unit (ADR 0019
+  section 2). Percentages (`compliance_pct`, `progress_pct`) are numbers with
+  at most two decimals.
 - Enums: stable lowercase codes (`GET /meta/enums`); the frontend translates
   labels. Weekday lists use ISO numbers `1..7` (`1 = Monday`);
   `week_start_day` uses `0..6` (`0 = Monday`).
@@ -80,16 +81,17 @@ first.
 - Actions that are not CRUD are `POST` sub-resources (`/habits/{id}/archive`,
   `/notifications/{id}/read`).
 - Aggregated read endpoints (`/today`, `/week`, `/calendar/*`,
-  `/dashboard/*`) let a screen render with one call.
+  `/reports/*`) let a screen render with one call.
 
 ## Pagination
 
 - **Cursor** for large lists: logs, focus sessions, coin transactions,
-  notifications. Query `cursor` (opaque) and `limit` (1 to 200, default 50).
+  notifications, reports. Query `cursor` (opaque) and `limit` (1 to 200, default 50).
   Response `{ "next": url|null, "previous": url|null, "results": [] }`
-  (DRF `CursorPagination`). Ordering is fixed per endpoint.
-- **Page number** for small lists: categories, habits, reminders, history,
-  presets, calendar sources and series, milestones, weekly reports. Query
+  (DRF `CursorPagination`). Ordering is fixed per endpoint. A malformed
+  cursor answers `400 invalid_cursor`.
+- **Page number** for small lists: labels, habits, reminders, history,
+  presets, calendar sources and series, milestones. Query
   `page` and `page_size` (1 to 100, default 50). Response
   `{ "count", "next", "previous", "results" }`.
 - Range endpoints (`/calendar/events`, aggregated views) are unpaginated and
@@ -111,6 +113,7 @@ documented per endpoint; there is no free `ordering` parameter.
   "detail": "One or more fields are invalid.",
   "instance": "/api/v1/habits",
   "code": "validation_error",
+  "request_id": "0b6f6f3c-5f0e-4d8e-9f39-8f1d2a7c4e21",
   "errors": {
     "target": [{ "code": "target_below_minimum", "message": "Must be greater than or equal to the minimum." }]
   }
@@ -124,6 +127,11 @@ documented per endpoint; there is no free `ordering` parameter.
 - `errors` maps fields (dotted paths for nested ones) to `{code, message}`
   items.
 - `409 stale_update` adds `current` (the server version).
+- `request_id` is the id of the request, a UUID4 the API generates (a
+  client-sent `X-Request-ID` is ignored). Every response, success or error,
+  carries it as the `X-Request-ID` header (exposed to the web through CORS),
+  and every log line of the request has it (`core/request_id.py`). The web
+  shows it as the support reference; never an HTTP status.
 - Each operation lists the codes it can answer in `x-error-codes`.
 - One DRF exception handler produces every problem; no stack traces, SQL or
   internal identifiers outside local development.
@@ -136,19 +144,24 @@ documented per endpoint; there is no free `ordering` parameter.
 - `429 rate_limited` with `Retry-After` (seconds).
 - Scopes (defaults, configuration not code, `API_RATE_LIMITS`): `anon`
   60/min per IP, `user` 600/min, `sync` 60/min, `calendar_sync` 1/min,
-  `calendar_connect` 10/hour, `export` 2/day, `import` 10/hour, `purchase`
-  20/hour, `account_delete` 3/hour, `account_restore` 20/hour per IP. Allauth (`ACCOUNT_RATE_LIMITS`): `login`
-  30/min per IP, `login_failed` 10/min per IP and 5 per 5 min per account
-  with progressive lockout, `signup` 20/hour per IP, `confirm_email` 1 per 3
-  min per address, `reset_password` 20/min per IP and 1 per 20 s per address.
+  `calendar_connect` 10/hour, `export` 2/day, `purchase`
+  20/hour, `account_delete` 3/hour (`DELETE /me` only), `account_restore` 20/hour per IP, and `internal` 120/min per signing key
+  (the internal APIs for Lúmina OS only). Allauth (`ACCOUNT_RATE_LIMITS`):
+  `login` 30/min per IP, `login_failed` 10/min per IP and 5 per 5 min per
+  account with progressive lockout, `signup` 20/hour per IP, `confirm_email`
+  1 per 3 min per address, `reset_password` 20/min per IP and 5/min per
+  address, `reset_password_from_key` 20/min per IP, `change_password` 5/min
+  and `reauthenticate` 10/min per user.
 
 ## Idempotency
 
 - Logs and sessions are idempotent by their client UUID (R13), through REST
   and `/sync/push`.
-- Operations with a cost require an `Idempotency-Key` header:
-  `POST /sync/push`, `POST /store/streak-freezes/purchase`,
-  `POST /imports/habits`, `POST /imports/{id}/confirm`, `POST /me/export`.
+- Operations with a cost, and creates a retry must not repeat, require an
+  `Idempotency-Key` header: `POST /sync/push`,
+  `POST /store/streak-freezes/purchase`,
+  `POST /store/goal-locks/{horizon}/repurchase`, `POST /me/export` and
+  `POST /habits` (flow 06).
   The server stores key, body hash and response for 24 hours per user and
   scope; the same key and body replay the response, the same key with
   another body answers `422 idempotency_key_reused`, a missing key answers
@@ -156,7 +169,9 @@ documented per endpoint; there is no free `ordering` parameter.
 
 ## Concurrency
 
-- Every `PATCH` accepts `If-Unmodified-Since` (HTTP-date) or the resource's
+- Every `PATCH` except `/me/onboarding-answers`, `/subcategories/{id}`,
+  `/integrations/calendar/sources/{id}`, `/backlog-stages/{id}` and
+  `/backlog-items/{id}` accepts `If-Unmodified-Since` (HTTP-date) or the resource's
   `updated_at` in the body. If the server copy is newer, it answers
   `409 stale_update` with `current`. Sync applies last-write-wins instead
   (R13).
@@ -165,7 +180,7 @@ documented per endpoint; there is no free `ordering` parameter.
 
 `Accept-Language` for anonymous requests; the account `locale` once
 authenticated. Translated: problem `title`, `detail` and field messages,
-milestone messages, import row messages, emails. Everything else is a code.
+milestone messages, emails. Everything else is a code.
 
 ## Security headers and CORS
 

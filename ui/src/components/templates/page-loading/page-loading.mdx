@@ -1,0 +1,338 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as PageLoadingStories from './page-loading.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
+
+<Meta of={PageLoadingStories} />
+
+# PageLoading
+
+## Overview
+
+**Status:** `beta`
+
+PageLoading is the loading state of a page of the app after signing in: the page title and a few habit cards as still blocks, under the loading bar. It appears only after `timing-loading-delay` (400 ms), so a fast page shows nothing. Inside the [AppShell](?path=/docs/templates-appshell--docs) it fills the content; with `mainId` it is the whole page, with the shell's content padding. It is built from these library components:
+
+- [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs): the region that waits, fades in, draws the bar, is `aria-busy` and says `label` once in a `status`.
+- [Skeleton](?path=/docs/atoms-skeleton--docs): a line for the page title.
+- [HabitCardSkeleton](?path=/docs/molecules-habitcardskeleton--docs): one per card, three by default.
+
+## When to use
+
+- **A screen after signing in while its code or data loads:** the fallback of its lazy route inside the AppShell.
+- **The app before the AppShell renders:** with `mainId`, as the whole page.
+- **A screen before signing in that loads (a verification or a Google link, the onboarding):** with `mainId`, as the whole page. It is the only loader of a whole layout.
+- **A part of a page that loads:** Use a [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs) with [Skeleton](?path=/docs/atoms-skeleton--docs) shapes in that part's shape instead.
+- **An action that runs after a click:** Use the `loading` state of [Button](?path=/docs/atoms-button--docs) instead.
+
+## Anatomy
+
+1. **Bar:** the 3 px loading bar of the [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs) that crosses the top; the only part that moves.
+2. **Title:** a [Skeleton](?path=/docs/atoms-skeleton--docs) line 28 px high and 45% wide, in the place of the page title.
+3. **Cards:** one to five [HabitCardSkeleton](?path=/docs/molecules-habitcardskeleton--docs) blocks, 12 px apart, three by default.
+4. **Status:** `label`, hidden from sight and said once to screen readers.
+
+<ThemePreview of={PageLoadingStories.Playground} layout="light" />
+
+## Variants
+
+Where the loader sits: inside the shell or as the whole page.
+
+### Inside the shell
+
+The region alone, filling the content column of the [AppShell](?path=/docs/templates-appshell--docs), whose `main` it sits in.
+
+**When to use:** the fallback of a lazy screen after signing in.
+
+**When not to use:** before the shell renders; there is no `main` yet, so pass `mainId`.
+
+<ThemePreview of={PageLoadingStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Region', component: 'Molecules/SkeletonRegion', value: 'label' },
+    { part: 'Gap between blocks', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+### Whole page
+
+With `mainId` the loader is the `main` landmark, with the shell's content padding and the page background.
+
+**When to use:** the app before the AppShell renders, or a screen before signing in that loads as a whole.
+
+**When not to use:** inside the AppShell; a second `main` breaks the landmarks.
+
+<ThemePreview of={PageLoadingStories.WholePage} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Page', token: '--mk-color-bg', utility: 'bg-bg' },
+    { part: 'Width', token: '--mk-container-page', utility: 'max-w-(--mk-container-page)' },
+    { part: 'Padding', token: '--mk-space-4', utility: 'px-4 pt-2' },
+  ]}
+/>
+
+## Sizes
+
+The number of cards: about as many as the page shows at first.
+
+### One card
+
+One HabitCardSkeleton, for a page of one item, such as a goal.
+
+**When to use:** the detail page of one habit, goal or session.
+
+**When not to use:** a list; it jumps when the content arrives.
+
+<ThemePreview of={PageLoadingStories.OneCard} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Cards', component: 'Molecules/HabitCardSkeleton', value: 'cards 1' }]}
+/>
+
+### Three cards
+
+The default, for the list pages such as Today.
+
+**When to use:** most pages.
+
+**When not to use:** a page whose first view shows one item or a long list.
+
+<ThemePreview of={PageLoadingStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Cards', component: 'Molecules/HabitCardSkeleton', value: 'cards 3' }]}
+/>
+
+### Five cards
+
+The most, for a long list such as all the habits.
+
+**When to use:** a list page whose first view is full of items.
+
+**When not to use:** a short page; the loader ends taller than the content.
+
+<ThemePreview of={PageLoadingStories.FiveCards} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Cards', component: 'Molecules/HabitCardSkeleton', value: 'cards 5' }]}
+/>
+
+## States
+
+The waiting and the fade-in belong to the [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs).
+
+### Waiting
+
+For the first 400 ms nothing shows, so a fast page never flashes a loader.
+
+**When to use:** shown by itself at every load.
+
+**When not to use:** never shortened; a loader that flashes reads as a glitch.
+
+<ThemePreview of={PageLoadingStories.OneCard} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Delay', token: '--mk-timing-loading-delay', utility: 'animate-loading-in' }]}
+/>
+
+### Loading
+
+After the delay the blocks fade in and the bar crosses the top until the content takes their place; under reduced motion the bar stands still across the full width.
+
+**When to use:** shown by itself while the page loads.
+
+**When not to use:** an action after a click; use the `loading` state of [Button](?path=/docs/atoms-button--docs).
+
+<ThemePreview of={PageLoadingStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar', token: '--mk-color-action', utility: 'bg-action animate-loading-bar' },
+    {
+      part: 'Still bar',
+      token: '--mk-color-action-subtle',
+      utility: 'motion-reduce:bg-action-subtle',
+    },
+  ]}
+/>
+
+## Responsive
+
+The region fills its column at every width; with `mainId` the padding of the page grows with the screen.
+
+### Phone
+
+Below 768 px the blocks fill the phone column; as the whole page it has 16 px at the sides and 8 px at the top.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PageLoadingStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Page padding', token: '--mk-space-4', utility: 'px-4 pt-2' }]}
+/>
+
+### Tablet
+
+From 768 px the blocks fill the wider column; as the whole page it has 24 px all around.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PageLoadingStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Page padding', token: '--mk-space-6', utility: 'md:p-6' }]}
+/>
+
+### Desktop
+
+From 1024 px the whole page centres a column of up to 1200 px, with 40 px at the sides and 32 px at the top.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<DesktopPreview of={PageLoadingStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Page padding', token: '--mk-space-10', utility: 'lg:px-10' },
+    { part: 'Top padding', token: '--mk-space-8', utility: 'lg:pt-8' },
+  ]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Blocks', token: '--mk-color-skeleton', utility: 'bg-skeleton' },
+    { part: 'Title line', component: 'Atoms/Skeleton', value: '45% by 28px' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={PageLoadingStories} />
+
+`label` is required and says what loads. `cards` sets how many habit cards stand for the content, three by default. `mainId` makes the loader the `main` landmark of a whole page. `className` places the loader.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. Every block is `aria-hidden` inside an `aria-busy` region. Without `mainId` it adds no landmark; with it, it is the `main` landmark and holds the status.
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving content that starts on its own and lasts more than five seconds can be stopped. Only the bar moves, and it stands still under `prefers-reduced-motion`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. `label` is said once, in the region's `status`.
+
+PageLoading takes no keyboard input: nothing in it is focusable, and the focus stays where it was until the content arrives.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Skips the loader; it holds no control.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** says what loads, such as Loading today or Loading your goals; translated by the product.
+- **Cards:** about as many as the page shows at first, so the content takes their place without a jump.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name what loads.
+        <PracticeExample>
+          <code>{'label="Loading today"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the status unnamed.
+        <PracticeExample>
+          <code>{'label=""'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use it as the fallback of a lazy screen after signing in.
+        <PracticeExample>
+          <code>{'<Suspense fallback={<PageLoading label="Loading today" />}>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use it on a screen before signing in.
+        <PracticeExample>
+          <code>{'<AuthTemplate …><PageLoading … /></AuthTemplate>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass mainId when it is the whole page.
+        <PracticeExample>
+          <code>{'if (!session) return <PageLoading … mainId="main" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass mainId inside the AppShell.
+        <PracticeExample>
+          <code>{'<AppShell …><PageLoading … mainId="main" /></AppShell>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Match the cards to the page.
+        <PracticeExample>
+          <code>{'<PageLoading label="Loading your goal" cards={1} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Add a spinner as well.
+        <PracticeExample>
+          <code>{'<PageLoading … /><Spinner />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

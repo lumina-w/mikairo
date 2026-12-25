@@ -1,4 +1,5 @@
 import factory
+from django.utils.timezone import now as utc_now
 
 from accounts.models import User
 
@@ -14,6 +15,9 @@ class UserFactory(factory.django.DjangoModelFactory):
     timezone = "America/Bogota"
     email_verified = True
     privacy_policy_version = "1"
+    privacy_accepted_at = factory.LazyFunction(utc_now)
+    # Signing up requires it (privacy requirements, item 2).
+    sensitive_data_consent_at = factory.LazyFunction(utc_now)
 
     @factory.post_generation
     def password(obj: User, create: bool, extracted: str | None, **kwargs: object) -> None:

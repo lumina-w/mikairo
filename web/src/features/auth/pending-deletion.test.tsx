@@ -1,3 +1,4 @@
+import { dismissToast, Toaster } from '@mikairo/ui';
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockSession } from '@/mocks/state';
@@ -12,14 +13,19 @@ setupMockServer();
 beforeEach(() => {
   mockSession.signedIn = false;
   mockSession.restore = null;
+  dismissToast();
 });
 
 function renderLogin() {
+  // The Toaster lives at the app root, above every route.
   return renderUi(
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/today" element={<p>Today screen</p>} />
-    </Routes>,
+    <>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/today" element={<p>Today screen</p>} />
+      </Routes>
+      <Toaster label="Notificaciones" />
+    </>,
     { route: '/login' },
   );
 }
@@ -57,7 +63,7 @@ describe('sign-in on an account pending deletion (owner decision of 10-11-2026)'
     await waitFor(() => expect(mockSession.restore).toBeNull());
     expect(mockSession.signedIn).toBe(false);
     expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument();
-    expect(screen.getByText('La eliminación sigue programada.')).toBeInTheDocument();
+    expect(await screen.findByText('La eliminación sigue programada.')).toBeInTheDocument();
   });
 
   it('says when the time to cancel ran out', async () => {

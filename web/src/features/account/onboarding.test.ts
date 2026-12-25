@@ -20,8 +20,8 @@ describe('onboarding completion (design decision 2)', () => {
       '2026-11-01T12:05:00Z',
     );
     expect(applyPatch(done, { onboarding_completed: false }).onboarding_completed_at).toBeNull();
-    expect(applyPatch(done, { notify_weekly_report: false })).toMatchObject({
-      notify_weekly_report: false,
+    expect(applyPatch(done, { notify_reports: false })).toMatchObject({
+      notify_reports: false,
       onboarding_completed_at: '2026-11-01T12:05:00Z',
     });
     expect(applyPatch(done, { onboarding_completed: true })).not.toHaveProperty(

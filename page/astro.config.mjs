@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { PATHS } from '@/utils/routes.ts';
@@ -5,6 +7,8 @@ import { PATHS } from '@/utils/routes.ts';
 // Config runs in Node at build time, not through Vite, so it reads process.env
 // directly rather than import.meta.env.
 const SITE_URL = process.env.PUBLIC_SITE_URL || 'https://kairo.co';
+
+execFileSync(process.execPath, [join(dirname(process.cwd()), 'ui/scripts/sync-brand-files.mjs'), 'page']);
 
 export default defineConfig({
   output: 'static',

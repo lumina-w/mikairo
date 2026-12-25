@@ -18,14 +18,14 @@ until the fix lands.
 
 ## Scope of this repository
 
-The Django REST API and the Celery workers (no code yet). Areas of interest
-once code exists:
+The Django REST API and the Celery workers. Areas of interest:
 
 - Authentication, sessions, CSRF and account recovery.
 - Per-user data isolation (any way to read or change another user's data).
 - The offline sync endpoints (`/api/v1/sync/`).
 - Google OAuth flows and the storage of calendar tokens.
 - Export and account deletion.
+- The internal Lúmina OS APIs (`/internal/*`).
 - Secrets or real configuration values committed by mistake.
 
 ## Principles

@@ -1,0 +1,356 @@
+import * as SeriesPickerStories from './series-picker.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={SeriesPickerStories} />
+
+# SeriesPicker
+
+## Overview
+
+**Status:** `beta`
+
+A series picker chooses the calendar series a calendar habit holds, in step 3 of the create a habit form. It is a fieldset named by its legend, shown in a [Text](?path=/docs/atoms-text--docs) or kept for screen readers in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text, around a radio group of [SeriesRow](?path=/docs/molecules-seriesrow--docs) items in one bordered list: one tab stop, the arrow keys move the choice. A series another active habit holds stays in the list, blocked, with the reason in its tooltip. While `GET /calendar/series` loads it draws three [Skeleton](?path=/docs/atoms-skeleton--docs) rows in a [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs); when the calendars have no series it shows an [EmptyState](?path=/docs/molecules-emptystate--docs) with the product's way forward. A hint and an error show under the list in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs).
+
+## When to use
+
+- **The series of a calendar habit:** in the create a habit form and when editing a calendar habit.
+- **Which calendars to include:** Use [ListRow](?path=/docs/molecules-listrow--docs) switches in the calendar settings.
+- **A choice between a few written answers:** Use a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs).
+
+## Anatomy
+
+1. **Legend:** `legend` in the `label` text style, above the list; with `legendHidden` it stays only as the name of the group.
+2. **List:** a radio group in a `surface` box with a 1 px `border` line and the `card` radius, its rows divided by `border` lines.
+3. **Rows:** one [SeriesRow](?path=/docs/molecules-seriesrow--docs) per series, in the order of `series`.
+4. **Hint (optional):** a FieldMessage in the helper tone, 8 px under the list.
+5. **Error (optional):** a FieldMessage in the error tone, under the list or the hint.
+
+<ThemePreview of={SeriesPickerStories.Playground} layout="light" />
+
+## Variants
+
+The series in a list, or an empty state when the calendars have none.
+
+### List
+
+The default: the series in a list, the chosen one checked, a taken one blocked.
+
+**When to use:** whenever the calendars have series.
+
+**When not to use:** to list events of a single day; use the calendar day detail.
+
+<ThemePreview of={SeriesPickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row', component: 'Molecules/SeriesRow', value: 'one per series' },
+    { part: 'Dividers', token: '--mk-color-border', utility: 'divide-border' },
+  ]}
+/>
+
+### Empty
+
+With no series and no loading, the box holds an [EmptyState](?path=/docs/molecules-emptystate--docs) with the calendar illustration, the `empty` title at level 3, its description and its action.
+
+**When to use:** always pass `empty`, since a person can have connected calendars without events.
+
+**When not to use:** the empty state for a missing calendar connection; the form asks to connect one before this step (`calendar_connection_required`).
+
+<ThemePreview of={SeriesPickerStories.Empty} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Empty', component: 'Molecules/EmptyState', value: 'calendar' }]}
+/>
+
+## Sizes
+
+SeriesPicker has one size.
+
+### Default
+
+The width of the form column, the rows as tall as their text, with 8 px between the legend, the list and the messages.
+
+**When to use:** every screen, from a 320 px phone.
+
+**When not to use:** beside other fields in a row; give it the column.
+
+<ThemePreview of={SeriesPickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between parts', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'List corner', token: '--mk-radius-card', utility: 'rounded-card' },
+  ]}
+/>
+
+## States
+
+The rows, the skeletons, the empty state and the messages keep their own states; see their pages.
+
+### Rest
+
+The series listed, one checked, a taken one blocked with its reason in a tooltip.
+
+**When to use:** the series arrived.
+
+**When not to use:** while they are fetched; pass `loading`.
+
+<ThemePreview of={SeriesPickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Taken series',
+      component: 'Atoms/Radio',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+### Loading
+
+`loading` draws three still skeleton rows in the same box, inside a SkeletonRegion: it appears after 400 ms with its loading bar, marks the rows `aria-busy` and says `loadingLabel`, or the legend, once.
+
+**When to use:** while the series are fetched.
+
+**When not to use:** a spinner over the list; the skeleton rows keep its shape.
+
+<ThemePreview of={SeriesPickerStories.Loading} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Region', component: 'Molecules/SkeletonRegion', value: 'after 400 ms' },
+    { part: 'Rows', component: 'Atoms/Skeleton', value: 'three, still' },
+  ]}
+/>
+
+### Empty
+
+`empty`: the calendars have no series, so the EmptyState and its action take the place of the rows.
+
+**When to use:** shown by itself when `series` is empty.
+
+**When not to use:** while loading.
+
+<ThemePreview of={SeriesPickerStories.Empty} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title', component: 'Molecules/EmptyState', value: 'level 3' }]}
+/>
+
+### Error
+
+`error`: the person went on without a series. The message shows under the list, is announced, and the group is marked invalid.
+
+**When to use:** a required series left unchosen, or a server error about it.
+
+**When not to use:** a taken series; it is blocked with its reason.
+
+<ThemePreview of={SeriesPickerStories.WithError} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Message',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-danger-text',
+      value: 'error',
+    },
+  ]}
+/>
+
+## Responsive
+
+The list fills the form column at every size; the rows wrap their text.
+
+### Phone
+
+Below 768 px the list takes the width of the page and each row wraps its title and its days.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SeriesPickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', component: 'Molecules/SeriesRow', value: 'wraps' }]}
+/>
+
+### Tablet
+
+From 768 px the list takes the form column; the rows fit on fewer lines.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SeriesPickerStories.WithError} />
+
+<ComponentTokens componentColumn rows={[{ part: 'List', value: 'width of the form column' }]} />
+
+### Desktop
+
+From 1024 px nothing changes; the list keeps the width of its column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SeriesPickerStories.Empty} />
+
+<ComponentTokens componentColumn rows={[{ part: 'List', value: 'width of the form column' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'List', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'List line', token: '--mk-color-border', utility: 'border border-border' },
+    {
+      part: 'Legend',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label-font-size',
+      value: 'label',
+    },
+    {
+      part: 'Hint',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-fg-muted',
+      value: 'helper',
+    },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SeriesPickerStories} />
+
+SeriesPicker works controlled, with `value` and `onValueChange`, or uncontrolled, with `defaultValue`. Each item of `series` takes the props of a [SeriesRow](?path=/docs/molecules-seriesrow--docs); the product maps `GET /calendar/series` to them, with `disabled` and a reason for a series whose `held_by` is another habit.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The list is a fieldset and a `radiogroup` named by the legend and described by the hint and the error.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The list is one tab stop, and the arrow keys move the focus and the choice.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). Errors are described in text. The error shows under the list, describes it and marks it `aria-invalid`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each series is a radio named by its title; a taken one is `aria-disabled` and never checked.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The error has `role="alert"`; while loading, the skeleton rows are `aria-busy` and `loadingLabel` is said in a status message.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus into the list, to the checked series or the first one, or out of it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↓</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>←</kbd>
+      </td>
+      <td>
+        Moves the focus and the choice to the next or the previous series, wrapping at the ends.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Checks the focused series, unless another habit holds it.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Legend:** what the list chooses, a noun in sentence case: Calendar series.
+- **Hint:** one short sentence the person needs before choosing: Each series can belong to one active habit.
+- **Error:** one short sentence that says what to do: Choose the series this habit follows.
+- **Empty:** the title says what is empty, the description why and what the action does: No series in your calendars.
+- **Language:** every text comes in through props; the library ships no copy.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Show skeleton rows while the series load.
+        <PracticeExample>
+          <code>{'<SeriesPicker loading={query.isPending} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show the empty state while they load.
+        <PracticeExample>
+          <code>{'<SeriesPicker series={query.data ?? []} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep taken series in the list, blocked with a reason.
+        <PracticeExample>
+          <code>{'disabledReason: `${holder.title} already uses this series.`'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Drop them from the list.
+        <PracticeExample>
+          <code>{'series.filter((item) => !item.held_by)'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give the empty state a way forward.
+        <PracticeExample>
+          <code>{'action: <Link href="/settings/calendars">Open calendar settings</Link>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the person in an empty list.
+        <PracticeExample>
+          <code>{'empty: { title: "Nothing here", action: null }'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say what to do in the error.
+        <PracticeExample>
+          <code>{'error="Choose the series this habit follows."'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the error vague.
+        <PracticeExample>
+          <code>{'error="Required"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

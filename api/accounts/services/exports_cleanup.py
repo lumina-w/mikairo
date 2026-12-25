@@ -4,6 +4,8 @@ from pathlib import Path
 from django.utils import timezone
 
 from accounts.models import DataExport, ExportStatus
+from core.enums import NotificationType
+from notifications.models import Notification
 
 logger = logging.getLogger(__name__)
 
@@ -19,5 +21,12 @@ def purge_expired_exports() -> int:
         export.status = ExportStatus.EXPIRED
         export.file_path = ""
         export.save(update_fields=["status", "file_path", "updated_at"])
+        # One by one, so each removal reaches the devices as a sync tombstone.
+        for notice in Notification.objects.filter(
+            user_id=export.user_id,
+            type=NotificationType.EXPORT_READY,
+            payload__export_id=str(export.id),
+        ):
+            notice.delete()
         count += 1
     return count

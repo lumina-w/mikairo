@@ -1,10 +1,10 @@
 # Offline sync protocol
 
-Last updated: 10-11-2026
+Last updated: 20-12-2026
 
 How the PWA and the API keep the user's data consistent across devices with
 intermittent connectivity. Implements rule R13 of
-`/docs/product/business-rules.md`. Endpoint shapes: `/docs/api/openapi.yaml`
+`api/docs/product/business-rules.md`. Endpoint shapes: `api/openapi.yaml`
 (`pushSync`, `pullSync`).
 
 ## Principles
@@ -23,23 +23,25 @@ intermittent connectivity. Implements rule R13 of
    every insert, update and soft delete. Writers of pulled rows are
    serialized so sequence values commit in order, and a pull never returns
    or passes a value above the committed watermark
-   (`/docs/adr/0013-serialized-change-seq-for-sync-pull.md`).
+   (`api/docs/adr/0013-serialized-change-seq-for-sync-pull.md`).
 
 ## What syncs how
 
 | Entity | Written offline (push) | Pulled | Notes |
 |---|---|---|---|
-| `HabitLog` | yes | yes | Client id, `local_date`, `value`, `checkin_index`, `negative_status` |
+| `HabitLog` | yes | yes | Client id, `local_date`, `value`, `extra_value`, `moment`, `source` |
 | `FocusSession` | yes | yes | Client id; full state (start, close, edit, delete) |
-| `Category`, `Habit`, `Reminder`, `FocusPreset` | no, edited online through REST | yes | The UI says when an edit needs the connection |
+| `MetricReading` (outcome metrics) | yes | yes | Client id; one per metric and day: a new id for a day that already has a reading replaces its value when newer and answers that row, whose id the device takes; `metric` and `local_date` never change; the starting reading is read-only (`reading_is_start`); a deleted reading stays deleted (flow 20) |
+| `StopwatchRun` | yes | yes | Client id; full state (start, pause, resume, stop with `confirmed_minutes` and `log_id`, discard); a pushed delete discards; one open run per user (`stopwatch_already_running`) |
+| Own `Subcategory`, `Label`, `Habit`, `HabitHorizon`, `Reminder`, `FocusPreset` | no, edited online through REST | yes | The UI says when an edit needs the connection; the factory tree is read through `GET /life-areas/tree` |
 | `PeriodResult`, `Milestone`, `Notification` | no | yes | Server-generated |
-| `CalendarEventInstance`, `WeeklyReport`, wallet | no | no | Read through their REST endpoints and cached by the client |
-| Streak freeze purchase and application, import | no | no | Online only |
+| `CalendarEventInstance`, `Report`, wallet | no | no | Read through their REST endpoints and cached by the client |
+| Streak freeze purchase and application | no | no | Online only |
 
 ## Endpoints
 
 - `POST /api/v1/sync/push` with `Idempotency-Key`: body
-  `{ "device_id", "operations": [ { "entity": "habit_log" | "focus_session", "op": "upsert" | "delete", "data": {...} } ] }`,
+  `{ "device_id", "operations": [ { "entity": "habit_log" | "focus_session" | "stopwatch_run" | "session_plan_item" | "metric_reading", "op": "upsert" | "delete", "data": {...} } ] }`,
   at most `SYNC_MAX_OPERATIONS` (500). For `upsert`, `data` is the full
   resource with `id` and `updated_at`; for `delete`, `{ "id", "updated_at" }`.
   Response `{ "results": [ { "index", "entity", "id", "status", "code", "errors", "clock_skew", "server_version" } ], "cursor" }`.
@@ -47,7 +49,7 @@ intermittent connectivity. Implements rule R13 of
   `{ "changes": [ { "entity", "id", "op": "upsert" | "delete", "change_seq", "data" } ], "next_cursor", "has_more" }`.
   Without a cursor it returns a full snapshot (live rows only). Deletions are
   tombstones kept `TOMBSTONE_RETENTION_DAYS` (90): soft deletes on the row
-  itself, hard deletes as `SyncTombstone` rows (`/docs/data-model/erd.md`). The
+  itself, hard deletes as `SyncTombstone` rows (`api/docs/data-model/erd.md`). The
   cursor is opaque and carries the last `change_seq` and its issue time; a
   cursor stops at the committed watermark (ADR 0013), so a slow transaction
   that commits later is never skipped. A cursor issued more than
@@ -81,10 +83,10 @@ flowchart TD
 - Deletes set the tombstone (`is_deleted`) and follow the same comparison: a
   delete older than a later edit is a `conflict`.
 - Validation is the same service the REST endpoints use, so the same codes
-  come back (`checkin_already_logged`, `habit_tracked_by_sessions`,
-  `focus_seconds_exceed_duration`, the R15 preconditions, `habit_logging_off`
-  for a new log or session of an archived habit with `keep_logging = false`
-  (R8), `not_found` for a soft-deleted habit).
+  come back (`day_already_logged`, `habit_tracked_by_sessions`,
+  `focus_seconds_exceed_duration`, the R15 preconditions, `habit_archived`
+  for a new log or session of an archived habit, `not_found` for a
+  soft-deleted habit).
 - An item that touches a closed period triggers its re-evaluation (R5): the
   new `PeriodResult`, streak and milestones arrive in the next pull.
 
@@ -101,7 +103,7 @@ flowchart TD
 ## Triggers
 
 - App open, the `online` event, after a local write (debounced 2 s while
-  online), every 5 minutes while open, before showing the weekly report.
+  online), every 5 minutes while open, before showing a report.
 - A network failure stops the run and keeps the outbox; `5xx` and `429` back
   off exponentially (5 s doubling to 10 min, 6 attempts per run).
 
@@ -110,11 +112,11 @@ flowchart TD
 | Case | Behavior |
 |---|---|
 | Same check-in sent twice (timeout, retry) | Same id: `duplicate`, one row |
-| Same habit logged on two offline devices | Two ids, both kept and summed (R3), unless a uniqueness rule applies (same `checkin_index`, second log of a negative habit that day): the later one is `rejected` with `checkin_already_logged` |
+| Same habit logged on two offline devices | Two ids, both kept and summed (R3), unless the habit takes one log per day (`repeatable = false`): the later one is `rejected` with `day_already_logged` |
 | Same log edited on two devices | Newest `updated_at` wins; the other is a `conflict` shown in the sync report |
 | Device clock far ahead | Server time used, `clock_skew = true`; the client corrects its copy |
 | Habit soft-deleted, then logs pushed for it | `rejected` with `not_found`; the client drops them and says so |
-| Habit archived with `keep_logging = false`, then new logs or sessions pushed for it | `rejected` with `habit_logging_off` (R8); the client drops them and says so |
+| Habit archived, then new logs or sessions pushed for it | `rejected` with `habit_archived`; the client drops them and says so |
 | Session crossing midnight | One session; its seconds are attributed to each local date by overlap (R16) |
 | Account switch on the device | IndexedDB wiped after confirming when unsynced changes exist |
 | Cursor older than tombstone retention | `410 sync_cursor_expired`, full pull without cursor |
@@ -127,4 +129,4 @@ flowchart TD
   owned by another user answers `not_found` and never reveals ownership.
 - Payload size and operation count are capped; the client splits large
   outboxes.
-- Threats and mitigations: `/docs/security/threat-model.md` (offline sync).
+- Threats and mitigations: `api/docs/security/threat-model.md` (offline sync).

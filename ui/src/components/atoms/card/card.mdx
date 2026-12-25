@@ -1,0 +1,333 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as CardStories from './card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={CardStories} />
+
+# Card
+
+## Overview
+
+**Status:** `beta`
+
+A card is a surface that groups content that belongs together, such as the starting point at the end of onboarding: a box with the `card` radius, a 1 px border and an inner padding. It is static and has no slots: the product passes its content as children, usually [Text](?path=/docs/atoms-text--docs), as the previews on this page do.
+
+Card uses no other component of the library. The [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs) wraps it with a [Radio](?path=/docs/atoms-radio--docs) and adds its hover border and focus outline, using its `selected` tone once chosen; the [SummaryCard](?path=/docs/molecules-summarycard--docs) uses it as a `section` named by its heading through `aria-labelledby`. The product does not build option cards by hand.
+
+## When to use
+
+- **Content that belongs together:** a summary, an item of a list, an option card's surface.
+- **A message about the state of the screen:** Use a [Banner](?path=/docs/molecules-banner--docs).
+- **Spacing between pieces of a form:** Use a [Stack](?path=/docs/atoms-stack--docs); a card is not a layout tool.
+- **A choice the person makes:** Use a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs), never a card with a click handler.
+
+## Anatomy
+
+1. **Surface:** the element of `as`, a `div` by default, with the `card` radius (12 px) and a `surface` fill.
+2. **Border:** 1 px of `border`, a decorative edge that sets the card apart from the page.
+3. **Padding:** 16 px (`inset-card`) on every side at the default size.
+4. **Content:** the children, in `fg` unless the content sets its own tone.
+
+<ThemePreview of={CardStories.Playground} layout="light" />
+
+## Variants
+
+`tone` sets the fill and the border, and `elevation` adds a shadow to any tone.
+
+### Default
+
+The `default` tone: `surface` with a `border` edge.
+
+**When to use:** most cards, on the page background.
+
+**When not to use:** a card on a `surface` area, where it would not stand out; use `sunken` or `raised`.
+
+<ThemePreview of={CardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Surface fill', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Border colour', token: '--mk-color-border', utility: 'border-border' },
+  ]}
+/>
+
+### Sunken
+
+The `sunken` tone: `surface-sunken` with a `border` edge.
+
+**When to use:** a secondary card, set back from the content around it.
+
+**When not to use:** the main content of a screen; use `default`.
+
+<ThemePreview of={CardStories.Sunken} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Surface fill', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+  ]}
+/>
+
+### Selected
+
+The `selected` tone: `action-subtle` with an `action` border.
+
+**When to use:** a chosen option card, always with its [Radio](?path=/docs/atoms-radio--docs) checked inside a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs), so the choice never rests on colour alone.
+
+**When not to use:** to highlight content that is not a choice; use a [Banner](?path=/docs/molecules-banner--docs).
+
+<ThemePreview of={CardStories.Selected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Surface fill', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+    { part: 'Border colour', token: '--mk-color-action', utility: 'border-action' },
+  ]}
+/>
+
+### Raised
+
+The `raised` elevation adds the `sm` shadow to any tone.
+
+**When to use:** a card that floats over a sunken area.
+
+**When not to use:** a card on the page background, where the border is enough; use the default `flat`.
+
+<ThemePreview of={CardStories.Raised} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Shadow', token: '--mk-shadow-sm', utility: 'shadow-sm' }]}
+/>
+
+## Sizes
+
+`padding` sets the inner spacing; the card's width comes from its place in the layout.
+
+### Small
+
+`sm`: 12 px of padding on every side.
+
+**When to use:** a dense item of a list.
+
+**When not to use:** a card that stands alone; use `md`.
+
+<ThemePreview of={CardStories.PaddingSmall} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Padding', token: '--mk-space-3', utility: 'p-3' }]}
+/>
+
+### Medium
+
+`md`, the default: 16 px of padding (`inset-card`).
+
+**When to use:** most cards.
+
+**When not to use:** a dense list; use `sm`. A summary alone on a screen; use `lg`.
+
+<ThemePreview of={CardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Padding', token: '--mk-inset-card', utility: 'p-inset-card' }]}
+/>
+
+### Large
+
+`lg`: 24 px of padding on every side.
+
+**When to use:** a summary that stands alone on the screen.
+
+**When not to use:** a card in a list or a grid; use `md`.
+
+<ThemePreview of={CardStories.PaddingLarge} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Padding', token: '--mk-space-6', utility: 'p-6' }]}
+/>
+
+## States
+
+Card is static: it has no hover, focus, pressed or disabled state. A card the person chooses gets those states from the [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs) that wraps it.
+
+### Default
+
+Every card as it renders, with the fill of its tone.
+
+**When to use:** every card that shows content.
+
+**When not to use:** a card the person chooses; it is part of a RadioCardGroup.
+
+<ThemePreview of={CardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Content colour', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Selected
+
+Set by the RadioCardGroup once its radio is checked: `tone="selected"`.
+
+**When to use:** the option card whose radio is checked.
+
+**When not to use:** any card outside a RadioCardGroup.
+
+<ThemePreview of={CardStories.Selected} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Choice', component: 'Atoms/Radio' }]} />
+
+## Responsive
+
+A card does not change with the width of the screen; the layout around it sets its width.
+
+### Phone
+
+Below 768 px a card fills the width of its column.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={CardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', utility: 'block', value: 'width of its column' }]}
+/>
+
+### Tablet
+
+From 768 px the screen may cap the width of a card in its layout, through `className`.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`, up to the cap of its layout.
+
+<ThemePreview of={CardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Maximum width', utility: 'max-w-80', value: '320 px, set by the layout' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes from Tablet; a card is as tall as its content.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`, up to the cap of its layout.
+
+<ThemePreview of={CardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Height', utility: 'block', value: 'height of its content' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Surface radius', token: '--mk-radius-card' },
+    { part: 'Border width', token: '--mk-border-width-default' },
+    { part: 'Content', value: 'what the product passes' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={CardStories} />
+
+`as` picks the element for the meaning of the card's place: `li` inside a list, `section` or `article` for a landmark with a heading. `aria-labelledby` points at the card's heading, so a `section` becomes a named region. `className` places the card in a layout, such as a width; it never changes the look, except in the RadioCardGroup, which adds the hover border and the focus outline of a card the person chooses. Card takes no `onClick` and no `role`: a card the person chooses is part of a RadioCardGroup.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. `as` gives the card the element of its place, such as a list item, and a plain card adds no role.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The content keeps `fg`, which meets 4.5:1 on the fill of every tone in both themes.
+
+The `selected` tone is colour only: the [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs) shows the choice with its checked [Radio](?path=/docs/atoms-radio--docs) as well.
+
+Card takes no keyboard input: it is not focusable, and a screen reader reads its content in the flow of the page.
+
+## Content
+
+- **Heading:** when the card has one, a [Text](?path=/docs/atoms-text--docs) at the `title` style, in sentence case, with the heading level of its place.
+- **Body:** a sentence or two; a card that needs more is a screen of its own.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Give a card the element its place calls for.
+        <PracticeExample>
+          <code>{'<Card as="li">…</Card>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Wrap list items in plain divs.
+        <PracticeExample>
+          <code>{'<div><Card>…</Card></div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show a choice of cards with a RadioCardGroup, which marks the chosen card with its radio as
+        well as the tone.
+        <PracticeExample>
+          <code>{'<RadioCardGroup legend="Goal" options={options} value="build" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Let the selected tone say the choice alone.
+        <PracticeExample>
+          <code>{'<Card tone="selected">Build habits</Card>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a card to group content that belongs together.
+        <PracticeExample>
+          <code>{'<Card><Text variant="title">Your starting point</Text>…</Card>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Nest a card inside another card.
+        <PracticeExample>
+          <code>{'<Card><Card>…</Card></Card>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Leave the choice to the RadioCardGroup, which puts the radio inside each card.
+        <PracticeExample>
+          <code>{'<RadioCardGroup legend="Goal" options={options} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put an onClick on a card.
+        <PracticeExample>
+          <code>{'<Card onClick={choose}>…</Card>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

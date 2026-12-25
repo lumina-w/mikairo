@@ -1,0 +1,448 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as LogSheetStories from './log-sheet.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={LogSheetStories} />
+
+# LogSheet
+
+## Overview
+
+**Status:** `beta`
+
+A log sheet logs a habit by hand, from the status control or "Log amount" of a [HabitCard](?path=/docs/organisms-habitcard--docs) (flow 08): the value in the habit's unit, an optional extra value in its extra unit, an optional moment of the day, the day and an optional note. The day starts on today and goes from the habit's first day to tomorrow. Save checks the fields and hands the log to the product, which adds the `id`, `source` (`manual`) and the timestamps, queues it for `POST /logs` and updates Today at once, online or not.
+
+LogSheet renders five other components of the library: a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) as its shell, one or two [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs) fields for the value and the extra value, a [ChipGroup](?path=/docs/molecules-chipgroup--docs) for the moment, two [FormFields](?path=/docs/molecules-formfield--docs) for the day, with the library's [Calendar](?path=/docs/molecules-calendar--docs), and the note, and two [Buttons](?path=/docs/atoms-button--docs), Cancel and Save. The product may pass a [Banner](?path=/docs/molecules-banner--docs) over the fields.
+
+## When to use
+
+- **Logging an amount or a past day:** a number that is not the serving, a moment of the day, or a day other than today.
+- **One serving of a repeatable habit:** Use the serving Button of the [HabitCard](?path=/docs/organisms-habitcard--docs); one tap logs it.
+- **A yes or no habit done today:** Use the toggle of the [HabitCard](?path=/docs/organisms-habitcard--docs).
+- **A calendar habit:** Its time comes from focus sessions; the API answers `habit_tracked_by_sessions`.
+- **Timing a habit:** Use the stopwatch; its stop sheet writes the log.
+
+## Anatomy
+
+1. **Shell:** a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with its title, close X and optional `description`, such as the habit's minimum and target.
+2. **Banner:** an optional `banner` over the fields, such as a [Banner](?path=/docs/molecules-banner--docs) for `day_already_logged`, `habit_archived` or `habit_tracked_by_sessions`.
+3. **Value:** a required [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs) from 0 (up to `valueField.max` when there is one) with the habit's unit at its end, and `valueField.decimals` for a unit such as kilometres.
+4. **Extra value (optional):** a second NumberWithUnit with the extra unit, not required, only with `extraField`.
+5. **Moment (optional):** a single [ChipGroup](?path=/docs/molecules-chipgroup--docs) of the habit's moments, its first chip (`noneLabel`) pressed while none is, only with `momentField`.
+6. **Day:** a required `date` [FormField](?path=/docs/molecules-formfield--docs) limited from `firstDay` to `lastDay`, which opens the library's [Calendar](?path=/docs/molecules-calendar--docs) in `locale`; every day out of that range is faded and gives `dateField.outOfRangeReason` in its tooltip.
+7. **Note:** an optional multiline [FormField](?path=/docs/molecules-formfield--docs) of two rows, up to 280 characters, with its counter.
+8. **Actions:** a ghost Cancel [Button](?path=/docs/atoms-button--docs) and a primary Save Button with a check icon, in the sheet's footer, so they stay in view.
+
+<ThemePreview of={LogSheetStories.Playground} layout="light" />
+
+## Variants
+
+The fields follow the habit: its unit always, its moments and its extra unit when it has them.
+
+### Value only
+
+The value, the day and the note: a habit with one unit and no moments.
+
+**When to use:** most habits, such as glasses of water or pages read.
+
+**When not to use:** a habit with moments or an extra unit; pass their fields.
+
+<ThemePreview of={LogSheetStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Value', component: 'Molecules/NumberWithUnit', value: 'required, unit at the end' },
+    { part: 'Note', component: 'Molecules/FormField', value: 'multiline, 280 characters' },
+  ]}
+/>
+
+### With moments
+
+`momentField` adds the habit's moments of the day; the first chip leaves the log without one.
+
+**When to use:** a habit set up with moments, such as water in the morning, afternoon and evening.
+
+**When not to use:** a habit without `moments`; leave `momentField` out.
+
+<ThemePreview of={LogSheetStories.WithMoments} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Moments', component: 'Molecules/ChipGroup', value: 'single, noneLabel first' }]}
+/>
+
+### With an extra value
+
+`extraField` adds the extra unit, such as the time of a run measured in kilometres. It never changes the day's state, coins or streaks (R25).
+
+**When to use:** a habit with an `extra_unit`.
+
+**When not to use:** a second habit in disguise; the extra value is only reported.
+
+<ThemePreview of={LogSheetStories.WithExtraValue} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Extra value', component: 'Molecules/NumberWithUnit', value: 'optional, extra unit' },
+  ]}
+/>
+
+## Sizes
+
+LogSheet takes its size from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs); its fields fill the width of the card with 16 px between them.
+
+### Sheet
+
+The full width on the bottom edge, with the handle, below 768 px.
+
+**When to use:** phones.
+
+**When not to use:** a wide screen; the BottomSheet turns into a modal there.
+
+<ThemePreview of={LogSheetStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between fields', token: '--mk-space-4', utility: 'gap-4' },
+    {
+      part: 'Field height',
+      component: 'Atoms/Input',
+      token: '--mk-size-control-md',
+      utility: 'h-control-md',
+    },
+  ]}
+/>
+
+### Modal
+
+Up to 480 px wide, centred, without the handle, from 768 px.
+
+**When to use:** tablets and desktops.
+
+**When not to use:** a phone; the sheet keeps the fields in reach.
+
+<ThemePreview of={LogSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Modal width', component: 'Organisms/BottomSheet', token: '--mk-container-modal' },
+  ]}
+/>
+
+## States
+
+The product owns `open`: Cancel, the X, Escape and the swipe call `onClose`, and nothing is saved. The fields keep their own state, started from the `default...` props. Motion and reduced motion are the [BottomSheet](?path=/docs/organisms-bottomsheet--docs)'s.
+
+### Open
+
+`open` is true: the sheet starts again from its defaults each time it opens, on today unless `defaultDate` says otherwise.
+
+**When to use:** the person taps to log a habit.
+
+**When not to use:** to keep what the person typed after closing; it starts again.
+
+<ThemePreview of={LogSheetStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Save',
+      component: 'Atoms/Button',
+      token: '--mk-color-action',
+      value: 'primary, Check',
+    },
+  ]}
+/>
+
+### Field error
+
+Save found a field that fails, which shows its message from `errorMessages` and takes the focus, or the server answered `validation_error` and `errors` puts its message under that field.
+
+**When to use:** a value out of range, a day outside the habit, or a server `validation_error`.
+
+**When not to use:** a refusal of the whole log; pass a `banner`.
+
+<ThemePreview of={LogSheetStories.ServerErrors} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Message',
+      component: 'Molecules/FormField',
+      token: '--mk-color-danger-text',
+      utility: 'text-danger-text',
+    },
+  ]}
+/>
+
+### Saving
+
+`saving`: a spinner takes the place of the check, Save is busy and ignores presses, and `savingReason` says what is running.
+
+**When to use:** while the log is written.
+
+**When not to use:** to block Save for another reason; use `saveDisabled`.
+
+<ThemePreview of={LogSheetStories.Saving} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Save, busy', component: 'Atoms/Button', value: 'loading' }]}
+/>
+
+### Refused
+
+The API answered `day_already_logged`, `habit_archived` or `habit_tracked_by_sessions`: the product passes a `banner` that says it and blocks Save with `saveDisabled` and its reason, shown in a tooltip.
+
+**When to use:** the API refuses the log.
+
+**When not to use:** a field that fails; it says so under the field.
+
+<ThemePreview of={LogSheetStories.AlreadyLogged} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Banner', component: 'Molecules/Banner', value: 'tone warning' },
+    {
+      part: 'Save, blocked',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+## Responsive
+
+The [BottomSheet](?path=/docs/organisms-bottomsheet--docs) switches the shell by the screen width; the fields stay one column.
+
+### Phone
+
+Below 768 px the sheet rises from the bottom edge, the full width, with the handle.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LogSheetStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Shell',
+      component: 'Organisms/BottomSheet',
+      token: '--mk-radius-sheet',
+      value: 'sheet, top corners',
+    },
+    { part: 'Sides', token: '--mk-space-5', utility: 'px-5' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the sheet turns into a modal up to 480 px wide, centred, without the handle.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={LogSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Modal width',
+      token: '--mk-container-modal',
+      utility: 'md:max-w-(--mk-container-modal)',
+    },
+    { part: 'Padding', token: '--mk-space-6', utility: 'md:p-6' },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px the modal keeps its 480 px; the page behind it does not change it.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={LogSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Modal width', token: '--mk-container-modal', value: '480 px' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Scrim', component: 'Organisms/BottomSheet', token: '--mk-color-scrim' },
+    { part: 'Card', component: 'Organisms/BottomSheet', token: '--mk-color-surface-elevated' },
+    { part: 'Shadow', token: '--mk-shadow-lg' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-heading-3-font-size',
+      value: 'heading3',
+    },
+    { part: 'Description', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Field border', token: '--mk-color-border-control' },
+    { part: 'Gap between actions', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Layer', token: '--mk-z-index-sheet' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={LogSheetStories} />
+
+`open`, `title`, `closeLabel`, `cancelLabel`, `saveLabel`, `locale`, `firstDay`, `lastDay`, `today`, `valueField`, `dateField`, `noteField`, `onClose` and `onSave` are required. `extraField` and `momentField` add their fields. `dateField.outOfRangeReason` is required: the Calendar always has a range, and each day out of it says why. `saveDisabled` needs `saveDisabledReason`, and `saving` needs `savingReason`. `inline` renders the card in place for documentation previews only. `LOG_NOTE_MAX_LENGTH` (280) is exported with the component. `onSave` returns the numbers as typed; the product turns them into the unit's base, such as kilometres into metres (R25).
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a `dialog` with `aria-modal="true"`, named by its title; each field is named by its label and the numbers also by their unit; the moments are a `group` named by their label.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Enter in a number or the day saves, Enter in the note starts a new line, the moment chips are buttons, and Escape closes.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A field that fails shows its message under it, read as its description, and takes the focus.
+- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided. Each field has a visible label and a helper that says what it expects.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The pressed moment is `aria-pressed`; a blocked Save stays focusable with `aria-disabled` and its reason as its description, and is `aria-busy` while saving.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>
+        Moves between the X, the fields, the moment chips and the actions, cycling inside the sheet.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>
+        In a number or the day, saves; in the note, starts a new line; on a chip or a button, runs
+        it.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>On a moment chip, presses it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Alt</kbd>+<kbd>Down</kbd>
+      </td>
+      <td>In the day, opens the calendar.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the sheet without saving.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+
+## Content
+
+- **Title:** the action and the habit (Log Drink water).
+- **Description:** the minimum and the target, in one sentence (Minimum 1.5 L, target 2 L).
+- **Helpers:** what each field expects (How much you drank; The day the log counts for).
+- **Moments:** the habit's own words, with a first chip for none (Any time, Morning, Afternoon, Evening).
+- **Errors:** what to do, not what went wrong (Pick a day from Nov 2 to tomorrow).
+- **Actions:** Cancel and Save.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Queue the log and update Today at once, online or not.
+        <PracticeExample>
+          <code>{'<LogSheet onSave={(log) => { queueLog(habit, log); close(); }} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Block Save offline.
+        <PracticeExample>
+          <code>{'<LogSheet saveDisabled={offline} saveDisabledReason={t("offline")} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass today and tomorrow in the person's time zone.
+        <PracticeExample>
+          <code>
+            {'<LogSheet today={today} lastDay={addDays(today, 1)} firstDay={habit.start} />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Take today from the server's clock.
+        <PracticeExample>
+          <code>{'<LogSheet today={new Date().toISOString().slice(0, 10)} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Turn the numbers into the unit's base before sending.
+        <PracticeExample>
+          <code>{'value: Math.round(log.value * 1000) // km to m'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Send kilometres as typed.
+        <PracticeExample>
+          <code>{'value: log.value // 5.2 is not an integer'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer the moments only for a habit that has them.
+        <PracticeExample>
+          <code>{'momentField={habit.moments ? momentField : undefined}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Open it for a calendar habit.
+        <PracticeExample>
+          <code>{'<LogSheet open={habit.kind === "calendar"} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

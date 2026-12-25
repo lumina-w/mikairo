@@ -1,0 +1,422 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as GoalPaceRowStories from './goal-pace-row.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={GoalPaceRowStories} />
+
+# GoalPaceRow
+
+## Overview
+
+**Status:** `beta`
+
+A goal pace row shows one goal in the Goals section of a report: its title and horizon, its status in words and a bar of its progress with the pace it should have reached marked on it, at the period's end or today in the preview of an open period. Under the bar it writes both percentages, so the person reads whether the goal is ahead of or behind its pace.
+
+GoalPaceRow renders four other components of the library: a [Text](?path=/docs/atoms-text--docs) title and horizon, an optional [CategoryDot](?path=/docs/atoms-categorydot--docs), a [StatusPill](?path=/docs/atoms-statuspill--docs) for the status and a small [ProgressBar](?path=/docs/atoms-progressbar--docs) with its pace marker.
+
+## When to use
+
+- **The goals of a report:** one row per goal of the period and of the shorter horizons inside it, in a list.
+- **The metrics of one goal:** Use a [MetricRow](?path=/docs/molecules-metricrow--docs) on the goal detail.
+- **A goal to open and act on:** Use the goal's own card in the list of goals; a report row is read only.
+- **One percentage without a pace:** Use a [KpiCard](?path=/docs/molecules-kpicard--docs).
+
+## Anatomy
+
+1. **Category dot:** an optional [CategoryDot](?path=/docs/atoms-categorydot--docs) in the goal's category colour, aligned with the first line of the title.
+2. **Title:** a [Text](?path=/docs/atoms-text--docs) in the `label` style that wraps onto more lines; it also names the bar.
+3. **Horizon:** `horizonLabel` under the title in the `caption` style in `fg-muted`, such as "Monthly goal".
+4. **Status:** a [StatusPill](?path=/docs/atoms-statuspill--docs) at the end of the first line: `neutral` with a dot when active, `success` with a check when approved, `danger` with a cross when failed, and `neutral` with a box when archived or with a calendar when rescheduled, with `statusLabel` as its words.
+5. **Bar:** a [ProgressBar](?path=/docs/atoms-progressbar--docs) 4 px high filled to `progress` out of 100, with the pace marker in `action` where `expected` falls.
+6. **Figures:** a description list in the `caption` style: the progress and the expected pace, each name in `fg-muted` and each percentage in `fg` with tabular figures, formatted with `Intl.NumberFormat` in `locale`.
+
+<ThemePreview of={GoalPaceRowStories.Playground} layout="light" />
+
+## Variants
+
+An open goal measured against its pace, or a closed one with how it ended.
+
+### Active
+
+The goal is still open, so the bar shows how far it has come against the pace it should have reached. Ahead of or on its pace, the bar fills in `action`; behind it, in `warning`.
+
+**When to use:** a goal with `status` `active`, in a closed report or in the preview of the open period.
+
+**When not to use:** a goal that already closed; its status says how it ended.
+
+<ThemePreview of={GoalPaceRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Status',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-surface-sunken',
+      value: 'neutral, CircleDot',
+    },
+    { part: 'Pace marker', component: 'Atoms/ProgressBar', token: '--mk-color-action' },
+  ]}
+/>
+
+### Closed
+
+The goal ended inside the period, so its status says how. An approved goal fills in `success` and a failed one in `warning`; an archived or rescheduled goal no longer counts, so its bar dims.
+
+**When to use:** a goal with `status` `approved`, `failed`, `archived` or `rescheduled`.
+
+**When not to use:** a goal still open.
+
+<ThemePreview of={GoalPaceRowStories.Approved} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Status, approved',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, Check',
+    },
+    { part: 'Fill, approved', component: 'Atoms/ProgressBar', token: '--mk-color-success' },
+  ]}
+/>
+
+## Sizes
+
+GoalPaceRow has one size; its height follows the title and the figures.
+
+### Default
+
+The full width of its container, with 12 px above and below and 12 px between its lines. The title wraps and the figures wrap onto more lines. The row has no controls, so it has no tap targets. A goal of a shorter horizon inside the period can be indented with `className`, such as a start margin.
+
+**When to use:** every goal of a report.
+
+**When not to use:** a goal card with actions; the row is read only.
+
+<ThemePreview of={GoalPaceRowStories.Weekly} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding, gap between lines', token: '--mk-space-3', utility: 'gap-3 py-3' },
+    {
+      part: 'Track height',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-size-progress-track-sm',
+      value: 'size sm',
+    },
+    { part: 'Gap in a line', token: '--mk-gap-stack', utility: 'gap-stack' },
+  ]}
+/>
+
+## States
+
+One state per status and pace. The row has no hover, focus or disabled state, since nothing in it is a control. The bar's fill moves to a new value with the `base` duration; under reduced motion the duration is 0, so the fill jumps to its new width.
+
+### On pace
+
+`status` is `active` and `progress` is not below `expected`: the bar fills in `action`.
+
+**When to use:** an open goal that keeps up with its pace.
+
+**When not to use:** a closed goal; it shows its result.
+
+<ThemePreview of={GoalPaceRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fill, on pace', component: 'Atoms/ProgressBar', token: '--mk-color-action' }]}
+/>
+
+### Behind pace
+
+`status` is `active` and `progress` is below `expected`: the bar fills in `warning` and the row carries `data-behind`. The two percentages under the bar say it in numbers.
+
+**When to use:** an open goal that fell behind its pace.
+
+**When not to use:** to scold the person; the row only shows the numbers.
+
+<ThemePreview of={GoalPaceRowStories.Behind} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill, behind pace', component: 'Atoms/ProgressBar', token: '--mk-color-warning' },
+    { part: 'Row', value: 'data-behind' },
+  ]}
+/>
+
+### Approved
+
+`status` is `approved`: a `success` pill with a check and a `success` bar.
+
+**When to use:** a goal met inside the period.
+
+**When not to use:** a goal still open, even at 100%.
+
+<ThemePreview of={GoalPaceRowStories.Approved} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Status',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-text',
+      value: 'success',
+    },
+  ]}
+/>
+
+### Failed
+
+`status` is `failed`: a `danger` pill with a cross and a `warning` bar.
+
+**When to use:** a goal that ended without being met.
+
+**When not to use:** a goal archived or moved; use its own status.
+
+<ThemePreview of={GoalPaceRowStories.Failed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Status',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-danger-subtle',
+      value: 'danger, X',
+    },
+    { part: 'Fill, failed', component: 'Atoms/ProgressBar', token: '--mk-color-warning' },
+  ]}
+/>
+
+### Archived
+
+`status` is `archived`: a `neutral` pill with a box and a dimmed bar.
+
+**When to use:** a goal the person archived during the period.
+
+**When not to use:** a failed goal; it shows its result.
+
+<ThemePreview of={GoalPaceRowStories.Archived} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Status', component: 'Atoms/StatusPill', value: 'neutral, Archive' },
+    { part: 'Bar, dimmed', component: 'Atoms/ProgressBar', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+### Rescheduled
+
+`status` is `rescheduled`: a `neutral` pill with a calendar and a dimmed bar.
+
+**When to use:** a goal moved to another period.
+
+**When not to use:** a goal still counting in this period.
+
+<ThemePreview of={GoalPaceRowStories.Rescheduled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Status', component: 'Atoms/StatusPill', value: 'neutral, CalendarSync' },
+    { part: 'Bar, dimmed', component: 'Atoms/ProgressBar', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+## Responsive
+
+The row fills its container at every size; the title and the figures wrap.
+
+### Phone
+
+Below 768 px a long title wraps under itself, the pill stays at the end of the first line and the figures wrap onto more lines.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={GoalPaceRowStories.Weekly} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Figures', utility: 'flex flex-wrap gap-x-4 gap-y-1', value: 'wrap onto more lines' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the title and the figures fit one line each in a report column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={GoalPaceRowStories.Behind} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex flex-col', value: 'width of the report column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the bar stretches with the row.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={GoalPaceRowStories.Failed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', component: 'Atoms/ProgressBar', value: 'full width of the row' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    { part: 'Horizon, figures', token: '--mk-text-style-caption', utility: 'text-style-caption' },
+    { part: 'Horizon, figure names', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Figure values', token: '--mk-color-fg', utility: 'text-fg tabular-nums' },
+    {
+      part: 'Dot alignment',
+      component: 'Atoms/CategoryDot',
+      token: '--mk-text-style-label-line-height',
+    },
+    { part: 'Gap after the dot', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'Gap between figures', token: '--mk-space-4', utility: 'gap-x-4' },
+    { part: 'Divider', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Track', component: 'Atoms/ProgressBar', token: '--mk-color-track' },
+    {
+      part: 'Marker size',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-size-progress-marker-width',
+    },
+    { part: 'Fill motion', component: 'Atoms/ProgressBar', token: '--mk-motion-duration-base' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={GoalPaceRowStories} />
+
+`title`, `horizonLabel`, `locale`, `status`, `statusLabel`, `progress`, `expected`, `labels` and `progressText` are required. `progress` and `expected` are percentages from 0 to 100, as the API's `progress_pct` and `expected_pct`; a value outside that range is drawn at the nearest end. `progressText` builds the bar's value in words from both formatted percentages.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The progress and the expected pace are a description list of names and values, and the bar is a `progressbar` named by the title.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The status is said in words in the pill, and being behind the pace is read from the two percentages; the colours only repeat them.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The pill uses the `-text` colour of its tone on its `-subtle` background.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The bar is named by the title and gives its value and the expected pace in words with `progressText`, such as "30%, expected 55%".
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Passes over the row: nothing in it is focusable, and a screen reader reads it in order.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** the goal's title as the person wrote it (Run a 10 km race).
+- **Horizon:** the goal's horizon in two words (Weekly goal, Monthly goal, Quarterly goal).
+- **Status:** one word (Active, Approved, Failed, Archived, Rescheduled).
+- **Figure names:** one word each (Progress, Expected).
+- **Progress in words:** both percentages and what the second one is (30%, expected 55%).
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the expected pace the report computed.
+        <PracticeExample>
+          <code>{'<GoalPaceRow progress={goal.progress_pct} expected={goal.expected_pct} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the pace out and show the progress alone.
+        <PracticeExample>
+          <code>{'<ProgressBar value={goal.progress_pct} max={100} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say the expected pace in the bar's words.
+        <PracticeExample>
+          <code>{'progressText={(p, e) => t("paceText", { p, e })}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the words to the progress only.
+        <PracticeExample>
+          <code>{'progressText={(p) => p}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the status the API sent, with its words.
+        <PracticeExample>
+          <code>{'<GoalPaceRow status="rescheduled" statusLabel={t("rescheduled")} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide closed goals of the period from the report.
+        <PracticeExample>
+          <code>{'goals.filter((goal) => goal.status === "active")'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Indent a shorter goal with a start margin.
+        <PracticeExample>
+          <code>{'<GoalPaceRow className="ms-6" horizonLabel={t("weeklyGoal")} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the horizon into the title.
+        <PracticeExample>
+          <code>{'<GoalPaceRow title="Run 15 km (weekly)" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

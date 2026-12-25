@@ -1,263 +1,232 @@
-import { Note } from '@/shared/ui/atoms/note';
-import { IdentifiedText } from '@/shared/ui/atoms/identified-text';
-import { Inline } from '@/shared/ui/atoms/inline';
-import { Stack } from '@/shared/ui/atoms/stack';
-import { StackedForm } from '@/shared/ui/molecules/stacked-form';
-import { useMutation } from '@tanstack/react-query';
-import { Download, ShieldCheck, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import {
+  Banner,
+  Button,
+  ConfirmDialog,
+  ExportStatusCard,
+  ListRow,
+  ListSection,
+  Stack,
+  toast,
+  type ExportStatusCardProps,
+} from '@mikairo/ui';
+import { FileText, RotateCw, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
-import { useMe, useUpdateMe } from '@/features/account/use-me';
-import { allauth } from '@/features/auth/allauth';
-import { api, unwrap } from '@/shared/api/client';
-import { newIdempotencyKey } from '@/shared/api/idempotency';
+import { useSearchParams } from 'react-router';
+import { env } from '@/app/env/env';
+import { PageLoader } from '@/app/layout/page-loader';
+import { useMe, useUpdateMe, type User } from '@/features/account/use-me';
+import { DELETE_PARAM, DeleteAccountSheet } from '@/features/privacy/delete-account-sheet';
+import { useDataExport } from '@/features/privacy/use-data-export';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant } from '@/shared/lib/dates';
-import { wipeLocalData } from '@/shared/offline/db';
-import { Button } from '@/shared/ui/atoms/button';
-import { ActionLink } from '@/shared/ui/atoms/action-link';
-import { Switch } from '@/shared/ui/atoms/switch';
-import { Banner } from '@/shared/ui/molecules/banner';
-import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
-import { PasswordField, TextField } from '@/shared/ui/molecules/text-field';
-import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
-import { Dialog } from '@/shared/ui/organisms/dialog';
-import { toast } from '@/shared/ui/organisms/toast-store';
+import { formatBytes } from '@/shared/lib/format';
 
-const POLL_MS = 3000;
-
-/** Data export: request, poll until the archive is ready (202 then 200 zip), then download. */
-function useExport() {
-  const [exportId, setExportId] = useState<string | null>(null);
-  const [state, setState] = useState<'idle' | 'pending' | 'ready' | 'failed'>('idle');
-  const [file, setFile] = useState<string | null>(null);
-  const request = useMutation({
-    mutationFn: () =>
-      unwrap(
-        api.POST('/me/export', { params: { header: { 'Idempotency-Key': newIdempotencyKey() } } }),
-      ),
-    onSuccess: (job) => {
-      setExportId(job.id);
-      setState('pending');
-    },
-    onError: () => setState('failed'),
-  });
-  useEffect(() => {
-    if (!exportId || state !== 'pending') return;
-    const poll = async () => {
-      const { data, response } = await api.GET('/me/exports/{id}', {
-        params: { path: { id: exportId } },
-        parseAs: 'blob',
-      });
-      if (response.status === 200 && data) {
-        setFile(URL.createObjectURL(data));
-        setState('ready');
-      } else if (response.status !== 202) setState('failed');
-      else setState('pending');
+/** The export card (decision 3): offer, preparing, the ZIP with its size, or try again. */
+function ExportSection({
+  exporter,
+  timeZone,
+}: {
+  exporter: ReturnType<typeof useDataExport>;
+  timeZone: string;
+}) {
+  const { t, i18n } = useTranslation('settings');
+  const online = useOnline();
+  const offline = online
+    ? {}
+    : { exportDisabled: true as const, exportDisabledReason: t('privacy.exportOffline') };
+  const { view } = exporter;
+  const common = { title: t('privacy.export'), headingLevel: 2 as const };
+  let state: ExportStatusCardProps;
+  if (view.status === 'pending')
+    state = {
+      ...common,
+      status: 'pending',
+      statusLabel: t('privacy.exportStatus.pending'),
+      detail: t('privacy.exportPending'),
     };
-    const timer = window.setTimeout(() => void poll(), POLL_MS);
-    return () => window.clearTimeout(timer);
-  }, [exportId, state]);
-  return { request, state, file };
+  else if (view.status === 'ready') {
+    const date = view.expiresAt
+      ? formatInstant(view.expiresAt, timeZone, i18n.language, {
+          dateStyle: 'long',
+          timeStyle: 'short',
+        })
+      : '';
+    state = {
+      ...common,
+      status: 'ready',
+      statusLabel: t('privacy.exportStatus.ready'),
+      downloadLabel: t('privacy.download'),
+      href: view.href,
+      detail:
+        view.sizeBytes === null
+          ? t('privacy.exportReadyNoSize', { date })
+          : t('privacy.exportReady', { size: formatBytes(view.sizeBytes, i18n.language), date }),
+    };
+  } else if (view.status === 'failed')
+    state = {
+      ...common,
+      ...offline,
+      status: 'failed',
+      statusLabel: t('privacy.exportStatus.failed'),
+      exportLabel: t('privacy.tryAgain'),
+      onExport: exporter.start,
+      detail: t('privacy.exportFailed'),
+    };
+  else
+    state = {
+      ...common,
+      ...offline,
+      status: 'idle',
+      exportLabel: t('privacy.exportBtn'),
+      onExport: exporter.start,
+      detail: t(view.status === 'expired' ? 'privacy.exportExpired' : 'privacy.exportHelp'),
+    };
+  return <ExportStatusCard {...state} />;
 }
 
 /**
- * The sensitive data consent (Law 1581, privacy-requirements consent flow 5):
- * withdrawing asks first and deletes no data; giving it again saves at once.
- * Composed from ListRow, Switch and ConfirmDialog (design decision 13).
+ * The sensitive data consent (decision 4): withdrawing asks first and deletes nothing; giving it
+ * again saves at once. Both need the network.
  */
-function SensitiveConsent({ granted }: { granted: boolean }) {
-  const { t } = useTranslation('settings');
+function ConsentSection({ user }: { user: User }) {
+  const { t } = useTranslation(['settings', 'common']);
   const update = useUpdateMe();
   const [confirming, setConfirming] = useState(false);
+  const [failedValue, setFailedValue] = useState<boolean | null>(null);
   const save = (value: boolean) =>
     update.mutate(
       { sensitive_data_consent: value },
       {
-        onSuccess: () => toast.success(t(value ? 'privacy.granted' : 'privacy.withdrawn')),
-        onError: () => toast.error(t('privacy.consentFailed')),
+        onSuccess: () => {
+          setFailedValue(null);
+          setConfirming(false);
+          toast(t(value ? 'privacy.granted' : 'privacy.withdrawn'));
+        },
+        onError: () => {
+          setConfirming(false);
+          setFailedValue(value);
+        },
       },
     );
   return (
     <>
+      {failedValue === null ? null : (
+        <Banner
+          tone="error"
+          title={t('privacy.consentFailedTitle')}
+          action={
+            <Button variant="secondary" size="sm" icon={RotateCw} onClick={() => save(failedValue)}>
+              {t('privacy.tryAgain')}
+            </Button>
+          }
+          dismissLabel={t('privacy.dismissAlert')}
+          onDismiss={() => setFailedValue(null)}
+        >
+          {t('privacy.consentFailed')}
+        </Banner>
+      )}
       <ListSection title={t('privacy.consentSection')}>
         <ListRow
-          icon={<ShieldCheck size={18} strokeWidth={1.75} aria-hidden="true" />}
-          iconTone="primary"
-          title={
-            <IdentifiedText id="sensitive-consent-label">
-              {t('privacy.sensitiveTitle')}
-            </IdentifiedText>
-          }
-          subtitle={
-            <IdentifiedText id="sensitive-consent-help">
-              {t('privacy.sensitiveHelp')}
-            </IdentifiedText>
-          }
-          trailing={
-            <Switch
-              checked={granted}
-              disabled={update.isPending}
-              aria-labelledby="sensitive-consent-label"
-              aria-describedby="sensitive-consent-help"
-              onCheckedChange={(value) => (value ? save(true) : setConfirming(true))}
-            />
-          }
+          as="li"
+          icon={ShieldCheck}
+          title={t('privacy.sensitiveTitle')}
+          description={t('privacy.sensitiveHelp')}
+          control="switch"
+          checked={user.sensitive_data_consent}
+          onCheckedChange={(value) => (value ? save(true) : setConfirming(true))}
         />
       </ListSection>
       <ConfirmDialog
         open={confirming}
+        icon={ShieldOff}
         title={t('privacy.withdrawTitle')}
-        body={t('privacy.withdrawBody')}
+        cancelLabel={t('common:actions.cancel')}
+        closeLabel={t('common:actions.close')}
+        confirmIcon={ShieldOff}
         confirmLabel={t('privacy.withdrawConfirm')}
+        loading={update.isPending}
+        loadingReason={t('privacy.saving')}
         onCancel={() => setConfirming(false)}
-        onConfirm={() => {
-          setConfirming(false);
-          save(false);
-        }}
-      />
+        onConfirm={() => save(false)}
+      >
+        {t('privacy.withdrawBody')}
+      </ConfirmDialog>
     </>
   );
 }
 
 /**
- * Privacy (15g): export, the sensitive data consent, policy and the two-step
- * account deletion (reauthentication plus confirm_email).
+ * Settings › Privacy (flow 05, decision 1): the accepted policy with its link, the export, the
+ * sensitive data consent and the account deletion, in that order. Everything here needs the
+ * network; the deletion sheet also opens from `#delete` or `?delete=1`.
  */
 export function SettingsPrivacy() {
-  const { t, i18n } = useTranslation(['settings', 'auth']);
-  const navigate = useNavigate();
-  const online = useOnline();
+  const { t } = useTranslation(['settings', 'common']);
   const me = useMe();
-  const exporter = useExport();
-  const [step, setStep] = useState<0 | 1 | 2>(() => (window.location.hash === '#delete' ? 1 : 0));
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | undefined>();
-  const remove = useMutation({
-    mutationFn: async () => {
-      await allauth('POST', '/auth/browser/v1/auth/reauthenticate', { password });
-      return unwrap(api.DELETE('/me', { body: { confirm_email: email.trim() } }));
-    },
-  });
+  const exporter = useDataExport();
+  const [params, setParams] = useSearchParams();
+  const [deleting, setDeleting] = useState(
+    () => window.location.hash === '#delete' || params.has(DELETE_PARAM),
+  );
 
-  if (!online) return <Banner variant="offline">{t('common:onlineOnly')}</Banner>;
+  if (!me.data) return <PageLoader />;
   const user = me.data;
+  const closeDelete = () => {
+    setDeleting(false);
+    if (params.has(DELETE_PARAM))
+      setParams(
+        (current) => {
+          current.delete(DELETE_PARAM);
+          return current;
+        },
+        { replace: true },
+      );
+  };
 
   return (
-    <Stack gap="6">
-      <ListSection title={t('privacy.export')}>
+    <Stack gap={6}>
+      <ListSection title={t('privacy.policySection')}>
         <ListRow
-          icon={<Download size={18} strokeWidth={1.75} aria-hidden="true" />}
-          title={t('privacy.export')}
-          subtitle={
-            exporter.state === 'pending'
-              ? t('privacy.exportPending')
-              : exporter.state === 'ready'
-                ? t('privacy.exportReady')
-                : t('privacy.exportHelp')
-          }
-          trailing={
-            exporter.state === 'ready' && exporter.file ? (
-              <ActionLink href={exporter.file} download="kairo-export.zip">
-                {t('privacy.download')}
-              </ActionLink>
-            ) : (
-              <Button
-                size={40}
-                variant="outline"
-                loading={exporter.state === 'pending'}
-                onClick={() => exporter.request.mutate()}
-              >
-                {t('privacy.exportBtn')}
-              </Button>
-            )
-          }
+          as="li"
+          divider
+          icon={FileText}
+          title={t('privacy.policyAccepted')}
+          value={t('privacy.policyVersion', { version: user.privacy_policy_version })}
+        />
+        {env.privacyPolicyUrl ? (
+          <ListRow
+            as="li"
+            divider
+            icon={ShieldCheck}
+            title={t('privacy.policy')}
+            control="external"
+            href={env.privacyPolicyUrl}
+            externalLabel={t('common:a11y.newWindow')}
+          />
+        ) : null}
+      </ListSection>
+      <ExportSection exporter={exporter} timeZone={user.timezone} />
+      <ConsentSection user={user} />
+      <ListSection title={t('privacy.accountSection')}>
+        <ListRow
+          as="li"
+          icon={Trash2}
+          title={t('privacy.deleteAccount')}
+          description={t('privacy.deleteHelp')}
+          control="chevron"
+          onClick={() => setDeleting(true)}
         />
       </ListSection>
-      {exporter.state === 'failed' ? (
-        <Banner variant="error">{t('privacy.exportFailed')}</Banner>
-      ) : null}
-      {user ? <SensitiveConsent granted={user.sensitive_data_consent} /> : null}
-      <Button
-        id="delete"
-        variant="dangerGhost"
-        icon={<Trash2 size={18} strokeWidth={1.75} aria-hidden="true" />}
-        onClick={() => setStep(1)}
-      >
-        {t('privacy.deleteAccount')}
-      </Button>
-      <ConfirmDialog
-        open={step === 1}
-        destructive
-        title={t('privacy.delete1Title')}
-        body={t('privacy.delete1Body')}
-        confirmLabel={t('privacy.delete1Confirm')}
-        onCancel={() => setStep(0)}
-        onConfirm={() => setStep(2)}
+      <DeleteAccountSheet
+        open={deleting}
+        onClose={closeDelete}
+        user={user}
+        onExportFirst={() => {
+          closeDelete();
+          if (['idle', 'failed', 'expired'].includes(exporter.view.status)) exporter.start();
+        }}
       />
-      <Dialog
-        kind="alert"
-        open={step === 2}
-        onClose={() => setStep(0)}
-        title={t('privacy.delete2Title')}
-        description={
-          user?.has_password === false
-            ? t('privacy.googleOnly')
-            : t('privacy.delete2BodyEmail', { email: user?.email ?? '' })
-        }
-      >
-        {user?.has_password === false ? null : (
-          <StackedForm
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (email.trim().toLowerCase() !== user?.email.toLowerCase()) {
-                setError(t('privacy.emailMismatch'));
-                return;
-              }
-              void remove
-                .mutateAsync()
-                .then(async (result) => {
-                  await wipeLocalData();
-                  toast.info(
-                    t('privacy.scheduled', {
-                      date: formatInstant(result.purge_after, user.timezone, i18n.language, {
-                        dateStyle: 'long',
-                      }),
-                    }),
-                  );
-                  await navigate('/login', { replace: true });
-                })
-                .catch(() => setError(t('auth:errors.generic')));
-            }}
-          >
-            <Note variant="step">{t('privacy.step', { current: 2, total: 2 })}</Note>
-            <TextField
-              label={t('privacy.emailLabel')}
-              type="email"
-              autoComplete="email"
-              value={email}
-              error={error}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-            <PasswordField
-              label={t('privacy.passwordLabel')}
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-            <Inline variant="equal">
-              <Button variant="secondary" onClick={() => setStep(0)}>
-                {t('common:actions.cancel')}
-              </Button>
-              <Button type="submit" variant="danger" loading={remove.isPending}>
-                {t('privacy.delete2Confirm')}
-              </Button>
-            </Inline>
-          </StackedForm>
-        )}
-      </Dialog>
     </Stack>
   );
 }

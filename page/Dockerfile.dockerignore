@@ -4,6 +4,8 @@
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
 !scripts/node-container.sh
+!ui/scripts/sync-brand-files.mjs
+!ui/src/brands/generated/
 !scripts/static-site.nginx.conf
 !page/
 page/**/node_modules
@@ -18,3 +20,5 @@ page/.env
 page/.env.*
 page/Dockerfile
 page/Dockerfile.dockerignore
+
+page/public/brands/

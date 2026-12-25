@@ -1,5 +1,6 @@
 # CI of the Mi Kairo monorepo. `changes` decides which components a PR touches;
-# each component job runs only when its folder (or a root file) changed.
+# each component job runs only when its folder (or a root file) changed, and
+# never on a promotion PR into stg or main.
 # Branch protection requires only `gate`, so a skipped component never blocks
 # a merge and a failed or cancelled one always does.
 #
@@ -30,15 +31,20 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      api: ${{ steps.filter.outputs.api == 'true' || steps.filter.outputs.root == 'true' }}
-      deploy: ${{ steps.filter.outputs.deploy == 'true' || steps.filter.outputs.root == 'true' }}
+      api: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.api == 'true' || steps.filter.outputs.root == 'true') }}
+      deploy: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.deploy == 'true' || steps.filter.outputs.root == 'true') }}
       # web builds against api/openapi.yaml, so a contract change runs web again.
-      web: ${{ steps.filter.outputs.web == 'true' || steps.filter.outputs.contract == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true' }}
-      ui: ${{ steps.filter.outputs.ui == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true' }}
-      page: ${{ steps.filter.outputs.page == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true' }}
-      docs: ${{ steps.filter.outputs.docs == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true' }}
-      workspace: ${{ steps.filter.outputs.workspace == 'true' || steps.filter.outputs.scripts == 'true' || steps.filter.outputs.root == 'true' }}
+      web: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.web == 'true' || steps.filter.outputs.contract == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true') }}
+      ui: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.ui == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true') }}
+      page: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.page == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true') }}
+      docs: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.docs == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true') }}
+      workspace: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.workspace == 'true' || steps.filter.outputs.scripts == 'true' || steps.filter.outputs.root == 'true') }}
     steps:
+      # A promotion (dev -> stg, stg -> main) carries a tree its PR into dev
+      # already proved, so only the branch checks run on it: gitleaks here,
+      # validate-base, commit-lint and pr-title in their own workflows.
+      - id: base
+        run: echo "promotion=${{ github.base_ref == 'stg' || github.base_ref == 'main' }}" >> "$GITHUB_OUTPUT"
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
@@ -54,7 +60,7 @@ jobs:
               - 'deploy/**'
             web:
               - 'web/**'
-              - 'ui/docs/design/**'
+              - 'ui/**'
             ui:
               - 'ui/**'
             page:
@@ -200,8 +206,9 @@ jobs:
           docker run --rm --user 0 -e CI=true \
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
             --add-host app.mikairo.localhost:127.0.0.1 \
-            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/web/node_modules -w /app/web \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/ui/node_modules -v /app/web/node_modules -w /app/web \
             "mikairo-web-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm --filter @mikairo/ui run build
             pnpm run api:check
             pnpm run lint
             pnpm run format:check
@@ -216,7 +223,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
@@ -242,9 +249,11 @@ jobs:
           docker run --rm --user 0 -e CI=true \
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
             --add-host app.mikairo.localhost:127.0.0.1 \
-            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/web/node_modules -w /app/web \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/ui/node_modules -v /app/web/node_modules -w /app/web \
             "mikairo-web-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm --filter @mikairo/ui run build
             pnpm run test:e2e
+            pnpm run test:e2e:build
           '
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -314,6 +323,44 @@ jobs:
             pnpm run typecheck
             pnpm run test
             pnpm run build
+          '
+
+  # Storybook accessibility (1275 Playwright checks, about 30 minutes) stays out
+  # of gate (owner, 24-12-2026): it reports, it never blocks a merge. Its open
+  # failures are listed in ui/docs/roadmap.md.
+  ui-a11y:
+    name: ui / storybook accessibility
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the dev image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ui/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: dev
+          load: true
+          push: false
+          tags: mikairo-ui-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-ui-dev
+          cache-to: type=gha,mode=max,scope=ci-ui-dev
+      # The checkout is mounted at /app; node_modules stay in the image
+      # (anonymous volumes). Root inside the container, so it can write into
+      # the runner-owned checkout.
+      - name: Checks in the dev image
+        run: |
+          docker run --rm --user 0 -e CI=true \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            --add-host ui.mikairo.localhost:127.0.0.1 \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/ui/node_modules -w /app/ui \
+            "mikairo-ui-dev:${{ github.sha }}" bash -euo pipefail -c '
             pnpm run storybook:build
             pnpm run test:a11y
           '

@@ -1,0 +1,432 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as HabitResultRowStories from './habit-result-row.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={HabitResultRowStories} />
+
+# HabitResultRow
+
+## Overview
+
+**Status:** `beta`
+
+A habit result row shows one habit of a report, in the Habits section of a weekly, monthly or quarterly report: its name, its result for the period in words, a bar of its compliance and its figures (due, met and at target occurrences, the total and the average in its unit, and its best streak). A habit whose frequency is longer than the report, such as a quarterly habit in a weekly report, is not evaluated: it shows only its name and that result, and stays out of every group.
+
+HabitResultRow renders four other components of the library: a [Text](?path=/docs/atoms-text--docs) name, description and compliance line, an optional [CategoryDot](?path=/docs/atoms-categorydot--docs), a [StatusPill](?path=/docs/atoms-statuspill--docs) for the result and another for a freeze, and a small [ProgressBar](?path=/docs/atoms-progressbar--docs) for the compliance.
+
+## When to use
+
+- **The habits of a report:** one row per habit of the period, in a list, in the order the product sorts them.
+- **The result of a group of habits:** Use the group result card, with the pooled result of the filter.
+- **A habit's progress today:** Use the habit's own row on the Today screen; a report row is read only.
+- **One number without a result:** Use a [KpiCard](?path=/docs/molecules-kpicard--docs).
+
+## Anatomy
+
+1. **Category dot:** an optional [CategoryDot](?path=/docs/atoms-categorydot--docs) in the habit's category colour, aligned with the first line of the name.
+2. **Name:** a [Text](?path=/docs/atoms-text--docs) in the `label` style that wraps onto more lines; it also names the bar.
+3. **Description:** an optional second line in the `caption` style in `fg-muted`, such as the habit's branch, goal and label.
+4. **Result:** a [StatusPill](?path=/docs/atoms-statuspill--docs) at the end of the first line, or under the name when there is no room: `gold` with a trophy at target, `success` with a check when approved, `danger` with a cross when failed and `neutral` with a dashed circle when not evaluated, with `resultLabel` as its words.
+5. **Freeze:** an `info` [StatusPill](?path=/docs/atoms-statuspill--docs) with a shield after the result when a streak freeze protected a day of the habit, with `freezeLabel` as its words.
+6. **Compliance:** a [ProgressBar](?path=/docs/atoms-progressbar--docs) 4 px high filled to `compliance` out of 100, followed by the line `complianceText` builds from the percentage, in the `body-sm` style with tabular figures.
+7. **Figures:** a description list in the `caption` style: each name in `fg-muted`, each value in `fg` with tabular figures, in the order due, met, at target, total, average and best streak. The average is left out when it is `null`.
+
+<ThemePreview of={HabitResultRowStories.Playground} layout="light" />
+
+## Variants
+
+A habit with a result for the period, or one whose frequency is longer than the report.
+
+### Evaluated
+
+The habit has a result for the period, from its horizon or from its day results inside the period, so the row shows the compliance bar and the figures. The total and the average follow `unit` or `numberFormat`, such as pages or minutes.
+
+**When to use:** a habit with `result` `approved_target`, `approved` or `failed`.
+
+**When not to use:** a habit with `result` `not_evaluated`; it has no figures to show.
+
+<ThemePreview of={HabitResultRowStories.Time} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Compliance bar',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-size-progress-track-sm',
+      value: 'size sm',
+    },
+    { part: 'Compliance line', token: '--mk-text-style-body-sm', utility: 'text-style-body-sm' },
+    { part: 'Gap between figures', token: '--mk-space-4', utility: 'gap-x-4' },
+  ]}
+/>
+
+### Not evaluated
+
+The habit's frequency is longer than the report, so it has no result, no compliance and no figures. The row keeps its name, its description and the pill, so the person sees the habit is there and why it does not count.
+
+**When to use:** a habit with `result` `not_evaluated`, such as a quarterly habit in a weekly or monthly report.
+
+**When not to use:** a habit that simply had nothing due; it is evaluated, with 0 due.
+
+<ThemePreview of={HabitResultRowStories.NotEvaluatedDescribed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-surface-sunken',
+      value: 'neutral, CircleDashed',
+    },
+  ]}
+/>
+
+## Sizes
+
+HabitResultRow has one size; its height follows the name and the figures.
+
+### Default
+
+The full width of its container, with 12 px above and below and 12 px between its lines. The name wraps, the pills follow it on the first line and move under it when there is no room, and the figures wrap onto more lines. The row has no controls, so it has no tap targets.
+
+**When to use:** every habit of a report.
+
+**When not to use:** a habit row with actions; the report row is read only.
+
+<ThemePreview of={HabitResultRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding, gap between lines', token: '--mk-space-3', utility: 'gap-3 py-3' },
+    { part: 'Gap in a line', token: '--mk-gap-stack', utility: 'gap-x-stack' },
+    { part: 'Gap between pills', token: '--mk-space-1', utility: 'gap-1' },
+  ]}
+/>
+
+## States
+
+One state per result, and one for a freeze. The row has no hover, focus or disabled state, since nothing in it is a control. The bar's fill moves to a new value with the `base` duration; under reduced motion the duration is 0, so the fill jumps to its new width.
+
+### Approved at target
+
+`result` is `approved_target`: the pill is `gold` with a trophy and the bar fills in `achievement`.
+
+**When to use:** a habit met at its target, as the report computed it.
+
+**When not to use:** a habit met without reaching the target; it is `approved`.
+
+<ThemePreview of={HabitResultRowStories.ApprovedTarget} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-reward-subtle',
+      value: 'gold, Trophy',
+    },
+    {
+      part: 'Fill',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-color-achievement',
+      utility: 'bg-achievement',
+    },
+  ]}
+/>
+
+### Approved
+
+`result` is `approved`: the pill is `success` with a check and the bar fills in `success`.
+
+**When to use:** a habit that reached the compliance the report asks for.
+
+**When not to use:** a habit below it; it is `failed`.
+
+<ThemePreview of={HabitResultRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, CircleCheck',
+    },
+    { part: 'Fill', component: 'Atoms/ProgressBar', token: '--mk-color-success' },
+  ]}
+/>
+
+### Failed
+
+`result` is `failed`: the pill is `danger` with a cross and the bar fills in `warning`.
+
+**When to use:** a habit that ended the period below the compliance the report asks for.
+
+**When not to use:** a habit not evaluated; it has no result.
+
+<ThemePreview of={HabitResultRowStories.Failed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-danger-subtle',
+      value: 'danger, CircleX',
+    },
+    { part: 'Fill', component: 'Atoms/ProgressBar', token: '--mk-color-warning' },
+  ]}
+/>
+
+### Not evaluated
+
+`result` is `not_evaluated`: the pill is `neutral` with a dashed circle, and the bar and the figures are left out.
+
+**When to use:** a habit whose frequency is longer than the report.
+
+**When not to use:** a habit with 0 due; it is evaluated.
+
+<ThemePreview of={HabitResultRowStories.NotEvaluated} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-fg-muted',
+      value: 'neutral',
+    },
+  ]}
+/>
+
+### Freeze used
+
+`protectedByFreeze`: an `info` pill with a shield says `freezeLabel` after the result.
+
+**When to use:** a habit with a day protected by a streak freeze in the period.
+
+**When not to use:** a habit without a protected day; leave the pill out.
+
+<ThemePreview of={HabitResultRowStories.FreezeUsed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Freeze',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-subtle',
+      value: 'info, ShieldCheck',
+    },
+  ]}
+/>
+
+## Responsive
+
+The row fills its container at every size; the name, the pills and the figures wrap.
+
+### Phone
+
+Below 768 px a long name wraps, the pills move under it when there is no room, and the figures wrap onto more lines.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={HabitResultRowStories.FreezeUsed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'First line', utility: 'flex flex-wrap', value: 'pills under the name' },
+    { part: 'Figures', utility: 'flex flex-wrap gap-y-1', value: 'wrap onto more lines' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the name and the pills share the first line and the figures fit one line in a report column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitResultRowStories.Time} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex flex-col', value: 'width of the report column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the bar stretches with the row and the compliance line keeps its width.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitResultRowStories.Failed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar', component: 'Atoms/ProgressBar', value: 'fills the line' },
+    { part: 'Compliance line', utility: 'flex-none whitespace-nowrap' },
+  ]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Name',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    {
+      part: 'Description, figures',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    {
+      part: 'Description, figure names',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+    { part: 'Figure values', token: '--mk-color-fg', utility: 'text-fg tabular-nums' },
+    {
+      part: 'Dot alignment',
+      component: 'Atoms/CategoryDot',
+      token: '--mk-text-style-label-line-height',
+    },
+    { part: 'Gap after the dot', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'Divider', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Track', component: 'Atoms/ProgressBar', token: '--mk-color-track' },
+    { part: 'Fill motion', component: 'Atoms/ProgressBar', token: '--mk-motion-duration-base' },
+    { part: 'Pill height', component: 'Atoms/StatusPill', token: '--mk-size-status-pill' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={HabitResultRowStories} />
+
+`title`, `locale`, `result` and `resultLabel` are required. Unless `result` is `not_evaluated`, `compliance`, `complianceText`, `figures` and `labels` are required too; with `not_evaluated` they are not accepted. `freezeLabel` is required when `protectedByFreeze` is set. `numberFormat` and `unit` format the total and the average only; the counts and the streak are plain numbers in `locale`.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The figures are a description list of names and values, and the compliance is a `progressbar` named by the habit.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The result is said in words in the pill, and the compliance in words next to the bar; their colours only repeat them.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The pills use the `-text` colour of each tone on its `-subtle` background.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The bar is named by the habit and gives its value in words with `complianceText`, such as "86% compliance".
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Passes over the row: nothing in it is focusable, and a screen reader reads it in order.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Name:** the habit's title as the person wrote it (Read 20 pages).
+- **Description:** where the habit sits, in one line (Mind · Reading), or its goal or label.
+- **Result:** two or three words (Approved at target, Approved, Failed, Not evaluated).
+- **Compliance:** the percentage and what it measures (86% compliance).
+- **Figure names:** one or two words each (Due, Met, At target, Total, Average, Best streak).
+- **Unit:** the habit's unit after the total and the average (pages); leave it out when `numberFormat` already writes it, as minutes do.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the result the report computed.
+        <PracticeExample>
+          <code>{'<HabitResultRow result="failed" resultLabel={t("failed")} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Work out the result from the compliance on the screen.
+        <PracticeExample>
+          <code>{'<HabitResultRow result={compliance >= 90 ? "approved" : "failed"} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        List a habit that is not evaluated, with its result in words.
+        <PracticeExample>
+          <code>{'<HabitResultRow result="not_evaluated" resultLabel={t("notEvaluated")} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a habit that is not evaluated as failed at 0%.
+        <PracticeExample>
+          <code>{'<HabitResultRow result="failed" compliance={0} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Format minutes with the locale and <code>numberFormat</code>.
+        <PracticeExample>
+          <code>
+            {'<HabitResultRow locale="es-CO" numberFormat={{ style: "unit", unit: "minute" }} />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass the figures already formatted in the name.
+        <PracticeExample>
+          <code>{'<HabitResultRow title="Meditate, 95 min in 7 days" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say a freeze was used in words.
+        <PracticeExample>
+          <code>{'<HabitResultRow protectedByFreeze freezeLabel={t("freezeUsed")} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Mark the freeze with a colour or an icon alone.
+        <PracticeExample>
+          <code>{'<HabitResultRow className="bg-info-subtle" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

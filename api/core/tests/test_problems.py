@@ -13,6 +13,7 @@ def test_unknown_path_is_a_problem(api_client):
     assert response.status_code == 404
     assert response["Content-Type"] == "application/problem+json"
     body = response.json()
+    assert body.pop("request_id") == response["X-Request-ID"]
     assert body == {
         "type": "https://mikairo.co/problems/not_found",
         "title": "Not found",
@@ -72,3 +73,19 @@ def test_no_stack_trace_on_server_error(auth_client, monkeypatch):
     assert response.status_code == 500
     assert response.json()["code"] == "server_error"
     assert "secret" not in response.content.decode()
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/v1/logs?from=2026-12-01&to=2026-12-21",
+        "/api/v1/focus/sessions",
+        "/api/v1/wallet/transactions",
+        "/api/v1/notifications",
+        "/api/v1/reports?horizon=week",
+    ],
+)
+def test_a_malformed_cursor_is_a_400_invalid_cursor(auth_client, path):
+    sep = "&" if "?" in path else "?"
+    response = auth_client.get(f"{path}{sep}cursor=not-a-cursor")
+    assert response.status_code == 400 and response.json()["code"] == "invalid_cursor"

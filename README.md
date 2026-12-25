@@ -1,12 +1,15 @@
 # Mi Kairo
 
-Monorepo of **Mikairo**, the habit tracking PWA by Lúmina W: API, PWA, design
+Monorepo of **Mi Kairo**, the habit tracking PWA by Lúmina W: API, PWA, design
 system, landing, public guide and deployment in one repository (ADR 0018).
 
-Last updated: 12-12-2026
+Last updated: 24-12-2026
 
-**Status: build phase.** Every MVP module of the API exists and every
-operation of the approved contract is served. What is still open, the
+**Status: build phase; the API is in its first beta (contract
+`1.0.0-beta.1`, see [`api/README.md`](api/README.md)).** Every MVP module of
+the API exists and every operation of the approved contract is served. The
+PWA builds every MVP flow (01 to 20) against it, with every screen made of
+`@mikairo/ui` components ([`web/docs/roadmap.md`](web/docs/roadmap.md)). What is still open, the
 monorepo migration included: [`api/docs/roadmap.md`](api/docs/roadmap.md).
 
 ## Layout
@@ -15,7 +18,7 @@ monorepo migration included: [`api/docs/roadmap.md`](api/docs/roadmap.md).
 |---|---|---|
 | [`api/`](api/) | REST API under `/api/v1/` and the background jobs; owns every business rule | Python 3.15, Django 5.2, DRF, Celery, PostgreSQL 19, Redis 8, uv |
 | [`web/`](web/) | The PWA (offline first) | React 19, Vite, TypeScript, Tailwind |
-| [`ui/`](ui/) | Design system `@mikairo/ui`: tokens, brand assets, React and Astro components, two Storybooks | React, Astro |
+| [`ui/`](ui/) | Design system `@mikairo/ui`: tokens, brand assets, React components and Storybook | React |
 | [`page/`](page/) | Landing | Astro |
 | [`docs/`](docs/) | Public product guide | Astro |
 | [`deploy/`](deploy/) | VPS stack, deploy, backup and restore scripts ([`deploy/DEPLOYMENT.md`](deploy/DEPLOYMENT.md)) | Docker Compose, Nginx, bash |
@@ -33,7 +36,8 @@ pnpm run dev        # or dev:web for the PWA alone, dev:ui, dev:sites
 
 The API answers on `http://api.mikairo.localhost:8000/api/v1/health`, the
 PWA on `http://app.mikairo.localhost:5174` and Mailpit on
-`http://mail.mikairo.localhost:55402`. Every component runs in its `dev`
+`http://mail.mikairo.localhost:55402`. Google sign-in works locally only
+from `http://localhost:5174` ([`api/docs/environment.md`](api/docs/environment.md)). Every component runs in its `dev`
 image (dependencies installed at build, source mounted for live reload);
 nothing of them installs on the host. Editors attach through
 `.devcontainer/web` or `.devcontainer/api`. `pnpm run help` lists every root script; the ones a
@@ -50,6 +54,7 @@ its schema against it; `web` generates its types and mock examples from it
 
 | Document | Content |
 |---|---|
+| [`api/README.md`](api/README.md) | The API: stack, layers, apps, commands, security |
 | [`api/docs/architecture.md`](api/docs/architecture.md) | Django apps, layers, conventions |
 | [`api/docs/api.md`](api/docs/api.md) | The contract, the contract test and the served reference |
 | [`api/docs/environment.md`](api/docs/environment.md) | Environment variables (names and descriptions only) |

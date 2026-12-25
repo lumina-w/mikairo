@@ -5,7 +5,7 @@ import { isApiError } from '@/shared/api/problem';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
 import { db, type OutboxEntry } from '@/shared/offline/db';
-import { onOutboxChange } from '@/shared/offline/outbox';
+import { onOutboxChange, tableOf } from '@/shared/offline/outbox';
 import { useSyncStore } from '@/shared/offline/sync-store';
 
 type SyncResult = components['schemas']['SyncResult'];
@@ -19,26 +19,46 @@ const BACKOFF_START_MS = 5000;
 const BACKOFF_MAX_MS = 10 * 60 * 1000;
 const MAX_ATTEMPTS = 6;
 /** Rejection codes after which the local row is removed instead of kept as pending. */
-const DROPPED_ON_REJECT = new Set(['not_found', 'habit_logging_off']);
+const DROPPED_ON_REJECT = new Set(['not_found', 'habit_archived']);
+/** Rejections that keep the change queued until the cause is fixed (flow 05). */
+const KEPT_ON_REJECT = 'sensitive_consent_required';
 
 type LocalTable =
-  | 'categories'
+  | 'subcategories'
+  | 'labels'
+  | 'habit_horizons'
   | 'habits'
+  | 'goals'
+  | 'goal_metrics'
+  | 'metric_readings'
   | 'reminders'
   | 'habit_logs'
   | 'focus_sessions'
+  | 'stopwatch_runs'
   | 'focus_presets'
+  | 'backlog_stages'
+  | 'backlog_items'
+  | 'session_plan_items'
   | 'period_results'
   | 'milestones'
   | 'notifications';
 
 const pullTables: Record<PullEntity, LocalTable> = {
-  category: 'categories',
+  subcategory: 'subcategories',
+  label: 'labels',
+  habit_horizon: 'habit_horizons',
   habit: 'habits',
+  goal: 'goals',
+  goal_metric: 'goal_metrics',
+  metric_reading: 'metric_readings',
   reminder: 'reminders',
   habit_log: 'habit_logs',
   focus_session: 'focus_sessions',
+  stopwatch_run: 'stopwatch_runs',
   focus_preset: 'focus_presets',
+  backlog_stage: 'backlog_stages',
+  backlog_item: 'backlog_items',
+  session_plan_item: 'session_plan_items',
   period_result: 'period_results',
   milestone: 'milestones',
   notification: 'notifications',
@@ -65,10 +85,31 @@ async function refreshCounts(): Promise<void> {
   useSyncStore.getState().set({ pendingCount: pending, rejectedCount: rejected });
 }
 
-/** Applies one push result (offline-sync protocol, client side). */
-async function applyResult(entry: OutboxEntry, result: SyncResult): Promise<void> {
-  const table = db[entry.entity === 'habit_log' ? 'habit_logs' : 'focus_sessions'];
-  await db.transaction('rw', [table, db.outbox, db.sync_rejections], async () => {
+/**
+ * Applies one push result (offline-sync protocol, client side). Answers false when the entry
+ * stays queued: while the sensitive data consent is withdrawn the server refuses new data with
+ * `sensitive_consent_required`, and the change waits until the consent is given again (flow 05).
+ */
+async function applyResult(
+  entry: OutboxEntry,
+  result: SyncResult,
+): Promise<'done' | 'kept' | 'edited'> {
+  if (result.status === 'rejected' && result.code === KEPT_ON_REJECT) return 'kept';
+  const table = db[tableOf[entry.entity]];
+  const state = { edited: false };
+  await db.transaction('rw', [table, db.habit_logs, db.outbox, db.sync_rejections], async () => {
+    // A local edit made while this push was in flight collapsed into the same entry: the server
+    // has the row now, so the entry stays as an update and keeps the newer local row.
+    const current = await db.outbox.get(entry.seq ?? -1);
+    if (current && current.updated_at !== entry.updated_at && result.status !== 'rejected') {
+      await db.outbox.update(entry.seq ?? -1, { created: false });
+      state.edited = true;
+      return;
+    }
+    // The server kept its own row for the same day (one reading per metric and day, flow 20): the
+    // device swaps its id for the server's.
+    if (result.server_version && result.server_version.id !== entry.id)
+      await table.delete(entry.id);
     if (result.status === 'applied' || result.status === 'duplicate') {
       if (result.server_version) await table.put(result.server_version as never);
     } else if (result.status === 'conflict') {
@@ -87,6 +128,17 @@ async function applyResult(entry: OutboxEntry, result: SyncResult): Promise<void
       // Rows the server will never take leave the device: a missing parent, or an archived
       // habit with `keep_logging` off (`habit_logging_off`, R8). The report keeps the local copy.
       if (DROPPED_ON_REJECT.has(result.code ?? '')) await table.delete(entry.id);
+      // A refused run (another one open, a closed run, a habit that cannot take it) never
+      // existed for the server: the device drops it and the log its stop wrote; the open run of
+      // another device arrives with the next pull.
+      if (entry.entity === 'stopwatch_run') {
+        await table.delete(entry.id);
+        const logId = (entry.data as { log_id?: string | null }).log_id;
+        if (logId) await db.habit_logs.delete(logId);
+      }
+      // A refused reading (a closed goal, the starting value, a process metric) leaves the device
+      // and goes to the report (flow 20, decision 4).
+      if (entry.entity === 'metric_reading' && entry.op === 'upsert') await table.delete(entry.id);
       await db.sync_rejections.add({
         entity: entry.entity,
         id: entry.id,
@@ -99,6 +151,7 @@ async function applyResult(entry: OutboxEntry, result: SyncResult): Promise<void
     }
     await db.outbox.delete(entry.seq ?? -1);
   });
+  return state.edited ? 'edited' : 'done';
 }
 
 async function push(): Promise<boolean> {
@@ -119,18 +172,31 @@ async function push(): Promise<boolean> {
         },
       }),
     );
+    let kept = false;
+    let edited = false;
     for (const result of response.results) {
       const entry = batch[result.index];
-      if (entry) await applyResult(entry, result);
+      if (!entry) continue;
+      const outcome = await applyResult(entry, result);
+      if (outcome === 'kept') kept = true;
+      if (outcome === 'edited') edited = true;
     }
-    if (batch.length < SYNC_MAX_OPERATIONS) return true;
+    // Kept entries would come back in the next batch: stop until the next sync.
+    // An entry edited during the push goes out in the next round of this same run.
+    if (kept || (batch.length < SYNC_MAX_OPERATIONS && !edited)) return true;
   }
 }
 
 async function applyChange(change: SyncChange): Promise<void> {
   const table = db[pullTables[change.entity]];
   // A row with a pending local change waits for its own push.
-  if (change.entity === 'habit_log' || change.entity === 'focus_session') {
+  if (
+    change.entity === 'habit_log' ||
+    change.entity === 'focus_session' ||
+    change.entity === 'stopwatch_run' ||
+    change.entity === 'session_plan_item' ||
+    change.entity === 'metric_reading'
+  ) {
     const pending = await db.outbox.where('[entity+id]').equals([change.entity, change.id]).count();
     if (pending > 0) return;
   }
@@ -200,6 +266,8 @@ export function runSync(): Promise<void> {
           queryKeys.wallet.all,
           queryKeys.milestones.all,
           queryKeys.notifications.all,
+          // A pushed reading moves its goal's progress (flow 20, decision 4).
+          queryKeys.goals.all,
         ]) {
           void queryClient.invalidateQueries({ queryKey: key });
         }

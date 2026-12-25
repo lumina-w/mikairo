@@ -1,63 +1,55 @@
-import favicon from './pwa/favicon.svg?url';
-import favicon16 from './pwa/favicon-16.png?url';
-import favicon32 from './pwa/favicon-32.png?url';
-import appleTouchIcon from './pwa/apple-touch-icon.png?url';
-import appIcon192 from './pwa/icon-192.png?url';
-import appIcon512 from './pwa/icon-512.png?url';
-import appIconMaskable192 from './pwa/icon-maskable-192.png?url';
-import appIconMaskable512 from './pwa/icon-maskable-512.png?url';
-import kairoLogo from './logo/kairo-logo.svg?url';
-import kairoLogoDark from './logo/kairo-logo-dark.svg?url';
-import kairoLogoOnPrimary from './logo/kairo-logo-on-primary.svg?url';
-import kairoIsotype from './logo/kairo-isotype.svg?url';
-import kairoIsotypeDark from './logo/kairo-isotype-dark.svg?url';
-import kairoIsotypeMono from './logo/kairo-isotype-mono.svg?url';
-import kairoIsotypeOnPrimary from './logo/kairo-isotype-on-primary.svg?url';
-import coinIcon from './icons/coin.svg?url';
-import coinOutlineIcon from './icons/coin-outline.svg?url';
-import kairoMarkIcon from './icons/kairo-mark.svg?url';
-import progressMarkersIcon from './icons/progress-markers.svg?url';
-import googleMark from './icons/google-mark.svg?url';
-import emptyArchiveIllustration from './illustrations/empty-archive.svg?url';
-import emptyDashboardIllustration from './illustrations/empty-dashboard.svg?url';
-import emptySessionsIllustration from './illustrations/empty-sessions.svg?url';
-import emptyTodayIllustration from './illustrations/empty-today.svg?url';
-import milestoneCleanDaysIllustration from './illustrations/milestone-clean-days.svg?url';
-import milestoneConsolidatedIllustration from './illustrations/milestone-consolidated.svg?url';
-import milestoneStreakIllustration from './illustrations/milestone-streak.svg?url';
-import notificationsBlockedIllustration from './illustrations/notifications-blocked.svg?url';
-import sessionsLockedCalendarIllustration from './illustrations/sessions-locked-calendar.svg?url';
-import verifyEmailIllustration from './illustrations/verify-email.svg?url';
+import markSvg from '@/brands/generated/mark.svg?raw';
+import tokens from '@/tokens/tokens.json';
+import coinIcon from '@/assets/icons/coin.svg?url';
+import coinOutlineIcon from '@/assets/icons/coin-outline.svg?url';
+import emptyArchiveIllustration from '@/assets/illustrations/empty-archive.svg?url';
+import emptyDashboardIllustration from '@/assets/illustrations/empty-dashboard.svg?url';
+import emptySessionsIllustration from '@/assets/illustrations/empty-sessions.svg?url';
+import emptyTodayIllustration from '@/assets/illustrations/empty-today.svg?url';
+import googleMark from '@/assets/icons/google-mark.svg?url';
+import mikairoLogo from '@/brands/source/mikairo-logo.svg?url';
+import mikairoLogoDark from '@/brands/source/mikairo-logo-dark.svg?url';
+import mikairoLogoOnAction from '@/brands/source/mikairo-logo-on-action.svg?url';
+import milestoneCleanDaysIllustration from '@/assets/illustrations/milestone-clean-days.svg?url';
+import milestoneStreakIllustration from '@/assets/illustrations/milestone-streak.svg?url';
+import notificationsBlockedIllustration from '@/assets/illustrations/notifications-blocked.svg?url';
+import offlineIllustration from '@/assets/illustrations/offline.svg?url';
+import progressMarkersIcon from '@/assets/icons/progress-markers.svg?url';
+import sessionsLockedCalendarIllustration from '@/assets/illustrations/sessions-locked-calendar.svg?url';
+import verifyEmailIllustration from '@/assets/illustrations/verify-email.svg?url';
+
+function markUrl(stroke: string, dot: string) {
+  const svg = markSvg
+    .replace(`stroke="${tokens.color.light.action}"`, `stroke="${stroke}"`)
+    .replace(`fill="${tokens.color.light.streak}"`, `fill="${dot}"`);
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+const mikairoIsotype = markUrl(tokens.color.light.action, tokens.color.light.streak);
+const mikairoIsotypeDark = markUrl(tokens.color.dark.action, tokens.color.dark.streak);
+const mikairoIsotypeMono = markUrl('currentColor', 'currentColor');
+const mikairoIsotypeOnAction = markUrl(tokens.color.light['on-action'], tokens.color.light.streak);
 
 export {
-  favicon,
-  favicon16,
-  favicon32,
-  appleTouchIcon,
-  appIcon192,
-  appIcon512,
-  appIconMaskable192,
-  appIconMaskable512,
-  kairoLogo,
-  kairoLogoDark,
-  kairoLogoOnPrimary,
-  kairoIsotype,
-  kairoIsotypeDark,
-  kairoIsotypeMono,
-  kairoIsotypeOnPrimary,
   coinIcon,
   coinOutlineIcon,
-  kairoMarkIcon,
-  progressMarkersIcon,
-  googleMark,
   emptyArchiveIllustration,
   emptyDashboardIllustration,
   emptySessionsIllustration,
   emptyTodayIllustration,
+  googleMark,
+  mikairoIsotype,
+  mikairoIsotypeDark,
+  mikairoIsotypeMono,
+  mikairoIsotypeOnAction,
+  mikairoLogo,
+  mikairoLogoDark,
+  mikairoLogoOnAction,
   milestoneCleanDaysIllustration,
-  milestoneConsolidatedIllustration,
   milestoneStreakIllustration,
   notificationsBlockedIllustration,
+  offlineIllustration,
+  progressMarkersIcon,
   sessionsLockedCalendarIllustration,
   verifyEmailIllustration,
 };
