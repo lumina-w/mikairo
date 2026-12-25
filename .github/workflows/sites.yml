@@ -1,0 +1,147 @@
+# CD of the landing (page/) and the guide (docs/), on push to main. Each site
+# is built here in the `build` stage of its Dockerfile and uploaded prebuilt,
+# so Vercel installs and builds nothing; `git.deploymentEnabled` is false in
+# both vercel.json files. Sites have no staging (environment standard).
+#
+# A manual run builds and deploys both sites, for example after a change in the
+# public catalog.
+
+name: Sites
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sites: ${{ steps.select.outputs.sites }}
+    steps:
+      - name: Only main deploys
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [[ "$REF" != "refs/heads/main" ]]; then
+            echo "::error::Sites only runs on main (got $REF)"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+      # `base` names the pushed branch, so the filter compares with its
+      # previous tip and not with the default branch.
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        if: github.event_name == 'push'
+        with:
+          base: ${{ github.ref }}
+          filters: |
+            shared: &shared
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.nvmrc'
+              - 'scripts/node-container.sh'
+              - 'ui/scripts/sync-brand-files.mjs'
+              - 'ui/src/brands/generated/**'
+              - '.github/workflows/sites.yml'
+            page:
+              - *shared
+              - 'page/**'
+            docs:
+              - *shared
+              - 'docs/**'
+      - name: Select the sites
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          PAGE: ${{ steps.filter.outputs.page }}
+          DOCS: ${{ steps.filter.outputs.docs }}
+        run: |
+          sites=()
+          if [[ "$EVENT" == "workflow_dispatch" || "$PAGE" == "true" ]]; then sites+=('"page"'); fi
+          if [[ "$EVENT" == "workflow_dispatch" || "$DOCS" == "true" ]]; then sites+=('"docs"'); fi
+          echo "sites=[$(IFS=,; echo "${sites[*]}")]" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: ${{ matrix.site }} / build and deploy
+    needs: changes
+    if: needs.changes.outputs.sites != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON(needs.changes.outputs.sites) }}
+    concurrency:
+      group: sites-${{ matrix.site }}
+      cancel-in-progress: false
+    env:
+      SITE: ${{ matrix.site }}
+      VERCEL_CLI: vercel@69.1.0
+      VERCEL_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      # The build stage is never cached: it reads the public catalog, which
+      # changes without a commit.
+      - name: Build the site
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ${{ matrix.site }}/Dockerfile
+          target: build
+          load: true
+          push: false
+          tags: mikairo-${{ matrix.site }}-build:${{ github.sha }}
+          no-cache-filters: build
+          cache-from: type=gha,scope=sites-${{ matrix.site }}
+          cache-to: type=gha,mode=max,scope=sites-${{ matrix.site }}
+          build-args: |
+            NODE_VERSION=${{ env.NODE_VERSION }}
+            VERCEL_ENV=production
+            PUBLIC_SITE_URL=${{ matrix.site == 'page' && 'https://mikairo.co' || 'https://docs.mikairo.co' }}
+            PUBLIC_APP_URL=https://app.mikairo.co
+            PUBLIC_APP_NAME=${{ vars.PUBLIC_APP_NAME }}
+            PUBLIC_SUPPORT_EMAIL=${{ vars.PUBLIC_SUPPORT_EMAIL }}
+            PUBLIC_ANALYTICS_ID=${{ vars.PUBLIC_ANALYTICS_ID }}
+            PUBLIC_LEAD_API_URL=${{ vars.PUBLIC_LEAD_API_URL }}
+            PUBLIC_LEAD_SITE_ORIGIN=${{ vars.PUBLIC_LEAD_SITE_ORIGIN }}
+            PUBLIC_TURNSTILE_SITE_KEY=${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+            PUBLIC_TURNSTILE_SCRIPT_URL=${{ vars.PUBLIC_TURNSTILE_SCRIPT_URL }}
+            CONTACT_WHATSAPP=${{ vars.CONTACT_WHATSAPP }}
+            PUBLIC_CONTACT_WHATSAPP=${{ vars.CONTACT_WHATSAPP }}
+            CATALOG_API_URL=${{ vars.CATALOG_API_URL }}
+      # `vercel build` only copies dist/ and turns the headers of vercel.json
+      # into the Build Output API format: its install and build commands are
+      # empty. It needs no token, only the project settings written here.
+      - name: Package the output for Vercel
+        env:
+          IMAGE: mikairo-${{ matrix.site }}-build:${{ github.sha }}
+          PROJECT_ID: ${{ matrix.site == 'page' && vars.VERCEL_PROJECT_ID_PAGE || vars.VERCEL_PROJECT_ID_DOCS }}
+          ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+        run: bash scripts/package-site.sh "$SITE" "$IMAGE"
+      # VERCEL_DEPLOY_ENABLED is the switch: until it is "true" the sites are
+      # built and nothing is uploaded.
+      - name: Deploy the prebuilt output
+        if: vars.VERCEL_DEPLOY_ENABLED == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          url="$(npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --yes)"
+          echo "### $SITE deployed: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Report a skipped deploy
+        if: vars.VERCEL_DEPLOY_ENABLED != 'true'
+        run: echo "::notice::Deploy of $SITE skipped, VERCEL_DEPLOY_ENABLED is not true in the production environment"
