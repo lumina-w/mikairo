@@ -40,7 +40,7 @@ Same stack as the TerraCore landing (`terracore-page`), by decision:
 | Language | TypeScript |
 | Package manager | pnpm workspace of the repository, Node 24 |
 | Tests | Vitest (unit), Playwright (E2E) |
-| Hosting | Vercel (Root Directory `page`, Ignored Build Step `npx turbo-ignore`), static build, security headers and CSP in `vercel.json` |
+| Hosting | Vercel (Root Directory `page`), static, built by `.github/workflows/sites.yml` and uploaded prebuilt, security headers and CSP in `vercel.json` |
 
 ## Documentation
 

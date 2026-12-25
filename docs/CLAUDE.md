@@ -61,8 +61,9 @@ component through Turborepo; the table is this component alone.
 | E2E | `pnpm --filter docs run test:e2e` (Playwright: builds, serves `dist/` and runs navigation, language, search and axe checks at 1440 px and on a Pixel 7) |
 
 CI runs them in the `docs / verify` job of `.github/workflows/ci.yml`. The
-site deploys on Vercel (Root Directory `docs`, Ignored Build Step
-`npx turbo-ignore`); releases are tagged `docs-vX.Y.Z` with the changelog in
+site is served by Vercel but never built there: `.github/workflows/sites.yml`
+builds it on push to `main` in the `build` stage of `docs/Dockerfile` and uploads
+it with `vercel deploy --prebuilt`; releases are tagged `docs-vX.Y.Z` with the changelog in
 `docs/CHANGELOG.md`.
 
 ## Done criteria
