@@ -1,0 +1,19 @@
+{
+  "title": "Week",
+  "previous": "Previous week",
+  "next": "Next week",
+  "backToCurrent": "Go to this week",
+  "tableLabel": "Completion by habit and day",
+  "total": "Total",
+  "dayRow": "Day",
+  "quitSection": "Habits to quit",
+  "cellAria": "{{habit}}, {{day}} {{date}}: {{status}}",
+  "legend": {
+    "min": "Minimum",
+    "goal": "Goal",
+    "missed": "Missed",
+    "protected": "Protected",
+    "pendingToday": "Pending today",
+    "scheduled": "Scheduled"
+  }
+}

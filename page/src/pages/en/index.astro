@@ -1,0 +1,8 @@
+---
+import LandingTemplate from '@templates/LandingTemplate.astro';
+import { getContentWithCatalog } from '@content';
+
+const content = await getContentWithCatalog('en');
+---
+
+<LandingTemplate locale="en" content={content} />

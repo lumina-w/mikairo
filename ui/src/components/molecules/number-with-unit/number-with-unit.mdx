@@ -1,0 +1,506 @@
+import * as NumberWithUnitStories from './number-with-unit.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={NumberWithUnitStories} />
+
+# NumberWithUnit
+
+## Overview
+
+**Status:** `beta`
+
+A number with a unit asks for an amount the person types, such as a daily goal of 30 min or 1.5 L. It joins a label, a text input with a unit segment at its end, and a message. The value is written with the locale's decimal separator and checked against `min`, `max` and `decimals`. With `units` the segment becomes a button that opens a menu of units, such as ml or L.
+
+It is built from these library components:
+
+- [Label](?path=/docs/atoms-label--docs): the visible name above the input, with its red asterisk when `required`, softened when `disabled`.
+- [Input](?path=/docs/atoms-input--docs): the text input and its box; the unit segment is its `trailing` content. For a disabled or read-only field it draws the [Tooltip](?path=/docs/atoms-tooltip--docs) with the reason.
+- [FieldMessage](?path=/docs/molecules-fieldmessage--docs): the helper, or the error in its place.
+- [Popover](?path=/docs/atoms-popover--docs): the panel the unit button opens, named by `unitLabel`, lined up with the end of the segment.
+- [Option](?path=/docs/atoms-option--docs): one row of the unit menu, in the `sm` size, with the unit's `description` under its label.
+- [Icon](?path=/docs/atoms-icon--docs): the chevron after the unit when it can be picked.
+
+## When to use
+
+- **A free amount with a unit:** a daily goal in minutes, a water goal in ml or L, a duration in hours.
+- **An amount whose unit the person picks:** pass `units`, and the segment opens the menu.
+- **An amount changed in fixed steps, such as on a habit card:** Use [Stepper](?path=/docs/molecules-stepper--docs) instead.
+- **A value without a unit, or that is not a number:** Use [FormField](?path=/docs/molecules-formfield--docs) instead.
+
+## Anatomy
+
+1. **Label:** a Label pointing at the input with `htmlFor`, with a red asterisk when the field is `required`.
+2. **Input:** a text input with the numeric keyboard (or the decimal one when `decimals` is above 0), always with a `placeholder`. Its name is the label followed by the unit, such as Daily goal min.
+3. **Unit segment:** at the end of the box, on `surface-sunken` with a border on its start side, 12 px of padding on each side. A fixed `unit` is plain text; with `units` it is a button with the chosen unit and a chevron.
+4. **Unit menu (`units` only):** a Popover with a listbox of Options, one per unit.
+5. **Message:** a FieldMessage with the helper, or the error in its place.
+
+<ThemePreview of={NumberWithUnitStories.Playground} layout="light" />
+
+## Variants
+
+NumberWithUnit has one look; `unit` or `units` set the segment, and `decimals` sets the keyboard and the checks.
+
+### Fixed unit
+
+The segment shows one unit as plain text, such as min. It is part of the input's name, so a screen reader reads Daily goal min.
+
+**When to use:** an amount whose unit never changes: minutes, times, hours.
+
+**When not to use:** an amount the person may enter in two units; pass `units`.
+
+<ThemePreview of={NumberWithUnitStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Unit', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Segment padding', token: '--mk-space-3', utility: 'px-3' },
+  ]}
+/>
+
+### Unit menu
+
+With `units` the segment is a button named by `unitLabel` and the chosen unit (Unit ml), with a chevron. It opens a [Popover](?path=/docs/atoms-popover--docs) with a listbox of [Option](?path=/docs/atoms-option--docs) rows; picking one closes it, returns the focus to the button and changes the input's name. The chosen unit is reported by `onUnitChange` and sent as `unitName`.
+
+**When to use:** water in ml or L, a duration in minutes or hours.
+
+**When not to use:** a unit that never changes; a menu with one unit is a click that does nothing.
+
+<ThemePreview of={NumberWithUnitStories.UnitMenu} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Chevron', component: 'Atoms/Icon', value: 'ChevronDown, size sm' },
+    { part: 'Menu', component: 'Atoms/Popover', token: '--mk-color-surface-elevated' },
+    { part: 'Menu shadow', component: 'Atoms/Popover', token: '--mk-shadow-float' },
+    { part: 'Active unit', component: 'Atoms/Option', token: '--mk-color-action-subtle' },
+  ]}
+/>
+
+### Decimal
+
+With `decimals` above 0 the input takes a fraction and the phone shows the decimal keyboard. The locale writes the separator: 1.5 in `en`, 1,5 in `es-CO`. A typed comma or point is read as the decimal separator in any locale, and extra digits are rounded to `decimals` when the person leaves the field.
+
+**When to use:** litres and hours.
+
+**When not to use:** whole amounts such as minutes or times; leave `decimals` at 0, and a fraction then fails with `badInput`.
+
+<ThemePreview of={NumberWithUnitStories.SpanishDecimal} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Value', component: 'Atoms/Input', token: '--mk-text-style-body' },
+    { part: 'Keyboard', component: 'Atoms/Input', value: 'inputmode decimal' },
+  ]}
+/>
+
+## Sizes
+
+Two heights, matching the fields around it; the unit segment fills the height of the box at both.
+
+### Medium
+
+The default, 44 px high (`control-md`).
+
+**When to use:** the habit and goal forms.
+
+**When not to use:** next to 48 px fields; use `lg`.
+
+<ThemePreview of={NumberWithUnitStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Height',
+      component: 'Atoms/Input',
+      token: '--mk-size-control-md',
+      utility: 'h-control-md',
+    },
+  ]}
+/>
+
+### Large
+
+48 px high (`control-lg`).
+
+**When to use:** the onboarding forms, next to 48 px fields.
+
+**When not to use:** a form of 44 px fields; keep `md`.
+
+<ThemePreview of={NumberWithUnitStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Height',
+      component: 'Atoms/Input',
+      token: '--mk-size-control-lg',
+      utility: 'h-control-lg',
+    },
+  ]}
+/>
+
+## States
+
+One state per value, pointer, focus and permission; an error waits until the person leaves the field or submits.
+
+### Rest
+
+The field is ready for a value: the placeholder, the unit and the helper show.
+
+**When to use:** a field the person has not filled yet.
+
+**When not to use:** a value set elsewhere; use read-only.
+
+<ThemePreview of={NumberWithUnitStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Border', component: 'Atoms/Input', token: '--mk-color-border-control' },
+    { part: 'Helper', component: 'Molecules/FieldMessage', token: '--mk-color-fg-muted' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over the box: its border turns `fg-subtle`. A disabled, read-only or invalid box keeps its border.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark focus; the outline does.
+
+<ThemePreview of={NumberWithUnitStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Border', component: 'Atoms/Input', token: '--mk-color-fg-subtle' }]}
+/>
+
+### Unit hover
+
+A pointer is over the unit button: its text turns `fg`.
+
+**When to use:** shown by itself on a unit menu.
+
+**When not to use:** a fixed unit; it is plain text.
+
+<ThemePreview of={NumberWithUnitStories.UnitHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Unit text', token: '--mk-color-fg', utility: 'hover:text-fg' }]}
+/>
+
+### Focus
+
+The input has keyboard focus: the focus outline goes around the whole box, unit segment included. The unit button draws its own outline when it has the focus.
+
+**When to use:** shown by itself when the keyboard reaches the field.
+
+**When not to use:** to mark an error; the `danger` border does.
+
+<ThemePreview of={NumberWithUnitStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Outline', token: '--mk-color-action', utility: 'outline-action' },
+    { part: 'Outline width', token: '--mk-border-width-focus' },
+    { part: 'Outline offset', token: '--mk-offset-focus' },
+  ]}
+/>
+
+### Required
+
+`required`: the label carries a red asterisk and an empty value fails.
+
+**When to use:** a value the form cannot save without.
+
+**When not to use:** an optional value; leave the asterisk off.
+
+<ThemePreview of={NumberWithUnitStories.Required} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Asterisk', component: 'Atoms/Label', token: '--mk-color-danger-text' }]}
+/>
+
+### Filled
+
+The value shows in the locale's digits, before the unit.
+
+**When to use:** a field with a value, typed or passed in.
+
+**When not to use:** to show a value the person cannot change; use read-only.
+
+<ThemePreview of={NumberWithUnitStories.Filled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Value', component: 'Atoms/Input', token: '--mk-color-fg' }]}
+/>
+
+### Error
+
+The value fails a check after the person leaves the field or submits the form, or the product passes `error`: the error replaces the helper, is announced and marks the input invalid with the `danger` border. From then on every change is checked again.
+
+**When to use:** a value out of range, not a number, or missing in a required field.
+
+**When not to use:** while the person is still typing a first value.
+
+<ThemePreview of={NumberWithUnitStories.Invalid} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Border', component: 'Atoms/Input', token: '--mk-color-danger' },
+    { part: 'Message', component: 'Molecules/FieldMessage', token: '--mk-color-danger-text' },
+  ]}
+/>
+
+### Disabled
+
+`disabled`: the value cannot change now. The label turns `fg-subtle` and the box fades on a sunken surface. A unit menu turns into plain text. The input stays focusable, and a [Tooltip](?path=/docs/atoms-tooltip--docs) on hover and focus gives `disabledReason`.
+
+**When to use:** a value locked for a reason the person can fix or wait out.
+
+**When not to use:** a value set elsewhere; use read-only.
+
+<ThemePreview of={NumberWithUnitStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Box', component: 'Atoms/Input', token: '--mk-opacity-disabled' },
+    { part: 'Label', component: 'Atoms/Label', token: '--mk-color-fg-subtle' },
+  ]}
+/>
+
+### Read-only
+
+`readOnly`: the value is shown but set elsewhere. It sits on a sunken surface, at full contrast, and cannot change; a unit menu turns into plain text, and a Tooltip on hover and focus gives `readOnlyReason`.
+
+**When to use:** a value that comes from a linked plan or another screen.
+
+**When not to use:** a value locked for now; use disabled.
+
+<ThemePreview of={NumberWithUnitStories.ReadOnly} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Box', component: 'Atoms/Input', token: '--mk-color-surface-sunken' }]}
+/>
+
+## Responsive
+
+The field takes the width of its form column at every size.
+
+### Phone
+
+Below 768 px the field fills the form; the unit segment keeps its width and the input takes the rest.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={NumberWithUnitStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Field', utility: 'flex flex-col', value: 'width of the form' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes; the field keeps the width of its column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={NumberWithUnitStories.UnitMenu} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Unit segment', utility: 'self-stretch', value: 'height of the box' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; a grid may set its width with `className`.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={NumberWithUnitStories.Decimal} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Field', value: 'width from className' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Box', component: 'Atoms/Input', token: '--mk-color-surface' },
+    { part: 'Radius', component: 'Atoms/Input', token: '--mk-radius-control' },
+    { part: 'Segment', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Segment border', token: '--mk-color-border-control', utility: 'border-s' },
+    { part: 'Unit', token: '--mk-text-style-body-sm', utility: 'text-style-body-sm' },
+  ]}
+/>
+
+## Props
+
+<PropsTable
+  of={NumberWithUnitStories}
+  requiredWhen={{
+    disabledReason: 'When disabled is true',
+    readOnlyReason: 'When readOnly is true',
+    unit: 'When there are no units',
+    unitLabel: 'When units is passed',
+    units: 'When there is no unit',
+  }}
+/>
+
+Pass either `unit` (a fixed unit) or `units` with `unitLabel` (a menu), never both; TypeScript rejects the mix, and `defaultUnit`, `unitValue`, `onUnitChange` and `unitName` only go with `units`. The value is uncontrolled with `defaultValue`, or controlled with `value` (`null` for empty) and `onValueChange`. `onValueChange` runs on every change with the number typed, or `null` while the field is empty or holds text that is not a number; when the person leaves the field, a value with more digits than `decimals` is rounded, written in the locale and reported again. `errorMessages` holds the message for each failure, checked in this order: `valueMissing` (empty and `required`), `badInput` (not a number, or a fraction when `decimals` is 0), `rangeUnderflow` (under `min`) and `rangeOverflow` (over `max`). The same failure is set as the input's custom validity, so a form submit stops and the field shows its own message, not the browser's bubble. `name` sends the plain number (1.5, never 1,5) in a hidden input, and `unitName` the chosen unit's `value`. `ref` reaches the input.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The input is named by the label and the unit together (`aria-labelledby`), and described by the message.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Tab reaches the input and the unit button; the unit menu is a listbox that follows the arrow keys, Home and End.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. The error replaces the helper, is announced, and sets `aria-invalid` on the input.
+- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided when content requires user input. A visible Label names the input, the helper says what to type, and `required` adds the asterisk and `aria-required`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The unit button is named by `unitLabel` and the chosen unit; each unit is an `option` with `aria-selected`, and the listbox points at the active one with `aria-activedescendant`. A disabled input sets `aria-disabled` and is described by `disabledReason`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Moves focus to the input and then to the unit button, when there is a menu; leaving the
+        input checks and rounds its value.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>, <kbd>Space</kbd>
+      </td>
+      <td>
+        On the unit button, opens the menu on the chosen unit; in the menu, picks the active unit.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↑</kbd>, <kbd>↓</kbd>
+      </td>
+      <td>In the menu, moves to the previous or the next unit.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Home</kbd>, <kbd>End</kbd>
+      </td>
+      <td>In the menu, moves to the first or the last unit.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>In the menu, closes it without changing the unit and returns the focus to the button.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** the amount, not the unit (Daily goal, not Minutes).
+- **Helper:** what the amount means, in one sentence (The time that completes the day).
+- **Placeholder:** an example value in the locale (30, 1,5), never the label again.
+- **Units:** the short form (ml, L, min, h), the same one the habit shows elsewhere; a `description` can spell it out (Millilitres).
+- **Errors:** say what to enter, with the limit (Enter at most 600), not that something is wrong.
+- **Language:** every text comes in through props, translated by the product; numbers are written with `locale`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the person's locale, so the separator matches.
+        <PracticeExample>
+          <code>{'<NumberWithUnit decimals={2} locale="es-CO" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the value as a string with your own separator.
+        <PracticeExample>
+          <code>{"<NumberWithUnit defaultValue={'1,5'} … />"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer the units as a menu when either one works.
+        <PracticeExample>
+          <code>{"<NumberWithUnit units={[ml, l]} unitLabel={t('unit')} … />"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the unit in the label.
+        <PracticeExample>
+          <code>{'<NumberWithUnit label="Daily goal (ml)" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Set the limits and a message for each failure.
+        <PracticeExample>
+          <code>{'<NumberWithUnit min={1} max={600} errorMessages={messages} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Check the range yourself on every key.
+        <PracticeExample>
+          <code>{'onValueChange={(v) => v > 600 && showError()}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep whole amounts whole.
+        <PracticeExample>
+          <code>{'<NumberWithUnit unit="min" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Allow decimals for a count of minutes or times.
+        <PracticeExample>
+          <code>{'<NumberWithUnit unit="min" decimals={2} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

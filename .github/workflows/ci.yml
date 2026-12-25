@@ -1,58 +1,104 @@
+# CI of the Mi Kairo monorepo. `changes` decides which components a PR touches;
+# each component job runs only when its folder (or a root file) changed, and
+# never on a promotion PR into stg or main.
+# Branch protection requires only `gate`, so a skipped component never blocks
+# a merge and a failed or cancelled one always does.
+#
+# Container dependencies standard: nothing installs on the runner for api. Its
+# checks run in the `dev` stage of api/Dockerfile, built from the shared
+# BuildKit cache (scope ci-dev), so only a pyproject.toml or uv.lock change
+# reinstalls dependencies.
+
 name: CI
 
-# Thin callers of lumina-w/agents (shared-ci-django.yml,
-# shared-security-audit-python.yml, shared-gitleaks.yml) plus one job of this
-# repo, `quality`, for mypy, the full pytest run with the Redis tests and the
-# coverage gate on services/ and selectors/ (the schema contract test runs
-# inside it).
-#
-# Container dependencies standard: nothing installs on the runner. Both test
-# jobs run in the `dev` stage of backend/Dockerfile, built once per lockfile
-# with the shared BuildKit cache (scope ci-dev), with the checkout mounted.
 on:
   pull_request:
-    branches: [main, stg, dev]
     types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
-  ci:
-    uses: lumina-w/agents/.github/workflows/shared-ci-django.yml@v4
-    with:
-      runner-label: ubuntu-latest
-      docker-runner-label: ubuntu-latest
-      python-version: '3.12'
-      # Relative to working-directory (backend/). The api, worker and beat
-      # services share one image, so building api proves it. This file alone
-      # (without the local override) builds the runtime stage.
-      compose-file: ../docker-compose.yml
-      compose-services: api
-      test-image-target: dev
-      postgres-image: postgres:16
-      test-env: |
-        DJANGO_SETTINGS_MODULE=config.settings.test
-        DATABASE_URL=postgres://test_user:test_pass@localhost:5432/test_db
-      # Static checks only: pytest runs once, in `quality`, with Redis.
-      test-commands: |
-        ruff check .
-        black --check .
-        cd "$WORKING_DIR"
-        python manage.py check
-        python manage.py makemigrations --check --dry-run
-
-  quality:
-    name: Types, Redis tests and coverage
+  changes:
+    name: changes
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      api: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.api == 'true' || steps.filter.outputs.root == 'true') }}
+      deploy: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.deploy == 'true' || steps.filter.outputs.root == 'true') }}
+      # web builds against api/openapi.yaml, so a contract change runs web again.
+      web: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.web == 'true' || steps.filter.outputs.contract == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true') }}
+      ui: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.ui == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true') }}
+      page: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.page == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true') }}
+      docs: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.docs == 'true' || steps.filter.outputs.workspace == 'true' || steps.filter.outputs.root == 'true') }}
+      workspace: ${{ steps.base.outputs.promotion != 'true' && (steps.filter.outputs.workspace == 'true' || steps.filter.outputs.scripts == 'true' || steps.filter.outputs.root == 'true') }}
+    steps:
+      # A promotion (dev -> stg, stg -> main) carries a tree its PR into dev
+      # already proved, so only the branch checks run on it: gitleaks here,
+      # validate-base, commit-lint and pr-title in their own workflows.
+      - id: base
+        run: echo "promotion=${{ github.base_ref == 'stg' || github.base_ref == 'main' }}" >> "$GITHUB_OUTPUT"
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            api:
+              - 'api/**'
+              - 'compose.yml'
+              - 'compose.os.yml'
+              - '.env.example'
+            contract:
+              - 'api/openapi.yaml'
+            deploy:
+              - 'deploy/**'
+            web:
+              - 'web/**'
+              - 'ui/**'
+            ui:
+              - 'ui/**'
+            page:
+              - 'page/**'
+            docs:
+              - 'docs/**'
+            workspace:
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
+              - '.nvmrc'
+              # The JavaScript dev images and the Compose services they run in.
+              - 'compose.yml'
+              - '.env.example'
+              - '.dockerignore'
+              - 'scripts/compose.sh'
+              - 'scripts/node-container.sh'
+              - 'scripts/static-site.nginx.conf'
+            scripts:
+              - '**/package.json'
+              - 'scripts/**'
+              - 'lefthook.yml'
+            root:
+              - '.commitlintrc.json'
+              - '.gitignore'
+              - '.github/workflows/**'
+
+  api-test:
+    name: api / lint, types and tests
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # Same PostgreSQL and Redis major versions as production (deploy/compose.yml).
     services:
       postgres:
-        image: postgres:16
+        image: postgres:19
         env:
           POSTGRES_DB: test_db
           POSTGRES_USER: test_user
@@ -62,52 +108,382 @@ jobs:
           --health-cmd "pg_isready -U test_user -d test_db"
           --health-interval 5s --health-timeout 5s --health-retries 10
       redis:
-        image: redis:7
+        image: redis:8
         ports: ['6379:6379']
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      DATABASE_URL: postgres://test_user:test_pass@localhost:5432/test_db
+      REDIS_URL: redis://localhost:6379/0
+      CONTRACT_REQUIRE_COMPLETE: '1'
     steps:
       - uses: actions/checkout@v7
-
       - uses: docker/setup-buildx-action@v4
-
-      # Same stage and cache scope as the shared test job: one of the two
-      # builds it, the other only reads the cache.
+      - name: Read the Python version
+        run: echo "PYTHON_VERSION=$(cat api/.python-version)" >> "$GITHUB_ENV"
       - name: Build the dev image
         uses: docker/build-push-action@v7
         with:
-          context: backend
+          context: .
+          file: api/Dockerfile
+          build-args: PYTHON_VERSION=${{ env.PYTHON_VERSION }}
           target: dev
           load: true
           push: false
-          tags: mikairo-back-dev:${{ github.sha }}
+          tags: mikairo-api-dev:${{ github.sha }}
           cache-from: type=gha,scope=ci-dev
           cache-to: type=gha,mode=max,scope=ci-dev
-
-      - name: mypy, pytest with coverage and the coverage gate
-        env:
-          IMAGE: mikairo-back-dev:${{ github.sha }}
+      # The contract tests (core, catalog, commercial) run inside pytest and
+      # compare the served API with api/openapi.yaml and api/contract/.
+      - name: Lint, types, migrations, tests and the coverage gate in the dev image
         run: |
           docker run --rm --network host --user 0 \
-            -e DJANGO_SETTINGS_MODULE=config.settings.test \
-            -e DATABASE_URL=postgres://test_user:test_pass@localhost:5432/test_db \
-            -e REDIS_URL=redis://localhost:6379/0 \
-            -e CONTRACT_REQUIRE_COMPLETE=1 \
-            -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
-            --entrypoint bash "$IMAGE" -euo pipefail -c '
-              mypy backend
-              python -m pytest --cov --cov-report=term -q
-              coverage report --include="backend/*/services/*,backend/*/selectors/*" --fail-under=85
-            '
+            -e DJANGO_SETTINGS_MODULE -e DATABASE_URL -e REDIS_URL -e CONTRACT_REQUIRE_COMPLETE \
+            -v "$GITHUB_WORKSPACE:/workspace" -w /workspace/api \
+            --entrypoint bash "mikairo-api-dev:${{ github.sha }}" -euo pipefail -c '
+            ruff check .
+            black --check .
+            mypy .
+            python manage.py check
+            python manage.py makemigrations --check --dry-run
+            bandit -q -r . --exclude "*/tests/*,*/migrations/*,*/conftest.py"
+            python -m pytest --cov --cov-report=term -q
+            coverage report --include="*/services/*,*/selectors/*" --fail-under=85
+          '
 
-  deploy-scripts:
-    name: Deploy scripts (shellcheck, compose config, backup and restore tests)
+  api-image:
+    name: api / production image
+    needs: [changes, api-test]
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Python version
+        run: echo "PYTHON_VERSION=$(cat api/.python-version)" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: api/Dockerfile
+          build-args: PYTHON_VERSION=${{ env.PYTHON_VERSION }}
+          target: runtime
+          push: false
+          tags: mikairo-api:ci
+          cache-from: type=gha,scope=cd-api-runtime
+          cache-to: type=gha,mode=max,scope=cd-api-runtime
+
+  web-verify:
+    name: web / verify
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the dev image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: web/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: dev
+          load: true
+          push: false
+          tags: mikairo-web-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-web-dev
+          cache-to: type=gha,mode=max,scope=ci-web-dev
+      # The checkout is mounted at /app; node_modules stay in the image
+      # (anonymous volumes). Root inside the container, so it can write into
+      # the runner-owned checkout.
+      - name: Checks in the dev image
+        run: |
+          docker run --rm --user 0 -e CI=true \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            --add-host app.mikairo.localhost:127.0.0.1 \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/ui/node_modules -v /app/web/node_modules -w /app/web \
+            "mikairo-web-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm --filter @mikairo/ui run build
+            pnpm run api:check
+            pnpm run lint
+            pnpm run format:check
+            pnpm run typecheck
+            pnpm run test:coverage
+            vite build
+            pnpm run size
+          '
+
+  web-e2e:
+    name: web / end-to-end and accessibility
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the dev image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: web/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: dev
+          load: true
+          push: false
+          tags: mikairo-web-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-web-dev
+          cache-to: type=gha,mode=max,scope=ci-web-dev
+      # The checkout is mounted at /app; node_modules stay in the image
+      # (anonymous volumes). Root inside the container, so it can write into
+      # the runner-owned checkout.
+      - name: Checks in the dev image
+        run: |
+          docker run --rm --user 0 -e CI=true \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            --add-host app.mikairo.localhost:127.0.0.1 \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/ui/node_modules -v /app/web/node_modules -w /app/web \
+            "mikairo-web-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm --filter @mikairo/ui run build
+            pnpm run test:e2e
+            pnpm run test:e2e:build
+          '
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: web-playwright-report
+          path: web/playwright-report
+          retention-days: 7
+
+  # Proves on every pull request that the image CD publishes still builds.
+  web-image:
+    name: web / production image
+    needs: [changes, web-verify]
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: web/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: runtime
+          push: false
+          tags: mikairo-web:ci
+          cache-from: type=gha,scope=cd-web
+          cache-to: type=gha,mode=max,scope=cd-web
+
+  ui-verify:
+    name: ui / verify
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the dev image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ui/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: dev
+          load: true
+          push: false
+          tags: mikairo-ui-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-ui-dev
+          cache-to: type=gha,mode=max,scope=ci-ui-dev
+      # The checkout is mounted at /app; node_modules stay in the image
+      # (anonymous volumes). Root inside the container, so it can write into
+      # the runner-owned checkout.
+      - name: Checks in the dev image
+        run: |
+          docker run --rm --user 0 -e CI=true \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            --add-host ui.mikairo.localhost:127.0.0.1 \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/ui/node_modules -w /app/ui \
+            "mikairo-ui-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm run format:check
+            pnpm run lint
+            pnpm run typecheck
+            pnpm run test
+            pnpm run build
+          '
+
+  # Storybook accessibility (1275 Playwright checks, about 30 minutes) stays out
+  # of gate (owner, 24-12-2026): it reports, it never blocks a merge. Its open
+  # failures are listed in ui/docs/roadmap.md.
+  ui-a11y:
+    name: ui / storybook accessibility
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the dev image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ui/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: dev
+          load: true
+          push: false
+          tags: mikairo-ui-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-ui-dev
+          cache-to: type=gha,mode=max,scope=ci-ui-dev
+      # The checkout is mounted at /app; node_modules stay in the image
+      # (anonymous volumes). Root inside the container, so it can write into
+      # the runner-owned checkout.
+      - name: Checks in the dev image
+        run: |
+          docker run --rm --user 0 -e CI=true \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            --add-host ui.mikairo.localhost:127.0.0.1 \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/ui/node_modules -w /app/ui \
+            "mikairo-ui-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm run storybook:build
+            pnpm run test:a11y
+          '
+
+  page-verify:
+    name: page / verify
+    needs: changes
+    if: needs.changes.outputs.page == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the dev image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: page/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: dev
+          load: true
+          push: false
+          tags: mikairo-page-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-page-dev
+          cache-to: type=gha,mode=max,scope=ci-page-dev
+      # The checkout is mounted at /app; node_modules stay in the image
+      # (anonymous volumes). Root inside the container, so it can write into
+      # the runner-owned checkout.
+      - name: Checks in the dev image
+        run: |
+          docker run --rm --user 0 -e CI=true \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            --add-host page.mikairo.localhost:127.0.0.1 \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/page/node_modules -w /app/page \
+            "mikairo-page-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm run lint
+            pnpm run format:check
+            pnpm run typecheck
+            pnpm run test
+            pnpm run build
+            pnpm run test:e2e
+          '
+
+  docs-verify:
+    name: docs / verify
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the dev image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docs/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: dev
+          load: true
+          push: false
+          tags: mikairo-docs-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-docs-dev
+          cache-to: type=gha,mode=max,scope=ci-docs-dev
+      # The checkout is mounted at /app; node_modules stay in the image
+      # (anonymous volumes). Root inside the container, so it can write into
+      # the runner-owned checkout.
+      - name: Checks in the dev image
+        run: |
+          docker run --rm --user 0 -e CI=true \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            --add-host docs.mikairo.localhost:127.0.0.1 \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/docs/node_modules -w /app/docs \
+            "mikairo-docs-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm run lint
+            pnpm run format:check
+            pnpm run typecheck
+            pnpm run test
+            pnpm run build
+            pnpm run test:e2e
+          '
+
+  # The pnpm workspace: the lockfile matches every package.json, every root
+  # script has a description, Turborepo resolves every task and the one
+  # lockfile has no high or critical advisory (web, ui, page and docs).
+  workspace:
+    name: workspace
+    needs: changes
+    if: needs.changes.outputs.workspace == 'true' || needs.changes.outputs.web == 'true' || needs.changes.outputs.ui == 'true' || needs.changes.outputs.page == 'true' || needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # Only the root tooling (Turborepo): the components install in their
+      # images. A frozen install still fails when the lockfile does not match
+      # every package.json of the workspace.
+      - run: pnpm install --frozen-lockfile --filter mikairo
+      - name: Every root script has a description
+        run: |
+          node scripts/help.mjs 2> help-warnings.txt
+          if [ -s help-warnings.txt ]; then cat help-warnings.txt; exit 1; fi
+      - name: Turborepo resolves every task
+        run: pnpm exec turbo run build lint format:check typecheck test --dry=json > /dev/null
+      - run: pnpm audit --audit-level=high
+
+  deploy:
+    name: deploy / scripts
+    needs: changes
+    if: needs.changes.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:16
+        image: postgres:19
         env:
           POSTGRES_DB: test_db
           POSTGRES_USER: test_user
@@ -128,23 +504,23 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q age shellcheck postgresql-client
 
       - name: shellcheck
-        run: shellcheck -x --source-path=SCRIPTDIR deploy/scripts/*.sh deploy/tests/run.sh deploy/tests/fake-docker deploy/nginx/entrypoint/*.sh deploy/runner/mikairo-deploy deploy/tests/runner/*.sh
+        run: shellcheck -x --source-path=SCRIPTDIR deploy/scripts/*.sh deploy/tests/run.sh deploy/tests/fake-docker deploy/nginx/entrypoint/*.sh deploy/runner/mikairo-deploy deploy/tests/runner/*.sh scripts/*.sh
 
       - name: Compose file is valid
         working-directory: deploy
         run: |
           install -m 600 env.example .env.stg
           sed -i 's/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=ci-only/' .env.stg
-          KAIRO_ENV=stg API_IMAGE="example.invalid/mikairo-back@sha256:$(printf '0%.0s' {1..64})" \
-            FRONT_IMAGE="example.invalid/mikairo-front@sha256:$(printf '0%.0s' {1..64})" \
+          KAIRO_ENV=stg API_IMAGE="example.invalid/mikairo-api@sha256:$(printf '0%.0s' {1..64})" \
+            FRONT_IMAGE="example.invalid/mikairo-web@sha256:$(printf '0%.0s' {1..64})" \
             docker compose --project-name kairo-stg --project-directory . --env-file .env.stg \
             -f compose.yml --profile tools config --quiet
           sed -i 's/^PROXY_MODE=tls$/PROXY_MODE=behind-edge/; s/^EDGE_NETWORK=$/EDGE_NETWORK=ci-edge/; s/^EDGE_ALIAS=$/EDGE_ALIAS=ci-proxy/; s|^EDGE_SUBNET=$|EDGE_SUBNET=172.30.99.0/24|' .env.stg
-          KAIRO_ENV=stg API_IMAGE="example.invalid/kairo-back@sha256:$(printf '0%.0s' {1..64})" \
+          KAIRO_ENV=stg API_IMAGE="example.invalid/mikairo-api@sha256:$(printf '0%.0s' {1..64})" \
             docker compose --project-name kairo-stg --project-directory . --env-file .env.stg \
             -f compose.yml -f compose.edge.yml --profile tools config --quiet
           sed -i 's/^INTERNAL_NETWORK=$/INTERNAL_NETWORK=ci-internal/; s|^INTERNAL_SUBNET=$|INTERNAL_SUBNET=172.30.98.0/24|; s/^INTERNAL_GATEWAY=$/INTERNAL_GATEWAY=172.30.98.1/' .env.stg
-          KAIRO_ENV=stg API_IMAGE="example.invalid/kairo-back@sha256:$(printf '0%.0s' {1..64})" \
+          KAIRO_ENV=stg API_IMAGE="example.invalid/mikairo-api@sha256:$(printf '0%.0s' {1..64})" \
             docker compose --project-name kairo-stg --project-directory . --env-file .env.stg \
             -f compose.yml -f compose.edge.yml -f compose.internal.yml --profile tools config --quiet
           rm -f .env.stg
@@ -153,28 +529,17 @@ jobs:
         run: bash deploy/tests/runner/mikairo-deploy.test.sh
 
       - name: Deploy, backup and restore tests
-        # The runner's client tools are newer than the PostgreSQL 16 server;
+        # The runner's client tools are of another major than the PostgreSQL 19 server;
         # take them from the server image, as the VPS does inside the db container.
         env:
-          FAKE_PG_IMAGE: postgres:16
+          FAKE_PG_IMAGE: postgres:19
         run: deploy/tests/run.sh
 
-  audit:
-    uses: lumina-w/agents/.github/workflows/shared-security-audit-python.yml@v4
-    with:
-      runner-label: ubuntu-latest
-      python-version: '3.12'
-      working-directory: backend
-      requirements-file: requirements/base.txt
-      bandit-path: backend
-      bandit-exclude: '*/tests/*,*/migrations/*,*/.venv/*,*/venv/*,*/conftest.py'
-      bandit-blocking: true
-
+  # gitleaks-action lists the PR's commits to scan only the diff, which needs
+  # pull-requests: read. GITLEAKS_LICENSE has to exist in both the Actions
+  # and the Dependabot secret stores (see shared-gitleaks.yml).
   gitleaks:
-    uses: lumina-w/agents/.github/workflows/shared-gitleaks.yml@v4
-    # gitleaks-action lists the PR's commits to scan only the diff, which
-    # needs pull-requests: read. GITLEAKS_LICENSE has to exist in both the
-    # Actions and the Dependabot secret stores (see shared-gitleaks.yml).
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v3.1.4
     permissions:
       contents: read
       pull-requests: read
@@ -182,3 +547,19 @@ jobs:
       runner-label: ubuntu-latest
     secrets:
       GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  gate:
+    name: gate
+    if: always()
+    needs: [changes, api-test, api-image, web-verify, web-e2e, web-image, ui-verify, page-verify, docs-verify, workspace, deploy, gitleaks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail when a needed job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          exit 1
+      - run: echo "Every needed job passed or was skipped."

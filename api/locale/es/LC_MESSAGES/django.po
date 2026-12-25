@@ -1,0 +1,1113 @@
+# es translations of the api component.
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 17:31+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: accounts/adapters.py:53
+msgid ""
+"Your account will be deleted on the date shown. You can cancel the deletion."
+msgstr ""
+"Tu cuenta se eliminará en la fecha indicada. Puedes cancelar la eliminación."
+
+#: accounts/forms.py:32
+msgid "Accept the current privacy policy."
+msgstr "Acepta la política de privacidad vigente."
+
+#: accounts/serializers.py:142
+msgid "Choose each area only once."
+msgstr "Elige cada área una sola vez."
+
+#: accounts/services/consent.py:35
+msgid "Accept the privacy policy in force."
+msgstr "Acepta la política de privacidad vigente."
+
+#: accounts/services/deletion.py:39
+msgid "Confirm your password and try again."
+msgstr "Confirma tu contraseña e inténtalo de nuevo."
+
+#: accounts/services/deletion.py:45
+msgid "Type your account email to confirm."
+msgstr "Escribe el correo de tu cuenta para confirmar."
+
+#: accounts/services/deletion.py:48
+msgid "Does not match your email."
+msgstr "No coincide con tu correo."
+
+#: accounts/services/onboarding.py:26
+msgid "Enter a valid birth date."
+msgstr "Escribe una fecha de nacimiento válida."
+
+#: accounts/services/onboarding.py:31
+msgid "You must be 18 or older to use the app."
+msgstr "Debes tener 18 años o más para usar la app."
+
+#: accounts/services/onboarding.py:71
+msgid "Finish every onboarding step first."
+msgstr "Primero completa todos los pasos de la bienvenida."
+
+#: accounts/services/restoration.py:65
+msgid "The time to cancel the deletion ran out. Sign in again."
+msgstr ""
+"El tiempo para cancelar la eliminación terminó. Inicia sesión de nuevo."
+
+#: accounts/templates/accounts/email/account_deleted_message.txt:1
+#, python-format
+msgid ""
+"Your %(app_name)s account was deleted and you were signed out on every "
+"device."
+msgstr ""
+"Tu cuenta de %(app_name)s fue eliminada y se cerró la sesión en todos tus "
+"dispositivos."
+
+#: accounts/templates/accounts/email/account_deleted_message.txt:3
+#, python-format
+msgid ""
+"All your data will be permanently erased on %(date)s. If you did not request "
+"this, reply to this email before that date."
+msgstr ""
+"Todos tus datos se borrarán de forma definitiva el %(date)s. Si no lo "
+"solicitaste, responde a este correo antes de esa fecha."
+
+#: accounts/templates/accounts/email/account_deleted_message.txt:5
+#, python-format
+msgid ""
+"Changed your mind? Sign in before %(date)s and choose to cancel the "
+"deletion: your account comes back as it was, except Google Calendar, which "
+"you connect again."
+msgstr ""
+"¿Cambiaste de opinión? Inicia sesión antes del %(date)s y elige cancelar la "
+"eliminación: tu cuenta vuelve tal como estaba, salvo Google Calendar, que "
+"conectas de nuevo."
+
+#: accounts/templates/accounts/email/account_deleted_subject.txt:1
+msgid "Your account was deleted"
+msgstr "Tu cuenta fue eliminada"
+
+#: accounts/templates/accounts/email/export_ready_message.txt:1
+#, python-format
+msgid ""
+"Your %(app_name)s data export is ready. Download it from Settings in the app "
+"within %(hours)s."
+msgstr ""
+"Tu exportación de datos de %(app_name)s está lista. Descárgala desde Ajustes "
+"en la app en los próximos %(hours)s."
+
+#: accounts/templates/accounts/email/export_ready_subject.txt:1
+msgid "Your data export is ready"
+msgstr "Tu exportación de datos está lista"
+
+#: accounts/validators.py:15
+msgid "Unknown timezone."
+msgstr "Zona horaria desconocida."
+
+#: categories/services/custom.py:30
+msgid "Use letters and spaces only."
+msgstr "Usa solo letras y espacios."
+
+#: categories/services/custom.py:54
+msgid "That category already has a subcategory with that name."
+msgstr "Esa categoría ya tiene una subcategoría con ese nombre."
+
+#: categories/services/custom.py:55 categories/services/custom.py:163
+msgid "Already in use."
+msgstr "Ya está en uso."
+
+#: categories/services/custom.py:62
+msgid "Use a single word."
+msgstr "Usa una sola palabra."
+
+#: categories/services/custom.py:92
+msgid "Choose a category of the tree."
+msgstr "Elige una categoría del árbol."
+
+#: categories/services/custom.py:102
+msgid ""
+"You have reached the most subcategories of your own. Delete one to add "
+"another."
+msgstr ""
+"Llegaste al máximo de subcategorías propias. Elimina una para agregar otra."
+
+#: categories/services/custom.py:149
+msgid "Archive or move its active habits first."
+msgstr "Primero archiva o mueve sus hábitos activos."
+
+#: categories/services/custom.py:162
+msgid "You already have a label with that name."
+msgstr "Ya tienes una etiqueta con ese nombre."
+
+#: categories/services/custom.py:187
+msgid "You have reached the most labels. Delete one to add another."
+msgstr "Llegaste al máximo de etiquetas. Elimina una para agregar otra."
+
+#: core/consent.py:25
+msgid "Give the sensitive data consent again to add or change this."
+msgstr ""
+"Vuelve a dar el consentimiento de datos sensibles para agregar o cambiar "
+"esto."
+
+#: core/errors.py:74
+msgid "Account pending deletion"
+msgstr "Cuenta pendiente de eliminación"
+
+#: core/errors.py:75
+msgid "Below the minimum age"
+msgstr "Por debajo de la edad mínima"
+
+#: core/errors.py:76
+msgid "Onboarding incomplete"
+msgstr "Bienvenida incompleta"
+
+#: core/errors.py:77
+msgid "Sensitive data consent required"
+msgstr "Se requiere el consentimiento de datos sensibles"
+
+#: core/errors.py:78
+msgid "That subcategory already exists"
+msgstr "Esa subcategoría ya existe"
+
+#: core/errors.py:79
+msgid "The subcategory has active habits"
+msgstr "La subcategoría tiene hábitos activos"
+
+#: core/errors.py:80
+msgid "That label already exists"
+msgstr "Esa etiqueta ya existe"
+
+#: core/errors.py:81
+msgid "The deletion can no longer be cancelled here"
+msgstr "Ya no se puede cancelar la eliminación desde aquí"
+
+#: core/errors.py:82
+msgid "Validation error"
+msgstr "Error de validación"
+
+#: core/errors.py:83
+msgid "Confirmation does not match"
+msgstr "La confirmación no coincide"
+
+#: core/errors.py:84
+msgid "Invalid cursor"
+msgstr "Cursor no válido"
+
+#: core/errors.py:85
+msgid "Authentication required"
+msgstr "Debes iniciar sesión"
+
+#: core/errors.py:86
+msgid "Recent authentication required"
+msgstr "Debes confirmar tu identidad de nuevo"
+
+#: core/errors.py:87
+msgid "Permission denied"
+msgstr "Permiso denegado"
+
+#: core/errors.py:88
+msgid "Not found"
+msgstr "No encontrado"
+
+#: core/errors.py:89
+msgid "Method not allowed"
+msgstr "Método no permitido"
+
+#: core/errors.py:90
+msgid "Not acceptable"
+msgstr "Formato no aceptable"
+
+#: core/errors.py:91
+msgid "The resource changed since you read it"
+msgstr "El recurso cambió desde que lo leíste"
+
+#: core/errors.py:92
+msgid "Calendar already connected"
+msgstr "Calendario ya conectado"
+
+#: core/errors.py:93
+msgid "A stopwatch is already open"
+msgstr "Ya hay un cronómetro abierto"
+
+#: core/errors.py:94
+msgid "The stopwatch does not time this habit"
+msgstr "El cronómetro no mide este hábito"
+
+#: core/errors.py:95
+msgid "The stopwatch is closed"
+msgstr "El cronómetro está cerrado"
+
+#: core/errors.py:96
+msgid "Habit not linked to the calendar"
+msgstr "El hábito no está vinculado al calendario"
+
+#: core/errors.py:97
+msgid "Habit not measured in time"
+msgstr "El hábito no se mide en tiempo"
+
+#: core/errors.py:98
+msgid "Calendar not connected"
+msgstr "Calendario no conectado"
+
+#: core/errors.py:99
+msgid "Calendar link broken"
+msgstr "Vínculo con el calendario roto"
+
+#: core/errors.py:100
+msgid "A session is already running"
+msgstr "Ya hay una sesión en curso"
+
+#: core/errors.py:101
+msgid "Focused time exceeds the duration"
+msgstr "El tiempo de foco supera la duración"
+
+#: core/errors.py:102
+msgid "No calendar block to start"
+msgstr "No hay un bloque del calendario para iniciar"
+
+#: core/errors.py:103
+msgid "Session plan limit reached"
+msgstr "Límite del plan de la sesión alcanzado"
+
+#: core/errors.py:104
+msgid "Default presets are read-only"
+msgstr "Los preajustes predeterminados son de solo lectura"
+
+#: core/errors.py:105
+msgid "Not enough coins"
+msgstr "Monedas insuficientes"
+
+#: core/errors.py:106
+msgid "Streak freeze limit reached"
+msgstr "Llegaste al máximo de protectores de racha"
+
+#: core/errors.py:107
+msgid "No streak freeze available"
+msgstr "No tienes protectores de racha disponibles"
+
+#: core/errors.py:108
+msgid "The streak freeze window is closed"
+msgstr "El plazo para proteger la racha terminó"
+
+#: core/errors.py:109
+msgid "This habit cannot take streak freezes"
+msgstr "Este hábito no admite protectores de racha"
+
+#: core/errors.py:110
+msgid "A day of that week is already protected"
+msgstr "Ya hay un día protegido esa semana"
+
+#: core/errors.py:111
+msgid "Protected days cannot be in a row"
+msgstr "Los días protegidos no pueden ser seguidos"
+
+#: core/errors.py:112
+msgid "That date is already protected"
+msgstr "Esa fecha ya está protegida"
+
+#: core/errors.py:113
+msgid "The period is not closed yet"
+msgstr "El periodo aún no ha cerrado"
+
+#: core/errors.py:114
+msgid "The period was not failed"
+msgstr "El periodo no se incumplió"
+
+#: core/errors.py:115
+msgid "The period is already protected"
+msgstr "El periodo ya está protegido"
+
+#: core/errors.py:116
+msgid "Sync cursor expired"
+msgstr "Cursor de sincronización expirado"
+
+#: core/errors.py:117
+msgid "Already logged"
+msgstr "Ya está registrado"
+
+#: core/errors.py:118
+msgid "The habit is archived"
+msgstr "El hábito está archivado"
+
+#: core/errors.py:119
+msgid "That habit already exists"
+msgstr "Ese hábito ya existe"
+
+#: core/errors.py:120
+msgid "Confirm the last day of short months"
+msgstr "Confirma el último día de los meses cortos"
+
+#: core/errors.py:121
+msgid "Calendar connection required"
+msgstr "Debes conectar un calendario"
+
+#: core/errors.py:122
+msgid "Invalid calendar series"
+msgstr "Serie del calendario no válida"
+
+#: core/errors.py:123
+msgid "Calendar series already linked"
+msgstr "Serie de calendario ya vinculada"
+
+#: core/errors.py:124
+msgid "This habit is tracked by focus sessions"
+msgstr "Este hábito se mide con sesiones de enfoque"
+
+#: core/errors.py:125
+msgid "Goal period not available"
+msgstr "Período de meta no disponible"
+
+#: core/errors.py:126
+msgid "That period already has a goal"
+msgstr "Ese período ya tiene una meta"
+
+#: core/errors.py:127
+msgid "Goal horizon locked"
+msgstr "Horizonte de metas bloqueado"
+
+#: core/errors.py:128
+msgid "Invalid parent goal"
+msgstr "Meta superior no válida"
+
+#: core/errors.py:129
+msgid "Category outside the goal's area"
+msgstr "Categoría fuera del área de la meta"
+
+#: core/errors.py:130
+msgid "Goal limit reached"
+msgstr "Límite de la meta alcanzado"
+
+#: core/errors.py:131
+msgid "The goal's period has started"
+msgstr "El período de la meta ya empezó"
+
+#: core/errors.py:132
+msgid "The goal has calendar habits"
+msgstr "La meta tiene hábitos de calendario"
+
+#: core/errors.py:133
+msgid "Habit and goal in different branches"
+msgstr "Hábito y meta en ramas distintas"
+
+#: core/errors.py:134
+msgid "The goal is not open"
+msgstr "La meta no está abierta"
+
+#: core/errors.py:135
+msgid "A goal needs a metric"
+msgstr "La meta necesita una métrica"
+
+#: core/errors.py:136
+msgid "The goal is not due yet"
+msgstr "La meta aún no vence"
+
+#: core/errors.py:137
+msgid "The goal is not approved"
+msgstr "La meta no está aprobada"
+
+#: core/errors.py:138
+msgid "The goal cannot be rescheduled"
+msgstr "La meta no se puede reprogramar"
+
+#: core/errors.py:139
+msgid "Process metrics are computed"
+msgstr "Las métricas de proceso se calculan"
+
+#: core/errors.py:140
+msgid "That is the starting value"
+msgstr "Ese es el valor inicial"
+
+#: core/errors.py:141
+msgid "The habit feeds a goal metric"
+msgstr "El hábito alimenta una métrica de meta"
+
+#: core/errors.py:142
+msgid "Only calendar habits have a backlog"
+msgstr "Solo los hábitos de calendario tienen plan"
+
+#: core/errors.py:143
+msgid "Backlog limit reached"
+msgstr "Límite del plan alcanzado"
+
+#: core/errors.py:144
+msgid "Habit limit reached"
+msgstr "Límite de hábitos alcanzado"
+
+#: core/errors.py:145
+msgid "Subcategory limit reached"
+msgstr "Límite de subcategorías alcanzado"
+
+#: core/errors.py:146
+msgid "Label limit reached"
+msgstr "Límite de etiquetas alcanzado"
+
+#: core/errors.py:147
+msgid "Export expired"
+msgstr "La exportación venció"
+
+#: core/errors.py:148
+msgid "Payload too large"
+msgstr "El contenido es demasiado grande"
+
+#: core/errors.py:149
+msgid "Unsupported media type"
+msgstr "Tipo de contenido no soportado"
+
+#: core/errors.py:150
+msgid "Idempotency-Key header required"
+msgstr "Falta el encabezado Idempotency-Key"
+
+#: core/errors.py:151
+msgid "Idempotency-Key reused with another request"
+msgstr "Idempotency-Key reutilizada con otra solicitud"
+
+#: core/errors.py:152
+msgid "Too many requests"
+msgstr "Demasiadas solicitudes"
+
+#: core/errors.py:153 core/views.py:130
+msgid "Server error"
+msgstr "Error del servidor"
+
+#: core/errors.py:184 core/exceptions.py:123 core/idempotency.py:56
+#: habits/services/habits.py:581 habits/services/rules.py:42
+#: tracking/services/stopwatch.py:119 tracking/services/stopwatch.py:128
+#: tracking/services/stopwatch.py:150 tracking/services/stopwatch.py:238
+#: tracking/services/stopwatch.py:250 tracking/services/sync.py:163
+msgid "One or more fields are invalid."
+msgstr "Uno o más campos no son válidos."
+
+#: core/exceptions.py:142
+msgid "Malformed request body."
+msgstr "El cuerpo de la solicitud está mal formado."
+
+#: core/idempotency.py:50
+msgid "Send an Idempotency-Key header."
+msgstr "Envía un encabezado Idempotency-Key."
+
+#: core/idempotency.py:59
+msgid "8 to 64 characters."
+msgstr "De 8 a 64 caracteres."
+
+#: core/pagination.py:37 tracking/services/sync.py:76
+msgid "The cursor is not valid."
+msgstr "El cursor no es válido."
+
+#: focus/services/backlog.py:32
+msgid "Only calendar habits have a backlog."
+msgstr "Solo los hábitos de calendario tienen plan."
+
+#: focus/services/backlog.py:89
+msgid "This backlog is full."
+msgstr "Este plan está lleno."
+
+#: focus/services/backlog.py:101
+msgid "Enter a title."
+msgstr "Escribe un título."
+
+#: focus/services/backlog.py:110 focus/services/backlog.py:247
+msgid "Choose a stage of this habit."
+msgstr "Elige una etapa de este hábito."
+
+#: focus/services/backlog.py:230
+msgid "Send every id of the backlog once."
+msgstr "Envía cada elemento del plan una sola vez."
+
+#: focus/services/plans.py:71
+msgid "This session plan is full."
+msgstr "El plan de esta sesión está lleno."
+
+#: focus/services/plans.py:82
+msgid "Choose a pending item of this habit."
+msgstr "Elige un elemento pendiente de este hábito."
+
+#: focus/services/plans.py:84
+msgid "That item is already in the plan."
+msgstr "Ese elemento ya está en el plan."
+
+#: focus/services/plans.py:96 focus/services/plans.py:110
+#: goals/services/goals.py:46 goals/services/readings.py:34
+#: goals/services/readings.py:50 goals/services/readings.py:129
+#: goals/services/readings.py:135 habits/services/habits.py:97
+msgid "Not found."
+msgstr "No encontrado."
+
+#: focus/services/plans.py:113 focus/services/plans.py:132
+#: focus/services/plans.py:139
+msgid "The session has ended."
+msgstr "La sesión ya terminó."
+
+#: focus/services/plans.py:125 goals/services/readings.py:158
+#: tracking/services/stopwatch.py:239 tracking/services/sync.py:164
+msgid "Cannot change."
+msgstr "No se puede cambiar."
+
+#: focus/services/plans.py:162
+msgid "Choose a running session of this habit."
+msgstr "Elige una sesión en curso de este hábito."
+
+#: focus/services/presets.py:11
+msgid "Default presets cannot be changed."
+msgstr "Los preajustes predeterminados no se pueden cambiar."
+
+#: focus/services/sessions.py:29
+msgid "Sessions need a habit linked to the calendar."
+msgstr "Las sesiones necesitan un hábito vinculado al calendario."
+
+#: focus/services/sessions.py:32
+msgid "Sessions need a habit measured in minutes."
+msgstr "Las sesiones necesitan un hábito medido en minutos."
+
+#: focus/services/sessions.py:34 habits/services/rules.py:206
+#: integrations/services/links.py:21
+msgid "Connect a calendar first."
+msgstr "Primero conecta un calendario."
+
+#: focus/services/sessions.py:37
+msgid "Relink this habit to a calendar series first."
+msgstr "Primero vuelve a vincular este hábito a una serie del calendario."
+
+#: focus/services/sessions.py:52
+msgid "Must be after the start."
+msgstr "Debe ser posterior al inicio."
+
+#: focus/services/sessions.py:54
+msgid "A session lasts at most 24 hours."
+msgstr "Una sesión dura como máximo 24 horas."
+
+#: focus/services/sessions.py:60
+msgid "Focused time cannot exceed the session's duration."
+msgstr "El tiempo de foco no puede superar la duración de la sesión."
+
+#: focus/services/sessions.py:62
+msgid "Too long."
+msgstr "Demasiado largo."
+
+#: focus/services/sessions.py:74
+msgid "Not a block of this habit's series."
+msgstr "No es un bloque de la serie de este hábito."
+
+#: focus/services/sessions.py:93
+msgid ""
+"Sessions start from 5 minutes before a block of this habit until it ends."
+msgstr ""
+"Las sesiones inician desde 5 minutos antes de un bloque de este hábito hasta "
+"que termina."
+
+#: focus/services/sessions.py:101
+msgid "Sessions are timed; manual sessions no longer exist."
+msgstr "Las sesiones se cronometran; las sesiones manuales ya no existen."
+
+#: focus/services/sessions.py:112
+msgid "Unknown preset."
+msgstr "Preajuste desconocido."
+
+#: focus/services/sessions.py:115
+msgid "Send a preset or a configuration."
+msgstr "Envía un preajuste o una configuración."
+
+#: focus/services/sessions.py:157 focus/services/sessions.py:242
+msgid "Finish your running session first."
+msgstr "Primero termina tu sesión en curso."
+
+#: focus/services/sessions.py:167 focus/services/sessions.py:209
+msgid "Send when the session ended."
+msgstr "Envía cuándo terminó la sesión."
+
+#: focus/services/sessions.py:174 focus/services/sessions.py:207
+msgid "Close the session as completed or interrupted."
+msgstr "Cierra la sesión como completada o interrumpida."
+
+#: focus/services/sessions.py:216
+msgid "A session cannot move to another habit."
+msgstr "Una sesión no puede pasar a otro hábito."
+
+#: gamification/services/coins.py:172
+msgid "You already hold the maximum number of streak freezes."
+msgstr "Ya tienes el máximo de protectores de racha."
+
+#: gamification/services/coins.py:176 gamification/services/coins.py:291
+msgid "You do not have enough coins."
+msgstr "No tienes suficientes monedas."
+
+#: gamification/services/coins.py:188
+msgid "This habit already has a protected day that week."
+msgstr "Este hábito ya tiene un día protegido esa semana."
+
+#: gamification/services/coins.py:193
+msgid "Two protected days of a habit cannot be in a row."
+msgstr "Un hábito no puede tener dos días protegidos seguidos."
+
+#: gamification/services/coins.py:197
+msgid "Another habit already has a protected day on that date."
+msgstr "Otro hábito ya tiene un día protegido en esa fecha."
+
+#: gamification/services/coins.py:216
+msgid "That period is not closed yet."
+msgstr "Ese periodo aún no ha cerrado."
+
+#: gamification/services/coins.py:218
+msgid "That period is already protected."
+msgstr "Ese periodo ya está protegido."
+
+#: gamification/services/coins.py:220
+msgid "Only a failed period can be protected."
+msgstr "Solo se puede proteger un periodo incumplido."
+
+#: gamification/services/coins.py:227
+msgid "Only a habit due every day of the week can be protected."
+msgstr "Solo se puede proteger un hábito que toca todos los días de la semana."
+
+#: gamification/services/coins.py:232
+msgid "The time to protect that period has passed."
+msgstr "Ya pasó el plazo para proteger ese periodo."
+
+#: gamification/services/coins.py:241
+msgid "Buy a streak freeze first."
+msgstr "Primero compra un protector de racha."
+
+#: gamification/services/coins.py:288
+msgid "That horizon is not locked."
+msgstr "Ese horizonte no está bloqueado."
+
+#: goals/services/closing.py:122 goals/services/readings.py:22
+msgid "That goal is closed."
+msgstr "Esa meta está cerrada."
+
+#: goals/services/closing.py:124
+msgid "The goal closes after its deadline."
+msgstr "La meta se cierra después de su fecha límite."
+
+#: goals/services/closing.py:174
+msgid "Only an approved goal can be archived."
+msgstr "Solo se puede archivar una meta aprobada."
+
+#: goals/services/closing.py:182
+msgid "Choose only habits linked to this goal."
+msgstr "Elige solo hábitos vinculados a esta meta."
+
+#: goals/services/closing.py:206 goals/services/goals.py:381
+msgid "Only a failed goal is rescheduled, once, in its own horizon."
+msgstr "Solo una meta fallida se reprograma, una vez, en su mismo horizonte."
+
+#: goals/services/goals.py:55
+msgid "The goal's period has started: this can no longer change."
+msgstr "El período de la meta ya empezó: esto ya no puede cambiar."
+
+#: goals/services/goals.py:81 goals/services/goals.py:365
+msgid "That goal is closed or its period is over."
+msgstr "Esa meta está cerrada o su período terminó."
+
+#: goals/services/goals.py:102
+msgid "The habit and the goal sit in different branches of the tree."
+msgstr "El hábito y la meta están en ramas distintas del árbol."
+
+#: goals/services/goals.py:111 habits/services/habits.py:71
+msgid "Titles cannot have digits."
+msgstr "Los títulos no pueden tener números."
+
+#: goals/services/goals.py:113 habits/services/habits.py:74
+msgid "Use at least 3 characters."
+msgstr "Usa al menos 3 caracteres."
+
+#: goals/services/goals.py:119 goals/services/goals.py:258
+#: goals/services/goals.py:260 goals/services/goals.py:262
+#: habits/services/rules.py:120 habits/services/rules.py:127
+#: habits/services/rules.py:132 habits/services/rules.py:153
+#: habits/services/rules.py:161 tracking/services/stopwatch.py:252
+msgid "This field is required."
+msgstr "Este campo es obligatorio."
+
+#: goals/services/goals.py:133
+msgid "Choose a day of the goal's period, from today on."
+msgstr "Elige un día del período de la meta, desde hoy."
+
+#: goals/services/goals.py:163
+msgid "Choose a unit."
+msgstr "Elige una unidad."
+
+#: goals/services/goals.py:165
+msgid "Enter the starting value."
+msgstr "Ingresa el valor inicial."
+
+#: goals/services/goals.py:167
+msgid "Use start < minimum <= target."
+msgstr "Usa inicio < mínimo <= objetivo."
+
+#: goals/services/goals.py:169
+msgid "Use start > minimum >= target."
+msgstr "Usa inicio > mínimo >= objetivo."
+
+#: goals/services/goals.py:171 goals/services/goals.py:200
+#: goals/services/readings.py:99
+msgid "Percentages go up to 100."
+msgstr "Los porcentajes llegan hasta 100."
+
+#: goals/services/goals.py:175
+msgid "Only money metrics use a currency."
+msgstr "Solo las métricas de dinero usan moneda."
+
+#: goals/services/goals.py:182
+msgid "Choose what the metric measures."
+msgstr "Elige qué mide la métrica."
+
+#: goals/services/goals.py:187
+msgid "Link a calendar habit to this goal first."
+msgstr "Primero vincula un hábito de calendario a esta meta."
+
+#: goals/services/goals.py:192
+msgid "Choose a habit linked to this goal."
+msgstr "Elige un hábito vinculado a esta meta."
+
+#: goals/services/goals.py:202
+msgid "Use 0 < minimum <= target."
+msgstr "Usa 0 < mínimo <= objetivo."
+
+#: goals/services/goals.py:268
+msgid "Choose the current or the next period of the horizon."
+msgstr "Elige el período actual o el siguiente del horizonte."
+
+#: goals/services/goals.py:275
+msgid "Repurchase this horizon in the Shop to create goals again."
+msgstr "Recompra este horizonte en la Tienda para volver a crear metas."
+
+#: goals/services/goals.py:296
+msgid ""
+"A goal hangs from a goal of its area one horizon above, in the same period."
+msgstr ""
+"Una meta depende de una meta de su área un horizonte arriba, en el mismo "
+"período."
+
+#: goals/services/goals.py:320
+msgid "This period already has a goal of that horizon."
+msgstr "Este período ya tiene una meta de ese horizonte."
+
+#: goals/services/goals.py:333
+msgid "Sub-goals live inside an open goal, one level deep."
+msgstr "Las submetas viven dentro de una meta abierta, en un solo nivel."
+
+#: goals/services/goals.py:344 goals/services/goals.py:458
+msgid "Choose a category of the goal's area."
+msgstr "Elige una categoría del área de la meta."
+
+#: goals/services/goals.py:360
+msgid "That goal reached its limit."
+msgstr "Esa meta alcanzó su límite."
+
+#: goals/services/goals.py:393
+msgid "Add 1 to 5 metrics."
+msgstr "Agrega de 1 a 5 métricas."
+
+#: goals/services/goals.py:447
+msgid "Once the period started, the deadline only moves later."
+msgstr "Una vez iniciado el período, la fecha límite solo puede posponerse."
+
+#: goals/services/goals.py:450
+msgid "Only sub-goals have a category."
+msgstr "Solo las submetas tienen categoría."
+
+#: goals/services/goals.py:468
+msgid "Unlink the habits of the old category first."
+msgstr "Primero desvincula los hábitos de la categoría anterior."
+
+#: goals/services/goals.py:493
+msgid "Move its calendar habits to another goal first."
+msgstr "Primero pasa sus hábitos de calendario a otra meta."
+
+#: goals/services/goals.py:592
+msgid "A goal keeps at least one metric."
+msgstr "Una meta conserva al menos una métrica."
+
+#: goals/services/goals.py:619
+msgid "This habit feeds a metric of its goal: it stays until the goal closes."
+msgstr ""
+"Este hábito alimenta una métrica de su meta: se queda hasta que la meta "
+"cierre."
+
+#: goals/services/readings.py:66
+msgid "Process metrics are computed from the habits."
+msgstr "Las métricas de proceso se calculan con los hábitos."
+
+#: goals/services/readings.py:96
+msgid "Choose a day from the goal's first day to its deadline, up to today."
+msgstr ""
+"Elige un día entre el primer día de la meta y su fecha límite, hasta hoy."
+
+#: goals/services/readings.py:111
+msgid "The starting value cannot be deleted."
+msgstr "El valor inicial no se puede eliminar."
+
+#: habits/services/habits.py:84 habits/services/habits.py:93
+msgid "You already have a habit with that name."
+msgstr "Ya tienes un hábito con ese nombre."
+
+#: habits/services/habits.py:125
+msgid "Pick a subcategory of the areas you chose."
+msgstr "Elige una subcategoría de las áreas que escogiste."
+
+#: habits/services/habits.py:133
+msgid "Pick a habit of the kind you chose: to build or to quit."
+msgstr "Elige un hábito del tipo que escogiste: construir o dejar."
+
+#: habits/services/habits.py:176
+msgid "Use another unit of the subcategory's list."
+msgstr "Usa otra unidad de la lista de la subcategoría."
+
+#: habits/services/habits.py:179
+msgid "Only repeatable habits use moments."
+msgstr "Solo los hábitos repetibles usan momentos del día."
+
+#: habits/services/habits.py:228 habits/services/habits.py:292
+msgid "Calendar habits need a goal."
+msgstr "Los hábitos de calendario necesitan una meta."
+
+#: habits/services/habits.py:267
+msgid "This unit is not used by the subcategory."
+msgstr "Esta subcategoría no usa esa unidad."
+
+#: habits/services/habits.py:270
+msgid "Calendar habits count minutes."
+msgstr "Los hábitos de calendario cuentan minutos."
+
+#: habits/services/habits.py:272
+msgid "Calendar habits are not repeatable."
+msgstr "Los hábitos de calendario no son repetibles."
+
+#: habits/services/habits.py:274
+msgid "Yes or no habits are not repeatable."
+msgstr "Los hábitos de sí o no no son repetibles."
+
+#: habits/services/habits.py:279
+msgid "Only money habits use a currency."
+msgstr "Solo los hábitos de dinero usan moneda."
+
+#: habits/services/habits.py:288 habits/services/habits.py:584
+msgid "At most 10 reminders."
+msgstr "Máximo 10 recordatorios."
+
+#: habits/services/habits.py:298
+msgid ""
+"You have reached the most habits an account can hold. Delete one to add "
+"another."
+msgstr ""
+"Llegaste al máximo de hábitos de una cuenta. Elimina uno para agregar otro."
+
+#: habits/services/habits.py:382
+msgid "A habit to quit never raises its limit."
+msgstr "Un hábito para dejar nunca sube su límite."
+
+#: habits/services/habits.py:415 habits/services/rules.py:200
+msgid "Free habits are not linked to a calendar."
+msgstr "Los hábitos libres no se vinculan a un calendario."
+
+#: habits/services/rules.py:80 habits/services/rules.py:96
+msgid "Must be greater than zero."
+msgstr "Debe ser mayor que cero."
+
+#: habits/services/rules.py:83
+msgid "Must be greater than or equal to the minimum."
+msgstr "Debe ser mayor o igual al mínimo."
+
+#: habits/services/rules.py:86
+msgid "Must be less than or equal to the limit."
+msgstr "Debe ser menor o igual al límite."
+
+#: habits/services/rules.py:91
+msgid "Yes or no habits count 1 a day."
+msgstr "Los hábitos de sí o no cuentan 1 al día."
+
+#: habits/services/rules.py:94
+msgid "Only repeatable habits use servings."
+msgstr "Solo los hábitos repetibles usan porciones."
+
+#: habits/services/rules.py:101
+msgid "Must be a whole number of servings."
+msgstr "Debe ser un número entero de porciones."
+
+#: habits/services/rules.py:111
+msgid "Use ISO weekdays 1 (Monday) to 7 (Sunday)."
+msgstr "Usa días ISO del 1 (lunes) al 7 (domingo)."
+
+#: habits/services/rules.py:116
+msgid "Choose at least one weekday."
+msgstr "Elige al menos un día de la semana."
+
+#: habits/services/rules.py:123
+msgid "At most one time per chosen weekday."
+msgstr "Como máximo una vez por cada día elegido."
+
+#: habits/services/rules.py:130
+msgid "Choose exactly one weekday."
+msgstr "Elige exactamente un día de la semana."
+
+#: habits/services/rules.py:136
+msgid "Choose at least one day of the month."
+msgstr "Elige al menos un día del mes."
+
+#: habits/services/rules.py:138
+msgid "Use days 1 to 31."
+msgstr "Usa días del 1 al 31."
+
+#: habits/services/rules.py:144
+msgid "Shorter months use their last day instead. Confirm to continue."
+msgstr "Los meses más cortos usan su último día. Confirma para continuar."
+
+#: habits/services/rules.py:155
+msgid "Must be after the start date."
+msgstr "Debe ser posterior a la fecha de inicio."
+
+#: habits/services/rules.py:157
+msgid "Only used when the habit ends on a date."
+msgstr "Solo se usa cuando el hábito termina en una fecha."
+
+#: habits/services/rules.py:163
+msgid "Use 2 to 365 occurrences."
+msgstr "Usa de 2 a 365 repeticiones."
+
+#: habits/services/rules.py:165
+msgid "Only used when the habit ends after a count."
+msgstr "Solo se usa cuando el hábito termina tras un número de repeticiones."
+
+#: habits/services/rules.py:172
+msgid "Another active habit is linked to that calendar series."
+msgstr "Otro hábito activo ya está vinculado a esa serie del calendario."
+
+#: integrations/services/links.py:29
+msgid "Choose a calendar series."
+msgstr "Elige una serie del calendario."
+
+#: integrations/services/oauth.py:37
+msgid "A calendar is already connected."
+msgstr "Ya hay un calendario conectado."
+
+#: notifications/serializers.py:55
+#, python-format
+msgid "%(count)s weeks clean. Keep it up!"
+msgstr "%(count)s semanas limpias. ¡Sigue así!"
+
+#: notifications/serializers.py:57
+#, python-format
+msgid "%(count)s months clean. Keep it up!"
+msgstr "%(count)s meses limpios. ¡Sigue así!"
+
+#: notifications/serializers.py:58
+#, python-format
+msgid "%(count)s days clean. Keep it up!"
+msgstr "%(count)s días limpios. ¡Sigue así!"
+
+#: notifications/serializers.py:60
+#, python-format
+msgid "%(count)s weeks in a row. Keep going!"
+msgstr "%(count)s semanas seguidas. ¡Sigue así!"
+
+#: notifications/serializers.py:62
+#, python-format
+msgid "%(count)s months in a row. Keep going!"
+msgstr "%(count)s meses seguidos. ¡Sigue así!"
+
+#: notifications/serializers.py:63
+#, python-format
+msgid "%(count)s days in a row. Keep going!"
+msgstr "%(count)s días seguidos. ¡Sigue así!"
+
+#: reports/views.py:30
+msgid "Choose week, month or quarter."
+msgstr "Elige semana, mes o trimestre."
+
+#: reports/views.py:39
+msgid "That day does not start a period of this horizon."
+msgstr "Ese día no inicia un periodo de este horizonte."
+
+#: tracking/services/logs.py:50
+msgid "This habit is archived. Unarchive it to log again."
+msgstr "Este hábito está archivado. Desarchívalo para registrar de nuevo."
+
+#: tracking/services/logs.py:62
+msgid "Log time on this habit with a focus session."
+msgstr "Registra el tiempo de este hábito con una sesión de enfoque."
+
+#: tracking/services/logs.py:76
+msgid "Pick a day between the habit's start and tomorrow."
+msgstr "Elige un día entre el inicio del hábito y mañana."
+
+#: tracking/services/logs.py:80
+msgid "Yes or no habits log 0 or 1."
+msgstr "Los hábitos de sí o no registran 0 o 1."
+
+#: tracking/services/logs.py:82
+msgid "A serving log adds exactly one serving."
+msgstr "Un registro por porción suma exactamente una porción."
+
+#: tracking/services/logs.py:84
+msgid "This habit has no extra unit."
+msgstr "Este hábito no tiene unidad extra."
+
+#: tracking/services/logs.py:86
+msgid "Pick one of the habit's moments."
+msgstr "Elige uno de los momentos del hábito."
+
+#: tracking/services/logs.py:95 tracking/services/stopwatch.py:50
+msgid "That day is already logged. Edit it instead."
+msgstr "Ese día ya está registrado. Edítalo en su lugar."
+
+#: tracking/services/stopwatch.py:34
+msgid "This stopwatch is already closed."
+msgstr "Este cronómetro ya está cerrado."
+
+#: tracking/services/stopwatch.py:42
+msgid "The stopwatch times free habits measured in minutes."
+msgstr "El cronómetro mide hábitos libres medidos en minutos."
+
+#: tracking/services/stopwatch.py:62
+msgid "Another stopwatch is open. Stop or discard it first."
+msgstr "Hay otro cronómetro abierto. Detenlo o descártalo primero."
+
+#: tracking/services/stopwatch.py:79
+msgid "The start cannot be in the future."
+msgstr "El inicio no puede estar en el futuro."
+
+#: tracking/services/stopwatch.py:86
+msgid "Pick a day between the habit's start and today."
+msgstr "Elige un día entre el inicio del hábito y hoy."
+
+#: tracking/services/stopwatch.py:121
+msgid "Before the start."
+msgstr "Antes del inicio."
+
+#: tracking/services/stopwatch.py:131
+msgid "Longer than the run."
+msgstr "Más largo que la medición."
+
+#: tracking/services/stopwatch.py:151
+msgid "Send when it paused."
+msgstr "Envía cuándo se pausó."
+
+#: tracking/services/stopwatch.py:171
+msgid "The stop must come after the start."
+msgstr "La detención debe ser posterior al inicio."
+
+#: tracking/services/stopwatch.py:188
+msgid "The minutes are the value of this habit."
+msgstr "Los minutos son el valor de este hábito."
+
+#: tracking/services/stopwatch.py:192
+msgid "Enter the habit's value."
+msgstr "Ingresa el valor del hábito."
+
+#: tracking/services/sync.py:80
+msgid "The cursor expired. Pull again without a cursor."
+msgstr "El cursor expiró. Vuelve a sincronizar sin cursor."
+
+#: tracking/view_views.py:47
+msgid "At most one day ahead."
+msgstr "Como máximo un día adelante."
+
+#: tracking/view_views.py:64
+msgid "Must be the first day of a week."
+msgstr "Debe ser el primer día de una semana."

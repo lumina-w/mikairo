@@ -1,0 +1,301 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as ListSectionStories from './list-section.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={ListSectionStories} />
+
+# ListSection
+
+## Overview
+
+**Status:** `beta`
+
+A list section is a titled group of list rows, such as each block of Settings: Profile, Preferences, Calendar, Data and privacy. The title sits over a bordered box that holds the rows, with a line between each two, and an optional sentence under the box says what the group changes. The section is a named region and its rows are a list, so assistive technology says the group and how many rows it holds.
+
+ListSection renders [Text](?path=/docs/atoms-text--docs) for its title and its footer. The rows are [ListRow](?path=/docs/molecules-listrow--docs) components passed by the product, each with `as="li"` and `divider`; an optional [Banner](?path=/docs/molecules-banner--docs) goes between the title and the rows.
+
+## When to use
+
+- **A group of settings or links:** each block of Settings, such as Profile or Data and privacy.
+- **A short list of items of one kind:** the signed-in devices, the connected calendars.
+- **A form with labelled fields:** Use [FormField](?path=/docs/molecules-formfield--docs) components in a form instead.
+- **A long list that loads in pages:** Use the list of its own screen, with [LoadMore](?path=/docs/molecules-loadmore--docs).
+
+## Anatomy
+
+1. **Title:** a heading in the `eyebrow` text style and `fg-muted`, `h2` by default or `h3` inside another section.
+2. **Banner:** optional, between the title and the rows, such as a note that the rows are read only while offline.
+3. **Rows:** a list on `surface` with a `border` and the `card` radius; each [ListRow](?path=/docs/molecules-listrow--docs) draws the line above itself.
+4. **Footer:** optional, one or two sentences in the `caption` text style and `fg-muted`.
+
+<ThemePreview of={ListSectionStories.Playground} layout="light" />
+
+## Variants
+
+The title and its rows, with an optional footer under them or a banner above them.
+
+### Rows only
+
+The title and its rows, with nothing under them.
+
+**When to use:** the rows say enough by themselves.
+
+**When not to use:** the group needs one sentence about its effect; add a footer.
+
+<ThemePreview of={ListSectionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Rows', component: 'Molecules/ListRow', value: 'as li, divider' }]}
+/>
+
+### With footer
+
+A sentence under the rows says what the group changes.
+
+**When to use:** the effect of the rows is not plain from their titles, such as the time zone.
+
+**When not to use:** the sentence belongs to one row; use that row's description.
+
+<ThemePreview of={ListSectionStories.WithFooter} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Footer',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption px-1',
+    },
+  ]}
+/>
+
+### With banner
+
+A Banner between the title and the rows.
+
+**When to use:** something holds for every row of the group, such as being offline.
+
+**When not to use:** a message about one row; put it in that row's sheet or description.
+
+<ThemePreview of={ListSectionStories.WithBanner} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Banner', component: 'Molecules/Banner', value: 'banner' }]}
+/>
+
+## Sizes
+
+ListSection takes the width of its container; its height follows its rows.
+
+### Several rows
+
+Each row at least 44 px high, with a line between each two.
+
+**When to use:** most groups.
+
+**When not to use:** a list that loads in pages; use the list of its own screen.
+
+<ThemePreview of={ListSectionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Row height',
+      component: 'Molecules/ListRow',
+      token: '--mk-size-tap',
+      utility: 'min-h-tap',
+    },
+    { part: 'Line between rows', component: 'Molecules/ListRow', token: '--mk-color-border' },
+  ]}
+/>
+
+### One row
+
+A single row, with no line.
+
+**When to use:** a group with one entry, such as the calendar.
+
+**When not to use:** a row that needs no title; put it in another group.
+
+<ThemePreview of={ListSectionStories.SingleRow} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', component: 'Molecules/ListRow', value: 'no line above the first' }]}
+/>
+
+## States
+
+ListSection is a container: it has no hover, focus, disabled or loading state of its own. Its rows have theirs, and the banner says what holds for all of them.
+
+### Rest
+
+Always: the section has no state of its own.
+
+**When to use:** every section.
+
+**When not to use:** to mark a section as read only; say it in a banner.
+
+<ThemePreview of={ListSectionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Rows', utility: 'overflow-hidden', value: 'clips the rows to the corner' }]}
+/>
+
+## Responsive
+
+The section fills its column at every size.
+
+### Phone
+
+Below 768 px the section takes the width of the settings column; long values and descriptions wrap inside their rows.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ListSectionStories.WithFooter} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Section', utility: 'flex flex-col', value: 'width of the column' }]}
+/>
+
+### Tablet
+
+From 768 px the section keeps the width of the settings column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ListSectionStories.WithBanner} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Banner', component: 'Molecules/Banner', value: 'width of the section' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the page sets the width of the column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ListSectionStories.SingleRow} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Section', value: 'width of the column' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-eyebrow',
+      utility: 'text-style-eyebrow px-1',
+    },
+    { part: 'Title and footer colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Rows surface', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Rows border', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Rows corner', token: '--mk-radius-card', utility: 'rounded-card' },
+    { part: 'Gap between parts', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={ListSectionStories} />
+
+`title` and `children` are required. `footer` adds a sentence under the rows, `banner` puts content between the title and the rows, and `headingLevel` picks `h2` or `h3` by the section's place in the page. `className` places the section.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The section is a region named by its title, the title is a heading, and the rows are a list.
+- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings describe their topic. The title says what the rows are about, and its level follows the page outline.
+
+ListSection takes no keyboard input: the rows inside it hold the controls, in the order they are shown.
+
+## Content
+
+- **Title:** a noun for the group, such as Profile or Preferences, in sentence case.
+- **Footer:** one or two sentences on what the group changes, never instructions for a single row.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass each row as a list item with its divider.
+        <PracticeExample>
+          <code>{'<ListRow as="li" divider title="Name" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass rows as plain blocks, which breaks the list.
+        <PracticeExample>
+          <code>{'<ListRow title="Name" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use <code>h3</code> for a section inside another titled section.
+        <PracticeExample>
+          <code>{'<ListSection headingLevel="h3" title="Devices" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Skip a heading level.
+        <PracticeExample>
+          <code>{'<h1>Settings</h1> then <ListSection headingLevel="h3" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put a notice about the whole section in <code>banner</code>.
+        <PracticeExample>
+          <code>{'<ListSection banner={<Banner … />} title="Preferences" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the notice between two rows.
+        <PracticeExample>
+          <code>{'<ListRow … /><Banner … /><ListRow … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Explain the section in one short <code>footer</code> line.
+        <PracticeExample>
+          <code>{'<ListSection footer="Sessions end after 180 days." />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the explanation as a row without a control.
+        <PracticeExample>
+          <code>{'<ListRow title="Sessions end after 180 days." />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -1,0 +1,110 @@
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import { Plus } from 'lucide-react';
+import { Button } from '@/components/atoms/button';
+import { Text } from '@/components/atoms/text';
+import { PageTemplate } from '@/components/templates/page-template';
+import { DesktopFrame } from '@/foundations/desktop-frame';
+import { cn } from '@/lib/cn';
+
+/**
+ * The content column the page fills, drawn as a visible frame so a left-aligned title still reads
+ * centred in its card: phone wide by default, tablet wide with `parameters.wide`, and on the
+ * shared 1280 px screen with `parameters.desktop`.
+ */
+const column: Decorator = (Story, { parameters }) => {
+  if (parameters.desktop)
+    return (
+      <DesktopFrame height="auto">
+        <div className="p-8">
+          <div className="mx-auto max-w-page rounded-card border border-border p-6">
+            <Story />
+          </div>
+        </div>
+      </DesktopFrame>
+    );
+  return (
+    <div
+      className={cn(
+        'w-full rounded-card border border-border p-3',
+        parameters.wide ? 'max-w-180' : 'max-w-90',
+      )}
+    >
+      <Story />
+    </div>
+  );
+};
+
+const newGoal = (
+  <Button size="sm" icon={Plus}>
+    New goal
+  </Button>
+);
+
+// Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
+const meta = {
+  title: 'Templates/PageTemplate',
+  component: PageTemplate,
+  tags: ['beta'],
+  args: {
+    title: 'Settings',
+    children: (
+      <Text as="p" variant="body" tone="muted">
+        The content of the page.
+      </Text>
+    ),
+  },
+  argTypes: { children: { control: false }, actions: { control: false } },
+  decorators: [column],
+} satisfies Meta<typeof PageTemplate>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {};
+
+export const WithDescription: Story = {
+  tags: ['!dev'],
+  args: { title: 'Archive', description: 'Habits you paused or finished, with their history.' },
+};
+
+export const WithActions: Story = {
+  tags: ['!dev'],
+  args: { title: 'Goals', actions: newGoal },
+};
+
+export const WrapActions: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Goals of this quarter',
+    description: 'What you work towards until March.',
+    actions: newGoal,
+    wrapActions: true,
+  },
+};
+
+export const HiddenTitle: Story = { tags: ['!dev'], args: { title: 'Today', hideTitle: true } };
+
+export const HiddenTitleWithActions: Story = {
+  tags: ['!dev'],
+  args: { title: 'Goals', hideTitle: true, actions: newGoal },
+};
+
+export const Tablet: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Goals',
+    description: 'What you work towards this quarter.',
+    actions: newGoal,
+  },
+  parameters: { wide: true },
+};
+
+export const Desktop: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Goals',
+    description: 'What you work towards this quarter.',
+    actions: newGoal,
+  },
+  parameters: { desktop: true },
+};

@@ -1,0 +1,184 @@
+{
+  "nav": {
+    "reports": "Reportes",
+    "habits": "Hábitos",
+    "stopwatch": "Cronómetro",
+    "goals": "Metas"
+  },
+  "a11y": {
+    "mainNav": "Principal",
+    "moreNav": "Más secciones",
+    "loading": "Cargando",
+    "loadingPage": "Cargando {{page}}",
+    "newWindow": "(se abre en una ventana nueva)"
+  },
+  "pageTitle": "{{page}} · {{appName}}",
+  "more": {
+    "title": "Más"
+  },
+  "sync": {
+    "offline": "Sin conexión",
+    "offlinePending_one": "Sin conexión, {{count}} pendiente",
+    "offlinePending_other": "Sin conexión, {{count}} pendientes",
+    "pendingTitle": "Pendientes de sincronizar",
+    "nothingPending": "No hay registros pendientes.",
+    "lastSynced": "Última sincronización: {{time}}",
+    "neverSynced": "Todavía no se ha sincronizado este dispositivo.",
+    "review": "Revisar cambios"
+  },
+  "update": {
+    "title": "Hay una versión nueva",
+    "body": "Actualiza para usar la última versión. Tus registros están a salvo en este dispositivo.",
+    "action": "Actualizar ahora",
+    "later": "Más tarde",
+    "waitingSession": "Se actualizará al terminar tu sesión de enfoque.",
+    "offlineReady": "Listo para usar sin conexión."
+  },
+  "onlineOnly": "Necesita conexión a internet.",
+  "actions": {
+    "viewAsChart": "Ver como gráfica"
+  },
+  "alerts": {
+    "reportTitle": "Tu reporte está listo",
+    "reportBody": {
+      "week": "Mira cómo te fue en la semana {{number}}.",
+      "month": "Mira cómo te fue el mes pasado.",
+      "quarter": "Mira cómo te fue el trimestre pasado."
+    },
+    "reminderBody": "Es hora de registrar tu hábito."
+  },
+  "redesign": {
+    "title": "Estamos rediseñando esta pantalla",
+    "body": "Los hábitos tienen reglas nuevas. Esta pantalla vuelve pronto con ellas.",
+    "cta": "Ir a la semana"
+  },
+  "units": {
+    "steps": "pasos",
+    "m": "m",
+    "pages": "páginas",
+    "words": "palabras",
+    "kcal": "kcal"
+  },
+  "status": {
+    "partial": "Parcial"
+  },
+  "calendarConnect": {
+    "connectedTitle": "Google Calendar conectado",
+    "connectedBody": "Tus eventos llegan en la próxima sincronización. Elige qué calendarios incluir.",
+    "chooseCalendars": "Elegir calendarios",
+    "errorTitle": "No pudimos conectar Google Calendar",
+    "tryAgain": "Intentar de nuevo",
+    "dismiss": "Cerrar",
+    "errors": {
+      "invalid_state": "La conexión tardó demasiado o se abrió en otra pestaña. Vuelve a intentarlo desde aquí.",
+      "access_denied": "No diste permiso para leer tu calendario. Puedes intentarlo cuando quieras.",
+      "invalid_scope": "Necesitamos solo el permiso de lectura del calendario. Vuelve a intentarlo y acéptalo.",
+      "invalid_grant": "Google no aceptó la autorización. Vuelve a intentarlo.",
+      "rate_limited": "Google está recibiendo demasiadas solicitudes. Espera un momento y vuelve a intentarlo.",
+      "provider_error": "Google no respondió bien. Vuelve a intentarlo en unos minutos.",
+      "sync_token_expired": "La sincronización con Google expiró. Vuelve a intentarlo.",
+      "generic": "Algo falló al conectar. Vuelve a intentarlo."
+    },
+    "connecting": "Abriendo Google"
+  },
+  "toaster": {
+    "label": "Notificaciones",
+    "dismiss": "Cerrar"
+  },
+  "shellAlert": {
+    "dismiss": "Cerrar",
+    "tryAgain": "Intentar de nuevo",
+    "preferenceTitle": "No pudimos guardar tu preferencia",
+    "localeReverted": "Volvimos al idioma anterior.",
+    "themeReverted": "Volvimos al tema anterior.",
+    "rateLimitedTitle": "Demasiadas solicitudes"
+  },
+  "problem": {
+    "itemGone": "Esto ya no existe. Puede que se haya eliminado.",
+    "sessionExpired": "Tu sesión terminó. Vuelve a iniciar sesión para seguir.",
+    "forbidden": "Tu cuenta no tiene permiso para hacer esto.",
+    "rateLimited": "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
+    "rateLimitedWait": "Demasiados intentos. Vuelve a intentarlo {{wait}}.",
+    "server": "Algo falló de nuestro lado. Vuelve a intentarlo.",
+    "unavailable": "El servicio no está disponible en este momento. Vuelve a intentarlo en unos minutos.",
+    "offline": "No hay conexión. Revisa tu internet y vuelve a intentarlo.",
+    "timeout": "Esto tardó demasiado. Vuelve a intentarlo.",
+    "newVersion": "Hay una versión nueva. Recarga la página para usarla.",
+    "unexpected": "Algo salió mal. Vuelve a intentarlo."
+  },
+  "wait": {
+    "seconds_one": "en {{count}} segundo",
+    "seconds_other": "en {{count}} segundos",
+    "minutes_one": "en {{count}} minuto",
+    "minutes_other": "en {{count}} minutos",
+    "hours_one": "en {{count}} hora",
+    "hours_other": "en {{count}} horas"
+  },
+  "app": {
+    "name": "{{appName}}"
+  },
+  "header": {
+    "changeLanguageTo": "Cambiar idioma a {{language}}",
+    "changeThemeTo": "Cambiar tema a {{theme}}",
+    "notifications_zero": "Notificaciones",
+    "notifications_one": "Notificaciones, {{count}} sin leer",
+    "notifications_other": "Notificaciones, {{count}} sin leer"
+  },
+  "sidebar": {
+    "profile": "Perfil",
+    "collapse": "Contraer barra lateral",
+    "expand": "Expandir barra lateral"
+  },
+  "pwa": {
+    "manifest": {
+      "description": "Constancia mínima, progreso real.",
+      "shortcuts": {
+        "today": "Hoy",
+        "focus": "Iniciar sesión de enfoque",
+        "focusShort": "Sesión",
+        "stopwatch": "Cronómetro"
+      }
+    },
+    "install": {
+      "title": "Instala {{appName}}",
+      "body": "Ábrela desde tu pantalla de inicio y regístrate aunque no tengas conexión.",
+      "action": "Instalar",
+      "later": "Ahora no"
+    },
+    "ios": {
+      "title": "Instala {{appName}} en tu iPhone o iPad",
+      "description": "Desde Safari, en tres pasos.",
+      "close": "Cerrar",
+      "stepsLabel": "Pasos para instalar",
+      "steps": {
+        "share": {
+          "title": "Toca Compartir",
+          "description": "Es el cuadro con una flecha hacia arriba, en la barra de Safari."
+        },
+        "add": {
+          "title": "Elige Agregar a inicio",
+          "description": "Desliza el menú hacia abajo hasta encontrarlo."
+        },
+        "confirm": {
+          "title": "Toca Agregar",
+          "description": "{{appName}} aparece en tu pantalla de inicio."
+        }
+      },
+      "limitsTitle": "Ten en cuenta en iOS",
+      "limits": {
+        "notifications": {
+          "title": "Recordatorios solo en la app instalada",
+          "description": "En una pestaña de Safari no llegan notificaciones."
+        },
+        "storage": {
+          "title": "Datos aparte de Safari",
+          "description": "La app instalada guarda sus propios datos y los descarga todos al abrirla por primera vez."
+        }
+      }
+    },
+    "storage": {
+      "title": "Tus cambios podrían perderse",
+      "body": "Este navegador puede borrar tus cambios sin sincronizar. Conéctate a menudo para guardarlos."
+    }
+  }
+}

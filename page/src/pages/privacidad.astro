@@ -1,0 +1,8 @@
+---
+import LegalTemplate from '@templates/LegalTemplate.astro';
+import { getContent } from '@content';
+
+const content = getContent('es');
+---
+
+<LegalTemplate locale="es" page="privacy" site={content.site} content={content.privacy} ids={content.landing.ids} />

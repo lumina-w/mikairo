@@ -1,0 +1,260 @@
+# Local development, `local` and `dev` environments (environment and container
+# dependencies standards of engineering-standards). Everything runs here;
+# nothing is installed on the workstation besides Docker and git.
+#
+#   cp .env.example .env.local
+#   export PYTHON_VERSION=$(cat api/.python-version) NODE_VERSION=$(cat .nvmrc)
+#   docker compose --env-file .env.local up --build
+#
+# The root scripts export both versions themselves (`pnpm run dev`,
+# `pnpm run dev:web`, ...). A plain `up` starts the product: api, worker,
+# beat, web, PostgreSQL, Redis and Mailpit. The ui, page and docs servers are
+# behind the profiles of the same name (`--profile ui`, `--profile sites`).
+# `docker compose up web` starts only the PWA (mocked API by default).
+#
+# Hostnames and ports are the registry ones (rules/environments.json, product
+# mikairo), published on 127.0.0.1 only; containers talk by service name on
+# the product network `mikairo-net`.
+#
+# Dependencies live in the images, outside the bind-mounted checkout: the api
+# virtualenv in /opt/venv, and node_modules in anonymous volumes renewed on
+# every `up --build --renew-anon-volumes`. After a lockfile change, rebuild.
+name: mikairo-api
+
+x-node: &node
+  env_file: .env.local
+  environment: &node-env
+    TZ: America/Bogota
+  # Chromium resolves *.localhost by itself; Node (Playwright's web server
+  # check, the dev proxies) needs the registry hostnames mapped to loopback.
+  extra_hosts:
+    - "app.mikairo.localhost:127.0.0.1"
+    - "ui.mikairo.localhost:127.0.0.1"
+    - "page.mikairo.localhost:127.0.0.1"
+    - "docs.mikairo.localhost:127.0.0.1"
+
+x-node-build: &node-build
+  context: .
+  target: dev
+  args:
+    NODE_VERSION: ${NODE_VERSION:?set NODE_VERSION from .nvmrc (the root scripts do it)}
+
+x-api: &api
+  build:
+    context: .
+    dockerfile: api/Dockerfile
+    target: dev
+    args:
+      PYTHON_VERSION: ${PYTHON_VERSION:?set PYTHON_VERSION from api/.python-version (the root scripts do it)}
+  image: mikairo-api:dev
+  working_dir: /workspace/api
+  volumes:
+    - .:/workspace
+    - exports:/app/var/exports
+  env_file: .env.local
+  environment:
+    TZ: America/Bogota
+    DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.local}
+    DATABASE_URL: postgres://${POSTGRES_USER:-kairo}:${POSTGRES_PASSWORD:-kairo}@db:5432/${POSTGRES_DB:-kairo}
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER_URL: redis://redis:6379/1
+    CELERY_RESULT_BACKEND: redis://redis:6379/2
+    EXPORT_STORAGE_PATH: /app/var/exports
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    mailpit:
+      condition: service_healthy
+
+services:
+  api:
+    <<: *api
+    command: >-
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; req = urllib.request.Request('http://127.0.0.1:8000/api/v1/health', headers={'Host': 'api.mikairo.localhost'}); sys.exit(0 if urllib.request.urlopen(req, timeout=3).status == 200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  worker:
+    <<: *api
+    command: celery -A config worker --loglevel INFO --concurrency 2
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+
+  beat:
+    <<: *api
+    command: celery -A config beat --loglevel INFO --schedule /tmp/celerybeat-schedule
+    # The api applies the migrations on start; beat reads its schedule tables.
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os; os.kill(1, 0)"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+
+  web:
+    <<: *node
+    build:
+      <<: *node-build
+      dockerfile: web/Dockerfile
+    image: mikairo-web:dev
+    working_dir: /app/web
+    command: ["pnpm", "exec", "vite", "--host", "0.0.0.0", "--port", "5174", "--strictPort"]
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/ui/node_modules
+      - /app/web/node_modules
+    ports:
+      - "127.0.0.1:5174:5174"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5174/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  ui:
+    <<: *node
+    profiles: [ui]
+    build:
+      <<: *node-build
+      dockerfile: ui/Dockerfile
+    image: mikairo-ui:dev
+    working_dir: /app/ui
+    command: ["pnpm", "exec", "storybook", "dev", "--host", "0.0.0.0", "--port", "6007", "--no-open", "--ci"]
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/ui/node_modules
+    ports:
+      - "127.0.0.1:6007:6007"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:6007/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
+  page:
+    <<: *node
+    profiles: [sites]
+    build:
+      <<: *node-build
+      dockerfile: page/Dockerfile
+    image: mikairo-page:dev
+    working_dir: /app/page
+    command: ["pnpm", "exec", "astro", "dev", "--host", "0.0.0.0", "--port", "4321"]
+    environment:
+      <<: *node-env
+      PUBLIC_SITE_URL: https://mikairo.co
+      PUBLIC_APP_URL: http://app.mikairo.localhost:5174
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/page/node_modules
+    ports:
+      - "127.0.0.1:4321:4321"
+    healthcheck: &site-health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4321/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  docs:
+    <<: *node
+    profiles: [sites]
+    build:
+      <<: *node-build
+      dockerfile: docs/Dockerfile
+    image: mikairo-docs:dev
+    working_dir: /app/docs
+    command: ["pnpm", "exec", "astro", "dev", "--host", "0.0.0.0", "--port", "4402"]
+    environment:
+      <<: *node-env
+      PUBLIC_SITE_URL: https://docs.mikairo.co
+      PUBLIC_APP_URL: http://app.mikairo.localhost:5174
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/docs/node_modules
+    ports:
+      - "127.0.0.1:4402:4402"
+    healthcheck:
+      <<: *site-health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4402/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+
+  db:
+    image: postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
+    environment:
+      TZ: America/Bogota
+      PGTZ: America/Bogota
+      POSTGRES_DB: ${POSTGRES_DB:-kairo}
+      POSTGRES_USER: ${POSTGRES_USER:-kairo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kairo}
+    ports:
+      - "127.0.0.1:55400:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    command: ["redis-server", "--appendonly", "yes"]
+    environment:
+      TZ: America/Bogota
+    ports:
+      - "127.0.0.1:55401:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Mail catcher: SMTP mailpit:1025 inside the network, web UI at
+  # http://mail.mikairo.localhost:55402.
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    environment:
+      TZ: America/Bogota
+    ports:
+      - "127.0.0.1:55402:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+networks:
+  default:
+    name: mikairo-net
+
+volumes:
+  pgdata:
+  redisdata:
+  exports:

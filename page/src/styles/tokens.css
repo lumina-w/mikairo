@@ -1,0 +1,131 @@
+/*
+ * Design tokens, copied from the owner's design (same values as the PWA
+ * tokens.css plus the terminal card tokens of the landing handoff).
+ * The theme lives on <html data-theme="light|dark">.
+ */
+:root,
+[data-theme='light'] {
+  --k-bg: #f7f8fa;
+  --k-header: rgb(247 248 250 / 0.9);
+  --k-surface: #ffffff;
+  --k-elevated: #ffffff;
+  --k-sunken: #f1f3f6;
+  --k-border: #e4e7ec;
+  --k-track: #ebeef2;
+  --k-text: #101828;
+  --k-text-2: #475467;
+  --k-text-3: #667085;
+  --k-primary: #0e7c7b;
+  --k-on-primary: #ffffff;
+  --k-primary-hover: #0a6a69;
+  --k-primary-soft: #e4f2f1;
+  --k-primary-text: #0e7c7b;
+  --k-focus-ring: rgb(14 124 123 / 0.28);
+  --k-ember: #f26b3a;
+  --k-ember-text: #b8441a;
+  --k-ember-soft: #fdeee7;
+  --k-gold: #f2b53a;
+  --k-gold-ring: #d99a1e;
+  --k-gold-text: #8a5a00;
+  --k-gold-soft: #fdf4de;
+  --k-success: #2fa36b;
+  --k-on-success: #ffffff;
+  --k-success-text: #1b7a4c;
+  --k-success-soft: #e5f5ec;
+  --k-achieve: #0b7d49;
+  --k-warning: #d9902b;
+  --k-warning-text: #8f5a0e;
+  --k-warning-soft: #fbf1e1;
+  --k-info: #3e7bfa;
+  --k-info-text: #2b62d9;
+  --k-info-soft: #e8f0ff;
+  --k-manual: #9ed3cf;
+  --k-heat-0: #eef1f4;
+  --k-heat-1: #c4e4e1;
+  --k-heat-2: #82c9c4;
+  --k-heat-3: #34a19c;
+  --k-heat-4: #0e7c7b;
+  --k-bezel: #101828;
+  --k-scrim: rgb(16 24 40 / 0.45);
+  --k-term-bg: #101828;
+  --k-term-border: #101828;
+  --k-term-line: #24314d;
+  --k-term-text: #f2f4f7;
+  --k-term-dim: #98a2b3;
+  --k-term-accent: #4fd1cb;
+  --k-shadow-md: 0 4px 12px -2px rgb(16 24 40 / 0.1), 0 2px 4px -2px rgb(16 24 40 / 0.06);
+  --k-shadow-lg: 0 20px 32px -8px rgb(16 24 40 / 0.16), 0 6px 10px -4px rgb(16 24 40 / 0.06);
+
+  /* Category dots of the product mockups (fixed hues in both themes). */
+  --k-cat-health: #0ba5c4;
+  --k-cat-learning: #9e77ed;
+  --k-cat-work: #6172f3;
+  --k-cat-wellbeing: #f0607a;
+
+  --k-font-sans: Inter, system-ui, sans-serif;
+  --k-font-display: 'Plus Jakarta Sans', sans-serif;
+  --k-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --k-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Horizontal page gutter: fluid up to a 1200px content column. */
+  --k-gutter: max(clamp(20px, 4cqi, 40px), calc((100cqi - 1200px) / 2));
+  --k-gutter-end: max(12px, calc((100cqi - 1200px) / 2));
+  --k-section-y: clamp(64px, 7cqi, 112px);
+
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --k-bg: #0b1220;
+  --k-header: rgb(11 18 32 / 0.9);
+  --k-surface: #121a2b;
+  --k-elevated: #18233a;
+  --k-sunken: #1c2840;
+  --k-border: #24314d;
+  --k-track: #24314d;
+  --k-text: #f2f4f7;
+  --k-text-2: #98a2b3;
+  --k-text-3: #7d8799;
+  --k-primary: #2db7b1;
+  --k-on-primary: #06201f;
+  --k-primary-hover: #4fd1cb;
+  --k-primary-soft: #103337;
+  --k-primary-text: #4fd1cb;
+  --k-focus-ring: rgb(79 209 203 / 0.35);
+  --k-ember: #ff8a5c;
+  --k-ember-text: #ff9c75;
+  --k-ember-soft: #3a2219;
+  --k-gold: #f5c35c;
+  --k-gold-ring: #d9a23a;
+  --k-gold-text: #f5c35c;
+  --k-gold-soft: #352b16;
+  --k-success: #4cc38a;
+  --k-on-success: #05261a;
+  --k-success-text: #5fd39b;
+  --k-success-soft: #12302a;
+  --k-achieve: #3bd98f;
+  --k-warning: #e9a949;
+  --k-warning-text: #e9a949;
+  --k-warning-soft: #352812;
+  --k-info: #6e9bff;
+  --k-info-text: #8cb0ff;
+  --k-info-soft: #16244a;
+  --k-manual: #1b5c5c;
+  --k-heat-0: #1c2840;
+  --k-heat-1: #123f3f;
+  --k-heat-2: #17676a;
+  --k-heat-3: #1f9692;
+  --k-heat-4: #43ccc6;
+  --k-bezel: #24314d;
+  --k-scrim: rgb(3 6 12 / 0.6);
+  --k-term-bg: #18233a;
+  --k-term-border: #24314d;
+  --k-term-line: #24314d;
+  --k-term-text: #f2f4f7;
+  --k-term-dim: #98a2b3;
+  --k-term-accent: #4fd1cb;
+  --k-shadow-md: none;
+  --k-shadow-lg: 0 20px 32px -8px rgb(0 0 0 / 0.4);
+
+  color-scheme: dark;
+}

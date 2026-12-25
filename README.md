@@ -1,76 +1,73 @@
-# mikairo-back
+# Mi Kairo
 
-REST API and background jobs of **Mikairo**, the habit
-tracking PWA by Lúmina W.
+Monorepo of **Mi Kairo**, the habit tracking PWA by Lúmina W: API, PWA, design
+system, landing, public guide and deployment in one repository (ADR 0018).
 
-Last updated: 09-11-2026
+Last updated: 24-12-2026
 
-**Status: build phase.** Every MVP module of the API exists and every
-operation of the approved contract is served: authentication and account,
-categories, habits and tracking, the Today, Week and Calendar views, offline
-sync, Google Calendar (read-only), focus sessions, coins and streak freezes,
-notifications, the weekly report, CSV import and the dashboard. Deployment,
-backup and restore scripts are in `deploy/`
-([`docs/deployment.md`](docs/deployment.md)); the CD workflows follow
-`mikairo-docs/docs/ROADMAP.md`.
+**Status: build phase; the API is in its first beta (contract
+`1.0.0-beta.1`, see [`api/README.md`](api/README.md)).** Every MVP module of
+the API exists and every operation of the approved contract is served. The
+PWA builds every MVP flow (01 to 20) against it, with every screen made of
+`@mikairo/ui` components ([`web/docs/roadmap.md`](web/docs/roadmap.md)). What is still open, the
+monorepo migration included: [`api/docs/roadmap.md`](api/docs/roadmap.md).
+
+## Layout
+
+| Folder | What | Stack |
+|---|---|---|
+| [`api/`](api/) | REST API under `/api/v1/` and the background jobs; owns every business rule | Python 3.15, Django 5.2, DRF, Celery, PostgreSQL 19, Redis 8, uv |
+| [`web/`](web/) | The PWA (offline first) | React 19, Vite, TypeScript, Tailwind |
+| [`ui/`](ui/) | Design system `@mikairo/ui`: tokens, brand assets, React components and Storybook | React |
+| [`page/`](page/) | Landing | Astro |
+| [`docs/`](docs/) | Public product guide | Astro |
+| [`deploy/`](deploy/) | VPS stack, deploy, backup and restore scripts ([`deploy/DEPLOYMENT.md`](deploy/DEPLOYMENT.md)) | Docker Compose, Nginx, bash |
+
+One pnpm workspace (Node 24, pnpm 11, Turborepo, lefthook). Each component is
+versioned and released on its own (`<component>-vX.Y.Z`).
 
 ## Quick start
 
 ```bash
-cp .env.example .env
-docker compose up --build
+cp .env.example .env.local
+pnpm run setup
+pnpm run dev        # or dev:web for the PWA alone, dev:ui, dev:sites
 ```
 
-The API answers on `http://mikairo-back.localhost:8000/api/v1/health`. The local stack runs
-the `dev` image (dependencies installed at build, source mounted for live
-reload). Commands for tests, lint, types and security, run inside it:
-[`CLAUDE.md`](CLAUDE.md), "Commands".
+The API answers on `http://api.mikairo.localhost:8000/api/v1/health`, the
+PWA on `http://app.mikairo.localhost:5174` and Mailpit on
+`http://mail.mikairo.localhost:55402`. Google sign-in works locally only
+from `http://localhost:5174` ([`api/docs/environment.md`](api/docs/environment.md)). Every component runs in its `dev`
+image (dependencies installed at build, source mounted for live reload);
+nothing of them installs on the host. Editors attach through
+`.devcontainer/web` or `.devcontainer/api`. `pnpm run help` lists every root script; the ones a
+pull request needs are in [`CLAUDE.md`](CLAUDE.md), "Commands".
 
-## Role within Mikairo
+## Contract
 
-- Serves the `/api/v1/` REST API consumed by `mikairo-front` (same origin as the
-  PWA).
-- Owns every business rule (`mikairo-docs/docs/product/business-rules.md`): the
-  server is the source of truth; the PWA mirrors some rules for offline
-  feedback.
-- Runs the background jobs: calendar sync, period evaluation, archive,
-  milestones, weekly report, coins and streak freezes, exports, deletions,
-  email.
-- Integrates with Google Calendar (read-only) and Brevo (transactional email).
-
-## Stack
-
-| Layer | Choice | Decision |
-|---|---|---|
-| Language | Python 3.12 | ADR 0012 |
-| Framework | Django 5.2, Django REST Framework, drf-spectacular (schema checked against the contract) | ADR 0001, ADR 0012 |
-| Database | PostgreSQL | ADR 0001 |
-| Background jobs | Celery, Celery Beat (database scheduler), Redis broker and result backend | ADR 0004 |
-| Auth | django-allauth headless (email + password, Google), Argon2id, session cookies `httpOnly` + CSRF | ADR 0010 |
-| Email | Brevo through django-anymail | ADR 0006 |
-| Calendar | Google Calendar API, read-only, behind a connector interface | ADR 0005 |
-| i18n | Django translations, `es` and `en` | ADR 0008 |
-| Runtime | Docker Compose on a Hostinger VPS, reverse proxy with automatic TLS | ADR 0007 |
-
-ADRs live in `mikairo-docs/docs/adr/`.
+[`api/openapi.yaml`](api/openapi.yaml) is the approved API contract and its
+only copy. The api serves it as the reference (staff sessions only) and tests
+its schema against it; `web` generates its types and mock examples from it
+(`pnpm run web:types`).
 
 ## Documentation
 
-This repository keeps only backend-specific documents. Everything
-product-wide is in [`mikairo-docs`](https://github.com/lumina-w/mikairo-docs),
-the single source of truth.
-
 | Document | Content |
 |---|---|
-| [`docs/architecture.md`](docs/architecture.md) | Django apps, layers, conventions |
-| [`docs/api.md`](docs/api.md) | The contract in `mikairo-docs`, its copy in `contract/` and the contract test |
-| [`docs/environment.md`](docs/environment.md) | Expected environment variables (names and descriptions only) |
-| [`docs/security.md`](docs/security.md) | Security rules that apply to the backend |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Backend part of the roadmap |
-| [`docs/checkpoints/`](docs/checkpoints/) | Backend part of each dated checkpoint |
-| [`docs/adr/`](docs/adr/) | Index of the ADRs that affect this repository |
+| [`api/README.md`](api/README.md) | The API: stack, layers, apps, commands, security |
+| [`api/docs/architecture.md`](api/docs/architecture.md) | Django apps, layers, conventions |
+| [`api/docs/api.md`](api/docs/api.md) | The contract, the contract test and the served reference |
+| [`api/docs/environment.md`](api/docs/environment.md) | Environment variables (names and descriptions only) |
+| [`api/docs/security.md`](api/docs/security.md) | Security rules of the api |
+| [`api/docs/roadmap.md`](api/docs/roadmap.md) | Pending work |
+| [`api/docs/adr/`](api/docs/adr/) | Architecture decision records |
+| [`api/docs/product/`](api/docs/product/) | Product overview, MVP scope, business rules, glossary, product roadmap |
+| [`api/docs/architecture/`](api/docs/architecture/), [`api/docs/data-model/`](api/docs/data-model/), [`api/docs/reference/`](api/docs/reference/) | System architecture, data model, API conventions and endpoint reference |
+| [`api/docs/security/`](api/docs/security/), [`api/docs/privacy/`](api/docs/privacy/), [`api/docs/quality/`](api/docs/quality/) | Security and privacy requirements, threat model, testing strategy, definition of done |
+| [`deploy/DEPLOYMENT.md`](deploy/DEPLOYMENT.md), [`deploy/docs/`](deploy/docs/) | Deployment, backup and restore runbook; VPS design and owner setup |
+| [`ui/docs/design/`](ui/docs/design/) | Design handoff: tokens, assets, screens, strings |
 
-Product-wide values (name, domains, contact): `mikairo-docs/docs/VARIABLES.md`.
+Product-wide values (name, domains, contact): `api/docs/VARIABLES.md`.
 
 ## Working here
 

@@ -16,5 +16,5 @@ upstream kairo_api {
 }
 
 upstream kairo_front {
-    server front:80;
+    server front:8080;
 }

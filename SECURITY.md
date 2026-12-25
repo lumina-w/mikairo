@@ -10,7 +10,7 @@ the option to be enabled in `Settings -> Code security -> Private vulnerability
 reporting`.
 
 Alternative: write to `SUPPORT_EMAIL` (`contact@luminaw.co` for now, see
-`mikairo-docs/docs/VARIABLES.md`). Include a description and impact, steps to
+`api/docs/VARIABLES.md`). Include a description and impact, steps to
 reproduce (a proof of concept if possible) and the affected commit or version.
 
 We acknowledge reports within a reasonable time and keep the reporter informed
@@ -18,17 +18,17 @@ until the fix lands.
 
 ## Scope of this repository
 
-The Django REST API and the Celery workers (no code yet). Areas of interest
-once code exists:
+The Django REST API and the Celery workers. Areas of interest:
 
 - Authentication, sessions, CSRF and account recovery.
 - Per-user data isolation (any way to read or change another user's data).
 - The offline sync endpoints (`/api/v1/sync/`).
 - Google OAuth flows and the storage of calendar tokens.
 - Export and account deletion.
+- The internal Lúmina OS APIs (`/internal/*`).
 - Secrets or real configuration values committed by mistake.
 
 ## Principles
 
-Backend rules: [`docs/security.md`](docs/security.md). Product-wide
-requirements and threat model: `mikairo-docs/docs/security/`.
+Backend rules: [`api/docs/security.md`](api/docs/security.md). Product-wide
+requirements and threat model: `api/docs/security/`.

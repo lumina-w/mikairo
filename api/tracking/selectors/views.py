@@ -1,0 +1,470 @@
+"""Read models of the Today, Week and Calendar views (flows 08 and 10, R10, R12)."""
+
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
+from typing import Any
+
+from django.conf import settings
+from django.utils import timezone
+
+from core.enums import HabitKind
+from core.periods import week_number
+from core.time import daterange, local_midnight, local_today
+from habits.models import Habit, HabitArchivedRange, HabitStatus
+from habits.schedule import WEEK, primary_horizon
+from tracking import scoring
+from tracking.models import HabitLog, PeriodResult
+from tracking.services.evaluation import Outcome, Plan, SlotItem, plan_for
+
+MET_STATES = (scoring.MINIMUM, scoring.PARTIAL, scoring.TARGET)
+DUE_STATUSES = (scoring.FAILED, *MET_STATES, "protected", "pending")
+
+
+def week_info(start: date, end: date) -> dict[str, Any]:
+    return {"number": week_number(start, end), "start": start, "end": end}
+
+
+def summary_of(habit: Habit) -> dict[str, Any]:
+    subcategory = habit.subcategory
+    return {
+        "id": habit.id,
+        "title": habit.title,
+        "kind": habit.kind,
+        "subcategory": habit.subcategory_id,
+        "category": subcategory.category.key,
+        "area": subcategory.category.area.key,
+        "label": habit.label_id,
+        "unit": habit.unit,
+        "frequency": habit.frequency,
+        "link_type": habit.link_type,
+        "status": habit.status,
+        "calendar_link_broken": habit.calendar_link_broken,
+    }
+
+
+def today_summary_of(habit: Habit) -> dict[str, Any]:
+    """`summary_of` plus the fields the log sheet needs (flow 08)."""
+    return {
+        **summary_of(habit),
+        "currency": habit.currency,
+        "extra_unit": habit.extra_unit,
+        "repeatable": habit.repeatable,
+        "serving": habit.serving,
+        "moments": habit.moments,
+        "start_date": habit.start_date,
+    }
+
+
+def live_habits(user: Any, started_by: date, active_only: bool = False) -> list[Habit]:
+    qs = Habit.objects.live().filter(user=user, start_date__lte=started_by)
+    if active_only:
+        qs = qs.filter(status=HabitStatus.ACTIVE)
+    return list(
+        qs.select_related("subcategory__category__area", "user").order_by(
+            "sort_order", "created_at"
+        )
+    )
+
+
+@dataclass
+class HabitDays:
+    """Everything the views need about one habit over a date range."""
+
+    habit: Habit
+    plan: Plan
+    logs: dict[date, list[HabitLog]] = field(default_factory=dict)
+    results: list[PeriodResult] = field(default_factory=list)
+
+    @property
+    def values(self) -> dict[date, int]:
+        return self.plan.values
+
+    def day_item(self, day: date) -> SlotItem | None:
+        return next((i for i in self.plan.items if i.is_day and i.slot.start == day), None)
+
+    def protected_on(self, day: date) -> bool:
+        return any(
+            r.is_primary and r.protected_by_freeze and r.period_start <= day <= r.period_end
+            for r in self.results
+        )
+
+
+def load(habits: list[Habit], start: date, end: date) -> dict[Any, HabitDays]:
+    """Batch the logs and primary results of the range; plans per habit."""
+    logs: dict[Any, dict[date, list[HabitLog]]] = defaultdict(lambda: defaultdict(list))
+    for entry in (
+        HabitLog.objects.live()
+        .filter(habit__in=habits, local_date__range=(start, end))
+        .order_by("local_date", "created_at")
+    ):
+        logs[entry.habit_id][entry.local_date].append(entry)
+    ranges: dict[Any, list[tuple[date, date | None]]] = defaultdict(list)
+    # Every range: the plan also scores periods (a quarter) that start before the view.
+    for row in HabitArchivedRange.objects.filter(habit__in=habits, starts_on__lte=end):
+        ranges[row.habit_id].append((row.starts_on, row.ends_on))
+    results: dict[Any, list[PeriodResult]] = defaultdict(list)
+    for result in PeriodResult.objects.filter(
+        habit__in=habits, is_primary=True, period_end__gte=start, period_start__lte=end
+    ).order_by("period_start"):
+        results[result.habit_id].append(result)
+    return {
+        habit.id: HabitDays(
+            habit=habit,
+            plan=plan_for(habit, end, ranges=ranges[habit.id]),
+            logs=logs[habit.id],
+            results=results[habit.id],
+        )
+        for habit in habits
+    }
+
+
+def day_status(data: HabitDays, day: date, today: date) -> str:
+    """Status of one day cell (DayStatus)."""
+    habit = data.habit
+    if day < habit.start_date or data.plan.archived(day):
+        return "not_due"  # archived days are frozen like days off
+    version = data.plan.version_on(day)
+    if version.frequency in ("weekly", "quarterly"):
+        return "logged" if data.logs.get(day) or data.values.get(day, 0) > 0 else "empty"
+    item = data.day_item(day)
+    if item is None:
+        return "not_due"
+    if day > today:
+        return "pending"
+    state = scoring.day_state(
+        habit.kind, item.version.minimum, item.version.target, data.values.get(day, 0)
+    )
+    if state != scoring.FAILED:
+        return state
+    if day == today:
+        return "pending"
+    return "protected" if data.protected_on(day) else scoring.FAILED
+
+
+def _elapsed_ratio(user: Any, start: date, end: date, now: datetime) -> float:
+    begin = local_midnight(user, start)
+    finish = local_midnight(user, end + timedelta(days=1))
+    total = (finish - begin).total_seconds()
+    return max(0.0, min(1.0, (now - begin).total_seconds() / total)) if total else 1.0
+
+
+def own_period(data: HabitDays, day: date) -> tuple[str, Outcome | None, date, date]:
+    """The habit's own horizon at `day`, its bounds and its outcome so far."""
+    horizon = primary_horizon(data.plan.version_on(day).frequency)
+    start, end = (day, day) if horizon == "day" else data.plan.bounds(horizon, day)
+    return horizon, data.plan.outcome(horizon, start, end), start, end
+
+
+def period_progress(data: HabitDays, day: date, now: datetime) -> dict[str, Any]:
+    """The period of the habit's own horizon containing `day` (PeriodProgress)."""
+    habit = data.habit
+    horizon, outcome, start, end = own_period(data, day)
+    version = data.plan.version_on(day)
+    met_minimum = bool(outcome and outcome.met_minimum) or data.protected_on(day)
+    progress = {
+        "horizon": horizon,
+        "period_start": start,
+        "period_end": end,
+        "total_value": sum(v for d, v in data.values.items() if start <= d <= end),
+        "minimum": version.minimum,
+        "target": version.target,
+        "due_occurrences": outcome.due if outcome else 0,
+        "met_occurrences": outcome.met if outcome else 0,
+        "met_minimum": met_minimum,
+        "met_target": bool(outcome and outcome.met_target),
+    }
+    if habit.kind == HabitKind.NEGATIVE:
+        window = [day - timedelta(days=n) for n in range(7)]
+        progress["at_risk"] = any(
+            scoring.day_state(habit.kind, version.minimum, version.target, data.values.get(d, 0))
+            == scoring.FAILED
+            for d in window
+            if d >= habit.start_date
+        )
+    else:
+        ratio = _elapsed_ratio(habit.user, start, end, now)
+        progress["at_risk"] = not met_minimum and ratio > settings.AT_RISK_ELAPSED_RATIO
+    return progress
+
+
+def calendar_blocks(
+    user: Any, habits: list[Habit], day: date, now: datetime
+) -> list[dict[str, Any]]:
+    from integrations.selectors.calendar import instances_between
+
+    linked: dict[Any, list[Any]] = defaultdict(list)
+    for habit in habits:
+        if habit.calendar_series_id and not habit.calendar_link_broken:
+            linked[habit.calendar_series_id].append(habit.id)
+    if not linked:
+        return []
+    instances = instances_between(
+        user, local_midnight(user, day), local_midnight(user, day + timedelta(days=1))
+    ).filter(series_id__in=list(linked), is_all_day=False)
+    return [
+        {
+            "instance": i.id,
+            "series": i.series_id,
+            "title": i.title or i.series.title,
+            "start_at": i.start_at,
+            "end_at": i.end_at,
+            "in_progress": i.start_at <= now < i.end_at,
+            "habits": linked[i.series_id],
+        }
+        for i in instances
+    ]
+
+
+def _today_line(data: HabitDays, day: date) -> dict[str, Any]:
+    entries = data.logs.get(day, [])
+    item = data.day_item(day)
+    state = (
+        scoring.day_state(
+            data.habit.kind, item.version.minimum, item.version.target, data.values.get(day, 0)
+        )
+        if item is not None
+        else None
+    )
+    focused = None
+    if data.habit.is_session_tracked:
+        from focus.models import FocusSession
+        from focus.services.sessions import split_by_local_date
+
+        seconds = 0
+        user = data.habit.user
+        begin, finish = local_midnight(user, day), local_midnight(user, day + timedelta(days=1))
+        for session in FocusSession.objects.live().filter(
+            habit=data.habit, started_at__lt=finish, ended_at__gt=begin
+        ):
+            if session.ended_at is not None:
+                seconds += split_by_local_date(
+                    user, session.started_at, session.ended_at, session.focused_seconds
+                ).get(day, 0)
+        focused = seconds // 60
+    return {
+        "total_value": data.values.get(day, 0),
+        "logs_count": len(entries),
+        "day_state": state,
+        "focused_minutes": focused,
+    }
+
+
+def today_view(user: Any, day: date | None = None, now: datetime | None = None) -> dict[str, Any]:
+    from gamification.models import FreezeStatus, StreakFreeze
+    from notifications.models import Notification
+    from tracking.models import Milestone
+
+    now = now or timezone.now()
+    today = local_today(user, now)
+    day = day or today
+    habits = live_habits(user, day, active_only=True)  # archived habits never appear
+    loaded = load(habits, day - timedelta(days=6), day)
+    blocks = calendar_blocks(user, habits, day, now)
+    lines: list[dict[str, Any]] = []
+    for habit in habits:
+        data = loaded[habit.id]
+        progress = period_progress(data, day, now)
+        line_today = _today_line(data, day)
+        version = data.plan.version_on(day)
+        if version.frequency in ("weekly", "quarterly"):
+            schedule = habit.schedule(rules=version)
+            due = not progress["met_minimum"] and day.isoweekday() in schedule.days
+        else:
+            due = data.day_item(day) is not None
+        block = next(
+            (
+                b
+                for b in blocks
+                if habit.id in b["habits"] and (b["in_progress"] or b["end_at"] > now)
+            ),
+            None,
+        )
+        priority = 0 if block is not None and block["in_progress"] else 1
+        lines.append(
+            {
+                "habit": today_summary_of(habit),
+                "is_due_today": due,
+                "priority": priority,
+                "period": progress,
+                "today": line_today,
+                "streak": {"current": habit.current_streak, "best": habit.best_streak},
+                "calendar_block": block,
+            }
+        )
+    lines.sort(key=lambda line: line["priority"])
+    due_lines = [line for line in lines if line["is_due_today"]]
+    met = sum(1 for line in due_lines if _met_today(line))
+    first, last = user.weeks.bounds(day)
+    week_days = [
+        {key: item[key] for key in ("date", "due", "met", "completion_rate")}
+        for item in daily_compliance(user, first, last, now=now)
+    ]
+    return {
+        "date": day,
+        "week": week_info(first, last),
+        "week_days": week_days,
+        "summary": {
+            "due": len(due_lines),
+            "met": met,
+            "pending": len(due_lines) - met,
+            "at_risk": sum(1 for line in lines if line["period"]["at_risk"]),
+        },
+        "wallet": {
+            "balance": user.coin_balance,
+            "available_freezes": StreakFreeze.objects.filter(
+                user=user, status=FreezeStatus.AVAILABLE
+            ).count(),
+        },
+        "habits": lines,
+        "calendar_blocks": blocks,
+        "unread_notifications": Notification.objects.filter(
+            user=user, read_at__isnull=True
+        ).count(),
+        "unseen_milestones": Milestone.objects.filter(
+            user=user, seen_at__isnull=True, revoked_at__isnull=True, habit__deleted_at__isnull=True
+        ).count(),
+    }
+
+
+def _met_today(line: dict[str, Any]) -> bool:
+    state = line["today"]["day_state"]
+    if state is not None:
+        return state in MET_STATES
+    return bool(line["period"]["met_minimum"])
+
+
+def _week_counters(
+    data: HabitDays, cells: list[dict[str, Any]], start: date, end: date
+) -> dict[str, Any]:
+    habit = data.habit
+    due = [c for c in cells if c["status"] in DUE_STATUSES]
+    outcome = data.plan.outcome(WEEK, max(start, habit.start_date), end)
+    return {
+        "due_days": len(due),
+        "met_days": sum(1 for c in due if c["status"] in (*MET_STATES, "protected")),
+        "total_value": sum(cell["total_value"] for cell in cells),
+        "met_minimum": bool(outcome and outcome.met_minimum),
+        "met_target": bool(outcome and outcome.met_target),
+    }
+
+
+def _cell(data: HabitDays, day: date, today: date) -> dict[str, Any]:
+    return {
+        "date": day,
+        "status": day_status(data, day, today),
+        "total_value": data.values.get(day, 0),
+        "logs_count": len(data.logs.get(day, [])),
+    }
+
+
+def week_view(user: Any, start: date, now: datetime | None = None) -> dict[str, Any]:
+    from reports.models import Report
+
+    now = now or timezone.now()
+    today = local_today(user, now)
+    end = user.weeks.bounds(start)[1]
+    days = daterange(start, end)
+    habits = live_habits(user, days[-1])
+    loaded = load(habits, start, days[-1])
+    rows = []
+    for habit in habits:
+        data = loaded[habit.id]
+        cells = [_cell(data, day, today) for day in days]
+        rows.append(
+            {
+                "habit": summary_of(habit),
+                "cells": cells,
+                "counters": _week_counters(data, cells, start, end),
+            }
+        )
+    return {
+        "week": week_info(start, end),
+        "days": days,
+        "habits": rows,
+        "report_available": Report.objects.filter(
+            user=user, horizon="week", period_start=start
+        ).exists(),
+    }
+
+
+def daily_compliance(
+    user: Any,
+    first: date,
+    last: date,
+    habits: list[Habit] | None = None,
+    now: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """Per-day counts of the day statuses; the rate only covers closed days."""
+    now = now or timezone.now()
+    today = local_today(user, now)
+    habits = live_habits(user, last) if habits is None else habits
+    loaded = load(habits, first, last)
+    out = []
+    for day in daterange(first, last):
+        counts = dict.fromkeys(("met", "partial", "missed", "relapse", "protected", "pending"), 0)
+        for habit in habits:
+            status = day_status(loaded[habit.id], day, today)
+            if status in MET_STATES:
+                counts["met"] += 1
+                counts["partial"] += status == scoring.PARTIAL
+            elif status == scoring.FAILED:
+                counts["relapse" if habit.kind == HabitKind.NEGATIVE else "missed"] += 1
+            elif status in counts:
+                counts[status] += 1
+        due = counts["met"] + counts["missed"] + counts["relapse"]
+        due += counts["protected"] + counts["pending"]
+        closed = due - counts["pending"]
+        out.append(
+            {
+                "date": day,
+                "due": due,
+                "met": counts["met"],
+                "partial": counts["partial"],
+                "missed": counts["missed"],
+                "relapse": counts["relapse"],
+                "protected": counts["protected"],
+                "completion_rate": (
+                    round((counts["met"] + counts["protected"]) / closed, 4) if closed else None
+                ),
+            }
+        )
+    return out
+
+
+def month_view(user: Any, year: int, month: int, now: datetime | None = None) -> dict[str, Any]:
+    first = date(year, month, 1)
+    last = (date(year + month // 12, month % 12 + 1, 1)) - timedelta(days=1)
+    return {"year": year, "month": month, "days": daily_compliance(user, first, last, now=now)}
+
+
+def day_view(user: Any, day: date, now: datetime | None = None) -> dict[str, Any]:
+    from focus.models import FocusSession
+    from integrations.selectors.calendar import instances_between
+
+    now = now or timezone.now()
+    today = local_today(user, now)
+    habits = live_habits(user, day)
+    loaded = load(habits, day, day)
+    begin, finish = local_midnight(user, day), local_midnight(user, day + timedelta(days=1))
+    sessions: dict[Any, list[Any]] = defaultdict(list)
+    for session in (
+        FocusSession.objects.live()
+        .filter(user=user, habit__in=habits, started_at__lt=finish)
+        .exclude(ended_at__lte=begin)
+        .order_by("started_at")
+    ):
+        sessions[session.habit_id].append(session)
+    lines: list[dict[str, Any]] = []
+    for habit in habits:
+        data = loaded[habit.id]
+        lines.append(
+            {
+                "habit": summary_of(habit),
+                "status": day_status(data, day, today),
+                "total_value": data.values.get(day, 0),
+                "logs": data.logs.get(day, []),
+                "sessions": sessions.get(habit.id, []),
+            }
+        )
+    return {"date": day, "habits": lines, "events": list(instances_between(user, begin, finish))}

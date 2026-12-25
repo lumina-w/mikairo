@@ -11,7 +11,7 @@ on:
 jobs:
   qa:
     if: github.event.label.name == 'testing-qa-ready'
-    uses: lumina-w/agents/.github/workflows/qa-agent.yml@v4
+    uses: lumina-w/agents/.github/workflows/qa-agent.yml@v6
     permissions:
       contents: read
       issues: write
@@ -25,9 +25,11 @@ jobs:
       runner-label: ubuntu-latest
       docs_repo: mikairo-docs
       toolchain: python
-      python_version: "3.12"
-      python_cache_path: backend/requirements/dev.txt
-      install_command: pip install -r backend/requirements/dev.txt
+      python_version: "3.15"
+      # api/uv.lock is the only lockfile (container dependencies standard): export
+      # it with hashes and install that, every group included.
+      python_cache_path: api/uv.lock
+      install_command: pip install uv==0.13.13 && uv export --frozen --project api --all-groups --no-emit-project --format requirements-txt --output-file "$RUNNER_TEMP/uv-requirements.txt" && pip install --require-hashes --no-deps -r "$RUNNER_TEMP/uv-requirements.txt"
       postgres: true
       redis: true
       env_vars: |
@@ -36,9 +38,9 @@ jobs:
         REDIS_URL=redis://localhost:6379/0
         CONTRACT_REQUIRE_COMPLETE=1
       verify_commands: |
-        python -m pytest -q
-        ruff check .
-        black --check .
-        mypy backend
-        cd backend && python manage.py check
-        cd backend && python manage.py makemigrations --check --dry-run
+        cd api && python -m pytest -q
+        cd api && ruff check .
+        cd api && black --check .
+        cd api && mypy .
+        cd api && python manage.py check
+        cd api && python manage.py makemigrations --check --dry-run

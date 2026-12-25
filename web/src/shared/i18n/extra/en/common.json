@@ -1,0 +1,188 @@
+{
+  "nav": {
+    "reports": "Reports",
+    "habits": "Habits",
+    "stopwatch": "Stopwatch",
+    "goals": "Goals"
+  },
+  "a11y": {
+    "mainNav": "Main",
+    "moreNav": "More sections",
+    "loading": "Loading",
+    "loadingPage": "Loading {{page}}",
+    "newWindow": "(opens in a new window)"
+  },
+  "pageTitle": "{{page}} · {{appName}}",
+  "more": {
+    "title": "More"
+  },
+  "sync": {
+    "offline": "Offline",
+    "offlinePending_one": "Offline, {{count}} pending",
+    "offlinePending_other": "Offline, {{count}} pending",
+    "pendingTitle": "Waiting to sync",
+    "nothingPending": "Nothing is waiting to sync.",
+    "lastSynced": "Last synced: {{time}}",
+    "neverSynced": "This device has not synced yet.",
+    "review": "Review changes"
+  },
+  "update": {
+    "title": "A new version is available",
+    "body": "Update to use the latest version. Your logs are safe on this device.",
+    "action": "Update now",
+    "later": "Later",
+    "waitingSession": "It will update when your focus session ends.",
+    "offlineReady": "Ready to use offline."
+  },
+  "onlineOnly": "Needs an internet connection.",
+  "actions": {
+    "viewAsChart": "View as chart"
+  },
+  "alerts": {
+    "reportTitle": "Your report is ready",
+    "reportBody": {
+      "week": "See how week {{number}} went.",
+      "month": "See how last month went.",
+      "quarter": "See how last quarter went."
+    },
+    "reminderBody": "Time to log your habit."
+  },
+  "redesign": {
+    "title": "We are redesigning this screen",
+    "body": "Habits have new rules. This screen comes back soon with them.",
+    "cta": "Go to the week"
+  },
+  "units": {
+    "steps": "steps",
+    "m": "m",
+    "pages": "pages",
+    "words": "words",
+    "kcal": "kcal"
+  },
+  "status": {
+    "partial": "Partial",
+    "goalMet": "Target reached"
+  },
+  "toast": {
+    "goalMet": "Target reached for {{habit}}."
+  },
+  "calendarConnect": {
+    "connectedTitle": "Google Calendar connected",
+    "connectedBody": "Your events arrive on the next sync. Choose which calendars to include.",
+    "chooseCalendars": "Choose calendars",
+    "errorTitle": "We could not connect Google Calendar",
+    "tryAgain": "Try again",
+    "dismiss": "Close",
+    "errors": {
+      "invalid_state": "The connection took too long or was opened in another tab. Try again from here.",
+      "access_denied": "You did not allow reading your calendar. You can try again any time.",
+      "invalid_scope": "We only need permission to read your calendar. Try again and accept it.",
+      "invalid_grant": "Google did not accept the authorization. Try again.",
+      "rate_limited": "Google is getting too many requests. Wait a moment and try again.",
+      "provider_error": "Google did not respond properly. Try again in a few minutes.",
+      "sync_token_expired": "The sync with Google expired. Try again.",
+      "generic": "Something went wrong while connecting. Try again."
+    },
+    "connecting": "Opening Google"
+  },
+  "toaster": {
+    "label": "Notifications",
+    "dismiss": "Close"
+  },
+  "shellAlert": {
+    "dismiss": "Close",
+    "tryAgain": "Try again",
+    "preferenceTitle": "We could not save your preference",
+    "localeReverted": "We went back to the previous language.",
+    "themeReverted": "We went back to the previous theme.",
+    "rateLimitedTitle": "Too many requests"
+  },
+  "problem": {
+    "itemGone": "This no longer exists. It may have been deleted.",
+    "sessionExpired": "Your session ended. Sign in again to continue.",
+    "forbidden": "Your account isn’t allowed to do this.",
+    "rateLimited": "Too many attempts. Wait a moment and try again.",
+    "rateLimitedWait": "Too many attempts. Try again {{wait}}.",
+    "server": "Something failed on our side. Try again.",
+    "unavailable": "The service isn’t available right now. Try again in a few minutes.",
+    "offline": "No connection. Check your internet and try again.",
+    "timeout": "This took too long. Try again.",
+    "newVersion": "There’s a new version. Reload the page to use it.",
+    "unexpected": "Something went wrong. Try again."
+  },
+  "wait": {
+    "seconds_one": "in {{count}} second",
+    "seconds_other": "in {{count}} seconds",
+    "minutes_one": "in {{count}} minute",
+    "minutes_other": "in {{count}} minutes",
+    "hours_one": "in {{count}} hour",
+    "hours_other": "in {{count}} hours"
+  },
+  "app": {
+    "name": "{{appName}}"
+  },
+  "header": {
+    "changeLanguageTo": "Change language to {{language}}",
+    "changeThemeTo": "Change theme to {{theme}}",
+    "notifications_zero": "Notifications",
+    "notifications_one": "Notifications, {{count}} unread",
+    "notifications_other": "Notifications, {{count}} unread"
+  },
+  "sidebar": {
+    "profile": "Profile",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "pwa": {
+    "manifest": {
+      "description": "Minimum consistency, real progress.",
+      "shortcuts": {
+        "today": "Today",
+        "focus": "Start a focus session",
+        "focusShort": "Session",
+        "stopwatch": "Stopwatch"
+      }
+    },
+    "install": {
+      "title": "Install {{appName}}",
+      "body": "Open it from your home screen and log even without a connection.",
+      "action": "Install",
+      "later": "Not now"
+    },
+    "ios": {
+      "title": "Install {{appName}} on your iPhone or iPad",
+      "description": "From Safari, in three steps.",
+      "close": "Close",
+      "stepsLabel": "Steps to install",
+      "steps": {
+        "share": {
+          "title": "Tap Share",
+          "description": "It is the square with an arrow pointing up, in the Safari bar."
+        },
+        "add": {
+          "title": "Choose Add to Home Screen",
+          "description": "Scroll the menu down until you find it."
+        },
+        "confirm": {
+          "title": "Tap Add",
+          "description": "{{appName}} appears on your home screen."
+        }
+      },
+      "limitsTitle": "Keep in mind on iOS",
+      "limits": {
+        "notifications": {
+          "title": "Reminders only in the installed app",
+          "description": "A Safari tab gets no notifications."
+        },
+        "storage": {
+          "title": "Data apart from Safari",
+          "description": "The installed app keeps its own data and downloads all of it the first time it opens."
+        }
+      }
+    },
+    "storage": {
+      "title": "Your changes could be lost",
+      "body": "This browser may clear your unsynced changes. Go online often to keep them."
+    }
+  }
+}

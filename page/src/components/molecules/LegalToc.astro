@@ -1,0 +1,71 @@
+---
+/** Sticky table of contents of a legal page (desktop, from 1024px). */
+interface Props {
+  label: string;
+  sections: { id: string; title: string }[];
+}
+
+const { label, sections } = Astro.props;
+---
+
+<nav aria-label={label} class="toc" data-toc>
+  <span class="label">{label}</span>
+  {
+    sections.map((s, i) => (
+      <a
+        href={`#${s.id}`}
+        class:list={['link', { 'link--current': i === 0 }]}
+        aria-current={i === 0 ? 'true' : undefined}
+        data-toc-link={s.id}
+      >
+        <span class="num">{String(i + 1).padStart(2, '0')}</span>
+        {s.title}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .toc {
+    position: sticky;
+    top: 104px;
+    flex: 0 0 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 150px;
+  }
+  .label {
+    font: 600 12px/16px var(--k-font-sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--k-primary-text);
+    padding: 0 12px 8px;
+  }
+  .link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    font: 500 14px/20px var(--k-font-sans);
+    color: var(--k-text-2);
+    background: transparent;
+  }
+  .link:hover {
+    background: var(--k-sunken);
+    color: var(--k-text);
+  }
+  .link--current {
+    font-weight: 600;
+    color: var(--k-primary-text);
+    background: var(--k-primary-soft);
+  }
+  .num {
+    font: 500 12px var(--k-font-mono);
+    color: var(--k-text-3);
+    flex: none;
+  }
+</style>

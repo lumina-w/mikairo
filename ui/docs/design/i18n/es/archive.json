@@ -1,0 +1,14 @@
+{
+  "title": "Archivo",
+  "subtitle": "Hábitos consolidados: 30 días seguidos con su mínimo. Ya forman parte de tu rutina.",
+  "consolidatedOn": "{{category}} · consolidado el {{date}}",
+  "keepLogging": "Seguir registrando",
+  "keepLoggingHelp": "Sigue sumando a la racha, sin aparecer en Hoy",
+  "reactivate": "Reactivar en Hoy",
+  "reactivateBtn": "Reactivar",
+  "empty": {
+    "title": "El archivo está vacío",
+    "body": "Los hábitos que cumplas 30 días seguidos se consolidan y llegan aquí.",
+    "cta": "Ver mis hábitos"
+  }
+}

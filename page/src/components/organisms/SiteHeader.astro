@@ -1,0 +1,263 @@
+---
+import ButtonLink from '@atoms/ButtonLink.astro';
+import Icon from '@atoms/Icon.astro';
+import Switch from '@atoms/Switch.astro';
+import type { SiteContent } from '@content/types';
+import LangSwitch from '@molecules/LangSwitch.astro';
+import Logo from '@molecules/Logo.astro';
+import ThemeToggle from '@molecules/ThemeToggle.astro';
+import { APP_URL } from '@utils/constants';
+import type { Locale } from '@utils/routes';
+
+/**
+ * Sticky header. `landing`: anchors, theme toggle and CTA on desktop, menu
+ * under 1024px. `legal`: language, theme and the CTA only.
+ */
+interface Props {
+  site: SiteContent;
+  locale: Locale;
+  homeHref: string;
+  langHrefs: Record<Locale, string>;
+  nav?: { label: string; href: string }[];
+  variant?: 'landing' | 'legal';
+}
+
+const { site, locale, homeHref, langHrefs, nav = [], variant = 'landing' } = Astro.props;
+const isLanding = variant === 'landing';
+---
+
+<header class:list={['header', `header--${variant}`]}>
+  <Logo href={homeHref} label={site.home} />
+  {
+    isLanding && (
+      <nav aria-label={site.header.navLabel} class="nav">
+        {nav.map((n) => (
+          <a href={n.href} class="nav-link">
+            {n.label}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+  <div class="actions">
+    <LangSwitch locale={locale} hrefs={langHrefs} label={site.langLabel} location="header" />
+    <div class="theme">
+      <ThemeToggle toDark={site.toDark} toLight={site.toLight} location="header" />
+    </div>
+    {
+      APP_URL && (
+        <ButtonLink href={`${APP_URL}/login`} size="compact" ariaLabel={site.loginAria} external={false} class="cta">
+          {site.login}
+        </ButtonLink>
+      )
+    }
+    {
+      isLanding && (
+        <button
+          type="button"
+          class="menu-btn"
+          aria-expanded="false"
+          aria-controls="site-menu"
+          aria-label={site.header.openMenu}
+          data-menu-toggle
+          data-label-open={site.header.openMenu}
+          data-label-close={site.header.closeMenu}
+        >
+          <Icon name="menu" size={22} class="menu-icon-open" />
+          <Icon name="x" size={22} class="menu-icon-close" />
+        </button>
+      )
+    }
+  </div>
+  {
+    isLanding && (
+      <div id="site-menu" class="menu" hidden data-menu>
+        <nav aria-label={site.header.navLabel} class="menu-nav">
+          {nav.map((n) => (
+            <a href={n.href} class="menu-link" data-menu-close>
+              {n.label}
+              <Icon name="chevronRight" size={18} class="menu-chevron" />
+            </a>
+          ))}
+        </nav>
+        <div class="menu-row">
+          <span class="menu-label">{site.header.darkMode}</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked="false"
+            aria-label={site.header.darkMode}
+            class="menu-switch"
+            data-theme-toggle
+            data-theme-location="menu"
+          >
+            <Switch />
+          </button>
+        </div>
+        {APP_URL && (
+          <ButtonLink
+            href={`${APP_URL}/login`}
+            size="block"
+            ariaLabel={site.loginAria}
+            external={false}
+            class="menu-cta"
+          >
+            {site.login}
+          </ButtonLink>
+        )}
+      </div>
+    )
+  }
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 var(--k-gutter-end) 0 var(--k-gutter);
+    background: var(--k-header);
+    border-bottom: 1px solid var(--k-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .header--legal {
+    padding-left: max(20px, calc((100cqi - 1200px) / 2));
+  }
+  .nav {
+    display: none;
+    gap: 2px;
+  }
+  .nav-link {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 8px;
+    color: var(--k-text-2);
+    font: 500 15px var(--k-font-sans);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav-link:hover {
+    color: var(--k-text);
+    background: var(--k-sunken);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header--landing .theme {
+    display: none;
+  }
+  .theme {
+    display: contents;
+  }
+  .actions .cta {
+    display: none;
+  }
+  .menu-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--k-text);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  .menu-btn[aria-expanded='true'] {
+    background: var(--k-sunken);
+  }
+  .menu-btn[aria-expanded='true'] .menu-icon-open,
+  .menu-btn[aria-expanded='false'] .menu-icon-close {
+    display: none;
+  }
+  .menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--k-surface);
+    border-bottom: 1px solid var(--k-border);
+    box-shadow: var(--k-shadow-lg);
+    padding: 8px var(--k-gutter) 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .menu[hidden] {
+    display: none;
+  }
+  .menu-nav {
+    display: flex;
+    flex-direction: column;
+  }
+  .menu-link {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--k-border);
+    color: var(--k-text);
+    font: 500 17px var(--k-font-sans);
+    text-decoration: none;
+  }
+  .menu-chevron {
+    color: var(--k-text-3);
+  }
+  .menu-row {
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .menu-label {
+    font: 500 15px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .menu-switch {
+    width: 52px;
+    height: 44px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    border-radius: 999px;
+  }
+  .menu .menu-cta {
+    margin-top: 8px;
+  }
+
+  @media (min-width: 768px) {
+    .actions .cta {
+      display: inline-flex;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .header {
+      height: 72px;
+    }
+    .nav {
+      display: flex;
+    }
+    .header--landing .theme {
+      display: contents;
+    }
+    .menu-btn,
+    .menu {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+import { heatLevels } from '@utils/heatmap';
+
+/** Consistency grid: columns of 7 days, colored by heat level. */
+interface Props {
+  days: number;
+  seed: number;
+  size: 'sm' | 'lg';
+}
+
+const { days, seed, size } = Astro.props;
+const levels = heatLevels(days, seed);
+---
+
+<div class:list={['grid', `grid--${size}`]}>
+  {levels.map((l) => <span class={`c h${l}`} />)}
+</div>
+
+<style>
+  .grid {
+    display: grid;
+    grid-auto-flow: column;
+  }
+  .grid--sm {
+    grid-template-rows: repeat(7, 9px);
+    grid-auto-columns: 9px;
+    gap: 2px;
+  }
+  .grid--lg {
+    grid-template-rows: repeat(7, 14px);
+    grid-auto-columns: 14px;
+    gap: 3px;
+    flex: none;
+  }
+  .c {
+    border-radius: 2px;
+  }
+  .grid--lg .c {
+    border-radius: 3px;
+  }
+  .h0 {
+    background: var(--k-heat-0);
+  }
+  .h1 {
+    background: var(--k-heat-1);
+  }
+  .h2 {
+    background: var(--k-heat-2);
+  }
+  .h3 {
+    background: var(--k-heat-3);
+  }
+  .h4 {
+    background: var(--k-heat-4);
+  }
+</style>

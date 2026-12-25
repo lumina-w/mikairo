@@ -45,13 +45,13 @@ api_digest="$(cat "$STATE_DIR/$KAIRO_ENV.digest" 2>/dev/null || true)"
 if valid_digest "$api_digest" && [[ -n "${API_IMAGE_REPOSITORY:-}" ]]; then
     export API_IMAGE="$API_IMAGE_REPOSITORY@$api_digest"
 elif [[ -z "${API_IMAGE:-}" ]]; then
-    export API_IMAGE="${API_IMAGE_REPOSITORY:-ghcr.io/invalid/mikairo-back}@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    export API_IMAGE="${API_IMAGE_REPOSITORY:-ghcr.io/invalid/mikairo-api}@sha256:0000000000000000000000000000000000000000000000000000000000000000"
 fi
 
 front_health_check() {
     local attempt
     for attempt in 1 2 3 4 5 6 7 8 9 10; do
-        if compose exec -T proxy wget -q -O /dev/null "http://front:80/index.html"; then
+        if compose exec -T proxy wget -q -O /dev/null "http://front:8080/index.html"; then
             log "frontend health check passed (attempt $attempt)"
             return 0
         fi

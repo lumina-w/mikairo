@@ -1,0 +1,279 @@
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
+import { AppRoot } from '@/app/layout/app-root';
+import { RouteError } from '@/app/errors/route-error';
+import { i18n, initI18n } from '@/shared/i18n/i18n';
+import { PageLoader } from '@/app/layout/page-loader';
+import { ProviderLink, ResetPasswordLink, VerifyEmailLink } from '@/app/routing/account-links';
+import { RequireAuth, RequireGuest, RequireOnboarded } from '@/app/routing/guards';
+import { WeekRedirect } from '@/app/routing/legacy-redirects';
+
+type PageModule = Record<string, React.ComponentType>;
+
+/**
+ * Lazy route: each screen is its own chunk, loaded on first visit together
+ * with its translation namespaces, so the screen does not wait for a second
+ * round trip after its code arrives.
+ */
+function page(
+  load: () => Promise<PageModule>,
+  name: string,
+  namespaces: readonly string[] = [],
+): Pick<RouteObject, 'lazy'> {
+  return {
+    lazy: async () => {
+      const [module] = await Promise.all([
+        load(),
+        namespaces.length
+          ? initI18n().then(() => i18n.loadNamespaces([...namespaces]))
+          : Promise.resolve(),
+      ]);
+      const Component = module[name];
+      if (!Component) throw new Error(`Route component ${name} not found`);
+      return { Component };
+    },
+  };
+}
+
+export const routes: RouteObject[] = [
+  {
+    element: <AppRoot />,
+    errorElement: <RouteError />,
+    hydrateFallbackElement: <PageLoader whole />,
+    children: [
+      {
+        element: <RequireGuest />,
+        children: [
+          {
+            path: '/login',
+            ...page(() => import('@/features/auth/login-page'), 'LoginPage', ['auth']),
+          },
+          {
+            path: '/register',
+            ...page(() => import('@/features/auth/register-page'), 'RegisterPage', ['auth']),
+          },
+          {
+            path: '/forgot-password',
+            ...page(() => import('@/features/auth/forgot-password-page'), 'ForgotPasswordPage', [
+              'auth',
+            ]),
+          },
+          {
+            path: '/reset-password',
+            ...page(() => import('@/features/auth/reset-password-page'), 'ResetPasswordPage', [
+              'auth',
+            ]),
+          },
+        ],
+      },
+      { path: '/account/verify-email/:key', element: <VerifyEmailLink /> },
+      { path: '/account/password/reset/key/:key', element: <ResetPasswordLink /> },
+      { path: '/account/password/reset', element: <Navigate to="/forgot-password" replace /> },
+      { path: '/account/signup', element: <ProviderLink next="/welcome" /> },
+      { path: '/account/provider/callback', element: <ProviderLink /> },
+      {
+        path: '/auth/google',
+        ...page(() => import('@/features/auth/google-callback-page'), 'GoogleCallbackPage', [
+          'auth',
+        ]),
+      },
+      {
+        path: '/verify-email',
+        ...page(() => import('@/features/auth/verify-email-page'), 'VerifyEmailPage', ['auth']),
+      },
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            // A new privacy policy is accepted before the onboarding or the app opens (flow 05).
+            ...page(() => import('@/features/privacy/policy-renewal'), 'RequireCurrentPolicy', [
+              'settings',
+              'auth',
+            ]),
+            children: [
+              {
+                path: '/welcome/:step?',
+                ...page(() => import('@/features/onboarding/onboarding-page'), 'OnboardingPage', [
+                  'onboarding',
+                  'auth',
+                  'habitForm',
+                ]),
+              },
+              {
+                element: <RequireOnboarded />,
+                children: [
+                  // The habit form is a full-screen stepped form (SteppedFormTemplate) without the
+                  // shell's bars, so the document never scrolls.
+                  {
+                    path: '/habits/new',
+                    ...page(
+                      () => import('@/features/habits/habit-form/habit-form-page'),
+                      'HabitFormPage',
+                      ['habitForm', 'onboarding'],
+                    ),
+                  },
+                  {
+                    ...page(() => import('@/app/layout/app-shell'), 'AppShell'),
+                    children: [
+                      { path: '/', element: <Navigate to="/today" replace /> },
+                      {
+                        path: '/today',
+                        ...page(() => import('@/features/today/today-page'), 'TodayPage', [
+                          'today',
+                          'habitForm',
+                          'habitDetail',
+                          'onboarding',
+                        ]),
+                      },
+                      // Calendar absorbs Week (navigation.md): one route for both tabs, so
+                      // switching tabs keeps the page; old week links redirect to the Week tab.
+                      { path: '/week/:isoWeek?', element: <WeekRedirect /> },
+                      {
+                        path: '/calendar/:view?/:param?',
+                        ...page(() => import('@/features/calendar/calendar-page'), 'CalendarPage', [
+                          'calendar',
+                          'week',
+                          'today',
+                        ]),
+                      },
+                      {
+                        path: '/habits/:id/edit',
+                        ...page(
+                          () => import('@/features/habits/habit-edit/habit-edit-page'),
+                          'HabitEditPage',
+                          ['habitForm', 'habitDetail', 'categories', 'onboarding'],
+                        ),
+                      },
+                      {
+                        path: '/habits/:id',
+                        ...page(
+                          () => import('@/features/habits/habit-detail/habit-detail-page'),
+                          'HabitDetailPage',
+                          ['habitDetail', 'habitForm', 'categories', 'onboarding', 'shop'],
+                        ),
+                      },
+                      {
+                        path: '/habits',
+                        ...page(
+                          () => import('@/features/habits/habit-list/habits-page'),
+                          'HabitsPage',
+                          ['categories', 'habitForm'],
+                        ),
+                      },
+                      // Habits absorbs Categories and Archive (navigation.md).
+                      {
+                        path: '/categories/:id?',
+                        element: <Navigate to="/habits?view=area" replace />,
+                      },
+                      {
+                        path: '/sessions',
+                        ...page(() => import('@/features/sessions/sessions-page'), 'SessionsPage', [
+                          'sessions',
+                          'settings',
+                        ]),
+                      },
+                      {
+                        path: '/sessions/setup',
+                        ...page(
+                          () => import('@/features/sessions/session-setup-page'),
+                          'SessionSetupPage',
+                          ['sessions', 'habitDetail'],
+                        ),
+                      },
+                      {
+                        path: '/sessions/active',
+                        ...page(
+                          () => import('@/features/sessions/active-session-page'),
+                          'ActiveSessionPage',
+                          ['sessions', 'habitDetail', 'stopwatch'],
+                        ),
+                      },
+                      {
+                        path: '/goals',
+                        ...page(() => import('@/features/goals/goals-page'), 'GoalsPage', [
+                          'goals',
+                        ]),
+                      },
+                      {
+                        path: '/goals/new',
+                        ...page(() => import('@/features/goals/goal-form-page'), 'GoalFormPage', [
+                          'goals',
+                          'habitForm',
+                        ]),
+                      },
+                      {
+                        path: '/goals/:id',
+                        ...page(
+                          () => import('@/features/goals/goal-detail-page'),
+                          'GoalDetailPage',
+                          ['goals', 'habitForm'],
+                        ),
+                      },
+                      {
+                        path: '/goals/:id/edit',
+                        ...page(() => import('@/features/goals/goal-form-page'), 'GoalFormPage', [
+                          'goals',
+                          'habitForm',
+                        ]),
+                      },
+                      {
+                        path: '/stopwatch',
+                        ...page(
+                          () => import('@/features/stopwatch/stopwatch-page'),
+                          'StopwatchPage',
+                          ['stopwatch', 'today', 'onboarding'],
+                        ),
+                      },
+                      {
+                        path: '/sessions/:id/summary',
+                        ...page(
+                          () => import('@/features/sessions/session-summary-page'),
+                          'SessionSummaryPage',
+                          ['sessions'],
+                        ),
+                      },
+                      {
+                        path: '/reports/:horizon?/:periodStart?',
+                        ...page(() => import('@/features/reports/reports-page'), 'ReportsPage', [
+                          'report',
+                          'onboarding',
+                        ]),
+                      },
+                      {
+                        path: '/notifications',
+                        ...page(
+                          () => import('@/features/notifications/notifications-page'),
+                          'NotificationsPage',
+                          ['settings'],
+                        ),
+                      },
+                      { path: '/archive', element: <Navigate to="/habits?tab=archived" replace /> },
+                      {
+                        path: '/shop',
+                        ...page(() => import('@/features/gamification/shop-page'), 'ShopPage', [
+                          'shop',
+                        ]),
+                      },
+                      {
+                        path: '/settings/*',
+                        ...page(() => import('@/features/settings/settings-page'), 'SettingsPage', [
+                          'settings',
+                          'onboarding',
+                          'auth',
+                        ]),
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      { path: '*', ...page(() => import('@/app/errors/not-found-page'), 'NotFoundPage') },
+    ],
+  },
+];
+
+export function createRouter() {
+  return createBrowserRouter(routes);
+}

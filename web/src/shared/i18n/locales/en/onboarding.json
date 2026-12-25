@@ -1,0 +1,281 @@
+{
+  "loading": "Loading your onboarding",
+  "stepper": {
+    "step": "Step {{current}} of {{total}}",
+    "skip": "Skip"
+  },
+  "step1": {
+    "title": "Make {{appName}} yours",
+    "subtitle": "Three details so your days and weeks fit your life.",
+    "language": "Language",
+    "timezone": "Time zone",
+    "detected": "Detected",
+    "weekStart": "Week starts on",
+    "weekStartHelp": "Sets your week number, weekly counters and report day.",
+    "monday": "Monday",
+    "sunday": "Sunday",
+    "saturday": "Saturday",
+    "submit": "Continue",
+    "timezonePlaceholder": "Choose your time zone",
+    "zoneSearch": "Search time zones",
+    "zoneEmpty": "No time zone matches",
+    "zoneResults_one": "{{count}} time zone",
+    "zoneResults_other": "{{count}} time zones"
+  },
+  "step3": {
+    "title": "Connect your calendar",
+    "subtitle": "Optional, but it’s what lets you measure the real time you spend on what you plan.",
+    "point1Title": "Link habits to blocks",
+    "point1Body": "For example, Socia invisible Monday to Friday, 8:00 to 12:00.",
+    "point2Title": "Track real time with Sessions",
+    "point2Body": "Pomodoro-style focus that adds minutes to the block’s habit.",
+    "point3Title": "Planned vs. logged",
+    "point3Body": "The dashboard compares calendar hours with the hours you actually did.",
+    "note": "Without a calendar there are no Sessions. Free habits work the same, and you can connect it anytime in Settings.",
+    "connect": "Connect Google Calendar",
+    "later": "Not now, go to Today",
+    "connected": "Calendar connected.",
+    "noteTitle": "Good to know"
+  },
+  "progress": {
+    "step": "Step {{current}} of {{total}}",
+    "name": "Onboarding progress"
+  },
+  "actions": {
+    "back": "Back",
+    "continue": "Continue",
+    "saving": "Saving your answer",
+    "answerFirst": "Answer the question to continue",
+    "retry": "Try again",
+    "dismiss": "Dismiss"
+  },
+  "errors": {
+    "saveTitle": "We could not save your answer",
+    "saveBody": "Check your connection and try again.",
+    "offline": "The onboarding needs a connection. Your answers are saved as soon as you are back online.",
+    "offlineTitle": "You are offline"
+  },
+  "profile": {
+    "title": "Tell us about you",
+    "subtitle": "Your birth date confirms you are an adult.",
+    "name": "Name",
+    "nameHelper": "How the app greets you.",
+    "namePlaceholder": "Your name",
+    "nameRequired": "Write your name.",
+    "email": "Email",
+    "emailHelper": "The email of your account.",
+    "emailReadOnly": "You signed up with this email",
+    "birthDate": "Birth date",
+    "birthDateHelper": "You need to be 18 or older.",
+    "birthDatePlaceholder": "DD/MM/YYYY",
+    "birthDateRequired": "Write your birth date.",
+    "birthDateRange": "Write a date between 1900 and today.",
+    "age_one": "{{count}} year old",
+    "age_other": "{{count}} years old",
+    "calendar": {
+      "open": "Open the calendar",
+      "chooseMonth": "Choose a month",
+      "chooseYear": "Choose a year",
+      "nextMonth": "Next month",
+      "nextYear": "Next year",
+      "nextYears": "Next years",
+      "previousMonth": "Previous month",
+      "previousYear": "Previous year",
+      "previousYears": "Previous years"
+    },
+    "underage": "You must be 18 or older to continue."
+  },
+  "password": {
+    "title": "Create your password",
+    "subtitle": "You can then sign in with your email as well as with Google."
+  },
+  "intent": {
+    "title": "What do you want to do?",
+    "subtitle": "We use it to suggest where to start.",
+    "build": "Build habits",
+    "buildBody": "Start doing something regularly.",
+    "quit": "Quit habits",
+    "quitBody": "Stop doing something that holds you back.",
+    "both": "Both",
+    "bothBody": "Build some and quit others."
+  },
+  "areas": {
+    "title": "Which areas do you want to focus on?",
+    "subtitle": "Pick 1 to 3. You can track any area later.",
+    "counter": "{{count}} of {{max}} chosen",
+    "maxReached": "You chose 3. Remove one to pick another."
+  },
+  "experience": {
+    "title": "How much experience do you have building or quitting habits?",
+    "subtitle": "There is no wrong answer.",
+    "min": "I have never kept one",
+    "max": "I have several stable habits",
+    "value": "{{value}} of 10"
+  },
+  "obstacle": {
+    "title": "What has held you back the most?",
+    "subtitle": "We will suggest a way around it.",
+    "time": "Lack of time",
+    "motivation": "Motivation",
+    "forgetting": "Forgetting",
+    "consistency": "Consistency"
+  },
+  "time": {
+    "title": "How much time a day can you give it?",
+    "subtitle": "Be honest: a small daily minimum works best.",
+    "5": "5 minutes",
+    "15": "15 minutes",
+    "30": "30 minutes",
+    "60_plus": "More than 60 minutes"
+  },
+  "tracking": {
+    "title": "How do you track your habits today?",
+    "subtitle": "So we know what you are coming from.",
+    "none": "I don't",
+    "paper": "On paper",
+    "other_app": "In another app"
+  },
+  "plan": {
+    "title": "Your starting point",
+    "subtitle": "Built from your answers. You can change them in Settings.",
+    "levelLabel": "Your level",
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced",
+    "habits_one": "Start with {{count}} habit.",
+    "habits_other": "Start with up to {{count}} habits.",
+    "minimumLabel": "Daily minimum",
+    "minimum": "{{from}} to {{to}} minutes",
+    "minimumDetail": "A small minimum you can keep on a bad day.",
+    "focusLabel": "Your focus",
+    "build": "Building habits",
+    "quit": "Quitting habits",
+    "both": "Building and quitting habits",
+    "tipLabel": "Tip",
+    "reminders": "Turn on reminders",
+    "remindersDetail": "A reminder at the right time beats forgetting.",
+    "calendar": "Connect your calendar",
+    "calendarDetail": "Habits with a time block fit in a full day.",
+    "rewards": "Earn coins and streaks",
+    "rewardsDetail": "Every day you meet the minimum adds up.",
+    "freeze": "Use the streak freeze",
+    "freezeDetail": "A missed day does not break your streak."
+  },
+  "firstHabit": {
+    "title": "Your first habit",
+    "subtitle": "Start with a small habit you can keep.",
+    "doneTitle": "You already have your first habit",
+    "done": "You can create more from Habits when you finish.",
+    "place": "Where does your habit go?",
+    "placeHint": "Pick an area, a category and a subcategory.",
+    "otherLater": "You can create your own subcategories from Habits when you finish.",
+    "tree": {
+      "backToAreas": "Back to the areas",
+      "backToCategories": "Back to the categories",
+      "build": "To build",
+      "quit": "To quit",
+      "other": "Other",
+      "loading": "Loading the areas"
+    },
+    "name": "Name",
+    "nameHelper": "3 to 60 characters, no digits. Best with a verb.",
+    "namePlaceholder": "E.g. Drink water",
+    "namePlaceholderQuit": "E.g. Quit sugar",
+    "counter": "{{count}} of {{max}} characters",
+    "unit": "Unit",
+    "unitPlaceholder": "Pick a unit",
+    "currency": "Currency",
+    "minimum": "Minimum",
+    "minimumHelper": "The least that makes the day count.",
+    "limit": "Limit",
+    "limitHelper": "The most you allow yourself.",
+    "target": "Target",
+    "targetHelper": "The full day; at least the minimum.",
+    "targetHelperQuit": "The ideal; from 0 to the limit.",
+    "numberPlaceholder": "0",
+    "frequency": "How often",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "days": "Which days",
+    "timesPerWeek": "How many of those days",
+    "timesValue_one": "{{count}} day a week",
+    "timesValue_other": "{{count}} days a week",
+    "timesDecrease": "One day less",
+    "timesIncrease": "One day more",
+    "timesMinimum": "At least one day a week.",
+    "timesMaximum": "No more than the days picked.",
+    "horizon": "For how long",
+    "horizonDays_one": "{{count}} day",
+    "horizonDays_other": "{{count}} days",
+    "units": {
+      "yes_no": {
+        "name": "Yes or no",
+        "short": "yes/no"
+      },
+      "times": {
+        "name": "Times",
+        "short": "times"
+      },
+      "minutes": {
+        "name": "Minutes",
+        "short": "min"
+      },
+      "milliliters": {
+        "name": "Milliliters",
+        "short": "ml"
+      },
+      "grams": {
+        "name": "Grams",
+        "short": "g"
+      },
+      "steps": {
+        "name": "Steps",
+        "short": "steps"
+      },
+      "meters": {
+        "name": "Meters",
+        "short": "m"
+      },
+      "pages": {
+        "name": "Pages",
+        "short": "pages"
+      },
+      "words": {
+        "name": "Words",
+        "short": "words"
+      },
+      "kilocalories": {
+        "name": "Kilocalories",
+        "short": "kcal"
+      },
+      "money": {
+        "name": "Money",
+        "short": ""
+      }
+    },
+    "errors": {
+      "title": "Write a name of 3 to 60 characters.",
+      "titleDigits": "The name cannot have digits.",
+      "titleTaken": "You already have a habit with that name in this subcategory.",
+      "number": "Write a valid number.",
+      "minimum": "The minimum must be above zero.",
+      "target": "The target cannot be below the minimum.",
+      "targetQuit": "The target goes from 0 to the limit.",
+      "days": "Pick at least one day.",
+      "area_not_chosen": "Choose a subcategory from the areas you picked.",
+      "polarity_not_chosen": "Choose a subcategory of the kind of habit you picked."
+    },
+    "unitEmpty": "No units.",
+    "weeklyHint": "The week is met by counting the days that reached the minimum.",
+    "eachDay": "On each day",
+    "eachDayHint": "A day counts when you reach the minimum; the target is the full day.",
+    "eachDayHintQuit": "A day counts when you stay within the limit; the target is the ideal."
+  },
+  "underage": {
+    "title": "{{appName}} is for adults",
+    "subtitle": "You need to be 18 or older to use it. Your birth date was not saved.",
+    "signOut": "Sign out",
+    "delete": "Delete account",
+    "signingOut": "Signing out"
+  }
+}

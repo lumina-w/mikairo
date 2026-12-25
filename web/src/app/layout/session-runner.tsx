@@ -1,0 +1,113 @@
+import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { useMe } from '@/features/account/use-me';
+import { alertEnabled, showLocalNotification } from '@/features/notifications/local-notifications';
+import { useSessionStore } from '@/features/sessions/session-store';
+import { useRunningSession } from '@/features/sessions/use-running-session';
+import { useMiniTimerShown } from '@/app/layout/use-mini-timer-shown';
+import { MiniTimer, toast } from '@mikairo/ui';
+
+/**
+ * Keeps the session going on every screen: restores it after a reload,
+ * announces phase changes (toast, and a local notification when the page is
+ * hidden and the account's `notify_focus_phase_end` is on) and closes it as completed when the planned
+ * cycles end.
+ */
+export function SessionRunner() {
+  const { t } = useTranslation('sessions');
+  const navigate = useNavigate();
+  const location = useLocation();
+  const restore = useSessionStore((store) => store.restore);
+  const restored = useSessionStore((store) => store.restored);
+  const end = useSessionStore((store) => store.end);
+  const { state, habitTitle, blockEnded } = useRunningSession();
+  const lastPhase = useRef<string | null>(null);
+  const me = useMe();
+  const phaseAlerts = alertEnabled(me.data, 'notify_focus_phase_end');
+
+  useEffect(() => {
+    if (!restored) void restore();
+  }, [restored, restore]);
+
+  // Counting stops at the block's end (flow 16, decision 3); a session whose block ended while
+  // the app was closed closes on the next open, with the time counted until then.
+  useEffect(() => {
+    if (!blockEnded) return;
+    void end().then((result) => {
+      if (!result) return;
+      toast(t('blockClosed', { habit: habitTitle }), { tone: 'info' });
+      if (location.pathname === '/sessions/active')
+        void navigate(`/sessions/${result.id}/summary`, { replace: true });
+    });
+  }, [blockEnded, end, habitTitle, location.pathname, navigate, t]);
+
+  useEffect(() => {
+    if (!state) {
+      lastPhase.current = null;
+      return;
+    }
+    const key = `${state.phase}:${state.cycle}`;
+    const previous = lastPhase.current;
+    lastPhase.current = key;
+    if (previous === null || previous === key) return;
+    if (state.phase === 'done') {
+      void end().then((result) => {
+        toast(t('done', { minutes: Math.round(state.focusedSec / 60), habit: habitTitle }));
+        if (result && location.pathname === '/sessions/active')
+          void navigate(`/sessions/${result.id}/summary`, { replace: true });
+      });
+      return;
+    }
+    const message =
+      state.phase === 'break' ? t('phaseBreak') : t('phaseFocus', { cycle: state.cycle });
+    toast(message, { tone: 'info' });
+    if (phaseAlerts && document.visibilityState === 'hidden')
+      void showLocalNotification(habitTitle, message, 'kairo-session');
+  }, [state, end, habitTitle, location.pathname, navigate, t, phaseAlerts]);
+
+  return null;
+}
+
+/** Mini timer for the shell: floating above the bottom nav on mobile, inside the header on desktop. */
+/** The running focus session on every screen but its own (Focus timer: MiniTimer). */
+export function ShellMiniTimer({ placement }: { placement: 'floating' | 'header' }) {
+  const { t, i18n } = useTranslation('sessions');
+  const { state, habitTitle } = useRunningSession();
+  const pause = useSessionStore((store) => store.pause);
+  const resume = useSessionStore((store) => store.resume);
+  const shown = useMiniTimerShown();
+  if (!shown || !state || state.phase === 'done') return null;
+  const phase = state.paused
+    ? t('run.paused')
+    : state.phase === 'focus'
+      ? t('run.focus')
+      : t('run.break');
+  const cycle = t('run.cycle', { cycle: state.cycle, total: state.cycles });
+  return (
+    <MiniTimer
+      asChild
+      layout={placement}
+      habit={habitTitle}
+      phase={state.phase === 'break' ? 'break' : 'focus'}
+      phaseLabel={`${phase} · ${cycle}`}
+      paused={state.paused}
+      time={state.remainingSec}
+      rounding="ceil"
+      timeLabel={t('run.timerAria', {
+        phase,
+        minutes: Math.floor(state.remainingSec / 60),
+        seconds: state.remainingSec % 60,
+        cycle: state.cycle,
+        total: state.cycles,
+      })}
+      locale={i18n.language}
+      pauseLabel={t('run.pause')}
+      resumeLabel={t('run.resume')}
+      onPause={() => void pause()}
+      onResume={() => void resume()}
+    >
+      <Link to="/sessions/active" />
+    </MiniTimer>
+  );
+}

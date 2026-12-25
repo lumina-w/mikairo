@@ -1,0 +1,288 @@
+---
+import ButtonLink from '@atoms/ButtonLink.astro';
+import type { LandingContent, SiteContent } from '@content/types';
+import FooterLink from '@molecules/FooterLink.astro';
+import LangSwitch from '@molecules/LangSwitch.astro';
+import Logo from '@molecules/Logo.astro';
+import ThemeToggle from '@molecules/ThemeToggle.astro';
+import {
+  COMPANY_LOCATION,
+  COMPANY_URL,
+  DOCS_URL,
+  SUPPORT_EMAIL,
+  WAITLIST_URL,
+  formatPhone,
+  waLink,
+} from '@utils/constants';
+import { pathFor, type Locale } from '@utils/routes';
+
+interface Props {
+  site: SiteContent;
+  locale: Locale;
+  ids: LandingContent['ids'];
+  langHrefs: Record<Locale, string>;
+}
+
+const { site, locale, ids, langHrefs } = Astro.props;
+const f = site.footer;
+const home = pathFor(locale, 'home');
+const legal = [
+  { label: f.legal.privacy, href: pathFor(locale, 'privacy') },
+  { label: f.legal.terms, href: pathFor(locale, 'terms') },
+  { label: f.legal.dataProtection, href: pathFor(locale, 'dataProtection') },
+];
+---
+
+<footer class="footer">
+  <div class="top">
+    <Logo href={home} label={site.home} variant="footer" />
+    <p class="desc">{f.description}</p>
+    <ButtonLink href={WAITLIST_URL} size="medium" ariaLabel={site.ctaAria} cta="footer">{site.cta}</ButtonLink>
+    <span class="small">{f.small}</span>
+  </div>
+
+  <div class="rule rule--top"></div>
+
+  <div class="cols">
+    <div class="col">
+      <h2 class="col-title">{f.columns.product}</h2>
+      <ul class="links">
+        <FooterLink label={f.productLinks.howItWorks} href={`${home}#${ids.howItWorks}`} />
+        <FooterLink label={f.productLinks.benefits} href={`${home}#${ids.benefits}`} />
+        <FooterLink label={f.productLinks.whatsNext} href={`${home}#${ids.whatsNext}`} />
+        <FooterLink label={f.productLinks.faq} href={`${home}#${ids.faq}`} />
+        <FooterLink label={f.productLinks.docs} href={DOCS_URL} />
+      </ul>
+    </div>
+    <div class="col">
+      <h2 class="col-title">{f.columns.company}</h2>
+      <ul class="links">
+        <FooterLink label={f.companyLinks.about} href={COMPANY_URL} external />
+        <FooterLink label={f.companyLinks.why} href={`${home}#${ids.founder}`} />
+        <FooterLink label={f.companyLinks.contact} href={`mailto:${SUPPORT_EMAIL}`} eventChannel="email" />
+      </ul>
+    </div>
+    <div class="col">
+      <h2 class="col-title">{f.columns.contact}</h2>
+      <ul class="links">
+        <FooterLink label={SUPPORT_EMAIL} href={`mailto:${SUPPORT_EMAIL}`} icon="mail" eventChannel="email" />
+        <FooterLink label={formatPhone()} href={waLink(f.whatsappMessage)} icon="msg" newTab eventChannel="whatsapp" />
+        <FooterLink label={COMPANY_LOCATION} icon="pin" />
+      </ul>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <div class="bottom bottom--wide">
+    <span class="copy">{f.copyright}</span>
+    <div class="bottom-end">
+      <nav aria-label={f.legalLabel} class="legal">
+        {
+          legal.map((l, i) => (
+            <Fragment>
+              {i > 0 && (
+                <span aria-hidden="true" class="sep">
+                  ·
+                </span>
+              )}
+              <a href={l.href} class="legal-link">
+                {l.label}
+              </a>
+            </Fragment>
+          ))
+        }
+        <span aria-hidden="true" class="sep">·</span>
+        <button type="button" class="legal-link" aria-haspopup="dialog" aria-expanded="false" data-cookie-open="footer">
+          {f.legal.cookies}
+        </button>
+      </nav>
+      <span aria-hidden="true" class="divider"></span>
+      <div class="controls">
+        <LangSwitch locale={locale} hrefs={langHrefs} label={site.langLabel} location="footer" background="bg" />
+        <ThemeToggle toDark={site.toDark} toLight={site.toLight} location="footer" background="bg" />
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom bottom--compact">
+    <nav aria-label={f.legalLabel} class="legal-grid">
+      {
+        legal.map((l) => (
+          <a href={l.href} class="legal-grid-link">
+            {l.label}
+          </a>
+        ))
+      }
+      <button
+        type="button"
+        class="legal-grid-link legal-grid-btn"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        data-cookie-open="footer"
+      >
+        {f.legal.cookies}
+      </button>
+    </nav>
+    <div class="controls">
+      <LangSwitch locale={locale} hrefs={langHrefs} label={site.langLabel} location="footer" background="bg" />
+      <ThemeToggle toDark={site.toDark} toLight={site.toLight} location="footer" background="bg" />
+    </div>
+    <span class="copy copy--compact">{f.copyright}</span>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    background: var(--k-surface);
+    border-top: 1px solid var(--k-border);
+    color: var(--k-text);
+    padding: clamp(56px, 6cqi, 88px) max(clamp(20px, 4cqi, 32px), calc((100cqi - 1200px) / 2)) 0;
+  }
+  .top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .desc {
+    margin: 0;
+    font: 400 16px/24px var(--k-font-sans);
+    color: var(--k-text-2);
+    text-wrap: balance;
+  }
+  .small {
+    font: 400 13px/18px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .rule {
+    height: 1px;
+    background: var(--k-border);
+    margin-top: clamp(32px, 4cqi, 48px);
+  }
+  .rule--top {
+    margin: clamp(40px, 5cqi, 64px) 0 clamp(32px, 4cqi, 48px);
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 32px 40px;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .col-title {
+    margin: 0 0 4px;
+    font: 600 12px/16px var(--k-font-sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--k-primary-text);
+  }
+  .links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .bottom--wide {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 16px 0 24px;
+  }
+  .copy {
+    font: 400 13px/18px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .bottom-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+  }
+  .legal {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .sep {
+    color: var(--k-text-3);
+    font: 400 13px var(--k-font-sans);
+  }
+  .legal-link {
+    height: 44px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    border: none;
+    background: transparent;
+    color: var(--k-text-2);
+    font: 400 13px var(--k-font-sans);
+    text-decoration: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .legal-link:hover {
+    color: var(--k-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .divider {
+    width: 1px;
+    height: 24px;
+    background: var(--k-border);
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bottom--compact {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px 0 28px;
+  }
+  .legal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+  }
+  .legal-grid-link {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    color: var(--k-text-2);
+    font: 400 14px var(--k-font-sans);
+    text-decoration: none;
+  }
+  .legal-grid-btn {
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+  }
+  .copy--compact {
+    line-height: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .bottom--wide {
+      display: flex;
+    }
+    .bottom--compact {
+      display: none;
+    }
+  }
+</style>

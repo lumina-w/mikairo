@@ -1,0 +1,386 @@
+import * as SeriesRowStories from './series-row.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={SeriesRowStories} />
+
+# SeriesRow
+
+## Overview
+
+**Status:** `beta`
+
+A series row is one calendar series the person can link to a calendar habit, in the list of a [SeriesPicker](?path=/docs/organisms-seriespicker--docs) in step 3 of the create a habit form. It is a [Radio](?path=/docs/atoms-radio--docs) named by the series title through a [Label](?path=/docs/atoms-label--docs) that covers the row, and described by two lines of [Text](?path=/docs/atoms-text--docs): the calendar, with a [CategoryDot](?path=/docs/atoms-categorydot--docs) in the colour the provider gives it, and the recurrence; then the next meeting. The product writes the recurrence and the next meeting in the person's language and time zone. A series another active habit holds (`held_by`) stays in the list, blocked, and says which habit holds it in the radio's tooltip. The row only works inside a Radix radio group, which the SeriesPicker provides.
+
+## When to use
+
+- **A series to link to a calendar habit:** inside a SeriesPicker, one row per series of `GET /calendar/series`.
+- **A connected calendar and its settings:** Use a [ListRow](?path=/docs/molecules-listrow--docs).
+- **A choice between a few written answers:** Use a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs).
+
+## Anatomy
+
+1. **Radio:** a 20 px Radio at the start, on the line of the title; its 44 px hit area and the label's overlay make the whole row the target.
+2. **Title:** the series title in the `label` text style; it names the radio.
+3. **Calendar line:** an 8 px CategoryDot in the calendar's colour (`slate` without one), the calendar name and, for a repeating series, a middle dot and the recurrence, in `body-sm` muted; it truncates on one line.
+4. **Next meeting (optional):** when the series meets next, in `body-sm` muted.
+
+<ThemePreview of={SeriesRowStories.Playground} layout="light" />
+
+## Variants
+
+A repeating series, or a single event.
+
+### Repeating series
+
+The default: the calendar line ends with the recurrence, such as Every weekday, and the next meeting follows.
+
+**When to use:** a series with `is_recurring`, the usual case for a calendar habit.
+
+**When not to use:** a single event; leave `recurrence` out.
+
+<ThemePreview of={SeriesRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Calendar dot', component: 'Atoms/CategoryDot', value: 'calendarColor' },
+    { part: 'Recurrence', component: 'Atoms/Text', value: 'after a middle dot' },
+  ]}
+/>
+
+### Single event
+
+Without `recurrence` the calendar line shows only the calendar; without `next` the second line is gone; without `calendarColor` the dot is `slate`.
+
+**When to use:** an event that does not repeat, a series with no meeting left, or a calendar whose provider sends no colour.
+
+**When not to use:** to hide a recurrence the series has; the person needs it to choose.
+
+<ThemePreview of={SeriesRowStories.SingleEvent} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Dot, no colour',
+      component: 'Atoms/CategoryDot',
+      token: '--mk-color-category-slate',
+      value: 'slate',
+    },
+  ]}
+/>
+
+## Sizes
+
+SeriesRow has one size; its height follows its lines.
+
+### Default
+
+12 px above and below, 16 px at the sides, the width of the list, from a 320 px phone.
+
+**When to use:** every row of a SeriesPicker.
+
+**When not to use:** a denser list; the row keeps its padding so the whole row stays a large target.
+
+<ThemePreview of={SeriesRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row padding, block', token: '--mk-space-3', utility: 'py-3' },
+    { part: 'Row padding, inline', token: '--mk-space-4', utility: 'px-4' },
+    { part: 'Gap after the radio', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Gap between lines', token: '--mk-space-1', utility: 'gap-1' },
+  ]}
+/>
+
+## States
+
+Rest, checked, hovered, focused or taken by another habit.
+
+### Rest
+
+The series is not chosen: an empty radio.
+
+**When to use:** every series the person has not chosen.
+
+**When not to use:** the chosen series; it is checked.
+
+<ThemePreview of={SeriesRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Radio ring',
+      component: 'Atoms/Radio',
+      token: '--mk-color-border-control',
+      value: 'unchecked',
+    },
+  ]}
+/>
+
+### Checked
+
+The series is chosen: the radio shows its action ring and dot.
+
+**When to use:** the one series the habit links to.
+
+**When not to use:** more than one row; the group checks one at a time.
+
+<ThemePreview of={SeriesRowStories.Checked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Radio ring, dot', component: 'Atoms/Radio', token: '--mk-color-action' }]}
+/>
+
+### Hover
+
+A pointer is over the row: the `surface-sunken` fill.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product; a taken row shows no hover.
+
+<ThemePreview of={SeriesRowStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row, hover', token: '--mk-color-surface-sunken', utility: 'hover:bg-surface-sunken' },
+  ]}
+/>
+
+### Focus
+
+The radio has keyboard focus: the shared focus outline around the whole row, in place of the circle.
+
+**When to use:** shown by the browser when the radio is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={SeriesRowStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action', utility: 'outline-action' },
+  ]}
+/>
+
+### Taken
+
+`disabled`: another active habit holds the series. The texts turn subtle, the radio is blocked and its tooltip says which habit holds it.
+
+**When to use:** a series with `held_by` set to another habit.
+
+**When not to use:** to hide a series; keep it in the list and say who holds it.
+
+<ThemePreview of={SeriesRowStories.Taken} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Texts', component: 'Atoms/Text', token: '--mk-color-fg-subtle', value: 'subtle' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+## Responsive
+
+The row fills its list at every size; the calendar line truncates.
+
+### Phone
+
+Below 768 px a long title wraps and the calendar line truncates on one line.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={SeriesRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Calendar line', utility: 'min-w-0 truncate', value: 'one line' }]}
+/>
+
+### Tablet
+
+From 768 px the list is wider and most lines fit whole.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SeriesRowStories.SingleEvent} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Texts', utility: 'flex-1', value: 'width of the list' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the row keeps the width of its list.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SeriesRowStories.Checked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex items-start', value: 'radio on the title line' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    {
+      part: 'Calendar line, next',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body-sm',
+      utility: 'text-style-body-sm',
+    },
+    { part: 'Muted lines', component: 'Atoms/Text', token: '--mk-color-fg-muted' },
+    { part: 'Calendar dot', component: 'Atoms/CategoryDot', token: '--mk-size-indicator-dot' },
+  ]}
+/>
+
+The radio, the texts and the dot keep their own tokens; see their pages.
+
+## Props
+
+<PropsTable of={SeriesRowStories} />
+
+`value` is the series id the radio group reports. `calendarName` is the series' `source_name` and `calendarColor` the `color` of its source. The product writes `recurrence` from the series' `recurrence` and `next` from its `next_instance`.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The radio is named by the title and described by the calendar line and the next meeting.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The calendar name is always shown next to its dot.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The radio is reached with Tab and checked with Space or the arrow keys of its group; a taken series is reached but not checked.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Any keyboard operable interface has a visible focus indicator. The whole row shows the focus outline.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The label's overlay makes the whole row the target.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The radio says whether it is checked, and a taken series sets `aria-disabled` and gives its reason as a description.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus into the list, to the checked series, or out of it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Checks the focused series, unless another habit holds it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↓</kbd> <kbd>↑</kbd>
+      </td>
+      <td>
+        Moves the focus and the check to the next or the previous series, as the group provides.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** the series title as the calendar names it; never rewritten.
+- **Calendar:** the calendar name as the provider names it.
+- **Recurrence:** short and in sentence case: Every weekday, Every Monday and Thursday, Every 2 weeks.
+- **Next meeting:** the day, the date and the time range in the person's time zone: Next: Mon 23 Dec, 07:00 to 08:00.
+- **Taken:** the reason names the habit that holds the series: Read 20 pages already uses this series.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Keep a taken series in the list and say who holds it.
+        <PracticeExample>
+          <code>{'disabled disabledReason="Read 20 pages already uses this series."'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the series another habit holds.
+        <PracticeExample>
+          <code>{'series.filter((item) => !item.held_by)'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Write the recurrence for people.
+        <PracticeExample>
+          <code>{'recurrence="Every weekday"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show the raw rule.
+        <PracticeExample>
+          <code>{'recurrence="RRULE:FREQ=DAILY"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the provider's colour.
+        <PracticeExample>
+          <code>{'calendarColor={source.color}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Give a calendar a category colour.
+        <PracticeExample>
+          <code>{'calendarColor="teal"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Render rows inside a SeriesPicker.
+        <PracticeExample>
+          <code>{'<SeriesPicker series={rows} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Render a row on its own.
+        <PracticeExample>
+          <code>{'<SeriesRow … /> // outside a radio group'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

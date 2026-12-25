@@ -1,0 +1,77 @@
+---
+import type { MarkdownHeading } from 'astro';
+import PageHeader from '@molecules/PageHeader.astro';
+import Prose from '@organisms/Prose.astro';
+import TocPanel from '@organisms/TocPanel.astro';
+import PagerNav from '@organisms/PagerNav.astro';
+import { LAST_REVIEWED, longDate, type Lang } from '@utils/constants';
+import { ui } from '@i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  summary: string;
+  groupLabel: string;
+  headings: MarkdownHeading[];
+  prev: { id: string; title: string } | null;
+  next: { id: string; title: string } | null;
+}
+const { lang, title, summary, groupLabel, headings, prev, next } = Astro.props;
+const t = ui(lang);
+---
+
+<div class="page">
+  <article class="article">
+    <PageHeader
+      eyebrow={groupLabel}
+      title={title}
+      subtitle={summary}
+      date={t.reviewed(longDate(LAST_REVIEWED, lang))}
+    />
+    <div class="toc-inline"><TocPanel lang={lang} headings={headings} place="inline" /></div>
+    <div class="body">
+      <Prose><slot /></Prose>
+    </div>
+    <PagerNav lang={lang} prev={prev} next={next} />
+  </article>
+  <aside class="toc-side">
+    <TocPanel lang={lang} headings={headings} place="side" />
+  </aside>
+</div>
+
+<style>
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-8);
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  .article {
+    min-width: 0;
+    max-width: 720px;
+  }
+  .toc-inline {
+    margin-top: var(--k-space-6);
+  }
+  .body {
+    margin-top: var(--k-space-8);
+  }
+  .toc-side {
+    display: none;
+  }
+  @media (min-width: 1440px) {
+    .page {
+      grid-template-columns: minmax(0, 1fr) 260px;
+    }
+    .toc-inline {
+      display: none;
+    }
+    .toc-side {
+      display: block;
+      position: sticky;
+      top: 96px;
+      align-self: start;
+    }
+  }
+</style>

@@ -1,0 +1,114 @@
+{
+  "reasons": {
+    "unitNotTime": "Mide el hábito en minutos u horas para usar Sesiones.",
+    "linkBroken": "El bloque del calendario ya no existe.",
+    "running": "Ya hay una sesión en curso."
+  },
+  "noHabits": "Aún no tienes hábitos vinculados al calendario. Vincula uno desde el formulario del hábito.",
+  "custom": {
+    "work": "Enfoque",
+    "break": "Descanso",
+    "cycles": "Ciclos"
+  },
+  "done": "Sesión completada. {{minutes}} min en {{habit}}.",
+  "phaseFocus": "Empieza el enfoque del ciclo {{cycle}}.",
+  "phaseBreak": "Toca descanso.",
+  "iosNote": "En iPhone y iPad el aviso al cambiar de fase solo llega con la app instalada y abierta.",
+  "noSessions": "No hay sesiones esta semana.",
+  "blockClosed": "El bloque de {{habit}} terminó. La sesión se cerró con el tiempo hasta su final.",
+  "list": {
+    "connecting": "Conectando con Google Calendar…",
+    "prepare": "Preparar sesión",
+    "offlineStart": "Sin conexión: la sesión se asociará a su bloque al sincronizar.",
+    "noBlock": "No hay un bloque en curso ni que empiece en los próximos 5 minutos.",
+    "dismiss": "Cerrar aviso",
+    "openRunning": "Ir a la sesión",
+    "runningBody": "Tienes una sesión de {{habit}} en curso. Termínala antes de empezar otra.",
+    "now": "Ahora",
+    "nothingNow": "Ningún hábito tiene un bloque en curso ni que empiece en los próximos 5 minutos.",
+    "live": "En curso",
+    "others": "Más tarde",
+    "status": {
+      "completed": "Completada",
+      "in_progress": "En curso",
+      "interrupted": "Interrumpida"
+    },
+    "planPercent": "Plan al {{percent}} %",
+    "noPlan": "Sin plan"
+  },
+  "setup": {
+    "title": "Preparar sesión",
+    "back": "Volver",
+    "noStage": "Sin etapa",
+    "offlineTitle": "Sin conexión",
+    "offlineBody": "Puedes empezar igual: la sesión y su plan se sincronizan cuando vuelva la red.",
+    "noBlockTitle": "Sin bloque disponible",
+    "preset": "Temporizador",
+    "presetDetail": "{{focus}} min de enfoque, {{break}} de descanso, {{cycles}} ciclos",
+    "customPreset": "Personalizado",
+    "customHint": "Elige tus propios tiempos",
+    "custom": {
+      "work_minutes": "Enfoque (min)",
+      "break_minutes": "Descanso (min)",
+      "cycles": "Ciclos",
+      "decrease": "Restar a {{field}}",
+      "increase": "Sumar a {{field}}",
+      "minimum": "Ya está en el mínimo",
+      "maximum": "Ya está en el máximo"
+    },
+    "plan": "Plan de la sesión",
+    "planCount_one": "{{count}} elemento de {{limit}}",
+    "planCount_other": "{{count}} elementos de {{limit}}",
+    "planEmpty": "Sin plan: elige qué harás en este bloque o empieza sin él.",
+    "start": "Iniciar sesión",
+    "starting": "Iniciando la sesión…"
+  },
+  "plan": {
+    "moved": "Viene de la sesión anterior",
+    "moveItem": "Mover {{item}}",
+    "moveInstructions": "Usa las flechas arriba y abajo para mover el elemento.",
+    "remove": "Quitar {{item}} del plan",
+    "limit": "El plan admite hasta {{limit}} elementos.",
+    "addFromBacklog": "Añadir del backlog",
+    "nothingPending": "No quedan elementos pendientes en el backlog.",
+    "add_one": "Añadir {{count}} elemento",
+    "add_other": "Añadir {{count}} elementos",
+    "pickOne": "Elige al menos un elemento.",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "inPlan": "{{count}} de {{limit}} en el plan",
+    "newItem": "Nuevo elemento",
+    "newItemPlaceholder": "Por ejemplo, revisar el capítulo dos",
+    "newItemHelper": "Se guarda en el backlog y entra en este plan.",
+    "titleRequired": "Escribe un título.",
+    "counter": "{{length}} de {{max}} caracteres",
+    "newItemOffline": "Crear elementos necesita conexión."
+  },
+  "run": {
+    "documentTitle": "Sesión en curso",
+    "blockEndingTitle": "El bloque está por terminar",
+    "blockEnding_one": "Queda {{minutes}} minuto. Si necesitas más, alarga el bloque en tu calendario.",
+    "blockEnding_other": "Quedan {{minutes}} minutos. Si necesitas más, alarga el bloque en tu calendario.",
+    "remaining": "Quedan {{time}}",
+    "finish": "Terminar sesión",
+    "planProgress": "Avance del plan",
+    "planDone": "{{done}} de {{planned}} hechos",
+    "planDoneText": "{{done}} de {{planned}} hechos",
+    "noPlan": "Esta sesión no tiene plan. Añade elementos del backlog si quieres."
+  },
+  "summary": {
+    "status": {
+      "completed": "Sesión completada",
+      "interrupted": "Sesión interrumpida"
+    },
+    "cyclesLabel": "Ciclos",
+    "cyclesOf_one": "de {{count}} ciclo de {{work}} + {{rest}} min",
+    "cyclesOf_other": "de {{count}} ciclos de {{work}} + {{rest}} min",
+    "pending": "Pendientes",
+    "pendingBody": "Pasan al plan de tu próxima sesión de este hábito.",
+    "note": "Nota de la sesión",
+    "notePlaceholder": "¿Qué salió bien? ¿Qué cambiarías?",
+    "saveNote": "Guardar nota",
+    "noteSaved": "Nota guardada."
+  }
+}

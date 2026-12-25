@@ -1,0 +1,165 @@
+{
+  "title": "Reports",
+  "description": "How your week, month or quarter went.",
+  "tabs": {
+    "label": "Report horizon",
+    "invalid": "Has errors",
+    "week": "Weekly",
+    "month": "Monthly",
+    "quarter": "Quarterly"
+  },
+  "period": {
+    "week": "Week {{number}} · {{start}} to {{end}}",
+    "quarter": "Q{{quarter}} {{year}}"
+  },
+  "nav": {
+    "label": "Report period",
+    "previous": "Previous period",
+    "next": "Next period",
+    "current": "Go to the period in progress",
+    "noOlder": "There are no older reports",
+    "noNewer": "You are on the period in progress",
+    "unreadOlder": "There are unread older reports",
+    "unreadNewer": "There are unread newer reports",
+    "inProgress": "In progress: it updates every day until it closes.",
+    "generated": "Generated on {{date}}."
+  },
+  "filters": {
+    "title": "Filters",
+    "open": "Filters",
+    "open_one": "Filters ({{count}})",
+    "open_other": "Filters ({{count}})",
+    "apply": "Apply",
+    "clear": "Clear filters",
+    "close": "Close",
+    "description": "The chosen habits form one group, evaluated with the 90% rule.",
+    "all": "All",
+    "polarity": "Type",
+    "build": "To build",
+    "quit": "To quit",
+    "result": "Result",
+    "approved": "Approved",
+    "failed": "Not approved",
+    "area": "Area",
+    "category": "Category",
+    "subcategory": "Subcategory",
+    "goal": "Goal",
+    "label": "Label"
+  },
+  "summary": {
+    "title": "Summary",
+    "titleFiltered": "Filter summary",
+    "description": "Approved when the met occurrences reach 90% of the due ones.",
+    "compliance": "Compliance",
+    "complianceDetail": "{{met}} of {{due}} occurrences; {{required}} were needed",
+    "average": "Habits' average",
+    "averageDetail": "Informational, it does not decide the result",
+    "habits": "Habits approved",
+    "habitsDetail_one": "of {{count}} evaluated",
+    "habitsDetail_other": "of {{count}} evaluated",
+    "coins": "Coins earned",
+    "freezes": "Shields used",
+    "bestStreak": "Best streak",
+    "nothingDueTitle": "Nothing due",
+    "nothingDue": "This period had no due occurrences to evaluate."
+  },
+  "result": {
+    "approved": "Approved",
+    "approved_target": "Approved at target",
+    "failed": "Not approved",
+    "not_evaluated": "Not evaluated"
+  },
+  "habits": {
+    "title": "Habits",
+    "due": "Due",
+    "met": "At minimum",
+    "atTarget": "At target",
+    "total": "Total",
+    "average": "Average",
+    "bestStreak": "Best streak",
+    "compliance": "{{percent}} compliance",
+    "freeze": "Covered by a shield",
+    "notEvaluated": "Its frequency is longer than this report."
+  },
+  "branches": {
+    "title": "Tree branches",
+    "total": "{{met}} of {{due}}"
+  },
+  "heatmap": {
+    "title": "Days",
+    "label": "Compliance per day",
+    "less": "Less",
+    "more": "More",
+    "date": "Date",
+    "value": "Met",
+    "day": "{{met}} of {{due}} met",
+    "none": "Nothing due"
+  },
+  "time": {
+    "title": "Time",
+    "label": "Focused minutes against the scheduled ones",
+    "focused": "Focused",
+    "scheduled": "Scheduled",
+    "name": "Habit",
+    "value": "{{focused}} of {{scheduled}}"
+  },
+  "goals": {
+    "title": "Goals",
+    "progress": "Progress",
+    "expected": "Expected",
+    "progressText": "{{progress}} progress, {{expected}} expected",
+    "status": {
+      "active": "Active",
+      "approved": "Approved",
+      "failed": "Not approved",
+      "archived": "Archived",
+      "rescheduled": "Rescheduled"
+    },
+    "horizon": {
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "quarterly": "Quarterly"
+    }
+  },
+  "plans": {
+    "title": "Session plans",
+    "sessions": "Sessions",
+    "planned": "Planned",
+    "done": "Done",
+    "moved": "Moved",
+    "backlogDone": "From the backlog",
+    "doneText": "{{done}} of {{planned}} done"
+  },
+  "extra": {
+    "title": "Extra unit",
+    "total": "Total {{total}} over {{logs}} logs.",
+    "perLog": "{{value}} per log",
+    "perDay": "{{value}} per day",
+    "pace": "Pace of {{value}} min/km",
+    "trend": "{{habit}} trend",
+    "period": "Period",
+    "value": "Value"
+  },
+  "breakdown": {
+    "title": "Breakdown",
+    "weeks": "Weeks of the period",
+    "months": "Months of the quarter",
+    "week": "Week {{number}}",
+    "range": "{{start}} to {{end}}"
+  },
+  "state": {
+    "dismiss": "Close",
+    "retry": "Retry",
+    "offlineTitle": "Offline",
+    "offlineCached": "You are reading the saved report; it updates when you are back online.",
+    "offlineMissingTitle": "This report is not saved",
+    "offlineMissing": "Open it once while online to read it offline.",
+    "notFoundTitle": "No report yet",
+    "notFound": "This period has no report: it is made when it closes if habits were due.",
+    "failedTitle": "The report could not load",
+    "failed": "Check your connection and try again.",
+    "noHabitsTitle": "No habits with these filters",
+    "noHabits": "Remove or change a filter to see results.",
+    "goToday": "Go to Today"
+  }
+}

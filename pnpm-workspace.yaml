@@ -1,0 +1,55 @@
+# One workspace for every JavaScript component. api is a wrapper package: its
+# scripts run in the api container and its version lives in pyproject.toml.
+packages:
+  - api
+  - web
+  - ui
+  - page
+  - docs
+
+# Reject dependency versions published less than 24h ago, a supply-chain guard
+# against a freshly published malicious release. Value in minutes.
+minimumReleaseAge: 1440
+
+# lefthook's postinstall would install the git hooks on every install, CI
+# included; `pnpm run setup` installs them on purpose through setup.sh.
+allowBuilds:
+  lefthook: false
+  # esbuild's postinstall verifies its platform binary.
+  esbuild: true
+  # Astro optimizes the docs images at build time with sharp's native binary.
+  sharp: true
+  '@parcel/watcher': true
+  # web sets msw.workerDirectory, so the postinstall refreshes
+  # web/public/mockServiceWorker.js.
+  msw: true
+
+# Carried over from web and ui.
+peerDependencyRules:
+  allowedVersions:
+    'eslint-plugin-jsx-a11y>eslint': '10'
+
+# Carried over from web, ui, page and docs. All transitive: no direct
+# dependency has moved off the vulnerable range, so
+# `pnpm audit --audit-level=high` fails until they are pinned. Drop each entry
+# once the parents catch up.
+overrides:
+  # brace-expansion (GHSA-mh99-v99m-4gvg, GHSA-rgw5-rvv9-x895), under minimatch.
+  'minimatch>brace-expansion': '>=5.0.9'
+  # fast-uri (GHSA-v2hh-gcrm-f6hx, GHSA-7p8r-x3mc-p8w7), host confusion.
+  'fast-uri@<3.1.5': '>=3.1.5'
+  # undici (GHSA-4cwx-7wf7-3272), cross-user information disclosure.
+  'undici@<7.29.0': '>=7.29.0'
+  # http-cache-semantics (GHSA-ch52-4w7c-c8xp), through astro.
+  'http-cache-semantics@<4.2.1': '>=4.2.1'
+  # devalue (shared-memory serialization and others), through astro.
+  'devalue@<5.9.3': '>=5.9.3 <6'
+  # compression (denial of service), through serve (E2E preview server).
+  'compression@<1.8.2': '>=1.8.2'
+  # cross-spawn (GHSA-ghv9-86vm-4v8m), command injection on Windows.
+  'cross-spawn@<7.1.2': '>=7.1.2 <8.0.0'
+  # ws (denial of service), through the test tooling.
+  'ws@<8.23.0': '>=8.23.0'
+  # domutils (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr), CPU and memory
+  # exhaustion, through svgo and css-select under astro (docs).
+  'domutils@<4.1.0': '>=4.1.0'

@@ -1,0 +1,39 @@
+import { screen } from '@testing-library/react';
+import { Route, Routes, useLocation } from 'react-router';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { BrokenLinkNotice } from '@/features/integrations/broken-link-notice';
+import { mockSession } from '@/mocks/state';
+import { setupMockServer } from '@/test/msw';
+import { renderUi } from '@/test/render';
+
+setupMockServer();
+
+beforeEach(() => {
+  mockSession.signedIn = true;
+});
+
+function Where() {
+  return <output aria-label="path">{useLocation().pathname}</output>;
+}
+
+describe('broken calendar link (R14)', () => {
+  it('offers the three ways out and has no close button', async () => {
+    const { user } = renderUi(
+      <>
+        <Routes>
+          <Route path="*" element={<BrokenLinkNotice habitId="h1" habitTitle="Deep work" />} />
+        </Routes>
+        <Where />
+      </>,
+      { route: '/habits/h1' },
+    );
+    expect(
+      screen.getByText('El bloque de Deep work ya no existe en tu calendario'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pasar a libre' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Archivar' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Cerrar|Descartar/ })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Vincular a otra serie' }));
+    expect(screen.getByLabelText('path')).toHaveTextContent('/habits/h1/edit');
+  });
+});

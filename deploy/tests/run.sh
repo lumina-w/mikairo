@@ -5,7 +5,7 @@
 #
 # The pg_dump and pg_restore used must match the server's major version, as
 # they do on the VPS. When the local ones are newer, set FAKE_PG_IMAGE to the
-# server image (postgres:16) and they run from it through the real docker.
+# server image (postgres:19) and they run from it through the real docker.
 #
 # `docker` is replaced by tests/fake-docker, which runs the database commands
 # against the local PostgreSQL, so pg_dump, age, pg_restore and the checks are
@@ -66,8 +66,8 @@ cat >"$deploy/.env.stg" <<EOF
 APP_NAME=Mikairo
 APP_DOMAIN=app.example.test
 ADMIN_URL_PATH=ops/
-API_IMAGE_REPOSITORY=registry.example.test/mikairo-back
-FRONT_IMAGE_REPOSITORY=registry.example.test/mikairo-front
+API_IMAGE_REPOSITORY=registry.example.test/mikairo-api
+FRONT_IMAGE_REPOSITORY=registry.example.test/mikairo-web
 POSTGRES_DB=$db
 POSTGRES_USER=$PGUSER
 POSTGRES_PASSWORD="not used by the fake"

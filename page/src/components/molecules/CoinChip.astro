@@ -1,0 +1,58 @@
+---
+/** Coin balance pill; the large one shows the latest reward. */
+interface Props {
+  amount: number;
+  size: 'sm' | 'lg';
+  reward?: number;
+}
+
+const { amount, size, reward } = Astro.props;
+---
+
+<span class:list={['coin', `coin--${size}`]}>
+  <span class="disc"></span>{amount}{reward !== undefined && <span class="reward">+{reward}</span>}
+</span>
+
+<style>
+  .coin {
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+    flex: none;
+  }
+  .coin--sm {
+    height: 24px;
+    padding: 0 8px 0 5px;
+    border: 1px solid var(--k-border);
+    background: var(--k-surface);
+    gap: 4px;
+    font: 600 11px var(--k-font-sans);
+  }
+  .coin--lg {
+    height: 40px;
+    padding: 0 14px 0 10px;
+    border: 1px solid var(--k-gold);
+    background: var(--k-gold-soft);
+    gap: 6px;
+    font: 600 15px var(--k-font-sans);
+  }
+  .disc {
+    border-radius: 50%;
+    background: var(--k-gold);
+  }
+  .coin--sm .disc {
+    width: 13px;
+    height: 13px;
+    box-shadow: inset 0 0 0 2px var(--k-gold-ring);
+  }
+  .coin--lg .disc {
+    width: 20px;
+    height: 20px;
+    box-shadow: inset 0 0 0 2.5px var(--k-gold-ring);
+  }
+  .reward {
+    font: 700 13px var(--k-font-sans);
+    color: var(--k-gold-text);
+  }
+</style>

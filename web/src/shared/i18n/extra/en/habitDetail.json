@@ -1,0 +1,171 @@
+{
+  "deleteDialog": {
+    "bodyNoCount": "The habit, its logs and its streaks are deleted. This cannot be undone. If you only want to pause it, archive it: you keep all your history."
+  },
+  "unarchive": "Reactivate",
+  "archived": "Habit archived.",
+  "deleted": "Habit deleted.",
+  "noHistory": "No logs yet.",
+  "link": {
+    "free": "Free",
+    "broken": "The calendar block no longer exists."
+  },
+  "page": {
+    "back": "Back to habits",
+    "breadcrumb": "Where this habit sits",
+    "loading": "Loading the habit",
+    "dismiss": "Close the notice",
+    "retry": "Try again",
+    "notFoundTitle": "We could not find this habit",
+    "notFound": "You may have deleted it. Go back to your habits.",
+    "failedTitle": "We could not load the habit",
+    "failed": "Check your connection and try again.",
+    "menu": "Habit actions",
+    "offlineReason": "You need a connection to change the habit.",
+    "cancel": "Cancel",
+    "closeDialog": "Close",
+    "deleting": "Deleting the habit",
+    "unarchived": "Habit unarchived.",
+    "archiveDialog": {
+      "title": "Archive {{habit}}?",
+      "body": "It leaves Today, takes no logs or sessions and is not evaluated. You keep its history and streaks, and you can unarchive it any time.",
+      "confirm": "Archive",
+      "saving": "Saving"
+    },
+    "unarchiveDialog": {
+      "title": "Unarchive {{habit}}?",
+      "body": "It returns to Today from today. Archived days do not count and its streaks resume where they stopped.",
+      "confirm": "Unarchive"
+    },
+    "archivedTitle": "This habit is archived",
+    "archivedBody": "It takes no logs and is not evaluated. Unarchive it from the menu to track it again.",
+    "goal": "Part of the goal {{goal}}",
+    "goalBody": "Its horizon follows the goal's period.",
+    "tabs": "Habit sections",
+    "tabsInvalid": "Check this section",
+    "summary": "Summary",
+    "range": "{{start}} to {{end}}",
+    "rules": "Rule",
+    "link": "Link",
+    "calendarLink": "Calendar",
+    "started": "Started",
+    "yesNo_one": "Done",
+    "yesNo_other": "Done {{count}} times",
+    "pending": {
+      "title": "The rule changes on {{date}}",
+      "body": "From that period: minimum {{minimum}}, target {{target}}, {{frequency}}."
+    },
+    "brokenTitle": "The calendar link broke",
+    "horizon": {
+      "title": "Implementation horizon",
+      "compliance": "{{value}}% met; it passes at {{threshold}}%",
+      "offer": "Archive the habit",
+      "result": {
+        "open": "Running",
+        "approved": "Approved",
+        "failed": "Not approved",
+        "dropped": "Closed"
+      }
+    },
+    "periods": {
+      "name": "Stats period",
+      "navigator": "Period shown",
+      "week": "Week",
+      "month": "Month",
+      "quarter": "Quarter",
+      "current": "Go to current",
+      "noFuture": "The next period has not started yet.",
+      "previous": {
+        "week": "Previous week",
+        "month": "Previous month",
+        "quarter": "Previous quarter"
+      },
+      "next": {
+        "week": "Next week",
+        "month": "Next month",
+        "quarter": "Next quarter"
+      }
+    },
+    "met": "{{met}} of {{due}} met",
+    "total": "Period total",
+    "trend": "Period trend",
+    "trendPeriod": "Date",
+    "trendValue": "Logged",
+    "results": "Results",
+    "noResults": "No closed periods yet.",
+    "compliance": "{{value}}%",
+    "freeze": "Protected by a freeze",
+    "state": {
+      "failed": "Not met",
+      "minimum": "Minimum",
+      "partial": "Partial",
+      "target": "Target",
+      "approved": "Approved",
+      "approved_target": "Approved at target"
+    },
+    "source": {
+      "manual": "Manual",
+      "serving": "Serving",
+      "stopwatch": "Stopwatch"
+    },
+    "actionFailed": "We could not save the change"
+  },
+  "plan": {
+    "tab": "Plan",
+    "offline": "Connect to edit the plan",
+    "archived": "The habit is archived",
+    "limit": "You reached the maximum of {{limit}} in this plan.",
+    "newItem": "New item",
+    "itemPlaceholder": "Item name",
+    "newStage": "New stage",
+    "stagePlaceholder": "Stage name",
+    "addHelper": "Enter adds it, Esc clears it",
+    "renameHelper": "Enter saves it, Esc cancels",
+    "titleRequired": "Write a name.",
+    "counter": "{{length}} of {{max}} characters",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "rename": "Rename",
+    "delete": "Delete",
+    "deleteStage": "Delete the stage",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "moveToStage": "Move to {{stage}}",
+    "unstage": "Take out of the stage",
+    "moveItem": "Move {{item}}",
+    "moveStage": "Move {{stage}}",
+    "moveInstructions": "Use the up and down arrows to move it.",
+    "itemActions": "Actions for {{item}}",
+    "stageActions": "Actions for {{stage}}",
+    "renameItem": "Rename {{item}}",
+    "renameStage": "Rename {{stage}}",
+    "doneOn": "Done on {{day}}",
+    "pendingCount_one": "{{n}} pending",
+    "pendingCount_other": "{{n}} pending",
+    "doneCount_one": "{{n}} done",
+    "doneCount_other": "{{n}} done",
+    "looseItems": "Items without a stage",
+    "stageItems": "Items of {{stage}}",
+    "stageEmpty": "This stage has no pending items.",
+    "done": "Done",
+    "emptyTitle": "Your plan is empty",
+    "emptyBody": "Write down what this habit's blocks will work on. You can group it in stages and order it.",
+    "emptyArchived": "This archived habit has no plan.",
+    "itemDeleted": "Item deleted.",
+    "stageDeleted": "Stage deleted. Its items have no stage now.",
+    "deleteTitle": "Delete {{item}}?",
+    "deleteBody": "You planned it in a past session; that session will keep showing it.",
+    "deleting": "Deleting the item",
+    "sessions": {
+      "title": "Past sessions",
+      "status": {
+        "completed": "Completed",
+        "in_progress": "In progress",
+        "interrupted": "Interrupted"
+      },
+      "planPercent": "Plan at {{percent}}%",
+      "noPlan": "No plan"
+    }
+  }
+}

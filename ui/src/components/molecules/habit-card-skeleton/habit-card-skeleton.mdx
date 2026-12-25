@@ -1,0 +1,245 @@
+import * as HabitCardSkeletonStories from './habit-card-skeleton.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={HabitCardSkeletonStories} />
+
+# HabitCardSkeleton
+
+## Overview
+
+**Status:** `beta`
+
+HabitCardSkeleton holds the place of a habit card while Today loads: the icon, the name, the detail line, the pill and the progress bar of the card, as still blocks on the card surface. It is hidden from assistive technology as a whole and always sits inside a [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs), which says what loads and draws the loading bar. It is built from this library component:
+
+- [Skeleton](?path=/docs/atoms-skeleton--docs): five shapes, a circle and four lines, all still.
+
+## When to use
+
+- **Today, or any list of habit cards, while it loads:** one HabitCardSkeleton per card the list usually shows, inside a [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs).
+- **A whole page of the app while it loads:** Use [PageLoading](?path=/docs/templates-pageloading--docs) instead; it already holds a title and habit cards.
+- **Content of another shape:** Compose [Skeleton](?path=/docs/atoms-skeleton--docs) shapes in that shape inside a SkeletonRegion instead.
+
+## Anatomy
+
+1. **Card:** a `div` with `aria-hidden="true"`, a `border` outline on `surface` with the `card` radius and 16 px of padding, its two rows 12 px apart.
+2. **Icon:** a circle [Skeleton](?path=/docs/atoms-skeleton--docs), `tap` (44 px) wide, at the start of the first row.
+3. **Name:** a line [Skeleton](?path=/docs/atoms-skeleton--docs), 55% wide and 16 px high, 12 px after the icon.
+4. **Detail:** a line [Skeleton](?path=/docs/atoms-skeleton--docs), 30% wide and 12 px high, 8 px under the name.
+5. **Pill:** a fully rounded [Skeleton](?path=/docs/atoms-skeleton--docs), 36 × 22 px, at the end of the first row.
+6. **Progress:** a fully rounded [Skeleton](?path=/docs/atoms-skeleton--docs), 8 px high, across the second row.
+
+<ThemePreview of={HabitCardSkeletonStories.Playground} layout="light" />
+
+## Variants
+
+HabitCardSkeleton has one variant.
+
+### Default
+
+The card with its five still blocks.
+
+**When to use:** every habit card that is loading.
+
+**When not to use:** a card of another kind, such as a goal; compose Skeletons in its shape.
+
+<ThemePreview of={HabitCardSkeletonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Blocks', component: 'Atoms/Skeleton', token: '--mk-color-skeleton' },
+    { part: 'Icon', component: 'Atoms/Skeleton', token: '--mk-size-tap', value: 'circle' },
+  ]}
+/>
+
+## Sizes
+
+HabitCardSkeleton has one size.
+
+### Default
+
+As wide as its container, or as `className` sets, and as tall as its blocks. In a SkeletonRegion the cards stack 12 px apart under the loading bar.
+
+**When to use:** every list of habit cards that loads.
+
+**When not to use:** a single small block, such as a number; use a Skeleton line.
+
+<ThemePreview of={HabitCardSkeletonStories.InARegion} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', token: '--mk-space-4', utility: 'p-4' },
+    { part: 'Gap', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Gap in a SkeletonRegion', value: '12px' },
+  ]}
+/>
+
+## States
+
+HabitCardSkeleton has one state.
+
+### Loading
+
+The blocks stay still while the habits load, also with reduced motion. The product removes the card with its SkeletonRegion when the habits arrive.
+
+**When to use:** while the habits of Today load.
+
+**When not to use:** after the habits arrive, or for an empty list; show the EmptyState.
+
+<ThemePreview of={HabitCardSkeletonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Blocks', component: 'Atoms/Skeleton', value: 'still, no animation' }]}
+/>
+
+## Responsive
+
+The card takes the width of its column at every size, like the habit card it stands for.
+
+### Phone
+
+Below 768 px the card fills the column; the lines keep their 55% and 30%.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitCardSkeletonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Name and detail', component: 'Atoms/Skeleton', value: '55% and 30% wide' }]}
+/>
+
+### Tablet
+
+From 768 px the card takes a column of the habits grid.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitCardSkeletonStories.InARegion} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Card', value: 'width of its column' }]} />
+
+### Desktop
+
+From 1024 px nothing changes; the card keeps the width of its column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitCardSkeletonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Progress', component: 'Atoms/Skeleton', token: '--mk-radius-full', value: '8px high' },
+  ]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Card outline', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Card corner', token: '--mk-radius-card', utility: 'rounded-card' },
+    { part: 'Pill and progress', token: '--mk-radius-full', utility: 'rounded-full' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={HabitCardSkeletonStories} />
+
+HabitCardSkeleton takes only `className`, for layout such as a margin; its blocks and their sizes are fixed so every loading card looks the same. It takes no text and no `aria-label`: it is always hidden, and the SkeletonRegion around it speaks for it.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The whole card is `aria-hidden`; the SkeletonRegion around it is `aria-busy` and says what loads in a `status`.
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving content that starts on its own and lasts more than five seconds can be stopped. None of its blocks moves; the only loop is the bar of its SkeletonRegion, which stops under `prefers-reduced-motion`.
+
+HabitCardSkeleton has no keyboard interaction.
+
+## Content
+
+- **Text:** HabitCardSkeleton has no text; the `label` of its SkeletonRegion says what loads, such as Loading today.
+- **Count:** as many cards as the list usually shows at first, often two or three.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Put the cards in a SkeletonRegion.
+        <PracticeExample>
+          <code>
+            {'<SkeletonRegion label="Loading today"><HabitCardSkeleton />…</SkeletonRegion>'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show the cards on their own.
+        <PracticeExample>
+          <code>{'<HabitCardSkeleton /><HabitCardSkeleton />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show about as many cards as the list holds.
+        <PracticeExample>
+          <code>{'<HabitCardSkeleton /> × 3'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Fill the screen with cards.
+        <PracticeExample>
+          <code>{'Array.from({ length: 20 }, () => <HabitCardSkeleton />)'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use it for habits that load.
+        <PracticeExample>
+          <code>{'{habits.isLoading && <HabitCardSkeleton />}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use it for a card of another kind.
+        <PracticeExample>
+          <code>{'{goals.isLoading && <HabitCardSkeleton />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep its look.
+        <PracticeExample>
+          <code>{'<HabitCardSkeleton className="mt-2" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Restyle it.
+        <PracticeExample>
+          <code>{'<HabitCardSkeleton className="bg-action-subtle" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

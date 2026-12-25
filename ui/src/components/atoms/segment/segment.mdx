@@ -1,0 +1,500 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as SegmentStories from './segment.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={SegmentStories} />
+
+# Segment
+
+## Overview
+
+**Status:** `beta`
+
+A segment is one option of a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs), or, in its `tile` variant, one square of a scale, such as the 1 to 10 of onboarding. It is a radio of the Radix radio group around it: a segment rises with a border, a shadow and a semibold label once selected, and a tile fills with `action` and a semibold number, so the choice never rests on colour alone.
+
+A disabled segment is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus; Segment uses no other component of the library. It is a Radix radio group item, so it only works inside a radio group. The [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) renders the default segments: the SegmentedControl draws the sunken track, holds the radio group with its name, its value and its keyboard, sets the track height with its `size`, and turns each of its `options` into one Segment (`label` as the children, `value`, `ariaLabel` as `aria-label`, and `lang`). The [ScaleField](?path=/docs/molecules-scalefield--docs) lays tiles out in a grid, with its question and its anchors; the product uses it and does not build that grid by hand. The previews on this page draw the track around a single segment, and a one-column grid around a single tile.
+
+## When to use
+
+- **An option inside a SegmentedControl:** the SegmentedControl renders one segment per option; a product does not place segments on its own.
+- **A number on a scale:** the `tile` variant, one per number, rendered by the [ScaleField](?path=/docs/molecules-scalefield--docs).
+- **A choice outside a SegmentedControl or a scale:** Use a [Radio](?path=/docs/atoms-radio--docs) for one answer among a few, a [CheckboxField](?path=/docs/molecules-checkboxfield--docs) for a yes or no, or a [FormField](?path=/docs/molecules-formfield--docs) for a typed value.
+- **A day or a time:** Use [CalendarCell](?path=/docs/atoms-calendarcell--docs) or [TimeOption](?path=/docs/atoms-timeoption--docs), rendered by the [Calendar](?path=/docs/molecules-calendar--docs) and the [TimeList](?path=/docs/molecules-timelist--docs).
+
+## Anatomy
+
+1. **Segment:** a `button` with the `radio` role, as wide as its share of the track and at least 44 px wide, with the `sm` radius, 12 px of padding on each side and a transparent border at rest.
+2. **Label:** the `children`, on one line, in the `control` style, `fg-muted` at rest and `fg` once hovered or selected.
+3. **Hit area:** a 44 px high area centred on the segment, whatever the track height.
+4. **Focus outline:** the base focus outline of the library, 2 px of `action`, 2 px outside the edge.
+5. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the segment with the `disabledReason`, linked to it through `aria-describedby`.
+
+<ThemePreview of={SegmentStories.Playground} layout="light" />
+
+## Variants
+
+`variant` sets the look: an option of a track, or a square tile of a number scale.
+
+### Default
+
+The `segment` variant: an option of a SegmentedControl's track, which gives it its place and its height.
+
+**When to use:** every option of a SegmentedControl.
+
+**When not to use:** a day or a time; use [CalendarCell](?path=/docs/atoms-calendarcell--docs) or [TimeOption](?path=/docs/atoms-timeoption--docs).
+
+<ThemePreview of={SegmentStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Segment corners', token: '--mk-radius-sm', utility: 'rounded-sm' },
+    { part: 'Track', component: 'Molecules/SegmentedControl', value: 'place and height' },
+  ]}
+/>
+
+### Tile
+
+`variant="tile"`: a square of at least 44 by 44 px with the number centred in tabular figures.
+
+**When to use:** each number of a scale, such as how much experience the person has with habits, from 1 to 10, in a grid of five columns.
+
+**When not to use:** words; use the default segment, or a [Radio](?path=/docs/atoms-radio--docs) for longer answers.
+
+<ThemePreview of={SegmentStories.Tile} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Tile corners', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Tile figures', utility: 'tabular-nums', value: 'tabular' },
+  ]}
+/>
+
+### Tile with an anchor
+
+The first and last tiles name their anchor after the number, so a speech user can still say the number they see.
+
+**When to use:** the ends of a scale, such as 1, I have never kept one.
+
+**When not to use:** the tiles between the ends; their number is their name.
+
+<ThemePreview of={SegmentStories.TileAnchor} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Anchor name', value: 'number, then words' }]} />
+
+## Sizes
+
+Segment has no `size` prop: it fills the height of its track, which the SegmentedControl sets with its own `size`. Its hit area stays 44 px high in both.
+
+### Small track
+
+A SegmentedControl of `size="sm"`: the segment is as high as `control-sm`.
+
+**When to use:** headers and dense rows, such as the language switch.
+
+**When not to use:** the main choice of a screen; use the medium track.
+
+<ThemePreview of={SegmentStories.SmallTrack} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Track, sm', token: '--mk-size-control-sm', utility: 'h-control-sm' }]}
+/>
+
+### Medium track
+
+A SegmentedControl of `size="md"`, the default: the segment is as high as `control-md`.
+
+**When to use:** above charts and lists.
+
+**When not to use:** a header with little room; use the small track.
+
+<ThemePreview of={SegmentStories.Selected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Track, md', token: '--mk-size-control-md', utility: 'h-control-md' }]}
+/>
+
+### Tile size
+
+A tile is a square of at least 44 px that grows with the width of its grid column.
+
+**When to use:** a scale in a grid.
+
+**When not to use:** a row of words; tiles are for numbers.
+
+<ThemePreview of={SegmentStories.Tile} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Tile height', token: '--mk-size-tap', utility: 'min-h-tap' }]}
+/>
+
+## States
+
+The change between states is a `micro` transition with the `standard` easing.
+
+### Rest
+
+`aria-checked="false"`: not selected, flat on the track, the label in `fg-muted`.
+
+**When to use:** every option not chosen.
+
+**When not to use:** to hide an option; leave it out.
+
+<ThemePreview of={SegmentStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label', token: '--mk-color-fg-muted', utility: 'text-fg-muted' }]}
+/>
+
+### Hover
+
+A pointer is over the segment: its label turns `fg` and the cursor turns into a pointer.
+
+**When to use:** shown by itself under the pointer.
+
+**When not to use:** as a resting look.
+
+<ThemePreview of={SegmentStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label on hover', token: '--mk-color-fg', utility: 'hover:text-fg' }]}
+/>
+
+### Focus
+
+The segment has keyboard focus, reached with Tab or moved by the arrow keys: the focus outline appears.
+
+**When to use:** shown by itself on keyboard focus.
+
+**When not to use:** as a selected look; selected has its own.
+
+<ThemePreview of={SegmentStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+  ]}
+/>
+
+### Selected
+
+`aria-checked="true"`: chosen by click, Space or an arrow key. It is raised on `surface` with a border, the `sm` shadow and a semibold label in `fg`.
+
+**When to use:** the option chosen.
+
+**When not to use:** two options at once; a track has one choice.
+
+<ThemePreview of={SegmentStories.Selected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Selected fill', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Selected shadow', token: '--mk-shadow-sm', utility: 'shadow-sm' },
+  ]}
+/>
+
+### Disabled
+
+`disabled`: an option that cannot be chosen now. It is dimmed, still focusable, the cursor says it is not allowed, and its tooltip says why.
+
+**When to use:** an option that depends on something not done yet.
+
+**When not to use:** an option that never applies; leave it out.
+
+<ThemePreview of={SegmentStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Disabled',
+      token: '--mk-opacity-disabled',
+      utility: 'opacity-(--mk-opacity-disabled)',
+    },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+### Tile, rest
+
+A number not chosen: `surface` with a `border-control` border.
+
+**When to use:** every number not chosen.
+
+**When not to use:** a number that cannot be chosen; disable it.
+
+<ThemePreview of={SegmentStories.Tile} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Tile fill', value: 'surface' }]} />
+
+### Tile, hover
+
+A pointer is over the tile: the border turns `fg-subtle`.
+
+**When to use:** shown by itself under the pointer.
+
+**When not to use:** as a resting look.
+
+<ThemePreview of={SegmentStories.TileHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Tile border, hover',
+      token: '--mk-color-fg-subtle',
+      utility: 'hover:border-fg-subtle',
+    },
+  ]}
+/>
+
+### Tile, focus
+
+The tile has keyboard focus: the focus outline rings it.
+
+**When to use:** shown by itself on keyboard focus.
+
+**When not to use:** as a selected look.
+
+<ThemePreview of={SegmentStories.TileFocus} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Tile focus', value: 'base outline' }]} />
+
+### Tile, selected
+
+The chosen number: an `action` fill and border, the number in `on-action`, semibold.
+
+**When to use:** the number chosen.
+
+**When not to use:** two numbers at once.
+
+<ThemePreview of={SegmentStories.TileSelected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Tile, selected', token: '--mk-color-action', utility: 'bg-action border-action' },
+    { part: 'Number, selected', token: '--mk-color-on-action', utility: 'text-on-action' },
+  ]}
+/>
+
+### Tile, disabled
+
+A number that cannot be chosen now: dimmed, still focusable, and its tooltip says why.
+
+**When to use:** a number that depends on an earlier answer.
+
+**When not to use:** a number outside the scale; leave it out.
+
+<ThemePreview of={SegmentStories.TileDisabled} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Tile, disabled', value: 'dimmed, reason' }]} />
+
+## Responsive
+
+A segment shares its track and a tile its grid column at every width.
+
+### Phone
+
+Below 768 px a segment takes its share of the track (`flex-1`) and never drops below 44 px.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SegmentStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', utility: 'flex-1 min-w-tap', value: 'share of track' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SegmentStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Segment at tablet', value: 'share of track' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SegmentStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Segment at desktop', value: 'share of track' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Label style', token: '--mk-text-style-control', utility: 'text-style-control' },
+    { part: 'Selected label', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Selected weight', token: '--mk-font-weight-semibold' },
+    { part: 'Padding', token: '--mk-space-3', utility: 'px-3' },
+    { part: 'Hit area', token: '--mk-size-tap', utility: 'before:h-tap min-w-tap' },
+    { part: 'Border', token: '--mk-color-border-control', utility: 'border-border-control' },
+    {
+      part: 'Transition duration',
+      token: '--mk-motion-duration-micro',
+      utility: 'transition-control',
+    },
+    {
+      part: 'Transition easing',
+      token: '--mk-motion-easing-standard',
+      utility: 'transition-control',
+    },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SegmentStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+
+Every prop comes from one option of the SegmentedControl. `value` must be unique in the group: it is what the group reports to `onValueChange` and to a form, and what a controlled `value` selects. `aria-label` gives a short label, such as ES, a fuller name that starts with that label (Español), and `lang` marks the label and that name as written in another language. `variant` picks a segment of a track or a tile of a scale. `disabled` does not set the native attribute: the segment sets `aria-disabled`, keeps its focus and ignores the click and the arrow keys. A disabled segment requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows, such as a number that does not apply yet. Segment takes no `className`: its look and its place come from the SegmentedControl or the scale.
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The selected segment is raised with a border, a shadow and a semibold label, and the selected tile is filled with a semibold number.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The tile border is `border-control` and the selected tile `action`, with 3:1 on their fills in both themes; the `border-control` border of a selected segment also keeps 3:1 on the `surface-sunken` track.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on focus can be dismissed. Escape closes the reason of a disabled option and leaves the focus on it.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys move between options and select them; a disabled option takes the focus but not the choice.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base `:focus-visible` outline draws 2 px of `action` around the segment.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. An `aria-label` starts with the visible label (ES, Español; 1, I have never kept one).
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every segment is at least 44 px wide and has a 44 px high hit area, and every tile is at least 44 by 44 px.
+- [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. A segment that names a language carries its own `lang`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A segment is a radio named by its label or `aria-label`, and exposes `aria-checked` and `aria-disabled`; the tooltip describes a disabled segment.
+
+The keys belong to the radio group of the [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs): one tab stop for the whole control, and the arrow keys move the selection.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the selected segment, or to the first one when none is selected.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>
+      </td>
+      <td>
+        Move the focus to the previous or next segment and select it, wrapping at the ends; a
+        disabled segment takes the focus but not the selection.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Selects the focused segment, unless it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>On a disabled segment, closes the tooltip with its reason.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** one or two words, sentence case, no final period, passed by the product in its language.
+- **Language codes:** ES and EN on screen, with the name of the language in that language as `aria-label` and its code as `lang`.
+- **Scale anchors:** the first and last tiles carry their anchor in `aria-label`, after the number: 1, I have never kept one; 10, I have several stable habits.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Let the SegmentedControl render the segments, and the ScaleField the tiles.
+        <PracticeExample>
+          <code>{'<SegmentedControl aria-label="Period" options={periods} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Place segments or tiles by hand.
+        <PracticeExample>
+          <code>{'<Segment value="week">Week</Segment>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give a fuller name that starts with the visible text.
+        <PracticeExample>
+          <code>{"{ label: 'ES', ariaLabel: 'Español', lang: 'es', value: 'es' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a name that drops the visible text.
+        <PracticeExample>
+          <code>{"{ label: 'ES', ariaLabel: 'Spanish', value: 'es' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark a segment that names a language with `lang`.
+        <PracticeExample>
+          <code>{"{ label: 'EN', lang: 'en', value: 'en' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave it to be read in the page's language.
+        <PracticeExample>
+          <code>{"{ label: 'EN', value: 'en' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep each label to a word or two.
+        <PracticeExample>
+          <code>{"{ label: 'Week', value: 'week' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write a sentence in a segment.
+        <PracticeExample>
+          <code>{"{ label: 'Show the whole week', value: 'week' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

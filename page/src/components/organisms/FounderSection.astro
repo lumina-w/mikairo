@@ -1,0 +1,87 @@
+---
+import Eyebrow from '@atoms/Eyebrow.astro';
+import Section from '@atoms/Section.astro';
+import SectionTitle from '@atoms/SectionTitle.astro';
+import type { LandingContent } from '@content/types';
+import FounderCard from '@molecules/FounderCard.astro';
+import HighlightQuote from '@molecules/HighlightQuote.astro';
+import WhoamiCard from '@molecules/WhoamiCard.astro';
+import { APP_NAME, FOUNDER } from '@utils/constants';
+
+interface Props {
+  id: string;
+  content: LandingContent['founder'];
+  /** Portrait (4:5, at least 920 x 1150); the striped placeholder shows until it exists. */
+  photoSrc?: string;
+}
+
+const { id, content: f, photoSrc } = Astro.props;
+---
+
+<Section id={id} labelledby="founder-title" class="split">
+  <FounderCard
+    name={FOUNDER.name}
+    role={f.role}
+    photoSrc={photoSrc}
+    photoAlt={f.photoAlt}
+    placeholder={f.photoPlaceholder}
+  />
+  <div class="text">
+    <Eyebrow class="eyebrow">{f.eyebrow}</Eyebrow>
+    <SectionTitle id="founder-title" size="founder" balance>
+      {f.titleBefore}<span class="accent">{APP_NAME}</span>{f.titleMiddle}<span class="accent">{f.titleHighlight}</span
+      >.
+    </SectionTitle>
+    <p class="body">{f.body}{' '}<strong>{f.bodyStrong}</strong></p>
+    <div class="cards">
+      <HighlightQuote quote={f.quote} author={f.signature} />
+      <WhoamiCard
+        name={FOUNDER.name}
+        handle={FOUNDER.handle}
+        role={f.whoamiRole}
+        href={FOUNDER.portfolioUrl}
+        linkLabel={f.portfolio}
+        linkAria={f.portfolioAria}
+      />
+    </div>
+  </div>
+</Section>
+
+<style>
+  .split {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(32px, 5cqi, 72px);
+    align-items: center;
+  }
+  .text {
+    flex: 1.6 1 440px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .text .eyebrow {
+    line-height: 18px;
+  }
+  .accent {
+    color: var(--k-primary-text);
+  }
+  .body {
+    margin: 0;
+    font: 400 clamp(16px, 1.2cqi, 18px) / 1.6 var(--k-font-sans);
+    color: var(--k-text-2);
+    max-width: 600px;
+    text-wrap: pretty;
+  }
+  .body strong {
+    font-weight: 600;
+    color: var(--k-text);
+  }
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: stretch;
+  }
+</style>

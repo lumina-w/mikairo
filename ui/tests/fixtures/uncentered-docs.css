@@ -1,0 +1,17 @@
+/* A docs stylesheet from before the table rules: cells at the top-left, a table as wide as its
+   content and code broken anywhere. */
+.sbdocs-content table {
+  width: auto;
+}
+
+.sbdocs-content table :is(th, td) {
+  vertical-align: top;
+}
+
+.sbdocs-content [data-props-table] td {
+  text-align: left;
+}
+
+.sbdocs-content td code {
+  overflow-wrap: anywhere;
+}

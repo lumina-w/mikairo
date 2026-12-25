@@ -1,0 +1,23 @@
+{
+  "kicker": "Hito · {{days}} días",
+  "kickerConsolidated": "Hábito consolidado",
+  "build": {
+    "title": "{{days}} días seguidos de {{habit}}",
+    "body7": "Una semana entera cumpliendo tu mínimo. Así se construye un hábito: día a día.",
+    "body": "{{days}} días cumpliendo tu mínimo. Cada día cuenta."
+  },
+  "quit": {
+    "title": "{{days}} días sin {{what}}",
+    "body": "Cada día limpio cuenta, también los que costaron más."
+  },
+  "consolidated": {
+    "title": "{{habit}} ya es parte de ti",
+    "body": "30 días seguidos con tu mínimo. Ya no necesitas recordarlo: se volvió rutina.",
+    "archiveNote": "<b>Pasa al Archivo como consolidado.</b> Sale de Hoy para dejar espacio a lo nuevo. Puedes seguir registrándolo o reactivarlo cuando quieras.",
+    "viewArchive": "Ver en el Archivo",
+    "keepLogging": "Seguir registrándolo en Hoy"
+  },
+  "coins": "+{{count}} monedas",
+  "next": "Próximo hito: {{days}} días",
+  "continue": "Seguir"
+}

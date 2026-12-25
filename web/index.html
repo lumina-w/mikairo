@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%VITE_APP_NAME%</title>
+    <meta name="description" content="Constancia mínima, progreso real." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0E7C7B" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="%VITE_APP_NAME%" />
+    <link
+      rel="icon"
+      href="/brands/favicon.ico"
+      sizes="16x16 32x32 48x48"
+      type="image/vnd.microsoft.icon"
+    />
+    <link rel="apple-touch-icon" href="/brands/apple-touch-icon.png" sizes="180x180" />
+    <!-- Applies the stored theme and language before the first paint (no flash). External file: strict CSP, no inline script. -->
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <noscript>Esta aplicación necesita JavaScript. / This app needs JavaScript.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,192 @@
+# Frontend architecture
+
+Last updated: 24-12-2026
+
+`web` is an offline-first PWA built with React, Vite, TypeScript,
+Tailwind, vite-plugin-pwa, Dexie.js (IndexedDB) and react-i18next.
+This document describes routes, state, the offline layer, the service worker
+and the caching strategy. No visual design is specified here. Screens and
+application containers compose `@mikairo/ui` components only, without native
+HTML elements or inline styling; the frontend lint configuration enforces this
+boundary.
+
+## Routes
+
+Paths are localized in the UI copy but the route strings are stable English
+identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
+
+| Route | View | Guard |
+|---|---|---|
+| `/login`, `/register`, `/forgot-password`, `/reset-password` | Auth screens | Public; redirect to `next` (or `/today`) when signed in |
+| `/verify-email`, `/auth/google` | Email verification and the Google sign-in return | Public |
+| `/welcome/:step?` | The twelve onboarding steps of flow 03 | Signed in; a user with `onboarding_completed_at = null` is sent to the first incomplete step (`src/features/onboarding/steps.ts`), and a later step opened by URL goes back there |
+| `/today` | Today (flows 08 and 10): the day's habits, logging sheet, missed reminders summary | Signed in |
+| `/calendar/:view?/:param?` | Calendar with the tabs Week (`/calendar`, `/calendar/week/:isoWeek`: per-day compliance, link to the week's report) and Month (`/calendar/month/:month-or-date`: monthly compliance and the day detail); an old `/calendar/:month-or-date` opens the Month tab | Signed in |
+| `/week/:isoWeek?` | Redirects to `/calendar/week/:isoWeek?` (Calendar absorbed Week) | Signed in |
+| `/sessions`, `/sessions/setup`, `/sessions/active`, `/sessions/:id/summary` | Sessions (start, plan, running timer, day history, summary) | Signed in; actions require a calendar connection |
+| `/stopwatch` | Stopwatch (flow 09) | Signed in |
+| `/goals`, `/goals/new`, `/goals/:id`, `/goals/:id/edit` | Goals (flows 13 and 14): list, create, detail with metrics and readings, edit | Signed in |
+| `/notifications` | Notification center (flow 18) | Signed in |
+| `/reports/:horizon?/:periodStart?` | Weekly, monthly and quarterly reports (flow 17, replaces the Dashboard) | Signed in |
+| `/habits` | Habits (flow 07): tabs Active and Archived, views list, by area and by label, title search and filters, kept in the address | Signed in |
+| `/archive`, `/categories/:id?` | Redirect to `/habits` (archived tab, by-area view): Habits absorbs them (navigation.md) | Signed in |
+| `/habits/new` | Create a habit (flow 06): full-screen stepped form, draft kept on the device | Signed in |
+| `/habits/:id` | Habit detail (flow 07): breadcrumb, Summary (rule, pending change, horizon, streak, stats by week, month or quarter with the extra unit trend) and History (closed results, latest logs); menu to edit, archive or unarchive and delete, each confirmed and disabled offline | Signed in |
+| `/habits/:id/edit` | Habit edit (flow 07): the flow 06 fields that can change, the fixed ones read-only (R26); sends only the changed fields with `updated_at`, keeps the person's changes on `stale_update` | Signed in |
+| `/shop` | Shop (wallet, coin activity, streak freezes) | Signed in |
+| `/settings` and sub-routes (`calendar`, `notifications`, `focus`, `privacy`, `sessions`, `sync`) | Settings; profile, onboarding answers and preferences are on the index (flow 04) | Signed in |
+
+Guards read the session state from the local store first (a cached
+`/api/v1/me` response) so a cold start offline opens the app; only an explicit
+401 clears the session. The guards and the router error boundary then forget
+every cached query, the persisted cache and the cached account
+(`forgetSession` in `src/features/account/use-me.ts`) before sending the user
+to sign in, so a stale account never loops between the sign in and the app.
+The persisted cache is also dropped when the build or the API source changes
+(`PERSIST_BUSTER` in `src/shared/offline/query-persister.ts`: app version,
+mocks or real API). Finishing the last onboarding step sends
+`PATCH /me` with `onboarding_completed: true`, which stores
+`onboarding_completed_at` on the account, so the onboarding is not shown again
+on another device.
+
+## State management
+
+Three layers, each with one job:
+
+1. **Server state cache**: TanStack Query (or an equivalent) for REST reads
+   that are not synced tables (profile, calendar list, import results). Keyed
+   by endpoint; persisted to IndexedDB so screens open offline.
+2. **Local database**: Dexie tables mirroring the entities of
+   `GET /sync/pull` (the user's `subcategories`, `labels`, `habits`,
+   `habit_horizons`, `goals`, `goal_metrics`, `metric_readings`,
+   `reminders`, `habit_logs`, `focus_sessions`, `stopwatch_runs`,
+   `focus_presets`, `backlog_stages`, `backlog_items`, `session_plan_items`,
+   `period_results`, `milestones`, `notifications`) plus `outbox`,
+   `sync_state` and `sync_rejections` (`web/docs/offline.md`). Wallet,
+   reports and calendar events are REST reads kept by the server state
+   cache (opened reports stay readable offline).
+   Views read with live queries so the UI updates on any local write.
+3. **UI state**: component state and a small store for cross-view concerns
+   (active session timer, online status, pending outbox count).
+
+Business rule computations that the UI needs offline (period value, met /
+met target, streak, at risk, week header) live in a pure TypeScript module
+mirroring `api/docs/product/business-rules.md`, with the same identifiers (R3,
+R5, ...) in test names (`src/shared/rules/r3-r4-evaluation.ts`). The server remains the source of truth: after a sync, the
+server-computed evaluations replace local estimates.
+
+## Offline layer and outbox
+
+```mermaid
+sequenceDiagram
+    participant UI
+    participant Dexie
+    participant Outbox
+    participant SW as Service worker
+    participant API as /api/v1/sync/
+    UI->>Dexie: write HabitLog (id, updated_at, local_date)
+    UI->>Outbox: enqueue {entity, op, data}
+    Dexie-->>UI: live query re-renders
+    Note over Outbox,API: when online, on app open, or every N minutes
+    Outbox->>API: POST push (batch, ordered)
+    API-->>Outbox: accepted[], rejected[], server_cursor
+    Outbox->>Dexie: apply server versions, store rejections
+    Outbox->>API: GET pull?cursor=
+    API-->>Dexie: changed rows since cursor
+```
+
+- Logs and focus sessions are created with an `id` (UUID v4) generated on the
+  device and carry `updated_at`; categories, habits, reminders and presets
+  are edited online and pulled for offline reading. Protocol in
+  `offline-sync.md`.
+- The outbox replays in insertion order and stops on a network failure; a 4xx
+  other than 409 removes the entry and records a readable rejection; 409 (a
+  conflict the server resolved) stores the server version and the rejected
+  local version in `sync_rejections` for the sync report screen.
+- The focus session timer is computed from `started_at` and the pause history,
+  never from a `setInterval` counter, so it survives background tabs and
+  offline periods (R16). The running session is persisted in Dexie so a
+  reload restores it.
+- Reminders are local notifications scheduled by the client from the habit's
+  reminder times in the user's timezone. On iOS they require the installed PWA
+  and are best effort (`web/docs/pwa.md`).
+- Device alerts follow the synced preferences of the account
+  (`User.notify_focus_phase_end`, `User.notify_reports`, read from the
+  cached `/me` and written with `PATCH /me`), not a device-only setting. The
+  report alert fires at 09:00 local time on the first day of a new week (by
+  the user's week start day), month or quarter, once a day, when R11 has
+  already generated the report. Every alert is fired locally; there is no server push in the MVP.
+- Signup and provider signup send the `privacy_policy_version` read from
+  `GET /meta/enums`; the PWA has no build variable for it.
+- **Account pending deletion** (owner decision, 10-11-2026). When the login
+  answers `409 account_pending_deletion`, or the Google callback returns with
+  `error=account_pending_deletion` (the PWA then reads `purge_after` with
+  `GET /auth/restore`), the auth screen opens a dialog composed from the
+  existing `ConfirmDialog`: "Tu cuenta se eliminará el" and the date in the
+  device's timezone, what cancelling restores and that Google Calendar has
+  to be connected again, with **Cancelar la eliminación**
+  (`POST /auth/restore`, then the same session refresh as a sign-in and
+  `/today`) and **Salir** (`DELETE /auth/restore`, the user stays on the
+  sign-in screen). `410 account_restore_unavailable` shows that the time to
+  cancel has passed and asks to sign in again. It needs a connection; the
+  PWA never holds a restore token.
+- **Account privacy** (flow 05) in `/settings/privacy`, in this order: the
+  accepted policy version and its link, the export card, the sensitive data
+  consent and the account deletion. The export (`useDataExport` in
+  `src/features/privacy/`) reads the newest export from
+  `GET /me/exports/latest` (polled while it is prepared, so a reload or another
+  device finds it), queues a new one with `POST /me/export` and links the ready
+  archive to `GET /me/exports/{id}`, which the browser opens only on the
+  person's click; the card shows the size and until when it can be
+  downloaded, or that it expired. The consent is a
+  switch row bound to `User.sensitive_data_consent`: turning it off opens a
+  `ConfirmDialog` first (nothing is deleted, nothing new is saved while it is
+  withdrawn), turning it on saves at once; both send `PATCH /me` and need a
+  connection. While it is withdrawn Today shows a Banner to give it again.
+  The deletion sheet (`DeleteAccountSheet`) signs in again with the password,
+  or with Google for an account without one (it comes back to `?delete=1`),
+  asks for the email typed and sends `DELETE /me`, then wipes the device and
+  goes to sign in; it also opens from the renewal and under 18 screens.
+- **Policy renewal**: `RequireCurrentPolicy` (a lazy route inside
+  `RequireAuth`, above the onboarding and the app) shows the renewal screen
+  while `User.privacy_policy_current` is false, and accepts the version of
+  `GET /meta/enums` with `POST /me/privacy-acceptance`.
+
+## Service worker and caching
+
+Generated by vite-plugin-pwa (Workbox), `registerType: prompt` so an update is
+applied when the user accepts, never mid-session.
+
+| Resource | Strategy |
+|---|---|
+| App shell (HTML, JS, CSS, fonts, icons) | Precache with revisioned URLs; offline fallback to the shell |
+| `/api/v1/me`, `/api/v1/calendar/calendars` and other small GETs | Network first with a cached fallback (the TanStack persister covers the data; the SW does not cache API JSON itself to avoid stale auth state) |
+| `/api/v1/sync/*` | Network only; the outbox handles failures |
+| Translations (one JS chunk per namespace and language, from `src/shared/i18n/`) | Precache |
+| Images and charts | Rendered client-side from data; no remote images in the MVP |
+
+The service worker never caches authenticated API responses: offline data
+comes from IndexedDB, which is cleared on logout and on account switch.
+
+## Security on the client
+
+- Session cookie is `httpOnly`; the client never reads or stores a token. CSRF
+  token is fetched from `/api/v1/auth/csrf` and sent as a header on writes.
+- IndexedDB holds the signed-in user's data only; logging in as a different
+  account wipes it after asking when there are unsynced changes.
+- No secrets in the bundle: only `VITE_*` public configuration
+  (`web/docs/architecture.md`).
+
+## Internationalization
+
+react-i18next with `es` and `en` namespaces per view, language from the
+account setting with the browser language as the first default. Dates and
+numbers through `Intl` with the user's locale and timezone. Detail in
+`i18n.md`.
+
+## Charts
+
+Charts are library components (`@mikairo/ui`): the GitHub-style `Heatmap`
+(one cell per local date, level from `heatmapLevel`, also used by the
+Calendar month) and `TrendLine`; web draws none of its own. Data is aggregated locally for the
+selected filter and replaced by server aggregates when available.

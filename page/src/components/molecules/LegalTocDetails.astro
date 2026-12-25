@@ -1,0 +1,74 @@
+---
+import Icon from '@atoms/Icon.astro';
+
+/** Collapsible "On this page" list of a legal page (under 1024px). */
+interface Props {
+  label: string;
+  sections: { id: string; title: string }[];
+  class?: string;
+}
+
+const { label, sections, class: className } = Astro.props;
+---
+
+<details class:list={['details', className]}>
+  <summary class="summary">{label}<Icon name="chevronDown" size={18} class="chevron" /></summary>
+  <div class="links">
+    {
+      sections.map((s, i) => (
+        <a href={`#${s.id}`} class="link">
+          <span class="num">{String(i + 1).padStart(2, '0')}</span>
+          {s.title}
+        </a>
+      ))
+    }
+  </div>
+</details>
+
+<style>
+  .details {
+    border: 1px solid var(--k-border);
+    border-radius: 12px;
+    background: var(--k-surface);
+  }
+  .summary {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    font: 600 15px var(--k-font-sans);
+    cursor: pointer;
+    list-style: none;
+    border-radius: 12px;
+  }
+  .summary::-webkit-details-marker {
+    display: none;
+  }
+  .chevron {
+    color: var(--k-text-2);
+    transition: transform 150ms var(--k-ease);
+  }
+  .details[open] .chevron {
+    transform: rotate(180deg);
+  }
+  .links {
+    display: flex;
+    flex-direction: column;
+    padding: 0 8px 8px;
+  }
+  .link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px;
+    text-decoration: none;
+    font: 500 14px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .num {
+    font: 500 12px var(--k-font-mono);
+    color: var(--k-text-3);
+  }
+</style>

@@ -1,0 +1,446 @@
+import * as WeekTableStories from './week-table.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={WeekTableStories} />
+
+# WeekTable
+
+## Overview
+
+**Status:** `beta`
+
+The WeekTable is the grid of the Week tab of Calendar: one row per habit and one column per day, so the person sees at a glance which days met each habit. The habits to build come first, then a separator with its title and the habits to quit. Each day cell holds a [StatusControl](?path=/docs/atoms-statuscontrol--docs), a dashed ring for a scheduled day still to come, an empty cell for a day the habit is not scheduled, or content the product renders itself. Each row starts with a [CategoryDot](?path=/docs/atoms-categorydot--docs) and the habit name, a link to the habit when the product passes its router link, and ends with its met/scheduled counter; the footer gives the share of each day and of the whole week, and an optional legend under the grid names each mark. It is a real `<table>` inside a [Card](?path=/docs/atoms-card--docs) that adapts to its own column, not the window: below 768 px it scrolls sideways and the habit names stay in place; from 768 px the whole week fits, with short day names. The week navigation is not part of it: the page composes a [PeriodNavigator](?path=/docs/molecules-periodnavigator--docs) above it.
+
+## When to use
+
+- **The week of every habit at once:** the Week tab, with the days the product has closed and the days still to come.
+- **A past week:** the same table, with the dates of that week from `weekOf`.
+- **One habit over time:** Use the habit detail and its heatmap; the WeekTable compares habits, not weeks.
+- **Today's habits to log:** Use the habit cards of the Today screen; the table is a summary, not the place to log amounts.
+
+## Anatomy
+
+1. **Card:** a [Card](?path=/docs/atoms-card--docs) with the `sm` padding (12 px) around a scroll region named by the caption; the region takes the focus so a keyboard can scroll it.
+2. **Caption:** `caption`, read and not shown, which names the table and its scroll region.
+3. **Day headers:** the day name in `fg-muted`, one letter below a 768 px column and a short word from it, over the day number, from `weekOf`, `weekStartDay` and `locale`; the full date is read. Today's header is filled with `action-subtle`.
+4. **Habit header:** a [CategoryDot](?path=/docs/atoms-categorydot--docs) and the name, or the product's link to the habit around it, cut with an ellipsis past 96 px (240 px from a 768 px column, 320 px from 1024 px), fixed on the left while the table scrolls.
+5. **Day cell:** a [StatusControl](?path=/docs/atoms-statuscontrol--docs), a dashed 44 px ring in `border` for a scheduled day still to come, an empty 44 px cell for an unscheduled day (each reads its `label` through [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs)), or the product's own content.
+6. **Counter:** `met/scheduled` in `success-text` once every scheduled day is met, otherwise in `fg`; `labels.counter` is read in its place.
+7. **Quit separator:** a row with `labels.quit` and a top border, shown only when there are habits to quit.
+8. **Footer:** `labels.day`, the share of each day and, in the corner, the share of the week, in bold.
+9. **Legend:** with `legend`, a wrapping list under the grid, above a `border` line: each mark the cells use, a [StatusControl](?path=/docs/atoms-statuscontrol--docs) display or the dashed ring, with its name in `xs` `fg-muted` beside it.
+
+<ThemePreview of={WeekTableStories.Playground} layout="light" />
+
+## Variants
+
+The week shown, and the sections its habits fill.
+
+### Current week
+
+Today is highlighted; the closed days show their status, today's cells are buttons that log the habit and the scheduled days to come are dashed rings.
+
+**When to use:** the Week tab on the current week.
+
+**When not to use:** a week already closed; pass that week's statuses without buttons.
+
+<ThemePreview of={WeekTableStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Today header', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+    { part: 'Today cells', component: 'Atoms/StatusControl', value: 'buttons' },
+  ]}
+/>
+
+### Past week
+
+Every scheduled day shows its final status and the footer gives the share of each day; no column is today.
+
+**When to use:** the Week tab after the person moves back one or more weeks.
+
+**When not to use:** to compare months; use the calendar.
+
+<ThemePreview of={WeekTableStories.PastWeek} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Day cells', component: 'Atoms/StatusControl', value: 'displays' }]}
+/>
+
+### Habits to build only
+
+With no habit to quit, the separator and its title are left out.
+
+**When to use:** a person whose habits are all to build.
+
+**When not to use:** never pass an empty quit section on purpose; the table hides it by itself.
+
+<ThemePreview of={WeekTableStories.BuildOnly} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Quit separator', token: '--mk-color-border', value: 'not rendered' }]}
+/>
+
+### Linked names
+
+Each `rows[].link` wraps the habit name: the product's router link to the habit, such as `/habits/:id`. The name keeps its ellipsis and underlines under the pointer.
+
+**When to use:** the Week tab, so each habit opens its detail.
+
+**When not to use:** a place without a habit detail to go to; leave `link` out and the name stays text.
+
+<ThemePreview of={WeekTableStories.LinkedNames} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Habit link', token: '--mk-color-fg', utility: 'text-fg hover:underline' },
+    { part: 'Cut name', utility: 'min-w-0 truncate' },
+  ]}
+/>
+
+### With legend
+
+`legend` names the marks under the grid: minimum met, missed, protected, pending and scheduled.
+
+**When to use:** the Week tab, where the person reads the marks without opening anything.
+
+**When not to use:** a small summary of one row; the marks there carry their own labels.
+
+<ThemePreview of={WeekTableStories.WithLegend} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Marks', component: 'Atoms/StatusControl', value: 'displays' },
+    { part: 'Scheduled mark', token: '--mk-color-border', utility: 'border-dashed border-border' },
+    { part: 'Legend line', token: '--mk-color-border', utility: 'border-t border-border' },
+    { part: 'Names', token: '--mk-color-fg-muted', utility: 'text-xs text-fg-muted' },
+  ]}
+/>
+
+## Sizes
+
+The table takes the width of its card; the day cells keep their size.
+
+### Container
+
+Full width; the day cells are `size-tap` (44 px).
+
+**When to use:** tablet and desktop, where the whole week fits.
+
+**When not to use:** to shrink the cells to fit a phone; the table scrolls instead.
+
+<ThemePreview of={WeekTableStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day cell', token: '--mk-size-tap', utility: 'size-tap' },
+    { part: 'Card padding', component: 'Atoms/Card', token: '--mk-space-3', value: 'padding sm' },
+  ]}
+/>
+
+### 320 px
+
+The table keeps its width and scrolls sideways; the habit names stay on the left.
+
+**When to use:** the narrowest phone.
+
+**When not to use:** to hide days; every day keeps its column.
+
+<ThemePreview of={WeekTableStories.Narrow} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Scroll region', utility: 'overflow-x-auto' },
+    { part: 'Habit names', utility: 'sticky left-0 max-w-24', value: '96 px' },
+  ]}
+/>
+
+## States
+
+The WeekTable has no loading or disabled state of its own: the page shows a skeleton until the week arrives.
+
+### Today and empty day share
+
+`today` falls in the week: its header is filled with `action-subtle`, in `action-text`, and carries `aria-current="date"`. A day with nothing counted yet shows `labels.noneScheduled` in `fg-subtle`.
+
+**When to use:** shown by itself on the current week.
+
+**When not to use:** a past week; no column is today.
+
+<ThemePreview of={WeekTableStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Today header text', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Empty day share', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' },
+  ]}
+/>
+
+### Scheduled and unscheduled days
+
+A scheduled day still to come is a dashed ring in `border`; a day the habit is not scheduled is an empty cell. Each reads its `label` in its place.
+
+**When to use:** the days after today, and the days off of each habit.
+
+**When not to use:** a missed day; it shows its status.
+
+<ThemePreview of={WeekTableStories.BuildOnly} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Scheduled ring', token: '--mk-color-border', utility: 'border-dashed border-border' },
+    { part: 'Label', component: 'Atoms/VisuallyHidden' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over a pending status button: its ring darkens to `fg-subtle`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** a status display; it does not react.
+
+<ThemePreview of={WeekTableStories.Hover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Pending ring', component: 'Atoms/StatusControl', token: '--mk-color-fg-subtle' }]}
+/>
+
+### Focus
+
+A status button, a habit link or the scroll region has keyboard focus: the shared `action` outline.
+
+**When to use:** shown by itself on keyboard focus.
+
+**When not to use:** a pointer press; the outline shows only for the keyboard.
+
+<ThemePreview of={WeekTableStories.Focus} layout="rows" />
+
+<ThemePreview of={WeekTableStories.LinkFocus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline', token: '--mk-color-action', utility: 'focus-visible:outline-action' },
+  ]}
+/>
+
+## Responsive
+
+The table adapts to its own column, not the window, so a narrow table on a wide screen keeps its phone layout. Its 44 px cells never shrink: the card scrolls when the week does not fit.
+
+### Phone
+
+Below a 768 px column the table scrolls sideways inside its card: the day names are one letter, the habit names, cut at 96 px, stay on the left, and the legend wraps under it.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={WeekTableStories.Narrow} />
+
+<ThemePreview of={WeekTableStories.NarrowWithLegend} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Habit names', utility: 'max-w-24 text-xs', value: '96 px' },
+    { part: 'Day padding', utility: 'px-0.5', value: '2 px' },
+  ]}
+/>
+
+### Tablet
+
+From a 768 px column the whole week fits: the day names become short words, the habit names grow to 240 px in `sm` text and each day takes 6 px on each side.
+
+**Applies:** container from 768 to 1023 px (`@tablet`).
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={WeekTableStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day names', utility: '@tablet:inline', value: 'short word' },
+    { part: 'Habit names', utility: '@tablet:max-w-60 @tablet:text-sm', value: '240 px' },
+    { part: 'Day padding', utility: '@tablet:px-1.5', value: '6 px' },
+  ]}
+/>
+
+### Desktop
+
+From a 1024 px column the habit names take up to 320 px and each day 8 px on each side; the table fills the width of its card.
+
+**Applies:** container from 1024 px (`@desktop`).
+
+**Behaviour:** `reflow`.
+
+<DesktopPreview of={WeekTableStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Habit names', utility: '@desktop:max-w-80', value: '320 px' },
+    { part: 'Day padding', utility: '@desktop:px-2', value: '8 px' },
+    { part: 'Table', utility: 'w-full', value: 'width of the card' },
+  ]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', component: 'Atoms/Card', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Card border and separators', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Card corner', token: '--mk-radius-card', utility: 'rounded-card' },
+    { part: 'Day name and section titles', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Counter met', token: '--mk-color-success-text', utility: 'text-success-text' },
+    { part: 'Habit dot', component: 'Atoms/CategoryDot' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={WeekTableStories} />
+
+A row's `cells` follow the column order, from `weekStartDay`. A cell is `{ type: 'status', ...StatusControlProps }`, `{ type: 'scheduled', label }` for a day still to come, `{ type: 'unscheduled', label }` or `{ type: 'custom', content }`, such as the relapse mark of a habit to quit. A row's `link` is the product's router link with its `to` and no content; the name renders inside it. `legend` holds the names of the five marks; left out, no legend shows. The table never computes the counters or the shares: `met`, `scheduled`, `dayPercents` and `totalPercent` come from the product, which applies the business rules.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `<table>` with a caption, a column header for each day and a row header for each habit, so each cell is read with its habit and its day. The legend is a list, one item per mark.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each status has its own icon and name, a scheduled day to come is a dashed ring and an unscheduled day an empty cell, each with a label, and a met counter also shows its numbers. The legend names every mark in text beside it.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. A data table is the exception the criterion allows: it scrolls sideways inside its card while the page does not, and the habit names stay in view.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The scroll region takes the focus so the arrow keys scroll it, each habit link opens on Enter, and each status button runs on Enter and Space.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from its text. A habit link is named by the habit and is the header of its row.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Each status button is 44 px.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each StatusControl has its `label`, and a toggle its `aria-pressed`; today's header has `aria-current="date"`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Moves to the scroll region, then to each habit link and status button in reading order.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>←</kbd> <kbd>→</kbd>
+      </td>
+      <td>With the scroll region focused, scroll the table sideways.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>Run the focused status button; Enter also opens a habit link.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Caption:** what the table shows and which week, such as Completion by habit and day, week 46.
+- **Cell labels:** the habit, the day and the status, such as Reading, Monday 9: minimum met; a button names its action, such as Reading done.
+- **Counter label:** the counter in words, such as 5 of 7 met.
+- **Legend:** one or two words per mark, sentence case: Minimum met, Missed, Protected, Pending, Scheduled.
+- **Section and footer:** short titles, sentence case: Habits to quit, Day, Total.
+- **Empty share:** a short text for a day with nothing counted yet, such as n/a.
+- **Language:** every text comes in through props, translated by the product; dates and numbers follow `locale`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Mark the days a habit is not scheduled.
+        <PracticeExample>
+          <code>{"{ type: 'unscheduled', label: 'Workout, Tuesday 10: not scheduled' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show an unscheduled day as missed.
+        <PracticeExample>
+          <code>{"{ type: 'status', status: 'missed', … }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name each cell with the habit, the day and the status.
+        <PracticeExample>
+          <code>{"label: 'Reading, Monday 9: minimum met'"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name a cell with the status alone.
+        <PracticeExample>
+          <code>{"label: 'Met'"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Compute the counters and shares in the product, with the business rules.
+        <PracticeExample>
+          <code>{'met={5} scheduled={7}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Count future days as missed in the counter.
+        <PracticeExample>
+          <code>{'met={1} scheduled={7} on a Monday'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Compose the week navigation above the table.
+        <PracticeExample>
+          <code>{'<PeriodNavigator … /> <WeekTable … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put navigation buttons inside a cell.
+        <PracticeExample>
+          <code>{"{ type: 'custom', content: <Button>Next week</Button> }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

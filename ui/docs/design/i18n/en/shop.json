@@ -1,0 +1,29 @@
+{
+  "title": "Coin shop",
+  "balance": "Balance",
+  "earn": {
+    "min": "+2 minimum",
+    "goal": "+5 goal",
+    "session": "+10 session",
+    "milestones": "+20 to +100 milestones"
+  },
+  "shield": {
+    "title": "Streak shield",
+    "body": "Covers one missed day on any habit. Applied automatically at day’s end.",
+    "owned": "You have {{count}} of {{max}}",
+    "buy": "Buy for {{price}}",
+    "buyAnother": "Buy another · {{price}}",
+    "maxReached": "You already have the maximum number of shields.",
+    "notEnough": "You need {{count}} more coins.",
+    "used": "Shield used on {{date}}. Your {{habit}} streak stays at {{count}}.",
+    "bought": "Shield purchased. You have {{count}}."
+  },
+  "history": {
+    "title": "Activity",
+    "sessionDone": "Session completed",
+    "minReached": "{{habit}} minimum",
+    "goalReached": "{{habit}} goal",
+    "shieldBought": "Streak shield",
+    "milestone": "Milestone: {{days}} days"
+  }
+}

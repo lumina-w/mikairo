@@ -1,0 +1,42 @@
+---
+/**
+ * Landing section shell: page gutter, vertical rhythm and top divider.
+ * Layout inside is up to each organism (passed through `class`).
+ */
+interface Props {
+  id?: string;
+  labelledby?: string;
+  divider?: boolean;
+  /** `compact` uses the 48 to 96 vertical padding of the card sections. */
+  rhythm?: 'default' | 'compact' | 'none';
+  class?: string;
+}
+
+const { id, labelledby, divider = true, rhythm = 'default', class: className } = Astro.props;
+---
+
+<section
+  id={id}
+  aria-labelledby={labelledby}
+  class:list={['section', `section--${rhythm}`, { 'section--divider': divider }, className]}
+>
+  <slot />
+</section>
+
+<style>
+  .section {
+    padding-left: var(--k-gutter);
+    padding-right: var(--k-gutter);
+  }
+  .section--default {
+    padding-top: var(--k-section-y);
+    padding-bottom: var(--k-section-y);
+  }
+  .section--compact {
+    padding-top: clamp(48px, 6cqi, 96px);
+    padding-bottom: clamp(48px, 6cqi, 96px);
+  }
+  .section--divider {
+    border-top: 1px solid var(--k-border);
+  }
+</style>

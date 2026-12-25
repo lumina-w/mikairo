@@ -1,0 +1,416 @@
+import * as HabitRowStories from './habit-row.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={HabitRowStories} />
+
+# HabitRow
+
+## Overview
+
+**Status:** `beta`
+
+A habit row is one habit in the habits list, from `GET /habits`, inside the life-area screens. A [CategoryDot](?path=/docs/atoms-categorydot--docs) of its category leads; the title and a line of its rule follow in [Text](?path=/docs/atoms-text--docs), with its kind in a [StatusPill](?path=/docs/atoms-statuspill--docs) and a second pill when it is archived. Its current streak shows in a [StreakFlame](?path=/docs/atoms-streakflame--docs) before an [Icon](?path=/docs/atoms-icon--docs) chevron. The whole row is the link to the habit's detail.
+
+## When to use
+
+- **The habits list:** every habit of an area, a category or a search, active or archived.
+- **A habit to log today:** Use the habit card of Today.
+- **A habit in a report:** Use the [HabitResultRow](?path=/docs/molecules-habitresultrow--docs).
+- **A setting or another destination:** Use the [ListRow](?path=/docs/molecules-listrow--docs).
+
+## Anatomy
+
+1. **Category dot:** the colour of the habit's category, aligned with the title; decorative.
+2. **Title:** the habit's name in the `label` style.
+3. **Rule (optional):** the subcategory, the rule and the frequency in the `caption` style and `fg-muted`.
+4. **Kind pill:** build in green with a rising trend, quit in amber with a falling trend.
+5. **Archived pill (optional):** an archive box in the neutral tone.
+6. **Streak (optional):** the flame and the current streak.
+7. **Chevron:** the row leads to the detail; it flips in right-to-left languages.
+
+<ThemePreview of={HabitRowStories.Playground} layout="light" />
+
+## Variants
+
+One variant per kind of habit, from its subcategory's polarity, plus a habit that is archived.
+
+### To build
+
+A green pill with a rising trend (`build`).
+
+**When to use:** a habit whose subcategory builds, such as drinking water.
+
+**When not to use:** to say the habit is going well; the kind never changes.
+
+<ThemePreview of={HabitRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Kind pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, TrendingUp',
+    },
+  ]}
+/>
+
+### To quit
+
+An amber pill with a falling trend (`quit`).
+
+**When to use:** a habit whose subcategory quits, such as less scrolling.
+
+**When not to use:** to warn about the habit; amber names the kind, not a problem.
+
+<ThemePreview of={HabitRowStories.Quit} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Kind pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning, TrendingDown',
+    },
+  ]}
+/>
+
+### Weekly streak
+
+The flame counts weeks or months, from the habit's frequency.
+
+**When to use:** a weekly, biweekly, monthly or quarterly habit.
+
+**When not to use:** to count days for a habit that is not daily.
+
+<ThemePreview of={HabitRowStories.Weekly} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Streak', component: 'Atoms/StreakFlame', value: 'unit weeks' }]}
+/>
+
+### Archived
+
+The archived pill, with the streak it had when it was archived: frozen, it neither grows nor breaks (R8).
+
+**When to use:** a habit whose `status` is `archived`, in a list that shows them.
+
+**When not to use:** in the default list, which shows active habits only.
+
+<ThemePreview of={HabitRowStories.Archived} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Archived pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-surface-sunken',
+      value: 'neutral, Archive',
+    },
+  ]}
+/>
+
+## Sizes
+
+HabitRow has one size; its height follows the title, the rule and the pills.
+
+### Default
+
+A row at least 44 px high, as wide as its list; the title and the rule wrap.
+
+**When to use:** every habits list, from a 320 px phone.
+
+**When not to use:** a compact list of habits to pick; use the habit picker list.
+
+<ThemePreview of={HabitRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Height', token: '--mk-size-tap', utility: 'min-h-tap' },
+    { part: 'Inline padding', token: '--mk-inset-control', utility: 'px-inset-control' },
+    { part: 'Block padding', token: '--mk-space-3', utility: 'py-3' },
+    { part: 'Gap', token: '--mk-gap-stack', utility: 'gap-stack' },
+  ]}
+/>
+
+## States
+
+The row is one link: it rests, takes a background under the pointer and a ring under the keyboard.
+
+### Rest
+
+The row in the list, with its streak when the habit has one.
+
+**When to use:** every habit in the list.
+
+**When not to use:** a habit that has no streak yet; it shows no flame.
+
+<ThemePreview of={HabitRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Hover
+
+A pointer over the row: the `surface-sunken` background.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark a selected habit; the row opens the detail.
+
+<ThemePreview of={HabitRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Background',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+    { part: 'Transition', utility: 'transition-control' },
+  ]}
+/>
+
+### Focus
+
+The keyboard reaches the row: the focus ring drawn inside its edge, so the list does not clip it.
+
+**When to use:** shown by itself when the keyboard reaches the row.
+
+**When not to use:** to hide the ring; it is the global focus outline.
+
+<ThemePreview of={HabitRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ring', token: '--mk-color-action' },
+    { part: 'Ring offset', token: '--mk-border-width-focus', value: 'inside the edge' },
+  ]}
+/>
+
+### No streak
+
+The habit has no streak yet: no flame.
+
+**When to use:** a new habit, or one whose streak is 0.
+
+**When not to use:** an archived habit with a streak; it keeps its frozen streak next to its pill.
+
+<ThemePreview of={HabitRowStories.NoStreak} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Streak', value: 'left out' }]} />
+
+### Archived
+
+The habit is frozen: the archived pill and its frozen streak, which resumes where it stopped when the habit is unarchived.
+
+**When to use:** a habit whose `status` is `archived`.
+
+**When not to use:** a habit that is only paused for a day; it stays active.
+
+<ThemePreview of={HabitRowStories.Archived} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row', value: 'data-archived' }]} />
+
+## Responsive
+
+The row fills its list at every size; the title, the rule and the pills wrap.
+
+### Phone
+
+Below 768 px a long title or rule wraps under itself, and the streak and the chevron stay at the end.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={HabitRowStories.Quit} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Text column', utility: 'min-w-0 flex-1', value: 'wraps' },
+    { part: 'Pills', utility: 'flex flex-wrap gap-1' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the title and the rule fit one line each in the list column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitRowStories.Weekly} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex w-full', value: 'width of the list' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the row keeps the width of its list.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitRowStories.Archived} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chevron', component: 'Atoms/Icon', utility: 'shrink-0' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    {
+      part: 'Rule',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+    {
+      part: 'Dot alignment',
+      component: 'Atoms/CategoryDot',
+      token: '--mk-text-style-label-line-height',
+    },
+    { part: 'Gap between pills', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Divider', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Chevron', component: 'Atoms/Icon', token: '--mk-color-fg-subtle', value: 'subtle' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={HabitRowStories} />
+
+Inside a router, pass `asChild` with the router's link and its `to`, so the app navigates without a reload. The product writes `description` from the subcategory, the rule and the frequency, in the person's words.
+
+## Accessibility
+
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from its text. The whole row is one link whose name starts with the habit's title.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The row is the target, at least 44 px high and as wide as the list.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The kind and the archived state are words in their pills; the category dot only repeats the category.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The flame is an image named by `streak.label`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>Moves from one habit to the next.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Opens the habit's detail.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** the habit's name as the person wrote it.
+- **Rule:** the subcategory, then the rule with its unit, then the frequency, joined by middle dots: Water · 2 L a day · Daily.
+- **Kind:** one word: Build, Quit.
+- **Language:** every text comes in through props; the library ships no copy.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the router's link in an app.
+        <PracticeExample>
+          <code>{'<HabitRow asChild …><Link to={`/habits/${id}`} /></HabitRow>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Wrap the row in another link.
+        <PracticeExample>
+          <code>{'<Link to={…}><HabitRow href="#" … /></Link>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Take the kind from the habit.
+        <PracticeExample>
+          <code>{'kind={habit.kind}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use the kind to show how the habit is going.
+        <PracticeExample>
+          <code>{"kind={streak > 0 ? 'build' : 'quit'}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Count the streak in the habit's own unit.
+        <PracticeExample>
+          <code>{"streak={{ count: 6, label: '6 week streak', unit: 'weeks' }}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Count a weekly habit in days.
+        <PracticeExample>
+          <code>{"streak={{ count: 42, label: '42 day streak' }}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Render the rows as items of a list.
+        <PracticeExample>
+          <code>{'<ul>{habits.map((h) => <HabitRow as="li" divider … />)}</ul>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Stack bare divs for a list.
+        <PracticeExample>
+          <code>{'<div>{habits.map((h) => <HabitRow … />)}</div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

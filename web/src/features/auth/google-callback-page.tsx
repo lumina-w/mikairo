@@ -1,0 +1,197 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Banner, Button, FormField, Link, PageLoading, Stack, toast } from '@mikairo/ui';
+import { RefreshCw, UserPlus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { Link as RouterLink, Navigate, useNavigate, useSearchParams } from 'react-router';
+import { env } from '@/app/env/env';
+import { isApiError } from '@/shared/api/problem';
+import { safeNext } from '@/shared/lib/safe-next';
+import { AuthPage } from '@/features/auth/auth-page';
+import { ConsentFields } from '@/features/auth/consent-fields';
+import { busy, fieldProps, NAME_MAX_LENGTH, useFieldCopy } from '@/features/auth/field-copy';
+import { LanguageSwitch } from '@/features/auth/language-switch';
+import { PendingDeletionDialog } from '@/features/auth/pending-deletion-dialog';
+import {
+  consentParams,
+  providerSignupSchema,
+  type ProviderSignupValues,
+} from '@/features/auth/schemas';
+import { useAuthSession, useProviderSignup } from '@/features/auth/use-auth';
+import { usePendingRestore } from '@/features/auth/use-restore';
+
+function Loading() {
+  const { t } = useTranslation(['auth', 'common']);
+  return <PageLoading label={t('ui.signingIn')} mainId="main" />;
+}
+
+/** Google matched an account pending deletion: the same offer as the email sign in (flow 05). */
+function GooglePendingDeletion({ next }: { next: string }) {
+  const { t } = useTranslation('auth');
+  const navigate = useNavigate();
+  const pending = usePendingRestore(true);
+  const [state, setState] = useState<'open' | 'expired' | 'failed'>('open');
+
+  if (pending.isPending) return <Loading />;
+  const purgeAfter = pending.data?.purge_after ?? null;
+  const ended = pending.isError || state !== 'open';
+  return (
+    <AuthPage
+      title={t('login.title')}
+      subtitle={t('restore.endedSubtitle')}
+      banner={
+        ended ? (
+          <Banner
+            tone={state === 'failed' ? 'error' : 'warning'}
+            title={t(
+              state === 'failed' ? 'ui.bannerTitles.generic' : 'ui.bannerTitles.restoreExpired',
+            )}
+            dismissLabel={t('ui.dismiss')}
+            action={
+              <Link asChild variant="standalone">
+                <RouterLink to="/login">{t('google.backToLogin')}</RouterLink>
+              </Link>
+            }
+          >
+            {t(state === 'failed' ? 'errors.generic' : 'restore.expired')}
+          </Banner>
+        ) : undefined
+      }
+      footer={<LanguageSwitch />}
+    >
+      <PendingDeletionDialog
+        purgeAfter={ended ? null : purgeAfter}
+        onRestored={() => void navigate(next, { replace: true })}
+        onExpired={() => setState('expired')}
+        onFailed={() => setState('failed')}
+        onExit={() => {
+          toast(t('restore.kept'), { tone: 'info' });
+          void navigate('/login', { replace: true });
+        }}
+      />
+    </AuthPage>
+  );
+}
+
+/**
+ * Google returns here (flow 01, journey C). A known account goes on to `next`; a new one is in the
+ * `provider_signup` flow and gives its name and the same consents as the email sign up before it
+ * exists; an error or a cancel goes back to sign in with a message.
+ */
+export function GoogleCallbackPage() {
+  const { t } = useTranslation('auth');
+  const copy = useFieldCopy();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = safeNext(params.get('next'));
+  const providerError = params.has('error');
+  const pendingDeletion = params.get('error') === 'account_pending_deletion';
+  const session = useAuthSession();
+  const signup = useProviderSignup();
+  const [failed, setFailed] = useState(false);
+  const form = useForm<ProviderSignupValues>({
+    resolver: zodResolver(providerSignupSchema),
+    mode: 'onTouched',
+    defaultValues: { display_name: '' },
+  });
+  const { errors } = form.formState;
+  const authenticated = session.data?.authenticated === true;
+
+  useEffect(() => {
+    if (authenticated && !providerError) void navigate(next, { replace: true });
+  }, [authenticated, providerError, navigate, next]);
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    setFailed(false);
+    try {
+      const result = await signup.mutateAsync(values);
+      if (result.authenticated) void navigate('/welcome', { replace: true });
+      else if (result.pendingFlow === 'verify_email')
+        void navigate('/verify-email', { replace: true });
+      else setFailed(true);
+    } catch (error) {
+      let mapped = false;
+      if (isApiError(error)) {
+        for (const [field, list] of Object.entries(error.fieldErrors)) {
+          const target = field === 'display_name' ? field : consentParams[field];
+          if (target) {
+            form.setError(target, { message: list[0]?.message });
+            mapped = true;
+          }
+        }
+      }
+      if (!mapped) setFailed(true);
+    }
+  });
+
+  if (pendingDeletion) return <GooglePendingDeletion next={next} />;
+  if (session.isPending || (authenticated && !providerError)) return <Loading />;
+  if (providerError || session.data?.pendingFlow !== 'provider_signup')
+    return <Navigate to="/login" replace state={{ googleFailed: true }} />;
+
+  return (
+    <AuthPage
+      title={t('google.title')}
+      subtitle={t('google.subtitle', { appName: env.appName })}
+      banner={
+        failed ? (
+          <Banner
+            tone="error"
+            title={t('ui.bannerTitles.generic')}
+            dismissLabel={t('ui.dismiss')}
+            action={
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={RefreshCw}
+                onClick={() => void onSubmit()}
+              >
+                {t('ui.tryAgain')}
+              </Button>
+            }
+            onDismiss={() => setFailed(false)}
+          >
+            {t('google.failed')}
+          </Banner>
+        ) : undefined
+      }
+      footer={<LanguageSwitch />}
+    >
+      <Stack
+        as="form"
+        gap={4}
+        noValidate
+        aria-label={t('google.title')}
+        onSubmit={(event) => void onSubmit(event)}
+      >
+        <FormField
+          label={t('register.name')}
+          helper={t('register.nameHelper')}
+          placeholder={t('register.namePlaceholder')}
+          autoComplete="name"
+          required
+          maxLength={NAME_MAX_LENGTH}
+          counterLabel={copy.counterLabel}
+          errorMessages={{ valueMissing: t('errors.nameRequired') }}
+          error={copy.message(errors.display_name?.message)}
+          {...fieldProps(form.register('display_name'))}
+        />
+        <ConsentFields
+          terms={form.register('terms')}
+          sensitive={form.register('sensitive_data_consent')}
+          termsError={copy.message(errors.terms?.message)}
+          sensitiveError={copy.message(errors.sensitive_data_consent?.message)}
+        />
+        <Button
+          type="submit"
+          icon={UserPlus}
+          fullWidth
+          {...busy(signup.isPending, t('ui.creatingAccount'))}
+        >
+          {t('google.submit')}
+        </Button>
+      </Stack>
+    </AuthPage>
+  );
+}

@@ -1,0 +1,24 @@
+{
+  "list": {
+    "completion": "Cumplimiento",
+    "date": "Fecha"
+  },
+  "day": {
+    "noHabits": "No hay hábitos programados este día.",
+    "noLogs": "No hay registros ni sesiones este día.",
+    "noBlocks": "No hay bloques del calendario este día.",
+    "session": "Sesión",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min"
+  },
+  "tabs": {
+    "label": "Vista del calendario",
+    "invalid": "Con errores",
+    "week": "Semana",
+    "month": "Mes"
+  },
+  "month": {
+    "label": "Mes",
+    "current": "Ir a este mes"
+  }
+}

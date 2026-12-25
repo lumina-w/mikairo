@@ -1,56 +1,79 @@
 # CLAUDE.md
 
-Guidance for Claude Code when working in `mikairo-back`, the Django API of
-Mikairo by Lúmina W. `AGENTS.md` carries the same rules in a
-generic form for other agents; the two never contradict each other. This file
-wins over `~/.claude/CLAUDE.md` where they overlap.
+Guidance for Claude Code when working in the Mikairo monorepo by Lúmina W
+(repository `mikairo`).
+`AGENTS.md` carries the same rules in a generic form for other agents; the two
+never contradict each other. This file wins over `~/.claude/CLAUDE.md` where
+they overlap.
+
+## Layout
+
+One repository, one pnpm workspace (Node 24, pnpm 11, Turborepo, lefthook):
+
+| Folder | What | Stack |
+|---|---|---|
+| `api/` | REST API and Celery jobs (`api/docs/` holds its internal docs, `api/openapi.yaml` the contract) | Django, DRF, PostgreSQL, Redis, uv |
+| `web/` | The PWA | React, Vite, TypeScript |
+| `ui/` | Design system `@mikairo/ui` (private workspace package, Storybook) | React |
+| `page/` | Landing | Astro |
+| `docs/` | Public product guide site | Astro |
+| `deploy/` | VPS stack, deploy, backup and restore scripts, runbook `deploy/DEPLOYMENT.md` | Docker Compose, bash |
+
+Each component is versioned and released on its own (`<component>-vX.Y.Z`,
+`release.yml`). `web/`, `ui/`, `page/` and `docs/` keep their own `CLAUDE.md`
+with the rules of that component; this file wins where they overlap.
 
 ## Status
 
 Build phase, opened by the owner on 09-11-2026 with the approved API contract
-(`contract/openapi.yaml`, ADR 0012 in `mikairo-docs`). Every MVP module of the
+(`api/openapi.yaml`, ADR 0012, moved here by ADR 0018). Every MVP module of the
 API is built (`core`, `accounts`, `categories`, `habits`, `tracking`,
-`integrations`, `focus`, `gamification`, `notifications`, `reports`,
-`imports`) and every contract operation is served; CI runs the contract test
-with `CONTRACT_REQUIRE_COMPLETE=1`. Deployment, backup and restore scripts
-live in `deploy/` and the CD workflows in `.github/workflows/cd-*.yml` and
-`deploy-vps.yml` (runbook: `docs/deployment.md`). The `commercial` app
-(MVP item 16, ADR 0015 in `mikairo-docs`) serves the internal API for
-Lúmina OS under `/internal/commercial/v1/` (off unless
-`INTERNAL_COMMERCIAL_API_ENABLED`), checked against
-`contract/internal-commercial/v1/openapi.yaml` (from `dev-standards`). The
-`catalog` app (ADR 0016) serves the public product catalog under
-`/api/v1/public/*` and the internal Lúmina OS management API under
-`/internal/catalog/v1/` (off unless `INTERNAL_CATALOG_API_ENABLED`), checked
-against `contract/catalog/v1/openapi.yaml` (initial data via
+`integrations`, `goals`, `focus`, `gamification`, `notifications` and `reports`; the
+CSV import left the MVP on 18-12-2026) and every contract operation is served; CI runs the contract test
+with `CONTRACT_REQUIRE_COMPLETE=1`. The `commercial` app (MVP item 16,
+ADR 0015) serves the internal API for Lúmina OS under
+`/internal/commercial/v1/` (off unless `INTERNAL_COMMERCIAL_API_ENABLED`),
+checked against `api/contract/internal-commercial/v1/openapi.yaml` (from
+`dev-standards`). The `catalog` app (ADR 0016) serves the public product
+catalog under `/api/v1/public/*` and the internal Lúmina OS management API
+under `/internal/catalog/v1/` (off unless `INTERNAL_CATALOG_API_ENABLED`),
+checked against `api/contract/catalog/v1/openapi.yaml` (initial data via
 `python manage.py seed_catalog`). Its `/technical` resource (ADR 0017) holds
 the commercial status and technical map Lúmina OS edits, and
-`/internal/commercial/v1/profile` is built from it, never from env vars. Still open: the GitHub
-settings listed in `docs/ROADMAP.md`.
+`/internal/commercial/v1/profile` is built from it, never from env vars. The
+PWA builds every MVP flow (01 to 20) against the API, every screen made of
+`@mikairo/ui` components (24-12-2026; web keeps no component kit of its own).
+The monorepo migration and what is still open: `api/docs/roadmap.md`.
 
 ## Read before acting
 
-1. `mikairo-docs/docs/VARIABLES.md`: product-wide values, the `APP_NAME` rule.
-2. `mikairo-docs/docs/product/mvp-scope.md` and
-   `mikairo-docs/docs/product/business-rules.md`: scope and rules (R1 to R20).
-3. `mikairo-docs/docs/architecture/backend-modules.md`,
-   `mikairo-docs/docs/data-model/erd.md`, `mikairo-docs/docs/api/README.md` and
-   `mikairo-docs/docs/api/openapi.yaml`.
-4. `mikairo-docs/docs/security/security-requirements.md` (SR-1 to SR-26) and
-   `mikairo-docs/docs/security/threat-model.md`.
-5. This repository's `docs/architecture.md`, `docs/environment.md`,
-   `docs/security.md` and the latest `docs/checkpoints/` file.
+First `.agents/agent-standard.md`, the Lúmina W agent standard (a
+byte-for-byte copy of `docs/agent-standard.md` in
+`lumina-w/engineering-standards`, never edited here). This file wins over it
+where they overlap. Then:
+
+1. `api/docs/VARIABLES.md`: product-wide values, the `APP_NAME` rule.
+2. `api/docs/product/mvp-scope.md` and `api/docs/product/business-rules.md`:
+   scope and rules (R1 to R31).
+3. `api/docs/architecture/backend-modules.md`, `api/docs/data-model/erd.md`,
+   `api/docs/reference/conventions.md` and `api/openapi.yaml`.
+4. `api/docs/security/security-requirements.md` (SR-1 to SR-30) and
+   `api/docs/security/threat-model.md`.
+5. `api/docs/architecture.md`, `api/docs/environment.md`,
+   `api/docs/security.md` and `.claude/CHECKPOINT.md` (current state).
+6. The `CLAUDE.md` of the component the task touches.
 
 ## Scope
 
-- Django project, apps, Celery tasks, the implementation of the OpenAPI design,
-  Docker files of the API stack, deploy scripts.
-- Never: frontend assets, landing content, product-wide documentation (that is
-  `mikairo-docs`).
+- Everything of the product: the Django project and its Celery tasks, the PWA,
+  the design system, the landing, the public guide, the Docker files and the
+  deploy scripts.
+- A change stays inside the component it belongs to; a contract change starts
+  in `api/openapi.yaml` and `web` regenerates its types from it in the same PR.
 
 ## Rules
 
-- **MVP only.** Nothing outside `mikairo-docs/docs/product/mvp-scope.md`. No
+- **MVP only.** Nothing outside `api/docs/product/mvp-scope.md`. No
   Phase 2 work (push from server, PDF reports, garden, AI chatbot, Google Fit,
   Microsoft Calendar, `.xlsx` import, projects and tasks) and no placeholder
   code for it.
@@ -63,14 +86,15 @@ settings listed in `docs/ROADMAP.md`.
   and never serialized or logged. No secret in code; environment variables
   only.
 - **Design before code.** A new or changed endpoint updates
-  `mikairo-docs/docs/api/openapi.yaml` and `endpoints.md` first, then the copy in
-  `contract/` (byte-identical, `SHA256SUMS`) and its twin
-  `backend/core/reference/openapi.yaml`. `core/tests/test_contract.py`
-  fails when the served schema differs from it.
+  `api/openapi.yaml` (the only copy of the contract) and
+  `api/docs/reference/endpoints.md` first. `api/core/tests/test_contract.py` fails
+  when the served schema differs from it, and `pnpm run web:types`
+  regenerates the types of `web` (`pnpm --filter web run api:check` fails in
+  CI when they are stale).
 - **API reference.** `/api/v1/schema/`, `/api/v1/docs/` (Swagger UI) and
   `/api/v1/redoc/` serve that contract to `is_staff` sessions only, assets
   self-hosted by `drf-spectacular-sidecar`, never an `/internal/` path
-  (`docs/api.md`).
+  (`api/docs/api.md`).
 - **Layers.** Business rules in each app's `services/` package, read queries
   beyond a filtered queryset in `selectors/`; views and serializers stay thin;
   Celery tasks call services. UUID primary keys, descriptive migration names.
@@ -87,44 +111,71 @@ settings listed in `docs/ROADMAP.md`.
 
 ## Commands
 
-Dependencies are installed once, when the image is built (container
-dependencies standard): the `dev` stage of `backend/Dockerfile` holds every
-runtime dependency and tool. Run the commands below inside it from the repo
-root, `docker compose run --rm -w /workspace api <command>`, which is the
-image CI uses. Without Docker, a virtualenv with
-`pip install --require-hashes -r backend/requirements/dev.txt` works the same.
-Tests need PostgreSQL in `DATABASE_URL` and `DJANGO_SETTINGS_MODULE` as noted.
+Run everything from the repository root; `pnpm run help` lists every
+script. First time: `cp .env.example .env.local`, then `pnpm run setup`
+(installs only the root tooling, builds every dev image and the git hooks).
 
-Dependencies: edit the direct pins in `backend/requirements/base.in` (runtime)
-or `dev.in` (tooling), then regenerate the hashed lockfiles with pip-tools on
-Python 3.12, `pip-compile --generate-hashes --allow-unsafe --strip-extras
--o base.txt base.in` and `pip-compile --generate-hashes --allow-unsafe
---strip-extras -c base.txt -o dev.txt dev.in` (from `backend/requirements/`).
-Commit both `.in` and `.txt` files.
+Every component runs in Docker (container dependencies and environment
+standards): `compose.yml` (project `mikairo-api`, network `mikairo-net`)
+builds the `dev` stage of `api/Dockerfile`, `web/Dockerfile`,
+`ui/Dockerfile`, `page/Dockerfile` and `docs/Dockerfile`, with dependencies in
+the images and the checkout bind-mounted. A component script run on the host
+re-runs itself in its service (`scripts/api-container.sh`,
+`scripts/node-container.sh`), the same images CI uses; nothing but the root
+tooling (Turborepo, lefthook, commitlint) is installed on the host.
+`scripts/compose.sh` is `docker compose` with the project, `.env.local` and the
+versions of `api/.python-version` and `.nvmrc`. Hostnames and ports come from
+`rules/environments.json` of engineering-standards.
+
+Api dependencies: edit the pins in `api/pyproject.toml` (`[project]
+dependencies` for runtime, `[dependency-groups] dev` for tooling), then
+`uv lock --project api` and commit `api/uv.lock`. After a lockfile change,
+`pnpm run docker:build`. JavaScript dependencies: `pnpm add --filter
+<component> <package>`, then rebuild the image of that component
+(`bash scripts/compose.sh build <service>`); one `pnpm-lock.yaml` at the root.
 
 | What | Command |
 |---|---|
-| Tests | `python -m pytest -q` (settings `config.settings.test`; `REDIS_URL` enables the Redis tests) |
-| Coverage gate | `python -m pytest --cov -q && coverage report --include='backend/*/services/*,backend/*/selectors/*' --fail-under=85` |
-| Lint | `ruff check .` |
-| Format check | `black --check .` |
-| Types | `DJANGO_SETTINGS_MODULE=config.settings.test mypy backend` |
-| Django system check | `cd backend && python manage.py check` |
-| Pending migrations | `cd backend && python manage.py makemigrations --check --dry-run` |
-| Translations | `cd backend && python manage.py makemessages -l es -l en --ignore=".venv/*"` then `compilemessages`; the `.mo` files are committed |
-| Security | `bandit -q -r backend --exclude '*/tests/*,*/migrations/*,*/conftest.py'` and `pip-audit -r backend/requirements/base.txt` |
-| Local stack | `cp .env.example .env && docker compose up --build` (the `dev` image with the repo mounted and API at `http://mikairo-back.localhost:8000`; `docker-compose.override.yml`). After a lockfile change, `--build` again |
+| Everything a PR needs | `pnpm run lint`, `pnpm run format:check`, `pnpm run typecheck`, `pnpm run test`, `pnpm run build` (Turborepo, every component) |
+| One component | `pnpm --filter <api, web, @mikairo/ui, page, docs> run <script>` |
+| Api tests | `pnpm --filter api run test` (pytest, `config.settings.test`, PostgreSQL and Redis of the local stack) |
+| Api coverage gate | `pnpm --filter api run test:coverage` (85% on `*/services/*` and `*/selectors/*`) |
+| Api lint | `pnpm --filter api run lint` (ruff, `manage.py check`, bandit) |
+| Api format | `pnpm --filter api run format:check` (black) |
+| Api types | `pnpm --filter api run typecheck` (mypy) |
+| Pending migrations | `pnpm run db:check` |
+| Contract | `pnpm run api:openapi:check` (contract tests) and `pnpm run web:types` |
+| Translations | `pnpm --filter api run i18n`; the `.mo` files are committed |
+| Dependency audit | `pnpm --filter api run audit` (pip-audit of `uv.lock`) and `pnpm audit --audit-level=high` |
+| Local stack | `pnpm run dev` (api at `http://api.mikairo.localhost:8000`, web at `http://app.mikairo.localhost:5174`, Mailpit at `http://mail.mikairo.localhost:55402`); `pnpm run dev:web` only the PWA (mocked API); `pnpm run dev:ui` the Storybook (`ui.mikairo.localhost:6007`); `pnpm run dev:sites` the landing (`page.mikairo.localhost:4321`) and the guide (`docs.mikairo.localhost:4402`); `pnpm run infra:up` only PostgreSQL, Redis and Mailpit |
+| Images | `pnpm run docker:build` (`runtime` stage of `mikairo-api:local` and `mikairo-web:local`, context = repository root) |
 | Deploy scripts | `shellcheck -x --source-path=SCRIPTDIR deploy/scripts/*.sh deploy/tests/run.sh deploy/tests/fake-docker` and `PGHOST=... PGPORT=... PGUSER=... PGPASSWORD=... deploy/tests/run.sh` (local PostgreSQL, no Docker daemon) |
 
-CI (`.github/workflows/ci.yml`), with nothing installed on the runner: `ci`
-(shared-ci-django with `test-image-target: dev`: ruff, black, check and
-migrations inside the `dev` image, a build of the runtime image from
-`docker-compose.yml`, `ci / gate`), `quality` (mypy, pytest with PostgreSQL
-and Redis services and the coverage gate, inside the same `dev` image), `deploy-scripts` (shellcheck,
-`docker compose config`, deploy, backup and restore tests), `audit`
-(pip-audit and bandit, blocking) and `gitleaks`. CD: `cd-staging.yml` (push
-to `stg`) and `cd-production.yml` (push to `main`) publish the image through
-`shared-cd-docker-publish.yml` and deploy it with `deploy-vps.yml`. Since 2026-12-06 the repo is public for a while (owner decision, until the runner standard work is done) and every job runs on `ubuntu-latest`, as `docs/runner-standard.md` in `lumina-w/engineering-standards` requires for public repos. When it goes private again, jobs that need Docker (`ci` image jobs, `quality`, `deploy-scripts`, the image publish, and the dev and QA agents) go back to the Mikairo image runner `[self-hosted, image, mikairo]` and everything else to the build runner `[self-hosted, build, mikairo]`. Deploy jobs run on `mikairo-vps`.
+CI (`.github/workflows/ci.yml`): `changes` decides which components a PR
+touches, and only those run: `api / lint, types and tests` (ruff, black, mypy,
+check, migrations, bandit, pytest with PostgreSQL and Redis and the coverage
+gate, inside the `dev` image), `api / production image`, `web / verify`,
+`web / end-to-end and accessibility` (Playwright with axe on the dev server,
+then the `*.build.spec.ts` specs on a production build, such as the offline
+cold start served by the service worker), `web / production image`,
+`ui / verify`, `ui / storybook accessibility` (outside `gate`: it reports,
+never blocks), `page / verify`, `docs / verify` (each JavaScript job inside
+its component's `dev` image), `workspace` (frozen lockfile,
+script descriptions, Turborepo, `pnpm audit`), `deploy / scripts` (shellcheck,
+`docker compose config`, deploy, backup and restore tests) and `gitleaks`.
+`gate` is the only required check. On a promotion PR into `stg` or
+`main` no component job runs (its tree already passed on its PR into `dev`):
+`gate` waits only on `changes` and `gitleaks`. `security-node.yml` audits the pnpm
+lockfile (`audit / pnpm-audit`, blocking at high). `security.yml` audits `api/uv.lock` and
+runs bandit (blocking, also weekly); `codeql.yml` analyzes Python and
+JavaScript. CD (`cd.yml`, push to `stg` or `main`): builds, scans and pushes
+`ghcr.io/lumina-w/mikairo-api` and `mikairo-web` by digest, then one job on
+the `mikairo-vps` runner deploys both (`mikairo-deploy back` and `front`),
+gated by `VPS_DEPLOY_ENABLED`. `release.yml` versions each component that
+changed. Since 2026-12-06 the repo is public for a while (owner decision,
+until the runner standard work is done) and every job except the deploy runs
+on `ubuntu-latest`, as `docs/runner-standard.md` in
+`lumina-w/engineering-standards` requires for public repos.
 `qa.yml` runs the QA agent (`lumina-w/agents` `qa-agent.yml`) when an issue gets `testing-qa-ready`: it validates what is on `dev`, closes the issue when it passes and files a `bug` + `dev-ft-ready` issue when it fails. `claude.yml` runs the dev agent (`lumina-w/agents` `dev-agent.yml`): an issue labeled `dev-ft-ready` or `dev-ft-small` becomes a PR against `dev`, `@claude` on a PR asks it to iterate, and a failed CI on its own PR (label `dev-agent`) triggers up to two fix rounds. It may only run the done-criteria commands of this file.
 
 ## Working here
@@ -139,9 +190,10 @@ start Phase 2 work; copy TerraCore code or content.
 
 ## Done criteria
 
-`mikairo-docs/docs/quality/definition-of-done.md`, "For application code": the
-commands above green locally (tests, coverage gate, ruff, black, mypy, check,
-migrations, bandit), the contract test green, and this file, `docs/` and
+`api/docs/quality/definition-of-done.md`, "For application code": the
+commands above green locally for every component the change touches (lint,
+format, types, tests, build; for the api also the coverage gate and
+migrations), the contract test green, and this file, the component's docs and
 `.env.example` updated when the change touches dependencies, models,
 endpoints, settings or CI.
 
@@ -158,5 +210,5 @@ endpoints, settings or CI.
 `.commitlintrc.json` extends `@lumina-w/dev-standards/commitlint` and the
 shared flow callers of `lumina-w/agents` live in `.github/workflows/`,
 byte-identical to the other Lúmina W repos. Local hooks: run
-`bash <path to dev-standards>/setup.sh` once per clone. GitHub settings that
-are still pending: `CONTRIBUTING.md`.
+`pnpm run setup` once per clone (lefthook). GitHub settings that are still
+pending: `api/docs/roadmap.md`.

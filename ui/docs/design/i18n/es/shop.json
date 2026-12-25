@@ -1,0 +1,29 @@
+{
+  "title": "Tienda de monedas",
+  "balance": "Saldo",
+  "earn": {
+    "min": "+2 mínimo",
+    "goal": "+5 objetivo",
+    "session": "+10 sesión",
+    "milestones": "+20 a +100 hitos"
+  },
+  "shield": {
+    "title": "Protector de racha",
+    "body": "Cubre un día sin cumplir en cualquier hábito. Se usa solo, al cierre del día.",
+    "owned": "Tienes {{count}} de {{max}}",
+    "buy": "Comprar por {{price}}",
+    "buyAnother": "Comprar otro · {{price}}",
+    "maxReached": "Ya tienes el máximo de protectores.",
+    "notEnough": "Te faltan {{count}} monedas.",
+    "used": "Protector usado el {{date}}. Tu racha de {{habit}} sigue en {{count}}.",
+    "bought": "Protector comprado. Tienes {{count}}."
+  },
+  "history": {
+    "title": "Movimientos",
+    "sessionDone": "Sesión completada",
+    "minReached": "Mínimo de {{habit}}",
+    "goalReached": "Objetivo de {{habit}}",
+    "shieldBought": "Protector de racha",
+    "milestone": "Hito: {{days}} días"
+  }
+}

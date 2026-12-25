@@ -1,9 +1,0 @@
-**/__pycache__
-**/*.pyc
-**/tests
-conftest.py
-staticfiles
-.mypy_cache
-.pytest_cache
-.ruff_cache
-.coverage

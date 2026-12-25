@@ -1,0 +1,24 @@
+# Read by BuildKit for page/Dockerfile, whose context is the repository root.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!scripts/node-container.sh
+!ui/scripts/sync-brand-files.mjs
+!ui/src/brands/generated/
+!scripts/static-site.nginx.conf
+!page/
+page/**/node_modules
+page/dist
+page/.astro
+page/coverage
+page/storybook-static
+page/storybook-astro-static
+page/playwright-report
+page/test-results
+page/.env
+page/.env.*
+page/Dockerfile
+page/Dockerfile.dockerignore
+
+page/public/brands/

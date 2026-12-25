@@ -1,0 +1,83 @@
+html {
+  background: var(--mk-color-bg);
+  color: var(--mk-color-fg);
+  font-family: var(--mk-font-family-sans);
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--mk-color-selection);
+  color: var(--mk-color-fg);
+}
+a {
+  color: var(--mk-color-action-text);
+}
+a:hover {
+  color: var(--mk-color-action-hover);
+}
+:focus-visible {
+  outline: var(--mk-border-width-focus) solid var(--mk-color-action);
+  outline-offset: var(--mk-offset-focus);
+}
+
+/*
+ * Native date and time inputs keep the browser's picker but take the product's look: the
+ * segments, the separators, the focused segment and the picker icon (lucide calendar and clock).
+ * The picker panel itself follows `color-scheme` and `accent-color`, the only hooks browsers give.
+ */
+input:is([type='date'], [type='time']) {
+  appearance: none;
+  accent-color: var(--mk-color-action);
+}
+input:is([type='date'], [type='time'])::-webkit-date-and-time-value {
+  text-align: start;
+}
+input:is([type='date'], [type='time'])::-webkit-datetime-edit,
+input:is([type='date'], [type='time'])::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+input:is([type='date'], [type='time'])[data-empty]:not(:focus)::-webkit-datetime-edit {
+  color: var(--mk-color-fg-subtle);
+}
+input:is([type='date'], [type='time'])::-webkit-datetime-edit-text {
+  padding-inline: 2px;
+  color: var(--mk-color-fg-subtle);
+}
+input:is([type='date'], [type='time'])::-webkit-datetime-edit-day-field:focus,
+input:is([type='date'], [type='time'])::-webkit-datetime-edit-month-field:focus,
+input:is([type='date'], [type='time'])::-webkit-datetime-edit-year-field:focus,
+input:is([type='date'], [type='time'])::-webkit-datetime-edit-hour-field:focus,
+input:is([type='date'], [type='time'])::-webkit-datetime-edit-minute-field:focus,
+input:is([type='date'], [type='time'])::-webkit-datetime-edit-ampm-field:focus {
+  border-radius: var(--mk-radius-sm);
+  background: var(--mk-color-action-subtle);
+  color: var(--mk-color-fg);
+  outline: none;
+}
+input:is([type='date'], [type='time'])::-webkit-calendar-picker-indicator {
+  width: var(--mk-size-icon-md);
+  height: var(--mk-size-icon-md);
+  margin: 0;
+  margin-inline-start: 8px;
+  padding: 0;
+  background: var(--mk-color-fg-muted);
+  cursor: pointer;
+  opacity: 1;
+  mask: var(--mk-picker-icon) center / contain no-repeat;
+  transition: background-color var(--mk-motion-duration-micro) var(--mk-motion-easing-standard);
+}
+input:is([type='date'], [type='time']):not(:read-only)::-webkit-calendar-picker-indicator:hover {
+  background: var(--mk-color-fg);
+}
+input:is([type='date'], [type='time']):read-only::-webkit-calendar-picker-indicator {
+  cursor: inherit;
+}
+input[type='date'] {
+  --mk-picker-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v3'/%3E%3Cpath d='M16 2v3'/%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath d='M3 9h18'/%3E%3C/svg%3E");
+}
+input[type='time'] {
+  --mk-picker-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E");
+}
+/* A date field that opens the product's Calendar hides the browser's own picker button. */
+input[data-own-picker]::-webkit-calendar-picker-indicator {
+  display: none;
+}
