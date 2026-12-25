@@ -4,7 +4,8 @@
 #   deploy/scripts/deploy.sh <stg|prod> sha256:<64 hex>
 #   deploy/scripts/deploy.sh <stg|prod> --rollback
 #
-# Steps: pull the image by digest, start db and redis, back up the database,
+# Steps: pull the image by digest, check that the db volume is of the PostgreSQL
+# major of the stack, start db and redis, back up the database,
 # run the migrations, start api, worker and beat on the new image, reload the
 # proxy, check health. When anything after the migrations fails, the previous
 # digest is started again (migrations are backward compatible for one release).
@@ -73,6 +74,7 @@ log "deploying $digest$($rollback && echo ' (rollback)')"
 compose pull api
 ensure_edge_network
 ensure_internal_network
+ensure_postgres_major
 compose up -d --wait db redis
 
 if [[ "${KAIRO_SKIP_BACKUP:-0}" != "1" ]]; then

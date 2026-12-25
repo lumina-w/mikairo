@@ -44,6 +44,12 @@ case "$sub" in
         ;;
     run)
         [[ "${1:-}" == "--rm" ]] && shift
+        if [[ " $* " == *" --entrypoint sh db -c "* ]]; then
+            # The version check of the db volume, run for real on FAKE_PG_ROOT
+            # as if it were the volume of a PostgreSQL 19 container.
+            [[ -n "${FAKE_PG_ROOT:-}" ]] || exit 0
+            PGDATA="$FAKE_PG_ROOT/19/docker" exec sh -c "${!#}"
+        fi
         [[ "${1:-}" == "migrate" && "${FAKE_FAIL_MIGRATE:-0}" == "1" ]] && exit 1
         exit 0
         ;;
