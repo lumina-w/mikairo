@@ -171,7 +171,9 @@ runs bandit (blocking, also weekly); `codeql.yml` analyzes Python and
 JavaScript. CD (`cd.yml`, push to `stg` or `main`): builds, scans and pushes
 `ghcr.io/lumina-w/mikairo-api` and `mikairo-web` by digest, then one job on
 the `mikairo-vps` runner deploys both (`mikairo-deploy back` and `front`),
-gated by `VPS_DEPLOY_ENABLED`. `release.yml` versions each component that
+gated by `VPS_DEPLOY_ENABLED`. `sites.yml` (push to `main`) builds `page` and
+`docs` in their Dockerfiles and uploads them prebuilt to Vercel, gated by
+`VERCEL_DEPLOY_ENABLED`. `release.yml` versions each component that
 changed. Since 2026-12-06 the repo is public for a while (owner decision,
 until the runner standard work is done) and every job except the deploy runs
 on `ubuntu-latest`, as `docs/runner-standard.md` in
