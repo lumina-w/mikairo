@@ -5,6 +5,41 @@ All notable changes to this repository are documented here. The format follows
 the Lúmina W release standard (`docs/release-standard.md` in
 `@lumina-w/dev-standards`). Dates are `DD-MM-YYYY`.
 
+## 1.0.0 (2026-12-25)
+
+### Added
+
+- feat(deploy): build page and docs in CI and upload them prebuilt (#250)
+- feat(api): close the api first beta with the ui and web screens (#226)
+- feat(core): fire habit reminders and share the r3 and r4 fixtures (#183)
+- feat(core): turn mikairo-back into the mikairo monorepo (#143)
+
+### Fixed
+
+- fix(deps): update dependency django-allauth to v65.23.3 (#241)
+- fix(deps): update dependency django-allauth to v65.23.2 (#223)
+- fix(deps): update dependency django-anymail to v15.3 (#200)
+- fix(deps): update dependency django-allauth to v65.23.1 (#196)
+- fix(deps): update dependency psycopg to v3.3.10 (#168)
+
+### Other
+
+- chore(deps): update dependency djangorestframework-stubs to v3.18.2 (#253)
+- chore(deps): update dependency types-pyyaml to v6.0.12.20261220 (#237)
+- chore(deps): update dependency types-pyyaml to v6.0.12.20261217 (#220)
+- chore(deps): update dependency types-pyyaml to v6.0.12.20261216 (#213)
+- chore(deps): update dependency pyyaml to v6.0.5 (#198)
+- chore(deps): update dependency mypy to v1.20.2 (#188)
+- chore(config): align local environment with container and env standards (#180)
+- chore(deps): update dependency djangorestframework-stubs to v3.18.2 (#175)
+- chore(deps): update dependency coverage to v7.18.0 (#174)
+- chore(deps): update dependency black to v26.12.0 (#173)
+- chore(deps): update dependency types-pyyaml to v6.0.12.20261206 (#158)
+- chore(deps): update python:3.15-slim docker digest to b70a7fb (#156)
+- chore(deps): upgrade postgres, redis and standards to the baseline (#155)
+- docs(docs): order the pending work by implementation phases (#147)
+- chore(ci): add the pnpm audit check and name the components (#146)
+
 ## [Unreleased]
 
 ### Added

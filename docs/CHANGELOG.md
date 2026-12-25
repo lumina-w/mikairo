@@ -5,6 +5,60 @@ All notable changes to this repository are documented here. The format follows
 the Lúmina W release standard (`docs/release-standard.md` in
 `@lumina-w/dev-standards`). Dates are `DD-MM-YYYY`.
 
+## 1.0.0 (2026-12-25)
+
+### Breaking
+
+- feat(api)!: serve the technical profile edited from lumina os (#53)
+
+### Added
+
+- feat(deploy): build page and docs in CI and upload them prebuilt (#250)
+- feat(api): close the api first beta with the ui and web screens (#226)
+- feat(core): turn mikairo-back into the mikairo monorepo (#143)
+- feat(api): declare plans, subscriptions and payments for lumina os (#135)
+- feat(core): seed demo accounts for the local lumina os integration (#132)
+- feat(api): serve commercial product profile from environment (#49)
+- feat(api): serve the openapi reference to lumina w developers (#51)
+- feat(api): serve account-level data only for consenting accounts (#43)
+- feat(api): ipi phase 4 internal api hardening and product catalog (#39)
+- feat(security): correlate internal requests with lumina os (#38)
+- feat(api): serve the internal commercial api for lumina os (#35)
+- feat(config): rename product brand and repos to Mikairo (#30)
+- feat(deploy): serve frontend container and deploy on dispatch (#26)
+- feat(core): add commercial outbox and daily activity counts (#33)
+- feat(deploy): run the proxy behind a shared edge proxy (#29)
+- feat(api): add the kairo mvp backend (#4)
+- feat(security): serve the internal api on a private network (#37)
+- feat(api): serve the design gaps contract of the owner decisions (#14)
+- feat(auth): cancel an account deletion by signing in during grace (#15)
+- feat(deploy): add the daily status email and queue the weekly report (#9)
+
+### Fixed
+
+- fix(config): move product domain defaults to mikairo.co (#40)
+- fix(security): take the client address from cloudflare ranges only (#12)
+- fix(ci): run the deploy tests with the server's pg client tools (#7)
+- fix(auth): link account emails to the documented pwa routes (#13)
+- fix(api): serialize change_seq writers so a pull never skips a change (#10)
+
+### Other
+
+- chore(deps): update dependency @playwright/test to v1.66.1 (#233)
+- chore(deps): update nginxinc/nginx-unprivileged docker tag to v1.31 (#191)
+- chore(config): align local environment with container and env standards (#180)
+- chore(deps): update dependency @playwright/test to v1.66.0 (#171)
+- chore(ci): add the pnpm audit check and name the components (#146)
+- docs(docs): move the roadmap to docs/roadmap.md (#125)
+- docs(docs): record the engineering standards adoption audit (#110)
+- ci(ci): run every job on the mikairo build and image runners (#60)
+- build(deps): install dependencies only at image build and test in it (#58)
+- ci(deploy): add cd workflows for staging and production (#8)
+- docs(docs): record the checkpoint after the mvp api merge (#5)
+- docs(docs): update the roadmap date after the deployment work (#11)
+- build(deploy): add vps deploy, backup and restore scripts (#6)
+- chore(config): bootstrap documentation and shared git flow (#1)
+
 ## [Unreleased]
 
 ### Changed
