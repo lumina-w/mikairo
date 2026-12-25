@@ -58,6 +58,19 @@ FROM deps AS build
 ENV pnpm_config_verify_deps_before_run=false
 COPY --chown=node:node page/ page/
 WORKDIR /app/page
+# Public values baked into the static site (/.env.example); sites.yml passes them.
+ARG PUBLIC_APP_NAME
+ARG PUBLIC_SITE_URL
+ARG PUBLIC_APP_URL
+ARG PUBLIC_SUPPORT_EMAIL
+ARG PUBLIC_ANALYTICS_ID
+ARG PUBLIC_LEAD_API_URL
+ARG PUBLIC_LEAD_SITE_ORIGIN
+ARG PUBLIC_TURNSTILE_SITE_KEY
+ARG PUBLIC_TURNSTILE_SCRIPT_URL
+ARG CONTACT_WHATSAPP
+ARG CATALOG_API_URL
+ARG VERCEL_ENV
 RUN pnpm run build
 
 # Unprivileged Nginx (UID 101, port 8080) serving the static output: the local

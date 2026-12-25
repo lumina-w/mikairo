@@ -41,7 +41,8 @@ habit, category and minimum by hand. There is no default data.
 ## Stack
 
 Astro (static, MDX), pnpm workspace of the repository, Vitest, Playwright,
-Vercel (Root Directory `docs`, Ignored Build Step `npx turbo-ignore`).
+Vercel (Root Directory `docs`), built by `.github/workflows/sites.yml` and
+uploaded prebuilt.
 
 ## Conventions
 
