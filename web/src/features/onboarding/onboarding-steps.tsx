@@ -12,6 +12,7 @@ import {
   SelectField,
   Stack,
   SummaryCard,
+  Tabs,
 } from '@mikairo/ui';
 import {
   ArrowRight as ArrowRightIcon,
@@ -399,40 +400,63 @@ export function ChoiceStep({ answers, field, user }: StepProps & { field: Choice
 }
 
 const MAX_AREAS = 3;
-/** Areas per part of step 5: eight with their descriptions fit 360x640 three at a time. */
-const AREAS_PER_PART = 3;
+/** Areas per tab of step 5: eight with their descriptions fit 360x640 three at a time. */
+const AREAS_PER_TAB = 3;
 
-/** Step 5: one to three of the eight life areas, in parts of three. */
+/** Step 5: one to three of the eight life areas, split in tabs that share one choice. */
 export function AreasStep({ answers, user }: StepProps) {
   const { t, i18n } = useTranslation('onboarding');
   const areas = useLifeAreas();
   const update = useUpdateAnswers();
   const goNext = useGoNext('areas', user);
   const [value, setValue] = useState<string[]>(answers.focus_areas ?? []);
-  const [part, setPart] = useState(1);
   const title = t('areas.title');
-  // Eight areas with their descriptions do not fit one screen: three per part, one shared choice.
   const all = areas.data ?? [];
-  const parts = Math.max(1, Math.ceil(all.length / AREAS_PER_PART));
-  const last = part >= parts;
-  const shown = all.slice((part - 1) * AREAS_PER_PART, part * AREAS_PER_PART);
-  const shownKeys = new Set<string>(shown.map((area) => area.key));
-  const here = value.filter((key) => shownKeys.has(key));
-  const elsewhere = value.filter((key) => !shownKeys.has(key));
+  const tabs = Array.from({ length: Math.ceil(all.length / AREAS_PER_TAB) }, (_, index) => {
+    const first = index * AREAS_PER_TAB;
+    const shown = all.slice(first, first + AREAS_PER_TAB);
+    const shownKeys = new Set<string>(shown.map((area) => area.key));
+    const here = value.filter((key) => shownKeys.has(key));
+    const elsewhere = value.filter((key) => !shownKeys.has(key));
+    return {
+      value: String(index + 1),
+      label: t('areas.tab', { first: first + 1, last: first + shown.length }),
+      mark: here.length > 0 ? t('areas.tabMark', { count: here.length }) : undefined,
+      panel: (
+        <CheckboxGroup
+          legend={title}
+          legendHidden
+          name="focus_areas"
+          max={MAX_AREAS - elsewhere.length}
+          value={here}
+          onValueChange={(next) => setValue([...elsewhere, ...next])}
+          labels={{
+            // The counter reads the total and the choice of every tab, not only this one.
+            counter: () =>
+              t('areas.summary', { total: all.length, count: value.length, max: MAX_AREAS }),
+            maxReached: t('areas.maxReached'),
+          }}
+          options={shown.map((area) => ({
+            value: area.key,
+            label: localizedName(area, i18n.language),
+            description: i18n.language.startsWith('en') ? area.description_en : area.description_es,
+          }))}
+        />
+      ),
+    };
+  });
   return (
     <StepFrame
       step="areas"
       hasPassword={user.has_password}
       title={title}
       subtitle={t('areas.subtitle')}
-      subStep={{ current: part, total: parts }}
-      onBack={part > 1 ? () => setPart(part - 1) : undefined}
-      valid={last ? value.length > 0 && value.length <= MAX_AREAS : value.length <= MAX_AREAS}
+      valid={value.length > 0 && value.length <= MAX_AREAS}
       saving={update.isPending}
       failed={update.isError || areas.isError}
       onContinue={() => {
-        if (!last) {
-          setPart(part + 1);
+        if (areas.isError) {
+          void areas.refetch();
           return;
         }
         update.mutate(
@@ -441,25 +465,9 @@ export function AreasStep({ answers, user }: StepProps) {
         );
       }}
     >
-      <CheckboxGroup
-        key={part}
-        legend={title}
-        legendHidden
-        name="focus_areas"
-        max={MAX_AREAS - elsewhere.length}
-        value={here}
-        onValueChange={(next) => setValue([...elsewhere, ...next])}
-        labels={{
-          // The counter reads the choice of both parts, not only this one.
-          counter: () => t('areas.counter', { count: value.length, max: MAX_AREAS }),
-          maxReached: t('areas.maxReached'),
-        }}
-        options={shown.map((area) => ({
-          value: area.key,
-          label: localizedName(area, i18n.language),
-          description: i18n.language.startsWith('en') ? area.description_en : area.description_es,
-        }))}
-      />
+      {tabs.length > 0 && (
+        <Tabs aria-label={t('areas.tabs')} invalidLabel={t('areas.tabInvalid')} items={tabs} />
+      )}
     </StepFrame>
   );
 }

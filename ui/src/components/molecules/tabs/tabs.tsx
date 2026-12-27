@@ -1,5 +1,5 @@
 import * as RadixTabs from '@radix-ui/react-tabs';
-import { CircleAlert } from 'lucide-react';
+import { Check, CircleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/atoms/icon/icon';
 import { Tab } from '@/components/atoms/tab/tab';
@@ -13,6 +13,11 @@ export type TabsItem = TabsItemDisabled & {
   invalid?: boolean;
   /** The visible text of the tab, one or two words in the product's language. */
   label: string;
+  /**
+   * Marks a panel that already holds an answer, such as a chosen option: a check and this text,
+   * read after the label, such as "1 chosen". An `invalid` tab shows its error mark instead.
+   */
+  mark?: string;
   /** The content shown while the tab is selected. */
   panel: ReactNode;
   /** The value the tabs report and select the tab by, unique among the items. */
@@ -56,7 +61,8 @@ const sizeClasses: Record<TabsSize, string> = {
  * A named tab list with a panel for each tab, built on the Radix tabs and the Tab atom: one tab
  * stop, the arrow keys move the selection and its panel shows at once. Every panel stays mounted
  * and only the selected one is shown, so a form split across tabs keeps its values and its
- * validation. A tab whose panel holds an error shows an alert icon and says so in text.
+ * validation. A tab whose panel holds an error shows an alert icon and says so in text; one whose
+ * panel holds an answer shows a check the same way.
  */
 export function Tabs({
   'aria-label': ariaLabel,
@@ -97,6 +103,12 @@ export function Tabs({
                 <>
                   <Icon icon={CircleAlert} size="sm" tone="danger" />
                   <VisuallyHidden>{`, ${invalidLabel}`}</VisuallyHidden>
+                </>
+              )}
+              {item.mark && !item.invalid && (
+                <>
+                  <Icon icon={Check} size="sm" tone="success" />
+                  <VisuallyHidden>{`, ${item.mark}`}</VisuallyHidden>
                 </>
               )}
             </span>

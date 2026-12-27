@@ -133,7 +133,7 @@ incomplete step; a later step opened by URL sends it back there.
 | 2 | Password, repeat password | Password fields with toggle and the live checklist | As sign up (flow 01) |
 | 3 | Language, timezone, week start | Select fields | Prefilled from the device |
 | 4 | Intent | Three option cards | One |
-| 5 | Areas | Eight checkbox rows, the fourth one disabled after three | 1 to 3 |
+| 5 | Areas | Eight checkbox rows in tabs of three (`1 to 3`, `4 to 6`, `7 to 8`) with the total and the number chosen; a tab with a choice is marked, and the rest are disabled after three | 1 to 3 |
 | 6 | Experience | A 1 to 10 scale, 5 by 2, each option at least 44 px, anchors at 1 and 10 | One |
 | 7, 8, 9 | Obstacle, time, tracking | Option cards | One |
 | 10 | Starting point | Summary cards | |

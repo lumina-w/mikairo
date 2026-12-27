@@ -63,6 +63,19 @@ describe('Tabs', () => {
     expect(screen.getByRole('tab', { name: 'Account' })).toBeInTheDocument();
   });
 
+  it('says in text that a tab holds an answer, and lets its error win (WCAG 1.4.1)', () => {
+    const marked = items.map((item) =>
+      item.value === 'password' ? { ...item, mark: '1 chosen' } : item,
+    );
+    const { rerender } = render(<Tabs {...base} items={marked} />);
+    const tab = screen.getByRole('tab', { name: 'Password, 1 chosen' });
+    expect(tab.querySelectorAll('svg')).toHaveLength(1);
+    expect(screen.getByRole('tab', { name: 'Account' }).querySelector('svg')).toBeNull();
+    rerender(<Tabs {...base} items={marked.map((item) => ({ ...item, invalid: true }))} />);
+    const invalid = screen.getByRole('tab', { name: 'Password, has errors' });
+    expect(invalid.querySelectorAll('svg')).toHaveLength(1);
+  });
+
   it('follows a controlled value; a disabled tab keeps the focus, never the selection', async () => {
     const user = userEvent.setup();
     const { rerender } = render(<Tabs {...base} value="password" />);

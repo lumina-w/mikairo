@@ -24,7 +24,8 @@ Tabs show one panel of content among two to four, in one place: the parts of a l
 1. **Tab list:** a `tablist` named by `aria-label`, on the `surface-sunken` track with the `control` radius and 4 px of padding, `control-md` or `control-sm` high.
 2. **Tab:** a [Tab](?path=/docs/atoms-tab--docs) for each item, raised once selected.
 3. **Error mark (optional):** on an `invalid` tab, the `CircleAlert` [Icon](?path=/docs/atoms-icon--docs) at `sm` in `danger` after the label, and `invalidLabel` in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text.
-4. **Panels:** a `tabpanel` for each item, labelled by its tab, 16 px below the list; only the selected one shows.
+4. **Answer mark (optional):** on a tab with `mark`, the `Check` [Icon](?path=/docs/atoms-icon--docs) at `sm` in `success` after the label, and the text of `mark` in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text.
+5. **Panels:** a `tabpanel` for each item, labelled by its tab, 16 px below the list; only the selected one shows.
 
 <ThemePreview of={TabsStories.Playground} layout="light" />
 
@@ -104,7 +105,7 @@ The default `md`: forms and page sections.
 
 ## States
 
-At rest, hovered, focused, and the invalid and disabled tabs.
+At rest, hovered, focused, and the invalid, marked and disabled tabs.
 
 ### Rest
 
@@ -174,6 +175,29 @@ The list has keyboard focus: the focus outline is on the selected tab.
       value: 'CircleAlert',
     },
     { part: 'Error words', component: 'Atoms/VisuallyHidden', value: 'invalidLabel' },
+  ]}
+/>
+
+### Marked
+
+`mark`: the panel of a tab already holds an answer, such as an option chosen in it. The check in `success` and the text of `mark` read after the label.
+
+**When to use:** choices split across tabs, so the person sees where they chose without opening each tab.
+
+**When not to use:** a panel with an error; use `invalid`, which wins over `mark`.
+
+<ThemePreview of={TabsStories.Marked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Answer mark',
+      component: 'Atoms/Icon',
+      token: '--mk-color-success-text',
+      value: 'Check',
+    },
+    { part: 'Answer words', component: 'Atoms/VisuallyHidden', value: 'mark' },
   ]}
 />
 
@@ -257,12 +281,12 @@ From 1024 px nothing changes; the list keeps the width of its tabs.
 
 <PropsTable of={TabsStories} />
 
-Each item has a `value`, a `label` and a `panel`, and may be `invalid`, or `disabled` with its `disabledReason`. `value` must be unique among the items: it is what `onValueChange` reports and what a controlled `value` selects. Without `value` or `defaultValue` the first tab is selected.
+Each item has a `value`, a `label` and a `panel`, and may be `invalid`, carry a `mark`, or `disabled` with its `disabledReason`. `value` must be unique among the items: it is what `onValueChange` reports and what a controlled `value` selects. Without `value` or `defaultValue` the first tab is selected.
 
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The tab list is named, each tab controls its panel and each panel is labelled by its tab.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid tab shows an alert icon and reads `invalidLabel`, not only a red colour.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid tab shows an alert icon and reads `invalidLabel`, not only a red colour; a marked one shows a check and reads `mark`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys, Home and End move between tabs and select them; a disabled one takes the focus but not the selection.
 - [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A tab whose hidden panel holds an error says so in its name, so the error is found without opening each tab.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The list has the `tablist` role and its `aria-label`, and each tab exposes `aria-selected`.
@@ -301,6 +325,7 @@ Each item has a `value`, a `label` and a `panel`, and may be `invalid`, or `disa
 - **List name:** what the tabs switch, such as Sign-up steps or Period, through `aria-label`.
 - **Labels:** one or two words each, sentence case, no final period: Account, Password, Permissions.
 - **Invalid label:** a few words read after the label of an invalid tab, such as has errors.
+- **Mark:** a few words read after the label of a tab with an answer, such as 1 chosen.
 - **Language:** every text comes in through props, translated by the product.
 
 ## Do and don't

@@ -84,6 +84,7 @@ describe('step 11 offers only what steps 4 and 5 chose', () => {
 
   it('offers the whole tree while an answer is missing', () => {
     expect(chosenTree(tree, { focus_areas: null, intent: null })).toHaveLength(3);
+    expect(chosenTree(tree, { focus_areas: [], intent: null })).toHaveLength(3);
   });
 
   it('recognizes only the two refusals of the API', () => {

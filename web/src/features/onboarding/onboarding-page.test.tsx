@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -175,7 +175,7 @@ describe('onboarding page', () => {
     expect(account.answers().intent).toBe('build');
   });
 
-  it('offers the eight areas in parts of three with one shared choice of up to three', async () => {
+  it('offers the eight areas in tabs with one shared choice of up to three', async () => {
     const names = [
       'Salud',
       'Relaciones',
@@ -213,27 +213,41 @@ describe('onboarding page', () => {
     const { user } = renderAt('/welcome/intent');
     await user.click(await screen.findByRole('radio', { name: /Crear hábitos/ }));
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
-    expect(await screen.findByText(/· Parte 1 de 3$/)).toBeInTheDocument();
-    expect(await screen.findByRole('checkbox', { name: /Trabajo/ })).toBeInTheDocument();
-    expect(screen.queryByRole('checkbox', { name: /Educación/ })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('checkbox', { name: /Salud/ }));
-    await user.click(screen.getByRole('checkbox', { name: /Trabajo/ }));
-    expect(screen.getByText('2 de 3 elegidas')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Continuar' }));
-
-    expect(screen.getByText(/· Parte 2 de 3$/)).toBeInTheDocument();
-    expect(screen.queryByRole('checkbox', { name: /Salud/ })).not.toBeInTheDocument();
-    expect(screen.getByText('2 de 3 elegidas')).toBeInTheDocument();
-    await user.click(screen.getByRole('checkbox', { name: /Dinero/ }));
-    expect(screen.getByText('3 de 3 elegidas')).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /Propósito/ })).toHaveAttribute(
+    expect(await screen.findByRole('tab', { name: '1 a 3' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    // Every panel stays mounted, so what shows is read from the selected one.
+    const shown = () => {
+      const panel = screen.getAllByRole('tabpanel').find((item) => item.dataset.state === 'active');
+      if (!panel) throw new Error('No tab is selected');
+      return within(panel);
+    };
+    expect(shown().getByText('8 áreas, 0 de 3 elegidas')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continuar' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
-    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await user.click(shown().getByRole('checkbox', { name: /Salud/ }));
+    await user.click(shown().getByRole('checkbox', { name: /Trabajo/ }));
+    expect(shown().getByText('8 áreas, 2 de 3 elegidas')).toBeInTheDocument();
 
-    expect(screen.getByText(/· Parte 3 de 3$/)).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /Hogar/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: '4 a 6' }));
+    await user.click(shown().getByRole('checkbox', { name: /Dinero/ }));
+    expect(shown().getByText('8 áreas, 3 de 3 elegidas')).toBeInTheDocument();
+    expect(shown().getByRole('checkbox', { name: /Propósito/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(screen.getByRole('tab', { name: '4 a 6, 1 elegida' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: '7 a 8' }));
+    expect(shown().getByRole('checkbox', { name: /Hogar/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await user.click(screen.getByRole('tab', { name: '1 a 3, 2 elegidas' }));
+    expect(shown().getByRole('checkbox', { name: /Salud/ })).toBeChecked();
     expect(account.answers().focus_areas).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
     await waitFor(() =>

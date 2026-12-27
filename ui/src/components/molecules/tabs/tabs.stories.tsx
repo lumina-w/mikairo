@@ -71,6 +71,13 @@ export const Invalid: Story = {
   },
 };
 
+export const Marked: Story = {
+  tags: ['!dev'],
+  args: {
+    items: items.map((item) => (item.value === 'account' ? { ...item, mark: 'complete' } : item)),
+  },
+};
+
 export const Disabled: Story = {
   tags: ['!dev'],
   args: {

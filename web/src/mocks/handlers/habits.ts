@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw';
 import type { components } from '@/shared/api/schema.gen';
 import { example } from '@/mocks/examples';
 import { http, problem } from '@/mocks/http';
+import { LIFE_AREAS } from '@/mocks/life-areas';
 import type { ErrorCode } from '@/shared/api/problem';
 import { addDaysLocal, todayIn, weekStartFor } from '@/shared/lib/dates';
 
@@ -256,7 +257,7 @@ function kindOf(subcategory: string): Habit['kind'] {
 }
 
 export const categoryHabitHandlers = [
-  http.get('/life-areas', () => HttpResponse.json(example('listLifeAreas'))),
+  http.get('/life-areas', () => HttpResponse.json([...LIFE_AREAS])),
   http.get('/life-areas/tree', () => HttpResponse.json(mockDb.tree)),
   http.get('/labels', () => HttpResponse.json(page(mockDb.labels))),
   // Flow 06: a label name is unique per user, ignoring case.

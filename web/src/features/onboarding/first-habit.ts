@@ -13,7 +13,8 @@ export const TITLE_MIN = 3;
 export const TITLE_MAX = 60;
 
 /**
- * The part of the tree step 11 offers: the areas of step 5, in the order chosen there, and only
+ * The part of the tree step 11 offers: the areas of step 5, in the order chosen there (all of them
+ * when none is chosen), and only
  * the subcategories whose polarity the intent of step 4 includes. The API refuses the rest
  * (`area_not_chosen`, `polarity_not_chosen`) until the onboarding is completed.
  */
@@ -24,7 +25,7 @@ export function chosenTree(
   const intent = answers.intent;
   const keepsPolarity = (polarity: Subcategory['polarity']) =>
     intent === null || intent === 'both' || intent === polarity;
-  const areas = answers.focus_areas
+  const areas = answers.focus_areas?.length
     ? answers.focus_areas.flatMap((key) => tree.filter((area) => area.key === key))
     : [...tree];
   return areas

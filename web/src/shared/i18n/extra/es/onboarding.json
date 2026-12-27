@@ -34,5 +34,13 @@
       "litersDescription": "1000 ml"
     },
     "polarityNotChosen": "Elegiste otro tipo de hábito al empezar; podrás crear de este tipo al terminar."
+  },
+  "areas": {
+    "summary": "{{total}} áreas, {{count}} de {{max}} elegidas",
+    "tabs": "Grupos de áreas",
+    "tab": "{{first}} a {{last}}",
+    "tabMark_one": "{{count}} elegida",
+    "tabMark_other": "{{count}} elegidas",
+    "tabInvalid": "con errores"
   }
 }
