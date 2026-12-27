@@ -53,7 +53,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 - [ ] Backups of the repository (`deploy/scripts/backup-db.sh`) and the daily status email are not scheduled: on 27-12-2026 the crontab of `deploy` had neither, only the host-level `~deploy/bin/db-backup.sh`, which covers the production database and not the staging one. `INTERNAL_GATEWAY`, whose absence made the script fail in production, is set now, and so are `BREVO_API_KEY` and `BACKUP_ALERT_EMAIL`. Pending: run the script once in each environment, then `deploy/scripts/install-cron.sh <env>`. Depends on: the owner (VPS).
 - [x] Values of `deploy/.env.stg` and `deploy/.env.prod` (27-12-2026): Brevo, Google sign-in, Google Calendar, senders, support and alert mailboxes and the name `Mi Kairo` are set, and `api`, `worker` and `beat` run with them. No required variable is empty. Staging uses `PRIVACY_POLICY_VERSION=2`, like production. Both keys and both Google clients were checked against the providers with calls that send nothing.
 - [ ] Try the sign-up email, the Google sign-in and the calendar connection by hand in `stg` and in `prod`; then delete the copies in `~deploy/env-backups/`, which hold secrets. Depends on: the owner.
-- [ ] Google consent screen: it is in `Testing`. The name, the home page and the legal links are set since 27-12-2026. Pending: test users, and before production opens to the public, publishing it and Google's verification of `calendar.readonly`. Depends on: the owner.
+- [ ] Google consent screen: it is in `Testing`. The name, the home page, the legal links and the first test user are set since 27-12-2026. Pending: every other person who tests must be added as a test user, and before production opens to the public, publishing it and Google's verification of `calendar.readonly`. Depends on: the owner.
 - [ ] gunicorn logs `Control server error: Read-only file system: '/app/.gunicorn'` when the api starts, because the container is read-only. Requests are served. Move the control socket to `/tmp` or turn it off.
 - [ ] Technical profile in production: the catalog code is on `main`; deploy production, then set `INTERNAL_CATALOG_API_ENABLED`, `CATALOG_PRODUCT_SLUG` and `CATALOG_DOCS_URL` in `deploy/.env.prod`, run `seed_catalog` and `import_technical_profile`, and set `catalog_base_url` in the Lúmina W OS admin. The production proxy must join the network `luminaw-os-mikairo`. Depends on: the owner (VPS). Not verified whether done.
 
@@ -83,9 +83,10 @@ Waiting on the owner:
   env files, and both environments run those images (checked on 27-12-2026).
 - [ ] The runner group of `mikairo-vps` admits `cd.yml` (it replaces
   `cd-staging.yml`, `cd-production.yml` and `deploy-on-dispatch.yml`).
-- [ ] GitHub Environments `staging` and `production`: the `VITE_*` variables
-  the front repository had (`VITE_APP_NAME`, `VITE_API_BASE_URL`,
-  `VITE_DEFAULT_LANGUAGE`, `VITE_SUPPORT_EMAIL`, `VITE_PRIVACY_POLICY_URL`).
+- [x] GitHub Environments `staging` and `production`: `VITE_SUPPORT_EMAIL` and
+  `VITE_PRIVACY_POLICY_URL` are set since 27-12-2026 and reach the web with the
+  next build of each environment. `VITE_APP_NAME`, `VITE_API_BASE_URL` and
+  `VITE_DEFAULT_LANGUAGE` use the defaults of `cd.yml`.
 - [ ] Vercel: one project per site with Root Directory `page` and `docs`. In
   the GitHub Environment `production`: secret `VERCEL_TOKEN`, variables
   `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID_PAGE`, `VERCEL_PROJECT_ID_DOCS`, the
@@ -290,7 +291,7 @@ Nothing open: `ban-relative-imports = "all"` and `TID` are on in `api/pyproject.
 
 ### 6. Delivery
 
-- [ ] Staging deploy is off: run 47693960565 "Deploy to stg skipped: VPS_DEPLOY_ENABLED is not true"; gate variable is `VPS_DEPLOY_ENABLED`, not `DEPLOY_ENABLED_STG`/`DEPLOY_ENABLED_PROD` - enable staging (production already deploys).
+- [x] `VPS_DEPLOY_ENABLED` is `true` in `staging` and in `production` (checked on 27-12-2026).
 
 ### 7. Container dependencies
 
