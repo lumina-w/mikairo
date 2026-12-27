@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, render, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { describe, expect, it, vi } from 'vitest';
 import { i18n } from '@/shared/i18n/i18n';
 import { setupMockServer } from '@/test/msw';
@@ -30,5 +31,19 @@ describe('layout hooks', () => {
     renderHook(() => useAccountPreferences(), { wrapper });
     await waitFor(() => expect(i18n.language).toBe('es'));
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+  });
+
+  it('keeps a language chosen on screen before the account saves it', async () => {
+    function Screen() {
+      useAccountPreferences();
+      return <p>{useTranslation('common').t('actions.save')}</p>;
+    }
+    await i18n.changeLanguage('en');
+    render(<Screen />, { wrapper });
+    await waitFor(() => expect(i18n.language).toBe('es'));
+    await act(() => i18n.changeLanguage('en'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(i18n.language).toBe('en');
+    await act(() => i18n.changeLanguage('es'));
   });
 });
