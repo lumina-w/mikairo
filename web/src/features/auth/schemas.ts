@@ -20,6 +20,8 @@ export const emailSchema = z.pipe(
   z.email('emailInvalid'),
 );
 
+const nameSchema = z.string().check(z.trim(), z.minLength(1, 'nameRequired'), z.maxLength(80));
+
 export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().check(z.minLength(1, 'passwordRequired')),
@@ -27,7 +29,7 @@ export const loginSchema = z.object({
 
 export const registerSchema = z
   .object({
-    display_name: z.string().check(z.trim(), z.minLength(1, 'nameRequired'), z.maxLength(80)),
+    display_name: nameSchema,
     email: emailSchema,
     password: z.string(),
     repeat: z.string(),
@@ -47,9 +49,30 @@ export const registerSchema = z
     }),
   );
 
+/** The tabs of the sign up, in order. */
+export const REGISTER_STEPS = ['account', 'email', 'password', 'permissions'] as const;
+export type RegisterStep = (typeof REGISTER_STEPS)[number];
+
+/** Whether each tab of the sign up is complete, with the same rules as `registerSchema`. */
+export function registerProgress(
+  values: Partial<Record<keyof RegisterValues, unknown>>,
+): Record<RegisterStep, boolean> {
+  const text = (value: unknown) => (typeof value === 'string' ? value : '');
+  const password = text(values.password);
+  return {
+    account: nameSchema.safeParse(text(values.display_name)).success,
+    email: emailSchema.safeParse(text(values.email)).success,
+    password:
+      passwordRules.length(password) &&
+      passwordRules.notEmail(password, text(values.email)) &&
+      password === values.repeat,
+    permissions: values.terms === true && values.sensitive_data_consent === true,
+  };
+}
+
 /** First Google sign-in of a new account (`provider_signup` flow): name and the same consents as the email signup. */
 export const providerSignupSchema = z.object({
-  display_name: z.string().check(z.trim(), z.minLength(1, 'nameRequired'), z.maxLength(80)),
+  display_name: nameSchema,
   terms: z.literal(true, { error: 'termsRequired' }),
   sensitive_data_consent: z.literal(true, { error: 'sensitiveRequired' }),
 });

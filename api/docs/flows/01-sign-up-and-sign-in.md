@@ -22,6 +22,10 @@ in is flow 03 (onboarding). Password recovery is flow 02.
 1. The user opens `/register` and fills, in this order: name, email,
    password, repeat password, privacy policy consent, sensitive data
    consent.
+   They sit in four tabs (account, email, password,
+   permissions): a tab opens once the ones before it are complete, and the
+   button says "Continue" until the last tab, enabled only when the open tab
+   is complete.
 2. The API creates the account without revealing whether the email already
    existed and sends a verification email in the user's language.
 3. The app shows `/verify-email`: "check your inbox", resend (60 s

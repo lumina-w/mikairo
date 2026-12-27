@@ -10,7 +10,7 @@ import {
   Tabs,
   Text,
 } from '@mikairo/ui';
-import { UserPlus } from 'lucide-react';
+import { ArrowRight, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
@@ -32,31 +32,31 @@ import { LanguageSwitch } from '@/features/auth/language-switch';
 import {
   consentParams,
   passwordRules,
+  REGISTER_STEPS,
+  registerProgress,
   registerSchema,
+  type RegisterStep,
   type RegisterValues,
 } from '@/features/auth/schemas';
 import { useSignup } from '@/features/auth/use-auth';
 
-type Step = 'account' | 'email' | 'password' | 'permissions';
-
-/** The tab that holds each field, so a submit with errors opens the first tab to fix. */
-const stepFields: Record<Step, (keyof RegisterValues)[]> = {
+/** The tab that holds each field, so an error of the server opens the first tab to fix. */
+const stepFields: Record<RegisterStep, (keyof RegisterValues)[]> = {
   account: ['display_name'],
   email: ['email'],
   password: ['password', 'repeat'],
   permissions: ['terms', 'sensitive_data_consent'],
 };
-const steps = Object.keys(stepFields) as Step[];
 
-function stepsWithErrors(errors: FieldErrors<RegisterValues>): Step[] {
-  return steps.filter((step) => stepFields[step].some((field) => errors[field]));
+function stepsWithErrors(errors: FieldErrors<RegisterValues>): RegisterStep[] {
+  return REGISTER_STEPS.filter((step) => stepFields[step].some((field) => errors[field]));
 }
 
 /**
  * Sign up (flow 01, journey A): the form split into four tabs so the page does not scroll:
  * Google or the name, the email, the password with its live checklist and its repetition, and the
- * two consents. A submit with errors marks their tabs and opens the first one; then the
- * check-your-inbox screen.
+ * two consents. A tab opens once the ones before are complete; Continue goes to the next one and
+ * the last one creates the account. An error of the server marks its tab and opens it.
  */
 export function RegisterPage() {
   const { t } = useTranslation('auth');
@@ -65,16 +65,25 @@ export function RegisterPage() {
   const location = useLocation();
   const signup = useSignup();
   const [failed, setFailed] = useState(false);
-  const [step, setStep] = useState<Step>('account');
+  const [step, setStep] = useState<RegisterStep>('account');
   const prefill = (location.state as { email?: string } | null)?.email ?? '';
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
     mode: 'onTouched',
     defaultValues: { display_name: '', email: prefill, password: '', repeat: '' },
   });
-  const { errors, isSubmitted } = form.formState;
-  const [password, email] = useWatch({ control: form.control, name: ['password', 'email'] });
-  const status = (met: boolean) => (met ? 'met' : isSubmitted ? 'failed' : 'pending');
+  const { errors, touchedFields } = form.formState;
+  const values = useWatch({ control: form.control });
+  const { password = '', email = '' } = values;
+  const status = (met: boolean) => (met ? 'met' : touchedFields.password ? 'failed' : 'pending');
+  const progress = registerProgress(values);
+  const current = REGISTER_STEPS.indexOf(step);
+  const next = REGISTER_STEPS[current + 1];
+  const firstIncomplete = REGISTER_STEPS.findIndex((name) => !progress[name]);
+  const lock = (name: RegisterStep) =>
+    firstIncomplete !== -1 && REGISTER_STEPS.indexOf(name) > firstIncomplete
+      ? { disabled: true as const, disabledReason: t('register.tabs.locked') }
+      : {};
   const invalidSteps = stepsWithErrors(errors);
   // Rendered at once, so react-hook-form can focus the first field with an error in its tab.
   const openFirstError = (found: FieldErrors<RegisterValues>) => {
@@ -82,13 +91,13 @@ export function RegisterPage() {
     if (first) flushSync(() => setStep(first));
   };
 
-  const onSubmit = form.handleSubmit(async (values) => {
+  const createAccount = form.handleSubmit(async (values) => {
     setFailed(false);
     try {
       await signup.mutateAsync(values);
       void navigate('/verify-email', { state: { email: values.email, fromSignup: true } });
     } catch (error) {
-      let mapped = false;
+      const answered: (keyof RegisterValues)[] = [];
       if (isApiError(error)) {
         for (const [field, list] of Object.entries(error.fieldErrors)) {
           const target =
@@ -97,14 +106,29 @@ export function RegisterPage() {
               : consentParams[field];
           if (target) {
             form.setError(target, { message: list[0]?.message });
-            mapped = true;
+            answered.push(target);
           }
         }
       }
-      if (!mapped) setFailed(true);
-      else openFirstError(form.formState.errors);
+      const first = REGISTER_STEPS.find((name) =>
+        stepFields[name].some((field) => answered.includes(field)),
+      );
+      if (first) setStep(first);
+      else setFailed(true);
     }
   }, openFirstError);
+
+  // Enter submits the form too, so it does what the button of the tab does, or nothing.
+  const onSubmit = () => {
+    if (!progress[step] || signup.isPending) return;
+    if (!next) {
+      void createAccount();
+      return;
+    }
+    flushSync(() => setStep(next));
+    const [field] = stepFields[next];
+    if (field) form.setFocus(field);
+  };
 
   return (
     <AuthPage
@@ -144,13 +168,16 @@ export function RegisterPage() {
         gap={4}
         noValidate
         aria-label={t('register.submit')}
-        onSubmit={(event) => void onSubmit(event)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSubmit();
+        }}
       >
         <Tabs
           aria-label={t('register.tabs.label')}
           invalidLabel={t('ui.hasErrors')}
           value={step}
-          onValueChange={(value) => setStep(value as Step)}
+          onValueChange={(value) => setStep(value as RegisterStep)}
           items={[
             {
               value: 'account',
@@ -178,6 +205,7 @@ export function RegisterPage() {
             {
               value: 'email',
               label: t('register.tabs.email'),
+              ...lock('email'),
               invalid: invalidSteps.includes('email'),
               panel: (
                 <FormField
@@ -196,6 +224,7 @@ export function RegisterPage() {
             {
               value: 'password',
               label: t('register.tabs.password'),
+              ...lock('password'),
               invalid: invalidSteps.includes('password'),
               panel: (
                 <Stack gap={4}>
@@ -253,6 +282,7 @@ export function RegisterPage() {
             {
               value: 'permissions',
               label: t('register.tabs.permissions'),
+              ...lock('permissions'),
               invalid: invalidSteps.includes('permissions'),
               panel: (
                 <ConsentFields
@@ -267,11 +297,13 @@ export function RegisterPage() {
         />
         <Button
           type="submit"
-          icon={UserPlus}
+          icon={next ? ArrowRight : UserPlus}
           fullWidth
-          {...busy(signup.isPending, t('ui.creatingAccount'))}
+          {...(progress[step]
+            ? busy(signup.isPending, t('ui.creatingAccount'))
+            : { disabled: true, disabledReason: t(`register.incomplete.${step}`) })}
         >
-          {t('register.submit')}
+          {next ? t('register.continue') : t('register.submit')}
         </Button>
       </Stack>
     </AuthPage>
