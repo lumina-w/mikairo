@@ -443,6 +443,7 @@ export const dataProtection: LegalContent = {
 
 export const privacy: LegalContent = {
   ...legalCommon,
+  updated: 'Última actualización: 27 de diciembre de 2026',
   meta: {
     title: `Política de privacidad · ${A}`,
     description: `Qué datos recolecta ${A}, para qué los usa, qué cookies tiene el sitio y cómo ejercer tus derechos.`,
@@ -483,6 +484,22 @@ export const privacy: LegalContent = {
       paragraphs: [
         'Las cookies necesarias hacen que el sitio funcione y guardan tus preferencias de tema y de cookies. Siempre están activas.',
         'Las cookies de analítica (Google Analytics) solo se activan si las aceptas en el aviso de cookies. Puedes cambiar tu decisión en cualquier momento desde el enlace "Cookies" del pie de página.',
+      ],
+    },
+    {
+      id: 'google',
+      title: 'Datos de tu cuenta de Google',
+      paragraphs: [
+        `El uso y la transferencia de la información que ${A} recibe de las API de Google cumplen la Política de Datos del Usuario de los Servicios de API de Google, incluidos los requisitos de uso limitado. También puedes retirar el acceso desde la configuración de seguridad de tu cuenta de Google.`,
+        `Conectar Google es opcional. Si lo haces, ${A} usa estos datos solo para las funciones que ves en la app:`,
+      ],
+      items: [
+        'Inicio de sesión con Google: tu nombre, tu correo, el identificador de tu cuenta y los datos básicos de tu perfil público, para crear tu cuenta y dejarte entrar.',
+        'Google Calendar, solo lectura: el nombre y el color de tus calendarios y, de los que elijas, el título, el horario, el estado y la repetición de los eventos. Con ellos conectas tus hábitos con tus bloques y comparas lo planeado con lo realizado. Nunca creamos, cambiamos ni borramos eventos.',
+        'Qué guardamos: los eventos desde 30 días antes hasta 60 días después de la fecha actual. No guardamos la descripción, los invitados, la ubicación ni los adjuntos.',
+        'Cómo los protegemos: las conexiones usan HTTPS y las claves de acceso a tu calendario se guardan cifradas.',
+        'Con quién los compartimos: solo con los proveedores de infraestructura que alojan la app y guardan sus copias de seguridad. No los vendemos, no los usamos para publicidad ni para entrenar modelos de inteligencia artificial.',
+        'Cómo los borras: al desconectar el calendario en la app eliminamos los eventos y las claves de acceso, y pedimos a Google que las revoque. Si quitas un calendario de la selección, eliminamos sus eventos; el título de los que estén vinculados a un hábito se conserva hasta que desconectes. Si eliminas tu cuenta, el calendario se desconecta de inmediato y el resto se borra después de 7 días. Las copias de seguridad cifradas se eliminan a los 30 días.',
       ],
     },
     {
