@@ -39,7 +39,8 @@ export type BannerProps = Omit<ComponentProps<'div'>, 'children' | 'ref' | 'role
     /**
      * The follow-up with visible text: a small secondary or ghost Button when it acts on the page,
      * such as "Try again", a standalone Link when it goes somewhere, such as "See report", or a
-     * Fragment of several Buttons, laid out in a row that wraps.
+     * Fragment of several Buttons, laid out in a row that wraps. `null` when there is nothing to
+     * do: the banner is then as high as its text.
      */
     action: ReactNode;
     /** The body: what happened or what to do, passed by the product in its language. */
@@ -87,6 +88,7 @@ export function Banner({
   const { background, icon: toneIcon, iconTone } = tones[tone];
   const icon = customIcon ?? toneIcon;
   const isLink = isValidElement(action) && action.type === Link;
+  const hasAction = action !== null && action !== undefined && typeof action !== 'boolean';
 
   // Read at the end of the fade, so a new callback passed meanwhile does not restart it.
   const dismissed = useEffectEvent(() => onDismiss?.());
@@ -113,7 +115,8 @@ export function Banner({
       role={tone === 'error' ? 'alert' : 'status'}
       data-tone={tone}
       className={cn(
-        'flex min-h-32 w-full max-w-(--mk-size-banner) min-w-0 animate-fade-in items-start gap-inline rounded-card p-inset-card text-fg transition-opacity duration-base ease-standard',
+        'flex w-full max-w-(--mk-size-banner) min-w-0 animate-fade-in items-start gap-inline rounded-card p-inset-card text-fg transition-opacity duration-base ease-standard',
+        hasAction && 'min-h-32',
         background,
         state === 'leaving' && 'opacity-0',
         className,
@@ -132,7 +135,9 @@ export function Banner({
           {children}
         </Text>
         {/* A button is a filled box, so it sits further from the text than a link does. */}
-        <div className={cn('flex flex-wrap gap-inline', !isLink && 'mt-2')}>{action}</div>
+        {hasAction && (
+          <div className={cn('flex flex-wrap gap-inline', !isLink && 'mt-2')}>{action}</div>
+        )}
       </div>
       {dismissLabel !== undefined && (
         <IconButton

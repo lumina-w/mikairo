@@ -23,7 +23,7 @@ describe('Banner', () => {
     expect(html).toContain('It shows on Today.');
   });
 
-  it('fills its container up to 400 px, shrinks with it, and is never under 128 px high', () => {
+  it('fills its container up to 400 px, shrinks with it, and is never under 128 px high with an action', () => {
     render(<Banner {...required}>It shows on Today.</Banner>);
     expect(screen.getByRole('status')).toHaveClass(
       'w-full',
@@ -32,6 +32,18 @@ describe('Banner', () => {
       'min-h-32',
       'items-start',
     );
+  });
+
+  it('leaves no empty space without an action', () => {
+    render(
+      <Banner title="You are offline" action={null}>
+        It syncs when you connect.
+      </Banner>,
+    );
+    const banner = screen.getByRole('status');
+    expect(banner).not.toHaveClass('min-h-32');
+    const text = screen.getByText('It syncs when you connect.');
+    expect(text.nextElementSibling).toBeNull();
   });
 
   it.each<[BannerTone, string]>([
