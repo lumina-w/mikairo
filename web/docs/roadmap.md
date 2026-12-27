@@ -64,9 +64,44 @@ Reported by the owner while testing `stg`. All of it is fixed on one branch and 
 - [ ] **4. Habit form: "Ubicación" reads "Categoría"** wherever it names the place of the habit in the life-area tree.
 - [ ] **5. Habit form: minimum and target of a weekly habit are not understood.** The rule stays (R3: times per week, and a minimum and target for each due day). The form asks the times per week first, labels the fields "Mínimo cada vez" and "Objetivo cada vez", explains the rule in a sentence with the person's own numbers, and asks no minimum or target for a yes or no habit.
 - [ ] **6. Step 11 is a dead end without the sensitive data consent.** The form blocks "Create" and its action opens `/settings/privacy`, out of reach until the onboarding ends. Give the consent in place. Sign up always asks for it, so today it takes a withdrawn consent or an account created by hand.
-- [ ] **7. Reminder time shows two icon buttons.** Only the one of the library's time field stays. Check every date and time field, in Firefox too. Cause, to confirm: the browser's own picker icon is not hidden.
+- [ ] **7. Date and time fields show two icon buttons** (reminder time; reported again on 27-12-2026 for the birth date). Only the one of the library's field stays. Cause, to confirm: `ui/src/styles/base.css` hides the browser's icon with a WebKit-only selector (`data-own-picker`), which Firefox ignores.
+  - [ ] Reproduce in Firefox and in Chromium, in both themes.
+  - [ ] Hide the browser's icon from `FormField` or `base.css`; the Input atom is finished and is not edited.
+  - [ ] Check the birth date (onboarding and Settings), the habit start date, the goal date and the reminder time, with typing, Alt + Down and the library's calendar still working.
 - [ ] **8. A full-width button loses its width when its state changes** (seen in the onboarding). It keeps the same width in every state: idle, loading, disabled or with another label. Fix it in `@mikairo/ui`, with a test.
 - [ ] **9. The stopwatch of free habits does not work.** Cause, to confirm: the web starts a run for a habit whose `start_date` is in the future and the server rejects it. Disable Start with the reason ("starts on 1 January") and tell the person when a change is rejected. Still open: whether a habit that has already started also fails, and whether the form chose that start date by itself.
+
+Added on 27-12-2026, same branch and same rules:
+
+- [ ] **10. Google sign up brings the person's Google data:** name, email and birth date. Today only the email arrives: the name field of `/auth/google` starts empty, although flow 01 says it is prefilled, and the birth date needs another scope (`user.birthday.read`, People API). Waits on the owner for the Google Cloud part.
+  - [ ] Owner: enable the People API and add the scope to the OAuth client of each environment; confirm whether Google asks for its verification.
+  - [ ] Docs first: flows 01 and 03, SR-10 (scopes), the privacy requirements (birth date received from Google), `api/docs/environment.md` and `api/openapi.yaml`.
+  - [ ] API: take the name from the Google profile and read the birth date once during the callback, without storing the token. A refused scope, a date without a year or a failed call never blocks the sign up: the date counts as missing.
+  - [ ] API: a Google birth date under 18 follows R31: it is not stored and the under 18 screen shows.
+  - [ ] API: `User` says which profile fields came from Google (read only); regenerate the web types.
+  - [ ] Web: `/auth/google` shows the name and the email that Google sent; it asks for the name only when Google sends none.
+  - [ ] Tests: full data, no birth date, date without a year, refused scope, People API down, under 18, an existing account that links Google.
+- [ ] **11. `/auth/google` lets the person press the button without the two consents** and only then shows the errors. The button stays disabled, with its reason, until the privacy policy and the sensitive data consents are both checked; unchecking one disables it again. The API already refuses the account without them.
+  - [ ] Disable the button from the two values, and check that Enter does not submit either.
+  - [ ] Update flow 01, `google-signup.test.tsx` and the e2e spec.
+- [ ] **12. Onboarding step 1 of a Google account: what Google sent cannot be edited.** Name and birth date are read only with their reason, as the email already is; a field Google did not send stays editable. Depends on 10.
+  - [ ] Lock each field from the `User` field of item 10, never from `has_password`, which changes in step 2.
+  - [ ] Continue works with every field locked. An account created by email keeps today's behaviour.
+  - [ ] Update flow 03, the onboarding tests and the mocks.
+- [ ] **13. A banner without an action leaves an empty space** (seen in step 11). Cause: `Banner` has a minimum height of 128 px, sized for an action, and renders the action's box even when `action` is null.
+  - [ ] `Banner` renders no action box and no minimum height without an action. It fixes every banner of the app that passes `action={null}`.
+  - [ ] Update its docs page (an action is optional), story and test; check step 11 at 360x640.
+- [ ] **14. The theme button needs several presses.** Cause, from the code: with the theme on "system" and a dark device, the first press asks for "dark", which is what is already on screen. Besides, the button is disabled until the previous change is saved.
+  - [ ] Choose the next theme from the one on screen, so every press changes it, and follow the device while the theme is "system".
+  - [ ] A save in progress does not block the next press; the last choice wins, and a failed save goes back to the last saved theme.
+  - [ ] Tests: system on a dark device, system on a light device, two quick presses, failed save. Check the theme sheet of Settings too.
+- [ ] **15. Sign up by email goes tab by tab.** A tab opens only when the previous ones are complete, and the button reads "Continue" until the last tab, where it reads "Create account". It is enabled only when the fields or consents of the current tab are valid. Replaces the submit that marked every tab with errors.
+  - [ ] Validity per tab: name; valid email; password rules and equal repeat; both consents.
+  - [ ] Later tabs are disabled with their reason; going back is always possible, and clearing an earlier field closes the later tabs again.
+  - [ ] Enter does the same as the button; the focus moves to the first field of the new tab.
+  - [ ] An error from the server (weak or breached password, email) opens its tab.
+  - [ ] "Continue with Google" stays on the first tab.
+  - [ ] Copy in `es` and `en`; update flow 01, `register-page.test.tsx`, `e2e/auth.spec.ts` and the 360x640 check of item 3.
 
 Related, waiting on the owner: `VITE_PRIVACY_POLICY_URL` (`https://mikairo.co/privacidad`) is not in the web build of `stg` or of production, so the privacy policy shows as plain text without a link.
 
