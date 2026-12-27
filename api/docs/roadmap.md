@@ -50,7 +50,11 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 
 ## Production operations
 
-- [ ] `deploy/scripts/backup-db.sh` fails in production: `deploy/.env.prod` on the VPS lacks `INTERNAL_GATEWAY` (production was deployed by hand). Mi Kairo database backups currently come from the host-level `~deploy/bin/db-backup.sh` instead. Fix: add `INTERNAL_GATEWAY` to `deploy/.env.prod` and confirm the repository backup runs. Depends on: the owner (VPS). Not verified since 2026-12-05.
+- [ ] Backups of the repository (`deploy/scripts/backup-db.sh`) and the daily status email are not scheduled: on 27-12-2026 the crontab of `deploy` had neither, only the host-level `~deploy/bin/db-backup.sh`, which covers the production database and not the staging one. `INTERNAL_GATEWAY`, whose absence made the script fail in production, is set now, and so are `BREVO_API_KEY` and `BACKUP_ALERT_EMAIL`. Pending: run the script once in each environment, then `deploy/scripts/install-cron.sh <env>`. Depends on: the owner (VPS).
+- [x] Values of `deploy/.env.stg` and `deploy/.env.prod` (27-12-2026): Brevo, Google sign-in, Google Calendar, senders, support and alert mailboxes and the name `Mi Kairo` are set, and `api`, `worker` and `beat` run with them. No required variable is empty. Staging uses `PRIVACY_POLICY_VERSION=2`, like production. Both keys and both Google clients were checked against the providers with calls that send nothing.
+- [ ] Try the sign-up email, the Google sign-in and the calendar connection by hand in `stg` and in `prod`; then delete the copies in `~deploy/env-backups/`, which hold secrets. Depends on: the owner.
+- [ ] Google consent screen: it is in `Testing`. The name, the home page and the legal links are set since 27-12-2026. Pending: test users, and before production opens to the public, publishing it and Google's verification of `calendar.readonly`. Depends on: the owner.
+- [ ] gunicorn logs `Control server error: Read-only file system: '/app/.gunicorn'` when the api starts, because the container is read-only. Requests are served. Move the control socket to `/tmp` or turn it off.
 - [ ] Technical profile in production: the catalog code is on `main`; deploy production, then set `INTERNAL_CATALOG_API_ENABLED`, `CATALOG_PRODUCT_SLUG` and `CATALOG_DOCS_URL` in `deploy/.env.prod`, run `seed_catalog` and `import_technical_profile`, and set `catalog_base_url` in the Lúmina W OS admin. The production proxy must join the network `luminaw-os-mikairo`. Depends on: the owner (VPS). Not verified whether done.
 
 ## Phase 2 and later
@@ -74,10 +78,9 @@ released yet.
 
 Waiting on the owner:
 
-- [ ] VPS: set `API_IMAGE_REPOSITORY` to `ghcr.io/lumina-w/mikairo-api` and
-  `FRONT_IMAGE_REPOSITORY` to `ghcr.io/lumina-w/mikairo-web` in
-  `deploy/.env.stg` and `deploy/.env.prod`, and let the `deploy` user pull
-  the two packages. The deploy fails closed until then.
+- [x] VPS: `API_IMAGE_REPOSITORY` and `FRONT_IMAGE_REPOSITORY` name
+  `ghcr.io/lumina-w/mikairo-api` and `ghcr.io/lumina-w/mikairo-web` in both
+  env files, and both environments run those images (checked on 27-12-2026).
 - [ ] The runner group of `mikairo-vps` admits `cd.yml` (it replaces
   `cd-staging.yml`, `cd-production.yml` and `deploy-on-dispatch.yml`).
 - [ ] GitHub Environments `staging` and `production`: the `VITE_*` variables

@@ -1,6 +1,6 @@
 # Environment variables
 
-Last updated: 20-12-2026
+Last updated: 27-12-2026
 
 Variables the backend will read. Names and descriptions only: values live in
 the VPS `.env` files and the CI secret stores, never in a repository. `.env.example`
@@ -83,6 +83,44 @@ redirect URI of the OAuth client.
 | `EMAIL_HOST`, `EMAIL_PORT` | C | Local settings only: the SMTP server of the local stack, default `mailpit` and `1025` |
 | `SUPPORT_EMAIL` | C, R | Support and privacy mailbox shown in emails and served as `support_email` in `GET /meta/enums` (`contact@luminaw.co` for now) |
 | `PRODUCT_SITE_URL` | C, R | Landing with the legal pages; `GET /meta/enums` builds the terms, privacy and data protection `links` from it (default `https://mikairo.co`) |
+
+## Provider setup
+
+How the external accounts are set up since 27-12-2026. `stg` and `prod` never
+share a credential. How to save and apply a value: `deploy/DEPLOYMENT.md`,
+"Changing a value of an environment".
+
+**Brevo** (one account, domain `PRODUCT_DOMAIN` authenticated with DKIM and
+DMARC):
+
+- One API key per environment, an API key and not an SMTP key. Permissions:
+  `Transactional email: All` (`Read` cannot send) and `None` for the rest.
+- The account only accepts calls from its authorized IP addresses. The VPS
+  needs both of its addresses there: the containers go out over IPv4, and the
+  host scripts (alerts, daily status) can use IPv6. An address that is missing
+  answers `401` even with a valid key.
+- One verified sender per environment: `no-reply-stg@` in staging and
+  `no-reply@` in production.
+- Check a key without sending anything:
+  `GET https://api.brevo.com/v3/smtp/statistics/aggregatedReport` answers `200`.
+
+**Google** (one Google Cloud project for the product, one OAuth client for
+each of local, `stg` and `prod`):
+
+- In `stg` and `prod` the same client serves the sign-in and the calendar:
+  `GOOGLE_CALENDAR_CLIENT_ID` and `GOOGLE_CALENDAR_CLIENT_SECRET` hold the
+  values of `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET`.
+- Each client has two authorized redirect URIs, and the trailing slash counts:
+  `<APP_URL>/api/v1/auth/accounts/google/login/callback/` and
+  `<APP_URL>/api/v1/integrations/google-calendar/callback`. Authorized
+  JavaScript origins stay empty: the browser never calls Google's library.
+- The Google Calendar API is enabled and the consent screen declares
+  `calendar.readonly`. The consent screen, its test users and its publishing
+  status belong to the project, so the three environments share them.
+- While the status is `Testing`, access is limited to the listed test users
+  and a calendar connection expires after 7 days. Opening production to the
+  public needs `In production` and Google's verification, because
+  `calendar.readonly` is a sensitive scope.
 
 ## Gamification parameters
 
