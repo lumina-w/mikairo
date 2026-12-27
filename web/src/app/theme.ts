@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import type { components } from '@/shared/api/schema.gen';
 
 export type ThemePreference = components['schemas']['Theme'];
@@ -23,4 +24,19 @@ export function storedTheme(): ThemePreference {
   } catch {
     return 'system';
   }
+}
+
+const darkDevice = () => window.matchMedia('(prefers-color-scheme: dark)');
+
+function onDeviceTheme(notify: () => void): () => void {
+  const query = darkDevice();
+  query.addEventListener('change', notify);
+  return () => query.removeEventListener('change', notify);
+}
+
+/** The theme on screen: the preference, or the one of the device while it is `system`. */
+export function useShownTheme(preference: ThemePreference): 'light' | 'dark' {
+  const deviceIsDark = useSyncExternalStore(onDeviceTheme, () => darkDevice().matches);
+  if (preference !== 'system') return preference;
+  return deviceIsDark ? 'dark' : 'light';
 }
