@@ -9,6 +9,7 @@ import { example } from '@/mocks/examples';
 import { mockSession } from '@/mocks/state';
 import { queryKeys } from '@/shared/api/query-keys';
 import { ApiError } from '@/shared/api/problem';
+import { i18n } from '@/shared/i18n/i18n';
 import { setupMockServer } from '@/test/msw';
 
 setupMockServer();
@@ -83,5 +84,11 @@ describe('a cached account the server still has', () => {
   it('opens the private route', async () => {
     renderAt('/today', cachedClient());
     expect(await screen.findByText('Today screen')).toBeInTheDocument();
+  });
+
+  it('shows any private route in the account language, not the browser one', async () => {
+    await i18n.changeLanguage('en');
+    renderAt('/today', cachedClient());
+    await waitFor(() => expect(i18n.language).toBe('es'));
   });
 });

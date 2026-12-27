@@ -58,7 +58,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 
 Reported by the owner while testing `stg`. All of it is fixed on one branch and merged into `dev` only. Causes marked "to confirm" come from reading the code, not from a reproduction.
 
-- [ ] **1. Onboarding language.** Step 3 has Spanish selected while the screen shows in English. The selected language and the language of the interface match from the first screen. Cause, to confirm: the interface follows the browser and the selection follows `User.locale`, which defaults to `es`.
+- [x] **1. Onboarding language.** Step 3 had Spanish selected while the screen showed in English. Fixed on 27-12-2026: only the app shell applied the account `locale`, so the onboarding stayed in the browser's language; `RequireAuth` applies it now for every private screen, and step 3 marks the language on screen.
 - [ ] **2. Onboarding step 5 shows only three areas.** The eight areas come in parts of three with nothing that says so. Add tabs for the parts, the total and the number chosen ("8 areas, 1 of 3 chosen"), and a mark on each tab with a choice; choices stay when the tab changes. The limit of one to three areas stays. Step 11 offers only the chosen areas, or all of them when none is chosen.
 - [ ] **3. No scroll in onboarding, sign in, sign up and similar screens** (password reset, email verification, account restore). Content that does not fit goes in tabs, starting with step 11. Check at 360x640 and on desktop, in both languages. Exceptions: the on-screen keyboard and enlarged text.
 - [ ] **4. Habit form: "Ubicación" reads "Categoría"** wherever it names the place of the habit in the life-area tree.

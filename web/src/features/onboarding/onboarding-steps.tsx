@@ -298,7 +298,8 @@ export function PreferencesStep({ user }: StepProps) {
   const update = useUpdateMe();
   const goNext = useGoNext('preferences', user);
   const detected = deviceTimeZone();
-  const [locale, setLocale] = useState<'es' | 'en'>(user.locale);
+  // The language on screen, so the option marked is always the one the person is reading.
+  const locale = i18n.language === 'en' ? 'en' : 'es';
   const [timezone, setTimezone] = useState(user.timezone || detected);
   const [weekStart, setWeekStart] = useState<WeekStartDay>(user.week_start_day as WeekStartDay);
   const zones = useMemo(() => timeZoneOptions(detected), [detected]);
@@ -326,11 +327,7 @@ export function PreferencesStep({ user }: StepProps) {
         <SegmentedControl
           aria-label={t('step1.language')}
           value={locale}
-          onValueChange={(value) => {
-            const next = value === 'en' ? 'en' : 'es';
-            setLocale(next);
-            void i18n.changeLanguage(next);
-          }}
+          onValueChange={(value) => void i18n.changeLanguage(value)}
           options={[
             { value: 'es', label: 'Español', lang: 'es' },
             { value: 'en', label: 'English', lang: 'en' },

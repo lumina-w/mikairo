@@ -17,7 +17,6 @@ import { SessionExpired } from '@/app/layout/session-expired';
 import { useSessionExpired } from '@/app/layout/use-session-expired';
 import { useSyncEngine } from '@/app/layout/use-sync-engine';
 import { UpdatePrompt } from '@/app/layout/update-prompt';
-import { useAccountPreferences } from '@/app/layout/use-account-preferences';
 import { useHabitReminders } from '@/app/layout/use-habit-reminders';
 import { useReportAlert } from '@/app/layout/use-report-alert';
 import { useMe } from '@/features/account/use-me';
@@ -27,7 +26,6 @@ import { SensitiveConsentBanner } from '@/features/privacy/sensitive-consent-ban
 export function AppShell() {
   const location = useLocation();
   const lastPath = useRef(location.pathname);
-  useAccountPreferences();
   useSyncEngine();
   useReportAlert();
   useHabitReminders();

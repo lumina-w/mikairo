@@ -11,6 +11,7 @@ import type { components } from '@/shared/api/schema.gen';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
+import { i18n } from '@/shared/i18n/i18n';
 import { db } from '@/shared/offline/db';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
@@ -140,6 +141,23 @@ describe('onboarding page', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: `Hagamos ${env.appName} tuyo` }),
     ).toBeInTheDocument();
+  });
+
+  it('marks the language on screen in step 3, also after leaving an unsaved choice', async () => {
+    pendingAccount();
+    localStorage.clear();
+    const first = renderAt('/welcome/preferences');
+    try {
+      expect(await screen.findByRole('radio', { name: 'Español' })).toBeChecked();
+      await first.user.click(screen.getByRole('radio', { name: 'English' }));
+      await waitFor(() => expect(i18n.language).toBe('en'));
+      expect(screen.getByRole('radio', { name: 'English' })).toBeChecked();
+      first.unmount();
+      renderAt('/welcome/preferences');
+      expect(await screen.findByRole('radio', { name: 'English' })).toBeChecked();
+    } finally {
+      await i18n.changeLanguage('es');
+    }
   });
 
   it('skips the password step of an account that has one', async () => {

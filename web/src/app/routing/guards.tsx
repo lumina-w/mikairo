@@ -3,17 +3,20 @@ import { useEffect, type ReactNode } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { forgetSession, isSignedOut, needsOnboarding, useMe } from '@/features/account/use-me';
 import { PageLoader } from '@/app/layout/page-loader';
+import { useAccountPreferences } from '@/app/layout/use-account-preferences';
 import { safeNext } from '@/shared/lib/safe-next';
 
 /**
  * Private routes: the cached `/me` opens the app offline; only an explicit
- * 401 sends the user to sign in (frontend architecture: Routes).
+ * 401 sends the user to sign in (frontend architecture: Routes). The account's language and theme
+ * apply from here, so the screens outside the shell (onboarding, policy renewal) follow them too.
  */
 export function RequireAuth({ children }: { children?: ReactNode }) {
   const me = useMe();
   const location = useLocation();
   const client = useQueryClient();
   const signedOut = isSignedOut(me.error);
+  useAccountPreferences();
   const stale = signedOut && me.data !== undefined;
   useEffect(() => {
     if (stale) void forgetSession(client);
