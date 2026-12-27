@@ -60,6 +60,7 @@ export function FirstHabitStep({
   return (
     <HabitForm
       draftKey={DRAFT_KEY}
+      compact
       freeOnly
       narrowTree={narrowTree}
       polarityReasons={

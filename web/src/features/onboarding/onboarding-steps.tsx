@@ -13,6 +13,7 @@ import {
   Stack,
   SummaryCard,
   Tabs,
+  Text,
 } from '@mikairo/ui';
 import {
   ArrowRight as ArrowRightIcon,
@@ -610,7 +611,6 @@ export function CalendarStep({ user, onIncomplete }: StepProps & { onIncomplete:
       step="calendar"
       hasPassword={user.has_password}
       title={t('step3.title')}
-      subtitle={t('step3.subtitle')}
       failed={failed}
       onContinue={() => void finish(choice ?? 'later')}
       actions={
@@ -635,27 +635,51 @@ export function CalendarStep({ user, onIncomplete }: StepProps & { onIncomplete:
         </Stack>
       }
     >
-      <Stack gap={5}>
-        <FeatureList
-          items={[
-            {
-              icon: CalendarDays,
-              title: t('step3.point1Title'),
-              description: t('step3.point1Body'),
-            },
-            { icon: Timer, title: t('step3.point2Title'), description: t('step3.point2Body') },
-            { icon: LineChart, title: t('step3.point3Title'), description: t('step3.point3Body') },
-          ]}
-        />
-        <Banner
-          tone="info"
-          title={t('step3.noteTitle')}
-          dismissLabel={t('actions.dismiss')}
-          action={null}
-        >
-          {t('step3.note')}
-        </Banner>
-      </Stack>
+      <Tabs
+        aria-label={t('step3.tabs.label')}
+        invalidLabel={t('areas.tabInvalid')}
+        items={[
+          {
+            value: 'benefits',
+            label: t('step3.tabs.benefits'),
+            panel: (
+              <FeatureList
+                items={[
+                  {
+                    icon: CalendarDays,
+                    title: t('step3.point1Title'),
+                    description: t('step3.point1Body'),
+                  },
+                  {
+                    icon: Timer,
+                    title: t('step3.point2Title'),
+                    description: t('step3.point2Body'),
+                  },
+                  {
+                    icon: LineChart,
+                    title: t('step3.point3Title'),
+                    description: t('step3.point3Body'),
+                  },
+                ]}
+              />
+            ),
+          },
+          {
+            value: 'optional',
+            label: t('step3.tabs.optional'),
+            panel: (
+              <Stack gap={4}>
+                <Text as="p" tone="muted">
+                  {t('step3.subtitle')}
+                </Text>
+                <Banner tone="info" title={t('step3.noteTitle')} action={null}>
+                  {t('step3.note')}
+                </Banner>
+              </Stack>
+            ),
+          },
+        ]}
+      />
     </StepFrame>
   );
 }

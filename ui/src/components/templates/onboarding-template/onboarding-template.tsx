@@ -3,7 +3,7 @@ import type { FormEventHandler, ReactNode } from 'react';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { ProgressBar } from '@/components/atoms/progress-bar/progress-bar';
 import { Text } from '@/components/atoms/text/text';
-import { AuthShell } from '@/components/templates/auth-template/auth-shell';
+import { AuthShell, yieldToBanner } from '@/components/templates/auth-template/auth-shell';
 
 export interface OnboardingSubStep {
   /** The current part of the step, from 1. */
@@ -150,7 +150,7 @@ export function OnboardingTemplate({
           {title}
         </Text>
         {subtitle && (
-          <Text as="p" variant="body" tone="muted">
+          <Text as="p" variant="body" tone="muted" className={yieldToBanner}>
             {subtitle}
           </Text>
         )}

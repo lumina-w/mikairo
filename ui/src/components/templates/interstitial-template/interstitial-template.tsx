@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Text } from '@/components/atoms/text/text';
-import { AuthShell } from '@/components/templates/auth-template/auth-shell';
+import { AuthShell, yieldToBanner } from '@/components/templates/auth-template/auth-shell';
 
 export interface InterstitialTemplateProps {
   /**
@@ -62,7 +62,7 @@ export function InterstitialTemplate({
         <Text as="h1" variant="heading1">
           {title}
         </Text>
-        <Text as="p" variant="body" tone="muted">
+        <Text as="p" variant="body" tone="muted" className={yieldToBanner}>
           {subtitle}
         </Text>
       </div>

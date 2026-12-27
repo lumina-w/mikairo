@@ -1,6 +1,11 @@
 {
   "step3": {
-    "connectError": "No pudimos iniciar la conexión. Inténtalo de nuevo."
+    "connectError": "No pudimos iniciar la conexión. Inténtalo de nuevo.",
+    "tabs": {
+      "label": "Sobre el calendario",
+      "benefits": "Qué ganas",
+      "optional": "Es opcional"
+    }
   },
   "step2": {
     "quit": "Hábito a dejar",
@@ -42,5 +47,8 @@
     "tabMark_one": "{{count}} elegida",
     "tabMark_other": "{{count}} elegidas",
     "tabInvalid": "con errores"
+  },
+  "errors": {
+    "offline": "Continúa cuando vuelvas a tener conexión."
   }
 }

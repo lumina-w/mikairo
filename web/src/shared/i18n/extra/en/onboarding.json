@@ -1,6 +1,11 @@
 {
   "step3": {
-    "connectError": "We could not start the connection. Try again."
+    "connectError": "We could not start the connection. Try again.",
+    "tabs": {
+      "label": "About the calendar",
+      "benefits": "What you get",
+      "optional": "It’s optional"
+    }
   },
   "step2": {
     "quit": "Habit to quit",
@@ -42,5 +47,8 @@
     "tabMark_one": "{{count}} chosen",
     "tabMark_other": "{{count}} chosen",
     "tabInvalid": "has errors"
+  },
+  "errors": {
+    "offline": "Continue once you are back online."
   }
 }

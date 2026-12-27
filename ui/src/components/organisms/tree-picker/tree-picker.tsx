@@ -13,6 +13,7 @@ import { FieldMessage } from '@/components/molecules/field-message/field-message
 import { ListRow } from '@/components/molecules/list-row/list-row';
 import { SearchField } from '@/components/molecules/search-field/search-field';
 import { SkeletonRegion } from '@/components/molecules/skeleton-region/skeleton-region';
+import { Tabs } from '@/components/molecules/tabs/tabs';
 import { cn } from '@/lib/cn';
 
 /** Whether the habits of a subcategory build something (positive) or quit something (negative). */
@@ -64,6 +65,21 @@ export interface TreePickerPath {
   /** The key of the open category of that area; leave it out to open the area's categories. */
   category?: string;
 }
+
+/** Splits the subcategories in tabs, so a long category fits a page that must not scroll. */
+export interface TreePickerPages {
+  /** The words of a tab from the first and the last row it holds, such as "1 to 4". */
+  label: (first: number, last: number) => string;
+  /** Read after the label of the tab that holds the chosen subcategory, such as "chosen". */
+  mark: string;
+  /** Names the tab list, such as "Groups of subcategories". */
+  name: string;
+  /** The rows of each tab; search results, one line taller, show one less. */
+  size: number;
+}
+
+/** The tabs a tab list holds at most. */
+const MAX_PAGES = 4;
 
 /** The words the picker draws, passed by the product in its language. */
 export interface TreePickerLabels {
@@ -155,6 +171,12 @@ export type TreePickerProps = TreePickerOtherProps &
     onOther: (categoryKey: string) => void;
     /** Called with the id of the subcategory the person chooses. */
     onValueChange?: (value: string) => void;
+    /**
+     * Shows the subcategories in tabs of `size` rows, four tabs at most: a category with more fills
+     * each tab further, and a search shows only its first matches. The search field then shows on
+     * the areas alone, to leave its room to the rows. Left out, every row shows in one list.
+     */
+    pages?: TreePickerPages;
     /** The chosen subcategory when the product owns the state; pair it with `onValueChange`. */
     value?: string;
   };
@@ -243,6 +265,7 @@ export function TreePicker({
   onValueChange,
   otherDisabled,
   otherDisabledReason,
+  pages,
   searchClearLabel,
   searchLabel,
   searchPlaceholder,
@@ -358,8 +381,13 @@ export function TreePicker({
       matches.length === 0 ? (
         placeholder(noMatchesLabel ?? '')
       ) : (
-        <RadioGroup.Root
-          value={matches.some((match) => match.subcategory.id === current) ? current : ''}
+        <SubcategoryRows
+          // A new search starts on its first tab.
+          key={query}
+          rows={matches}
+          pages={pages && { ...pages, size: Math.max(1, pages.size - 1) }}
+          labels={labels}
+          value={current}
           onValueChange={(next) => {
             choose(next);
             const found = locate(areas, next);
@@ -369,18 +397,8 @@ export function TreePicker({
           }}
           aria-labelledby={legendId}
           aria-describedby={describedBy}
-          aria-invalid={error ? true : undefined}
-          className={cn(frame, 'flex flex-col divide-y divide-border')}
-        >
-          {matches.map((match) => (
-            <SubcategoryRow
-              key={match.subcategory.id}
-              labels={labels}
-              place={`${match.area.name} · ${match.category.name}`}
-              subcategory={match.subcategory}
-            />
-          ))}
-        </RadioGroup.Root>
+          invalid={Boolean(error)}
+        />
       );
   } else if (areas.length === 0 && emptyLabel) {
     body = placeholder(emptyLabel);
@@ -405,18 +423,22 @@ export function TreePicker({
           labels.backToCategories,
         )}
         {ordered.length > 0 && (
-          <RadioGroup.Root
-            value={chosen?.category.key === category.key ? current : ''}
+          <SubcategoryRows
+            key={category.key}
+            rows={ordered.map((subcategory) => ({ subcategory }))}
+            pages={
+              pages && {
+                ...pages,
+                size: Math.max(pages.size, Math.ceil(ordered.length / MAX_PAGES)),
+              }
+            }
+            labels={labels}
+            value={current}
             onValueChange={choose}
             aria-labelledby={headingId}
             aria-describedby={describedBy}
-            aria-invalid={error ? true : undefined}
-            className={cn(frame, 'flex flex-col divide-y divide-border')}
-          >
-            {ordered.map((item) => (
-              <SubcategoryRow key={item.id} labels={labels} subcategory={item} />
-            ))}
-          </RadioGroup.Root>
+            invalid={Boolean(error)}
+          />
         )}
         <div>
           <Button
@@ -489,18 +511,25 @@ export function TreePicker({
           </Text>
         )}
       </legend>
-      {searchLabel !== undefined && !loading && areas.length > 0 && (
-        <SearchField
-          label={searchLabel}
-          placeholder={searchPlaceholder}
-          clearLabel={searchClearLabel}
-          value={query}
-          onValueChange={setQuery}
-          resultsLabel={
-            searching && searchResultsLabel ? searchResultsLabel(matches.length) : undefined
-          }
-        />
-      )}
+      {searchLabel !== undefined &&
+        !loading &&
+        areas.length > 0 &&
+        !(pages && area && !searching) && (
+          <SearchField
+            label={searchLabel}
+            placeholder={searchPlaceholder}
+            clearLabel={searchClearLabel}
+            value={query}
+            onValueChange={(next) => {
+              setQuery(next);
+              // With tabs the field leaves the open level, so its focus goes to the heading.
+              if (pages && area && next.trim() === '') open(path);
+            }}
+            resultsLabel={
+              searching && searchResultsLabel ? searchResultsLabel(matches.length) : undefined
+            }
+          />
+        )}
       {body}
       {hint && (
         <FieldMessage id={hintId} tone="helper">
@@ -513,6 +542,68 @@ export function TreePicker({
         </FieldMessage>
       )}
     </fieldset>
+  );
+}
+
+interface SubcategoryRowsProps {
+  'aria-describedby': string | undefined;
+  'aria-labelledby': string;
+  invalid: boolean;
+  labels: TreePickerLabels;
+  onValueChange: (value: string) => void;
+  pages: TreePickerPages | undefined;
+  rows: readonly (Pick<TreePickerMatch, 'subcategory'> & Partial<TreePickerMatch>)[];
+  value: string;
+}
+
+/** The subcategories as a radio group, or as one per tab that share the choice. */
+function SubcategoryRows({
+  invalid,
+  labels,
+  onValueChange,
+  pages,
+  rows,
+  value,
+  ...names
+}: SubcategoryRowsProps) {
+  const group = (shown: SubcategoryRowsProps['rows']) => (
+    <RadioGroup.Root
+      value={shown.some((row) => row.subcategory.id === value) ? value : ''}
+      onValueChange={onValueChange}
+      aria-invalid={invalid || undefined}
+      className={cn(frame, 'flex flex-col divide-y divide-border')}
+      {...names}
+    >
+      {shown.map(({ area, category, subcategory }) => (
+        <SubcategoryRow
+          key={subcategory.id}
+          labels={labels}
+          place={area && category ? `${area.name} · ${category.name}` : undefined}
+          subcategory={subcategory}
+        />
+      ))}
+    </RadioGroup.Root>
+  );
+  if (!pages || rows.length <= pages.size) return group(rows);
+  const count = Math.min(MAX_PAGES, Math.ceil(rows.length / pages.size));
+  const items = Array.from({ length: count }, (_, index) => {
+    const first = index * pages.size;
+    const shown = rows.slice(first, first + pages.size);
+    const holdsChoice = shown.some((row) => row.subcategory.id === value);
+    return {
+      value: String(index),
+      label: pages.label(first + 1, first + shown.length),
+      mark: holdsChoice ? pages.mark : undefined,
+      panel: group(shown),
+    };
+  });
+  return (
+    <Tabs
+      aria-label={pages.name}
+      defaultValue={items.find((item) => item.mark)?.value}
+      invalidLabel=""
+      items={items}
+    />
   );
 }
 

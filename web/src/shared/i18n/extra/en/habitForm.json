@@ -75,7 +75,7 @@
     "steps": {
       "place": {
         "title": "Place your habit",
-        "subtitle": "Choose the area, category and subcategory."
+        "subtitle": "Choose area, category, subcategory."
       },
       "name": {
         "title": "Name your habit",
@@ -90,7 +90,7 @@
         "subtitle": "The days the habit is due."
       },
       "measure": {
-        "title": "How do you measure it?",
+        "title": "How is it measured?",
         "subtitle": "The minimum and the target apply to each due day."
       },
       "horizon": {
@@ -196,7 +196,7 @@
       "prorated": "If you start mid-week, the first week asks only for the part that fits in the days left.",
       "monthlyMode": "Which days of the month?",
       "weekdays": "Every chosen weekday",
-      "nthWeekday": "One weekday of one week of the month",
+      "nthWeekday": "One weekday of one week",
       "monthDays": "Days of the month",
       "nthWeek": "Week of the month",
       "nth": {
@@ -313,6 +313,25 @@
       "previousMonth": "Previous month",
       "previousYear": "Previous year",
       "previousYears": "Previous years"
+    },
+    "tabs": {
+      "list": "Parts of this step",
+      "label": "Label",
+      "invalid": "has errors",
+      "name": "Name",
+      "frequency": "Frequency",
+      "days": "Days",
+      "end": "End",
+      "unit": "Unit",
+      "amounts": "Amount",
+      "more": "More",
+      "reminders": "Reminders",
+      "times": "Times ({{count}})",
+      "habit": "Habit",
+      "plan": "Plan",
+      "subcategories": "Groups of subcategories",
+      "range": "{{first}} to {{last}}",
+      "chosen": "chosen"
     }
   },
   "edit": {

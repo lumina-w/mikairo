@@ -1,4 +1,4 @@
-import type { HabitDraft } from '@/features/habits/habit-form/habit-draft';
+import type { DraftProblem, HabitDraft } from '@/features/habits/habit-form/habit-draft';
 import {
   type Currency,
   type MeasureUnit,
@@ -27,3 +27,32 @@ export function withSuggestion(
   const { minimum, target } = suggestedValues(subcategory, unit, currency, serving);
   return { unit, currency, serving, minimum, target, sameAsMinimum: false, extraUnit: null };
 }
+
+/** A tab of a step split in tabs. */
+export type StepPart =
+  | 'name'
+  | 'label'
+  | 'frequency'
+  | 'days'
+  | 'end'
+  | 'unit'
+  | 'amounts'
+  | 'more'
+  | 'reminders'
+  | 'times'
+  | 'habit'
+  | 'plan';
+
+/** The tab that holds the field of each problem. */
+export const PROBLEM_PARTS: Partial<Record<DraftProblem, StepPart>> = {
+  title: 'name',
+  titleDigits: 'name',
+  description: 'name',
+  days: 'days',
+  nthDay: 'days',
+  monthDays: 'days',
+  endDate: 'end',
+  endCount: 'end',
+  minimum: 'amounts',
+  target: 'amounts',
+};

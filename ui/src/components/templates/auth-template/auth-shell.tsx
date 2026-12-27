@@ -13,6 +13,12 @@ const motifShades = [
   'bg-on-action/80',
 ];
 
+/**
+ * A banner takes the room of the logo and the subtitle while it shows, so the form under it still
+ * fits; a dismissed Banner renders nothing and gives the room back.
+ */
+export const yieldToBanner = 'group-has-[[data-slot=banner]:not(:empty)]/column:hidden';
+
 export interface AuthShellProps {
   /** A Banner at the top of the form column, above the logo and the title. */
   banner?: ReactNode;
@@ -32,7 +38,7 @@ export interface AuthShellProps {
  * The frame of AuthTemplate, internal to the library: the brand panel from 1024 px of its own
  * width and the centred 400 px form column, with an optional banner at its top and the logo on
  * narrower widths. It is exactly as high as the window and the document never scrolls; only the
- * column does, when its content cannot fit. The whole page is the `main` landmark, so the skip link
+ * column does, when its content cannot fit. The banner replaces the logo and the subtitle. The whole page is the `main` landmark, so the skip link
  * lands on the banner first; the brand panel inside it is hidden from assistive technology.
  */
 export function AuthShell({
@@ -68,16 +74,20 @@ export function AuthShell({
             keeps its top reachable once it does not. */}
         <div
           data-slot="scroll"
-          className="flex min-h-0 flex-col overflow-y-auto overscroll-contain scrollbar-brand px-6 py-4 @tablet:p-10"
+          className="flex min-h-0 flex-col overflow-y-auto overscroll-contain scrollbar-brand px-6 py-3 @tablet:p-10"
         >
-          <div className="mx-auto my-auto flex w-full max-w-100 flex-col gap-4 @tablet:gap-6">
-            {banner && <div data-slot="banner">{banner}</div>}
+          <div className="group/column mx-auto my-auto flex w-full max-w-100 flex-col gap-3 @tablet:gap-6">
+            {banner && (
+              <div data-slot="banner" className="empty:hidden *:min-h-0">
+                {banner}
+              </div>
+            )}
             <Logo
               variant="full"
               size="sm"
               name={productName}
               label={productName}
-              className="@desktop:hidden"
+              className={cn('@desktop:hidden', yieldToBanner)}
             />
             {children}
           </div>

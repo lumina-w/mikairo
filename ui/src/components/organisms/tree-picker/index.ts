@@ -5,6 +5,7 @@ export type {
   TreePickerLabels,
   TreePickerMatch,
   TreePickerOtherProps,
+  TreePickerPages,
   TreePickerPath,
   TreePickerPolarity,
   TreePickerProps,

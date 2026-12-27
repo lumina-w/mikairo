@@ -39,13 +39,22 @@ import {
 import {
   FrequencyStep,
   HorizonStep,
+  LabelField,
   LinkStep,
   MeasureStep,
   NameStep,
   PlaceStep,
   RemindersField,
+  ReminderTimes,
+  StepParts,
+  type StepTabs,
 } from '@/features/habits/habit-form/habit-form-steps';
-import { blockedBy, withSuggestion } from '@/features/habits/habit-form/form-helpers';
+import {
+  blockedBy,
+  withSuggestion,
+  PROBLEM_PARTS,
+  type StepPart,
+} from '@/features/habits/habit-form/form-helpers';
 import {
   isOpenGoalOf,
   useCreateLabel,
@@ -94,6 +103,8 @@ export interface HabitFormFrame {
 export interface HabitFormProps {
   /** Where the draft is kept on this device. */
   draftKey: string;
+  /** Splits each step in tabs, for a frame that must not scroll, such as the onboarding's. */
+  compact?: boolean;
   /** Leaves out the free or calendar step: the habit is free. */
   freeOnly?: boolean;
   /** The part of the tree offered, such as the areas and the polarity chosen in the onboarding. */
@@ -147,6 +158,7 @@ function dueToday(draft: HabitDraft, today: string): boolean {
  */
 export function HabitForm({
   draftKey,
+  compact = false,
   freeOnly = false,
   narrowTree,
   polarityReasons,
@@ -177,6 +189,7 @@ export function HabitForm({
 
   const [draft, setDraft] = useState<HabitDraft>();
   const [step, setStep] = useState(0);
+  const [openPart, setOpenPart] = useState<{ step: Step; part: StepPart }>();
   const [tried, setTried] = useState<ReadonlySet<Step>>(new Set());
   const [stored, setStored] = useState<{ draft: HabitDraft; step: number } | null>();
   const [titleError, setTitleError] = useState<string>();
@@ -339,7 +352,12 @@ export function HabitForm({
   const next = () => {
     if (!draft) return;
     setTried((value) => new Set(value).add(current));
-    if (STEP_PROBLEMS[current].some((problem) => problems.includes(problem))) return;
+    const problem = STEP_PROBLEMS[current].find((item) => problems.includes(item));
+    if (problem) {
+      const part = PROBLEM_PARTS[problem];
+      if (part) setOpenPart({ step: current, part });
+      return;
+    }
     if (step < STEPS.length - 1) setStep(step + 1);
     else save();
   };
@@ -393,48 +411,56 @@ export function HabitForm({
   const last = step === STEPS.length - 1;
   const unitName = draft ? t(`onboarding:firstHabit.units.${unitOf(draft)}.name`) : '';
 
-  const banner = !online ? (
-    <Banner
-      tone="warning"
-      title={t('create.offlineTitle')}
-      dismissLabel={t('create.dismiss')}
-      action={null}
-    >
-      {t('create.offline')}
-    </Banner>
-  ) : consentWithdrawn ? (
-    <Banner
-      tone="warning"
-      title={t('create.consentTitle')}
-      dismissLabel={t('create.dismiss')}
-      action={
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          icon={ShieldCheck}
-          onClick={() => void navigate('/settings/privacy')}
-        >
-          {t('create.consentAction')}
-        </Button>
-      }
-    >
-      {t('create.consent')}
-    </Banner>
-  ) : saveError ? (
-    <Banner
-      tone="error"
-      title={t('create.failedTitle')}
-      dismissLabel={t('create.dismiss')}
-      action={
-        <Button type="button" variant="secondary" size="sm" icon={RefreshCw} onClick={() => save()}>
-          {t('create.retry')}
-        </Button>
-      }
-    >
-      {saveError}
-    </Banner>
-  ) : undefined;
+  // In tabs the notice waits for the step it blocks: the answers before it stay on this device.
+  const banner =
+    !online && (!compact || last) ? (
+      <Banner
+        tone="warning"
+        title={t('create.offlineTitle')}
+        dismissLabel={t('create.dismiss')}
+        action={null}
+      >
+        {t('create.offline')}
+      </Banner>
+    ) : consentWithdrawn ? (
+      <Banner
+        tone="warning"
+        title={t('create.consentTitle')}
+        dismissLabel={t('create.dismiss')}
+        action={
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            icon={ShieldCheck}
+            onClick={() => void navigate('/settings/privacy')}
+          >
+            {t('create.consentAction')}
+          </Button>
+        }
+      >
+        {t('create.consent')}
+      </Banner>
+    ) : saveError ? (
+      <Banner
+        tone="error"
+        title={t('create.failedTitle')}
+        dismissLabel={t('create.dismiss')}
+        action={
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            icon={RefreshCw}
+            onClick={() => save()}
+          >
+            {t('create.retry')}
+          </Button>
+        }
+      >
+        {saveError}
+      </Banner>
+    ) : undefined;
 
   const action = last ? (
     <Button
@@ -450,73 +476,90 @@ export function HabitForm({
     </Button>
   );
 
+  const tabs: StepTabs | undefined = compact
+    ? {
+        value: openPart?.step === current ? openPart.part : undefined,
+        onChange: (part) => setOpenPart({ step: current, part }),
+      }
+    : undefined;
+
   const goTo = (target: Step) => setStep(STEPS.indexOf(target));
-  const summary = draft ? (
-    <Stack as="ul" gap={3}>
-      <SummaryCard
-        as="li"
-        icon={MapPin}
-        title={t('create.summary.place')}
-        value={nameIn(draft.subcategory, locale)}
-        action={{
-          label: t('create.summary.edit'),
-          ariaLabel: t('create.summary.editLabel', { part: t('create.summary.place') }),
-          onClick: () => goTo('place'),
-        }}
-      />
-      <SummaryCard
-        as="li"
-        icon={PenLine}
-        title={t('create.summary.name')}
-        value={draft.title.trim()}
-        action={{
-          label: t('create.summary.edit'),
-          ariaLabel: t('create.summary.editLabel', { part: t('create.summary.name') }),
-          onClick: () => goTo('name'),
-        }}
-      />
-      <SummaryCard
-        as="li"
-        icon={CalendarDays}
-        title={t('create.summary.frequency')}
-        value={t(`create.frequency.${draft.frequency}`)}
-        action={{
-          label: t('create.summary.edit'),
-          ariaLabel: t('create.summary.editLabel', { part: t('create.summary.frequency') }),
-          onClick: () => goTo('frequency'),
-        }}
-      />
-      <SummaryCard
-        as="li"
-        icon={Gauge}
-        title={t('create.summary.measure')}
-        value={
-          unitOf(draft) === 'yes_no'
-            ? t('create.summary.yesNo')
-            : `${t('create.summary.measureValue', {
-                minimum: draft.minimum ?? 0,
-                target: draft.sameAsMinimum ? (draft.minimum ?? 0) : (draft.target ?? 0),
-              })} ${draft.serving !== null ? t('onboarding:firstHabit.serving.glasses') : unitName}`
-        }
-        action={{
-          label: t('create.summary.edit'),
-          ariaLabel: t('create.summary.editLabel', { part: t('create.summary.measure') }),
-          onClick: () => goTo('measure'),
-        }}
-      />
-      <SummaryCard
-        as="li"
-        icon={Hourglass}
-        title={t('create.summary.horizon')}
-        value={chosenGoal ? chosenGoal.title : t('create.horizon.days', { count: draft.horizon })}
-        action={{
-          label: t('create.summary.edit'),
-          ariaLabel: t('create.summary.editLabel', { part: t('create.summary.horizon') }),
-          onClick: () => goTo('horizon'),
-        }}
-      />
-    </Stack>
-  ) : null;
+  const summary = draft
+    ? {
+        habit: (
+          <>
+            <SummaryCard
+              as="li"
+              icon={MapPin}
+              title={t('create.summary.place')}
+              value={nameIn(draft.subcategory, locale)}
+              action={{
+                label: t('create.summary.edit'),
+                ariaLabel: t('create.summary.editLabel', { part: t('create.summary.place') }),
+                onClick: () => goTo('place'),
+              }}
+            />
+            <SummaryCard
+              as="li"
+              icon={PenLine}
+              title={t('create.summary.name')}
+              value={draft.title.trim()}
+              action={{
+                label: t('create.summary.edit'),
+                ariaLabel: t('create.summary.editLabel', { part: t('create.summary.name') }),
+                onClick: () => goTo('name'),
+              }}
+            />
+          </>
+        ),
+        plan: (
+          <>
+            <SummaryCard
+              as="li"
+              icon={CalendarDays}
+              title={t('create.summary.frequency')}
+              value={t(`create.frequency.${draft.frequency}`)}
+              action={{
+                label: t('create.summary.edit'),
+                ariaLabel: t('create.summary.editLabel', { part: t('create.summary.frequency') }),
+                onClick: () => goTo('frequency'),
+              }}
+            />
+            <SummaryCard
+              as="li"
+              icon={Gauge}
+              title={t('create.summary.measure')}
+              value={
+                unitOf(draft) === 'yes_no'
+                  ? t('create.summary.yesNo')
+                  : `${t('create.summary.measureValue', {
+                      minimum: draft.minimum ?? 0,
+                      target: draft.sameAsMinimum ? (draft.minimum ?? 0) : (draft.target ?? 0),
+                    })} ${draft.serving !== null ? t('onboarding:firstHabit.serving.glasses') : unitName}`
+              }
+              action={{
+                label: t('create.summary.edit'),
+                ariaLabel: t('create.summary.editLabel', { part: t('create.summary.measure') }),
+                onClick: () => goTo('measure'),
+              }}
+            />
+            <SummaryCard
+              as="li"
+              icon={Hourglass}
+              title={t('create.summary.horizon')}
+              value={
+                chosenGoal ? chosenGoal.title : t('create.horizon.days', { count: draft.horizon })
+              }
+              action={{
+                label: t('create.summary.edit'),
+                ariaLabel: t('create.summary.editLabel', { part: t('create.summary.horizon') }),
+                onClick: () => goTo('horizon'),
+              }}
+            />
+          </>
+        ),
+      }
+    : null;
 
   const labelsLimitReason =
     limits && (labels.data?.length ?? 0) >= limits.labels_max
@@ -526,6 +569,25 @@ export function HabitForm({
     limits && ownSubcategories >= limits.subcategories_max
       ? t('create.other.limitReason', { limit: limits.subcategories_max })
       : undefined;
+
+  const labelProps = draft
+    ? {
+        options: labels.data ?? [],
+        value: draft.label,
+        onChange: (label: string | null) => update({ label }),
+        onCreate: addLabel,
+        creating: createLabel.isPending,
+        error: labelError,
+        existing: existingLabel,
+        onReset: () => {
+          setLabelError(undefined);
+          setExistingLabel(undefined);
+        },
+        limitReason: labelsLimitReason,
+      }
+    : null;
+  const labelName = (item: { name_es: string | null; name_en: string | null }) =>
+    nameIn(item, locale);
 
   return (
     <>
@@ -556,25 +618,9 @@ export function HabitForm({
                 }}
                 otherReason={otherReason}
                 polarityReasons={polarityReasons}
-                label={(item) => nameIn(item, locale)}
-                labels={
-                  draft
-                    ? {
-                        options: labels.data ?? [],
-                        value: draft.label,
-                        onChange: (label) => update({ label }),
-                        onCreate: addLabel,
-                        creating: createLabel.isPending,
-                        error: labelError,
-                        existing: existingLabel,
-                        onReset: () => {
-                          setLabelError(undefined);
-                          setExistingLabel(undefined);
-                        },
-                        limitReason: labelsLimitReason,
-                      }
-                    : null
-                }
+                label={labelName}
+                labels={compact ? null : labelProps}
+                paged={compact}
               />
             ) : null}
             {draft && current === 'name' ? (
@@ -584,6 +630,12 @@ export function HabitForm({
                 show={shows}
                 titleError={titleError}
                 onTitleChange={() => setTitleError(undefined)}
+                tabs={tabs}
+                labelField={
+                  compact && labelProps ? (
+                    <LabelField labels={labelProps} label={labelName} />
+                  ) : undefined
+                }
               />
             ) : null}
             {draft && current === 'link' ? (
@@ -611,19 +663,58 @@ export function HabitForm({
                 show={shows}
                 weekStart={((user?.week_start_day ?? 0) + 1) as IsoWeekday}
                 today={today}
+                tabs={tabs}
               />
             ) : null}
             {draft && current === 'measure' ? (
-              <MeasureStep draft={draft} update={update} show={shows} />
+              <MeasureStep draft={draft} update={update} show={shows} tabs={tabs} />
             ) : null}
             {draft && current === 'horizon' ? (
               <HorizonStep draft={draft} update={update} show={shows} goal={chosenGoal} />
             ) : null}
-            {draft && current === 'reminders' ? (
-              <Stack gap={6}>
-                <RemindersField draft={draft} update={update} />
-                {summary}
-              </Stack>
+            {draft && summary && current === 'reminders' ? (
+              tabs ? (
+                <StepParts
+                  tabs={tabs}
+                  parts={[
+                    {
+                      part: 'reminders',
+                      content: <RemindersField draft={draft} update={update} split />,
+                    },
+                    {
+                      part: 'times',
+                      count: draft.reminders.length,
+                      content: draft.reminders.length > 0 && (
+                        <ReminderTimes draft={draft} update={update} />
+                      ),
+                    },
+                    {
+                      part: 'habit',
+                      content: (
+                        <Stack as="ul" gap={3}>
+                          {summary.habit}
+                        </Stack>
+                      ),
+                    },
+                    {
+                      part: 'plan',
+                      content: (
+                        <Stack as="ul" gap={3}>
+                          {summary.plan}
+                        </Stack>
+                      ),
+                    },
+                  ]}
+                />
+              ) : (
+                <Stack gap={6}>
+                  <RemindersField draft={draft} update={update} />
+                  <Stack as="ul" gap={3}>
+                    {summary.habit}
+                    {summary.plan}
+                  </Stack>
+                </Stack>
+              )
             ) : null}
           </>
         ),

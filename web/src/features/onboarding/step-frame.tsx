@@ -1,5 +1,5 @@
 import { Banner, Button, OnboardingTemplate } from '@mikairo/ui';
-import { ArrowRight, RefreshCw } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { ReactNode, SubmitEventHandler } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -79,11 +79,8 @@ export function StepFrame({
       tone="error"
       title={t('errors.saveTitle')}
       dismissLabel={t('actions.dismiss')}
-      action={
-        <Button variant="secondary" size="sm" icon={RefreshCw} onClick={onContinue}>
-          {t('actions.retry')}
-        </Button>
-      }
+      // The Continue button of the step is the retry.
+      action={null}
     >
       {t('errors.saveBody')}
     </Banner>

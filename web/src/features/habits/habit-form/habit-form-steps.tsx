@@ -15,6 +15,7 @@ import {
   Stack,
   Stepper,
   Switch,
+  Tabs,
   Text,
   TimeChip,
   TreePicker,
@@ -22,10 +23,15 @@ import {
   VolumeField,
 } from '@mikairo/ui';
 import { CalendarDays, Leaf, Plus, Repeat, Sprout } from 'lucide-react';
-import { type ReactNode, useId, useState } from 'react';
+import { Fragment, type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { busy } from '@/features/auth/field-copy';
-import { blockedBy, withSuggestion } from '@/features/habits/habit-form/form-helpers';
+import {
+  blockedBy,
+  PROBLEM_PARTS,
+  type StepPart,
+  withSuggestion,
+} from '@/features/habits/habit-form/form-helpers';
 import {
   canRepeat,
   daysNeeded,
@@ -62,12 +68,64 @@ type Polarity = Subcategory['polarity'];
 
 /** A glass, the serving when the subcategory suggests none. */
 const DEFAULT_SERVING = 250;
+/** Subcategories per tab in the onboarding: with their polarity they fit 360x640 four at a time. */
+const SUBCATEGORIES_PER_TAB = 4;
 
 export interface StepProps {
   draft: HabitDraft;
   update: (patch: Partial<HabitDraft>) => void;
   /** Whether a problem shows: after Next was tried on the step. */
   show: (problem: DraftProblem) => boolean;
+  /** Splits the step in tabs, for a page that must not scroll; left out, one column. */
+  tabs?: StepTabs;
+}
+
+/** The tab open in a step, kept by the form so Next can open the one with a problem. */
+export interface StepTabs {
+  value: StepPart | undefined;
+  onChange: (part: StepPart) => void;
+}
+
+/** The parts of a step one after the other or, with `tabs`, one per tab; `false` has no content. */
+export function StepParts({
+  parts,
+  show,
+  tabs,
+}: Pick<StepProps, 'tabs'> & {
+  /** `count` shows in the label of the tab. */
+  parts: readonly { part: StepPart; content: ReactNode; count?: number }[];
+  show?: StepProps['show'];
+}) {
+  const { t } = useTranslation('habitForm');
+  const filled = parts.filter(({ content }) => content !== false);
+  const [first] = filled;
+  if (!tabs || !first || filled.length === 1)
+    return (
+      <Stack gap={6}>
+        {filled.map(({ part, content }) => (
+          <Fragment key={part}>{content}</Fragment>
+        ))}
+      </Stack>
+    );
+  const open = filled.find(({ part }) => part === tabs.value) ?? first;
+  const invalid = (part: StepPart) =>
+    Object.entries(PROBLEM_PARTS).some(
+      ([problem, holder]) => holder === part && show?.(problem as DraftProblem),
+    );
+  return (
+    <Tabs
+      aria-label={t('create.tabs.list')}
+      invalidLabel={t('create.tabs.invalid')}
+      value={open.part}
+      onValueChange={(value) => tabs.onChange(value as StepPart)}
+      items={filled.map(({ part, content, count }) => ({
+        value: part,
+        label: t(`create.tabs.${part}`, { count }),
+        invalid: invalid(part),
+        panel: <Stack gap={4}>{content}</Stack>,
+      }))}
+    />
+  );
 }
 
 /** A library control named by a visible label above it. */
@@ -93,6 +151,7 @@ export function PlaceStep({
   polarityReasons = {},
   labels,
   label,
+  paged = false,
 }: {
   areas: TreePickerArea[];
   loading: boolean;
@@ -110,6 +169,8 @@ export function PlaceStep({
   polarityReasons?: Partial<Record<Polarity, string>>;
   labels: LabelFieldProps['labels'] | null;
   label: (item: { name_es: string | null; name_en: string | null }) => string;
+  /** Shows a long category in tabs, for a page that must not scroll. */
+  paged?: boolean;
 }) {
   const { t, i18n } = useTranslation('habitForm');
   const [otherCategory, setOtherCategory] = useState<string>();
@@ -140,20 +201,21 @@ export function PlaceStep({
         <RadioCardGroup
           legend={t('create.other.polarity')}
           hint={t('create.other.polarityHint')}
+          size={paged ? 'sm' : 'md'}
           value={polarity}
           onValueChange={(value) => setPolarity(value === 'quit' ? 'quit' : 'build')}
           options={[
             {
               value: 'build',
               label: t('create.other.build'),
-              description: t('create.other.buildDescription'),
+              description: paged ? undefined : t('create.other.buildDescription'),
               icon: Sprout,
               ...blockedBy(polarityReasons.build),
             },
             {
               value: 'quit',
               label: t('create.other.quit'),
-              description: t('create.other.quitDescription'),
+              description: paged ? undefined : t('create.other.quitDescription'),
               icon: Leaf,
               ...blockedBy(polarityReasons.quit),
             },
@@ -200,6 +262,16 @@ export function PlaceStep({
         value={subcategoryId}
         onValueChange={onPick}
         error={refusal}
+        {...(paged
+          ? {
+              pages: {
+                size: SUBCATEGORIES_PER_TAB,
+                name: t('create.tabs.subcategories'),
+                label: (first: number, last: number) => t('create.tabs.range', { first, last }),
+                mark: t('create.tabs.chosen'),
+              },
+            }
+          : {})}
         locale={i18n.language}
         searchLabel={t('onboarding:firstHabit.search.label')}
         searchPlaceholder={t('onboarding:firstHabit.search.placeholder')}
@@ -285,13 +357,20 @@ export function NameStep({
   draft,
   update,
   show,
+  tabs,
   titleError,
   onTitleChange,
-}: StepProps & { titleError: string | undefined; onTitleChange: () => void }) {
+  labelField,
+}: StepProps & {
+  titleError: string | undefined;
+  onTitleChange: () => void;
+  /** The label of the habit, when the place step has no room for it. */
+  labelField?: ReactNode;
+}) {
   const { t } = useTranslation('habitForm');
   const quit = draft.subcategory.polarity === 'quit';
-  return (
-    <Stack gap={6}>
+  const fields = (
+    <>
       <FormField
         label={t('onboarding:firstHabit.name')}
         helper={t('onboarding:firstHabit.nameHelper')}
@@ -331,7 +410,17 @@ export function NameStep({
         value={draft.description}
         onChange={(event) => update({ description: event.target.value })}
       />
-    </Stack>
+    </>
+  );
+  return (
+    <StepParts
+      tabs={tabs}
+      show={show}
+      parts={[
+        { part: 'name', content: fields },
+        { part: 'label', content: labelField ?? false },
+      ]}
+    />
   );
 }
 
@@ -485,6 +574,7 @@ export function FrequencyStep({
   draft,
   update,
   show,
+  tabs,
   weekStart,
   today,
 }: StepProps & { weekStart: IsoWeekday; today: string }) {
@@ -494,8 +584,8 @@ export function FrequencyStep({
   const locale = i18n.language;
   const setDays = (days: readonly IsoWeekday[]) =>
     update({ days, timesPerPeriod: Math.max(1, Math.min(draft.timesPerPeriod, days.length)) });
-  return (
-    <Stack gap={6}>
+  const frequency = (
+    <>
       <ChipGroup
         label={t('create.frequency.label')}
         value={draft.frequency}
@@ -531,6 +621,15 @@ export function FrequencyStep({
           }))}
         />
       ) : null}
+      {draft.frequency === 'quarterly' ? (
+        <Text as="p" variant="bodySm" tone="muted">
+          {t('create.frequency.quarterlyHint')}
+        </Text>
+      ) : null}
+    </>
+  );
+  const days = (
+    <>
       {needed === 'many' ? (
         <DayPicker
           label={t('create.frequency.days')}
@@ -575,11 +674,6 @@ export function FrequencyStep({
           error={show('monthDays') ? t('create.frequency.monthDaysRequired') : undefined}
         />
       ) : null}
-      {draft.frequency === 'quarterly' ? (
-        <Text as="p" variant="bodySm" tone="muted">
-          {t('create.frequency.quarterlyHint')}
-        </Text>
-      ) : null}
       {draft.frequency === 'weekly' && draft.days.length > 0 ? (
         <Labeled id={`${ids}-times`} label={t('create.frequency.times')}>
           <Stepper
@@ -601,19 +695,35 @@ export function FrequencyStep({
           </Text>
         </Labeled>
       ) : null}
-      <RadioCardGroup
-        legend={t('create.frequency.end')}
-        size="sm"
-        columns={2}
-        value={draft.recurrenceEnd}
-        onValueChange={(value) => update({ recurrenceEnd: value as RecurrenceEnd })}
-        options={[
-          { value: 'never', label: t('create.frequency.endNever') },
-          { value: 'on_date', label: t('create.frequency.endOnDate') },
-          { value: 'after_count', label: t('create.frequency.endAfterCount') },
-          { value: 'once', label: t('create.frequency.endOnce') },
-        ]}
-      />
+    </>
+  );
+  const endOptions = [
+    { value: 'never', label: t('create.frequency.endNever') },
+    { value: 'on_date', label: t('create.frequency.endOnDate') },
+    { value: 'after_count', label: t('create.frequency.endAfterCount') },
+    { value: 'once', label: t('create.frequency.endOnce') },
+  ];
+  const end = (
+    <>
+      {tabs ? (
+        <SelectField
+          label={t('create.frequency.end')}
+          placeholder={t('create.frequency.endNever')}
+          labels={{ empty: t('create.measure.unitEmpty') }}
+          value={draft.recurrenceEnd}
+          onValueChange={(value) => update({ recurrenceEnd: value as RecurrenceEnd })}
+          options={endOptions}
+        />
+      ) : (
+        <RadioCardGroup
+          legend={t('create.frequency.end')}
+          size="sm"
+          columns={2}
+          value={draft.recurrenceEnd}
+          onValueChange={(value) => update({ recurrenceEnd: value as RecurrenceEnd })}
+          options={endOptions}
+        />
+      )}
       {draft.recurrenceEnd === 'on_date' ? (
         <FormField
           type="date"
@@ -658,7 +768,18 @@ export function FrequencyStep({
           />
         </Labeled>
       ) : null}
-    </Stack>
+    </>
+  );
+  return (
+    <StepParts
+      tabs={tabs}
+      show={show}
+      parts={[
+        { part: 'frequency', content: frequency },
+        { part: 'days', content: draft.frequency !== 'quarterly' && days },
+        { part: 'end', content: end },
+      ]}
+    />
   );
 }
 
@@ -670,6 +791,7 @@ export function MeasureStep({
   draft,
   update,
   show,
+  tabs,
   fixed = false,
   errors = {},
 }: StepProps & { fixed?: boolean; errors?: { minimum?: string; target?: string } }) {
@@ -763,10 +885,13 @@ export function MeasureStep({
     } else update({ serving: next });
   };
   const otherUnits = draft.subcategory.allowed_units.filter((value) => value !== unit);
-
-  return (
-    <Stack gap={6}>
-      {!fixed && !calendar && draft.subcategory.allowed_units.length > 1 ? (
+  const repeats = canRepeat(draft) && (draft.repeatable || draft.serving !== null);
+  const choosesUnit = !fixed && !calendar && draft.subcategory.allowed_units.length > 1;
+  const choosesCurrency = !fixed && unit === 'money';
+  const choosesServing = !fixed && unit === 'milliliters' && !calendar;
+  const unitFields = (choosesUnit || choosesCurrency || choosesServing) && (
+    <>
+      {choosesUnit ? (
         <SelectField
           label={t('create.measure.unit')}
           placeholder={t('create.measure.unitPlaceholder')}
@@ -781,7 +906,7 @@ export function MeasureStep({
           }))}
         />
       ) : null}
-      {!fixed && unit === 'money' ? (
+      {choosesCurrency ? (
         <Labeled id={`${ids}-currency`} label={t('create.measure.currency')}>
           <SegmentedControl
             aria-labelledby={`${ids}-currency`}
@@ -798,7 +923,7 @@ export function MeasureStep({
           />
         </Labeled>
       ) : null}
-      {!fixed && unit === 'milliliters' && !calendar ? (
+      {choosesServing ? (
         <ServingField
           label={t('onboarding:firstHabit.serving.label')}
           helper={t('onboarding:firstHabit.serving.helper')}
@@ -815,40 +940,44 @@ export function MeasureStep({
           onValueChange={changeServing}
         />
       ) : null}
-      {unit !== 'yes_no' ? (
-        <>
-          {amount({
-            label: t(quit ? 'create.measure.limit' : 'create.measure.minimum'),
-            helper: t(quit ? 'create.measure.limitHelper' : 'create.measure.minimumHelper'),
-            error: show('minimum')
-              ? t(quit ? 'create.measure.limitInvalid' : 'create.measure.minimumInvalid')
-              : errors.minimum,
-            value: draft.minimum,
-            onValueChange: (minimum) => update({ minimum }),
-          })}
-          <CheckboxField
-            checked={draft.sameAsMinimum}
-            onChange={(event) =>
-              update({
-                sameAsMinimum: event.target.checked,
-                ...(event.target.checked ? { target: draft.minimum } : {}),
-              })
-            }
-          >
-            {t(quit ? 'create.measure.sameAsLimit' : 'create.measure.sameAsMinimum')}
-          </CheckboxField>
-          {amount({
-            label: t('create.measure.target'),
-            helper: t(quit ? 'create.measure.targetHelperQuit' : 'create.measure.targetHelper'),
-            error: show('target')
-              ? t(quit ? 'create.measure.targetInvalidQuit' : 'create.measure.targetInvalid')
-              : errors.target,
-            value: draft.sameAsMinimum ? draft.minimum : draft.target,
-            onValueChange: (target) => update({ target }),
-            disabled: draft.sameAsMinimum,
-          })}
-        </>
-      ) : null}
+    </>
+  );
+  const amounts = unit !== 'yes_no' && (
+    <>
+      {amount({
+        label: t(quit ? 'create.measure.limit' : 'create.measure.minimum'),
+        helper: t(quit ? 'create.measure.limitHelper' : 'create.measure.minimumHelper'),
+        error: show('minimum')
+          ? t(quit ? 'create.measure.limitInvalid' : 'create.measure.minimumInvalid')
+          : errors.minimum,
+        value: draft.minimum,
+        onValueChange: (minimum) => update({ minimum }),
+      })}
+      <CheckboxField
+        checked={draft.sameAsMinimum}
+        onChange={(event) =>
+          update({
+            sameAsMinimum: event.target.checked,
+            ...(event.target.checked ? { target: draft.minimum } : {}),
+          })
+        }
+      >
+        {t(quit ? 'create.measure.sameAsLimit' : 'create.measure.sameAsMinimum')}
+      </CheckboxField>
+      {amount({
+        label: t('create.measure.target'),
+        helper: t(quit ? 'create.measure.targetHelperQuit' : 'create.measure.targetHelper'),
+        error: show('target')
+          ? t(quit ? 'create.measure.targetInvalidQuit' : 'create.measure.targetInvalid')
+          : errors.target,
+        value: draft.sameAsMinimum ? draft.minimum : draft.target,
+        onValueChange: (target) => update({ target }),
+        disabled: draft.sameAsMinimum,
+      })}
+    </>
+  );
+  const more = ((!fixed && canRepeat(draft)) || repeats || otherUnits.length > 0) && (
+    <>
       {!fixed && canRepeat(draft) ? (
         <Switch
           label={t('create.measure.repeatable')}
@@ -858,7 +987,7 @@ export function MeasureStep({
           }
         />
       ) : null}
-      {canRepeat(draft) && (draft.repeatable || draft.serving !== null) ? (
+      {repeats ? (
         <ChipGroup
           label={t('create.measure.moments')}
           selectionMode="multiple"
@@ -881,7 +1010,18 @@ export function MeasureStep({
           ]}
         />
       ) : null}
-    </Stack>
+    </>
+  );
+  return (
+    <StepParts
+      tabs={tabs}
+      show={show}
+      parts={[
+        { part: 'unit', content: unitFields },
+        { part: 'amounts', content: amounts },
+        { part: 'more', content: more },
+      ]}
+    />
   );
 }
 
@@ -935,7 +1075,12 @@ export function HorizonStep({
   );
 }
 
-export function RemindersField({ draft, update }: Omit<StepProps, 'show'>) {
+/** `split` leaves the added times to a `ReminderTimes` elsewhere. */
+export function RemindersField({
+  draft,
+  update,
+  split = false,
+}: Omit<StepProps, 'show'> & { split?: boolean }) {
   const { t, i18n } = useTranslation('habitForm');
   const [time, setTime] = useState('');
   const full = draft.reminders.length >= REMINDERS_MAX;
@@ -983,23 +1128,29 @@ export function RemindersField({ draft, update }: Omit<StepProps, 'show'>) {
           {t('create.reminders.add')}
         </Button>
       </Stack>
-      {draft.reminders.length > 0 ? (
-        <Stack as="ul" direction="horizontal" gap={2} wrap>
-          {draft.reminders.map((value) => (
-            <Stack as="li" key={value}>
-              <TimeChip
-                time={value}
-                icon="bell"
-                locale={i18n.language}
-                removeLabel={t('create.reminders.remove', { time: value })}
-                onRemove={() =>
-                  update({ reminders: draft.reminders.filter((item) => item !== value) })
-                }
-              />
-            </Stack>
-          ))}
-        </Stack>
+      {!split && draft.reminders.length > 0 ? (
+        <ReminderTimes draft={draft} update={update} />
       ) : null}
+    </Stack>
+  );
+}
+
+/** The added times, each one with its remove button. */
+export function ReminderTimes({ draft, update }: Omit<StepProps, 'show'>) {
+  const { t, i18n } = useTranslation('habitForm');
+  return (
+    <Stack as="ul" direction="horizontal" gap={2} wrap>
+      {draft.reminders.map((value) => (
+        <Stack as="li" key={value}>
+          <TimeChip
+            time={value}
+            icon="bell"
+            locale={i18n.language}
+            removeLabel={t('create.reminders.remove', { time: value })}
+            onRemove={() => update({ reminders: draft.reminders.filter((item) => item !== value) })}
+          />
+        </Stack>
+      ))}
     </Stack>
   );
 }

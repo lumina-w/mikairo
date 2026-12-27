@@ -165,7 +165,8 @@ export function LoginPage() {
               <RouterLink to="/register">{t('login.createAccount')}</RouterLink>
             </Link>
           </Text>
-          <LanguageSwitch />
+          {/* A message takes the room of what is not needed to fix it, so the page never scrolls. */}
+          {problem ? null : <LanguageSwitch />}
         </>
       }
     >
@@ -201,7 +202,7 @@ export function LoginPage() {
           error={copy.message(errors.password?.message)}
           {...fieldProps(form.register('password'))}
         />
-        {forgotLink}
+        {problem ? null : forgotLink}
         <Button type="submit" icon={LogIn} fullWidth {...busy(login.isPending, t('ui.signingIn'))}>
           {t('login.submit')}
         </Button>

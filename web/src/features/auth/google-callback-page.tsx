@@ -160,7 +160,7 @@ export function GoogleCallbackPage() {
     >
       <Stack
         as="form"
-        gap={4}
+        gap={3}
         noValidate
         aria-label={t('google.title')}
         onSubmit={(event) => void onSubmit(event)}
