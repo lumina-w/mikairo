@@ -1,0 +1,427 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as RoutineDayCardStories from './routine-day-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={RoutineDayCardStories} />
+
+# RoutineDayCard
+
+## Overview
+
+**Status:** `beta`
+
+A routine day card shows one day of a weekly routine: the weekday and its lists, each with the habit it belongs to and how many of its items are done. Seven of them make the typical week of a goal or a checkpoint.
+
+It is a [Card](?path=/docs/atoms-card--docs) with a [Text](?path=/docs/atoms-text--docs) heading, a [StatusPill](?path=/docs/atoms-statuspill--docs) on today, and a [ListRow](?path=/docs/molecules-listrow--docs) with a [CategoryDot](?path=/docs/atoms-categorydot--docs) for each list.
+
+## When to use
+
+- **A day of a routine:** one card per weekday, in the order of the week of the person.
+- **The items of a list:** Open them in a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) or a [Dialog](?path=/docs/organisms-dialog--docs), with one [TaskRow](?path=/docs/molecules-taskrow--docs) each.
+- **The tasks of a day:** Use a [TaskRow](?path=/docs/molecules-taskrow--docs) for each.
+- **The blocks of the calendar:** Use a [CalendarBlockCard](?path=/docs/molecules-calendarblockcard--docs).
+
+## Anatomy
+
+1. **Weekday:** `day` in the `title` style; it names the card.
+2. **Today mark (optional):** a [StatusPill](?path=/docs/atoms-statuspill--docs) in the info tone.
+3. **Lists:** a [ListRow](?path=/docs/molecules-listrow--docs) each: a dot with the colour of the area, the name, the habit and the count. With `onSelect` it ends in a chevron and opens the list.
+4. **Empty text:** `emptyLabel` when the day has no lists.
+5. **Action (optional):** a small Button, such as "Add a list".
+
+<ThemePreview of={RoutineDayCardStories.Playground} layout="light" />
+
+## Variants
+
+A day has lists or none, and its lists open or only show.
+
+### With lists
+
+Each list is a row that opens it.
+
+**When to use:** a day with something planned.
+
+**When not to use:** more than three lists; the API takes three.
+
+<ThemePreview of={RoutineDayCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'List', component: 'Molecules/ListRow', value: 'chevron' },
+    { part: 'Dot', component: 'Atoms/CategoryDot' },
+  ]}
+/>
+
+### Today
+
+`todayLabel` marks the day of today.
+
+**When to use:** the current week.
+
+**When not to use:** a past week.
+
+<ThemePreview of={RoutineDayCardStories.Today} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Mark',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-subtle',
+      value: 'info, CalendarDays',
+    },
+  ]}
+/>
+
+### With an action
+
+A Button under the lists.
+
+**When to use:** the routine can change.
+
+**When not to use:** a closed routine.
+
+<ThemePreview of={RoutineDayCardStories.WithAction} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Action', component: 'Atoms/Button', value: 'secondary, sm' }]}
+/>
+
+### Empty
+
+Only the text and the action.
+
+**When to use:** a day of rest.
+
+**When not to use:** to ask the person to fill every day.
+
+<ThemePreview of={RoutineDayCardStories.Empty} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Text colour',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+  ]}
+/>
+
+### Read only
+
+Without `onSelect` the lists have no chevron.
+
+**When to use:** a preview, such as before copying a routine.
+
+**When not to use:** a past week whose marks can be read; let it open.
+
+<ThemePreview of={RoutineDayCardStories.ReadOnly} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'List', component: 'Molecules/ListRow', value: 'none' }]}
+/>
+
+### Left behind
+
+`note` says that a list no longer shows in Today.
+
+**When to use:** its habit is not linked or not due that day any more.
+
+**When not to use:** any other remark; keep it short.
+
+<ThemePreview of={RoutineDayCardStories.LeftBehind} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Note',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+  ]}
+/>
+
+### In a week
+
+`as="li"` inside a list of days.
+
+**When to use:** the typical week.
+
+**When not to use:** a single day.
+
+<ThemePreview of={RoutineDayCardStories.InWeek} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Element', value: 'li in a ul' }]} />
+
+## Sizes
+
+One size; the card grows with its lists.
+
+### Default
+
+The full width of its container with 12 px inside. Each list is at least 44 px high.
+
+**When to use:** every day.
+
+**When not to use:** a compact week; no smaller size exists.
+
+<ThemePreview of={RoutineDayCardStories.LongNames} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', component: 'Atoms/Card', token: '--mk-space-3', utility: 'p-3' },
+    { part: 'Gap', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+## States
+
+The states of its rows; the card itself has none.
+
+### Rest
+
+Nothing has focus or a pointer.
+
+**When to use:** every day at rest.
+
+**When not to use:** today; see the Today variant.
+
+<ThemePreview of={RoutineDayCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Surface',
+      component: 'Atoms/Card',
+      token: '--mk-color-surface',
+      utility: 'bg-surface',
+    },
+  ]}
+/>
+
+### Row hover
+
+The row takes the sunken surface.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** a read only card.
+
+<ThemePreview of={RoutineDayCardStories.RowHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Row surface, hover',
+      component: 'Molecules/ListRow',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+  ]}
+/>
+
+### Row focus
+
+The shared 2 px `action` outline, inside the row.
+
+**When to use:** shown by the browser with the keyboard.
+
+**When not to use:** never removed.
+
+<ThemePreview of={RoutineDayCardStories.RowFocus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focus outline colour', token: '--mk-color-action' }]}
+/>
+
+## Responsive
+
+The card fills its cell; the page decides the columns.
+
+### Phone
+
+One card under the other.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={RoutineDayCardStories.InWeek} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Width', utility: 'min-w-0' }]} />
+
+### Tablet
+
+Two columns fit the week.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={RoutineDayCardStories.Today} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of its cell' }]}
+/>
+
+### Desktop
+
+Nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={RoutineDayCardStories.WithAction} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of its cell' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Weekday',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-title',
+      utility: 'text-style-title',
+    },
+    {
+      part: 'Border',
+      component: 'Atoms/Card',
+      token: '--mk-color-border',
+      utility: 'border-border',
+    },
+    { part: 'Corner', component: 'Atoms/Card', token: '--mk-radius-card', utility: 'rounded-card' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={RoutineDayCardStories} />
+
+`day`, `lists` and `emptyLabel` are required. Each list takes `id`, `name`, `habit`, `color` and `countLabel`, and optionally `note`.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is named by its weekday, which is a heading, and its lists are items of a list.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. Today is written, and the habit is named beside its dot.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Enter opens the focused list.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name. A row that opens is a button named by the list, its habit and its count.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves to each list that opens, then to the action.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>Opens the focused list or runs the action.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Weekday:** the full name (Monday).
+- **Name:** what the day is about, one or two words (Legs).
+- **Count:** what is done of the total (2 of 6), or only the total in a week to plan (6 items).
+- **Empty text:** neutral, since a day of rest is fine (Nothing planned).
+- **Note:** a few words (Not in Today).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Start the week where the person does.
+        <PracticeExample>
+          <code>{'weekdays(user.week_start_day)'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Always start on Monday.
+        <PracticeExample>
+          <code>{'[1, 2, 3, 4, 5, 6, 7]'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Leave an empty day calm.
+        <PracticeExample>
+          <code>{"emptyLabel={t('nothingPlanned')}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Make it look like a failure.
+        <PracticeExample>
+          <code>{'emptyLabel="You planned nothing!"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say when a list no longer shows in Today.
+        <PracticeExample>
+          <code>{"note={list.in_today ? undefined : t('notInToday')}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the list.
+        <PracticeExample>
+          <code>{'lists.filter((list) => list.in_today)'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the habit of each list.
+        <PracticeExample>
+          <code>{'habit={habit.title}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave it to the colour.
+        <PracticeExample>
+          <code>{'habit=""'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

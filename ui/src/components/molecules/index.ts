@@ -306,6 +306,13 @@ export type {
   ReadingRowKindProps,
   ReadingRowProps,
 } from '@/components/molecules/reading-row';
+export { RoutineDayCard } from '@/components/molecules/routine-day-card';
+export type {
+  RoutineDayCardElement,
+  RoutineDayCardHeadingLevel,
+  RoutineDayCardList,
+  RoutineDayCardProps,
+} from '@/components/molecules/routine-day-card';
 export { ScaleField } from '@/components/molecules/scale-field';
 export type {
   ScaleFieldColumns,
