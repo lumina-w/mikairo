@@ -11,6 +11,7 @@ import { meHandlers } from '@/mocks/handlers/me';
 import { offlineHandlers } from '@/mocks/handlers/offline';
 import { reportHandlers } from '@/mocks/handlers/reports';
 import { routineHandlers } from '@/mocks/handlers/routines';
+import { savingsHandlers } from '@/mocks/handlers/savings';
 import { syncHandlers } from '@/mocks/handlers/sync';
 import { taskHandlers, todayHandlers } from '@/mocks/handlers/tasks';
 import { visionHandlers } from '@/mocks/handlers/vision';
@@ -26,6 +27,7 @@ const stateful: { module: MockModule; handlers: RequestHandler[] }[] = [
   { module: 'habits', handlers: visionHandlers },
   { module: 'habits', handlers: taskHandlers },
   { module: 'habits', handlers: routineHandlers },
+  { module: 'habits', handlers: savingsHandlers },
   { module: 'today', handlers: todayHandlers },
   { module: 'focus', handlers: focusHandlers },
   { module: 'sync', handlers: syncHandlers },

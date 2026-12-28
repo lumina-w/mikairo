@@ -133,7 +133,8 @@
       "habit_compliance": "A habit's compliance (%)",
       "habit_total": "A habit's accumulated total",
       "plan_progress": "Calendar plan progress (%)",
-      "task_progress": "Tasks done (%)"
+      "task_progress": "Tasks done (%)",
+      "savings_total": "Saved in the period"
     },
     "habit": "Habit",
     "habitPlaceholder": "Choose a linked habit",

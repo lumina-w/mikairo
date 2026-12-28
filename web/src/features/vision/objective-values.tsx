@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { metricFormat, useUnitLabel } from '@/features/goals/goal-metric-format';
 import { ValueSheet } from '@/features/goals/value-sheet';
+import { ObjectiveSavings } from '@/features/savings/objective-savings';
+import { useSavings } from '@/features/savings/use-savings';
 import {
   type Objective,
   useDeleteObjectiveReading,
@@ -19,7 +21,8 @@ import { db } from '@/shared/offline/db';
 
 /**
  * How far a measured objective has come: its value between the start and the target, and the values
- * recorded by hand, one per day, unless a habit counts them. Online only (R30).
+ * recorded by hand, one per day, unless a habit or its savings plans count them. Values are recorded
+ * online only (R30).
  */
 export function ObjectiveValues({
   objective,
@@ -37,7 +40,12 @@ export function ObjectiveValues({
   const explain = useVisionError();
   const unitOf = useUnitLabel();
   const { habit, minimum, target, unit } = objective;
-  const readings = useObjectiveReadings(objective.id, online && !habit && unit !== null);
+  // Money that goes up can be saved with a plan, which then gives the value (flow 24).
+  const saves = unit === 'money' && objective.direction !== 'down' && !habit;
+  const saved = saves && objective.savings_plans > 0;
+  const clock = { today, weekStartDay };
+  const savings = useSavings(objective.id, clock, online, saved);
+  const readings = useObjectiveReadings(objective.id, online && !habit && !saved && unit !== null);
   const record = useRecordObjectiveReading();
   const remove = useDeleteObjectiveReading();
   const [adding, setAdding] = useState(false);
@@ -47,12 +55,20 @@ export function ObjectiveValues({
   const locale = i18n.language;
   const measure = { unit, currency: objective.currency };
   const numberFormat = metricFormat(measure);
-  const value = objective.current_value ?? objective.start_value ?? 0;
+  const start = objective.start_value ?? 0;
+  const value =
+    saved && savings.data
+      ? savings.data.plans.reduce((sum, plan) => sum + plan.saved, 0)
+      : (objective.current_value ?? start);
+  // What the plans have is known here before the server works out the objective again.
+  const progress = saved
+    ? Math.min(100, Math.max(0, ((value - start) / (target - start)) * 100))
+    : objective.progress_pct;
   const up = objective.direction !== 'down';
   const reaches = (mark: number) => (up ? value >= mark : value <= mark);
-  // Nothing to record before the year starts, after the end or while a habit counts it.
+  // Nothing to record before the year starts, after the end or while something else counts it.
   const recordable =
-    online && objective.status === 'active' && !habit && today >= objective.first_day;
+    online && objective.status === 'active' && !habit && !saved && today >= objective.first_day;
 
   const add = recordable
     ? {
@@ -74,14 +90,14 @@ export function ObjectiveValues({
         locale={locale}
         unit={unitOf(measure)}
         numberFormat={numberFormat}
-        start={objective.start_value ?? 0}
+        start={start}
         minimum={minimum}
         target={target}
         value={value}
-        progress={objective.progress_pct}
+        progress={progress}
         progressText={t('values.progress', {
           value: amount(objective, value),
-          progress: percent(objective.progress_pct),
+          progress: percent(progress),
           target: amount(objective, target),
         })}
         labels={{
@@ -107,7 +123,7 @@ export function ObjectiveValues({
         >
           <Link to={`/habits/${habit}`} />
         </ListRow>
-      ) : readings.data && readings.data.length > 0 ? (
+      ) : !saved && readings.data && readings.data.length > 0 ? (
         <Stack as="ul" gap={1} aria-label={t('values.history')}>
           {readings.data.map((reading, index) => {
             const deleting = remove.isPending && remove.variables === reading.id;
@@ -144,6 +160,15 @@ export function ObjectiveValues({
             );
           })}
         </Stack>
+      ) : null}
+      {saves ? (
+        <ObjectiveSavings
+          objective={objective}
+          list={savings.data}
+          failed={Boolean(savings.error)}
+          clock={clock}
+          online={online}
+        />
       ) : null}
       {adding ? (
         <ValueSheet

@@ -133,7 +133,8 @@
       "habit_compliance": "Cumplimiento de un hábito (%)",
       "habit_total": "Total acumulado de un hábito",
       "plan_progress": "Avance del plan de calendario (%)",
-      "task_progress": "Tareas hechas (%)"
+      "task_progress": "Tareas hechas (%)",
+      "savings_total": "Ahorrado en el periodo"
     },
     "habit": "Hábito",
     "habitPlaceholder": "Elige un hábito vinculado",

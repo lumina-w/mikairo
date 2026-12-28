@@ -28,6 +28,7 @@ import { useSyncStore } from '@/shared/offline/sync-store';
 function describe(data: Record<string, unknown> | null, locale: string): string {
   if (!data) return '-';
   if (typeof data.value === 'number') return formatNumber(data.value, locale);
+  if (typeof data.amount === 'number') return formatNumber(data.amount, locale);
   if (typeof data.negative_status === 'string') return data.negative_status;
   if (typeof data.focused_seconds === 'number')
     return `${Math.round(data.focused_seconds / 60)} min`;
@@ -43,6 +44,7 @@ const kinds: SyncEntity[] = [
   'metric_reading',
   'task',
   'routine_mark',
+  'savings_movement',
 ];
 
 /**
@@ -82,12 +84,16 @@ export function SettingsSync() {
   );
   const habits = useLiveQuery(() => db.habits.toArray(), [], []);
   const tasks = useLiveQuery(() => db.tasks.toArray(), [], []);
+  const plans = useLiveQuery(() => db.savings_plans.toArray(), [], []);
   const titleOf = (rejection: SyncRejection) =>
     rejection.entity === 'task'
       ? (tasks.find((task) => task.id === rejection.id)?.title ?? t('sync.kinds.task'))
       : rejection.entity === 'routine_mark'
         ? t('sync.kinds.routine_mark')
-        : (habits.find((h) => h.id === rejection.local.habit)?.title ?? '');
+        : rejection.entity === 'savings_movement'
+          ? (plans.find((plan) => plan.id === rejection.local.plan)?.name ??
+            t('sync.kinds.savings_movement'))
+          : (habits.find((h) => h.id === rejection.local.habit)?.title ?? '');
   const valueOf = (rejection: SyncRejection) =>
     TICKED.has(rejection.entity)
       ? t(rejection.local.done ? 'sync.tick.done' : 'sync.tick.pending')

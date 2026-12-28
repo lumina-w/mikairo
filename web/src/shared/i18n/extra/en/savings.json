@@ -1,0 +1,175 @@
+{
+  "title": "Savings",
+  "loading": "Loading the savings",
+  "failed": "We could not load the savings",
+  "failedBody": "Check your connection and try again.",
+  "missing": "That savings plan no longer exists.",
+  "retry": "Try again",
+  "dismiss": "Close",
+  "cancel": "Cancel",
+  "save": "Save",
+  "saving": "Saving",
+  "saveFailed": "It could not be saved",
+  "edit": "Edit",
+  "deleting": "Deleting",
+  "optional": "Optional.",
+  "counter": "{{count}} of {{max}}",
+  "offline": "No connection",
+  "offlineBody": "You can record contributions and withdrawals. The rest needs a connection.",
+  "offlineReason": "You need a connection for this.",
+  "intro": "Say how much you need and by when, and we tell you how much to put aside. The app only records amounts: it does not move your money.",
+  "create": "Create a savings plan",
+  "another": "Add another plan",
+  "limit": "An objective takes up to five savings plans.",
+  "contribute": "Contribute",
+  "contributeTo": "Contribute to {{name}}",
+  "takeOut": "Take out",
+  "figure": "{{saved}} of {{total}}",
+  "projection": "At this pace you complete it on {{day}}",
+  "frequency": {
+    "weekly": "Every week",
+    "biweekly": "Every two weeks",
+    "monthly": "Every month"
+  },
+  "state": {
+    "not_started": "Starts on {{day}}",
+    "on_time": "On time",
+    "ahead": "{{amount}} ahead",
+    "behind": "{{amount}} behind",
+    "complete": "Complete",
+    "overdue": "Past its date"
+  },
+  "ask": {
+    "missing": "{{amount}} missing",
+    "each": {
+      "weekly": "{{amount}} a week",
+      "biweekly": "{{amount}} every two weeks",
+      "monthly": "{{amount}} a month"
+    },
+    "now": {
+      "weekly": "This week: {{amount}}, on {{day}}",
+      "biweekly": "These two weeks: {{amount}}, on {{day}}",
+      "monthly": "This month: {{amount}}, on {{day}}"
+    },
+    "rest": {
+      "weekly": "{{amount}} left this week",
+      "biweekly": "{{amount}} left these two weeks",
+      "monthly": "{{amount}} left this month"
+    },
+    "done": {
+      "weekly": "You contributed this week. The next one: {{amount}}",
+      "biweekly": "You contributed these two weeks. The next ones: {{amount}}",
+      "monthly": "You contributed this month. The next one: {{amount}}"
+    },
+    "doneLast": {
+      "weekly": "You contributed this week",
+      "biweekly": "You contributed these two weeks",
+      "monthly": "You contributed this month"
+    }
+  },
+  "form": {
+    "new": "New savings plan",
+    "edit": "Edit savings plan",
+    "about": "Write amounts without separators or cents.",
+    "name": "Name",
+    "namePlaceholder": "Down payment",
+    "total": "Total you need ({{currency}})",
+    "totalPlaceholder": "200000",
+    "starting": "What you already have ({{currency}})",
+    "startingHelp": "It counts from today in the progress of the objective.",
+    "deadline": "Deadline",
+    "deadlineHelp": "At the latest on {{day}}, the one of the objective.",
+    "deadlinePlaceholder": "DD/MM/YYYY",
+    "frequency": "How often you contribute",
+    "day": "Day of the contribution",
+    "shortMonth": "In shorter months it is the last day.",
+    "saved": "Savings plan saved.",
+    "problem": {
+      "name": "Write a name.",
+      "total": "Write the total, in whole numbers.",
+      "starting": "Write what you have, or 0.",
+      "totalLow": "The total must be more than what you already have.",
+      "deadline": "Pick a day from today to the date of the objective."
+    }
+  },
+  "preview": {
+    "title": {
+      "weekly": "{{amount}} a week",
+      "biweekly": "{{amount}} every two weeks",
+      "monthly": "{{amount}} a month"
+    },
+    "body_one": "{{count}} contribution, on {{day}}.",
+    "body_other": "{{count}} contributions. The first one, on {{day}}.",
+    "checkpoints": "What you would have at each checkpoint",
+    "fill": "Use these amounts in the checkpoints",
+    "fillHelp": "They replace the ones they have now."
+  },
+  "checkpoints": {
+    "now": "Now: {{amount}}",
+    "update": "Update checkpoints",
+    "confirm": "Update",
+    "about": "The open checkpoints take the amounts of your plans. {{changes}}.",
+    "change": "{{period}}: from {{from}} to {{to}}",
+    "done": "Checkpoints updated."
+  },
+  "sheet": {
+    "amount": "Amount",
+    "date": "Day",
+    "dateHelp": "Today or an earlier day of the plan.",
+    "note": "Note",
+    "notePlaceholder": "June bonus",
+    "missing": "Write an amount above zero, in whole numbers.",
+    "tooMuch": "You have {{amount}} in this plan.",
+    "range": "Pick a day from {{from}} to {{to}}.",
+    "add": {
+      "title": "Contribute to {{name}}",
+      "about": "Record what you put aside. The app does not move your money.",
+      "help": "It can be another amount: the rest is worked out again.",
+      "saved": "Contribution of {{amount}} recorded."
+    },
+    "take": {
+      "title": "Take out of {{name}}",
+      "about": "You have {{amount}} saved in this plan.",
+      "help": "The next contributions go up to arrive all the same.",
+      "saved": "Withdrawal of {{amount}} recorded."
+    }
+  },
+  "movements": {
+    "title": "Movements",
+    "none": "There are no movements yet.",
+    "taken": "Withdrawal",
+    "waiting": "Not synced",
+    "delete": "Delete the movement of {{date}}",
+    "deleted": "Movement deleted."
+  },
+  "facts": {
+    "title": "The plan",
+    "state": "How it goes",
+    "projection": "At this pace",
+    "deadline": "Deadline",
+    "frequency": "Contribution",
+    "starting": "Saved before the plan",
+    "weekly": "Every week, on {{day}}",
+    "biweekly": "Every two weeks, on {{day}}",
+    "monthly": "Every month, on day {{day}}"
+  },
+  "page": {
+    "back": "Back to the objective",
+    "saved": "Saved",
+    "complete": "You completed this plan. Once it is done, mark the objective as achieved.",
+    "delete": "Delete plan",
+    "deleteTitle": "Delete this savings plan?",
+    "deleteBody": "All its movements are deleted too. This cannot be undone.",
+    "deleted": "Savings plan deleted."
+  },
+  "today": {
+    "line": "{{name}}: {{amount}}"
+  },
+  "errors": {
+    "savings_not_available": "Only an objective that counts money upwards takes a savings plan.",
+    "savings_limit_reached": "An objective takes up to five savings plans.",
+    "savings_balance_negative": "It cannot be done: the plan would have less than zero.",
+    "objective_computed": "A habit counts this objective. Remove it from the objective first.",
+    "objective_not_active": "Reopen the objective first."
+  }
+}

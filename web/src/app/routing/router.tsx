@@ -134,6 +134,7 @@ export const routes: RouteObject[] = [
                           'onboarding',
                           'tasks',
                           'routines',
+                          'savings',
                         ]),
                       },
                       // Calendar absorbs Week (navigation.md): one route for both tabs, so
@@ -220,7 +221,7 @@ export const routes: RouteObject[] = [
                         ...page(
                           () => import('@/features/vision/objective-detail-page'),
                           'ObjectiveDetailPage',
-                          ['vision', 'goals', 'habitForm'],
+                          ['vision', 'goals', 'habitForm', 'savings'],
                         ),
                       },
                       {
@@ -237,6 +238,14 @@ export const routes: RouteObject[] = [
                           () => import('@/features/routines/checkpoint-routine-page'),
                           'CheckpointRoutinePage',
                           ['routines', 'vision', 'tasks'],
+                        ),
+                      },
+                      {
+                        path: '/goals/vision/objectives/:id/savings/:planId',
+                        ...page(
+                          () => import('@/features/savings/savings-plan-page'),
+                          'SavingsPlanPage',
+                          ['savings', 'vision', 'goals', 'habitForm'],
                         ),
                       },
                       {

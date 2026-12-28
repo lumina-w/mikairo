@@ -1311,7 +1311,7 @@ export interface paths {
     put?: never;
     /**
      * Push a batch of offline operations
-     * @description Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16), outcome metric readings (`metric_reading`, flow 20), ticked tasks (`task`, flow 22) and ticked routine items (`routine_mark`, flow 23) only; other entities are edited online. A routine mark is one per item and day: a new id for a day that has one changes that row, whose id the device takes; the latest tick wins, and one made after the week of its day ended, for a future day or for another weekday answers `routine_day_closed`. A task takes only its tick: `updated_at` says when it was made, the latest tick wins over an earlier one whatever was edited in between, one made after the list closed answers `tasks_closed`, and a `delete` is `rejected`. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
+     * @description Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16), outcome metric readings (`metric_reading`, flow 20), ticked tasks (`task`, flow 22) ticked routine items (`routine_mark`, flow 23) and savings movements (`savings_movement`, flow 24: each keeps its own id, so two devices add up, and they are deleted online) only; other entities are edited online. A routine mark is one per item and day: a new id for a day that has one changes that row, whose id the device takes; the latest tick wins, and one made after the week of its day ended, for a future day or for another weekday answers `routine_day_closed`. A task takes only its tick: `updated_at` says when it was made, the latest tick wins over an earlier one whatever was edited in between, one made after the list closed answers `tasks_closed`, and a `delete` is `rejected`. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
      *
      *     **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
      *
@@ -1800,6 +1800,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/objectives/{id}/savings-plans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The savings plans of an objective
+     * @description Flow 24 (`api/docs/flows/24-savings-plan.md`, R36). Each plan with its numbers of today, and in `checkpoints` what each open checkpoint would expect if the plans are followed. Amounts are in minor units of the objective's currency.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getSavingsPlans'];
+    put?: never;
+    /**
+     * Create a savings plan
+     * @description Only on an active objective that counts money upwards (`savings_not_available`) and that no habit counts (`objective_computed`); at most 5 (`savings_limit_reached`). It starts today, or on the first day of the objective. From then on the objective's value is the sum of its plans. `day` is an ISO weekday, or a day of the month from 1 to 31. With `fill_checkpoints` the open checkpoints take the proposed amounts.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createSavingsPlan'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/objectives/{id}/savings-plans/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * See a savings plan before saving it
+     * @description The contribution it would ask for and what each open checkpoint would expect with it and the plans the objective has. Nothing is saved.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['previewSavingsPlan'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/objectives/{id}/savings-plans/checkpoints': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Update the checkpoints with the savings plans
+     * @description The open checkpoints take the proposed amounts. It only happens when the user asks.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['fillCheckpointsFromSavings'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/objective-readings/{id}': {
     parameters: {
       query?: never;
@@ -2230,6 +2310,102 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  '/savings-plans/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a savings plan
+     * @description Its movements are erased with it. An objective without plans goes back to its last recorded value.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteSavingsPlan'];
+    options?: never;
+    head?: never;
+    /**
+     * Edit a savings plan
+     * @description The contribution is worked out again. The checkpoints do not change.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateSavingsPlan'];
+    trace?: never;
+  };
+  '/savings-plans/{id}/movements': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The movements of a savings plan
+     * @description Newest day first. A negative amount is money taken out.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['listSavingsMovements'];
+    put?: never;
+    /**
+     * Record a contribution or a withdrawal
+     * @description On a day of the plan up to today. A negative amount is a withdrawal, and never leaves less than zero on any day (`savings_balance_negative`). The app only records it: no money is moved.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createSavingsMovement'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/savings-movements/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a movement
+     * @description Refused when a later withdrawal needs it (`savings_balance_negative`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteSavingsMovement'];
+    options?: never;
+    head?: never;
+    /**
+     * Correct a movement
+     * @description The same checks as recording it.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateSavingsMovement'];
     trace?: never;
   };
   '/tasks/{id}': {
@@ -3538,7 +3714,8 @@ export interface components {
       | 'session_plan_item'
       | 'metric_reading'
       | 'task'
-      | 'routine_mark';
+      | 'routine_mark'
+      | 'savings_movement';
     /** @enum {string} */
     PullEntity:
       | 'subcategory'
@@ -3559,6 +3736,8 @@ export interface components {
       | 'task'
       | 'routine'
       | 'routine_mark'
+      | 'savings_plan'
+      | 'savings_movement'
       | 'backlog_stage'
       | 'backlog_item'
       | 'session_plan_item'
@@ -3686,7 +3865,10 @@ export interface components {
       | 'routine_needs_parent_goal'
       | 'routine_limit_reached'
       | 'routine_closed'
-      | 'routine_day_closed';
+      | 'routine_day_closed'
+      | 'savings_not_available'
+      | 'savings_limit_reached'
+      | 'savings_balance_negative';
     /** @description RFC 9457 problem detail, `application/problem+json`. `title` and `detail` are translated with `Accept-Language` (or the account locale); `type`, `code` and field names are not. */
     Problem: {
       /**
@@ -4065,7 +4247,8 @@ export interface components {
     /** @enum {string} */
     MetricKind: 'outcome' | 'process';
     /** @enum {string} */
-    ProcessSource: 'habit_compliance' | 'habit_total' | 'plan_progress' | 'task_progress';
+    ProcessSource:
+      'habit_compliance' | 'habit_total' | 'plan_progress' | 'task_progress' | 'savings_total';
     /** @enum {string} */
     MetricDirection: 'up' | 'down';
     /**
@@ -4270,6 +4453,8 @@ export interface components {
       readonly created_at: string;
       /** Format: date-time */
       readonly updated_at: string;
+      /** @description How many savings plans give it its value (flow 24). */
+      savings_plans: number;
       /**
        * Format: double
        * @description The share of its days already gone (today not included).
@@ -4677,6 +4862,200 @@ export interface components {
        * @description When it was ticked or unticked on its device.
        */
       updated_at: string;
+    };
+    /**
+     * @description The value biweekly is every two weeks.
+     * @enum {string}
+     */
+    SavingsFrequency: 'weekly' | 'biweekly' | 'monthly';
+    /**
+     * @description How a savings plan goes today (R36).
+     * @enum {string}
+     */
+    SavingsState: 'not_started' | 'on_time' | 'ahead' | 'behind' | 'complete' | 'overdue';
+    /** @description A plan as `/sync/pull` sends it, without the numbers of the day. */
+    SavingsPlanSync: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      objective: string;
+      name: string;
+      total: number;
+      /** @description What was saved before the plan. */
+      starting_amount: number;
+      /** Format: date */
+      first_day: string;
+      /** Format: date */
+      deadline: string;
+      frequency: components['schemas']['SavingsFrequency'];
+      /** @description An ISO weekday, or a day of the month. */
+      day: number;
+      /** Format: date-time */
+      created_at: string;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    SavingsPlan: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      objective: string;
+      name: string;
+      total: number;
+      /** @description What was saved before the plan. */
+      starting_amount: number;
+      /** Format: date */
+      first_day: string;
+      /** Format: date */
+      deadline: string;
+      frequency: components['schemas']['SavingsFrequency'];
+      /** @description An ISO weekday, or a day of the month. */
+      day: number;
+      /** Format: date-time */
+      created_at: string;
+      /** Format: date-time */
+      updated_at: string;
+      saved: number;
+      missing: number;
+      /** @description What the current period asks for. */
+      contribution: number;
+      /** @description What the current period already has. */
+      contributed: number;
+      pending: number;
+      /** @description What each later period would ask for. */
+      next_contribution: number;
+      /** Format: date */
+      due_on: string | null;
+      /** @description The current one included. */
+      periods_left: number;
+      /** @description Ahead of the even pace when positive and behind it when negative. */
+      balance: number;
+      state: components['schemas']['SavingsState'];
+      /**
+       * Format: date
+       * @description At the pace of the closed periods, once there are two.
+       */
+      projected_on: string | null;
+    };
+    SavingsCheckpoint: {
+      /** Format: uuid */
+      checkpoint: string;
+      span: components['schemas']['CheckpointSpan'];
+      /** Format: date */
+      period_start: string;
+      expected_value: number | null;
+      proposed_value: number;
+    };
+    SavingsPlanList: {
+      /** Format: uuid */
+      objective: string;
+      currency: components['schemas']['Currency'] | null;
+      editable: boolean;
+      plans: components['schemas']['SavingsPlan'][];
+      checkpoints: components['schemas']['SavingsCheckpoint'][];
+    };
+    SavingsPreview: {
+      contribution: number;
+      periods_left: number;
+      /** Format: date */
+      due_on: string | null;
+      checkpoints: components['schemas']['SavingsCheckpoint'][];
+    };
+    SavingsPlanPreview: {
+      name: string;
+      total: number;
+      starting_amount?: number;
+      /**
+       * Format: date
+       * @description The one of the objective when it is not sent.
+       */
+      deadline?: string;
+      frequency: components['schemas']['SavingsFrequency'];
+      day: number;
+    };
+    SavingsPlanInput: {
+      name: string;
+      total: number;
+      starting_amount?: number;
+      /**
+       * Format: date
+       * @description The one of the objective when it is not sent.
+       */
+      deadline?: string;
+      frequency: components['schemas']['SavingsFrequency'];
+      day: number;
+      fill_checkpoints?: boolean;
+    };
+    SavingsPlanUpdate: {
+      name?: string;
+      total?: number;
+      /**
+       * Format: date
+       * @description The one of the objective when it is not sent.
+       */
+      deadline?: string;
+      frequency?: components['schemas']['SavingsFrequency'];
+      day?: number;
+    };
+    SavingsMovement: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      plan: string;
+      /** @description Negative when money is taken out. */
+      amount: number;
+      /** Format: date */
+      local_date: string;
+      note: string | null;
+      /** Format: date-time */
+      created_at: string;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    SavingsMovementInput: {
+      /** @description Negative when money is taken out. */
+      amount: number;
+      /** Format: date */
+      local_date: string;
+      note?: string | null;
+    };
+    SavingsMovementUpdate: {
+      /** @description Negative when money is taken out. */
+      amount?: number;
+      /** Format: date */
+      local_date?: string;
+      note?: string | null;
+    };
+    /** @description A movement pushed by a device. */
+    SavingsMovementSync: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      plan: string;
+      /** @description Negative when money is taken out. */
+      amount: number;
+      /** Format: date */
+      local_date: string;
+      note?: string | null;
+      /**
+       * Format: date-time
+       * @description When it was recorded on its device.
+       */
+      updated_at: string;
+    };
+    TodayContribution: {
+      /** Format: uuid */
+      plan: string;
+      name: string;
+      /** Format: uuid */
+      objective: string;
+      objective_title: string;
+      area: components['schemas']['LifeAreaKey'];
+      currency: components['schemas']['Currency'];
+      /** @description What the period still asks for. */
+      amount: number;
+      /** Format: date */
+      due_on: string;
     };
     RoutineSource: {
       /** Format: uuid */
@@ -5416,6 +5795,8 @@ export interface components {
         available_freezes: number;
       };
       habits: components['schemas']['TodayHabit'][];
+      /** @description What the savings plans still ask for, from the day of each one (flow 24). Only today. */
+      contributions: components['schemas']['TodayContribution'][];
       /** @description Today's included instances of series linked to habits. */
       calendar_blocks: components['schemas']['CalendarBlock'][];
       unread_notifications: number;
@@ -5591,6 +5972,7 @@ export interface components {
         | components['schemas']['MetricReadingSync']
         | components['schemas']['TaskTickSync']
         | components['schemas']['RoutineMarkSync']
+        | components['schemas']['SavingsMovementSync']
         | components['schemas']['SyncDelete'];
     };
     SyncDelete: {
@@ -5623,6 +6005,7 @@ export interface components {
         | components['schemas']['MetricReading']
         | components['schemas']['Task']
         | components['schemas']['RoutineMark']
+        | components['schemas']['SavingsMovement']
         | null;
     };
     SyncPushResponse: {
@@ -9951,6 +10334,18 @@ export interface operations {
            *           "area": "leisure"
            *         }
            *       ],
+           *       "contributions": [
+           *         {
+           *           "plan": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+           *           "name": "Guitarra",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "objective_title": "Comprar la guitarra",
+           *           "area": "leisure",
+           *           "currency": "cop",
+           *           "amount": 200000,
+           *           "due_on": "2027-01-15"
+           *         }
+           *       ],
            *       "calendar_blocks": [
            *         {
            *           "instance": "e29eab01-2d3f-40e1-9c6d-7e8f9a0b1c2d",
@@ -10797,6 +11192,7 @@ export interface operations {
            *           "created_at": "2026-12-28T12:00:00Z",
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
+           *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
            *               "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -10904,6 +11300,7 @@ export interface operations {
            *           "created_at": "2026-12-28T12:00:00Z",
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
+           *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
            *               "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -10986,6 +11383,7 @@ export interface operations {
            *           "created_at": "2026-12-28T12:00:00Z",
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
+           *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
            *               "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -11089,6 +11487,7 @@ export interface operations {
            *           "created_at": "2026-12-28T12:00:00Z",
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
+           *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
            *               "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -11191,6 +11590,7 @@ export interface operations {
            *           "created_at": "2026-12-28T12:00:00Z",
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
+           *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
            *               "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -11304,6 +11704,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
            *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -11394,6 +11795,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
            *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -11517,6 +11919,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
            *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -11616,6 +12019,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
            *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -11714,6 +12118,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
            *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -11803,6 +12208,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
            *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -11945,6 +12351,285 @@ export interface operations {
       429: components['responses']['TooManyRequests'];
     };
   };
+  getSavingsPlans: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The plans of the objective */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "currency": "cop",
+           *       "editable": true,
+           *       "plans": [
+           *         {
+           *           "id": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "name": "Guitarra",
+           *           "total": 2400000,
+           *           "starting_amount": 0,
+           *           "first_day": "2027-01-01",
+           *           "deadline": "2027-12-31",
+           *           "frequency": "monthly",
+           *           "day": 15,
+           *           "created_at": "2027-01-01T12:00:00Z",
+           *           "updated_at": "2027-01-01T12:00:00Z",
+           *           "saved": 500000,
+           *           "missing": 1900000,
+           *           "contribution": 200000,
+           *           "contributed": 500000,
+           *           "pending": 0,
+           *           "next_contribution": 173000,
+           *           "due_on": "2027-01-15",
+           *           "periods_left": 12,
+           *           "balance": 300000,
+           *           "state": "ahead",
+           *           "projected_on": null
+           *         }
+           *       ],
+           *       "checkpoints": [
+           *         {
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "expected_value": 600000,
+           *           "proposed_value": 846000
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['SavingsPlanList'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createSavingsPlan: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated key (UUID recommended). The same key and body replay the stored response for 24 hours; the same key with another body answers `422 idempotency_key_reused`. */
+        'Idempotency-Key': components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "name": "Guitarra",
+         *       "total": 2400000,
+         *       "starting_amount": 0,
+         *       "deadline": "2027-12-31",
+         *       "frequency": "monthly",
+         *       "day": 15,
+         *       "fill_checkpoints": true
+         *     }
+         */
+        'application/json': components['schemas']['SavingsPlanInput'];
+      };
+    };
+    responses: {
+      /** @description The plans of the objective */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "currency": "cop",
+           *       "editable": true,
+           *       "plans": [
+           *         {
+           *           "id": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "name": "Guitarra",
+           *           "total": 2400000,
+           *           "starting_amount": 0,
+           *           "first_day": "2027-01-01",
+           *           "deadline": "2027-12-31",
+           *           "frequency": "monthly",
+           *           "day": 15,
+           *           "created_at": "2027-01-01T12:00:00Z",
+           *           "updated_at": "2027-01-01T12:00:00Z",
+           *           "saved": 500000,
+           *           "missing": 1900000,
+           *           "contribution": 200000,
+           *           "contributed": 500000,
+           *           "pending": 0,
+           *           "next_contribution": 173000,
+           *           "due_on": "2027-01-15",
+           *           "periods_left": 12,
+           *           "balance": 300000,
+           *           "state": "ahead",
+           *           "projected_on": null
+           *         }
+           *       ],
+           *       "checkpoints": [
+           *         {
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "expected_value": 600000,
+           *           "proposed_value": 846000
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['SavingsPlanList'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  previewSavingsPlan: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "name": "Guitarra",
+         *       "total": 2400000,
+         *       "starting_amount": 0,
+         *       "deadline": "2027-12-31",
+         *       "frequency": "monthly",
+         *       "day": 15
+         *     }
+         */
+        'application/json': components['schemas']['SavingsPlanPreview'];
+      };
+    };
+    responses: {
+      /** @description The numbers of the plan */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "contribution": 200000,
+           *       "periods_left": 12,
+           *       "due_on": "2027-01-15",
+           *       "checkpoints": [
+           *         {
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "expected_value": 600000,
+           *           "proposed_value": 600000
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['SavingsPreview'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  fillCheckpointsFromSavings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The plans of the objective */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "currency": "cop",
+           *       "editable": true,
+           *       "plans": [
+           *         {
+           *           "id": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "name": "Guitarra",
+           *           "total": 2400000,
+           *           "starting_amount": 0,
+           *           "first_day": "2027-01-01",
+           *           "deadline": "2027-12-31",
+           *           "frequency": "monthly",
+           *           "day": 15,
+           *           "created_at": "2027-01-01T12:00:00Z",
+           *           "updated_at": "2027-01-01T12:00:00Z",
+           *           "saved": 500000,
+           *           "missing": 1900000,
+           *           "contribution": 200000,
+           *           "contributed": 500000,
+           *           "pending": 0,
+           *           "next_contribution": 173000,
+           *           "due_on": "2027-01-15",
+           *           "periods_left": 12,
+           *           "balance": 300000,
+           *           "state": "ahead",
+           *           "projected_on": null
+           *         }
+           *       ],
+           *       "checkpoints": [
+           *         {
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "expected_value": 600000,
+           *           "proposed_value": 846000
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['SavingsPlanList'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
   deleteObjectiveReading: {
     parameters: {
       query?: never;
@@ -12025,6 +12710,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
            *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -12175,6 +12861,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
            *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -12298,6 +12985,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
            *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -13624,6 +14312,313 @@ export interface operations {
       429: components['responses']['TooManyRequests'];
     };
   };
+  deleteSavingsPlan: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The plans of the objective */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "currency": "cop",
+           *       "editable": true,
+           *       "plans": [
+           *         {
+           *           "id": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "name": "Guitarra",
+           *           "total": 2400000,
+           *           "starting_amount": 0,
+           *           "first_day": "2027-01-01",
+           *           "deadline": "2027-12-31",
+           *           "frequency": "monthly",
+           *           "day": 15,
+           *           "created_at": "2027-01-01T12:00:00Z",
+           *           "updated_at": "2027-01-01T12:00:00Z",
+           *           "saved": 500000,
+           *           "missing": 1900000,
+           *           "contribution": 200000,
+           *           "contributed": 500000,
+           *           "pending": 0,
+           *           "next_contribution": 173000,
+           *           "due_on": "2027-01-15",
+           *           "periods_left": 12,
+           *           "balance": 300000,
+           *           "state": "ahead",
+           *           "projected_on": null
+           *         }
+           *       ],
+           *       "checkpoints": [
+           *         {
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "expected_value": 600000,
+           *           "proposed_value": 846000
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['SavingsPlanList'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateSavingsPlan: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "deadline": "2027-11-30"
+         *     }
+         */
+        'application/json': components['schemas']['SavingsPlanUpdate'];
+      };
+    };
+    responses: {
+      /** @description The plans of the objective */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "currency": "cop",
+           *       "editable": true,
+           *       "plans": [
+           *         {
+           *           "id": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "name": "Guitarra",
+           *           "total": 2400000,
+           *           "starting_amount": 0,
+           *           "first_day": "2027-01-01",
+           *           "deadline": "2027-12-31",
+           *           "frequency": "monthly",
+           *           "day": 15,
+           *           "created_at": "2027-01-01T12:00:00Z",
+           *           "updated_at": "2027-01-01T12:00:00Z",
+           *           "saved": 500000,
+           *           "missing": 1900000,
+           *           "contribution": 200000,
+           *           "contributed": 500000,
+           *           "pending": 0,
+           *           "next_contribution": 173000,
+           *           "due_on": "2027-01-15",
+           *           "periods_left": 12,
+           *           "balance": 300000,
+           *           "state": "ahead",
+           *           "projected_on": null
+           *         }
+           *       ],
+           *       "checkpoints": [
+           *         {
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "expected_value": 600000,
+           *           "proposed_value": 846000
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['SavingsPlanList'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  listSavingsMovements: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Movements */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example [
+           *       {
+           *         "id": "b2d3f4a5-1627-4384-95a6-b7c8d9e0f1a2",
+           *         "plan": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+           *         "amount": 500000,
+           *         "local_date": "2027-01-20",
+           *         "note": "Prima",
+           *         "created_at": "2027-01-20T22:10:00Z",
+           *         "updated_at": "2027-01-20T22:10:00Z"
+           *       }
+           *     ]
+           */
+          'application/json': components['schemas']['SavingsMovement'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createSavingsMovement: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated key (UUID recommended). The same key and body replay the stored response for 24 hours; the same key with another body answers `422 idempotency_key_reused`. */
+        'Idempotency-Key': components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "amount": 500000,
+         *       "local_date": "2027-01-20",
+         *       "note": "Prima"
+         *     }
+         */
+        'application/json': components['schemas']['SavingsMovementInput'];
+      };
+    };
+    responses: {
+      /** @description Recorded */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "b2d3f4a5-1627-4384-95a6-b7c8d9e0f1a2",
+           *       "plan": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+           *       "amount": 500000,
+           *       "local_date": "2027-01-20",
+           *       "note": "Prima",
+           *       "created_at": "2027-01-20T22:10:00Z",
+           *       "updated_at": "2027-01-20T22:10:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['SavingsMovement'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteSavingsMovement: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateSavingsMovement: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "amount": 450000
+         *     }
+         */
+        'application/json': components['schemas']['SavingsMovementUpdate'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "b2d3f4a5-1627-4384-95a6-b7c8d9e0f1a2",
+           *       "plan": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+           *       "amount": 500000,
+           *       "local_date": "2027-01-20",
+           *       "note": "Prima",
+           *       "created_at": "2027-01-20T22:10:00Z",
+           *       "updated_at": "2027-01-20T22:10:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['SavingsMovement'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
   deleteTask: {
     parameters: {
       query?: never;
@@ -13975,6 +14970,7 @@ export interface operations {
            *         "status": "active",
            *         "progress_pct": 0,
            *         "expected_pct": 0,
+           *         "savings_plans": 0,
            *         "coins": null,
            *         "closed_at": null,
            *         "rescheduled_to": null,
@@ -14080,6 +15076,7 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
+           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
@@ -14193,6 +15190,7 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
+           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
@@ -14308,6 +15306,7 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
+           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
@@ -14430,6 +15429,7 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
+           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
@@ -14521,6 +15521,7 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
+           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,

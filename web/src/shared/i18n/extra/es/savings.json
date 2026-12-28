@@ -1,0 +1,175 @@
+{
+  "title": "Ahorro",
+  "loading": "Cargando el ahorro",
+  "failed": "No pudimos cargar el ahorro",
+  "failedBody": "Revisa tu conexión y vuelve a intentarlo.",
+  "missing": "Ese plan de ahorro ya no existe.",
+  "retry": "Reintentar",
+  "dismiss": "Cerrar",
+  "cancel": "Cancelar",
+  "save": "Guardar",
+  "saving": "Guardando",
+  "saveFailed": "No se pudo guardar",
+  "edit": "Editar",
+  "deleting": "Eliminando",
+  "optional": "Opcional.",
+  "counter": "{{count}} de {{max}}",
+  "offline": "Sin conexión",
+  "offlineBody": "Puedes registrar aportes y retiros. Lo demás necesita conexión.",
+  "offlineReason": "Necesitas conexión para esto.",
+  "intro": "Dinos cuánto necesitas y para cuándo, y te decimos cuánto apartar. La app solo anota montos: no mueve tu dinero.",
+  "create": "Crear plan de ahorro",
+  "another": "Añadir otro plan",
+  "limit": "Un objetivo lleva hasta cinco planes de ahorro.",
+  "contribute": "Aportar",
+  "contributeTo": "Aportar a {{name}}",
+  "takeOut": "Retirar",
+  "figure": "{{saved}} de {{total}}",
+  "projection": "A este ritmo lo completas el {{day}}",
+  "frequency": {
+    "weekly": "Cada semana",
+    "biweekly": "Cada dos semanas",
+    "monthly": "Cada mes"
+  },
+  "state": {
+    "not_started": "Empieza el {{day}}",
+    "on_time": "Al día",
+    "ahead": "{{amount}} por delante",
+    "behind": "{{amount}} por detrás",
+    "complete": "Completo",
+    "overdue": "Pasó su fecha"
+  },
+  "ask": {
+    "missing": "Faltan {{amount}}",
+    "each": {
+      "weekly": "{{amount}} por semana",
+      "biweekly": "{{amount}} cada dos semanas",
+      "monthly": "{{amount}} al mes"
+    },
+    "now": {
+      "weekly": "Esta semana: {{amount}}, el {{day}}",
+      "biweekly": "Estas dos semanas: {{amount}}, el {{day}}",
+      "monthly": "Este mes: {{amount}}, el {{day}}"
+    },
+    "rest": {
+      "weekly": "Esta semana faltan {{amount}}",
+      "biweekly": "En estas dos semanas faltan {{amount}}",
+      "monthly": "Este mes faltan {{amount}}"
+    },
+    "done": {
+      "weekly": "Ya aportaste esta semana. La próxima: {{amount}}",
+      "biweekly": "Ya aportaste en estas dos semanas. Las próximas: {{amount}}",
+      "monthly": "Ya aportaste este mes. El próximo: {{amount}}"
+    },
+    "doneLast": {
+      "weekly": "Ya aportaste esta semana",
+      "biweekly": "Ya aportaste en estas dos semanas",
+      "monthly": "Ya aportaste este mes"
+    }
+  },
+  "form": {
+    "new": "Nuevo plan de ahorro",
+    "edit": "Editar plan de ahorro",
+    "about": "Los montos van sin puntos ni centavos.",
+    "name": "Nombre",
+    "namePlaceholder": "Cuota inicial",
+    "total": "Total que necesitas ({{currency}})",
+    "totalPlaceholder": "200000",
+    "starting": "Lo que ya tienes ahorrado ({{currency}})",
+    "startingHelp": "Cuenta desde hoy en el avance del objetivo.",
+    "deadline": "Fecha límite",
+    "deadlineHelp": "A más tardar el {{day}}, la del objetivo.",
+    "deadlinePlaceholder": "DD/MM/AAAA",
+    "frequency": "Cada cuánto aportas",
+    "day": "Día del aporte",
+    "shortMonth": "En los meses más cortos será el último día.",
+    "saved": "Plan de ahorro guardado.",
+    "problem": {
+      "name": "Escribe un nombre.",
+      "total": "Escribe el total, en números enteros.",
+      "starting": "Escribe lo que tienes, o 0.",
+      "totalLow": "El total debe ser mayor que lo que ya tienes.",
+      "deadline": "Elige un día desde hoy hasta la fecha del objetivo."
+    }
+  },
+  "preview": {
+    "title": {
+      "weekly": "{{amount}} por semana",
+      "biweekly": "{{amount}} cada dos semanas",
+      "monthly": "{{amount}} al mes"
+    },
+    "body_one": "{{count}} aporte, el {{day}}.",
+    "body_other": "{{count}} aportes. El primero, el {{day}}.",
+    "checkpoints": "Lo que tendrías en cada etapa",
+    "fill": "Usar estos montos en las etapas",
+    "fillHelp": "Reemplaza los que tienen ahora."
+  },
+  "checkpoints": {
+    "now": "Ahora: {{amount}}",
+    "update": "Actualizar etapas",
+    "confirm": "Actualizar",
+    "about": "Las etapas abiertas tomarán los montos de tus planes. {{changes}}.",
+    "change": "{{period}}: de {{from}} a {{to}}",
+    "done": "Etapas actualizadas."
+  },
+  "sheet": {
+    "amount": "Monto",
+    "date": "Día",
+    "dateHelp": "Hoy o un día anterior del plan.",
+    "note": "Nota",
+    "notePlaceholder": "Prima de junio",
+    "missing": "Escribe un monto mayor que cero, en números enteros.",
+    "tooMuch": "Tienes {{amount}} en este plan.",
+    "range": "Elige un día del {{from}} al {{to}}.",
+    "add": {
+      "title": "Aportar a {{name}}",
+      "about": "Anota lo que apartaste. La app no mueve tu dinero.",
+      "help": "Puede ser otro monto: el resto se recalcula.",
+      "saved": "Aporte de {{amount}} registrado."
+    },
+    "take": {
+      "title": "Retirar de {{name}}",
+      "about": "Tienes {{amount}} ahorrados en este plan.",
+      "help": "Los próximos aportes suben para llegar igual.",
+      "saved": "Retiro de {{amount}} registrado."
+    }
+  },
+  "movements": {
+    "title": "Movimientos",
+    "none": "Aún no hay movimientos.",
+    "taken": "Retiro",
+    "waiting": "Sin sincronizar",
+    "delete": "Eliminar el movimiento del {{date}}",
+    "deleted": "Movimiento eliminado."
+  },
+  "facts": {
+    "title": "El plan",
+    "state": "Cómo va",
+    "projection": "A este ritmo",
+    "deadline": "Fecha límite",
+    "frequency": "Aporte",
+    "starting": "Ahorrado antes del plan",
+    "weekly": "Cada semana, el {{day}}",
+    "biweekly": "Cada dos semanas, el {{day}}",
+    "monthly": "Cada mes, el día {{day}}"
+  },
+  "page": {
+    "back": "Volver al objetivo",
+    "saved": "Ahorrado",
+    "complete": "Completaste este plan. Cuando lo cumplas, marca el objetivo como logrado.",
+    "delete": "Eliminar plan",
+    "deleteTitle": "¿Eliminar este plan de ahorro?",
+    "deleteBody": "Se borran también todos sus movimientos. No se puede deshacer.",
+    "deleted": "Plan de ahorro eliminado."
+  },
+  "today": {
+    "line": "{{name}}: {{amount}}"
+  },
+  "errors": {
+    "savings_not_available": "Solo un objetivo que cuenta dinero hacia arriba lleva un plan de ahorro.",
+    "savings_limit_reached": "Un objetivo lleva hasta cinco planes de ahorro.",
+    "savings_balance_negative": "No se puede: el plan quedaría con menos de cero.",
+    "objective_computed": "Un hábito cuenta este objetivo. Quítalo primero del objetivo.",
+    "objective_not_active": "Reabre primero el objetivo."
+  }
+}

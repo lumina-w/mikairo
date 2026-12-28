@@ -1,0 +1,178 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import { Route, Routes } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { checkpointGoalDraft } from '@/features/goals/checkpoint-goal';
+import { metricProblems } from '@/features/goals/goal-draft';
+import { localSavings } from '@/features/savings/local-savings';
+import { newPlanDraft, planBody, planProblem } from '@/features/savings/plan-draft';
+import { recordLocally } from '@/features/savings/savings-movements';
+import { SavingsPlanPage } from '@/features/savings/savings-plan-page';
+import { TodaySavings } from '@/features/savings/today-savings';
+import { formatMoney } from '@/features/savings/savings-text';
+import { ObjectiveDetailPage } from '@/features/vision/objective-detail-page';
+import { example } from '@/mocks/examples';
+import { resetMockVision } from '@/mocks/handlers/vision';
+import { resetMockSavings, savingsMovements, savingsPlans } from '@/mocks/savings-store';
+import { mockSession } from '@/mocks/state';
+import type { components } from '@/shared/api/schema.gen';
+import { db, wipeLocalData } from '@/shared/offline/db';
+import { runSync } from '@/shared/offline/sync-engine';
+import { setupMockServer } from '@/test/msw';
+import { renderUi } from '@/test/render';
+
+setupMockServer();
+type Schemas = components['schemas'];
+const guitar = example<Schemas['Objective']>('getObjective');
+const NOW = new Date('2027-01-20T15:00:00Z');
+const plan: Schemas['SavingsPlanSync'] = {
+  id: 'a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1',
+  objective: guitar.id,
+  name: 'Guitarra',
+  total: 2_400_000,
+  starting_amount: 0,
+  first_day: '2027-01-01',
+  deadline: '2027-12-31',
+  frequency: 'monthly',
+  day: 15,
+  created_at: '2027-01-01T12:00:00Z',
+  updated_at: '2027-01-01T12:00:00Z',
+};
+const plain = (text: string | null) => (text ?? '').replace(/\u00a0/g, ' ');
+const says = (pattern: RegExp) => (_text: string, node: Element | null) =>
+  node?.children.length === 0 && pattern.test(plain(node.textContent));
+
+const pages = (
+  <Routes>
+    <Route path="/goals/vision/objectives/:id" element={<ObjectiveDetailPage />} />
+    <Route path="/goals/vision/objectives/:id/savings/:planId" element={<SavingsPlanPage />} />
+  </Routes>
+);
+const detail = `/goals/vision/objectives/${guitar.id}`;
+
+beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+  await wipeLocalData();
+  mockSession.signedIn = true;
+  resetMockVision();
+  resetMockSavings();
+});
+
+describe('savings plans (flow 24)', () => {
+  it('creates a plan after showing what it asks for and fills the checkpoints', async () => {
+    const { user } = renderUi(pages, { route: detail });
+    await user.click(await screen.findByRole('button', { name: 'Crear plan de ahorro' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nuevo plan de ahorro' });
+    expect(within(dialog).getByRole('spinbutton', { name: /^Total/ })).toHaveValue(2_400_000);
+    await user.type(within(dialog).getByRole('textbox', { name: /^Nombre/ }), 'Guitarra');
+    expect(await within(dialog).findByText(says(/al mes$/))).toBeInTheDocument();
+    await user.click(
+      within(dialog).getByRole('checkbox', { name: 'Usar estos montos en las etapas' }),
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByRole('link', { name: 'Guitarra' })).toBeInTheDocument();
+    expect(savingsPlans.get(guitar.id)).toHaveLength(1);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    // The values are no longer typed.
+    expect(screen.queryByRole('button', { name: /Añadir valor/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Actualizar etapas' })).not.toBeInTheDocument();
+  });
+
+  it('contributes from the card, shows it at once and syncs it', async () => {
+    savingsPlans.set(guitar.id, [{ ...plan }]);
+    const { user } = renderUi(pages, { route: detail });
+    await user.click(await screen.findByRole('button', { name: 'Aportar a Guitarra' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Aportar a Guitarra' });
+    expect(within(sheet).getByRole('textbox', { name: /^Monto/ })).toHaveValue('200000');
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText(says(/^Ya aportaste este mes/))).toBeInTheDocument();
+    expect(await db.outbox.count()).toBe(1);
+    await runSync();
+    expect(savingsMovements).toMatchObject([{ plan: plan.id, amount: 200_000 }]);
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('takes money out and deletes a movement from the page of the plan', async () => {
+    savingsPlans.set(guitar.id, [{ ...plan, starting_amount: 300_000 }]);
+    const { user } = renderUi(pages, { route: `${detail}/savings/${plan.id}` });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Guitarra' })).toBeInTheDocument();
+    expect(await screen.findByText('Aún no hay movimientos.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Retirar' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Retirar de Guitarra' });
+    await user.type(within(sheet).getByRole('textbox', { name: /^Monto/ }), '100000');
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText(/Retiro · Sin sincronizar/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Eliminar el movimiento/ }));
+    expect(await screen.findByText('Aún no hay movimientos.')).toBeInTheDocument();
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('gives back a movement the server refuses and reports it', async () => {
+    savingsPlans.set(guitar.id, [{ ...plan }]);
+    const row = await recordLocally({
+      plan: plan.id,
+      amount: -5000,
+      local_date: '2027-01-20',
+      note: '',
+    });
+    expect(await db.savings_movements.get(row.id)).toBeDefined();
+    await runSync();
+    expect(await db.savings_movements.get(row.id)).toBeUndefined();
+    expect(await db.sync_rejections.toArray()).toMatchObject([
+      { entity: 'savings_movement', code: 'savings_balance_negative' },
+    ]);
+  });
+
+  it('works out the plans from what was pulled to the device', async () => {
+    await db.objectives.put(guitar);
+    await db.savings_plans.put(plan);
+    await recordLocally({ plan: plan.id, amount: 200_000, local_date: '2027-01-16', note: '' });
+    const list = await localSavings(guitar.id, '2027-01-20', 0);
+    expect(list?.plans[0]).toMatchObject({
+      saved: 200_000,
+      pending: 0,
+      next_contribution: 200_000,
+    });
+  });
+
+  it('takes a line of Today away once the period has its contribution', async () => {
+    const [line] = example<Schemas['Today']>('getToday').contributions;
+    const { user } = renderUi(
+      <TodaySavings
+        contributions={line ? [{ ...line, due_on: '2027-01-15' }] : []}
+        clock={{ today: '2027-01-20', weekStartDay: 0 }}
+      />,
+    );
+    const group = screen.getByRole('region', { name: 'Ahorro' });
+    expect(within(group).getByText(says(/^Guitarra: 200\.000 COP$/))).toBeInTheDocument();
+    await user.click(within(group).getByRole('button', { name: 'Aportar a Guitarra' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Aportar a Guitarra' });
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
+    await waitFor(async () => expect(await db.savings_movements.count()).toBe(1));
+  });
+
+  it('checks the draft in the order of the form', () => {
+    const days = { firstDay: '2027-01-20', lastDay: '2027-12-31' };
+    const draft = newPlanDraft(guitar, undefined, 'cop', '2027-01-20');
+    expect(planProblem(draft, days)).toBe('name');
+    const named = { ...draft, name: 'Fondo' };
+    expect(planProblem({ ...named, total: '1.5' }, days)).toBe('total');
+    expect(planProblem({ ...named, total: '10', starting: '10' }, days)).toBe('totalLow');
+    expect(planProblem({ ...named, deadline: '2028-01-01' }, days)).toBe('deadline');
+    expect(planProblem(named, days)).toBeUndefined();
+    expect(planBody({ ...named, total: '1200', starting: '50' }, 'usd')).toMatchObject({
+      total: 120_000,
+      starting_amount: 5000,
+    });
+    expect(plain(formatMoney(120_050, 'usd', 'en'))).toBe('$1,200.50');
+  });
+
+  it('starts the goal of a checkpoint with what the savings still need (decision 9)', () => {
+    const [checkpoint] = guitar.checkpoints;
+    const draft = checkpointGoalDraft(
+      { ...guitar, savings_plans: 1, current_value: 200_000 },
+      { ...checkpoint!, expected_value: 600_000 },
+    );
+    expect(draft.metrics[0]).toMatchObject({ source: 'savings_total', target: '400000' });
+    expect(metricProblems(draft.metrics[0]!)).toEqual([]);
+  });
+});

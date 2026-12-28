@@ -131,6 +131,7 @@ export function MetricEditor({
   habits,
   planAvailable,
   tasksAvailable,
+  savingsAvailable,
   onChange,
 }: {
   metric: MetricDraft;
@@ -140,6 +141,8 @@ export function MetricEditor({
   planAvailable: boolean;
   /** Whether the goal has a task list; a sub-goal has none (flow 22, decision 2). */
   tasksAvailable: boolean;
+  /** Whether the goal comes from an objective with savings plans (flow 24, decision 9). */
+  savingsAvailable: boolean;
   onChange: (patch: Partial<MetricDraft>) => void;
 }) {
   const { t } = useTranslation('goals');
@@ -191,7 +194,8 @@ export function MetricEditor({
               options={PROCESS_SOURCES.filter(
                 (source) =>
                   (planAvailable || source !== 'plan_progress') &&
-                  (tasksAvailable || source !== 'task_progress'),
+                  (tasksAvailable || source !== 'task_progress') &&
+                  (savingsAvailable || source !== 'savings_total'),
               ).map((source) => ({
                 value: source,
                 label: t(`form.sources.${source}`),
