@@ -3,8 +3,9 @@ from typing import Any
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
-from core.enums import LifeAreaKey
-from plans.models import Routine, RoutineMark, Task, TaskStage
+from core.enums import CheckpointSpan, Currency, LifeAreaKey, SavingsFrequency, SavingsState
+from habits.serializers import MAX_QUANTITY, quantity_field
+from plans.models import Routine, RoutineMark, SavingsMovement, SavingsPlan, Task, TaskStage
 from plans.services.tasks import MAX_STAGES, MAX_TASKS
 
 OWNER = ["id", "checkpoint", "goal"]
@@ -227,3 +228,152 @@ class TodayRoutineSerializer(serializers.Serializer):
 
 class RoutineWeekQuerySerializer(serializers.Serializer):
     week = serializers.DateField(required=False)
+
+
+# --------------------------------------------------------------------- savings
+
+
+def _movement_amount(**kwargs: Any) -> serializers.IntegerField:
+    """Negative when money is taken out."""
+    return serializers.IntegerField(min_value=-MAX_QUANTITY, max_value=MAX_QUANTITY, **kwargs)
+
+
+class SavingsPlanSyncSerializer(serializers.ModelSerializer):
+    """A plan as `/sync/pull` sends it: what the user agreed, without the numbers of the day."""
+
+    objective = serializers.UUIDField(source="objective_id", read_only=True)
+    total = quantity_field()
+    starting_amount = quantity_field()
+    day = serializers.IntegerField(min_value=1, max_value=31)
+
+    class Meta:
+        model = SavingsPlan
+        fields = [
+            "id",
+            "objective",
+            "name",
+            "total",
+            "starting_amount",
+            "first_day",
+            "deadline",
+            "frequency",
+            "day",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = fields
+
+
+class SavingsFiguresSerializer(serializers.Serializer):
+    saved = quantity_field()
+    missing = quantity_field()
+    contribution = quantity_field(help_text="What the current period asks for.")
+    contributed = quantity_field(help_text="What the current period already has.")
+    pending = quantity_field()
+    next_contribution = quantity_field(help_text="What each later period would ask for.")
+    due_on = serializers.DateField(allow_null=True)
+    periods_left = serializers.IntegerField(min_value=0)
+    balance = _movement_amount(help_text="Ahead of the even pace when positive, behind it if not.")
+    state = serializers.ChoiceField(choices=SavingsState.choices)
+    projected_on = serializers.DateField(allow_null=True)
+
+
+class SavingsPlanSerializer(SavingsPlanSyncSerializer, SavingsFiguresSerializer):
+    class Meta(SavingsPlanSyncSerializer.Meta):
+        fields = [
+            *SavingsPlanSyncSerializer.Meta.fields,
+            *SavingsFiguresSerializer().fields,
+        ]
+        read_only_fields = fields
+
+    def to_representation(self, instance: Any) -> dict[str, Any]:
+        plan, now = instance
+        return {
+            **SavingsPlanSyncSerializer(plan).data,
+            **SavingsFiguresSerializer(now).data,
+        }
+
+
+class SavingsCheckpointSerializer(serializers.Serializer):
+    checkpoint = serializers.UUIDField()
+    span = serializers.ChoiceField(choices=CheckpointSpan.choices)
+    period_start = serializers.DateField()
+    expected_value = quantity_field(allow_null=True)
+    proposed_value = quantity_field()
+
+
+class SavingsPlanListSerializer(serializers.Serializer):
+    objective = serializers.UUIDField()
+    currency = serializers.ChoiceField(choices=Currency.choices, allow_null=True)
+    editable = serializers.BooleanField()
+    plans = SavingsPlanSerializer(many=True)
+    checkpoints = SavingsCheckpointSerializer(many=True)
+
+
+class SavingsPreviewSerializer(serializers.Serializer):
+    contribution = quantity_field()
+    periods_left = serializers.IntegerField(min_value=0)
+    due_on = serializers.DateField(allow_null=True)
+    checkpoints = SavingsCheckpointSerializer(many=True)
+
+
+class SavingsMovementSerializer(serializers.ModelSerializer):
+    plan = serializers.UUIDField(source="plan_id", read_only=True)
+    amount = _movement_amount()
+
+    class Meta:
+        model = SavingsMovement
+        fields = ["id", "plan", "amount", "local_date", "note", "created_at", "updated_at"]
+        read_only_fields = fields
+
+
+class SavingsPlanUpdateSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=40, required=False)
+    total = quantity_field(required=False)
+    deadline = serializers.DateField(required=False)
+    frequency = serializers.ChoiceField(choices=SavingsFrequency.choices, required=False)
+    day = serializers.IntegerField(min_value=1, max_value=31, required=False)
+
+
+class SavingsPlanPreviewSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=40)
+    total = quantity_field()
+    starting_amount = quantity_field(required=False)
+    deadline = serializers.DateField(required=False)
+    frequency = serializers.ChoiceField(choices=SavingsFrequency.choices)
+    day = serializers.IntegerField(min_value=1, max_value=31)
+
+
+class SavingsPlanInputSerializer(SavingsPlanPreviewSerializer):
+    fill_checkpoints = serializers.BooleanField(required=False)
+
+
+class SavingsMovementInputSerializer(serializers.Serializer):
+    amount = _movement_amount()
+    local_date = serializers.DateField()
+    note = serializers.CharField(max_length=280, required=False, allow_null=True, allow_blank=True)
+
+
+class SavingsMovementUpdateSerializer(serializers.Serializer):
+    amount = _movement_amount(required=False)
+    local_date = serializers.DateField(required=False)
+    note = serializers.CharField(max_length=280, required=False, allow_null=True, allow_blank=True)
+
+
+class SavingsMovementSyncSerializer(SavingsMovementInputSerializer):
+    """A movement pushed by a device: `updated_at` is when it was recorded."""
+
+    id = serializers.UUIDField()
+    plan = serializers.UUIDField()
+    updated_at = serializers.DateTimeField()
+
+
+class TodayContributionSerializer(serializers.Serializer):
+    plan = serializers.UUIDField()
+    name = serializers.CharField()
+    objective = serializers.UUIDField()
+    objective_title = serializers.CharField()
+    area = serializers.ChoiceField(choices=LifeAreaKey.choices)
+    currency = serializers.ChoiceField(choices=Currency.choices)
+    amount = quantity_field(help_text="What the period still asks for.")
+    due_on = serializers.DateField()

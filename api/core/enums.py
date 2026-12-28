@@ -239,6 +239,24 @@ class ProcessSource(models.TextChoices):
     HABIT_TOTAL = "habit_total", "habit_total"
     PLAN_PROGRESS = "plan_progress", "plan_progress"
     TASK_PROGRESS = "task_progress", "task_progress"
+    SAVINGS_TOTAL = "savings_total", "savings_total"
+
+
+class SavingsFrequency(models.TextChoices):
+    WEEKLY = "weekly", "weekly"
+    BIWEEKLY = "biweekly", "biweekly"
+    MONTHLY = "monthly", "monthly"
+
+
+class SavingsState(models.TextChoices):
+    """How a savings plan goes today (R36). Computed, never stored."""
+
+    NOT_STARTED = "not_started", "not_started"
+    ON_TIME = "on_time", "on_time"
+    AHEAD = "ahead", "ahead"
+    BEHIND = "behind", "behind"
+    COMPLETE = "complete", "complete"
+    OVERDUE = "overdue", "overdue"
 
 
 class MetricDirection(models.TextChoices):

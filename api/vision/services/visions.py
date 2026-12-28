@@ -225,6 +225,8 @@ def update_objective(objective: Objective, data: dict[str, Any]) -> Objective:
         late = live_checkpoints(objective).filter(period_start__gt=data["deadline"])
         if late.exists():
             errors.add("deadline", "before_checkpoint", _("Remove the later checkpoints first."))
+        if _savings_of(objective).filter(deadline__gt=data["deadline"]).exists():
+            errors.add("deadline", "before_savings_plan", _("Shorten its savings plans first."))
         objective.deadline = data["deadline"]
     if any(name in data for name in MEASURE_FIELDS):
         current = {name: getattr(objective, name) for name in MEASURE_FIELDS}
@@ -233,6 +235,8 @@ def update_objective(objective: Objective, data: dict[str, Any]) -> Objective:
         changed = (measure["unit"], measure["currency"]) != (objective.unit, objective.currency)
         if changed and objective.readings.exists():
             errors.add("unit", "immutable", _("Delete its values before changing the unit."))
+        if _savings_of(objective).exists():
+            _check_savings_measure(objective, measure, errors)
         for name, value in measure.items():
             setattr(objective, name, value)
         low, high = sorted((objective.start_value or 0, objective.target or 0))
@@ -250,6 +254,16 @@ def update_objective(objective: Objective, data: dict[str, Any]) -> Objective:
         objective.area = area
     objective.save()
     return refresh_objective(objective)
+
+
+def _check_savings_measure(objective: Objective, measure: dict[str, Any], errors: Errors) -> None:
+    """With savings plans the objective keeps counting that money, upwards and without a habit
+    (flow 24, decisions 2 and 3)."""
+    for name in ("unit", "currency", "direction"):
+        if measure[name] != getattr(objective, name):
+            errors.add(name, "immutable", _("Delete its savings plans before changing this."))
+    if measure["habit"] is not None:
+        errors.add("habit", "has_savings_plan", _("Its savings plans already give its value."))
 
 
 def _active_goals(objective: Objective) -> Any:
@@ -294,15 +308,25 @@ def reopen_objective(objective: Objective) -> Objective:
 
 @transaction.atomic
 def delete_objective(objective: Objective) -> None:
+    from plans.services.savings import delete_all
+
+    lock_change_seq()
     checkpoints = list(live_checkpoints(objective))
     ensure_free(checkpoints)
     remove(checkpoints)
+    delete_all(objective)
     objective.images.all().delete()
     objective.deleted_at = timezone.now()
     objective.save(update_fields=["deleted_at", "updated_at"])
 
 
 # -------------------------------------------------------------------- readings
+
+
+def _savings_of(objective: Objective) -> Any:
+    from plans.services.savings import plans_of
+
+    return plans_of(objective)
 
 
 def _check_recordable(objective: Objective) -> None:
@@ -313,6 +337,10 @@ def _check_recordable(objective: Objective) -> None:
             422,
             ErrorCode.OBJECTIVE_COMPUTED,
             _("This objective takes no values: it has no measure or a habit counts it."),
+        )
+    if _savings_of(objective).exists():
+        raise ApiError(
+            422, ErrorCode.OBJECTIVE_COMPUTED, _("The savings plans give this objective its value.")
         )
 
 

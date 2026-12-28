@@ -287,6 +287,22 @@ def _push_mark(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool
     return row, status, skew
 
 
+def _push_movement(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool]:
+    from plans.models import SavingsMovement
+    from plans.serializers import SavingsMovementSyncSerializer
+    from plans.services.savings import push_movement
+
+    if op == "delete":
+        raise ApiError(422, ErrorCode.VALIDATION_ERROR, _("Movements are deleted online."))
+    payload = SavingsMovementSyncSerializer(data=data)
+    payload.is_valid(raise_exception=True)
+    values = dict(payload.validated_data)
+    updated_at, skew = clamp_updated_at(values["updated_at"])
+    _owned(SavingsMovement, user, values["id"])
+    row, status = push_movement(user, values, updated_at)
+    return row, status, skew
+
+
 PUSHERS = {
     "habit_log": _push_log,
     "focus_session": _push_session,
@@ -295,6 +311,7 @@ PUSHERS = {
     "metric_reading": _push_reading,
     "task": _push_task,
     "routine_mark": _push_mark,
+    "savings_movement": _push_movement,
 }
 
 
@@ -353,10 +370,19 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
     from habits.serializers import HabitHorizonSyncSerializer, HabitSerializer, ReminderSerializer
     from notifications.models import Notification
     from notifications.serializers import MilestoneSerializer, NotificationSerializer
-    from plans.models import Routine, RoutineMark, Task, TaskStage
+    from plans.models import (
+        Routine,
+        RoutineMark,
+        SavingsMovement,
+        SavingsPlan,
+        Task,
+        TaskStage,
+    )
     from plans.serializers import (
         RoutineMarkSerializer,
         RoutineSyncSerializer,
+        SavingsMovementSerializer,
+        SavingsPlanSyncSerializer,
         TaskSerializer,
         TaskStageSerializer,
     )
@@ -444,6 +470,18 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
         ("task", Task.objects.filter(user=user), deleted_at, TaskSerializer),
         ("routine", Routine.objects.filter(user=user), deleted_at, RoutineSyncSerializer),
         ("routine_mark", RoutineMark.objects.filter(user=user), None, RoutineMarkSerializer),
+        (
+            "savings_plan",
+            SavingsPlan.objects.filter(user=user),
+            deleted_at,
+            SavingsPlanSyncSerializer,
+        ),
+        (
+            "savings_movement",
+            SavingsMovement.objects.filter(user=user),
+            None,
+            SavingsMovementSerializer,
+        ),
         (
             "backlog_stage",
             BacklogStage.objects.filter(user=user),

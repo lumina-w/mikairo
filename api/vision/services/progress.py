@@ -6,7 +6,7 @@ from typing import Any
 
 from django.db.models import Count, Q
 
-from core.enums import MetricDirection, ObjectiveStatus
+from core.enums import MetricDirection, MetricUnit, ObjectiveStatus
 from core.time import local_today
 from vision.models import Objective
 
@@ -20,7 +20,8 @@ def _pct(value: Decimal) -> Decimal:
 
 
 def value_on(objective: Objective, day: date) -> int | None:
-    """The value at the end of `day`: start plus the habit's total, or the latest reading."""
+    """The value at the end of `day`: what the savings plans have, start plus the habit's
+    total, or the latest reading."""
     if not objective.is_measured:
         return None
     start = objective.start_value or 0
@@ -30,6 +31,12 @@ def value_on(objective: Objective, day: date) -> int | None:
         habit: Any = objective.habit
         last = min(day, objective.deadline)
         return start + sum(day_values(habit, objective.first_day, last).values())
+    if objective.unit == MetricUnit.MONEY:
+        from plans.services.savings import saved_on
+
+        saved = saved_on(objective, day)
+        if saved is not None:
+            return saved
     latest = (
         objective.readings.filter(local_date__lte=day)
         .order_by("-local_date")

@@ -1,7 +1,8 @@
 # Flow 24. Savings plan
 
-Status: proposal of 28-12-2026, waiting for the owner (decisions 1 to 14).
-Nothing is built.
+Status: approved by the owner on 28-12-2026 (decisions 1 to 14 and the
+component). The API is built (`plans` app); the component and the screens are
+in progress.
 
 An objective measured in money says how much and by when. A savings plan says
 how much to put aside each week, fortnight or month to get there, records what
@@ -18,6 +19,7 @@ never moves money and never advises where to keep it. Rules: R36 of
 - [API](#api)
 - [Web](#web)
 - [Owner decisions](#owner-decisions)
+- [How it is built](#how-it-is-built-28-12-2026)
 
 ## Journey
 
@@ -93,6 +95,7 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 |---|---|
 | `GET`, `POST /objectives/{id}/savings-plans` | The plans with their amounts, or create one; `fill_checkpoints` accepts the proposed amounts |
 | `POST /objectives/{id}/savings-plans/preview` | The contribution and what each checkpoint would expect, without saving |
+| `POST /objectives/{id}/savings-plans/checkpoints` | Open checkpoints take the proposed amounts |
 | `PATCH`, `DELETE /savings-plans/{id}` | Edit or delete with its movements |
 | `GET`, `POST /savings-plans/{id}/movements` | List or record a contribution or a withdrawal |
 | `PATCH`, `DELETE /savings-movements/{id}` | Correct or remove one |
@@ -141,12 +144,12 @@ and movements join the sync pull; `savings_movement` joins the push.
 - **Words:** neutral. Being behind changes the next contribution and nothing
   else.
 - **Components:** the forms, the progress bar and the rows exist. One new
-  `@mikairo/ui` component, to be approved: a **savings plan card** with the
+  `@mikairo/ui` component: a **savings plan card** with the
   name, saved of the total, the contribution of the period and its state.
 
 ## Owner decisions
 
-Recommended answers, to approve or change:
+Approved on 28-12-2026, with the component:
 
 1. **Where it lives.** In an objective of the vision measured in money whose
    value goes up. Not in goals or checkpoints: they read it.
@@ -175,3 +178,21 @@ Recommended answers, to approve or change:
 13. **Up to 5 plans** per objective, all in its currency. No interest, no
     conversion and no connection with banks.
 14. **No coins, streaks, reports or notifications** in the MVP.
+
+## How it is built (28-12-2026)
+
+- `plans/savings.py` holds the arithmetic, with no database access;
+  `plans/services/savings.py` the plans, their movements and what reads them;
+  `plans/selectors/savings.py` the contributions of Today.
+- "Every two weeks" counts pairs of weeks from the one the plan starts in. It
+  is not the 15th and the last day of the month.
+- A withdrawal does not undo the contribution of its period: that one stays
+  as made and the next ones ask for more.
+- Behind is only said once a period has closed below the even pace.
+- Deleting a plan erases its movements. Without plans the objective goes back
+  to its last recorded value.
+- The metric "Saved" (`savings_total`) counts what was put aside in the days
+  of the goal, withdrawals taken off, so a quarter starts at zero. A sub-goal
+  may use it too.
+- A plan of next year's vision starts on 1 January and is `not_started` until
+  then.

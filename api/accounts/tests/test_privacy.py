@@ -113,6 +113,8 @@ class TestSensitiveConsent:
             ("patch", f"/api/v1/tasks/{ANY_ID}"),
             ("put", f"/api/v1/goals/{ANY_ID}/routine"),
             ("post", f"/api/v1/checkpoints/{ANY_ID}/routine/copy"),
+            ("post", f"/api/v1/objectives/{ANY_ID}/savings-plans"),
+            ("post", f"/api/v1/savings-plans/{ANY_ID}/movements"),
             ("post", f"/api/v1/goal-metrics/{ANY_ID}/readings"),
         ],
     )
