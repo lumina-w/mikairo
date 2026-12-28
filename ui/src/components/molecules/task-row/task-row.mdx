@@ -1,0 +1,473 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as TaskRowStories from './task-row.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={TaskRowStories} />
+
+# TaskRow
+
+## Overview
+
+**Status:** `beta`
+
+A task row shows one thing the person has to do once to reach a checkpoint of the vision or a goal: a checkbox named by the task marks it done, and the line under it says its day, whether it is late and, where a list mixes several, what it belongs to. A drag handle moves it and a menu holds its actions.
+
+It is built from a [Checkbox](?path=/docs/atoms-checkbox--docs), a [DragHandle](?path=/docs/atoms-draghandle--docs), a [StatusPill](?path=/docs/atoms-statuspill--docs) for the late mark, a [Text](?path=/docs/atoms-text--docs) for the day, a [Link](?path=/docs/atoms-link--docs) to what it belongs to and a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that opens the [Menu](?path=/docs/molecules-menu--docs).
+
+## When to use
+
+- **A task of a checkpoint or a goal:** one row per task, in a list under its section; done ones in a collapsed group.
+- **The tasks of Today:** with `belongsTo`, and without the handle and the menu.
+- **An item of the backlog of a calendar habit:** Use a [BacklogItemRow](?path=/docs/molecules-backlogitemrow--docs).
+- **An item planned for a focus session:** Use a [PlanItemRow](?path=/docs/molecules-planitemrow--docs).
+
+## Anatomy
+
+1. **Drag handle (optional):** a [DragHandle](?path=/docs/atoms-draghandle--docs) at the start, named by `move.label`.
+2. **Checkbox:** a [Checkbox](?path=/docs/atoms-checkbox--docs) with a 44 px hit area, described by the late mark and the day.
+3. **Title:** `title` in the `body` style, the label of the checkbox; it wraps. Done, it turns `fg-muted` and is struck through.
+4. **Late mark (optional):** a [StatusPill](?path=/docs/atoms-statuspill--docs) in the warning tone, until the task is done.
+5. **Day (optional):** `dateLabel` in the `caption` style, inside a `time` element.
+6. **Belongs to (optional):** a [Link](?path=/docs/atoms-link--docs) to the objective or the goal.
+7. **Menu (optional):** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that opens a [Menu](?path=/docs/molecules-menu--docs) of `actions`.
+
+<ThemePreview of={TaskRowStories.Playground} layout="light" />
+
+## Variants
+
+A row is pending, late, done or read only, and sits alone or in a list.
+
+### Pending
+
+A task still to do, with its handle and its menu.
+
+**When to use:** every task of the list of a checkpoint or a goal.
+
+**When not to use:** a done task; mark it `done`.
+
+<ThemePreview of={TaskRowStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Handle', component: 'Atoms/DragHandle' },
+    { part: 'Menu button', component: 'Atoms/IconButton', value: 'ghost, Ellipsis' },
+    { part: 'Title colour', token: '--mk-color-fg', utility: 'text-fg' },
+  ]}
+/>
+
+### Without a day
+
+Only the title.
+
+**When to use:** a task that can be done any day.
+
+**When not to use:** to say that it has no day; leave the line out.
+
+<ThemePreview of={TaskRowStories.WithoutDate} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title', token: '--mk-text-style-body', utility: 'text-style-body' }]}
+/>
+
+### Late
+
+`lateLabel` adds a mark before the day.
+
+**When to use:** its day is past and it is not done.
+
+**When not to use:** to count the days or blame the person.
+
+<ThemePreview of={TaskRowStories.Late} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Late mark',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning, CalendarClock',
+    },
+  ]}
+/>
+
+### Done
+
+The title is struck through and `dateLabel` says the day it was done.
+
+**When to use:** the collapsed group of done tasks, and Today until the day ends.
+
+**When not to use:** a task that no longer matters; delete it.
+
+<ThemePreview of={TaskRowStories.Done} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title colour, done', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Title, done', utility: 'line-through', value: 'struck through' },
+  ]}
+/>
+
+### With what it belongs to
+
+`belongsTo` links to its objective or goal.
+
+**When to use:** a list with tasks of several, such as Today.
+
+**When not to use:** the list of one checkpoint or one goal; it would repeat it.
+
+<ThemePreview of={TaskRowStories.BelongsTo} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Link',
+      component: 'Atoms/Link',
+      token: '--mk-color-action-text',
+      utility: 'text-action-text',
+    },
+  ]}
+/>
+
+### Read only
+
+`readOnly` with `readOnlyReason`: the handle and the menu leave the row, and the checkbox says why it does nothing.
+
+**When to use:** a list whose period is over or whose objective ended.
+
+**When not to use:** offline; ticking still works.
+
+<ThemePreview of={TaskRowStories.ReadOnly} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Checkbox, read only', component: 'Atoms/Checkbox', value: 'aria-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'the read only reason' },
+  ]}
+/>
+
+### In a list
+
+`as="li"` with `divider` inside a `ul`: a line separates each row from the one above.
+
+**When to use:** the tasks of Today.
+
+**When not to use:** a single task on its own.
+
+<ThemePreview of={TaskRowStories.InList} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Divider colour', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Divider width', token: '--mk-border-width-default', utility: 'not-first:border-t' },
+  ]}
+/>
+
+## Sizes
+
+One size; the row grows with its title.
+
+### Default
+
+The full width of its container and at least 44 px high. The title and the line under it wrap while the controls stay at the top.
+
+**When to use:** every task.
+
+**When not to use:** a denser list; no compact size exists.
+
+<ThemePreview of={TaskRowStories.LongTitle} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row height', token: '--mk-size-tap', utility: 'min-h-tap' },
+    { part: 'Gap', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Title padding', token: '--mk-space-2-5', utility: 'py-2.5' },
+  ]}
+/>
+
+## States
+
+The states of a pending row.
+
+### Rest
+
+Nothing has focus or a pointer.
+
+**When to use:** every task at rest.
+
+**When not to use:** a blocked task; see Disabled.
+
+<ThemePreview of={TaskRowStories.WithoutDate} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Checkbox border',
+      component: 'Atoms/Checkbox',
+      token: '--mk-color-border-control',
+      utility: 'border-border-control',
+    },
+  ]}
+/>
+
+### Checkbox hover
+
+The border of the checkbox turns to `fg-subtle`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** a disabled or read only row.
+
+<ThemePreview of={TaskRowStories.CheckboxHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Checkbox border, hover',
+      component: 'Atoms/Checkbox',
+      token: '--mk-color-fg-subtle',
+      utility: 'peer-hover:border-fg-subtle',
+    },
+  ]}
+/>
+
+### Checkbox focus
+
+The shared 2 px `action` outline around the box.
+
+**When to use:** shown by the browser with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={TaskRowStories.CheckboxFocus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focus outline colour', token: '--mk-color-action' }]}
+/>
+
+### Disabled
+
+Every control dims, stays focusable and shows `disabledReason` in a tooltip.
+
+**When to use:** the task cannot change for a moment.
+
+**When not to use:** a closed list; use `readOnly`.
+
+<ThemePreview of={TaskRowStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Controls opacity', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'the disabled reason' },
+  ]}
+/>
+
+## Responsive
+
+The row fills its container; only the words take the room the controls leave.
+
+### Phone
+
+The title wraps, and what it belongs to moves under the day when it does not fit.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={TaskRowStories.LongTitle} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Line under the title', utility: 'flex-wrap' }]} />
+
+### Tablet
+
+The words fit one line each.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TaskRowStories.BelongsTo} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Words', utility: 'min-w-0 flex-1' }]} />
+
+### Desktop
+
+Nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TaskRowStories.InList} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row layout', utility: 'flex', value: 'width of its container' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title style', token: '--mk-text-style-body', utility: 'text-style-body' },
+    {
+      part: 'Day',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    {
+      part: 'Belongs to',
+      component: 'Atoms/Link',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    { part: 'Checkbox', component: 'Atoms/Checkbox', token: '--mk-size-tap' },
+  ]}
+/>
+
+## Props
+
+<PropsTable
+  of={TaskRowStories}
+  requiredWhen={{
+    disabledReason: 'When disabled is true',
+    readOnlyReason: 'When readOnly is true',
+  }}
+/>
+
+`title` is the only required prop. `done` with `onDoneChange` owns the state; `defaultDone` starts it when the row owns it. `actions` and `actionsLabel` go together. `disabled` needs `disabledReason` and `readOnly` needs `readOnlyReason`; the two never go together.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The title is the `label` of the checkbox and the day and the late mark describe it.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. A late task says so in words with an icon, and a done one is checked and struck through.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Space ticks the task, the arrow keys on the handle move it, and Enter opens the menu.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of a link is clear from its text. The link is the name of the objective or the goal.
+- [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). Dragging has a single-pointer alternative. The menu offers Move up and Move down.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The controls are 44 by 44 px and the link is 24 px high.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked checkbox is `aria-disabled` and described by the reason.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves to the handle, the checkbox, the link and the menu button in turn.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>On the checkbox, marks the task done or pending.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↑</kbd> <kbd>↓</kbd>
+      </td>
+      <td>On the handle, moves the task one place.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>On the menu button, opens the menu; on the link, opens the objective or the goal.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** what to do, starting with a verb, as the person wrote it (Book the first lesson).
+- **Day:** a short phrase (Due on Feb 14, Today, Done on Feb 12).
+- **Late mark:** one word (Late).
+- **Belongs to:** the name of the objective or the goal, alone.
+- **Reasons:** what closed the list (The period is over).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Keep ticking available offline.
+        <PracticeExample>
+          <code>{'onDoneChange={(done) => tick(task, done)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Block the checkbox without a connection.
+        <PracticeExample>
+          <code>{"disabledReason={t('offline')}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say what a task belongs to in Today.
+        <PracticeExample>
+          <code>{'belongsTo={<RouterLink to={path}>{objective}</RouterLink>}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Repeat it in the list of that objective.
+        <PracticeExample>
+          <code>{'title={`${objective}: ${title}`}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark a late task in one word.
+        <PracticeExample>
+          <code>{"lateLabel={late ? t('late') : undefined}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Count the days against the person.
+        <PracticeExample>
+          <code>{'lateLabel="12 days late"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer Move up and Move down in the menu.
+        <PracticeExample>
+          <code>{'actions={[edit, moveUp, moveDown, remove]}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave dragging as the only way.
+        <PracticeExample>
+          <code>{'actions={[edit, remove]}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

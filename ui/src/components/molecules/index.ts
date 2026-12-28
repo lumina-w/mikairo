@@ -396,6 +396,14 @@ export type {
 } from '@/components/molecules/sync-indicator';
 export { Tabs } from '@/components/molecules/tabs';
 export type { TabsItem, TabsProps, TabsSize } from '@/components/molecules/tabs';
+export { TaskRow } from '@/components/molecules/task-row';
+export type {
+  TaskRowActionsProps,
+  TaskRowEditProps,
+  TaskRowElement,
+  TaskRowMove,
+  TaskRowProps,
+} from '@/components/molecules/task-row';
 export { TimeChip } from '@/components/molecules/time-chip';
 export type {
   TimeChipAddDisabledProps,
