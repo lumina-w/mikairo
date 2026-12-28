@@ -59,8 +59,7 @@
     "offlineReason": "Necesitas conexión para crear el hábito.",
     "consentTitle": "Autorización de datos sensibles retirada",
     "consent": "Para crear hábitos vuelve a autorizar el uso de tus datos sensibles.",
-    "consentAction": "Ir a Privacidad",
-    "consentReason": "Autoriza de nuevo tus datos sensibles en Privacidad.",
+    "consentAction": "Autorizar",
     "habitLimitTitle": "Llegaste al máximo de hábitos",
     "habitLimit": "Puedes tener hasta {{limit}} hábitos entre activos y archivados. Elimina uno para crear otro.",
     "habitLimitReason": "Llegaste al máximo de {{limit}} hábitos.",
@@ -74,7 +73,7 @@
     },
     "steps": {
       "place": {
-        "title": "Ubica tu hábito",
+        "title": "Elige la categoría",
         "subtitle": "Elige área, categoría y subcategoría."
       },
       "name": {
@@ -90,15 +89,14 @@
         "subtitle": "Los días en que te toca el hábito."
       },
       "measure": {
-        "title": "¿Cómo lo mides?",
-        "subtitle": "El mínimo y el objetivo valen para cada día que te toca."
+        "title": "¿Cómo lo mides?"
       },
       "horizon": {
         "title": "¿Por cuánto tiempo?",
         "subtitle": "Al terminar el horizonte revisas cómo te fue."
       },
       "reminders": {
-        "title": "Recordatorios y resumen",
+        "title": "Avisos y resumen",
         "subtitle": "Revisa el hábito antes de crearlo."
       }
     },
@@ -259,7 +257,22 @@
       "extraUnit": "Unidad extra",
       "extraUnitPlaceholder": "Sin unidad extra",
       "extraUnitHelper": "Opcional, solo informativa.",
-      "extraUnitNone": "Sin unidad extra"
+      "extraUnitNone": "Sin unidad extra",
+      "minimumEach": "Mínimo cada vez",
+      "limitEach": "Límite cada vez",
+      "targetEach": "Objetivo cada vez",
+      "rule": {
+        "day": "El mínimo y el objetivo valen para cada día que te toca.",
+        "yesNo": "Cada día que te toca marcas si lo lograste.",
+        "weekly_one": "Lo harás {{count}} vez por semana. El mínimo y el objetivo valen para cada vez.",
+        "weekly_other": "Lo harás {{count}} veces por semana. El mínimo y el objetivo valen para cada vez.",
+        "weeklyYesNo_one": "{{count}} vez por semana marcas si lo lograste.",
+        "weeklyYesNo_other": "{{count}} veces por semana marcas si lo lograste.",
+        "weeklyBuild_one": "{{count}} vez por semana: con {{minimum}} cumples y {{target}} es tu objetivo.",
+        "weeklyBuild_other": "{{count}} veces por semana. Cada vez, con {{minimum}} cumples y {{target}} es tu objetivo.",
+        "weeklyQuit_one": "{{count}} vez por semana: límite de {{minimum}} y objetivo de {{target}}.",
+        "weeklyQuit_other": "{{count}} veces por semana. Cada vez, límite de {{minimum}} y objetivo de {{target}}."
+      }
     },
     "horizon": {
       "label": "Horizonte",
@@ -284,7 +297,7 @@
       "period": "a. m. o p. m."
     },
     "summary": {
-      "place": "Ubicación",
+      "place": "Categoría",
       "name": "Nombre",
       "frequency": "Frecuencia",
       "measure": "Cada día",
@@ -292,7 +305,8 @@
       "edit": "Editar",
       "editLabel": "Editar {{part}}",
       "measureValue": "{{minimum}} a {{target}}",
-      "yesNo": "Hecho o no hecho"
+      "yesNo": "Hecho o no hecho",
+      "measureEach": "Cada vez"
     },
     "errors": {
       "title": "Escribe entre 3 y 60 caracteres.",
@@ -332,7 +346,12 @@
       "subcategories": "Grupos de subcategorías",
       "range": "{{first}} a {{last}}",
       "chosen": "elegida"
-    }
+    },
+    "consentAsk": "¿Autorizas el uso de tus datos sensibles?",
+    "consentConfirm": "Autorizar",
+    "consentCancel": "Ahora no",
+    "consentSaving": "Guardando la autorización",
+    "consentFailed": "No pudimos guardar tu autorización. Inténtalo de nuevo."
   },
   "edit": {
     "save": "Guardar cambios",
@@ -343,7 +362,7 @@
     "staleTitle": "El hábito cambió en otro dispositivo",
     "stale": "Cargamos la versión más reciente y dejamos tus cambios en pantalla. Revísalos y guarda de nuevo.",
     "fixed": "No cambian",
-    "fixedReason": "El lugar, el tipo, el vínculo, la unidad, la moneda, la porción y los varios registros al día quedan fijos al crear el hábito. Si necesitas otros, crea un hábito nuevo.",
+    "fixedReason": "La categoría, el tipo, el vínculo, la unidad, la moneda, la porción y los varios registros al día quedan fijos al crear el hábito. Si necesitas otros, crea un hábito nuevo.",
     "kind": "Tipo",
     "yes": "Sí",
     "no": "No",

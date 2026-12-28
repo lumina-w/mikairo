@@ -4,6 +4,8 @@ import {
   ConfirmDialog,
   Stack,
   SummaryCard,
+  Text,
+  toast,
   type TreePickerArea,
 } from '@mikairo/ui';
 import {
@@ -20,9 +22,9 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
-import { useMe } from '@/features/account/use-me';
+import { Trans, useTranslation } from 'react-i18next';
+import { useMe, useUpdateMe } from '@/features/account/use-me';
+import { PolicyLink } from '@/features/auth/consent-fields';
 import { busy } from '@/features/auth/field-copy';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { clearDraft, loadDraft, saveDraft } from '@/features/habits/habit-form/draft-store';
@@ -51,6 +53,7 @@ import {
 } from '@/features/habits/habit-form/habit-form-steps';
 import {
   blockedBy,
+  measureRule,
   withSuggestion,
   PROBLEM_PARTS,
   type StepPart,
@@ -167,7 +170,6 @@ export function HabitForm({
 }: HabitFormProps) {
   const { t, i18n } = useTranslation('habitForm');
   const locale = i18n.language;
-  const navigate = useNavigate();
   const me = useMe();
   const enums = useEnums();
   const tree = useLifeTree();
@@ -183,6 +185,7 @@ export function HabitForm({
     new Map<string, string>(),
   );
   const create = useCreateHabit();
+  const grantConsent = useUpdateMe();
   const createLabel = useCreateLabel();
   const createSubcategory = useCreateSubcategory();
   const online = useOnline();
@@ -200,6 +203,8 @@ export function HabitForm({
   const [labelError, setLabelError] = useState<string>();
   const [existingLabel, setExistingLabel] = useState<string>();
   const [confirmingDays, setConfirmingDays] = useState(false);
+  /** The consent being asked, and whether giving it goes on to create the habit. */
+  const [consent, setConsent] = useState<{ creating: boolean }>();
 
   const user = me.data;
   const today = user ? todayIn(user.timezone) : '';
@@ -285,11 +290,7 @@ export function HabitForm({
         : undefined;
 
   const consentWithdrawn = user ? !user.sensitive_data_consent : false;
-  const blockedReason = !online
-    ? t('create.offlineReason')
-    : consentWithdrawn
-      ? t('create.consentReason')
-      : undefined;
+  const blockedReason = !online ? t('create.offlineReason') : undefined;
 
   const save = (confirmed = false) => {
     if (!draft) return;
@@ -359,8 +360,25 @@ export function HabitForm({
       return;
     }
     if (step < STEPS.length - 1) setStep(step + 1);
+    else if (consentWithdrawn) setConsent({ creating: true });
     else save();
   };
+
+  const closeConsent = () => {
+    setConsent(undefined);
+    grantConsent.reset();
+  };
+  const giveConsent = () =>
+    grantConsent.mutate(
+      { sensitive_data_consent: true },
+      {
+        onSuccess: () => {
+          toast(t('settings:privacy.granted'));
+          closeConsent();
+          if (consent?.creating) save();
+        },
+      },
+    );
 
   const createOther = async (
     category: string,
@@ -411,7 +429,8 @@ export function HabitForm({
   const last = step === STEPS.length - 1;
   const unitName = draft ? t(`onboarding:firstHabit.units.${unitOf(draft)}.name`) : '';
 
-  // In tabs the notice waits for the step it blocks: the answers before it stay on this device.
+  // In tabs the offline notice waits for the step it blocks: the answers before it stay on this
+  // device. The consent has no notice there: Create asks for it.
   const banner =
     !online && (!compact || last) ? (
       <Banner
@@ -420,9 +439,9 @@ export function HabitForm({
         dismissLabel={t('create.dismiss')}
         action={null}
       >
-        {t('create.offline')}
+        {t(compact ? 'create.offlineReason' : 'create.offline')}
       </Banner>
-    ) : consentWithdrawn ? (
+    ) : consentWithdrawn && !compact ? (
       <Banner
         tone="warning"
         title={t('create.consentTitle')}
@@ -433,7 +452,7 @@ export function HabitForm({
             variant="secondary"
             size="sm"
             icon={ShieldCheck}
-            onClick={() => void navigate('/settings/privacy')}
+            onClick={() => setConsent({ creating: false })}
           >
             {t('create.consentAction')}
           </Button>
@@ -484,6 +503,9 @@ export function HabitForm({
     : undefined;
 
   const goTo = (target: Step) => setStep(STEPS.indexOf(target));
+  const measureTitle = t(
+    draft?.frequency === 'weekly' ? 'create.summary.measureEach' : 'create.summary.measure',
+  );
   const summary = draft
     ? {
         habit: (
@@ -528,7 +550,7 @@ export function HabitForm({
             <SummaryCard
               as="li"
               icon={Gauge}
-              title={t('create.summary.measure')}
+              title={measureTitle}
               value={
                 unitOf(draft) === 'yes_no'
                   ? t('create.summary.yesNo')
@@ -539,7 +561,7 @@ export function HabitForm({
               }
               action={{
                 label: t('create.summary.edit'),
-                ariaLabel: t('create.summary.editLabel', { part: t('create.summary.measure') }),
+                ariaLabel: t('create.summary.editLabel', { part: measureTitle }),
                 onClick: () => goTo('measure'),
               }}
             />
@@ -593,7 +615,10 @@ export function HabitForm({
     <>
       {frame({
         title: t(`create.steps.${current}.title`),
-        subtitle: t(`create.steps.${current}.subtitle`),
+        subtitle:
+          draft && current === 'measure'
+            ? measureRule(draft, t, locale)
+            : t(`create.steps.${current}.subtitle`),
         step: step + 1,
         total: STEPS.length,
         onBack: step > 0 ? () => setStep(step - 1) : undefined,
@@ -685,13 +710,13 @@ export function HabitForm({
                       part: 'times',
                       count: draft.reminders.length,
                       content: draft.reminders.length > 0 && (
-                        <ReminderTimes draft={draft} update={update} />
+                        <ReminderTimes draft={draft} update={update} bare />
                       ),
                     },
                     {
                       part: 'habit',
                       content: (
-                        <Stack as="ul" gap={3}>
+                        <Stack as="ul" gap={2}>
                           {summary.habit}
                         </Stack>
                       ),
@@ -699,7 +724,7 @@ export function HabitForm({
                     {
                       part: 'plan',
                       content: (
-                        <Stack as="ul" gap={3}>
+                        <Stack as="ul" gap={2}>
                           {summary.plan}
                         </Stack>
                       ),
@@ -760,6 +785,27 @@ export function HabitForm({
         onConfirm={() => save(true)}
       >
         {t('create.frequency.monthDayConfirm.body')}
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={Boolean(consent)}
+        icon={ShieldCheck}
+        title={t('create.consentAsk')}
+        cancelLabel={t('create.consentCancel')}
+        closeLabel={t('create.draft.close')}
+        confirmIcon={Check}
+        confirmLabel={t(grantConsent.isError ? 'create.retry' : 'create.consentConfirm')}
+        loading={grantConsent.isPending}
+        loadingReason={t('create.consentSaving')}
+        onCancel={closeConsent}
+        onConfirm={giveConsent}
+      >
+        {grantConsent.isError ? (
+          <Text as="span" role="alert" variant="bodySm" tone="danger">
+            {t('create.consentFailed')}
+          </Text>
+        ) : (
+          <Trans t={t} i18nKey="auth:register.sensitive" components={{ link: <PolicyLink /> }} />
+        )}
       </ConfirmDialog>
     </>
   );

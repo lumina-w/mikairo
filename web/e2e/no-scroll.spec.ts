@@ -389,5 +389,15 @@ for (const lang of ['es', 'en'] as const) {
       await submit(page);
       await expect(page.getByText(/ (5|4) (de|of) 6$/).first()).toBeAttached();
       await fitsInEveryTab(page, `measure, ${key}`);
+      // A weekly habit explains its rule with the numbers of the person, which takes more lines.
+      await page
+        .locator('main [data-slot=back] button, main button:has(.lucide-chevron-left)')
+        .first()
+        .click();
+      await page.getByRole('main').getByRole('tab').first().click();
+      await page.getByRole('tabpanel').first().locator('button:visible').nth(1).click();
+      await submit(page);
+      await expect(page.getByText(/ 4 (de|of) 6$/).first()).toBeAttached();
+      await fitsInEveryTab(page, `measure, weekly ${key}`);
     });
 }

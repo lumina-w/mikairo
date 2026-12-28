@@ -28,6 +28,7 @@ import { useTranslation } from 'react-i18next';
 import { busy } from '@/features/auth/field-copy';
 import {
   blockedBy,
+  measureRule,
   PROBLEM_PARTS,
   type StepPart,
   withSuggestion,
@@ -597,6 +598,27 @@ export function FrequencyStep({
         }}
         options={FREQUENCIES.map((value) => ({ value, label: t(`create.frequency.${value}`) }))}
       />
+      {draft.frequency === 'weekly' ? (
+        <Labeled id={`${ids}-times`} label={t('create.frequency.times')}>
+          <Stepper
+            aria-labelledby={`${ids}-times`}
+            min={1}
+            max={Math.max(1, draft.days.length)}
+            value={Math.max(1, Math.min(draft.timesPerPeriod, draft.days.length))}
+            onValueChange={(timesPerPeriod) => update({ timesPerPeriod })}
+            valueText={(_, value) => t('create.frequency.timesValue', { count: value })}
+            labels={{
+              decrease: t('create.frequency.timesDecrease'),
+              increase: t('create.frequency.timesIncrease'),
+              minimumReached: t('create.frequency.timesMinimum'),
+              maximumReached: t('create.frequency.timesMaximum'),
+            }}
+          />
+          <Text as="p" variant="bodySm" tone="muted">
+            {t('create.frequency.prorated')}
+          </Text>
+        </Labeled>
+      ) : null}
       {draft.frequency === 'monthly' ? (
         <RadioCardGroup
           legend={t('create.frequency.monthlyMode')}
@@ -673,27 +695,6 @@ export function FrequencyStep({
           onValueChange={(monthDays) => update({ monthDays })}
           error={show('monthDays') ? t('create.frequency.monthDaysRequired') : undefined}
         />
-      ) : null}
-      {draft.frequency === 'weekly' && draft.days.length > 0 ? (
-        <Labeled id={`${ids}-times`} label={t('create.frequency.times')}>
-          <Stepper
-            aria-labelledby={`${ids}-times`}
-            min={1}
-            max={draft.days.length}
-            value={Math.min(draft.timesPerPeriod, draft.days.length)}
-            onValueChange={(timesPerPeriod) => update({ timesPerPeriod })}
-            valueText={(_, value) => t('create.frequency.timesValue', { count: value })}
-            labels={{
-              decrease: t('create.frequency.timesDecrease'),
-              increase: t('create.frequency.timesIncrease'),
-              minimumReached: t('create.frequency.timesMinimum'),
-              maximumReached: t('create.frequency.timesMaximum'),
-            }}
-          />
-          <Text as="p" variant="bodySm" tone="muted">
-            {t('create.frequency.prorated')}
-          </Text>
-        </Labeled>
       ) : null}
     </>
   );
@@ -942,10 +943,19 @@ export function MeasureStep({
       ) : null}
     </>
   );
+  const weekly = draft.frequency === 'weekly';
   const amounts = unit !== 'yes_no' && (
     <>
+      {/* The create form says it under the title of the step. */}
+      {fixed ? (
+        <Text as="p" variant="bodySm" tone="muted">
+          {measureRule(draft, t, locale)}
+        </Text>
+      ) : null}
       {amount({
-        label: t(quit ? 'create.measure.limit' : 'create.measure.minimum'),
+        label: weekly
+          ? t(quit ? 'create.measure.limitEach' : 'create.measure.minimumEach')
+          : t(quit ? 'create.measure.limit' : 'create.measure.minimum'),
         helper: t(quit ? 'create.measure.limitHelper' : 'create.measure.minimumHelper'),
         error: show('minimum')
           ? t(quit ? 'create.measure.limitInvalid' : 'create.measure.minimumInvalid')
@@ -965,7 +975,7 @@ export function MeasureStep({
         {t(quit ? 'create.measure.sameAsLimit' : 'create.measure.sameAsMinimum')}
       </CheckboxField>
       {amount({
-        label: t('create.measure.target'),
+        label: t(weekly ? 'create.measure.targetEach' : 'create.measure.target'),
         helper: t(quit ? 'create.measure.targetHelperQuit' : 'create.measure.targetHelper'),
         error: show('target')
           ? t(quit ? 'create.measure.targetInvalidQuit' : 'create.measure.targetInvalid')
@@ -1135,8 +1145,12 @@ export function RemindersField({
   );
 }
 
-/** The added times, each one with its remove button. */
-export function ReminderTimes({ draft, update }: Omit<StepProps, 'show'>) {
+/** The added times, each one with its remove button; `bare` leaves out the bell, so more fit. */
+export function ReminderTimes({
+  draft,
+  update,
+  bare = false,
+}: Omit<StepProps, 'show'> & { bare?: boolean }) {
   const { t, i18n } = useTranslation('habitForm');
   return (
     <Stack as="ul" direction="horizontal" gap={2} wrap>
@@ -1144,7 +1158,7 @@ export function ReminderTimes({ draft, update }: Omit<StepProps, 'show'>) {
         <Stack as="li" key={value}>
           <TimeChip
             time={value}
-            icon="bell"
+            icon={bare ? 'none' : 'bell'}
             locale={i18n.language}
             removeLabel={t('create.reminders.remove', { time: value })}
             onRemove={() => update({ reminders: draft.reminders.filter((item) => item !== value) })}

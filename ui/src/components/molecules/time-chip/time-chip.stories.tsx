@@ -25,6 +25,11 @@ export const Clock: Story = {
   args: { icon: 'clock', time: '18:30', removeLabel: 'Remove time 18:30' },
 };
 
+export const WithoutIcon: Story = {
+  tags: ['!dev'],
+  args: { icon: 'none' },
+};
+
 export const English: Story = {
   tags: ['!dev'],
   args: {

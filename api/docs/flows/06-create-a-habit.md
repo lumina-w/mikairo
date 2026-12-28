@@ -43,7 +43,8 @@ of their branch (flow 13).
    (flow 09).
 4. **Frequency** (how often).
    - Daily, on chosen weekdays (all by default).
-   - Weekly, X times on chosen weekdays.
+   - Weekly, X times on chosen weekdays; the times are asked right after
+     "weekly", before the days.
    - Biweekly, on chosen weekdays.
    - Monthly: every chosen weekday, the nth weekday, or days of the month. A
      day above 28 asks to confirm that shorter months use their last day.
@@ -52,7 +53,10 @@ of their branch (flow 13).
 5. **Measure each day.** Minimum and target are per due day, at every
    frequency: "train 3 days a week, 60 to 90 minutes" judges each training
    day by 60 and 90, and the week by the days that reached 60 (ADR 0019
-   section 4).
+   section 4). The form says that rule in one sentence with the person's own
+   numbers, and on a weekly habit it names the fields "minimum each time"
+   and "target each time" ("limit each time" to quit). A yes or no habit
+   asks for neither.
    - The unit, from the subcategory's list, its default first. Money asks
      for the currency, prefilled with `cop`, the API default, until the
      account currency (`User.default_currency`, redesign) exists.
@@ -190,8 +194,10 @@ step 11 reuses it filtered by the chosen areas and intent (flow 03).
 - Saving disables the form; field errors go to their field and `409` to the
   title or name field.
 - Offline: creating is disabled with a notice (R30).
-- Consent withdrawn: creating is disabled with a notice that links to
-  Settings › Privacy (flow 05).
+- Consent withdrawn: the form asks for it in place, in a dialog that opens
+  from its notice or from Create, saves it with `PATCH /me` and goes on
+  (flow 05). It never leaves the form, because Settings is out of reach in
+  the onboarding.
 - The month day confirmation is a dialog before saving.
 
 ### Components from `@mikairo/ui`

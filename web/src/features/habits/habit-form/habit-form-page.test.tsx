@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -78,8 +78,9 @@ describe('create a habit (flow 06)', { timeout: 20000 }, () => {
     await next(actor);
     expect(await screen.findByText('Libre o con calendario')).toBeInTheDocument();
     await next(actor, 4);
-    expect(await screen.findByText('Recordatorios y resumen')).toBeInTheDocument();
+    expect(await screen.findByText('Avisos y resumen')).toBeInTheDocument();
     expect(screen.getByText('Tomar agua')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Categoría' })).toBeInTheDocument();
     await actor.click(screen.getByRole('button', { name: 'Crear hábito' }));
     await waitFor(() => expect(created).toBeDefined());
     expect(created).toMatchObject({
@@ -199,18 +200,84 @@ describe('create a habit (flow 06)', { timeout: 20000 }, () => {
     expect(await screen.findByText('Paso 4 de 7')).toBeInTheDocument();
   });
 
-  it('keeps creating out of reach while the sensitive data consent is withdrawn', async () => {
-    const me = example<User>('getMe');
-    server.use(http.get('/me', () => HttpResponse.json({ ...me, sensitive_data_consent: false })));
+  it('asks the times of a weekly habit first and explains its amounts with them', async () => {
+    const { user: actor } = renderForm();
+    expect(await screen.findByRole('heading', { name: 'Elige la categoría' })).toBeInTheDocument();
+    await placeWater(actor);
+    await next(actor);
+    await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
+    await next(actor, 2);
+    expect(screen.queryByRole('group', { name: 'Veces por semana' })).toBeNull();
+    await actor.click(screen.getByRole('button', { name: 'Semanal' }));
+    const times = screen.getByText('Veces por semana');
+    expect(
+      times.compareDocumentPosition(screen.getByText('Días')) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await actor.click(screen.getByRole('button', { name: 'Una vez más' }));
+    await next(actor);
+    expect(
+      await screen.findByText(/^4 veces por semana\. Cada vez, con .+ es tu objetivo\.$/),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Mínimo cada vez', { exact: false })).toBeInTheDocument();
+    expect(screen.getByLabelText('Objetivo cada vez', { exact: false })).toBeInTheDocument();
+    await next(actor, 2);
+    expect(await screen.findByRole('heading', { name: 'Cada vez' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Cada día' })).toBeNull();
+  });
+
+  /** `/me` without the consent until a PATCH gives it; `fail` refuses that many PATCHes first. */
+  function withoutConsent(fail = 0) {
+    let consent = false;
+    let failures = fail;
+    const me = () => ({ ...example<User>('getMe'), sensitive_data_consent: consent });
+    server.use(
+      http.get('/me', () => HttpResponse.json(me())),
+      http.patch('/me', async ({ request }) => {
+        if (failures > 0) {
+          failures -= 1;
+          return HttpResponse.json(
+            { type: 'x', title: 'Down', status: 503, code: 'rate_limited' },
+            { status: 503 },
+          );
+        }
+        expect(await request.json()).toEqual({ sensitive_data_consent: true });
+        consent = true;
+        return HttpResponse.json(me());
+      }),
+    );
+  }
+
+  it('gives the withdrawn sensitive data consent in place and goes on creating', async () => {
+    withoutConsent(1);
     const { user: actor } = renderForm();
     expect(await screen.findByText('Autorización de datos sensibles retirada')).toBeInTheDocument();
     await placeWater(actor);
     await next(actor);
     await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
     await next(actor, 5);
-    expect(await screen.findByRole('button', { name: 'Crear hábito' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
+    await actor.click(await screen.findByRole('button', { name: 'Crear hábito' }));
+    const dialog = await screen.findByRole('alertdialog', {
+      name: '¿Autorizas el uso de tus datos sensibles?',
+    });
+    expect(created).toBeUndefined();
+    await actor.click(within(dialog).getByRole('button', { name: 'Autorizar' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'No pudimos guardar tu autorización',
     );
+    expect(created).toBeUndefined();
+    await actor.click(within(dialog).getByRole('button', { name: 'Intentar de nuevo' }));
+    await waitFor(() => expect(created).toMatchObject({ title: 'Tomar agua' }));
+  });
+
+  it('gives the consent from its notice without creating anything', async () => {
+    withoutConsent();
+    const { user: actor } = renderForm();
+    await actor.click(await screen.findByRole('button', { name: 'Autorizar' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await actor.click(within(dialog).getByRole('button', { name: 'Autorizar' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    expect(screen.queryByText('Autorización de datos sensibles retirada')).toBeNull();
+    expect(screen.getByTestId('path')).toHaveTextContent('/habits/new');
+    expect(created).toBeUndefined();
   });
 });

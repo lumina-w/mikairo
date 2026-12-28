@@ -70,6 +70,8 @@ describe('TimeChip', () => {
     rerender(<TimeChip {...time} icon="clock" onRemove={() => undefined} />);
     expect(container.querySelector('.lucide-clock')).toHaveAttribute('aria-hidden', 'true');
     expect(container.querySelector('.lucide-bell')).toBeNull();
+    rerender(<TimeChip {...time} icon="none" onRemove={() => undefined} />);
+    expect(container.querySelectorAll('svg')).toHaveLength(1);
   });
 
   it('keeps a 44 px chip and a 44 px hit area around the 32 px remove button (WCAG 2.5.8)', () => {

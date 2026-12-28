@@ -137,8 +137,8 @@ incomplete step; a later step opened by URL sends it back there.
 | 6 | Experience | A 1 to 10 scale, 5 by 2, each option at least 44 px, anchors at 1 and 10 | One |
 | 7, 8, 9 | Obstacle, time, tracking | Option cards | One |
 | 10 | Starting point | Summary cards | |
-| 11 | First habit | The habit form of flow 06 (the CSV import left the MVP) | One habit |
-| 12 | Calendar | Connect or skip | |
+| 11 | First habit | The habit form of flow 06 (the CSV import left the MVP), one part at a time; a part that does not fit goes in tabs, and Next opens the tab that holds a problem | One habit |
+| 12 | Calendar | Connect or skip; what connecting does and what the app never does sit in two tabs | |
 
 "Continue" is disabled until the step is valid.
 
@@ -149,6 +149,10 @@ incomplete step; a later step opened by URL sends it back there.
 - Under 18: the blocking screen with "Sign out" and "Delete account".
 - Offline: the step is disabled with a notice (onboarding needs the
   network).
+- No scroll: every step fits a 360x640 phone and a desktop window in both
+  languages (`web/e2e/no-scroll.spec.ts`). A notice takes the place of the logo
+  and the subtitle while it shows. The on-screen keyboard and enlarged text may
+  still scroll.
 - `onboarding_incomplete` at the end: the router goes to the first missing
   step.
 

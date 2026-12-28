@@ -22,7 +22,7 @@ A time chip shows one time of day in a list the person builds, such as the remin
 ## Anatomy
 
 1. **Chip:** an inline `span`, 44 px high (`control-md`), with the `control` radius, a 1 px `border` line on `surface`, 12 px of padding at the start and 6 px at the end.
-2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at `sm` (16 px) in `fg-muted`, a bell or a clock, decorative.
+2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at `sm` (16 px) in `fg-muted`, a bell or a clock, decorative; `none` leaves it out.
 3. **Time:** 15 px (`font-size-md`) at the medium weight in `fg`, tabular digits, 8 px after the icon.
 4. **Remove button:** a ghost circle [IconButton](?path=/docs/atoms-iconbutton--docs) shrunk to 32 px (`--mk-size-icon-button-sm`) with the X glyph, named by `removeLabel`; its hit area stays 44 by 44 px and reaches the edges of the chip.
 
@@ -34,13 +34,15 @@ A time the person can remove, in the clock of their locale, or the chip that add
 
 ### Time
 
-The default: a time with its icon and its remove button. `icon` picks the bell (the default) for a reminder or the clock for a time of day.
+The default: a time with its icon and its remove button. `icon` picks the bell (the default) for a reminder or the clock for a time of day; `none` leaves the icon out where a heading or a tab already says what the times are and the chips need the room.
 
 **When to use:** each time of a list the person builds, one chip per time.
 
 **When not to use:** a time that cannot be removed; show it as [Text](?path=/docs/atoms-text--docs) with tabular digits.
 
 <ThemePreview of={TimeChipStories.Clock} />
+
+<ThemePreview of={TimeChipStories.WithoutIcon} />
 
 <ComponentTokens
   componentColumn
@@ -49,7 +51,7 @@ The default: a time with its icon and its remove button. `icon` picks the bell (
       part: 'Icon',
       component: 'Atoms/Icon',
       token: '--mk-color-fg-muted',
-      value: 'Bell or Clock',
+      value: 'Bell, Clock or none',
     },
     { part: 'Time chip', token: '--mk-color-surface', utility: 'bg-surface' },
     { part: 'Time chip line', token: '--mk-color-border', utility: 'border-border' },

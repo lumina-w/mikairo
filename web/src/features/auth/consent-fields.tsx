@@ -5,7 +5,8 @@ import { Trans, useTranslation } from 'react-i18next';
 import { env } from '@/app/env/env';
 import { fieldProps } from '@/features/auth/field-copy';
 
-function PolicyLink({ children }: { children?: ReactNode }) {
+/** The privacy policy in a new tab, inside the text of a consent. */
+export function PolicyLink({ children }: { children?: ReactNode }) {
   const { t } = useTranslation('auth');
   return env.privacyPolicyUrl ? (
     <Link

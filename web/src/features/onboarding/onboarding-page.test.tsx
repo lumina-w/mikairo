@@ -334,7 +334,7 @@ describe('onboarding page', () => {
     await actor.click(screen.getByRole('button', { name: /Física/ }));
     await actor.click(screen.getByText('Hidratación'));
     await nextParts(actor, 1);
-    await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
+    await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), 'Tomar agua');
     await nextParts(actor, 4);
     await actor.click(await screen.findByRole('button', { name: 'Crear hábito' }));
     await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'));
@@ -375,7 +375,7 @@ describe('onboarding page', () => {
     );
     await actor.click(await screen.findByText('Hidratación'));
     await nextParts(actor, 1);
-    expect(screen.getByLabelText('Nombre', { exact: false })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /^Nombre/ })).toBeInTheDocument();
   });
 
   it('runs the form in six parts, free only, and Back keeps the answers', async () => {
@@ -386,13 +386,13 @@ describe('onboarding page', () => {
     await actor.click(screen.getByRole('button', { name: /Física/ }));
     await actor.click(screen.getByText('Hidratación'));
     await nextParts(actor, 1);
-    await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
+    await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), 'Tomar agua');
     await nextParts(actor, 1);
     // No free or calendar part: the first habit is free and the calendar is step 12.
     expect(screen.getByText(/· Parte 3 de 6$/)).toBeInTheDocument();
     expect(screen.getByText('¿Cada cuánto?')).toBeInTheDocument();
     await actor.click(screen.getByRole('button', { name: 'Atrás' }));
-    expect(screen.getByLabelText('Nombre', { exact: false })).toHaveValue('Tomar agua');
+    expect(screen.getByRole('textbox', { name: /^Nombre/ })).toHaveValue('Tomar agua');
     expect(screen.getByTestId('path')).toHaveTextContent('/welcome/first-habit');
   });
 
@@ -430,7 +430,7 @@ describe('onboarding page', () => {
     await actor.click(screen.getByRole('button', { name: /Física/ }));
     await actor.click(screen.getByText('Hidratación'));
     await nextParts(actor, 1);
-    await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
+    await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), 'Tomar agua');
     await nextParts(actor, 4);
     await actor.click(await screen.findByRole('button', { name: 'Crear hábito' }));
     // The refusal sends the person back to the place part, where the answer is asked.
