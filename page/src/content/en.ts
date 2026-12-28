@@ -432,7 +432,7 @@ export const dataProtection: LegalContent = {
 
 export const privacy: LegalContent = {
   ...legalCommon,
-  updated: 'Last updated: December 27, 2026',
+  updated: 'Last updated: December 28, 2026',
   meta: {
     title: `Privacy policy · ${A}`,
     description: `What data ${A} collects, what it is used for, which cookies the site sets and how to exercise your rights.`,
@@ -461,6 +461,7 @@ export const privacy: LegalContent = {
       items: [
         'Waitlist: the details you type into the sign-up form.',
         `${A}: your account, habits, entries, focus sessions and reports.`,
+        'Profile photo: only if you choose to upload it. We store it cropped and without metadata, such as the location; only you see it in the app and you can remove it at any time.',
         'Calendar: read-only access to your events, if you choose to connect it.',
         'Website: anonymous usage data from Google Analytics, only if you accept it.',
         `Internal analytics: account data without contact details (an internal id, the account's status and dates, the plan) and aggregated daily usage counts, so ${COMPANY_SHORT_NAME} can analyze the commercial evolution of its products.`,
@@ -495,7 +496,7 @@ export const privacy: LegalContent = {
       title: 'Who we share data with',
       paragraphs: [
         'We never sell your data. We only share it with providers that help us run the service, such as hosting, the waitlist form and analytics, under agreements that require them to protect it.',
-        `${COMPANY_NAME}, the controller of ${A}, also uses an internal tool for the commercial analysis of its products. That tool receives only the data described in "Internal analytics", over a private network inside the same server, and never your name, email, habits or calendar. It is not a transfer to third parties.`,
+        `${COMPANY_NAME}, the controller of ${A}, also uses an internal tool for the commercial analysis of its products. That tool receives only the data described in "Internal analytics", over a private network inside the same server, and never your name, email, photo, habits or calendar. It is not a transfer to third parties.`,
       ],
     },
     {

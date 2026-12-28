@@ -442,7 +442,7 @@ export const dataProtection: LegalContent = {
 
 export const privacy: LegalContent = {
   ...legalCommon,
-  updated: 'Última actualización: 27 de diciembre de 2026',
+  updated: 'Última actualización: 28 de diciembre de 2026',
   meta: {
     title: `Política de privacidad · ${A}`,
     description: `Qué datos recolecta ${A}, para qué los usa, qué cookies tiene el sitio y cómo ejercer tus derechos.`,
@@ -471,6 +471,7 @@ export const privacy: LegalContent = {
       items: [
         'Lista de espera: los datos que escribes en el formulario de inscripción.',
         `${A}: tu cuenta, tus hábitos, registros, sesiones de enfoque y reportes.`,
+        'Foto de perfil: solo si decides subirla. La guardamos recortada y sin metadatos, como la ubicación; solo tú la ves en la app y puedes quitarla cuando quieras.',
         'Calendario: solo lectura de tus eventos, si decides conectarlo.',
         'Sitio web: datos de uso anónimos de Google Analytics, solo si lo aceptas.',
         `Análisis interno: datos de tu cuenta sin información de contacto (un identificador interno, el estado y las fechas de la cuenta, el plan) y conteos diarios de uso agregados, para que ${COMPANY_SHORT_NAME} analice la evolución comercial de sus productos.`,
@@ -505,7 +506,7 @@ export const privacy: LegalContent = {
       title: 'Con quién compartimos datos',
       paragraphs: [
         'No vendemos tus datos. Solo los compartimos con proveedores que nos ayudan a prestar el servicio, como el alojamiento, el formulario de la lista de espera y la analítica, bajo acuerdos que los obligan a protegerlos.',
-        `${COMPANY_NAME}, responsable de ${A}, usa además una herramienta interna de análisis comercial de sus productos. Esa herramienta recibe solo los datos descritos en "Análisis interno", por una red privada dentro del mismo servidor, y nunca tu nombre, tu correo, tus hábitos ni tu calendario. No es una transferencia a terceros.`,
+        `${COMPANY_NAME}, responsable de ${A}, usa además una herramienta interna de análisis comercial de sus productos. Esa herramienta recibe solo los datos descritos en "Análisis interno", por una red privada dentro del mismo servidor, y nunca tu nombre, tu correo, tu foto, tus hábitos ni tu calendario. No es una transferencia a terceros.`,
       ],
     },
     {

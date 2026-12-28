@@ -155,8 +155,8 @@ staff by need.
   The namespace stays off in production until this is published (MVP item
   16). Legal review pending.
 
-- Update for the profile photo (28-12-2026): add the optional photo to the
-  data the policy lists. Pending, before the photo reaches production.
+- Update for the profile photo (28-12-2026): the policy lists the optional
+  photo in `page/src/content/`. Legal review pending.
 
 ## Registration with the national database (RNBD)
 
