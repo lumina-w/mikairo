@@ -28,7 +28,8 @@ owner.
 ## Scope
 
 - Static pages, legal pages, SEO assets, landing translations, the cookie
-  consent with GA4, the OS-backed waitlist form and the WhatsApp contact
+  consent with GA4, the waitlist form (external, or OS-backed once its
+  variables are set) and the WhatsApp contact
   link.
 - Never: application code of the PWA, client-side calls to the Mi Kairo API
   (build-time public catalog fetch via `CATALOG_API_URL` is allowed with local

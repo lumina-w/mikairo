@@ -43,6 +43,17 @@ describe('locale content', () => {
     expect(en.landing.faq.items.map((q) => q.id)).toEqual(ids);
   });
 
+  it('discloses how Google data is used, with the limited use statement', () => {
+    for (const [page, statement] of [
+      [es.privacy, 'uso limitado'],
+      [en.privacy, 'Limited Use'],
+    ] as const) {
+      const google = page.sections.find((s) => s.id === 'google');
+      expect(google?.paragraphs.join(' ')).toContain(statement);
+      expect(google?.items?.length).toBeGreaterThan(0);
+    }
+  });
+
   it('uses unique section ids inside every legal page', () => {
     for (const page of [es.privacy, es.terms, es.dataProtection, en.privacy, en.terms, en.dataProtection]) {
       const ids = page.sections.map((s) => s.id);
