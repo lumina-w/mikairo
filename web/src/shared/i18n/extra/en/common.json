@@ -3,7 +3,8 @@
     "reports": "Reports",
     "habits": "Habits",
     "stopwatch": "Stopwatch",
-    "goals": "Goals"
+    "goals": "Goals",
+    "profile": "My profile"
   },
   "a11y": {
     "mainNav": "Main",
@@ -128,14 +129,11 @@
     "name": "{{appName}}"
   },
   "header": {
-    "changeLanguageTo": "Change language to {{language}}",
-    "changeThemeTo": "Change theme to {{theme}}",
     "notifications_zero": "Notifications",
     "notifications_one": "Notifications, {{count}} unread",
     "notifications_other": "Notifications, {{count}} unread"
   },
   "sidebar": {
-    "profile": "Profile",
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar"
   },
@@ -190,5 +188,8 @@
       "title": "Your changes could be lost",
       "body": "This browser may clear your unsynced changes. Go online often to keep them."
     }
+  },
+  "account": {
+    "menu": "Account of {{name}}"
   }
 }

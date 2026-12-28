@@ -25,6 +25,8 @@ let user: User = {
     : {}),
 };
 
+let photo: Blob | null = null;
+
 let answers: Answers = mockSession.onboardingPending
   ? {
       intent: null,
@@ -74,6 +76,52 @@ export const meHandlers = [
           : null;
     const google_profile_fields = user.google_profile_fields.filter((field) => !(field in patch));
     user = { ...user, ...patch, google_profile_fields, onboarding_completed_at, updated_at: now };
+    return HttpResponse.json(user);
+  }),
+  // Flow 04: the mock sends no link, so any key but "used" confirms the pending email.
+  http.post('/me/email-change', async ({ request }) => {
+    const { email } = await request.json();
+    if (email.toLowerCase() === user.email.toLowerCase())
+      return HttpResponse.json(
+        problem(400, 'validation_error', 'Validation error', {
+          email: [{ code: 'unchanged', message: 'Este ya es el correo de tu cuenta.' }],
+        }),
+        { status: 400 },
+      );
+    user = { ...user, pending_email: email.toLowerCase() };
+    return HttpResponse.json(user, { status: 202 });
+  }),
+  http.delete('/me/email-change', () => {
+    user = { ...user, pending_email: null };
+    return HttpResponse.json(user);
+  }),
+  http.post('/me/email-change/confirm', async ({ request }) => {
+    const { key } = await request.json();
+    if (key === 'used' || !user.pending_email)
+      return HttpResponse.json(problem(410, 'email_change_unavailable', 'Link unavailable'), {
+        status: 410,
+      });
+    user = { ...user, email: user.pending_email, pending_email: null };
+    return HttpResponse.json(user);
+  }),
+  http.get('/me/photo', () =>
+    photo
+      ? (new HttpResponse(photo, { headers: { 'Content-Type': photo.type } }) as never)
+      : HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 }),
+  ),
+  http.put('/me/photo', async ({ request }) => {
+    const sent = (await (request as Request).formData()).get('photo');
+    if (!(sent instanceof Blob))
+      return HttpResponse.json(problem(400, 'validation_error', 'Validation error'), {
+        status: 400,
+      });
+    photo = sent;
+    user = { ...user, photo_url: `/api/v1/me/photo?v=${Date.now()}` };
+    return HttpResponse.json(user);
+  }),
+  http.delete('/me/photo', () => {
+    photo = null;
+    user = { ...user, photo_url: null };
     return HttpResponse.json(user);
   }),
   // Flow 05: one pending export at a time (200 answers it again), ready after MOCK_EXPORT_MS.

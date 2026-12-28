@@ -62,7 +62,9 @@ test.describe('360 px', () => {
       '/notifications',
       '/shop',
       '/habits/new',
+      '/profile',
       '/settings',
+      '/settings/account',
       '/settings/sync',
     ]) {
       await page.goto(route);

@@ -4,7 +4,6 @@ import {
   Coins,
   Home,
   ListChecks,
-  Settings,
   Target,
   Timer,
   Watch,
@@ -25,7 +24,6 @@ export const navItems = {
   reports: { to: '/reports', labelKey: 'nav.reports', icon: BarChart3 },
   habits: { to: '/habits', labelKey: 'nav.habits', icon: ListChecks },
   goals: { to: '/goals', labelKey: 'nav.goals', icon: Target },
-  settings: { to: '/settings', labelKey: 'nav.settings', icon: Settings },
   shop: { to: '/shop', labelKey: 'nav.shop', icon: Coins },
 } satisfies Record<string, NavItem>;
 
@@ -41,10 +39,9 @@ export const moreNav: NavItem[] = [
   navItems.stopwatch,
   navItems.calendar,
   navItems.shop,
-  navItems.settings,
 ];
 
-/** Sidebar and rail (768 px and up): the primary items in the order of `navigation.md`, a divider, then Shop and Settings. */
+/** Sidebar and rail (768 px and up): the primary items in the order of `navigation.md`, a divider, then Shop. The profile and the settings open from the avatar of the header. */
 export const sideNavPrimary: NavItem[] = [
   navItems.today,
   navItems.goals,
@@ -54,4 +51,4 @@ export const sideNavPrimary: NavItem[] = [
   navItems.calendar,
   navItems.reports,
 ];
-export const sideNavSecondary: NavItem[] = [navItems.shop, navItems.settings];
+export const sideNavSecondary: NavItem[] = [navItems.shop];

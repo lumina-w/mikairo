@@ -554,6 +554,102 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/me/email-change': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ask to change the account email
+     * @description Flow 04. Requires a session reauthenticated in the last `REAUTH_MAX_AGE_SECONDS` (300), like `DELETE /me`. Sends a single-use link (24 h) to the new address and answers the user with `pending_email`; the account keeps its email until the link is confirmed. A new request replaces the pending one. An address that already has an account gets a notice instead of the link, with the same answer. The current address answers `validation_error` with code `unchanged`. Online only.
+     *
+     *     **Permission:** Authenticated user, recently reauthenticated.
+     *
+     *     **Rate limit scope:** `email_change`.
+     */
+    post: operations['requestEmailChange'];
+    /**
+     * Cancel the pending email change
+     * @description Drops the pending change, so its link stops working. Idempotent. Answers the user.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['cancelEmailChange'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/me/email-change/confirm': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirm the new email
+     * @description Flow 04. Takes the key of the emailed link. Only the signed-in owner of the change can confirm it. The account moves to the new address (verified), the previous one stops signing in and gets a notice, and Google sign-in keeps working. `AuditLog` `email_change`. A used, expired, replaced, cancelled or foreign key, and an address registered in the meantime, answer `410 email_change_unavailable`.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `email_change_confirm`.
+     */
+    post: operations['confirmEmailChange'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/me/photo': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Profile photo
+     * @description The person's own photo as a 256 px square WebP. `404` without one. `User.photo_url` is this path with a version.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getProfilePhoto'];
+    /**
+     * Set the profile photo
+     * @description Flow 04. A JPG, PNG or WebP image of at most 900 KB and 4096 px per side; the PWA crops and shrinks it first. The server crops it to a square, re-encodes it to a 256 px WebP and drops its metadata (such as the GPS position). Replaces the previous photo. Answers the user with the new `photo_url`. Online only.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `profile_photo`.
+     */
+    put: operations['setProfilePhoto'];
+    post?: never;
+    /**
+     * Remove the profile photo
+     * @description Deletes the photo. Idempotent. Answers the user.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['removeProfilePhoto'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/me/export': {
     parameters: {
       query?: never;
@@ -2759,6 +2855,7 @@ export interface components {
       | 'calendar_series_taken'
       | 'confirmation_mismatch'
       | 'day_already_logged'
+      | 'email_change_unavailable'
       | 'export_expired'
       | 'focus_calendar_link_broken'
       | 'focus_calendar_not_connected'
@@ -2931,12 +3028,33 @@ export interface components {
     CsrfToken: {
       csrf_token: string;
     };
+    EmailChangeRequest: {
+      /** Format: email */
+      email: string;
+    };
+    EmailChangeConfirm: {
+      key: string;
+    };
+    ProfilePhotoUpload: {
+      /** Format: binary */
+      photo: string;
+    };
     User: {
       /** Format: uuid */
       readonly id: string;
-      /** Format: email */
+      /**
+       * Format: email
+       * @description Changed with `POST /me/email-change` and its confirmation (flow 04).
+       */
       readonly email: string;
+      /**
+       * Format: email
+       * @description The new address waiting for its confirmation; null when no change is pending or its link expired.
+       */
+      readonly pending_email: string | null;
       display_name: string;
+      /** @description Path of the profile photo (`GET /me/photo`) with a version that changes on every upload; null without a photo. */
+      readonly photo_url: string | null;
       locale: components['schemas']['Locale'];
       /** @description IANA timezone name. */
       timezone: string;
@@ -4927,7 +5045,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Expired resource or cursor. Codes: `export_expired`, `sync_cursor_expired`, `account_restore_unavailable`. */
+    /** @description Expired resource or cursor. Codes: `export_expired`, `sync_cursor_expired`, `account_restore_unavailable`, `email_change_unavailable`. */
     Gone: {
       headers: {
         [name: string]: unknown;
@@ -5705,7 +5823,9 @@ export interface operations {
            * @example {
            *       "id": "0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a",
            *       "email": "ana@example.com",
+           *       "pending_email": null,
            *       "display_name": "Ana",
+           *       "photo_url": null,
            *       "locale": "es",
            *       "timezone": "America/Bogota",
            *       "week_start_day": 0,
@@ -5772,7 +5892,9 @@ export interface operations {
            * @example {
            *       "id": "0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a",
            *       "email": "ana@example.com",
+           *       "pending_email": null,
            *       "display_name": "Ana",
+           *       "photo_url": null,
            *       "locale": "es",
            *       "timezone": "America/Bogota",
            *       "week_start_day": 0,
@@ -5870,7 +5992,9 @@ export interface operations {
            * @example {
            *       "id": "0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a",
            *       "email": "ana@example.com",
+           *       "pending_email": null,
            *       "display_name": "Ana",
+           *       "photo_url": null,
            *       "locale": "es",
            *       "timezone": "Europe/Madrid",
            *       "week_start_day": 6,
@@ -6013,7 +6137,9 @@ export interface operations {
            * @example {
            *       "id": "0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a",
            *       "email": "ana@example.com",
+           *       "pending_email": null,
            *       "display_name": "Ana",
+           *       "photo_url": null,
            *       "locale": "es",
            *       "timezone": "America/Bogota",
            *       "week_start_day": 0,
@@ -6037,6 +6163,296 @@ export interface operations {
         };
       };
       400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  requestEmailChange: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "email": "ana.torres@example.com"
+         *     }
+         */
+        'application/json': components['schemas']['EmailChangeRequest'];
+      };
+    };
+    responses: {
+      /** @description Link sent */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a",
+           *       "email": "ana@example.com",
+           *       "pending_email": "ana.torres@example.com",
+           *       "display_name": "Ana",
+           *       "photo_url": null,
+           *       "locale": "es",
+           *       "timezone": "America/Bogota",
+           *       "week_start_day": 0,
+           *       "week_starts": [],
+           *       "theme": "system",
+           *       "email_verified": true,
+           *       "has_password": true,
+           *       "sensitive_data_consent": true,
+           *       "privacy_policy_version": "1",
+           *       "privacy_policy_current": true,
+           *       "birth_date": "1996-04-12",
+           *       "google_profile_fields": [],
+           *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
+           *       "notify_focus_phase_end": true,
+           *       "notify_reports": true,
+           *       "created_at": "2026-11-01T12:00:00Z",
+           *       "updated_at": "2026-11-09T14:30:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['User'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  cancelEmailChange: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Cancelled */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a",
+           *       "email": "ana@example.com",
+           *       "pending_email": null,
+           *       "display_name": "Ana",
+           *       "photo_url": null,
+           *       "locale": "es",
+           *       "timezone": "America/Bogota",
+           *       "week_start_day": 0,
+           *       "week_starts": [],
+           *       "theme": "system",
+           *       "email_verified": true,
+           *       "has_password": true,
+           *       "sensitive_data_consent": true,
+           *       "privacy_policy_version": "1",
+           *       "privacy_policy_current": true,
+           *       "birth_date": "1996-04-12",
+           *       "google_profile_fields": [],
+           *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
+           *       "notify_focus_phase_end": true,
+           *       "notify_reports": true,
+           *       "created_at": "2026-11-01T12:00:00Z",
+           *       "updated_at": "2026-11-09T14:30:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['User'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  confirmEmailChange: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "key": "Zk3v0t9y5qJmW8bR2cXnL7sD4fGh1pKe"
+         *     }
+         */
+        'application/json': components['schemas']['EmailChangeConfirm'];
+      };
+    };
+    responses: {
+      /** @description Changed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a",
+           *       "email": "ana.torres@example.com",
+           *       "pending_email": null,
+           *       "display_name": "Ana",
+           *       "photo_url": null,
+           *       "locale": "es",
+           *       "timezone": "America/Bogota",
+           *       "week_start_day": 0,
+           *       "week_starts": [],
+           *       "theme": "system",
+           *       "email_verified": true,
+           *       "has_password": true,
+           *       "sensitive_data_consent": true,
+           *       "privacy_policy_version": "1",
+           *       "privacy_policy_current": true,
+           *       "birth_date": "1996-04-12",
+           *       "google_profile_fields": [],
+           *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
+           *       "notify_focus_phase_end": true,
+           *       "notify_reports": true,
+           *       "created_at": "2026-11-01T12:00:00Z",
+           *       "updated_at": "2026-11-09T14:30:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['User'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      410: components['responses']['Gone'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getProfilePhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Photo */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'image/webp': string;
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  setProfilePhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['ProfilePhotoUpload'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a",
+           *       "email": "ana@example.com",
+           *       "pending_email": null,
+           *       "display_name": "Ana",
+           *       "photo_url": "/api/v1/me/photo?v=1762698600000",
+           *       "locale": "es",
+           *       "timezone": "America/Bogota",
+           *       "week_start_day": 0,
+           *       "week_starts": [],
+           *       "theme": "system",
+           *       "email_verified": true,
+           *       "has_password": true,
+           *       "sensitive_data_consent": true,
+           *       "privacy_policy_version": "1",
+           *       "privacy_policy_current": true,
+           *       "birth_date": "1996-04-12",
+           *       "google_profile_fields": [],
+           *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
+           *       "notify_focus_phase_end": true,
+           *       "notify_reports": true,
+           *       "created_at": "2026-11-01T12:00:00Z",
+           *       "updated_at": "2026-11-09T14:30:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['User'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      413: components['responses']['PayloadTooLarge'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  removeProfilePhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Removed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a",
+           *       "email": "ana@example.com",
+           *       "pending_email": null,
+           *       "display_name": "Ana",
+           *       "photo_url": null,
+           *       "locale": "es",
+           *       "timezone": "America/Bogota",
+           *       "week_start_day": 0,
+           *       "week_starts": [],
+           *       "theme": "system",
+           *       "email_verified": true,
+           *       "has_password": true,
+           *       "sensitive_data_consent": true,
+           *       "privacy_policy_version": "1",
+           *       "privacy_policy_current": true,
+           *       "birth_date": "1996-04-12",
+           *       "google_profile_fields": [],
+           *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
+           *       "notify_focus_phase_end": true,
+           *       "notify_reports": true,
+           *       "created_at": "2026-11-01T12:00:00Z",
+           *       "updated_at": "2026-11-09T14:30:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['User'];
+        };
+      };
       401: components['responses']['Unauthorized'];
       429: components['responses']['TooManyRequests'];
     };

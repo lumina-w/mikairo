@@ -1,6 +1,5 @@
 import {
   Button,
-  ConfirmDialog,
   ListRow,
   ListSection,
   NavItem,
@@ -8,38 +7,33 @@ import {
   PageTemplate,
   SettingsTemplate,
   Stack,
-  Text,
 } from '@mikairo/ui';
 import {
   Bell,
   BookOpen,
   CalendarDays,
+  Compass,
   Download,
   Lock,
-  LogOut,
   Mail,
-  MonitorSmartphone,
   RefreshCw,
   Settings,
+  ShieldCheck,
   Smartphone,
   Timer,
-  Trash2,
 } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router';
 import { env } from '@/app/env/env';
 import { shouldFocusHeading } from '@/app/routing/route-focus';
 import { useMe } from '@/features/account/use-me';
-import { useLogout } from '@/features/auth/use-auth';
 import { useCalendarIntegration } from '@/features/integrations/use-calendar';
 import { SettingsCalendar } from '@/features/settings/settings-calendar';
 import { PreferencesSection } from '@/features/settings/settings-preferences';
-import { AnswersSection, ProfileSection } from '@/features/settings/settings-profile';
 import { useInstallPrompt } from '@/features/settings/use-install-prompt';
 import { usePublicProduct } from '@/shared/api/catalog';
 import { useOnline } from '@/shared/hooks/use-online';
-import { useSyncStore } from '@/shared/offline/sync-store';
 
 const SettingsNotifications = lazy(() =>
   import('@/features/settings/settings-notifications').then((m) => ({
@@ -52,25 +46,26 @@ const SettingsFocus = lazy(() =>
 const SettingsPrivacy = lazy(() =>
   import('@/features/settings/settings-privacy').then((m) => ({ default: m.SettingsPrivacy })),
 );
-const SettingsSessions = lazy(() =>
-  import('@/features/settings/settings-sessions').then((m) => ({ default: m.SettingsSessions })),
+const SettingsAccount = lazy(() =>
+  import('@/features/settings/settings-account').then((m) => ({ default: m.SettingsAccount })),
+);
+const SettingsStartingPoint = lazy(() =>
+  import('@/features/settings/settings-starting-point').then((m) => ({
+    default: m.SettingsStartingPoint,
+  })),
 );
 const SettingsSync = lazy(() =>
   import('@/features/settings/settings-sync').then((m) => ({ default: m.SettingsSync })),
 );
 
-/** Settings index (15a, 15h, flow 04): profile, answers, preferences, then the other sections. */
+/** Settings › General (15a, 15h, flow 04): preferences, the way to the other sections, and the app. */
 function SettingsIndex() {
-  const { t } = useTranslation(['settings', 'common', 'auth']);
-  const navigate = useNavigate();
+  const { t } = useTranslation(['settings', 'common']);
   const online = useOnline();
   const me = useMe();
-  const logout = useLogout();
   const calendar = useCalendarIntegration({ enabled: online });
   const product = usePublicProduct();
-  const pending = useSyncStore((state) => state.pendingCount);
   const install = useInstallPrompt();
-  const [confirmLogout, setConfirmLogout] = useState(false);
 
   if (!me.data) return <PageLoading label={t('title')} />;
   const user = me.data;
@@ -79,9 +74,31 @@ function SettingsIndex() {
 
   return (
     <Stack gap={6}>
-      <ProfileSection user={user} />
-      <AnswersSection user={user} />
       <PreferencesSection user={user} />
+      <ListSection title={t('sections.account')}>
+        <ListRow
+          as="li"
+          divider
+          icon={ShieldCheck}
+          title={t('nav.account')}
+          description={t('edit.accountHelp')}
+          control="chevron"
+          asChild
+        >
+          <Link to="/settings/account" />
+        </ListRow>
+        <ListRow
+          as="li"
+          divider
+          icon={Compass}
+          title={t('nav.startingPoint')}
+          description={t('edit.startingPointHelp')}
+          control="chevron"
+          asChild
+        >
+          <Link to="/settings/starting-point" />
+        </ListRow>
+      </ListSection>
       <ListSection title={t('sections.calendar')}>
         <ListRow
           as="li"
@@ -124,16 +141,6 @@ function SettingsIndex() {
         <ListRow as="li" divider icon={RefreshCw} title={t('nav.sync')} control="chevron" asChild>
           <Link to="/settings/sync" />
         </ListRow>
-        <ListRow
-          as="li"
-          divider
-          icon={MonitorSmartphone}
-          title={t('nav.sessions')}
-          control="chevron"
-          asChild
-        >
-          <Link to="/settings/sessions" />
-        </ListRow>
         {env.privacyPolicyUrl ? (
           <ListRow
             as="li"
@@ -145,16 +152,6 @@ function SettingsIndex() {
             externalLabel={newWindow}
           />
         ) : null}
-        <ListRow
-          as="li"
-          divider
-          icon={Trash2}
-          title={t('privacy.deleteAccount')}
-          control="chevron"
-          asChild
-        >
-          <Link to="/settings/privacy#delete" />
-        </ListRow>
       </ListSection>
       <ListSection
         title={t('sections.app')}
@@ -224,40 +221,18 @@ function SettingsIndex() {
         ) : null}
         <ListRow as="li" divider title={t('app.version')} value={`${__APP_VERSION__} · MVP`} />
       </ListSection>
-      <Button variant="secondary" icon={LogOut} onClick={() => setConfirmLogout(true)}>
-        {t('profile.signOut')}
-      </Button>
-      <ConfirmDialog
-        open={confirmLogout}
-        tone={pending > 0 ? 'destructive' : 'default'}
-        icon={LogOut}
-        confirmIcon={LogOut}
-        title={t('auth:logout.title')}
-        confirmLabel={t('auth:logout.confirm')}
-        cancelLabel={t('edit.cancel')}
-        closeLabel={t('edit.close')}
-        loading={logout.isPending}
-        loadingReason={t('edit.signingOut')}
-        onCancel={() => setConfirmLogout(false)}
-        onConfirm={() =>
-          void logout.mutateAsync().finally(() => void navigate('/login', { replace: true }))
-        }
-      >
-        <Text as="p" variant="body">
-          {pending > 0 ? t('auth:logout.bodyPending', { count: pending }) : t('auth:logout.body')}
-        </Text>
-      </ConfirmDialog>
     </Stack>
   );
 }
 
 const pages = [
   { to: '/settings', key: 'general', icon: Settings },
+  { to: '/settings/account', key: 'account', icon: ShieldCheck },
+  { to: '/settings/starting-point', key: 'startingPoint', icon: Compass },
   { to: '/settings/calendar', key: 'calendar', icon: CalendarDays },
   { to: '/settings/notifications', key: 'notifications', icon: Bell },
   { to: '/settings/focus', key: 'focus', icon: Timer },
   { to: '/settings/privacy', key: 'privacy', icon: Lock },
-  { to: '/settings/sessions', key: 'sessions', icon: MonitorSmartphone },
   { to: '/settings/sync', key: 'sync', icon: RefreshCw },
 ] as const;
 
@@ -266,13 +241,14 @@ export function SettingsPage() {
   const { t } = useTranslation(['settings', 'common']);
   const { pathname } = useLocation();
   const label = (key: (typeof pages)[number]['key']) =>
-    key === 'general' || key === 'sessions' || key === 'sync'
+    key === 'general' || key === 'account' || key === 'startingPoint' || key === 'sync'
       ? t(`nav.${key}`)
       : t(`sections.${key}`);
   const title = t('title');
   return (
     <PageTemplate
       title={title}
+      description={t('edit.pageHelp')}
       documentTitle={t('common:pageTitle', { page: title })}
       focusTitle={shouldFocusHeading()}
     >
@@ -293,11 +269,14 @@ export function SettingsPage() {
         <Suspense fallback={<PageLoading label={title} />}>
           <Routes>
             <Route index element={<SettingsIndex />} />
+            <Route path="account" element={<SettingsAccount />} />
+            <Route path="starting-point" element={<SettingsStartingPoint />} />
             <Route path="calendar" element={<SettingsCalendar />} />
             <Route path="notifications" element={<SettingsNotifications />} />
             <Route path="focus" element={<SettingsFocus />} />
             <Route path="privacy" element={<SettingsPrivacy />} />
-            <Route path="sessions" element={<SettingsSessions />} />
+            {/* The devices are part of the account since 28-12-2026; the older address still works. */}
+            <Route path="sessions" element={<Navigate to="/settings/account" replace />} />
             <Route path="sync" element={<SettingsSync />} />
           </Routes>
         </Suspense>

@@ -6,13 +6,8 @@ import { env } from '@/app/env/env';
 import { isCurrent } from '@/app/layout/nav-current';
 import { sideNavPrimary, sideNavSecondary, type NavItem as NavEntry } from '@/app/layout/nav-items';
 
-interface ProfileSummary {
-  displayName: string;
-  email: string;
-}
-
-/** The rail at tablet width and a collapsible sidebar on desktop, with the profile at its foot. */
-export function AppSideNav({ profile }: { profile?: ProfileSummary }) {
+/** The rail at tablet width and a collapsible sidebar on desktop. */
+export function AppSideNav() {
   const { t } = useTranslation('common');
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(false);
@@ -38,16 +33,6 @@ export function AppSideNav({ profile }: { profile?: ProfileSummary }) {
         collapseLabel: t('sidebar.collapse'),
         expandLabel: t('sidebar.expand'),
       }}
-      profile={
-        profile
-          ? {
-              link: <Link to="/settings" />,
-              label: t('sidebar.profile'),
-              name: profile.displayName || profile.email.split('@')[0] || '',
-              detail: profile.email,
-            }
-          : undefined
-      }
       secondary={sideNavSecondary.map(item)}
     >
       {sideNavPrimary.map(item)}

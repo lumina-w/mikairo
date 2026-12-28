@@ -9,14 +9,14 @@ import {
   toast,
   type ExportStatusCardProps,
 } from '@mikairo/ui';
-import { FileText, RotateCw, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react';
+import { FileText, RotateCw, ShieldCheck, ShieldOff } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
 import { env } from '@/app/env/env';
 import { PageLoader } from '@/app/layout/page-loader';
 import { useMe, useUpdateMe, type User } from '@/features/account/use-me';
-import { DELETE_PARAM, DeleteAccountSheet } from '@/features/privacy/delete-account-sheet';
+import { DELETE_PARAM } from '@/features/privacy/delete-account-sheet';
 import { useDataExport } from '@/features/privacy/use-data-export';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant } from '@/shared/lib/dates';
@@ -158,31 +158,19 @@ function ConsentSection({ user }: { user: User }) {
 
 /**
  * Settings › Privacy (flow 05, decision 1): the accepted policy with its link, the export, the
- * sensitive data consent and the account deletion, in that order. Everything here needs the
- * network; the deletion sheet also opens from `#delete` or `?delete=1`.
+ * sensitive data consent, in that order. Everything here needs the network.
  */
 export function SettingsPrivacy() {
   const { t } = useTranslation(['settings', 'common']);
   const me = useMe();
   const exporter = useDataExport();
-  const [params, setParams] = useSearchParams();
-  const [deleting, setDeleting] = useState(
-    () => window.location.hash === '#delete' || params.has(DELETE_PARAM),
-  );
+  const [params] = useSearchParams();
 
+  // The deletion lives with the account since 28-12-2026; its older links still open it.
+  if (window.location.hash === '#delete' || params.has(DELETE_PARAM))
+    return <Navigate to={`/settings/account?${DELETE_PARAM}=1`} replace />;
   if (!me.data) return <PageLoader />;
   const user = me.data;
-  const closeDelete = () => {
-    setDeleting(false);
-    if (params.has(DELETE_PARAM))
-      setParams(
-        (current) => {
-          current.delete(DELETE_PARAM);
-          return current;
-        },
-        { replace: true },
-      );
-  };
 
   return (
     <Stack gap={6}>
@@ -208,25 +196,6 @@ export function SettingsPrivacy() {
       </ListSection>
       <ExportSection exporter={exporter} timeZone={user.timezone} />
       <ConsentSection user={user} />
-      <ListSection title={t('privacy.accountSection')}>
-        <ListRow
-          as="li"
-          icon={Trash2}
-          title={t('privacy.deleteAccount')}
-          description={t('privacy.deleteHelp')}
-          control="chevron"
-          onClick={() => setDeleting(true)}
-        />
-      </ListSection>
-      <DeleteAccountSheet
-        open={deleting}
-        onClose={closeDelete}
-        user={user}
-        onExportFirst={() => {
-          closeDelete();
-          if (['idle', 'failed', 'expired'].includes(exporter.view.status)) exporter.start();
-        }}
-      />
     </Stack>
   );
 }

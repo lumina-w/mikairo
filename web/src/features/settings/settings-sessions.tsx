@@ -19,7 +19,7 @@ interface AuthSession {
 }
 
 /**
- * Settings › Sessions (flow 04, decision 7): the open sessions of allauth with their device and
+ * The devices of Settings › Account and security (flow 04, decision 7): the open sessions of allauth with their device and
  * last activity, "Sign out" on each other device and "Sign out on the other devices".
  */
 export function SettingsSessions() {
