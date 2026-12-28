@@ -1,6 +1,6 @@
 import { Button, FormField, PageTemplate, SessionSummaryCard, Stack, toast } from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CalendarCheck, Save, Timer } from 'lucide-react';
+import { CalendarCheck, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
@@ -111,7 +111,7 @@ export function SessionSummaryPage() {
             onChange={(event) => setNote(event.target.value)}
           />
           <Stack direction="horizontal">
-            <Button type="submit" variant="secondary" icon={Save}>
+            <Button type="submit" variant="ghost">
               {t('summary.saveNote')}
             </Button>
           </Stack>

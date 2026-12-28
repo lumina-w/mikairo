@@ -16,20 +16,22 @@ import {
 
 **Status:** `beta`
 
-SettingsTemplate is the layout of Settings inside a [PageTemplate](?path=/docs/templates-pagetemplate--docs). Below 720 px of its own width it is the content alone: the settings index is a grouped list and each sub-page opens on its own. From 720 px, when a phone-width content column fits beside it, a 220 px sub-navigation of the settings pages sits at the start, sticky under the header, and the content takes up to 720 px beside it. The switch follows the template's own column, not the window.
+SettingsTemplate is the layout of Settings inside a [PageTemplate](?path=/docs/templates-pagetemplate--docs). Below 720 px of its own width it is the content alone: the settings index is a grouped list and each sub-page opens on its own. From 720 px, when a phone-width content column fits beside it, a 220 px sub-navigation of the settings pages sits at the start and the content takes up to 720 px beside it. The switch follows the template's own column, not the window.
+
+From a 768 px window the title and the sub-navigation stay in place and only the content scrolls, with the scrollbar of the library: the template marks itself with `data-scroll="content"` and the [AppShell](?path=/docs/templates-appshell--docs) takes exactly the height of the window. On a phone the whole page scrolls.
 
 The sub-navigation holds [NavItem](?path=/docs/molecules-navitem--docs) components passed by the product, drawn as rows. The content is usually made of [ListSection](?path=/docs/molecules-listsection--docs) components.
 
 ## When to use
 
-- **Settings and its sub-pages:** General, Calendar, Notifications, Focus, Privacy, Sessions, Sync.
+- **Settings and its sub-pages:** General, Notifications, Focus, Calendar, Privacy, Security.
 - **Any other page:** Use [PageTemplate](?path=/docs/templates-pagetemplate--docs) alone.
 - **The main navigation of the app:** Use the [SideNav](?path=/docs/organisms-sidenav--docs) of the AppShell.
 
 ## Anatomy
 
-1. **Sub-navigation:** from a 720 px column, a 220 px column of [NavItem](?path=/docs/molecules-navitem--docs) rows, 4 px apart, sticky under the header; the current page is marked. It sits 32 px from the content.
-2. **Content:** the settings of the current page, up to 720 px wide, its parts 24 px apart.
+1. **Sub-navigation:** from a 720 px column, a 220 px column of [NavItem](?path=/docs/molecules-navitem--docs) rows, 4 px apart, in place while the content scrolls; the current page is marked. It sits 32 px from the content.
+2. **Content:** the settings of the current page, up to 720 px wide, its parts 24 px apart. Where the sub-navigation hides, it starts with `back` on a sub-page and ends with `index` on the index.
 
 <ThemePreview of={SettingsTemplateStories.Playground} layout="light" />
 
@@ -128,7 +130,7 @@ The item of the page shown carries `current` and is marked.
 
 ### Another page
 
-Moving to another page moves the mark; the sub-navigation stays in place, sticky under the header.
+Moving to another page moves the mark; the sub-navigation stays in place and the content starts at its top.
 
 **When to use:** each sub-page of Settings.
 
@@ -139,7 +141,7 @@ Moving to another page moves the mark; the sub-navigation stays in place, sticky
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Sticky offset', token: '--mk-size-header-desktop', utility: 'sticky top-header-lg' },
+    { part: 'Content', utility: 'md:overflow-y-auto scrollbar-brand', value: 'scrolls alone' },
   ]}
 />
 
@@ -213,7 +215,7 @@ From a 1024 px column the sub-navigation sits at the start and the content stops
 
 <PropsTable of={SettingsTemplateStories} />
 
-`nav` takes the NavItems of the settings pages, in order, the current one with `current`; give each `asChild` with the router's link. `navLabel` names the sub-navigation. `children` is the content of the current page. `layout` is `responsive` by default. `className` places the template.
+`nav` takes the NavItems of the settings pages, in order, the current one with `current`; give each `asChild` with the router's link. `navLabel` names the sub-navigation. `children` is the content of the current page and `page` its key, so another page starts at its top. `index` is the list of the other pages and `back` the link to the index; both show only where the sub-navigation hides. `layout` is `responsive` by default. `className` places the template.
 
 ## Accessibility
 

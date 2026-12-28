@@ -136,16 +136,18 @@ export function TodayHabitCard({
     habit.repeatable && habit.serving
       ? amountText(habit.serving, habit.unit, habit.currency, t, locale)
       : null;
+  // The buttons that log never repeat a variant: the quickest way leads and the sheet goes last.
+  const timed = isTimed(habit);
   const logging = calendar ? (
     <Button type="button" variant="primary" icon={Play} onClick={() => void navigate('/sessions')}>
       {t('card.startSession')}
     </Button>
   ) : yesNo ? null : (
     <>
-      {isTimed(habit) ? (
+      {timed ? (
         <Button
           type="button"
-          variant="secondary"
+          variant="primary"
           size="sm"
           icon={Play}
           onClick={() => void navigate(`/stopwatch?habit=${habit.id}`)}
@@ -156,7 +158,7 @@ export function TodayHabitCard({
       {serving ? (
         <Button
           type="button"
-          variant="secondary"
+          variant={timed ? 'secondary' : 'primary'}
           size="sm"
           icon={Plus}
           aria-label={t('card.add', { amount: serving })}
@@ -165,15 +167,21 @@ export function TodayHabitCard({
           {t('card.serving', { amount: serving })}
         </Button>
       ) : null}
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        icon={PencilLine}
-        onClick={() => onOpenSheet(item)}
-      >
-        {t('card.logAction')}
-      </Button>
+      {timed && serving ? (
+        <Button type="button" variant="ghost" size="sm" onClick={() => onOpenSheet(item)}>
+          {t('card.logAction')}
+        </Button>
+      ) : (
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          icon={PencilLine}
+          onClick={() => onOpenSheet(item)}
+        >
+          {t('card.logAction')}
+        </Button>
+      )}
     </>
   );
 

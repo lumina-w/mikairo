@@ -13,6 +13,6 @@ test.describe('today (flow 08)', () => {
     await sheet.getByRole('textbox', { name: /Cantidad/ }).fill('300');
     await page.getByRole('button', { name: 'Guardar' }).click();
     await expect(sheet).toBeHidden();
-    await expect(page.getByText('800 ml · mín. 1500 ml · objetivo 2000 ml')).toBeVisible();
+    await expect(page.getByText('800 ml · mínimo 1500 ml · objetivo 2000 ml')).toBeVisible();
   });
 });

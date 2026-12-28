@@ -115,7 +115,7 @@ function ConsentSection({ user }: { user: User }) {
           tone="error"
           title={t('privacy.consentFailedTitle')}
           action={
-            <Button variant="secondary" size="sm" icon={RotateCw} onClick={() => save(failedValue)}>
+            <Button variant="primary" size="sm" icon={RotateCw} onClick={() => save(failedValue)}>
               {t('privacy.tryAgain')}
             </Button>
           }
@@ -159,8 +159,8 @@ function ConsentSection({ user }: { user: User }) {
 }
 
 /**
- * Settings › Privacy (flow 05, decision 1): the accepted policy with its link, the export, the
- * sensitive data consent, in that order. Everything here needs the network.
+ * Settings › Privacy (flow 05, decision 1): the sensitive data consent, the export and the
+ * accepted policy with its link, in that order. Everything here needs the network.
  */
 export function SettingsPrivacy() {
   const { t } = useTranslation(['settings', 'common']);
@@ -172,6 +172,8 @@ export function SettingsPrivacy() {
 
   return (
     <Stack gap={6}>
+      <ConsentSection user={user} />
+      <ExportSection exporter={exporter} timeZone={user.timezone} />
       <ListSection headingLevel="h3" title={t('privacy.policySection')}>
         <ListRow
           as="li"
@@ -192,8 +194,6 @@ export function SettingsPrivacy() {
           />
         ) : null}
       </ListSection>
-      <ExportSection exporter={exporter} timeZone={user.timezone} />
-      <ConsentSection user={user} />
     </Stack>
   );
 }

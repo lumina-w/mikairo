@@ -1,7 +1,6 @@
 import { dismissToast, Toaster } from '@mikairo/ui';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
-import { Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { http } from '@/mocks/http';
 import { resetMockExport } from '@/mocks/handlers/me';
@@ -193,18 +192,5 @@ describe('data export (flow 05, decision 3)', () => {
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Intentar de nuevo' }));
     expect(await screen.findByText('Preparando')).toBeInTheDocument();
-  });
-});
-
-describe('older links to the deletion', () => {
-  it('sends ?delete=1 to the account', async () => {
-    renderUi(
-      <Routes>
-        <Route path="/settings/privacy" element={<SettingsPrivacy />} />
-        <Route path="/settings/account" element={<p>account</p>} />
-      </Routes>,
-      { route: '/settings/privacy?delete=1' },
-    );
-    expect(await screen.findByText('account')).toBeInTheDocument();
   });
 });

@@ -191,8 +191,7 @@ export function HabitsPage() {
           filtered ? (
             <Button
               type="button"
-              variant="secondary"
-              icon={SlidersHorizontal}
+              variant="ghost"
               onClick={() => {
                 setSearch('');
                 change({ q: null, kind: null, link_type: null, area: null, label: null });

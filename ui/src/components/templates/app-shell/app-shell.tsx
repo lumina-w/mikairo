@@ -49,6 +49,22 @@ const mainClasses: Record<AppShellLayout, string> = {
   responsive: 'px-4 pt-2 md:p-6 lg:px-10 lg:pt-8',
 };
 
+// A page that scrolls its own content (`data-scroll="content"`, as SettingsTemplate) keeps the shell
+// as tall as the window from 768 px, so nothing around that content moves.
+const fixedFrameClasses: Record<AppShellLayout, string> = {
+  mobile: '',
+  desktop: 'has-data-[scroll=content]:h-dvh',
+  responsive: 'md:has-data-[scroll=content]:h-dvh',
+};
+
+const fixedMainClasses: Record<AppShellLayout, string> = {
+  mobile: '',
+  desktop:
+    'has-data-[scroll=content]:flex has-data-[scroll=content]:min-h-0 has-data-[scroll=content]:flex-col',
+  responsive:
+    'md:has-data-[scroll=content]:flex md:has-data-[scroll=content]:min-h-0 md:has-data-[scroll=content]:flex-col',
+};
+
 // The MiniTimer floats below 1024 px: over the BottomNav on a phone, and from 768 px at the bottom
 // beside the rail of the SideNav. From 1024 px the AppHeader holds it.
 const timerClasses: Record<AppShellLayout, string> = {
@@ -88,7 +104,10 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <>
-      <div data-layout={layout} className="flex min-h-dvh bg-bg text-fg">
+      <div
+        data-layout={layout}
+        className={cn('flex min-h-dvh bg-bg text-fg', fixedFrameClasses[layout])}
+      >
         <div data-part="side" className={cn('sticky top-0 h-dvh shrink-0', sideClasses[layout])}>
           {sideNav}
         </div>
@@ -102,6 +121,7 @@ export function AppShell({
             className={cn(
               'mx-auto w-full max-w-(--mk-container-page) flex-1 focus:outline-none',
               mainClasses[layout],
+              fixedMainClasses[layout],
               mainEndClasses[layout][miniTimer ? 1 : 0],
             )}
           >

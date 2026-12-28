@@ -63,6 +63,9 @@ truth.
   loading state (`PageLoading`, through `src/app/layout/page-loader.tsx`)
   uses it since 24-12-2026, and web keeps no component kit of its
   own (`src/shared/ui/` is gone). Pages live in `src/features/<module>/`.
+- **One button per variant.** A section (a card, a banner, a form footer) never
+  shows two buttons of the same variant (owner, 28-12-2026): the main action is
+  `primary`, the next `secondary`, the third `ghost`; deleting is `dangerGhost`.
 - **One page frame.** Every page the navigation opens uses `MainPage`
   (`src/app/layout/main-page.tsx`), which follows the rules in the PageTemplate
   docs page of `ui`; a new one is added to `main-pages.test.tsx`.

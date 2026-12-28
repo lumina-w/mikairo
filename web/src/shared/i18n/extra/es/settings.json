@@ -161,7 +161,8 @@
       "failedTitle": "No pudimos guardar tu aceptación"
     },
     "exportReadyNoSize": "Tu ZIP está listo. Puedes descargarlo hasta el {{date}}.",
-    "exportExpired": "El último archivo venció. Pide uno nuevo cuando lo necesites."
+    "exportExpired": "El último archivo venció. Pide uno nuevo cuando lo necesites.",
+    "deleteTitle": "Eliminar tu cuenta y tus datos"
   },
   "sessions": {
     "title": "Sesiones activas",
@@ -367,6 +368,9 @@
     "calendar": "Los bloques que vinculas a tus hábitos",
     "privacyTitle": "Privacidad y datos",
     "privacy": "Autorizaciones, política y exportar tus datos",
-    "app": "Instalación, ayuda, versión y sincronización"
+    "app": "Instalación, ayuda, versión y sincronización",
+    "generalTitle": "General",
+    "more": "Más ajustes",
+    "back": "Volver a Ajustes"
   }
 }

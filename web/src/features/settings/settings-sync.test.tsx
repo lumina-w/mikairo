@@ -48,7 +48,7 @@ describe('Settings › Sync status (flow 20, decision 6)', () => {
   it('says nothing is pending and that the device never synced', async () => {
     renderUi(<SettingsSync />, { route: '/settings/sync' });
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Estado de la sincronización' }),
+      screen.getByRole('heading', { level: 3, name: 'Estado de la sincronización' }),
     ).toBeInTheDocument();
     expect(await screen.findByText('No hay registros pendientes.')).toBeInTheDocument();
     expect(screen.getByText('Todavía no se ha sincronizado este dispositivo.')).toBeInTheDocument();
