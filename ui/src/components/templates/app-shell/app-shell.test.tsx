@@ -84,6 +84,14 @@ describe('AppShell', () => {
     expect(container.querySelector('[data-part="mini-timer"]')?.className).toContain('hidden');
   });
 
+  it('is as tall as the window from 768 px for a page that scrolls its own content', () => {
+    const { container } = renderShell();
+    expect(container.querySelector('[data-layout]')).toHaveClass(
+      'md:has-data-[scroll=content]:h-dvh',
+    );
+    expect(screen.getByRole('main')).toHaveClass('md:has-data-[scroll=content]:min-h-0');
+  });
+
   it('takes another id for the main landmark', () => {
     render(
       <AppShell mainId="content" sideNav={null} header={null} bottomNav={null}>

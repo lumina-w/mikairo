@@ -67,6 +67,48 @@ describe('SettingsTemplate', () => {
     expect(within(content as HTMLElement).getByText('Profile')).toBeInTheDocument();
   });
 
+  it('scrolls only the content, from a 768 px window', () => {
+    const { container } = render(<Example />);
+    expect(container.firstElementChild).toHaveAttribute('data-scroll', 'content');
+    expect(container.querySelector('[data-part="content"]')).toHaveClass(
+      'scrollbar-brand',
+      'md:overflow-y-auto',
+    );
+    expect(screen.getByRole('list', { hidden: true })).not.toHaveClass('sticky');
+  });
+
+  it('starts another page at its top', () => {
+    const page = (key: string) => (
+      <SettingsTemplate page={key} navLabel="Settings" nav={[]}>
+        <p>{key}</p>
+      </SettingsTemplate>
+    );
+    const { container, rerender } = render(page('general'));
+    const content = () => container.querySelector('[data-part="content"]');
+    const before = content();
+    rerender(page('general'));
+    expect(content()).toBe(before);
+    rerender(page('focus'));
+    expect(content()).not.toBe(before);
+  });
+
+  it('leads to the other pages from the content only where the sub-navigation hides', () => {
+    const { container } = render(
+      <SettingsTemplate
+        navLabel="Settings"
+        nav={[]}
+        back={<a href="/settings">All settings</a>}
+        index={<a href="/settings/focus">Focus</a>}
+      >
+        <p>Profile</p>
+      </SettingsTemplate>,
+    );
+    const content = container.querySelector('[data-part="content"]');
+    expect(content).toHaveTextContent('All settingsProfileFocus');
+    for (const part of ['back', 'index'])
+      expect(container.querySelector(`[data-part="${part}"]`)).toHaveClass('@wide:hidden');
+  });
+
   it('draws the items as rows', () => {
     render(<Example />);
     expect(screen.getByRole('link', { name: 'Calendar', hidden: true })).toHaveAttribute(
