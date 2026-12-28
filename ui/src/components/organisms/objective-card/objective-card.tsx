@@ -1,5 +1,5 @@
 import { CircleCheck, CircleSlash, type LucideIcon } from 'lucide-react';
-import { cloneElement, type ReactElement, useState } from 'react';
+import { cloneElement, type ReactElement, type ReactNode, useState } from 'react';
 import { Card } from '@/components/atoms/card/card';
 import { CategoryDot, type CategoryColor } from '@/components/atoms/category-dot/category-dot';
 import { Icon } from '@/components/atoms/icon/icon';
@@ -15,7 +15,7 @@ export type ObjectiveCardHeadingLevel = 2 | 3;
 export type ObjectiveCardPriority = 'high' | 'low' | 'normal';
 
 /** The `status` of an objective, as the API's `ObjectiveStatus` sends it. */
-export type ObjectiveCardStatus = 'achieved' | 'active' | 'dropped';
+export type ObjectiveCardStatus = 'achieved' | 'active' | 'dropped' | 'planned';
 
 /** The area the objective belongs to; its colour and icon take the place of a missing image. */
 export interface ObjectiveCardArea {
@@ -28,12 +28,16 @@ export interface ObjectiveCardArea {
 }
 
 export interface ObjectiveCardProps {
+  /** What can be done with the card, such as the menu that moves it, at the end of its last line. */
+  action?: ReactNode;
   /** The area of the objective. */
   area: ObjectiveCardArea;
   /** `li` inside a list (`ul`) of objectives, `div` elsewhere. */
   as?: ObjectiveCardElement;
   /** Extra classes for layout, such as a margin; never to restyle the component. */
   className?: string;
+  /** The deadline in words, such as "By December", at the start of its last line. */
+  deadline?: string;
   /** The pace expected today (`expected_pct`), from 0 to 100, marked on the bar while active. */
   expected: number;
   /** The key figure in words, such as "$600,000 of $2,400,000"; left out for an achievement. */
@@ -44,7 +48,7 @@ export interface ObjectiveCardProps {
   image?: string;
   /** The router link or the anchor that opens the objective; it takes the title as its text. */
   link: ReactElement<{ className?: string; children?: string }>;
-  /** `high` takes the whole row, `normal` one column, and `low` one column with a small image. */
+  /** The more it matters, the taller its image and, in `high`, the larger its title. */
   priority?: ObjectiveCardPriority;
   /** How far the objective has come (`progress_pct`), from 0 to 100. */
   progress: number;
@@ -81,14 +85,24 @@ function toneOf(status: ObjectiveCardStatus, behind: boolean): ProgressBarTone {
   return behind ? 'warning' : 'action';
 }
 
+/** The image takes the width of the card; its height says how much the objective matters. */
+const imageRatios: Record<ObjectiveCardPriority, string> = {
+  high: 'aspect-8/5',
+  low: 'aspect-4/1',
+  normal: 'aspect-9/4',
+};
+
 /**
- * One objective of the vision board: its image, or the colour and icon of its area, its title, its
- * key figure and its progress against the pace. The whole card opens the objective through one link.
+ * One objective of the vision board, led by its image, or by the colour and icon of its area: the
+ * area over the image, the title, the key figure, the progress against the pace and the deadline.
+ * The whole card opens the objective through one link, except its `action`.
  */
 export function ObjectiveCard({
+  action,
   area,
   as = 'div',
   className,
+  deadline,
   expected,
   figure,
   headingLevel = 3,
@@ -103,17 +117,14 @@ export function ObjectiveCard({
 }: ObjectiveCardProps) {
   const [failed, setFailed] = useState<string>();
   const behind = status === 'active' && progress < expected;
-  const low = priority === 'low';
-  const frame = low
-    ? 'size-(--mk-size-control-lg) flex-none rounded-control'
-    : cn('w-full', priority === 'high' ? 'aspect-video @tablet:aspect-3/1' : 'aspect-video');
+  const ended = status === 'achieved' || status === 'dropped';
   return (
     <Card
       as={as}
       padding="sm"
+      elevation="raised"
       className={cn(
         'relative list-none overflow-hidden transition-control focus-within:border-action hover:border-action',
-        priority === 'high' && '@tablet:col-span-full',
         className,
       )}
     >
@@ -121,63 +132,65 @@ export function ObjectiveCard({
         data-status={status}
         data-priority={priority}
         data-behind={behind || undefined}
-        className={cn('flex gap-3', !low && 'flex-col')}
+        className="flex flex-col gap-3"
       >
-        <span
-          aria-hidden="true"
-          data-part="image"
-          className={cn(
-            'grid place-items-center overflow-hidden',
-            !low && 'rounded-control',
-            frame,
-            (!image || failed === image) && cn('text-on-category', areaClasses[area.color]),
-          )}
-        >
-          {image && failed !== image ? (
-            <img
-              src={image}
-              alt=""
-              loading="lazy"
-              className="size-full object-cover"
-              onError={() => setFailed(image)}
-            />
-          ) : (
-            <Icon icon={area.icon} size={low ? 'md' : 'lg'} />
-          )}
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="flex items-start justify-between gap-stack">
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="flex items-center gap-2">
-                <CategoryDot color={area.color} />
-                <Text as="span" variant="caption" tone="muted">
-                  {area.name}
-                </Text>
-              </span>
-              <Text
-                as={headingLevel === 2 ? 'h2' : 'h3'}
-                variant={priority === 'high' ? 'heading2' : 'title'}
-                className="break-words"
-              >
-                {cloneElement(link, {
-                  // The link covers the card, so all of it opens the objective.
-                  className:
-                    'text-fg no-underline after:absolute after:inset-0 after:content-[""] hover:text-fg',
-                  children: title,
-                })}
-              </Text>
-            </div>
-            {status !== 'active' && (
-              <StatusPill
-                icon={status === 'achieved' ? CircleCheck : CircleSlash}
-                tone={status === 'achieved' ? 'success' : 'neutral'}
-              >
-                {statusLabel}
-              </StatusPill>
+        <div className="relative -mx-3 -mt-3">
+          <span
+            aria-hidden="true"
+            data-part="image"
+            className={cn(
+              'grid w-full place-items-center overflow-hidden',
+              imageRatios[priority],
+              (!image || failed === image) && cn('text-on-category', areaClasses[area.color]),
             )}
-          </div>
+          >
+            {image && failed !== image ? (
+              <img
+                src={image}
+                alt=""
+                loading="lazy"
+                draggable={false}
+                className="size-full object-cover"
+                onError={() => setFailed(image)}
+              />
+            ) : (
+              <Icon icon={area.icon} size="lg" />
+            )}
+          </span>
+          {/* Its own surface keeps the name legible over any photo. */}
+          <span
+            data-part="area"
+            className="absolute start-3 top-3 flex max-w-[calc(100%-2*var(--mk-space-3))] items-center gap-2 rounded-full bg-surface px-3 py-1"
+          >
+            <CategoryDot color={area.color} />
+            <Text as="span" variant="caption" className="truncate">
+              {area.name}
+            </Text>
+          </span>
+        </div>
+        <div className="flex min-w-0 flex-col gap-2">
+          <Text
+            as={headingLevel === 2 ? 'h2' : 'h3'}
+            variant={priority === 'high' ? 'heading3' : 'title'}
+            className="break-words"
+          >
+            {cloneElement<{ className?: string; children?: string; draggable?: boolean }>(link, {
+              // The link covers the card, so all of it opens the objective. It is not dragged on
+              // its own, so a board can drag the whole card.
+              draggable: false,
+              className:
+                'text-fg no-underline after:absolute after:inset-0 after:content-[""] hover:text-fg',
+              children: title,
+            })}
+          </Text>
           {figure && (
-            <Text as="span" variant="bodySm" className="tabular-nums" data-part="figure">
+            <Text
+              as="span"
+              variant="bodySm"
+              tone="muted"
+              className="tabular-nums"
+              data-part="figure"
+            >
               {figure}
             </Text>
           )}
@@ -194,6 +207,27 @@ export function ObjectiveCard({
           <Text as="span" variant="caption" tone="muted" className="tabular-nums">
             {progressText}
           </Text>
+          {(deadline ?? action ?? ended) && (
+            <div className="flex min-h-control-md items-center justify-between gap-2">
+              <span className="flex min-w-0 flex-wrap items-center gap-2">
+                {ended && (
+                  <StatusPill
+                    icon={status === 'achieved' ? CircleCheck : CircleSlash}
+                    tone={status === 'achieved' ? 'success' : 'neutral'}
+                  >
+                    {statusLabel}
+                  </StatusPill>
+                )}
+                {deadline && (
+                  <Text as="span" variant="caption" tone="muted">
+                    {deadline}
+                  </Text>
+                )}
+              </span>
+              {/* Over the link that covers the card. */}
+              {action && <span className="relative z-10 flex-none">{action}</span>}
+            </div>
+          )}
         </div>
       </div>
     </Card>

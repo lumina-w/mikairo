@@ -72,12 +72,38 @@ describe('ObjectiveCard', () => {
     expect(imagePart(container)).toHaveClass('bg-category-orange');
   });
 
-  it('gives a high priority the whole row and a low one a small image', () => {
+  it('draws a taller image and a larger title the more it matters', () => {
     const { container, rerender } = render(<ObjectiveCard {...trip} priority="high" />);
-    expect(container.firstElementChild).toHaveClass('@tablet:col-span-full');
+    expect(imagePart(container)).toHaveClass('aspect-8/5');
     rerender(<ObjectiveCard {...trip} priority="low" />);
-    expect(container.firstElementChild).not.toHaveClass('@tablet:col-span-full');
-    expect(imagePart(container)).toHaveClass('size-(--mk-size-control-lg)');
+    expect(imagePart(container)).toHaveClass('aspect-4/1');
+  });
+
+  it('keeps the area on its own surface over the image', () => {
+    const { container } = render(<ObjectiveCard {...trip} image="/coast.jpg" />);
+    expect(container.querySelector('[data-part="area"]')).toHaveClass('bg-surface');
+    expect(screen.getByText('Leisure')).toBeInTheDocument();
+  });
+
+  it('has no pace and no warning before it starts', () => {
+    const { container } = render(
+      <ObjectiveCard {...trip} status="planned" progress={0} progressText="Not started" />,
+    );
+    expect(container.querySelector('[data-part="pace"]')).not.toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'action');
+  });
+
+  it('shows the deadline and an action outside the link', () => {
+    render(
+      <ObjectiveCard
+        {...trip}
+        deadline="By December"
+        action={<button type="button">Move Travel to the coast</button>}
+      />,
+    );
+    expect(screen.getByText('By December')).toBeInTheDocument();
+    const action = screen.getByRole('button', { name: 'Move Travel to the coast' });
+    expect(screen.getByRole('link')).not.toContainElement(action);
   });
 
   it.each([

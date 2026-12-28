@@ -1,0 +1,312 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as VisionBoardStories from './vision-board.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={VisionBoardStories} />
+
+# VisionBoard
+
+## Overview
+
+**Status:** `beta`
+
+A vision board holds the objectives of a year in columns, one per status, and lets the person move them: with the pointer, or with the menu of each card, which does the same from a keyboard or a phone. The product draws the cards and saves each move.
+
+It is a named group of sections with [Text](?path=/docs/atoms-text--docs) for their headings, a [Menu](?path=/docs/molecules-menu--docs) on an [IconButton](?path=/docs/atoms-iconbutton--docs) per card, and a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) that picks the column on a phone. A [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) status says where a card landed.
+
+## When to use
+
+- **The objectives of a year:** by what has not started, what is going on and what is done.
+- **The tasks of a plan:** Use the task board of the product, which has weeks and hours.
+- **The same objectives by quarter:** Use the [ObjectivePlanCard](?path=/docs/organisms-objectiveplancard--docs).
+
+## Anatomy
+
+1. **Column:** a section on `surface-sunken`, named by its heading.
+2. **Count:** how many cards it has.
+3. **Card:** what the product draws, usually an [ObjectiveCard](?path=/docs/organisms-objectivecard--docs).
+4. **Move button:** opens the menu: the other columns, one place up or down, and what the product adds.
+5. **Drop line:** where the card will land while it is dragged.
+6. **Empty text:** what an empty column says.
+
+<ThemePreview of={VisionBoardStories.Playground} layout="light" />
+
+## Variants
+
+One variant; its columns and cards come from the product.
+
+### Default
+
+Two to four columns of the same width.
+
+**When to use:** a set of objectives with a status.
+
+**When not to use:** for more than four columns.
+
+<ThemePreview of={VisionBoardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column', token: '--mk-color-surface-sunken', utility: '@tablet:bg-surface-sunken' },
+    { part: 'Corner', token: '--mk-radius-sheet', utility: 'rounded-sheet' },
+  ]}
+/>
+
+## Sizes
+
+One size; it fills the page.
+
+### Default
+
+Columns that share the width, with 16 px between them and 12 px between cards.
+
+**When to use:** every board.
+
+**When not to use:** inside a card.
+
+<ThemePreview of={VisionBoardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap of columns', token: '--mk-space-4', utility: 'gap-4' },
+    { part: 'Gap of cards', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+## States
+
+Empty, moving and blocked.
+
+### Empty column
+
+A dashed box that says what to do.
+
+**When to use:** a column has no cards.
+
+**When not to use:** for the whole vision; show its empty state.
+
+<ThemePreview of={VisionBoardStories.Empty} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Border', token: '--mk-color-border-control', utility: 'border-border-control' }]}
+/>
+
+### Dragging
+
+The column under the pointer is tinted, a line marks the place and the card dims.
+
+**When to use:** the person drags a card.
+
+**When not to use:** for a move from the menu.
+
+<ThemePreview of={VisionBoardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+    { part: 'Line', token: '--mk-color-action', utility: 'bg-action' },
+    { part: 'Card', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+### Disabled
+
+Nothing moves; the menu says why (`disabled` with `disabledReason`).
+
+**When to use:** offline.
+
+**When not to use:** to hide the menu.
+
+<ThemePreview of={VisionBoardStories.Disabled} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Item',
+      component: 'Molecules/Menu',
+      token: '--mk-color-fg-subtle',
+      utility: 'text-fg-subtle',
+    },
+  ]}
+/>
+
+## Responsive
+
+A phone shows one column at a time.
+
+### Phone
+
+A segmented control picks the column, with its count, and a card is moved with its menu.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={VisionBoardStories.InProgressFirst} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Picker', component: 'Molecules/SegmentedControl', utility: '@tablet:hidden' }]}
+/>
+
+### Tablet
+
+Every column side by side, and the cards can be dragged.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={VisionBoardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Column padding', token: '--mk-space-3', utility: '@tablet:p-3' }]}
+/>
+
+### Desktop
+
+The same, with wider columns.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={VisionBoardStories.Playground} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Column height', utility: '@tablet:min-h-96' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Heading',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-title',
+      utility: 'text-style-title',
+    },
+    {
+      part: 'Count',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={VisionBoardStories} />
+
+`aria-label`, `columns`, `labels` and `onMove` are required. `onMove(id, column, before)` gives the place of the card: before another card, or last without one. Update `columns` at once, so the card stays where it was dropped; put it back if the server refuses.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The board is a named group and each column a section with its heading and its list.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality works from a keyboard. The menu of a card moves it to any column and up or down.
+- [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). What is done by dragging can be done without it. The menu does all that dragging does.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving the focus. A live region says where the card landed.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves through the links and the move buttons of the cards.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>Opens the menu of the card, or runs its item.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>ArrowUp</kbd> <kbd>ArrowDown</kbd>
+      </td>
+      <td>Moves through the menu.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the menu.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Column:** the status in one or two words (In progress).
+- **Empty text:** what to do (Drag an objective here).
+- **Move button:** the verb and the card (Move Buy a guitar).
+- **Announcement:** the card, its column and its place (Buy a guitar: In progress, 1 of 3).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Place the button the board gives you.
+        <PracticeExample>
+          <code>{'render: (move) => <ObjectiveCard action={move} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a card that only moves by dragging.
+        <PracticeExample>
+          <code>{'render: () => <ObjectiveCard />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Move the card at once.
+        <PracticeExample>
+          <code>{'onMove={moveNow}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Wait for the server.
+        <PracticeExample>
+          <code>{'onMove={saveThenReload}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say why nothing moves offline.
+        <PracticeExample>
+          <code>{"disabledReason={t('offline')}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the menu.
+        <PracticeExample>
+          <code>{'{online && <VisionBoard />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

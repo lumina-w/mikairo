@@ -60,6 +60,15 @@ describe('VisionCover', () => {
     expect(container.querySelector('img')).not.toBeInTheDocument();
   });
 
+  it('lays the words on their own surface over the image, or beside it when split', () => {
+    const { container, rerender } = render(<VisionCover {...vision} image="/cover.jpg" />);
+    expect(container.querySelector('[data-part="words"]')).toHaveClass('bg-surface');
+    expect(container.querySelector('img')).toHaveClass('@tablet:absolute');
+    rerender(<VisionCover {...vision} image="/cover.jpg" layout="split" />);
+    expect(container.querySelector('section')).toHaveClass('@tablet:flex-row');
+    expect(container.querySelector('img')).not.toHaveClass('@tablet:absolute');
+  });
+
   it('keeps its texts on the surface, at 4.5:1 in light and dark (WCAG 1.4.3)', () => {
     for (const mode of ['light', 'dark'] as const)
       for (const text of ['fg', 'fg-muted'] as const)

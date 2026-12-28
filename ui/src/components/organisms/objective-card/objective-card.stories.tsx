@@ -1,5 +1,6 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
-import { Briefcase, Compass } from 'lucide-react';
+import { Briefcase, Compass, Move } from 'lucide-react';
+import { IconButton } from '@/components/atoms/icon-button';
 import { ObjectiveCard } from '@/components/organisms/objective-card';
 
 // A drawn picture, so the stories need no file and no network.
@@ -7,19 +8,11 @@ const picture = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><rect width="16" height="9" fill="skyblue"/><circle cx="12" cy="2.5" r="1.2" fill="white"/><path d="M0 9 5 4 8 7 11 3 16 9Z" fill="seagreen"/></svg>',
 )}`;
 
-// A high priority is drawn on a board of two columns, the others in one of its cells.
-const inBoard: Decorator = (Story, { args }) =>
-  args.priority === 'high' ? (
-    <div className="@container w-full">
-      <div className="grid gap-4 @tablet:grid-cols-2">
-        <Story />
-      </div>
-    </div>
-  ) : (
-    <div className="@container w-full max-w-md">
-      <Story />
-    </div>
-  );
+const inColumn: Decorator = (Story) => (
+  <div className="w-full max-w-sm">
+    <Story />
+  </div>
+);
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
@@ -36,9 +29,10 @@ const meta = {
     expected: 20,
     progressText: '25%, expected 20%',
     statusLabel: 'Active',
+    deadline: 'By December',
   },
-  argTypes: { area: { control: false }, link: { control: false } },
-  decorators: [inBoard],
+  argTypes: { area: { control: false }, link: { control: false }, action: { control: false } },
+  decorators: [inColumn],
 } satisfies Meta<typeof ObjectiveCard>;
 
 export default meta;
@@ -71,6 +65,17 @@ export const Behind: Story = {
   args: { progress: 10, expected: 40, progressText: '10%, expected 40%' },
 };
 
+export const Planned: Story = {
+  tags: ['!dev'],
+  args: {
+    status: 'planned',
+    statusLabel: 'To start',
+    figure: 'Target: $2,400,000',
+    progress: 0,
+    progressText: 'Not started',
+  },
+};
+
 export const Achieved: Story = {
   tags: ['!dev'],
   args: {
@@ -86,4 +91,11 @@ export const Achieved: Story = {
 export const Dropped: Story = {
   tags: ['!dev'],
   args: { status: 'dropped', statusLabel: 'Dropped', progressText: '25%' },
+};
+
+export const WithAction: Story = {
+  tags: ['!dev'],
+  args: {
+    action: <IconButton icon={Move} variant="ghost" aria-label="Move Travel to the coast" />,
+  },
 };

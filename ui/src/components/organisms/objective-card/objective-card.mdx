@@ -10,25 +10,25 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-An objective card shows one objective of the vision board: its image, or the colour and the icon of its area when it has none, its title, its key figure and its progress against the pace it should keep today. The whole card opens the objective.
+An objective card shows one objective of the vision board: led by its image, or by the colour and the icon of its area when it has none. It gives its title, its key figure, its progress against the pace it should keep today and its deadline. The whole card opens the objective, except its action.
 
 It is a [Card](?path=/docs/atoms-card--docs) with a [CategoryDot](?path=/docs/atoms-categorydot--docs) for the area, [Text](?path=/docs/atoms-text--docs) for its words, an [Icon](?path=/docs/atoms-icon--docs) in place of a missing image, a [ProgressBar](?path=/docs/atoms-progressbar--docs) with the pace marked, and a [StatusPill](?path=/docs/atoms-statuspill--docs) once the objective ends.
 
 ## When to use
 
-- **The vision board:** one card per objective, in a grid.
+- **The vision board:** one card per objective, in the columns of the [VisionBoard](?path=/docs/organisms-visionboard--docs).
 - **A goal of a period:** Use the [GoalPaceRow](?path=/docs/molecules-goalpacerow--docs) in a report, or the row of the Goals screen.
 - **A habit of today:** Use the [HabitCard](?path=/docs/organisms-habitcard--docs).
 
 ## Anatomy
 
 1. **Image:** the first image of the objective, or its area: its colour with its icon in white.
-2. **Area:** its dot and its name, in the `caption` style.
+2. **Area:** its dot and its name, on a pill of its own over the image.
 3. **Title:** a heading at `headingLevel` that holds the link; the link covers the card.
-4. **Status (optional):** a pill once the objective is achieved or dropped.
-5. **Figure (optional):** the current value and the target; an achievement has none.
-6. **Bar:** the progress, with the pace expected today while active.
-7. **Progress in words:** the same figures the bar gives, in the `caption` style.
+4. **Figure (optional):** the current value and the target; an achievement has none.
+5. **Bar:** the progress, with the pace expected today while active.
+6. **Progress in words:** the same figures the bar gives, in the `caption` style.
+7. **Last line (optional):** a pill once the objective ended, the deadline, and the action, such as the menu that moves the card.
 
 <ThemePreview of={ObjectiveCardStories.Playground} layout="light" />
 
@@ -38,7 +38,7 @@ With its own image, or with its area in its place.
 
 ### With an image
 
-The first image of the objective, cropped to the frame.
+The first image of the objective, across the card.
 
 **When to use:** the person added one.
 
@@ -48,7 +48,7 @@ The first image of the objective, cropped to the frame.
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Image corner', token: '--mk-radius-control', utility: 'rounded-control' }]}
+  rows={[{ part: 'Area pill', token: '--mk-color-surface', utility: 'bg-surface' }]}
 />
 
 ### Without an image
@@ -75,13 +75,28 @@ The colour of the area with its icon.
   ]}
 />
 
+### With an action
+
+A control at the end of the last line, over the link of the card.
+
+**When to use:** the card can move, as on the board.
+
+**When not to use:** for opening the objective; the card does it.
+
+<ThemePreview of={ObjectiveCardStories.WithAction} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Action', component: 'Atoms/IconButton', value: 'ghost' }]}
+/>
+
 ## Sizes
 
-One per `priority`, so what matters most takes the most room.
+One per `priority`: the more it matters, the taller its image.
 
 ### High
 
-The whole row of the board, with a wider image and a larger title (`high`).
+A tall image and a larger title (`high`).
 
 **When to use:** the one or two objectives that matter most.
 
@@ -95,16 +110,16 @@ The whole row of the board, with a wider image and a larger title (`high`).
     {
       part: 'Title',
       component: 'Atoms/Text',
-      token: '--mk-text-style-heading-2',
-      utility: 'text-style-heading-2',
+      token: '--mk-text-style-heading-3',
+      utility: 'text-style-heading-3',
     },
-    { part: 'Width', utility: '@tablet:col-span-full' },
+    { part: 'Image ratio', utility: 'aspect-8/5' },
   ]}
 />
 
 ### Normal
 
-One column of the board (`normal`), the default.
+A wide image (`normal`), the default.
 
 **When to use:** most objectives.
 
@@ -121,13 +136,13 @@ One column of the board (`normal`), the default.
       token: '--mk-text-style-title',
       utility: 'text-style-title',
     },
-    { part: 'Image ratio', utility: 'aspect-video' },
+    { part: 'Image ratio', utility: 'aspect-9/4' },
   ]}
 />
 
 ### Low
 
-A small image beside the words (`low`).
+A band of image (`low`).
 
 **When to use:** an objective with less weight in the year.
 
@@ -135,14 +150,26 @@ A small image beside the words (`low`).
 
 <ThemePreview of={ObjectiveCardStories.Low} layout="rows" />
 
-<ComponentTokens
-  componentColumn
-  rows={[{ part: 'Image', token: '--mk-size-control-lg', utility: 'size-(--mk-size-control-lg)' }]}
-/>
+<ComponentTokens componentColumn rows={[{ part: 'Image ratio', utility: 'aspect-4/1' }]} />
 
 ## States
 
-Its pace while it is active, and how it ended.
+Before it starts, its pace while it is active, and how it ended.
+
+### To start
+
+An empty bar with no pace (`planned`).
+
+**When to use:** the person has not started it.
+
+**When not to use:** for one that is behind.
+
+<ThemePreview of={ObjectiveCardStories.Planned} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', component: 'Atoms/ProgressBar', token: '--mk-color-track' }]}
+/>
 
 ### On pace
 
@@ -231,11 +258,11 @@ A dimmed bar and a neutral pill, with no pace (`dropped`).
 
 ## Responsive
 
-The card fills its cell; the board decides the columns.
+The card fills its column; the board decides how many there are.
 
 ### Phone
 
-One column; a high priority shows only in its title.
+One card per row, as wide as the phone.
 
 **Applies:** container below 768 px.
 
@@ -243,24 +270,21 @@ One column; a high priority shows only in its title.
 
 <ThemePreview of={ObjectiveCardStories.Playground} layout="rows" />
 
-<ComponentTokens componentColumn rows={[{ part: 'Image ratio', utility: 'aspect-video' }]} />
+<ComponentTokens componentColumn rows={[{ part: 'Image ratio', utility: 'aspect-9/4' }]} />
 
 ### Tablet
 
-A high priority takes the whole row, with an image three times as wide as tall.
+As wide as its column.
 
 **Applies:** container from 768 to 1023 px.
 
-**Behaviour:** `reflow`.
+**Behaviour:** `fill`.
 
 <ThemePreview of={ObjectiveCardStories.High} layout="rows" />
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Width', utility: '@tablet:col-span-full' },
-    { part: 'Image ratio', utility: '@tablet:aspect-3/1' },
-  ]}
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of its column' }]}
 />
 
 ### Desktop
@@ -294,6 +318,7 @@ The same as on a tablet.
       token: '--mk-color-action',
       utility: 'hover:border-action',
     },
+    { part: 'Shadow', component: 'Atoms/Card', token: '--mk-shadow-sm', value: 'raised' },
     { part: 'Padding', component: 'Atoms/Card', token: '--mk-space-3', utility: 'p-3' },
     {
       part: 'Figure',
@@ -320,7 +345,7 @@ The same as on a tablet.
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The title is a heading, so a screen reader moves from one objective to the next.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. Being behind is read from both figures in words, and the end of the objective from its pill.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The words sit on the surface of the card, never on the image.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The words sit on the surface of the card; the area has a surface of its own over the image.
 - [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of a link is clear from its text. One link per card, named by the title.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The bar is named by the title and gives its value in words.
 
@@ -336,7 +361,7 @@ The same as on a tablet.
       <td>
         <kbd>Tab</kbd>
       </td>
-      <td>Moves to the link of the card, the only stop.</td>
+      <td>Moves to the link of the card, then to its action when it has one.</td>
     </tr>
     <tr>
       <td>
@@ -353,6 +378,7 @@ The same as on a tablet.
 - **Figure:** the current value and the target with their unit ($600,000 of $2,400,000).
 - **Progress:** both percentages (25%, expected 20%).
 - **Status:** one word (Achieved, Dropped).
+- **Deadline:** the month (By December).
 
 ## Do and don't
 
