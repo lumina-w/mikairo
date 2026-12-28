@@ -23,6 +23,8 @@ export interface AllauthEnvelope {
     user?: { id?: number | string; email?: string; display?: string };
     flows?: AllauthFlow[];
     email?: string;
+    /** What Google sent for the account about to be created (`provider/signup`). */
+    profile?: { display_name: string; email: string };
   };
   meta?: { is_authenticated?: boolean };
 }

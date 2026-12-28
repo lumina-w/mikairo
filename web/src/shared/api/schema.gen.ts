@@ -345,11 +345,17 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * Read the pending Google signup
+     * @description What Google sent for the account about to be created. Besides allauth's own data, `data.profile` carries `display_name` (empty when Google sent no name; the PWA asks for it then) and `email`. The birth date is never in it. `409` when no signup is pending.
+     *
+     *     Served by django-allauth headless (`browser` client). Request and response bodies follow the allauth headless OpenAPI specification of the pinned version; errors use the allauth envelope, not RFC 9457 (documented exception, `README.md`). Excluded from the schema contract test.
+     */
+    get: operations['authProviderSignupProfile'];
     put?: never;
     /**
      * Complete a Google signup
-     * @description First Google login of a new account: `SOCIALACCOUNT_AUTO_SIGNUP` is off, so the flow `provider_signup` is pending until the client posts the same consent fields as the email signup (`display_name`, `locale`, `timezone`, `privacy_policy_version`, `accept_privacy_policy`, `sensitive_data_consent`); both consents must be true. Law 1581. The email is the one Google verified (`accounts.headless.ProviderSignupView`); an `email` in the body is ignored.
+     * @description First Google login of a new account: `SOCIALACCOUNT_AUTO_SIGNUP` is off, so the flow `provider_signup` is pending until the client posts the same consent fields as the email signup (`display_name`, `locale`, `timezone`, `privacy_policy_version`, `accept_privacy_policy`, `sensitive_data_consent`); both consents must be true. Law 1581. The email is the one Google verified (`accounts.headless.ProviderSignupView`); an `email` in the body is ignored, and so is `display_name` when Google sent a name. The birth date Google sent, when it is complete, is stored with the account; one under 18 answers `400` with the code `age_below_minimum`, creates nothing and drops the pending signup (R31).
      *
      *     Served by django-allauth headless (`browser` client). Request and response bodies follow the allauth headless OpenAPI specification of the pinned version; errors use the allauth envelope, not RFC 9457 (documented exception, `README.md`). Excluded from the schema contract test.
      */
@@ -2949,9 +2955,11 @@ export interface components {
       readonly privacy_policy_current: boolean;
       /**
        * Format: date
-       * @description Set in onboarding step 1; null until then. The age it gives is at least 18 (R31).
+       * @description Set in onboarding step 1, or by the Google signup when Google sent it; null until then. The age it gives is at least 18 (R31).
        */
       birth_date: string | null;
+      /** @description The profile fields whose value came from Google when the account was created. The onboarding shows them read only; changing one later (Settings) takes it out of the list. Empty for accounts created by email. */
+      readonly google_profile_fields: ('display_name' | 'birth_date')[];
       /**
        * Format: date-time
        * @description When the user finished the onboarding; null until then (the PWA sends a user with null to the first onboarding step). Set and cleared through `UserUpdate.onboarding_completed`.
@@ -5551,6 +5559,26 @@ export interface operations {
       };
     };
   };
+  authProviderSignupProfile: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description allauth headless envelope */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AllauthEnvelope'];
+        };
+      };
+    };
+  };
   authProviderSignup: {
     parameters: {
       query?: never;
@@ -5689,6 +5717,7 @@ export interface operations {
            *       "privacy_policy_version": "1",
            *       "privacy_policy_current": true,
            *       "birth_date": "1996-04-12",
+           *       "google_profile_fields": [],
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_reports": true,
@@ -5755,6 +5784,7 @@ export interface operations {
            *       "privacy_policy_version": "1",
            *       "privacy_policy_current": true,
            *       "birth_date": "1996-04-12",
+           *       "google_profile_fields": [],
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_reports": true,
@@ -5852,6 +5882,7 @@ export interface operations {
            *       "privacy_policy_version": "1",
            *       "privacy_policy_current": true,
            *       "birth_date": "1996-04-12",
+           *       "google_profile_fields": [],
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_reports": true,
@@ -5994,6 +6025,7 @@ export interface operations {
            *       "privacy_policy_version": "1",
            *       "privacy_policy_current": true,
            *       "birth_date": "1996-04-12",
+           *       "google_profile_fields": [],
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_reports": true,

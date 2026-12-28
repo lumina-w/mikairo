@@ -33,7 +33,8 @@ const empty: OnboardingAnswers = {
 /** A Google account with its profile done and nothing else answered yet. */
 function pendingAccount(patch: Partial<User> = {}) {
   let answers = { ...empty };
-  const user: User = {
+  const patches: Record<string, unknown>[] = [];
+  let user: User = {
     ...example<User>('getMe'),
     onboarding_completed_at: null,
     birth_date: '1996-04-12',
@@ -43,13 +44,19 @@ function pendingAccount(patch: Partial<User> = {}) {
   localStorage.setItem(`onboarding:${user.id}`, JSON.stringify({ preferences: true }));
   server.use(
     http.get('/me', () => HttpResponse.json(user)),
+    http.patch('/me', async ({ request }) => {
+      const changes = (await request.json()) as Partial<User>;
+      patches.push(changes);
+      user = { ...user, ...changes };
+      return HttpResponse.json(user);
+    }),
     http.get('/me/onboarding-answers', () => HttpResponse.json(answers)),
     http.patch('/me/onboarding-answers', async ({ request }) => {
       answers = { ...answers, ...((await request.json()) as Partial<OnboardingAnswers>) };
       return HttpResponse.json(answers);
     }),
   );
-  return { answers: () => answers };
+  return { answers: () => answers, patches };
 }
 
 function Where() {
@@ -131,6 +138,50 @@ describe('onboarding page', () => {
         'aria-disabled',
         'true',
       ),
+    );
+  });
+
+  it('locks what Google sent and goes on without saving anything', async () => {
+    const account = pendingAccount({
+      display_name: 'Ana Google',
+      google_profile_fields: ['display_name', 'birth_date'],
+      has_password: false,
+    });
+    const { container, user } = renderAt('/welcome');
+    const name = await screen.findByLabelText('Nombre', { exact: false });
+    const date = container.querySelector('input[type="date"]');
+    expect(name).toHaveValue('Ana Google');
+    expect(name).toHaveAttribute('readonly');
+    expect(date).toHaveValue('1996-04-12');
+    expect(date).toHaveAttribute('readonly');
+    expect(screen.getAllByText(/Viene de tu cuenta de Google/)).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: 'Abrir el calendario' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/welcome/password'));
+    expect(account.patches).toEqual([]);
+  });
+
+  it('asks only for the birth date when Google sent just the name', async () => {
+    const account = pendingAccount({ birth_date: null, google_profile_fields: ['display_name'] });
+    const { container, user } = renderAt('/welcome/profile');
+    expect(await screen.findByLabelText('Nombre', { exact: false })).toHaveAttribute('readonly');
+    const date = container.querySelector('input[type="date"]') as HTMLInputElement;
+    expect(date).not.toHaveAttribute('readonly');
+    fireEvent.change(date, { target: { value: '1990-05-20' } });
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await waitFor(() => expect(account.patches).toEqual([{ birth_date: '1990-05-20' }]));
+  });
+
+  it('keeps the profile editable without Google data, also in a copy saved before the field', async () => {
+    const account = pendingAccount({ google_profile_fields: undefined as never });
+    const { user } = renderAt('/welcome/profile');
+    const name = await screen.findByLabelText('Nombre', { exact: false });
+    expect(name).not.toHaveAttribute('readonly');
+    await user.clear(name);
+    await user.type(name, 'Anita');
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await waitFor(() =>
+      expect(account.patches).toEqual([{ display_name: 'Anita', birth_date: '1996-04-12' }]),
     );
   });
 

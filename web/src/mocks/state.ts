@@ -7,6 +7,9 @@ const GOOGLE_KEY = 'kairo.mock.googlePending';
 const ONBOARDING_KEY = 'kairo.mock.onboardingPending';
 const RESTORE_KEY = 'kairo.mock.restorePending';
 
+/** What the mocked Google account sends: its name and its birth date. */
+export const MOCK_GOOGLE_PROFILE = { display_name: 'Ana Google', birth_date: '1996-04-12' };
+
 /** Pending restore of an account pending deletion: `late` answers 410 when it is used. */
 export type MockRestore = 'pending' | 'late' | null;
 

@@ -199,6 +199,11 @@
     "path": "/auth/browser/v1/auth/provider/redirect",
     "responses": {}
   },
+  "authProviderSignupProfile": {
+    "method": "GET",
+    "path": "/auth/browser/v1/auth/provider/signup",
+    "responses": {}
+  },
   "authProviderSignup": {
     "method": "POST",
     "path": "/auth/browser/v1/auth/provider/signup",
@@ -247,6 +252,7 @@
         "privacy_policy_version": "1",
         "privacy_policy_current": true,
         "birth_date": "1996-04-12",
+        "google_profile_fields": [],
         "onboarding_completed_at": "2026-11-01T12:05:00Z",
         "notify_focus_phase_end": true,
         "notify_reports": true,
@@ -279,6 +285,7 @@
         "privacy_policy_version": "1",
         "privacy_policy_current": true,
         "birth_date": "1996-04-12",
+        "google_profile_fields": [],
         "onboarding_completed_at": "2026-11-01T12:05:00Z",
         "notify_focus_phase_end": true,
         "notify_reports": true,
@@ -306,6 +313,7 @@
         "privacy_policy_version": "1",
         "privacy_policy_current": true,
         "birth_date": "1996-04-12",
+        "google_profile_fields": [],
         "onboarding_completed_at": "2026-11-01T12:05:00Z",
         "notify_focus_phase_end": true,
         "notify_reports": true,
@@ -373,6 +381,7 @@
         "privacy_policy_version": "1",
         "privacy_policy_current": true,
         "birth_date": "1996-04-12",
+        "google_profile_fields": [],
         "onboarding_completed_at": "2026-11-01T12:05:00Z",
         "notify_focus_phase_end": true,
         "notify_reports": true,

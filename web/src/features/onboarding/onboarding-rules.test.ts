@@ -30,23 +30,32 @@ const fresh: OnboardingState = {
   answers: empty,
   device: {},
   hasHabit: false,
-  user: { birth_date: null, has_password: false },
+  user: { birth_date: null, birthDateFromGoogle: false, has_password: false },
 };
 
 describe('the step resolver', () => {
   it('starts at the profile and resumes at the first step not done', () => {
     expect(firstIncompleteStep(fresh)).toBe('profile');
-    const profiled = { ...fresh, user: { birth_date: '1990-01-01', has_password: false } };
+    const profiled = { ...fresh, user: { ...fresh.user, birth_date: '1990-01-01' } };
     expect(firstIncompleteStep(profiled)).toBe('password');
     const withPassword = { ...profiled, user: { ...profiled.user, has_password: true } };
     expect(firstIncompleteStep(withPassword)).toBe('preferences');
     expect(firstIncompleteStep({ ...withPassword, device: { preferences: true } })).toBe('intent');
   });
 
+  it('shows the profile once to an account whose birth date came from Google', () => {
+    const google = {
+      ...fresh,
+      user: { birth_date: '1990-01-01', birthDateFromGoogle: true, has_password: false },
+    };
+    expect(firstIncompleteStep(google)).toBe('profile');
+    expect(firstIncompleteStep({ ...google, device: { profile: true } })).toBe('password');
+  });
+
   it('needs every answer, the plan seen and a habit before the calendar', () => {
     const base = {
       ...fresh,
-      user: { birth_date: '1990-01-01', has_password: true },
+      user: { birth_date: '1990-01-01', birthDateFromGoogle: false, has_password: true },
       device: { preferences: true },
     };
     expect(firstIncompleteStep({ ...base, answers: { ...answered, daily_minutes: null } })).toBe(

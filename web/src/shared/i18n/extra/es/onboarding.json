@@ -50,5 +50,6 @@
   },
   "errors": {
     "offline": "Continúa cuando vuelvas a tener conexión."
-  }
+  },
+  "fromGoogle": "Viene de tu cuenta de Google. Puedes cambiarlo después en Ajustes."
 }

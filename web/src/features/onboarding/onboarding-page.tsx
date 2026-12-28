@@ -2,7 +2,7 @@ import { PageLoading } from '@mikairo/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useParams } from 'react-router';
-import { needsOnboarding, useMe } from '@/features/account/use-me';
+import { isFromGoogle, needsOnboarding, useMe } from '@/features/account/use-me';
 import {
   AreasStep,
   CalendarStep,
@@ -47,7 +47,11 @@ export function OnboardingPage() {
     answers: answers.data,
     device: readDeviceProgress(user.id),
     hasHabit: hasHabit.data,
-    user: { birth_date: user.birth_date ?? null, has_password: user.has_password },
+    user: {
+      birth_date: user.birth_date ?? null,
+      birthDateFromGoogle: isFromGoogle(user, 'birth_date'),
+      has_password: user.has_password,
+    },
   };
   const resume = firstIncompleteStep(state);
   const reachable =

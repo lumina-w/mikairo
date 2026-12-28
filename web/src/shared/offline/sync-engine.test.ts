@@ -309,7 +309,7 @@ describe('sync engine', () => {
         HttpResponse.json({ changes: [], next_cursor: 'p1', has_more: false }),
       ),
     );
-    const rejected = vi.fn();
+    const rejected = vi.fn<(detail: unknown) => void>();
     const listen = (event: Event) => rejected((event as CustomEvent<unknown>).detail);
     window.addEventListener(CHANGE_REJECTED, listen);
     await runSync();

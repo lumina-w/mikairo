@@ -20,17 +20,26 @@ export const STEP_IDS = [
 
 export type StepId = (typeof STEP_IDS)[number];
 
-/** The steps the server cannot check (3 and 10), remembered on the device. */
+/**
+ * What the server cannot check, remembered on the device: steps 3 and 10, and step 1 when Google
+ * already gave the birth date.
+ */
 export interface DeviceProgress {
   plan?: boolean;
   preferences?: boolean;
+  profile?: boolean;
 }
 
 export interface OnboardingState {
   answers: Answers;
   device: DeviceProgress;
   hasHabit: boolean;
-  user: { birth_date: string | null; has_password: boolean };
+  user: {
+    birth_date: string | null;
+    /** Google gave the birth date, so having it does not mean that step 1 was seen. */
+    birthDateFromGoogle: boolean;
+    has_password: boolean;
+  };
 }
 
 export function isStepId(value: string | undefined): value is StepId {
@@ -42,7 +51,7 @@ export function isStepComplete(step: StepId, state: OnboardingState): boolean {
   const { answers, device, hasHabit, user } = state;
   switch (step) {
     case 'profile':
-      return user.birth_date !== null;
+      return user.birth_date !== null && (!user.birthDateFromGoogle || device.profile === true);
     case 'password':
       return user.has_password;
     case 'preferences':
@@ -105,6 +114,6 @@ export function writeDeviceProgress(userId: string, progress: DeviceProgress): v
   try {
     localStorage.setItem(storageKey(userId), JSON.stringify(progress));
   } catch {
-    // Losing it only shows steps 3 and 10 again.
+    // Losing it only shows those steps again.
   }
 }
