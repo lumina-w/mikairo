@@ -313,6 +313,13 @@ export type {
   RoutineDayCardList,
   RoutineDayCardProps,
 } from '@/components/molecules/routine-day-card';
+export { SavingsPlanCard } from '@/components/molecules/savings-plan-card';
+export type {
+  SavingsPlanCardElement,
+  SavingsPlanCardHeadingLevel,
+  SavingsPlanCardProps,
+  SavingsPlanCardState,
+} from '@/components/molecules/savings-plan-card';
 export { ScaleField } from '@/components/molecules/scale-field';
 export type {
   ScaleFieldColumns,
