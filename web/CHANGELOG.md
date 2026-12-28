@@ -9,6 +9,13 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 28-12-2026: the quarterly review (flow 25), `/vision/review/:year/:quarter`:
+  how the quarter ended and, one objective at a time, keep, adjust, achieve or
+  drop it. It opens from its notice, a banner of Vision and closed checkpoints.
+- 28-12-2026: Vision is its own module (flow 26), second in the navigation, with
+  the board and the plan of a quarter: the goal, tasks, routine and savings of
+  each objective. Goals opens on Quarter and Sessions moves to More on the phone.
+  The addresses under `/goals/vision` lead to the new ones.
 - 28-12-2026: savings plans on an objective measured in money (flow 24):
   create, edit and delete a plan, contribute and take money out also offline,
   the page of a plan, "Ahorro" on Today, filling the checkpoints and the goal

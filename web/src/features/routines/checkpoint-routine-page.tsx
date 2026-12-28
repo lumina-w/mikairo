@@ -18,7 +18,7 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { todayIn, type WeekStartDay } from '@/shared/lib/dates';
 
 /**
- * `/goals/vision/objectives/:id/checkpoints/:checkpointId/routine` (flow 23): the typical week of a
+ * `/vision/objectives/:id/checkpoints/:checkpointId/routine` (flow 23): the typical week of a
  * quarter. Once it became the goal, its routine is in the plan of that goal.
  */
 export function CheckpointRoutinePage() {
@@ -75,7 +75,7 @@ export function CheckpointRoutinePage() {
         <Button
           type="button"
           variant="ghost"
-          onClick={() => void navigate(`/goals/vision/objectives/${id}`)}
+          onClick={() => void navigate(`/vision/objectives/${id}`)}
         >
           {t('page.back')}
         </Button>

@@ -1,10 +1,12 @@
 import { HttpResponse } from 'msw';
+import { countTasks, savingsIn } from '@/features/vision/plan-summary';
+import { periodsOf, quarterEndOf, quarterNumber } from '@/features/vision/vision-periods';
 import { example } from '@/mocks/examples';
 import { mockDb } from '@/mocks/handlers/habits';
 import { http, problem } from '@/mocks/http';
 import { routineVersions } from '@/mocks/routine-store';
 import { mockSavedOf, mockSavings, savingsPlans } from '@/mocks/savings-store';
-import { mockCountsOf } from '@/mocks/task-store';
+import { mockCountsOf, taskLists } from '@/mocks/task-store';
 import type { components } from '@/shared/api/schema.gen';
 
 type Schemas = components['schemas'];
@@ -18,13 +20,19 @@ const today = () => now().slice(0, 10);
 const day = (date: string, days: number) =>
   new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
 
+const quarterStartOf = (date: string) =>
+  `${date.slice(0, 4)}-${String(quarterNumber(date) * 3 - 2).padStart(2, '0')}-01`;
+
 /** The visions of the mocked account, starting from the example of the contract. */
 const visions = new Map<number, Vision>();
 let readings: Reading[] = [];
+/** What the reviews decided, by objective and quarter (flow 25). */
+const reviews = new Map<string, Schemas['ObjectiveReview']>();
 
 export function resetMockVision(): void {
   const sample = example<Vision>('getVision');
   visions.clear();
+  reviews.clear();
   visions.set(sample.year, structuredClone(sample));
   readings = structuredClone(example<Reading[]>('listObjectiveReadings'));
 }
@@ -42,6 +50,20 @@ function shown(vision: Vision): Vision {
   };
 }
 
+/** How a checkpoint that ended closes, which the API does with a job. */
+const closedNow = (objective: Objective, checkpoint: Checkpoint) => ({
+  closed_at: `${day(checkpoint.period_end, 1)}T05:00:00Z`,
+  final_value: objective.current_value,
+  state:
+    checkpoint.expected_value === null
+      ? checkpoint.done
+        ? ('reached' as const)
+        : ('missed' as const)
+      : (objective.current_value ?? 0) >= checkpoint.expected_value
+        ? ('reached' as const)
+        : ('missed' as const),
+});
+
 function objectiveShown(objective: Objective): Objective {
   return {
     ...measured(objective),
@@ -53,12 +75,16 @@ function objectiveShown(objective: Objective): Objective {
       )
       .map((checkpoint) => ({
         ...checkpoint,
-        state:
-          checkpoint.closed_at !== null
-            ? checkpoint.state
-            : today() >= checkpoint.opens_on
-              ? 'open'
-              : 'locked',
+        ...(checkpoint.closed_at === null && checkpoint.period_end < today()
+          ? closedNow(measured(objective), checkpoint)
+          : {
+              state:
+                checkpoint.closed_at !== null
+                  ? checkpoint.state
+                  : today() >= checkpoint.opens_on
+                    ? ('open' as const)
+                    : ('locked' as const),
+            }),
         ...mockCountsOf(checkpoint.id),
         routine_lists: routineVersions.get(checkpoint.id)?.at(-1)?.lists.length ?? 0,
         goal: mockDb.goals.find((goal) => goal.checkpoint === checkpoint.id)?.id ?? null,
@@ -71,6 +97,126 @@ function objectiveShown(objective: Objective): Objective {
         ],
       })),
   };
+}
+
+/** What the API answers for a quarter (flow 26). */
+function mockPlanOf(vision: Vision, quarter: number): Schemas['VisionPlan'] {
+  const period = periodsOf(vision.year).find(
+    ({ span, number }) => span === 'quarter' && number === quarter,
+  );
+  const { start, end } = period ?? { start: '', end: '' };
+  return {
+    year: vision.year,
+    quarter,
+    period_start: start,
+    period_end: end,
+    objectives: vision.objectives.map((objective) => ({
+      objective,
+      expected_pct: objective.expected_pct,
+      checkpoints: objective.checkpoints
+        .filter((row) => row.period_start <= start && row.period_end >= end)
+        .map((checkpoint) => {
+          const goal = mockDb.goals.find((row) => row.id === checkpoint.goal) ?? null;
+          const owner = goal?.id ?? checkpoint.id;
+          return {
+            checkpoint,
+            state: checkpoint.state,
+            goal,
+            tasks: countTasks(taskLists.get(owner)?.tasks ?? [], today()),
+            routine_lists: routineVersions.get(owner)?.at(-1)?.lists.length ?? 0,
+          };
+        }),
+      savings: savingsIn(mockSavings(objective).plans, start, end),
+    })),
+  };
+}
+
+/** What the API answers for the review of a closed quarter (flow 25). */
+function mockReviewOf(vision: Vision, quarter: number): Schemas['Review'] {
+  const plan = mockPlanOf(vision, quarter);
+  const objectives = plan.objectives
+    .filter(
+      ({ objective }) => objective.status === 'active' || reviews.has(`${objective.id}/${quarter}`),
+    )
+    .map((entry): Schemas['ReviewItem'] => {
+      const whole = vision.objectives.find((row) => row.id === entry.objective.id);
+      const rows = whole?.checkpoints ?? [];
+      const closed = rows.filter((row) => row.period_end === plan.period_end);
+      const later = rows.filter((row) => row.period_end > plan.period_end && !row.closed_at);
+      const from = entry.objective.current_value ?? 0;
+      const left = (whole?.target ?? 0) - from;
+      const steps = 4 - quarter;
+      return {
+        ...entry,
+        image_url: whole?.images[0]?.url ?? null,
+        checkpoints: closed.map((checkpoint) => ({
+          checkpoint,
+          result: checkpoint.state === 'reached' ? 'reached' : 'missed',
+          missing:
+            checkpoint.state === 'missed' && checkpoint.expected_value !== null
+              ? checkpoint.expected_value - (checkpoint.final_value ?? 0)
+              : null,
+        })),
+        later: later.map((checkpoint) => ({
+          checkpoint,
+          spread_value:
+            entry.objective.unit === null
+              ? null
+              : from +
+                Math.round((left * (quarterNumber(checkpoint.period_end) - quarter)) / steps),
+        })),
+        pending_tasks: closed.flatMap((row) =>
+          (taskLists.get(row.goal ?? row.id)?.tasks ?? []).filter((task) => !task.done_at),
+        ),
+        decision: reviews.get(`${entry.objective.id}/${quarter}`) ?? null,
+      };
+    });
+  const results = objectives.flatMap((item) => item.checkpoints.map(({ result }) => result));
+  const closes = quarterEndOf(day(plan.period_end, 1));
+  return {
+    year: vision.year,
+    quarter,
+    period_start: plan.period_start,
+    period_end: plan.period_end,
+    closes_on: closes,
+    editable: today() <= closes,
+    reached: results.filter((result) => result === 'reached').length,
+    missed: results.filter((result) => result === 'missed').length,
+    progress_pct: vision.progress_pct,
+    expected_pct: objectives[0]?.expected_pct ?? 0,
+    objectives,
+  };
+}
+
+/** Applies a decision as the API does. */
+function mockDecide(objective: Objective, quarter: number, body: Schemas['ReviewInput']): void {
+  const vision = visions.get(objective.year);
+  if (!vision) return;
+  const item = mockReviewOf(shown(vision), quarter).objectives.find(
+    (row) => row.objective.id === objective.id,
+  );
+  const status =
+    body.decision === 'drop' ? 'dropped' : body.decision === 'achieve' ? 'achieved' : 'active';
+  save({
+    ...objective,
+    status,
+    drop_note: status === 'dropped' ? (body.note ?? null) : null,
+    achieved_on: status === 'achieved' ? today() : null,
+    checkpoints: objective.checkpoints.map((row) => {
+      const spread = item?.later.find(({ checkpoint }) => checkpoint.id === row.id)?.spread_value;
+      return body.missing === 'spread' && spread ? { ...row, expected_value: spread } : row;
+    }),
+  });
+  reviews.set(`${objective.id}/${quarter}`, {
+    id: crypto.randomUUID(),
+    objective: objective.id,
+    period_start: `${objective.year}-${String(quarter * 3 - 2).padStart(2, '0')}-01`,
+    decision: body.decision,
+    missing: body.missing ?? null,
+    note: body.note ?? null,
+    created_at: now(),
+    updated_at: now(),
+  });
 }
 
 const missing = () =>
@@ -178,6 +324,43 @@ export const visionHandlers = [
   http.get('/visions/{year}', ({ params }) => {
     const vision = visions.get(Number(params.year));
     return vision ? HttpResponse.json(shown(vision)) : missing();
+  }),
+  http.get('/visions/{year}/plan', ({ params, request }) => {
+    const vision = visions.get(Number(params.year));
+    const quarter = Number(new URL(request.url).searchParams.get('quarter'));
+    return vision ? HttpResponse.json(mockPlanOf(shown(vision), quarter)) : missing();
+  }),
+  http.get('/vision-reviews/current', () => {
+    const end = day(quarterStartOf(today()), -1);
+    const vision = visions.get(Number(end.slice(0, 4)));
+    if (!vision || vision.objectives.length === 0) return HttpResponse.json({ review: null });
+    const { objectives, ...review } = mockReviewOf(shown(vision), quarterNumber(end));
+    return HttpResponse.json({
+      review: {
+        year: review.year,
+        quarter: review.quarter,
+        period_start: review.period_start,
+        closes_on: review.closes_on,
+        decided: objectives.filter((item) => item.decision).length,
+        total: objectives.length,
+      },
+    });
+  }),
+  http.get('/visions/{year}/reviews/{quarter}', ({ params }) => {
+    const vision = visions.get(Number(params.year));
+    if (!vision) return missing();
+    const review = mockReviewOf(shown(vision), Number(params.quarter));
+    return today() <= review.period_end
+      ? (HttpResponse.json(problem(422, 'review_not_open', 'Not open'), { status: 422 }) as never)
+      : HttpResponse.json(review);
+  }),
+  http.put('/objectives/{id}/reviews/{quarter}', async ({ params, request }) => {
+    const objective = objectiveOf(params.id);
+    if (!objective) return missing();
+    const quarter = Number(params.quarter);
+    mockDecide(objective, quarter, await request.json());
+    const vision = visions.get(objective.year);
+    return vision ? HttpResponse.json(mockReviewOf(shown(vision), quarter)) : missing();
   }),
   http.put('/visions/{year}', async ({ params, request }) => {
     const year = Number(params.year);

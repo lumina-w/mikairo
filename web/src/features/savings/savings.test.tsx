@@ -45,11 +45,11 @@ const says = (pattern: RegExp) => (_text: string, node: Element | null) =>
 
 const pages = (
   <Routes>
-    <Route path="/goals/vision/objectives/:id" element={<ObjectiveDetailPage />} />
-    <Route path="/goals/vision/objectives/:id/savings/:planId" element={<SavingsPlanPage />} />
+    <Route path="/vision/objectives/:id" element={<ObjectiveDetailPage />} />
+    <Route path="/vision/objectives/:id/savings/:planId" element={<SavingsPlanPage />} />
   </Routes>
 );
-const detail = `/goals/vision/objectives/${guitar.id}`;
+const detail = `/vision/objectives/${guitar.id}`;
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: NOW });

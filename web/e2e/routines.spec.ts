@@ -1,7 +1,7 @@
 import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 const ROUTINE =
-  '/goals/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6/checkpoints/c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f';
+  '/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6/checkpoints/c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f';
 
 test.describe('weekly routine (flow 23)', () => {
   test.beforeEach(async ({ page }) => {

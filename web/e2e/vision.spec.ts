@@ -1,6 +1,6 @@
 import { expect, expectAccessible, test } from '@e2e/fixtures';
 
-const GUITAR = '/goals/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6';
+const GUITAR = '/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6';
 
 test.describe('plan the year (flow 21)', () => {
   test.beforeEach(async ({ page }) => {
@@ -9,7 +9,7 @@ test.describe('plan the year (flow 21)', () => {
   });
 
   test('adds an achievement to the board', async ({ page }) => {
-    await page.goto('/goals?year=2027');
+    await page.goto('/vision?year=2027');
     await expect(page.getByRole('region', { name: 'Mi visión para 2027' })).toBeVisible();
     await expectAccessible(page);
 
@@ -47,6 +47,40 @@ test.describe('plan the year (flow 21)', () => {
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Hacerla mi meta' }).click();
     await expect(page.getByText(/Planea una etapa de Comprar una guitarra/)).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test('sees the plans of a quarter together and opens one', async ({ page }) => {
+    await page.goto('/vision?year=2027');
+    await page.getByRole('tab', { name: 'Plan' }).click();
+    await expect(page).toHaveURL(/view=plan&quarter=1/);
+    const list = page.getByRole('list', { name: 'Planes del trimestre' });
+    await expect(list.getByRole('heading', { name: 'Comprar una guitarra' })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Filtros' }).click();
+    await expect(page.getByRole('dialog', { name: 'Filtrar objetivos' })).toBeVisible();
+    await expectAccessible(page);
+    await page.keyboard.press('Escape');
+    await list.getByRole('link', { name: /^Tareas/ }).click();
+    await expect(page).toHaveURL(/\/vision\/objectives\/.*\/checkpoints\//);
+  });
+});
+
+test.describe('review the quarter (flow 25)', () => {
+  test('decides about an objective from the banner', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-04-05T15:00:00Z'));
+    await page.goto('/vision');
+    await page.getByRole('button', { name: 'Empezar la revisión' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Revisión del trimestre');
+    await expect(page.getByText('0 de 1 decididos').first()).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Empezar la revisión' }).click();
+    await page.getByRole('radio', { name: 'Ajustarlo' }).check({ force: true });
+    await expect(page.getByRole('radio', { name: 'Cambiar el objetivo' })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('radio', { name: 'Seguir igual' }).check({ force: true });
+    await page.getByRole('button', { name: 'Guardar decisión' }).click();
+    await expect(page.getByText('Revisión completa')).toBeVisible();
     await expectAccessible(page);
   });
 });

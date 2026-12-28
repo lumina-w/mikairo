@@ -1,7 +1,7 @@
 # Flow 25. Quarterly review
 
-Status: approved by the owner on 28-12-2026. The API is built; the screens are
-in progress. It is built after [flow 26](26-vision-module.md).
+Status: approved by the owner on 28-12-2026. Built: the API and the
+screens. It is built after [flow 26](26-vision-module.md).
 
 When a quarter closes, the app offers to look at each objective of the vision
 and decide: keep it, adjust it or drop it, and what to do with what a checkpoint
@@ -151,3 +151,11 @@ Approved on 28-12-2026:
 - The notice only goes out in the first week of the review.
 - `/vision-reviews/current` says which review is open, because the one of the
   fourth quarter belongs to the vision of the year before.
+- The screens are `web/src/features/vision/review-page.tsx` and
+  `review-step.tsx`. The objective on screen is in the address (`?objective=`),
+  so Back works; it is a page and not the step dialog, whose tabs hold five.
+- "Achieve" shows in the fourth quarter and once the objective reached 100%.
+  The fourth quarter offers no "adjust".
+- "Change the objective" saves the decision and opens the form over the review.
+- Without a connection the review is read from `objective_reviews`, without the
+  amounts of each choice.

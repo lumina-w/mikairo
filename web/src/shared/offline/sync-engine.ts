@@ -40,6 +40,7 @@ type LocalTable =
   | 'routine_marks'
   | 'savings_plans'
   | 'savings_movements'
+  | 'objective_reviews'
   | 'reminders'
   | 'habit_logs'
   | 'focus_sessions'
@@ -69,6 +70,7 @@ const pullTables: Record<PullEntity, LocalTable> = {
   routine_mark: 'routine_marks',
   savings_plan: 'savings_plans',
   savings_movement: 'savings_movements',
+  objective_review: 'objective_reviews',
   reminder: 'reminders',
   habit_log: 'habit_logs',
   focus_session: 'focus_sessions',

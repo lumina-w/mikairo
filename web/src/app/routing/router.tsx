@@ -5,7 +5,7 @@ import { i18n, initI18n } from '@/shared/i18n/i18n';
 import { PageLoader } from '@/app/layout/page-loader';
 import { ProviderLink, ResetPasswordLink, VerifyEmailLink } from '@/app/routing/account-links';
 import { RequireAuth, RequireGuest, RequireOnboarded } from '@/app/routing/guards';
-import { VisionAddress } from '@/app/routing/vision-address';
+import { OldVisionAddress } from '@/app/routing/vision-address';
 import { OpenForm } from '@/app/routing/open-form';
 import { WeekRedirect } from '@/app/routing/legacy-redirects';
 
@@ -204,20 +204,38 @@ export const routes: RouteObject[] = [
                         path: '/goals',
                         ...page(() => import('@/features/goals/goals-page'), 'GoalsPage', [
                           'goals',
-                          'vision',
                         ]),
                       },
                       // Forms open over the current screen (FormDialogHost); their address opens
                       // them over the screen they belong to.
                       { path: '/goals/new', element: <OpenForm over="/goals" /> },
-                      { path: '/goals/vision/:year?', element: <VisionAddress /> },
-                      { path: '/goals/vision/edit', element: <OpenForm over="/goals" /> },
                       {
-                        path: '/goals/vision/objectives/new',
-                        element: <OpenForm over="/goals" />,
+                        path: '/vision',
+                        ...page(() => import('@/features/vision/vision-page'), 'VisionPage', [
+                          'vision',
+                          'goals',
+                          'savings',
+                        ]),
                       },
                       {
-                        path: '/goals/vision/objectives/:id',
+                        path: '/vision/review/:year/:quarter',
+                        ...page(() => import('@/features/vision/review-page'), 'ReviewPage', [
+                          'vision',
+                          'goals',
+                          'savings',
+                          'tasks',
+                        ]),
+                      },
+                      { path: '/goals/vision/*', element: <OldVisionAddress /> },
+                      // Without it `/goals/:id/edit` would take the old address of the cover.
+                      { path: '/goals/vision/edit', element: <OldVisionAddress /> },
+                      { path: '/vision/edit', element: <OpenForm over="/vision" /> },
+                      {
+                        path: '/vision/objectives/new',
+                        element: <OpenForm over="/vision" />,
+                      },
+                      {
+                        path: '/vision/objectives/:id',
                         ...page(
                           () => import('@/features/vision/objective-detail-page'),
                           'ObjectiveDetailPage',
@@ -225,7 +243,7 @@ export const routes: RouteObject[] = [
                         ),
                       },
                       {
-                        path: '/goals/vision/objectives/:id/checkpoints/:checkpointId',
+                        path: '/vision/objectives/:id/checkpoints/:checkpointId',
                         ...page(
                           () => import('@/features/tasks/checkpoint-tasks-page'),
                           'CheckpointTasksPage',
@@ -233,7 +251,7 @@ export const routes: RouteObject[] = [
                         ),
                       },
                       {
-                        path: '/goals/vision/objectives/:id/checkpoints/:checkpointId/routine',
+                        path: '/vision/objectives/:id/checkpoints/:checkpointId/routine',
                         ...page(
                           () => import('@/features/routines/checkpoint-routine-page'),
                           'CheckpointRoutinePage',
@@ -241,7 +259,7 @@ export const routes: RouteObject[] = [
                         ),
                       },
                       {
-                        path: '/goals/vision/objectives/:id/savings/:planId',
+                        path: '/vision/objectives/:id/savings/:planId',
                         ...page(
                           () => import('@/features/savings/savings-plan-page'),
                           'SavingsPlanPage',
@@ -249,8 +267,8 @@ export const routes: RouteObject[] = [
                         ),
                       },
                       {
-                        path: '/goals/vision/objectives/:id/edit',
-                        element: <OpenForm over="/goals/vision/objectives/:id" />,
+                        path: '/vision/objectives/:id/edit',
+                        element: <OpenForm over="/vision/objectives/:id" />,
                       },
                       {
                         path: '/goals/:id',

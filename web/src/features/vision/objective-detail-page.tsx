@@ -205,7 +205,7 @@ function ObjectiveClosing({ objective, online }: { objective: Objective; online:
           remove.mutate(objective.id, {
             onSuccess: () => {
               toast(t('closing.deleted'));
-              void navigate(`/goals?year=${objective.year}`, { replace: true });
+              void navigate(`/vision?year=${objective.year}`, { replace: true });
             },
             onError: (error) => {
               setAsking(undefined);
@@ -221,7 +221,7 @@ function ObjectiveClosing({ objective, online }: { objective: Objective; online:
 }
 
 /**
- * `/goals/vision/objectives/:id` (flow 21): an objective with its image and reason, how far it has
+ * `/vision/objectives/:id` (flow 21): an objective with its image and reason, how far it has
  * come, its checkpoints and how it ends. Read only offline.
  */
 export function ObjectiveDetailPage() {
@@ -301,7 +301,7 @@ export function ObjectiveDetailPage() {
           <Button
             type="button"
             variant="ghost"
-            onClick={() => void navigate(`/goals?year=${data.year}`)}
+            onClick={() => void navigate(`/vision?year=${data.year}`)}
           >
             {t('detail.back')}
           </Button>
@@ -311,7 +311,7 @@ export function ObjectiveDetailPage() {
               variant="secondary"
               icon={Pencil}
               {...blockedBy(online ? undefined : t('offlineReason'))}
-              onClick={() => openForm(`/goals/vision/objectives/${data.id}/edit`)}
+              onClick={() => openForm(`/vision/objectives/${data.id}/edit`)}
             >
               {t('edit')}
             </Button>

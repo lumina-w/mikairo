@@ -210,7 +210,7 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     expect(within(row).getByText('Atrasada')).toBeInTheDocument();
     expect(within(row).getByRole('link', { name: task!.owner_title })).toHaveAttribute(
       'href',
-      `/goals/vision/objectives/${task!.objective}/checkpoints/${task!.checkpoint}`,
+      `/vision/objectives/${task!.objective}/checkpoints/${task!.checkpoint}`,
     );
     await user.click(checkbox);
     await waitFor(() => expect(checkbox).toBeChecked());

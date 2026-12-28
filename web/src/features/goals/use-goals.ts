@@ -56,6 +56,7 @@ export function useCreateGoal() {
       Promise.all([
         client.invalidateQueries({ queryKey: queryKeys.goals.all }),
         client.invalidateQueries({ queryKey: queryKeys.habits.all }),
+        client.invalidateQueries({ queryKey: queryKeys.vision.all }),
       ]),
   });
 }
@@ -80,6 +81,7 @@ function useGoalChanged() {
     return Promise.all([
       client.invalidateQueries({ queryKey: queryKeys.goals.all }),
       client.invalidateQueries({ queryKey: queryKeys.habits.all }),
+      client.invalidateQueries({ queryKey: queryKeys.vision.all }),
     ]);
   };
 }

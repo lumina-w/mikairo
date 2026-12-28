@@ -1,7 +1,12 @@
-import { Navigate, useParams } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 
-/** `/goals/vision/:year?`: the Vision tab of Goals, on that year when the address names one. */
-export function VisionAddress() {
-  const { year } = useParams();
-  return <Navigate to={year ? `/goals?year=${encodeURIComponent(year)}` : '/goals'} replace />;
+/**
+ * `/goals/vision/*`: the addresses the vision had inside Goals, which saved links and old notices
+ * still use (flow 26, decision 10).
+ */
+export function OldVisionAddress() {
+  const { pathname, search } = useLocation();
+  const rest = pathname.replace(/^\/goals\/vision\/?/, '');
+  if (/^\d{4}$/.test(rest)) return <Navigate to={`/vision?year=${rest}`} replace />;
+  return <Navigate to={(rest ? `/vision/${rest}` : '/vision') + search} replace />;
 }

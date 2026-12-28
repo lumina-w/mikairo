@@ -1,5 +1,6 @@
 {
   "title": "Visión",
+  "description": "Lo que quieres lograr en el año y lo que haces para llegar.",
   "loading": "Cargando tu visión",
   "failed": "No pudimos cargar tu visión.",
   "retry": "Reintentar",
@@ -64,7 +65,11 @@
     "status": "Estado",
     "area": "Área",
     "type": "Tipo",
-    "quarter": "Trimestre con etapa"
+    "quarter": "Trimestre con etapa",
+    "plans": "Con plan",
+    "plansTasks": "Con tareas",
+    "plansRoutine": "Con rutina",
+    "plansSavings": "Con ahorro"
   },
   "card": {
     "figure": "{{value}} de {{target}}",
@@ -261,6 +266,121 @@
       "reopen": "Objetivo retomado."
     }
   },
+  "views": {
+    "label": "Vistas de la visión",
+    "board": "Tablero",
+    "plan": "Plan",
+    "invalid": "Tiene errores"
+  },
+  "plan": {
+    "quarter": "Trimestre del plan",
+    "previous": "Trimestre anterior",
+    "next": "Trimestre siguiente",
+    "current": "Ir al trimestre actual",
+    "firstQuarter": "Es el primer trimestre del año.",
+    "lastQuarter": "Es el último trimestre del año.",
+    "list": "Planes del trimestre",
+    "failed": "No pudimos cargar el plan.",
+    "empty": "Ningún objetivo tiene etapa en este trimestre.",
+    "withoutTitle": "Sin etapa este trimestre",
+    "add": "Añadir etapa",
+    "addHint": "Divide el objetivo para planear este trimestre",
+    "nothing": "Sin meta, tareas ni rutina",
+    "goal": "Meta, {{progress}}",
+    "late_one": "{{count}} atrasada",
+    "late_other": "{{count}} atrasadas",
+    "expects": "{{value}} de {{expected}} esperados",
+    "ended": "Terminó en {{value}} de {{expected}}",
+    "savings": "Ahorro",
+    "savingsPending": "Faltan {{amount}} en este periodo",
+    "savingsBehind": "Atrasado {{amount}}",
+    "savingsState": {
+      "overdue": "Terminó su plazo",
+      "behind": "Nada pendiente en este periodo",
+      "on_time": "Al día",
+      "ahead": "Por delante",
+      "not_started": "Aún no empieza",
+      "complete": "Completo"
+    },
+    "savingsOverdue": "Vencido"
+  },
+  "review": {
+    "title": "Revisión del trimestre",
+    "period": "{{period}} de {{year}}",
+    "step": "Objetivo {{step}} de {{total}}",
+    "start": "Empezar la revisión",
+    "continue": "Continuar la revisión",
+    "open": "Mira cómo terminó y decide qué sigue",
+    "banner": {
+      "title": "{{period}}: revisa tu visión",
+      "body": "{{decided}} de {{total}} objetivos decididos. Puedes hacerlo hasta el {{date}}."
+    },
+    "progressLabel": "Objetivos decididos",
+    "progress": "{{decided}} de {{total}} decididos",
+    "howItWent": "Cómo terminó",
+    "reached": "Etapas logradas",
+    "missed": "Etapas no logradas",
+    "checkpoints_one": "{{count}} etapa",
+    "checkpoints_other": "{{count}} etapas",
+    "result": "{{period}}: {{result}}",
+    "withNote": "{{result}}. {{note}}",
+    "amount": "{{period}}: {{value}}",
+    "noCheckpoint": "Este objetivo no tenía etapa en el trimestre.",
+    "noCheckpointShort": "Sin etapa en el trimestre",
+    "undecided": "Sin decidir",
+    "decided": {
+      "keep": "Sigue igual",
+      "adjust": "Ajustado",
+      "achieve": "Logrado",
+      "drop": "Descartado"
+    },
+    "pendingTasks_one": "Quedó {{count}} tarea pendiente.",
+    "pendingTasks_other": "Quedaron {{count}} tareas pendientes.",
+    "moveTasks": "Mover a otra etapa",
+    "question": "¿Qué sigue con este objetivo?",
+    "howQuestion": "¿Cómo lo ajustas?",
+    "decision": {
+      "keep": "Seguir igual",
+      "keepHelp": "Nada cambia.",
+      "adjust": "Ajustarlo",
+      "adjustHelp": "Cambias lo que esperas de lo que queda del año.",
+      "achieve": "Marcar como logrado",
+      "achieveHelp": "Ya lo conseguiste.",
+      "drop": "Descartarlo",
+      "dropHelp": "Deja de contar en tu visión. Puedes retomarlo después.",
+      "leave": "Dejarlo como está",
+      "leaveHelp": "Queda en la visión de este año, sin cambios."
+    },
+    "how": {
+      "catch_up": "Ponerme al día",
+      "catch_upHelp": "Las etapas que quedan siguen igual. {{amounts}}",
+      "spread": "Repartir lo que falta",
+      "spreadHelp": "Las etapas que quedan cambian. {{amounts}}",
+      "copy_text": "Pasarlo a otro trimestre",
+      "copy_textHelp": "Lo que no se logró queda en una etapa posterior.",
+      "edit": "Cambiar el objetivo",
+      "editHelp": "Se abre su formulario para cambiar la cifra, la fecha o el motivo."
+    },
+    "targetQuarter": "Trimestre",
+    "choose": "Elige qué sigue con el objetivo.",
+    "chooseHow": "Elige cómo lo ajustas.",
+    "chooseQuarter": "Elige el trimestre.",
+    "notePlaceholder": "Lo que aprendiste del trimestre",
+    "save": "Guardar decisión",
+    "saved": "Decisión guardada.",
+    "skip": "Dejar para después",
+    "next": "Siguiente",
+    "summary": "Ver resumen",
+    "done": "Revisión completa",
+    "doneBody": "Decidiste sobre todos tus objetivos. Puedes cambiarlo hasta el {{date}}.",
+    "readOnly": "Solo lectura",
+    "closed": "Esta revisión se podía hacer hasta el {{date}}.",
+    "offline": "Sin conexión puedes ver la revisión, pero no decidir.",
+    "failed": "No pudimos cargar la revisión.",
+    "nothing": "No hay nada que revisar",
+    "nothingBody": "La revisión muestra los objetivos que tenías activos en un trimestre que ya terminó.",
+    "toVision": "Ir a mi visión"
+  },
   "errors": {
     "vision_year_invalid": "Solo puedes planear el año actual y el siguiente.",
     "objective_limit_reached": "Esa área ya tiene cinco objetivos en curso. Logra o descarta uno primero.",
@@ -274,6 +394,8 @@
     "checkpoint_closed": "Esa etapa ya terminó y no cambia.",
     "image_limit_reached": "Un objetivo lleva hasta tres imágenes.",
     "payload_too_large": "La imagen pesa demasiado. Prueba con otra.",
-    "stale_update": "Este objetivo cambió en otro lugar. Ciérralo y vuelve a abrirlo."
+    "stale_update": "Este objetivo cambió en otro lugar. Ciérralo y vuelve a abrirlo.",
+    "review_not_open": "La revisión se abre el día después de que termina el trimestre.",
+    "review_closed": "Ya pasó el tiempo para revisar ese trimestre."
   }
 }

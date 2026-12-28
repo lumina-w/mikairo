@@ -6,10 +6,10 @@ import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormDialogHost } from '@/app/layout/form-dialog-host';
 import { OpenForm } from '@/app/routing/open-form';
-import { VisionAddress } from '@/app/routing/vision-address';
-import { GoalsPage } from '@/features/goals/goals-page';
+import { OldVisionAddress } from '@/app/routing/vision-address';
 import { ObjectiveDetailPage } from '@/features/vision/objective-detail-page';
 import type { Vision } from '@/features/vision/use-vision';
+import { VisionPage } from '@/features/vision/vision-page';
 import { example } from '@/mocks/examples';
 import { resetMockVision } from '@/mocks/handlers/vision';
 import { http, problem } from '@/mocks/http';
@@ -20,7 +20,7 @@ import { setupMockServer } from '@/test/msw';
 
 const server = setupMockServer();
 const guitar = example<Vision>('getVision').objectives[0]!;
-const detail = `/goals/vision/objectives/${guitar.id}`;
+const detail = `/vision/objectives/${guitar.id}`;
 
 function renderAt(route: string) {
   const router = createMemoryRouter(
@@ -33,12 +33,12 @@ function renderAt(route: string) {
           </>
         ),
         children: [
-          { path: '/goals', element: <GoalsPage /> },
-          { path: '/goals/new', element: <OpenForm over="/goals" /> },
-          { path: '/goals/vision/:year?', element: <VisionAddress /> },
-          { path: '/goals/vision/edit', element: <OpenForm over="/goals" /> },
-          { path: '/goals/vision/objectives/new', element: <OpenForm over="/goals" /> },
-          { path: '/goals/vision/objectives/:id', element: <ObjectiveDetailPage /> },
+          { path: '/vision', element: <VisionPage /> },
+          { path: '/goals/vision/*', element: <OldVisionAddress /> },
+          { path: '/goals/new', element: <OpenForm over="/vision" /> },
+          { path: '/vision/edit', element: <OpenForm over="/vision" /> },
+          { path: '/vision/objectives/new', element: <OpenForm over="/vision" /> },
+          { path: '/vision/objectives/:id', element: <ObjectiveDetailPage /> },
           { path: '/habits/new', element: <p>habit form</p> },
         ],
       },
@@ -69,9 +69,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('the Vision tab of Goals (flow 21)', () => {
-  it('is the first tab and, in December without a vision, opens the next year', async () => {
-    renderAt('/goals');
+describe('the board of the vision (flow 21)', () => {
+  it('opens first and, in December without a vision, opens the next year', async () => {
+    renderAt('/vision');
     expect(await screen.findByRole('region', { name: 'Mi visión para 2027' })).toBeInTheDocument();
     expect(screen.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('Empieza en 4 días')).toBeInTheDocument();
@@ -90,8 +90,14 @@ describe('the Vision tab of Goals (flow 21)', () => {
     );
   });
 
+  it('keeps the old addresses of an objective', async () => {
+    const { router } = renderAt(`/goals${detail}`);
+    await screen.findByRole('heading', { level: 1, name: guitar.title });
+    expect(router.state.location.pathname).toBe(detail);
+  });
+
   it('creates the vision of a year', async () => {
-    const { user } = renderAt('/goals?year=2026');
+    const { user } = renderAt('/vision?year=2026');
     await screen.findByText('Aún no tienes visión para 2026');
     await user.click(screen.getByRole('button', { name: 'Crear mi visión' }));
     const dialog = await screen.findByRole('dialog', { name: 'Crear mi visión' });
@@ -103,7 +109,7 @@ describe('the Vision tab of Goals (flow 21)', () => {
   });
 
   it('filters the board by status', async () => {
-    const { user } = renderAt('/goals?year=2027');
+    const { user } = renderAt('/vision?year=2027');
     await user.click(await screen.findByRole('button', { name: 'Filtros' }));
     const sheet = await screen.findByRole('dialog', { name: 'Filtrar objetivos' });
     await user.click(within(sheet).getByRole('button', { name: 'Descartado' }));
@@ -125,7 +131,7 @@ describe('the Vision tab of Goals (flow 21)', () => {
             sent = body;
           });
     });
-    const { user } = renderAt('/goals/vision/objectives/new?year=2027');
+    const { user } = renderAt('/vision/objectives/new?year=2027');
     const dialog = await screen.findByRole('dialog', { name: 'Nuevo objetivo' });
     const next = () => user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
     const write = (name: RegExp, value: string) =>
@@ -162,7 +168,7 @@ describe('the Vision tab of Goals (flow 21)', () => {
         }),
       ),
     );
-    const { user } = renderAt('/goals/vision/objectives/new?year=2027');
+    const { user } = renderAt('/vision/objectives/new?year=2027');
     const dialog = await screen.findByRole('dialog', { name: 'Nuevo objetivo' });
     await user.click(within(dialog).getByRole('combobox', { name: /Área/ }));
     await user.click(await screen.findByRole('option', { name: 'Ocio' }));
@@ -179,6 +185,15 @@ describe('an objective (flow 21)', () => {
     expect(await screen.findByText('Podrás planearla desde el 29 de diciembre')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Crear hábito' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Hacerla mi meta' })).not.toBeInTheDocument();
+  });
+
+  it('leads a closed checkpoint to the review of its quarter', async () => {
+    at('2027-04-05');
+    renderAt(detail);
+    expect(await screen.findByRole('link', { name: /^Revisión del trimestre/ })).toHaveAttribute(
+      'href',
+      '/vision/review/2027/1',
+    );
   });
 
   it('plans an open quarter with a new habit', async () => {
@@ -250,7 +265,7 @@ describe('an objective (flow 21)', () => {
     );
     const dialog = await screen.findByRole('alertdialog', { name: '¿Eliminar el objetivo?' });
     await user.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/goals'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/vision'));
     expect(read).not.toHaveBeenCalled();
   });
 
