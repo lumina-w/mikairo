@@ -110,5 +110,7 @@
     "notePlaceholder": "What went well? What would you change?",
     "saveNote": "Save note",
     "noteSaved": "Note saved."
-  }
+  },
+  "noHabitsTitle": "No calendar habits yet",
+  "noHabitsAction": "Create habit"
 }

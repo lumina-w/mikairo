@@ -66,6 +66,7 @@
         "body": "Try another search or clear the filters."
       },
       "clear": "Clear filters and search"
-    }
+    },
+    "description": "What you want to build or quit, with its streak."
   }
 }

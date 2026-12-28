@@ -56,8 +56,9 @@
   },
   "nav": {
     "general": "General",
-    "sessions": "Active sessions",
-    "sync": "Sync"
+    "sync": "Sync",
+    "account": "Account and security",
+    "startingPoint": "Your starting point"
   },
   "app": {
     "iosHelp": "On iPhone or iPad: open Safari's Share menu and choose \"Add to Home Screen\". Notifications only work in the installed app.",
@@ -258,7 +259,6 @@
     "reload": "Load the new value",
     "notSet": "Not set",
     "unchanged": "Change the value to save it.",
-    "emailReadOnly": "Your account's email can't be changed yet.",
     "underage": "You need to be 18 or older.",
     "passwordGoogleOnly": "You sign in with Google. Create a password to sign in with your email too.",
     "passwordCreate": "Create password",
@@ -299,6 +299,50 @@
     "sessionEnded": "We signed out that device.",
     "signOutDevice": "Sign out of {{device}}",
     "signingOut": "Signing out",
-    "installUnavailable": "Your browser doesn't offer installing from here."
+    "installUnavailable": "Your browser doesn't offer installing from here.",
+    "pageHelp": "Set up the app, your account and your data.",
+    "accountHelp": "Password, devices and deleting the account",
+    "startingPointHelp": "Birth date, answers and suggestions",
+    "access": "Access",
+    "aboutYou": "About you",
+    "yourData": "Your details"
+  },
+  "sections": {
+    "account": "Account"
+  },
+  "photo": {
+    "pageHelp": "Your photo, your name and your email.",
+    "add": "Add a photo",
+    "change": "Change photo",
+    "remove": "Remove photo",
+    "help": "JPG, PNG or WebP. We crop it to the center and only you see it.",
+    "saved": "Photo saved.",
+    "removed": "Photo removed.",
+    "failedTitle": "We could not save your photo",
+    "other": "Choose another photo",
+    "unreadable": "We could not read this image. Try another one in JPG, PNG or WebP."
+  },
+  "email": {
+    "change": "Change email",
+    "help": "We send a link to the new email. The current one stays active until you open it.",
+    "new": "New email",
+    "newHelper": "Open it on this device or on another one where you are signed in.",
+    "placeholder": "ana@example.com",
+    "fillFirst": "Enter the new email and your password.",
+    "fillEmail": "Enter the new email.",
+    "failedTitle": "We could not change your email",
+    "passwordAgain": "Enter your password again and repeat this step.",
+    "googleAgain": "Sign in with Google again and repeat this step.",
+    "sent": "We sent a link to {{email}}.",
+    "pendingTitle": "Confirm your new email",
+    "pendingBody": "We sent a link to {{email}}. It expires in 24 hours; until then you sign in with your current email.",
+    "cancel": "Cancel the change",
+    "cancelled": "Email change cancelled.",
+    "confirmTitle": "Confirm your new email",
+    "confirmSubtitle": "We are finishing the email change of your account.",
+    "confirming": "Confirming your email",
+    "changed": "Your email is now {{email}}.",
+    "linkInvalid": "The link expired, was already used or belongs to another account. Ask for the change again from your profile.",
+    "backToProfile": "Go to my profile"
   }
 }

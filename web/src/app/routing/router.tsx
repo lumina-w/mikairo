@@ -85,6 +85,14 @@ export const routes: RouteObject[] = [
         element: <RequireAuth />,
         children: [
           {
+            // The link of an email change: only the signed-in owner can confirm it (flow 04).
+            path: '/confirm-email',
+            ...page(() => import('@/features/profile/confirm-email-page'), 'ConfirmEmailPage', [
+              'auth',
+              'settings',
+            ]),
+          },
+          {
             // A new privacy policy is accepted before the onboarding or the app opens (flow 05).
             ...page(() => import('@/features/privacy/policy-renewal'), 'RequireCurrentPolicy', [
               'settings',
@@ -242,6 +250,14 @@ export const routes: RouteObject[] = [
                         path: '/shop',
                         ...page(() => import('@/features/gamification/shop-page'), 'ShopPage', [
                           'shop',
+                        ]),
+                      },
+                      {
+                        path: '/profile',
+                        ...page(() => import('@/features/profile/profile-page'), 'ProfilePage', [
+                          'settings',
+                          'onboarding',
+                          'auth',
                         ]),
                       },
                       {

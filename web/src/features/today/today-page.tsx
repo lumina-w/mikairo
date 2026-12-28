@@ -3,9 +3,7 @@ import {
   Button,
   CalendarBlockCard,
   type CalendarBlockCardLiveProps,
-  EmptyState,
   HabitCardSkeleton,
-  PageTemplate,
   SkeletonRegion,
   Stack,
   SummaryCard,
@@ -17,6 +15,7 @@ import { CalendarCheck, Play, Plus, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
+import { MainPage } from '@/app/layout/main-page';
 import { useMe } from '@/features/account/use-me';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
@@ -33,7 +32,7 @@ import {
   useToday,
 } from '@/features/today/use-today';
 import { useWeek } from '@/features/calendar/use-week';
-import { formatLocalDate } from '@/shared/lib/dates';
+import { formatLocalDate, todayIn } from '@/shared/lib/dates';
 
 const longDate = { weekday: 'long', day: 'numeric', month: 'long' } as const;
 const hourMinute = { hour: 'numeric', minute: '2-digit' } as const;
@@ -52,10 +51,23 @@ export function TodayPage() {
   const { logQuantity, logServing, saveLog } = useLogActions(date);
   const [sheetFor, setSheetFor] = useState<TodayHabit | null>(null);
   const timeZone = me.data?.timezone;
+  const header = {
+    title: t('page.title'),
+    description: formatLocalDate(
+      date ?? todayIn(timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone),
+      locale,
+      longDate,
+    ),
+  };
+  const create = (
+    <Button type="button" icon={Plus} onClick={() => void navigate('/habits/new')}>
+      {t('empty.cta')}
+    </Button>
+  );
 
   if (today.isError && !today.data)
     return (
-      <PageTemplate title={t('page.title')}>
+      <MainPage {...header}>
         <Banner
           tone="error"
           title={t('page.failedTitle')}
@@ -74,17 +86,17 @@ export function TodayPage() {
         >
           {t('page.failed')}
         </Banner>
-      </PageTemplate>
+      </MainPage>
     );
 
   if (!today.data)
     return (
-      <PageTemplate title={t('page.title')}>
+      <MainPage {...header}>
         <SkeletonRegion label={t('page.loading')}>
           <HabitCardSkeleton />
           <HabitCardSkeleton />
         </SkeletonRegion>
-      </PageTemplate>
+      </MainPage>
     );
 
   const data: Today = today.data;
@@ -161,43 +173,26 @@ export function TodayPage() {
 
   const { summary } = data;
   return (
-    <PageTemplate
-      title={t('page.title')}
-      description={formatLocalDate(data.date, locale, longDate)}
-      actions={
-        <Button
-          type="button"
-          variant="secondary"
-          icon={Plus}
-          onClick={() => void navigate('/habits/new')}
-        >
-          {t('empty.cta')}
-        </Button>
-      }
+    <MainPage
+      {...header}
+      actions={create}
+      {...(data.habits.length === 0
+        ? {
+            emptyState: {
+              illustration: 'empty-today',
+              title: t('empty.title'),
+              children: t('empty.body'),
+              action: create,
+            },
+          }
+        : {})}
     >
       <Stack gap={6}>
         <CalendarConnectResult returnTo="today" />
         <InstallOffer />
         <MissedReminders habits={data.habits} timeZone={timeZone} onLog={setSheetFor} />
         <WeekStrip label={t('week.label')} days={days} today={data.date} />
-        {data.habits.length === 0 ? (
-          <EmptyState
-            illustration="empty-today"
-            title={t('empty.title')}
-            action={
-              <Button
-                type="button"
-                variant="primary"
-                icon={Plus}
-                onClick={() => void navigate('/habits/new')}
-              >
-                {t('empty.cta')}
-              </Button>
-            }
-          >
-            {t('empty.body')}
-          </EmptyState>
-        ) : (
+        {data.habits.length === 0 ? null : (
           <SummaryCard
             icon={CalendarCheck}
             title={t('summary.label')}
@@ -268,6 +263,6 @@ export function TodayPage() {
           }}
         />
       ) : null}
-    </PageTemplate>
+    </MainPage>
   );
 }

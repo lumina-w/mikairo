@@ -66,6 +66,7 @@
         "body": "Prueba con otra búsqueda o quita los filtros."
       },
       "clear": "Quitar filtros y búsqueda"
-    }
+    },
+    "description": "Lo que quieres construir o dejar, con su racha."
   }
 }

@@ -314,5 +314,6 @@
       "moved_other": "{{count}} items moved from one session to the next"
     },
     "plan": "Plan"
-  }
+  },
+  "description": "What you want to achieve each week, month and quarter."
 }

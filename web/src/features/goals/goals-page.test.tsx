@@ -93,7 +93,8 @@ describe('goals of a period (flow 13)', () => {
 
   it('opens over the screen and asks before losing what was filled in', async () => {
     const { user, router } = renderAt('/goals?horizon=weekly');
-    await user.click((await screen.findAllByRole('button', { name: 'Crear meta' }))[0]!);
+    await screen.findByText('Sin meta en este periodo');
+    await user.click(screen.getByRole('button', { name: 'Crear meta' }));
     const dialog = await screen.findByRole('dialog', { name: 'Nueva meta' });
     expect(router.state.location.pathname + router.state.location.search).toBe(
       '/goals?horizon=weekly',

@@ -19,14 +19,13 @@ beforeEach(() => {
 describe('header', () => {
   afterEach(() => useSyncStore.getState().set({ state: 'synced', pendingCount: 0 }));
 
-  it('keeps the sync trigger, the preference toggles and the coins link', async () => {
+  it('keeps the sync trigger, the coins link and the account', async () => {
     useSyncStore.getState().set({ state: 'pending', pendingCount: 2 });
     const onSync = vi.fn();
     const { user } = renderUi(<Header onSyncClick={onSync} />, { route: '/today' });
     expect(screen.getByRole('banner')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Cambiar idioma a English' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Cambiar tema a / })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: /monedas?$/ })).toHaveAttribute('href', '/shop');
+    expect(await screen.findByRole('button', { name: 'Cuenta de Ana' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '2 registros pendientes' }));
     expect(onSync).toHaveBeenCalled();
   });
@@ -68,17 +67,14 @@ describe('bottom navigation', () => {
 });
 
 describe('side navigation', () => {
-  it('marks the current page, folds the sidebar and links the profile', async () => {
-    const { user } = renderUi(
-      <AppSideNav profile={{ displayName: 'Ana', email: 'ana@example.com' }} />,
-      { route: '/calendar/week' },
-    );
+  it('marks the current page, folds the sidebar and leaves the account to the header', async () => {
+    const { user } = renderUi(<AppSideNav />, { route: '/calendar/week' });
     expect(screen.getByRole('link', { name: 'Calendario' })).toHaveAttribute(
       'aria-current',
       'page',
     );
     expect(screen.queryByRole('link', { name: 'Semana' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Perfil.*Ana/ })).toHaveAttribute('href', '/settings');
+    expect(screen.queryByRole('link', { name: /Perfil|Ajustes/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Contraer barra lateral' }));
     expect(screen.getByRole('button', { name: 'Expandir barra lateral' })).toBeInTheDocument();
   });

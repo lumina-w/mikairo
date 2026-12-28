@@ -44,7 +44,9 @@ function account(theme: User['theme'], save?: (theme: string) => Promise<Respons
 }
 
 const shown = () => document.documentElement.getAttribute('data-theme');
-const press = (name: string) => screen.findByRole('button', { name: `Cambiar tema a ${name}` });
+const choice = (name: string) => screen.findByRole('radio', { name });
+const openMenu = async (user: ReturnType<typeof renderUi>['user']) =>
+  user.click(await screen.findByRole('button', { name: /^Cuenta de / }));
 
 beforeEach(() => {
   mockSession.signedIn = true;
@@ -56,27 +58,29 @@ afterEach(() => {
   applyTheme('system');
 });
 
-describe('theme button of the header', () => {
-  it('goes to light on the first press when the theme follows a dark device', async () => {
+describe('theme of the account menu', () => {
+  it('goes to light when the theme follows a dark device', async () => {
     deviceTheme(true);
     const saves = account('system');
     const { user } = renderUi(<Header onSyncClick={() => undefined} />);
-    await user.click(await press('Claro'));
+    await openMenu(user);
+    await user.click(await choice('Claro'));
     expect(shown()).toBe('light');
     await waitFor(() => expect(saves).toEqual(['light']));
-    expect(await press('Oscuro')).toBeInTheDocument();
+    expect(await choice('Claro')).toBeChecked();
   });
 
-  it('goes to dark on the first press when the theme follows a light device', async () => {
+  it('goes to dark when the theme follows a light device', async () => {
     deviceTheme(false);
     const saves = account('system');
     const { user } = renderUi(<Header onSyncClick={() => undefined} />);
-    await user.click(await press('Oscuro'));
+    await openMenu(user);
+    await user.click(await choice('Oscuro'));
     expect(shown()).toBe('dark');
     await waitFor(() => expect(saves).toEqual(['dark']));
   });
 
-  it('takes a second press while the first one is saved, and the last one wins', async () => {
+  it('takes a second choice while the first one is saved, and the last one wins', async () => {
     deviceTheme(false);
     let release: () => void = () => undefined;
     const first = new Promise<void>((resolve) => (release = resolve));
@@ -85,14 +89,15 @@ describe('theme button of the header', () => {
       return undefined as never;
     });
     const { user } = renderUi(<Header onSyncClick={() => undefined} />);
-    await user.click(await press('Oscuro'));
+    await openMenu(user);
+    await user.click(await choice('Oscuro'));
     expect(shown()).toBe('dark');
-    await user.click(await press('Claro'));
+    await user.click(await choice('Claro'));
     expect(shown()).toBe('light');
     release();
     await waitFor(() => expect(saves).toEqual(['dark', 'light']));
     expect(shown()).toBe('light');
-    expect(await press('Oscuro')).toBeInTheDocument();
+    expect(await choice('Claro')).toBeChecked();
   });
 
   it('goes back to the saved theme and says so when the save fails', async () => {
@@ -101,7 +106,8 @@ describe('theme button of the header', () => {
       HttpResponse.json(problem(500, 'server_error', 'Server error'), { status: 500 }),
     );
     const { user } = renderUi(<Header onSyncClick={() => undefined} />);
-    await user.click(await press('Oscuro'));
+    await openMenu(user);
+    await user.click(await choice('Oscuro'));
     await waitFor(() => expect(useShellAlert.getState().alert).not.toBeNull());
     expect(shown()).toBe('light');
   });

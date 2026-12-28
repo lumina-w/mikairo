@@ -110,5 +110,7 @@
     "notePlaceholder": "¿Qué salió bien? ¿Qué cambiarías?",
     "saveNote": "Guardar nota",
     "noteSaved": "Nota guardada."
-  }
+  },
+  "noHabitsTitle": "Aún no tienes hábitos de calendario",
+  "noHabitsAction": "Crear hábito"
 }

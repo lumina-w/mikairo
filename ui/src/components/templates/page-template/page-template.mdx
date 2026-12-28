@@ -18,7 +18,7 @@ import {
 
 PageTemplate is the frame of every page inside the [AppShell](?path=/docs/templates-appshell--docs): the page's only heading, an optional description and actions on the title line, then the content. It sets the text of the browser tab and, after a navigation, moves the focus to the heading, so a screen reader starts at the new page.
 
-It renders [Text](?path=/docs/atoms-text--docs) for the description. The heading is a plain `h1` in the `heading-1` text style, since the focus after a navigation needs its reference. The actions, usually a small [Button](?path=/docs/atoms-button--docs), come from the product.
+It renders [Text](?path=/docs/atoms-text--docs) for the description and [EmptyState](?path=/docs/molecules-emptystate--docs) when the page has nothing to show yet. The heading is a plain `h1` in the `heading-1` text style, since the focus after a navigation needs its reference. The actions, a primary [Button](?path=/docs/atoms-button--docs), come from the product.
 
 ## When to use
 
@@ -31,8 +31,9 @@ It renders [Text](?path=/docs/atoms-text--docs) for the description. The heading
 
 1. **Title:** the page's only `h1`, in the `heading-1` text style and `fg`; it takes the focus after a navigation and draws no outline then.
 2. **Description:** an optional sentence under the title, in the `body-sm` text style and `fg-muted`, 4 px under it.
-3. **Actions:** optional buttons at the end of the title line, 8 px apart and 12 px from the title.
+3. **Actions:** the optional button that creates something, at the end of the title line, 12 px from the title; several stand 8 px apart.
 4. **Content:** the rest of the page, 16 px under the title line.
+5. **Empty state:** optional, 16 px after the content, when the page has nothing to show yet.
 
 <ThemePreview of={PageTemplateStories.Playground} layout="light" />
 
@@ -44,9 +45,9 @@ What the title line holds besides the title.
 
 The title and the content.
 
-**When to use:** most pages.
+**When to use:** the detail or the form of one item, named by the item itself.
 
-**When not to use:** the page needs one line on what it is for; add a description.
+**When not to use:** a page the navigation opens; add a description.
 
 <ThemePreview of={PageTemplateStories.Playground} layout="rows" />
 
@@ -59,7 +60,7 @@ The title and the content.
 
 A sentence under the title.
 
-**When to use:** the page's name does not say enough, such as Archive.
+**When to use:** every page the navigation opens; Today shows its date.
 
 **When not to use:** a long text; put it in the content.
 
@@ -80,11 +81,11 @@ A sentence under the title.
 
 ### With actions
 
-Buttons at the end of the title line.
+A primary button at the end of the title line.
 
-**When to use:** the main action of the page, such as New goal.
+**When to use:** the page creates something, such as New goal.
 
-**When not to use:** an action on one item; put it in that item.
+**When not to use:** a page that only shows or measures, such as Calendar or Reports, or an action on one item; put that one in the item.
 
 <ThemePreview of={PageTemplateStories.WithActions} layout="rows" />
 
@@ -186,6 +187,24 @@ With `hideTitle` and no actions the whole title line leaves the layout, so the c
   rows={[{ part: 'Title line', utility: 'sr-only', value: 'out of the layout' }]}
 />
 
+### Empty page
+
+With `emptyState` the page shows a drawing, a title, an explanation and one button after its content, and the actions leave the title line, so the same button never appears twice.
+
+**When to use:** the whole page has nothing to show yet.
+
+**When not to use:** the empty part is inside a tab or a section; put an [EmptyState](?path=/docs/molecules-emptystate--docs) there and leave `actions` out while its button is the same.
+
+<ThemePreview of={PageTemplateStories.EmptyPage} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Empty state', component: 'Molecules/EmptyState', value: 'size page' },
+    { part: 'Gap over it', token: '--mk-space-4', utility: 'gap-4' },
+  ]}
+/>
+
 ## Responsive
 
 PageTemplate fills its column at every width; only the title line wraps.
@@ -254,14 +273,14 @@ From 1024 px the page fills the AppShell's content column, up to its 1200 px wid
 
 <PropsTable of={PageTemplateStories} />
 
-`title` and `children` are required. `description` and `actions` complete the title line, `wrapActions` lets the actions move under the title, and `hideTitle` keeps the title only for assistive technology. `documentTitle` sets the browser tab text, composed by the product with the product name. `focusTitle` moves the focus to the title when the page opens. `className` places the page.
+`title` is required. `children` is the content. `description` and `actions` complete the title line, `emptyState` says that the page has nothing to show yet and takes the place of `actions`, `wrapActions` lets the actions move under the title, and `hideTitle` keeps the title only for assistive technology. `documentTitle` sets the browser tab text, composed by the product with the product name. `focusTitle` moves the focus to the title when the page opens. `className` places the page.
 
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The title is the page's only `h1`, before the content.
 - [2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled). Web pages have titles that describe their topic. `documentTitle` sets the browser tab text of each page.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that preserves meaning. With `focusTitle` the focus starts at the new page's heading after a navigation; Tab then reaches the actions and the content.
-- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings describe their topic. The page has one `h1`, its name, even when the design hides it.
+- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings describe their topic. The page has one `h1`, its name, even when the design hides it, and an empty page names what is missing in an `h2`.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). The keyboard focus is visible. A hidden title never hides the actions, so a focused action is always in sight.
 
 The heading takes the focus by script only (`tabIndex={-1}`): Tab never stops on it.
@@ -286,7 +305,9 @@ The heading takes the focus by script only (`tabIndex={-1}`): Tab never stops on
 ## Content
 
 - **Title:** the name of the page as the navigation says it, such as Settings.
-- **Description:** one sentence, without a final instruction.
+- **Description:** one sentence on what the page is for, without a final instruction.
+- **Action:** one primary button that names what it creates, such as New habit.
+- **Empty page:** what is missing, why, and the one button that fills it.
 - **Browser tab:** the page name, then the product name from `APP_NAME`, composed by the product.
 - **Language:** every text comes in through props, translated by the product.
 

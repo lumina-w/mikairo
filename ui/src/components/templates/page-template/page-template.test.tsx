@@ -70,6 +70,50 @@ describe('PageTemplate', () => {
     expect(screen.getByRole('button', { name: 'New habit' })).toBeInTheDocument();
   });
 
+  it('shows the empty state after the content, with its button in place of the actions (WCAG 2.4.6)', () => {
+    render(
+      <PageTemplate
+        title="Goals"
+        actions={
+          <Button size="sm" icon={Plus}>
+            New goal
+          </Button>
+        }
+        emptyState={{
+          illustration: 'empty-dashboard',
+          title: 'No goals yet',
+          children: 'Set one goal for the period.',
+          action: <Button icon={Plus}>New goal</Button>,
+        }}
+      >
+        <p>Above</p>
+      </PageTemplate>,
+    );
+    const empty = screen.getByRole('heading', { level: 2, name: 'No goals yet' });
+    expect(screen.getByText('Above').compareDocumentPosition(empty)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(screen.getByText('Set one goal for the period.')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'New goal' })).toHaveLength(1);
+  });
+
+  it('takes the hidden title line out of the layout when the empty state replaces the actions', () => {
+    const { container } = render(
+      <PageTemplate
+        title="Today"
+        hideTitle
+        actions={<Button icon={Plus}>New habit</Button>}
+        emptyState={{
+          illustration: 'empty-today',
+          title: 'No habits yet',
+          children: 'Start small.',
+          action: <Button icon={Plus}>New habit</Button>,
+        }}
+      />,
+    );
+    expect(container.querySelector('[data-part="header"]')).toHaveClass('sr-only');
+  });
+
   it('never stops Tab on the title and reaches the actions first (WCAG 2.4.3)', async () => {
     render(
       <PageTemplate

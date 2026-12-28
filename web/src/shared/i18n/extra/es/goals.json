@@ -314,5 +314,6 @@
       "moved_other": "{{count}} elementos pasaron de una sesión a la siguiente"
     },
     "plan": "Plan"
-  }
+  },
+  "description": "Lo que quieres lograr cada semana, mes y trimestre."
 }

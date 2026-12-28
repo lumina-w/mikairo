@@ -3,7 +3,7 @@ import {
   FormField,
   ListRow,
   ListSection,
-  PasswordRequirements,
+  PageLoading,
   RadioCardGroup,
   ScaleField,
   Stack,
@@ -15,22 +15,15 @@ import {
   Clock,
   Compass,
   Gauge,
-  KeyRound,
   Lightbulb,
-  Mail,
   NotebookPen,
   Target,
   Timer,
   TriangleAlert,
-  User as UserIcon,
 } from 'lucide-react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { User } from '@/features/account/use-me';
-import { allauth } from '@/features/auth/allauth';
-import { NAME_MAX_LENGTH, PASSWORD_MAX_LENGTH, useFieldCopy } from '@/features/auth/field-copy';
-import { passwordRules } from '@/features/auth/schemas';
+import { type User, useMe } from '@/features/account/use-me';
 import { localizedName } from '@/features/categories/use-life-tree';
 import { ageOn, MINIMUM_AGE, todayIn } from '@/features/onboarding/age';
 import { type ChoiceField, choiceSteps } from '@/features/onboarding/choice-steps';
@@ -43,10 +36,7 @@ import {
 } from '@/features/onboarding/use-onboarding';
 import { SettingSheet } from '@/features/settings/settings-sheet';
 import { useSaveMe } from '@/features/settings/use-save-me';
-import { isApiError } from '@/shared/api/problem';
-import { queryKeys } from '@/shared/api/query-keys';
 import { formatLocalDate } from '@/shared/lib/dates';
-import { toast } from '@mikairo/ui';
 
 type CalendarCopy = Parameters<typeof FormField>[0] extends { calendar?: infer C }
   ? NonNullable<C> extends { labels: infer L }
@@ -54,51 +44,17 @@ type CalendarCopy = Parameters<typeof FormField>[0] extends { calendar?: infer C
     : never
   : never;
 
-type ProfileField = 'name' | 'birthDate' | 'password';
-
-/**
- * allauth's password change: the current password with the new one, or the new one alone for a
- * Google-only account. `has_password` turns true, so `/me` is read again.
- */
-function useChangePassword() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: ({ password, current }: { password: string; current?: string }) =>
-      allauth('POST', '/auth/browser/v1/account/password/change', {
-        new_password: password,
-        ...(current ? { current_password: current } : {}),
-      }),
-    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.me.detail() }),
-  });
-}
-
-/** Settings › Profile (flow 04): name, read-only email, birth date with the age, and password. */
-export function ProfileSection({ user }: { user: User }) {
+/** Settings › Your starting point (flow 04): the birth date, the answers and what comes of them. */
+export function SettingsStartingPoint() {
   const { t, i18n } = useTranslation(['settings', 'onboarding']);
-  const [open, setOpen] = useState<ProfileField | null>(null);
-  const today = todayIn(user.timezone);
-  const age = user.birth_date ? ageOn(user.birth_date, today) : null;
-  const close = () => setOpen(null);
+  const me = useMe();
+  const [open, setOpen] = useState(false);
+  if (!me.data) return <PageLoading label={t('nav.startingPoint')} />;
+  const user = me.data;
+  const age = user.birth_date ? ageOn(user.birth_date, todayIn(user.timezone)) : null;
   return (
-    <>
-      <ListSection title={t('sections.profile')}>
-        <ListRow
-          as="li"
-          divider
-          icon={UserIcon}
-          title={t('onboarding:profile.name')}
-          value={user.display_name}
-          control="chevron"
-          onClick={() => setOpen('name')}
-        />
-        <ListRow
-          as="li"
-          divider
-          icon={Mail}
-          title={t('onboarding:profile.email')}
-          description={t('edit.emailReadOnly')}
-          value={user.email}
-        />
+    <Stack gap={6}>
+      <ListSection title={t('edit.aboutYou')}>
         <ListRow
           as="li"
           divider
@@ -112,23 +68,12 @@ export function ProfileSection({ user }: { user: User }) {
               : t('edit.notSet')
           }
           control="chevron"
-          onClick={() => setOpen('birthDate')}
-        />
-        <ListRow
-          as="li"
-          divider
-          icon={KeyRound}
-          title={t('profile.password')}
-          description={user.has_password ? undefined : t('edit.passwordGoogleOnly')}
-          value={user.has_password ? t('profile.change') : t('edit.passwordCreate')}
-          control="chevron"
-          onClick={() => setOpen('password')}
+          onClick={() => setOpen(true)}
         />
       </ListSection>
-      <NameSheet user={user} open={open === 'name'} onClose={close} />
-      <BirthDateSheet user={user} open={open === 'birthDate'} onClose={close} />
-      <PasswordSheet user={user} open={open === 'password'} onClose={close} />
-    </>
+      <AnswersSection user={user} />
+      <BirthDateSheet user={user} open={open} onClose={() => setOpen(false)} />
+    </Stack>
   );
 }
 
@@ -136,52 +81,6 @@ interface SheetProps {
   onClose: () => void;
   open: boolean;
   user: User;
-}
-
-function NameSheet({ user, open, onClose }: SheetProps) {
-  const { t } = useTranslation(['settings', 'onboarding']);
-  const copy = useFieldCopy();
-  const me = useSaveMe(user);
-  const [name, setName] = useState(user.display_name);
-  const trimmed = name.trim();
-  const close = () => {
-    me.reset();
-    setName(user.display_name);
-    onClose();
-  };
-  return (
-    <SettingSheet
-      open={open}
-      title={t('onboarding:profile.name')}
-      description={t('onboarding:profile.nameHelper')}
-      saving={me.saving}
-      conflict={me.conflict}
-      onReload={me.reload}
-      invalidReason={
-        trimmed.length === 0
-          ? t('onboarding:profile.nameRequired')
-          : trimmed === user.display_name
-            ? t('edit.unchanged')
-            : undefined
-      }
-      onClose={close}
-      onSave={() => me.save({ display_name: trimmed }, close)}
-    >
-      <FormField
-        label={t('onboarding:profile.name')}
-        placeholder={t('onboarding:profile.namePlaceholder')}
-        helper={t('onboarding:profile.nameHelper')}
-        autoComplete="name"
-        required
-        maxLength={NAME_MAX_LENGTH}
-        counterLabel={copy.counterLabel}
-        errorMessages={{ valueMissing: t('onboarding:profile.nameRequired') }}
-        error={me.error?.message}
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-      />
-    </SettingSheet>
-  );
 }
 
 function BirthDateSheet({ user, open, onClose }: SheetProps) {
@@ -251,128 +150,6 @@ function BirthDateSheet({ user, open, onClose }: SheetProps) {
   );
 }
 
-/**
- * The password: the current one and a new one (SR-3); a Google-only account sets its first one
- * without it. allauth keeps this session and ends every other one (SR-8, decision 7).
- */
-function PasswordSheet({ user, open, onClose }: SheetProps) {
-  const { t } = useTranslation(['settings', 'auth']);
-  const copy = useFieldCopy();
-  const setPassword = useChangePassword();
-  const [current, setCurrent] = useState('');
-  const [password, setPasswordValue] = useState('');
-  const [repeat, setRepeat] = useState('');
-  const [wrongCurrent, setWrongCurrent] = useState(false);
-  const strong = passwordRules.length(password) && passwordRules.notEmail(password, user.email);
-  const matches = repeat.length > 0 && repeat === password;
-  const status = (met: boolean) => (met ? 'met' : 'pending');
-  const close = () => {
-    setCurrent('');
-    setPasswordValue('');
-    setRepeat('');
-    setWrongCurrent(false);
-    setPassword.reset();
-    onClose();
-  };
-  const save = () => {
-    setWrongCurrent(false);
-    setPassword.mutate(
-      { password, current: user.has_password ? current : undefined },
-      {
-        onSuccess: () => {
-          toast(t('edit.passwordChanged'));
-          close();
-        },
-        onError: (error) => {
-          if (isApiError(error) && error.status === 400) setWrongCurrent(true);
-        },
-      },
-    );
-  };
-  return (
-    <SettingSheet
-      open={open}
-      title={user.has_password ? t('edit.passwordChange') : t('edit.passwordCreate')}
-      description={t('edit.passwordHelp')}
-      saving={setPassword.isPending}
-      invalidReason={
-        (user.has_password && current.length === 0) || !strong || !matches
-          ? t('edit.passwordIncomplete')
-          : undefined
-      }
-      onClose={close}
-      onSave={save}
-    >
-      <Stack gap={5}>
-        {user.has_password && (
-          <FormField
-            type="password"
-            label={t('edit.currentPassword')}
-            revealLabel={t('auth:login.showPassword')}
-            helper={t('auth:login.passwordHelper')}
-            placeholder={t('auth:login.passwordPlaceholder')}
-            autoComplete="current-password"
-            required
-            maxLength={PASSWORD_MAX_LENGTH}
-            errorMessages={copy.passwordMessages}
-            error={wrongCurrent ? t('edit.wrongPassword') : undefined}
-            value={current}
-            onChange={(event) => setCurrent(event.target.value)}
-          />
-        )}
-        <Stack gap={3}>
-          <FormField
-            type="password"
-            label={t('edit.newPassword')}
-            revealLabel={t('auth:login.showPassword')}
-            helper={t('auth:register.passwordHelper')}
-            placeholder={t('auth:register.passwordPlaceholder')}
-            autoComplete="new-password"
-            required
-            maxLength={PASSWORD_MAX_LENGTH}
-            errorMessages={copy.passwordMessages}
-            value={password}
-            onChange={(event) => setPasswordValue(event.target.value)}
-          />
-          <PasswordRequirements
-            statusLabels={{
-              met: t('auth:ui.ruleMet'),
-              pending: t('auth:ui.rulePending'),
-              failed: t('auth:ui.ruleFailed'),
-            }}
-            requirements={[
-              {
-                id: 'length',
-                label: t('auth:register.rules.length'),
-                status: status(passwordRules.length(password)),
-              },
-              {
-                id: 'notEmail',
-                label: t('auth:register.rules.notEmail'),
-                status: status(password.length > 0 && passwordRules.notEmail(password, user.email)),
-              },
-            ]}
-          />
-        </Stack>
-        <FormField
-          type="password"
-          label={t('auth:reset.repeat')}
-          revealLabel={t('auth:login.showPassword')}
-          helper={t('auth:register.repeatHelper')}
-          placeholder={t('auth:register.repeatPlaceholder')}
-          autoComplete="new-password"
-          required
-          maxLength={PASSWORD_MAX_LENGTH}
-          errorMessages={copy.passwordMessages}
-          error={repeat.length > 0 && !matches ? t('auth:errors.passwordMismatch') : undefined}
-          value={repeat}
-          onChange={(event) => setRepeat(event.target.value)}
-        />
-      </Stack>
-    </SettingSheet>
-  );
-}
-
 type AnswerField = ChoiceField | 'focus_areas' | 'experience_level';
 
 const answerIcons = {
@@ -398,7 +175,7 @@ const answerOrder: AnswerField[] = [
  * onboarding step, and the starting point computed from them on the device. Saving an answer
  * changes the suggestions only; nothing already created changes.
  */
-export function AnswersSection({ user }: { user: User }) {
+function AnswersSection({ user }: { user: User }) {
   const { t, i18n } = useTranslation(['settings', 'onboarding']);
   const answers = useOnboardingAnswers();
   const areas = useLifeAreas();

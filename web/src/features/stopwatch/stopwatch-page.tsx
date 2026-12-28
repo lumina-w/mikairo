@@ -2,11 +2,9 @@ import {
   Button,
   ChipGroup,
   ConfirmDialog,
-  EmptyState,
   FormField,
   HabitPickerList,
   NumberWithUnit,
-  PageTemplate,
   Skeleton,
   SkeletonRegion,
   Stack,
@@ -21,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { MainPage } from '@/app/layout/main-page';
 import { useMe } from '@/features/account/use-me';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
@@ -76,35 +75,31 @@ export function StopwatchPage() {
 
   if (run === undefined || habits === undefined) {
     return (
-      <PageTemplate title={t('page.title')}>
+      <MainPage title={t('page.title')} description={t('page.description')}>
         <SkeletonRegion label={t('page.loading')}>
           <Skeleton />
           <Skeleton />
         </SkeletonRegion>
-      </PageTemplate>
+      </MainPage>
     );
   }
 
   if (!run && habits.length === 0) {
     return (
-      <PageTemplate title={t('page.title')} description={t('page.description')}>
-        <EmptyState
-          illustration="empty-sessions"
-          title={t('empty.title')}
-          action={
-            <Button
-              type="button"
-              variant="primary"
-              icon={Plus}
-              onClick={() => void navigate('/habits/new')}
-            >
+      <MainPage
+        title={t('page.title')}
+        description={t('page.description')}
+        emptyState={{
+          illustration: 'empty-sessions',
+          title: t('empty.title'),
+          children: t('empty.body'),
+          action: (
+            <Button type="button" icon={Plus} onClick={() => void navigate('/habits/new')}>
               {t('empty.action')}
             </Button>
-          }
-        >
-          {t('empty.body')}
-        </EmptyState>
-      </PageTemplate>
+          ),
+        }}
+      />
     );
   }
 
@@ -139,7 +134,7 @@ export function StopwatchPage() {
   };
 
   return (
-    <PageTemplate title={t('page.title')} description={t('page.description')}>
+    <MainPage title={t('page.title')} description={t('page.description')}>
       <Stack gap={6}>
         {run ? null : (
           <HabitPickerList
@@ -210,7 +205,7 @@ export function StopwatchPage() {
           }}
         />
       ) : null}
-    </PageTemplate>
+    </MainPage>
   );
 }
 

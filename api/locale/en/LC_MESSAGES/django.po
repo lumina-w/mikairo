@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:31+0000\n"
+"POT-Creation-Date: 2026-12-28 13:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,7 +22,7 @@ msgstr ""
 msgid "Accept the current privacy policy."
 msgstr "Accept the current privacy policy."
 
-#: accounts/serializers.py:142
+#: accounts/serializers.py:174
 msgid "Choose each area only once."
 msgstr "Choose each area only once."
 
@@ -30,17 +30,25 @@ msgstr "Choose each area only once."
 msgid "Accept the privacy policy in force."
 msgstr "Accept the privacy policy in force."
 
-#: accounts/services/deletion.py:39
+#: accounts/services/deletion.py:61 accounts/services/email_change.py:55
 msgid "Confirm your password and try again."
 msgstr "Confirm your password and try again."
 
-#: accounts/services/deletion.py:45
+#: accounts/services/deletion.py:67
 msgid "Type your account email to confirm."
 msgstr "Type your account email to confirm."
 
-#: accounts/services/deletion.py:48
+#: accounts/services/deletion.py:70
 msgid "Does not match your email."
 msgstr "Does not match your email."
+
+#: accounts/services/email_change.py:59
+msgid "This is already your email."
+msgstr "This is already your email."
+
+#: accounts/services/email_change.py:88
+msgid "Ask for the email change again to get a new link."
+msgstr "Ask for the email change again to get a new link."
 
 #: accounts/services/onboarding.py:26
 msgid "Enter a valid birth date."
@@ -53,6 +61,14 @@ msgstr "You must be 18 or older to use the app."
 #: accounts/services/onboarding.py:71
 msgid "Finish every onboarding step first."
 msgstr "Finish every onboarding step first."
+
+#: accounts/services/photo.py:22
+msgid "Choose a JPG, PNG or WebP image."
+msgstr "Choose a JPG, PNG or WebP image."
+
+#: accounts/services/photo.py:44
+msgid "The photo is too large."
+msgstr "The photo is too large."
 
 #: accounts/services/restoration.py:65
 msgid "The time to cancel the deletion ran out. Sign in again."
@@ -87,6 +103,65 @@ msgstr ""
 #: accounts/templates/accounts/email/account_deleted_subject.txt:1
 msgid "Your account was deleted"
 msgstr "Your account was deleted"
+
+#: accounts/templates/accounts/email/email_change_confirm_message.txt:1
+#, python-format
+msgid ""
+"You asked to use this address for your %(app_name)s account. Open the link "
+"in the next 24 hours, signed in to your account, to confirm it:"
+msgstr ""
+"You asked to use this address for your %(app_name)s account. Open the link "
+"in the next 24 hours, signed in to your account, to confirm it:"
+
+#: accounts/templates/accounts/email/email_change_confirm_message.txt:5
+msgid ""
+"Until then your account keeps its current email. If you did not ask for "
+"this, ignore this message."
+msgstr ""
+"Until then your account keeps its current email. If you did not ask for "
+"this, ignore this message."
+
+#: accounts/templates/accounts/email/email_change_confirm_subject.txt:1
+msgid "Confirm your new email"
+msgstr "Confirm your new email"
+
+#: accounts/templates/accounts/email/email_change_taken_message.txt:1
+#, python-format
+msgid ""
+"Someone asked to use this address for a %(app_name)s account, but it already "
+"belongs to one. Nothing changed."
+msgstr ""
+"Someone asked to use this address for a %(app_name)s account, but it already "
+"belongs to one. Nothing changed."
+
+#: accounts/templates/accounts/email/email_change_taken_message.txt:3
+msgid ""
+"If it was you, sign in with this address, or choose another one for the "
+"account you were editing."
+msgstr ""
+"If it was you, sign in with this address, or choose another one for the "
+"account you were editing."
+
+#: accounts/templates/accounts/email/email_change_taken_subject.txt:1
+msgid "This email already has an account"
+msgstr "This email already has an account"
+
+#: accounts/templates/accounts/email/email_changed_message.txt:1
+#, python-format
+msgid ""
+"The email of your %(app_name)s account is now %(email)s. This address no "
+"longer signs in."
+msgstr ""
+"The email of your %(app_name)s account is now %(email)s. This address no "
+"longer signs in."
+
+#: accounts/templates/accounts/email/email_changed_message.txt:3
+msgid "If you did not make this change, reply to this email right away."
+msgstr "If you did not make this change, reply to this email right away."
+
+#: accounts/templates/accounts/email/email_changed_subject.txt:1
+msgid "Your account email changed"
+msgstr "Your account email changed"
 
 #: accounts/templates/accounts/email/export_ready_message.txt:1
 #, python-format
@@ -149,327 +224,331 @@ msgstr "You have reached the most labels. Delete one to add another."
 msgid "Give the sensitive data consent again to add or change this."
 msgstr "Give the sensitive data consent again to add or change this."
 
-#: core/errors.py:74
+#: core/errors.py:75
 msgid "Account pending deletion"
 msgstr ""
 
-#: core/errors.py:75
+#: core/errors.py:76
 msgid "Below the minimum age"
 msgstr "Below the minimum age"
 
-#: core/errors.py:76
+#: core/errors.py:77
 msgid "Onboarding incomplete"
 msgstr "Onboarding incomplete"
 
-#: core/errors.py:77
+#: core/errors.py:78
 msgid "Sensitive data consent required"
 msgstr "Sensitive data consent required"
 
-#: core/errors.py:78
+#: core/errors.py:79
 msgid "That subcategory already exists"
 msgstr "That subcategory already exists"
 
-#: core/errors.py:79
+#: core/errors.py:80
 msgid "The subcategory has active habits"
 msgstr "The subcategory has active habits"
 
-#: core/errors.py:80
+#: core/errors.py:81
 msgid "That label already exists"
 msgstr "That label already exists"
 
-#: core/errors.py:81
+#: core/errors.py:82
 msgid "The deletion can no longer be cancelled here"
 msgstr ""
 
-#: core/errors.py:82
+#: core/errors.py:83
 msgid "Validation error"
 msgstr "Validation error"
 
-#: core/errors.py:83
+#: core/errors.py:84
 msgid "Confirmation does not match"
 msgstr "Confirmation does not match"
 
-#: core/errors.py:84
+#: core/errors.py:85
 msgid "Invalid cursor"
 msgstr "Invalid cursor"
 
-#: core/errors.py:85
+#: core/errors.py:86
 msgid "Authentication required"
 msgstr "Authentication required"
 
-#: core/errors.py:86
+#: core/errors.py:87
 msgid "Recent authentication required"
 msgstr "Recent authentication required"
 
-#: core/errors.py:87
+#: core/errors.py:88
 msgid "Permission denied"
 msgstr "Permission denied"
 
-#: core/errors.py:88
+#: core/errors.py:89
 msgid "Not found"
 msgstr "Not found"
 
-#: core/errors.py:89
+#: core/errors.py:90
 msgid "Method not allowed"
 msgstr "Method not allowed"
 
-#: core/errors.py:90
+#: core/errors.py:91
 msgid "Not acceptable"
 msgstr "Not acceptable"
 
-#: core/errors.py:91
+#: core/errors.py:92
 msgid "The resource changed since you read it"
 msgstr "The resource changed since you read it"
 
-#: core/errors.py:92
+#: core/errors.py:93
 msgid "Calendar already connected"
 msgstr "Calendar already connected"
 
-#: core/errors.py:93
+#: core/errors.py:94
 msgid "A stopwatch is already open"
 msgstr "A stopwatch is already open"
 
-#: core/errors.py:94
+#: core/errors.py:95
 msgid "The stopwatch does not time this habit"
 msgstr "The stopwatch does not time this habit"
 
-#: core/errors.py:95
+#: core/errors.py:96
 msgid "The stopwatch is closed"
 msgstr "The stopwatch is closed"
 
-#: core/errors.py:96
+#: core/errors.py:97
 msgid "Habit not linked to the calendar"
 msgstr "Habit not linked to the calendar"
 
-#: core/errors.py:97
+#: core/errors.py:98
 msgid "Habit not measured in time"
 msgstr "Habit not measured in time"
 
-#: core/errors.py:98
+#: core/errors.py:99
 msgid "Calendar not connected"
 msgstr "Calendar not connected"
 
-#: core/errors.py:99
+#: core/errors.py:100
 msgid "Calendar link broken"
 msgstr "Calendar link broken"
 
-#: core/errors.py:100
+#: core/errors.py:101
 msgid "A session is already running"
 msgstr "A session is already running"
 
-#: core/errors.py:101
+#: core/errors.py:102
 msgid "Focused time exceeds the duration"
 msgstr "Focused time exceeds the duration"
 
-#: core/errors.py:102
+#: core/errors.py:103
 msgid "No calendar block to start"
 msgstr "No calendar block to start"
 
-#: core/errors.py:103
+#: core/errors.py:104
 msgid "Session plan limit reached"
 msgstr "Session plan limit reached"
 
-#: core/errors.py:104
+#: core/errors.py:105
 msgid "Default presets are read-only"
 msgstr "Default presets are read-only"
 
-#: core/errors.py:105
+#: core/errors.py:106
 msgid "Not enough coins"
 msgstr "Not enough coins"
 
-#: core/errors.py:106
+#: core/errors.py:107
 msgid "Streak freeze limit reached"
 msgstr "Streak freeze limit reached"
 
-#: core/errors.py:107
+#: core/errors.py:108
 msgid "No streak freeze available"
 msgstr "No streak freeze available"
 
-#: core/errors.py:108
+#: core/errors.py:109
 msgid "The streak freeze window is closed"
 msgstr "The streak freeze window is closed"
 
-#: core/errors.py:109
+#: core/errors.py:110
 msgid "This habit cannot take streak freezes"
 msgstr "This habit cannot take streak freezes"
 
-#: core/errors.py:110
+#: core/errors.py:111
 msgid "A day of that week is already protected"
 msgstr "A day of that week is already protected"
 
-#: core/errors.py:111
+#: core/errors.py:112
 msgid "Protected days cannot be in a row"
 msgstr "Protected days cannot be in a row"
 
-#: core/errors.py:112
+#: core/errors.py:113
 msgid "That date is already protected"
 msgstr "That date is already protected"
 
-#: core/errors.py:113
+#: core/errors.py:114
 msgid "The period is not closed yet"
 msgstr "The period is not closed yet"
 
-#: core/errors.py:114
+#: core/errors.py:115
 msgid "The period was not failed"
 msgstr "The period was not failed"
 
-#: core/errors.py:115
+#: core/errors.py:116
 msgid "The period is already protected"
 msgstr "The period is already protected"
 
-#: core/errors.py:116
+#: core/errors.py:117
 msgid "Sync cursor expired"
 msgstr "Sync cursor expired"
 
-#: core/errors.py:117
+#: core/errors.py:118
 msgid "Already logged"
 msgstr "Already logged"
 
-#: core/errors.py:118
+#: core/errors.py:119
 msgid "The habit is archived"
 msgstr "The habit is archived"
 
-#: core/errors.py:119
+#: core/errors.py:120
 msgid "That habit already exists"
 msgstr "That habit already exists"
 
-#: core/errors.py:120
+#: core/errors.py:121
 msgid "Confirm the last day of short months"
 msgstr "Confirm the last day of short months"
 
-#: core/errors.py:121
+#: core/errors.py:122
 msgid "Calendar connection required"
 msgstr "Calendar connection required"
 
-#: core/errors.py:122
+#: core/errors.py:123
 msgid "Invalid calendar series"
 msgstr "Invalid calendar series"
 
-#: core/errors.py:123
+#: core/errors.py:124
 msgid "Calendar series already linked"
 msgstr "Calendar series already linked"
 
-#: core/errors.py:124
+#: core/errors.py:125
 msgid "This habit is tracked by focus sessions"
 msgstr "This habit is tracked by focus sessions"
 
-#: core/errors.py:125
+#: core/errors.py:126
 msgid "Goal period not available"
 msgstr "Goal period not available"
 
-#: core/errors.py:126
+#: core/errors.py:127
 msgid "That period already has a goal"
 msgstr "That period already has a goal"
 
-#: core/errors.py:127
+#: core/errors.py:128
 msgid "Goal horizon locked"
 msgstr "Goal horizon locked"
 
-#: core/errors.py:128
+#: core/errors.py:129
 msgid "Invalid parent goal"
 msgstr "Invalid parent goal"
 
-#: core/errors.py:129
+#: core/errors.py:130
 msgid "Category outside the goal's area"
 msgstr "Category outside the goal's area"
 
-#: core/errors.py:130
+#: core/errors.py:131
 msgid "Goal limit reached"
 msgstr "Goal limit reached"
 
-#: core/errors.py:131
+#: core/errors.py:132
 msgid "The goal's period has started"
 msgstr "The goal's period has started"
 
-#: core/errors.py:132
+#: core/errors.py:133
 msgid "The goal has calendar habits"
 msgstr "The goal has calendar habits"
 
-#: core/errors.py:133
+#: core/errors.py:134
 msgid "Habit and goal in different branches"
 msgstr "Habit and goal in different branches"
 
-#: core/errors.py:134
+#: core/errors.py:135
 msgid "The goal is not open"
 msgstr "The goal is not open"
 
-#: core/errors.py:135
+#: core/errors.py:136
 msgid "A goal needs a metric"
 msgstr "A goal needs a metric"
 
-#: core/errors.py:136
+#: core/errors.py:137
 msgid "The goal is not due yet"
 msgstr "The goal is not due yet"
 
-#: core/errors.py:137
+#: core/errors.py:138
 msgid "The goal is not approved"
 msgstr "The goal is not approved"
 
-#: core/errors.py:138
+#: core/errors.py:139
 msgid "The goal cannot be rescheduled"
 msgstr "The goal cannot be rescheduled"
 
-#: core/errors.py:139
+#: core/errors.py:140
 msgid "Process metrics are computed"
 msgstr "Process metrics are computed"
 
-#: core/errors.py:140
+#: core/errors.py:141
 msgid "That is the starting value"
 msgstr "That is the starting value"
 
-#: core/errors.py:141
+#: core/errors.py:142
 msgid "The habit feeds a goal metric"
 msgstr "The habit feeds a goal metric"
 
-#: core/errors.py:142
+#: core/errors.py:143
 msgid "Only calendar habits have a backlog"
 msgstr "Only calendar habits have a backlog"
 
-#: core/errors.py:143
+#: core/errors.py:144
 msgid "Backlog limit reached"
 msgstr "Backlog limit reached"
 
-#: core/errors.py:144
+#: core/errors.py:145
 msgid "Habit limit reached"
 msgstr "Habit limit reached"
 
-#: core/errors.py:145
+#: core/errors.py:146
 msgid "Subcategory limit reached"
 msgstr "Subcategory limit reached"
 
-#: core/errors.py:146
+#: core/errors.py:147
 msgid "Label limit reached"
 msgstr "Label limit reached"
 
-#: core/errors.py:147
+#: core/errors.py:148
 msgid "Export expired"
 msgstr "Export expired"
 
-#: core/errors.py:148
+#: core/errors.py:149
+msgid "The confirmation link no longer works"
+msgstr "The confirmation link no longer works"
+
+#: core/errors.py:150
 msgid "Payload too large"
 msgstr "Payload too large"
 
-#: core/errors.py:149
+#: core/errors.py:151
 msgid "Unsupported media type"
 msgstr "Unsupported media type"
 
-#: core/errors.py:150
+#: core/errors.py:152
 msgid "Idempotency-Key header required"
 msgstr "Idempotency-Key header required"
 
-#: core/errors.py:151
+#: core/errors.py:153
 msgid "Idempotency-Key reused with another request"
 msgstr "Idempotency-Key reused with another request"
 
-#: core/errors.py:152
+#: core/errors.py:154
 msgid "Too many requests"
 msgstr "Too many requests"
 
-#: core/errors.py:153 core/views.py:130
+#: core/errors.py:155 core/views.py:137
 msgid "Server error"
 msgstr "Server error"
 
-#: core/errors.py:184 core/exceptions.py:123 core/idempotency.py:56
+#: core/errors.py:186 core/exceptions.py:127 core/idempotency.py:56
 #: habits/services/habits.py:581 habits/services/rules.py:42
 #: tracking/services/stopwatch.py:119 tracking/services/stopwatch.py:128
 #: tracking/services/stopwatch.py:150 tracking/services/stopwatch.py:238
@@ -477,7 +556,7 @@ msgstr "Server error"
 msgid "One or more fields are invalid."
 msgstr "One or more fields are invalid."
 
-#: core/exceptions.py:142
+#: core/exceptions.py:146
 msgid "Malformed request body."
 msgstr "Malformed request body."
 

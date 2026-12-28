@@ -21,7 +21,6 @@ import { UpdatePrompt } from '@/app/layout/update-prompt';
 import { useHabitReminders } from '@/app/layout/use-habit-reminders';
 import { useRejectedChanges } from '@/app/layout/use-rejected-changes';
 import { useReportAlert } from '@/app/layout/use-report-alert';
-import { useMe } from '@/features/account/use-me';
 import { SensitiveConsentBanner } from '@/features/privacy/sensitive-consent-banner';
 
 /** Signed-in shell container: route focus management plus the library AppShell. */
@@ -33,7 +32,6 @@ export function AppShell() {
   useReportAlert();
   useHabitReminders();
   const navigate = useNavigate();
-  const me = useMe();
   const focusTimer = useMiniTimerShown();
   const stopwatchTimer = useStopwatchShown();
   const miniTimer = focusTimer || stopwatchTimer;
@@ -57,13 +55,7 @@ export function AppShell() {
 
   return (
     <AppShellLayout
-      sideNav={
-        <AppSideNav
-          profile={
-            me.data ? { displayName: me.data.display_name, email: me.data.email } : undefined
-          }
-        />
-      }
+      sideNav={<AppSideNav />}
       header={
         <Header
           onSyncClick={() => void navigate('/settings/sync')}
