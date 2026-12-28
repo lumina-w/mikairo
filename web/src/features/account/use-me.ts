@@ -70,6 +70,15 @@ export function needsOnboarding(user: User): boolean {
   return user.onboarding_completed_at === null;
 }
 
+/**
+ * Whether Google gave this value when the account was created (flow 01). A copy of the account
+ * saved on the device by an older version has no list yet.
+ */
+export function isFromGoogle(user: User, field: User['google_profile_fields'][number]): boolean {
+  const fields = user.google_profile_fields as User['google_profile_fields'] | undefined;
+  return fields?.includes(field) ?? false;
+}
+
 /** PATCH /me with an optimistic update; the server copy replaces it on success. */
 export function useUpdateMe() {
   const client = useQueryClient();

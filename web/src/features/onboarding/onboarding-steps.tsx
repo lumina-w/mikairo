@@ -30,7 +30,13 @@ import {
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { type User, useMe, useUpdateMe } from '@/features/account/use-me';
+import {
+  isFromGoogle,
+  type User,
+  type UserUpdate,
+  useMe,
+  useUpdateMe,
+} from '@/features/account/use-me';
 import { DeleteAccountSheet } from '@/features/privacy/delete-account-sheet';
 import { passwordRules } from '@/features/auth/schemas';
 import {
@@ -88,19 +94,34 @@ function useGoNext(step: StepId, user: User) {
   return () => void navigate(`/welcome/${nextStep(step, user.has_password)}`);
 }
 
-/** Marks a device-only step (3 or 10) as seen. */
+type LockedProps =
+  { readOnly: true; readOnlyReason: string } | { readOnly?: false; readOnlyReason?: never };
+
+/** Makes a field read only with its reason, or leaves it as it is. */
+function lockedProps(locked: boolean, reason: string): LockedProps {
+  return locked ? { readOnly: true, readOnlyReason: reason } : {};
+}
+
+/** Marks a step the server cannot check as seen. */
 function markSeen(user: User, step: keyof DeviceProgress) {
   writeDeviceProgress(user.id, { ...readDeviceProgress(user.id), [step]: true });
 }
 
-/** Step 1: name, the read-only email and the birth date with the age next to it (R31). */
+/**
+ * Step 1: name, the read-only email and the birth date with the age next to it (R31). What Google
+ * gave is read only too; Settings can change it later.
+ */
 export function ProfileStep({ user, onUnderage }: StepProps & { onUnderage: () => void }) {
   const { t, i18n } = useTranslation(['onboarding', 'auth']);
   const copy = useFieldCopy();
   const update = useUpdateMe();
   const goNext = useGoNext('profile', user);
-  const [name, setName] = useState(user.display_name);
-  const [birthDate, setBirthDate] = useState(user.birth_date ?? '');
+  const nameLocked = isFromGoogle(user, 'display_name');
+  const birthDateLocked = isFromGoogle(user, 'birth_date');
+  const [typedName, setName] = useState(user.display_name);
+  const [typedBirthDate, setBirthDate] = useState(user.birth_date ?? '');
+  const name = nameLocked ? user.display_name : typedName;
+  const birthDate = birthDateLocked ? (user.birth_date ?? '') : typedBirthDate;
   const [serverError, setServerError] = useState<{ name?: string; birth?: string }>({});
   const today = todayIn(user.timezone);
   const age = ageOn(birthDate, today);
@@ -112,20 +133,29 @@ export function ProfileStep({ user, onUnderage }: StepProps & { onUnderage: () =
 
   const save = () => {
     setServerError({});
-    update.mutate(
-      { display_name: name.trim(), birth_date: birthDate },
-      {
-        onSuccess: goNext,
-        onError: (error) => {
-          if (isApiError(error) && error.code === 'age_below_minimum') onUnderage();
-          else if (isApiError(error) && error.status === 400)
-            setServerError({
-              name: error.fieldErrors.display_name?.[0]?.message,
-              birth: error.fieldErrors.birth_date?.[0]?.message,
-            });
-        },
+    const done = () => {
+      markSeen(user, 'profile');
+      goNext();
+    };
+    const changes: UserUpdate = {
+      ...(nameLocked ? {} : { display_name: name.trim() }),
+      ...(birthDateLocked ? {} : { birth_date: birthDate }),
+    };
+    if (Object.keys(changes).length === 0) {
+      done();
+      return;
+    }
+    update.mutate(changes, {
+      onSuccess: done,
+      onError: (error) => {
+        if (isApiError(error) && error.code === 'age_below_minimum') onUnderage();
+        else if (isApiError(error) && error.status === 400)
+          setServerError({
+            name: error.fieldErrors.display_name?.[0]?.message,
+            birth: error.fieldErrors.birth_date?.[0]?.message,
+          });
       },
-    );
+    });
   };
   const failed = update.isError && !serverError.name && !serverError.birth;
   return (
@@ -159,6 +189,7 @@ export function ProfileStep({ user, onUnderage }: StepProps & { onUnderage: () =
           counterLabel={copy.counterLabel}
           errorMessages={{ valueMissing: t('profile.nameRequired') }}
           error={serverError.name}
+          {...lockedProps(nameLocked, t('fromGoogle'))}
           value={name}
           onChange={(event) => setName(event.target.value)}
         />
@@ -200,6 +231,7 @@ export function ProfileStep({ user, onUnderage }: StepProps & { onUnderage: () =
             rangeOverflow: t('profile.underage'),
           }}
           error={serverError.birth ?? (underage ? t('profile.underage') : undefined)}
+          {...lockedProps(birthDateLocked, t('fromGoogle'))}
           value={birthDate}
           onChange={(event) => setBirthDate(event.target.value)}
         />

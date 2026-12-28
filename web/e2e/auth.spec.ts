@@ -36,28 +36,26 @@ test.describe('authentication and onboarding', () => {
   }) => {
     expect(signedOut).toBeUndefined();
     await page.goto('/register');
+    const next = page.getByRole('button', { name: 'Continuar', exact: true });
     const submit = page.getByRole('button', { name: 'Crear cuenta' });
-    // A submit with errors marks every tab to fix and opens the first one.
-    await submit.click();
-    await expect(page.getByText('Escribe tu nombre.')).toBeVisible();
-    await expect(page.getByRole('tab', { name: /^Permisos\s*, tiene errores$/ })).toBeVisible();
+    // A tab opens only once the ones before it are complete.
+    await expect(next).toBeDisabled();
+    await expect(page.getByRole('tab', { name: /^Permisos/ })).toBeDisabled();
     await page.getByLabel('Nombre', { exact: true }).fill('Ana');
-    await page.getByRole('tab', { name: /^Correo/ }).click();
+    await next.click();
     await page.getByRole('textbox', { name: 'Correo', exact: true }).fill('ana@example.com');
-    await page.getByRole('tab', { name: /^Contraseña/ }).click();
+    await next.click();
     await page.getByRole('textbox', { name: 'Contraseña', exact: true }).fill('habitos2026');
     const length = page.getByRole('listitem').filter({ hasText: 'Al menos 12 caracteres' });
     await expect(length).not.toHaveAttribute('data-status', 'met');
     await page.getByRole('textbox', { name: 'Contraseña', exact: true }).fill('habitos-2026');
     await expect(length).toHaveAttribute('data-status', 'met');
     await page.getByLabel('Repite la contraseña', { exact: true }).fill('habitos-2026');
-    // Without the two consents the account is not created: the submit opens their tab.
-    await submit.click();
-    await expect(page.getByText('Acepta la política de privacidad para continuar.')).toBeVisible();
-    await expect(
-      page.getByText('Necesitamos esta autorización para guardar tus hábitos.'),
-    ).toBeVisible();
+    await next.click();
+    // Without the two consents the account is not created.
+    await expect(submit).toBeDisabled();
     await page.getByRole('checkbox').first().check();
+    await expect(submit).toBeDisabled();
     await page.getByRole('checkbox').nth(1).check();
     await expectAccessible(page);
     await submit.click();
@@ -76,9 +74,10 @@ test.describe('authentication and onboarding', () => {
     // Neither the button nor Enter creates the account without the two consents.
     const submit = page.getByRole('button', { name: 'Continuar' });
     await expect(submit).toBeDisabled();
-    await page.getByLabel('Nombre', { exact: true }).fill('Ana');
-    await page.getByLabel('Nombre', { exact: true }).press('Enter');
+    await expect(page.getByText('Ana Google')).toBeVisible();
+    await expect(page.getByRole('textbox')).toHaveCount(0);
     await page.getByRole('checkbox').first().check();
+    await page.getByRole('checkbox').first().press('Enter');
     await expect(submit).toBeDisabled();
     await expect(page).toHaveURL(/\/auth\/google/);
     await page.getByRole('checkbox').nth(1).check();
@@ -86,6 +85,12 @@ test.describe('authentication and onboarding', () => {
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Continuar' }).click();
     await expect(page).toHaveURL(/\/welcome\/profile$/);
+    // What Google sent is read only, and Continue works with everything locked.
+    await expect(page.getByLabel('Nombre', { exact: true })).toHaveAttribute('readonly', '');
+    await expect(page.locator('input[type=date]')).toHaveValue('1996-04-12');
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page).not.toHaveURL(/\/welcome\/profile$/);
   });
 
   test('says when Google sign-in fails', async ({ page, signedOut }) => {

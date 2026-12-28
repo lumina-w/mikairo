@@ -2,7 +2,7 @@ import { HttpResponse } from 'msw';
 import type { components } from '@/shared/api/schema.gen';
 import { example } from '@/mocks/examples';
 import { http, problem } from '@/mocks/http';
-import { mockSession } from '@/mocks/state';
+import { MOCK_GOOGLE_PROFILE, mockSession } from '@/mocks/state';
 
 type User = components['schemas']['User'];
 type Answers = components['schemas']['OnboardingAnswers'];
@@ -20,6 +20,9 @@ export function resetMockExport(): void {
 let user: User = {
   ...example<User>('getMe'),
   ...(mockSession.onboardingPending ? { onboarding_completed_at: null, birth_date: null } : {}),
+  ...(mockSession.googlePending
+    ? { ...MOCK_GOOGLE_PROFILE, google_profile_fields: ['display_name', 'birth_date'] }
+    : {}),
 };
 
 let answers: Answers = mockSession.onboardingPending
@@ -69,7 +72,8 @@ export const meHandlers = [
         : completed
           ? (user.onboarding_completed_at ?? now)
           : null;
-    user = { ...user, ...patch, onboarding_completed_at, updated_at: now };
+    const google_profile_fields = user.google_profile_fields.filter((field) => !(field in patch));
+    user = { ...user, ...patch, google_profile_fields, onboarding_completed_at, updated_at: now };
     return HttpResponse.json(user);
   }),
   // Flow 05: one pending export at a time (200 answers it again), ready after MOCK_EXPORT_MS.

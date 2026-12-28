@@ -2,7 +2,7 @@ import { HttpResponse } from 'msw';
 import type { components } from '@/shared/api/schema.gen';
 import { example } from '@/mocks/examples';
 import { http, problem } from '@/mocks/http';
-import { mockSession } from '@/mocks/state';
+import { MOCK_GOOGLE_PROFILE, mockSession } from '@/mocks/state';
 
 /** The version the mock backend accepts, the one `/meta/enums` publishes. */
 const policyVersion = () =>
@@ -122,6 +122,17 @@ export const authHandlers = [
       : mockSession.googlePending
         ? HttpResponse.json(providerSignupPending(), { status: 401 })
         : HttpResponse.json(notAuthenticated(), { status: 401 }),
+  ),
+  http.get('/auth/browser/v1/auth/provider/signup', () =>
+    mockSession.googlePending
+      ? HttpResponse.json({
+          status: 200,
+          data: {
+            user,
+            profile: { display_name: MOCK_GOOGLE_PROFILE.display_name, email: user.email },
+          },
+        })
+      : HttpResponse.json({ status: 409 }, { status: 409 }),
   ),
   http.post('/auth/browser/v1/auth/provider/signup', async ({ request }) => {
     const body = (await (request as Request).json()) as {

@@ -48,9 +48,12 @@ in is flow 03 (onboarding). Password recovery is flow 02.
 2. Returning from Google:
    - **Existing account** with that verified email: signs in (the Google
      account is linked automatically).
-   - **New account:** the app shows `/account/signup` with the name
-     (prefilled from Google, editable) and the two consents. Confirming
-     creates the account, already verified, and starts the onboarding.
+   - **New account:** the app shows `/auth/google` with the name and the
+     email that Google sent, as text, and the two consents. It asks for the
+     name only when Google sends none. Confirming creates the account,
+     already verified, and starts the onboarding.
+   - **New account, under 18 by Google's birth date:** no account is created
+     and nothing is kept; the app says it is for adults (R31).
    - **Pending deletion:** same offer as B.4.
    - **Error or cancel:** back to `/login` with a message.
 
@@ -77,7 +80,8 @@ All paths are under `/api/v1/`. Auth paths are django-allauth headless
 | B, C | `GET /auth/browser/v1/auth/session` | Current session, used at app start |
 | C.1 | `POST /auth/browser/v1/auth/provider/redirect` | Form post with `provider=google`, `process=login`, `callback_url` |
 | C.2 | `GET /auth/accounts/google/login/callback/` | Google returns here |
-| C.2 new | `POST /auth/browser/v1/auth/provider/signup` | Name and consents of a new Google account |
+| C.2 new | `GET /auth/browser/v1/auth/provider/signup` | `data.profile`: the name (empty when Google sent none) and the email |
+| C.2 new | `POST /auth/browser/v1/auth/provider/signup` | Consents of a new Google account, and its name when Google sent none |
 | B.4, C.2 | `GET`, `POST`, `DELETE /auth/restore` | Flow 05 |
 | D | `DELETE /auth/browser/v1/auth/session` | Sign out |
 | After sign in | `GET /me` | `onboarding_completed_at` decides onboarding or `/today` |
@@ -88,7 +92,7 @@ All paths are under `/api/v1/`. Auth paths are django-allauth headless
 |---|---|---|---|
 | `email` | signup, login | Yes | Valid email, stored lowercase, unique |
 | `password` | signup, login | Yes | Signup: at least 12 characters, not the email, not breached or common (SR-3); hashed with Argon2id |
-| `display_name` | signup, provider signup | Yes in the web form | 1 to 80 characters, trimmed |
+| `display_name` | signup, provider signup | Yes in the web form | 1 to 80 characters, trimmed; ignored in provider signup when Google sent a name |
 | `accept_privacy_policy` | signup, provider signup | Yes | Must be `true` |
 | `privacy_policy_version` | signup, provider signup | Yes | The current version from `GET /meta/enums`; another value is refused |
 | `sensitive_data_consent` | signup, provider signup | Yes | Must be `true` (Law 1581, health data) |
@@ -108,6 +112,7 @@ signup takes a single `password`.
 | Unverified email | allauth `401` with the pending `verify_email` flow |
 | Too many attempts | `429` with `Retry-After` |
 | Account pending deletion | `409` `account_pending_deletion` with `purge_after` (RFC 9457); Google returns to the PWA with `error=account_pending_deletion` |
+| Google birth date under 18 | allauth `400` with the code `age_below_minimum`; the pending signup is dropped |
 | Expired or used verification key | allauth `400` on `key` |
 
 ### Security
@@ -119,8 +124,12 @@ signup takes a single `password`.
   30 days idle and 180 days absolute (SR-4). CSRF on every unsafe call
   (SR-5).
 - Google: authorization code with PKCE, single-use `state`, scopes
-  `openid email profile` (SR-10). No Google token is stored
+  `openid email profile`, plus `user.birthday.read` when
+  `GOOGLE_OAUTH_BIRTHDAY_ENABLED` is on (SR-10). No Google token is stored
   (`SOCIALACCOUNT_STORE_TOKENS = False`).
+- Google's birth date is read once, in the callback of a new account, from the
+  People API. A refused scope, a date without a year or a failed call never
+  blocks the sign up: the onboarding asks for the date (flow 03).
 - Audit: `login`, `failed_login` and `logout` (SR-13). No password or token
   is ever logged (SR-12).
 
@@ -136,7 +145,9 @@ signup takes a single `password`.
   5 failures; pending deletion answers `409`.
 - Google: a new account goes through provider signup with consents; an
   existing verified email links and signs in; a pending deletion is
-  redirected with the error.
+  redirected with the error; the name and the birth date of Google, each way
+  the date can be missing, and under 18
+  (`api/accounts/tests/test_google_profile.py`).
 - Sign out ends the session; a later `GET /me` answers `401`.
 
 ## Web
@@ -149,8 +160,8 @@ signup takes a single `password`.
 | `/register` | Sign up | Signed out only |
 | `/verify-email` | Check your inbox | Pending verification |
 | `/account/verify-email/:key` | Confirms the key, then redirects | Public |
-| `/account/signup` | Complete a new Google account | Pending provider signup |
-| `/account/provider/callback` | Google error landing | Public |
+| `/auth/google` | Google returns here: completes a new account, or goes on | Public |
+| `/account/signup`, `/account/provider/callback` | allauth's own landings; they go on to `/auth/google` | Public |
 
 After sign in, the router sends an account with `onboarding_completed_at`
 null to its first incomplete onboarding step (flow 03), otherwise to
@@ -176,8 +187,8 @@ sign in.
 (flow 02), "Sign in" (primary), "Continue with Google", a link to sign up
 and the language switch.
 
-**Complete Google account:** name (prefilled, editable) and the two
-consents, then "Continue", disabled with its reason (the button and Enter
+**Complete Google account:** the name and the email of Google as text (a name
+field only when Google sent none) and the two consents, then "Continue", disabled with its reason (the button and Enter
 alike) until both consents are checked.
 
 ### States

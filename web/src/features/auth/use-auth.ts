@@ -67,6 +67,22 @@ export function useAuthSession() {
   });
 }
 
+/** The name and the email Google sent for the account about to be created (flow 01). */
+export function useProviderProfile(enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.auth.providerProfile(),
+    queryFn: async () => {
+      const result = await allauth('GET', '/auth/browser/v1/auth/provider/signup');
+      return result.envelope.data?.profile ?? null;
+    },
+    enabled,
+    retry: false,
+    // Another Google account may be pending the next time; nothing of it stays on the device.
+    staleTime: 0,
+    gcTime: 0,
+  });
+}
+
 /** Completes the first Google sign-in with the consents of the email signup (Law 1581). */
 export function useProviderSignup() {
   const client = useQueryClient();

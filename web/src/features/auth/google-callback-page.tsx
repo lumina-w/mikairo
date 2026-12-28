@@ -1,6 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Banner, Button, FormField, Link, PageLoading, Stack, toast } from '@mikairo/ui';
-import { RefreshCw, UserPlus } from 'lucide-react';
+import {
+  Banner,
+  Button,
+  FormField,
+  InterstitialTemplate,
+  Link,
+  PageLoading,
+  Stack,
+  Text,
+  toast,
+} from '@mikairo/ui';
+import { LogIn, RefreshCw, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +28,7 @@ import {
   providerSignupSchema,
   type ProviderSignupValues,
 } from '@/features/auth/schemas';
-import { useAuthSession, useProviderSignup } from '@/features/auth/use-auth';
+import { useAuthSession, useProviderProfile, useProviderSignup } from '@/features/auth/use-auth';
 import { usePendingRestore } from '@/features/auth/use-restore';
 
 function Loading() {
@@ -74,38 +84,52 @@ function GooglePendingDeletion({ next }: { next: string }) {
   );
 }
 
-/**
- * Google returns here (flow 01, journey C). A known account goes on to `next`; a new one is in the
- * `provider_signup` flow and gives its name and the same consents as the email sign up before it
- * exists; an error or a cancel goes back to sign in with a message.
- */
-export function GoogleCallbackPage() {
+/** Google's birth date is under 18 (R31): no account was created, so there is only a way back. */
+function GoogleUnderage() {
+  const { t } = useTranslation(['auth', 'onboarding', 'common']);
+  const navigate = useNavigate();
+  const title = t('onboarding:underage.title', { appName: env.appName });
+  return (
+    <InterstitialTemplate
+      mainId="main"
+      productName={env.appName}
+      tagline={t('common:app.tagline')}
+      documentTitle={t('common:pageTitle', { page: title })}
+      title={title}
+      subtitle={t('google.underage')}
+      actions={
+        <Button icon={LogIn} fullWidth onClick={() => void navigate('/login', { replace: true })}>
+          {t('google.backToLogin')}
+        </Button>
+      }
+    />
+  );
+}
+
+interface GoogleSignupFormProps {
+  onUnderage: () => void;
+  /** What Google sent; null when it could not be read, and the person types the name. */
+  profile: { display_name: string; email: string } | null;
+}
+
+/** The last step of a new Google account: its data as text, the missing name and the consents. */
+function GoogleSignupForm({ onUnderage, profile }: GoogleSignupFormProps) {
   const { t } = useTranslation('auth');
   const copy = useFieldCopy();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const next = safeNext(params.get('next'));
-  const providerError = params.has('error');
-  const pendingDeletion = params.get('error') === 'account_pending_deletion';
-  const session = useAuthSession();
   const signup = useProviderSignup();
   const [failed, setFailed] = useState(false);
   const form = useForm<ProviderSignupValues>({
     resolver: zodResolver(providerSignupSchema),
     mode: 'onTouched',
-    defaultValues: { display_name: '' },
+    defaultValues: { display_name: profile?.display_name ?? '' },
   });
   const { errors } = form.formState;
   const [terms, sensitive] = useWatch({
     control: form.control,
     name: ['terms', 'sensitive_data_consent'],
   });
-  const consented = Boolean(terms && sensitive);
-  const authenticated = session.data?.authenticated === true;
-
-  useEffect(() => {
-    if (authenticated && !providerError) void navigate(next, { replace: true });
-  }, [authenticated, providerError, navigate, next]);
+  const consented = [terms, sensitive].every(Boolean);
 
   const onSubmit = form.handleSubmit(async (values) => {
     setFailed(false);
@@ -116,6 +140,10 @@ export function GoogleCallbackPage() {
         void navigate('/verify-email', { replace: true });
       else setFailed(true);
     } catch (error) {
+      if (isApiError(error) && error.code === 'age_below_minimum') {
+        onUnderage();
+        return;
+      }
       let mapped = false;
       if (isApiError(error)) {
         for (const [field, list] of Object.entries(error.fieldErrors)) {
@@ -130,15 +158,15 @@ export function GoogleCallbackPage() {
     }
   });
 
-  if (pendingDeletion) return <GooglePendingDeletion next={next} />;
-  if (session.isPending || (authenticated && !providerError)) return <Loading />;
-  if (providerError || session.data?.pendingFlow !== 'provider_signup')
-    return <Navigate to="/login" replace state={{ googleFailed: true }} />;
-
   return (
     <AuthPage
       title={t('google.title')}
-      subtitle={t('google.subtitle', { appName: env.appName })}
+      // Without a name to show, the email takes the subtitle: the form then fits 360x640.
+      subtitle={
+        profile && !profile.display_name
+          ? t('google.subtitleEmail', { email: profile.email })
+          : t('google.subtitle', { appName: env.appName })
+      }
       banner={
         failed ? (
           <Banner
@@ -174,18 +202,25 @@ export function GoogleCallbackPage() {
           if (consented && !signup.isPending) void onSubmit();
         }}
       >
-        <FormField
-          label={t('register.name')}
-          helper={t('register.nameHelper')}
-          placeholder={t('register.namePlaceholder')}
-          autoComplete="name"
-          required
-          maxLength={NAME_MAX_LENGTH}
-          counterLabel={copy.counterLabel}
-          errorMessages={{ valueMissing: t('errors.nameRequired') }}
-          error={copy.message(errors.display_name?.message)}
-          {...fieldProps(form.register('display_name'))}
-        />
+        {profile?.display_name ? (
+          <Stack gap={1}>
+            <Text variant="title">{profile.display_name}</Text>
+            <Text tone="muted">{profile.email}</Text>
+          </Stack>
+        ) : (
+          <FormField
+            label={t('register.name')}
+            helper={t('register.nameHelper')}
+            placeholder={t('register.namePlaceholder')}
+            autoComplete="name"
+            required
+            maxLength={NAME_MAX_LENGTH}
+            counterLabel={copy.counterLabel}
+            errorMessages={{ valueMissing: t('errors.nameRequired') }}
+            error={copy.message(errors.display_name?.message)}
+            {...fieldProps(form.register('display_name'))}
+          />
+        )}
         <ConsentFields
           terms={form.register('terms')}
           sensitive={form.register('sensitive_data_consent')}
@@ -205,4 +240,34 @@ export function GoogleCallbackPage() {
       </Stack>
     </AuthPage>
   );
+}
+
+/**
+ * Google returns here (flow 01, journey C). A known account goes on to `next`; a new one is in the
+ * `provider_signup` flow and gives the same consents as the email sign up before it exists; an
+ * error or a cancel goes back to sign in with a message.
+ */
+export function GoogleCallbackPage() {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = safeNext(params.get('next'));
+  const providerError = params.has('error');
+  const pendingDeletion = params.get('error') === 'account_pending_deletion';
+  const session = useAuthSession();
+  const pendingSignup = !providerError && session.data?.pendingFlow === 'provider_signup';
+  const profile = useProviderProfile(pendingSignup);
+  const [underage, setUnderage] = useState(false);
+  const authenticated = session.data?.authenticated === true;
+
+  useEffect(() => {
+    if (authenticated && !providerError) void navigate(next, { replace: true });
+  }, [authenticated, providerError, navigate, next]);
+
+  if (pendingDeletion) return <GooglePendingDeletion next={next} />;
+  // Before the session: the API already dropped the pending sign up.
+  if (underage) return <GoogleUnderage />;
+  if (session.isPending || (authenticated && !providerError)) return <Loading />;
+  if (!pendingSignup) return <Navigate to="/login" replace state={{ googleFailed: true }} />;
+  if (profile.isPending) return <Loading />;
+  return <GoogleSignupForm profile={profile.data ?? null} onUnderage={() => setUnderage(true)} />;
 }

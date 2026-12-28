@@ -25,7 +25,7 @@ incomplete step. "Back" changes an earlier answer.
 
 | # | Route | Step | Saved with | Complete when |
 |---|---|---|---|---|
-| 1 | `/welcome/profile` | Name, email (read only), birth date and the computed age | `PATCH /me` `display_name`, `birth_date` | `birth_date` is set |
+| 1 | `/welcome/profile` | Name, email (read only), birth date and the computed age | `PATCH /me` `display_name`, `birth_date` | `birth_date` is set and, when Google gave it, the step was seen |
 | 2 | `/welcome/password` | Password and repeat. Only when `has_password` is false (Google accounts) | allauth `POST /auth/browser/v1/account/password/change` without `current_password` | `has_password` is true |
 | 3 | `/welcome/preferences` | Language, timezone, week start | `PATCH /me` | Visited (the values always have defaults) |
 | 4 | `/welcome/intent` | Build, quit or both | `PATCH /me/onboarding-answers` `intent` | `intent` is set |
@@ -38,8 +38,13 @@ incomplete step. "Back" changes an earlier answer.
 | 11 | `/welcome/first-habit` | Create a habit (flow 06) | `POST /habits` | One habit exists |
 | 12 | `/welcome/calendar` | Connect the calendar (flow 12) or skip | `PATCH /me` `onboarding_completed: true` | The account is onboarded |
 
-Steps 3 and 10 have nothing the server can check, so the web keeps their
-progress on the device; losing it only shows those screens again.
+Steps 3 and 10 have nothing the server can check, and neither has step 1 when
+Google gave the birth date, so the web keeps their progress on the device; losing it only shows those screens again.
+
+**Google data.** What Google gave at sign up (`google_profile_fields` of `User`:
+name, birth date) is read only in step 1, with its reason, as the email is. A
+field Google did not send stays editable, and "Continue" works with every field
+locked. Settings can change them later, which takes the field out of the list.
 
 **Under 18.** Step 1 refuses the date and stores nothing. The screen says the
 app is for adults and offers "Sign out" and "Delete account" (flow 05).
@@ -56,7 +61,7 @@ All paths are under `/api/v1/`, session authentication, scope `user`.
 
 | Step | Method and path | Notes |
 |---|---|---|
-| Start, resume | `GET /me` | `birth_date`, `has_password`, `onboarding_completed_at` |
+| Start, resume | `GET /me` | `birth_date`, `google_profile_fields`, `has_password`, `onboarding_completed_at` |
 | Start, resume | `GET /me/onboarding-answers` | Every answer, `null` while unanswered |
 | 1, 3 | `PATCH /me` | `birth_date` joins the writable fields |
 | 2 | `POST /auth/browser/v1/account/password/change` | allauth headless; a Google-only account sends only `new_password` |
@@ -127,9 +132,9 @@ incomplete step; a later step opened by URL sends it back there.
 
 | Step | Field | Control | Validation |
 |---|---|---|---|
-| 1 | Name | Text field, prefilled | 1 to 80 characters after trimming |
+| 1 | Name | Text field, prefilled; read only when Google gave it | 1 to 80 characters after trimming |
 | 1 | Email | Read only text | |
-| 1 | Birth date | Native date field, with "N years" next to it | Required, the age rule above, shown on change |
+| 1 | Birth date | Native date field, with "N years" next to it; read only when Google gave it | Required, the age rule above, shown on change |
 | 2 | Password, repeat password | Password fields with toggle and the live checklist | As sign up (flow 01) |
 | 3 | Language, timezone, week start | Select fields | Prefilled from the device |
 | 4 | Intent | Three option cards | One |

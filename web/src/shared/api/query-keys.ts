@@ -25,6 +25,7 @@ export const queryKeys = {
   },
   auth: {
     session: () => ['auth', 'session'] as const,
+    providerProfile: () => ['auth', 'provider-profile'] as const,
     config: () => ['auth', 'config'] as const,
     sessions: () => ['auth', 'sessions'] as const,
   },

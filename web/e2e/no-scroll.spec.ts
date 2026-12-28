@@ -221,8 +221,23 @@ for (const lang of ['es', 'en'] as const) {
       storage: { 'kairo.mock.signedIn': 'false', 'kairo.mock.googlePending': 'true' },
     });
     await page.goto('/auth/google?next=%2Ftoday');
-    await page.locator('input[autocomplete=name]').waitFor();
+    await page.getByRole('checkbox').first().waitFor();
     await fits(page, 'Google account');
+  });
+
+  test(`Google sign up without a name fits ${lang}`, async ({ page }) => {
+    await start(page, lang, {
+      storage: { 'kairo.mock.signedIn': 'false', 'kairo.mock.googlePending': 'true' },
+      responses: {
+        '/auth/browser/v1/auth/provider/signup': {
+          status: 200,
+          data: { profile: { display_name: '', email: 'a.long.address@subdomain.example.com' } },
+        },
+      },
+    });
+    await page.goto('/auth/google?next=%2Ftoday');
+    await page.locator('input[autocomplete=name]').waitFor();
+    await fits(page, 'Google account, no name');
     await page.locator('input[autocomplete=name]').focus();
     for (const index of [0, 1]) {
       await page.getByRole('checkbox').nth(index).check();
@@ -284,6 +299,16 @@ for (const lang of ['es', 'en'] as const) {
     }
     await submit(page);
     await fits(page, 'plan, part 2');
+  });
+
+  test(`onboarding profile from Google fits ${lang}`, async ({ page }) => {
+    await start(page, lang, {
+      ...onboarding,
+      me: { ...onboarding.me, google_profile_fields: ['display_name', 'birth_date'] },
+    });
+    await page.goto('/welcome/profile');
+    await page.locator('input[type=date][readonly]').waitFor();
+    await fits(page, 'profile, from Google');
   });
 
   test(`onboarding password fits ${lang}`, async ({ page }) => {
