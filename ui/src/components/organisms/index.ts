@@ -186,6 +186,16 @@ export type {
   SideNavProfile,
   SideNavProps,
 } from '@/components/organisms/side-nav';
+export { StepDialog, StepDialogFields } from '@/components/organisms/step-dialog';
+export type {
+  StepDialogBack,
+  StepDialogFieldColumns,
+  StepDialogFieldsProps,
+  StepDialogProgress,
+  StepDialogProps,
+  StepDialogStep,
+  StepDialogStepLock,
+} from '@/components/organisms/step-dialog';
 export { StopwatchPanel } from '@/components/organisms/stopwatch-panel';
 export type {
   StopwatchPanelProps,

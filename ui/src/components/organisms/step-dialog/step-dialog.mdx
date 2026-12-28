@@ -1,0 +1,337 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as StepDialogStories from './step-dialog.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={StepDialogStories} />
+
+# StepDialog
+
+## Overview
+
+**Status:** `beta`
+
+A step dialog creates or edits something over the screen the person is on, such as a goal: a tab per step that unlocks as the earlier ones are complete, the fields of the step, and a footer with Back and the primary action. Every step is written to fit, so the person never scrolls inside it.
+
+StepDialog renders a [Text](?path=/docs/atoms-text--docs) title, a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that closes it, a [Tab](?path=/docs/atoms-tab--docs) per step with an [Icon](?path=/docs/atoms-icon--docs) and a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text on the complete ones, a [ProgressBar](?path=/docs/atoms-progressbar--docs) on a phone and a secondary [Button](?path=/docs/atoms-button--docs) to go back. The fields and the primary action come from the product. It is built on the Radix dialog and tabs primitives.
+
+## When to use
+
+- **Creating or editing something with more fields than one card holds:** such as a goal.
+- **A single field or a short choice:** Use an [EditFieldSheet](?path=/docs/organisms-editfieldsheet--docs) or a [Dialog](?path=/docs/organisms-dialog--docs).
+- **A form that is the whole screen, before the app opens:** Use a [SteppedFormTemplate](?path=/docs/templates-steppedformtemplate--docs).
+- **A plain yes or no:** Use a [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs), also to ask before unsaved text is lost.
+
+## Anatomy
+
+1. **Scrim:** `scrim` over the whole screen; a click on it does nothing, so a half-filled form is never lost.
+2. **Card:** `surface-elevated`, centred, 720 by 600 px; on a phone it is the whole screen.
+3. **Title:** a [Text](?path=/docs/atoms-text--docs) in the `heading-3` style, an `h2`, the dialog's name.
+4. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X, named by `closeLabel`.
+5. **Steps:** a [Tab](?path=/docs/atoms-tab--docs) per step in a `surface-sunken` track; a complete one carries a check, a locked one says why in its tooltip.
+6. **Fields:** what the product passes. `StepDialogFields` lays short fields side by side.
+7. **Footer:** Back at the start and the primary action at the end.
+
+<ThemePreview of={StepDialogStories.Playground} layout="light" />
+
+## Variants
+
+The footer has Back from the second step on.
+
+### With Back
+
+Back sits at the start and the primary action at the end.
+
+**When to use:** every step after the first.
+
+**When not to use:** the first step, where there is nothing to go back to.
+
+<ThemePreview of={StepDialogStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Footer', token: '--mk-space-3', utility: 'flex justify-between gap-3' }]}
+/>
+
+### First step
+
+No `back`: the primary action stays at the end.
+
+**When to use:** the first step.
+
+**When not to use:** a later step; the person could not correct an earlier one on a phone.
+
+<ThemePreview of={StepDialogStories.FirstStep} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Footer', token: '--mk-space-3', utility: 'flex justify-between gap-3' }]}
+/>
+
+## Sizes
+
+One size, the same on every step, so the card never jumps.
+
+### Card
+
+Up to 720 px wide and 600 px high, less 48 px above and below on a low window.
+
+**When to use:** always.
+
+**When not to use:** a form of one or two fields; a Dialog follows its content.
+
+<ThemePreview of={StepDialogStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Width', token: '--mk-size-dialog-xl', utility: 'md:max-w-(--mk-size-dialog-xl)' },
+    { part: 'Height', token: '--mk-size-step-dialog-height' },
+  ]}
+/>
+
+## States
+
+Closed, nothing renders, and the focus goes back to the control that opened the dialog. The product owns `open` and `step`.
+
+### Locked step
+
+`disabled` with its `disabledReason`: the tab stays focusable, never opens and says why.
+
+**When to use:** while an earlier step misses something mandatory.
+
+**When not to use:** editing something that is already complete; leave every step open.
+
+<ThemePreview of={StepDialogStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Tab, locked', token: '--mk-opacity-disabled', component: 'Atoms/Tab' }]}
+/>
+
+### Failed
+
+A `banner` above the fields says what went wrong and what the person filled in stays.
+
+**When to use:** a save that failed.
+
+**When not to use:** a field to fix; the field says it.
+
+<ThemePreview of={StepDialogStories.Failed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Gap to the fields', token: '--mk-space-4', utility: 'gap-4' }]}
+/>
+
+### Saving
+
+`busy` with `closeDisabledReason`: the tabs, the fields and Back are out of reach, the X says why and Escape does nothing.
+
+**When to use:** while the form saves.
+
+**When not to use:** to wait for data; show a skeleton inside.
+
+<ThemePreview of={StepDialogStories.Saving} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Close, blocked', token: '--mk-opacity-disabled', component: 'Atoms/IconButton' }]}
+/>
+
+## Responsive
+
+The tabs and the columns read the width of the card; the card itself reads the window.
+
+### Phone
+
+The card fills the screen. The step in words and a progress bar take the place of the tabs, the fields stack and the two footer buttons share the row.
+
+**Applies:** container below 720 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={StepDialogStories.Phone} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', token: '--mk-space-4', utility: 'p-4' },
+    { part: 'Progress', component: 'Atoms/ProgressBar', value: 'sm' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the card is centred at its full width, with its tabs and two columns.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={StepDialogStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', token: '--mk-size-dialog-xl', value: '720 px' }]}
+/>
+
+### Desktop
+
+The same card, centred.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={StepDialogStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', token: '--mk-size-dialog-xl', value: '720 px' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Scrim', token: '--mk-color-scrim', utility: 'bg-scrim' },
+    { part: 'Card', token: '--mk-color-surface-elevated', utility: 'bg-surface-elevated' },
+    { part: 'Corner', token: '--mk-radius-sheet', utility: 'md:rounded-sheet' },
+    { part: 'Shadow', token: '--mk-shadow-lg', utility: 'md:shadow-lg' },
+    { part: 'Padding', token: '--mk-space-6', utility: 'md:p-6' },
+    { part: 'Tab track', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Title', component: 'Atoms/Text', value: 'heading3' },
+    { part: 'Layer', token: '--mk-z-index-modal', utility: 'z-(--mk-z-index-modal)' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={StepDialogStories} />
+
+`StepDialogFields` takes `columns`, 2 by default or 3, and `keepColumns` to keep them on a phone for very short fields such as numbers. `inline` renders the card in place for documentation previews only.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). The card is a `dialog` with `aria-modal="true"` named by its title; each step is a `tab` and its fields sit in the `tabpanel` it names.
+- [1.4.4 Resize Text](https://www.w3.org/TR/WCAG22/#resize-text). Enlarged text or an on-screen keyboard can take more room than the card has: only then the content scrolls, and the footer stays in place.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Under forced colors the card gains a `CanvasText` border, because the shadow disappears.
+- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Tab cycles inside the dialog, and Escape or the X closes it once nothing is saving.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus starts on the dialog, moves to the new step after Next or Back, stays on a tab the person picks, and returns to the control that opened the dialog.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The X, the tabs and the actions are at least 44 px high.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). The selected step, the complete ones and the locked ones are told in text, a locked one with its reason.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the X, the steps, the fields and the footer, cycling inside the dialog.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Left</kbd> or <kbd>Right</kbd>
+      </td>
+      <td>On a step, opens the next or the previous one that is not locked.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>In a field, does the same as the primary action.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the dialog, unless it is saving.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [dialog (modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) and [tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) patterns.
+
+## Content
+
+- **Title:** what is created or edited (New goal, Edit goal).
+- **Steps:** one short word each (Period, Goal, Metrics), at most five.
+- **Progress:** the step in words with its name (Step 2 of 5: Goal).
+- **Actions:** Next until the last step, then the verb and the object (Save goal).
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Split a step that does not fit.
+        <PracticeExample>
+          <code>{'steps={[period, goal, reason, habits, metrics]}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Let a long step scroll.
+        <PracticeExample>
+          <code>{'steps={[everything]}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put short fields side by side.
+        <PracticeExample>
+          <code>{'<StepDialogFields>{title}{deadline}</StepDialogFields>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Stretch a date over the whole card.
+        <PracticeExample>
+          <code>{'<StepDialog>{title}{deadline}</StepDialog>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say why a step is locked.
+        <PracticeExample>
+          <code>{'{ disabled: true, disabledReason: t("lockedStep") }'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the steps that are locked.
+        <PracticeExample>
+          <code>{'steps={steps.filter((step) => !step.disabled)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Ask before unsaved text is lost.
+        <PracticeExample>
+          <code>{'onClose={() => (dirty ? setAsking(true) : close())}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Close it from a click on the scrim.
+        <PracticeExample>
+          <code>{'<div onClick={close}><StepDialog open={open} /></div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
