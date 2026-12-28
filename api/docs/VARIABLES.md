@@ -12,7 +12,7 @@ Last updated: 21-12-2026
 |---|---|---|---|
 | `PRODUCT_NAME` | Mi Kairo | Final (21-12-2026, owner) | Name shown to users, two words. In code it comes from one setting, `APP_NAME` (see below). |
 | `PRODUCT_SLUG` | `mikairo` | Final | Technical name, one word: repository names, package names, Docker Compose project and service prefixes. |
-| `COMPANY_NAME` | Lúmina W | Final | Owner of the product. The legal entity name used in `LICENSE` is "Lúmina W S.A.S". |
+| `COMPANY_NAME` | Lúmina W | Final | Owner of the product. Not incorporated yet: no legal suffix or tax ID anywhere until it is. |
 | `GITHUB_ORG` | `lumina-w` | Final | GitHub organization of the TerraCore repositories and the Mikairo repository. |
 | `DOCS_REPO` | `mikairo` | Final | Documentation lives in the single repository `GITHUB_ORG/mikairo`: internal documents next to each component (`api/docs/`, `web/docs/`, `ui/docs/`, `deploy/docs/`), public guide site in `docs/`. |
 

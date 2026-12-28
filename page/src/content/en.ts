@@ -369,8 +369,7 @@ export const dataProtection: LegalContent = {
         `${COMPANY_NAME} is responsible for the personal data collected through mikairo.co and app.mikairo.co.`,
       ],
       fields: [
-        { label: 'Company', value: COMPANY_NAME },
-        { label: 'Tax ID (NIT)', value: 'NIT', placeholder: true },
+        { label: 'Controller', value: COMPANY_NAME },
         { label: 'Email', value: SUPPORT_EMAIL },
         { label: 'Address', value: 'Antioquia, Colombia' },
       ],
@@ -433,6 +432,7 @@ export const dataProtection: LegalContent = {
 
 export const privacy: LegalContent = {
   ...legalCommon,
+  updated: 'Last updated: December 27, 2026',
   meta: {
     title: `Privacy policy · ${A}`,
     description: `What data ${A} collects, what it is used for, which cookies the site sets and how to exercise your rights.`,
@@ -449,8 +449,7 @@ export const privacy: LegalContent = {
         `${COMPANY_NAME} is responsible for the personal data collected through mikairo.co and app.mikairo.co.`,
       ],
       fields: [
-        { label: 'Company', value: COMPANY_NAME },
-        { label: 'Tax ID (NIT)', value: 'NIT', placeholder: true },
+        { label: 'Controller', value: COMPANY_NAME },
         { label: 'Email', value: SUPPORT_EMAIL },
         { label: 'Address', value: 'Antioquia, Colombia' },
       ],
@@ -473,6 +472,22 @@ export const privacy: LegalContent = {
       paragraphs: [
         'Necessary cookies make the site work and store your theme and cookie choices. They are always on.',
         'Analytics cookies (Google Analytics) only turn on if you accept them in the cookie notice. You can change your choice at any time from the "Cookies" link in the footer.',
+      ],
+    },
+    {
+      id: 'google',
+      title: 'Data from your Google account',
+      paragraphs: [
+        `${A}'s use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. You can also remove access from the security settings of your Google account.`,
+        `Connecting Google is optional. If you do, ${A} uses this data only for the features you see in the app:`,
+      ],
+      items: [
+        'Google sign-in: your name, your email, your account id and the basic data of your public profile, to create your account and let you in.',
+        'Google Calendar, read-only: the name and color of your calendars and, for the ones you choose, the title, time, status and recurrence of the events. You use them to connect your habits to your blocks and compare what you planned with what you did. We never create, change or delete events.',
+        'What we store: the events from 30 days before to 60 days after the current date. We do not store the description, guests, location or attachments.',
+        'How we protect it: connections use HTTPS and the access keys to your calendar are stored encrypted.',
+        'Who we share it with: only the infrastructure providers that host the app and store its backups. We do not sell it, use it for advertising or use it to train artificial intelligence models.',
+        'How you delete it: when you disconnect the calendar in the app we delete the events and the access keys, and ask Google to revoke them. If you deselect a calendar, we delete its events; the title of those linked to a habit is kept until you disconnect. If you delete your account, the calendar is disconnected at once and the rest is erased after 7 days. Encrypted backups are deleted after 30 days.',
       ],
     },
     {

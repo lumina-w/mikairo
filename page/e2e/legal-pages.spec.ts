@@ -26,10 +26,11 @@ for (const p of PAGES) {
   });
 }
 
-test('Habeas Data shows the pending legal values as placeholders', async ({ page }) => {
+test('Habeas Data names the controller and shows the pending date as a placeholder', async ({ page }) => {
   await page.goto('/habeas-data/');
   await expect(page.locator('code', { hasText: 'FECHA_VIGENCIA' })).toBeVisible();
-  await expect(page.locator('code', { hasText: 'NIT' })).toBeVisible();
+  await expect(page.locator('#responsable dd').first()).toHaveText('Lúmina W');
+  await expect(page.getByText(/S\.A\.S|NIT/)).toHaveCount(0);
 });
 
 test('table of contents links jump to their section', async ({ page }) => {

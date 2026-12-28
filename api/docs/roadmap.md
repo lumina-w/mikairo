@@ -313,7 +313,7 @@ Nothing open: `ban-relative-imports = "all"` and `TID` are on in `api/pyproject.
 - [ ] AGENTS.md lacks the template sections (Commands, Architecture map, Conventions, Testing, Constraints, Related repositories); commands live in `CLAUDE.md ## Commands` (line 93); CLAUDE.md has no Critical section - restructure per templates.
 - [ ] SECURITY.md has only "Reporting", "Scope of this repository", "Principles"; no advisory URL, Supported versions, response times, Safe harbor; offers an email channel - use the template.
 - [ ] CONTRIBUTING.md has no template "Branches and commits" section (v1.7.0 Adoption) - copy it.
-- [ ] LICENSE is a custom text naming "Lúmina W S.A.S.", not `templates/docs/licenses/PROPRIETARY` ("Lúmina W") - replace.
+- [ ] LICENSE is a custom text, not `templates/docs/licenses/PROPRIETARY` ("Lúmina W") - replace.
 - [ ] No `shared-docs-check.yml` caller (v1.2.0 Adoption), so no `enforce: true` - add and make required.
 
 ### Settings and metadata
