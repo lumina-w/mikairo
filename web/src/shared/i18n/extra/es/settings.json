@@ -193,7 +193,8 @@
       "stopwatch_run": "Cronómetros",
       "session_plan_item": "Planes de sesión",
       "metric_reading": "Lecturas de métricas",
-      "task": "Tareas"
+      "task": "Tareas",
+      "routine_mark": "Rutina"
     },
     "syncing": "Sincronizando",
     "tick": {

@@ -10,7 +10,17 @@ import {
   toast,
 } from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Flag, Link2, ListChecks, Pencil, Plus, Repeat, SquareCheck, Trash2 } from 'lucide-react';
+import {
+  CalendarRange,
+  Flag,
+  Link2,
+  ListChecks,
+  Pencil,
+  Plus,
+  Repeat,
+  SquareCheck,
+  Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
@@ -169,6 +179,11 @@ export function ObjectiveCheckpoints({
     const { goal, habits, tasks_count: total } = checkpoint;
     // Once it is the goal of the quarter its tasks are in the plan of that goal.
     const listed = !goal && (total > 0 || (active && checkpoint.period_end >= today));
+    const repeated =
+      !goal &&
+      checkpoint.span === 'quarter' &&
+      (checkpoint.routine_lists > 0 ||
+        (active && checkpoint.state === 'open' && checkpoint.period_end >= today));
     return {
       id: checkpoint.id,
       period: checkpointName(checkpoint),
@@ -188,7 +203,7 @@ export function ObjectiveCheckpoints({
         ),
       ...(note ? { note } : {}),
       children:
-        goal || listed || habits.length > 0 ? (
+        goal || listed || repeated || habits.length > 0 ? (
           <Stack as="ul" gap={1} aria-label={t('checkpoint.plan')}>
             {goal ? (
               <ListRow
@@ -219,6 +234,25 @@ export function ObjectiveCheckpoints({
               >
                 <Link
                   to={`/goals/vision/objectives/${objective.id}/checkpoints/${checkpoint.id}`}
+                />
+              </ListRow>
+            ) : null}
+            {repeated ? (
+              <ListRow
+                as="li"
+                divider
+                icon={CalendarRange}
+                title={t('checkpoint.routine')}
+                description={
+                  checkpoint.routine_lists > 0
+                    ? t('checkpoint.routineLists', { count: checkpoint.routine_lists })
+                    : t('checkpoint.routineNone')
+                }
+                control="chevron"
+                asChild
+              >
+                <Link
+                  to={`/goals/vision/objectives/${objective.id}/checkpoints/${checkpoint.id}/routine`}
                 />
               </ListRow>
             ) : null}

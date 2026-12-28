@@ -133,6 +133,7 @@ export const routes: RouteObject[] = [
                           'habitDetail',
                           'onboarding',
                           'tasks',
+                          'routines',
                         ]),
                       },
                       // Calendar absorbs Week (navigation.md): one route for both tabs, so
@@ -231,6 +232,14 @@ export const routes: RouteObject[] = [
                         ),
                       },
                       {
+                        path: '/goals/vision/objectives/:id/checkpoints/:checkpointId/routine',
+                        ...page(
+                          () => import('@/features/routines/checkpoint-routine-page'),
+                          'CheckpointRoutinePage',
+                          ['routines', 'vision', 'tasks'],
+                        ),
+                      },
+                      {
                         path: '/goals/vision/objectives/:id/edit',
                         element: <OpenForm over="/goals/vision/objectives/:id" />,
                       },
@@ -239,7 +248,7 @@ export const routes: RouteObject[] = [
                         ...page(
                           () => import('@/features/goals/goal-detail-page'),
                           'GoalDetailPage',
-                          ['goals', 'habitForm', 'tasks', 'vision'],
+                          ['goals', 'habitForm', 'tasks', 'routines', 'vision'],
                         ),
                       },
                       { path: '/goals/:id/edit', element: <OpenForm over="/goals/:id" /> },

@@ -13,7 +13,9 @@ import type { components } from '@/shared/api/schema.gen';
 type Subcategory = components['schemas']['Subcategory'];
 
 export type Frequency = 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly';
-export type MonthlyMode = 'weekdays' | 'nth_weekday' | 'month_days';
+export type MonthlyMode = 'weekdays' | 'nth_weekday' | 'month_days' | 'any_day';
+/** Every month has 28 days, so every month can reach it (flow 23, decision 10). */
+export const MONTHLY_TIMES_MAX = 28;
 export type RecurrenceEnd = 'never' | 'on_date' | 'after_count' | 'once';
 export type Moment = 'morning' | 'afternoon' | 'evening';
 export type Horizon = 7 | 30 | 90;
@@ -105,6 +107,11 @@ export function newDraft(subcategory: Subcategory, currency: Currency): HabitDra
     start: 'today',
     reminders: [],
   };
+}
+
+/** Whether the habit is due a number of times in its month, on any day (flow 23). */
+export function isAnyDay(draft: Pick<HabitDraft, 'frequency' | 'monthlyMode'>): boolean {
+  return draft.frequency === 'monthly' && draft.monthlyMode === 'any_day';
 }
 
 export type DraftProblem =
@@ -230,6 +237,9 @@ export function toHabitCreate(draft: HabitDraft, monthDaysConfirmed = false): Ha
     ...(needed !== 'none' ? { schedule_days: sorted(draft.days) } : {}),
     ...(draft.frequency === 'weekly'
       ? { times_per_period: Math.max(1, Math.min(draft.timesPerPeriod, draft.days.length)) }
+      : {}),
+    ...(isAnyDay(draft)
+      ? { times_per_period: Math.max(1, Math.min(draft.timesPerPeriod, MONTHLY_TIMES_MAX)) }
       : {}),
     ...(monthly ? { monthly_mode: draft.monthlyMode } : {}),
     ...(monthly && draft.monthlyMode === 'nth_weekday' ? { nth_week: draft.nthWeek } : {}),

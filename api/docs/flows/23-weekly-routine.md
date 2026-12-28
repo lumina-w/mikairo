@@ -1,7 +1,8 @@
 # Flow 23. Weekly routine and "X times a month"
 
-Status: approved by the owner on 28-12-2026. The API is built (`plans` app);
-the component and the screens are in progress.
+Status: approved by the owner on 28-12-2026. Built on 28-12-2026:
+the `plans` app of the API, `RoutineDayCard` in `@mikairo/ui` and
+`src/features/routines/` of `web`.
 
 Two things that repeat. A **routine** is a typical week with a list per day,
 each list tied to a habit: what the Monday training is made of. **X times a
@@ -205,5 +206,16 @@ Approved on 28-12-2026, with the component:
   its habit left behind never blocks saving the others. `in_today` marks it.
 - In the last week of a period there is no next week left: the routine cannot
   change and `saves_on` is null.
+- `web`: a quarter has its own page,
+  `/goals/vision/objectives/:id/checkpoints/:checkpointId/routine`; a goal has
+  the routine in its Plan tab, after the tasks. "This week" and the week the
+  changes apply from are two views once the first week ended.
+- The form writes the items one per line. An unchanged line keeps its id and
+  an edited one takes the id left at its place, so its marks stay. Choosing
+  another day copies the list there.
+- In Today the list opens from a button on the habit's card, in a sheet. Every
+  monthly habit shows how far its month is ("2 of 4 this month").
+- In the step by step form of a habit on a phone the monthly forms are a list
+  to choose from, because four cards do not fit without scrolling.
 - `habits/schedule.py` treats `any_day` as a counted form (`is_counted`), as
   the weekly "X times": one slot per month, no result by day.

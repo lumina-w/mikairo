@@ -3,7 +3,7 @@ import type { LocalDate } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 /** The days a list accepts and whether it can still change, from the pulled rows (flow 22). */
-async function periodOf({ kind, id }: TaskOwner, today: LocalDate) {
+export async function periodOf({ kind, id }: TaskOwner, today: LocalDate) {
   if (kind === 'goal') {
     const goal = await db.goals.get(id);
     return goal

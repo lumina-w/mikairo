@@ -235,7 +235,11 @@
     "deleted": "Checkpoint deleted.",
     "tasks": "Tasks",
     "tasksNone": "Write down what you will do to reach it",
-    "tasksDone": "{{done}} of {{total}} done"
+    "tasksDone": "{{done}} of {{total}} done",
+    "routine": "Weekly routine",
+    "routineNone": "Set up your typical week",
+    "routineLists_one": "{{count}} list",
+    "routineLists_other": "{{count}} lists"
   },
   "closing": {
     "achieve": "Mark as achieved",

@@ -1311,7 +1311,7 @@ export interface paths {
     put?: never;
     /**
      * Push a batch of offline operations
-     * @description Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16), outcome metric readings (`metric_reading`, flow 20) and ticked tasks (`task`, flow 22) only; other entities are edited online. A task takes only its tick: `updated_at` says when it was made, the latest tick wins over an earlier one whatever was edited in between, one made after the list closed answers `tasks_closed`, and a `delete` is `rejected`. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
+     * @description Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16), outcome metric readings (`metric_reading`, flow 20), ticked tasks (`task`, flow 22) and ticked routine items (`routine_mark`, flow 23) only; other entities are edited online. A routine mark is one per item and day: a new id for a day that has one changes that row, whose id the device takes; the latest tick wins, and one made after the week of its day ended, for a future day or for another weekday answers `routine_day_closed`. A task takes only its tick: `updated_at` says when it was made, the latest tick wins over an earlier one whatever was edited in between, one made after the list closed answers `tasks_closed`, and a `delete` is `rejected`. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
      *
      *     **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
      *
@@ -2034,6 +2034,118 @@ export interface paths {
      *     **Rate limit scope:** `user`.
      */
     post: operations['moveTasksToCheckpoint'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/checkpoints/{id}/routine': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The weekly routine of a checkpoint
+     * @description Flow 23 (`api/docs/flows/23-weekly-routine.md`, R37). The lists in force in a week, each tied to a habit and a weekday, with the marks of that week. `waiting` is the change that starts next week, only when the current week is read. `saves_on` says from which day a change saved now applies. `copy_from` offers the routine of an earlier period while this one has none. A sub-goal has no routine (`routine_needs_parent_goal`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getCheckpointRoutine'];
+    /**
+     * Save the weekly routine of a checkpoint
+     * @description The whole typical week in one call. The first version starts today, or on the first day of the period, and is corrected in place until its first week ends; any later change starts on the next week, and past weeks keep their lists. Send the `id` of the lists and items that stay. A list takes a habit linked here (`not_linked`) on a weekday it is due (`not_due`), one per habit and day (`duplicated`). At most 3 lists a day and 20 items a list (`routine_limit_reached`). Closed, or without weeks left, it answers `routine_closed`; a checkpoint waits for its planning window (`checkpoint_not_open`) and a half-year or one with a goal takes none (`checkpoint_not_plannable`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    put: operations['saveCheckpointRoutine'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/checkpoints/{id}/routine/copy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start with the routine of another period
+     * @description Copies the last lists of a goal or a checkpoint to a checkpoint that has none (`not_empty`). Only the lists whose habit is linked here and still due that weekday are copied; with none it answers `nothing_to_copy`.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['copyRoutineToCheckpoint'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/goals/{id}/routine': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The weekly routine of a goal
+     * @description Flow 23 (`api/docs/flows/23-weekly-routine.md`, R37). The lists in force in a week, each tied to a habit and a weekday, with the marks of that week. `waiting` is the change that starts next week, only when the current week is read. `saves_on` says from which day a change saved now applies. `copy_from` offers the routine of an earlier period while this one has none. A sub-goal has no routine (`routine_needs_parent_goal`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getGoalRoutine'];
+    /**
+     * Save the weekly routine of a goal
+     * @description The whole typical week in one call. The first version starts today, or on the first day of the period, and is corrected in place until its first week ends; any later change starts on the next week, and past weeks keep their lists. Send the `id` of the lists and items that stay. A list takes a habit linked here (`not_linked`) on a weekday it is due (`not_due`), one per habit and day (`duplicated`). At most 3 lists a day and 20 items a list (`routine_limit_reached`). Closed, or without weeks left, it answers `routine_closed`; a checkpoint waits for its planning window (`checkpoint_not_open`) and a half-year or one with a goal takes none (`checkpoint_not_plannable`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    put: operations['saveGoalRoutine'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/goals/{id}/routine/copy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start with the routine of another period
+     * @description Copies the last lists of a goal or a checkpoint to a goal that has none (`not_empty`). Only the lists whose habit is linked here and still due that weekday are copied; with none it answers `nothing_to_copy`.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['copyRoutineToGoal'];
     delete?: never;
     options?: never;
     head?: never;
@@ -3319,7 +3431,7 @@ export interface components {
     /** @enum {string} */
     Currency: 'cop' | 'usd';
     /** @enum {string} */
-    MonthlyMode: 'weekdays' | 'nth_weekday' | 'month_days';
+    MonthlyMode: 'weekdays' | 'nth_weekday' | 'month_days' | 'any_day';
     /** @enum {string} */
     RecurrenceEnd: 'never' | 'on_date' | 'after_count' | 'once';
     /** @enum {string} */
@@ -3425,7 +3537,8 @@ export interface components {
       | 'stopwatch_run'
       | 'session_plan_item'
       | 'metric_reading'
-      | 'task';
+      | 'task'
+      | 'routine_mark';
     /** @enum {string} */
     PullEntity:
       | 'subcategory'
@@ -3444,6 +3557,8 @@ export interface components {
       | 'focus_preset'
       | 'task_stage'
       | 'task'
+      | 'routine'
+      | 'routine_mark'
       | 'backlog_stage'
       | 'backlog_item'
       | 'session_plan_item'
@@ -3567,7 +3682,11 @@ export interface components {
       | 'image_limit_reached'
       | 'tasks_need_parent_goal'
       | 'task_limit_reached'
-      | 'tasks_closed';
+      | 'tasks_closed'
+      | 'routine_needs_parent_goal'
+      | 'routine_limit_reached'
+      | 'routine_closed'
+      | 'routine_day_closed';
     /** @description RFC 9457 problem detail, `application/problem+json`. `title` and `detail` are translated with `Accept-Language` (or the account locale); `type`, `code` and field names are not. */
     Problem: {
       /**
@@ -4047,6 +4166,8 @@ export interface components {
     Checkpoint: {
       /** @description Its own live tasks, done ones included; once it became a goal they are in the goal. */
       tasks_count: number;
+      /** @description Lists of its weekly routine, in the latest version. */
+      routine_lists: number;
       tasks_done: number;
       /** Format: uuid */
       readonly id: string;
@@ -4470,6 +4591,159 @@ export interface components {
       /** Format: date-time */
       updated_at: string;
     };
+    RoutineItem: {
+      /**
+       * Format: uuid
+       * @description Kept from one version to the next; marks point at it.
+       */
+      id: string;
+      text: string;
+    };
+    /** @description A list of a weekday, tied to a habit, as it is stored. */
+    RoutineListSync: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      habit: string;
+      /** @description ISO weekday, 1 is Monday. */
+      weekday: number;
+      name: string;
+      items: components['schemas']['RoutineItem'][];
+    };
+    RoutineList: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      habit: string;
+      /** @description ISO weekday, 1 is Monday. */
+      weekday: number;
+      name: string;
+      items: components['schemas']['RoutineItem'][];
+      /** @description False when its habit is no longer linked, active or due on that weekday. */
+      in_today: boolean;
+    };
+    RoutineVersion: {
+      /** Format: uuid */
+      id: string;
+      /** Format: date */
+      effective_from: string;
+      lists: components['schemas']['RoutineList'][];
+    };
+    /** @description A version as `/sync/pull` sends it. */
+    RoutineSync: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      checkpoint: string | null;
+      /** Format: uuid */
+      goal: string | null;
+      /** Format: date */
+      effective_from: string;
+      lists: components['schemas']['RoutineListSync'][];
+      /** Format: date-time */
+      created_at: string;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    RoutineMark: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      routine: string;
+      /** Format: uuid */
+      item: string;
+      /** Format: date */
+      local_date: string;
+      done: boolean;
+      /**
+       * Format: date-time
+       * @description When it was ticked or unticked on its device.
+       */
+      updated_at: string;
+    };
+    /** @description A tick pushed by a device. */
+    RoutineMarkSync: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      routine: string;
+      /** Format: uuid */
+      item: string;
+      /** Format: date */
+      local_date: string;
+      done: boolean;
+      /**
+       * Format: date-time
+       * @description When it was ticked or unticked on its device.
+       */
+      updated_at: string;
+    };
+    RoutineSource: {
+      /** Format: uuid */
+      goal: string | null;
+      /** Format: uuid */
+      checkpoint: string | null;
+      title: string;
+    };
+    Routine: {
+      /** Format: uuid */
+      checkpoint: string | null;
+      /** Format: uuid */
+      goal: string | null;
+      editable: boolean;
+      /**
+       * Format: date
+       * @description From which day a change saved now applies; null when none can.
+       */
+      saves_on: string | null;
+      /** Format: date */
+      week_start: string;
+      /** Format: date */
+      week_end: string;
+      current: components['schemas']['RoutineVersion'] | null;
+      waiting: components['schemas']['RoutineVersion'] | null;
+      marks: components['schemas']['RoutineMark'][];
+      copy_from: components['schemas']['RoutineSource'] | null;
+    };
+    RoutineItemInput: {
+      /** Format: uuid */
+      id?: string;
+      text: string;
+    };
+    RoutineListInput: {
+      /** Format: uuid */
+      id?: string;
+      /** Format: uuid */
+      habit: string;
+      weekday: number;
+      name: string;
+      items: components['schemas']['RoutineItemInput'][];
+    };
+    RoutineInput: {
+      lists: components['schemas']['RoutineListInput'][];
+    };
+    /** @description Exactly one of the two. */
+    RoutineCopy: {
+      /** Format: uuid */
+      goal?: string | null;
+      /** Format: uuid */
+      checkpoint?: string | null;
+    };
+    TodayRoutineItem: {
+      /** Format: uuid */
+      id: string;
+      text: string;
+      done: boolean;
+    };
+    TodayRoutine: {
+      /**
+       * Format: uuid
+       * @description The version it belongs to, sent back with a mark.
+       */
+      routine: string;
+      name: string;
+      items: components['schemas']['TodayRoutineItem'][];
+    };
     /** @description A SMART goal of a calendar week (by the user's week start day), month or quarter (flow 13, ADR 0019 section 8). */
     Goal: {
       /** Format: uuid */
@@ -4650,6 +4924,7 @@ export interface components {
       serving: number | null;
       frequency: components['schemas']['Frequency'];
       schedule_days: components['schemas']['IsoWeekday'][] | null;
+      /** @description Weekly, at most one per chosen weekday; monthly with `any_day`, 1 to 28 (flow 23). */
       times_per_period: number | null;
       monthly_mode: components['schemas']['MonthlyMode'] | null;
       /** @description 5 means the last. */
@@ -4724,6 +4999,7 @@ export interface components {
       moments: components['schemas']['Moment'][] | null;
       frequency: components['schemas']['Frequency'];
       schedule_days: components['schemas']['IsoWeekday'][] | null;
+      /** @description Weekly, at most one per chosen weekday; monthly with `any_day`, 1 to 28 (flow 23). */
       times_per_period: number | null;
       monthly_mode: components['schemas']['MonthlyMode'] | null;
       /** @description 5 means the last. */
@@ -4787,6 +5063,7 @@ export interface components {
       moments?: components['schemas']['Moment'][] | null;
       frequency: components['schemas']['Frequency'];
       schedule_days?: components['schemas']['IsoWeekday'][] | null;
+      /** @description Weekly, at most one per chosen weekday; monthly with `any_day`, 1 to 28 (flow 23). */
       times_per_period?: number | null;
       monthly_mode?: components['schemas']['MonthlyMode'] | null;
       /** @description 5 means the last. */
@@ -4837,6 +5114,7 @@ export interface components {
       moments?: components['schemas']['Moment'][] | null;
       frequency?: components['schemas']['Frequency'];
       schedule_days?: components['schemas']['IsoWeekday'][] | null;
+      /** @description Weekly, at most one per chosen weekday; monthly with `any_day`, 1 to 28 (flow 23). */
       times_per_period?: number | null;
       monthly_mode?: components['schemas']['MonthlyMode'] | null;
       /** @description 5 means the last. */
@@ -5108,6 +5386,8 @@ export interface components {
         current: number;
         best: number;
       };
+      /** @description Its list of the day (flow 23), apart from its logs. */
+      routine: components['schemas']['TodayRoutine'] | null;
       calendar_block: components['schemas']['CalendarBlock'] | null;
     };
     Today: {
@@ -5310,6 +5590,7 @@ export interface components {
         | components['schemas']['SessionPlanItemSync']
         | components['schemas']['MetricReadingSync']
         | components['schemas']['TaskTickSync']
+        | components['schemas']['RoutineMarkSync']
         | components['schemas']['SyncDelete'];
     };
     SyncDelete: {
@@ -5341,6 +5622,7 @@ export interface components {
         | components['schemas']['SessionPlanItem']
         | components['schemas']['MetricReading']
         | components['schemas']['Task']
+        | components['schemas']['RoutineMark']
         | null;
     };
     SyncPushResponse: {
@@ -9651,7 +9933,8 @@ export interface operations {
            *             "current": 6,
            *             "best": 12
            *           },
-           *           "calendar_block": null
+           *           "calendar_block": null,
+           *           "routine": null
            *         }
            *       ],
            *       "tasks": [
@@ -10535,7 +10818,8 @@ export interface operations {
            *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *               ],
            *               "tasks_count": 3,
-           *               "tasks_done": 1
+           *               "tasks_done": 1,
+           *               "routine_lists": 0
            *             }
            *           ]
            *         }
@@ -10641,7 +10925,8 @@ export interface operations {
            *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *               ],
            *               "tasks_count": 3,
-           *               "tasks_done": 1
+           *               "tasks_done": 1,
+           *               "routine_lists": 0
            *             }
            *           ]
            *         }
@@ -10722,7 +11007,8 @@ export interface operations {
            *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *               ],
            *               "tasks_count": 3,
-           *               "tasks_done": 1
+           *               "tasks_done": 1,
+           *               "routine_lists": 0
            *             }
            *           ]
            *         }
@@ -10824,7 +11110,8 @@ export interface operations {
            *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *               ],
            *               "tasks_count": 3,
-           *               "tasks_done": 1
+           *               "tasks_done": 1,
+           *               "routine_lists": 0
            *             }
            *           ]
            *         }
@@ -10925,7 +11212,8 @@ export interface operations {
            *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *               ],
            *               "tasks_count": 3,
-           *               "tasks_done": 1
+           *               "tasks_done": 1,
+           *               "routine_lists": 0
            *             }
            *           ]
            *         }
@@ -11037,7 +11325,8 @@ export interface operations {
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *           ],
            *           "tasks_count": 3,
-           *           "tasks_done": 1
+           *           "tasks_done": 1,
+           *           "routine_lists": 0
            *         }
            *       ]
            *     }
@@ -11126,7 +11415,8 @@ export interface operations {
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *           ],
            *           "tasks_count": 3,
-           *           "tasks_done": 1
+           *           "tasks_done": 1,
+           *           "routine_lists": 0
            *         }
            *       ]
            *     }
@@ -11248,7 +11538,8 @@ export interface operations {
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *           ],
            *           "tasks_count": 3,
-           *           "tasks_done": 1
+           *           "tasks_done": 1,
+           *           "routine_lists": 0
            *         }
            *       ]
            *     }
@@ -11346,7 +11637,8 @@ export interface operations {
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *           ],
            *           "tasks_count": 3,
-           *           "tasks_done": 1
+           *           "tasks_done": 1,
+           *           "routine_lists": 0
            *         }
            *       ]
            *     }
@@ -11443,7 +11735,8 @@ export interface operations {
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *           ],
            *           "tasks_count": 3,
-           *           "tasks_done": 1
+           *           "tasks_done": 1,
+           *           "routine_lists": 0
            *         }
            *       ]
            *     }
@@ -11531,7 +11824,8 @@ export interface operations {
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *           ],
            *           "tasks_count": 3,
-           *           "tasks_done": 1
+           *           "tasks_done": 1,
+           *           "routine_lists": 0
            *         }
            *       ]
            *     }
@@ -11752,7 +12046,8 @@ export interface operations {
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *           ],
            *           "tasks_count": 3,
-           *           "tasks_done": 1
+           *           "tasks_done": 1,
+           *           "routine_lists": 0
            *         }
            *       ]
            *     }
@@ -11901,7 +12196,8 @@ export interface operations {
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *           ],
            *           "tasks_count": 3,
-           *           "tasks_done": 1
+           *           "tasks_done": 1,
+           *           "routine_lists": 0
            *         }
            *       ]
            *     }
@@ -12023,7 +12319,8 @@ export interface operations {
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *           ],
            *           "tasks_count": 3,
-           *           "tasks_done": 1
+           *           "tasks_done": 1,
+           *           "routine_lists": 0
            *         }
            *       ]
            *     }
@@ -12447,6 +12744,542 @@ export interface operations {
            *     }
            */
           'application/json': components['schemas']['TaskList'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getCheckpointRoutine: {
+    parameters: {
+      query?: {
+        /** @description Any day of the week to read; the current one if absent. */
+        week?: string;
+      };
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The routine */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "saves_on": "2027-01-18",
+           *       "week_start": "2027-01-11",
+           *       "week_end": "2027-01-17",
+           *       "current": {
+           *         "id": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+           *         "effective_from": "2027-01-04",
+           *         "lists": [
+           *           {
+           *             "id": "a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9",
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "weekday": 1,
+           *             "name": "Mano izquierda",
+           *             "items": [
+           *               {
+           *                 "id": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+           *                 "text": "Escala de do 5 x 1 min"
+           *               },
+           *               {
+           *                 "id": "c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1",
+           *                 "text": "Cambios de acorde"
+           *               }
+           *             ],
+           *             "in_today": true
+           *           },
+           *           {
+           *             "id": "d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2",
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "weekday": 4,
+           *             "name": "Canción nueva",
+           *             "items": [
+           *               {
+           *                 "id": "e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3",
+           *                 "text": "Primera estrofa"
+           *               }
+           *             ],
+           *             "in_today": true
+           *           }
+           *         ]
+           *       },
+           *       "waiting": null,
+           *       "marks": [
+           *         {
+           *           "id": "f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4",
+           *           "routine": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+           *           "item": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+           *           "local_date": "2027-01-11",
+           *           "done": true,
+           *           "updated_at": "2027-01-11T22:10:00Z"
+           *         }
+           *       ],
+           *       "copy_from": null
+           *     }
+           */
+          'application/json': components['schemas']['Routine'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  saveCheckpointRoutine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RoutineInput'];
+      };
+    };
+    responses: {
+      /** @description The routine */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "saves_on": "2027-01-18",
+           *       "week_start": "2027-01-11",
+           *       "week_end": "2027-01-17",
+           *       "current": {
+           *         "id": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+           *         "effective_from": "2027-01-04",
+           *         "lists": [
+           *           {
+           *             "id": "a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9",
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "weekday": 1,
+           *             "name": "Mano izquierda",
+           *             "items": [
+           *               {
+           *                 "id": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+           *                 "text": "Escala de do 5 x 1 min"
+           *               },
+           *               {
+           *                 "id": "c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1",
+           *                 "text": "Cambios de acorde"
+           *               }
+           *             ],
+           *             "in_today": true
+           *           },
+           *           {
+           *             "id": "d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2",
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "weekday": 4,
+           *             "name": "Canción nueva",
+           *             "items": [
+           *               {
+           *                 "id": "e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3",
+           *                 "text": "Primera estrofa"
+           *               }
+           *             ],
+           *             "in_today": true
+           *           }
+           *         ]
+           *       },
+           *       "waiting": null,
+           *       "marks": [
+           *         {
+           *           "id": "f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4",
+           *           "routine": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+           *           "item": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+           *           "local_date": "2027-01-11",
+           *           "done": true,
+           *           "updated_at": "2027-01-11T22:10:00Z"
+           *         }
+           *       ],
+           *       "copy_from": null
+           *     }
+           */
+          'application/json': components['schemas']['Routine'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  copyRoutineToCheckpoint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RoutineCopy'];
+      };
+    };
+    responses: {
+      /** @description The routine */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "saves_on": "2027-01-18",
+           *       "week_start": "2027-01-11",
+           *       "week_end": "2027-01-17",
+           *       "current": {
+           *         "id": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+           *         "effective_from": "2027-01-04",
+           *         "lists": [
+           *           {
+           *             "id": "a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9",
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "weekday": 1,
+           *             "name": "Mano izquierda",
+           *             "items": [
+           *               {
+           *                 "id": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+           *                 "text": "Escala de do 5 x 1 min"
+           *               },
+           *               {
+           *                 "id": "c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1",
+           *                 "text": "Cambios de acorde"
+           *               }
+           *             ],
+           *             "in_today": true
+           *           },
+           *           {
+           *             "id": "d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2",
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "weekday": 4,
+           *             "name": "Canción nueva",
+           *             "items": [
+           *               {
+           *                 "id": "e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3",
+           *                 "text": "Primera estrofa"
+           *               }
+           *             ],
+           *             "in_today": true
+           *           }
+           *         ]
+           *       },
+           *       "waiting": null,
+           *       "marks": [
+           *         {
+           *           "id": "f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4",
+           *           "routine": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+           *           "item": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+           *           "local_date": "2027-01-11",
+           *           "done": true,
+           *           "updated_at": "2027-01-11T22:10:00Z"
+           *         }
+           *       ],
+           *       "copy_from": null
+           *     }
+           */
+          'application/json': components['schemas']['Routine'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getGoalRoutine: {
+    parameters: {
+      query?: {
+        /** @description Any day of the week to read; the current one if absent. */
+        week?: string;
+      };
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The routine */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "saves_on": "2027-01-18",
+           *       "week_start": "2027-01-11",
+           *       "week_end": "2027-01-17",
+           *       "current": {
+           *         "id": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+           *         "effective_from": "2027-01-04",
+           *         "lists": [
+           *           {
+           *             "id": "a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9",
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "weekday": 1,
+           *             "name": "Mano izquierda",
+           *             "items": [
+           *               {
+           *                 "id": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+           *                 "text": "Escala de do 5 x 1 min"
+           *               },
+           *               {
+           *                 "id": "c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1",
+           *                 "text": "Cambios de acorde"
+           *               }
+           *             ],
+           *             "in_today": true
+           *           },
+           *           {
+           *             "id": "d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2",
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "weekday": 4,
+           *             "name": "Canción nueva",
+           *             "items": [
+           *               {
+           *                 "id": "e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3",
+           *                 "text": "Primera estrofa"
+           *               }
+           *             ],
+           *             "in_today": true
+           *           }
+           *         ]
+           *       },
+           *       "waiting": null,
+           *       "marks": [
+           *         {
+           *           "id": "f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4",
+           *           "routine": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+           *           "item": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+           *           "local_date": "2027-01-11",
+           *           "done": true,
+           *           "updated_at": "2027-01-11T22:10:00Z"
+           *         }
+           *       ],
+           *       "copy_from": null
+           *     }
+           */
+          'application/json': components['schemas']['Routine'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  saveGoalRoutine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RoutineInput'];
+      };
+    };
+    responses: {
+      /** @description The routine */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "saves_on": "2027-01-18",
+           *       "week_start": "2027-01-11",
+           *       "week_end": "2027-01-17",
+           *       "current": {
+           *         "id": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+           *         "effective_from": "2027-01-04",
+           *         "lists": [
+           *           {
+           *             "id": "a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9",
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "weekday": 1,
+           *             "name": "Mano izquierda",
+           *             "items": [
+           *               {
+           *                 "id": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+           *                 "text": "Escala de do 5 x 1 min"
+           *               },
+           *               {
+           *                 "id": "c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1",
+           *                 "text": "Cambios de acorde"
+           *               }
+           *             ],
+           *             "in_today": true
+           *           },
+           *           {
+           *             "id": "d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2",
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "weekday": 4,
+           *             "name": "Canción nueva",
+           *             "items": [
+           *               {
+           *                 "id": "e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3",
+           *                 "text": "Primera estrofa"
+           *               }
+           *             ],
+           *             "in_today": true
+           *           }
+           *         ]
+           *       },
+           *       "waiting": null,
+           *       "marks": [
+           *         {
+           *           "id": "f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4",
+           *           "routine": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+           *           "item": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+           *           "local_date": "2027-01-11",
+           *           "done": true,
+           *           "updated_at": "2027-01-11T22:10:00Z"
+           *         }
+           *       ],
+           *       "copy_from": null
+           *     }
+           */
+          'application/json': components['schemas']['Routine'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  copyRoutineToGoal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RoutineCopy'];
+      };
+    };
+    responses: {
+      /** @description The routine */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "saves_on": "2027-01-18",
+           *       "week_start": "2027-01-11",
+           *       "week_end": "2027-01-17",
+           *       "current": {
+           *         "id": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+           *         "effective_from": "2027-01-04",
+           *         "lists": [
+           *           {
+           *             "id": "a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9",
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "weekday": 1,
+           *             "name": "Mano izquierda",
+           *             "items": [
+           *               {
+           *                 "id": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+           *                 "text": "Escala de do 5 x 1 min"
+           *               },
+           *               {
+           *                 "id": "c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1",
+           *                 "text": "Cambios de acorde"
+           *               }
+           *             ],
+           *             "in_today": true
+           *           },
+           *           {
+           *             "id": "d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2",
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "weekday": 4,
+           *             "name": "Canción nueva",
+           *             "items": [
+           *               {
+           *                 "id": "e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3",
+           *                 "text": "Primera estrofa"
+           *               }
+           *             ],
+           *             "in_today": true
+           *           }
+           *         ]
+           *       },
+           *       "waiting": null,
+           *       "marks": [
+           *         {
+           *           "id": "f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4",
+           *           "routine": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+           *           "item": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+           *           "local_date": "2027-01-11",
+           *           "done": true,
+           *           "updated_at": "2027-01-11T22:10:00Z"
+           *         }
+           *       ],
+           *       "copy_from": null
+           *     }
+           */
+          'application/json': components['schemas']['Routine'];
         };
       };
       400: components['responses']['BadRequest'];

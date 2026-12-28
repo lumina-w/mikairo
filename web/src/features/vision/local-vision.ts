@@ -7,12 +7,13 @@ type Schemas = components['schemas'];
 
 /** The objectives pulled to this device with their checkpoints, as the API answers them. */
 export async function localObjectives(today: LocalDate): Promise<Schemas['Objective'][]> {
-  const [objectives, checkpoints, goals, habits, tasks] = await Promise.all([
+  const [objectives, checkpoints, goals, habits, tasks, routines] = await Promise.all([
     db.objectives.toArray(),
     db.checkpoints.toArray(),
     db.goals.toArray(),
     db.habits.toArray(),
     db.tasks.toArray(),
+    db.routines.toArray(),
   ]);
   return objectives.map((objective) => ({
     ...objective,
@@ -35,6 +36,10 @@ export async function localObjectives(today: LocalDate): Promise<Schemas['Object
           )?.id ?? null,
         habits: habits.filter((habit) => habit.checkpoint === checkpoint.id).map(({ id }) => id),
         tasks_count: tasks.filter((task) => task.checkpoint === checkpoint.id).length,
+        routine_lists:
+          routines
+            .filter((row) => row.checkpoint === checkpoint.id)
+            .sort((a, b) => b.effective_from.localeCompare(a.effective_from))[0]?.lists.length ?? 0,
         tasks_done: tasks.filter((task) => task.checkpoint === checkpoint.id && task.done_at)
           .length,
       })),
