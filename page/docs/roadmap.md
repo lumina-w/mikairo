@@ -30,7 +30,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 
 - [ ] Repository setup: `dev` and `stg`, branch protection, `@lumina-w/dev-standards`, CI callers (`shared-ci-astro.yml`, pnpm audit, gitleaks, Lighthouse, commitlint, PR title, base validation)
 - [ ] Vercel project (production from `main`, preview from `stg`), `vercel.json` with headers and CSP
-- [ ] Legal pages in both languages from standard templates (MVP item 15): built; NIT, effective date and legal review pending
+- [ ] Legal pages in both languages from standard templates (MVP item 15): built; effective date (the day the site is published) and legal review pending, and the legal name and tax ID once Lúmina W is incorporated
 - [ ] Unit, E2E and Lighthouse checks green: unit and E2E green locally; Lighthouse pending in CI
 
 ## Phase 2 and later

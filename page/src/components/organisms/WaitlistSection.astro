@@ -1,8 +1,10 @@
 ---
+import ButtonLink from '@atoms/ButtonLink.astro';
 import Section from '@atoms/Section.astro';
 import SectionTitle from '@atoms/SectionTitle.astro';
 import type { LandingContent, SiteContent } from '@content/types';
 import CheckList from '@molecules/CheckList.astro';
+import { WAITLIST_FORM_URL } from '@utils/constants';
 import type { Locale } from '@utils/routes';
 
 interface Props {
@@ -34,55 +36,50 @@ const endpoint = production ? secureUrl(import.meta.env.PUBLIC_LEAD_API_URL, '/a
 const origin = production ? secureUrl(import.meta.env.PUBLIC_LEAD_SITE_ORIGIN, undefined, true).replace(/\/$/, '') : '';
 const siteKey = production ? import.meta.env.PUBLIC_TURNSTILE_SITE_KEY : '';
 const scriptUrl = production ? secureUrl(import.meta.env.PUBLIC_TURNSTILE_SCRIPT_URL) : '';
+// Until Lúmina OS receives leads for this site, the external form collects them.
+const configured = Boolean(siteKey && endpoint && origin && scriptUrl);
 const privacy = isEnglish ? '/en/privacy/' : '/privacidad/';
 ---
 
 <Section labelledby="waitlist-title" class="center" id="lista-espera">
   <SectionTitle id="waitlist-title">{site.cta}</SectionTitle>
   <CheckList items={content.points} tone="primary" layout="inline" />
-  <form
-    class="form"
-    data-lead-form
-    data-endpoint={endpoint}
-    data-origin={origin}
-    data-script={scriptUrl}
-    data-error={isEnglish ? 'Could not submit. Please try again.' : 'No se pudo enviar. Inténtalo de nuevo.'}
-    data-success={isEnglish ? 'Your request was sent.' : 'Tu solicitud fue enviada.'}
-  >
-    <label for="lead-name">{isEnglish ? 'Name' : 'Nombre'} *</label>
-    <input id="lead-name" name="name" autocomplete="name" maxlength="200" required />
-    <label for="lead-email">{isEnglish ? 'Email' : 'Correo'} *</label>
-    <input id="lead-email" name="email" type="email" autocomplete="email" maxlength="254" required />
-    <label for="lead-message">{isEnglish ? 'Message (optional)' : 'Mensaje (opcional)'}</label>
-    <textarea id="lead-message" name="message" maxlength="5000" rows="3"></textarea>
-    <label class="consent"
-      ><input name="consent" type="checkbox" required />
-      <span
-        >{
-          isEnglish
-            ? 'I authorize the processing of my personal data under the '
-            : 'Autorizo el tratamiento de mis datos personales conforme a la '
-        }
-        <a href={privacy}>{isEnglish ? 'Privacy Policy' : 'Política de privacidad'}</a>
-        .
-      </span>
-    </label>
-    {
-      siteKey && endpoint && origin && scriptUrl && (
+  {
+    configured ? (
+      <form
+        class="form"
+        data-lead-form
+        data-endpoint={endpoint}
+        data-origin={origin}
+        data-script={scriptUrl}
+        data-error={isEnglish ? 'Could not submit. Please try again.' : 'No se pudo enviar. Inténtalo de nuevo.'}
+        data-success={isEnglish ? 'Your request was sent.' : 'Tu solicitud fue enviada.'}
+      >
+        <label for="lead-name">{isEnglish ? 'Name' : 'Nombre'} *</label>
+        <input id="lead-name" name="name" autocomplete="name" maxlength="200" required />
+        <label for="lead-email">{isEnglish ? 'Email' : 'Correo'} *</label>
+        <input id="lead-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+        <label for="lead-message">{isEnglish ? 'Message (optional)' : 'Mensaje (opcional)'}</label>
+        <textarea id="lead-message" name="message" maxlength="5000" rows="3" />
+        <label class="consent">
+          <input name="consent" type="checkbox" required />
+          <span>
+            {isEnglish
+              ? 'I authorize the processing of my personal data under the '
+              : 'Autorizo el tratamiento de mis datos personales conforme a la '}
+            <a href={privacy}>{isEnglish ? 'Privacy Policy' : 'Política de privacidad'}</a>.
+          </span>
+        </label>
         <div class="cf-turnstile" data-sitekey={siteKey} data-action="lead" />
-      )
-    }
-    <button type="submit" disabled={!siteKey || !endpoint || !origin || !scriptUrl}>{site.cta}</button>
-    <p data-lead-status role="status" aria-live="polite">
-      {
-        !siteKey || !endpoint || !origin || !scriptUrl
-          ? isEnglish
-            ? 'The form is unavailable in this environment.'
-            : 'El formulario no está disponible en este entorno.'
-          : ''
-      }
-    </p>
-  </form>
+        <button type="submit">{site.cta}</button>
+        <p data-lead-status role="status" aria-live="polite" />
+      </form>
+    ) : (
+      <ButtonLink href={WAITLIST_FORM_URL} size="wide" shadow ariaLabel={site.ctaAria} cta="waitlist">
+        {site.cta}
+      </ButtonLink>
+    )
+  }
   <span class="support">{content.support}</span>
 </Section>
 
