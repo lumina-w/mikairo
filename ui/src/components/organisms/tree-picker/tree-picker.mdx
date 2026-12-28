@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A tree picker places a habit in the life area tree, in step 1 of the create a habit form. It is a fieldset named by its legend, shown in a [Text](?path=/docs/atoms-text--docs) or kept for screen readers in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text, that shows one level at a time. The areas and the categories are [ListRow](?path=/docs/molecules-listrow--docs) buttons with a chevron; the subcategories of the open category are a radio group of rows, each a [Radio](?path=/docs/atoms-radio--docs) named by a [Label](?path=/docs/atoms-label--docs) and a [StatusPill](?path=/docs/atoms-statuspill--docs) with its polarity, factory ones first, then the person's own. A secondary [Button](?path=/docs/atoms-button--docs) "Other" after them asks the product to create a subcategory. Each inner level names itself in a heading with an [IconButton](?path=/docs/atoms-iconbutton--docs) that goes back. While `GET /life-areas/tree` loads it draws four [Skeleton](?path=/docs/atoms-skeleton--docs) rows in a [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs), which says `labels.loading`, or the legend, once. A hint and an error show under it in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs). With `searchLabel`, a [SearchField](?path=/docs/molecules-searchfield--docs) under the legend finds subcategories in the whole tree by name and by keyword, ignoring case and accents.
+A tree picker places a habit in the life area tree, in step 1 of the create a habit form. It is a fieldset named by its legend, shown in a [Text](?path=/docs/atoms-text--docs) or kept for screen readers in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text, that shows one level at a time. The areas and the categories are [ListRow](?path=/docs/molecules-listrow--docs) buttons with a chevron; the subcategories of the open category are a radio group of rows, each a [Radio](?path=/docs/atoms-radio--docs) named by a [Label](?path=/docs/atoms-label--docs) and a [StatusPill](?path=/docs/atoms-statuspill--docs) with its polarity, factory ones first, then the person's own. A secondary [Button](?path=/docs/atoms-button--docs) "Other" after them asks the product to create a subcategory. Each inner level names itself in a heading with an [IconButton](?path=/docs/atoms-iconbutton--docs) that goes back. While `GET /life-areas/tree` loads it draws four [Skeleton](?path=/docs/atoms-skeleton--docs) rows in a [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs), which says `labels.loading`, or the legend, once. A hint and an error show under it in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs). With `searchLabel`, a [SearchField](?path=/docs/molecules-searchfield--docs) under the legend finds subcategories in the whole tree by name and by keyword, ignoring case and accents. With `pages`, the subcategories go in [Tabs](?path=/docs/molecules-tabs--docs), for a page that must not scroll.
 
 ## When to use
 
@@ -29,12 +29,13 @@ A tree picker places a habit in the life area tree, in step 1 of the create a ha
 6. **Other:** a small secondary Button with a plus icon, under the subcategories.
 7. **Hint and error (optional):** FieldMessages in the helper and the error tones, under the picker.
 8. **Search (optional):** a SearchField under the legend, with the count of matches under it. While it holds text, the matches replace the level: a radio group named by the legend, each row with its area and category in the `caption` style above its name.
+9. **Tabs (optional):** with `pages`, Tabs over the subcategories, each naming the rows it holds; the tab with the chosen one carries a mark.
 
 <ThemePreview of={TreePickerStories.Playground} layout="light" />
 
 ## Variants
 
-One per level of the tree, and the search across all of them.
+One per level of the tree, the search across all of them, and the tabs for a page that must not scroll.
 
 ### Areas
 
@@ -119,6 +120,21 @@ The SearchField finds subcategories in every area and category at once: by name,
       value: 'caption',
     },
   ]}
+/>
+
+### In tabs
+
+`pages`: the subcategories split in tabs of `size` rows, four tabs at most, all sharing one choice. It opens at the tab of the chosen one. A category with more rows fills each tab further, and a search shows its first matches, one row less per tab. The search field shows on the areas alone and leaves its room to the rows inside them; a category that fits one tab shows no tabs.
+
+**When to use:** in a step that must fit a phone without scroll, such as the first habit of the onboarding.
+
+**When not to use:** on a page that scrolls; one list is faster to read.
+
+<ThemePreview of={TreePickerStories.InTabs} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Tabs', component: 'Molecules/Tabs', value: 'pages' }]}
 />
 
 ## Sizes
@@ -342,7 +358,7 @@ From 1024 px the picker keeps the width of its column; still one level at a time
 
 <PropsTable of={TreePickerStories} />
 
-TreePicker works controlled, with `value` and `onValueChange`, or uncontrolled, with `defaultValue`; the level it shows is its own state, which `defaultPath` sets at first. The product maps `GET /life-areas/tree` to `areas` in the person's language, with `custom` from `is_custom`. `onOther` receives the key of the open category; the product asks for the name and the polarity, calls `POST /subcategories`, adds the new one to `areas` and sets it as the value. Search turns on with `searchLabel`, `searchPlaceholder`, `searchClearLabel` and `noMatchesLabel`; `searchResultsLabel` words the count, `defaultQuery` opens with a search, such as the one typed before going back, and `locale` folds case in the person's language. The product passes each subcategory's `keywords` from `keywords_es` or `keywords_en`, empty for custom ones. `emptyLabel` replaces the list when `areas` is empty.
+TreePicker works controlled, with `value` and `onValueChange`, or uncontrolled, with `defaultValue`; the level it shows is its own state, which `defaultPath` sets at first. The product maps `GET /life-areas/tree` to `areas` in the person's language, with `custom` from `is_custom`. `onOther` receives the key of the open category; the product asks for the name and the polarity, calls `POST /subcategories`, adds the new one to `areas` and sets it as the value. Search turns on with `searchLabel`, `searchPlaceholder`, `searchClearLabel` and `noMatchesLabel`; `searchResultsLabel` words the count, `defaultQuery` opens with a search, such as the one typed before going back, and `locale` folds case in the person's language. The product passes each subcategory's `keywords` from `keywords_es` or `keywords_en`, empty for custom ones. `emptyLabel` replaces the list when `areas` is empty. `pages` takes the rows per tab in `size`, the words of a tab in `label`, the name of the tab list in `name` and, in `mark`, what is read after the tab of the choice.
 
 ## Accessibility
 

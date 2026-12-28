@@ -152,6 +152,19 @@ export const Loading: Story = { tags: ['!dev'], args: { loading: true } };
 // "drink" is in the name of none: Water and Sugar are found by their keywords.
 export const Search: Story = { tags: ['!dev'], args: { defaultQuery: 'drink' } };
 
+export const InTabs: Story = {
+  tags: ['!dev'],
+  args: {
+    defaultValue: 'climbing',
+    pages: {
+      label: (first, last) => (first === last ? String(first) : `${first} to ${last}`),
+      mark: 'chosen',
+      name: 'Groups of subcategories',
+      size: 2,
+    },
+  },
+};
+
 export const NoMatches: Story = {
   tags: ['!dev'],
   args: { defaultQuery: 'piano' },

@@ -103,6 +103,81 @@ describe('TreePicker', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: /Health/ })).toHaveFocus());
   });
 
+  describe('in tabs', () => {
+    const pages = {
+      label: (first: number, last: number) => `${first} to ${last}`,
+      mark: 'chosen',
+      name: 'Groups',
+      size: 2,
+    };
+    const search = {
+      noMatchesLabel: 'None',
+      searchClearLabel: 'Clear',
+      searchLabel: 'Search the tree',
+      searchPlaceholder: 'Water',
+    };
+
+    it('splits a long category, opens at the choice and keeps one choice across tabs', async () => {
+      const onValueChange = vi.fn();
+      render(
+        <TreePicker
+          {...base}
+          pages={pages}
+          defaultValue="climbing"
+          onValueChange={onValueChange}
+        />,
+      );
+      const tabs = within(screen.getByRole('tablist', { name: 'Groups' })).getAllByRole('tab');
+      expect(tabs).toHaveLength(2);
+      expect(tabs[1]).toHaveAttribute('aria-selected', 'true');
+      expect(tabs[1]).toHaveAccessibleName(/3 to 3.*chosen/);
+      expect(screen.getByRole('radio', { name: 'Climbing' })).toBeChecked();
+      await userEvent.click(screen.getByRole('tab', { name: /1 to 2/ }));
+      await userEvent.click(screen.getByRole('radio', { name: 'Run' }));
+      expect(onValueChange).toHaveBeenLastCalledWith('run');
+      await userEvent.click(screen.getByRole('tab', { name: /3 to 3/ }));
+      expect(screen.getByRole('radio', { name: 'Climbing' })).not.toBeChecked();
+    });
+
+    it('shows no tabs when the rows fit in one, and four at most', () => {
+      const { rerender } = render(
+        <TreePicker {...base} pages={pages} defaultPath={{ area: 'health', category: 'food' }} />,
+      );
+      expect(screen.queryByRole('tablist')).toBeNull();
+      const subcategories = Array.from({ length: 11 }, (_, index) => ({
+        id: `s${index}`,
+        name: `Sub ${index}`,
+        polarity: 'build' as const,
+      }));
+      rerender(
+        <TreePicker
+          {...base}
+          key="long"
+          pages={pages}
+          areas={[{ key: 'a', name: 'A', categories: [{ key: 'c', name: 'C', subcategories }] }]}
+          defaultPath={{ area: 'a', category: 'c' }}
+        />,
+      );
+      expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+        '1 to 3',
+        '4 to 6',
+        '7 to 9',
+        '10 to 11',
+      ]);
+    });
+
+    it('leaves the search field to the areas and moves the focus when a search is cleared', async () => {
+      render(<TreePicker {...base} {...search} pages={pages} />);
+      const field = screen.getByRole('searchbox', { name: 'Search the tree' });
+      await userEvent.type(field, 'run');
+      await userEvent.click(screen.getByRole('radio', { name: /Run/ }));
+      await userEvent.clear(screen.getByRole('searchbox'));
+      await waitFor(() => expect(screen.getByRole('heading', { name: 'Movement' })).toHaveFocus());
+      expect(screen.queryByRole('searchbox')).toBeNull();
+      expect(screen.getByRole('radio', { name: 'Run' })).toBeChecked();
+    });
+  });
+
   it('asks for Other with the open category, and blocks it with a reason (WCAG 4.1.2)', async () => {
     const onOther = vi.fn();
     const { rerender } = render(
