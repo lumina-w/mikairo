@@ -1067,3 +1067,6 @@ _WEEKS = [
 WEEKLY = {date(2026, 9, 7) + timedelta(days=7 * n): week for n, week in enumerate(_WEEKS)}
 
 PROTECTED = ["reading", "coffee", "water", "sleep"]
+
+# Not done yesterday, so its streak ends and the account has that notice to show.
+MISSED_YESTERDAY = "walk"

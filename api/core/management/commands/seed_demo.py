@@ -327,8 +327,11 @@ class Command(BaseCommand):
             if not spec["due"](day):
                 continue
             chance = spec["rate"] + spec.get("trend", 0) * season
+            missed = key == data.MISSED_YESTERDAY and day == self.today - timedelta(days=1)
             for hour, value in self.values(spec, chance):
-                steps.append((hour, self.log_step(key, day, hour, value)))
+                step = self.log_step(key, day, hour, value)
+                if not missed:
+                    steps.append((hour, step))
         return steps
 
     def values(self, spec: dict[str, Any], chance: float) -> list[tuple[float, int]]:
