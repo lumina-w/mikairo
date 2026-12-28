@@ -229,6 +229,7 @@
     "markDone": "Mark as reached",
     "undo": "Remove the mark",
     "editNamed": "Edit: {{period}}",
+    "moreNamed": "More actions: {{period}}",
     "deleteNamed": "Delete: {{period}}",
     "deleteTitle": "Delete the checkpoint?",
     "deleteBody": "Its habits are set free and its tasks are deleted. This cannot be undone.",

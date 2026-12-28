@@ -229,6 +229,7 @@
     "markDone": "Marcar lograda",
     "undo": "Quitar la marca",
     "editNamed": "Editar: {{period}}",
+    "moreNamed": "Más acciones: {{period}}",
     "deleteNamed": "Eliminar: {{period}}",
     "deleteTitle": "¿Eliminar la etapa?",
     "deleteBody": "Sus hábitos quedan libres y sus tareas se borran. No se puede deshacer.",
