@@ -40,6 +40,8 @@ const plain = (text: string) => text.replace(/\s+/g, ' ');
 const types: NoticeRowType[] = [
   'calendar_link_broken',
   'calendar_sync_error',
+  'checkpoint_unplanned',
+  'checkpoint_window_open',
   'export_ready',
   'goal_closed',
   'goal_progress',

@@ -96,6 +96,12 @@ const samples: { type: NoticeRowType; title: string; detail?: string; unread?: b
   { type: 'limit_proposal', title: 'Lower the limit of Smoking to 3?', detail: 'Week of Dec 14' },
   { type: 'calendar_sync_error', title: 'The calendar could not sync', detail: 'Google Calendar' },
   { type: 'calendar_link_broken', title: 'A linked series is gone', detail: 'Gym' },
+  { type: 'checkpoint_window_open', title: 'You can plan your next quarter', detail: 'Q3 2027' },
+  {
+    type: 'checkpoint_unplanned',
+    title: 'Your quarter starts tomorrow with no plan',
+    detail: 'Q3 2027',
+  },
   { type: 'export_ready', title: 'Your data export is ready', detail: 'Account' },
 ];
 

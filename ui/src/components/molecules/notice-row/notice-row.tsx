@@ -4,10 +4,12 @@ import {
   CalendarX,
   ChartColumn,
   ChevronRight,
+  Compass,
   Download,
   Flag,
   Flame,
   Gauge,
+  Hourglass,
   type LucideIcon,
   TrendingDown,
   Unlink,
@@ -24,6 +26,8 @@ export type NoticeRowElement = 'div' | 'li';
 export type NoticeRowType =
   | 'calendar_link_broken'
   | 'calendar_sync_error'
+  | 'checkpoint_unplanned'
+  | 'checkpoint_window_open'
   | 'export_ready'
   | 'goal_closed'
   | 'goal_progress'
@@ -102,6 +106,8 @@ export type NoticeRowProps = NoticeRowLinkProps &
 const typeStyles: Record<NoticeRowType, { icon: LucideIcon; tile: string }> = {
   calendar_link_broken: { icon: Unlink, tile: 'bg-warning-subtle text-warning-text' },
   calendar_sync_error: { icon: CalendarX, tile: 'bg-danger-subtle text-danger-text' },
+  checkpoint_unplanned: { icon: Hourglass, tile: 'bg-warning-subtle text-warning-text' },
+  checkpoint_window_open: { icon: Compass, tile: 'bg-action-subtle text-action-text' },
   export_ready: { icon: Download, tile: 'bg-info-subtle text-info-text' },
   goal_closed: { icon: Flag, tile: 'bg-success-subtle text-success-text' },
   goal_progress: { icon: TrendingDown, tile: 'bg-warning-subtle text-warning-text' },
