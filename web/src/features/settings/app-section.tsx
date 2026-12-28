@@ -1,4 +1,4 @@
-import { Button, ListRow, ListSection, Tabs } from '@mikairo/ui';
+import { Button, type ButtonDisabledProps, ListRow, ListSection, Tabs } from '@mikairo/ui';
 import { BookOpen, Mail, Smartphone } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,12 +10,13 @@ import { usePublicProduct } from '@/shared/api/catalog';
 
 /** Settings › App (15a, flow 20): installing it, help and version, and what is left to sync. */
 export function AppSection({ onClose, sync = false }: { onClose: () => void; sync?: boolean }) {
-  const { t } = useTranslation('settings');
+  const { t } = useTranslation(['settings', 'onboarding']);
   const [tab, setTab] = useState(sync ? 'sync' : 'app');
   return (
     <SectionPanel title={t('sections.app')} description={t('page.app')} onClose={onClose}>
       <Tabs
         aria-label={t('sections.app')}
+        invalidLabel={t('onboarding:areas.tabInvalid')}
         value={tab}
         onValueChange={setTab}
         items={[
@@ -38,6 +39,9 @@ function About() {
   const install = useInstallPrompt();
   const supportEmail = product.data?.support_email || env.supportEmail;
   const newWindow = t('common:a11y.newWindow');
+  const unavailable: ButtonDisabledProps = install.canPrompt
+    ? {}
+    : { disabled: true, disabledReason: t('edit.installUnavailable') };
   return (
     <ListSection
       headingLevel="h3"
@@ -65,9 +69,7 @@ function About() {
               variant="secondary"
               size="sm"
               icon={Smartphone}
-              {...(install.canPrompt
-                ? {}
-                : { disabled: true as const, disabledReason: t('edit.installUnavailable') })}
+              {...unavailable}
               onClick={() => void install.prompt()}
             >
               {t('app.installBtn')}

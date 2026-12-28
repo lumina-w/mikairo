@@ -1,6 +1,7 @@
 import {
   Banner,
   Button,
+  type ButtonDisabledProps,
   FormField,
   Label,
   ListRow,
@@ -10,7 +11,7 @@ import {
   Text,
   toast,
 } from '@mikairo/ui';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -21,8 +22,8 @@ import {
   type FocusPreset,
 } from '@/features/sessions/use-presets';
 import { busy } from '@/features/auth/field-copy';
-import { SectionPanel } from '@/features/settings/section-panel';
 import { SettingsSection } from '@/features/settings/settings-section';
+import { SettingsTab } from '@/features/settings/settings-tab';
 import { describeError } from '@/shared/api/describe-error';
 import { useOnline } from '@/shared/hooks/use-online';
 
@@ -87,7 +88,7 @@ const draftOf = (preset: FocusPreset | null) => ({
   longBreak: preset?.long_break_minutes ?? 0,
 });
 
-/** A new setup or one of the person's own, in the place of the list; it goes back to it. */
+/** A new setup or one of the person's own, in a modal over the list. */
 function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: () => void }) {
   const { t } = useTranslation('settings');
   const save = useSavePreset();
@@ -184,7 +185,6 @@ function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: ()
                 <Button
                   type="button"
                   variant="dangerGhost"
-                  icon={Trash2}
                   {...busy(remove.isPending, t('focus.deleting'))}
                   onClick={() =>
                     void remove
@@ -207,28 +207,52 @@ function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: ()
   );
 }
 
-/** Settings › Focus (15e): the default setups, only to read, and the person's own. */
-export function FocusSection({ onClose }: { onClose: () => void }) {
+/** Settings › Focus (15e): the person's own setups, then the default ones, only to read. */
+export function FocusTab() {
   const { t } = useTranslation(['settings', 'common']);
   const online = useOnline();
   const presets = useFocusPresets();
   const [editing, setEditing] = useState<FocusPreset | 'new' | null>(null);
   const defaults = (presets.data ?? []).filter((preset) => preset.is_default);
   const custom = (presets.data ?? []).filter((preset) => !preset.is_default);
-  if (editing)
-    return (
-      <PresetForm preset={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />
-    );
+  const offline: ButtonDisabledProps = online
+    ? {}
+    : { disabled: true, disabledReason: t('common:onlineOnly') };
   return (
-    <SectionPanel title={t('focus.title')} description={t('page.focus')} onClose={onClose}>
-      <Stack gap={5}>
-        {!online ? (
-          <Banner tone="warning" title={t('focus.offlineTitle')} action={null}>
-            {t('common:onlineOnly')}
-          </Banner>
-        ) : null}
-        <ListSection headingLevel="h3" title={t('focus.defaults')}>
-          {defaults.map((preset) => (
+    <SettingsTab
+      title={t('sections.focus')}
+      description={t('page.focus')}
+      action={
+        <Button
+          type="button"
+          variant="primary"
+          icon={Plus}
+          {...offline}
+          onClick={() => setEditing('new')}
+        >
+          {t('focus.new')}
+        </Button>
+      }
+    >
+      {!online ? (
+        <Banner tone="warning" title={t('focus.offlineTitle')} action={null}>
+          {t('common:onlineOnly')}
+        </Banner>
+      ) : null}
+      <ListSection headingLevel="h3" title={t('focus.custom')}>
+        {custom.length === 0 ? <ListRow as="li" title={t('focus.noneYet')} /> : null}
+        {custom.map((preset) =>
+          online ? (
+            <ListRow
+              key={preset.id}
+              as="li"
+              divider
+              title={preset.name}
+              description={summary(preset, t)}
+              control="chevron"
+              onClick={() => setEditing(preset)}
+            />
+          ) : (
             <ListRow
               key={preset.id}
               as="li"
@@ -236,44 +260,23 @@ export function FocusSection({ onClose }: { onClose: () => void }) {
               title={preset.name}
               description={summary(preset, t)}
             />
-          ))}
-        </ListSection>
-        <ListSection headingLevel="h3" title={t('focus.custom')}>
-          {custom.length === 0 ? <ListRow as="li" title={t('focus.noneYet')} /> : null}
-          {custom.map((preset) =>
-            online ? (
-              <ListRow
-                key={preset.id}
-                as="li"
-                divider
-                title={preset.name}
-                description={summary(preset, t)}
-                control="chevron"
-                onClick={() => setEditing(preset)}
-              />
-            ) : (
-              <ListRow
-                key={preset.id}
-                as="li"
-                divider
-                title={preset.name}
-                description={summary(preset, t)}
-              />
-            ),
-          )}
-        </ListSection>
-        <Stack direction="horizontal">
-          <Button
-            type="button"
-            variant="secondary"
-            icon={Plus}
-            {...(online ? {} : { disabled: true as const, disabledReason: t('common:onlineOnly') })}
-            onClick={() => setEditing('new')}
-          >
-            {t('focus.new')}
-          </Button>
-        </Stack>
-      </Stack>
-    </SectionPanel>
+          ),
+        )}
+      </ListSection>
+      <ListSection headingLevel="h3" title={t('focus.defaults')}>
+        {defaults.map((preset) => (
+          <ListRow
+            key={preset.id}
+            as="li"
+            divider
+            title={preset.name}
+            description={summary(preset, t)}
+          />
+        ))}
+      </ListSection>
+      {editing ? (
+        <PresetForm preset={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />
+      ) : null}
+    </SettingsTab>
   );
 }

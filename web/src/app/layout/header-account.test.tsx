@@ -38,7 +38,7 @@ describe('account menu of the header', () => {
     expect(within(menu).getByText('ana@example.com')).toBeInTheDocument();
     expect(within(menu).getByRole('link', { name: 'Mi perfil' })).toHaveAttribute(
       'href',
-      '/profile',
+      '/settings/profile',
     );
     const settings = within(menu).getByRole('link', { name: 'Ajustes' });
     expect(settings).toHaveAttribute('href', '/settings');

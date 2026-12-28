@@ -161,7 +161,8 @@
       "failedTitle": "We could not save your acceptance"
     },
     "exportReadyNoSize": "Your ZIP is ready. You can download it until {{date}}.",
-    "exportExpired": "The last archive expired. Ask for a new one whenever you need it."
+    "exportExpired": "The last archive expired. Ask for a new one whenever you need it.",
+    "deleteTitle": "Delete your account and data"
   },
   "sessions": {
     "title": "Active sessions",
@@ -366,6 +367,9 @@
     "calendar": "The blocks you link to your habits",
     "privacyTitle": "Privacy and data",
     "privacy": "Permissions, policy and exporting your data",
-    "app": "Installing, help, version and sync"
+    "app": "Installing, help, version and sync",
+    "generalTitle": "General",
+    "more": "More settings",
+    "back": "Back to Settings"
   }
 }

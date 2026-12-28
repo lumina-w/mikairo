@@ -93,6 +93,11 @@ filter of Reports.
 
 ## Settings and profile
 
-Settings › Profile holds the personal details and the onboarding answers.
+Settings has six tabs: **General** (profile, preferences, onboarding answers
+with the starting point, app and sync), **Notifications**, **Focus**,
+**Calendar**, **Privacy and data** and **Security** (password, sessions,
+account deletion). The side menu stays in place while the tab scrolls; a phone
+lists the tabs in General. The avatar opens the profile of General.
+
 Editing an answer changes nothing already created: it recomputes the
 starting point and shows suggestions (`onboarding.md`).

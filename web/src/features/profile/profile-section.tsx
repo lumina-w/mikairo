@@ -157,7 +157,7 @@ function Profile({
           : undefined,
     };
     setErrors(found);
-    return Object.values(found).every((message) => message === undefined);
+    return !Object.values(found).some(Boolean);
   };
 
   const onFailure = (error: ProfilePartFailed) => {
@@ -165,10 +165,18 @@ function Profile({
     // What an earlier request saved is not sent again.
     if (savedOthers && part === 'email') photo.reset();
     if (isApiError(cause)) {
-      if (cause.code === 'stale_update') { setConflict(true); return; }
-      if (part === 'password' && cause.status === 400)
-        { setErrors({ password: t('edit.wrongPassword') }); return; }
-      if (cause.code === 'age_below_minimum') { setErrors({ birthDate: t('edit.underage') }); return; }
+      if (cause.code === 'stale_update') {
+        setConflict(true);
+        return;
+      }
+      if (part === 'password' && cause.status === 400) {
+        setErrors({ password: t('edit.wrongPassword') });
+        return;
+      }
+      if (cause.code === 'age_below_minimum') {
+        setErrors({ birthDate: t('edit.underage') });
+        return;
+      }
       const fields = {
         name: cause.fieldErrors.display_name?.[0]?.message,
         birthDate: cause.fieldErrors.birth_date?.[0]?.message,
@@ -282,9 +290,7 @@ function Profile({
               error={photo.unreadable ? t('photo.unreadable') : undefined}
               onChoose={photo.choose}
               onRemove={shownPhoto ? () => photo.remove(Boolean(user.photo_url)) : undefined}
-              {...(photo.reading
-                ? { loading: true as const, loadingReason: t('photo.reading') }
-                : {})}
+              {...busy(photo.reading, t('photo.reading'))}
             />
             <FormField
               label={t('onboarding:profile.name')}

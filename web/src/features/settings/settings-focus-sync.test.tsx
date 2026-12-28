@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { SettingsFocus } from '@/features/settings/settings-focus';
+import { FocusTab } from '@/features/settings/focus-section';
 import { SettingsSync } from '@/features/settings/settings-sync';
 import { mockSession } from '@/mocks/state';
 import { db } from '@/shared/offline/db';
@@ -19,17 +19,19 @@ afterEach(async () => {
 
 describe('focus setups (15e)', () => {
   it('lists the defaults and asks for a name before saving a new setup', async () => {
-    const { user } = renderUi(<SettingsFocus />, { route: '/settings/focus' });
+    const { user } = renderUi(<FocusTab />, { route: '/settings/focus' });
     expect(await screen.findByText('25/5')).toBeInTheDocument();
     expect(screen.getByText('25/5 · 4 ciclos · sin descanso largo')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Nueva configuración' }));
     const dialog = await screen.findByRole('dialog', { name: 'Nueva configuración' });
     await user.click(within(dialog).getByRole('button', { name: 'Enfoque +' }));
     expect(within(dialog).getByRole('spinbutton', { name: 'Enfoque' })).toHaveValue('30');
-    await user.click(within(dialog).getByRole('button', { name: 'Guardar configuración' }));
-    expect(await within(dialog).findByText('Ponle un nombre a la categoría.')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    expect(
+      await within(dialog).findByText('Ponle un nombre a la configuración.'),
+    ).toBeInTheDocument();
     await user.type(within(dialog).getByRole('textbox', { name: 'Nombre' }), 'Deep 90');
-    await user.click(within(dialog).getByRole('button', { name: 'Guardar configuración' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });
@@ -52,7 +54,7 @@ describe('sync report', () => {
     });
     const { user } = renderUi(<SettingsSync />, { route: '/settings/sync' });
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Cambios que no se aplicaron' }),
+      screen.getByRole('heading', { level: 3, name: 'Cambios que no se aplicaron' }),
     ).toBeInTheDocument();
     expect(await screen.findByText('2026-11-10')).toBeInTheDocument();
     expect(screen.getByText('Cambió en otro dispositivo')).toBeInTheDocument();

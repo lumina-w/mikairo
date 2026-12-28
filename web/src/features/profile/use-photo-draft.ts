@@ -15,7 +15,12 @@ export function usePhotoDraft() {
   const [reading, setReading] = useState(false);
   const [unreadable, setUnreadable] = useState(false);
   const { url } = draft;
-  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
+  useEffect(
+    () => () => {
+      if (url) URL.revokeObjectURL(url);
+    },
+    [url],
+  );
 
   const set = (next: PhotoDraft) => {
     setUnreadable(false);

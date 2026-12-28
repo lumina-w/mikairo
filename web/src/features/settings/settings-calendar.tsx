@@ -182,7 +182,7 @@ export function SettingsCalendar() {
           dismissLabel={t('calendar.dismiss')}
           action={
             <Button
-              variant="secondary"
+              variant="primary"
               size="sm"
               icon={RefreshCw}
               onClick={() => connect.mutate()}
@@ -256,7 +256,7 @@ export function SettingsCalendar() {
         />
       </ListSection>
       <Stack gap={2}>
-        <Button variant="danger" icon={Unplug} onClick={() => setConfirmDisconnect(true)}>
+        <Button variant="dangerGhost" onClick={() => setConfirmDisconnect(true)}>
           {t('calendar.disconnect')}
         </Button>
         <Text variant="caption" tone="muted">

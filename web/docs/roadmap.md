@@ -49,43 +49,9 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 - [x] Missed habit reminders summarized in the Today view (`docs/pwa.md`), built on 24-12-2026 with the owner's copy: `src/features/today/missed-reminders.tsx` shows an info Banner naming today's habits whose reminder passed its 10 minute window without firing (`missedReminders` in `src/features/notifications/local-notifications.ts`), leaves out the habits already logged, offers "Log now" for the first one and stays dismissed for the day; only while notifications are allowed.
 - [x] Installable and offline app (flow 20 in `api/docs/flows/`, approved on 19-12-2026). Built on 23-12-2026, every unit and e2e test green on 24-12-2026: the install offer on Today (Banner) and the iOS steps sheet (BottomSheet with an ordered FeatureList), the manifest from the translations with shortcuts Today, Focus session and Stopwatch and no orientation lock, `navigator.storage.persist()` after the first sign-in, outcome metric readings written offline through the outbox (`metric_reading`), the header sync indicator hidden while synced and showing "Review" for a new sync report entry, and `e2e/installable-offline.spec.ts`. Done since on 23-12-2026: Settings › Sync with `PersistentStorageNotice`, the report marked seen on open, the pending changes by kind and Sync now (91e1f771), the header indicator opening it (727c8a6b), read and seen marks sent on reconnect (309ca045). On 24-12-2026 the offline cold start runs on a production build: `e2e/offline-cold-start.build.spec.ts` with `playwright.build.config.ts` (`pnpm --filter web run test:e2e:build`: `vite build` into `dist/e2e` with every module mocked, the mocks answering from a wrapped `fetch` so the Workbox worker keeps the scope, then `vite preview` on port 4174) opens Today with the browser offline, the shell from the service worker and the data from the device; CI runs it in `web / end-to-end and accessibility`. `e2e/installable-offline.spec.ts` and the other flow 20 specs are green.
 - [ ] Profile and settings (flow 04 in `api/docs/flows/`, approved on 19-12-2026): week views that accept a transition week shorter than seven days, with the week screens. Done on 21-12-2026 with `@mikairo/ui` (`src/features/settings/`): Settings › Profile with each field in its own edit sheet that sends the `updated_at` it read, the onboarding answers and the starting point; the timezone mismatch notice with "Use this device's timezone"; the week start sheet that previews the transition week from `week_starts`; "Sign out" per session and on the other devices
-- [ ] Settings organized by tabs (approved by the owner on 28-12-2026, not
-  implemented): Settings keeps its side tabs and nothing shows in two places.
-  General holds the profile, the answers, the starting point, the preferences
-  and the app; calendar, notifications, focus, security, and data and privacy
-  each live only in their own tab. A phone shows no side tabs, so there those
-  sections are one list in General. This replaces the page of section cards
-  without tabs.
-- [ ] Settings sections in one modal each (design approved by the owner on
-  28-12-2026; stopped by the owner the same day, unfinished on
-  `feature/app-improvements`, where web does not typecheck until the steps
-  below are done): a section opens read only, "Edit" turns the same
-  modal into a form with every field, "Save" sends the whole section and
-  "Cancel" asks before it drops changes. The avatar opens the same profile
-  modal and there is no separate profile page. A modal may scroll on a phone,
-  not on a desktop. The library part (`SectionDialog`, `PhotoField`) is done;
-  the web part has the shared wrapper
-  (`settings-section.tsx`), the nine sections and the strings in `es` and `en`.
-  Left to do:
-  - Fix the type errors: `disabled` and `loading` spreads need typed constants
-    (`app-section.tsx`, `focus-section.tsx`, `profile-section.tsx`) and the
-    Tabs of `app-section.tsx` need `invalidLabel`.
-  - Fix the four lint errors: `profile-section.tsx` (a condition that is never
-    true), `use-photo-draft.ts` (two on `void`) and
-    `notifications-section.tsx` (dynamic delete).
-  - Replace the page: `settings-page.tsx` is still the cards without tabs; it
-    must follow the item above (side tabs, General).
-  - Rewrite the tests that import the removed screens (`profile.test.tsx`,
-    `settings-account.test.tsx`, `settings-flow04.test.tsx`,
-    `settings-focus-sync.test.tsx`), then `header-account.test.tsx`,
-    `settings-privacy.test.tsx` and `main-pages.test.tsx`, and the e2e specs
-    `settings`, `shell` and `calendar-connection`.
-  - Look at every modal on a phone and a desktop: nothing of it has been seen
-    in a browser yet.
-  - `settings-sync.test.tsx` "says nothing is pending and that the device
-    never synced" fails: the headings of `settings-sync.tsx` went down to
-    level 3 for the modal.
-  - Update flow 04, `navigation.md` and the public guide.
+- [x] Settings in six tabs with one modal per section (approved by the owner
+  and built on 28-12-2026, flow 04 decision 9): `settings-page.tsx`, the tabs
+  in `src/features/settings/` and the fixed side menu of `SettingsTemplate`.
 - [ ] Last checks of the joined branch (28-12-2026): web 489 unit tests passed,
   3 failed and 4 test files do not load, all listed in the item above. Not run
   on it: web build, bundle budget, coverage, `api:check`, the e2e suites
