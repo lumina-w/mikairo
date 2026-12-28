@@ -62,6 +62,7 @@ class ErrorCode:
     STOPWATCH_NOT_ALLOWED = "stopwatch_not_allowed"
     STOPWATCH_CLOSED = "stopwatch_closed"
     EXPORT_EXPIRED = "export_expired"
+    EMAIL_CHANGE_UNAVAILABLE = "email_change_unavailable"
     PAYLOAD_TOO_LARGE = "payload_too_large"
     UNSUPPORTED_MEDIA_TYPE = "unsupported_media_type"
     IDEMPOTENCY_KEY_REQUIRED = "idempotency_key_required"
@@ -145,6 +146,7 @@ TITLES: dict[str, Any] = {
     ErrorCode.SUBCATEGORY_LIMIT_REACHED: _("Subcategory limit reached"),
     ErrorCode.LABEL_LIMIT_REACHED: _("Label limit reached"),
     ErrorCode.EXPORT_EXPIRED: _("Export expired"),
+    ErrorCode.EMAIL_CHANGE_UNAVAILABLE: _("The confirmation link no longer works"),
     ErrorCode.PAYLOAD_TOO_LARGE: _("Payload too large"),
     ErrorCode.UNSUPPORTED_MEDIA_TYPE: _("Unsupported media type"),
     ErrorCode.IDEMPOTENCY_KEY_REQUIRED: _("Idempotency-Key header required"),

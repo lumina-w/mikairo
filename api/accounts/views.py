@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Any
 
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -9,6 +9,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiResponse, extend_schema
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -22,16 +23,25 @@ from accounts.serializers import (
     AccountRestoreSerializer,
     CsrfTokenSerializer,
     DataExportSerializer,
+    EmailChangeConfirmSerializer,
+    EmailChangeRequestSerializer,
     OnboardingAnswersSerializer,
     OnboardingAnswersUpdateSerializer,
     PrivacyAcceptanceSerializer,
+    ProfilePhotoSerializer,
     UserSerializer,
     UserUpdateSerializer,
 )
 from accounts.services.consent import accept_privacy_policy
 from accounts.services.deletion import request_deletion
+from accounts.services.email_change import (
+    cancel_email_change,
+    confirm_email_change,
+    request_email_change,
+)
 from accounts.services.export import request_export
 from accounts.services.onboarding import get_answers, update_answers
+from accounts.services.photo import CONTENT_TYPE, photo_content, remove_photo, set_photo
 from accounts.services.profile import update_profile
 from accounts.services.restoration import discard_restore, pending_restore, restore_account
 from core.authentication import enforce_csrf
@@ -180,6 +190,93 @@ class PrivacyAcceptanceView(APIView):
         serializer.is_valid(raise_exception=True)
         user = accept_privacy_policy(request.user, serializer.validated_data["version"])
         return Response(UserSerializer(user).data)
+
+
+class EmailChangeView(APIView):
+    def get_throttles(self) -> list[Any]:
+        # Only the request sends an email; cancelling keeps the general user limit.
+        self.throttle_scope = "email_change" if self.request.method == "POST" else None
+        return super().get_throttles()
+
+    @extend_schema(
+        operation_id="requestEmailChange",
+        tags=["account"],
+        request=EmailChangeRequestSerializer,
+        responses={202: UserSerializer},
+    )
+    def post(self, request: Request) -> Response:
+        serializer = EmailChangeRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        request_email_change(request, request.user, serializer.validated_data["email"])
+        return Response(UserSerializer(request.user).data, status=202)
+
+    @extend_schema(
+        operation_id="cancelEmailChange",
+        tags=["account"],
+        request=None,
+        responses={200: UserSerializer},
+    )
+    def delete(self, request: Request) -> Response:
+        cancel_email_change(request.user)
+        return Response(UserSerializer(request.user).data)
+
+
+class EmailChangeConfirmView(APIView):
+    throttle_scope = "email_change_confirm"
+
+    @extend_schema(
+        operation_id="confirmEmailChange",
+        tags=["account"],
+        request=EmailChangeConfirmSerializer,
+        responses={200: UserSerializer},
+    )
+    def post(self, request: Request) -> Response:
+        serializer = EmailChangeConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = confirm_email_change(request, request.user, serializer.validated_data["key"])
+        return Response(UserSerializer(user).data)
+
+
+class ProfilePhotoView(APIView):
+    parser_classes = [MultiPartParser]
+
+    def get_throttles(self) -> list[Any]:
+        self.throttle_scope = "profile_photo" if self.request.method == "PUT" else None
+        return super().get_throttles()
+
+    @extend_schema(
+        operation_id="getProfilePhoto",
+        tags=["account"],
+        responses={
+            (200, CONTENT_TYPE): OpenApiResponse(OpenApiTypes.BINARY, description="Photo"),
+        },
+    )
+    def get(self, request: Request) -> HttpResponse:
+        content = photo_content(request.user)
+        if content is None:
+            raise Http404
+        return HttpResponse(content, content_type=CONTENT_TYPE)
+
+    @extend_schema(
+        operation_id="setProfilePhoto",
+        tags=["account"],
+        request={"multipart/form-data": ProfilePhotoSerializer},
+        responses={200: UserSerializer},
+    )
+    def put(self, request: Request) -> Response:
+        serializer = ProfilePhotoSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = set_photo(request.user, serializer.validated_data["photo"])
+        return Response(UserSerializer(user).data)
+
+    @extend_schema(
+        operation_id="removeProfilePhoto",
+        tags=["account"],
+        request=None,
+        responses={200: UserSerializer},
+    )
+    def delete(self, request: Request) -> Response:
+        return Response(UserSerializer(remove_photo(request.user)).data)
 
 
 class ExportRequestView(APIView):

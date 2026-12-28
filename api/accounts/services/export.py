@@ -14,7 +14,9 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import DataExport, ExportStatus
+from accounts.services.email_change import pending_email
 from accounts.services.mail import send_user_email
+from accounts.services.photo import photo_content
 from core import registry
 from core.audit import record
 from core.enums import NotificationType
@@ -39,6 +41,7 @@ def export_profile(user: Any) -> list[dict[str, Any]]:
     return [
         {
             "email": user.email,
+            "pending_email": pending_email(user),
             "display_name": user.display_name,
             "locale": user.locale,
             "timezone": user.timezone,
@@ -48,6 +51,7 @@ def export_profile(user: Any) -> list[dict[str, Any]]:
             "privacy_accepted_at": user.privacy_accepted_at,
             "sensitive_data_consent_at": user.sensitive_data_consent_at,
             "birth_date": user.birth_date,
+            "photo_updated_at": user.photo_updated_at,
             "google_profile_fields": ",".join(user.google_profile_fields),
             "onboarding_completed_at": user.onboarding_completed_at,
             "notify_focus_phase_end": user.notify_focus_phase_end,
@@ -104,6 +108,8 @@ def build_export(export_id: str) -> DataExport:
             )
             for name, rows in sections.items():
                 archive.writestr(f"{name}.csv", _csv_bytes(rows))
+            if photo := photo_content(user):
+                archive.writestr("profile-photo.webp", photo)
         now = timezone.now()
         export.file_path = str(path)
         export.size_bytes = path.stat().st_size
