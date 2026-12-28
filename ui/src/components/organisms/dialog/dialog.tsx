@@ -25,6 +25,8 @@ export type DialogActionLook =
 
 /** One action of the footer, rendered as a Button. */
 export type DialogAction = DialogActionLook & {
+  /** Disables this action alone and shows this reason in a tooltip, such as "Only online". */
+  disabledReason?: string;
   /** Its label, a verb passed by the product in its language, such as "Save" or "Cancel". */
   label: string;
   /**
@@ -105,7 +107,12 @@ function ActionButton({ action, blocked }: { action: DialogAction; blocked: stri
       </Button>
     );
   return (
-    <Button {...look} fullWidth onClick={action.onSelect} {...blockedProps(blocked)}>
+    <Button
+      {...look}
+      fullWidth
+      onClick={action.onSelect}
+      {...blockedProps(blocked ?? action.disabledReason)}
+    >
       {action.label}
     </Button>
   );

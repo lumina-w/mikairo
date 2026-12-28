@@ -31,6 +31,8 @@ export interface SectionDialogEdit {
   onEdit: () => void;
   /** Runs on Save or Enter; the product saves every field and goes back to `view`. */
   onSave: () => void;
+  /** Disables Save, and Enter, with this reason in a tooltip, such as "Only online". */
+  saveDisabledReason?: string;
   /** The words of the button that saves every field, such as "Save". */
   saveLabel: string;
   /** Shows the save under way and blocks closing with this reason, such as "Saving your profile". */
@@ -46,6 +48,8 @@ export interface SectionDialogProps {
   closeLabel: string;
   /** One sentence under the title that says what the section is for; it describes the dialog. */
   description?: string;
+  /** What follows from the facts, under them while reading, such as the starting plan. */
+  details?: ReactNode;
   /** The form of the section and its words; left out, the section can only be read. */
   edit?: SectionDialogEdit;
   /** The fields of the section, in the order of the form. */
@@ -77,6 +81,7 @@ export function SectionDialog({
   banner,
   closeLabel,
   description,
+  details,
   edit,
   facts,
   headingLevel,
@@ -93,7 +98,7 @@ export function SectionDialog({
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (edit?.savingReason === undefined) edit?.onSave();
+    if (edit?.savingReason === undefined && edit?.saveDisabledReason === undefined) edit?.onSave();
   };
 
   let actions: DialogActions | undefined;
@@ -109,6 +114,9 @@ export function SectionDialog({
           if (form instanceof HTMLFormElement) form.requestSubmit();
         },
         ...(edit.savingReason === undefined ? {} : { loadingReason: edit.savingReason }),
+        ...(edit.saveDisabledReason === undefined
+          ? {}
+          : { disabledReason: edit.saveDisabledReason }),
       },
       { variant: 'ghost', label: edit.cancelLabel, onSelect: edit.onCancel },
     ];
@@ -157,6 +165,7 @@ export function SectionDialog({
                 </div>
               ))}
             </dl>
+            {details}
           </>
         )}
       </div>

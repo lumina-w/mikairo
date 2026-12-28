@@ -1,0 +1,288 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as PhotoFieldStories from './photo-field.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={PhotoFieldStories} />
+
+# PhotoField
+
+## Overview
+
+**Status:** `beta`
+
+PhotoField is the photo of a person inside a form: what it looks like now, with the ways to choose another and to remove it. Like any field, it only changes the form; the photo is saved with the rest.
+
+It shows an [Avatar](?path=/docs/atoms-avatar--docs), a [Text](?path=/docs/atoms-text--docs) label, up to two [Buttons](?path=/docs/atoms-button--docs) and a [FieldMessage](?path=/docs/molecules-fieldmessage--docs). The product opens the picker of the device and crops the image.
+
+## When to use
+
+- **The photo of the profile, in its form:** inside a [SectionDialog](?path=/docs/organisms-sectiondialog--docs) that edits.
+- **The photo only to look at:** Use an [Avatar](?path=/docs/atoms-avatar--docs).
+- **A file that is not a photo of the person:** ask the library for a file field; it has none yet.
+
+## Anatomy
+
+1. **Label:** what the field is; it names the group.
+2. **Avatar:** `lg`, the photo as the form holds it, or the initials.
+3. **Choose button:** `secondary`, with a camera.
+4. **Remove button (optional):** `ghost`, only while there is a photo.
+5. **Message (optional):** the help, or the error in its place.
+
+<ThemePreview of={PhotoFieldStories.Playground} layout="light" />
+
+## Variants
+
+With a photo or without one.
+
+### Without a photo
+
+The initials and one button.
+
+**When to use:** the form holds no photo.
+
+**When not to use:** a photo the product knows about; pass it.
+
+<ThemePreview of={PhotoFieldStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Avatar', component: 'Atoms/Avatar', value: 'lg, initials' }]}
+/>
+
+### With a photo
+
+The photo, with the button that removes it.
+
+**When to use:** the form holds a photo, saved or just chosen.
+
+**When not to use:** a photo that cannot be removed; leave `onRemove` out.
+
+<ThemePreview of={PhotoFieldStories.WithPhoto} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Gap between buttons', token: '--mk-space-2', utility: 'gap-2' }]}
+/>
+
+## Sizes
+
+One size.
+
+### Default
+
+The 56 px avatar and 36 px buttons.
+
+**When to use:** always.
+
+**When not to use:** a photo in a list or a header; use an Avatar.
+
+<ThemePreview of={PhotoFieldStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Gap after the avatar', token: '--mk-space-4', utility: 'gap-4' }]}
+/>
+
+## States
+
+The buttons carry their own hover, focus and pressed states.
+
+### Loading
+
+`loading` with its reason: the choose button spins and the remove button waits.
+
+**When to use:** while the chosen image is read and cropped.
+
+**When not to use:** while the whole form saves; the form says it.
+
+<ThemePreview of={PhotoFieldStories.Loading} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Choose button', component: 'Atoms/Button', value: 'loading' }]}
+/>
+
+### Error
+
+The error takes the place of the help and is announced.
+
+**When to use:** a file that cannot be read.
+
+**When not to use:** a failed save; show a Banner over the form.
+
+<ThemePreview of={PhotoFieldStories.WithError} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Message', component: 'Molecules/FieldMessage', value: 'error' }]}
+/>
+
+## Responsive
+
+The buttons wrap beside the avatar.
+
+### Phone
+
+Two long buttons go one under the other.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={PhotoFieldStories.WithPhoto} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Buttons', utility: 'flex-wrap', value: 'wraps' }]}
+/>
+
+### Tablet
+
+The buttons share one row.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={PhotoFieldStories.WithPhoto} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'items-center', value: 'centred' }]}
+/>
+
+### Desktop
+
+Nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={PhotoFieldStories.WithPhoto} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Field', utility: 'flex-col', value: 'stacked' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Label', component: 'Atoms/Text', token: '--mk-color-fg', value: 'label' },
+    { part: 'Gap between parts', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={PhotoFieldStories} />
+
+`label`, `name`, `chooseLabel`, `removeLabel` and `onChoose` are required. `photo` is the address of what the form holds, such as an object URL of the chosen file.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The field is a group named by its label and described by its message.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Everything works from the keyboard. Both ways to change the photo are buttons.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An error is described in text. The message says what is wrong with the file and is announced when it appears.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the two buttons.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Opens the picker, or takes the photo out.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Choose button:** Add photo while there is none, Change photo after.
+- **Help:** the types it takes and who sees it.
+- **Error:** what happened and what to do, such as trying another image.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Show the photo just chosen.
+        <PracticeExample>
+          <code>{'<PhotoField photo={chosen ?? user.photo} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Keep the old one until it is saved.
+        <PracticeExample>
+          <code>{'<PhotoField photo={user.photo} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Save it with the rest of the form.
+        <PracticeExample>
+          <code>{'onChoose={() => pick(setPhoto)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Upload it as soon as it is chosen.
+        <PracticeExample>
+          <code>{'onChoose={() => pick(upload)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer to remove only a photo that is there.
+        <PracticeExample>
+          <code>{'onRemove={photo ? clear : undefined}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Offer it over the initials.
+        <PracticeExample>
+          <code>{'onRemove={clear}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say what the button does now.
+        <PracticeExample>
+          <code>{'chooseLabel={photo ? "Change photo" : "Add photo"}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use one vague label.
+        <PracticeExample>
+          <code>{'chooseLabel="Photo"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

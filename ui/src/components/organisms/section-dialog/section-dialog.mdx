@@ -26,7 +26,8 @@ It is a [Dialog](?path=/docs/organisms-dialog--docs) whose facts are [Text](?pat
 2. **Banner:** optional, over the content in both modes.
 3. **Media:** optional, over the facts, such as the photo.
 4. **Facts:** a list of the fields, the label in `fg-muted` and the value at the end of the row, with a `border` line between two.
-5. **Footer:** Edit while reading; Save and Cancel while editing.
+5. **Details:** optional, under the facts, what follows from them, such as the starting plan.
+6. **Footer:** Edit while reading; Save and Cancel while editing.
 
 <ThemePreview of={SectionDialogStories.Playground} layout="light" />
 
@@ -153,6 +154,21 @@ A message over the content.
   rows={[{ part: 'Card', component: 'Organisms/Dialog', value: 'loading action' }]}
 />
 
+### Save blocked
+
+`saveDisabledReason` disables Save and Enter, and says why in a tooltip; Cancel and the X keep working.
+
+**When to use:** nothing can be saved now, such as offline.
+
+**When not to use:** a field to fix; let Save run and say it at the field.
+
+<ThemePreview of={SectionDialogStories.SaveBlocked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Save', component: 'Atoms/Button', value: 'disabled, with its reason' }]}
+/>
+
 ## Responsive
 
 The card follows the Dialog; only the rows of facts reflow.
@@ -217,7 +233,7 @@ Both sizes reach their cap. Split a long form in tabs so it does not scroll.
 
 <PropsTable of={SectionDialogStories} />
 
-`title`, `facts`, `closeLabel`, `open` and `onClose` are required. `edit` holds the form with its words and handlers, and `mode` says which of the two shows. `media` and `banner` go over the content. `inline` renders the card in place for documentation previews only.
+`title`, `facts`, `closeLabel`, `open` and `onClose` are required. `edit` holds the form with its words and handlers, and `mode` says which of the two shows. `media` and `banner` go over the content and `details` under the facts. `inline` renders the card in place for documentation previews only.
 
 ## Accessibility
 
