@@ -1,6 +1,6 @@
 # Product overview
 
-Last updated: 20-12-2026
+Last updated: 28-12-2026
 
 ## Vision
 
@@ -61,7 +61,9 @@ there is no sharing between users in the MVP.
 - Not a calendar: it reads Google Calendar, it never writes to it.
 - Not a team or social product.
 - Not a health device integration (Google Fit is Phase 2).
-- Not a task manager (projects and tasks are Phase 2).
+- Not a general task manager: tasks exist only inside the plan of a
+  checkpoint or a goal (ADR 0021).
+- Not a bank or a financial adviser: savings plans only record amounts.
 - Not a paid-tier product yet (plans and limits are Phase 3+).
 
 Everything outside the MVP is listed, and only listed, in `api/docs/product/roadmap.md`.

@@ -27,7 +27,7 @@ of `web/docs/`.
 
 1. Read the full task; identify the view, components and local tables it
    touches.
-2. Check the rule ids (R1 to R31) and the API operations involved.
+2. Check the rule ids (R1 to R38) and the API operations involved.
 3. Implement, test, commit, push the task branch, open a PR against `dev`.
 4. Report the result or the blocker.
 

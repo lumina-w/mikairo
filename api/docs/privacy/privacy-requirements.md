@@ -34,6 +34,7 @@ product-specific legal drafting (decided on 09-11-2026).
 | Birth date | Onboarding, or Google with the user's authorization when the account is created with it (kept only from 18 years on) | Check the minimum age of 18 (R31); never sent to Lúmina OS | Consent | Contract (art. 6.1.b) | Until deletion |
 | Onboarding answers (intent, focus areas, experience, obstacle, daily time, current tracking) | Onboarding | Personalize the starting point; never sent to Lúmina OS | Consent | Contract | Until deletion |
 | Habits (titles, descriptions, values, relapses), categories | User input | Core service | Explicit consent; **sensitive data** when it reveals health (art. 5 and 6: explicit, informed authorization; required to create the account) | Contract; explicit consent for health data (art. 9.2.a) | Until deletion |
+| Vision images, objectives, tasks, routines and savings amounts (ADR 0021, not built) | User input | Core service | Explicit consent; **sensitive data** when it reveals health | Contract; explicit consent for health data (art. 9.2.a) | Until deletion |
 | Focus sessions, timestamps | User action | Core service | Consent | Contract | Until deletion |
 | Calendar connection (account email, encrypted tokens) and cached event titles and times | Google, with the user's authorization | Linking habits to blocks | Consent, plus Google's user data policy | Consent (art. 6.1.a) | Tokens until disconnect; cache until disconnect or deselection |
 | Coins, streaks, milestones, reports | Derived | Core service | Consent | Contract | Until deletion |
@@ -144,6 +145,9 @@ staff by need.
   content Decree 1377 art. 13 requires: controller identity, purposes, rights,
   channel, procedure, date and validity.
 - Habeas Data authorization text (the registration checkbox).
+- Update for the vision and the action plans (ADR 0021): add the data of its
+  inventory row and where the images are stored, before they are available in
+  production.
 - Terms of service.
 - Cookie notice (the app uses only strictly necessary cookies; the landing's
   analytics, if any, need consent).

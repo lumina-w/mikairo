@@ -25,7 +25,7 @@ by `SR-n` (`api/docs/security/security-requirements.md`).
 
 | Layer | Tool | Scope |
 |---|---|---|
-| Unit | pytest, pytest-django | Services (rules R1 to R31), selectors, period math across timezones and DST, week numbering (R12), focus time computation (R16), coin grants and freezes (R18, R19) |
+| Unit | pytest, pytest-django | Services (rules R1 to R38), selectors, period math across timezones and DST, week numbering (R12), focus time computation (R16), coin grants and freezes (R18, R19) |
 | API | pytest + DRF test client | Every endpoint of `api/openapi.yaml`: status codes, problem details (RFC 9457), pagination, rate limit headers, CSRF enforcement, isolation (SR-1), field whitelists (SR-2) |
 | Sync | pytest | Push and pull with replay, conflicts, clock skew, tombstones, batch limits (R13) |
 | Integrations | pytest with a fake provider | OAuth state and PKCE, token encryption round trip and rotation, incremental sync, `410` resync, orphan flagging (R14), disconnect cleanup |

@@ -1,0 +1,180 @@
+# Flow 21. Plan the year
+
+Status: proposal of 28-12-2026, waiting for the owner. Nothing is built.
+
+The user builds the vision of a calendar year: objectives with images in the
+eight areas, split into checkpoints ("etapas" in Spanish). When the planning
+window of a checkpoint opens, its goal and habits are created from it. Tasks,
+routines, savings and the quarterly review are flows 22 to 25. Rules: R32 to
+R34 of `api/docs/product/business-rules.md`, item 19 of
+`api/docs/product/mvp-scope.md` and ADR 0021 sections 1 to 4.
+
+## Contents
+
+- [Journey](#journey)
+- [What exists and what changes](#what-exists-and-what-changes)
+- [API](#api)
+- [Web](#web)
+- [Owner decisions](#owner-decisions)
+
+## Journey
+
+1. **Start.** Goals opens on the Vision tab. Without a vision for the year it
+   offers "Create my vision". The year is the current one or the next one.
+2. **Cover.** A phrase (up to 160 characters) and an image, both optional.
+3. **Add an objective.**
+   - Area (one of the eight) and type: material, physical, measurable, or
+     experience or achievement.
+   - Title: 3 to 80 characters, no digits, as goals (R24). Quantities go in
+     the measure.
+   - "Why it matters": mandatory, up to 500 characters. How it is verified:
+     optional, up to 500.
+   - Deadline: any day of the year, 31 December by default.
+   - Priority: high, normal or low. It sets the size of the card.
+   - Up to 3 images; the first one is the card's image.
+4. **Measure**, by type:
+
+   | Type | Measure |
+   |---|---|
+   | Material | Model (optional text), price, and amount saved so far |
+   | Physical, measurable | Unit, starting value, minimum and target, up or down |
+   | Experience or achievement | None: it is marked as achieved, with its date |
+
+   The current value comes from the total of one linked habit or from values
+   the user records, one per day, as goal readings do.
+5. **Split into checkpoints.** Half-years and quarters up to the deadline,
+   each with the value expected at its end, or a text for an experience. The
+   app proposes an even split of the measure and the user edits it. A
+   checkpoint is optional: an objective may have only some of them.
+6. **Wait.** A checkpoint shows "Opens on 28 June" until its planning window.
+7. **Plan it.** From the window on, an open quarterly checkpoint offers:
+   - **Create a habit** (flow 06), of any area, build or quit, free or
+     calendar. It starts on the first day of the period, or today if the
+     period already started.
+   - **Link a habit** that already exists.
+   - **Make it my goal of the quarter** (flow 13), prefilled with the
+     objective's area, texts and measure. Offered only while the quarter has
+     no parent goal.
+8. **Follow.** The board shows each card with its progress against the
+   expected pace. The detail shows images, texts, checkpoints, goals and
+   habits.
+9. **Checkpoint ends.** The day after its last day it closes as reached or not
+   reached, with its value, and pays nothing.
+10. **Achieve, drop or delete.** The user marks an objective as achieved, or
+    drops it with an optional note. Both leave the count of five and stay
+    visible under a filter.
+
+## What exists and what changes
+
+| Today | After this flow |
+|---|---|
+| Nothing above the quarter | New `vision` app: `Vision`, `Objective`, `ObjectiveReading`, `VisionImage` and `Checkpoint` |
+| A habit links to a goal of its branch | `Habit.checkpoint`, exclusive with `Habit.goal`, without the branch rule |
+| A calendar habit needs a goal | It needs a goal or an open checkpoint |
+| A goal belongs to nothing | `Goal.checkpoint`; its habits skip the branch rule |
+| A linked habit's horizon is its goal's period | Also its checkpoint's period |
+| A goal is created for the current or next period | Unchanged, except one that comes from a checkpoint: current period, or the next one inside its window |
+| The profile photo is the only image | Vision images follow the same path: checked, re-encoded as WebP without metadata, kept in the database, served only to their owner |
+
+- **Turning a checkpoint into the goal** moves its habits to that goal. While
+  the goal is active the checkpoint shows it and takes no habits of its own.
+- **When a checkpoint closes**, free habits start a 30-day horizon and
+  calendar habits stay linked and flagged "Choose a new goal", as in flow 14.
+- **Achieving or dropping an objective** leaves its open goal running until it
+  closes, so a goal cannot dodge its penalty (flow 13, decision 3).
+
+## API
+
+Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
+
+| Operation | Purpose |
+|---|---|
+| `GET /visions/{year}` | The vision with objectives, checkpoints, progress and linked goal and habit ids |
+| `PUT /visions/{year}` | Create it or edit its phrase |
+| `POST /visions/{year}/objectives` | Create an objective with its measure and checkpoints (`Idempotency-Key`) |
+| `GET`, `PATCH`, `DELETE /objectives/{id}` | Read, edit (`If-Unmodified-Since`) or delete |
+| `POST /objectives/{id}/achieve`, `/drop`, `/reopen` | Change its state |
+| `GET`, `POST /objectives/{id}/readings`, `DELETE /objective-readings/{id}` | Recorded values, one per day |
+| `POST /objectives/{id}/checkpoints`, `PATCH`, `DELETE /checkpoints/{id}` | Checkpoints |
+| `PUT`, `DELETE /visions/{year}/cover`, `POST /objectives/{id}/images`, `GET`, `DELETE /vision-images/{id}` | Images, multipart |
+| `POST /goals` | Gains `checkpoint` |
+| `POST /habits`, `PATCH /habits/{id}` | Gain `checkpoint` |
+
+Visions, objectives and checkpoints join the sync pull for offline reading.
+Every write of this flow is online (R30), and is refused with
+`sensitive_consent_required` while that consent is withdrawn.
+
+### Validation and errors
+
+| Case | Answer |
+|---|---|
+| A year that is not the current or the next one | `422 vision_year_invalid` |
+| A sixth active objective in an area, on create, move or reopen | `422 objective_limit_reached` with `limit` |
+| Title with digits, values out of order, or a measure that does not fit the type | `400 validation_error` on the field |
+| Two checkpoints of an objective for the same period, or one after the deadline | `409 checkpoint_period_taken`, `422 checkpoint_period_invalid` |
+| Creating a goal or habit, or linking one, before the window | `422 checkpoint_not_open` with `opens_on` |
+| Same, on a half-year or a closed checkpoint | `422 checkpoint_not_plannable` |
+| The quarter already has a parent goal | `409 goal_period_taken`, as today |
+| `goal` and `checkpoint` on the same habit | `400 validation_error` on `checkpoint` |
+| Changing or deleting a checkpoint that has ended | `409 checkpoint_closed` |
+| Deleting an objective with a calendar habit or an active goal | `409 objective_in_use` |
+| A fourth image, a wrong file or one too large | `422 image_limit_reached`, `400 validation_error`, `413 payload_too_large` |
+
+### Jobs and notices
+
+- The hourly job closes ended checkpoints once and recomputes progress.
+- `checkpoint_window_open` when a window opens, and `checkpoint_unplanned` the
+  day before the period if nothing was created. One notice per period groups
+  all its checkpoints.
+
+### Tests
+
+- Windows in the user's timezone: 27 June closed, 28 June open; the month and
+  week goals under a checkpoint; a week that starts on Sunday.
+- Nothing due, logged, paid or shown in Today before the first day.
+- The limit of five, freed by achieving, dropping and deleting.
+- A habit of another area counts for the checkpoint and is reported in its
+  own area.
+- One parent goal per quarter with several open checkpoints; only it pays.
+- Progress up, down and by habit total; closing twice changes nothing.
+- Images: owner only (another user gets 404), no metadata left, export and
+  purge.
+- Every route refuses anonymous callers and answers 404 for another user's
+  object.
+
+## Web
+
+- **Routes:** `/goals/vision/:year?` (first tab of Goals, the same on mobile
+  and desktop), `/goals/vision/objectives/:id`, and the objective form as a
+  step dialog, like the goal form.
+- **Board:** cover, year progress and the cards. Filters by area, type,
+  quarter and state.
+- **States:** no vision, empty area, checkpoint locked, open or closed, no
+  image (area colour and icon), offline (read only).
+- **New `@mikairo/ui` components**, to be approved one by one: vision cover,
+  objective card, image field for several images and checkpoint timeline. The
+  rest exists: tabs, step dialog, metric row, progress bar, goal pace row,
+  habit row, chip group, filter sheet and empty state.
+
+## Owner decisions
+
+Approved on 28-12-2026:
+
+1. A checkpoint is called "etapa" in Spanish.
+2. A calendar habit may link to an open checkpoint, without a goal.
+3. Up to 3 images per objective, plus the cover.
+4. An objective may end on any day.
+5. Planning is online. Ticking tasks and routine items and recording
+   contributions work offline (flows 22 to 24).
+6. Vision lives inside Goals, as its first tab.
+
+Waiting for approval, proposed by this flow:
+
+7. The vision can be created for the current or the next year.
+8. A checkpoint turned into the goal of the quarter moves its habits to it.
+9. An objective may be deleted unless a calendar habit or an active goal
+   hangs from it.
+10. Images are kept in the database, at most 300 KB each after re-encoding. A
+    full year (40 objectives with 3 images and the cover) takes about 36 MB
+    per user, which also enters every backup.
+11. Dropping or achieving an objective does not close its active goal.

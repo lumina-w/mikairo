@@ -1,9 +1,10 @@
 # Glossary
 
-Last updated: 20-12-2026
+Last updated: 28-12-2026
 
 Terms marked (ADR 0019) follow the owner decision of 17-12-2026 and terms
-marked (ADR 0020) those of 18-12-2026; the data model implements them.
+marked (ADR 0020) those of 18-12-2026; the data model implements them. Terms
+marked (ADR 0021) are defined since 28-12-2026 and not built yet.
 
 Canonical names used in every Mikairo document and in code. Entity and field
 names match `api/docs/data-model/erd.md`. A rename happens everywhere in one change.
@@ -37,6 +38,15 @@ names match `api/docs/data-model/erd.md`. A rename happens everywhere in one cha
 | **Stopwatch** (ADR 0020) | The module that times a free habit using Time, one at a time, computed from timestamps; on stop the user confirms the minutes (R28). |
 | **Group** (ADR 0020) | A set of habits a report selects: all, build, quit, an area, a category, a subcategory, a goal or a label. |
 | **Group evaluation** (ADR 0020) | A group is approved when 90% of the pooled due occurrences of its habits reach the minimum; the average of the habits' percentages is shown as information; no coins (R29). |
+| **Vision** (ADR 0021) | What the user wants from a calendar year: a cover, objectives with images and the overall progress. One per user and year (R32). |
+| **Objective** (ADR 0021) | One thing the user wants in the vision, in one area and of one type: material, physical, measurable, or experience or achievement (R32). Not a goal: it has no coins and lasts up to a year. |
+| **Checkpoint** (ADR 0021) | "Etapa" in Spanish. The part of an objective expected by the end of a half-year or a quarter (R33). Not a **Milestone**, which is a streak congratulation. |
+| **Planning window** (ADR 0021) | The days before a period when what comes from its checkpoint can already be created: 3 for a quarter or a month, 2 for a week (R33). |
+| **Action plan** (ADR 0021) | How a checkpoint or a goal is carried out: tasks, sessions (backlog), savings or routine, combined freely. |
+| **Task** (ADR 0021) | Something done once, with an optional stage and date (R35). |
+| **Savings plan** (ADR 0021) | A total, what is saved, a deadline and a frequency, from which the contribution is computed (R36). |
+| **Routine** (ADR 0021) | A typical week with a list per day, each tied to a habit (R37). |
+| **Quarterly review** (ADR 0021) | Keeping, adjusting or dropping each objective after a quarter closes (R38). |
 | **Unit** (ADR 0020) | How a habit is measured: Yes/No, Times, Time (minutes), Volume (ml), Weight (g), Steps, Distance (m), Pages, Words, Energy (kcal) or Money (COP or USD), stored as integers. One evaluated unit per habit. |
 | **Extra unit** (ADR 0020) | An optional second unit of a habit, informational only: its values show a trend and a pace but never change states, coins or streaks (R25). |
 | **Minimum** | The value a positive habit must reach in a period (per occurrence for "times per period" habits). Example: water, minimum 1500 ml. |
