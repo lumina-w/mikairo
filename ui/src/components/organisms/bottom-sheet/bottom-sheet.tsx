@@ -1,9 +1,10 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import { type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type PointerEvent, type ReactNode, useId, useRef, useState } from 'react';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { useScrollableBody } from '@/lib/use-scrollable-body';
 
 /** How far down, in px, the handle has to be dragged before the sheet closes on release. */
 export const BOTTOM_SHEET_SWIPE_CLOSE = 80;
@@ -109,23 +110,7 @@ export function BottomSheet({
     </div>
   );
 
-  // A body that scrolls with nothing focusable inside takes the focus itself, so a keyboard can
-  // scroll it; a body with a field or a button keeps the first focus on that control.
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const [scrollable, setScrollable] = useState(false);
-  useEffect(() => {
-    const body = bodyRef.current;
-    if (!body) return;
-    const check = () =>
-      setScrollable(
-        body.scrollHeight > body.clientHeight &&
-          !body.querySelector('a[href], button, input, select, textarea, [tabindex]'),
-      );
-    check();
-    const observer = new ResizeObserver(check);
-    observer.observe(body);
-    return () => observer.disconnect();
-  });
+  const { bodyRef, scrollable } = useScrollableBody();
 
   const content = (
     <>

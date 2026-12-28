@@ -273,4 +273,23 @@ describe('Dialog', () => {
     // Wrapped in reverse, the main action, last in the DOM, lands on the top line.
     expect(footer?.lastElementChild).toHaveTextContent('See it in the Archive');
   });
+
+  it('lets a keyboard reach a scrolling body with nothing focusable inside', () => {
+    const sizes = (['scrollHeight', 'clientHeight'] as const).map((side, index) =>
+      vi.spyOn(HTMLElement.prototype, side, 'get').mockReturnValue(index ? 100 : 500),
+    );
+    try {
+      const { unmount } = render(
+        <Dialog {...base} inline>
+          <p>A long text to read.</p>
+        </Dialog>,
+      );
+      expect(document.querySelector('[data-part="body"]')).toHaveAttribute('tabindex', '0');
+      unmount();
+      render(<Dialog {...base} inline />);
+      expect(document.querySelector('[data-part="body"]')).not.toHaveAttribute('tabindex');
+    } finally {
+      sizes.forEach((size) => size.mockRestore());
+    }
+  });
 });

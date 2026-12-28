@@ -5,6 +5,7 @@ import { Button } from '@/components/atoms/button/button';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { useScrollableBody } from '@/lib/use-scrollable-body';
 
 export type DialogHeadingLevel = 'h1' | 'h2' | 'h3';
 export type DialogSize = 'sm' | 'md' | 'lg';
@@ -140,6 +141,7 @@ export function Dialog({
   title,
 }: DialogProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const { bodyRef, scrollable } = useScrollableBody();
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -204,8 +206,12 @@ export function Dialog({
           (inline ? lead : <RadixDialog.Description asChild>{lead}</RadixDialog.Description>)}
       </div>
       <div
+        ref={bodyRef}
         data-part="body"
-        className="-mx-6 min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-brand px-6"
+        // A scroll container a keyboard must reach to scroll (axe scrollable-region-focusable).
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={scrollable ? 0 : undefined}
+        className="-mx-6 min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-brand px-6 focus-visible:outline-(length:--mk-border-width-focus) focus-visible:-outline-offset-(--mk-border-width-focus) focus-visible:outline-action focus-visible:outline-solid"
       >
         {children}
       </div>
