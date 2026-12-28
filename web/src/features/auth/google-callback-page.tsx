@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Banner, Button, FormField, Link, PageLoading, Stack, toast } from '@mikairo/ui';
 import { RefreshCw, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { env } from '@/app/env/env';
@@ -96,6 +96,11 @@ export function GoogleCallbackPage() {
     defaultValues: { display_name: '' },
   });
   const { errors } = form.formState;
+  const [terms, sensitive] = useWatch({
+    control: form.control,
+    name: ['terms', 'sensitive_data_consent'],
+  });
+  const consented = Boolean(terms && sensitive);
   const authenticated = session.data?.authenticated === true;
 
   useEffect(() => {
@@ -163,7 +168,11 @@ export function GoogleCallbackPage() {
         gap={3}
         noValidate
         aria-label={t('google.title')}
-        onSubmit={(event) => void onSubmit(event)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          // Enter submits the form too, so it waits for the consents as the button does.
+          if (consented && !signup.isPending) void onSubmit();
+        }}
       >
         <FormField
           label={t('register.name')}
@@ -187,7 +196,9 @@ export function GoogleCallbackPage() {
           type="submit"
           icon={UserPlus}
           fullWidth
-          {...busy(signup.isPending, t('ui.creatingAccount'))}
+          {...(consented
+            ? busy(signup.isPending, t('ui.creatingAccount'))
+            : { disabled: true, disabledReason: t('google.consentsFirst') })}
         >
           {t('google.submit')}
         </Button>

@@ -177,7 +177,8 @@ sign in.
 and the language switch.
 
 **Complete Google account:** name (prefilled, editable) and the two
-consents, then "Create account".
+consents, then "Continue", disabled with its reason (the button and Enter
+alike) until both consents are checked.
 
 ### States
 

@@ -183,10 +183,37 @@ for (const lang of ['es', 'en'] as const) {
   test(`sign up fits ${lang}`, async ({ page }) => {
     await start(page, lang, { storage: { 'kairo.mock.signedIn': 'false' } });
     await page.goto('/register');
-    await page.getByRole('tab').first().waitFor();
-    await fitsInEveryTab(page, 'sign up');
+    // Each tab opens once the one before is complete; a field left empty shows its error.
+    const fill = async (selector: string, value: string) => {
+      const field = page.locator(selector).locator('visible=true');
+      await field.fill('');
+      await field.blur();
+      await fits(page, `sign up, ${selector}, empty`);
+      await field.fill(value);
+    };
+    await page.locator('input[autocomplete=name]').waitFor();
+    await fits(page, 'sign up');
+    await fill('input[autocomplete=name]', 'Ana');
     await submit(page);
-    await fitsInEveryTab(page, 'sign up, empty fields');
+    await fits(page, 'sign up, email');
+    await fill('input[type=email]', 'ana@example.com');
+    await submit(page);
+    await fits(page, 'sign up, password');
+    const passwords = page.locator('input[autocomplete=new-password]');
+    await passwords.first().fill('corta');
+    await passwords.last().fill('otra');
+    await passwords.last().blur();
+    await fits(page, 'sign up, weak password');
+    await passwords.first().fill('una frase muy larga');
+    await passwords.last().fill('una frase muy larga');
+    await submit(page);
+    await page.getByRole('checkbox').first().waitFor();
+    await fits(page, 'sign up, permissions');
+    for (const index of [0, 1]) {
+      await page.getByRole('checkbox').nth(index).check();
+      await page.getByRole('checkbox').nth(index).uncheck();
+    }
+    await fits(page, 'sign up, permissions unchecked');
   });
 
   test(`Google sign up fits ${lang}`, async ({ page }) => {
@@ -196,7 +223,11 @@ for (const lang of ['es', 'en'] as const) {
     await page.goto('/auth/google?next=%2Ftoday');
     await page.locator('input[autocomplete=name]').waitFor();
     await fits(page, 'Google account');
-    await submit(page);
+    await page.locator('input[autocomplete=name]').focus();
+    for (const index of [0, 1]) {
+      await page.getByRole('checkbox').nth(index).check();
+      await page.getByRole('checkbox').nth(index).uncheck();
+    }
     await fits(page, 'Google account, empty fields');
   });
 

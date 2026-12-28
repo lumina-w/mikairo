@@ -28,21 +28,25 @@ describe('first Google sign-in of a new account', () => {
   it('asks for both consents before it creates the account', async () => {
     const { user } = renderCallback();
     await user.type(await screen.findByLabelText('Nombre', { exact: false }), 'Ana');
-    const submit = screen.getByRole('button', { name: 'Continuar' });
     const [terms, sensitive] = screen.getAllByRole('checkbox');
 
-    await user.click(submit);
-    expect(
-      await screen.findByText('Acepta la política de privacidad para continuar.'),
-    ).toBeVisible();
-    expect(
-      screen.getByText('Necesitamos esta autorización para guardar tus hábitos.'),
-    ).toBeVisible();
+    const blocked = () => {
+      const button = screen.getByRole('button', { name: 'Continuar' });
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).toHaveAccessibleDescription('Marca las dos autorizaciones para continuar.');
+    };
+    blocked();
+    await user.click(terms!);
+    blocked();
+    // Enter does not go around the button.
+    await user.type(screen.getByLabelText('Nombre', { exact: false }), '{Enter}');
     expect(screen.queryByText('Welcome screen')).not.toBeInTheDocument();
+    await user.click(sensitive!);
+    await user.click(terms!);
+    blocked();
 
     await user.click(terms!);
-    await user.click(sensitive!);
-    await user.click(submit);
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
     expect(await screen.findByText('Welcome screen')).toBeInTheDocument();
   });
 });

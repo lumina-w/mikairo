@@ -73,14 +73,16 @@ test.describe('authentication and onboarding', () => {
     });
     await page.goto('/auth/google?next=%2Ftoday');
     await expect(page.getByRole('heading', { name: 'Completa tu cuenta' })).toBeVisible();
-    // Without the name and the two consents the account is not created.
-    await page.getByRole('button', { name: 'Continuar' }).click();
-    await expect(page.getByText('Escribe tu nombre.')).toBeVisible();
-    await expect(page.getByText('Acepta la política de privacidad para continuar.')).toBeVisible();
-    await expect(page).toHaveURL(/\/auth\/google/);
+    // Neither the button nor Enter creates the account without the two consents.
+    const submit = page.getByRole('button', { name: 'Continuar' });
+    await expect(submit).toBeDisabled();
     await page.getByLabel('Nombre', { exact: true }).fill('Ana');
+    await page.getByLabel('Nombre', { exact: true }).press('Enter');
     await page.getByRole('checkbox').first().check();
+    await expect(submit).toBeDisabled();
+    await expect(page).toHaveURL(/\/auth\/google/);
     await page.getByRole('checkbox').nth(1).check();
+    await expect(submit).toBeEnabled();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Continuar' }).click();
     await expect(page).toHaveURL(/\/welcome\/profile$/);
