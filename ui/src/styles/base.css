@@ -81,3 +81,13 @@ input[type='time'] {
 input[data-own-picker]::-webkit-calendar-picker-indicator {
   display: none;
 }
+/*
+ * Firefox draws its button inside the input and gives no selector for it. The end of the input
+ * that holds it goes under the product's own button, clipped, so it is not seen nor pressed.
+ */
+@supports (-moz-appearance: none) {
+  input[data-own-picker]:read-write {
+    margin-inline-end: -40px;
+    clip-path: inset(0 40px 0 0);
+  }
+}

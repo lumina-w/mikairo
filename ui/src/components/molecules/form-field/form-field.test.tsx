@@ -222,6 +222,23 @@ describe('FormField', () => {
     expect(screen.getByRole('dialog', { name: 'Choose a date' })).toBeInTheDocument();
   });
 
+  it('hides the picker of the browser from a date that cannot be edited', () => {
+    const { container } = render(
+      <FormField
+        type="date"
+        calendar={calendar}
+        label="Birth date"
+        placeholder="dd/mm/yyyy"
+        errorMessages={errorMessages}
+        readOnly
+        readOnlyReason="It comes from your account."
+        defaultValue="1996-04-12"
+      />,
+    );
+    expect(container.querySelector('input[type="date"]')).toHaveAttribute('data-own-picker');
+    expect(screen.queryByRole('button', { name: 'Choose a date' })).toBeNull();
+  });
+
   it('opens the time columns and closes once the minute is picked', async () => {
     const onChange = vi.fn();
     const { container } = render(

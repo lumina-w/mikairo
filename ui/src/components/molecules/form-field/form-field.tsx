@@ -559,6 +559,8 @@ export function FormField({
         max={max}
         size={size}
         type={type}
+        // Disabled or read only, there is nothing to pick, so the browser's button hides too.
+        data-own-picker={pickerLabel === undefined ? undefined : ''}
       />
     );
   }
