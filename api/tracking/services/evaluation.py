@@ -558,11 +558,7 @@ def _announce_streak(habit: Habit, broken: list[Break], today: date) -> None:
                 "length": length,
                 "unit": MILESTONE_UNIT[horizon],
             }
-    transaction.on_commit(
-        partial(
-            streak_checked.send, Habit, habit=habit, broken={b.start for b in broken}, lost=lost
-        )
-    )
+    streak_checked.send(Habit, habit=habit, broken={b.start for b in broken}, lost=lost)
 
 
 def _close_horizons(habit: Habit, plan: Plan, today: date, now: datetime) -> None:
