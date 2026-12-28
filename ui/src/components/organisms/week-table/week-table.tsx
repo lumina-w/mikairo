@@ -75,6 +75,8 @@ export interface WeekTableLabels {
 
 /** The names of the marks the legend under the grid explains, passed by the product. */
 export interface WeekTableLegend {
+  /** The target met, such as "Goal met". */
+  goal: string;
   /** Today with something logged under the minimum, such as "In progress". */
   inProgress: string;
   /** The minimum met, such as "Minimum met". */
@@ -139,15 +141,16 @@ const dayPadding = 'px-0.5 @tablet:px-1.5 @desktop:px-2';
 const nameClasses = 'min-w-0 truncate text-xs font-medium text-fg @tablet:text-sm';
 const nameLinkClasses = 'rounded-sm no-underline hover:text-fg hover:underline';
 
-const scheduledRing =
-  'inline-flex size-tap shrink-0 rounded-full border border-dashed border-border';
+const scheduledRing = 'inline-flex shrink-0 rounded-full border border-dashed border-border';
 
+// From the best result to the day still to come.
 const legendMarks: { key: keyof WeekTableLegend; status?: StatusControlProps['status'] }[] = [
+  { key: 'goal', status: 'goal-met' },
   { key: 'minimum', status: 'min-met' },
   { key: 'inProgress', status: 'in-progress' },
-  { key: 'missed', status: 'missed' },
-  { key: 'protected', status: 'protected' },
   { key: 'pending', status: 'pending' },
+  { key: 'protected', status: 'protected' },
+  { key: 'missed', status: 'missed' },
   { key: 'scheduled' },
 ];
 
@@ -162,9 +165,9 @@ function Legend({ legend }: { legend: WeekTableLegend }) {
           {/* The text beside the mark names it, so the mark itself is not read. */}
           <span aria-hidden="true" className="inline-flex">
             {status ? (
-              <StatusControl label={legend[key]} status={status} />
+              <StatusControl label={legend[key]} size="sm" status={status} />
             ) : (
-              <span data-scheduled="" className={scheduledRing} />
+              <span data-scheduled="" className={cn(scheduledRing, 'size-6')} />
             )}
           </span>
           <span className="text-xs text-fg-muted">{legend[key]}</span>
@@ -179,7 +182,7 @@ function Cell({ cell }: { cell: WeekTableCell | undefined }) {
   if (cell.type === 'custom') return <>{cell.content}</>;
   if (cell.type === 'scheduled')
     return (
-      <span data-scheduled="" className={scheduledRing}>
+      <span data-scheduled="" className={cn(scheduledRing, 'size-tap')}>
         <VisuallyHidden>{cell.label}</VisuallyHidden>
       </span>
     );

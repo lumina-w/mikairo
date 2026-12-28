@@ -18,6 +18,7 @@ function RouterLink({ to, children, ...rest }: ComponentProps<'a'> & { to: strin
 }
 
 const legend = {
+  goal: 'Goal met',
   minimum: 'Minimum met',
   inProgress: 'In progress',
   missed: 'Missed',
@@ -243,7 +244,7 @@ describe('WeekTable', () => {
     const { container } = renderTable({ legend });
     const list = container.querySelector('[data-part="legend"]');
     expect(list?.tagName).toBe('UL');
-    expect(within(list as HTMLElement).getAllByRole('listitem')).toHaveLength(6);
+    expect(within(list as HTMLElement).getAllByRole('listitem')).toHaveLength(7);
     expect(container.querySelector('[role="region"] [data-part="legend"]')).toBeNull();
   });
 
@@ -252,18 +253,19 @@ describe('WeekTable', () => {
     const list = container.querySelector('[data-part="legend"]') as HTMLElement;
     const items = within(list).getAllByRole('listitem');
     expect(items.map((item) => item.textContent)).toEqual([
+      'Goal met',
       'Minimum met',
       'In progress',
-      'Missed',
-      'Protected',
       'Pending',
+      'Protected',
+      'Missed',
       'Scheduled',
     ]);
     for (const item of items) {
       expect(item.querySelector('[aria-hidden="true"]')).not.toBeNull();
       expect(within(item).queryByRole('img')).toBeNull();
     }
-    expect(items[5]?.querySelector('[data-scheduled]')).toHaveClass('border-dashed');
+    expect(items[6]?.querySelector('[data-scheduled]')).toHaveClass('border-dashed');
   });
 
   it('shows no legend unless the product passes one', () => {

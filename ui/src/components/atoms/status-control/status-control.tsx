@@ -5,6 +5,8 @@ import { cn } from '@/lib/cn';
 export type StatusControlStatus =
   'goal-met' | 'in-progress' | 'min-met' | 'missed' | 'pending' | 'protected';
 
+export type StatusControlSize = 'sm' | 'md';
+
 export interface StatusControlProps {
   /**
    * Plays the `check-pop` scale once each time it turns on (or on mount when set), when a log has
@@ -27,6 +29,11 @@ export interface StatusControlProps {
    * whose control toggles done; leave it out when a press logs a step. Ignored without `onClick`.
    */
   pressed?: boolean;
+  /**
+   * The circle: `md` 44 px, the touch target, or `sm` 24 px for a static mark such as one of a
+   * legend; never `sm` with `onClick`.
+   */
+  size?: StatusControlSize;
   /** The status of the habit today; it picks the fill, the ring and the icon. */
   status: StatusControlStatus;
 }
@@ -67,11 +74,13 @@ export function StatusControl({
   label,
   onClick,
   pressed,
+  size = 'md',
   status,
 }: StatusControlProps) {
   const Glyph = statusIcons[status];
   const classes = cn(
-    'inline-flex size-tap shrink-0 items-center justify-center rounded-full',
+    'inline-flex shrink-0 items-center justify-center rounded-full',
+    size === 'sm' ? 'size-6' : 'size-tap',
     statusClasses[status],
     celebrate && 'animate-check-pop',
   );
@@ -81,7 +90,10 @@ export function StatusControl({
       aria-hidden
       focusable="false"
       strokeWidth={1.75}
-      className="size-(--mk-size-icon-status-control) shrink-0"
+      className={cn(
+        'shrink-0',
+        size === 'sm' ? 'size-3.5' : 'size-(--mk-size-icon-status-control)',
+      )}
     />
   ) : null;
 

@@ -45,6 +45,17 @@ export const Display: Story = {
   },
 };
 
+export const Small: Story = {
+  tags: ['!dev'],
+  args: {
+    status: 'min-met',
+    label: 'Minimum met',
+    size: 'sm',
+    pressed: undefined,
+    onClick: undefined,
+  },
+};
+
 export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: ['button'] } } };
 export const HoverInProgress: Story = {
   tags: ['!dev'],

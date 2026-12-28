@@ -159,7 +159,7 @@ Without `onClick` the control is a `span` with the `img` role, named by `label`,
 
 ## Sizes
 
-StatusControl has one size.
+StatusControl has two sizes.
 
 ### Default
 
@@ -180,6 +180,24 @@ A 44 px circle, the minimum touch target, with a 22 px icon. It sits at the star
       token: '--mk-size-icon-status-control',
       utility: 'size-(--mk-size-icon-status-control)',
     },
+  ]}
+/>
+
+### Small
+
+A 24 px circle with a 14 px icon, for a static mark beside its name.
+
+**When to use:** `size="sm"` in a legend, such as the one of the WeekTable.
+
+**When not to use:** with `onClick`; a button keeps the 44 px target.
+
+<ThemePreview of={StatusControlStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Circle, small', utility: 'size-6', value: '24px' },
+    { part: 'Icon, small', utility: 'size-3.5', value: '14px' },
   ]}
 />
 

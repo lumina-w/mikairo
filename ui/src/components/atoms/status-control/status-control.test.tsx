@@ -142,4 +142,10 @@ describe('StatusControl', () => {
     });
     expect(new Set(marks).size).toBe(statuses.length);
   });
+
+  it('draws a 24 px mark in the small size', () => {
+    render(<StatusControl status="goal-met" label="Goal met" size="sm" />);
+    expect(screen.getByRole('img', { name: 'Goal met' })).toHaveClass('size-6');
+    expect(screen.getByRole('img', { name: 'Goal met' })).not.toHaveClass('size-tap');
+  });
 });
