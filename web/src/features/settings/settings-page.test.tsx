@@ -1,12 +1,14 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SettingsPage } from '@/features/settings/settings-page';
 import { mockSession } from '@/mocks/state';
+import { db } from '@/shared/offline/db';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
 
-setupMockServer();
+const server = setupMockServer();
 
 beforeEach(() => {
   mockSession.signedIn = true;
@@ -86,16 +88,53 @@ describe('Settings (flow 04, owner decision of 28-12-2026)', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'General' })).toBeInTheDocument();
   });
 
-  it('edits the notifications in a form that saves the whole section', async () => {
+  it('saves each notification as soon as its switch changes', async () => {
     const { user } = renderSettings('/settings/notifications');
-    const reports = await screen.findByText('Reportes');
-    expect(reports.closest('li')).toHaveTextContent('Activado');
-    await user.click(screen.getByRole('button', { name: 'Editar' }));
-    const form = await screen.findByRole('dialog', { name: 'Editar notificaciones' });
-    await user.click(within(form).getByRole('switch', { name: 'Reportes' }));
-    expect(reports.closest('li')).toHaveTextContent('Activado');
-    await user.click(within(form).getByRole('button', { name: 'Guardar' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    await waitFor(() => expect(reports.closest('li')).toHaveTextContent('Desactivado'));
+    const reports = await screen.findByRole('switch', { name: 'Reportes' });
+    expect(reports).toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
+    const saved = vi.fn();
+    server.events.on('response:mocked', ({ request, response }) => {
+      if (request.method === 'PATCH') saved(new URL(request.url).pathname, response.status);
+    });
+    await user.click(reports);
+    await waitFor(() => expect(saved).toHaveBeenCalledWith(expect.stringMatching(/\/me$/), 200));
+    expect(reports).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Fin de enfoque y de descanso' })).toBeChecked();
+  });
+
+  it('puts a notification back and says why when it cannot be saved', async () => {
+    server.use(
+      http.patch('*/me', () => HttpResponse.json({ code: 'server_error' }, { status: 500 })),
+    );
+    const { user } = renderSettings('/settings/notifications');
+    // The mock keeps what the test above saved, so this one uses the other alert.
+    const phaseEnd = await screen.findByRole('switch', { name: 'Fin de enfoque y de descanso' });
+    expect(phaseEnd).toBeChecked();
+    await user.click(phaseEnd);
+    expect(await screen.findByText('No pudimos guardar tus cambios')).toBeInTheDocument();
+    await waitFor(() => expect(phaseEnd).toBeChecked());
+  });
+
+  it('saves a reminder at once and puts it back when it fails', async () => {
+    const reminder = { id: 'r1', habit: 'h1', local_time: '08:30:00', enabled: true };
+    await db.reminders.put(reminder as never);
+    await db.habits.put({ id: 'h1', title: 'Leer' } as never);
+    let fail = false;
+    server.use(
+      http.patch('*/reminders/r1', () =>
+        fail
+          ? HttpResponse.json({ code: 'server_error' }, { status: 500 })
+          : HttpResponse.json({ ...reminder, enabled: false }),
+      ),
+    );
+    const { user } = renderSettings('/settings/notifications');
+    const leer = await screen.findByRole('switch', { name: 'Leer' });
+    await user.click(leer);
+    await waitFor(() => expect(leer).not.toBeChecked());
+    fail = true;
+    await user.click(leer);
+    expect(await screen.findByText('No pudimos guardar tus cambios')).toBeInTheDocument();
+    await waitFor(() => expect(leer).not.toBeChecked());
   });
 });
