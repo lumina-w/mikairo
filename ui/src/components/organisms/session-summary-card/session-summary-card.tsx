@@ -6,6 +6,8 @@ import { ProgressBar } from '@/components/atoms/progress-bar/progress-bar';
 import { StatusPill, type StatusPillTone } from '@/components/atoms/status-pill/status-pill';
 import { Text } from '@/components/atoms/text/text';
 import { KpiCard } from '@/components/molecules/kpi-card/kpi-card';
+import { stretchedActions } from '@/lib/actions';
+import { cn } from '@/lib/cn';
 
 /** How the session closed, as the API's `status`: its cycles or its block ended, or it was finished early. */
 export type SessionSummaryCardStatus = 'completed' | 'interrupted';
@@ -231,7 +233,7 @@ export function SessionSummaryCard({
             </Text>
           </div>
         )}
-        {actions && <div className="flex flex-col gap-2">{actions}</div>}
+        {actions && <div className={cn('flex flex-col gap-2', stretchedActions)}>{actions}</div>}
       </div>
     </Card>
   );

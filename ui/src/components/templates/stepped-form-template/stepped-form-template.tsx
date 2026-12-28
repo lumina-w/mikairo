@@ -4,6 +4,7 @@ import { Button } from '@/components/atoms/button/button';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { ProgressBar } from '@/components/atoms/progress-bar/progress-bar';
 import { Text } from '@/components/atoms/text/text';
+import { stretchedActions } from '@/lib/actions';
 import { cn } from '@/lib/cn';
 
 export interface SteppedFormProgress {
@@ -164,7 +165,9 @@ export function SteppedFormTemplate({
           ) : (
             <span aria-hidden="true" className="hidden @regular:block" />
           )}
-          <div className="flex flex-col gap-3 @regular:flex-row">{actions}</div>
+          <div className={cn('flex flex-col gap-3 @regular:flex-row', stretchedActions)}>
+            {actions}
+          </div>
         </div>
       </form>
     </div>

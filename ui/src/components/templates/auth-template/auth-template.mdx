@@ -26,7 +26,7 @@ AuthTemplate is the page of the screens before signing in: sign in, sign up, ver
 
 ## Anatomy
 
-1. **Banner (optional):** a [Banner](?path=/docs/molecules-banner--docs) at the top of the form column, above the logo and the title, 400 px at most; it pushes the column down and never covers it.
+1. **Banner (optional):** a [Banner](?path=/docs/molecules-banner--docs) at the top of the form column, 400 px at most. While it shows, it takes the place of the logo and the subtitle, so the form under it keeps fitting a phone; dismissed, they come back.
 2. **Brand panel (from 1024 px):** `action` surface with the full [Logo](?path=/docs/atoms-logo--docs) in `onAction`, the tagline in a [Text](?path=/docs/atoms-text--docs) in the `display` style and a decorative motif; hidden from assistive technology.
 3. **Logo (below 1024 px):** the full [Logo](?path=/docs/atoms-logo--docs) above the title, named by the product name.
 4. **Title:** a [Text](?path=/docs/atoms-text--docs) `h1` in the `heading-1` style.
@@ -42,7 +42,7 @@ The width of the template decides the layout by itself; nothing is chosen by a p
 
 ### One column
 
-The logo above the title and one centred column, with the banner above the logo when there is one.
+The logo above the title and one centred column; a banner takes the place of the logo and the subtitle while it shows.
 
 **When to use:** below 1024 px of the template's own width; it switches by itself.
 
@@ -144,7 +144,7 @@ The title, the subtitle, the form and the footer, as on the sign in screen.
 
 ### With banner
 
-A message the person must read before the form, such as an unverified email or a server error, opens the form column, above the logo and the title, and pushes them down.
+A message the person must read before the form, such as an unverified email or a server error, opens the form column, in place of the logo and the subtitle.
 
 **When to use:** a message about the whole screen, from the server or the account.
 
@@ -245,7 +245,7 @@ From 1024 px the brand panel takes the start half and the logo leaves the form c
 
 <PropsTable of={AuthTemplateStories} />
 
-`productName`, `tagline`, `title`, `subtitle` and `children` are required. `banner` opens the form column and `footer` closes it. `documentTitle` sets the browser tab and `mainId` the id of the `main` landmark, the target of the skip link. `className` places the page, such as a height in a preview.
+`productName`, `tagline`, `title`, `subtitle` and `children` are required. `banner` opens the form column, in place of the logo and the subtitle while it shows, and `footer` closes it. `documentTitle` sets the browser tab and `mainId` the id of the `main` landmark, the target of the skip link. `className` places the page, such as a height in a preview.
 
 ## Accessibility
 

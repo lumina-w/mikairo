@@ -53,6 +53,14 @@ describe('AuthTemplate', () => {
     expect(screen.getByRole('img', { name: 'Product' })).toHaveClass('@desktop:hidden');
   });
 
+  it('gives the room of the logo and the subtitle to a banner that shows', () => {
+    const { container } = render(<AuthTemplate {...base} banner={<p>Banner</p>} />);
+    const hides = 'group-has-[[data-slot=banner]:not(:empty)]/column:hidden';
+    expect(screen.getByText(base.subtitle as string)).toHaveClass(hides);
+    expect(screen.getByRole('heading', { level: 1 })).not.toHaveClass(hides);
+    expect(container.querySelector('[data-slot="banner"]')).toHaveClass('empty:hidden');
+  });
+
   it('leaves out what it is not given and sets the document title (WCAG 2.4.2)', () => {
     const { container } = render(<AuthTemplate {...base} documentTitle="Sign in · Product" />);
     expect(screen.getByRole('main')).not.toHaveAttribute('id');
@@ -71,7 +79,7 @@ describe('AuthTemplate', () => {
   it('keeps phone spacing tight so a sign-in fits a 360 by 640 window', () => {
     const { container } = render(<AuthTemplate {...base} />);
     const column = container.querySelector('[data-slot="scroll"]');
-    expect(column).toHaveClass('py-4', '@tablet:p-10');
-    expect(column?.firstElementChild).toHaveClass('gap-4', '@tablet:gap-6');
+    expect(column).toHaveClass('py-3', '@tablet:p-10');
+    expect(column?.firstElementChild).toHaveClass('gap-3', '@tablet:gap-6');
   });
 });

@@ -38,7 +38,8 @@ export interface AuthShellProps {
  * The frame of AuthTemplate, internal to the library: the brand panel from 1024 px of its own
  * width and the centred 400 px form column, with an optional banner at its top and the logo on
  * narrower widths. It is exactly as high as the window and the document never scrolls; only the
- * column does, when its content cannot fit. The banner replaces the logo and the subtitle. The whole page is the `main` landmark, so the skip link
+ * column does, when its content cannot fit. The banner replaces the logo and the subtitle.
+ * The whole page is the `main` landmark, so the skip link
  * lands on the banner first; the brand panel inside it is hidden from assistive technology.
  */
 export function AuthShell({

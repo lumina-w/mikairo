@@ -4,6 +4,8 @@ import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { ProgressBar } from '@/components/atoms/progress-bar/progress-bar';
 import { Text } from '@/components/atoms/text/text';
 import { AuthShell, yieldToBanner } from '@/components/templates/auth-template/auth-shell';
+import { stretchedActions } from '@/lib/actions';
+import { cn } from '@/lib/cn';
 
 export interface OnboardingSubStep {
   /** The current part of the step, from 1. */
@@ -107,7 +109,7 @@ export function OnboardingTemplate({
       <div data-slot="content" className="flex flex-col gap-4 @tablet:gap-5">
         {children}
       </div>
-      <div data-slot="actions" className="flex flex-col gap-3">
+      <div data-slot="actions" className={cn('flex flex-col gap-3', stretchedActions)}>
         {actions}
       </div>
     </>

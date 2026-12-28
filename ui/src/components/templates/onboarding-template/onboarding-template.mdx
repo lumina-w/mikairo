@@ -30,7 +30,7 @@ OnboardingTemplate has the frame of the [AuthTemplate](?path=/docs/templates-aut
 ## Anatomy
 
 1. **Brand panel:** from 1024 px of the template's width, the half on the start side in `action` with the full logo, the tagline and a week-grid motif; hidden from assistive technology.
-2. **Banner:** an optional [Banner](?path=/docs/molecules-banner--docs) at the top of the column, such as an answer that could not be saved.
+2. **Banner:** an optional [Banner](?path=/docs/molecules-banner--docs) at the top of the column, such as an answer that could not be saved; while it shows, it takes the place of the logo and the subtitle.
 3. **Logo:** the full [Logo](?path=/docs/atoms-logo--docs), named by the product, below 1024 px only.
 4. **Back button:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with a left chevron, 44 px, named by `back.label`; left out on the first step.
 5. **Step:** the step in words, such as Step 4 of 12, and on a step split in parts the part after a middle dot, such as Step 11 of 12 · Part 2 of 5; a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-muted`, hidden from assistive technology.
@@ -38,7 +38,7 @@ OnboardingTemplate has the frame of the [AuthTemplate](?path=/docs/templates-aut
 7. **Title:** the question of the step, a [Text](?path=/docs/atoms-text--docs) `h1` in the `heading-1` style.
 8. **Subtitle:** an optional sentence in the `body` style in `fg-muted` that says why it is asked, 8 px under the title.
 9. **Controls:** the question's controls, 16 px apart (20 px from 768 px), such as a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs).
-10. **Footer action:** a [Button](?path=/docs/atoms-button--docs) at full width, such as Continue, and an optional second one, 12 px apart.
+10. **Footer action:** a [Button](?path=/docs/atoms-button--docs) at full width, such as Continue, and an optional second one, 12 px apart; a button keeps that width while it is disabled or loading.
 
 The parts of the column are 16 px apart, 24 px from 768 px. The back button, the step and the bar share one row at least 44 px high, 8 px apart. With `onSubmit`, the controls and the footer action are one form, 20 px apart (24 px from 768 px).
 
@@ -171,7 +171,7 @@ The question with its controls and the footer action.
 
 ### With banner
 
-An answer that could not be saved opens the column with a Banner, above the logo and the progress.
+An answer that could not be saved opens the column with a Banner, in place of the logo and the subtitle and above the progress.
 
 **When to use:** the last answer failed, such as without a connection.
 

@@ -4,6 +4,7 @@ import { Icon } from '@/components/atoms/icon/icon';
 import { Logo } from '@/components/atoms/logo/logo';
 import { Stack } from '@/components/atoms/stack/stack';
 import { Text } from '@/components/atoms/text/text';
+import { stretchedActions } from '@/lib/actions';
 import { cn } from '@/lib/cn';
 
 /** The colour of the icon: `action` for a page or a step to take, `streak` for a failure. */
@@ -108,7 +109,7 @@ export function ErrorTemplate({
               {body}
             </Text>
           </Stack>
-          <Stack gap={3} data-slot="actions" className="w-full max-w-80">
+          <Stack gap={3} data-slot="actions" className={cn('w-full max-w-80', stretchedActions)}>
             {actions}
           </Stack>
           {reference && (

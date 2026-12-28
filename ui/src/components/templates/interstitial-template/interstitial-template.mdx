@@ -29,12 +29,12 @@ InterstitialTemplate has the frame of the [AuthTemplate](?path=/docs/templates-a
 ## Anatomy
 
 1. **Brand panel:** from 1024 px of the template's width, the half on the start side in `action` with the full logo, the tagline and a week-grid motif; hidden from assistive technology.
-2. **Banner:** an optional [Banner](?path=/docs/molecules-banner--docs) at the top of the column, such as an answer that could not be saved.
+2. **Banner:** an optional [Banner](?path=/docs/molecules-banner--docs) at the top of the column, such as an answer that could not be saved; while it shows, it takes the place of the logo and the subtitle.
 3. **Logo:** the full [Logo](?path=/docs/atoms-logo--docs), named by the product, below 1024 px only.
 4. **Title:** the question of the screen, a [Text](?path=/docs/atoms-text--docs) `h1` in the `heading-1` style.
 5. **Subtitle:** one sentence in the `body` style in `fg-muted` that says what is asked.
 6. **Summary:** what the person reads before answering, such as the changes of the policy.
-7. **Answers:** two [Buttons](?path=/docs/atoms-button--docs) at full width, 12 px apart: the one that goes on first.
+7. **Answers:** two [Buttons](?path=/docs/atoms-button--docs) at full width, 12 px apart: the one that goes on first. A button keeps that width while it is disabled or loading.
 8. **Footer:** optional links, centred, such as the full policy and the terms.
 
 The parts of the column are 16 px apart, 24 px from 768 px.
@@ -129,7 +129,7 @@ The question, the summary and the two answers, nothing else of the app.
 
 ### With banner
 
-An answer that could not be saved opens the column with a Banner, above the logo and the question.
+An answer that could not be saved opens the column with a Banner, in place of the logo and the subtitle and above the question.
 
 **When to use:** the last answer failed, such as without a connection.
 

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Text } from '@/components/atoms/text/text';
 import { AuthShell, yieldToBanner } from '@/components/templates/auth-template/auth-shell';
+import { stretchedActions } from '@/lib/actions';
+import { cn } from '@/lib/cn';
 
 export interface InterstitialTemplateProps {
   /**
@@ -67,7 +69,7 @@ export function InterstitialTemplate({
         </Text>
       </div>
       {children}
-      <div data-slot="actions" className="flex flex-col gap-3">
+      <div data-slot="actions" className={cn('flex flex-col gap-3', stretchedActions)}>
         {actions}
       </div>
       {footer && <div className="flex flex-col items-center gap-3 text-center">{footer}</div>}
