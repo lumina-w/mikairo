@@ -143,6 +143,9 @@ staff by need.
   content Decree 1377 art. 13 requires: controller identity, purposes, rights,
   channel, procedure, date and validity.
 - Habeas Data authorization text (the registration checkbox).
+- Update for the vision and the action plans (ADR 0021): add the data of its
+  inventory row and where the images are stored, before they are available in
+  production.
 - Terms of service.
 - Cookie notice (the app uses only strictly necessary cookies; the landing's
   analytics, if any, need consent).
@@ -153,10 +156,6 @@ staff by need.
   applying them, and step 4 of the consent flow asks for renewed acceptance.
   The namespace stays off in production until this is published (MVP item
   16). Legal review pending.
-
-- Update for the vision and the action plans (ADR 0021): add the data of the
-  inventory row above and the storage provider of the images, before they are
-  available in production.
 
 ## Registration with the national database (RNBD)
 

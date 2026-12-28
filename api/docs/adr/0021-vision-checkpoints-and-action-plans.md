@@ -152,9 +152,9 @@ construction:
   habit and a goal may point at a checkpoint.
 - The contract (`api/openapi.yaml`) changes before the code (ADR 0012), flow
   by flow, once each flow of `/docs/flows/` is approved.
-- Images are the first user files the product stores: private storage, type
-  and size limits, removal of location metadata, and their place in the
-  export, the deletion and the privacy policy have to be designed first.
+- Images are user files: private storage, type and size limits, removal of
+  metadata, and their place in the export, the deletion and the privacy policy
+  are designed first, reusing what the profile photo of flow 04 sets up.
 - Rule R21 keeps every goal in one area; only the habit link is relaxed.
 - The navigation gains Vision, and its screens need new `@mikairo/ui`
   components.
@@ -169,7 +169,8 @@ contract changes.
    already uses "hito" for the streak milestones of R9.
 2. **Calendar habits.** Today they need a goal. Proposal: accept an open
    checkpoint instead.
-3. **Images.** Storage provider, and the limits of size and number.
+3. **Images.** Whether they use the same storage as the profile photo, and the
+   limits of size and number.
 4. **Offline.** Proposal: planning is online, like goals; ticking a task or a
    routine item and recording a contribution work offline (R30).
 5. **Deadlines inside a quarter.** Whether an objective may end on any day or
