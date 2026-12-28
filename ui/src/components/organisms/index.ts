@@ -159,6 +159,15 @@ export type {
   ObjectiveCardProps,
   ObjectiveCardStatus,
 } from '@/components/organisms/objective-card';
+export { ObjectivePlanCard } from '@/components/organisms/objective-plan-card';
+export type {
+  ObjectivePlanCardElement,
+  ObjectivePlanCardGroup,
+  ObjectivePlanCardHeadingLevel,
+  ObjectivePlanCardLine,
+  ObjectivePlanCardProps,
+  ObjectivePlanCardStatus,
+} from '@/components/organisms/objective-plan-card';
 export { PlannedVsLogged } from '@/components/organisms/planned-vs-logged';
 export type {
   PlannedVsLoggedItem,

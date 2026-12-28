@@ -1,0 +1,415 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as ObjectivePlanCardStories from './objective-plan-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={ObjectivePlanCardStories} />
+
+# ObjectivePlanCard
+
+## Overview
+
+**Status:** `beta`
+
+An objective plan card shows everything an objective of the vision has in a quarter: its checkpoints and, under each one, a row for its goal, its tasks, its routine and its savings. Each row opens that plan.
+
+It is a [Card](?path=/docs/atoms-card--docs) with a [CategoryDot](?path=/docs/atoms-categorydot--docs), a [Text](?path=/docs/atoms-text--docs) heading with a link, a [StatusPill](?path=/docs/atoms-statuspill--docs) per checkpoint and a [ListRow](?path=/docs/molecules-listrow--docs) per plan.
+
+## When to use
+
+- **The plans of a quarter:** one card per objective.
+- **The year at a glance:** Use an [ObjectiveCard](?path=/docs/organisms-objectivecard--docs), with its image.
+- **The checkpoints of one objective:** Use a [CheckpointTimeline](?path=/docs/molecules-checkpointtimeline--docs).
+- **One savings plan:** Use a [SavingsPlanCard](?path=/docs/molecules-savingsplancard--docs).
+
+## Anatomy
+
+1. **Area:** a dot with its colour and its name.
+2. **Title:** `title` in the `title` style, inside the link to the objective.
+3. **Progress:** `progressText`, one muted line.
+4. **Checkpoint (optional):** `period` and what it expects, with a [StatusPill](?path=/docs/atoms-statuspill--docs).
+5. **Plans:** a [ListRow](?path=/docs/molecules-listrow--docs) each: icon, name, how far it is and, when something needs a look, a warning pill.
+6. **Empty text (optional):** `emptyLabel` when the checkpoint has no plans.
+
+<ThemePreview of={ObjectivePlanCardStories.Playground} layout="light" />
+
+## Variants
+
+What the quarter has changes the groups.
+
+### With plans
+
+One row per plan.
+
+**When to use:** a checkpoint with something planned.
+
+**When not to use:** a row for a plan that does not exist.
+
+<ThemePreview of={ObjectivePlanCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', component: 'Molecules/ListRow', value: 'chevron, icon' }]}
+/>
+
+### With an alert
+
+`alert` adds a warning pill to the row.
+
+**When to use:** late tasks or savings behind.
+
+**When not to use:** what is pending on time.
+
+<ThemePreview of={ObjectivePlanCardStories.WithAlert} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Alert',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning, TriangleAlert',
+    },
+  ]}
+/>
+
+### Nothing planned
+
+Only the text.
+
+**When to use:** an open checkpoint without plans.
+
+**When not to use:** a closed one; leave the text out.
+
+<ThemePreview of={ObjectivePlanCardStories.NothingPlanned} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Text colour',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+  ]}
+/>
+
+### Closed
+
+The pill says how it ended.
+
+**When to use:** a past quarter.
+
+**When not to use:** an open one.
+
+<ThemePreview of={ObjectivePlanCardStories.Closed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Status',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, CircleCheck',
+    },
+  ]}
+/>
+
+### Two checkpoints
+
+The quarter and the half-year that holds it.
+
+**When to use:** both exist.
+
+**When not to use:** checkpoints of other quarters.
+
+<ThemePreview of={ObjectivePlanCardStories.TwoCheckpoints} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Gap', token: '--mk-space-3', utility: 'gap-3' }]}
+/>
+
+### In a list
+
+`as="li"` inside a list of objectives.
+
+**When to use:** the plan of a quarter.
+
+**When not to use:** a single objective.
+
+<ThemePreview of={ObjectivePlanCardStories.InList} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Element', value: 'li in a ul' }]} />
+
+## Sizes
+
+One size; the card grows with its rows.
+
+### Default
+
+The full width of its container with 12 px inside. Each row is at least 44 px high.
+
+**When to use:** every objective.
+
+**When not to use:** a compact list; no smaller size exists.
+
+<ThemePreview of={ObjectivePlanCardStories.LongTitle} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', component: 'Atoms/Card', token: '--mk-space-3', utility: 'p-3' },
+    { part: 'Gap', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+## States
+
+The states of its links; the card itself has none.
+
+### Rest
+
+Nothing has focus or a pointer.
+
+**When to use:** every card at rest.
+
+**When not to use:** a disabled look; every row opens.
+
+<ThemePreview of={ObjectivePlanCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Surface',
+      component: 'Atoms/Card',
+      token: '--mk-color-surface',
+      utility: 'bg-surface',
+    },
+  ]}
+/>
+
+### Row hover
+
+The row takes the sunken surface.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** to add another effect.
+
+<ThemePreview of={ObjectivePlanCardStories.RowHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Row surface, hover',
+      component: 'Molecules/ListRow',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+  ]}
+/>
+
+### Focus
+
+The shared 2 px `action` outline.
+
+**When to use:** shown by the browser with the keyboard.
+
+**When not to use:** never removed.
+
+<ThemePreview of={ObjectivePlanCardStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focus outline colour', token: '--mk-color-action' }]}
+/>
+
+## Responsive
+
+The card fills its cell; the page decides the columns.
+
+### Phone
+
+One card under the other.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ObjectivePlanCardStories.InList} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Width', utility: 'min-w-0' }]} />
+
+### Tablet
+
+Nothing changes inside the card.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ObjectivePlanCardStories.WithAlert} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of its cell' }]}
+/>
+
+### Desktop
+
+Nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ObjectivePlanCardStories.TwoCheckpoints} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of its cell' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-title',
+      utility: 'text-style-title',
+    },
+    {
+      part: 'Period',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    {
+      part: 'Border',
+      component: 'Atoms/Card',
+      token: '--mk-color-border',
+      utility: 'border-border',
+    },
+    { part: 'Corner', component: 'Atoms/Card', token: '--mk-radius-card', utility: 'rounded-card' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={ObjectivePlanCardStories} />
+
+`title`, `area`, `progressText`, `link` and `groups` are required. Each group takes `id` and `lines`; each line, `id`, `icon`, `label`, `detail` and `link`.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The title is a heading and the plans of a checkpoint are a list named by its period.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The state and what is late are written.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Each link takes the focus in order.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link is clear. It is named by the objective or by the plan and how far it is.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves to the objective, then to each plan.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Opens the focused link.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Period:** as the vision names it (First quarter).
+- **Detail:** how far it is, in a few words (3 of 5 done).
+- **Alert:** what and how much (2 late), never a reproach.
+- **Empty text:** neutral (Nothing planned yet).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Show only the plans that exist.
+        <PracticeExample>
+          <code>{'lines={plans.filter((plan) => plan.exists)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        List every kind with a zero.
+        <PracticeExample>
+          <code>{'detail="0 of 0"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark what needs a look.
+        <PracticeExample>
+          <code>{"alert={late > 0 ? t('late', { count: late }) : undefined}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Mark everything that is pending.
+        <PracticeExample>
+          <code>{'alert="3 pending"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Lead to the page of the plan.
+        <PracticeExample>
+          <code>{'link={<Link to={routinePath} />}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Edit inside the card.
+        <PracticeExample>
+          <code>{'link={<button type="button" />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the icon by the kind of plan.
+        <PracticeExample>
+          <code>{'icon={ListChecks} label="Tasks"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave it to the icon.
+        <PracticeExample>
+          <code>{'label=""'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
