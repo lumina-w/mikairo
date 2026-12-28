@@ -43,7 +43,7 @@ overrides:
   # http-cache-semantics (GHSA-ch52-4w7c-c8xp), through astro.
   'http-cache-semantics@<4.2.1': '>=4.2.1'
   # devalue (shared-memory serialization and others), through astro.
-  'devalue@<5.9.3': '>=5.9.3 <6'
+  'devalue@<5.9.3': '>=5.9.3 <7'
   # compression (denial of service), through serve (E2E preview server).
   'compression@<1.8.2': '>=1.8.2'
   # cross-spawn (GHSA-ghv9-86vm-4v8m), command injection on Windows.
