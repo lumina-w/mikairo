@@ -185,6 +185,13 @@
       "body": "Este navegador puede borrar tus cambios sin sincronizar. Conéctate a menudo para guardarlos."
     }
   },
+  "formDialog": {
+    "discardTitle": "¿Descartar los cambios?",
+    "discardBody": "Lo que escribiste no se ha guardado.",
+    "discard": "Descartar",
+    "keep": "Seguir editando",
+    "close": "Cerrar"
+  },
   "account": {
     "menu": "Cuenta de {{name}}"
   }

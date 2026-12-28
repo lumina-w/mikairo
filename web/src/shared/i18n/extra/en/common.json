@@ -189,6 +189,13 @@
       "body": "This browser may clear your unsynced changes. Go online often to keep them."
     }
   },
+  "formDialog": {
+    "discardTitle": "Discard the changes?",
+    "discardBody": "What you wrote has not been saved.",
+    "discard": "Discard",
+    "keep": "Keep editing",
+    "close": "Close"
+  },
   "account": {
     "menu": "Account of {{name}}"
   }

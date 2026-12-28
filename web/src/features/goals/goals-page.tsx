@@ -23,6 +23,7 @@ import {
   childHorizonOf,
   creatablePeriods,
   type GoalHorizon,
+  isHorizon,
   HORIZONS,
   periodEndOf,
   periodStartOf,
@@ -31,14 +32,11 @@ import {
 import { MAX_SUBGOALS } from '@/features/goals/goal-draft';
 import { type Goal, useGoalLocks, usePeriodGoals } from '@/features/goals/use-goals';
 import { describeError } from '@/shared/api/describe-error';
+import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatLocalDate, isLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
 
 const shortDate = { day: 'numeric', month: 'short' } as const;
-
-function isHorizon(value: string | null): value is GoalHorizon {
-  return HORIZONS.some((horizon) => horizon === value);
-}
 
 /** One goal of the period with its pace, its sub-goals and what can be added under it. */
 function GoalBlock({
@@ -51,7 +49,7 @@ function GoalBlock({
   weekStartDay: WeekStartDay;
 }) {
   const { t, i18n } = useTranslation('goals');
-  const navigate = useNavigate();
+  const openForm = useOpenForm();
   const child = childHorizonOf(goal.horizon);
   const open = goal.status === 'active' && goal.period_end >= today;
   const pace = (
@@ -107,7 +105,7 @@ function GoalBlock({
           variant="secondary"
           size="sm"
           icon={Pencil}
-          onClick={() => void navigate(`/goals/${goal.id}/edit`)}
+          onClick={() => openForm(`/goals/${goal.id}/edit`)}
         >
           {t('actions.edit')}
         </Button>
@@ -120,7 +118,7 @@ function GoalBlock({
             {...blockedBy(
               goal.subgoals.length >= MAX_SUBGOALS ? t('actions.subgoalLimit') : undefined,
             )}
-            onClick={() => void navigate(`/goals/new?subgoal_of_id=${goal.id}`)}
+            onClick={() => openForm(`/goals/new?subgoal_of_id=${goal.id}`)}
           >
             {t('actions.addSubgoal')}
           </Button>
@@ -132,7 +130,7 @@ function GoalBlock({
             size="sm"
             icon={Plus}
             onClick={() =>
-              void navigate(
+              openForm(
                 `/goals/new?horizon=${child}&period_start=${childStart}&parent_id=${goal.id}`,
               )
             }
@@ -161,6 +159,7 @@ function HorizonPanel({
 }) {
   const { t, i18n } = useTranslation('goals');
   const navigate = useNavigate();
+  const openForm = useOpenForm();
   const online = useOnline();
   const goals = usePeriodGoals(horizon, periodStart, online);
   const locks = useGoalLocks(online);
@@ -181,7 +180,7 @@ function HorizonPanel({
       : !online
         ? t('offline')
         : undefined;
-  const create = () => void navigate(`/goals/new?horizon=${horizon}&period_start=${periodStart}`);
+  const create = () => openForm(`/goals/new?horizon=${horizon}&period_start=${periodStart}`);
   const currentProps: PeriodNavigatorCurrentProps =
     periodStart === current
       ? {}
@@ -286,7 +285,7 @@ function HorizonPanel({
  */
 export function GoalsPage() {
   const { t } = useTranslation(['goals', 'common']);
-  const navigate = useNavigate();
+  const openForm = useOpenForm();
   const me = useMe();
   const [params, setParams] = useSearchParams();
   const online = useOnline();
@@ -323,9 +322,7 @@ export function GoalsPage() {
           <Button
             type="button"
             icon={Plus}
-            onClick={() =>
-              void navigate(`/goals/new?horizon=${horizon}&period_start=${periodStart}`)
-            }
+            onClick={() => openForm(`/goals/new?horizon=${horizon}&period_start=${periodStart}`)}
           >
             {t('new')}
           </Button>

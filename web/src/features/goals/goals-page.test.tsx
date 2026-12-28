@@ -1,37 +1,51 @@
-import { screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
-import { Route, Routes, useLocation } from 'react-router';
+import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { FormDialogHost } from '@/app/layout/form-dialog-host';
+import { OpenForm } from '@/app/routing/open-form';
 import { GoalDetailPage } from '@/features/goals/goal-detail-page';
-import { GoalFormPage } from '@/features/goals/goal-form-page';
 import type { Goal } from '@/features/goals/use-goals';
 import { example } from '@/mocks/examples';
 import { GoalsPage } from '@/features/goals/goals-page';
 import { http } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
 import { setupMockServer } from '@/test/msw';
-import { renderUi } from '@/test/render';
 
 const server = setupMockServer();
 
-function Where() {
-  const location = useLocation();
-  return <output data-testid="path">{location.pathname + location.search}</output>;
-}
-
+/** The goal screens with the host of the forms, as the app shell mounts them. */
 function renderAt(route: string) {
-  return renderUi(
-    <>
-      <Routes>
-        <Route path="/goals" element={<GoalsPage />} />
-        <Route path="/goals/new" element={<GoalFormPage />} />
-        <Route path="/goals/:id" element={<GoalDetailPage />} />
-        <Route path="*" element={null} />
-      </Routes>
-      <Where />
-    </>,
-    { route },
+  const router = createMemoryRouter(
+    [
+      {
+        element: (
+          <>
+            <Outlet />
+            <FormDialogHost />
+          </>
+        ),
+        children: [
+          { path: '/goals', element: <GoalsPage /> },
+          { path: '/goals/new', element: <OpenForm over="/goals" /> },
+          { path: '/goals/:id/edit', element: <OpenForm over="/goals/:id" /> },
+          { path: '/goals/:id', element: <GoalDetailPage /> },
+        ],
+      },
+    ],
+    { initialEntries: [route] },
   );
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  return { user: userEvent.setup(), router };
 }
 
 beforeEach(() => {
@@ -49,19 +63,60 @@ describe('goals of a period (flow 13)', () => {
   it('says a taken period before the form is filled in', async () => {
     server.use(http.get('/goals/locks', () => HttpResponse.json([])));
     renderAt('/goals/new?horizon=monthly&period_start=2026-12-01');
-    expect((await screen.findAllByText('Ese periodo ya tiene meta')).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: 'Guardar meta' })).toHaveAttribute(
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva meta' });
+    expect(await within(dialog).findAllByText('Ese periodo ya tiene meta')).not.toHaveLength(0);
+    expect(within(dialog).getByRole('button', { name: 'Siguiente' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
+    expect(within(dialog).queryByRole('combobox', { name: /Área/ })).not.toBeInTheDocument();
   });
 
-  it('flags the missing fields when saving an empty weekly goal', async () => {
+  it('opens each step once the one before is complete', async () => {
     const { user } = renderAt('/goals/new?horizon=weekly');
-    await user.click(await screen.findByRole('button', { name: 'Guardar meta' }));
-    expect(await screen.findByText('Elige un área.')).toBeInTheDocument();
-    expect(screen.getByText('Cuenta por qué importa.')).toBeInTheDocument();
-    expect(screen.getByTestId('path')).toHaveTextContent('/goals/new');
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva meta' });
+    const next = () => within(dialog).getByRole('button', { name: 'Siguiente' });
+    const tab = (name: RegExp) => within(dialog).getByRole('tab', { name });
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
+    expect(tab(/^Meta/)).toHaveAttribute('aria-disabled', 'true');
+
+    await user.click(within(dialog).getByRole('combobox', { name: /Área/ }));
+    await user.click(screen.getAllByRole('option')[0]!);
+    await user.click(next());
+    const title = within(dialog).getByRole('textbox', { name: /^Título/ });
+    expect(tab(/^Motivo/)).toHaveAttribute('aria-disabled', 'true');
+    await user.type(title, 'Dormir mejor');
+    expect(tab(/^Motivo/)).not.toHaveAttribute('aria-disabled', 'true');
+    await user.clear(title);
+    expect(tab(/^Motivo/)).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('opens over the screen and asks before losing what was filled in', async () => {
+    const { user, router } = renderAt('/goals?horizon=weekly');
+    await screen.findByText('Sin meta en este periodo');
+    await user.click(screen.getByRole('button', { name: 'Crear meta' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva meta' });
+    expect(router.state.location.pathname + router.state.location.search).toBe(
+      '/goals?horizon=weekly',
+    );
+    await user.click(within(dialog).getByRole('combobox', { name: /Área/ }));
+    await user.click(screen.getAllByRole('option')[0]!);
+
+    await user.keyboard('{Escape}');
+    await user.click(await screen.findByRole('button', { name: 'Seguir editando' }));
+    expect(await screen.findByRole('dialog', { name: 'Nueva meta' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(await screen.findByRole('button', { name: 'Descartar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(router.state.location.search).toBe('?horizon=weekly');
+  });
+
+  it('closes untouched without asking', async () => {
+    const { user, router } = renderAt('/goals/new?horizon=weekly');
+    await screen.findByRole('dialog', { name: 'Nueva meta' });
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(router.state.location.pathname).toBe('/goals');
   });
 });
 
@@ -80,13 +135,12 @@ describe('a closed goal (flow 14)', () => {
       http.get('/goals/locks', () => HttpResponse.json([])),
       http.get('/goals/{id}', () => HttpResponse.json(failed)),
     );
-    const { user } = renderAt(`/goals/${failed.id}`);
+    const { user, router } = renderAt(`/goals/${failed.id}`);
     expect(await screen.findByText('Meta fallida')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '200 monedas descontadas' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reprogramar' }));
-    expect(screen.getByTestId('path')).toHaveTextContent(
-      `/goals/new?rescheduled_from=${failed.id}`,
-    );
+    expect(await screen.findByRole('dialog', { name: 'Reprogramar meta' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`/goals/${failed.id}`);
   });
 
   it('keeps Reschedule blocked while the horizon is locked', async () => {
