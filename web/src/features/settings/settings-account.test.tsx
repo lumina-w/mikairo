@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { User } from '@/features/account/use-me';
-import { SettingsAccount } from '@/features/settings/settings-account';
+import { SecuritySection } from '@/features/settings/security-section';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
@@ -21,10 +21,10 @@ afterEach(() => server.events.removeAllListeners());
 
 const toastRegion = () => screen.getByRole('region', { name: 'Notificaciones' });
 
-function renderAccount(route = '/settings/account') {
+function renderAccount(route = '/settings/security') {
   return renderUi(
     <>
-      <SettingsAccount />
+      <SecuritySection onClose={() => undefined} />
       <Toaster label="Notificaciones" />
     </>,
     { route },
@@ -95,7 +95,7 @@ describe('account deletion (flow 05, decision 6)', () => {
   });
 
   it('opens from ?delete=1, as Google sends it back', async () => {
-    renderAccount('/settings/account?delete=1');
+    renderAccount('/settings/security?delete=1');
     expect(await screen.findByRole('dialog', { name: '¿Eliminar tu cuenta?' })).toBeInTheDocument();
   });
 });

@@ -5,7 +5,7 @@ import { Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { User } from '@/features/account/use-me';
 import { ConfirmEmailPage } from '@/features/profile/confirm-email-page';
-import { ProfilePage } from '@/features/profile/profile-page';
+import { SettingsPage } from '@/features/settings/settings-page';
 import { centredSquare, squarePhoto, UnreadableImage } from '@/features/profile/square-photo';
 import { example } from '@/mocks/examples';
 import { http, problem } from '@/mocks/http';
@@ -30,13 +30,20 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
+/** Opens the profile modal and turns it into its form. */
+async function editProfile(route?: string) {
+  const rendered = renderProfile(route);
+  await rendered.user.click(await screen.findByRole('button', { name: 'Editar' }));
+  return { ...rendered, form: await screen.findByRole('dialog', { name: 'Editar perfil' }) };
+}
+
 const toastRegion = () => screen.getByRole('region', { name: 'Notificaciones' });
 
-function renderProfile(route = '/profile') {
+function renderProfile(route = '/settings/profile') {
   return renderUi(
     <>
       <Routes>
-        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/settings/*" element={<SettingsPage />} />
         <Route path="/confirm-email" element={<ConfirmEmailPage />} />
       </Routes>
       <Toaster label="Notificaciones" />
@@ -60,7 +67,7 @@ describe('profile photo', () => {
     };
   }
 
-  it('uploads the cropped photo as a file, then offers to change or remove it', async () => {
+  it('uploads the cropped photo as a file only when it is saved, and removes it', async () => {
     vi.mocked(squarePhoto).mockResolvedValue(new Blob(['square'], { type: 'image/jpeg' }));
     const types: (string | null)[] = [];
     server.use(
@@ -74,20 +81,28 @@ describe('profile photo', () => {
         return HttpResponse.json(account);
       }),
     );
-    const { user, container } = renderProfile();
+    const { user, form } = await editProfile();
     await pick(user, 'Agregar foto')();
-    await waitFor(() => expect(toastRegion()).toHaveTextContent('Foto guardada.'));
+    await user.click(await screen.findByRole('button', { name: 'Quitar foto' }));
+    await pick(user, 'Agregar foto')();
+    expect(await screen.findByRole('button', { name: 'Cambiar foto' })).toBeInTheDocument();
+    expect(types).toEqual([]);
+    await user.click(within(form).getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(toastRegion()).toHaveTextContent('Perfil guardado.'));
     expect(types[0]).toMatch(/^multipart\/form-data; boundary=/);
-    expect(container.querySelector('img')).toHaveAttribute('src', '/api/v1/me/photo?v=2');
+    const photo = () => screen.getByRole('dialog').querySelector('img');
+    expect(photo()).toHaveAttribute('src', '/api/v1/me/photo?v=2');
 
-    await user.click(screen.getByRole('button', { name: 'Quitar foto' }));
-    expect(await screen.findByRole('button', { name: 'Agregar foto' })).toBeInTheDocument();
-    expect(container.querySelector('img')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Editar' }));
+    await user.click(await screen.findByRole('button', { name: 'Quitar foto' }));
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    await screen.findByRole('dialog', { name: 'Mi perfil' });
+    expect(photo()).toBeNull();
   });
 
   it('says so when the image cannot be read', async () => {
     vi.mocked(squarePhoto).mockRejectedValue(new UnreadableImage('no'));
-    const { user } = renderProfile();
+    const { user } = await editProfile();
     await pick(user, 'Agregar foto')();
     expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos leer esta imagen');
   });
@@ -100,16 +115,17 @@ describe('profile photo', () => {
 
 describe('email change', () => {
   async function openSheet() {
-    const rendered = renderProfile();
-    await rendered.user.click(await screen.findByRole('button', { name: /^Correo/ }));
-    return { ...rendered, sheet: await screen.findByRole('dialog', { name: 'Cambiar correo' }) };
+    const { form: sheet, ...rendered } = await editProfile();
+    return { ...rendered, sheet };
   }
   const fill = async (
     { user, sheet }: Awaited<ReturnType<typeof openSheet>>,
     email: string,
     password: string,
   ) => {
-    await user.type(within(sheet).getByLabelText(/Correo nuevo/), email);
+    const field = within(sheet).getByRole('textbox', { name: /^Correo/ });
+    await user.clear(field);
+    await user.type(field, email);
     await user.type(within(sheet).getByLabelText(/Contraseña actual/), password);
     await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
   };
@@ -128,7 +144,7 @@ describe('email change', () => {
     const opened = await openSheet();
     await fill(opened, 'nueva@example.com', 'secret-pass');
     expect(await screen.findByText('Confirma tu correo nuevo')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Correo/ })).toHaveTextContent('ana@example.com');
+    expect(screen.getByRole('dialog', { name: 'Mi perfil' })).toHaveTextContent('ana@example.com');
 
     await opened.user.click(screen.getByRole('button', { name: 'Cancelar el cambio' }));
     await waitFor(() => expect(screen.queryByText('Confirma tu correo nuevo')).toBeNull());
@@ -168,8 +184,8 @@ describe('email change', () => {
 
   it('asks an account without a password to sign in again with Google', async () => {
     account = { ...account, has_password: false };
-    renderProfile('/profile?email=1');
-    const sheet = await screen.findByRole('dialog', { name: 'Cambiar correo' });
+    renderProfile('/settings/profile?email=1');
+    const sheet = await screen.findByRole('dialog', { name: 'Editar perfil' });
     expect(
       within(sheet).getByRole('button', { name: /Volver a entrar con Google/ }),
     ).toBeInTheDocument();
@@ -188,7 +204,7 @@ describe('link of the new email', () => {
       }),
     );
     renderProfile('/confirm-email?key=abc');
-    expect(await screen.findByRole('button', { name: /^Correo/ })).toHaveTextContent(
+    expect(await screen.findByRole('dialog', { name: 'Mi perfil' })).toHaveTextContent(
       'nueva@example.com',
     );
     expect(toastRegion()).toHaveTextContent('Tu correo ahora es nueva@example.com.');
@@ -205,7 +221,7 @@ describe('link of the new email', () => {
     expect(await screen.findByText(/El enlace venció, ya se usó/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ir a mi perfil' })).toHaveAttribute(
       'href',
-      '/profile',
+      '/settings/profile',
     );
     unmount();
     renderProfile('/confirm-email');
@@ -223,6 +239,6 @@ describe('link of the new email', () => {
     );
     const { user } = renderProfile('/confirm-email?key=abc');
     await user.click(await screen.findByRole('button', { name: 'Intentar de nuevo' }));
-    expect(await screen.findByRole('heading', { name: 'Mi perfil' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Mi perfil' })).toBeInTheDocument();
   });
 });

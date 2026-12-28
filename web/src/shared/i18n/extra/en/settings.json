@@ -369,6 +369,7 @@
     "calendar": "The blocks you link to your habits",
     "privacyTitle": "Privacy and data",
     "privacy": "Permissions, policy and exporting your data",
-    "app": "Installing, help, version and sync"
+    "app": "Installing, help, version and sync",
+    "tabsInvalid": "Has errors"
   }
 }

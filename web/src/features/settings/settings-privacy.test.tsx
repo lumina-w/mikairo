@@ -9,6 +9,7 @@ import { mockSession } from '@/mocks/state';
 import type { components } from '@/shared/api/schema.gen';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
+import { SettingsPage } from '@/features/settings/settings-page';
 import { SettingsPrivacy } from '@/features/settings/settings-privacy';
 
 type DataExport = components['schemas']['DataExport'];
@@ -197,14 +198,13 @@ describe('data export (flow 05, decision 3)', () => {
 });
 
 describe('older links to the deletion', () => {
-  it('sends ?delete=1 to the account', async () => {
+  it('sends ?delete=1 to Security', async () => {
     renderUi(
       <Routes>
-        <Route path="/settings/privacy" element={<SettingsPrivacy />} />
-        <Route path="/settings/account" element={<p>account</p>} />
+        <Route path="/settings/*" element={<SettingsPage />} />
       </Routes>,
       { route: '/settings/privacy?delete=1' },
     );
-    expect(await screen.findByText('account')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: '¿Eliminar tu cuenta?' })).toBeInTheDocument();
   });
 });

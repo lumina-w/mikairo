@@ -16,6 +16,7 @@ export function AppSection({ onClose, sync = false }: { onClose: () => void; syn
     <SectionPanel title={t('sections.app')} description={t('page.app')} onClose={onClose}>
       <Tabs
         aria-label={t('sections.app')}
+        invalidLabel={t('page.tabsInvalid')}
         value={tab}
         onValueChange={setTab}
         items={[
@@ -37,6 +38,9 @@ function About() {
   const product = usePublicProduct();
   const install = useInstallPrompt();
   const supportEmail = product.data?.support_email || env.supportEmail;
+  const unavailable = install.canPrompt
+    ? { disabled: false as const }
+    : { disabled: true as const, disabledReason: t('edit.installUnavailable') };
   const newWindow = t('common:a11y.newWindow');
   return (
     <ListSection
@@ -65,9 +69,7 @@ function About() {
               variant="secondary"
               size="sm"
               icon={Smartphone}
-              {...(install.canPrompt
-                ? {}
-                : { disabled: true as const, disabledReason: t('edit.installUnavailable') })}
+              {...unavailable}
               onClick={() => void install.prompt()}
             >
               {t('app.installBtn')}

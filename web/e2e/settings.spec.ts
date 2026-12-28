@@ -7,8 +7,10 @@ test.describe('settings', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Ajustes' })).toBeVisible();
     await expectAccessible(page);
     for (const path of [
-      'account',
-      'starting-point',
+      'profile',
+      'answers',
+      'preferences',
+      'security',
       'calendar',
       'notifications',
       'focus',
@@ -16,7 +18,7 @@ test.describe('settings', () => {
       'sync',
     ]) {
       await page.goto(`/settings/${path}`);
-      await expect(page.locator('main')).toBeVisible();
+      await expect(page.getByRole('dialog')).toBeVisible();
       await expectAccessible(page);
     }
     await page.goto('/settings');
@@ -30,11 +32,14 @@ test.describe('settings', () => {
 
   test('saves the device alerts on the account', async ({ page }) => {
     await page.goto('/settings/notifications');
+    await page.getByRole('button', { name: 'Editar' }).click();
     await expect(page.getByText('Primer día de cada semana, mes y trimestre, 9:00')).toBeVisible();
     const report = page.getByRole('switch', { name: 'Reportes', exact: true });
     await expect(report).toHaveAttribute('aria-checked', 'true');
     await report.click();
+    await page.getByRole('button', { name: 'Guardar' }).click();
     // The server copy of PATCH /me (the mock echoes it) keeps the switch off.
+    await page.getByRole('button', { name: 'Editar' }).click();
     await expect(report).toHaveAttribute('aria-checked', 'false');
     await expect(
       page.getByRole('switch', { name: 'Fin de enfoque y de descanso' }),
@@ -72,30 +77,30 @@ test.describe('settings', () => {
     await page.goto('/today');
     await page.getByRole('button', { name: /^Cuenta de / }).click();
     await page.getByRole('link', { name: 'Mi perfil' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Mi perfil' })).toBeVisible();
+    const profile = page.getByRole('dialog', { name: 'Mi perfil' });
+    await expect(profile).toBeVisible();
     await expectAccessible(page);
+    await profile.getByRole('button', { name: 'Editar' }).click();
+    const form = page.getByRole('dialog', { name: 'Editar perfil' });
 
     // A real crop in the browser: the avatar loads the result.
     const chooser = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Agregar foto' }).click();
+    await form.getByRole('button', { name: 'Agregar foto' }).click();
     await (await chooser).setFiles('public/brands/apple-touch-icon.png');
-    await expect(toastWith(page, 'Foto guardada.')).toBeAttached();
-    const photo = page.locator('main img');
     await expect
       .poll(() =>
-        photo.evaluate(
-          (image: HTMLImageElement) =>
-            image.naturalWidth === image.naturalHeight && image.naturalWidth > 0,
-        ),
+        form
+          .locator('img')
+          .evaluate(
+            (image: HTMLImageElement) =>
+              image.naturalWidth === image.naturalHeight && image.naturalWidth > 0,
+          ),
       )
       .toBe(true);
-
-    await page.getByRole('button', { name: /^Correo/ }).click();
-    const sheet = page.getByRole('dialog', { name: 'Cambiar correo' });
-    await sheet.getByLabel(/Correo nuevo/).fill('nueva@example.com');
-    await sheet.getByLabel(/Contraseña actual/).fill('secret-pass');
+    await form.getByRole('textbox', { name: /^Correo/ }).fill('nueva@example.com');
+    await form.getByLabel(/Contraseña actual/).fill('secret-pass');
     await expectAccessible(page);
-    await sheet.getByRole('button', { name: 'Guardar' }).click();
+    await form.getByRole('button', { name: 'Guardar' }).click();
     await expect(page.getByText('Confirma tu correo nuevo')).toBeVisible();
     await expectAccessible(page);
   });

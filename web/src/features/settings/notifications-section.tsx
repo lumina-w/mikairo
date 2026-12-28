@@ -93,9 +93,8 @@ function Notifications({ user, onClose }: { user: User; onClose: () => void }) {
   const isOn = (key: string, saved: boolean) => changed[key] ?? saved;
   const toggle = (key: string, saved: boolean) => (on: boolean) =>
     setChanged((current) => {
-      const next = { ...current, [key]: on };
-      if (on === saved) delete next[key];
-      return next;
+      const others = Object.entries(current).filter(([other]) => other !== key);
+      return Object.fromEntries(on === saved ? others : [...others, [key, on]]);
     });
 
   const save = useMutation({

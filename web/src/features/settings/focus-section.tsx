@@ -10,7 +10,7 @@ import {
   Text,
   toast,
 } from '@mikairo/ui';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -184,7 +184,6 @@ function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: ()
                 <Button
                   type="button"
                   variant="dangerGhost"
-                  icon={Trash2}
                   {...busy(remove.isPending, t('focus.deleting'))}
                   onClick={() =>
                     void remove
@@ -213,6 +212,9 @@ export function FocusSection({ onClose }: { onClose: () => void }) {
   const online = useOnline();
   const presets = useFocusPresets();
   const [editing, setEditing] = useState<FocusPreset | 'new' | null>(null);
+  const offline = online
+    ? { disabled: false as const }
+    : { disabled: true as const, disabledReason: t('common:onlineOnly') };
   const defaults = (presets.data ?? []).filter((preset) => preset.is_default);
   const custom = (presets.data ?? []).filter((preset) => !preset.is_default);
   if (editing)
@@ -267,7 +269,7 @@ export function FocusSection({ onClose }: { onClose: () => void }) {
             type="button"
             variant="secondary"
             icon={Plus}
-            {...(online ? {} : { disabled: true as const, disabledReason: t('common:onlineOnly') })}
+            {...offline}
             onClick={() => setEditing('new')}
           >
             {t('focus.new')}
