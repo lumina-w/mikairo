@@ -110,6 +110,9 @@ def build_export(export_id: str) -> DataExport:
                 archive.writestr(f"{name}.csv", _csv_bytes(rows))
             if photo := photo_content(user):
                 archive.writestr("profile-photo.webp", photo)
+            for files in registry.file_exporters():
+                for name, content in files(user):
+                    archive.writestr(name, content)
         now = timezone.now()
         export.file_path = str(path)
         export.size_bytes = path.stat().st_size

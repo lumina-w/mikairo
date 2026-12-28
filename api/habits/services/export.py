@@ -14,6 +14,8 @@ def export_habits(user: Any) -> list[dict[str, Any]]:
                 "kind": h.kind,
                 "subcategory": h.subcategory.key or h.subcategory.name_key,
                 "label": h.label.name if h.label else "",
+                "goal": str(h.goal_id or ""),
+                "checkpoint": str(h.checkpoint_id or ""),
                 "link_type": h.link_type,
                 "unit": h.unit,
                 "currency": h.currency or "",

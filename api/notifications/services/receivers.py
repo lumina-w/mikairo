@@ -114,6 +114,16 @@ def notify_goal_progress(goal: Any, progress_pct: Any, expected_pct: Any) -> Non
     )
 
 
+def notify_checkpoints(user_id: Any, type_: str, period_start: Any, checkpoints: list) -> None:
+    """Flow 21: once per type and quarter, grouping its checkpoints."""
+    start = period_start.isoformat()
+    if _notices(user_id, type_, period_start=start).exists():
+        return
+    notify(
+        user_id, type_, {"period_start": start, "checkpoint_ids": [str(c.id) for c in checkpoints]}
+    )
+
+
 def purge_read_notifications() -> int:
     """Daily cleaner (flow 18 decision 7)."""
     limit = timezone.now() - timedelta(days=READ_RETENTION_DAYS)

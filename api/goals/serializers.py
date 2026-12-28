@@ -169,6 +169,7 @@ class SubgoalSerializer(serializers.ModelSerializer):
 class GoalSerializer(SubgoalSerializer):
     area = serializers.SerializerMethodField()
     parent = serializers.UUIDField(source="parent_id", allow_null=True)  # type: ignore[assignment]
+    checkpoint = serializers.UUIDField(source="checkpoint_id", allow_null=True)
     rescheduled_to = serializers.UUIDField(source="rescheduled_to_id", allow_null=True)
     subgoals = serializers.SerializerMethodField()
 
@@ -180,6 +181,7 @@ class GoalSerializer(SubgoalSerializer):
             "period_end",
             "area",
             "parent",
+            "checkpoint",
             "title",
             "why",
             "verification",
@@ -219,6 +221,7 @@ class GoalSyncSerializer(serializers.ModelSerializer):
     category = serializers.SerializerMethodField()
     parent = serializers.UUIDField(source="parent_id", allow_null=True)  # type: ignore[assignment]
     subgoal_of = serializers.UUIDField(source="subgoal_of_id", allow_null=True)
+    checkpoint = serializers.UUIDField(source="checkpoint_id", allow_null=True)
     rescheduled_to = serializers.UUIDField(source="rescheduled_to_id", allow_null=True)
     progress_pct = serializers.DecimalField(max_digits=5, decimal_places=2, coerce_to_string=False)
 
@@ -232,6 +235,7 @@ class GoalSyncSerializer(serializers.ModelSerializer):
             "area",
             "category",
             "parent",
+            "checkpoint",
             "subgoal_of",
             "title",
             "why",
@@ -290,6 +294,7 @@ class GoalCreateSerializer(serializers.Serializer):
     area = serializers.ChoiceField(choices=LifeAreaKey.choices, required=False, allow_null=True)
     parent = serializers.UUIDField(required=False, allow_null=True)  # type: ignore[assignment]
     subgoal_of = serializers.UUIDField(required=False, allow_null=True)
+    checkpoint = serializers.UUIDField(required=False, allow_null=True)
     rescheduled_from = serializers.UUIDField(required=False, allow_null=True)
     category = serializers.CharField(max_length=60, required=False, allow_null=True)
     title = serializers.CharField(min_length=3, max_length=80)

@@ -13,6 +13,7 @@ def export_goals(user: Any) -> list[dict[str, Any]]:
             "area": g.area.key,
             "category": g.category.key if g.category else "",
             "parent": str(g.parent_id or ""),
+            "checkpoint": str(g.checkpoint_id or ""),
             "subgoal_of": str(g.subgoal_of_id or ""),
             "title": g.title,
             "why": g.why,

@@ -40,7 +40,7 @@ names match `api/docs/data-model/erd.md`. A rename happens everywhere in one cha
 | **Group evaluation** (ADR 0020) | A group is approved when 90% of the pooled due occurrences of its habits reach the minimum; the average of the habits' percentages is shown as information; no coins (R29). |
 | **Vision** (ADR 0021) | What the user wants from a calendar year: a cover, objectives with images and the overall progress. One per user and year (R32). |
 | **Objective** (ADR 0021) | One thing the user wants in the vision, in one area and of one type: material, physical, measurable, or experience or achievement (R32). Not a goal: it has no coins and lasts up to a year. |
-| **Checkpoint** (ADR 0021) | "Etapa" in Spanish. The part of an objective expected by the end of a half-year or a quarter (R33). Not a **Milestone**, which is a streak congratulation. |
+| **Checkpoint** (ADR 0021) | "Etapa" in Spanish (a backlog stage is "sección"). The part of an objective expected by the end of a half-year or a quarter (R33). Not a **Milestone**, which is a streak congratulation. |
 | **Planning window** (ADR 0021) | The days before a period when what comes from its checkpoint can already be created: 3 for a quarter or a month, 2 for a week (R33). |
 | **Action plan** (ADR 0021) | How a checkpoint or a goal is carried out: tasks, sessions (backlog), savings or routine, combined freely. |
 | **Task** (ADR 0021) | Something done once, with an optional stage and date (R35). |

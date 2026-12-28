@@ -26,7 +26,8 @@ without a plan of execution.
 
 ### 1. Vision
 
-- A user has one vision per calendar year: a cover (image, phrase), the
+- A user has one vision per calendar year, created for the current or the next
+  one (at most two consecutive years): a cover (image, phrase), the
   objectives and the overall progress.
 - An **objective** sits in one of the eight areas of the tree. It has a title,
   a mandatory "why it matters", how it is verified, a deadline inside the
@@ -163,7 +164,7 @@ construction:
 ## Details settled with the owner (28-12-2026)
 
 1. A checkpoint is called "etapa" in Spanish, because "hito" already names the
-   streak milestones of R9.
+   streak milestones of R9. The stages of a session backlog become "sección".
 2. A calendar habit needs a goal or an open checkpoint (amends ADR 0019
    section 7).
 3. Up to three images per objective, plus the cover.

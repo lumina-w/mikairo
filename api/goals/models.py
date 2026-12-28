@@ -48,6 +48,10 @@ class Goal(BaseModel, ChangeSeqModel):
     category = models.ForeignKey(
         "categories.LifeCategory", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
+    # The checkpoint of the vision it comes from (R34), inherited by the goals under it.
+    checkpoint = models.ForeignKey(
+        "vision.Checkpoint", null=True, blank=True, on_delete=models.SET_NULL, related_name="goals"
+    )
     title = models.CharField(max_length=80)
     why = models.CharField(max_length=500)
     verification = models.CharField(max_length=500)

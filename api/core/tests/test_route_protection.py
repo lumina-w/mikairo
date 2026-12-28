@@ -30,6 +30,7 @@ PLACEHOLDERS = {
     "uuid": "00000000-0000-0000-0000-000000000000",
     "isodate": "2026-12-21",
     "str": "week",
+    "int": "2027",
 }
 METHODS = ("get", "post", "put", "patch", "delete")
 

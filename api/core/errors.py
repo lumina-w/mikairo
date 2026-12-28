@@ -53,6 +53,17 @@ class ErrorCode:
     METRIC_NOT_OUTCOME = "metric_not_outcome"
     READING_IS_START = "reading_is_start"
     HABIT_FEEDS_METRIC = "habit_feeds_metric"
+    VISION_YEAR_INVALID = "vision_year_invalid"
+    OBJECTIVE_LIMIT_REACHED = "objective_limit_reached"
+    OBJECTIVE_NOT_ACTIVE = "objective_not_active"
+    OBJECTIVE_IN_USE = "objective_in_use"
+    OBJECTIVE_COMPUTED = "objective_computed"
+    CHECKPOINT_PERIOD_INVALID = "checkpoint_period_invalid"
+    CHECKPOINT_PERIOD_TAKEN = "checkpoint_period_taken"
+    CHECKPOINT_NOT_OPEN = "checkpoint_not_open"
+    CHECKPOINT_NOT_PLANNABLE = "checkpoint_not_plannable"
+    CHECKPOINT_CLOSED = "checkpoint_closed"
+    IMAGE_LIMIT_REACHED = "image_limit_reached"
     BACKLOG_NEEDS_CALENDAR_HABIT = "backlog_needs_calendar_habit"
     BACKLOG_LIMIT_REACHED = "backlog_limit_reached"
     HABIT_LIMIT_REACHED = "habit_limit_reached"
@@ -140,6 +151,17 @@ TITLES: dict[str, Any] = {
     ErrorCode.METRIC_NOT_OUTCOME: _("Process metrics are computed"),
     ErrorCode.READING_IS_START: _("That is the starting value"),
     ErrorCode.HABIT_FEEDS_METRIC: _("The habit feeds a goal metric"),
+    ErrorCode.VISION_YEAR_INVALID: _("That year cannot be planned"),
+    ErrorCode.OBJECTIVE_LIMIT_REACHED: _("Objective limit reached"),
+    ErrorCode.OBJECTIVE_NOT_ACTIVE: _("The objective is not active"),
+    ErrorCode.OBJECTIVE_IN_USE: _("The objective has open work"),
+    ErrorCode.OBJECTIVE_COMPUTED: _("The value comes from a habit"),
+    ErrorCode.CHECKPOINT_PERIOD_INVALID: _("Checkpoint period not available"),
+    ErrorCode.CHECKPOINT_PERIOD_TAKEN: _("That period already has a checkpoint"),
+    ErrorCode.CHECKPOINT_NOT_OPEN: _("The checkpoint is not open yet"),
+    ErrorCode.CHECKPOINT_NOT_PLANNABLE: _("The checkpoint takes no plan"),
+    ErrorCode.CHECKPOINT_CLOSED: _("The checkpoint has ended"),
+    ErrorCode.IMAGE_LIMIT_REACHED: _("Image limit reached"),
     ErrorCode.BACKLOG_NEEDS_CALENDAR_HABIT: _("Only calendar habits have a backlog"),
     ErrorCode.BACKLOG_LIMIT_REACHED: _("Backlog limit reached"),
     ErrorCode.HABIT_LIMIT_REACHED: _("Habit limit reached"),

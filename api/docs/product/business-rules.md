@@ -585,12 +585,13 @@ import is a Phase 2 item of `roadmap.md`.
 
 ## Vision and action plans
 
-Added on 28-12-2026 (ADR 0021). Defined, not built: each rule gets its edge
-cases in its flow (`api/docs/flows/README.md`, flows 21 to 25).
+Added on 28-12-2026 (ADR 0021). The API of R32 to R34 is built (flow 21); R35
+to R38 are defined, not built. Each rule gets its edge cases in its flow (`api/docs/flows/README.md`, flows 21 to 25).
 
 ### R32. Vision and objectives
 
-- One vision per user and calendar year. Each objective sits in one area
+- One vision per user and calendar year, created for the current year or the
+  next one. Each objective sits in one area
   (R21) and has one type: material, physical, measurable, or experience or
   achievement.
 - At most five active objectives per area; achieved and dropped ones do not

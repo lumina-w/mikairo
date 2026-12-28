@@ -106,6 +106,43 @@ class NotificationType(models.TextChoices):
     HABIT_HORIZON_CLOSED = "habit_horizon_closed", "habit_horizon_closed"
     LIMIT_PROPOSAL = "limit_proposal", "limit_proposal"
     EXPORT_READY = "export_ready", "export_ready"
+    CHECKPOINT_WINDOW_OPEN = "checkpoint_window_open", "checkpoint_window_open"
+    CHECKPOINT_UNPLANNED = "checkpoint_unplanned", "checkpoint_unplanned"
+
+
+class ObjectiveType(models.TextChoices):
+    """What an objective of the vision measures (R32)."""
+
+    MATERIAL = "material", "material"
+    PHYSICAL = "physical", "physical"
+    MEASURABLE = "measurable", "measurable"
+    ACHIEVEMENT = "achievement", "achievement"
+
+
+class ObjectivePriority(models.TextChoices):
+    HIGH = "high", "high"
+    NORMAL = "normal", "normal"
+    LOW = "low", "low"
+
+
+class ObjectiveStatus(models.TextChoices):
+    ACTIVE = "active", "active"
+    ACHIEVED = "achieved", "achieved"
+    DROPPED = "dropped", "dropped"
+
+
+class CheckpointSpan(models.TextChoices):
+    HALF_YEAR = "half_year", "half_year"
+    QUARTER = "quarter", "quarter"
+
+
+class CheckpointResult(models.TextChoices):
+    PENDING = "pending", "pending"
+    REACHED = "reached", "reached"
+    MISSED = "missed", "missed"
+
+
+CHECKPOINT_STATES = ["locked", "open", "reached", "missed"]
 
 
 class MilestoneUnit(models.TextChoices):

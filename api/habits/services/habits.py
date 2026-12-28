@@ -156,6 +156,20 @@ def _goal_of(user: Any, goal_id: Any, subcategory: Any) -> Any:
     return goal
 
 
+def _checkpoint_of(user: Any, checkpoint_id: Any) -> Any:
+    """An open checkpoint of the vision, of any area (R34), or None."""
+    if checkpoint_id is None:
+        return None
+    from vision.services.checkpoints import plannable
+
+    return plannable(user, checkpoint_id)
+
+
+def _check_one_link(data: dict[str, Any], errors: Errors) -> None:
+    if data.get("goal") is not None and data.get("checkpoint") is not None:
+        errors.add("checkpoint", "not_allowed", _("Link a goal or a checkpoint, not both."))
+
+
 def _start_date(user: Any, start: str) -> date:
     today = local_today(user)
     if start == "next_month":
@@ -185,7 +199,12 @@ def _streak_rows(habit: Habit) -> None:
 
 
 def open_horizon(habit: Habit, start: date) -> HabitHorizon:
-    """The next horizon: the rest of its goal's period, or 7, 30 or 90 days."""
+    """The next horizon: the rest of its goal's or checkpoint's period, or 7, 30 or 90 days."""
+    checkpoint = habit.checkpoint if habit.checkpoint_id else None
+    if checkpoint is not None and checkpoint.period_start <= start <= checkpoint.period_end:
+        return HabitHorizon.objects.create(
+            user=habit.user, habit=habit, start_date=start, end_date=checkpoint.period_end
+        )
     goal = habit.goal if habit.goal_id else None
     if (
         goal is not None
@@ -216,24 +235,29 @@ def _replace_horizons(habit: Habit, start: date) -> None:
         horizon.save()
 
 
-def set_habit_goal(habit: Habit, goal: Any) -> None:
-    """Link `habit` to `goal` (or unlink it with None). The caller checked the branch.
+def set_habit_goal(habit: Habit, goal: Any, checkpoint: Any = None) -> None:
+    """Link `habit` to `goal` or to `checkpoint` (or unlink it with neither). The
+    caller checked the branch and that the checkpoint is open.
 
-    Linking replaces the current horizon with the goal's period from today (or
-    from the period's first day); unlinking starts a new 30-day horizon today.
+    Linking replaces the current horizon with the period of the goal or the
+    checkpoint from today (or from the period's first day); unlinking starts a
+    new 30-day horizon today.
     """
-    if habit.goal_id == (goal.id if goal is not None else None):
+    link = goal or checkpoint
+    if habit.goal_id == (goal.id if goal is not None else None) and habit.checkpoint_id == (
+        checkpoint.id if checkpoint is not None else None
+    ):
         return
-    if goal is None and habit.link_type == LinkType.CALENDAR:
+    if link is None and habit.link_type == LinkType.CALENDAR:
         raise field_error("goal", "required", _("Calendar habits need a goal."))
     previous = habit.goal if habit.goal_id else None
     if previous is not None:
         from goals.services.goals import check_habit_can_leave
 
         check_habit_can_leave(habit, previous)
-    habit.goal = goal
-    fields = ["goal", "updated_at"]
-    if goal is None:
+    habit.goal, habit.checkpoint = goal, checkpoint
+    fields = ["goal", "checkpoint", "updated_at"]
+    if link is None:
         habit.horizon_days = DEFAULT_HORIZON_DAYS
         fields.append("horizon_days")
     habit.save(update_fields=fields)
@@ -245,8 +269,8 @@ def set_habit_goal(habit: Habit, goal: Any) -> None:
         return  # unarchiving opens its horizon
     today = local_today(habit.user)
     start = max(today, habit.start_date)
-    if goal is not None:
-        start = max(start, goal.period_start)
+    if link is not None:
+        start = max(start, link.period_start)
     _replace_horizons(habit, start)
     open_horizon(habit, start)
 
@@ -281,14 +305,20 @@ def create_habit(user: Any, data: dict[str, Any]) -> Habit:
 
     config = normalize_config({k: data[k] for k in RULE_FIELDS if k in data})
     validate_measure(kind, unit, repeatable, config, errors)
+    _check_one_link(data, errors)
+    checkpoint = _checkpoint_of(user, data.get("checkpoint"))
+    goal = _goal_of(user, data.get("goal"), subcategory)
     start_date = _start_date(user, data.get("start", "today"))
+    if checkpoint is not None or (goal is not None and goal.checkpoint_id is not None):
+        # What comes from the vision is due from the first day of its period (R33).
+        start_date = max(start_date, (checkpoint or goal).period_start)
     validate_end(data, start_date, errors)
     reminders = data.get("reminders") or []
     if len(reminders) > MAX_REMINDERS:
         errors.add("reminders", "max_length", _("At most 10 reminders."))
     validate_schedule(config, bool(data.get("month_days_confirmed")), errors)
     validate_link(user, link_type, data.get("calendar_series"), errors)
-    if link_type == LinkType.CALENDAR and data.get("goal") is None:
+    if link_type == LinkType.CALENDAR and goal is None and checkpoint is None:
         errors.add("goal", "required", _("Calendar habits need a goal."))
     errors.raise_if_any()
     if Habit.objects.live().filter(user=user).count() >= HABITS_MAX:
@@ -298,7 +328,6 @@ def create_habit(user: Any, data: dict[str, Any]) -> Habit:
             _("You have reached the most habits an account can hold. Delete one to add another."),
             extra={"limit": HABITS_MAX},
         )
-    goal = _goal_of(user, data.get("goal"), subcategory)
     _title_taken(user, subcategory.id, key)
 
     try:
@@ -330,8 +359,8 @@ def create_habit(user: Any, data: dict[str, Any]) -> Habit:
     except IntegrityError as exc:  # a concurrent create took the title or the series
         raise _conflict(exc, user, data.get("calendar_series")) from exc
     HabitConfigVersion.objects.create(user=user, habit=habit, effective_from=start_date, **config)
-    if goal is not None:
-        set_habit_goal(habit, goal)
+    if goal is not None or checkpoint is not None:
+        set_habit_goal(habit, goal, checkpoint)
     else:
         open_horizon(habit, start_date)
     _streak_rows(habit)
@@ -405,6 +434,7 @@ def update_habit(habit: Habit, data: dict[str, Any]) -> Habit:
         title, key = _clean_title(data["title"], errors)
     if "label" in data:
         habit.label = _label_of(user, data["label"])
+    _check_one_link(data, errors)
     _validate_extras(habit.unit, habit.repeatable, subcategory.allowed_units, data, errors)
     if "calendar_series" in data:
         if habit.link_type == LinkType.FREE:
@@ -458,8 +488,12 @@ def update_habit(habit: Habit, data: dict[str, Any]) -> Habit:
             habit.save()
     except IntegrityError as exc:
         raise _conflict(exc, user, habit.calendar_series_id, habit.id) from exc
-    if "goal" in data:
-        set_habit_goal(habit, _goal_of(user, data["goal"], subcategory))
+    if data.get("checkpoint") is not None:
+        if data["checkpoint"] != habit.checkpoint_id:
+            set_habit_goal(habit, None, _checkpoint_of(user, data["checkpoint"]))
+    elif "goal" in data or "checkpoint" in data:
+        goal_id = data.get("goal", habit.goal_id)
+        set_habit_goal(habit, _goal_of(user, goal_id, subcategory))
 
     if rule_changes and habit.start_date >= today:
         # Not started, or created today: the habit is still being set up, so the

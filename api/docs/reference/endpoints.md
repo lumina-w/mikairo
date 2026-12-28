@@ -135,6 +135,32 @@ One call per screen; all computed in the user's timezone.
 | GET | `/calendar/month?year=&month=` | Compliance of each day | R3, R4 |
 | GET | `/calendar/days/{date}` | Day detail: habits, logs, sessions, events | |
 
+## Vision
+
+Flow 21. Online only (R30); pulled by sync as `vision`, `objective` and
+`checkpoint`. The hourly job closes ended checkpoints and writes
+`checkpoint_window_open` and `checkpoint_unplanned`. Every write but a
+deletion answers `sensitive_consent_required` while that consent is withdrawn.
+
+| Method | Path | Pagination | Purpose | Main error codes | Rules |
+|---|---|---|---|---|---|
+| GET | `/visions/{year}` | none | The vision with its objectives, checkpoints, goals and habit ids | `not_found` | R32 |
+| PUT | `/visions/{year}` | | Create it (`201`) or edit its phrase | `validation_error`, `vision_year_invalid` | R32 |
+| PUT, DELETE | `/visions/{year}/cover` | | Set (multipart `image`) or remove the cover | `validation_error`, `payload_too_large` | |
+| POST | `/visions/{year}/objectives` | | Create an objective with its measure and checkpoints; `Idempotency-Key` | `validation_error`, `vision_year_invalid`, `objective_limit_reached`, `checkpoint_period_invalid`, `checkpoint_period_taken` | R32, R33 |
+| GET, PATCH | `/objectives/{id}` | | Read or edit while active | `validation_error`, `stale_update`, `objective_not_active`, `objective_limit_reached`, `objective_in_use` | R32 |
+| DELETE | `/objectives/{id}` | | Without an active goal or a calendar habit | `objective_in_use` | R32 |
+| POST | `/objectives/{id}/achieve`, `/drop`, `/reopen` | | Change its state | `validation_error`, `objective_limit_reached` | R32 |
+| GET, POST | `/objectives/{id}/readings` | none | List or record values, one per day | `validation_error`, `objective_not_active`, `objective_computed` | R32 |
+| DELETE | `/objective-readings/{id}` | | Remove a value | `objective_not_active` | |
+| POST | `/objectives/{id}/images` | | Add an image, up to three | `validation_error`, `payload_too_large`, `image_limit_reached` | |
+| GET, DELETE | `/vision-images/{id}` | | The WebP bytes, or remove it | `not_found` | |
+| POST | `/objectives/{id}/checkpoints` | | Add a half-year or a quarter | `validation_error`, `objective_not_active`, `checkpoint_period_invalid`, `checkpoint_period_taken` | R33 |
+| PATCH, DELETE | `/checkpoints/{id}` | | Until its period ends | `validation_error`, `checkpoint_closed`, `objective_in_use` | R33 |
+
+`POST /goals`, `POST /habits` and `PATCH /habits/{id}` take `checkpoint`
+(`checkpoint_not_open`, `checkpoint_not_plannable`, R34).
+
 ## Goals
 
 Flows 13 and 14. Online only (R30); pulled by sync as `goal`, `goal_metric`
@@ -253,6 +279,6 @@ The device pools any filter from the habit lines with the R29 rule (flow 17).
 
 `anon`, `internal`, `user`, `sync`, `calendar_sync`, `calendar_connect`, `export`,
 `purchase`, `account_delete`, `account_restore`, `email_change`,
-`email_change_confirm`, `profile_photo`, plus the allauth scopes (`login`,
+`email_change_confirm`, `profile_photo`, `vision_image`, plus the allauth scopes (`login`,
 `login_failed`, `signup`, `confirm_email`, `reset_password`). Values:
 `conventions.md`, "Rate limiting".

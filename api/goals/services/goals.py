@@ -93,7 +93,9 @@ def active_lock(user: Any, horizon: str) -> Any:
 
 def check_branch(category: Any, goal: Goal) -> None:
     """A habit of `category` feeds a goal of its area, or a sub-goal of that
-    category (decision 4)."""
+    category (decision 4). A goal that comes from the vision takes any area (R34)."""
+    if goal.checkpoint_id is not None:
+        return
     ok = category.id == goal.category_id if goal.is_subgoal else category.area_id == goal.area_id
     if not ok:
         raise ApiError(
@@ -246,12 +248,21 @@ def _habits_to_link(user: Any, ids: list[Any]) -> list[Any]:
     return habits
 
 
+def _checkpoint_habits(checkpoint: Any) -> list[Any]:
+    from habits.models import Habit
+
+    return list(
+        Habit.objects.live().filter(checkpoint=checkpoint).select_related("subcategory__category")
+    )
+
+
 def _resolve_parent_goal(
     user: Any, data: dict[str, Any], today: date, errors: Errors
 ) -> dict[str, Any]:
     """Horizon, period, area and parent of a parent goal (decisions 1 and 5)."""
     from categories.models import LifeArea
 
+    checkpoint = _checkpoint_of(user, data, errors)
     horizon: str = data.get("horizon") or ""
     period_start = data.get("period_start")
     if not horizon:
@@ -289,6 +300,9 @@ def _resolve_parent_goal(
             and parent.period_start <= period_start <= parent.period_end
             and (area is None or area.id == parent.area_id)
         )
+        if valid and parent.checkpoint_id is not None:
+            checkpoint = parent.checkpoint
+            _check_window(horizon, period_start, today, data)
         if not valid:
             raise ApiError(
                 422,
@@ -310,7 +324,39 @@ def _resolve_parent_goal(
         "period_end": period_end,
         "area": area,
         "parent": parent,
+        "checkpoint": checkpoint,
     }
+
+
+def _checkpoint_of(user: Any, data: dict[str, Any], errors: Errors) -> Any:
+    """The open checkpoint that becomes the goal of its quarter (R34): it gives the
+    horizon, the period and the area."""
+    if data.get("checkpoint") is None:
+        return None
+    from vision.services.checkpoints import plannable
+
+    checkpoint = plannable(user, data["checkpoint"])
+    fixed = {
+        "horizon": GoalHorizon.QUARTERLY,
+        "period_start": checkpoint.period_start,
+        "area": checkpoint.objective.area.key,
+        "parent": None,
+    }
+    for name, value in fixed.items():
+        if data.get(name) not in (None, value):
+            errors.add(name, "not_allowed", _("The checkpoint sets this value."))
+        data[name] = value
+    return checkpoint
+
+
+def _check_window(horizon: str, period_start: date, today: date, data: dict[str, Any]) -> None:
+    """A month or week under a goal of the vision opens days before it starts (R33);
+    a rescheduled goal takes the next free period like any other."""
+    from vision.services.checkpoints import not_open
+    from vision.services.periods import opens_on
+
+    if data.get("rescheduled_from") is None and today < opens_on(horizon, period_start):
+        raise not_open(horizon, period_start)
 
 
 def _period_taken(existing: Goal) -> ApiError:
@@ -352,6 +398,7 @@ def _resolve_subgoal(user: Any, data: dict[str, Any], today: date) -> dict[str, 
         "area": owner.area,
         "category": category,
         "subgoal_of": owner,
+        "checkpoint": owner.checkpoint,
     }
 
 
@@ -391,7 +438,12 @@ def create_goal(user: Any, data: dict[str, Any]) -> Goal:
     metrics = data.get("metrics") or []
     if not 1 <= len(metrics) <= MAX_METRICS:
         errors.add("metrics", "length", _("Add 1 to 5 metrics."))
+    if old is not None and place.get("checkpoint") is None:
+        place["checkpoint"] = old.checkpoint
     habits = _habits_to_link(user, data.get("habits") or [])
+    if data.get("checkpoint") is not None:
+        linked = {h.id for h in habits}
+        habits += [h for h in _checkpoint_habits(place["checkpoint"]) if h.id not in linked]
     scope = _scope_habits(None, habits)
     values = [_metric_values(m, scope, errors, f"metrics.{i}.") for i, m in enumerate(metrics)]
     errors.raise_if_any()
@@ -486,14 +538,21 @@ def delete_goal(goal: Goal) -> None:
         raise _started_error()
     goals = [goal, *goal.subgoals.live()]
     habits = list(Habit.objects.live().filter(user=goal.user, goal__in=goals))
-    if any(h.link_type == LinkType.CALENDAR for h in habits):
+    # The goal of a checkpoint gives it back its habits (R34).
+    checkpoint = goal.checkpoint
+    if checkpoint is not None and (goal.horizon, goal.period_start) != (
+        GoalHorizon.QUARTERLY,
+        checkpoint.period_start,
+    ):
+        checkpoint = None
+    if checkpoint is None and any(h.link_type == LinkType.CALENDAR for h in habits):
         raise ApiError(
             409,
             ErrorCode.GOAL_HAS_CALENDAR_HABITS,
             _("Move its calendar habits to another goal first."),
         )
     for habit in habits:
-        set_habit_goal(habit, None)
+        set_habit_goal(habit, None, checkpoint)
     now = timezone.now()
     for item in goals:
         for metric in item.metrics.filter(deleted_at__isnull=True):

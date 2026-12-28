@@ -35,7 +35,7 @@ the Django models of `api` implement and the shape the Dexie tables of
 - Rows the client pulls through sync carry `change_seq` (bigint from one
   PostgreSQL sequence, set on every insert, update and soft delete) so
   `GET /sync/pull` can return changes in order (`api/docs/architecture/offline-sync.md`).
-- Soft deletes: `deleted_at` on `User`, own `Subcategory`, `Label`, `Goal`, `GoalMetric`, `Habit`, `BacklogStage` and `BacklogItem`; `is_deleted`
+- Soft deletes: `deleted_at` on `User`, own `Subcategory`, `Label`, `Goal`, `GoalMetric`, `Objective`, `Checkpoint`, `Habit`, `BacklogStage` and `BacklogItem`; `is_deleted`
   (tombstone) on `HabitLog`, `FocusSession` and `SessionPlanItem`. Pulled rows that are deleted
   for real (`Reminder`, a user's `FocusPreset`, a `PeriodResult` whose period
   is no longer due, a future `HabitHorizon` removed by a goal relink,
@@ -62,6 +62,14 @@ erDiagram
     User ||--o{ AuditLog : "is actor of"
     User ||--o{ SyncTombstone : "deleted for"
     User ||--o{ Goal : sets
+    User ||--o{ Vision : plans
+    Vision ||--o{ Objective : holds
+    Vision ||--o{ VisionImage : shows
+    Objective }o--|| LifeArea : "belongs to"
+    Objective ||--o{ Checkpoint : "split into"
+    Objective ||--o{ ObjectiveReading : records
+    Checkpoint |o--o{ Goal : "becomes"
+    Checkpoint |o--o{ Habit : "fed by"
     User ||--o{ GoalLock : "locked by"
     User ||--o{ Label : owns
     User ||--o{ Subcategory : "adds own"
@@ -318,7 +326,7 @@ section 2).
 | `link_type` | enum `free`, `calendar` | |
 | `calendar_series_id` | uuid, nullable | Required when `link_type = calendar`; held by one active habit at most (flow 12) |
 | `calendar_link_broken` | boolean | R14 |
-| `goal_id` | FK Goal, nullable, SET_NULL | A live, active goal of the habit's area or a sub-goal of its category (flow 13); required for calendar habits, which cannot unlink |
+| `goal_id` | FK Goal, nullable, SET_NULL | A live, active goal of the habit's area or a sub-goal of its category (flow 13); required for calendar habits without a checkpoint, which cannot unlink |
 | `unit` | enum `yes_no`, `times`, `minutes`, `milliliters`, `grams`, `steps`, `meters`, `pages`, `words`, `kilocalories`, `money` | One of the subcategory's allowed units; immutable (R26); `minutes` for calendar habits |
 | `currency` | enum `cop`, `usd`, nullable | `money` only |
 | `extra_unit` | unit code, nullable | Another allowed unit, informational, never evaluated (R25) |
@@ -552,6 +560,52 @@ current value. Deleting one writes a sync tombstone. `updated_at` is the
 server time of a REST write or the device's instant of a pushed one (flow
 20, R13 last-write-wins); a deleted reading is never recreated by a push.
 
+## Vision
+
+Flow 21 (`vision` app). `Vision`, `Objective` and `Checkpoint` carry
+`change_seq` and are pulled by sync.
+
+### Vision
+
+One per user and `year` (unique), with an optional `phrase` (160).
+
+### Objective
+
+| Field | Type | Notes |
+|---|---|---|
+| `vision_id`, `area_id` | FK | At most five `active` rows per vision and area |
+| `type` | enum `material`, `physical`, `measurable`, `achievement` | Never changes |
+| `title`, `why`, `verification`, `item_model` | text | Title without digits (R24) |
+| `first_day`, `deadline` | date | First counted day and a day of the year |
+| `priority` | enum `high`, `normal`, `low` | |
+| `unit`, `currency`, `direction`, `start_value`, `minimum`, `target` | | The measure, all null for an achievement |
+| `habit_id` | FK Habit, nullable, SET_NULL | Its total is the value |
+| `current_value`, `progress_pct` | | Cached |
+| `status`, `achieved_on`, `drop_note` | | `active`, `achieved` or `dropped` |
+| `deleted_at` | timestamp | Soft delete |
+
+### ObjectiveReading
+
+`objective_id`, `local_date` (unique together), `value`, `note`.
+
+### VisionImage
+
+`vision_id`, `objective_id` (null for the cover, one per vision) and `content`,
+a WebP of at most 300 KB. In the database, so backups and the purge cover it.
+
+### Checkpoint
+
+| Field | Type | Notes |
+|---|---|---|
+| `objective_id` | FK | One live row per objective, `span` and `period_start` |
+| `span`, `period_start`, `period_end` | | `half_year` or `quarter`, calendar periods |
+| `expected_value`, `expected_text`, `done` | | A value for a measure, a text and a mark for an achievement |
+| `result`, `final_value`, `closed_at` | | `pending` until the job closes it as `reached` or `missed` |
+| `deleted_at` | timestamp | Soft delete |
+
+`Goal.checkpoint_id` and `Habit.checkpoint_id` (nullable, SET_NULL) point here;
+a habit has a goal or a checkpoint, never both.
+
 ## Calendar
 
 ### CalendarConnection
@@ -755,7 +809,7 @@ user; a purchase at the limit is refused (`freeze_limit_reached`, R19).
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id` | | |
-| `type` | enum `milestone`, `report_ready`, `calendar_sync_error`, `calendar_link_broken`, `goal_closed`, `goal_progress`, `habit_horizon_closed`, `limit_proposal`, `export_ready` | The `weekly_report` notices were deleted with their reports (flow 17); an `export_ready` notice is deleted when its export expires (flow 05) |
+| `type` | enum `milestone`, `report_ready`, `calendar_sync_error`, `calendar_link_broken`, `goal_closed`, `goal_progress`, `habit_horizon_closed`, `limit_proposal`, `export_ready`, `checkpoint_window_open`, `checkpoint_unplanned` | The `weekly_report` notices were deleted with their reports (flow 17); an `export_ready` notice is deleted when its export expires (flow 05) |
 | `payload` | json | Ids and codes only, by type (`Notification.payload` in `api/openapi.yaml`); the client renders the text |
 | `read_at` | datetime, nullable | Read notices older than 90 days are purged (flow 18) |
 | `created_at` | datetime | |

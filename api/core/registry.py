@@ -5,7 +5,7 @@
 - Cleaners run in the daily cleanup task.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Any
 
 Exporter = Callable[[Any], list[dict[str, Any]]]
@@ -22,6 +22,20 @@ def register_exporter(section: str, func: Exporter) -> None:
 
 def exporters() -> dict[str, Exporter]:
     return dict(_exporters)
+
+
+# Files of the export (images), next to its sections: func(user) -> (name, bytes).
+FileExporter = Callable[[Any], Iterable[tuple[str, bytes]]]
+_file_exporters: list[FileExporter] = []
+
+
+def register_file_exporter(func: FileExporter) -> None:
+    if func not in _file_exporters:
+        _file_exporters.append(func)
+
+
+def file_exporters() -> list[FileExporter]:
+    return list(_file_exporters)
 
 
 def register_purger(func: Callable[[Any], None]) -> None:

@@ -1,0 +1,302 @@
+from typing import Any
+
+from django.http import HttpResponse
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiResponse, extend_schema
+from rest_framework.parsers import MultiPartParser
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from core.concurrency import ensure_not_stale
+from core.consent import requires_sensitive_consent
+from core.idempotency import idempotent
+from core.images import CONTENT_TYPE
+from core.schema import IDEMPOTENCY_KEY, IF_UNMODIFIED_SINCE
+from vision.models import Objective, Vision
+from vision.selectors.visions import objectives_of
+from vision.serializers import (
+    CheckpointInputSerializer,
+    CheckpointUpdateSerializer,
+    ObjectiveAchieveSerializer,
+    ObjectiveCreateSerializer,
+    ObjectiveDropSerializer,
+    ObjectiveReadingInputSerializer,
+    ObjectiveReadingSerializer,
+    ObjectiveSerializer,
+    ObjectiveUpdateSerializer,
+    VisionImageUploadSerializer,
+    VisionInputSerializer,
+    VisionSerializer,
+)
+from vision.services.checkpoints import (
+    add_checkpoint,
+    checkpoint_for,
+    delete_checkpoint,
+    update_checkpoint,
+)
+from vision.services.images import add_image, delete_image, image_for, remove_cover, set_cover
+from vision.services.visions import (
+    achieve_objective,
+    create_objective,
+    delete_objective,
+    delete_reading,
+    drop_objective,
+    objective_for,
+    reading_for,
+    record_reading,
+    reopen_objective,
+    save_vision,
+    update_objective,
+    vision_for,
+)
+
+
+def _vision_out(user: Any, vision: Vision) -> dict:
+    rows = list(objectives_of(user).filter(vision=vision))
+    return dict(VisionSerializer(vision, context={"objectives": rows}).data)
+
+
+def _objective_out(user: Any, objective_id: Any) -> dict:
+    return dict(ObjectiveSerializer(objectives_of(user).get(id=objective_id)).data)
+
+
+def _valid(serializer_class: Any, request: Request, **kwargs: Any) -> dict[str, Any]:
+    serializer = serializer_class(data=request.data, **kwargs)
+    serializer.is_valid(raise_exception=True)
+    return dict(serializer.validated_data)
+
+
+class ImageUploadView(APIView):
+    """Uploads take their own rate limit; the other methods the user's."""
+
+    parser_classes = [MultiPartParser]
+
+    def get_throttles(self) -> list[Any]:
+        upload = self.request.method in ("PUT", "POST")
+        self.throttle_scope = "vision_image" if upload else None
+        return super().get_throttles()
+
+
+class VisionView(APIView):
+    @extend_schema(operation_id="getVision", tags=["vision"], responses={200: VisionSerializer})
+    def get(self, request: Request, year: int) -> Response:
+        return Response(_vision_out(request.user, vision_for(request.user, year)))
+
+    @extend_schema(
+        operation_id="saveVision",
+        tags=["vision"],
+        request=VisionInputSerializer,
+        responses={200: VisionSerializer, 201: VisionSerializer},
+    )
+    @requires_sensitive_consent
+    def put(self, request: Request, year: int) -> Response:
+        vision, created = save_vision(request.user, year, _valid(VisionInputSerializer, request))
+        return Response(_vision_out(request.user, vision), status=201 if created else 200)
+
+
+class VisionCoverView(ImageUploadView):
+    @extend_schema(
+        operation_id="setVisionCover",
+        tags=["vision"],
+        request={"multipart/form-data": VisionImageUploadSerializer},
+        responses={200: VisionSerializer},
+    )
+    @requires_sensitive_consent
+    def put(self, request: Request, year: int) -> Response:
+        vision = vision_for(request.user, year)
+        set_cover(vision, _valid(VisionImageUploadSerializer, request)["image"])
+        return Response(_vision_out(request.user, vision))
+
+    @extend_schema(
+        operation_id="removeVisionCover",
+        tags=["vision"],
+        request=None,
+        responses={200: VisionSerializer},
+    )
+    def delete(self, request: Request, year: int) -> Response:
+        vision = remove_cover(vision_for(request.user, year))
+        return Response(_vision_out(request.user, vision))
+
+
+class ObjectiveListView(APIView):
+    @extend_schema(
+        operation_id="createObjective",
+        tags=["vision"],
+        parameters=[IDEMPOTENCY_KEY],
+        request=ObjectiveCreateSerializer,
+        responses={201: ObjectiveSerializer},
+    )
+    @requires_sensitive_consent
+    @idempotent("createObjective")
+    def post(self, request: Request, year: int) -> Response:
+        vision = vision_for(request.user, year)
+        objective = create_objective(vision, _valid(ObjectiveCreateSerializer, request))
+        return Response(_objective_out(request.user, objective.id), status=201)
+
+
+class ObjectiveDetailView(APIView):
+    @extend_schema(
+        operation_id="getObjective", tags=["vision"], responses={200: ObjectiveSerializer}
+    )
+    def get(self, request: Request, id: str) -> Response:
+        return Response(_objective_out(request.user, objective_for(request.user, id).id))
+
+    @extend_schema(
+        operation_id="updateObjective",
+        tags=["vision"],
+        parameters=[IF_UNMODIFIED_SINCE],
+        request=ObjectiveUpdateSerializer,
+        responses={200: ObjectiveSerializer},
+    )
+    @requires_sensitive_consent
+    def patch(self, request: Request, id: str) -> Response:
+        objective = objective_for(request.user, id)
+        data = _valid(ObjectiveUpdateSerializer, request, partial=True)
+        ensure_not_stale(request, objective, _objective_out(request.user, objective.id))
+        data.pop("updated_at", None)
+        update_objective(objective, data)
+        return Response(_objective_out(request.user, objective.id))
+
+    @extend_schema(operation_id="deleteObjective", tags=["vision"], responses={204: None})
+    def delete(self, request: Request, id: str) -> Response:
+        delete_objective(objective_for(request.user, id))
+        return Response(status=204)
+
+
+class ObjectiveAchieveView(APIView):
+    @extend_schema(
+        operation_id="achieveObjective",
+        tags=["vision"],
+        request=ObjectiveAchieveSerializer,
+        responses={200: ObjectiveSerializer},
+    )
+    @requires_sensitive_consent
+    def post(self, request: Request, id: str) -> Response:
+        objective = objective_for(request.user, id)
+        achieve_objective(objective, _valid(ObjectiveAchieveSerializer, request).get("achieved_on"))
+        return Response(_objective_out(request.user, objective.id))
+
+
+class ObjectiveDropView(APIView):
+    @extend_schema(
+        operation_id="dropObjective",
+        tags=["vision"],
+        request=ObjectiveDropSerializer,
+        responses={200: ObjectiveSerializer},
+    )
+    @requires_sensitive_consent
+    def post(self, request: Request, id: str) -> Response:
+        objective = objective_for(request.user, id)
+        drop_objective(objective, _valid(ObjectiveDropSerializer, request).get("note"))
+        return Response(_objective_out(request.user, objective.id))
+
+
+class ObjectiveReopenView(APIView):
+    @extend_schema(
+        operation_id="reopenObjective",
+        tags=["vision"],
+        request=None,
+        responses={200: ObjectiveSerializer},
+    )
+    @requires_sensitive_consent
+    def post(self, request: Request, id: str) -> Response:
+        objective: Objective = reopen_objective(objective_for(request.user, id))
+        return Response(_objective_out(request.user, objective.id))
+
+
+class ObjectiveReadingListView(APIView):
+    @extend_schema(
+        operation_id="listObjectiveReadings",
+        tags=["vision"],
+        responses={200: ObjectiveReadingSerializer(many=True)},
+    )
+    def get(self, request: Request, id: str) -> Response:
+        rows = objective_for(request.user, id).readings.all()
+        return Response(ObjectiveReadingSerializer(rows, many=True).data)
+
+    @extend_schema(
+        operation_id="recordObjectiveReading",
+        tags=["vision"],
+        request=ObjectiveReadingInputSerializer,
+        responses={200: ObjectiveReadingSerializer, 201: ObjectiveReadingSerializer},
+    )
+    @requires_sensitive_consent
+    def post(self, request: Request, id: str) -> Response:
+        objective = objective_for(request.user, id)
+        reading, created = record_reading(
+            objective, _valid(ObjectiveReadingInputSerializer, request)
+        )
+        return Response(ObjectiveReadingSerializer(reading).data, status=201 if created else 200)
+
+
+class ObjectiveReadingDetailView(APIView):
+    @extend_schema(operation_id="deleteObjectiveReading", tags=["vision"], responses={204: None})
+    def delete(self, request: Request, id: str) -> Response:
+        delete_reading(reading_for(request.user, id))
+        return Response(status=204)
+
+
+class ObjectiveImageListView(ImageUploadView):
+    @extend_schema(
+        operation_id="addObjectiveImage",
+        tags=["vision"],
+        request={"multipart/form-data": VisionImageUploadSerializer},
+        responses={201: ObjectiveSerializer},
+    )
+    @requires_sensitive_consent
+    def post(self, request: Request, id: str) -> Response:
+        objective = objective_for(request.user, id)
+        add_image(objective, _valid(VisionImageUploadSerializer, request)["image"])
+        return Response(_objective_out(request.user, objective.id), status=201)
+
+
+class VisionImageView(APIView):
+    @extend_schema(
+        operation_id="getVisionImage",
+        tags=["vision"],
+        responses={
+            (200, CONTENT_TYPE): OpenApiResponse(OpenApiTypes.BINARY, description="Image"),
+        },
+    )
+    def get(self, request: Request, id: str) -> HttpResponse:
+        image = image_for(request.user, id)
+        return HttpResponse(bytes(image.content), content_type=CONTENT_TYPE)
+
+    @extend_schema(operation_id="deleteVisionImage", tags=["vision"], responses={204: None})
+    def delete(self, request: Request, id: str) -> Response:
+        delete_image(image_for(request.user, id))
+        return Response(status=204)
+
+
+class CheckpointListView(APIView):
+    @extend_schema(
+        operation_id="createCheckpoint",
+        tags=["vision"],
+        request=CheckpointInputSerializer,
+        responses={201: ObjectiveSerializer},
+    )
+    @requires_sensitive_consent
+    def post(self, request: Request, id: str) -> Response:
+        objective = objective_for(request.user, id)
+        add_checkpoint(objective, _valid(CheckpointInputSerializer, request))
+        return Response(_objective_out(request.user, objective.id), status=201)
+
+
+class CheckpointDetailView(APIView):
+    @extend_schema(
+        operation_id="updateCheckpoint",
+        tags=["vision"],
+        request=CheckpointUpdateSerializer,
+        responses={200: ObjectiveSerializer},
+    )
+    @requires_sensitive_consent
+    def patch(self, request: Request, id: str) -> Response:
+        checkpoint = checkpoint_for(request.user, id)
+        update_checkpoint(checkpoint, _valid(CheckpointUpdateSerializer, request, partial=True))
+        return Response(_objective_out(request.user, checkpoint.objective_id))
+
+    @extend_schema(operation_id="deleteCheckpoint", tags=["vision"], responses={204: None})
+    def delete(self, request: Request, id: str) -> Response:
+        delete_checkpoint(checkpoint_for(request.user, id))
+        return Response(status=204)

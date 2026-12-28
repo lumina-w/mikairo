@@ -19,6 +19,7 @@ from integrations.models import CalendarConnection, CalendarSource
 from notifications.models import Notification
 from tracking.models import Milestone, StopwatchRun
 from tracking.tests.helpers import log, make_habit, subcategory
+from vision.models import Checkpoint, Objective, ObjectiveReading, Vision, VisionImage
 
 pytestmark = pytest.mark.django_db
 
@@ -35,7 +36,30 @@ def _theirs(owner: Any) -> dict[str, Any]:
         user=owner, goal=goal, title="Pages", kind="outcome", unit="count", minimum=1, target=2
     )
     connection = CalendarConnection.objects.create(user=owner, access_token="x")
+    vision = Vision.objects.create(user=owner, year=today.year)
+    objective = Objective.objects.create(
+        user=owner,
+        vision=vision,
+        area=goal.area,
+        type="achievement",
+        title="Theirs",
+        why="Theirs",
+        first_day=today,
+        deadline=today,
+    )
     return {
+        "objectives": objective,
+        "objective-readings": ObjectiveReading.objects.create(
+            user=owner, objective=objective, local_date=today, value=1
+        ),
+        "checkpoints": Checkpoint.objects.create(
+            user=owner,
+            objective=objective,
+            span="quarter",
+            period_start=today,
+            period_end=today,
+        ),
+        "vision-images": VisionImage.objects.create(user=owner, vision=vision, content=b"x"),
         "me/exports": DataExport.objects.create(user=owner),
         "subcategories": None,  # covered by habits/tests/test_habits_api.py
         "labels": Label.objects.create(user=owner, name="Work", name_key="work"),

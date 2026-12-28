@@ -89,6 +89,10 @@ class Habit(BaseModel, ChangeSeqModel, RuleFieldsMixin):
     goal = models.ForeignKey(
         "goals.Goal", null=True, blank=True, on_delete=models.SET_NULL, related_name="habits"
     )
+    # An open checkpoint of the vision, exclusive with `goal` (R34).
+    checkpoint = models.ForeignKey(
+        "vision.Checkpoint", null=True, blank=True, on_delete=models.SET_NULL, related_name="habits"
+    )
     link_type = models.CharField(max_length=8, choices=LinkType.choices, default=LinkType.FREE)
     calendar_series_id = models.UUIDField(null=True, blank=True)
     calendar_link_broken = models.BooleanField(default=False)

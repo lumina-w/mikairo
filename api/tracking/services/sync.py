@@ -325,6 +325,13 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
         PeriodResultSerializer,
         StopwatchRunSerializer,
     )
+    from vision.models import Checkpoint, Objective, Vision
+    from vision.selectors.visions import images_prefetch
+    from vision.serializers import (
+        CheckpointSyncSerializer,
+        ObjectiveSyncSerializer,
+        VisionSyncSerializer,
+    )
 
     deleted_at = Q(deleted_at__isnull=False)
     tombstone = Q(is_deleted=True)
@@ -342,6 +349,21 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
             ),
             deleted_at,
             LabelSerializer,
+        ),
+        ("vision", Vision.objects.filter(user=user), None, VisionSyncSerializer),
+        (
+            "objective",
+            Objective.objects.filter(user=user)
+            .select_related("area", "vision", "user")
+            .prefetch_related(images_prefetch()),
+            deleted_at,
+            ObjectiveSyncSerializer,
+        ),
+        (
+            "checkpoint",
+            Checkpoint.objects.filter(user=user),
+            deleted_at,
+            CheckpointSyncSerializer,
         ),
         (
             "goal",

@@ -56,6 +56,7 @@ HABIT_FIELDS = {
     "scheduled_config",
     "status",
     "archived_at",
+    "checkpoint",
     "sort_order",
     "reminders_count",
     "created_at",

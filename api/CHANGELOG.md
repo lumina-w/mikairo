@@ -15,6 +15,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
   `0006`, new dependency `Pillow`). allauth's `account/email` answers `404`.
 - 21-12-2026: first beta of the API, contract `1.0.0-beta.1` (the served
   schema carries the same version).
+- 28-12-2026: the vision (flow 21, `vision` app): one per year with objectives,
+  values, up to three images each and a cover, checkpoints with a planning
+  window, `checkpoint` on goals and habits, two notices, the sync entities
+  `vision`, `objective` and `checkpoint`, and its export sections.
 - 28-12-2026: ADR 0021 defines the yearly vision, checkpoints, action plans
   (tasks, savings, routine) and the quarterly review as MVP items 19 to 21
   (rules R32 to R38). Documentation only, nothing built.

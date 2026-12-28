@@ -38,6 +38,8 @@ tags:
   description: Categories
 - name: habits
   description: Habits, reminders, stats, history
+- name: vision
+  description: The year, its objectives and checkpoints
 - name: goals
   description: Goals, sub-goals and their metrics
 - name: logs
@@ -2075,6 +2077,7 @@ paths:
                   kind: positive
                   label: null
                   goal: null
+                  checkpoint: null
                   title: Drink water
                   description: null
                   link_type: free
@@ -2130,6 +2133,7 @@ paths:
                   kind: positive
                   label: null
                   goal: null
+                  checkpoint: null
                   title: Deep work
                   description: null
                   link_type: calendar
@@ -2243,6 +2247,7 @@ paths:
                 kind: positive
                 label: null
                 goal: null
+                checkpoint: null
                 title: Drink water
                 description: null
                 link_type: free
@@ -2318,6 +2323,8 @@ paths:
       - idempotency_key_required
       - idempotency_key_reused
       - habit_limit_reached
+      - checkpoint_not_open
+      - checkpoint_not_plannable
   /habits/{id}:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -2343,6 +2350,7 @@ paths:
                 kind: positive
                 label: null
                 goal: null
+                checkpoint: null
                 title: Drink water
                 description: null
                 link_type: free
@@ -2440,6 +2448,7 @@ paths:
                 kind: positive
                 label: null
                 goal: null
+                checkpoint: null
                 title: Drink water
                 description: null
                 link_type: free
@@ -2526,6 +2535,8 @@ paths:
       - goal_not_open
       - habit_feeds_metric
       - sensitive_consent_required
+      - checkpoint_not_open
+      - checkpoint_not_plannable
     delete:
       tags:
       - habits
@@ -2578,6 +2589,7 @@ paths:
                 kind: positive
                 label: null
                 goal: null
+                checkpoint: null
                 title: Drink water
                 description: null
                 link_type: free
@@ -2668,6 +2680,7 @@ paths:
                 kind: positive
                 label: null
                 goal: null
+                checkpoint: null
                 title: Drink water
                 description: null
                 link_type: free
@@ -4282,6 +4295,1562 @@ paths:
       x-throttle-scope: user
       x-error-codes:
       - validation_error
+  /visions/{year}:
+    get:
+      tags:
+      - vision
+      operationId: getVision
+      summary: Vision of a year
+      description: |-
+        The cover, the objectives with their images, progress and checkpoints, and the goal and habits that hang from each checkpoint (flow 21). `404` until it is created.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - name: year
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Vision
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vision'
+              example:
+                id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                phrase: Un año para crear
+                cover_url: null
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2026-12-28T12:00:00Z'
+                progress_pct: 25
+                objectives:
+                - id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                  year: 2027
+                  area: leisure
+                  type: material
+                  title: Comprar una guitarra
+                  why: Quiero tocar con mis amigos
+                  verification: La factura de la compra
+                  item_model: Acústica de concierto
+                  first_day: '2027-01-01'
+                  deadline: '2027-12-31'
+                  priority: high
+                  unit: money
+                  currency: cop
+                  direction: up
+                  start_value: 0
+                  minimum: 240000000
+                  target: 240000000
+                  habit: null
+                  current_value: 60000000
+                  progress_pct: 25
+                  status: active
+                  achieved_on: null
+                  drop_note: null
+                  images:
+                  - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                    url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2027-02-10T12:00:00Z'
+                  expected_pct: 11.23
+                  checkpoints:
+                  - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                    objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                    span: quarter
+                    period_start: '2027-01-01'
+                    period_end: '2027-03-31'
+                    opens_on: '2026-12-29'
+                    expected_value: 60000000
+                    expected_text: null
+                    done: false
+                    final_value: null
+                    closed_at: null
+                    created_at: '2026-12-28T12:00:00Z'
+                    updated_at: '2026-12-28T12:00:00Z'
+                    state: open
+                    goal: null
+                    habits:
+                    - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+    put:
+      tags:
+      - vision
+      operationId: saveVision
+      summary: Create or edit the vision of a year
+      description: |-
+        `201` when created, `200` when edited. Only the current year or the next one in the user's timezone (`vision_year_invalid`).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - name: year
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisionInput'
+            example:
+              phrase: Un año para crear
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vision'
+              example:
+                id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                phrase: Un año para crear
+                cover_url: null
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2026-12-28T12:00:00Z'
+                progress_pct: 25
+                objectives:
+                - id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                  year: 2027
+                  area: leisure
+                  type: material
+                  title: Comprar una guitarra
+                  why: Quiero tocar con mis amigos
+                  verification: La factura de la compra
+                  item_model: Acústica de concierto
+                  first_day: '2027-01-01'
+                  deadline: '2027-12-31'
+                  priority: high
+                  unit: money
+                  currency: cop
+                  direction: up
+                  start_value: 0
+                  minimum: 240000000
+                  target: 240000000
+                  habit: null
+                  current_value: 60000000
+                  progress_pct: 25
+                  status: active
+                  achieved_on: null
+                  drop_note: null
+                  images:
+                  - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                    url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2027-02-10T12:00:00Z'
+                  expected_pct: 11.23
+                  checkpoints:
+                  - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                    objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                    span: quarter
+                    period_start: '2027-01-01'
+                    period_end: '2027-03-31'
+                    opens_on: '2026-12-29'
+                    expected_value: 60000000
+                    expected_text: null
+                    done: false
+                    final_value: null
+                    closed_at: null
+                    created_at: '2026-12-28T12:00:00Z'
+                    updated_at: '2026-12-28T12:00:00Z'
+                    state: open
+                    goal: null
+                    habits:
+                    - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+        '201':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vision'
+              example:
+                id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                phrase: Un año para crear
+                cover_url: null
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2026-12-28T12:00:00Z'
+                progress_pct: 25
+                objectives:
+                - id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                  year: 2027
+                  area: leisure
+                  type: material
+                  title: Comprar una guitarra
+                  why: Quiero tocar con mis amigos
+                  verification: La factura de la compra
+                  item_model: Acústica de concierto
+                  first_day: '2027-01-01'
+                  deadline: '2027-12-31'
+                  priority: high
+                  unit: money
+                  currency: cop
+                  direction: up
+                  start_value: 0
+                  minimum: 240000000
+                  target: 240000000
+                  habit: null
+                  current_value: 60000000
+                  progress_pct: 25
+                  status: active
+                  achieved_on: null
+                  drop_note: null
+                  images:
+                  - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                    url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2027-02-10T12:00:00Z'
+                  expected_pct: 11.23
+                  checkpoints:
+                  - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                    objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                    span: quarter
+                    period_start: '2027-01-01'
+                    period_end: '2027-03-31'
+                    opens_on: '2026-12-29'
+                    expected_value: 60000000
+                    expected_text: null
+                    done: false
+                    final_value: null
+                    closed_at: null
+                    created_at: '2026-12-28T12:00:00Z'
+                    updated_at: '2026-12-28T12:00:00Z'
+                    state: open
+                    goal: null
+                    habits:
+                    - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - vision_year_invalid
+      - sensitive_consent_required
+  /visions/{year}/cover:
+    put:
+      tags:
+      - vision
+      operationId: setVisionCover
+      summary: Set the cover
+      description: |-
+        A JPG, PNG or WebP image of at most 900 KB and 4096 px per side; the PWA shrinks it first. The server drops its metadata and stores a WebP of at most 1280 px per side and 300 KB. Replaces the previous cover. Online only.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `vision_image`.
+      parameters:
+      - name: year
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VisionImageUpload'
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vision'
+              example:
+                id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                phrase: Un año para crear
+                cover_url: null
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2026-12-28T12:00:00Z'
+                progress_pct: 25
+                objectives:
+                - id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                  year: 2027
+                  area: leisure
+                  type: material
+                  title: Comprar una guitarra
+                  why: Quiero tocar con mis amigos
+                  verification: La factura de la compra
+                  item_model: Acústica de concierto
+                  first_day: '2027-01-01'
+                  deadline: '2027-12-31'
+                  priority: high
+                  unit: money
+                  currency: cop
+                  direction: up
+                  start_value: 0
+                  minimum: 240000000
+                  target: 240000000
+                  habit: null
+                  current_value: 60000000
+                  progress_pct: 25
+                  status: active
+                  achieved_on: null
+                  drop_note: null
+                  images:
+                  - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                    url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2027-02-10T12:00:00Z'
+                  expected_pct: 11.23
+                  checkpoints:
+                  - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                    objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                    span: quarter
+                    period_start: '2027-01-01'
+                    period_end: '2027-03-31'
+                    opens_on: '2026-12-29'
+                    expected_value: 60000000
+                    expected_text: null
+                    done: false
+                    final_value: null
+                    closed_at: null
+                    created_at: '2026-12-28T12:00:00Z'
+                    updated_at: '2026-12-28T12:00:00Z'
+                    state: open
+                    goal: null
+                    habits:
+                    - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: vision_image
+      x-error-codes:
+      - validation_error
+      - not_found
+      - payload_too_large
+      - unsupported_media_type
+      - sensitive_consent_required
+    delete:
+      tags:
+      - vision
+      operationId: removeVisionCover
+      summary: Remove the cover
+      description: |-
+        Idempotent.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - name: year
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Removed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vision'
+              example:
+                id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                phrase: Un año para crear
+                cover_url: null
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2026-12-28T12:00:00Z'
+                progress_pct: 25
+                objectives:
+                - id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                  year: 2027
+                  area: leisure
+                  type: material
+                  title: Comprar una guitarra
+                  why: Quiero tocar con mis amigos
+                  verification: La factura de la compra
+                  item_model: Acústica de concierto
+                  first_day: '2027-01-01'
+                  deadline: '2027-12-31'
+                  priority: high
+                  unit: money
+                  currency: cop
+                  direction: up
+                  start_value: 0
+                  minimum: 240000000
+                  target: 240000000
+                  habit: null
+                  current_value: 60000000
+                  progress_pct: 25
+                  status: active
+                  achieved_on: null
+                  drop_note: null
+                  images:
+                  - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                    url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2027-02-10T12:00:00Z'
+                  expected_pct: 11.23
+                  checkpoints:
+                  - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                    objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                    span: quarter
+                    period_start: '2027-01-01'
+                    period_end: '2027-03-31'
+                    opens_on: '2026-12-29'
+                    expected_value: 60000000
+                    expected_text: null
+                    done: false
+                    final_value: null
+                    closed_at: null
+                    created_at: '2026-12-28T12:00:00Z'
+                    updated_at: '2026-12-28T12:00:00Z'
+                    state: open
+                    goal: null
+                    habits:
+                    - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+  /visions/{year}/objectives:
+    post:
+      tags:
+      - vision
+      operationId: createObjective
+      summary: Create an objective
+      description: |-
+        R32. A material objective counts money from what is saved to its price (`target`). A physical or measurable one takes `unit`, `start_value`, `minimum` and `target`, up or down. An achievement has no measure. `habit` makes the value follow the total of a habit of the same unit, upwards. At most five active objectives per area (`objective_limit_reached` with `limit`). Checkpoints may come in the same body.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - name: year
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObjectiveCreate'
+            example:
+              area: leisure
+              type: material
+              title: Comprar una guitarra
+              why: Quiero tocar con mis amigos
+              item_model: Acústica de concierto
+              target: 240000000
+              checkpoints:
+              - span: quarter
+                period_start: '2027-01-01'
+                expected_value: 60000000
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Objective'
+              example:
+                id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                area: leisure
+                type: material
+                title: Comprar una guitarra
+                why: Quiero tocar con mis amigos
+                verification: La factura de la compra
+                item_model: Acústica de concierto
+                first_day: '2027-01-01'
+                deadline: '2027-12-31'
+                priority: high
+                unit: money
+                currency: cop
+                direction: up
+                start_value: 0
+                minimum: 240000000
+                target: 240000000
+                habit: null
+                current_value: 60000000
+                progress_pct: 25
+                status: active
+                achieved_on: null
+                drop_note: null
+                images:
+                - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2027-02-10T12:00:00Z'
+                expected_pct: 11.23
+                checkpoints:
+                - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  span: quarter
+                  period_start: '2027-01-01'
+                  period_end: '2027-03-31'
+                  opens_on: '2026-12-29'
+                  expected_value: 60000000
+                  expected_text: null
+                  done: false
+                  final_value: null
+                  closed_at: null
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2026-12-28T12:00:00Z'
+                  state: open
+                  goal: null
+                  habits:
+                  - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - vision_year_invalid
+      - objective_limit_reached
+      - checkpoint_period_invalid
+      - checkpoint_period_taken
+      - idempotency_key_required
+      - idempotency_key_reused
+      - sensitive_consent_required
+  /objectives/{id}:
+    get:
+      tags:
+      - vision
+      operationId: getObjective
+      summary: Objective
+      description: |-
+        One objective with its images and checkpoints.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Objective
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Objective'
+              example:
+                id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                area: leisure
+                type: material
+                title: Comprar una guitarra
+                why: Quiero tocar con mis amigos
+                verification: La factura de la compra
+                item_model: Acústica de concierto
+                first_day: '2027-01-01'
+                deadline: '2027-12-31'
+                priority: high
+                unit: money
+                currency: cop
+                direction: up
+                start_value: 0
+                minimum: 240000000
+                target: 240000000
+                habit: null
+                current_value: 60000000
+                progress_pct: 25
+                status: active
+                achieved_on: null
+                drop_note: null
+                images:
+                - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2027-02-10T12:00:00Z'
+                expected_pct: 11.23
+                checkpoints:
+                - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  span: quarter
+                  period_start: '2027-01-01'
+                  period_end: '2027-03-31'
+                  opens_on: '2026-12-29'
+                  expected_value: 60000000
+                  expected_text: null
+                  done: false
+                  final_value: null
+                  closed_at: null
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2026-12-28T12:00:00Z'
+                  state: open
+                  goal: null
+                  habits:
+                  - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+    patch:
+      tags:
+      - vision
+      operationId: updateObjective
+      summary: Edit an objective
+      description: |-
+        Active objectives only (`objective_not_active`). The type never changes; the unit only while it has no values. The new measure and deadline must still hold its checkpoints. Another area needs room in it and no active goal.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/IfUnmodifiedSince'
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObjectiveUpdate'
+            example:
+              priority: low
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Objective'
+              example:
+                id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                area: leisure
+                type: material
+                title: Comprar una guitarra
+                why: Quiero tocar con mis amigos
+                verification: La factura de la compra
+                item_model: Acústica de concierto
+                first_day: '2027-01-01'
+                deadline: '2027-12-31'
+                priority: high
+                unit: money
+                currency: cop
+                direction: up
+                start_value: 0
+                minimum: 240000000
+                target: 240000000
+                habit: null
+                current_value: 60000000
+                progress_pct: 25
+                status: active
+                achieved_on: null
+                drop_note: null
+                images:
+                - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2027-02-10T12:00:00Z'
+                expected_pct: 11.23
+                checkpoints:
+                - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  span: quarter
+                  period_start: '2027-01-01'
+                  period_end: '2027-03-31'
+                  opens_on: '2026-12-29'
+                  expected_value: 60000000
+                  expected_text: null
+                  done: false
+                  final_value: null
+                  closed_at: null
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2026-12-28T12:00:00Z'
+                  state: open
+                  goal: null
+                  habits:
+                  - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - stale_update
+      - objective_not_active
+      - objective_limit_reached
+      - objective_in_use
+      - sensitive_consent_required
+    delete:
+      tags:
+      - vision
+      operationId: deleteObjective
+      summary: Delete an objective
+      description: |-
+        Refused while an active goal or a calendar habit hangs from it (`objective_in_use`). Its free habits start a 30-day horizon.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - objective_in_use
+  /objectives/{id}/achieve:
+    post:
+      tags:
+      - vision
+      operationId: achieveObjective
+      summary: Mark an objective as achieved
+      description: |-
+        On `achieved_on`, today by default. Its active goal keeps running until it closes.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObjectiveAchieve'
+            example:
+              achieved_on: '2027-02-10'
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Objective'
+              example:
+                id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                area: leisure
+                type: material
+                title: Comprar una guitarra
+                why: Quiero tocar con mis amigos
+                verification: La factura de la compra
+                item_model: Acústica de concierto
+                first_day: '2027-01-01'
+                deadline: '2027-12-31'
+                priority: high
+                unit: money
+                currency: cop
+                direction: up
+                start_value: 0
+                minimum: 240000000
+                target: 240000000
+                habit: null
+                current_value: 60000000
+                progress_pct: 25
+                status: active
+                achieved_on: null
+                drop_note: null
+                images:
+                - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2027-02-10T12:00:00Z'
+                expected_pct: 11.23
+                checkpoints:
+                - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  span: quarter
+                  period_start: '2027-01-01'
+                  period_end: '2027-03-31'
+                  opens_on: '2026-12-29'
+                  expected_value: 60000000
+                  expected_text: null
+                  done: false
+                  final_value: null
+                  closed_at: null
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2026-12-28T12:00:00Z'
+                  state: open
+                  goal: null
+                  habits:
+                  - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - sensitive_consent_required
+  /objectives/{id}/drop:
+    post:
+      tags:
+      - vision
+      operationId: dropObjective
+      summary: Drop an objective
+      description: |-
+        With an optional note. Its active goal keeps running until it closes.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObjectiveDrop'
+            example:
+              note: Cambio de planes
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Objective'
+              example:
+                id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                area: leisure
+                type: material
+                title: Comprar una guitarra
+                why: Quiero tocar con mis amigos
+                verification: La factura de la compra
+                item_model: Acústica de concierto
+                first_day: '2027-01-01'
+                deadline: '2027-12-31'
+                priority: high
+                unit: money
+                currency: cop
+                direction: up
+                start_value: 0
+                minimum: 240000000
+                target: 240000000
+                habit: null
+                current_value: 60000000
+                progress_pct: 25
+                status: active
+                achieved_on: null
+                drop_note: null
+                images:
+                - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2027-02-10T12:00:00Z'
+                expected_pct: 11.23
+                checkpoints:
+                - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  span: quarter
+                  period_start: '2027-01-01'
+                  period_end: '2027-03-31'
+                  opens_on: '2026-12-29'
+                  expected_value: 60000000
+                  expected_text: null
+                  done: false
+                  final_value: null
+                  closed_at: null
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2026-12-28T12:00:00Z'
+                  state: open
+                  goal: null
+                  habits:
+                  - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - sensitive_consent_required
+  /objectives/{id}/reopen:
+    post:
+      tags:
+      - vision
+      operationId: reopenObjective
+      summary: Reopen an objective
+      description: |-
+        Back to active when its area has room (`objective_limit_reached`).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Objective'
+              example:
+                id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                area: leisure
+                type: material
+                title: Comprar una guitarra
+                why: Quiero tocar con mis amigos
+                verification: La factura de la compra
+                item_model: Acústica de concierto
+                first_day: '2027-01-01'
+                deadline: '2027-12-31'
+                priority: high
+                unit: money
+                currency: cop
+                direction: up
+                start_value: 0
+                minimum: 240000000
+                target: 240000000
+                habit: null
+                current_value: 60000000
+                progress_pct: 25
+                status: active
+                achieved_on: null
+                drop_note: null
+                images:
+                - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2027-02-10T12:00:00Z'
+                expected_pct: 11.23
+                checkpoints:
+                - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  span: quarter
+                  period_start: '2027-01-01'
+                  period_end: '2027-03-31'
+                  opens_on: '2026-12-29'
+                  expected_value: 60000000
+                  expected_text: null
+                  done: false
+                  final_value: null
+                  closed_at: null
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2026-12-28T12:00:00Z'
+                  state: open
+                  goal: null
+                  habits:
+                  - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - objective_limit_reached
+      - sensitive_consent_required
+  /objectives/{id}/readings:
+    get:
+      tags:
+      - vision
+      operationId: listObjectiveReadings
+      summary: List the values of an objective
+      description: |-
+        Newest day first.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Values
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ObjectiveReading'
+              example:
+              - id: e4f5a6b7-c8d9-4e0f-8a1b-2c3d4e5f6a7b
+                objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                local_date: '2027-02-10'
+                value: 60000000
+                note: null
+                created_at: '2027-02-10T12:00:00Z'
+                updated_at: '2027-02-10T12:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+    post:
+      tags:
+      - vision
+      operationId: recordObjectiveReading
+      summary: Record a value
+      description: |-
+        One per day, up to today and the deadline: the same day replaces it (`200`). Refused on an achievement and when a habit counts the value (`objective_computed`).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObjectiveReadingInput'
+            example:
+              local_date: '2027-02-10'
+              value: 60000000
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObjectiveReading'
+              example:
+                id: e4f5a6b7-c8d9-4e0f-8a1b-2c3d4e5f6a7b
+                objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                local_date: '2027-02-10'
+                value: 60000000
+                note: null
+                created_at: '2027-02-10T12:00:00Z'
+                updated_at: '2027-02-10T12:00:00Z'
+        '201':
+          description: Recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObjectiveReading'
+              example:
+                id: e4f5a6b7-c8d9-4e0f-8a1b-2c3d4e5f6a7b
+                objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                local_date: '2027-02-10'
+                value: 60000000
+                note: null
+                created_at: '2027-02-10T12:00:00Z'
+                updated_at: '2027-02-10T12:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - objective_not_active
+      - objective_computed
+      - sensitive_consent_required
+  /objective-readings/{id}:
+    delete:
+      tags:
+      - vision
+      operationId: deleteObjectiveReading
+      summary: Delete a value
+      description: |-
+        The value goes back to the previous day's.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - objective_not_active
+  /objectives/{id}/images:
+    post:
+      tags:
+      - vision
+      operationId: addObjectiveImage
+      summary: Add an image
+      description: |-
+        Up to three per objective (`image_limit_reached` with `limit`); same rules as the cover.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `vision_image`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VisionImageUpload'
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Objective'
+              example:
+                id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                area: leisure
+                type: material
+                title: Comprar una guitarra
+                why: Quiero tocar con mis amigos
+                verification: La factura de la compra
+                item_model: Acústica de concierto
+                first_day: '2027-01-01'
+                deadline: '2027-12-31'
+                priority: high
+                unit: money
+                currency: cop
+                direction: up
+                start_value: 0
+                minimum: 240000000
+                target: 240000000
+                habit: null
+                current_value: 60000000
+                progress_pct: 25
+                status: active
+                achieved_on: null
+                drop_note: null
+                images:
+                - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2027-02-10T12:00:00Z'
+                expected_pct: 11.23
+                checkpoints:
+                - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  span: quarter
+                  period_start: '2027-01-01'
+                  period_end: '2027-03-31'
+                  opens_on: '2026-12-29'
+                  expected_value: 60000000
+                  expected_text: null
+                  done: false
+                  final_value: null
+                  closed_at: null
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2026-12-28T12:00:00Z'
+                  state: open
+                  goal: null
+                  habits:
+                  - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: vision_image
+      x-error-codes:
+      - validation_error
+      - not_found
+      - payload_too_large
+      - unsupported_media_type
+      - image_limit_reached
+      - sensitive_consent_required
+  /vision-images/{id}:
+    get:
+      tags:
+      - vision
+      operationId: getVisionImage
+      summary: Image of the vision
+      description: |-
+        The WebP bytes, only for their owner.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Image
+          content:
+            image/webp:
+              schema:
+                type: string
+                contentMediaType: image/webp
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+    delete:
+      tags:
+      - vision
+      operationId: deleteVisionImage
+      summary: Delete an image
+      description: |-
+        An image of an objective or the cover.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+  /objectives/{id}/checkpoints:
+    post:
+      tags:
+      - vision
+      operationId: createCheckpoint
+      summary: Add a checkpoint
+      description: |-
+        R33. A half-year or a quarter of the vision's year that starts by the deadline and has not ended (`checkpoint_period_invalid`), one per period (`checkpoint_period_taken`). A measured objective expects a value of its range, an achievement a text. Answers the objective.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckpointInput'
+            example:
+              span: quarter
+              period_start: '2027-04-01'
+              expected_value: 120000000
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Objective'
+              example:
+                id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                area: leisure
+                type: material
+                title: Comprar una guitarra
+                why: Quiero tocar con mis amigos
+                verification: La factura de la compra
+                item_model: Acústica de concierto
+                first_day: '2027-01-01'
+                deadline: '2027-12-31'
+                priority: high
+                unit: money
+                currency: cop
+                direction: up
+                start_value: 0
+                minimum: 240000000
+                target: 240000000
+                habit: null
+                current_value: 60000000
+                progress_pct: 25
+                status: active
+                achieved_on: null
+                drop_note: null
+                images:
+                - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2027-02-10T12:00:00Z'
+                expected_pct: 11.23
+                checkpoints:
+                - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  span: quarter
+                  period_start: '2027-01-01'
+                  period_end: '2027-03-31'
+                  opens_on: '2026-12-29'
+                  expected_value: 60000000
+                  expected_text: null
+                  done: false
+                  final_value: null
+                  closed_at: null
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2026-12-28T12:00:00Z'
+                  state: open
+                  goal: null
+                  habits:
+                  - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - objective_not_active
+      - checkpoint_period_invalid
+      - checkpoint_period_taken
+      - sensitive_consent_required
+  /checkpoints/{id}:
+    patch:
+      tags:
+      - vision
+      operationId: updateCheckpoint
+      summary: Edit a checkpoint
+      description: |-
+        Until its period ends (`checkpoint_closed`). `done` is only for achievements. Answers the objective.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckpointUpdate'
+            example:
+              expected_value: 80000000
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Objective'
+              example:
+                id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                area: leisure
+                type: material
+                title: Comprar una guitarra
+                why: Quiero tocar con mis amigos
+                verification: La factura de la compra
+                item_model: Acústica de concierto
+                first_day: '2027-01-01'
+                deadline: '2027-12-31'
+                priority: high
+                unit: money
+                currency: cop
+                direction: up
+                start_value: 0
+                minimum: 240000000
+                target: 240000000
+                habit: null
+                current_value: 60000000
+                progress_pct: 25
+                status: active
+                achieved_on: null
+                drop_note: null
+                images:
+                - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2027-02-10T12:00:00Z'
+                expected_pct: 11.23
+                checkpoints:
+                - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  span: quarter
+                  period_start: '2027-01-01'
+                  period_end: '2027-03-31'
+                  opens_on: '2026-12-29'
+                  expected_value: 60000000
+                  expected_text: null
+                  done: false
+                  final_value: null
+                  closed_at: null
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2026-12-28T12:00:00Z'
+                  state: open
+                  goal: null
+                  habits:
+                  - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - checkpoint_closed
+      - sensitive_consent_required
+    delete:
+      tags:
+      - vision
+      operationId: deleteCheckpoint
+      summary: Delete a checkpoint
+      description: |-
+        Until its period ends, without an active goal or a calendar habit.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - checkpoint_closed
+      - objective_in_use
   /goals:
     get:
       tags:
@@ -4321,6 +5890,7 @@ paths:
                 period_end: '2026-12-31'
                 area: health
                 parent: null
+                checkpoint: null
                 title: Correr una carrera de diez kilómetros
                 why: Quiero sentirme fuerte
                 verification: El registro oficial de la carrera
@@ -4375,6 +5945,8 @@ paths:
       summary: Create a goal or a sub-goal
       description: |-
         Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); one per horizon and period (`goal_period_taken` with `existing_id`), refused while the horizon is locked (`goal_creation_locked` with `price`). A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
+
+        `checkpoint` names an open quarterly checkpoint of the vision (flow 21): the goal takes its quarter, area and habits (`checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). A month or week under such a goal can be created from 3 or 2 days before it starts, and its habits may be of any area.
 
         Flow 14, reschedule: `rescheduled_from` names a failed parent goal of the same horizon that was not rescheduled yet (`goal_not_reschedulable`); the new goal takes the current or the next free period as above, never while the horizon is locked. Saving marks the failed goal `rescheduled` with `rescheduled_to` and moves to the new goal the habits still linked to it and its sub-goals (its calendar habits).
 
@@ -4438,6 +6010,8 @@ paths:
       - goal_not_open
       - goal_not_reschedulable
       - habit_feeds_metric
+      - checkpoint_not_open
+      - checkpoint_not_plannable
   /goals/locks:
     get:
       tags:
@@ -7817,6 +9391,8 @@ components:
       - habit_horizon_closed
       - limit_proposal
       - export_ready
+      - checkpoint_window_open
+      - checkpoint_unplanned
     ExportStatus:
       type: string
       enum:
@@ -7874,6 +9450,9 @@ components:
       enum:
       - subcategory
       - label
+      - vision
+      - objective
+      - checkpoint
       - goal
       - goal_metric
       - metric_reading
@@ -8023,6 +9602,17 @@ components:
       - habit_limit_reached
       - subcategory_limit_reached
       - label_limit_reached
+      - vision_year_invalid
+      - objective_limit_reached
+      - objective_not_active
+      - objective_in_use
+      - objective_computed
+      - checkpoint_period_invalid
+      - checkpoint_period_taken
+      - checkpoint_not_open
+      - checkpoint_not_plannable
+      - checkpoint_closed
+      - image_limit_reached
       description: Stable machine code. New codes are added, existing ones never change meaning.
     Problem:
       type: object
@@ -9226,6 +10816,942 @@ components:
           format: date-time
           readOnly: true
       additionalProperties: false
+    Checkpoint:
+      type: object
+      description: The part of an objective expected by the end of a half-year or a quarter (R33).
+      required:
+      - closed_at
+      - created_at
+      - done
+      - expected_text
+      - expected_value
+      - final_value
+      - goal
+      - habits
+      - id
+      - objective
+      - opens_on
+      - period_end
+      - period_start
+      - span
+      - state
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        objective:
+          type: string
+          format: uuid
+          readOnly: true
+        span:
+          allOf:
+          - $ref: '#/components/schemas/CheckpointSpan'
+          readOnly: true
+        period_start:
+          type: string
+          format: date
+          readOnly: true
+        period_end:
+          type: string
+          format: date
+          readOnly: true
+        opens_on:
+          type: string
+          format: date
+          readOnly: true
+          description: First day of its planning window.
+        expected_value:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        expected_text:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        done:
+          type: boolean
+          readOnly: true
+        final_value:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        state:
+          allOf:
+          - $ref: '#/components/schemas/CheckpointState'
+          readOnly: true
+          description: '`locked` before its window, `open` from it, `reached` or `missed` once its period ended.'
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          readOnly: true
+          description: The parent goal of the quarter it became (R34).
+        habits:
+          type: array
+          items:
+            type: string
+            format: uuid
+          readOnly: true
+    CheckpointInput:
+      type: object
+      required:
+      - period_start
+      - span
+      properties:
+        span:
+          $ref: '#/components/schemas/CheckpointSpan'
+        period_start:
+          type: string
+          format: date
+        expected_value:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        expected_text:
+          type:
+          - string
+          - 'null'
+          maxLength: 280
+    CheckpointSpan:
+      type: string
+      enum:
+      - half_year
+      - quarter
+    CheckpointState:
+      type: string
+      enum:
+      - locked
+      - open
+      - reached
+      - missed
+    CheckpointUpdate:
+      type: object
+      properties:
+        expected_value:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        expected_text:
+          type:
+          - string
+          - 'null'
+          maxLength: 280
+        done:
+          type: boolean
+    Objective:
+      type: object
+      description: One thing the user wants in the year (R32). Quantities are integers in the base unit of `unit`.
+      required:
+      - achieved_on
+      - area
+      - checkpoints
+      - created_at
+      - currency
+      - current_value
+      - deadline
+      - direction
+      - drop_note
+      - expected_pct
+      - first_day
+      - habit
+      - id
+      - images
+      - item_model
+      - minimum
+      - priority
+      - progress_pct
+      - start_value
+      - status
+      - target
+      - title
+      - type
+      - unit
+      - updated_at
+      - verification
+      - vision
+      - why
+      - year
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        vision:
+          type: string
+          format: uuid
+          readOnly: true
+        year:
+          type: integer
+          readOnly: true
+        area:
+          allOf:
+          - $ref: '#/components/schemas/LifeAreaKey'
+          readOnly: true
+        type:
+          allOf:
+          - $ref: '#/components/schemas/ObjectiveType'
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        why:
+          type: string
+          readOnly: true
+        verification:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        item_model:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        first_day:
+          type: string
+          format: date
+          readOnly: true
+          description: First counted day.
+        deadline:
+          type: string
+          format: date
+          readOnly: true
+        priority:
+          allOf:
+          - $ref: '#/components/schemas/ObjectivePriority'
+          readOnly: true
+        unit:
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/MetricUnit'
+          - type: 'null'
+        currency:
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/Currency'
+          - type: 'null'
+        direction:
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/MetricDirection'
+          - type: 'null'
+        start_value:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        minimum:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        target:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        habit:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The habit whose total is the current value.
+        current_value:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        progress_pct:
+          type: number
+          format: double
+          exclusiveMaximum: 1000
+          exclusiveMinimum: -1000
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ObjectiveStatus'
+          readOnly: true
+        achieved_on:
+          type:
+          - string
+          - 'null'
+          format: date
+          readOnly: true
+        drop_note:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/VisionImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        expected_pct:
+          type: number
+          format: double
+          exclusiveMaximum: 1000
+          exclusiveMinimum: -1000
+          readOnly: true
+          description: The share of its days already gone (today not included).
+        checkpoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/Checkpoint'
+          readOnly: true
+    ObjectiveAchieve:
+      type: object
+      properties:
+        achieved_on:
+          type:
+          - string
+          - 'null'
+          format: date
+    ObjectiveCreate:
+      type: object
+      description: The measure depends on the type, see `createObjective`.
+      required:
+      - area
+      - title
+      - type
+      - why
+      properties:
+        area:
+          $ref: '#/components/schemas/LifeAreaKey'
+        title:
+          type: string
+          minLength: 3
+          maxLength: 80
+        why:
+          type: string
+          minLength: 1
+          maxLength: 500
+        verification:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+        item_model:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        deadline:
+          type: string
+          format: date
+        priority:
+          $ref: '#/components/schemas/ObjectivePriority'
+        unit:
+          oneOf:
+          - $ref: '#/components/schemas/MetricUnit'
+          - type: 'null'
+        currency:
+          oneOf:
+          - $ref: '#/components/schemas/Currency'
+          - type: 'null'
+        direction:
+          oneOf:
+          - $ref: '#/components/schemas/MetricDirection'
+          - type: 'null'
+        start_value:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        minimum:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        target:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        habit:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        type:
+          $ref: '#/components/schemas/ObjectiveType'
+        checkpoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckpointInput'
+    ObjectiveDrop:
+      type: object
+      properties:
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 280
+    ObjectivePriority:
+      type: string
+      enum:
+      - high
+      - normal
+      - low
+    ObjectiveReading:
+      type: object
+      required:
+      - created_at
+      - id
+      - local_date
+      - note
+      - objective
+      - updated_at
+      - value
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        objective:
+          type: string
+          format: uuid
+          readOnly: true
+        local_date:
+          type: string
+          format: date
+          readOnly: true
+        value:
+          type: integer
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        note:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    ObjectiveReadingInput:
+      type: object
+      required:
+      - local_date
+      - value
+      properties:
+        local_date:
+          type: string
+          format: date
+        value:
+          type: integer
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 280
+    ObjectiveStatus:
+      type: string
+      enum:
+      - active
+      - achieved
+      - dropped
+    ObjectiveType:
+      type: string
+      enum:
+      - material
+      - physical
+      - measurable
+      - achievement
+    ObjectiveUpdate:
+      type: object
+      properties:
+        area:
+          $ref: '#/components/schemas/LifeAreaKey'
+        title:
+          type: string
+          minLength: 3
+          maxLength: 80
+        why:
+          type: string
+          minLength: 1
+          maxLength: 500
+        verification:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+        item_model:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        deadline:
+          type: string
+          format: date
+        priority:
+          $ref: '#/components/schemas/ObjectivePriority'
+        unit:
+          oneOf:
+          - $ref: '#/components/schemas/MetricUnit'
+          - type: 'null'
+        currency:
+          oneOf:
+          - $ref: '#/components/schemas/Currency'
+          - type: 'null'
+        direction:
+          oneOf:
+          - $ref: '#/components/schemas/MetricDirection'
+          - type: 'null'
+        start_value:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        minimum:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        target:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        habit:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        updated_at:
+          type: string
+          format: date-time
+          writeOnly: true
+    Vision:
+      type: object
+      description: What the user wants from a calendar year (flow 21, ADR 0021).
+      required:
+      - cover_url
+      - created_at
+      - id
+      - objectives
+      - phrase
+      - progress_pct
+      - updated_at
+      - year
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        year:
+          type: integer
+          readOnly: true
+        phrase:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        cover_url:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+          description: Path of the cover image, or null.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        progress_pct:
+          type: number
+          format: double
+          exclusiveMaximum: 1000
+          exclusiveMinimum: -1000
+          readOnly: true
+          description: Average of its objectives, without the dropped ones.
+        objectives:
+          type: array
+          items:
+            $ref: '#/components/schemas/Objective'
+          readOnly: true
+    VisionImage:
+      type: object
+      required:
+      - id
+      - url
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        url:
+          type: string
+          readOnly: true
+    VisionImageUpload:
+      type: object
+      required:
+      - image
+      properties:
+        image:
+          type: string
+          format: binary
+    VisionInput:
+      type: object
+      properties:
+        phrase:
+          type:
+          - string
+          - 'null'
+          maxLength: 160
+    VisionSync:
+      type: object
+      description: A vision pulled by `/sync/pull`; its objectives are pulled apart.
+      required:
+      - cover_url
+      - created_at
+      - id
+      - phrase
+      - updated_at
+      - year
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        year:
+          type: integer
+          readOnly: true
+        phrase:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        cover_url:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+          description: Path of the cover image, or null.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    ObjectiveSync:
+      type: object
+      description: An objective pulled by `/sync/pull`; its checkpoints are pulled apart.
+      required:
+      - achieved_on
+      - area
+      - created_at
+      - currency
+      - current_value
+      - deadline
+      - direction
+      - drop_note
+      - first_day
+      - habit
+      - id
+      - images
+      - item_model
+      - minimum
+      - priority
+      - progress_pct
+      - start_value
+      - status
+      - target
+      - title
+      - type
+      - unit
+      - updated_at
+      - verification
+      - vision
+      - why
+      - year
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        vision:
+          type: string
+          format: uuid
+          readOnly: true
+        year:
+          type: integer
+          readOnly: true
+        area:
+          allOf:
+          - $ref: '#/components/schemas/LifeAreaKey'
+          readOnly: true
+        type:
+          allOf:
+          - $ref: '#/components/schemas/ObjectiveType'
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        why:
+          type: string
+          readOnly: true
+        verification:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        item_model:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        first_day:
+          type: string
+          format: date
+          readOnly: true
+          description: First counted day.
+        deadline:
+          type: string
+          format: date
+          readOnly: true
+        priority:
+          allOf:
+          - $ref: '#/components/schemas/ObjectivePriority'
+          readOnly: true
+        unit:
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/MetricUnit'
+          - type: 'null'
+        currency:
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/Currency'
+          - type: 'null'
+        direction:
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/MetricDirection'
+          - type: 'null'
+        start_value:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        minimum:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        target:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        habit:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The habit whose total is the current value.
+        current_value:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        progress_pct:
+          type: number
+          format: double
+          exclusiveMaximum: 1000
+          exclusiveMinimum: -1000
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ObjectiveStatus'
+          readOnly: true
+        achieved_on:
+          type:
+          - string
+          - 'null'
+          format: date
+          readOnly: true
+        drop_note:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/VisionImage'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    CheckpointSync:
+      type: object
+      description: A checkpoint pulled by `/sync/pull`. `locked` or `open` follows from `opens_on` while `result` is pending.
+      required:
+      - closed_at
+      - created_at
+      - done
+      - expected_text
+      - expected_value
+      - final_value
+      - id
+      - objective
+      - opens_on
+      - period_end
+      - period_start
+      - span
+      - updated_at
+      - result
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        objective:
+          type: string
+          format: uuid
+          readOnly: true
+        span:
+          allOf:
+          - $ref: '#/components/schemas/CheckpointSpan'
+          readOnly: true
+        period_start:
+          type: string
+          format: date
+          readOnly: true
+        period_end:
+          type: string
+          format: date
+          readOnly: true
+        opens_on:
+          type: string
+          format: date
+          readOnly: true
+          description: First day of its planning window.
+        expected_value:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        expected_text:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        done:
+          type: boolean
+          readOnly: true
+        final_value:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        result:
+          type: string
+          enum:
+          - pending
+          - reached
+          - missed
     Goal:
       type: object
       description: A SMART goal of a calendar week (by the user's week start day), month or quarter (flow 13, ADR 0019
@@ -9237,6 +11763,7 @@ components:
       - period_end
       - area
       - parent
+      - checkpoint
       - title
       - why
       - verification
@@ -9277,6 +11804,12 @@ components:
           - 'null'
           format: uuid
           description: The goal one horizon above it hangs from.
+        checkpoint:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The checkpoint of the vision it comes from (R34), its own or its parent's.
         title:
           type: string
           maxLength: 80
@@ -9475,6 +12008,13 @@ components:
           - string
           - 'null'
           format: uuid
+        checkpoint:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: An open quarterly checkpoint that becomes the goal of its quarter (R34). It sets the horizon,
+            the period and the area, and its habits move to the goal.
         subgoal_of:
           type:
           - string
@@ -9802,6 +12342,7 @@ components:
       - kind
       - label
       - goal
+      - checkpoint
       - title
       - description
       - link_type
@@ -9858,6 +12399,12 @@ components:
           - 'null'
           format: uuid
           description: The goal or sub-goal it feeds (flow 13); its horizon is that goal's period.
+        checkpoint:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The open checkpoint of the vision it feeds (R34), exclusive with `goal`.
         title:
           type: string
           minLength: 3
@@ -10000,13 +12547,21 @@ components:
           maxLength: 280
         link_type:
           $ref: '#/components/schemas/LinkType'
+        checkpoint:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: An open quarterly checkpoint of the vision, of any area, instead of `goal` (R34,
+            `checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). The habit is due from the first day of
+            its period and its horizon is that period.
         goal:
           type:
           - string
           - 'null'
           format: uuid
           description: An open goal of the habit's branch (`goal_branch_mismatch`, `goal_not_open`); required for
-            calendar habits. Linking replaces the current horizon with the goal's period from that day; unlinking
+            calendar habits without a checkpoint. Linking replaces the current horizon with the goal's period from that day; unlinking
             starts a 30-day horizon.
         calendar_series: *id005
         unit:
@@ -10091,13 +12646,21 @@ components:
           - string
           - 'null'
           maxLength: 280
+        checkpoint:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: An open quarterly checkpoint of the vision, of any area, instead of `goal` (R34,
+            `checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). The habit is due from the first day of
+            its period and its horizon is that period.
         goal:
           type:
           - string
           - 'null'
           format: uuid
           description: An open goal of the habit's branch (`goal_branch_mismatch`, `goal_not_open`); required for
-            calendar habits. Linking replaces the current horizon with the goal's period from that day; unlinking
+            calendar habits without a checkpoint. Linking replaces the current horizon with the goal's period from that day; unlinking
             starts a 30-day horizon.
         calendar_series: *id005
         extra_unit:

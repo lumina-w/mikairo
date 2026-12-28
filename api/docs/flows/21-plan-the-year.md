@@ -1,6 +1,7 @@
 # Flow 21. Plan the year
 
-Status: proposal of 28-12-2026, waiting for the owner. Nothing is built.
+Status: approved by the owner on 28-12-2026. API built on 28-12-2026 (the
+`vision` app); the screens wait for their `@mikairo/ui` components.
 
 The user builds the vision of a calendar year: objectives with images in the
 eight areas, split into checkpoints ("etapas" in Spanish). When the planning
@@ -113,10 +114,12 @@ Every write of this flow is online (R30), and is refused with
 | Title with digits, values out of order, or a measure that does not fit the type | `400 validation_error` on the field |
 | Two checkpoints of an objective for the same period, or one after the deadline | `409 checkpoint_period_taken`, `422 checkpoint_period_invalid` |
 | Creating a goal or habit, or linking one, before the window | `422 checkpoint_not_open` with `opens_on` |
-| Same, on a half-year or a closed checkpoint | `422 checkpoint_not_plannable` |
+| Same, on a half-year, a closed checkpoint or one that already has its goal | `422 checkpoint_not_plannable` |
 | The quarter already has a parent goal | `409 goal_period_taken`, as today |
 | `goal` and `checkpoint` on the same habit | `400 validation_error` on `checkpoint` |
 | Changing or deleting a checkpoint that has ended | `409 checkpoint_closed` |
+| Editing or recording a value on an objective that is not active | `422 objective_not_active` |
+| Recording a value on an achievement, or when a habit counts it | `422 objective_computed` |
 | Deleting an objective with a calendar habit or an active goal | `409 objective_in_use` |
 | A fourth image, a wrong file or one too large | `422 image_limit_reached`, `400 validation_error`, `413 payload_too_large` |
 
@@ -160,21 +163,43 @@ Every write of this flow is online (R30), and is refused with
 
 Approved on 28-12-2026:
 
-1. A checkpoint is called "etapa" in Spanish.
+1. A checkpoint is called "etapa" in Spanish; the stages of a session backlog
+   become "sección".
 2. A calendar habit may link to an open checkpoint, without a goal.
 3. Up to 3 images per objective, plus the cover.
 4. An objective may end on any day.
 5. Planning is online. Ticking tasks and routine items and recording
    contributions work offline (flows 22 to 24).
 6. Vision lives inside Goals, as its first tab.
-
-Waiting for approval, proposed by this flow:
-
-7. The vision can be created for the current or the next year.
+7. The vision is created for the current or the next year, so at most two
+   consecutive years are open.
 8. A checkpoint turned into the goal of the quarter moves its habits to it.
+   Deleting that goal before its period starts gives them back.
 9. An objective may be deleted unless a calendar habit or an active goal
    hangs from it.
 10. Images are kept in the database, at most 300 KB each after re-encoding. A
     full year (40 objectives with 3 images and the cover) takes about 36 MB
     per user, which also enters every backup.
 11. Dropping or achieving an objective does not close its active goal.
+
+## How it is built (28-12-2026)
+
+- `vision/services/`: `visions.py` (vision, objectives, values),
+  `checkpoints.py` (window, planning, closing, notices), `progress.py`,
+  `images.py` and `export.py`. `core/images.py` holds the checks shared with
+  the profile photo.
+- The hourly job (`user_evaluated`) closes ended checkpoints and writes the
+  notices; `habit_evaluated` refreshes the objectives a habit counts for.
+- A habit created under the vision starts on the first day of its period, so
+  Today, the evaluation, the streaks and the coins need no special case.
+- `Goal.checkpoint` is inherited by sub-goals, by the goals under it and by the
+  goal that reschedules it, which lifts the branch rule for their habits.
+- An objective counts from 1 January, or from the day it is created. A habit's
+  total is added to the starting value from that day to the deadline.
+- An achievement's checkpoint is reached when it is marked `done` or its
+  objective was achieved by then; a measured one, when its value reaches the
+  expected one.
+- The type of an objective never changes, and its unit only while it has no
+  recorded values.
+- The web already pulls the vision into the device, but hides the two notices
+  until their screens exist.
