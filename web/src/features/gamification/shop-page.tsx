@@ -11,7 +11,6 @@ import {
   ListRow,
   ListSection,
   LoadMore,
-  PageTemplate,
   Skeleton,
   SkeletonRegion,
   SplitTemplate,
@@ -24,6 +23,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { LockOpen, RotateCw } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MainPage } from '@/app/layout/main-page';
 import { PageLoader } from '@/app/layout/page-loader';
 import { useMe } from '@/features/account/use-me';
 import { type ProtectableDay, ProtectDayDialog } from '@/features/gamification/protect-day-dialog';
@@ -114,11 +114,11 @@ export function ShopPage() {
   if (wallet.isError && !wallet.data) throw wallet.error;
   if (!wallet.data && !online)
     return (
-      <PageTemplate title={t('title')}>
+      <MainPage title={t('title')} description={t('description')}>
         <Banner tone="warning" title={t('offline.title')} action={null}>
           {t('offline.firstVisit')}
         </Banner>
-      </PageTemplate>
+      </MainPage>
     );
   if (!wallet.data || !me.data) return <PageLoader />;
 
@@ -264,7 +264,7 @@ export function ShopPage() {
   ) : null;
 
   return (
-    <PageTemplate title={t('title')} documentTitle={t('common:pageTitle', { page: t('title') })}>
+    <MainPage title={t('title')} description={t('description')}>
       <Stack gap={6}>
         {!online ? (
           <Banner tone="warning" title={t('offline.title')} action={null}>
@@ -435,6 +435,6 @@ export function ShopPage() {
         onClose={() => setProtecting(null)}
         onError={(error, day) => setFailure({ action: 'protect', day, error })}
       />
-    </PageTemplate>
+    </MainPage>
   );
 }

@@ -20,5 +20,12 @@
   "month": {
     "label": "Month",
     "current": "Go to this month"
+  },
+  "description": "How each day went, by week or by month.",
+  "empty": {
+    "week": "No habits this week",
+    "month": "No habits this month",
+    "body": "Once you have scheduled habits, you will see here how each day went.",
+    "action": "Create habit"
   }
 }

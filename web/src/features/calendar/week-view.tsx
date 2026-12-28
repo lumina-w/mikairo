@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { PageLoader } from '@/app/layout/page-loader';
+import { CalendarEmpty } from '@/features/calendar/calendar-empty';
 import { useWeek } from '@/features/calendar/use-week';
 import {
   addDaysLocal,
@@ -106,31 +107,35 @@ export function WeekView({ isoWeek }: { isoWeek: string | undefined }) {
           />
         </Card>
       ) : null}
-      <WeekTable
-        caption={t('tableLabel')}
-        rows={rows}
-        dayPercents={data.days.map((_, index) => toPercent(dayCompletion(data, index)))}
-        totalPercent={toPercent(weekCompletion(data))}
-        weekOf={data.week.start}
-        weekStartDay={isoWeekday(data.week.start) - 1}
-        today={today}
-        locale={locale}
-        labels={{
-          counter: (met, scheduled) => t('counter', { met, scheduled }),
-          day: t('dayRow'),
-          habit: t('habitColumn'),
-          noneScheduled: t('noneScheduled'),
-          quit: t('quitSection'),
-          total: t('total'),
-        }}
-        legend={{
-          minimum: t(`common:${dayStatusLabelKey.minimum}`),
-          missed: t(`common:${dayStatusLabelKey.failed}`),
-          protected: t(`common:${dayStatusLabelKey.protected}`),
-          pending: t(`common:${dayStatusLabelKey.pending}`),
-          scheduled: t(`common:${dayStatusLabelKey.empty}`),
-        }}
-      />
+      {rows.length === 0 ? (
+        <CalendarEmpty period="week" />
+      ) : (
+        <WeekTable
+          caption={t('tableLabel')}
+          rows={rows}
+          dayPercents={data.days.map((_, index) => toPercent(dayCompletion(data, index)))}
+          totalPercent={toPercent(weekCompletion(data))}
+          weekOf={data.week.start}
+          weekStartDay={isoWeekday(data.week.start) - 1}
+          today={today}
+          locale={locale}
+          labels={{
+            counter: (met, scheduled) => t('counter', { met, scheduled }),
+            day: t('dayRow'),
+            habit: t('habitColumn'),
+            noneScheduled: t('noneScheduled'),
+            quit: t('quitSection'),
+            total: t('total'),
+          }}
+          legend={{
+            minimum: t(`common:${dayStatusLabelKey.minimum}`),
+            missed: t(`common:${dayStatusLabelKey.failed}`),
+            protected: t(`common:${dayStatusLabelKey.protected}`),
+            pending: t(`common:${dayStatusLabelKey.pending}`),
+            scheduled: t(`common:${dayStatusLabelKey.empty}`),
+          }}
+        />
+      )}
     </Stack>
   );
 }

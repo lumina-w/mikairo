@@ -63,6 +63,9 @@ truth.
   loading state (`PageLoading`, through `src/app/layout/page-loader.tsx`)
   uses it since 24-12-2026, and web keeps no component kit of its
   own (`src/shared/ui/` is gone). Pages live in `src/features/<module>/`.
+- **One page frame.** Every page the navigation opens uses `MainPage`
+  (`src/app/layout/main-page.tsx`), which follows the rules in the PageTemplate
+  docs page of `ui`; a new one is added to `main-pages.test.tsx`.
 - **Contract first.** No endpoint, field or enum outside `api/openapi.yaml`.
   A missing field is reported as a contract change, never worked around with
   fixed data. `src/shared/api/schema.gen.ts` and `src/mocks/examples.gen.json`
