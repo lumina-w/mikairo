@@ -1,0 +1,332 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as SectionDialogStories from './section-dialog.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={SectionDialogStories} />
+
+# SectionDialog
+
+## Overview
+
+**Status:** `beta`
+
+SectionDialog shows one section of Settings, such as the profile or the preferences, in one modal. It opens read only, with every field and what it holds; its Edit button turns the same card into a form with all the fields, saved together.
+
+It is a [Dialog](?path=/docs/organisms-dialog--docs) whose facts are [Text](?path=/docs/atoms-text--docs). The fields, the photo and the banner come from the product, which also owns the mode.
+
+## When to use
+
+- **A section with fields the person reads more often than changes:** profile, answers, preferences.
+- **A section of separate actions, such as signing out a device:** Use a [Dialog](?path=/docs/organisms-dialog--docs) with a [ListSection](?path=/docs/molecules-listsection--docs).
+- **One field changed from its own place:** Use an [EditFieldSheet](?path=/docs/organisms-editfieldsheet--docs).
+
+## Anatomy
+
+1. **Title:** the name of the section, and "Edit profile" while editing.
+2. **Banner:** optional, over the content in both modes.
+3. **Media:** optional, over the facts, such as the photo.
+4. **Facts:** a list of the fields, the label in `fg-muted` and the value at the end of the row, with a `border` line between two.
+5. **Footer:** Edit while reading; Save and Cancel while editing.
+
+<ThemePreview of={SectionDialogStories.Playground} layout="light" />
+
+## Variants
+
+### View
+
+Every field with what is saved now, and the Edit button.
+
+**When to use:** always first, so a tap never changes anything.
+
+**When not to use:** a section with nothing to read; show its form in a Dialog.
+
+<ThemePreview of={SectionDialogStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row padding', token: '--mk-space-3', utility: 'py-3' },
+    {
+      part: 'Label',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      value: 'bodySm, muted',
+    },
+  ]}
+/>
+
+### Edit
+
+The same card with every field of the section in one form.
+
+**When to use:** after the Edit button.
+
+**When not to use:** to change one field at a time; the form always holds the whole section.
+
+<ThemePreview of={SectionDialogStories.Edit} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Gap between fields', token: '--mk-space-4', utility: 'gap-4' }]}
+/>
+
+### Read only
+
+No `edit`: the facts and the X.
+
+**When to use:** a section the person cannot change here.
+
+**When not to use:** a change blocked for a moment, such as offline; keep Edit and say why on save.
+
+<ThemePreview of={SectionDialogStories.ReadOnly} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Organisms/Dialog', value: 'no actions' }]}
+/>
+
+## Sizes
+
+The size is the same in both modes, so the card never jumps in width.
+
+### Medium
+
+`md`, the default, up to 480 px.
+
+**When to use:** up to five fields.
+
+**When not to use:** long answers; use `lg`.
+
+<ThemePreview of={SectionDialogStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', token: '--mk-size-dialog-md', value: '480 px' }]}
+/>
+
+### Large
+
+`lg`, up to 640 px.
+
+**When to use:** a section with long values or with tabs in its form.
+
+**When not to use:** a few short fields.
+
+<ThemePreview of={SectionDialogStories.Large} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', token: '--mk-size-dialog-lg', value: '640 px' }]}
+/>
+
+## States
+
+Closed, nothing renders and the focus goes back to the control that opened it.
+
+### With banner
+
+A message over the content.
+
+**When to use:** a failed save, or a change that waits for the person.
+
+**When not to use:** a successful save; use a Toast.
+
+<ThemePreview of={SectionDialogStories.WithBanner} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Gap', token: '--mk-space-4', utility: 'gap-4' }]}
+/>
+
+### Saving
+
+`savingReason` shows the save under way; Cancel, the X and Escape wait with the same reason.
+
+**When to use:** while the fields are being saved.
+
+**When not to use:** while the section loads; open it once its values are known.
+
+<ThemePreview of={SectionDialogStories.Saving} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Organisms/Dialog', value: 'loading action' }]}
+/>
+
+## Responsive
+
+The card follows the Dialog; only the rows of facts reflow.
+
+### Phone
+
+The card fills the screen less 16 px on each side, and a value too long for the row goes under its label. The content scrolls when it is taller than the screen.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={SectionDialogStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fact', utility: 'flex flex-wrap', value: 'wraps' }]}
+/>
+
+### Tablet
+
+The `md` card reaches its cap and stays centred.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={SectionDialogStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width, md', token: '--mk-size-dialog-md', value: '480 px' }]}
+/>
+
+### Desktop
+
+Both sizes reach their cap. Split a long form in tabs so it does not scroll.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={SectionDialogStories.Large} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width, lg', token: '--mk-size-dialog-lg', value: '640 px' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', component: 'Organisms/Dialog', value: 'surface-elevated, lg shadow' },
+    { part: 'Line between facts', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Value', component: 'Atoms/Text', token: '--mk-color-fg', value: 'body' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SectionDialogStories} />
+
+`title`, `facts`, `closeLabel`, `open` and `onClose` are required. `edit` holds the form with its words and handlers, and `mode` says which of the two shows. `media` and `banner` go over the content. `inline` renders the card in place for documentation previews only.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The facts are a description list: each label is the term of its value.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Everything works from the keyboard. Enter in a field saves the form, as the Save button does.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. When the mode changes, the focus stays inside the dialog.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The dialog is named after the section, and after the edit while the form shows.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the X, the fields and the actions, cycling inside the dialog.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>In a field of one line, saves the form; on a button, runs it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the dialog, unless it is saving.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** the section as its card in Settings says it (Profile), then the edit (Edit profile).
+- **Facts:** the same label and order as the form; an empty field says so (Not set), never a blank.
+- **Actions:** Edit, Save and Cancel.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Open it read only.
+        <PracticeExample>
+          <code>{'<SectionDialog mode="view" title="Profile" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Open it on the form.
+        <PracticeExample>
+          <code>{'<SectionDialog mode="edit" title="Profile" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put every field of the section in the form.
+        <PracticeExample>
+          <code>{'edit={{ children: <>{name}{email}{birthDate}</> }}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Open one form for each field.
+        <PracticeExample>
+          <code>{'<EditFieldSheet title="Name" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say when a field is empty.
+        <PracticeExample>
+          <code>{'{ label: "Birth date", value: "Not set" }'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave its value blank.
+        <PracticeExample>
+          <code>{'{ label: "Birth date", value: "" }'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Ask before losing unsaved changes.
+        <PracticeExample>
+          <code>{'onCancel={() => (dirty ? ask() : view())}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Drop them in silence.
+        <PracticeExample>
+          <code>{'onCancel={view}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

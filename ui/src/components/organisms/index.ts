@@ -165,6 +165,13 @@ export type {
   ReadingSheetSaveProps,
   ReadingSheetValueField,
 } from '@/components/organisms/reading-sheet';
+export { SectionDialog } from '@/components/organisms/section-dialog';
+export type {
+  SectionDialogEdit,
+  SectionDialogFact,
+  SectionDialogMode,
+  SectionDialogProps,
+} from '@/components/organisms/section-dialog';
 export { SeriesPicker } from '@/components/organisms/series-picker';
 export type {
   SeriesPickerEmpty,
