@@ -39,7 +39,7 @@
   "setup": {
     "title": "Preparar sesión",
     "back": "Volver",
-    "noStage": "Sin etapa",
+    "noStage": "Sin sección",
     "offlineTitle": "Sin conexión",
     "offlineBody": "Puedes empezar igual: la sesión y su plan se sincronizan cuando vuelva la red.",
     "noBlockTitle": "Sin bloque disponible",

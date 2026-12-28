@@ -9,6 +9,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 28-12-2026: the vision (flow 21) is pulled into the device (`visions`,
+  `objectives` and `checkpoints`, Dexie version 8); its two notices stay hidden
+  until its screens exist. The stages of a session backlog are called "sección"
+  in Spanish.
 - 22-12-2026: the onboarding of flow 03 runs its twelve steps against the
   API with `@mikairo/ui` components: profile (Continue stays disabled until
   the name, email and an 18-or-older birth date are set; the date picker

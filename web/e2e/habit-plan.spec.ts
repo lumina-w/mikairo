@@ -6,7 +6,7 @@ test.describe('calendar habit backlog (flow 15)', () => {
   test('builds the plan of a calendar habit', async ({ page }) => {
     await page.goto(DEEP_WORK);
     await page.getByRole('tab', { name: 'Plan' }).click();
-    const loose = page.getByRole('list', { name: 'Elementos sin etapa' });
+    const loose = page.getByRole('list', { name: 'Elementos sin sección' });
     await expect(loose.getByRole('listitem')).toHaveCount(2);
     await expectAccessible(page);
 
@@ -15,7 +15,7 @@ test.describe('calendar habit backlog (flow 15)', () => {
     await newItem.press('Enter');
     await expect(loose.getByRole('listitem')).toHaveCount(3);
 
-    const newStage = page.getByRole('textbox', { name: 'Nueva etapa' });
+    const newStage = page.getByRole('textbox', { name: 'Nueva sección' });
     await newStage.fill('Revisión');
     await newStage.press('Enter');
     await expect(page.getByRole('heading', { name: /Revisión/ })).toBeVisible();

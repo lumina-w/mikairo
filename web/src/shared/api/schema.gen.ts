@@ -1568,6 +1568,374 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/visions/{year}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Vision of a year
+     * @description The cover, the objectives with their images, progress and checkpoints, and the goal and habits that hang from each checkpoint (flow 21). `404` until it is created.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getVision'];
+    /**
+     * Create or edit the vision of a year
+     * @description `201` when created, `200` when edited. Only the current year or the next one in the user's timezone (`vision_year_invalid`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    put: operations['saveVision'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/visions/{year}/cover': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set the cover
+     * @description A JPG, PNG or WebP image of at most 900 KB and 4096 px per side; the PWA shrinks it first. The server drops its metadata and stores a WebP of at most 1280 px per side and 300 KB. Replaces the previous cover. Online only.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `vision_image`.
+     */
+    put: operations['setVisionCover'];
+    post?: never;
+    /**
+     * Remove the cover
+     * @description Idempotent.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['removeVisionCover'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/visions/{year}/objectives': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create an objective
+     * @description R32. A material objective counts money from what is saved to its price (`target`). A physical or measurable one takes `unit`, `start_value`, `minimum` and `target`, up or down. An achievement has no measure. `habit` makes the value follow the total of a habit of the same unit, upwards. At most five active objectives per area (`objective_limit_reached` with `limit`). Checkpoints may come in the same body.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createObjective'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/objectives/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Objective
+     * @description One objective with its images and checkpoints.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getObjective'];
+    put?: never;
+    post?: never;
+    /**
+     * Delete an objective
+     * @description Refused while an active goal or a calendar habit hangs from it (`objective_in_use`). Its free habits start a 30-day horizon.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteObjective'];
+    options?: never;
+    head?: never;
+    /**
+     * Edit an objective
+     * @description Active objectives only (`objective_not_active`). The type never changes; the unit only while it has no values. The new measure and deadline must still hold its checkpoints. Another area needs room in it and no active goal.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateObjective'];
+    trace?: never;
+  };
+  '/objectives/{id}/achieve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mark an objective as achieved
+     * @description On `achieved_on`, today by default. Its active goal keeps running until it closes.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['achieveObjective'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/objectives/{id}/drop': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Drop an objective
+     * @description With an optional note. Its active goal keeps running until it closes.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['dropObjective'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/objectives/{id}/reopen': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reopen an objective
+     * @description Back to active when its area has room (`objective_limit_reached`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['reopenObjective'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/objectives/{id}/readings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the values of an objective
+     * @description Newest day first.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['listObjectiveReadings'];
+    put?: never;
+    /**
+     * Record a value
+     * @description One per day, up to today and the deadline: the same day replaces it (`200`). Refused on an achievement and when a habit counts the value (`objective_computed`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['recordObjectiveReading'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/objective-readings/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a value
+     * @description The value goes back to the previous day's.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteObjectiveReading'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/objectives/{id}/images': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add an image
+     * @description Up to three per objective (`image_limit_reached` with `limit`); same rules as the cover.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `vision_image`.
+     */
+    post: operations['addObjectiveImage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/vision-images/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Image of the vision
+     * @description The WebP bytes, only for their owner.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getVisionImage'];
+    put?: never;
+    post?: never;
+    /**
+     * Delete an image
+     * @description An image of an objective or the cover.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteVisionImage'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/objectives/{id}/checkpoints': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add a checkpoint
+     * @description R33. A half-year or a quarter of the vision's year that starts by the deadline and has not ended (`checkpoint_period_invalid`), one per period (`checkpoint_period_taken`). A measured objective expects a value of its range, an achievement a text. Answers the objective.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createCheckpoint'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/checkpoints/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a checkpoint
+     * @description Until its period ends, without an active goal or a calendar habit.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteCheckpoint'];
+    options?: never;
+    head?: never;
+    /**
+     * Edit a checkpoint
+     * @description Until its period ends (`checkpoint_closed`). `done` is only for achievements. Answers the objective.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateCheckpoint'];
+    trace?: never;
+  };
   '/goals': {
     parameters: {
       query?: never;
@@ -1588,6 +1956,8 @@ export interface paths {
     /**
      * Create a goal or a sub-goal
      * @description Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); one per horizon and period (`goal_period_taken` with `existing_id`), refused while the horizon is locked (`goal_creation_locked` with `price`). A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
+     *
+     *     `checkpoint` names an open quarterly checkpoint of the vision (flow 21): the goal takes its quarter, area and habits (`checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). A month or week under such a goal can be created from 3 or 2 days before it starts, and its habits may be of any area.
      *
      *     Flow 14, reschedule: `rescheduled_from` names a failed parent goal of the same horizon that was not rescheduled yet (`goal_not_reschedulable`); the new goal takes the current or the next free period as above, never while the horizon is locked. Saving marks the failed goal `rescheduled` with `rescheduled_to` and moves to the new goal the habits still linked to it and its sub-goals (its calendar habits).
      *
@@ -2773,7 +3143,9 @@ export interface components {
       | 'goal_progress'
       | 'habit_horizon_closed'
       | 'limit_proposal'
-      | 'export_ready';
+      | 'export_ready'
+      | 'checkpoint_window_open'
+      | 'checkpoint_unplanned';
     /** @enum {string} */
     ExportStatus: 'pending' | 'ready' | 'failed' | 'expired';
     /** @enum {string} */
@@ -2805,6 +3177,9 @@ export interface components {
     PullEntity:
       | 'subcategory'
       | 'label'
+      | 'vision'
+      | 'objective'
+      | 'checkpoint'
       | 'goal'
       | 'goal_metric'
       | 'metric_reading'
@@ -2923,7 +3298,18 @@ export interface components {
       | 'sensitive_consent_required'
       | 'habit_limit_reached'
       | 'subcategory_limit_reached'
-      | 'label_limit_reached';
+      | 'label_limit_reached'
+      | 'vision_year_invalid'
+      | 'objective_limit_reached'
+      | 'objective_not_active'
+      | 'objective_in_use'
+      | 'objective_computed'
+      | 'checkpoint_period_invalid'
+      | 'checkpoint_period_taken'
+      | 'checkpoint_not_open'
+      | 'checkpoint_not_plannable'
+      | 'checkpoint_closed'
+      | 'image_limit_reached';
     /** @description RFC 9457 problem detail, `application/problem+json`. `title` and `detail` are translated with `Accept-Language` (or the account locale); `type`, `code` and field names are not. */
     Problem: {
       /**
@@ -3399,6 +3785,322 @@ export interface components {
       /** Format: date-time */
       readonly updated_at: string;
     };
+    /** @description The part of an objective expected by the end of a half-year or a quarter (R33). */
+    Checkpoint: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      readonly objective: string;
+      readonly span: components['schemas']['CheckpointSpan'];
+      /** Format: date */
+      readonly period_start: string;
+      /** Format: date */
+      readonly period_end: string;
+      /**
+       * Format: date
+       * @description First day of its planning window.
+       */
+      readonly opens_on: string;
+      /** Format: int64 */
+      expected_value: number | null;
+      readonly expected_text: string | null;
+      readonly done: boolean;
+      /** Format: int64 */
+      final_value: number | null;
+      /** Format: date-time */
+      readonly closed_at: string | null;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+      /** @description `locked` before its window, `open` from it, `reached` or `missed` once its period ended. */
+      readonly state: components['schemas']['CheckpointState'];
+      /**
+       * Format: uuid
+       * @description The parent goal of the quarter it became (R34).
+       */
+      readonly goal: string | null;
+      readonly habits: string[];
+    };
+    CheckpointInput: {
+      span: components['schemas']['CheckpointSpan'];
+      /** Format: date */
+      period_start: string;
+      /** Format: int64 */
+      expected_value?: number | null;
+      expected_text?: string | null;
+    };
+    /** @enum {string} */
+    CheckpointSpan: 'half_year' | 'quarter';
+    /** @enum {string} */
+    CheckpointState: 'locked' | 'open' | 'reached' | 'missed';
+    CheckpointUpdate: {
+      /** Format: int64 */
+      expected_value?: number | null;
+      expected_text?: string | null;
+      done?: boolean;
+    };
+    /** @description One thing the user wants in the year (R32). Quantities are integers in the base unit of `unit`. */
+    Objective: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      readonly vision: string;
+      readonly year: number;
+      readonly area: components['schemas']['LifeAreaKey'];
+      readonly type: components['schemas']['ObjectiveType'];
+      readonly title: string;
+      readonly why: string;
+      readonly verification: string | null;
+      readonly item_model: string | null;
+      /**
+       * Format: date
+       * @description First counted day.
+       */
+      readonly first_day: string;
+      /** Format: date */
+      readonly deadline: string;
+      readonly priority: components['schemas']['ObjectivePriority'];
+      readonly unit: components['schemas']['MetricUnit'] | null;
+      readonly currency: components['schemas']['Currency'] | null;
+      readonly direction: components['schemas']['MetricDirection'] | null;
+      /** Format: int64 */
+      start_value: number | null;
+      /** Format: int64 */
+      minimum: number | null;
+      /** Format: int64 */
+      target: number | null;
+      /**
+       * Format: uuid
+       * @description The habit whose total is the current value.
+       */
+      habit: string | null;
+      /** Format: int64 */
+      current_value: number | null;
+      /** Format: double */
+      progress_pct: number;
+      readonly status: components['schemas']['ObjectiveStatus'];
+      /** Format: date */
+      readonly achieved_on: string | null;
+      readonly drop_note: string | null;
+      readonly images: components['schemas']['VisionImage'][];
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+      /**
+       * Format: double
+       * @description The share of its days already gone (today not included).
+       */
+      readonly expected_pct: number;
+      readonly checkpoints: components['schemas']['Checkpoint'][];
+    };
+    ObjectiveAchieve: {
+      /** Format: date */
+      achieved_on?: string | null;
+    };
+    /** @description The measure depends on the type, see `createObjective`. */
+    ObjectiveCreate: {
+      area: components['schemas']['LifeAreaKey'];
+      title: string;
+      why: string;
+      verification?: string | null;
+      item_model?: string | null;
+      /** Format: date */
+      deadline?: string;
+      priority?: components['schemas']['ObjectivePriority'];
+      unit?: components['schemas']['MetricUnit'] | null;
+      currency?: components['schemas']['Currency'] | null;
+      direction?: components['schemas']['MetricDirection'] | null;
+      /** Format: int64 */
+      start_value?: number | null;
+      /** Format: int64 */
+      minimum?: number | null;
+      /** Format: int64 */
+      target?: number | null;
+      /** Format: uuid */
+      habit?: string | null;
+      type: components['schemas']['ObjectiveType'];
+      checkpoints?: components['schemas']['CheckpointInput'][];
+    };
+    ObjectiveDrop: {
+      note?: string | null;
+    };
+    /** @enum {string} */
+    ObjectivePriority: 'high' | 'normal' | 'low';
+    ObjectiveReading: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      readonly objective: string;
+      /** Format: date */
+      readonly local_date: string;
+      /** Format: int64 */
+      value: number;
+      readonly note: string | null;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    ObjectiveReadingInput: {
+      /** Format: date */
+      local_date: string;
+      /** Format: int64 */
+      value: number;
+      note?: string | null;
+    };
+    /** @enum {string} */
+    ObjectiveStatus: 'active' | 'achieved' | 'dropped';
+    /** @enum {string} */
+    ObjectiveType: 'material' | 'physical' | 'measurable' | 'achievement';
+    ObjectiveUpdate: {
+      area?: components['schemas']['LifeAreaKey'];
+      title?: string;
+      why?: string;
+      verification?: string | null;
+      item_model?: string | null;
+      /** Format: date */
+      deadline?: string;
+      priority?: components['schemas']['ObjectivePriority'];
+      unit?: components['schemas']['MetricUnit'] | null;
+      currency?: components['schemas']['Currency'] | null;
+      direction?: components['schemas']['MetricDirection'] | null;
+      /** Format: int64 */
+      start_value?: number | null;
+      /** Format: int64 */
+      minimum?: number | null;
+      /** Format: int64 */
+      target?: number | null;
+      /** Format: uuid */
+      habit?: string | null;
+      /** Format: date-time */
+      updated_at?: string;
+    };
+    /** @description What the user wants from a calendar year (flow 21, ADR 0021). */
+    Vision: {
+      /** Format: uuid */
+      readonly id: string;
+      readonly year: number;
+      readonly phrase: string | null;
+      /** @description Path of the cover image, or null. */
+      readonly cover_url: string | null;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+      /**
+       * Format: double
+       * @description Average of its objectives, without the dropped ones.
+       */
+      readonly progress_pct: number;
+      readonly objectives: components['schemas']['Objective'][];
+    };
+    VisionImage: {
+      /** Format: uuid */
+      readonly id: string;
+      readonly url: string;
+    };
+    VisionImageUpload: {
+      /** Format: binary */
+      image: string;
+    };
+    VisionInput: {
+      phrase?: string | null;
+    };
+    /** @description A vision pulled by `/sync/pull`; its objectives are pulled apart. */
+    VisionSync: {
+      /** Format: uuid */
+      readonly id: string;
+      readonly year: number;
+      readonly phrase: string | null;
+      /** @description Path of the cover image, or null. */
+      readonly cover_url: string | null;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    /** @description An objective pulled by `/sync/pull`; its checkpoints are pulled apart. */
+    ObjectiveSync: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      readonly vision: string;
+      readonly year: number;
+      readonly area: components['schemas']['LifeAreaKey'];
+      readonly type: components['schemas']['ObjectiveType'];
+      readonly title: string;
+      readonly why: string;
+      readonly verification: string | null;
+      readonly item_model: string | null;
+      /**
+       * Format: date
+       * @description First counted day.
+       */
+      readonly first_day: string;
+      /** Format: date */
+      readonly deadline: string;
+      readonly priority: components['schemas']['ObjectivePriority'];
+      readonly unit: components['schemas']['MetricUnit'] | null;
+      readonly currency: components['schemas']['Currency'] | null;
+      readonly direction: components['schemas']['MetricDirection'] | null;
+      /** Format: int64 */
+      start_value: number | null;
+      /** Format: int64 */
+      minimum: number | null;
+      /** Format: int64 */
+      target: number | null;
+      /**
+       * Format: uuid
+       * @description The habit whose total is the current value.
+       */
+      habit: string | null;
+      /** Format: int64 */
+      current_value: number | null;
+      /** Format: double */
+      progress_pct: number;
+      readonly status: components['schemas']['ObjectiveStatus'];
+      /** Format: date */
+      readonly achieved_on: string | null;
+      readonly drop_note: string | null;
+      readonly images: components['schemas']['VisionImage'][];
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    /** @description A checkpoint pulled by `/sync/pull`. `locked` or `open` follows from `opens_on` while `result` is pending. */
+    CheckpointSync: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      readonly objective: string;
+      readonly span: components['schemas']['CheckpointSpan'];
+      /** Format: date */
+      readonly period_start: string;
+      /** Format: date */
+      readonly period_end: string;
+      /**
+       * Format: date
+       * @description First day of its planning window.
+       */
+      readonly opens_on: string;
+      /** Format: int64 */
+      expected_value: number | null;
+      readonly expected_text: string | null;
+      readonly done: boolean;
+      /** Format: int64 */
+      final_value: number | null;
+      /** Format: date-time */
+      readonly closed_at: string | null;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+      /** @enum {string} */
+      result: 'pending' | 'reached' | 'missed';
+    };
     /** @description A SMART goal of a calendar week (by the user's week start day), month or quarter (flow 13, ADR 0019 section 8). */
     Goal: {
       /** Format: uuid */
@@ -3415,6 +4117,11 @@ export interface components {
        * @description The goal one horizon above it hangs from.
        */
       parent: string | null;
+      /**
+       * Format: uuid
+       * @description The checkpoint of the vision it comes from (R34), its own or its parent's.
+       */
+      checkpoint: string | null;
       /** @description SMART title, no digits (R24). */
       title: string;
       why: string;
@@ -3490,6 +4197,11 @@ export interface components {
       area?: components['schemas']['LifeAreaKey'] | null;
       /** Format: uuid */
       parent?: string | null;
+      /**
+       * Format: uuid
+       * @description An open quarterly checkpoint that becomes the goal of its quarter (R34). It sets the horizon, the period and the area, and its habits move to the goal.
+       */
+      checkpoint?: string | null;
       /** Format: uuid */
       subgoal_of?: string | null;
       /**
@@ -3620,6 +4332,11 @@ export interface components {
        * @description The goal or sub-goal it feeds (flow 13); its horizon is that goal's period.
        */
       goal: string | null;
+      /**
+       * Format: uuid
+       * @description The open checkpoint of the vision it feeds (R34), exclusive with `goal`.
+       */
+      checkpoint: string | null;
       title: string;
       description: string | null;
       link_type: components['schemas']['LinkType'];
@@ -3678,7 +4395,12 @@ export interface components {
       link_type: components['schemas']['LinkType'];
       /**
        * Format: uuid
-       * @description An open goal of the habit's branch (`goal_branch_mismatch`, `goal_not_open`); required for calendar habits. Linking replaces the current horizon with the goal's period from that day; unlinking starts a 30-day horizon.
+       * @description An open quarterly checkpoint of the vision, of any area, instead of `goal` (R34, `checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). The habit is due from the first day of its period and its horizon is that period.
+       */
+      checkpoint?: string | null;
+      /**
+       * Format: uuid
+       * @description An open goal of the habit's branch (`goal_branch_mismatch`, `goal_not_open`); required for calendar habits without a checkpoint. Linking replaces the current horizon with the goal's period from that day; unlinking starts a 30-day horizon.
        */
       goal?: string | null;
       /** Format: uuid */
@@ -3730,7 +4452,12 @@ export interface components {
       description?: string | null;
       /**
        * Format: uuid
-       * @description An open goal of the habit's branch (`goal_branch_mismatch`, `goal_not_open`); required for calendar habits. Linking replaces the current horizon with the goal's period from that day; unlinking starts a 30-day horizon.
+       * @description An open quarterly checkpoint of the vision, of any area, instead of `goal` (R34, `checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). The habit is due from the first day of its period and its horizon is that period.
+       */
+      checkpoint?: string | null;
+      /**
+       * Format: uuid
+       * @description An open goal of the habit's branch (`goal_branch_mismatch`, `goal_not_open`); required for calendar habits without a checkpoint. Linking replaces the current horizon with the goal's period from that day; unlinking starts a 30-day horizon.
        */
       goal?: string | null;
       /** Format: uuid */
@@ -7190,6 +7917,7 @@ export interface operations {
            *           "kind": "positive",
            *           "label": null,
            *           "goal": null,
+           *           "checkpoint": null,
            *           "title": "Drink water",
            *           "description": null,
            *           "link_type": "free",
@@ -7253,6 +7981,7 @@ export interface operations {
            *           "kind": "positive",
            *           "label": null,
            *           "goal": null,
+           *           "checkpoint": null,
            *           "title": "Deep work",
            *           "description": null,
            *           "link_type": "calendar",
@@ -7384,6 +8113,7 @@ export interface operations {
            *       "kind": "positive",
            *       "label": null,
            *       "goal": null,
+           *       "checkpoint": null,
            *       "title": "Drink water",
            *       "description": null,
            *       "link_type": "free",
@@ -7476,6 +8206,7 @@ export interface operations {
            *       "kind": "positive",
            *       "label": null,
            *       "goal": null,
+           *       "checkpoint": null,
            *       "title": "Drink water",
            *       "description": null,
            *       "link_type": "free",
@@ -7603,6 +8334,7 @@ export interface operations {
            *       "kind": "positive",
            *       "label": null,
            *       "goal": null,
+           *       "checkpoint": null,
            *       "title": "Drink water",
            *       "description": null,
            *       "link_type": "free",
@@ -7707,6 +8439,7 @@ export interface operations {
            *       "kind": "positive",
            *       "label": null,
            *       "goal": null,
+           *       "checkpoint": null,
            *       "title": "Drink water",
            *       "description": null,
            *       "link_type": "free",
@@ -7798,6 +8531,7 @@ export interface operations {
            *       "kind": "positive",
            *       "label": null,
            *       "goal": null,
+           *       "checkpoint": null,
            *       "title": "Drink water",
            *       "description": null,
            *       "link_type": "free",
@@ -9332,6 +10066,1564 @@ export interface operations {
       429: components['responses']['TooManyRequests'];
     };
   };
+  getVision: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        year: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Vision */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "phrase": "Un año para crear",
+           *       "cover_url": null,
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2026-12-28T12:00:00Z",
+           *       "progress_pct": 25,
+           *       "objectives": [
+           *         {
+           *           "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *           "year": 2027,
+           *           "area": "leisure",
+           *           "type": "material",
+           *           "title": "Comprar una guitarra",
+           *           "why": "Quiero tocar con mis amigos",
+           *           "verification": "La factura de la compra",
+           *           "item_model": "Acústica de concierto",
+           *           "first_day": "2027-01-01",
+           *           "deadline": "2027-12-31",
+           *           "priority": "high",
+           *           "unit": "money",
+           *           "currency": "cop",
+           *           "direction": "up",
+           *           "start_value": 0,
+           *           "minimum": 240000000,
+           *           "target": 240000000,
+           *           "habit": null,
+           *           "current_value": 60000000,
+           *           "progress_pct": 25,
+           *           "status": "active",
+           *           "achieved_on": null,
+           *           "drop_note": null,
+           *           "images": [
+           *             {
+           *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *             }
+           *           ],
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2027-02-10T12:00:00Z",
+           *           "expected_pct": 11.23,
+           *           "checkpoints": [
+           *             {
+           *               "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *               "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *               "span": "quarter",
+           *               "period_start": "2027-01-01",
+           *               "period_end": "2027-03-31",
+           *               "opens_on": "2026-12-29",
+           *               "expected_value": 60000000,
+           *               "expected_text": null,
+           *               "done": false,
+           *               "final_value": null,
+           *               "closed_at": null,
+           *               "created_at": "2026-12-28T12:00:00Z",
+           *               "updated_at": "2026-12-28T12:00:00Z",
+           *               "state": "open",
+           *               "goal": null,
+           *               "habits": [
+           *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *               ]
+           *             }
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Vision'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  saveVision: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        year: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        /**
+         * @example {
+         *       "phrase": "Un año para crear"
+         *     }
+         */
+        'application/json': components['schemas']['VisionInput'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "phrase": "Un año para crear",
+           *       "cover_url": null,
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2026-12-28T12:00:00Z",
+           *       "progress_pct": 25,
+           *       "objectives": [
+           *         {
+           *           "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *           "year": 2027,
+           *           "area": "leisure",
+           *           "type": "material",
+           *           "title": "Comprar una guitarra",
+           *           "why": "Quiero tocar con mis amigos",
+           *           "verification": "La factura de la compra",
+           *           "item_model": "Acústica de concierto",
+           *           "first_day": "2027-01-01",
+           *           "deadline": "2027-12-31",
+           *           "priority": "high",
+           *           "unit": "money",
+           *           "currency": "cop",
+           *           "direction": "up",
+           *           "start_value": 0,
+           *           "minimum": 240000000,
+           *           "target": 240000000,
+           *           "habit": null,
+           *           "current_value": 60000000,
+           *           "progress_pct": 25,
+           *           "status": "active",
+           *           "achieved_on": null,
+           *           "drop_note": null,
+           *           "images": [
+           *             {
+           *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *             }
+           *           ],
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2027-02-10T12:00:00Z",
+           *           "expected_pct": 11.23,
+           *           "checkpoints": [
+           *             {
+           *               "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *               "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *               "span": "quarter",
+           *               "period_start": "2027-01-01",
+           *               "period_end": "2027-03-31",
+           *               "opens_on": "2026-12-29",
+           *               "expected_value": 60000000,
+           *               "expected_text": null,
+           *               "done": false,
+           *               "final_value": null,
+           *               "closed_at": null,
+           *               "created_at": "2026-12-28T12:00:00Z",
+           *               "updated_at": "2026-12-28T12:00:00Z",
+           *               "state": "open",
+           *               "goal": null,
+           *               "habits": [
+           *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *               ]
+           *             }
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Vision'];
+        };
+      };
+      /** @description Saved */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "phrase": "Un año para crear",
+           *       "cover_url": null,
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2026-12-28T12:00:00Z",
+           *       "progress_pct": 25,
+           *       "objectives": [
+           *         {
+           *           "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *           "year": 2027,
+           *           "area": "leisure",
+           *           "type": "material",
+           *           "title": "Comprar una guitarra",
+           *           "why": "Quiero tocar con mis amigos",
+           *           "verification": "La factura de la compra",
+           *           "item_model": "Acústica de concierto",
+           *           "first_day": "2027-01-01",
+           *           "deadline": "2027-12-31",
+           *           "priority": "high",
+           *           "unit": "money",
+           *           "currency": "cop",
+           *           "direction": "up",
+           *           "start_value": 0,
+           *           "minimum": 240000000,
+           *           "target": 240000000,
+           *           "habit": null,
+           *           "current_value": 60000000,
+           *           "progress_pct": 25,
+           *           "status": "active",
+           *           "achieved_on": null,
+           *           "drop_note": null,
+           *           "images": [
+           *             {
+           *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *             }
+           *           ],
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2027-02-10T12:00:00Z",
+           *           "expected_pct": 11.23,
+           *           "checkpoints": [
+           *             {
+           *               "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *               "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *               "span": "quarter",
+           *               "period_start": "2027-01-01",
+           *               "period_end": "2027-03-31",
+           *               "opens_on": "2026-12-29",
+           *               "expected_value": 60000000,
+           *               "expected_text": null,
+           *               "done": false,
+           *               "final_value": null,
+           *               "closed_at": null,
+           *               "created_at": "2026-12-28T12:00:00Z",
+           *               "updated_at": "2026-12-28T12:00:00Z",
+           *               "state": "open",
+           *               "goal": null,
+           *               "habits": [
+           *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *               ]
+           *             }
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Vision'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  setVisionCover: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        year: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['VisionImageUpload'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "phrase": "Un año para crear",
+           *       "cover_url": null,
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2026-12-28T12:00:00Z",
+           *       "progress_pct": 25,
+           *       "objectives": [
+           *         {
+           *           "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *           "year": 2027,
+           *           "area": "leisure",
+           *           "type": "material",
+           *           "title": "Comprar una guitarra",
+           *           "why": "Quiero tocar con mis amigos",
+           *           "verification": "La factura de la compra",
+           *           "item_model": "Acústica de concierto",
+           *           "first_day": "2027-01-01",
+           *           "deadline": "2027-12-31",
+           *           "priority": "high",
+           *           "unit": "money",
+           *           "currency": "cop",
+           *           "direction": "up",
+           *           "start_value": 0,
+           *           "minimum": 240000000,
+           *           "target": 240000000,
+           *           "habit": null,
+           *           "current_value": 60000000,
+           *           "progress_pct": 25,
+           *           "status": "active",
+           *           "achieved_on": null,
+           *           "drop_note": null,
+           *           "images": [
+           *             {
+           *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *             }
+           *           ],
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2027-02-10T12:00:00Z",
+           *           "expected_pct": 11.23,
+           *           "checkpoints": [
+           *             {
+           *               "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *               "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *               "span": "quarter",
+           *               "period_start": "2027-01-01",
+           *               "period_end": "2027-03-31",
+           *               "opens_on": "2026-12-29",
+           *               "expected_value": 60000000,
+           *               "expected_text": null,
+           *               "done": false,
+           *               "final_value": null,
+           *               "closed_at": null,
+           *               "created_at": "2026-12-28T12:00:00Z",
+           *               "updated_at": "2026-12-28T12:00:00Z",
+           *               "state": "open",
+           *               "goal": null,
+           *               "habits": [
+           *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *               ]
+           *             }
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Vision'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      413: components['responses']['PayloadTooLarge'];
+      415: components['responses']['UnsupportedMediaType'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  removeVisionCover: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        year: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Removed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "phrase": "Un año para crear",
+           *       "cover_url": null,
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2026-12-28T12:00:00Z",
+           *       "progress_pct": 25,
+           *       "objectives": [
+           *         {
+           *           "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *           "year": 2027,
+           *           "area": "leisure",
+           *           "type": "material",
+           *           "title": "Comprar una guitarra",
+           *           "why": "Quiero tocar con mis amigos",
+           *           "verification": "La factura de la compra",
+           *           "item_model": "Acústica de concierto",
+           *           "first_day": "2027-01-01",
+           *           "deadline": "2027-12-31",
+           *           "priority": "high",
+           *           "unit": "money",
+           *           "currency": "cop",
+           *           "direction": "up",
+           *           "start_value": 0,
+           *           "minimum": 240000000,
+           *           "target": 240000000,
+           *           "habit": null,
+           *           "current_value": 60000000,
+           *           "progress_pct": 25,
+           *           "status": "active",
+           *           "achieved_on": null,
+           *           "drop_note": null,
+           *           "images": [
+           *             {
+           *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *             }
+           *           ],
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2027-02-10T12:00:00Z",
+           *           "expected_pct": 11.23,
+           *           "checkpoints": [
+           *             {
+           *               "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *               "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *               "span": "quarter",
+           *               "period_start": "2027-01-01",
+           *               "period_end": "2027-03-31",
+           *               "opens_on": "2026-12-29",
+           *               "expected_value": 60000000,
+           *               "expected_text": null,
+           *               "done": false,
+           *               "final_value": null,
+           *               "closed_at": null,
+           *               "created_at": "2026-12-28T12:00:00Z",
+           *               "updated_at": "2026-12-28T12:00:00Z",
+           *               "state": "open",
+           *               "goal": null,
+           *               "habits": [
+           *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *               ]
+           *             }
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Vision'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createObjective: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated key (UUID recommended). The same key and body replay the stored response for 24 hours; the same key with another body answers `422 idempotency_key_reused`. */
+        'Idempotency-Key': components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        year: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "area": "leisure",
+         *       "type": "material",
+         *       "title": "Comprar una guitarra",
+         *       "why": "Quiero tocar con mis amigos",
+         *       "item_model": "Acústica de concierto",
+         *       "target": 240000000,
+         *       "checkpoints": [
+         *         {
+         *           "span": "quarter",
+         *           "period_start": "2027-01-01",
+         *           "expected_value": 60000000
+         *         }
+         *       ]
+         *     }
+         */
+        'application/json': components['schemas']['ObjectiveCreate'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "area": "leisure",
+           *       "type": "material",
+           *       "title": "Comprar una guitarra",
+           *       "why": "Quiero tocar con mis amigos",
+           *       "verification": "La factura de la compra",
+           *       "item_model": "Acústica de concierto",
+           *       "first_day": "2027-01-01",
+           *       "deadline": "2027-12-31",
+           *       "priority": "high",
+           *       "unit": "money",
+           *       "currency": "cop",
+           *       "direction": "up",
+           *       "start_value": 0,
+           *       "minimum": 240000000,
+           *       "target": 240000000,
+           *       "habit": null,
+           *       "current_value": 60000000,
+           *       "progress_pct": 25,
+           *       "status": "active",
+           *       "achieved_on": null,
+           *       "drop_note": null,
+           *       "images": [
+           *         {
+           *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *         }
+           *       ],
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2027-02-10T12:00:00Z",
+           *       "expected_pct": 11.23,
+           *       "checkpoints": [
+           *         {
+           *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "period_end": "2027-03-31",
+           *           "opens_on": "2026-12-29",
+           *           "expected_value": 60000000,
+           *           "expected_text": null,
+           *           "done": false,
+           *           "final_value": null,
+           *           "closed_at": null,
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2026-12-28T12:00:00Z",
+           *           "state": "open",
+           *           "goal": null,
+           *           "habits": [
+           *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Objective'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getObjective: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Objective */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "area": "leisure",
+           *       "type": "material",
+           *       "title": "Comprar una guitarra",
+           *       "why": "Quiero tocar con mis amigos",
+           *       "verification": "La factura de la compra",
+           *       "item_model": "Acústica de concierto",
+           *       "first_day": "2027-01-01",
+           *       "deadline": "2027-12-31",
+           *       "priority": "high",
+           *       "unit": "money",
+           *       "currency": "cop",
+           *       "direction": "up",
+           *       "start_value": 0,
+           *       "minimum": 240000000,
+           *       "target": 240000000,
+           *       "habit": null,
+           *       "current_value": 60000000,
+           *       "progress_pct": 25,
+           *       "status": "active",
+           *       "achieved_on": null,
+           *       "drop_note": null,
+           *       "images": [
+           *         {
+           *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *         }
+           *       ],
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2027-02-10T12:00:00Z",
+           *       "expected_pct": 11.23,
+           *       "checkpoints": [
+           *         {
+           *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "period_end": "2027-03-31",
+           *           "opens_on": "2026-12-29",
+           *           "expected_value": 60000000,
+           *           "expected_text": null,
+           *           "done": false,
+           *           "final_value": null,
+           *           "closed_at": null,
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2026-12-28T12:00:00Z",
+           *           "state": "open",
+           *           "goal": null,
+           *           "habits": [
+           *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Objective'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteObjective: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateObjective: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description HTTP-date. Alternative to sending `updated_at` in the body; a newer server copy answers `409 stale_update`. */
+        'If-Unmodified-Since'?: components['parameters']['IfUnmodifiedSince'];
+      };
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        /**
+         * @example {
+         *       "priority": "low"
+         *     }
+         */
+        'application/json': components['schemas']['ObjectiveUpdate'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "area": "leisure",
+           *       "type": "material",
+           *       "title": "Comprar una guitarra",
+           *       "why": "Quiero tocar con mis amigos",
+           *       "verification": "La factura de la compra",
+           *       "item_model": "Acústica de concierto",
+           *       "first_day": "2027-01-01",
+           *       "deadline": "2027-12-31",
+           *       "priority": "high",
+           *       "unit": "money",
+           *       "currency": "cop",
+           *       "direction": "up",
+           *       "start_value": 0,
+           *       "minimum": 240000000,
+           *       "target": 240000000,
+           *       "habit": null,
+           *       "current_value": 60000000,
+           *       "progress_pct": 25,
+           *       "status": "active",
+           *       "achieved_on": null,
+           *       "drop_note": null,
+           *       "images": [
+           *         {
+           *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *         }
+           *       ],
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2027-02-10T12:00:00Z",
+           *       "expected_pct": 11.23,
+           *       "checkpoints": [
+           *         {
+           *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "period_end": "2027-03-31",
+           *           "opens_on": "2026-12-29",
+           *           "expected_value": 60000000,
+           *           "expected_text": null,
+           *           "done": false,
+           *           "final_value": null,
+           *           "closed_at": null,
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2026-12-28T12:00:00Z",
+           *           "state": "open",
+           *           "goal": null,
+           *           "habits": [
+           *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Objective'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  achieveObjective: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        /**
+         * @example {
+         *       "achieved_on": "2027-02-10"
+         *     }
+         */
+        'application/json': components['schemas']['ObjectiveAchieve'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "area": "leisure",
+           *       "type": "material",
+           *       "title": "Comprar una guitarra",
+           *       "why": "Quiero tocar con mis amigos",
+           *       "verification": "La factura de la compra",
+           *       "item_model": "Acústica de concierto",
+           *       "first_day": "2027-01-01",
+           *       "deadline": "2027-12-31",
+           *       "priority": "high",
+           *       "unit": "money",
+           *       "currency": "cop",
+           *       "direction": "up",
+           *       "start_value": 0,
+           *       "minimum": 240000000,
+           *       "target": 240000000,
+           *       "habit": null,
+           *       "current_value": 60000000,
+           *       "progress_pct": 25,
+           *       "status": "active",
+           *       "achieved_on": null,
+           *       "drop_note": null,
+           *       "images": [
+           *         {
+           *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *         }
+           *       ],
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2027-02-10T12:00:00Z",
+           *       "expected_pct": 11.23,
+           *       "checkpoints": [
+           *         {
+           *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "period_end": "2027-03-31",
+           *           "opens_on": "2026-12-29",
+           *           "expected_value": 60000000,
+           *           "expected_text": null,
+           *           "done": false,
+           *           "final_value": null,
+           *           "closed_at": null,
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2026-12-28T12:00:00Z",
+           *           "state": "open",
+           *           "goal": null,
+           *           "habits": [
+           *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Objective'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  dropObjective: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        /**
+         * @example {
+         *       "note": "Cambio de planes"
+         *     }
+         */
+        'application/json': components['schemas']['ObjectiveDrop'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "area": "leisure",
+           *       "type": "material",
+           *       "title": "Comprar una guitarra",
+           *       "why": "Quiero tocar con mis amigos",
+           *       "verification": "La factura de la compra",
+           *       "item_model": "Acústica de concierto",
+           *       "first_day": "2027-01-01",
+           *       "deadline": "2027-12-31",
+           *       "priority": "high",
+           *       "unit": "money",
+           *       "currency": "cop",
+           *       "direction": "up",
+           *       "start_value": 0,
+           *       "minimum": 240000000,
+           *       "target": 240000000,
+           *       "habit": null,
+           *       "current_value": 60000000,
+           *       "progress_pct": 25,
+           *       "status": "active",
+           *       "achieved_on": null,
+           *       "drop_note": null,
+           *       "images": [
+           *         {
+           *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *         }
+           *       ],
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2027-02-10T12:00:00Z",
+           *       "expected_pct": 11.23,
+           *       "checkpoints": [
+           *         {
+           *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "period_end": "2027-03-31",
+           *           "opens_on": "2026-12-29",
+           *           "expected_value": 60000000,
+           *           "expected_text": null,
+           *           "done": false,
+           *           "final_value": null,
+           *           "closed_at": null,
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2026-12-28T12:00:00Z",
+           *           "state": "open",
+           *           "goal": null,
+           *           "habits": [
+           *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Objective'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  reopenObjective: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "area": "leisure",
+           *       "type": "material",
+           *       "title": "Comprar una guitarra",
+           *       "why": "Quiero tocar con mis amigos",
+           *       "verification": "La factura de la compra",
+           *       "item_model": "Acústica de concierto",
+           *       "first_day": "2027-01-01",
+           *       "deadline": "2027-12-31",
+           *       "priority": "high",
+           *       "unit": "money",
+           *       "currency": "cop",
+           *       "direction": "up",
+           *       "start_value": 0,
+           *       "minimum": 240000000,
+           *       "target": 240000000,
+           *       "habit": null,
+           *       "current_value": 60000000,
+           *       "progress_pct": 25,
+           *       "status": "active",
+           *       "achieved_on": null,
+           *       "drop_note": null,
+           *       "images": [
+           *         {
+           *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *         }
+           *       ],
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2027-02-10T12:00:00Z",
+           *       "expected_pct": 11.23,
+           *       "checkpoints": [
+           *         {
+           *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "period_end": "2027-03-31",
+           *           "opens_on": "2026-12-29",
+           *           "expected_value": 60000000,
+           *           "expected_text": null,
+           *           "done": false,
+           *           "final_value": null,
+           *           "closed_at": null,
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2026-12-28T12:00:00Z",
+           *           "state": "open",
+           *           "goal": null,
+           *           "habits": [
+           *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Objective'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  listObjectiveReadings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Values */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example [
+           *       {
+           *         "id": "e4f5a6b7-c8d9-4e0f-8a1b-2c3d4e5f6a7b",
+           *         "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *         "local_date": "2027-02-10",
+           *         "value": 60000000,
+           *         "note": null,
+           *         "created_at": "2027-02-10T12:00:00Z",
+           *         "updated_at": "2027-02-10T12:00:00Z"
+           *       }
+           *     ]
+           */
+          'application/json': components['schemas']['ObjectiveReading'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  recordObjectiveReading: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "local_date": "2027-02-10",
+         *       "value": 60000000
+         *     }
+         */
+        'application/json': components['schemas']['ObjectiveReadingInput'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "e4f5a6b7-c8d9-4e0f-8a1b-2c3d4e5f6a7b",
+           *       "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "local_date": "2027-02-10",
+           *       "value": 60000000,
+           *       "note": null,
+           *       "created_at": "2027-02-10T12:00:00Z",
+           *       "updated_at": "2027-02-10T12:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['ObjectiveReading'];
+        };
+      };
+      /** @description Recorded */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "e4f5a6b7-c8d9-4e0f-8a1b-2c3d4e5f6a7b",
+           *       "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "local_date": "2027-02-10",
+           *       "value": 60000000,
+           *       "note": null,
+           *       "created_at": "2027-02-10T12:00:00Z",
+           *       "updated_at": "2027-02-10T12:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['ObjectiveReading'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteObjectiveReading: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  addObjectiveImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': components['schemas']['VisionImageUpload'];
+      };
+    };
+    responses: {
+      /** @description Added */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "area": "leisure",
+           *       "type": "material",
+           *       "title": "Comprar una guitarra",
+           *       "why": "Quiero tocar con mis amigos",
+           *       "verification": "La factura de la compra",
+           *       "item_model": "Acústica de concierto",
+           *       "first_day": "2027-01-01",
+           *       "deadline": "2027-12-31",
+           *       "priority": "high",
+           *       "unit": "money",
+           *       "currency": "cop",
+           *       "direction": "up",
+           *       "start_value": 0,
+           *       "minimum": 240000000,
+           *       "target": 240000000,
+           *       "habit": null,
+           *       "current_value": 60000000,
+           *       "progress_pct": 25,
+           *       "status": "active",
+           *       "achieved_on": null,
+           *       "drop_note": null,
+           *       "images": [
+           *         {
+           *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *         }
+           *       ],
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2027-02-10T12:00:00Z",
+           *       "expected_pct": 11.23,
+           *       "checkpoints": [
+           *         {
+           *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "period_end": "2027-03-31",
+           *           "opens_on": "2026-12-29",
+           *           "expected_value": 60000000,
+           *           "expected_text": null,
+           *           "done": false,
+           *           "final_value": null,
+           *           "closed_at": null,
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2026-12-28T12:00:00Z",
+           *           "state": "open",
+           *           "goal": null,
+           *           "habits": [
+           *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Objective'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      413: components['responses']['PayloadTooLarge'];
+      415: components['responses']['UnsupportedMediaType'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getVisionImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Image */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'image/webp': string;
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteVisionImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createCheckpoint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "span": "quarter",
+         *       "period_start": "2027-04-01",
+         *       "expected_value": 120000000
+         *     }
+         */
+        'application/json': components['schemas']['CheckpointInput'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "area": "leisure",
+           *       "type": "material",
+           *       "title": "Comprar una guitarra",
+           *       "why": "Quiero tocar con mis amigos",
+           *       "verification": "La factura de la compra",
+           *       "item_model": "Acústica de concierto",
+           *       "first_day": "2027-01-01",
+           *       "deadline": "2027-12-31",
+           *       "priority": "high",
+           *       "unit": "money",
+           *       "currency": "cop",
+           *       "direction": "up",
+           *       "start_value": 0,
+           *       "minimum": 240000000,
+           *       "target": 240000000,
+           *       "habit": null,
+           *       "current_value": 60000000,
+           *       "progress_pct": 25,
+           *       "status": "active",
+           *       "achieved_on": null,
+           *       "drop_note": null,
+           *       "images": [
+           *         {
+           *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *         }
+           *       ],
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2027-02-10T12:00:00Z",
+           *       "expected_pct": 11.23,
+           *       "checkpoints": [
+           *         {
+           *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "period_end": "2027-03-31",
+           *           "opens_on": "2026-12-29",
+           *           "expected_value": 60000000,
+           *           "expected_text": null,
+           *           "done": false,
+           *           "final_value": null,
+           *           "closed_at": null,
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2026-12-28T12:00:00Z",
+           *           "state": "open",
+           *           "goal": null,
+           *           "habits": [
+           *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Objective'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteCheckpoint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateCheckpoint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        /**
+         * @example {
+         *       "expected_value": 80000000
+         *     }
+         */
+        'application/json': components['schemas']['CheckpointUpdate'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "area": "leisure",
+           *       "type": "material",
+           *       "title": "Comprar una guitarra",
+           *       "why": "Quiero tocar con mis amigos",
+           *       "verification": "La factura de la compra",
+           *       "item_model": "Acústica de concierto",
+           *       "first_day": "2027-01-01",
+           *       "deadline": "2027-12-31",
+           *       "priority": "high",
+           *       "unit": "money",
+           *       "currency": "cop",
+           *       "direction": "up",
+           *       "start_value": 0,
+           *       "minimum": 240000000,
+           *       "target": 240000000,
+           *       "habit": null,
+           *       "current_value": 60000000,
+           *       "progress_pct": 25,
+           *       "status": "active",
+           *       "achieved_on": null,
+           *       "drop_note": null,
+           *       "images": [
+           *         {
+           *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *         }
+           *       ],
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2027-02-10T12:00:00Z",
+           *       "expected_pct": 11.23,
+           *       "checkpoints": [
+           *         {
+           *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "period_end": "2027-03-31",
+           *           "opens_on": "2026-12-29",
+           *           "expected_value": 60000000,
+           *           "expected_text": null,
+           *           "done": false,
+           *           "final_value": null,
+           *           "closed_at": null,
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2026-12-28T12:00:00Z",
+           *           "state": "open",
+           *           "goal": null,
+           *           "habits": [
+           *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Objective'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
   listGoals: {
     parameters: {
       query?: {
@@ -9360,6 +11652,7 @@ export interface operations {
            *         "period_end": "2026-12-31",
            *         "area": "health",
            *         "parent": null,
+           *         "checkpoint": null,
            *         "title": "Correr una carrera de diez kilómetros",
            *         "why": "Quiero sentirme fuerte",
            *         "verification": "El registro oficial de la carrera",
@@ -9464,6 +11757,7 @@ export interface operations {
            *       "period_end": "2026-12-31",
            *       "area": "health",
            *       "parent": null,
+           *       "checkpoint": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -9576,6 +11870,7 @@ export interface operations {
            *       "period_end": "2026-12-31",
            *       "area": "health",
            *       "parent": null,
+           *       "checkpoint": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -9690,6 +11985,7 @@ export interface operations {
            *       "period_end": "2026-12-31",
            *       "area": "health",
            *       "parent": null,
+           *       "checkpoint": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -9811,6 +12107,7 @@ export interface operations {
            *       "period_end": "2026-12-31",
            *       "area": "health",
            *       "parent": null,
+           *       "checkpoint": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -9901,6 +12198,7 @@ export interface operations {
            *       "period_end": "2026-12-31",
            *       "area": "health",
            *       "parent": null,
+           *       "checkpoint": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",

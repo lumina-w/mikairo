@@ -6,7 +6,16 @@ import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
 import { db } from '@/shared/offline/db';
 
-export type AppNotification = components['schemas']['Notification'];
+type AnyNotification = components['schemas']['Notification'];
+/** The notices of the vision (flow 21) wait for its screens: they are synced but not shown. */
+type VisionNoticeType = 'checkpoint_window_open' | 'checkpoint_unplanned';
+export type AppNotification = Omit<AnyNotification, 'type'> & {
+  type: Exclude<AnyNotification['type'], VisionNoticeType>;
+};
+
+function hasScreen(notice: AnyNotification): notice is AppNotification {
+  return notice.type !== 'checkpoint_window_open' && notice.type !== 'checkpoint_unplanned';
+}
 
 /** In-app notices (first page of the cursor list). The payload holds ids and codes; the client writes the text. */
 export function useNotifications(options: { enabled?: boolean; unread?: boolean } = {}) {
@@ -15,7 +24,7 @@ export function useNotifications(options: { enabled?: boolean; unread?: boolean 
     queryKey: queryKeys.notifications.list(query),
     queryFn: () =>
       unwrap(api.GET('/notifications', { params: { query: { ...query, limit: 50 } } })),
-    select: (page) => page.results,
+    select: (page) => page.results.filter(hasScreen),
     enabled: options.enabled ?? true,
   });
 }
@@ -78,6 +87,7 @@ export function useLocalNotices(): AppNotification[] | undefined {
     const [rows, pending] = await Promise.all([db.notifications.toArray(), pendingMarks('notice')]);
     const marked = new Set(pending);
     return rows
+      .filter(hasScreen)
       .map((row) =>
         row.read_at === null && marked.has(row.id) ? { ...row, read_at: row.created_at } : row,
       )
