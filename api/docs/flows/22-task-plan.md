@@ -1,0 +1,156 @@
+# Flow 22. Task plan
+
+Status: proposal of 28-12-2026, waiting for the owner (decisions 1 to 10).
+Nothing is built.
+
+The user lists what has to be done once to reach a checkpoint of the vision
+or a goal: book, buy, call, publish. A task may have a section and a date; a
+dated one shows in Today on its day. Rules: R35 of
+`api/docs/product/business-rules.md`, item 20 of
+`api/docs/product/mvp-scope.md` and ADR 0021 section 5. What repeats every
+week is flow 23, savings are flow 24 and the work of a calendar block stays in
+its backlog (flow 15).
+
+## Contents
+
+- [Journey](#journey)
+- [What exists and what changes](#what-exists-and-what-changes)
+- [API](#api)
+- [Web](#web)
+- [Owner decisions](#owner-decisions)
+
+## Journey
+
+1. **Open.** A checkpoint of an objective and a goal each have a list
+   "Tasks". Empty, it says what it is for and offers "Add a task".
+2. **Add.** A title (1 to 120 characters, digits allowed) and, optionally, a
+   section and a date inside the period. Several can be added in a row.
+3. **Sections.** Optional headings (1 to 80 characters), as in the backlog.
+   Deleting one keeps its tasks, which move to the top.
+4. **Order.** Tasks and sections are dragged, or moved with "Move up" and
+   "Move down" from the keyboard and screen readers.
+5. **Its day.** A dated task shows in Today, in its own group under the
+   habits, with the objective or goal it belongs to. It is ticked there.
+6. **Late.** A task not done after its date stays pending, marked "Late", and
+   keeps showing in Today until it is done, moved to another day or left
+   without a date.
+7. **Done.** Ticking works offline. A done task leaves the pending list and
+   shows in a collapsed "Done" group with its day; it can be unticked.
+8. **The checkpoint becomes the goal.** Its tasks move to the goal, as its
+   habits do.
+9. **The period ends.** Pending tasks leave Today and stay in the closed
+   checkpoint or goal, read only. The user can move them to a later
+   checkpoint of the same objective; rescheduling a failed goal takes them to
+   the new goal. A moved task loses its date.
+
+## What exists and what changes
+
+| Today | After this flow |
+|---|---|
+| Only a calendar habit has a list of work (its backlog) | A checkpoint or a goal has tasks, with or without habits |
+| Today shows only habits | Today also shows the tasks of the day and the late ones |
+| An achievement stays at 0 % until it is marked as achieved | It moves with its tasks (decision 7) |
+| A goal measures habits, the backlog or typed values | It can also measure its tasks (decision 8) |
+| Turning a checkpoint into the goal moves its habits | It moves its habits and its tasks |
+
+New `plans` app, which flows 23 and 24 will share, with two tables:
+
+- **`TaskStage`:** user, checkpoint or goal (exactly one), title, position.
+- **`Task`:** user, checkpoint or goal (exactly one), stage, title,
+  `due_date`, position, `done_at`.
+
+Nothing here touches a habit: no logs, compliance, streaks or coins (R35).
+
+## API
+
+Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
+
+| Operation | Purpose |
+|---|---|
+| `GET /checkpoints/{id}/tasks`, `GET /goals/{id}/tasks` | Sections and tasks in order, done ones included |
+| `POST /checkpoints/{id}/tasks`, `POST /goals/{id}/tasks` | Add a task `{title, stage, due_date}` at the end of its section |
+| `POST /checkpoints/{id}/task-stages`, `POST /goals/{id}/task-stages` | Add a section `{title}` |
+| `PATCH`, `DELETE /tasks/{id}` | Edit `{title, stage, due_date, done}` or delete |
+| `PATCH`, `DELETE /task-stages/{id}` | Rename, or delete and keep its tasks |
+| `PUT /checkpoints/{id}/tasks/order`, `PUT /goals/{id}/tasks/order` | The whole order in one call |
+| `POST /checkpoints/{id}/tasks/move` | Take pending tasks `{tasks}` from another checkpoint of the objective |
+| `GET /today` | Gains `tasks`: due that day and, for today, the late ones |
+
+Every write but the last two answers the whole list, as the backlog does.
+Tasks and sections join the sync pull, and `task` joins the push with one
+change: `done`, resolved by the latest `updated_at`, as the ticked items of a
+session are.
+
+### Validation and errors
+
+| Case | Answer |
+|---|---|
+| Another user's checkpoint, goal, task or section | `404 not_found` |
+| Title empty or too long, or a section of another list | `400 validation_error` on the field |
+| A date outside the period, or after the deadline | `400 validation_error` (`outside_period`) on `due_date` |
+| A sub-goal | `422 tasks_need_parent_goal` |
+| More than 100 tasks or 10 sections in a list | `422 task_limit_reached` with `limit` |
+| Any change once the checkpoint or goal is closed, or its objective is not active | `409 tasks_closed` |
+| A checkpoint that already became a goal | `422 checkpoint_not_plannable`; its tasks are in the goal |
+| An order that misses or adds an id | `400 validation_error` on `tasks` or `stages` |
+
+A tick made offline before the period closed and synced later is accepted.
+
+### Tests
+
+- Today in the user's timezone: the day before, the day, late, done late, and
+  nothing from a period that has not started.
+- Tasks move with the checkpoint to its goal, and back if that goal is deleted
+  before its period starts; to the new goal when a failed one is rescheduled.
+- Progress of an achievement: no tasks, some, all, unticked, deleted.
+- A tick never changes a habit, its streak, the coins or a report.
+- Offline tick: applied, repeated, older than the server's and after the
+  close.
+- Limits, sections, order, export, deletion of the account, and `404` for
+  another user on every route.
+
+## Web
+
+- **Objective detail:** each checkpoint shows its count ("3 of 8 tasks") and
+  opens its list.
+- **Goal detail:** the Plan tab shows for every goal: tasks first, then the
+  backlogs of its calendar habits.
+- **Today:** the group "Tasks" under the habits, late ones first. The day's
+  habit counter does not include them.
+- **Goal form:** the source "Tasks done" in the metric editor.
+- **States:** empty, all done, late, offline (only ticking), closed (read
+  only, with "Move pending tasks").
+- **Components:** the backlog's exist (item row with checkbox and drag handle,
+  inline field, section heading, disclosure). One new `@mikairo/ui`
+  component, to be approved: a **task row** with checkbox, date, "Late" mark
+  and where it belongs.
+
+## Owner decisions
+
+Recommended answers, to approve or change:
+
+1. **When they can be written.** From the first day of the year, for any
+   checkpoint, half-years included, even while it is locked. Only habits,
+   goals and routines wait for the window (R33), and a date can only fall
+   inside the period, so nothing is due early.
+2. **Which goals.** Weekly, monthly and quarterly goals. A sub-goal has no
+   list of its own: its tasks go in its goal.
+3. **Late tasks stay in Today** until they are done, moved or left without a
+   date, instead of showing only in their list.
+4. **When the period ends** nothing moves by itself: the user chooses what
+   goes to a later checkpoint.
+5. **Achieving or dropping an objective** takes its tasks out of Today and
+   leaves them read only; reopening it brings them back. Those already in an
+   active goal stay with the goal.
+6. **Limits:** 100 tasks and 10 sections per list.
+7. **Progress of an achievement:** tasks done over all the tasks of its
+   checkpoints and their goals. With no tasks it stays at 0 % until it is
+   achieved, as today. Finishing them never marks it as achieved. Tasks do not
+   move the other three types, which have their own measure.
+8. **Goal metric "Tasks done" (%)**, so a goal with no numbers can be
+   evaluated. It reads the tasks of that goal and counts only what was done
+   from its first counted day to its deadline, like plan progress.
+9. **No repetition, reminders or subtasks.** What repeats is a habit or a
+   routine, and Today already shows what is due.
+10. **Not in Calendar or Reports** in the MVP; only in Today and in their own
+    list.
