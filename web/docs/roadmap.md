@@ -11,6 +11,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 <!-- toc -->
 - [MVP (frontend deliverables)](#mvp-frontend-deliverables)
 - [Staging feedback (25-12-2026)](#staging-feedback-25-12-2026)
+- [Open after 28-12-2026](#open-after-28-12-2026)
 - [Phase 2 and later](#phase-2-and-later)
 - [Future proposal: shared product catalog](#future-proposal-shared-product-catalog)
 - [Engineering standards adoption (audit 2026-12-07)](#engineering-standards-adoption-audit-2026-12-07)
@@ -113,6 +114,23 @@ Added on 27-12-2026, same branch and same rules:
 - [x] **16. Every page has the same layout.** Built on 28-12-2026: `MainPage` over PageTemplate, one primary button only in Today, Habits and Goals, a sentence under every title, and an empty state with a drawing, an explanation and a button, also in Calendar. `src/app/layout/main-pages.test.tsx` checks it.
 
 Related, waiting on the owner: `VITE_PRIVACY_POLICY_URL` (`https://mikairo.co/privacidad`) is not in the web build of `stg` or of production, so the privacy policy shows as plain text without a link.
+
+## Open after 28-12-2026
+
+- [ ] Merge `feature/shell-and-actions` into `feature/app-improvements` (the
+  Today redesign and the scroll of the side menu), then push when the owner
+  says so.
+- [ ] Run every gate and the whole e2e suite on the joined branch. Known red:
+  `e2e/settings.spec.ts`, "keeps the menu in place while the tab scrolls", on
+  desktop: the side menu does not fit in a low window and does not scroll.
+- [ ] The screens of the vision board (flow 27 in `api/docs/flows/`): the API is
+  built. Web only treats a planned objective as open
+  (`src/features/vision/objective-status.ts`) and does not show the undated
+  tasks, the running savings or the measures that `GET /today` now sends.
+- [ ] React warnings: `GoalBlock` renders a list without keys on `/goals`, and
+  the sign out dialog nests a `<p>` in a `<p>`.
+- [ ] Before the PR into `dev`: remove the temporary demo account
+  (`seed_demo`) or decide to keep it.
 
 ## Phase 2 and later
 
