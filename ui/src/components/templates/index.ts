@@ -23,7 +23,10 @@ export type {
 export { PageLoading } from '@/components/templates/page-loading';
 export type { PageLoadingProps } from '@/components/templates/page-loading';
 export { PageTemplate } from '@/components/templates/page-template';
-export type { PageTemplateProps } from '@/components/templates/page-template';
+export type {
+  PageTemplateEmptyState,
+  PageTemplateProps,
+} from '@/components/templates/page-template';
 export { SettingsTemplate } from '@/components/templates/settings-template';
 export type {
   SettingsTemplateLayout,

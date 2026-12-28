@@ -72,6 +72,22 @@ export const WithActions: Story = {
   args: { title: 'Goals', actions: newGoal },
 };
 
+export const EmptyPage: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Goals',
+    description: 'What you want to achieve each week, month and quarter.',
+    actions: newGoal,
+    children: undefined,
+    emptyState: {
+      illustration: 'empty-dashboard',
+      title: 'No goals yet',
+      children: 'Set one goal for the period, with metrics that tell when you met it.',
+      action: <Button icon={Plus}>New goal</Button>,
+    },
+  },
+};
+
 export const WrapActions: Story = {
   tags: ['!dev'],
   args: {
