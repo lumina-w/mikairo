@@ -138,8 +138,7 @@ function ObjectiveClosing({ objective, online }: { objective: Objective; online:
         )}
         <Button
           type="button"
-          variant="secondary"
-          icon={Trash2}
+          variant="dangerGhost"
           {...offline}
           onClick={() => setAsking('delete')}
         >

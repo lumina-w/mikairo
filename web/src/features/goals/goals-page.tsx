@@ -13,7 +13,7 @@ import {
   Tabs,
   Text,
 } from '@mikairo/ui';
-import { Clock, Pencil, Plus, RefreshCw, ShoppingBag } from 'lucide-react';
+import { Clock, Plus, RefreshCw, ShoppingBag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { MainPage } from '@/app/layout/main-page';
 import { useVision } from '@/features/vision/use-vision';
@@ -104,9 +104,8 @@ function GoalBlock({
         </Link>
         <Button
           type="button"
-          variant="secondary"
+          variant="ghost"
           size="sm"
-          icon={Pencil}
           onClick={() => openForm(`/goals/${goal.id}/edit`)}
         >
           {t('actions.edit')}
@@ -128,7 +127,7 @@ function GoalBlock({
         {open && child && childStart && childStart <= goal.period_end ? (
           <Button
             type="button"
-            variant="secondary"
+            variant="primary"
             size="sm"
             icon={Plus}
             onClick={() =>

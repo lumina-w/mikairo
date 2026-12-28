@@ -107,8 +107,7 @@ export function ObjectiveCheckpoints({
         <Button
           type="button"
           size="sm"
-          variant="secondary"
-          icon={Flag}
+          variant="ghost"
           {...offline}
           onClick={() => openForm(`/goals/new?horizon=quarterly&${query}`)}
         >
