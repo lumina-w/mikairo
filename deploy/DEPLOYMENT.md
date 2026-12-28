@@ -1,6 +1,6 @@
 # Deployment runbook
 
-Last updated: 10-11-2026
+Last updated: 27-12-2026
 
 How the API stack is deployed, backed up and restored on the Hostinger VPS.
 The plan and its decisions are in
@@ -75,6 +75,48 @@ otherwise). Variables: `api/docs/environment.md`, "Deployment, proxy and backups
 9. `deploy/scripts/certificate.sh <env> issue`, then the proxy restarts with
    HTTPS.
 10. `deploy/scripts/install-cron.sh <env>`.
+
+## Changing a value of an environment
+
+The containers read `deploy/.env.<env>` only when they are created: a saved
+value does nothing until they are recreated, and `docker restart` is not
+enough.
+
+1. Work on `stg` first, then on `prod`, with different secrets in each.
+2. Copy the file with mode 600 before the change, outside the clone. The copy
+   holds every secret of that moment: delete it once the change is verified.
+3. Set the value on the VPS. Never pass a secret as a command argument (it
+   stays in the shell history and shows in `ps`), in a chat or in an issue.
+   `~deploy/bin/mikairo-set-env <stg|prod> <NAME>` does steps 2 and 3: it asks
+   for the value without showing it, writes the copy to `~deploy/env-backups/`
+   and changes that line only. It is installed on the VPS, not in this
+   repository.
+4. Keep the generated secrets that already exist: a new `SECRET_KEY` closes
+   every session, a new `POSTGRES_PASSWORD` locks the app out of its database,
+   and `CALENDAR_TOKEN_KEYS` is rotated by adding the new key in front.
+5. Recreate `api`, `worker` and `beat` on the digest that is running, from the
+   environment's clone (one block, in `bash`):
+
+   ```bash
+   (
+     set -euo pipefail
+     source deploy/scripts/lib.sh
+     load_env stg # or prod
+     exec 9>"$STATE_DIR/$KAIRO_ENV.lock" && flock -n 9
+     export API_IMAGE="$API_IMAGE_REPOSITORY@$(cat "$STATE_DIR/$KAIRO_ENV.digest")"
+     compose up -d --wait --no-deps api worker beat
+     compose exec -T proxy nginx -t
+     compose exec -T proxy nginx -s reload
+     health_check
+   )
+   ```
+
+   The API can stop answering for a few seconds; `db`, `redis` and `front` are
+   not touched. A value the proxy reads (`APP_DOMAIN`, `ADMIN_URL_PATH`,
+   `EDGE_*`, `INTERNAL_*`) needs a full `deploy.sh` run instead.
+
+What each provider needs (Brevo, Google): `api/docs/environment.md`,
+"Provider setup".
 
 ## Deploy
 
@@ -323,6 +365,12 @@ repository):
 | Name | Kind | Description |
 |---|---|---|
 | `VPS_DEPLOY_ENABLED` | variable | `true` to deploy; anything else skips |
+| `VITE_SUPPORT_EMAIL` | variable | Support mailbox shown by the web; no default |
+| `VITE_PRIVACY_POLICY_URL` | variable | Link to the privacy policy; without it the web shows plain text |
+| `VITE_APP_NAME`, `VITE_API_BASE_URL`, `VITE_DEFAULT_LANGUAGE` | variable | Optional: `cd.yml` has the defaults |
+
+The `VITE_*` values are baked into the web image: a change needs a new build,
+not a restart.
 
 The old `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER`,
 `VPS_SSH_PORT` and `VPS_DEPLOY_PATH` are unused: delete them, and the
