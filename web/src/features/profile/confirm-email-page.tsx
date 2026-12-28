@@ -30,7 +30,7 @@ export function ConfirmEmailPage() {
     if (changed) toast(t('email.changed', { email: changed }));
   }, [changed, t]);
 
-  if (confirm.isSuccess) return <Navigate to="/profile" replace />;
+  if (confirm.isSuccess) return <Navigate to="/settings/profile" replace />;
   if (key && !confirm.isError) return <PageLoading label={t('email.confirming')} mainId="main" />;
 
   // The link itself is the problem, or only the request was: then it can be sent again.
@@ -48,7 +48,7 @@ export function ConfirmEmailPage() {
           action={
             dead ? (
               <Link asChild variant="standalone">
-                <RouterLink to="/profile">{t('email.backToProfile')}</RouterLink>
+                <RouterLink to="/settings/profile">{t('email.backToProfile')}</RouterLink>
               </Link>
             ) : (
               <Button variant="secondary" size="sm" icon={RotateCw} onClick={() => mutate(key)}>

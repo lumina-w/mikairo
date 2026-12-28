@@ -11,12 +11,11 @@ import {
 } from '@mikairo/ui';
 import { FileText, RotateCw, ShieldCheck, ShieldOff } from 'lucide-react';
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useSearchParams } from 'react-router';
 import { env } from '@/app/env/env';
 import { PageLoader } from '@/app/layout/page-loader';
 import { useMe, useUpdateMe, type User } from '@/features/account/use-me';
-import { DELETE_PARAM } from '@/features/privacy/delete-account-sheet';
 import { useDataExport } from '@/features/privacy/use-data-export';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant } from '@/shared/lib/dates';
@@ -36,7 +35,7 @@ function ExportSection({
     ? {}
     : { exportDisabled: true as const, exportDisabledReason: t('privacy.exportOffline') };
   const { view } = exporter;
-  const common = { title: t('privacy.export'), headingLevel: 2 as const };
+  const common = { title: t('privacy.export'), headingLevel: 3 as const };
   let state: ExportStatusCardProps;
   if (view.status === 'pending')
     state = {
@@ -126,7 +125,7 @@ function ConsentSection({ user }: { user: User }) {
           {t('privacy.consentFailed')}
         </Banner>
       )}
-      <ListSection title={t('privacy.consentSection')}>
+      <ListSection headingLevel="h3" title={t('privacy.consentSection')}>
         <ListRow
           as="li"
           icon={ShieldCheck}
@@ -137,21 +136,24 @@ function ConsentSection({ user }: { user: User }) {
           onCheckedChange={(value) => (value ? save(true) : setConfirming(true))}
         />
       </ListSection>
-      <ConfirmDialog
-        open={confirming}
-        icon={ShieldOff}
-        title={t('privacy.withdrawTitle')}
-        cancelLabel={t('common:actions.cancel')}
-        closeLabel={t('common:actions.close')}
-        confirmIcon={ShieldOff}
-        confirmLabel={t('privacy.withdrawConfirm')}
-        loading={update.isPending}
-        loadingReason={t('privacy.saving')}
-        onCancel={() => setConfirming(false)}
-        onConfirm={() => save(false)}
-      >
-        {t('privacy.withdrawBody')}
-      </ConfirmDialog>
+      {createPortal(
+        <ConfirmDialog
+          open={confirming}
+          icon={ShieldOff}
+          title={t('privacy.withdrawTitle')}
+          cancelLabel={t('common:actions.cancel')}
+          closeLabel={t('common:actions.close')}
+          confirmIcon={ShieldOff}
+          confirmLabel={t('privacy.withdrawConfirm')}
+          loading={update.isPending}
+          loadingReason={t('privacy.saving')}
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => save(false)}
+        >
+          {t('privacy.withdrawBody')}
+        </ConfirmDialog>,
+        document.body,
+      )}
     </>
   );
 }
@@ -164,17 +166,13 @@ export function SettingsPrivacy() {
   const { t } = useTranslation(['settings', 'common']);
   const me = useMe();
   const exporter = useDataExport();
-  const [params] = useSearchParams();
 
-  // The deletion lives with the account since 28-12-2026; its older links still open it.
-  if (window.location.hash === '#delete' || params.has(DELETE_PARAM))
-    return <Navigate to={`/settings/account?${DELETE_PARAM}=1`} replace />;
   if (!me.data) return <PageLoader />;
   const user = me.data;
 
   return (
     <Stack gap={6}>
-      <ListSection title={t('privacy.policySection')}>
+      <ListSection headingLevel="h3" title={t('privacy.policySection')}>
         <ListRow
           as="li"
           divider

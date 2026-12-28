@@ -19,7 +19,7 @@ interface AuthSession {
 }
 
 /**
- * The devices of Settings › Account and security (flow 04, decision 7): the open sessions of allauth with their device and
+ * The devices of Settings › Security (flow 04, decision 7): the open sessions of allauth with their device and
  * last activity, "Sign out" on each other device and "Sign out on the other devices".
  */
 export function SettingsSessions() {
@@ -61,7 +61,7 @@ export function SettingsSessions() {
     : ({ disabled: true, disabledReason: t('common:onlineOnly') } as const);
   return (
     <Stack gap={6}>
-      <ListSection title={t('sessions.title')} footer={t('sessions.help')}>
+      <ListSection headingLevel="h3" title={t('sessions.title')} footer={t('sessions.help')}>
         {list.map((session) => {
           const name = session.user_agent ?? t('sessions.unknown');
           const lastSeen = session.last_seen_at

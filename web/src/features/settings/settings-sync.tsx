@@ -94,7 +94,7 @@ export function SettingsSync() {
   return (
     <Stack gap={6}>
       <Stack as="section" gap={4} aria-labelledby={statusId}>
-        <Text as="h2" id={statusId} variant="title">
+        <Text as="h3" id={statusId} variant="title">
           {t('sync.statusTitle')}
         </Text>
         <PersistentStorageNotice />
@@ -108,7 +108,7 @@ export function SettingsSync() {
               })
             : t('common:sync.neverSynced')}
         </Text>
-        <ListSection title={t('common:sync.pendingTitle')}>
+        <ListSection headingLevel="h3" title={t('common:sync.pendingTitle')}>
           {pendingByKind.length === 0 ? (
             <ListRow as="li" title={t('common:sync.nothingPending')} />
           ) : (
@@ -131,7 +131,7 @@ export function SettingsSync() {
       </Stack>
       <Stack as="section" gap={4} aria-labelledby={headingId}>
         <Stack gap={1}>
-          <Text as="h2" id={headingId} variant="title">
+          <Text as="h3" id={headingId} variant="title">
             {t('sync.title')}
           </Text>
           <Text as="p" variant="bodySm" tone="muted">

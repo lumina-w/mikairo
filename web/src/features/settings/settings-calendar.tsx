@@ -14,6 +14,7 @@ import {
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CalendarDays, LineChart, RefreshCw, Timer, Unplug } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { busy } from '@/features/auth/field-copy';
 import { useMe } from '@/features/account/use-me';
@@ -103,7 +104,7 @@ export function SettingsCalendar() {
       <Stack gap={6}>
         <CalendarConnectResult returnTo="settings" />
         <Stack gap={2}>
-          <Text as="h2" variant="heading3">
+          <Text as="h3" variant="heading3">
             {t('calendar.title')}
           </Text>
           <Text tone="muted">{t('calendar.connectHelp')}</Text>
@@ -194,7 +195,7 @@ export function SettingsCalendar() {
           {t(`calendar.statusBody.${connection.status}`)}
         </Banner>
       ) : null}
-      <ListSection title={t('calendar.account')}>
+      <ListSection headingLevel="h3" title={t('calendar.account')}>
         <ListRow
           as="li"
           icon={CalendarDays}
@@ -203,7 +204,11 @@ export function SettingsCalendar() {
           value={t(`calendar.status.${connection.status}`)}
         />
       </ListSection>
-      <ListSection title={t('calendar.included')} footer={t('calendar.includedHelp')}>
+      <ListSection
+        headingLevel="h3"
+        title={t('calendar.included')}
+        footer={t('calendar.includedHelp')}
+      >
         {(sources.data ?? []).map((source) => (
           <ListRow
             as="li"
@@ -224,7 +229,7 @@ export function SettingsCalendar() {
           />
         ))}
       </ListSection>
-      <ListSection title={t('calendar.sync')}>
+      <ListSection headingLevel="h3" title={t('calendar.sync')}>
         <ListRow as="li" title={t('calendar.lastSync')} value={lastSync} />
         <ListRow
           as="li"
@@ -258,49 +263,54 @@ export function SettingsCalendar() {
           {t('calendar.disconnectHelp')}
         </Text>
       </Stack>
-      <ConfirmDialog
-        open={confirmDisconnect}
-        tone="destructive"
-        icon={Unplug}
-        title={t('calendar.disconnect')}
-        confirmIcon={Unplug}
-        confirmLabel={t('calendar.disconnectConfirm')}
-        cancelLabel={t('calendar.cancel')}
-        closeLabel={t('calendar.close')}
-        {...busy(disconnect.isPending, t('calendar.disconnecting'))}
-        onCancel={() => setConfirmDisconnect(false)}
-        onConfirm={() =>
-          void disconnect.mutateAsync().then(() => {
-            setConfirmDisconnect(false);
-            toast(t('calendar.disconnected'));
-          })
-        }
-      >
-        {allLinked.length > 0
-          ? t('calendar.disconnectLinked', { habits: allLinked.join(', ') })
-          : t('calendar.disconnectHelp')}
-      </ConfirmDialog>
-      <ConfirmDialog
-        open={excluding !== null}
-        icon={CalendarDays}
-        title={t('calendar.excludeTitle', { calendar: excluding?.name ?? '' })}
-        confirmIcon={CalendarDays}
-        confirmLabel={t('calendar.excludeConfirm')}
-        cancelLabel={t('calendar.cancel')}
-        closeLabel={t('calendar.close')}
-        {...busy(update.isPending, t('calendar.saving'))}
-        onCancel={() => setExcluding(null)}
-        onConfirm={() => {
-          if (!excluding) return;
-          void update
-            .mutateAsync({ id: excluding.id, included: false })
-            .then(() => setExcluding(null));
-        }}
-      >
-        {t('calendar.excludeBody', {
-          habits: (excluding ? (linked.get(excluding.name) ?? []) : []).join(', '),
-        })}
-      </ConfirmDialog>
+      {createPortal(
+        <>
+          <ConfirmDialog
+            open={confirmDisconnect}
+            tone="destructive"
+            icon={Unplug}
+            title={t('calendar.disconnect')}
+            confirmIcon={Unplug}
+            confirmLabel={t('calendar.disconnectConfirm')}
+            cancelLabel={t('calendar.cancel')}
+            closeLabel={t('calendar.close')}
+            {...busy(disconnect.isPending, t('calendar.disconnecting'))}
+            onCancel={() => setConfirmDisconnect(false)}
+            onConfirm={() =>
+              void disconnect.mutateAsync().then(() => {
+                setConfirmDisconnect(false);
+                toast(t('calendar.disconnected'));
+              })
+            }
+          >
+            {allLinked.length > 0
+              ? t('calendar.disconnectLinked', { habits: allLinked.join(', ') })
+              : t('calendar.disconnectHelp')}
+          </ConfirmDialog>
+          <ConfirmDialog
+            open={excluding !== null}
+            icon={CalendarDays}
+            title={t('calendar.excludeTitle', { calendar: excluding?.name ?? '' })}
+            confirmIcon={CalendarDays}
+            confirmLabel={t('calendar.excludeConfirm')}
+            cancelLabel={t('calendar.cancel')}
+            closeLabel={t('calendar.close')}
+            {...busy(update.isPending, t('calendar.saving'))}
+            onCancel={() => setExcluding(null)}
+            onConfirm={() => {
+              if (!excluding) return;
+              void update
+                .mutateAsync({ id: excluding.id, included: false })
+                .then(() => setExcluding(null));
+            }}
+          >
+            {t('calendar.excludeBody', {
+              habits: (excluding ? (linked.get(excluding.name) ?? []) : []).join(', '),
+            })}
+          </ConfirmDialog>
+        </>,
+        document.body,
+      )}
     </Stack>
   );
 }
