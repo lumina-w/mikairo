@@ -11,8 +11,8 @@ export type AppHeaderLayout = 'desktop' | 'mobile' | 'responsive';
 
 export interface AppHeaderProps {
   /**
-   * The controls at the end, in order: the SyncIndicator, the NotificationBell and the
-   * CoinCounter.
+   * The controls at the end, in order: the SyncIndicator, the NotificationBell, the
+   * CoinCounter and the AccountMenu.
    */
   children: ReactNode;
   /** Extra classes for placement, such as `sticky top-0`; never to restyle it. */
@@ -56,9 +56,9 @@ const timerClasses: Record<AppHeaderLayout, string> = {
 
 /**
  * The top bar of every page of the AppShell: the current week and its dates at the start, and the
- * sync state, the notification bell and the coins at the end. Below 768 px it shows the product's
- * mark and stacks the two lines; from 768 px it sits on `surface` with a bottom border, and from
- * 1024 px it holds the MiniTimer of a running session.
+ * sync state, the notification bell, the coins and the account at the end. Below 768 px it shows the
+ * product's mark and stacks the two lines; from 768 px it sits on `surface` with a bottom border,
+ * and from 1024 px it holds the MiniTimer of a running session.
  */
 export function AppHeader({
   children,
