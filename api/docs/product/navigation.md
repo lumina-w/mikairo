@@ -25,7 +25,8 @@ are designed in `ui/docs/design` before they are built.
 | Item | Content | Absorbs |
 |---|---|---|
 | **Today** | Habits due today in priority order (calendar blocks in progress first), quick logging, relapse action, the stopwatch on free Time habits, the days of the current week | |
-| **Goals** | Tabs Vision (flow 21, the one Goals opens on: the year with its cover and objective cards), Quarter, Month and Week, each of the last three with a period navigator. Goals of the period with their sub-goals, metrics and read-only progress against the horizon | |
+| **Vision** | The vision of a year (flow 26) in two views: Board, its cover and its objective cards, and Plan, what each objective has in a quarter | |
+| **Goals** | Tabs Quarter, which it opens on, Month and Week, each with a period navigator. Goals of the period with their sub-goals, metrics and read-only progress against the horizon | |
 | **Habits** | Tabs Active and Archived. Views: list, by area (the tree) and by label | Categories, Archive |
 | **Sessions** | Focus sessions of calendar habits only: start, running timer, the session plan, history of the day | |
 | **Stopwatch** | The running stopwatch, or a picker of free habits that use Time (main or extra unit) | |
@@ -37,16 +38,17 @@ Secondary items: **Shop** (streak freezes, goal repurchase) and
 
 ## Mobile
 
-The bottom bar holds Today, Goals, Sessions and Reports, plus **More**,
-which opens Habits, Stopwatch, Calendar, Shop and Settings.
+The bottom bar holds Today, Vision, Goals and Reports, plus **More**, which
+opens Sessions, Habits, Stopwatch, Calendar and Shop (flow 26).
 
 ## Goal detail
 
 Route `/goals/:id`. An objective of the vision has its own detail,
-`/goals/vision/objectives/:id` (flow 21), and each checkpoint its tasks,
-`/goals/vision/objectives/:id/checkpoints/:checkpointId` (flow 22), and its
+`/vision/objectives/:id` (flow 21), and each checkpoint its tasks,
+`/vision/objectives/:id/checkpoints/:checkpointId` (flow 22), and its
 weekly routine under `/routine` (flow 23). A savings plan opens at
-`/goals/vision/objectives/:id/savings/:planId` (flow 24).
+`/vision/objectives/:id/savings/:planId` (flow 24). The addresses these had under
+`/goals/vision` lead to the new ones.
 
 - A breadcrumb: horizon and period, then the parent goal when it is a
   sub-goal.

@@ -46,9 +46,9 @@ const CoverFormDialog = lazy(async () => {
 
 const forms: readonly { path: string; Form: ComponentType<FormDialogProps> }[] = [
   { path: '/goals/new', Form: GoalFormDialog },
-  { path: '/goals/vision/edit', Form: CoverFormDialog },
-  { path: '/goals/vision/objectives/new', Form: ObjectiveFormDialog },
-  { path: '/goals/vision/objectives/:id/edit', Form: ObjectiveFormDialog },
+  { path: '/vision/edit', Form: CoverFormDialog },
+  { path: '/vision/objectives/new', Form: ObjectiveFormDialog },
+  { path: '/vision/objectives/:id/edit', Form: ObjectiveFormDialog },
   { path: '/goals/:id/edit', Form: GoalFormDialog },
 ];
 

@@ -1568,6 +1568,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/vision-reviews/current': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The review that can be done now
+     * @description How many objectives are decided, or `null` when there is nothing to review.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getCurrentReview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/visions/{year}': {
     parameters: {
       query?: never;
@@ -1627,6 +1651,54 @@ export interface paths {
      *     **Rate limit scope:** `user`.
      */
     delete: operations['removeVisionCover'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/visions/{year}/plan': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * What a quarter of the vision has
+     * @description Flow 26 (`api/docs/flows/26-vision-module.md`). Each objective with its checkpoints of the quarter, the half-year that holds it included, and what each one has: the goal it became, its tasks and its routine, which are the ones of that goal once it exists. `savings` adds up the plans that run in the quarter, with their numbers of today. It only reads.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getVisionPlan'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/visions/{year}/reviews/{quarter}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The review of a quarter
+     * @description Flow 25 (`api/docs/flows/25-quarterly-review.md`, R38). From the day after the quarter ends (`review_not_open` with `opens_on` before) until the end of the next one; later it is read only (`editable`). The active objectives that existed in the quarter and the ones already decided, those that did not reach their checkpoint first. `missing` is how much a closed checkpoint fell short; the amounts add up from the start of the year, so later checkpoints already contain it. `spread_value` is what each later checkpoint would expect if the rest is split evenly, or what the savings plans say.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getVisionReview'];
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -1874,6 +1946,30 @@ export interface paths {
      *     **Rate limit scope:** `user`.
      */
     post: operations['fillCheckpointsFromSavings'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/objectives/{id}/reviews/{quarter}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Decide about an objective
+     * @description `keep` changes nothing, `adjust` may say what to do with what is missing, `achieve` and `drop` close the objective as its own operations do. `missing`: `catch_up` leaves later checkpoints as they are, `spread` gives them their `spread_value` and `copy_text` takes the text of an achievement to the quarter of `target_period_start`. Deciding again replaces the decision; what the last one changed stays. Closed checkpoints never change and no coins move.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    put: operations['reviewObjective'];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -3681,7 +3777,8 @@ export interface components {
       | 'limit_proposal'
       | 'export_ready'
       | 'checkpoint_window_open'
-      | 'checkpoint_unplanned';
+      | 'checkpoint_unplanned'
+      | 'review_open';
     /** @enum {string} */
     ExportStatus: 'pending' | 'ready' | 'failed' | 'expired';
     /** @enum {string} */
@@ -3723,6 +3820,7 @@ export interface components {
       | 'vision'
       | 'objective'
       | 'checkpoint'
+      | 'objective_review'
       | 'goal'
       | 'goal_metric'
       | 'metric_reading'
@@ -3866,6 +3964,8 @@ export interface components {
       | 'routine_limit_reached'
       | 'routine_closed'
       | 'routine_day_closed'
+      | 'review_not_open'
+      | 'review_closed'
       | 'savings_not_available'
       | 'savings_limit_reached'
       | 'savings_balance_negative';
@@ -4562,6 +4662,163 @@ export interface components {
        */
       readonly progress_pct: number;
       readonly objectives: components['schemas']['Objective'][];
+    };
+    PlanObjective: {
+      /** Format: uuid */
+      id: string;
+      title: string;
+      area: components['schemas']['LifeAreaKey'];
+      type: components['schemas']['ObjectiveType'];
+      status: components['schemas']['ObjectiveStatus'];
+      priority: components['schemas']['ObjectivePriority'];
+      /** Format: date */
+      deadline: string;
+      unit: components['schemas']['MetricUnit'] | null;
+      currency: components['schemas']['Currency'] | null;
+      current_value: number | null;
+      progress_pct: number;
+    };
+    PlanCheckpoint: {
+      /** Format: uuid */
+      id: string;
+      span: components['schemas']['CheckpointSpan'];
+      /** Format: date */
+      period_start: string;
+      expected_value: number | null;
+      expected_text: string | null;
+      final_value: number | null;
+    };
+    PlanGoal: {
+      /** Format: uuid */
+      id: string;
+      title: string;
+      status: components['schemas']['GoalStatus'];
+      progress_pct: number;
+    };
+    PlanTasks: {
+      done: number;
+      total: number;
+      late: number;
+    };
+    PlanSavings: {
+      plans: number;
+      /** @description What their current period still asks for. */
+      pending: number;
+      balance: number;
+      /** @description The one of its plans that most needs a look. */
+      state: components['schemas']['SavingsState'];
+    };
+    PlanLine: {
+      checkpoint: components['schemas']['PlanCheckpoint'];
+      state: components['schemas']['CheckpointState'];
+      goal: components['schemas']['PlanGoal'] | null;
+      tasks: components['schemas']['PlanTasks'];
+      routine_lists: number;
+    };
+    PlanEntry: {
+      objective: components['schemas']['PlanObjective'];
+      expected_pct: number;
+      checkpoints: components['schemas']['PlanLine'][];
+      savings: components['schemas']['PlanSavings'] | null;
+    };
+    VisionPlan: {
+      year: number;
+      quarter: number;
+      /** Format: date */
+      period_start: string;
+      /** Format: date */
+      period_end: string;
+      objectives: components['schemas']['PlanEntry'][];
+    };
+    /**
+     * @description How a checkpoint closed; pending until then.
+     * @enum {string}
+     */
+    CheckpointResult: 'pending' | 'reached' | 'missed';
+    /**
+     * @description What the quarterly review decides about an objective (R38).
+     * @enum {string}
+     */
+    ReviewDecision: 'keep' | 'adjust' | 'achieve' | 'drop';
+    /**
+     * @description What to do with what a checkpoint did not reach (R38).
+     * @enum {string}
+     */
+    ReviewMissing: 'catch_up' | 'spread' | 'copy_text';
+    ObjectiveReview: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      objective: string;
+      /** Format: date */
+      period_start: string;
+      decision: components['schemas']['ReviewDecision'];
+      missing: components['schemas']['ReviewMissing'] | null;
+      note: string | null;
+      /** Format: date-time */
+      created_at: string;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    ReviewCheckpoint: {
+      checkpoint: components['schemas']['PlanCheckpoint'];
+      result: components['schemas']['CheckpointResult'];
+      missing: number | null;
+    };
+    ReviewLater: {
+      checkpoint: components['schemas']['PlanCheckpoint'];
+      spread_value: number | null;
+    };
+    ReviewTask: {
+      /** Format: uuid */
+      id: string;
+      title: string;
+    };
+    ReviewItem: {
+      objective: components['schemas']['PlanObjective'];
+      image_url: string | null;
+      expected_pct: number;
+      checkpoints: components['schemas']['ReviewCheckpoint'][];
+      later: components['schemas']['ReviewLater'][];
+      pending_tasks: components['schemas']['ReviewTask'][];
+      savings: components['schemas']['PlanSavings'] | null;
+      decision: components['schemas']['ObjectiveReview'] | null;
+    };
+    Review: {
+      year: number;
+      quarter: number;
+      /** Format: date */
+      period_start: string;
+      /** Format: date */
+      period_end: string;
+      /** Format: date */
+      closes_on: string;
+      editable: boolean;
+      reached: number;
+      missed: number;
+      progress_pct: number;
+      expected_pct: number;
+      objectives: components['schemas']['ReviewItem'][];
+    };
+    OpenReview: {
+      year: number;
+      quarter: number;
+      /** Format: date */
+      period_start: string;
+      /** Format: date */
+      closes_on: string;
+      decided: number;
+      total: number;
+    };
+    CurrentReview: {
+      review: components['schemas']['OpenReview'] | null;
+    };
+    ReviewInput: {
+      decision: components['schemas']['ReviewDecision'];
+      missing?: components['schemas']['ReviewMissing'] | null;
+      /** Format: date */
+      target_period_start?: string | null;
+      note?: string | null;
     };
     VisionImage: {
       /** Format: uuid */
@@ -11131,6 +11388,40 @@ export interface operations {
       429: components['responses']['TooManyRequests'];
     };
   };
+  getCurrentReview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The open review */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "review": {
+           *         "year": 2027,
+           *         "quarter": 1,
+           *         "period_start": "2027-01-01",
+           *         "closes_on": "2027-06-30",
+           *         "decided": 0,
+           *         "total": 1
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['CurrentReview'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
   getVision: {
     parameters: {
       query?: never;
@@ -11625,6 +11916,176 @@ export interface operations {
       };
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getVisionPlan: {
+    parameters: {
+      query: {
+        quarter: 1 | 2 | 3 | 4;
+      };
+      header?: never;
+      path: {
+        year: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The plan of the quarter */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "year": 2027,
+           *       "quarter": 1,
+           *       "period_start": "2027-01-01",
+           *       "period_end": "2027-03-31",
+           *       "objectives": [
+           *         {
+           *           "objective": {
+           *             "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *             "title": "Comprar una guitarra",
+           *             "area": "leisure",
+           *             "type": "material",
+           *             "status": "active",
+           *             "priority": "high",
+           *             "deadline": "2027-12-31",
+           *             "unit": "money",
+           *             "currency": "cop",
+           *             "current_value": 600000,
+           *             "progress_pct": 25
+           *           },
+           *           "expected_pct": 11,
+           *           "checkpoints": [
+           *             {
+           *               "checkpoint": {
+           *                 "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *                 "span": "quarter",
+           *                 "period_start": "2027-01-01",
+           *                 "expected_value": 600000,
+           *                 "expected_text": null,
+           *                 "final_value": null
+           *               },
+           *               "state": "open",
+           *               "goal": null,
+           *               "tasks": {
+           *                 "done": 1,
+           *                 "total": 3,
+           *                 "late": 1
+           *               },
+           *               "routine_lists": 0
+           *             }
+           *           ],
+           *           "savings": null
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['VisionPlan'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getVisionReview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        year: number;
+        quarter: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The review */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "year": 2027,
+           *       "quarter": 1,
+           *       "period_start": "2027-01-01",
+           *       "period_end": "2027-03-31",
+           *       "closes_on": "2027-06-30",
+           *       "editable": true,
+           *       "reached": 0,
+           *       "missed": 1,
+           *       "progress_pct": 16.67,
+           *       "expected_pct": 24.66,
+           *       "objectives": [
+           *         {
+           *           "objective": {
+           *             "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *             "title": "Comprar una guitarra",
+           *             "area": "leisure",
+           *             "type": "material",
+           *             "status": "active",
+           *             "priority": "high",
+           *             "deadline": "2027-12-31",
+           *             "unit": "money",
+           *             "currency": "cop",
+           *             "current_value": 400000,
+           *             "progress_pct": 16.67
+           *           },
+           *           "image_url": null,
+           *           "expected_pct": 24.66,
+           *           "checkpoints": [
+           *             {
+           *               "checkpoint": {
+           *                 "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *                 "span": "quarter",
+           *                 "period_start": "2027-01-01",
+           *                 "expected_value": 600000,
+           *                 "expected_text": null,
+           *                 "final_value": 400000
+           *               },
+           *               "result": "missed",
+           *               "missing": 200000
+           *             }
+           *           ],
+           *           "later": [
+           *             {
+           *               "checkpoint": {
+           *                 "id": "d1e2f3a4-b5c6-4d7e-8f80-0b1c2d3e4f5a",
+           *                 "span": "quarter",
+           *                 "period_start": "2027-04-01",
+           *                 "expected_value": 1200000,
+           *                 "expected_text": null,
+           *                 "final_value": null
+           *               },
+           *               "spread_value": 1067000
+           *             }
+           *           ],
+           *           "pending_tasks": [
+           *             {
+           *               "id": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b",
+           *               "title": "Pedir tres cotizaciones"
+           *             }
+           *           ],
+           *           "savings": null,
+           *           "decision": null
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Review'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -12626,6 +13087,122 @@ export interface operations {
       };
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  reviewObjective: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+        quarter: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "decision": "adjust",
+         *       "missing": "spread"
+         *     }
+         */
+        'application/json': components['schemas']['ReviewInput'];
+      };
+    };
+    responses: {
+      /** @description The review */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "year": 2027,
+           *       "quarter": 1,
+           *       "period_start": "2027-01-01",
+           *       "period_end": "2027-03-31",
+           *       "closes_on": "2027-06-30",
+           *       "editable": true,
+           *       "reached": 0,
+           *       "missed": 1,
+           *       "progress_pct": 16.67,
+           *       "expected_pct": 24.66,
+           *       "objectives": [
+           *         {
+           *           "objective": {
+           *             "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *             "title": "Comprar una guitarra",
+           *             "area": "leisure",
+           *             "type": "material",
+           *             "status": "active",
+           *             "priority": "high",
+           *             "deadline": "2027-12-31",
+           *             "unit": "money",
+           *             "currency": "cop",
+           *             "current_value": 400000,
+           *             "progress_pct": 16.67
+           *           },
+           *           "image_url": null,
+           *           "expected_pct": 24.66,
+           *           "checkpoints": [
+           *             {
+           *               "checkpoint": {
+           *                 "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *                 "span": "quarter",
+           *                 "period_start": "2027-01-01",
+           *                 "expected_value": 600000,
+           *                 "expected_text": null,
+           *                 "final_value": 400000
+           *               },
+           *               "result": "missed",
+           *               "missing": 200000
+           *             }
+           *           ],
+           *           "later": [
+           *             {
+           *               "checkpoint": {
+           *                 "id": "d1e2f3a4-b5c6-4d7e-8f80-0b1c2d3e4f5a",
+           *                 "span": "quarter",
+           *                 "period_start": "2027-04-01",
+           *                 "expected_value": 1067000,
+           *                 "expected_text": null,
+           *                 "final_value": null
+           *               },
+           *               "spread_value": 1067000
+           *             }
+           *           ],
+           *           "pending_tasks": [
+           *             {
+           *               "id": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b",
+           *               "title": "Pedir tres cotizaciones"
+           *             }
+           *           ],
+           *           "savings": null,
+           *           "decision": {
+           *             "id": "f0e1d2c3-b4a5-4968-8776-655443322110",
+           *             "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *             "period_start": "2027-01-01",
+           *             "decision": "adjust",
+           *             "missing": "spread",
+           *             "note": null,
+           *             "created_at": "2027-04-02T12:00:00Z",
+           *             "updated_at": "2027-04-02T12:00:00Z"
+           *           }
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Review'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };

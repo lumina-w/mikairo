@@ -218,6 +218,7 @@
       "calendar_link_broken": "A linked block no longer exists",
       "limit_proposal": "You could lower your limit",
       "checkpoint_window_open": "You can plan your next quarter now",
+      "review_open": "The quarter ended: review how your vision is going",
       "checkpoint_unplanned": "Your quarter starts tomorrow and has checkpoints with no plan",
       "goal_progress": "Your goal is behind its pace",
       "export_ready": "Your data export is ready"

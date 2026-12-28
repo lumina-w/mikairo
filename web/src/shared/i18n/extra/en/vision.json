@@ -1,5 +1,6 @@
 {
   "title": "Vision",
+  "description": "What you want to achieve in the year and what you do to get there.",
   "loading": "Loading your vision",
   "failed": "We could not load your vision.",
   "retry": "Try again",
@@ -64,7 +65,11 @@
     "status": "Status",
     "area": "Area",
     "type": "Type",
-    "quarter": "Quarter with a checkpoint"
+    "quarter": "Quarter with a checkpoint",
+    "plans": "With a plan",
+    "plansTasks": "With tasks",
+    "plansRoutine": "With a routine",
+    "plansSavings": "With savings"
   },
   "card": {
     "figure": "{{value}} of {{target}}",
@@ -275,5 +280,43 @@
     "image_limit_reached": "An objective takes up to three images.",
     "payload_too_large": "The image is too large. Try another one.",
     "stale_update": "This objective changed somewhere else. Close it and open it again."
+  },
+  "views": {
+    "label": "Views of the vision",
+    "board": "Board",
+    "plan": "Plan",
+    "invalid": "Has errors"
+  },
+  "plan": {
+    "quarter": "Quarter of the plan",
+    "previous": "Previous quarter",
+    "next": "Next quarter",
+    "current": "Go to the current quarter",
+    "firstQuarter": "It is the first quarter of the year.",
+    "lastQuarter": "It is the last quarter of the year.",
+    "list": "Plans of the quarter",
+    "failed": "We could not load the plan.",
+    "empty": "No objective has a checkpoint in this quarter.",
+    "withoutTitle": "Without a checkpoint this quarter",
+    "add": "Add a checkpoint",
+    "addHint": "Split the objective to plan this quarter",
+    "nothing": "No goal, tasks or routine",
+    "goal": "Goal, {{progress}}",
+    "late_one": "{{count}} late",
+    "late_other": "{{count}} late",
+    "expects": "{{value}} of {{expected}} expected",
+    "ended": "Ended at {{value}} of {{expected}}",
+    "savings": "Savings",
+    "savingsPending": "{{amount}} left in this period",
+    "savingsBehind": "{{amount}} behind",
+    "savingsState": {
+      "overdue": "Its time is over",
+      "behind": "Nothing left in this period",
+      "on_time": "On time",
+      "ahead": "Ahead",
+      "not_started": "Not started",
+      "complete": "Complete"
+    },
+    "savingsOverdue": "Overdue"
   }
 }

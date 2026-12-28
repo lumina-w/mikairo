@@ -82,7 +82,7 @@ export function useVisionText() {
             value: amount(objective, objective.current_value ?? objective.start_value ?? 0),
             target: amount(objective, objective.target),
           }),
-    pace: (objective: Objective) =>
+    pace: (objective: Pick<Objective, 'expected_pct' | 'progress_pct' | 'status'>) =>
       objective.status === 'active'
         ? t('card.pace', {
             progress: percent(objective.progress_pct),

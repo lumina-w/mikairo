@@ -44,7 +44,7 @@ import { type LocalDate, todayIn } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 /**
- * The form of `/goals/vision/objectives/new?year=` and `/goals/vision/objectives/:id/edit`
+ * The form of `/vision/objectives/new?year=` and `/vision/objectives/:id/edit`
  * (flow 21, steps 3 to 5): the area and type, the texts, the measure, the checkpoints and the
  * images, a step each. A step opens once the earlier ones are complete. Online only (R30).
  */

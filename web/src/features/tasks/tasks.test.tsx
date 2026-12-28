@@ -25,12 +25,12 @@ function renderPage() {
   return renderUi(
     <Routes>
       <Route
-        path="/goals/vision/objectives/:id/checkpoints/:checkpointId"
+        path="/vision/objectives/:id/checkpoints/:checkpointId"
         element={<CheckpointTasksPage />}
       />
       <Route path="*" element={null} />
     </Routes>,
-    { route: `/goals/vision/objectives/${OBJECTIVE}/checkpoints/${list.checkpoint}` },
+    { route: `/vision/objectives/${OBJECTIVE}/checkpoints/${list.checkpoint}` },
   );
 }
 

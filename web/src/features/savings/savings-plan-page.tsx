@@ -131,7 +131,7 @@ function Movements({
 }
 
 /**
- * `/goals/vision/objectives/:id/savings/:planId` (flow 24): how a savings plan goes, its movements
+ * `/vision/objectives/:id/savings/:planId` (flow 24): how a savings plan goes, its movements
  * and what can be done with it. Recording a contribution works offline; the rest needs a connection.
  */
 export function SavingsPlanPage() {
@@ -152,7 +152,7 @@ export function SavingsPlanPage() {
   const currency = objective.data?.currency ?? 'cop';
   const text = useSavingsText(currency);
   const plan = savings.data?.plans.find((item) => item.id === planId);
-  const back = `/goals/vision/objectives/${id}`;
+  const back = `/vision/objectives/${id}`;
 
   if (!me.data || !objective.data || !savings.data || !plan) {
     const error = objective.error ?? savings.error;

@@ -41,6 +41,7 @@ const types: NoticeRowType[] = [
   'calendar_link_broken',
   'calendar_sync_error',
   'checkpoint_unplanned',
+  'review_open',
   'checkpoint_window_open',
   'export_ready',
   'goal_closed',

@@ -262,9 +262,7 @@ export function ObjectiveCheckpoints({
                 control="chevron"
                 asChild
               >
-                <Link
-                  to={`/goals/vision/objectives/${objective.id}/checkpoints/${checkpoint.id}`}
-                />
+                <Link to={`/vision/objectives/${objective.id}/checkpoints/${checkpoint.id}`} />
               </ListRow>
             ) : null}
             {repeated ? (
@@ -282,7 +280,7 @@ export function ObjectiveCheckpoints({
                 asChild
               >
                 <Link
-                  to={`/goals/vision/objectives/${objective.id}/checkpoints/${checkpoint.id}/routine`}
+                  to={`/vision/objectives/${objective.id}/checkpoints/${checkpoint.id}/routine`}
                 />
               </ListRow>
             ) : null}

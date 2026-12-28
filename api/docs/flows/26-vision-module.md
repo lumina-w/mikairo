@@ -1,7 +1,7 @@
 # Flow 26. Vision as its own module
 
-Status: approved by the owner on 28-12-2026. The API is built; the screens are
-in progress. It is built before flow 25, whose review opens from here.
+Status: approved by the owner on 28-12-2026. The API and the screens are
+built. It is built before flow 25, whose review opens from here.
 
 Flow 21 put the vision inside Goals, as its first tab. With tasks, routines and
 savings it holds more than a tab, and there is no place that shows the plans of
@@ -119,3 +119,9 @@ Approved on 28-12-2026:
   half-year.
 - `savings` adds up the plans that run in the quarter, with their numbers of
   today, and takes the state that most needs a look.
+- The screens are `web/src/features/vision/vision-page.tsx`, `vision-board.tsx`
+  and `vision-plan.tsx`. The view is remembered in `kairo.visionView` of the
+  device.
+- A checkpoint with only linked habits says "No goal, tasks or routine": the
+  habits are in the page of the objective.
+- The savings line opens the objective, which lists its plans.

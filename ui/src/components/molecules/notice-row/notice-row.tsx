@@ -27,6 +27,7 @@ export type NoticeRowType =
   | 'calendar_link_broken'
   | 'calendar_sync_error'
   | 'checkpoint_unplanned'
+  | 'review_open'
   | 'checkpoint_window_open'
   | 'export_ready'
   | 'goal_closed'
@@ -107,6 +108,7 @@ const typeStyles: Record<NoticeRowType, { icon: LucideIcon; tile: string }> = {
   calendar_link_broken: { icon: Unlink, tile: 'bg-warning-subtle text-warning-text' },
   calendar_sync_error: { icon: CalendarX, tile: 'bg-danger-subtle text-danger-text' },
   checkpoint_unplanned: { icon: Hourglass, tile: 'bg-warning-subtle text-warning-text' },
+  review_open: { icon: Compass, tile: 'bg-action-subtle text-action-text' },
   checkpoint_window_open: { icon: Compass, tile: 'bg-action-subtle text-action-text' },
   export_ready: { icon: Download, tile: 'bg-info-subtle text-info-text' },
   goal_closed: { icon: Flag, tile: 'bg-success-subtle text-success-text' },

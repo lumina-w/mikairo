@@ -170,7 +170,8 @@ Approved on 28-12-2026:
 4. An objective may end on any day.
 5. Planning is online. Ticking tasks and routine items and recording
    contributions work offline (flows 22 to 24).
-6. Vision lives inside Goals, as its first tab.
+6. Vision lives inside Goals, as its first tab. Replaced on 28-12-2026 by
+   [flow 26](26-vision-module.md): it is its own module.
 7. The vision is created for the current or the next year, so at most two
    consecutive years are open.
 8. A checkpoint turned into the goal of the quarter moves its habits to it.

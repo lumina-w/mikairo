@@ -1,10 +1,12 @@
 import { HttpResponse } from 'msw';
+import { countTasks, savingsIn } from '@/features/vision/plan-summary';
+import { periodsOf } from '@/features/vision/vision-periods';
 import { example } from '@/mocks/examples';
 import { mockDb } from '@/mocks/handlers/habits';
 import { http, problem } from '@/mocks/http';
 import { routineVersions } from '@/mocks/routine-store';
 import { mockSavedOf, mockSavings, savingsPlans } from '@/mocks/savings-store';
-import { mockCountsOf } from '@/mocks/task-store';
+import { mockCountsOf, taskLists } from '@/mocks/task-store';
 import type { components } from '@/shared/api/schema.gen';
 
 type Schemas = components['schemas'];
@@ -70,6 +72,38 @@ function objectiveShown(objective: Objective): Objective {
             .filter((id) => !checkpoint.habits.includes(id)),
         ],
       })),
+  };
+}
+
+/** What the API answers for a quarter (flow 26). */
+function mockPlanOf(vision: Vision, quarter: number): Schemas['VisionPlan'] {
+  const period = periodsOf(vision.year).find(
+    ({ span, number }) => span === 'quarter' && number === quarter,
+  );
+  const { start, end } = period ?? { start: '', end: '' };
+  return {
+    year: vision.year,
+    quarter,
+    period_start: start,
+    period_end: end,
+    objectives: vision.objectives.map((objective) => ({
+      objective,
+      expected_pct: objective.expected_pct,
+      checkpoints: objective.checkpoints
+        .filter((row) => row.period_start <= start && row.period_end >= end)
+        .map((checkpoint) => {
+          const goal = mockDb.goals.find((row) => row.id === checkpoint.goal) ?? null;
+          const owner = goal?.id ?? checkpoint.id;
+          return {
+            checkpoint,
+            state: checkpoint.state,
+            goal,
+            tasks: countTasks(taskLists.get(owner)?.tasks ?? [], today()),
+            routine_lists: routineVersions.get(owner)?.at(-1)?.lists.length ?? 0,
+          };
+        }),
+      savings: savingsIn(mockSavings(objective).plans, start, end),
+    })),
   };
 }
 
@@ -178,6 +212,11 @@ export const visionHandlers = [
   http.get('/visions/{year}', ({ params }) => {
     const vision = visions.get(Number(params.year));
     return vision ? HttpResponse.json(shown(vision)) : missing();
+  }),
+  http.get('/visions/{year}/plan', ({ params, request }) => {
+    const vision = visions.get(Number(params.year));
+    const quarter = Number(new URL(request.url).searchParams.get('quarter'));
+    return vision ? HttpResponse.json(mockPlanOf(shown(vision), quarter)) : missing();
   }),
   http.put('/visions/{year}', async ({ params, request }) => {
     const year = Number(params.year);

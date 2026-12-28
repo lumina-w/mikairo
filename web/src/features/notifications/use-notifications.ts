@@ -66,8 +66,12 @@ export function noticeTarget(notice: AppNotification): string | null {
     case 'checkpoint_window_open':
     case 'checkpoint_unplanned':
       return typeof payload.period_start === 'string'
-        ? `/goals?year=${payload.period_start.slice(0, 4)}`
-        : '/goals';
+        ? `/vision?year=${payload.period_start.slice(0, 4)}`
+        : '/vision';
+    case 'review_open':
+      return typeof payload.period_start === 'string'
+        ? `/vision/review/${payload.period_start.slice(0, 4)}/${Math.ceil(Number(payload.period_start.slice(5, 7)) / 3)}`
+        : '/vision';
     case 'goal_closed':
     case 'goal_progress':
       return typeof payload.goal_id === 'string' ? `/goals/${payload.goal_id}` : null;

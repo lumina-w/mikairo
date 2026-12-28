@@ -1,6 +1,6 @@
 import { expect, expectAccessible, test } from '@e2e/fixtures';
 
-const GUITAR = '/goals/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6';
+const GUITAR = '/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6';
 
 test.describe('tasks of a checkpoint and a goal (flow 22)', () => {
   test('plans a checkpoint before its window opens', async ({ page }) => {
