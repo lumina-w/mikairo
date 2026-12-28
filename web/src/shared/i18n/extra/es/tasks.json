@@ -1,0 +1,102 @@
+{
+  "title": "Tareas",
+  "loading": "Cargando las tareas",
+  "failed": "No pudimos cargar las tareas.",
+  "missing": "Esta etapa ya no existe.",
+  "retry": "Reintentar",
+  "dismiss": "Cerrar",
+  "save": "Guardar",
+  "saving": "Guardando",
+  "cancel": "Cancelar",
+  "saveFailed": "No se guardó",
+  "counter": "{{length}} de {{max}} caracteres",
+  "offline": "Conéctate para editar las tareas",
+  "offlineBody": "Sin conexión puedes marcar tareas. Para añadirlas o cambiarlas, conéctate.",
+  "closed": "Esta lista está cerrada: su periodo terminó o su objetivo no está activo.",
+  "allDone": "Terminaste todas las tareas de esta lista.",
+  "loose": "Tareas sin sección",
+  "moveUp": "Subir",
+  "moveDown": "Bajar",
+  "moveInstructions": "Usa las flechas arriba y abajo para moverla.",
+  "page": {
+    "title": "Tareas: {{period}}",
+    "back": "Volver al objetivo"
+  },
+  "empty": {
+    "title": "Aún no hay tareas",
+    "body": "Anota lo que harás una sola vez para llegar: reservar, comprar, llamar. Con fecha, aparecerá en Hoy.",
+    "closed": "Esta lista terminó sin tareas."
+  },
+  "add": {
+    "label": "Nueva tarea",
+    "help": "Enter la añade, Esc la borra",
+    "dated": "Añadir con fecha"
+  },
+  "form": {
+    "new": "Nueva tarea",
+    "edit": "Editar tarea",
+    "title": "Tarea",
+    "titlePlaceholder": "Pedir tres cotizaciones",
+    "titleRequired": "Escribe la tarea.",
+    "date": "Día",
+    "dateHelp": "Opcional. Ese día aparece en Hoy.",
+    "datePlaceholder": "dd/mm/aaaa",
+    "dateOutside": "Elige un día dentro del periodo.",
+    "stage": "Sección",
+    "stageNone": "Sin sección",
+    "saved": "Tarea guardada.",
+    "added": "Tarea añadida."
+  },
+  "row": {
+    "edit": "Editar",
+    "delete": "Borrar",
+    "deleted": "Tarea borrada.",
+    "actions": "Acciones de {{task}}",
+    "move": "Mover {{task}}",
+    "late": "Atrasada",
+    "dueToday": "Para hoy",
+    "dueOn": "Para el {{day}}",
+    "doneOn": "Hecha el {{day}}",
+    "closed": "La lista está cerrada"
+  },
+  "stage": {
+    "add": "Nueva sección",
+    "placeholder": "Nombre de la sección",
+    "required": "Escribe un nombre.",
+    "rename": "Renombrar",
+    "renameNamed": "Renombrar {{stage}}",
+    "renameHelp": "Enter lo guarda, Esc lo cancela",
+    "delete": "Borrar la sección",
+    "deleted": "Sección borrada. Sus tareas quedaron sin sección.",
+    "tasks": "Tareas de {{stage}}",
+    "empty": "Esta sección no tiene tareas pendientes.",
+    "pending_one": "{{n}} pendiente",
+    "pending_other": "{{n}} pendientes"
+  },
+  "done": {
+    "title": "Hechas",
+    "count_one": "{{n}} hecha",
+    "count_other": "{{n}} hechas"
+  },
+  "move": {
+    "open": "Mover tareas pendientes",
+    "title": "Mover tareas pendientes",
+    "help": "Pasan a una etapa posterior del mismo objetivo.",
+    "target": "Etapa",
+    "noTarget": "No hay etapas posteriores.",
+    "which": "Tareas",
+    "count_one": "{{count}} elegida",
+    "count_other": "{{count}} elegidas",
+    "nothing": "Elige al menos una tarea.",
+    "dateNote": "Las tareas movidas pierden su fecha.",
+    "confirm": "Mover",
+    "done_one": "{{count}} tarea movida.",
+    "done_other": "{{count}} tareas movidas."
+  },
+  "errors": {
+    "task_limit_reached": "Llegaste al máximo de {{limit}} en esta lista.",
+    "tasks_closed": "Esta lista ya está cerrada.",
+    "tasks_need_parent_goal": "Las tareas de una submeta van en su meta.",
+    "checkpoint_not_plannable": "Esta etapa ya es tu meta del trimestre: sus tareas están allí."
+  }
+}

@@ -10,7 +10,7 @@ import {
   toast,
 } from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Flag, Link2, Pencil, Plus, Repeat, SquareCheck, Trash2 } from 'lucide-react';
+import { Flag, Link2, ListChecks, Pencil, Plus, Repeat, SquareCheck, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
@@ -166,7 +166,9 @@ export function ObjectiveCheckpoints({
 
   const items = objective.checkpoints.map((checkpoint): CheckpointTimelineItem => {
     const note = noteOf(checkpoint);
-    const { goal, habits } = checkpoint;
+    const { goal, habits, tasks_count: total } = checkpoint;
+    // Once it is the goal of the quarter its tasks are in the plan of that goal.
+    const listed = !goal && (total > 0 || (active && checkpoint.period_end >= today));
     return {
       id: checkpoint.id,
       period: checkpointName(checkpoint),
@@ -186,7 +188,7 @@ export function ObjectiveCheckpoints({
         ),
       ...(note ? { note } : {}),
       children:
-        goal || habits.length > 0 ? (
+        goal || listed || habits.length > 0 ? (
           <Stack as="ul" gap={1} aria-label={t('checkpoint.plan')}>
             {goal ? (
               <ListRow
@@ -199,6 +201,25 @@ export function ObjectiveCheckpoints({
                 asChild
               >
                 <Link to={`/goals/${goal}`} />
+              </ListRow>
+            ) : null}
+            {listed ? (
+              <ListRow
+                as="li"
+                divider
+                icon={ListChecks}
+                title={t('checkpoint.tasks')}
+                description={
+                  total > 0
+                    ? t('checkpoint.tasksDone', { done: checkpoint.tasks_done, total })
+                    : t('checkpoint.tasksNone')
+                }
+                control="chevron"
+                asChild
+              >
+                <Link
+                  to={`/goals/vision/objectives/${objective.id}/checkpoints/${checkpoint.id}`}
+                />
               </ListRow>
             ) : null}
             {habits.map((habit) => (

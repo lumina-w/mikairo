@@ -319,6 +319,7 @@ export function MetricsStep({
   onChange,
   habits,
   planAvailable,
+  tasksAvailable,
   openKey,
   onOpen,
 }: {
@@ -327,6 +328,8 @@ export function MetricsStep({
   /** The habits linked in the step before. */
   habits: readonly { id: string; title: string }[];
   planAvailable: boolean;
+  /** Whether "Tasks done" is offered: not in a sub-goal. */
+  tasksAvailable: boolean;
   /** The metric being edited; the list shows without one. */
   openKey: string | undefined;
   onOpen: (key: string | undefined) => void;
@@ -379,6 +382,7 @@ export function MetricsStep({
           metric={open}
           habits={habits}
           planAvailable={planAvailable}
+          tasksAvailable={tasksAvailable}
           onChange={(patch) =>
             onChange(
               metrics.map((metric) => (metric.key === open.key ? { ...metric, ...patch } : metric)),

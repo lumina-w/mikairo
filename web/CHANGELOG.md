@@ -9,6 +9,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 28-12-2026: tasks (flow 22): a list for every checkpoint and goal with
+  sections, days and an order, the group "Tasks" in Today, the goal metric
+  "Tasks done", moving pending tasks to a later checkpoint and ticking offline
+  (Dexie version 9).
 - 28-12-2026: the vision (flow 21), first tab of Goals: the board of a year with
   its cover, filters and objective cards; the objective form in steps, with an
   even split into checkpoints and up to three images shrunk on the device; the

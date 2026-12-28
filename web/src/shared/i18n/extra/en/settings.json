@@ -192,9 +192,14 @@
       "focus_session": "Focus sessions",
       "stopwatch_run": "Stopwatch runs",
       "session_plan_item": "Session plans",
-      "metric_reading": "Metric readings"
+      "metric_reading": "Metric readings",
+      "task": "Tasks"
     },
-    "syncing": "Syncing"
+    "syncing": "Syncing",
+    "tick": {
+      "done": "Done",
+      "pending": "Pending"
+    }
   },
   "notices": {
     "title": "Notices",

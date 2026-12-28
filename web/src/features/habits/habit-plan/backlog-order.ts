@@ -6,19 +6,28 @@ export type BacklogItem = components['schemas']['BacklogItem'];
 export type BacklogOrder = components['schemas']['BacklogOrder'];
 export type Direction = 'up' | 'down';
 
-/** The items of one stage (`null`: no stage) in their order, done ones included. */
-export function itemsOf(backlog: Backlog, stage: string | null): BacklogItem[] {
-  return backlog.items
-    .filter((item) => item.stage === stage)
-    .sort((a, b) => a.position - b.position);
+/** What an ordered list needs of its entries: a backlog, or the tasks of a plan (flow 22). */
+interface Entry {
+  id: string;
+  position: number;
+}
+type Item = Entry & { stage: string | null; done_at: string | null };
+export interface OrderedList<I extends Item = Item, S extends Entry = Entry> {
+  stages: S[];
+  items: I[];
 }
 
-export function stagesOf(backlog: Backlog): BacklogStage[] {
-  return [...backlog.stages].sort((a, b) => a.position - b.position);
+/** The items of one stage (`null`: no stage) in their order, done ones included. */
+export function itemsOf<I extends Item>(list: OrderedList<I>, stage: string | null): I[] {
+  return list.items.filter((item) => item.stage === stage).sort((a, b) => a.position - b.position);
+}
+
+export function stagesOf<S extends Entry>(list: OrderedList<Item, S>): S[] {
+  return [...list.stages].sort((a, b) => a.position - b.position);
 }
 
 /** The whole order the API takes (decision 6): every stage, and every item with its stage. */
-export function orderOf(backlog: Backlog): BacklogOrder {
+export function orderOf(backlog: OrderedList): BacklogOrder {
   const stages = stagesOf(backlog);
   return {
     stages: stages.map((stage) => stage.id),
@@ -46,7 +55,11 @@ function swap<T>(list: T[], index: number, direction: Direction, counts: (entry:
  * The order after moving a pending item past the next pending item of its stage; done items
  * keep their place. `null` when it is already first or last.
  */
-export function moveItem(backlog: Backlog, id: string, direction: Direction): BacklogOrder | null {
+export function moveItem(
+  backlog: OrderedList,
+  id: string,
+  direction: Direction,
+): BacklogOrder | null {
   const order = orderOf(backlog);
   const index = order.items.findIndex((entry) => entry.id === id);
   const stage = order.items[index]?.stage ?? null;
@@ -61,13 +74,17 @@ export function moveItem(backlog: Backlog, id: string, direction: Direction): Ba
 }
 
 /** The order after moving a stage past its neighbour; `null` when it is already first or last. */
-export function moveStage(backlog: Backlog, id: string, direction: Direction): BacklogOrder | null {
+export function moveStage(
+  backlog: OrderedList,
+  id: string,
+  direction: Direction,
+): BacklogOrder | null {
   const order = orderOf(backlog);
   const stages = swap(order.stages, order.stages.indexOf(id), direction, () => true);
   return stages ? { ...order, stages } : null;
 }
 
 /** Whether an item can still move that way among the pending items of its stage. */
-export function canMove(backlog: Backlog, item: BacklogItem, direction: Direction): boolean {
+export function canMove(backlog: OrderedList, item: Item, direction: Direction): boolean {
   return moveItem(backlog, item.id, direction) !== null;
 }

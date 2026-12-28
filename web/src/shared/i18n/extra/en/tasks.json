@@ -1,0 +1,102 @@
+{
+  "title": "Tasks",
+  "loading": "Loading the tasks",
+  "failed": "We could not load the tasks.",
+  "missing": "This checkpoint no longer exists.",
+  "retry": "Try again",
+  "dismiss": "Close",
+  "save": "Save",
+  "saving": "Saving",
+  "cancel": "Cancel",
+  "saveFailed": "Not saved",
+  "counter": "{{length}} of {{max}} characters",
+  "offline": "Connect to edit the tasks",
+  "offlineBody": "Offline you can tick tasks. Connect to add or change them.",
+  "closed": "This list is closed: its period is over or its objective is not active.",
+  "allDone": "You finished every task of this list.",
+  "loose": "Tasks without a section",
+  "moveUp": "Move up",
+  "moveDown": "Move down",
+  "moveInstructions": "Use the up and down arrow keys to move it.",
+  "page": {
+    "title": "Tasks: {{period}}",
+    "back": "Back to the objective"
+  },
+  "empty": {
+    "title": "No tasks yet",
+    "body": "Write down what you will do once to get there: book, buy, call. With a day, it shows in Today.",
+    "closed": "This list ended without tasks."
+  },
+  "add": {
+    "label": "New task",
+    "help": "Enter adds it, Esc clears it",
+    "dated": "Add with a day"
+  },
+  "form": {
+    "new": "New task",
+    "edit": "Edit task",
+    "title": "Task",
+    "titlePlaceholder": "Ask three shops for a price",
+    "titleRequired": "Write the task.",
+    "date": "Day",
+    "dateHelp": "Optional. It shows in Today that day.",
+    "datePlaceholder": "dd/mm/yyyy",
+    "dateOutside": "Choose a day inside the period.",
+    "stage": "Section",
+    "stageNone": "No section",
+    "saved": "Task saved.",
+    "added": "Task added."
+  },
+  "row": {
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleted": "Task deleted.",
+    "actions": "Actions for {{task}}",
+    "move": "Move {{task}}",
+    "late": "Late",
+    "dueToday": "Due today",
+    "dueOn": "Due on {{day}}",
+    "doneOn": "Done on {{day}}",
+    "closed": "The list is closed"
+  },
+  "stage": {
+    "add": "New section",
+    "placeholder": "Section name",
+    "required": "Write a name.",
+    "rename": "Rename",
+    "renameNamed": "Rename {{stage}}",
+    "renameHelp": "Enter saves it, Esc cancels",
+    "delete": "Delete the section",
+    "deleted": "Section deleted. Its tasks have no section now.",
+    "tasks": "Tasks of {{stage}}",
+    "empty": "This section has no pending tasks.",
+    "pending_one": "{{n}} pending",
+    "pending_other": "{{n}} pending"
+  },
+  "done": {
+    "title": "Done",
+    "count_one": "{{n}} done",
+    "count_other": "{{n}} done"
+  },
+  "move": {
+    "open": "Move pending tasks",
+    "title": "Move pending tasks",
+    "help": "They go to a later checkpoint of the same objective.",
+    "target": "Checkpoint",
+    "noTarget": "There are no later checkpoints.",
+    "which": "Tasks",
+    "count_one": "{{count}} chosen",
+    "count_other": "{{count}} chosen",
+    "nothing": "Choose at least one task.",
+    "dateNote": "Moved tasks lose their day.",
+    "confirm": "Move",
+    "done_one": "{{count}} task moved.",
+    "done_other": "{{count}} tasks moved."
+  },
+  "errors": {
+    "task_limit_reached": "You reached the limit of {{limit}} in this list.",
+    "tasks_closed": "This list is closed.",
+    "tasks_need_parent_goal": "The tasks of a sub-goal go in its goal.",
+    "checkpoint_not_plannable": "This checkpoint is your goal of the quarter: its tasks are there."
+  }
+}

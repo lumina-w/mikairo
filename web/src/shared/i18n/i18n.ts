@@ -37,6 +37,7 @@ export const namespaces = [
   'stopwatch',
   'goals',
   'vision',
+  'tasks',
 ] as const;
 export type Namespace = (typeof namespaces)[number];
 

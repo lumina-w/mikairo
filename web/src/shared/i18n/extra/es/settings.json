@@ -192,9 +192,14 @@
       "focus_session": "Sesiones de enfoque",
       "stopwatch_run": "Cronómetros",
       "session_plan_item": "Planes de sesión",
-      "metric_reading": "Lecturas de métricas"
+      "metric_reading": "Lecturas de métricas",
+      "task": "Tareas"
     },
-    "syncing": "Sincronizando"
+    "syncing": "Sincronizando",
+    "tick": {
+      "done": "Hecha",
+      "pending": "Pendiente"
+    }
   },
   "notices": {
     "title": "Avisos",

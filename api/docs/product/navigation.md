@@ -43,7 +43,8 @@ which opens Habits, Stopwatch, Calendar, Shop and Settings.
 ## Goal detail
 
 Route `/goals/:id`. An objective of the vision has its own detail,
-`/goals/vision/objectives/:id` (flow 21).
+`/goals/vision/objectives/:id` (flow 21), and each checkpoint its tasks,
+`/goals/vision/objectives/:id/checkpoints/:checkpointId` (flow 22).
 
 - A breadcrumb: horizon and period, then the parent goal when it is a
   sub-goal.

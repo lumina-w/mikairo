@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw';
 import { example } from '@/mocks/examples';
 import { mockDb } from '@/mocks/handlers/habits';
 import { http, problem } from '@/mocks/http';
+import { mockCountsOf } from '@/mocks/task-store';
 import type { components } from '@/shared/api/schema.gen';
 
 type Schemas = components['schemas'];
@@ -55,6 +56,7 @@ function objectiveShown(objective: Objective): Objective {
             : today() >= checkpoint.opens_on
               ? 'open'
               : 'locked',
+        ...mockCountsOf(checkpoint.id),
         goal: mockDb.goals.find((goal) => goal.checkpoint === checkpoint.id)?.id ?? null,
         habits: [
           ...checkpoint.habits,
@@ -71,6 +73,13 @@ const missing = () =>
   HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 }) as never;
 const every = () => [...visions.values()].flatMap((vision) => vision.objectives);
 const objectiveOf = (id: unknown) => every().find((objective) => objective.id === id);
+
+/** A checkpoint with its objective, for the mocks of its tasks. */
+export function mockCheckpoint(id: string) {
+  const objective = every().find((item) => item.checkpoints.some((row) => row.id === id));
+  const checkpoint = objective?.checkpoints.find((row) => row.id === id);
+  return objective && checkpoint ? { objective, checkpoint } : null;
+}
 
 /** Replaces an objective and answers it. */
 function save(objective: Objective, status = 200) {
@@ -122,6 +131,8 @@ function checkpointOf(objective: string, input: Schemas['CheckpointInput']): Che
     state: 'locked',
     goal: null,
     habits: [],
+    tasks_count: 0,
+    tasks_done: 0,
     created_at: now(),
     updated_at: now(),
   };

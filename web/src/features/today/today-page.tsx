@@ -22,6 +22,7 @@ import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
 import { CalendarConnectResult } from '@/features/integrations/calendar-connect-result';
 import { InstallOffer } from '@/features/pwa/install-offer';
 import { MissedReminders } from '@/features/today/missed-reminders';
+import { TodayTasks } from '@/features/tasks/today-tasks';
 import { TodayHabitCard } from '@/features/today/today-habit-card';
 import { TodayLogSheet } from '@/features/today/today-log-sheet';
 import {
@@ -176,7 +177,7 @@ export function TodayPage() {
     <MainPage
       {...header}
       actions={create}
-      {...(data.habits.length === 0
+      {...(data.habits.length === 0 && data.tasks.length === 0
         ? {
             emptyState: {
               illustration: 'empty-today',
@@ -250,6 +251,11 @@ export function TodayPage() {
         ) : null}
         {list(t('sections.build'), build)}
         {list(t('sections.quit'), quit)}
+        <TodayTasks
+          tasks={data.tasks}
+          today={data.date}
+          timeZone={timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone}
+        />
       </Stack>
       {date ? (
         <TodayLogSheet

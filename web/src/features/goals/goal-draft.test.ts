@@ -71,6 +71,7 @@ describe('goal metrics (flow 13, step 5)', () => {
     expect(metricProblems(process)).toEqual(['source']);
     expect(metricProblems({ ...process, source: 'habit_total' })).toEqual(['habit']);
     expect(metricProblems({ ...process, source: 'plan_progress' })).toEqual([]);
+    expect(metricProblems({ ...process, source: 'task_progress' })).toEqual([]);
   });
 });
 

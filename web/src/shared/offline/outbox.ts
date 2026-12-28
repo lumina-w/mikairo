@@ -8,6 +8,8 @@ type StopwatchRunSync = components['schemas']['StopwatchRunSync'];
 type SessionPlanItem = components['schemas']['SessionPlanItem'];
 type MetricReading = components['schemas']['MetricReading'];
 type MetricReadingSync = components['schemas']['MetricReadingSync'];
+type Task = components['schemas']['Task'];
+type TaskTickSync = components['schemas']['TaskTickSync'];
 
 /** Change counter listeners (the sync engine schedules a push 2 s after a write). */
 const listeners = new Set<() => void>();
@@ -25,6 +27,7 @@ export const tableOf = {
   stopwatch_run: 'stopwatch_runs',
   session_plan_item: 'session_plan_items',
   metric_reading: 'metric_readings',
+  task: 'tasks',
 } as const;
 type WritableEntity = keyof typeof tableOf;
 
@@ -35,7 +38,8 @@ type WritableEntity = keyof typeof tableOf;
  * a row that never reached the server just drops both. A stopwatch run is
  * stored as the API serves it and pushed as its sync state (`StopwatchRunSync`),
  * which carries the log the stop creates. An outcome metric reading is stored as the API serves
- * it and pushed as `MetricReadingSync` (flow 20, decision 4).
+ * it and pushed as `MetricReadingSync` (flow 20, decision 4). A task is only ticked: it is pushed as
+ * `TaskTickSync` and keeps the row it had, to undo a refused tick (flow 22).
  */
 export async function writeLocal(entity: 'habit_log', op: 'upsert', row: HabitLog): Promise<void>;
 export async function writeLocal(
@@ -61,6 +65,12 @@ export async function writeLocal(
   data: MetricReadingSync,
 ): Promise<void>;
 export async function writeLocal(
+  entity: 'task',
+  op: 'upsert',
+  row: Task,
+  data: TaskTickSync,
+): Promise<void>;
+export async function writeLocal(
   entity: WritableEntity,
   op: 'delete',
   row: { id: string; updated_at: string },
@@ -74,7 +84,8 @@ export async function writeLocal(
   const table = db[tableOf[entity]];
   await db.transaction('rw', [table, db.outbox], async () => {
     const pending = await db.outbox.where('[entity+id]').equals([entity, row.id]).first();
-    const existed = Boolean(await table.get(row.id));
+    const previous = await table.get(row.id);
+    const existed = Boolean(previous);
     if (op === 'delete') {
       if (pending?.created) {
         // The server never saw this row: dropping it locally is enough.
@@ -96,6 +107,11 @@ export async function writeLocal(
       attempts: 0,
       status: 'pending',
       created_at: pending?.created_at ?? new Date().toISOString(),
+      ...(entity === 'task'
+        ? {
+            before: pending ? (pending.before ?? null) : (previous ?? null),
+          }
+        : {}),
       created: pending ? pending.created : op === 'upsert' && !existed,
     };
     await db.outbox.put(entry);

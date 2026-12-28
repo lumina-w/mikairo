@@ -231,8 +231,11 @@
     "editNamed": "Edit: {{period}}",
     "deleteNamed": "Delete: {{period}}",
     "deleteTitle": "Delete the checkpoint?",
-    "deleteBody": "Its habits become free. It cannot be undone.",
-    "deleted": "Checkpoint deleted."
+    "deleteBody": "Its habits are set free and its tasks are deleted. This cannot be undone.",
+    "deleted": "Checkpoint deleted.",
+    "tasks": "Tasks",
+    "tasksNone": "Write down what you will do to reach it",
+    "tasksDone": "{{done}} of {{total}} done"
   },
   "closing": {
     "achieve": "Mark as achieved",
@@ -245,7 +248,7 @@
     "notePlaceholder": "It is not a priority this year",
     "reopen": "Take it up again",
     "deleteTitle": "Delete the objective?",
-    "deleteBody": "Its images, values and checkpoints are deleted, and its habits become free. It cannot be undone.",
+    "deleteBody": "Its images, values and checkpoints with their tasks are deleted, and its habits become free. It cannot be undone.",
     "deleted": "Objective deleted.",
     "done": {
       "achieve": "Objective achieved.",

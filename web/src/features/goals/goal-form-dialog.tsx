@@ -530,6 +530,7 @@ function GoalForm({
         onChange={(metrics) => change({ metrics })}
         habits={habits.filter((habit) => draft.habits.includes(habit.id))}
         planAvailable={planWith(draft.habits)}
+        tasksAvailable={!subgoalOf}
         openKey={openMetric}
         onOpen={(key) => {
           setSaveError(undefined);

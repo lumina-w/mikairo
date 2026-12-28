@@ -23,7 +23,10 @@ export const PROCESS_SOURCES: readonly ProcessSource[] = [
   'habit_compliance',
   'habit_total',
   'plan_progress',
+  'task_progress',
 ];
+/** The sources that read the goal itself, with no habit to choose. */
+export const OWN_SOURCES: readonly string[] = ['plan_progress', 'task_progress'];
 /** A goal or sub-goal holds 1 to 5 metrics, and a parent goal up to 5 sub-goals (decision 2). */
 export const MAX_METRICS = 5;
 export const MAX_SUBGOALS = 5;
@@ -97,7 +100,7 @@ export function metricDraftOf(metric: GoalMetric): MetricDraft {
 const whole = (value: string): number | null =>
   /^\d+$/.test(value.trim()) ? Number(value.trim()) : null;
 
-/** Whether a process metric is a percentage (compliance or plan progress). */
+/** Whether a process metric is a percentage (compliance, plan or tasks). */
 const isPercent = (metric: MetricDraft) =>
   metric.kind === 'outcome' ? metric.unit === 'percent' : metric.source !== 'habit_total';
 
@@ -108,7 +111,7 @@ export function metricProblems(metric: MetricDraft): MetricProblem[] {
   const outcome = metric.kind === 'outcome';
   if (outcome && !metric.unit) problems.push('unit');
   if (!outcome && !metric.source) problems.push('source');
-  if (!outcome && metric.source && metric.source !== 'plan_progress' && !metric.habit)
+  if (!outcome && metric.source && !OWN_SOURCES.includes(metric.source) && !metric.habit)
     problems.push('habit');
   const start = outcome ? whole(metric.start) : 0;
   const minimum = whole(metric.minimum);

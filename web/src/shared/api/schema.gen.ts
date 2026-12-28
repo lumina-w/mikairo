@@ -1311,7 +1311,7 @@ export interface paths {
     put?: never;
     /**
      * Push a batch of offline operations
-     * @description Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16) and outcome metric readings (`metric_reading`, flow 20) only; other entities are edited online. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
+     * @description Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16), outcome metric readings (`metric_reading`, flow 20) and ticked tasks (`task`, flow 22) only; other entities are edited online. A task takes only its tick: `updated_at` says when it was made, the latest tick wins over an earlier one whatever was edited in between, one made after the list closed answers `tasks_closed`, and a `delete` is `rejected`. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
      *
      *     **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
      *
@@ -1934,6 +1934,254 @@ export interface paths {
      *     **Rate limit scope:** `user`.
      */
     patch: operations['updateCheckpoint'];
+    trace?: never;
+  };
+  '/checkpoints/{id}/tasks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The tasks of a checkpoint
+     * @description Flow 22 (`api/docs/flows/22-task-plan.md`, R35). Sections and tasks in order, done ones included (`done_at`). `editable` is false once its period or goal is closed, its objective is not active, or the checkpoint became the goal of the quarter, whose list is then the one to use. A sub-goal has no list (`tasks_need_parent_goal`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getCheckpointTasks'];
+    put?: never;
+    /**
+     * Add a task to a checkpoint
+     * @description Flow 22. Added at the end of its `stage`, at most 100 live tasks (`task_limit_reached` with `limit`). `due_date` falls between `first_day` and `last_day` of the list. A checkpoint takes tasks from the first day of the year, before its planning window too. Online only (R30). Answers the whole list.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createCheckpointTask'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/checkpoints/{id}/task-stages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add a section to the tasks of a checkpoint
+     * @description Flow 22. Added at the end, at most 10 (`task_limit_reached` with `limit`). Online only (R30). Answers the whole list.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createCheckpointTaskStage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/checkpoints/{id}/tasks/order': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Order the tasks of a checkpoint
+     * @description Flow 22. Every live section and every live task exactly once, in the new order, each task with its section; a partial or foreign list answers `validation_error` on `stages` or `tasks`. Online only (R30). Answers the whole list.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    put: operations['reorderCheckpointTasks'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/checkpoints/{id}/tasks/move': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Move pending tasks to a checkpoint
+     * @description Flow 22, decision 4. Pending tasks of the same objective, from another checkpoint or from a goal that comes from one, closed or not. They lose their date and keep the name of their section. When the checkpoint already became the goal of the quarter they go to that goal, and its list is the answer. Online only (R30).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['moveTasksToCheckpoint'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/goals/{id}/tasks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The tasks of a goal
+     * @description Flow 22 (`api/docs/flows/22-task-plan.md`, R35). Sections and tasks in order, done ones included (`done_at`). `editable` is false once its period or goal is closed, its objective is not active, or the checkpoint became the goal of the quarter, whose list is then the one to use. A sub-goal has no list (`tasks_need_parent_goal`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getGoalTasks'];
+    put?: never;
+    /**
+     * Add a task to a goal
+     * @description Flow 22. Added at the end of its `stage`, at most 100 live tasks (`task_limit_reached` with `limit`). `due_date` falls between `first_day` and `last_day` of the list. A checkpoint takes tasks from the first day of the year, before its planning window too. Online only (R30). Answers the whole list.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createGoalTask'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/goals/{id}/task-stages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add a section to the tasks of a goal
+     * @description Flow 22. Added at the end, at most 10 (`task_limit_reached` with `limit`). Online only (R30). Answers the whole list.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createGoalTaskStage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/goals/{id}/tasks/order': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Order the tasks of a goal
+     * @description Flow 22. Every live section and every live task exactly once, in the new order, each task with its section; a partial or foreign list answers `validation_error` on `stages` or `tasks`. Online only (R30). Answers the whole list.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    put: operations['reorderGoalTasks'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/tasks/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a task
+     * @description Flow 22. Online only (R30). Answers the whole list.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteTask'];
+    options?: never;
+    head?: never;
+    /**
+     * Edit a task
+     * @description Flow 22. `title`; `due_date`, or null for none; `stage` moves it to the end of that section; `done` sets or clears `done_at`. A tick made offline goes through `/sync/push`. Online only (R30). Answers the whole list.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateTask'];
+    trace?: never;
+  };
+  '/task-stages/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a section
+     * @description Flow 22. Its tasks move to the end of the ones without a section. Online only (R30). Answers the whole list.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteTaskStage'];
+    options?: never;
+    head?: never;
+    /**
+     * Rename a section
+     * @description Flow 22. Online only (R30). Answers the whole list.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateTaskStage'];
     trace?: never;
   };
   '/goals': {
@@ -3172,7 +3420,12 @@ export interface components {
     StatsPeriod: 'week' | 'month' | 'quarter';
     /** @enum {string} */
     SyncEntity:
-      'habit_log' | 'focus_session' | 'stopwatch_run' | 'session_plan_item' | 'metric_reading';
+      | 'habit_log'
+      | 'focus_session'
+      | 'stopwatch_run'
+      | 'session_plan_item'
+      | 'metric_reading'
+      | 'task';
     /** @enum {string} */
     PullEntity:
       | 'subcategory'
@@ -3189,6 +3442,8 @@ export interface components {
       | 'habit_log'
       | 'focus_session'
       | 'focus_preset'
+      | 'task_stage'
+      | 'task'
       | 'backlog_stage'
       | 'backlog_item'
       | 'session_plan_item'
@@ -3309,7 +3564,10 @@ export interface components {
       | 'checkpoint_not_open'
       | 'checkpoint_not_plannable'
       | 'checkpoint_closed'
-      | 'image_limit_reached';
+      | 'image_limit_reached'
+      | 'tasks_need_parent_goal'
+      | 'task_limit_reached'
+      | 'tasks_closed';
     /** @description RFC 9457 problem detail, `application/problem+json`. `title` and `detail` are translated with `Accept-Language` (or the account locale); `type`, `code` and field names are not. */
     Problem: {
       /**
@@ -3688,7 +3946,7 @@ export interface components {
     /** @enum {string} */
     MetricKind: 'outcome' | 'process';
     /** @enum {string} */
-    ProcessSource: 'habit_compliance' | 'habit_total' | 'plan_progress';
+    ProcessSource: 'habit_compliance' | 'habit_total' | 'plan_progress' | 'task_progress';
     /** @enum {string} */
     MetricDirection: 'up' | 'down';
     /**
@@ -3787,6 +4045,9 @@ export interface components {
     };
     /** @description The part of an objective expected by the end of a half-year or a quarter (R33). */
     Checkpoint: {
+      /** @description Its own live tasks, done ones included; once it became a goal they are in the goal. */
+      tasks_count: number;
+      tasks_done: number;
       /** Format: uuid */
       readonly id: string;
       /** Format: uuid */
@@ -4100,6 +4361,114 @@ export interface components {
       readonly updated_at: string;
       /** @enum {string} */
       result: 'pending' | 'reached' | 'missed';
+    };
+    /** @description Something to do once, of a checkpoint or of a goal (R35). It never changes a habit, a streak or the coins. Pulled by sync as `task`; a deleted task is a tombstone. */
+    Task: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      checkpoint: string | null;
+      /** Format: uuid */
+      goal: string | null;
+      /** Format: uuid */
+      stage: string | null;
+      readonly title: string;
+      /** Format: date */
+      due_date: string | null;
+      /** Format: date-time */
+      done_at: string | null;
+      readonly position: number;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    /** @description A section of a task list. Pulled by sync as `task_stage`; a deleted one is a tombstone. */
+    TaskStage: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      checkpoint: string | null;
+      /** Format: uuid */
+      goal: string | null;
+      readonly title: string;
+      readonly position: number;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    /** @description The tasks of a checkpoint or of a goal, exactly one of them, in order. Tasks without a section have `stage` null. */
+    TaskList: {
+      /** Format: uuid */
+      checkpoint: string | null;
+      /** Format: uuid */
+      goal: string | null;
+      editable: boolean;
+      /** Format: date */
+      first_day: string;
+      /** Format: date */
+      last_day: string;
+      stages: components['schemas']['TaskStage'][];
+      tasks: components['schemas']['Task'][];
+    };
+    /** @description A task of the day, or one that is late (flow 22). `goal` or `checkpoint` says what it belongs to; `objective` is the one of its checkpoint. */
+    TodayTask: {
+      /** Format: uuid */
+      id: string;
+      title: string;
+      /** Format: date */
+      due_date: string;
+      /** Format: date-time */
+      done_at: string | null;
+      late: boolean;
+      /** Format: uuid */
+      goal: string | null;
+      /** Format: uuid */
+      checkpoint: string | null;
+      /** Format: uuid */
+      objective: string | null;
+      owner_title: string;
+      area: components['schemas']['LifeAreaKey'];
+    };
+    TaskInput: {
+      title: string;
+      /** Format: uuid */
+      stage?: string | null;
+      /** Format: date */
+      due_date?: string | null;
+    };
+    TaskUpdate: {
+      title?: string;
+      /** Format: uuid */
+      stage?: string | null;
+      /** Format: date */
+      due_date?: string | null;
+      done?: boolean;
+    };
+    TaskStageInput: {
+      title: string;
+    };
+    TaskOrderItem: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      stage: string | null;
+    };
+    TaskOrder: {
+      stages: string[];
+      tasks: components['schemas']['TaskOrderItem'][];
+    };
+    TaskMove: {
+      tasks: string[];
+    };
+    /** @description A task ticked or unticked on a device (`/sync/push`). `updated_at` is when; the latest tick wins. */
+    TaskTickSync: {
+      /** Format: uuid */
+      id: string;
+      done: boolean;
+      /** Format: date-time */
+      updated_at: string;
     };
     /** @description A SMART goal of a calendar week (by the user's week start day), month or quarter (flow 13, ADR 0019 section 8). */
     Goal: {
@@ -4744,6 +5113,8 @@ export interface components {
     Today: {
       /** Format: date */
       date: string;
+      /** @description The tasks of the day (flow 22). Today also has the late ones and those done today after their date. They are not part of `summary`. */
+      tasks: components['schemas']['TodayTask'][];
       week: components['schemas']['WeekInfo'];
       /** @description The days of the current week (R12, the user's week start history), in order; seven, or fewer in a transition week (flow 04). Each day has the meaning of the `GET /calendar/month` day of the same date; future days count `due` from the schedule and have `met = 0`. */
       week_days: {
@@ -4938,6 +5309,7 @@ export interface components {
         | components['schemas']['StopwatchRunSync']
         | components['schemas']['SessionPlanItemSync']
         | components['schemas']['MetricReadingSync']
+        | components['schemas']['TaskTickSync']
         | components['schemas']['SyncDelete'];
     };
     SyncDelete: {
@@ -4968,6 +5340,7 @@ export interface components {
         | components['schemas']['StopwatchRun']
         | components['schemas']['SessionPlanItem']
         | components['schemas']['MetricReading']
+        | components['schemas']['Task']
         | null;
     };
     SyncPushResponse: {
@@ -9281,6 +9654,20 @@ export interface operations {
            *           "calendar_block": null
            *         }
            *       ],
+           *       "tasks": [
+           *         {
+           *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+           *           "title": "Pedir tres cotizaciones",
+           *           "due_date": "2026-11-08",
+           *           "done_at": null,
+           *           "late": true,
+           *           "goal": null,
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "owner_title": "Comprar una guitarra",
+           *           "area": "leisure"
+           *         }
+           *       ],
            *       "calendar_blocks": [
            *         {
            *           "instance": "e29eab01-2d3f-40e1-9c6d-7e8f9a0b1c2d",
@@ -10146,7 +10533,9 @@ export interface operations {
            *               "goal": null,
            *               "habits": [
            *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
-           *               ]
+           *               ],
+           *               "tasks_count": 3,
+           *               "tasks_done": 1
            *             }
            *           ]
            *         }
@@ -10250,7 +10639,9 @@ export interface operations {
            *               "goal": null,
            *               "habits": [
            *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
-           *               ]
+           *               ],
+           *               "tasks_count": 3,
+           *               "tasks_done": 1
            *             }
            *           ]
            *         }
@@ -10329,7 +10720,9 @@ export interface operations {
            *               "goal": null,
            *               "habits": [
            *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
-           *               ]
+           *               ],
+           *               "tasks_count": 3,
+           *               "tasks_done": 1
            *             }
            *           ]
            *         }
@@ -10429,7 +10822,9 @@ export interface operations {
            *               "goal": null,
            *               "habits": [
            *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
-           *               ]
+           *               ],
+           *               "tasks_count": 3,
+           *               "tasks_done": 1
            *             }
            *           ]
            *         }
@@ -10528,7 +10923,9 @@ export interface operations {
            *               "goal": null,
            *               "habits": [
            *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
-           *               ]
+           *               ],
+           *               "tasks_count": 3,
+           *               "tasks_done": 1
            *             }
            *           ]
            *         }
@@ -10638,7 +11035,9 @@ export interface operations {
            *           "goal": null,
            *           "habits": [
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
-           *           ]
+           *           ],
+           *           "tasks_count": 3,
+           *           "tasks_done": 1
            *         }
            *       ]
            *     }
@@ -10725,7 +11124,9 @@ export interface operations {
            *           "goal": null,
            *           "habits": [
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
-           *           ]
+           *           ],
+           *           "tasks_count": 3,
+           *           "tasks_done": 1
            *         }
            *       ]
            *     }
@@ -10845,7 +11246,9 @@ export interface operations {
            *           "goal": null,
            *           "habits": [
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
-           *           ]
+           *           ],
+           *           "tasks_count": 3,
+           *           "tasks_done": 1
            *         }
            *       ]
            *     }
@@ -10941,7 +11344,9 @@ export interface operations {
            *           "goal": null,
            *           "habits": [
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
-           *           ]
+           *           ],
+           *           "tasks_count": 3,
+           *           "tasks_done": 1
            *         }
            *       ]
            *     }
@@ -11036,7 +11441,9 @@ export interface operations {
            *           "goal": null,
            *           "habits": [
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
-           *           ]
+           *           ],
+           *           "tasks_count": 3,
+           *           "tasks_done": 1
            *         }
            *       ]
            *     }
@@ -11122,7 +11529,9 @@ export interface operations {
            *           "goal": null,
            *           "habits": [
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
-           *           ]
+           *           ],
+           *           "tasks_count": 3,
+           *           "tasks_done": 1
            *         }
            *       ]
            *     }
@@ -11341,7 +11750,9 @@ export interface operations {
            *           "goal": null,
            *           "habits": [
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
-           *           ]
+           *           ],
+           *           "tasks_count": 3,
+           *           "tasks_done": 1
            *         }
            *       ]
            *     }
@@ -11488,7 +11899,9 @@ export interface operations {
            *           "goal": null,
            *           "habits": [
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
-           *           ]
+           *           ],
+           *           "tasks_count": 3,
+           *           "tasks_done": 1
            *         }
            *       ]
            *     }
@@ -11608,12 +12021,1078 @@ export interface operations {
            *           "goal": null,
            *           "habits": [
            *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
-           *           ]
+           *           ],
+           *           "tasks_count": 3,
+           *           "tasks_done": 1
            *         }
            *       ]
            *     }
            */
           'application/json': components['schemas']['Objective'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getCheckpointTasks: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The list */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "first_day": "2027-01-01",
+           *       "last_day": "2027-03-31",
+           *       "stages": [
+           *         {
+           *           "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "title": "Buscar",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         }
+           *       ],
+           *       "tasks": [
+           *         {
+           *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": null,
+           *           "title": "Pedir tres cotizaciones",
+           *           "due_date": "2027-01-20",
+           *           "done_at": null,
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         },
+           *         {
+           *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "title": "Probar dos modelos en la tienda",
+           *           "due_date": null,
+           *           "done_at": "2027-01-12T15:00:00Z",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-12T15:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['TaskList'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createCheckpointTask: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "title": "Pedir tres cotizaciones",
+         *       "due_date": "2027-01-20"
+         *     }
+         */
+        'application/json': components['schemas']['TaskInput'];
+      };
+    };
+    responses: {
+      /** @description Added */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "first_day": "2027-01-01",
+           *       "last_day": "2027-03-31",
+           *       "stages": [
+           *         {
+           *           "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "title": "Buscar",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         }
+           *       ],
+           *       "tasks": [
+           *         {
+           *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": null,
+           *           "title": "Pedir tres cotizaciones",
+           *           "due_date": "2027-01-20",
+           *           "done_at": null,
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         },
+           *         {
+           *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "title": "Probar dos modelos en la tienda",
+           *           "due_date": null,
+           *           "done_at": "2027-01-12T15:00:00Z",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-12T15:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['TaskList'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createCheckpointTaskStage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "title": "Buscar"
+         *     }
+         */
+        'application/json': components['schemas']['TaskStageInput'];
+      };
+    };
+    responses: {
+      /** @description Added */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "first_day": "2027-01-01",
+           *       "last_day": "2027-03-31",
+           *       "stages": [
+           *         {
+           *           "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "title": "Buscar",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         }
+           *       ],
+           *       "tasks": [
+           *         {
+           *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": null,
+           *           "title": "Pedir tres cotizaciones",
+           *           "due_date": "2027-01-20",
+           *           "done_at": null,
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         },
+           *         {
+           *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "title": "Probar dos modelos en la tienda",
+           *           "due_date": null,
+           *           "done_at": "2027-01-12T15:00:00Z",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-12T15:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['TaskList'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  reorderCheckpointTasks: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "stages": [
+         *         "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+         *       ],
+         *       "tasks": [
+         *         {
+         *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+         *           "stage": null
+         *         },
+         *         {
+         *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+         *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+         *         }
+         *       ]
+         *     }
+         */
+        'application/json': components['schemas']['TaskOrder'];
+      };
+    };
+    responses: {
+      /** @description Ordered */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "first_day": "2027-01-01",
+           *       "last_day": "2027-03-31",
+           *       "stages": [
+           *         {
+           *           "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "title": "Buscar",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         }
+           *       ],
+           *       "tasks": [
+           *         {
+           *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": null,
+           *           "title": "Pedir tres cotizaciones",
+           *           "due_date": "2027-01-20",
+           *           "done_at": null,
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         },
+           *         {
+           *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "title": "Probar dos modelos en la tienda",
+           *           "due_date": null,
+           *           "done_at": "2027-01-12T15:00:00Z",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-12T15:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['TaskList'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  moveTasksToCheckpoint: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "tasks": [
+         *         "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6"
+         *       ]
+         *     }
+         */
+        'application/json': components['schemas']['TaskMove'];
+      };
+    };
+    responses: {
+      /** @description Moved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "first_day": "2027-01-01",
+           *       "last_day": "2027-03-31",
+           *       "stages": [
+           *         {
+           *           "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "title": "Buscar",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         }
+           *       ],
+           *       "tasks": [
+           *         {
+           *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": null,
+           *           "title": "Pedir tres cotizaciones",
+           *           "due_date": "2027-01-20",
+           *           "done_at": null,
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         },
+           *         {
+           *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "title": "Probar dos modelos en la tienda",
+           *           "due_date": null,
+           *           "done_at": "2027-01-12T15:00:00Z",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-12T15:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['TaskList'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getGoalTasks: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The list */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "first_day": "2027-01-01",
+           *       "last_day": "2027-03-31",
+           *       "stages": [
+           *         {
+           *           "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "title": "Buscar",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         }
+           *       ],
+           *       "tasks": [
+           *         {
+           *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": null,
+           *           "title": "Pedir tres cotizaciones",
+           *           "due_date": "2027-01-20",
+           *           "done_at": null,
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         },
+           *         {
+           *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "title": "Probar dos modelos en la tienda",
+           *           "due_date": null,
+           *           "done_at": "2027-01-12T15:00:00Z",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-12T15:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['TaskList'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createGoalTask: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "title": "Pedir tres cotizaciones",
+         *       "due_date": "2027-01-20"
+         *     }
+         */
+        'application/json': components['schemas']['TaskInput'];
+      };
+    };
+    responses: {
+      /** @description Added */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "first_day": "2027-01-01",
+           *       "last_day": "2027-03-31",
+           *       "stages": [
+           *         {
+           *           "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "title": "Buscar",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         }
+           *       ],
+           *       "tasks": [
+           *         {
+           *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": null,
+           *           "title": "Pedir tres cotizaciones",
+           *           "due_date": "2027-01-20",
+           *           "done_at": null,
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         },
+           *         {
+           *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "title": "Probar dos modelos en la tienda",
+           *           "due_date": null,
+           *           "done_at": "2027-01-12T15:00:00Z",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-12T15:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['TaskList'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createGoalTaskStage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "title": "Buscar"
+         *     }
+         */
+        'application/json': components['schemas']['TaskStageInput'];
+      };
+    };
+    responses: {
+      /** @description Added */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "first_day": "2027-01-01",
+           *       "last_day": "2027-03-31",
+           *       "stages": [
+           *         {
+           *           "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "title": "Buscar",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         }
+           *       ],
+           *       "tasks": [
+           *         {
+           *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": null,
+           *           "title": "Pedir tres cotizaciones",
+           *           "due_date": "2027-01-20",
+           *           "done_at": null,
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         },
+           *         {
+           *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "title": "Probar dos modelos en la tienda",
+           *           "due_date": null,
+           *           "done_at": "2027-01-12T15:00:00Z",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-12T15:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['TaskList'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  reorderGoalTasks: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "stages": [
+         *         "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+         *       ],
+         *       "tasks": [
+         *         {
+         *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+         *           "stage": null
+         *         },
+         *         {
+         *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+         *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+         *         }
+         *       ]
+         *     }
+         */
+        'application/json': components['schemas']['TaskOrder'];
+      };
+    };
+    responses: {
+      /** @description Ordered */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "first_day": "2027-01-01",
+           *       "last_day": "2027-03-31",
+           *       "stages": [
+           *         {
+           *           "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "title": "Buscar",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         }
+           *       ],
+           *       "tasks": [
+           *         {
+           *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": null,
+           *           "title": "Pedir tres cotizaciones",
+           *           "due_date": "2027-01-20",
+           *           "done_at": null,
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         },
+           *         {
+           *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "title": "Probar dos modelos en la tienda",
+           *           "due_date": null,
+           *           "done_at": "2027-01-12T15:00:00Z",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-12T15:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['TaskList'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteTask: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "first_day": "2027-01-01",
+           *       "last_day": "2027-03-31",
+           *       "stages": [
+           *         {
+           *           "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "title": "Buscar",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         }
+           *       ],
+           *       "tasks": [
+           *         {
+           *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": null,
+           *           "title": "Pedir tres cotizaciones",
+           *           "due_date": "2027-01-20",
+           *           "done_at": null,
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         },
+           *         {
+           *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "title": "Probar dos modelos en la tienda",
+           *           "due_date": null,
+           *           "done_at": "2027-01-12T15:00:00Z",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-12T15:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['TaskList'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateTask: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        /**
+         * @example {
+         *       "done": true
+         *     }
+         */
+        'application/json': components['schemas']['TaskUpdate'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "first_day": "2027-01-01",
+           *       "last_day": "2027-03-31",
+           *       "stages": [
+           *         {
+           *           "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "title": "Buscar",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         }
+           *       ],
+           *       "tasks": [
+           *         {
+           *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": null,
+           *           "title": "Pedir tres cotizaciones",
+           *           "due_date": "2027-01-20",
+           *           "done_at": null,
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         },
+           *         {
+           *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "title": "Probar dos modelos en la tienda",
+           *           "due_date": null,
+           *           "done_at": "2027-01-12T15:00:00Z",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-12T15:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['TaskList'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteTaskStage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "first_day": "2027-01-01",
+           *       "last_day": "2027-03-31",
+           *       "stages": [
+           *         {
+           *           "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "title": "Buscar",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         }
+           *       ],
+           *       "tasks": [
+           *         {
+           *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": null,
+           *           "title": "Pedir tres cotizaciones",
+           *           "due_date": "2027-01-20",
+           *           "done_at": null,
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         },
+           *         {
+           *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "title": "Probar dos modelos en la tienda",
+           *           "due_date": null,
+           *           "done_at": "2027-01-12T15:00:00Z",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-12T15:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['TaskList'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateTaskStage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "title": "Comprar"
+         *     }
+         */
+        'application/json': components['schemas']['TaskStageInput'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *       "goal": null,
+           *       "editable": true,
+           *       "first_day": "2027-01-01",
+           *       "last_day": "2027-03-31",
+           *       "stages": [
+           *         {
+           *           "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "title": "Buscar",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         }
+           *       ],
+           *       "tasks": [
+           *         {
+           *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": null,
+           *           "title": "Pedir tres cotizaciones",
+           *           "due_date": "2027-01-20",
+           *           "done_at": null,
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-10T12:00:00Z"
+           *         },
+           *         {
+           *           "id": "e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7",
+           *           "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "goal": null,
+           *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+           *           "title": "Probar dos modelos en la tienda",
+           *           "due_date": null,
+           *           "done_at": "2027-01-12T15:00:00Z",
+           *           "position": 0,
+           *           "created_at": "2027-01-10T12:00:00Z",
+           *           "updated_at": "2027-01-12T15:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['TaskList'];
         };
       };
       400: components['responses']['BadRequest'];

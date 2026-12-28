@@ -11,6 +11,7 @@ import { meHandlers } from '@/mocks/handlers/me';
 import { offlineHandlers } from '@/mocks/handlers/offline';
 import { reportHandlers } from '@/mocks/handlers/reports';
 import { syncHandlers } from '@/mocks/handlers/sync';
+import { taskHandlers, todayHandlers } from '@/mocks/handlers/tasks';
 import { visionHandlers } from '@/mocks/handlers/vision';
 
 /** Stateful handlers by module; the contract example handlers answer everything else. */
@@ -22,6 +23,8 @@ const stateful: { module: MockModule; handlers: RequestHandler[] }[] = [
   { module: 'habits', handlers: categoryHabitHandlers },
   { module: 'habits', handlers: backlogHandlers },
   { module: 'habits', handlers: visionHandlers },
+  { module: 'habits', handlers: taskHandlers },
+  { module: 'today', handlers: todayHandlers },
   { module: 'focus', handlers: focusHandlers },
   { module: 'sync', handlers: syncHandlers },
   { module: 'reports', handlers: reportHandlers },

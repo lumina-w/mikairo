@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw';
 import { http } from '@/mocks/http';
 import { gamificationDb } from '@/mocks/handlers/gamification';
 import { mockDb, pushReading } from '@/mocks/handlers/habits';
+import { pushTick } from '@/mocks/task-store';
 
 /**
  * Sync mocks: every pushed operation is applied (the server version is the
@@ -23,6 +24,19 @@ export const syncHandlers = [
             clock_skew: false,
             ...pushReading(operation.op, data),
           };
+        if (operation.entity === 'task') {
+          const task = pushTick(data);
+          return {
+            index,
+            entity: operation.entity,
+            id: data.id,
+            status: task ? ('applied' as const) : ('rejected' as const),
+            code: task ? null : ('not_found' as const),
+            errors: null,
+            clock_skew: false,
+            server_version: task,
+          };
+        }
         const habit = mockDb.habits.find((h) => h.id === data.habit);
         // An archived habit takes no new logs or sessions.
         const refused = operation.op === 'upsert' && habit?.status === 'archived';

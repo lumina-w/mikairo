@@ -141,7 +141,7 @@ describe('every main page follows the page rules of PageTemplate', () => {
 describe('an empty main page says what is missing and offers one button', () => {
   it('Today', async () => {
     const today = example<Schemas['Today']>('getToday');
-    server.use(http.get('/today', () => HttpResponse.json({ ...today, habits: [] })));
+    server.use(http.get('/today', () => HttpResponse.json({ ...today, habits: [], tasks: [] })));
     open(pageOf('Hoy'));
     await expectEmpty('Hoy', 'Aún no tienes hábitos', 'Crear hábito');
   });

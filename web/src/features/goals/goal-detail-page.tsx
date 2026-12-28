@@ -178,12 +178,11 @@ export function GoalDetailPage() {
     start: formatLocalDate(data.period_start, i18n.language, shortDate),
     end: formatLocalDate(data.period_end, i18n.language, shortDate),
   });
-  // The plan reads the calendar habits of the goal and of its sub-goals (flow 15).
+  // The plan has the goal's tasks (flow 22) and reads the calendar habits of the goal and of its sub-goals (flow 15).
   const family = new Set([...data.habits, ...data.subgoals.flatMap((subgoal) => subgoal.habits)]);
   const calendarHabits = (habits ?? [])
     .filter((habit) => habit.link_type === 'calendar' && family.has(habit.id))
     .map((habit) => ({ id: habit.id, title: habit.title }));
-  const shown = TABS.filter((item) => item !== 'plan' || calendarHabits.length > 0);
   const panels: Record<Tab, () => ReactNode> = {
     summary: () => <Summary goal={data} />,
     metrics: () => (
@@ -196,7 +195,15 @@ export function GoalDetailPage() {
       />
     ),
     habits: () => <Habits goal={data} titles={titles} />,
-    plan: () => <GoalPlan goal={data} habits={calendarHabits} online={online} />,
+    plan: () => (
+      <GoalPlan
+        goal={data}
+        habits={calendarHabits}
+        today={today}
+        timeZone={user.timezone}
+        online={online}
+      />
+    ),
     closing: () => <GoalClosing goal={data} today={today} online={online} habitTitles={titles} />,
   };
 
@@ -249,7 +256,7 @@ export function GoalDetailPage() {
           onValueChange={(value) =>
             setParams(isTab(value) ? { tab: value } : {}, { replace: true })
           }
-          items={shown.map((item) => ({
+          items={TABS.map((item) => ({
             value: item,
             label: t(`detail.${item}`),
             panel: item === tab ? panels[item]() : null,

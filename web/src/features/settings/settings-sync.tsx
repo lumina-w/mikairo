@@ -41,6 +41,7 @@ const kinds: SyncEntity[] = [
   'stopwatch_run',
   'session_plan_item',
   'metric_reading',
+  'task',
 ];
 
 /**
@@ -79,8 +80,15 @@ export function SettingsSync() {
     [],
   );
   const habits = useLiveQuery(() => db.habits.toArray(), [], []);
+  const tasks = useLiveQuery(() => db.tasks.toArray(), [], []);
   const titleOf = (rejection: SyncRejection) =>
-    habits.find((h) => h.id === rejection.local.habit)?.title ?? '';
+    rejection.entity === 'task'
+      ? (tasks.find((task) => task.id === rejection.id)?.title ?? t('sync.kinds.task'))
+      : (habits.find((h) => h.id === rejection.local.habit)?.title ?? '');
+  const valueOf = (rejection: SyncRejection) =>
+    rejection.entity === 'task'
+      ? t(rejection.local.done ? 'sync.tick.done' : 'sync.tick.pending')
+      : describe(rejection.local, locale);
 
   async function keepMine(rejection: SyncRejection) {
     const updated = { ...rejection.local, updated_at: new Date().toISOString() } as never;
@@ -168,7 +176,7 @@ export function SettingsSync() {
                           : t('sync.rejected')}
                     </Text>
                     <Text as="p" variant="bodySm">
-                      {t('sync.yours', { value: describe(rejection.local, locale) })}
+                      {t('sync.yours', { value: valueOf(rejection) })}
                     </Text>
                     {rejection.server ? (
                       <Text as="p" variant="bodySm" tone="muted">

@@ -200,8 +200,24 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     expect(await screen.findByRole('img', { name: 'lunes: hecho' })).toBeInTheDocument();
   });
 
+  it('shows the tasks of the day apart from the habit counter and ticks them here (flow 22)', async () => {
+    const { user } = renderToday();
+    const [task] = base.tasks;
+    const checkbox = await screen.findByRole('checkbox', { name: task!.title });
+    const row = checkbox.closest('li')!;
+    expect(within(row).getByText('Atrasada')).toBeInTheDocument();
+    expect(within(row).getByRole('link', { name: task!.owner_title })).toHaveAttribute(
+      'href',
+      `/goals/vision/objectives/${task!.objective}/checkpoints/${task!.checkpoint}`,
+    );
+    await user.click(checkbox);
+    await waitFor(() => expect(checkbox).toBeChecked());
+    expect(within(row).queryByText('Atrasada')).not.toBeInTheDocument();
+    expect(await db.outbox.where('entity').equals('task').count()).toBe(1);
+  });
+
   it('invites to create a first habit when there is none', async () => {
-    today = { ...base, habits: [], calendar_blocks: [] };
+    today = { ...base, habits: [], tasks: [], calendar_blocks: [] };
     renderToday();
     expect(
       await screen.findByRole('heading', { name: 'Aún no tienes hábitos' }),

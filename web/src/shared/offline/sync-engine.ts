@@ -34,6 +34,8 @@ type LocalTable =
   | 'visions'
   | 'objectives'
   | 'checkpoints'
+  | 'task_stages'
+  | 'tasks'
   | 'reminders'
   | 'habit_logs'
   | 'focus_sessions'
@@ -57,6 +59,8 @@ const pullTables: Record<PullEntity, LocalTable> = {
   vision: 'visions',
   objective: 'objectives',
   checkpoint: 'checkpoints',
+  task_stage: 'task_stages',
+  task: 'tasks',
   reminder: 'reminders',
   habit_log: 'habit_logs',
   focus_session: 'focus_sessions',
@@ -129,15 +133,17 @@ async function applyResult(
     } else if (result.status === 'conflict') {
       // Last write wins on the server: keep its version and record the local one for the sync report.
       if (result.server_version) await table.put(result.server_version as never);
-      await db.sync_rejections.add({
-        entity: entry.entity,
-        id: entry.id,
-        status: 'conflict',
-        code: result.code,
-        local: entry.data,
-        server: result.server_version ?? null,
-        created_at: new Date().toISOString(),
-      });
+      // A task ticked later on another device needs no review: the latest tick is what counts.
+      if (entry.entity !== 'task')
+        await db.sync_rejections.add({
+          entity: entry.entity,
+          id: entry.id,
+          status: 'conflict',
+          code: result.code,
+          local: entry.data,
+          server: result.server_version ?? null,
+          created_at: new Date().toISOString(),
+        });
     } else {
       // Rows the server will never take leave the device: a missing parent, or an archived
       // habit with `keep_logging` off (`habit_logging_off`, R8). The report keeps the local copy.
@@ -153,6 +159,11 @@ async function applyResult(
       // A refused reading (a closed goal, the starting value, a process metric) leaves the device
       // and goes to the report (flow 20, decision 4).
       if (entry.entity === 'metric_reading' && entry.op === 'upsert') await table.delete(entry.id);
+      // A refused tick (its list closed before) goes back to what the task was (flow 22).
+      if (entry.entity === 'task' && !DROPPED_ON_REJECT.has(result.code ?? '')) {
+        if (entry.before) await table.put(entry.before as never);
+        else await table.delete(entry.id);
+      }
       await db.sync_rejections.add({
         entity: entry.entity,
         id: entry.id,
@@ -215,7 +226,8 @@ async function applyChange(change: SyncChange): Promise<void> {
     change.entity === 'focus_session' ||
     change.entity === 'stopwatch_run' ||
     change.entity === 'session_plan_item' ||
-    change.entity === 'metric_reading'
+    change.entity === 'metric_reading' ||
+    change.entity === 'task'
   ) {
     const pending = await db.outbox.where('[entity+id]').equals([change.entity, change.id]).count();
     if (pending > 0) return;
@@ -288,6 +300,9 @@ export function runSync(): Promise<void> {
           queryKeys.notifications.all,
           // A pushed reading moves its goal's progress (flow 20, decision 4).
           queryKeys.goals.all,
+          // A pushed tick moves its list, the counts of its checkpoint and an achievement (flow 22).
+          queryKeys.tasks.all,
+          queryKeys.vision.all,
         ]) {
           void queryClient.invalidateQueries({ queryKey: key });
         }

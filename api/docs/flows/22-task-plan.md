@@ -1,7 +1,8 @@
 # Flow 22. Task plan
 
-Status: approved by the owner on 28-12-2026. The API is built (`plans` app);
-the component and the screens are in progress.
+Status: approved by the owner on 28-12-2026. Built on 28-12-2026:
+the `plans` app of the API, `TaskRow` in `@mikairo/ui` and
+`src/features/tasks/` of `web`.
 
 The user lists what has to be done once to reach a checkpoint of the vision
 or a goal: book, buy, call, publish. A task may have a section and a date; a
@@ -168,6 +169,13 @@ Approved on 28-12-2026, with the component:
   puts them in the goal when the target checkpoint already became one. A
   section of the same name is reused, or added while there is room.
 - `task_progress` is refused on a sub-goal (`not_allowed`), which has no list.
+- `web`: a checkpoint has its own page,
+  `/goals/vision/objectives/:id/checkpoints/:checkpointId`; a goal has the
+  list first in its Plan tab, which every goal now shows. Every tick goes
+  through the outbox, with or without a connection; a refused one goes back to
+  what the task was and is reported in Settings, Sync.
+- Order changes with the arrow keys on the handle or with the menu, as in the
+  backlog; dragging with a pointer is not built in either.
 - `tasks_count` and `tasks_done` of a checkpoint count only its own list; once
   it is the goal they are in the goal. The sync entity does not carry them:
   the client counts the tasks it has.

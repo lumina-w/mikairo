@@ -9,10 +9,13 @@ import {
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
+import { OWN_SOURCES } from '@/features/goals/goal-draft';
 import { useMetricRowProps } from '@/features/goals/goal-metric-format';
 import type { Goal } from '@/features/goals/use-goals';
+import { GoalTasks } from '@/features/tasks/goal-tasks';
 import { itemsOf, stagesOf } from '@/features/habits/habit-plan/backlog-order';
 import { useBacklog } from '@/features/habits/habit-plan/use-backlog';
+import type { LocalDate } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 function HabitBacklog({
@@ -91,35 +94,46 @@ function HabitBacklog({
 }
 
 /**
- * The Plan tab of a goal (flow 15): the backlog of each calendar habit linked to it or to its
- * sub-goals, read only with a link to edit it in the habit, and the plan progress metric on top.
+ * The Plan tab of a goal: its tasks (flow 22), then the backlog of each calendar habit linked to it
+ * or to its sub-goals (flow 15), read only with a link to edit it in the habit. The metrics that
+ * read either of them go on top.
  */
 export function GoalPlan({
   goal,
   habits,
+  today,
+  timeZone,
   online,
 }: {
   goal: Goal;
   habits: { id: string; title: string }[];
+  today: LocalDate;
+  timeZone: string;
   online: boolean;
 }) {
   const { t } = useTranslation('goals');
   const rowProps = useMetricRowProps();
-  const planMetrics = goal.metrics.filter((metric) => metric.process_source === 'plan_progress');
+  const planMetrics = goal.metrics.filter(
+    (metric) => metric.process_source && OWN_SOURCES.includes(metric.process_source),
+  );
   return (
     <Stack gap={5}>
       {planMetrics.map((metric) => (
         <MetricRow key={metric.id} {...rowProps(metric)} closed={goal.status !== 'active'} />
       ))}
+      <GoalTasks goal={goal} today={today} timeZone={timeZone} online={online} />
       {habits.length ? (
-        <Stack as="ul" gap={5} aria-label={t('detail.backlog.title')}>
-          {habits.map((habit) => (
-            <HabitBacklog key={habit.id} habit={habit} online={online} />
-          ))}
+        <Stack as="section" gap={3}>
+          <Text as="h2" variant="heading3">
+            {t('detail.plans')}
+          </Text>
+          <Stack as="ul" gap={5} aria-label={t('detail.backlog.title')}>
+            {habits.map((habit) => (
+              <HabitBacklog key={habit.id} habit={habit} online={online} />
+            ))}
+          </Stack>
         </Stack>
-      ) : (
-        <Text tone="muted">{t('detail.backlog.none')}</Text>
-      )}
+      ) : null}
     </Stack>
   );
 }

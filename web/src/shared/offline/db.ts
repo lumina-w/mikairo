@@ -26,6 +26,11 @@ export interface OutboxEntry {
   attempts: number;
   status: 'pending' | 'error';
   created_at: string;
+  /**
+   * The row as it was before its first pending change, `null` when the device did not have it. Kept
+   * for tasks, whose refused tick is undone (flow 22).
+   */
+  before?: Record<string, unknown> | null;
   /** The row was created on this device and the server has not acknowledged it yet. */
   created: boolean;
 }
@@ -63,6 +68,8 @@ export class KairoDb extends Dexie {
   visions!: EntityTable<Local<S['VisionSync']>, 'id'>;
   objectives!: EntityTable<Local<S['ObjectiveSync']>, 'id'>;
   checkpoints!: EntityTable<Local<S['CheckpointSync']>, 'id'>;
+  task_stages!: EntityTable<Local<S['TaskStage']>, 'id'>;
+  tasks!: EntityTable<Local<S['Task']>, 'id'>;
   reminders!: EntityTable<Local<S['Reminder']>, 'id'>;
   habit_logs!: EntityTable<Local<S['HabitLog']>, 'id'>;
   focus_sessions!: EntityTable<Local<S['FocusSession']>, 'id'>;
@@ -130,6 +137,11 @@ export class KairoDb extends Dexie {
       visions: 'id, year',
       objectives: 'id, vision, area',
       checkpoints: 'id, objective, period_start',
+    });
+    // The tasks of a checkpoint or a goal (flow 22): two new pulled tables.
+    this.version(9).stores({
+      task_stages: 'id, checkpoint, goal',
+      tasks: 'id, checkpoint, goal',
     });
   }
 }

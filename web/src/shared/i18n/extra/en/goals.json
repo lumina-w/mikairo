@@ -132,7 +132,8 @@
     "sources": {
       "habit_compliance": "A habit's compliance (%)",
       "habit_total": "A habit's accumulated total",
-      "plan_progress": "Calendar plan progress (%)"
+      "plan_progress": "Calendar plan progress (%)",
+      "task_progress": "Tasks done (%)"
     },
     "habit": "Habit",
     "habitPlaceholder": "Choose a linked habit",
@@ -314,7 +315,8 @@
       "moved_one": "{{count}} item moved from one session to the next",
       "moved_other": "{{count}} items moved from one session to the next"
     },
-    "plan": "Plan"
+    "plan": "Plan",
+    "plans": "Calendar plans"
   },
   "description": "What you want from the year and from each quarter, month and week."
 }

@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback } from 'react';
+import { withPendingTicks } from '@/features/tasks/task-ticks';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
@@ -15,7 +16,14 @@ type HabitLog = components['schemas']['HabitLog'];
 
 /** Today in one call (aggregated view). Persisted, so it opens offline with the last synced data. */
 export function useToday() {
-  return useQuery({ queryKey: queryKeys.views.today(), queryFn: () => unwrap(api.GET('/today')) });
+  return useQuery({
+    queryKey: queryKeys.views.today(),
+    queryFn: async () => {
+      const today = await unwrap(api.GET('/today'));
+      // A tick still in the outbox stays on screen (flow 22).
+      return { ...today, tasks: await withPendingTicks(today.tasks) };
+    },
+  });
 }
 
 /** Live local logs of a day (pulled plus written on this device). */

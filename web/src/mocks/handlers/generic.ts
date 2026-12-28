@@ -24,6 +24,7 @@ export function moduleOf(path: string): MockModule | null {
     ['/vision', 'habits'],
     ['/objective', 'habits'],
     ['/checkpoints', 'habits'],
+    ['/task', 'habits'],
     ['/backlog-', 'habits'],
     ['/stopwatch-runs', 'focus'],
     ['/logs', 'logs'],

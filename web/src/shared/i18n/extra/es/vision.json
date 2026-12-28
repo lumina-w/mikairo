@@ -231,8 +231,11 @@
     "editNamed": "Editar: {{period}}",
     "deleteNamed": "Eliminar: {{period}}",
     "deleteTitle": "¿Eliminar la etapa?",
-    "deleteBody": "Sus hábitos quedan libres. No se puede deshacer.",
-    "deleted": "Etapa eliminada."
+    "deleteBody": "Sus hábitos quedan libres y sus tareas se borran. No se puede deshacer.",
+    "deleted": "Etapa eliminada.",
+    "tasks": "Tareas",
+    "tasksNone": "Anota lo que harás para lograrla",
+    "tasksDone": "{{done}} de {{total}} hechas"
   },
   "closing": {
     "achieve": "Marcar como logrado",
@@ -245,7 +248,7 @@
     "notePlaceholder": "Este año no es prioridad",
     "reopen": "Retomar",
     "deleteTitle": "¿Eliminar el objetivo?",
-    "deleteBody": "Se borran sus imágenes, valores y etapas, y sus hábitos quedan libres. No se puede deshacer.",
+    "deleteBody": "Se borran sus imágenes, valores y etapas con sus tareas, y sus hábitos quedan libres. No se puede deshacer.",
     "deleted": "Objetivo eliminado.",
     "done": {
       "achieve": "Objetivo logrado.",

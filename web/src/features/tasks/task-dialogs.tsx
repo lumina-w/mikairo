@@ -1,0 +1,223 @@
+import {
+  Banner,
+  CheckboxGroup,
+  Dialog,
+  FormField,
+  SelectField,
+  Stack,
+  Text,
+  toast,
+} from '@mikairo/ui';
+import { ArrowRight, Check } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { Task } from '@/features/tasks/task-ticks';
+import {
+  type TaskList,
+  type TaskOwner,
+  useMoveTasks,
+  useTaskActions,
+} from '@/features/tasks/use-tasks';
+import { type LocalDate } from '@/shared/lib/dates';
+
+const LOOSE = 'none';
+
+/** A later checkpoint pending tasks can go to. */
+export interface MoveTarget {
+  id: string;
+  name: string;
+}
+
+function Failure({ message }: { message: string | undefined }) {
+  const { t } = useTranslation('tasks');
+  if (!message) return null;
+  return (
+    <Banner tone="error" title={t('saveFailed')} dismissLabel={t('dismiss')} action={null}>
+      {message}
+    </Banner>
+  );
+}
+
+/** Adds a task with its day and section, or changes one (flow 22, step 2). */
+export function TaskDialog({
+  owner,
+  list,
+  task,
+  today,
+  explain,
+  onClose,
+}: {
+  owner: TaskOwner;
+  list: TaskList;
+  /** The task to change; without one it adds one. */
+  task: Task | undefined;
+  today: LocalDate;
+  explain: (error: unknown) => string;
+  onClose: () => void;
+}) {
+  const { t, i18n } = useTranslation(['tasks', 'habitForm']);
+  const { addTask, updateTask } = useTaskActions(owner);
+  const [title, setTitle] = useState(task?.title ?? '');
+  const [stage, setStage] = useState(task?.stage ?? LOOSE);
+  const [due, setDue] = useState(task?.due_date ?? '');
+  const inside = !due || (due >= list.first_day && due <= list.last_day);
+  const reason = !title.trim()
+    ? t('form.titleRequired')
+    : inside
+      ? undefined
+      : t('form.dateOutside');
+  const error = addTask.error ?? updateTask.error;
+  const save = () => {
+    const body = {
+      title: title.trim(),
+      stage: stage === LOOSE ? null : stage,
+      due_date: due || null,
+    };
+    const done = {
+      onSuccess: () => {
+        toast(t(task ? 'form.saved' : 'form.added'), { tone: 'success' });
+        onClose();
+      },
+    };
+    if (task) updateTask.mutate({ id: task.id, body }, done);
+    else addTask.mutate(body, done);
+  };
+  return (
+    <Dialog
+      open
+      title={t(task ? 'form.edit' : 'form.new')}
+      closeLabel={t('dismiss')}
+      onClose={onClose}
+      actions={[
+        {
+          variant: 'primary',
+          icon: Check,
+          label: t('save'),
+          ...(addTask.isPending || updateTask.isPending ? { loadingReason: t('saving') } : {}),
+          ...(reason ? { disabledReason: reason } : {}),
+          onSelect: save,
+        },
+      ]}
+    >
+      <Stack gap={4}>
+        <Failure message={error ? explain(error) : undefined} />
+        <FormField
+          label={t('form.title')}
+          placeholder={t('form.titlePlaceholder')}
+          required
+          maxLength={120}
+          counterLabel={(count, max) => t('counter', { length: count, max })}
+          errorMessages={{ valueMissing: t('form.titleRequired') }}
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+        />
+        <FormField
+          type="date"
+          calendar={{
+            labels: t('habitForm:create.calendar', { returnObjects: true }) as never,
+            locale: i18n.language,
+            today,
+          }}
+          label={t('form.date')}
+          helper={t('form.dateHelp')}
+          placeholder={t('form.datePlaceholder')}
+          min={list.first_day}
+          max={list.last_day}
+          outOfRangeReason={t('form.dateOutside')}
+          errorMessages={{
+            badInput: t('form.dateOutside'),
+            rangeUnderflow: t('form.dateOutside'),
+            rangeOverflow: t('form.dateOutside'),
+          }}
+          value={due}
+          onChange={(event) => setDue(event.target.value)}
+        />
+        {list.stages.length > 0 ? (
+          <SelectField
+            label={t('form.stage')}
+            placeholder={t('form.stage')}
+            labels={{ empty: t('form.stageNone') }}
+            value={stage}
+            onValueChange={setStage}
+            options={[
+              { value: LOOSE, label: t('form.stageNone') },
+              ...list.stages.map((row) => ({ value: row.id, label: row.title })),
+            ]}
+          />
+        ) : null}
+      </Stack>
+    </Dialog>
+  );
+}
+
+/** Takes the pending tasks of a closed list to a later checkpoint (flow 22, step 9). */
+export function MoveTasksDialog({
+  pending,
+  targets,
+  explain,
+  onClose,
+}: {
+  pending: readonly Task[];
+  targets: readonly MoveTarget[];
+  explain: (error: unknown) => string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation('tasks');
+  const move = useMoveTasks();
+  const [chosen, setChosen] = useState(pending.map((task) => task.id));
+  const [target, setTarget] = useState(targets[0]?.id ?? '');
+  return (
+    <Dialog
+      open
+      title={t('move.title')}
+      description={t('move.help')}
+      closeLabel={t('dismiss')}
+      onClose={onClose}
+      actions={[
+        {
+          variant: 'primary',
+          icon: ArrowRight,
+          label: t('move.confirm'),
+          ...(move.isPending ? { loadingReason: t('saving') } : {}),
+          ...(chosen.length === 0 ? { disabledReason: t('move.nothing') } : {}),
+          onSelect: () =>
+            move.mutate(
+              { checkpoint: target, tasks: chosen },
+              {
+                onSuccess: () => {
+                  toast(t('move.done', { count: chosen.length }), { tone: 'success' });
+                  onClose();
+                },
+              },
+            ),
+        },
+      ]}
+    >
+      <Stack gap={4}>
+        <Failure message={move.error ? explain(move.error) : undefined} />
+        <SelectField
+          label={t('move.target')}
+          placeholder={t('move.target')}
+          labels={{ empty: t('move.noTarget') }}
+          required
+          value={target}
+          onValueChange={setTarget}
+          options={targets.map(({ id, name }) => ({ value: id, label: name }))}
+        />
+        <Stack gap={2}>
+          <CheckboxGroup
+            legend={t('move.which')}
+            name="move-tasks"
+            labels={{ counter: (count) => t('move.count', { count }), maxReached: '' }}
+            value={chosen}
+            onValueChange={setChosen}
+            options={pending.map((task) => ({ value: task.id, label: task.title }))}
+          />
+          <Text variant="caption" tone="muted">
+            {t('move.dateNote')}
+          </Text>
+        </Stack>
+      </Stack>
+    </Dialog>
+  );
+}

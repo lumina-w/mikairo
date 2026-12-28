@@ -14,6 +14,7 @@ import {
   type MetricDraft,
   ORDER_COPY,
   metricProblems,
+  OWN_SOURCES,
   PROCESS_SOURCES,
 } from '@/features/goals/goal-draft';
 
@@ -129,6 +130,7 @@ export function MetricEditor({
   metric,
   habits,
   planAvailable,
+  tasksAvailable,
   onChange,
 }: {
   metric: MetricDraft;
@@ -136,6 +138,8 @@ export function MetricEditor({
   habits: readonly { id: string; title: string }[];
   /** Whether a calendar habit is linked, so the plan progress source is offered (flow 15, decision 5). */
   planAvailable: boolean;
+  /** Whether the goal has a task list; a sub-goal has none (flow 22, decision 2). */
+  tasksAvailable: boolean;
   onChange: (patch: Partial<MetricDraft>) => void;
 }) {
   const { t } = useTranslation('goals');
@@ -185,13 +189,15 @@ export function MetricEditor({
                 onChange({ source: PROCESS_SOURCES.find((source) => source === value) ?? '' })
               }
               options={PROCESS_SOURCES.filter(
-                (source) => planAvailable || source !== 'plan_progress',
+                (source) =>
+                  (planAvailable || source !== 'plan_progress') &&
+                  (tasksAvailable || source !== 'task_progress'),
               ).map((source) => ({
                 value: source,
                 label: t(`form.sources.${source}`),
               }))}
             />
-            {metric.source && metric.source !== 'plan_progress' ? (
+            {metric.source && !OWN_SOURCES.includes(metric.source) ? (
               <SelectField
                 label={t('form.habit')}
                 placeholder={t('form.habitPlaceholder')}
