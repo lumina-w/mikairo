@@ -73,4 +73,13 @@ describe('NotificationBell', () => {
     expect(bell).toHaveFocus();
     expect(bell.className).not.toMatch(/outline/);
   });
+
+  it('is a button when it opens a dialog (WCAG 4.1.2)', async () => {
+    const onOpen = vi.fn();
+    render(<NotificationBell count={2} label="Notifications, 2 unread" onOpen={onOpen} />);
+    const bell = screen.getByRole('button', { name: 'Notifications, 2 unread' });
+    expect(bell).toHaveAttribute('aria-haspopup', 'dialog');
+    await userEvent.click(bell);
+    expect(onOpen).toHaveBeenCalledOnce();
+  });
 });

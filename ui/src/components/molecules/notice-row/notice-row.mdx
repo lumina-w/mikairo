@@ -10,20 +10,20 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A notice row shows one notice on the Notifications page (flow 18): an icon by its `type`, what happened, an optional detail and when it was written (`created_at`), and a dot while it is unread (`read_at` is null). A notice leads to what it is about, such as the habit, the goal, the report or the calendar settings; opening it runs `onOpen` so the product marks it read. A notice whose habit or goal was deleted keeps its row, without a link. Notices are information: reading one changes no habit, goal, coin or streak.
+A notice row shows one notice of the Notifications list (flow 18): an icon by its `type`, what happened, an optional detail and when it was written (`created_at`), and a dot while it is unread (`read_at` is null). A notice leads to what it is about, such as the habit, the goal, the report or the calendar settings; opening it runs `onOpen` so the product marks it read. A notice whose habit or goal was deleted keeps its row, without a link. Notices are information: reading one changes no habit, goal, coin or streak.
 
 NoticeRow renders three other components of the library: a decorative [Icon](?path=/docs/atoms-icon--docs) by type and a chevron Icon on a link, a [Text](?path=/docs/atoms-text--docs) title and time line, and a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span with the words of the unread dot.
 
 ## When to use
 
-- **The Notifications page:** one row per notice, newest first, inside a `ul`.
+- **The Notifications list:** one row per notice, newest first, inside a `ul`.
 - **The unread count in the header:** Use the [NotificationBell](?path=/docs/molecules-notificationbell--docs).
 - **A limit proposal to accept on the spot:** Use the [LimitProposalCard](?path=/docs/molecules-limitproposalcard--docs).
 - **A message about something that just happened in the open screen:** Use a [Toast](?path=/docs/molecules-toast--docs).
 
 ## Anatomy
 
-1. **Icon:** a decorative tile of 36 px with the `control` corner and an [Icon](?path=/docs/atoms-icon--docs) of the `icon-sm` size, by `type`: a flame on `streak-subtle` for `milestone`, a chart on `info-subtle` for `report_ready`, a download on `info-subtle` for `export_ready`, a flag on `success-subtle` for `goal_closed`, a falling line on `warning-subtle` for `goal_progress`, a calendar check on `success-subtle` for `habit_horizon_closed`, a gauge on `action-subtle` for `limit_proposal`, a compass on `action-subtle` for `checkpoint_window_open` and `review_open`, an hourglass on `warning-subtle` for `checkpoint_unplanned`, a crossed calendar on `danger-subtle` for `calendar_sync_error` and a broken link on `warning-subtle` for `calendar_link_broken`.
+1. **Icon:** a decorative tile of 36 px with the `control` corner and an [Icon](?path=/docs/atoms-icon--docs) of the `icon-sm` size, by `type`: a flame on `streak-subtle` for `milestone`, a chart on `info-subtle` for `report_ready`, a download on `info-subtle` for `export_ready`, a flag on `success-subtle` for `goal_closed`, a falling line on `warning-subtle` for `goal_progress`, a calendar check on `success-subtle` for `habit_horizon_closed`, a gauge on `action-subtle` for `limit_proposal`, a compass on `action-subtle` for `checkpoint_window_open` and `review_open`, an hourglass on `warning-subtle` for `checkpoint_unplanned`, a crossed calendar on `danger-subtle` for `calendar_sync_error`, a broken link on `warning-subtle` for `calendar_link_broken` and a broken heart on `danger-subtle` for `streak_lost`.
 2. **Title:** a [Text](?path=/docs/atoms-text--docs) with what happened; the `label` style while unread and the `body-sm` style once read. A long title wraps.
 3. **Time line:** a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-muted`: the optional `detail`, a middle dot hidden from assistive technology, and the date and time in a `time` element, formatted with `Intl.DateTimeFormat` in `locale` and `timeZone` as the short month, the day, the hour and the minutes. On a static row it ends with `targetDeletedLabel` in `fg-subtle`.
 4. **Unread dot:** an 8 px dot (`indicator-dot`) in `action` with a `surface` ring (`shadow-marker`) while `unread`. It is hidden from assistive technology, which reads `unreadLabel` from a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span instead.
@@ -37,7 +37,7 @@ A notice that opens what it is about, or a static one whose habit or goal is gon
 
 ### Link
 
-`href`, or a router link with `asChild`: the whole row is the link to what the notice is about, with a chevron and the `surface-sunken` hover. Opening it runs `onOpen` first.
+`href`, a router link with `asChild`, or `dialog`: the whole row opens what the notice is about, or its detail in a dialog, with a chevron and the `surface-sunken` hover. Opening it runs `onOpen` first.
 
 **When to use:** every notice whose habit, goal, report or settings still exist.
 
@@ -133,9 +133,9 @@ NoticeRow has one size; its height follows the title.
 
 The full width of its container and at least 44 px high, with 10 px above and below, 14 px of inner padding at the sides and 12 px between the icon, the text and the end. A long title wraps and the row grows with it.
 
-**When to use:** every notice on the Notifications page.
+**When to use:** every notice of the Notifications list.
 
-**When not to use:** a notice in a narrow popover; the page lists notices at full width.
+**When not to use:** a notice in a narrow popover; the list shows notices at full width.
 
 <ThemePreview of={NoticeRowStories.LongTitle} />
 
@@ -245,7 +245,7 @@ A linked row has keyboard focus: the shared focus outline is drawn inside its ed
 
 `as="li"` with `divider` inside a `ul`: a `border` line separates each row from the one above.
 
-**When to use:** every row of the Notifications page.
+**When to use:** every row of the Notifications list.
 
 **When not to use:** a single notice outside a list; keep the default `div`.
 
@@ -292,7 +292,7 @@ From 768 px most titles fit one line in the list.
 
 ### Desktop
 
-From 1024 px nothing changes; the row keeps the width of the page column.
+From 1024 px nothing changes; the row keeps the width of the list.
 
 **Applies:** container from 1024 px.
 
@@ -331,7 +331,7 @@ From 1024 px nothing changes; the row keeps the width of the page column.
   requiredWhen={{ children: 'When asChild is true', unreadLabel: 'When unread is true' }}
 />
 
-`type`, `title`, `createdAt` and `locale` are required. `type` is a `NoticeRowType`, one of the nine values in Anatomy. `unread` comes from `read_at`, with `unreadLabel` for its dot. `href` or `asChild` makes the row a link and `onOpen` marks it read; without them `targetDeletedLabel` says why it has no link. `locale` and `timeZone` format the date and time.
+`type`, `title`, `createdAt` and `locale` are required. `type` is a `NoticeRowType`, one of the values in Anatomy. `unread` comes from `read_at`, with `unreadLabel` for its dot. `href` or `asChild` makes the row a link, `dialog` a button that opens the detail, and `onOpen` marks it read; without them `targetDeletedLabel` says why it has no link. `locale` and `timeZone` format the date and time.
 
 ## Accessibility
 
@@ -391,7 +391,7 @@ From 1024 px nothing changes; the row keeps the width of the page column.
         </PracticeExample>
       </td>
       <td>
-        Mark every notice read when the page loads.
+        Mark every notice read when the list opens.
         <PracticeExample>
           <code>{'useEffect(() => markAllRead(), [])'}</code>
         </PracticeExample>

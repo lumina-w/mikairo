@@ -37,7 +37,7 @@ Days that lead to their detail, days that do not, and a short week.
 
 Each day is a link to its detail (`href` or `link`).
 
-**When to use:** Today, where a day opens `/calendar/:date`.
+**When to use:** Today, where a day opens `/today?date=`.
 
 **When not to use:** for a future day the product cannot open; leave its address out.
 
@@ -141,7 +141,7 @@ The day of `today`: an `action-subtle` disc and `action-text` figures, `aria-cur
 
 **When to use:** always pass `today`, so the person finds the current day.
 
-**When not to use:** to mark a day the person picked; this marks only the current date.
+**When not to use:** to mark a day the person picked; that is `selected`.
 
 <ThemePreview of={WeekStripStories.Playground} />
 
@@ -150,6 +150,24 @@ The day of `today`: an `action-subtle` disc and `action-text` figures, `aria-cur
   rows={[
     { part: 'Today', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
     { part: 'Today figures', token: '--mk-color-action-text', utility: 'text-action-text' },
+  ]}
+/>
+
+### Selected
+
+The day of `selected`: its figures on a solid `action` disc inside the ring, `aria-current="page"`, also when it is today.
+
+**When to use:** when a day changes what the page of the strip shows, as on Today.
+
+**When not to use:** when the days lead to another page; leave `selected` out.
+
+<ThemePreview of={WeekStripStories.Selected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Selected day', token: '--mk-color-action', utility: 'bg-action' },
+    { part: 'Selected figures', token: '--mk-color-on-action', utility: 'text-on-action' },
   ]}
 />
 
@@ -267,12 +285,12 @@ From 1024 px nothing changes.
 
 <PropsTable of={WeekStripStories} />
 
-Pass `week_days` as they come, with `today` from the Today `date`. Inside a router, pass `link` with the router's link and its `to`, so the app navigates without a reload.
+Pass `week_days` as they come, with `today` as the date in the person's time zone and `selected` as the Today `date`. Inside a router, pass `link` with the router's link and its `to`, so the app navigates without a reload.
 
 ## Accessibility
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. Each day is named by `label`, with the result in words; the ring and the figures are hidden.
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. The strip is an ordered list named by `label`, and today carries `aria-current="date"`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. The strip is an ordered list named by `label`, today carries `aria-current="date"` and the day on screen `aria-current="page"`.
 - [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. A linked day holds only its number, which its `label` repeats; the weekday letter sits above the link.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Each linked day is a column at least 44 px high.
 
@@ -347,7 +365,7 @@ Pass `week_days` as they come, with `today` from the Today `date`. Inside a rout
       <td>
         Mark today with the API's date.
         <PracticeExample>
-          <code>{'today={today.date}'}</code>
+          <code>{'today={currentDate}'}</code>
         </PracticeExample>
       </td>
       <td>
@@ -361,7 +379,7 @@ Pass `week_days` as they come, with `today` from the Today `date`. Inside a rout
       <td>
         Pass the router's link in an app.
         <PracticeExample>
-          <code>{'link: <Link to={`/calendar/${date}`} />'}</code>
+          <code>{'link: <Link to={`/today?date=${date}`} />'}</code>
         </PracticeExample>
       </td>
       <td>

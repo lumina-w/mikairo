@@ -1,0 +1,292 @@
+import * as PaginationStories from './pagination.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={PaginationStories} />
+
+# Pagination
+
+## Overview
+
+**Status:** `beta`
+
+A pagination moves through a list that shows one page at a time, such as the history of notifications. An [IconButton](?path=/docs/atoms-iconbutton--docs) at each end goes to the previous and the next page, and the numbers between them go straight to one. Where the numbers do not fit, a [Text](?path=/docs/atoms-text--docs) says the page instead. With a single page it renders nothing.
+
+## When to use
+
+- **A long history read in parts:** notifications, where each page replaces the one before.
+- **A list the person keeps reading downwards:** Use [LoadMore](?path=/docs/molecules-loadmore--docs), which adds to what shows.
+- **Moving between periods, such as weeks:** Use the [PeriodNavigator](?path=/docs/molecules-periodnavigator--docs).
+
+## Anatomy
+
+1. **Previous button:** a ghost IconButton with a chevron, disabled with its reason on the first page.
+2. **Page numbers:** a button of 44 px per page, the current one on `action`.
+3. **Gap:** an ellipsis for the pages left out, from eight pages.
+4. **Next button:** like the previous one, disabled on the last page.
+5. **Status:** "Page 2 of 5", announced on each change; seen only where the numbers do not fit.
+
+<ThemePreview of={PaginationStories.Playground} layout="light" />
+
+## Variants
+
+The numbers of every page, or of the ends and the pages around the current one.
+
+### All pages
+
+Up to seven pages, each with its number.
+
+**When to use:** a list of seven pages or fewer.
+
+**When not to use:** one page; it renders nothing.
+
+<ThemePreview of={PaginationStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Page', token: '--mk-size-tap', utility: 'size-tap' },
+    { part: 'Current page', token: '--mk-color-action', utility: 'bg-action' },
+  ]}
+/>
+
+### Many pages
+
+From eight pages, seven slots: the first, the last, the current page with its neighbours, and an ellipsis for the rest. The row keeps its width from page to page.
+
+**When to use:** a list of eight pages or more; the component picks it.
+
+**When not to use:** a list the person has to search page by page; add a filter.
+
+<ThemePreview of={PaginationStories.ManyPages} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Gap', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' }]}
+/>
+
+## Sizes
+
+Pagination has one size.
+
+### Default
+
+Buttons of 44 px, centred in the width of the list.
+
+**When to use:** under every paginated list.
+
+**When not to use:** above the list; the person reaches the end first.
+
+<ThemePreview of={PaginationStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Button', token: '--mk-size-tap', utility: 'size-tap' }]}
+/>
+
+## States
+
+### First page
+
+The previous button is disabled and its tooltip says `firstPageReason`.
+
+**When to use:** `page` is 1.
+
+**When not to use:** while a page before exists.
+
+<ThemePreview of={PaginationStories.FirstPage} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Previous button', component: 'Atoms/IconButton', value: 'aria-disabled' }]}
+/>
+
+### Last page
+
+The next button is disabled and its tooltip says `lastPageReason`.
+
+**When to use:** `page` is `pageCount`.
+
+**When not to use:** while a page after exists.
+
+<ThemePreview of={PaginationStories.LastPage} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Next button', component: 'Atoms/IconButton', value: 'aria-disabled' }]}
+/>
+
+## Responsive
+
+The pagination answers to the width of its container, not of the window.
+
+### Phone
+
+Below 480 px of container the numbers give way to the status between the two buttons.
+
+**Applies:** container below 768 px; the numbers return from 480 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={PaginationStories.Phone} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Status', component: 'Atoms/Text', value: 'bodySm, muted' }]}
+/>
+
+### Tablet
+
+The numbers show, centred.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={PaginationStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Page numbers', utility: 'hidden @regular:flex' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={PaginationStories.ManyPages} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row', utility: 'justify-center' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Number', token: '--mk-text-style-control', utility: 'text-style-control' },
+    { part: 'Number colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Current number', token: '--mk-color-on-action', utility: 'text-on-action' },
+    { part: 'Hover', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Gap', token: '--mk-space-1', utility: 'gap-1' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={PaginationStories} />
+
+The product owns `page` and changes it in `onPageChange`. When a filter changes the list, it goes back to page 1.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is in the markup. It is a `nav` named by `label` with the pages in an ordered list.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Everything works with a keyboard. Every page and both ends are buttons.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. The focus stays on the page the person picked when the numbers around it change.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 px. Every button is 44 px.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each number is named by `pageLabel` and the current one is `aria-current="page"`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The status is `role="status"`, so each change of page is read.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>Moves through the buttons.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>Goes to the page of the focused button.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** what the pages belong to: Pages of notifications.
+- **Page label:** the word and the number: Page 3.
+- **Status:** the page and the total: Page 2 of 5.
+- **Reasons:** why an end stops: This is the last page.
+- **Language:** every text comes in through props; the library ships no copy.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Go back to the first page when a filter changes.
+        <PracticeExample>
+          <code>{'onFilter={() => setPage(1)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the person on a page that no longer exists.
+        <PracticeExample>
+          <code>{'page={9} pageCount={2}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Replace the list with the page asked for.
+        <PracticeExample>
+          <code>{'items.slice((page - 1) * size, page * size)'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Append each page under the one before.
+        <PracticeExample>
+          <code>{'[...shown, ...next]'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say the page and the total.
+        <PracticeExample>
+          <code>{'status="Page 2 of 5"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Say only the number.
+        <PracticeExample>
+          <code>{'status="2"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name what the pages belong to.
+        <PracticeExample>
+          <code>{'label="Pages of notifications"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a name that says nothing.
+        <PracticeExample>
+          <code>{'label="Pagination"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

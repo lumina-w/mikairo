@@ -242,6 +242,8 @@ export type {
   NumberWithUnitUnitProps,
   NumberWithUnitValidity,
 } from '@/components/molecules/number-with-unit';
+export { Pagination } from '@/components/molecules/pagination';
+export type { PaginationProps } from '@/components/molecules/pagination';
 export { PasswordRequirements } from '@/components/molecules/password-requirements';
 export type {
   PasswordRequirement,

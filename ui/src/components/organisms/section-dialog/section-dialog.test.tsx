@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -151,5 +152,21 @@ describe('SectionDialog', () => {
     );
     expect(screen.getAllByRole('button')).toHaveLength(1);
     expect(screen.getAllByRole('term')).toHaveLength(2);
+  });
+
+  it('shows the actions of a detail with no form', async () => {
+    const onSelect = vi.fn();
+    render(
+      <SectionDialog
+        open
+        title="Lost streak"
+        closeLabel="Close"
+        onClose={() => undefined}
+        facts={facts}
+        actions={[{ variant: 'primary', icon: ArrowRight, label: 'See the habit', onSelect }]}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'See the habit' }));
+    expect(onSelect).toHaveBeenCalledOnce();
   });
 });

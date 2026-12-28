@@ -42,6 +42,11 @@ export interface SectionDialogEdit {
 }
 
 export interface SectionDialogProps {
+  /**
+   * The actions while reading, from the main one down, for a detail with no form of its own, such
+   * as "See the habit"; with `edit` the Edit button takes their place.
+   */
+  actions?: DialogActions;
   /** A Banner over the facts or the fields, such as a failed save or an email to confirm. */
   banner?: ReactNode;
   /** The accessible name of the close button, an X with no visible text, such as "Close". */
@@ -78,6 +83,7 @@ export interface SectionDialogProps {
  * Dialog, so it keeps the focus inside and only closes with its X or Escape.
  */
 export function SectionDialog({
+  actions: readActions,
   banner,
   closeLabel,
   description,
@@ -101,7 +107,7 @@ export function SectionDialog({
     if (edit?.savingReason === undefined && edit?.saveDisabledReason === undefined) edit?.onSave();
   };
 
-  let actions: DialogActions | undefined;
+  let actions: DialogActions | undefined = readActions;
   if (editing)
     actions = [
       {
