@@ -52,6 +52,8 @@ export const queryKeys = {
     objective: (id: string) => ['vision', 'objective', id] as const,
     readings: (id: string) => ['vision', 'readings', id] as const,
     plan: (year: number, quarter: number) => ['vision', 'plan', year, quarter] as const,
+    review: (year: number, quarter: number) => ['vision', 'review', year, quarter] as const,
+    currentReview: () => ['vision', 'review', 'current'] as const,
   },
   tasks: {
     all: ['tasks'] as const,

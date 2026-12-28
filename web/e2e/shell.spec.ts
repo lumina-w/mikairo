@@ -57,6 +57,7 @@ test.describe('360 px', () => {
       '/goals?horizon=monthly',
       '/vision',
       '/vision?year=2027&view=plan&quarter=1',
+      '/vision/review/2027/1',
       '/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6',
       '/habits',
       '/sessions',

@@ -1,3 +1,4 @@
+import { quarterNumber } from '@/features/vision/vision-periods';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { pendingMarks } from '@/features/notifications/notice-marks';
@@ -70,7 +71,7 @@ export function noticeTarget(notice: AppNotification): string | null {
         : '/vision';
     case 'review_open':
       return typeof payload.period_start === 'string'
-        ? `/vision/review/${payload.period_start.slice(0, 4)}/${Math.ceil(Number(payload.period_start.slice(5, 7)) / 3)}`
+        ? `/vision/review/${payload.period_start.slice(0, 4)}/${quarterNumber(payload.period_start)}`
         : '/vision';
     case 'goal_closed':
     case 'goal_progress':

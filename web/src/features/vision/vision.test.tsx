@@ -187,6 +187,15 @@ describe('an objective (flow 21)', () => {
     expect(screen.queryByRole('button', { name: 'Hacerla mi meta' })).not.toBeInTheDocument();
   });
 
+  it('leads a closed checkpoint to the review of its quarter', async () => {
+    at('2027-04-05');
+    renderAt(detail);
+    expect(await screen.findByRole('link', { name: /^Revisión del trimestre/ })).toHaveAttribute(
+      'href',
+      '/vision/review/2027/1',
+    );
+  });
+
   it('plans an open quarter with a new habit', async () => {
     at('2026-12-29');
     const { user, router } = renderAt(detail);

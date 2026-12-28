@@ -217,6 +217,15 @@ export const routes: RouteObject[] = [
                           'savings',
                         ]),
                       },
+                      {
+                        path: '/vision/review/:year/:quarter',
+                        ...page(() => import('@/features/vision/review-page'), 'ReviewPage', [
+                          'vision',
+                          'goals',
+                          'savings',
+                          'tasks',
+                        ]),
+                      },
                       { path: '/goals/vision/*', element: <OldVisionAddress /> },
                       // Without it `/goals/:id/edit` would take the old address of the cover.
                       { path: '/goals/vision/edit', element: <OldVisionAddress /> },

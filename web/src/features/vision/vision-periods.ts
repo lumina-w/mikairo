@@ -61,3 +61,14 @@ export function shareOf(first: LocalDate, last: LocalDate, day: LocalDate): numb
   if (total <= 0) return 1;
   return Math.min(1, Math.max(0, daysIn(first, day) / total));
 }
+
+/** The number of the quarter of a day, from 1. */
+export const quarterNumber = (day: LocalDate): number => Math.ceil(Number(day.slice(5, 7)) / 3);
+
+/** The last day of the quarter of a day. */
+export function quarterEndOf(day: LocalDate): LocalDate {
+  const period = periodsOf(Number(day.slice(0, 4))).find(
+    ({ span, number }) => span === 'quarter' && number === quarterNumber(day),
+  );
+  return period?.end ?? day;
+}

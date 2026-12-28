@@ -14,6 +14,7 @@ import {
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   CalendarRange,
+  ClipboardCheck,
   Ellipsis,
   Flag,
   Link2,
@@ -38,7 +39,7 @@ import {
 } from '@/features/vision/use-vision';
 import { useVisionError } from '@/features/vision/vision-error';
 import { useVisionText } from '@/features/vision/vision-format';
-import { openPeriodsOf } from '@/features/vision/vision-periods';
+import { openPeriodsOf, quarterNumber } from '@/features/vision/vision-periods';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
@@ -78,6 +79,10 @@ export function ObjectiveCheckpoints({
       return new Map([...habits, ...goals].map((row) => [row.id, row.title]));
     }, []) ?? new Map<string, string>();
 
+  const reviews = useLiveQuery(
+    () => db.objective_reviews.where('objective').equals(objective.id).toArray(),
+    [objective.id],
+  );
   const active = objective.status === 'active';
   const offline = blockedBy(online ? undefined : t('offlineReason'));
   const day = (date: LocalDate) =>
@@ -214,6 +219,10 @@ export function ObjectiveCheckpoints({
       checkpoint.span === 'quarter' &&
       (checkpoint.routine_lists > 0 ||
         (active && checkpoint.state === 'open' && checkpoint.period_end >= today));
+    const closed = checkpoint.state === 'reached' || checkpoint.state === 'missed';
+    // The review of the quarter that ends with the checkpoint (flow 25).
+    const quarter = quarterNumber(checkpoint.period_end);
+    const decision = reviews?.find((row) => quarterNumber(row.period_start) === quarter)?.decision;
     return {
       id: checkpoint.id,
       period: checkpointName(checkpoint),
@@ -233,7 +242,7 @@ export function ObjectiveCheckpoints({
         ),
       ...(note ? { note } : {}),
       children:
-        goal || listed || repeated || habits.length > 0 ? (
+        goal || listed || repeated || closed || habits.length > 0 ? (
           <Stack as="ul" gap={1} aria-label={t('checkpoint.plan')}>
             {goal ? (
               <ListRow
@@ -282,6 +291,19 @@ export function ObjectiveCheckpoints({
                 <Link
                   to={`/vision/objectives/${objective.id}/checkpoints/${checkpoint.id}/routine`}
                 />
+              </ListRow>
+            ) : null}
+            {closed ? (
+              <ListRow
+                as="li"
+                divider
+                icon={ClipboardCheck}
+                title={t('review.title')}
+                description={t(decision ? `review.decided.${decision}` : 'review.open')}
+                control="chevron"
+                asChild
+              >
+                <Link to={`/vision/review/${objective.year}/${quarter}`} />
               </ListRow>
             ) : null}
             {habits.map((habit) => (

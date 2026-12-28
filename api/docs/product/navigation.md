@@ -47,7 +47,8 @@ Route `/goals/:id`. An objective of the vision has its own detail,
 `/vision/objectives/:id` (flow 21), and each checkpoint its tasks,
 `/vision/objectives/:id/checkpoints/:checkpointId` (flow 22), and its
 weekly routine under `/routine` (flow 23). A savings plan opens at
-`/vision/objectives/:id/savings/:planId` (flow 24). The addresses these had under
+`/vision/objectives/:id/savings/:planId` (flow 24), and
+the review of a quarter at `/vision/review/:year/:quarter` (flow 25). The addresses these had under
 `/goals/vision` lead to the new ones.
 
 - A breadcrumb: horizon and period, then the parent goal when it is a

@@ -16,6 +16,7 @@ import { useSearchParams } from 'react-router';
 import { MainPage } from '@/app/layout/main-page';
 import { useMe } from '@/features/account/use-me';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
+import { ReviewBanner } from '@/features/vision/review-banner';
 import { useVision } from '@/features/vision/use-vision';
 import { VisionBoard } from '@/features/vision/vision-board';
 import {
@@ -24,6 +25,7 @@ import {
   type VisionView,
 } from '@/features/vision/filter-matches';
 import { VisionPlanView } from '@/features/vision/vision-plan';
+import { quarterNumber } from '@/features/vision/vision-periods';
 import { rememberVisionView, storedVisionView } from '@/features/vision/vision-view';
 import { describeError } from '@/shared/api/describe-error';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
@@ -170,6 +172,7 @@ function VisionYear({
           {t('offline')}
         </Banner>
       ) : null}
+      <ReviewBanner online={online} />
       {body}
     </Stack>
   );
@@ -193,7 +196,7 @@ function quarterOf(asked: string | null, year: number, today: LocalDate): number
   if (asked && /^[1-4]$/.test(asked)) return Number(asked);
   const current = Number(today.slice(0, 4));
   if (year !== current) return year > current ? 1 : 4;
-  return Math.ceil(Number(today.slice(5, 7)) / 3);
+  return quarterNumber(today);
 }
 
 /**

@@ -65,3 +65,22 @@ test.describe('plan the year (flow 21)', () => {
     await expect(page).toHaveURL(/\/vision\/objectives\/.*\/checkpoints\//);
   });
 });
+
+test.describe('review the quarter (flow 25)', () => {
+  test('decides about an objective from the banner', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-04-05T15:00:00Z'));
+    await page.goto('/vision');
+    await page.getByRole('button', { name: 'Empezar la revisión' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Revisión del trimestre');
+    await expect(page.getByText('0 de 1 decididos').first()).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Empezar la revisión' }).click();
+    await page.getByRole('radio', { name: 'Ajustarlo' }).check({ force: true });
+    await expect(page.getByRole('radio', { name: 'Cambiar el objetivo' })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('radio', { name: 'Seguir igual' }).check({ force: true });
+    await page.getByRole('button', { name: 'Guardar decisión' }).click();
+    await expect(page.getByText('Revisión completa')).toBeVisible();
+    await expectAccessible(page);
+  });
+});

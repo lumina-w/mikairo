@@ -4,43 +4,25 @@ import {
   HabitCardSkeleton,
   ObjectivePlanCard,
   type ObjectivePlanCardGroup,
-  type ObjectivePlanCardLine,
   PeriodNavigator,
   type PeriodNavigatorCurrentProps,
   SkeletonRegion,
   Stack,
   Text,
 } from '@mikairo/ui';
-import {
-  CalendarRange,
-  CircleCheck,
-  CircleX,
-  Flag,
-  Hourglass,
-  ListChecks,
-  Lock,
-  Plus,
-  RefreshCw,
-  Wallet,
-} from 'lucide-react';
+import { Plus, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { formatMoney } from '@/features/savings/savings-text';
 import { PRIORITIES } from '@/features/vision/objective-draft';
+import { usePlanGroups } from '@/features/vision/plan-groups';
 import { needsLook, type PlanEntry } from '@/features/vision/plan-summary';
 import { useVisionPlan } from '@/features/vision/use-vision-plan';
 import { matchesPlan, type VisionFilters } from '@/features/vision/filter-matches';
 import { VisionFilterBar } from '@/features/vision/vision-filters';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
+import { quarterNumber } from '@/features/vision/vision-periods';
 import { describeError } from '@/shared/api/describe-error';
 import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
-
-const STATES = {
-  locked: { icon: Lock, tone: 'neutral' },
-  missed: { icon: CircleX, tone: 'warning' },
-  open: { icon: Hourglass, tone: 'info' },
-  reached: { icon: CircleCheck, tone: 'success' },
-} as const;
 
 /** What needs a look first, then by priority and by deadline (flow 26, decision 8). */
 const byUrgency = (a: PlanEntry, b: PlanEntry) =>
@@ -48,102 +30,10 @@ const byUrgency = (a: PlanEntry, b: PlanEntry) =>
   PRIORITIES.indexOf(a.objective.priority) - PRIORITIES.indexOf(b.objective.priority) ||
   a.objective.deadline.localeCompare(b.objective.deadline);
 
-/** The words and the links of what an objective has in the quarter. */
-function usePlanGroups(quarterEnd: LocalDate | undefined, today: LocalDate) {
-  const { t, i18n } = useTranslation('vision');
-  const text = useVisionText();
-
-  const checkpointGroup = (
-    { objective }: PlanEntry,
-    { checkpoint, state, goal, tasks, routine_lists: lists }: PlanEntry['checkpoints'][number],
-  ): ObjectivePlanCardGroup => {
-    const page = `/vision/objectives/${objective.id}/checkpoints/${checkpoint.id}`;
-    const { expected_value: expected, final_value: final } = checkpoint;
-    const value = final ?? objective.current_value;
-    const lines: ObjectivePlanCardLine[] = [
-      ...(goal
-        ? [
-            {
-              id: 'goal',
-              icon: Flag,
-              label: goal.title,
-              detail: t('plan.goal', { progress: text.percent(goal.progress_pct) }),
-              link: <Link to={`/goals/${goal.id}`} />,
-            },
-          ]
-        : []),
-      ...(tasks.total > 0
-        ? [
-            {
-              id: 'tasks',
-              icon: ListChecks,
-              label: t('checkpoint.tasks'),
-              detail: t('checkpoint.tasksDone', { done: tasks.done, total: tasks.total }),
-              ...(tasks.late > 0 ? { alert: t('plan.late', { count: tasks.late }) } : {}),
-              link: <Link to={goal ? `/goals/${goal.id}?tab=plan` : page} />,
-            },
-          ]
-        : []),
-      ...(lists > 0
-        ? [
-            {
-              id: 'routine',
-              icon: CalendarRange,
-              label: t('checkpoint.routine'),
-              detail: t('checkpoint.routineLists', { count: lists }),
-              link: <Link to={goal ? `/goals/${goal.id}?tab=plan` : `${page}/routine`} />,
-            },
-          ]
-        : []),
-    ];
-    return {
-      id: checkpoint.id,
-      period: text.checkpointName(checkpoint),
-      expected:
-        expected === null
-          ? (checkpoint.expected_text ?? '')
-          : value === null
-            ? text.amount(objective, expected)
-            : t(final === null ? 'plan.expects' : 'plan.ended', {
-                value: text.amount(objective, value),
-                expected: text.amount(objective, expected),
-              }),
-      status: { ...STATES[state], label: t(`checkpoint.state.${state}`) },
-      lines,
-      ...(state === 'open' ? { emptyLabel: t('plan.nothing') } : {}),
-    };
-  };
-
-  const savingsGroup = ({ objective, savings }: PlanEntry): ObjectivePlanCardGroup[] => {
-    if (!savings) return [];
-    const money = (value: number) => formatMoney(value, objective.currency ?? 'cop', i18n.language);
-    const alert =
-      savings.state === 'overdue'
-        ? t('plan.savingsOverdue')
-        : savings.state === 'behind'
-          ? t('plan.savingsBehind', { amount: money(Math.abs(savings.balance)) })
-          : undefined;
-    return [
-      {
-        id: 'savings',
-        lines: [
-          {
-            id: 'savings',
-            icon: Wallet,
-            label: t('plan.savings'),
-            detail:
-              savings.pending > 0
-                ? t('plan.savingsPending', { amount: money(savings.pending) })
-                : t(`plan.savingsState.${savings.state}`),
-            ...(alert ? { alert } : {}),
-            link: <Link to={`/vision/objectives/${objective.id}`} />,
-          },
-        ],
-      },
-    ];
-  };
-
-  /** The way to give an objective a checkpoint while the quarter can still take one. */
+/** The groups of a card, with the way to add a checkpoint while the quarter can still take one. */
+function useEntryGroups(quarterEnd: LocalDate | undefined, today: LocalDate) {
+  const { t } = useTranslation('vision');
+  const { checkpointGroup, savingsGroup } = usePlanGroups();
   const addGroup = ({ objective }: PlanEntry): ObjectivePlanCardGroup[] =>
     objective.status === 'active' && quarterEnd && quarterEnd >= today
       ? [
@@ -196,8 +86,8 @@ export function VisionPlanView({
   const plan = useVisionPlan(year, quarter, today, weekStartDay, online);
   const { areaOf } = useVisionAreas();
   const text = useVisionText();
-  const groupsOf = usePlanGroups(plan.data?.period_end, today);
-  const current = Math.ceil(Number(today.slice(5, 7)) / 3);
+  const groupsOf = useEntryGroups(plan.data?.period_end, today);
+  const current = quarterNumber(today);
   const backToCurrent: PeriodNavigatorCurrentProps =
     year === Number(today.slice(0, 4)) && quarter !== current
       ? { currentLabel: t('plan.current'), onCurrent: () => onQuarter(current) }
