@@ -122,10 +122,10 @@ describe('Notifications dialog (flow 18, decision 9)', { timeout: 20_000 }, () =
       ),
     );
     const { user } = show();
-    expect(await rows()).toHaveLength(8);
+    expect(await rows()).toHaveLength(6);
     await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Página 2 de 2');
-    expect(await rows()).toHaveLength(5);
+    expect(screen.getByRole('status')).toHaveTextContent('Página 2 de 3');
+    expect(await rows()).toHaveLength(6);
 
     await user.click(screen.getByRole('combobox', { name: 'Tipo de aviso' }));
     await user.click(await screen.findByRole('option', { name: 'Hitos de racha' }));

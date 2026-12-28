@@ -30,7 +30,7 @@ import {
 import { useOnline } from '@/shared/hooks/use-online';
 import { deviceTimeZone } from '@/shared/lib/dates';
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 6;
 const ALL = 'all';
 
 /**
