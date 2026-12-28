@@ -105,13 +105,15 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     expect(screen.getByRole('heading', { name: 'Bloques de hoy' })).toBeInTheDocument();
     expect(screen.getByText('Ahora')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3, name: 'Drink water' })).toBeInTheDocument();
-    expect(screen.getByText('500 ml · mín. 1500 ml · objetivo 2000 ml')).toBeInTheDocument();
+    expect(screen.getByText('500 ml · mínimo 1500 ml · objetivo 2000 ml')).toBeInTheDocument();
   });
 
   it('logs one serving with a tap and updates the card at once', async () => {
     const { user } = renderToday();
     await user.click(await screen.findByRole('button', { name: 'Sumar 250 ml' }));
-    expect(await screen.findByText('750 ml · mín. 1500 ml · objetivo 2000 ml')).toBeInTheDocument();
+    expect(
+      await screen.findByText('750 ml · mínimo 1500 ml · objetivo 2000 ml'),
+    ).toBeInTheDocument();
     expect(await outboxLogs()).toEqual([
       expect.objectContaining({ habit: water.habit.id, value: 250, source: 'serving' }),
     ]);
@@ -214,6 +216,27 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     await waitFor(() => expect(checkbox).toBeChecked());
     expect(within(row).queryByText('Atrasada')).not.toBeInTheDocument();
     expect(await db.outbox.where('entity').equals('task').count()).toBe(1);
+  });
+
+  it('never repeats a button variant in the actions of a card', async () => {
+    const titles = ['Solo servir', 'Solo tiempo', 'Ambos'];
+    today = {
+      ...base,
+      habits: [
+        habitLike('a1', titles[0]!, {}),
+        habitLike('a2', titles[1]!, { unit: 'minutes', repeatable: false, serving: null }),
+        habitLike('a3', titles[2]!, { unit: 'minutes', repeatable: true, serving: 10 }),
+      ],
+    };
+    renderToday();
+    for (const title of titles) {
+      const card = (await screen.findByRole('heading', { level: 3, name: title })).closest('li')!;
+      const looks = within(card)
+        .getAllByRole('button', { name: /^(Cronómetro|Sumar|Registrar$)/ })
+        .map((button) => button.className);
+      expect(looks.length).toBeGreaterThan(1);
+      expect(new Set(looks).size).toBe(looks.length);
+    }
   });
 
   it('invites to create a first habit when there is none', async () => {

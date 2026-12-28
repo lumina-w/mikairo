@@ -20,7 +20,7 @@
     },
     "atRisk": "At risk",
     "notSynced": "Not synced",
-    "progress": "{{total}} · min {{minimum}} · target {{target}}",
+    "progress": "{{total}} · minimum {{minimum}} · target {{target}}",
     "progressText": "{{total}} of {{target}}, minimum {{minimum}}",
     "progressQuit": "{{total}} · limit {{limit}}",
     "progressQuitText": "{{total}} of a {{limit}} limit",

@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppBottomNav } from '@/app/layout/app-bottom-nav';
 import { AppSideNav } from '@/app/layout/app-side-nav';
 import { Header } from '@/app/layout/header';
+import { example } from '@/mocks/examples';
 import { mockSession } from '@/mocks/state';
+import type { components } from '@/shared/api/schema.gen';
 import { db } from '@/shared/offline/db';
 import { markSyncReportSeen } from '@/shared/offline/sync-report';
 import { useSyncStore } from '@/shared/offline/sync-store';
@@ -11,6 +13,9 @@ import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
 
 setupMockServer();
+
+type Habit = components['schemas']['Habit'];
+type Page<T> = { results: T[] };
 
 beforeEach(() => {
   mockSession.signedIn = true;
@@ -34,6 +39,30 @@ describe('header', () => {
     renderUi(<Header onSyncClick={() => undefined} />, { route: '/today' });
     expect(await screen.findByRole('link', { name: /monedas?$/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sincronizado' })).toBeNull();
+  });
+
+  it('shows the longest running streak and opens its habit', async () => {
+    const habit = example<Page<Habit>>('listHabits').results[0]!;
+    const run = (id: string, title: string, horizon: 'day' | 'week', current: number) => ({
+      ...habit,
+      id,
+      title,
+      streaks: [{ horizon, current, best: current, started_on: null }],
+    });
+    await db.habits.bulkPut([
+      run('h-day', 'Leer', 'day', 9),
+      run('h-week', 'Correr', 'week', 3),
+      { ...run('h-old', 'Archivado', 'day', 90), status: 'archived' },
+    ]);
+    renderUi(<Header onSyncClick={() => undefined} />, { route: '/today' });
+    expect(
+      await screen.findByRole('link', { name: 'Racha más larga: 3 semanas, Correr' }),
+    ).toHaveAttribute('href', '/habits/h-week');
+    await db.habits.clear();
+    expect(await screen.findByRole('link', { name: 'Sin racha activa' })).toHaveAttribute(
+      'href',
+      '/habits',
+    );
   });
 
   it('asks for a review when the sync report has a new entry', async () => {
