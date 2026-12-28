@@ -6,18 +6,30 @@ from rest_framework import serializers
 
 from core.enums import (
     CHECKPOINT_STATES,
+    CheckpointResult,
     CheckpointSpan,
     Currency,
     GoalHorizon,
+    GoalStatus,
     LifeAreaKey,
     MetricDirection,
     MetricUnit,
     ObjectivePriority,
     ObjectiveType,
+    ReviewDecision,
+    ReviewMissing,
+    SavingsState,
 )
 from core.time import local_today
 from habits.serializers import MAX_QUANTITY
-from vision.models import Checkpoint, Objective, ObjectiveReading, Vision, VisionImage
+from vision.models import (
+    Checkpoint,
+    Objective,
+    ObjectiveReading,
+    ObjectiveReview,
+    Vision,
+    VisionImage,
+)
 from vision.selectors.visions import cover_id
 from vision.services.checkpoints import state_of
 from vision.services.periods import opens_on
@@ -236,6 +248,173 @@ class ObjectiveReadingSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+# --------------------------------------------------------------------- the plan
+
+
+class PlanObjectiveSerializer(serializers.ModelSerializer):
+    """What the Plan view writes of an objective (flow 26)."""
+
+    area = serializers.SerializerMethodField()
+    progress_pct = _pct()
+
+    class Meta:
+        model = Objective
+        fields = [
+            "id",
+            "title",
+            "area",
+            "type",
+            "status",
+            "priority",
+            "deadline",
+            "unit",
+            "currency",
+            "current_value",
+            "progress_pct",
+        ]
+        read_only_fields = fields
+
+    @extend_schema_field(serializers.ChoiceField(choices=LifeAreaKey.choices))
+    def get_area(self, obj: Objective) -> str:
+        return str(obj.area.key)
+
+
+class PlanCheckpointSerializer(serializers.ModelSerializer):
+    expected_value = _value(allow_null=True)
+    final_value = _value(allow_null=True)
+
+    class Meta:
+        model = Checkpoint
+        fields = ["id", "span", "period_start", "expected_value", "expected_text", "final_value"]
+        read_only_fields = fields
+
+
+class PlanGoalSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    title = serializers.CharField()
+    status = serializers.ChoiceField(choices=GoalStatus.choices)
+    progress_pct = _pct()
+
+
+class PlanTasksSerializer(serializers.Serializer):
+    done = serializers.IntegerField(min_value=0)
+    total = serializers.IntegerField(min_value=0)
+    late = serializers.IntegerField(min_value=0)
+
+
+class PlanSavingsSerializer(serializers.Serializer):
+    plans = serializers.IntegerField(min_value=1)
+    pending = _value(help_text="What their current period still asks for.")
+    balance = serializers.IntegerField(min_value=-MAX_QUANTITY, max_value=MAX_QUANTITY)
+    state = serializers.ChoiceField(choices=SavingsState.choices)
+
+
+class PlanLineSerializer(serializers.Serializer):
+    checkpoint = PlanCheckpointSerializer()
+    state = serializers.ChoiceField(choices=CHECKPOINT_STATES)
+    goal = PlanGoalSerializer(allow_null=True)
+    tasks = PlanTasksSerializer()
+    routine_lists = serializers.IntegerField(min_value=0)
+
+
+class PlanEntrySerializer(serializers.Serializer):
+    objective = PlanObjectiveSerializer()
+    expected_pct = _pct()
+    checkpoints = PlanLineSerializer(many=True)
+    savings = PlanSavingsSerializer(allow_null=True)
+
+
+class VisionPlanSerializer(serializers.Serializer):
+    year = serializers.IntegerField()
+    quarter = serializers.IntegerField(min_value=1, max_value=4)
+    period_start = serializers.DateField()
+    period_end = serializers.DateField()
+    objectives = PlanEntrySerializer(many=True)
+
+
+class VisionPlanQuerySerializer(serializers.Serializer):
+    quarter = serializers.IntegerField(min_value=1, max_value=4)
+
+
+# ---------------------------------------------------------------------- reviews
+
+
+class ObjectiveReviewSerializer(serializers.ModelSerializer):
+    objective = serializers.UUIDField(source="objective_id", read_only=True)
+
+    class Meta:
+        model = ObjectiveReview
+        fields = [
+            "id",
+            "objective",
+            "period_start",
+            "decision",
+            "missing",
+            "note",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = fields
+
+
+class ReviewCheckpointSerializer(serializers.Serializer):
+    checkpoint = PlanCheckpointSerializer()
+    result = serializers.ChoiceField(source="checkpoint.result", choices=CheckpointResult.choices)
+    missing = _value(allow_null=True)
+
+
+class ReviewLaterSerializer(serializers.Serializer):
+    checkpoint = PlanCheckpointSerializer()
+    spread_value = _value(allow_null=True)
+
+
+class ReviewTaskSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    title = serializers.CharField()
+
+
+class ReviewItemSerializer(serializers.Serializer):
+    objective = PlanObjectiveSerializer()
+    image_url = serializers.SerializerMethodField()
+    expected_pct = _pct()
+    checkpoints = ReviewCheckpointSerializer(many=True)
+    later = ReviewLaterSerializer(many=True)
+    pending_tasks = ReviewTaskSerializer(many=True)
+    savings = PlanSavingsSerializer(allow_null=True)
+    decision = ObjectiveReviewSerializer(allow_null=True)
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_image_url(self, obj: dict[str, Any]) -> str | None:
+        return image_url(obj["image"]) if obj["image"] else None
+
+
+class ReviewSerializer(serializers.Serializer):
+    year = serializers.IntegerField()
+    quarter = serializers.IntegerField(min_value=1, max_value=4)
+    period_start = serializers.DateField()
+    period_end = serializers.DateField()
+    closes_on = serializers.DateField()
+    editable = serializers.BooleanField()
+    reached = serializers.IntegerField(min_value=0)
+    missed = serializers.IntegerField(min_value=0)
+    progress_pct = _pct()
+    expected_pct = _pct()
+    objectives = ReviewItemSerializer(many=True)
+
+
+class OpenReviewSerializer(serializers.Serializer):
+    year = serializers.IntegerField()
+    quarter = serializers.IntegerField(min_value=1, max_value=4)
+    period_start = serializers.DateField()
+    closes_on = serializers.DateField()
+    decided = serializers.IntegerField(min_value=0)
+    total = serializers.IntegerField(min_value=1)
+
+
+class CurrentReviewSerializer(serializers.Serializer):
+    review = OpenReviewSerializer(allow_null=True)
+
+
 # ----------------------------------------------------------------------- inputs
 
 
@@ -311,3 +490,12 @@ class ObjectiveReadingInputSerializer(serializers.Serializer):
 
 class VisionImageUploadSerializer(serializers.Serializer):
     image = serializers.FileField()
+
+
+class ReviewInputSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(choices=ReviewDecision.choices)
+    missing = serializers.ChoiceField(
+        choices=ReviewMissing.choices, required=False, allow_null=True
+    )
+    target_period_start = serializers.DateField(required=False, allow_null=True)
+    note = serializers.CharField(max_length=280, required=False, allow_null=True, allow_blank=True)

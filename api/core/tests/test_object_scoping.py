@@ -138,7 +138,7 @@ def test_another_users_object_answers_404_on_every_method(auth_client, other_use
         target = kinds[_kind(route)]
         if target is None:
             continue
-        url = "/" + route.replace("<uuid:id>", str(target.id))
+        url = "/" + route.replace("<uuid:id>", str(target.id)).replace("<quarter:quarter>", "1")
         for method in (m for m in METHODS if hasattr(view, m)):
             response = getattr(auth_client, method)(
                 url, {}, format="json", HTTP_IDEMPOTENCY_KEY=uuid.uuid4().hex

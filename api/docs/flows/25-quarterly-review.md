@@ -1,7 +1,7 @@
 # Flow 25. Quarterly review
 
-Status: proposal of 28-12-2026, waiting for the owner (decisions 1 to 12).
-Nothing is built. It is built after [flow 26](26-vision-module.md).
+Status: approved by the owner on 28-12-2026. The API is built; the screens are
+in progress. It is built after [flow 26](26-vision-module.md).
 
 When a quarter closes, the app offers to look at each objective of the vision
 and decide: keep it, adjust it or drop it, and what to do with what a checkpoint
@@ -17,6 +17,7 @@ Rules: R38 of `api/docs/product/business-rules.md`, item 21 of
 - [API](#api)
 - [Web](#web)
 - [Owner decisions](#owner-decisions)
+- [How it is built](#how-it-is-built-28-12-2026)
 
 ## Journey
 
@@ -114,7 +115,7 @@ A new notice, `review_open`, once per quarter.
 
 ## Owner decisions
 
-Recommended answers, to approve or change:
+Approved on 28-12-2026:
 
 1. **What is missing is not added twice:** catch up, spread or change the
    objective, as in the table above. This makes R38 precise.
@@ -137,3 +138,16 @@ Recommended answers, to approve or change:
     reminders.
 11. **Online.** Offline it can be read.
 12. **No coins, streaks or effect on reports.**
+
+## How it is built (28-12-2026)
+
+- `vision/services/reviews.py`. Opening a review closes the checkpoints of the
+  quarter if the hourly job has not done it yet.
+- `achieve` is a fourth decision, not only of the last quarter.
+- "Spread it" counts quarters, up to the one of the deadline, and rounds money
+  to 1,000 COP or 1 USD.
+- "Catch up" and "Spread it" need a later checkpoint; copying the text of an
+  achievement to a quarter that has one adds it to what that one says.
+- The notice only goes out in the first week of the review.
+- `/vision-reviews/current` says which review is open, because the one of the
+  fourth quarter belongs to the vision of the year before.

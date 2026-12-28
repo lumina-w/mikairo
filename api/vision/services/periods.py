@@ -26,3 +26,18 @@ def span_bounds(span: str, start: date) -> tuple[date, date] | None:
 
 def opens_on(kind: str, period_start: date) -> date:
     return period_start - timedelta(days=WINDOW_DAYS[kind])
+
+
+def quarter_bounds(year: int, quarter: int) -> tuple[date, date]:
+    after = date(year + (quarter == 4), quarter * 3 % 12 + 1, 1)
+    return date(year, quarter * 3 - 2, 1), after - timedelta(days=1)
+
+
+def quarter_of(day: date) -> tuple[int, int]:
+    return day.year, (day.month - 1) // 3 + 1
+
+
+def quarter_before(day: date) -> tuple[int, int]:
+    """The quarter that closed last on `day`."""
+    year, quarter = quarter_of(day)
+    return (year - 1, 4) if quarter == 1 else (year, quarter - 1)

@@ -1,12 +1,39 @@
-from django.urls import path
+from django.urls import path, register_converter
 
 from vision import views
+
+
+class QuarterConverter:
+    """A quarter of the year, 1 to 4; anything else is not a route."""
+
+    regex = "[1-4]"
+
+    def to_python(self, value: str) -> int:
+        return int(value)
+
+    def to_url(self, value: int) -> str:
+        return str(value)
+
+
+register_converter(QuarterConverter, "quarter")
 
 OBJECTIVE = "objectives/<uuid:id>"
 
 urlpatterns = [
+    path("vision-reviews/current", views.CurrentReviewView.as_view(), name="current-review"),
+    path(
+        "visions/<int:year>/reviews/<quarter:quarter>",
+        views.VisionReviewView.as_view(),
+        name="vision-review",
+    ),
+    path(
+        f"{OBJECTIVE}/reviews/<quarter:quarter>",
+        views.ObjectiveReviewView.as_view(),
+        name="objective-review",
+    ),
     path("visions/<int:year>", views.VisionView.as_view(), name="vision"),
     path("visions/<int:year>/cover", views.VisionCoverView.as_view(), name="vision-cover"),
+    path("visions/<int:year>/plan", views.VisionPlanView.as_view(), name="vision-plan"),
     path(
         "visions/<int:year>/objectives", views.ObjectiveListView.as_view(), name="vision-objectives"
     ),

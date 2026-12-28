@@ -39,8 +39,8 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 22 | Task plan | [22-task-plan.md](22-task-plan.md) | Approved; API done; Web done |
 | 23 | Weekly routine and "X times a month" | [23-weekly-routine.md](23-weekly-routine.md) | Approved; API done; Web done |
 | 24 | Savings plan | [24-savings-plan.md](24-savings-plan.md) | Approved; API done; Web done |
-| 25 | Quarterly review | [25-quarterly-review.md](25-quarterly-review.md) | Proposal |
-| 26 | Vision as its own module (built before 25) | [26-vision-module.md](26-vision-module.md) | Proposal |
+| 25 | Quarterly review | [25-quarterly-review.md](25-quarterly-review.md) | Approved; API done |
+| 26 | Vision as its own module (built before 25) | [26-vision-module.md](26-vision-module.md) | Approved; API done |
 
 Statuses: Not written, Proposal (written, waiting for the owner), Approved,
 Contract (in `api/openapi.yaml`), API done, Web done.

@@ -1,7 +1,7 @@
 # Flow 26. Vision as its own module
 
-Status: proposal of 28-12-2026, waiting for the owner (decisions 1 to 10).
-Nothing is built. It is built before flow 25, whose review opens from here.
+Status: approved by the owner on 28-12-2026. The API is built; the screens are
+in progress. It is built before flow 25, whose review opens from here.
 
 Flow 21 put the vision inside Goals, as its first tab. With tasks, routines and
 savings it holds more than a tab, and there is no place that shows the plans of
@@ -18,6 +18,7 @@ mobile. It replaces decision 6 of
 - [API](#api)
 - [Web](#web)
 - [Owner decisions](#owner-decisions)
+- [How it is built](#how-it-is-built-28-12-2026)
 
 ## Journey
 
@@ -87,13 +88,13 @@ are read from the goal.
 - **States:** no vision, a quarter without anything, no match for the filters,
   offline (read only, from what was pulled to the device).
 - **Components:** the navigation, the tabs, the period navigator and the filter
-  sheet exist. One new `@mikairo/ui` component, to be approved: an
+  sheet exist. One new `@mikairo/ui` component: an
   **objective plan card**, with the objective, its checkpoint and one line per
   plan.
 
 ## Owner decisions
 
-Recommended answers, to approve or change:
+Approved on 28-12-2026:
 
 1. **Order:** Today, Vision, Goals, Reports and More on mobile. On the sidebar
    Vision goes after Today.
@@ -110,3 +111,11 @@ Recommended answers, to approve or change:
 9. **Plans outside the vision** (a goal with its own tasks) do not show here;
    they are in Goals.
 10. **Old addresses** lead to the new ones and are not removed.
+
+## How it is built (28-12-2026)
+
+- `vision/selectors/plan.py`, in a fixed number of queries.
+- An objective may have two checkpoints in a quarter: its own and the one of the
+  half-year.
+- `savings` adds up the plans that run in the quarter, with their numbers of
+  today, and takes the state that most needs a look.

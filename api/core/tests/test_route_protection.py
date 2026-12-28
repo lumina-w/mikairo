@@ -27,6 +27,7 @@ PUBLIC_PREFIXES = (
     "api/v1/auth/accounts/",  # allauth Google OAuth redirect
 )
 PLACEHOLDERS = {
+    "quarter": "1",
     "uuid": "00000000-0000-0000-0000-000000000000",
     "isodate": "2026-12-21",
     "str": "week",

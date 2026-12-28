@@ -4318,6 +4318,39 @@ paths:
       x-throttle-scope: user
       x-error-codes:
       - validation_error
+  /vision-reviews/current:
+    get:
+      tags:
+      - vision
+      operationId: getCurrentReview
+      summary: The review that can be done now
+      description: |-
+        How many objectives are decided, or `null` when there is nothing to review.
+
+        **Permission:** Authenticated user.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: The open review
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentReview'
+              example:
+                review:
+                  year: 2027
+                  quarter: 1
+                  period_start: '2027-01-01'
+                  closes_on: '2027-06-30'
+                  decided: 0
+                  total: 1
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes: []
   /visions/{year}:
     get:
       tags:
@@ -4792,6 +4825,182 @@ paths:
       x-throttle-scope: user
       x-error-codes:
       - not_found
+  /visions/{year}/plan:
+    get:
+      tags:
+      - vision
+      operationId: getVisionPlan
+      summary: What a quarter of the vision has
+      description: |-
+        Flow 26 (`api/docs/flows/26-vision-module.md`). Each objective with its checkpoints of the quarter, the half-year that holds it included, and what each one has: the goal it became, its tasks and its routine, which are the ones of that goal once it exists. `savings` adds up the plans that run in the quarter, with their numbers of today. It only reads.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - name: year
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: quarter
+        in: query
+        required: true
+        schema:
+          type: integer
+          enum:
+          - 1
+          - 2
+          - 3
+          - 4
+      responses:
+        '200':
+          description: The plan of the quarter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisionPlan'
+              example:
+                year: 2027
+                quarter: 1
+                period_start: '2027-01-01'
+                period_end: '2027-03-31'
+                objectives:
+                - objective:
+                    id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                    title: Comprar una guitarra
+                    area: leisure
+                    type: material
+                    status: active
+                    priority: high
+                    deadline: '2027-12-31'
+                    unit: money
+                    currency: cop
+                    current_value: 600000
+                    progress_pct: 25
+                  expected_pct: 11
+                  checkpoints:
+                  - checkpoint:
+                      id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                      span: quarter
+                      period_start: '2027-01-01'
+                      expected_value: 600000
+                      expected_text: null
+                      final_value: null
+                    state: open
+                    goal: null
+                    tasks:
+                      done: 1
+                      total: 3
+                      late: 1
+                    routine_lists: 0
+                  savings: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+  /visions/{year}/reviews/{quarter}:
+    get:
+      tags:
+      - vision
+      operationId: getVisionReview
+      summary: The review of a quarter
+      description: |-
+        Flow 25 (`api/docs/flows/25-quarterly-review.md`, R38). From the day after the quarter ends (`review_not_open` with `opens_on` before) until the end of the next one; later it is read only (`editable`). The active objectives that existed in the quarter and the ones already decided, those that did not reach their checkpoint first. `missing` is how much a closed checkpoint fell short; the amounts add up from the start of the year, so later checkpoints already contain it. `spread_value` is what each later checkpoint would expect if the rest is split evenly, or what the savings plans say.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - name: year
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: quarter
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 4
+      responses:
+        '200':
+          description: The review
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+              example:
+                year: 2027
+                quarter: 1
+                period_start: '2027-01-01'
+                period_end: '2027-03-31'
+                closes_on: '2027-06-30'
+                editable: true
+                reached: 0
+                missed: 1
+                progress_pct: 16.67
+                expected_pct: 24.66
+                objectives:
+                - objective:
+                    id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                    title: Comprar una guitarra
+                    area: leisure
+                    type: material
+                    status: active
+                    priority: high
+                    deadline: '2027-12-31'
+                    unit: money
+                    currency: cop
+                    current_value: 400000
+                    progress_pct: 16.67
+                  image_url: null
+                  expected_pct: 24.66
+                  checkpoints:
+                  - checkpoint:
+                      id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                      span: quarter
+                      period_start: '2027-01-01'
+                      expected_value: 600000
+                      expected_text: null
+                      final_value: 400000
+                    result: missed
+                    missing: 200000
+                  later:
+                  - checkpoint:
+                      id: d1e2f3a4-b5c6-4d7e-8f80-0b1c2d3e4f5a
+                      span: quarter
+                      period_start: '2027-04-01'
+                      expected_value: 1200000
+                      expected_text: null
+                      final_value: null
+                    spread_value: 1067000
+                  pending_tasks:
+                  - id: e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b
+                    title: Pedir tres cotizaciones
+                  savings: null
+                  decision: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - review_not_open
   /visions/{year}/objectives:
     post:
       tags:
@@ -5791,6 +6000,122 @@ paths:
       x-error-codes:
       - not_found
       - objective_not_active
+      - sensitive_consent_required
+  /objectives/{id}/reviews/{quarter}:
+    put:
+      tags:
+      - vision
+      operationId: reviewObjective
+      summary: Decide about an objective
+      description: |-
+        `keep` changes nothing, `adjust` may say what to do with what is missing, `achieve` and `drop` close the objective as its own operations do. `missing`: `catch_up` leaves later checkpoints as they are, `spread` gives them their `spread_value` and `copy_text` takes the text of an achievement to the quarter of `target_period_start`. Deciding again replaces the decision; what the last one changed stays. Closed checkpoints never change and no coins move.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - name: quarter
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 4
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+            example:
+              decision: adjust
+              missing: spread
+      responses:
+        '200':
+          description: The review
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+              example:
+                year: 2027
+                quarter: 1
+                period_start: '2027-01-01'
+                period_end: '2027-03-31'
+                closes_on: '2027-06-30'
+                editable: true
+                reached: 0
+                missed: 1
+                progress_pct: 16.67
+                expected_pct: 24.66
+                objectives:
+                - objective:
+                    id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                    title: Comprar una guitarra
+                    area: leisure
+                    type: material
+                    status: active
+                    priority: high
+                    deadline: '2027-12-31'
+                    unit: money
+                    currency: cop
+                    current_value: 400000
+                    progress_pct: 16.67
+                  image_url: null
+                  expected_pct: 24.66
+                  checkpoints:
+                  - checkpoint:
+                      id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                      span: quarter
+                      period_start: '2027-01-01'
+                      expected_value: 600000
+                      expected_text: null
+                      final_value: 400000
+                    result: missed
+                    missing: 200000
+                  later:
+                  - checkpoint:
+                      id: d1e2f3a4-b5c6-4d7e-8f80-0b1c2d3e4f5a
+                      span: quarter
+                      period_start: '2027-04-01'
+                      expected_value: 1067000
+                      expected_text: null
+                      final_value: null
+                    spread_value: 1067000
+                  pending_tasks:
+                  - id: e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b
+                    title: Pedir tres cotizaciones
+                  savings: null
+                  decision:
+                    id: f0e1d2c3-b4a5-4968-8776-655443322110
+                    objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                    period_start: '2027-01-01'
+                    decision: adjust
+                    missing: spread
+                    note: null
+                    created_at: '2027-04-02T12:00:00Z'
+                    updated_at: '2027-04-02T12:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - review_not_open
+      - review_closed
+      - objective_not_active
+      - objective_limit_reached
       - sensitive_consent_required
   /objective-readings/{id}:
     delete:
@@ -11571,6 +11896,7 @@ components:
       - export_ready
       - checkpoint_window_open
       - checkpoint_unplanned
+      - review_open
     ExportStatus:
       type: string
       enum:
@@ -11634,6 +11960,7 @@ components:
       - vision
       - objective
       - checkpoint
+      - objective_review
       - goal
       - goal_metric
       - metric_reading
@@ -11807,6 +12134,8 @@ components:
       - routine_limit_reached
       - routine_closed
       - routine_day_closed
+      - review_not_open
+      - review_closed
       - savings_not_available
       - savings_limit_reached
       - savings_balance_negative
@@ -13656,6 +13985,470 @@ components:
           items:
             $ref: '#/components/schemas/Objective'
           readOnly: true
+    PlanObjective:
+      type: object
+      required:
+      - id
+      - title
+      - area
+      - type
+      - status
+      - priority
+      - deadline
+      - unit
+      - currency
+      - current_value
+      - progress_pct
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 80
+        area:
+          $ref: '#/components/schemas/LifeAreaKey'
+        type:
+          $ref: '#/components/schemas/ObjectiveType'
+        status:
+          $ref: '#/components/schemas/ObjectiveStatus'
+        priority:
+          $ref: '#/components/schemas/ObjectivePriority'
+        deadline:
+          type: string
+          format: date
+        unit:
+          oneOf:
+          - $ref: '#/components/schemas/MetricUnit'
+          - type: 'null'
+        currency:
+          oneOf:
+          - $ref: '#/components/schemas/Currency'
+          - type: 'null'
+        current_value:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 9007199254740991
+        progress_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+    PlanCheckpoint:
+      type: object
+      required:
+      - id
+      - span
+      - period_start
+      - expected_value
+      - expected_text
+      - final_value
+      properties:
+        id:
+          type: string
+          format: uuid
+        span:
+          $ref: '#/components/schemas/CheckpointSpan'
+        period_start:
+          type: string
+          format: date
+        expected_value:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 9007199254740991
+        expected_text:
+          type:
+          - string
+          - 'null'
+          maxLength: 280
+        final_value:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 9007199254740991
+    PlanGoal:
+      type: object
+      required:
+      - id
+      - title
+      - status
+      - progress_pct
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/GoalStatus'
+        progress_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+    PlanTasks:
+      type: object
+      required:
+      - done
+      - total
+      - late
+      properties:
+        done:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 0
+        late:
+          type: integer
+          minimum: 0
+    PlanSavings:
+      type: object
+      required:
+      - plans
+      - pending
+      - balance
+      - state
+      properties:
+        plans:
+          type: integer
+          minimum: 1
+        pending:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: What their current period still asks for.
+        balance:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        state:
+          $ref: '#/components/schemas/SavingsState'
+          description: The one of its plans that most needs a look.
+    PlanLine:
+      type: object
+      required:
+      - checkpoint
+      - state
+      - goal
+      - tasks
+      - routine_lists
+      properties:
+        checkpoint:
+          $ref: '#/components/schemas/PlanCheckpoint'
+        state:
+          $ref: '#/components/schemas/CheckpointState'
+        goal:
+          oneOf:
+          - $ref: '#/components/schemas/PlanGoal'
+          - type: 'null'
+        tasks:
+          $ref: '#/components/schemas/PlanTasks'
+        routine_lists:
+          type: integer
+          minimum: 0
+    PlanEntry:
+      type: object
+      required:
+      - objective
+      - expected_pct
+      - checkpoints
+      - savings
+      properties:
+        objective:
+          $ref: '#/components/schemas/PlanObjective'
+        expected_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+        checkpoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanLine'
+        savings:
+          oneOf:
+          - $ref: '#/components/schemas/PlanSavings'
+          - type: 'null'
+    VisionPlan:
+      type: object
+      required:
+      - year
+      - quarter
+      - period_start
+      - period_end
+      - objectives
+      properties:
+        year:
+          type: integer
+        quarter:
+          type: integer
+          minimum: 1
+          maximum: 4
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        objectives:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanEntry'
+    CheckpointResult:
+      type: string
+      description: How a checkpoint closed; pending until then.
+      enum:
+      - pending
+      - reached
+      - missed
+    ReviewDecision:
+      type: string
+      description: What the quarterly review decides about an objective (R38).
+      enum:
+      - keep
+      - adjust
+      - achieve
+      - drop
+    ReviewMissing:
+      type: string
+      description: What to do with what a checkpoint did not reach (R38).
+      enum:
+      - catch_up
+      - spread
+      - copy_text
+    ObjectiveReview:
+      type: object
+      required:
+      - id
+      - objective
+      - period_start
+      - decision
+      - missing
+      - note
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        objective:
+          type: string
+          format: uuid
+        period_start:
+          type: string
+          format: date
+        decision:
+          $ref: '#/components/schemas/ReviewDecision'
+        missing:
+          oneOf:
+          - $ref: '#/components/schemas/ReviewMissing'
+          - type: 'null'
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 280
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    ReviewCheckpoint:
+      type: object
+      required:
+      - checkpoint
+      - result
+      - missing
+      properties:
+        checkpoint:
+          $ref: '#/components/schemas/PlanCheckpoint'
+        result:
+          $ref: '#/components/schemas/CheckpointResult'
+        missing:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 9007199254740991
+    ReviewLater:
+      type: object
+      required:
+      - checkpoint
+      - spread_value
+      properties:
+        checkpoint:
+          $ref: '#/components/schemas/PlanCheckpoint'
+        spread_value:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 9007199254740991
+    ReviewTask:
+      type: object
+      required:
+      - id
+      - title
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+    ReviewItem:
+      type: object
+      required:
+      - objective
+      - image_url
+      - expected_pct
+      - checkpoints
+      - later
+      - pending_tasks
+      - savings
+      - decision
+      properties:
+        objective:
+          $ref: '#/components/schemas/PlanObjective'
+        image_url:
+          type:
+          - string
+          - 'null'
+        expected_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+        checkpoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewCheckpoint'
+        later:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewLater'
+        pending_tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewTask'
+        savings:
+          oneOf:
+          - $ref: '#/components/schemas/PlanSavings'
+          - type: 'null'
+        decision:
+          oneOf:
+          - $ref: '#/components/schemas/ObjectiveReview'
+          - type: 'null'
+    Review:
+      type: object
+      required:
+      - year
+      - quarter
+      - period_start
+      - period_end
+      - closes_on
+      - editable
+      - reached
+      - missed
+      - progress_pct
+      - expected_pct
+      - objectives
+      properties:
+        year:
+          type: integer
+        quarter:
+          type: integer
+          minimum: 1
+          maximum: 4
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        closes_on:
+          type: string
+          format: date
+        editable:
+          type: boolean
+        reached:
+          type: integer
+          minimum: 0
+        missed:
+          type: integer
+          minimum: 0
+        progress_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+        expected_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+        objectives:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewItem'
+    OpenReview:
+      type: object
+      required:
+      - year
+      - quarter
+      - period_start
+      - closes_on
+      - decided
+      - total
+      properties:
+        year:
+          type: integer
+        quarter:
+          type: integer
+          minimum: 1
+          maximum: 4
+        period_start:
+          type: string
+          format: date
+        closes_on:
+          type: string
+          format: date
+        decided:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 1
+    CurrentReview:
+      type: object
+      required:
+      - review
+      properties:
+        review:
+          oneOf:
+          - $ref: '#/components/schemas/OpenReview'
+          - type: 'null'
+    ReviewInput:
+      type: object
+      required:
+      - decision
+      properties:
+        decision:
+          $ref: '#/components/schemas/ReviewDecision'
+        missing:
+          oneOf:
+          - $ref: '#/components/schemas/ReviewMissing'
+          - type: 'null'
+        target_period_start:
+          type:
+          - string
+          - 'null'
+          format: date
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 280
     VisionImage:
       type: object
       required:

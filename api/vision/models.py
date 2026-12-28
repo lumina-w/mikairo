@@ -10,6 +10,8 @@ from core.enums import (
     ObjectivePriority,
     ObjectiveStatus,
     ObjectiveType,
+    ReviewDecision,
+    ReviewMissing,
 )
 from core.models import BaseModel, ChangeSeqModel
 
@@ -108,6 +110,28 @@ class ObjectiveReading(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.objective_id} {self.local_date}"
+
+
+class ObjectiveReview(BaseModel, ChangeSeqModel):
+    """What the user decided about an objective after a quarter closed (R38)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    objective = models.ForeignKey(Objective, on_delete=models.CASCADE, related_name="reviews")
+    period_start = models.DateField()
+    decision = models.CharField(max_length=8, choices=ReviewDecision.choices)
+    missing = models.CharField(max_length=12, choices=ReviewMissing.choices, null=True, blank=True)
+    note = models.CharField(max_length=280, null=True, blank=True)
+
+    class Meta:
+        ordering = ["period_start"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["objective", "period_start"], name="uniq_objective_review_quarter"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.decision} {self.period_start}"
 
 
 class VisionImage(BaseModel):
