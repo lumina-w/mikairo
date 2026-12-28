@@ -8,7 +8,7 @@ Done on 28-12-2026: Today opens any day of the week and lists only the habits du
 
 Checks: the unit tests of `api` (1549) and `web` (664) passed for `ca929ab9`; `ui` (3007) passed before that merge, which changed nothing in `ui`. The last full e2e run was before that merge: 180 passed, 1 passed on retry and 1 failed (`settings.spec.ts`, "keeps the menu in place while the tab scrolls", desktop). No suite ran on the local tip that adds `6c7f3070`.
 
-Next: the open steps are in `web/docs/roadmap.md`, section "Open after 28-12-2026". Then ask the owner for the PR into `dev`.
+Next: the open steps are in `web/docs/roadmap.md`, section "Open after 28-12-2026". The dialog work is item 17 of "Staging feedback" there: goals are done, habits in `StepDialog` are not started (the owner has not answered the proposed five tabs), and the scroll of the other dialogs comes after. Then ask the owner for the PR into `dev`.
 
 Open for the owner: the Google People API and its scope, the public privacy policy version, a sign up with a real Google account, and Lighthouse in CI. pip-audit may ignore CVE-2026-137940 of Pillow until a fix exists (noted in `api/docs/roadmap.md`, not implemented).
 
