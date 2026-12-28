@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 The account menu is the person's avatar in the header: a button that opens a panel with their name and email, the pages of the account, quick preferences such as the language and the theme, and the way to sign out.
 
-The trigger holds an [Avatar](?path=/docs/atoms-avatar--docs). The panel is a [Popover](?path=/docs/atoms-popover--docs) with the name and the email in [Text](?path=/docs/atoms-text--docs), the pages as [NavItem](?path=/docs/molecules-navitem--docs) rows, a [Divider](?path=/docs/atoms-divider--docs) between the groups and a secondary [Button](?path=/docs/atoms-button--docs) at the foot. It holds links and controls, so it is a dialog that Tab walks through, not an ARIA menu.
+The trigger holds an [Avatar](?path=/docs/atoms-avatar--docs). The panel is a [Popover](?path=/docs/atoms-popover--docs) with the name and the email in [Text](?path=/docs/atoms-text--docs), the pages as [NavItem](?path=/docs/molecules-navitem--docs) rows, a [Divider](?path=/docs/atoms-divider--docs) between the groups and a `dangerGhost` [Button](?path=/docs/atoms-button--docs) at the foot. It holds links and controls, so it is a dialog that Tab walks through, not an ARIA menu.
 
 ## When to use
 
@@ -27,7 +27,7 @@ The trigger holds an [Avatar](?path=/docs/atoms-avatar--docs). The panel is a [P
 3. **Person:** the avatar at `md`, the name and the email, each on one line.
 4. **Pages:** the `links`, each a row 44 px high; the open page is marked.
 5. **Preferences (optional):** what the product passes as `children`, each control with its visible label.
-6. **Sign out:** a secondary button as wide as the panel.
+6. **Sign out:** a `dangerGhost` button as wide as the panel.
 
 <ThemePreview of={AccountMenuStories.Playground} layout="light" />
 

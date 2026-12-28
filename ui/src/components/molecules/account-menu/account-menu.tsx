@@ -1,4 +1,4 @@
-import { LogOut, type LucideIcon } from 'lucide-react';
+import { type LucideIcon } from 'lucide-react';
 import { cloneElement, type ReactElement, type ReactNode, useRef, useState } from 'react';
 import { Avatar } from '@/components/atoms/avatar/avatar';
 import { Button } from '@/components/atoms/button/button';
@@ -135,8 +135,7 @@ export function AccountMenu({
         )}
         <Divider />
         <Button
-          variant="secondary"
-          icon={LogOut}
+          variant="dangerGhost"
           fullWidth
           onClick={() => {
             setOpen(false);
