@@ -31,13 +31,13 @@ Tabs show one panel of content among two to four, in one place: the parts of a l
 
 ## Variants
 
-Tabs has one look; the width of its own container decides how the list lays out.
+Tabs has one look; the width of its own container, and whether it sits in a dialog, decide how the list lays out.
 
 ### Narrow container
 
-Below 480 px of its own width, such as a phone or a form column, the list fills the width and the tabs share it equally, so every tab has room for its label.
+Below 480 px of its own width, such as a phone or a form column, and in a dialog of any width, the list fills the width and the tabs share it equally, so every tab has room for its label.
 
-**When to use:** in a form or a narrow column; the list switches by itself.
+**When to use:** in a form, a narrow column or a dialog; the list switches by itself.
 
 **When not to use:** there is no prop to set; the width decides.
 
@@ -50,7 +50,7 @@ Below 480 px of its own width, such as a phone or a form column, the list fills 
 
 ### Wide container
 
-From 480 px of its own width, such as above a report, the list is as wide as its tabs, so they never stretch.
+From 480 px of its own width outside a dialog, such as above a report, the list is as wide as its tabs, so they never stretch.
 
 **When to use:** above a wide panel; the list switches by itself.
 
@@ -64,7 +64,7 @@ From 480 px of its own width, such as above a report, the list is as wide as its
     {
       part: 'Tab list from 480 px',
       token: '--mk-container-modal',
-      utility: '@regular:w-fit',
+      utility: 'not-in-[[role=dialog]]:@regular:w-fit',
     },
   ]}
 />
@@ -218,7 +218,7 @@ The list has keyboard focus: the focus outline is on the selected tab.
 
 ## Responsive
 
-The list reads the width of its own container, not of the window.
+The list reads the width of its own container, not of the window. In a dialog it always fills it.
 
 ### Phone
 
@@ -247,7 +247,13 @@ From 768 px the list fits its tabs once its own container is 480 px or wider.
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Tab list', utility: '@regular:w-fit', value: 'as wide as its tabs' }]}
+  rows={[
+    {
+      part: 'Tab list',
+      utility: 'not-in-[[role=dialog]]:@regular:w-fit',
+      value: 'as wide as its tabs',
+    },
+  ]}
 />
 
 ### Desktop
