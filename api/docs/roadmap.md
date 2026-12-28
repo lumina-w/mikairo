@@ -322,5 +322,14 @@ Nothing open: `ban-relative-imports = "all"` and `TID` are on in `api/pyproject.
 
 ### Security testing (App)
 
+- [ ] Audit exception for Pillow (approved by the owner on 28-12-2026, not
+  implemented): let pip-audit ignore only CVE-2026-137940
+  (GHSA-rr9w-vmjp-9cg9, medium) until Pillow publishes a fix. 13.0.0 is the
+  newest release and has none. The profile photo is not exposed: it uses no
+  `ImageMath` and accepts only JPG, PNG and WebP. It needs an ignore input in
+  `shared-security-audit-python.yml` (engineering-standards, its own PR), then
+  `security.yml` and the `audit` script of `api/package.json` here. Until
+  then the audit is red, which holds the automatic promotion to `stg`.
+  Remove the exception when the fixed version is pinned.
 - [ ] gitleaks runs only on `pull_request` (standard: every PR and push) - add push.
 - [ ] No `shared-dast-zap.yml` caller (baseline after staging deploy, full weekly against staging), no `DAST_AUTH_*` test account - add (staging deploy must be on first).
