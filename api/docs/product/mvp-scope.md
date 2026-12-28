@@ -24,6 +24,8 @@ still says otherwise.
   (`User.onboarding_completed_at`, stored on the server), with personal
   details, a birth date (minimum age 18), a password also for Google
   accounts and mandatory profiling questions (`onboarding.md`).
+- The user can change their account email and set a profile photo (owner
+  decision, 28-12-2026; the email change was in Phase 2).
 - Total data isolation per user.
 
 Acceptance criteria:
@@ -32,6 +34,11 @@ Acceptance criteria:
   and recovery emails arrive in the user's language (es or en).
 - Google sign-in creates the account on first use and links to the existing
   account when the verified email matches.
+- Changing the email needs a recent reauthentication and the confirmation of
+  the new address; until then the current one keeps working, and it gets a
+  notice when the change is done.
+- The photo is optional, shown only to its owner, exported and deleted with
+  the account; without one the app shows the initials.
 - Timezone defaults to the browser's timezone on first login and can be
   changed in Settings; every date computation uses it (rules R1, R2).
 - Week start day is any weekday, default Monday; changing it recomputes the

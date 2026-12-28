@@ -9,6 +9,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 28-12-2026: change the account email (`/me/email-change` and its
+  `/confirm`) and set a profile photo (`/me/photo`), with `pending_email` and
+  `photo_url` on `User` (`accounts` migration `0009`, `core` migration
+  `0006`, new dependency `Pillow`). allauth's `account/email` answers `404`.
 - 21-12-2026: first beta of the API, contract `1.0.0-beta.1` (the served
   schema carries the same version).
 - 21-12-2026: SR-4 absolute session lifetime, 180 days from login

@@ -1,6 +1,6 @@
 # Endpoint reference
 
-Last updated: 20-12-2026
+Last updated: 28-12-2026
 
 Readable summary of `openapi.yaml`, the approved contract (schemas, examples,
 errors and permissions per operation live there). All paths are under
@@ -46,7 +46,7 @@ envelope instead of RFC 9457 (`conventions.md`, "Authentication").
 | POST | `/auth/browser/v1/auth/password/request` | none | Recovery email, same answer for unknown emails |
 | GET, POST | `/auth/browser/v1/auth/password/reset` | none | Inspect key and set the new password |
 | POST | `/auth/browser/v1/account/password/change` | session | Change password |
-| POST | `/auth/browser/v1/auth/reauthenticate` | session | Recent authentication, needed by `DELETE /me` |
+| POST | `/auth/browser/v1/auth/reauthenticate` | session | Recent authentication, needed by `DELETE /me` and `POST /me/email-change` |
 | POST | `/auth/browser/v1/auth/provider/redirect` | none | Start Google login (form post) |
 | GET | `/auth/browser/v1/auth/provider/signup` | none | The pending Google sign up: the name and the email the account will take |
 | POST | `/auth/browser/v1/auth/provider/signup` | none | Complete the first Google login with the consent fields (Law 1581) |
@@ -56,20 +56,28 @@ envelope instead of RFC 9457 (`conventions.md`, "Authentication").
 | POST | `/auth/restore` | pending restore in the session | Cancel the deletion, reactivate the account and sign in; answers `User` (`account_restore_unavailable`) |
 | DELETE | `/auth/restore` | none | Keep the deletion: drop the pending restore (idempotent `204`) |
 
-The pinned allauth (65.23.2) also serves `account/email`, `account/providers`,
+The pinned allauth (65.23.2) also serves `account/providers`,
 `auth/provider/token`, `auth/code/confirm` and the phone endpoints. The frontend
 does not use them in the MVP; the phone and code ones stay inactive because
-login is by email and password only.
+login is by email and password only. Its `account/email` answers `404`: it asks
+for no recent reauthentication and an unconfirmed address there could already
+sign in, so the email changes through `/me/email-change`.
 
 ## Account
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET | `/me` | none | Current user, with the week start history (`week_starts`) and the accepted privacy policy (`privacy_policy_version`, `privacy_policy_current`) | | |
+| GET | `/me` | none | Current user, with the week start history (`week_starts`), the accepted privacy policy (`privacy_policy_version`, `privacy_policy_current`), the email waiting for its confirmation (`pending_email`) and the photo address (`photo_url`), both null when there is none | | |
 | PATCH | `/me` | none | Name, locale, timezone, week start day (from the first such day on or after today, flow 04), theme, sensitive data consent, birth date, onboarding completion (`onboarding_completed`, refused while a step is missing), device alert preferences (`notify_focus_phase_end`, `notify_reports`) | `validation_error`, `stale_update`, `age_below_minimum`, `onboarding_incomplete` | R1, R12, R31 |
 | GET | `/me/onboarding-answers` | none | The six onboarding answers, null until answered | | |
 | PATCH | `/me/onboarding-answers` | none | Save answers, one or more per call (flow 03) | `validation_error` | |
 | DELETE | `/me` | none | Delete the account: recent reauthentication (the password, or a Google sign-in for an account without one) plus `confirm_email`; purge after the grace period; throttled by `account_delete` (3 per hour, `DELETE` only) | `reauthentication_required`, `confirmation_mismatch` | |
+| POST | `/me/email-change` | none | Ask for a new email (flow 04): recent reauthentication; `202` sends a 24 h link to the new address and replaces an earlier one; the account keeps its email until it is confirmed; a registered address gets a notice instead and the answer is the same | `reauthentication_required`, `validation_error` | |
+| DELETE | `/me/email-change` | none | Cancel the pending change (idempotent) | | |
+| POST | `/me/email-change/confirm` | none | Confirm with the `key` of the link, only from the signed-in account that asked; the previous address stops signing in and gets a notice | `email_change_unavailable` | |
+| GET | `/me/photo` | none | The user's own photo, a 256 px square WebP | `not_found` | |
+| PUT | `/me/photo` | none | Set the photo (multipart field `photo`: JPG, PNG or WebP, up to 900 KB and 4096 px per side), cropped at the centre and re-encoded without metadata | `validation_error`, `payload_too_large` | |
+| DELETE | `/me/photo` | none | Remove the photo (idempotent) | | |
 | POST | `/me/privacy-acceptance` | none | Accept the privacy policy in force (`version`, flow 05) | `validation_error` | |
 | POST | `/me/export` | none | Request an export (asynchronous, `Idempotency-Key`); `202` with a new job, `200` with the pending one; an `export_ready` notice when ready | `idempotency_key_required` | |
 | GET | `/me/exports/latest` | none | The newest export as JSON, any status (`ready` past `expires_at` reads `expired`), for the export card after a reload | `not_found` | |
@@ -244,6 +252,7 @@ The device pools any filter from the habit lines with the R29 rule (flow 17).
 ## Rate limit scopes
 
 `anon`, `internal`, `user`, `sync`, `calendar_sync`, `calendar_connect`, `export`,
-`purchase`, `account_delete`, `account_restore`, plus the allauth scopes (`login`,
+`purchase`, `account_delete`, `account_restore`, `email_change`,
+`email_change_confirm`, `profile_photo`, plus the allauth scopes (`login`,
 `login_failed`, `signup`, `confirm_email`, `reset_password`). Values:
 `conventions.md`, "Rate limiting".

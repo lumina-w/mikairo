@@ -63,6 +63,8 @@ flowchart LR
 | Session fixation | Spoofing | Session key rotated on login and privilege change (Django default) | Yes |
 | Password reset token guessing or reuse | Spoofing | High-entropy single-use tokens, short expiry, hashed at rest (SR-6) | Yes |
 | Email enumeration | Information disclosure | Same response for existing and unknown emails on register, recovery and resend; timing normalized | Yes |
+| Taking over an account by changing its email (open session, mistyped address, stolen link) | Spoofing, Elevation | Recent reauthentication to ask; the email moves only when the signed-in owner opens the link sent to the new address; key single-use, 24 h, hashed at rest; the previous address gets a notice; `AuditLog` `email_change`; allauth's own `account/email` is off | Yes |
+| Learning which emails are registered through an email change | Information disclosure | Same `202` for a registered address, which gets a notice instead of a link; 5 requests per hour | Yes |
 | Google sign-in with unverified email | Spoofing | Only link to an existing account when the provider reports the email as verified; otherwise require verification | Yes |
 | Long-lived sessions on shared devices | Spoofing | Session expiry with sliding renewal; "sign out everywhere" invalidates all sessions (SR-8) | Yes |
 
@@ -73,6 +75,14 @@ flowchart LR
 | IDOR: reading or writing another user's habit, log, session, report by id | Information disclosure, Tampering, Elevation | Every queryset scoped to `request.user`; object lookups answer 404 across users; UUID ids; tests for every endpoint with two users (SR-1, SR-2) | Yes |
 | Mass assignment of `user_id` or server fields through sync payloads | Tampering | Serializers whitelist writable fields; `user` always from the session; `change_seq`, results, coins and streaks server-computed | Yes |
 | Staff account abused to read user data | Information disclosure | Admin restricted by network (SSH tunnel) and `is_staff`; admin actions audited; no plaintext tokens or passwords visible | Yes |
+
+### Profile photo
+
+| Threat | Category | Mitigation | MVP |
+|---|---|---|---|
+| A malicious or huge image attacks the decoder or the server | Denial of service, Tampering | Only JPG, PNG and WebP; 900 KB and 4096 px limits, the size read from the header before decoding; the stored file is a new WebP made from the pixels alone; 30 uploads per hour | Yes |
+| The photo reveals where it was taken | Information disclosure | Re-encoding drops every metadata field, GPS included | Yes |
+| Someone else reads the photo | Information disclosure | `/me/photo` takes no id and serves only the session user's photo | Yes |
 
 ### Offline sync
 
