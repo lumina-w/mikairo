@@ -70,6 +70,9 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
   - Fix the type errors: `disabled` and `loading` spreads need typed constants
     (`app-section.tsx`, `focus-section.tsx`, `profile-section.tsx`) and the
     Tabs of `app-section.tsx` need `invalidLabel`.
+  - Fix the four lint errors: `profile-section.tsx` (a condition that is never
+    true), `use-photo-draft.ts` (two on `void`) and
+    `notifications-section.tsx` (dynamic delete).
   - Replace the page: `settings-page.tsx` is still the cards without tabs; it
     must follow the item above (side tabs, General).
   - Rewrite the tests that import the removed screens (`profile.test.tsx`,
@@ -79,7 +82,18 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
     `settings`, `shell` and `calendar-connection`.
   - Look at every modal on a phone and a desktop: nothing of it has been seen
     in a browser yet.
+  - `settings-sync.test.tsx` "says nothing is pending and that the device
+    never synced" fails: the headings of `settings-sync.tsx` went down to
+    level 3 for the modal.
   - Update flow 04, `navigation.md` and the public guide.
+- [ ] Last checks of the joined branch (28-12-2026): web 489 unit tests passed,
+  3 failed and 4 test files do not load, all listed in the item above. Not run
+  on it: web build, bundle budget, coverage, `api:check`, the e2e suites
+  (development server and production build), the API suite and the `page`
+  build. All of them must be green before the PR into `dev`.
+- [ ] Review the goal dialog (create and edit a goal over the screen,
+  `StepDialog`), joined on 28-12-2026: its session had not reported its checks
+  or open points when the work stopped.
 - [ ] Run the e2e suite again on `feature/app-improvements`. The last run, on
   6ae3156c (28-12-2026), gave 155 passed and 3 failed, all on the phone
   project: `settings.spec.ts` "changes preferences and opens every section"

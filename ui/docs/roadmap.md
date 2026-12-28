@@ -166,6 +166,11 @@ narrow component.
 
 ## Library work left by the orchestrator
 
+- [ ] `tests/foundations.test.ts` "lists every Lucide icon a component or its
+  stories import in the catalog" fails since 28-12-2026: a new component or
+  story imports an icon that `IconCatalog` in `src/foundations/blocks.tsx`
+  does not list. Add it there. The other 2856 tests, lint and types pass.
+
 The orchestrator session and its library agent stopped on 23-12-2026 (owner
 order). Everything under "Done" is pushed; the rest is for
 24-12-2026.
