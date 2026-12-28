@@ -25,7 +25,7 @@ are designed in `ui/docs/design` before they are built.
 | Item | Content | Absorbs |
 |---|---|---|
 | **Today** | Habits due today in priority order (calendar blocks in progress first), quick logging, relapse action, the stopwatch on free Time habits, the days of the current week | |
-| **Vision** | The vision of a year (flow 26) in two views: Board, its cover and its objective cards, and Plan, what each objective has in a quarter | |
+| **Vision** | The vision of a year (flow 26) in two views: Board, its cover and its objectives in three columns the user moves (flow 27), and Plan, what each objective has in a quarter | |
 | **Goals** | Tabs Quarter, which it opens on, Month and Week, each with a period navigator. Goals of the period with their sub-goals, metrics and read-only progress against the horizon | |
 | **Habits** | Tabs Active and Archived. Views: list, by area (the tree) and by label | Categories, Archive |
 | **Sessions** | Focus sessions of calendar habits only: start, running timer, the session plan, history of the day | |

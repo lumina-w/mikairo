@@ -199,7 +199,10 @@ No open items.
 
 ## Where web stands (24-12-2026)
 
-Flow 21 (the vision) was added on 28-12-2026 (`src/features/vision/`).
+Flow 21 (the vision) was added on 28-12-2026 (`src/features/vision/`), and
+flow 27 (its board, its form and the measures of Today) on the same day.
+Pending of flow 27: the full e2e suite; only the vision, savings and tasks
+specs ran after it.
 Every flow, 01 to 20, is built on `@mikairo/ui` against the API, and every
 screen uses only library components (`src/shared/ui` and the web Storybook
 are gone). The verification pass the owner moved to 24-12-2026 ran: the unit

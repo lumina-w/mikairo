@@ -573,7 +573,7 @@ import is a Phase 2 item of `roadmap.md`.
 - Goals, labels, "Otro" subcategories and backlogs are created and edited
   online, like habits; the interface says so when offline.
 - Logs, focus sessions, stopwatch runs, ticked session plan items,
-  outcome metric readings, ticked tasks, ticked routine items and savings movements work offline through the outbox (R13).
+  outcome metric readings, ticked tasks, ticked routine items, savings movements and the values of an objective recorded in Today work offline through the outbox (R13).
 - Reminders, moments of the day and the stopwatch use local notifications.
 
 ## Accounts
