@@ -20,8 +20,8 @@
 
 ## Links
 
-- Spanish: https://kairo.co/
-- English: https://kairo.co/en/
-- Privacy: https://kairo.co/privacidad/
-- Data protection (Habeas Data): https://kairo.co/habeas-data/
+- Spanish: https://mikairo.co/
+- English: https://mikairo.co/en/
+- Privacy: https://mikairo.co/privacidad/
+- Data protection (Habeas Data): https://mikairo.co/habeas-data/
 - Contact: contact@luminaw.co

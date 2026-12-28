@@ -6,7 +6,7 @@
 const env = import.meta.env;
 
 export const APP_NAME: string = env.PUBLIC_APP_NAME || 'Mi Kairo';
-export const SITE_URL: string = (env.PUBLIC_SITE_URL || 'https://kairo.co').replace(/\/+$/, '');
+export const SITE_URL: string = (env.PUBLIC_SITE_URL || 'https://mikairo.co').replace(/\/+$/, '');
 export const APP_URL: string | undefined =
   (env.PUBLIC_APP_URL || (env.DEV ? 'http://localhost:5175' : '')).replace(/\/+$/, '') || undefined;
 export const SUPPORT_EMAIL: string = env.PUBLIC_SUPPORT_EMAIL || 'contact@luminaw.co';
@@ -20,7 +20,7 @@ export const COMPANY_NAME = 'Lúmina W S.A.S.';
 export const COMPANY_SHORT_NAME = 'Lúmina W';
 export const COMPANY_URL = 'https://luminaw.co';
 export const COMPANY_LOCATION = 'Antioquia, Colombia';
-export const DOCS_URL = 'https://docs.kairo.co';
+export const DOCS_URL = 'https://docs.mikairo.co';
 
 export const FOUNDER = {
   name: 'Valentina Ramírez',
