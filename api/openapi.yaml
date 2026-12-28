@@ -16,7 +16,7 @@ info:
     - Every resource is scoped to the authenticated user; another user's id answers `404`.
     - `x-error-codes` lists the stable codes an operation can answer; `x-throttle-scope` names its rate limit.
   license:
-    name: Proprietary, all rights reserved, Lúmina W S.A.S
+    name: Proprietary, all rights reserved, Lúmina W
 servers:
 - url: https://app.mikairo.co/api/v1
   description: Production (APP_DOMAIN, proposed)

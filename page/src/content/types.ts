@@ -211,8 +211,8 @@ export interface LegalSection {
   id: string;
   title: string;
   paragraphs: string[];
-  /** Key/value facts; `placeholder` marks a value still pending. */
-  fields?: { label: string; value: string; placeholder?: boolean }[];
+  /** Key/value facts. */
+  fields?: { label: string; value: string }[];
   items?: string[];
   steps?: { title: string; description: string }[];
 }

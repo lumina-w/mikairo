@@ -12,7 +12,7 @@ product-specific legal drafting (decided on 09-11-2026).
 ## Roles
 
 - **Data controller** ("responsable del tratamiento"): `COMPANY_NAME`
-  (Lúmina W S.A.S).
+  (Lúmina W).
 - **Processors** ("encargados"): the VPS provider (Hostinger), Brevo
   (transactional email), Google (OAuth and calendar API, as an independent
   controller for its own services). Processing agreements or terms are
