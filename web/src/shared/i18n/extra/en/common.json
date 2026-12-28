@@ -24,7 +24,13 @@
     "nothingPending": "Nothing is waiting to sync.",
     "lastSynced": "Last synced: {{time}}",
     "neverSynced": "This device has not synced yet.",
-    "review": "Review changes"
+    "review": "Review changes",
+    "rejected": {
+      "change": "We could not save one of your changes. See it in Settings, Sync.",
+      "stopwatch": "We could not save the stopwatch. See it in Settings, Sync.",
+      "stopwatchRunning": "The stopwatch was not saved: another one is open on another device.",
+      "stopwatchLogged": "The stopwatch was not saved: the habit already has its log for that day."
+    }
   },
   "update": {
     "title": "A new version is available",

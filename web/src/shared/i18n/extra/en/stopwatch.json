@@ -21,7 +21,8 @@
     "discard": "Discard",
     "paused": "Paused",
     "pickFirst": "Pick a habit to start",
-    "loggedToday": "This habit already has today's log. Edit it on Today."
+    "loggedToday": "This habit already has today's log. Edit it on Today.",
+    "notStarted": "This habit starts on {{date}}"
   },
   "elapsed": {
     "hours_one": "{{count}} hour",

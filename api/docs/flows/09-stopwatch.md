@@ -133,6 +133,11 @@ idempotent replays, the export section and user scoping.
   goes back to it.
 - On stop, the log is written to Dexie at once with the run's `log_id`
   ("Sin sincronizar" until pushed).
+- A habit whose `start_date` is still ahead can be picked, but Start stays
+  disabled and says the day it begins.
+- A run the server refuses in a sync push says so at once in a toast, with
+  its reason (another run open, the day already logged); the sync report
+  keeps it.
 - A local notification while running, removed on stop or discard.
 
 ### Components from `@mikairo/ui`

@@ -1,11 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, renderHook, waitFor } from '@testing-library/react';
+import { dismissToast, Toaster } from '@mikairo/ui';
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { describe, expect, it, vi } from 'vitest';
 import { i18n } from '@/shared/i18n/i18n';
 import { setupMockServer } from '@/test/msw';
 import { useAccountPreferences } from '@/app/layout/use-account-preferences';
+import { useRejectedChanges } from '@/app/layout/use-rejected-changes';
+import { CHANGE_REJECTED } from '@/shared/offline/sync-engine';
 import { useWeekLabel } from '@/app/layout/use-week-label';
 
 setupMockServer();
@@ -16,6 +19,19 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 describe('layout hooks', () => {
+  it.each([
+    [{ entity: 'habit_log', code: 'validation_error' }, /uno de tus cambios/],
+    [{ entity: 'stopwatch_run', code: 'validation_error' }, /No pudimos guardar el cronómetro/],
+    [{ entity: 'stopwatch_run', code: 'stopwatch_already_running' }, /ya hay otro abierto/],
+    [{ entity: 'stopwatch_run', code: 'day_already_logged' }, /ya tiene su registro/],
+  ])('tells the person that the server refused %o', async (detail, message) => {
+    dismissToast();
+    render(<Toaster label="Notificaciones" />);
+    renderHook(() => useRejectedChanges());
+    act(() => void window.dispatchEvent(new CustomEvent(CHANGE_REJECTED, { detail })));
+    expect(await screen.findByText(message)).toBeInTheDocument();
+  });
+
   it('builds the R12 week label from the account timezone and week start', async () => {
     vi.useFakeTimers({ now: new Date('2026-11-12T15:00:00Z'), toFake: ['Date'] });
     const { result } = renderHook(() => useWeekLabel(), { wrapper });

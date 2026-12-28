@@ -4,7 +4,13 @@ import type { components } from '@/shared/api/schema.gen';
 import { setupMockServer } from '@/test/msw';
 import { db, wipeLocalData } from '@/shared/offline/db';
 import { pendingCount, pendingHabitIds, writeLocal } from '@/shared/offline/outbox';
-import { deviceId, localOwner, runSync, setLocalOwner } from '@/shared/offline/sync-engine';
+import {
+  CHANGE_REJECTED,
+  deviceId,
+  localOwner,
+  runSync,
+  setLocalOwner,
+} from '@/shared/offline/sync-engine';
 import { useSyncStore } from '@/shared/offline/sync-store';
 
 type HabitLog = components['schemas']['HabitLog'];
@@ -303,7 +309,12 @@ describe('sync engine', () => {
         HttpResponse.json({ changes: [], next_cursor: 'p1', has_more: false }),
       ),
     );
+    const rejected = vi.fn();
+    const listen = (event: Event) => rejected((event as CustomEvent<unknown>).detail);
+    window.addEventListener(CHANGE_REJECTED, listen);
     await runSync();
+    window.removeEventListener(CHANGE_REJECTED, listen);
+    expect(rejected.mock.calls).toEqual([[{ entity: 'stopwatch_run', code: 'stopwatch_closed' }]]);
     expect(await pendingCount()).toBe(0);
     expect(await db.stopwatch_runs.get('run-1')).toBeUndefined();
     expect(await db.habit_logs.get('log-1')).toBeUndefined();

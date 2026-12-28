@@ -9,7 +9,7 @@ import type { components } from '@/shared/api/schema.gen';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
-import { todayIn } from '@/shared/lib/dates';
+import { addDaysLocal, todayIn } from '@/shared/lib/dates';
 import { db, wipeLocalData } from '@/shared/offline/db';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
@@ -97,6 +97,22 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
     expect(screen.getByRole('button', { name: 'Iniciar' })).toHaveAttribute(
       'aria-disabled',
       'true',
+    );
+  });
+
+  it('waits for the start day of a habit that has not begun, and says which one', async () => {
+    const future: Habit = { ...read, start_date: addDaysLocal(localToday, 3) };
+    await db.habits.put(future);
+    const { user } = renderStopwatch(`/stopwatch?habit=${read.id}`);
+    const startButton = await screen.findByRole('button', { name: 'Iniciar' });
+    expect(startButton).toHaveAttribute('aria-disabled', 'true');
+    expect(startButton).toHaveAccessibleDescription(/^Este hábito empieza el \d+ de /);
+    await user.click(startButton);
+    expect(await runEntries()).toEqual([]);
+
+    await db.habits.put({ ...future, start_date: localToday });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Iniciar' })).not.toHaveAttribute('aria-disabled'),
     );
   });
 

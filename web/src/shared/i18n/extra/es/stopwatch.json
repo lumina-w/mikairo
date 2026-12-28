@@ -21,7 +21,8 @@
     "discard": "Descartar",
     "paused": "En pausa",
     "pickFirst": "Elige un hábito para empezar",
-    "loggedToday": "Este hábito ya tiene su registro de hoy. Edítalo en Hoy."
+    "loggedToday": "Este hábito ya tiene su registro de hoy. Edítalo en Hoy.",
+    "notStarted": "Este hábito empieza el {{date}}"
   },
   "elapsed": {
     "hours_one": "{{count}} hora",

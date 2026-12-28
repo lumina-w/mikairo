@@ -85,6 +85,14 @@ async function refreshCounts(): Promise<void> {
   useSyncStore.getState().set({ pendingCount: pending, rejectedCount: rejected });
 }
 
+/** Fired on `window` for each change the server refused for good, once it is in the report. */
+export const CHANGE_REJECTED = 'kairo:change-rejected';
+
+export interface RejectedChange {
+  entity: OutboxEntry['entity'];
+  code: string | null;
+}
+
 /**
  * Applies one push result (offline-sync protocol, client side). Answers false when the entry
  * stays queued: while the sensitive data consent is withdrawn the server refuses new data with
@@ -151,6 +159,12 @@ async function applyResult(
     }
     await db.outbox.delete(entry.seq ?? -1);
   });
+  if (result.status === 'rejected')
+    window.dispatchEvent(
+      new CustomEvent<RejectedChange>(CHANGE_REJECTED, {
+        detail: { entity: entry.entity, code: result.code ?? null },
+      }),
+    );
   return state.edited ? 'edited' : 'done';
 }
 

@@ -37,7 +37,7 @@ import {
 } from '@/features/stopwatch/use-stopwatch';
 import { useToday } from '@/features/today/use-today';
 import type { components } from '@/shared/api/schema.gen';
-import { todayIn } from '@/shared/lib/dates';
+import { formatLocalDate, todayIn } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 import { areaColor } from '@/shared/lib/life-areas';
 
@@ -113,9 +113,16 @@ export function StopwatchPage() {
   const progress = habit ? progressOf(habit, today.data, run?.local_date ?? localToday, t) : null;
   const startBlock = !habit
     ? { startDisabled: true as const, startDisabledReason: t('panel.pickFirst') }
-    : logged
-      ? { startDisabled: true as const, startDisabledReason: t('panel.loggedToday') }
-      : {};
+    : localToday && habit.start_date > localToday
+      ? {
+          startDisabled: true as const,
+          startDisabledReason: t('panel.notStarted', {
+            date: formatLocalDate(habit.start_date, locale, { day: 'numeric', month: 'long' }),
+          }),
+        }
+      : logged
+        ? { startDisabled: true as const, startDisabledReason: t('panel.loggedToday') }
+        : {};
 
   const start = async () => {
     if (!habit || !localToday) return;

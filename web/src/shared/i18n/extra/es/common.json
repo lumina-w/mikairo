@@ -24,7 +24,13 @@
     "nothingPending": "No hay registros pendientes.",
     "lastSynced": "Última sincronización: {{time}}",
     "neverSynced": "Todavía no se ha sincronizado este dispositivo.",
-    "review": "Revisar cambios"
+    "review": "Revisar cambios",
+    "rejected": {
+      "change": "No pudimos guardar uno de tus cambios. Míralo en Ajustes, Sincronización.",
+      "stopwatch": "No pudimos guardar el cronómetro. Míralo en Ajustes, Sincronización.",
+      "stopwatchRunning": "El cronómetro no se guardó: ya hay otro abierto en otro dispositivo.",
+      "stopwatchLogged": "El cronómetro no se guardó: el hábito ya tiene su registro de ese día."
+    }
   },
   "update": {
     "title": "Hay una versión nueva",
