@@ -261,14 +261,7 @@ export const routes: RouteObject[] = [
                           'shop',
                         ]),
                       },
-                      {
-                        path: '/profile',
-                        ...page(() => import('@/features/profile/profile-page'), 'ProfilePage', [
-                          'settings',
-                          'onboarding',
-                          'auth',
-                        ]),
-                      },
+                      { path: '/profile', element: <Navigate to="/settings/profile" replace /> },
                       {
                         path: '/settings/*',
                         ...page(() => import('@/features/settings/settings-page'), 'SettingsPage', [

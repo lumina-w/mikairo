@@ -55,25 +55,25 @@
     "done": "Listo. El hábito quedó como libre."
   },
   "nav": {
-    "general": "General",
-    "sync": "Sincronización",
-    "account": "Cuenta y seguridad",
-    "startingPoint": "Tu punto de partida"
+    "sync": "Sincronización"
   },
   "app": {
     "iosHelp": "En iPhone o iPad: abre el menú Compartir de Safari y elige \"Agregar a inicio\". Las notificaciones solo funcionan con la app instalada.",
     "docs": "Guía de uso",
-    "support": "Soporte"
+    "support": "Soporte",
+    "about": "Sobre la app"
   },
   "notifications": {
     "noReminders": "Aún no tienes recordatorios. Agrégalos al crear o editar un hábito.",
     "iosNote": "En iPhone y iPad los avisos requieren la app instalada y no están garantizados en segundo plano.",
     "reports": "Reportes",
     "reportsWhen": "Primer día de cada semana, mes y trimestre, {{time}}",
-    "synced": "Se guardan en tu cuenta. Los avisos llegan a los dispositivos donde permitiste notificaciones."
+    "synced": "Se guardan en tu cuenta. Los avisos llegan a los dispositivos donde permitiste notificaciones.",
+    "on": "Activado",
+    "off": "Desactivado",
+    "noneYet": "Aún no tienes"
   },
   "focus": {
-    "save": "Guardar configuración",
     "deleted": "Configuración eliminada.",
     "minutes": "min",
     "counter": "{{length}} de {{max}} caracteres",
@@ -82,10 +82,10 @@
     "increase": "{{label}} +",
     "minimumReached": "{{label}}: el mínimo es {{min}}",
     "maximumReached": "{{label}}: el máximo es {{max}}",
-    "saving": "Guardando la configuración",
     "deleting": "Eliminando la configuración",
     "offlineTitle": "Sin conexión",
-    "close": "Cerrar"
+    "nameRequired": "Ponle un nombre a la configuración.",
+    "noneYet": "Aún no tienes configuraciones propias."
   },
   "privacy": {
     "exportPending": "Estamos preparando tu archivo. Puede tardar unos minutos; te avisamos cuando esté listo.",
@@ -258,7 +258,6 @@
     "conflictBody": "Carga el valor nuevo y vuelve a hacer tu cambio.",
     "reload": "Cargar el valor nuevo",
     "notSet": "Sin definir",
-    "unchanged": "Cambia el valor para guardarlo.",
     "underage": "Debes tener 18 años o más.",
     "passwordGoogleOnly": "Entras con Google. Crea una contraseña para entrar también con tu correo.",
     "passwordCreate": "Crear contraseña",
@@ -269,7 +268,6 @@
     "newPassword": "Contraseña nueva",
     "wrongPassword": "Tu contraseña actual no es correcta.",
     "passwordChanged": "Contraseña guardada. Cerramos la sesión en tus otros dispositivos.",
-    "answersTitle": "Tus respuestas",
     "answersHelp": "Definen las sugerencias de tu punto de partida. Los hábitos y metas que ya tienes no cambian.",
     "answers": {
       "intent": "Qué quieres hacer",
@@ -279,16 +277,12 @@
       "daily_minutes": "Tiempo al día",
       "current_tracking": "Cómo registras hoy"
     },
-    "answerEffect": "Al guardarla solo cambia tu punto de partida.",
     "answerRequired": "Elige una respuesta para guardarla.",
     "startingPoint": "Tu punto de partida",
-    "languageHelp": "La app, los correos y los reportes cambian de inmediato.",
-    "themeHelp": "Cada dispositivo con tu sesión lo aplica de inmediato.",
     "timezoneHelp": "Tus días, recordatorios y reportes la siguen desde ahora. Los registros pasados conservan su día.",
     "zoneMismatchTitle": "Este dispositivo está en otra zona horaria",
     "zoneMismatchBody": "Este dispositivo usa {{device}} y tu cuenta usa {{account}}.",
     "useDeviceZone": "Usar la zona de este dispositivo",
-    "weekHelp": "Las semanas que ya terminaron conservan sus resultados.",
     "weekPending": "{{day}} desde el {{date}}",
     "weekRange": "{{first}} al {{last}}",
     "weekLength_one": "{{count}} día",
@@ -301,35 +295,41 @@
     "signingOut": "Cerrando sesión",
     "installUnavailable": "Tu navegador no ofrece instalarla desde aquí.",
     "pageHelp": "Ajusta la app, tu cuenta y tus datos.",
-    "accountHelp": "Contraseña, dispositivos y eliminar la cuenta",
-    "startingPointHelp": "Fecha de nacimiento, respuestas y sugerencias",
     "access": "Acceso",
-    "aboutYou": "Sobre ti",
-    "yourData": "Tus datos"
-  },
-  "sections": {
-    "account": "Cuenta"
+    "edit": "Editar",
+    "discardTitle": "¿Descartar tus cambios?",
+    "discardBody": "Lo que cambiaste aquí no se guardará.",
+    "discard": "Descartar cambios",
+    "keepEditing": "Seguir editando",
+    "failedTitle": "No pudimos guardar tus cambios",
+    "detailsFailedTitle": "No pudimos guardar tus datos",
+    "othersSaved": "Lo demás sí quedó guardado.",
+    "profileTitle": "Editar perfil",
+    "profileSaved": "Perfil guardado.",
+    "preferencesTitle": "Editar preferencias",
+    "answersEdit": "Editar mis respuestas",
+    "notificationsTitle": "Editar notificaciones",
+    "answerTabs": {
+      "goal": "Objetivo",
+      "areas": "Áreas",
+      "level": "Nivel",
+      "routine": "Rutina"
+    }
   },
   "photo": {
-    "pageHelp": "Tu foto, tu nombre y tu correo.",
+    "pageHelp": "Tu foto, tu nombre, tu correo y tu fecha de nacimiento.",
     "add": "Agregar foto",
     "change": "Cambiar foto",
     "remove": "Quitar foto",
     "help": "JPG, PNG o WebP. La recortamos al centro y solo tú la ves.",
-    "saved": "Foto guardada.",
-    "removed": "Foto eliminada.",
     "failedTitle": "No pudimos guardar tu foto",
-    "other": "Elegir otra foto",
-    "unreadable": "No pudimos leer esta imagen. Prueba con otra en JPG, PNG o WebP."
+    "unreadable": "No pudimos leer esta imagen. Prueba con otra en JPG, PNG o WebP.",
+    "label": "Foto",
+    "reading": "Preparando tu foto"
   },
   "email": {
-    "change": "Cambiar correo",
     "help": "Te enviamos un enlace al correo nuevo. El actual sigue activo hasta que lo abras.",
-    "new": "Correo nuevo",
-    "newHelper": "Ábrelo en este dispositivo o en otro donde tengas tu sesión.",
     "placeholder": "ana@ejemplo.com",
-    "fillFirst": "Escribe el correo nuevo y tu contraseña.",
-    "fillEmail": "Escribe el correo nuevo.",
     "failedTitle": "No pudimos cambiar tu correo",
     "passwordAgain": "Escribe de nuevo tu contraseña y repite este paso.",
     "googleAgain": "Vuelve a entrar con Google y repite este paso.",
@@ -343,6 +343,22 @@
     "confirming": "Confirmando tu correo",
     "changed": "Tu correo ahora es {{email}}.",
     "linkInvalid": "El enlace venció, ya se usó o es de otra cuenta. Pide el cambio de nuevo desde tu perfil.",
-    "backToProfile": "Ir a mi perfil"
+    "backToProfile": "Ir a mi perfil",
+    "changeHelper": "Si lo cambias, te enviamos un enlace para confirmarlo.",
+    "passwordHelper": "La pedimos para cambiar tu correo."
+  },
+  "page": {
+    "answersTitle": "Mis respuestas",
+    "answers": "Tu objetivo, tus áreas y tu punto de partida",
+    "preferences": "Idioma, tema, zona horaria y semana",
+    "profile": "Tu foto, tu nombre, tu correo y tu fecha de nacimiento",
+    "notifications": "Recordatorios, sesiones y reportes",
+    "focus": "Tiempos de enfoque y descanso para tus sesiones",
+    "securityTitle": "Seguridad",
+    "security": "Contraseña, dispositivos y eliminar la cuenta",
+    "calendar": "Los bloques que vinculas a tus hábitos",
+    "privacyTitle": "Privacidad y datos",
+    "privacy": "Autorizaciones, política y exportar tus datos",
+    "app": "Instalación, ayuda, versión y sincronización"
   }
 }

@@ -55,25 +55,25 @@
     "done": "Done. The habit is now free."
   },
   "nav": {
-    "general": "General",
-    "sync": "Sync",
-    "account": "Account and security",
-    "startingPoint": "Your starting point"
+    "sync": "Sync"
   },
   "app": {
     "iosHelp": "On iPhone or iPad: open Safari's Share menu and choose \"Add to Home Screen\". Notifications only work in the installed app.",
     "docs": "User guide",
-    "support": "Support"
+    "support": "Support",
+    "about": "About the app"
   },
   "notifications": {
     "noReminders": "You have no reminders yet. Add them when you create or edit a habit.",
     "iosNote": "On iPhone and iPad alerts need the installed app and are not guaranteed in the background.",
     "reports": "Reports",
     "reportsWhen": "First day of each week, month and quarter, {{time}}",
-    "synced": "Saved to your account. Alerts reach the devices where you allowed notifications."
+    "synced": "Saved to your account. Alerts reach the devices where you allowed notifications.",
+    "on": "On",
+    "off": "Off",
+    "noneYet": "None yet"
   },
   "focus": {
-    "save": "Save setup",
     "deleted": "Setup deleted.",
     "minutes": "min",
     "counter": "{{length}} of {{max}} characters",
@@ -82,10 +82,10 @@
     "increase": "{{label}} +",
     "minimumReached": "{{label}}: the minimum is {{min}}",
     "maximumReached": "{{label}}: the maximum is {{max}}",
-    "saving": "Saving the setup",
     "deleting": "Deleting the setup",
     "offlineTitle": "Offline",
-    "close": "Close"
+    "nameRequired": "Give the setup a name.",
+    "noneYet": "You have no setups of your own yet."
   },
   "privacy": {
     "exportPending": "We are preparing your archive. It can take a few minutes; we will tell you when it is ready.",
@@ -258,7 +258,6 @@
     "conflictBody": "Load the new value, then make your change again.",
     "reload": "Load the new value",
     "notSet": "Not set",
-    "unchanged": "Change the value to save it.",
     "underage": "You need to be 18 or older.",
     "passwordGoogleOnly": "You sign in with Google. Create a password to sign in with your email too.",
     "passwordCreate": "Create password",
@@ -269,7 +268,6 @@
     "newPassword": "New password",
     "wrongPassword": "Your current password is not right.",
     "passwordChanged": "Password saved. We signed out your other devices.",
-    "answersTitle": "Your answers",
     "answersHelp": "They shape the suggestions of your starting point. Habits and goals you already have don't change.",
     "answers": {
       "intent": "What you want to do",
@@ -279,16 +277,12 @@
       "daily_minutes": "Time a day",
       "current_tracking": "How you track today"
     },
-    "answerEffect": "Saving it updates your starting point only.",
     "answerRequired": "Choose an answer to save it.",
     "startingPoint": "Your starting point",
-    "languageHelp": "The app, the emails and the reports change at once.",
-    "themeHelp": "Every device signed in applies it at once.",
     "timezoneHelp": "Your days, reminders and reports follow it from now on. Past logs keep their day.",
     "zoneMismatchTitle": "This device is in another time zone",
     "zoneMismatchBody": "This device uses {{device}} and your account uses {{account}}.",
     "useDeviceZone": "Use this device's time zone",
-    "weekHelp": "Weeks that already ended keep their results.",
     "weekPending": "{{day}} from {{date}}",
     "weekRange": "{{first}} to {{last}}",
     "weekLength_one": "{{count}} day",
@@ -301,35 +295,41 @@
     "signingOut": "Signing out",
     "installUnavailable": "Your browser doesn't offer installing from here.",
     "pageHelp": "Set up the app, your account and your data.",
-    "accountHelp": "Password, devices and deleting the account",
-    "startingPointHelp": "Birth date, answers and suggestions",
     "access": "Access",
-    "aboutYou": "About you",
-    "yourData": "Your details"
-  },
-  "sections": {
-    "account": "Account"
+    "edit": "Edit",
+    "discardTitle": "Discard your changes?",
+    "discardBody": "What you changed here will not be saved.",
+    "discard": "Discard changes",
+    "keepEditing": "Keep editing",
+    "failedTitle": "We could not save your changes",
+    "detailsFailedTitle": "We could not save your details",
+    "othersSaved": "The rest was saved.",
+    "profileTitle": "Edit profile",
+    "profileSaved": "Profile saved.",
+    "preferencesTitle": "Edit preferences",
+    "answersEdit": "Edit my answers",
+    "notificationsTitle": "Edit notifications",
+    "answerTabs": {
+      "goal": "Goal",
+      "areas": "Areas",
+      "level": "Level",
+      "routine": "Routine"
+    }
   },
   "photo": {
-    "pageHelp": "Your photo, your name and your email.",
+    "pageHelp": "Your photo, name, email and birth date.",
     "add": "Add a photo",
     "change": "Change photo",
     "remove": "Remove photo",
     "help": "JPG, PNG or WebP. We crop it to the center and only you see it.",
-    "saved": "Photo saved.",
-    "removed": "Photo removed.",
     "failedTitle": "We could not save your photo",
-    "other": "Choose another photo",
-    "unreadable": "We could not read this image. Try another one in JPG, PNG or WebP."
+    "unreadable": "We could not read this image. Try another one in JPG, PNG or WebP.",
+    "label": "Photo",
+    "reading": "Preparing your photo"
   },
   "email": {
-    "change": "Change email",
     "help": "We send a link to the new email. The current one stays active until you open it.",
-    "new": "New email",
-    "newHelper": "Open it on this device or on another one where you are signed in.",
     "placeholder": "ana@example.com",
-    "fillFirst": "Enter the new email and your password.",
-    "fillEmail": "Enter the new email.",
     "failedTitle": "We could not change your email",
     "passwordAgain": "Enter your password again and repeat this step.",
     "googleAgain": "Sign in with Google again and repeat this step.",
@@ -343,6 +343,22 @@
     "confirming": "Confirming your email",
     "changed": "Your email is now {{email}}.",
     "linkInvalid": "The link expired, was already used or belongs to another account. Ask for the change again from your profile.",
-    "backToProfile": "Go to my profile"
+    "backToProfile": "Go to my profile",
+    "changeHelper": "If you change it, we send a link to confirm it.",
+    "passwordHelper": "We ask for it to change your email."
+  },
+  "page": {
+    "answersTitle": "My answers",
+    "answers": "Your goal, your areas and your starting point",
+    "preferences": "Language, theme, time zone and week",
+    "profile": "Your photo, name, email and birth date",
+    "notifications": "Reminders, sessions and reports",
+    "focus": "Focus and break times for your sessions",
+    "securityTitle": "Security",
+    "security": "Password, devices and deleting the account",
+    "calendar": "The blocks you link to your habits",
+    "privacyTitle": "Privacy and data",
+    "privacy": "Permissions, policy and exporting your data",
+    "app": "Installing, help, version and sync"
   }
 }

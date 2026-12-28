@@ -1,286 +1,185 @@
-import {
-  Button,
-  ListRow,
-  ListSection,
-  NavItem,
-  PageLoading,
-  PageTemplate,
-  SettingsTemplate,
-  Stack,
-} from '@mikairo/ui';
+import { Card, ListRow, PageLoading, Stack } from '@mikairo/ui';
 import {
   Bell,
-  BookOpen,
   CalendarDays,
   Compass,
-  Download,
   Lock,
-  Mail,
-  RefreshCw,
-  Settings,
+  type LucideIcon,
   ShieldCheck,
+  SlidersHorizontal,
   Smartphone,
   Timer,
+  UserRound,
 } from 'lucide-react';
-import { lazy, Suspense } from 'react';
+import { type ComponentType, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router';
-import { env } from '@/app/env/env';
-import { shouldFocusHeading } from '@/app/routing/route-focus';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
+import { MainPage } from '@/app/layout/main-page';
+import { shownName } from '@/features/account/shown-name';
 import { useMe } from '@/features/account/use-me';
 import { useCalendarIntegration } from '@/features/integrations/use-calendar';
+import { DELETE_PARAM } from '@/features/privacy/delete-account-sheet';
+import { EMAIL_PARAM } from '@/features/profile/email-param';
+import { SectionPanel } from '@/features/settings/section-panel';
 import { SettingsCalendar } from '@/features/settings/settings-calendar';
-import { PreferencesSection } from '@/features/settings/settings-preferences';
-import { useInstallPrompt } from '@/features/settings/use-install-prompt';
-import { usePublicProduct } from '@/shared/api/catalog';
+import { SettingsPrivacy } from '@/features/settings/settings-privacy';
 import { useOnline } from '@/shared/hooks/use-online';
 
-const SettingsNotifications = lazy(() =>
-  import('@/features/settings/settings-notifications').then((m) => ({
-    default: m.SettingsNotifications,
+interface SectionProps {
+  onClose: () => void;
+}
+
+const ProfileSection = lazy(() =>
+  import('@/features/profile/profile-section').then((m) => ({ default: m.ProfileSection })),
+);
+const AnswersSection = lazy(() =>
+  import('@/features/settings/answers-section').then((m) => ({ default: m.AnswersSection })),
+);
+const PreferencesSection = lazy(() =>
+  import('@/features/settings/preferences-section').then((m) => ({
+    default: m.PreferencesSection,
   })),
 );
-const SettingsFocus = lazy(() =>
-  import('@/features/settings/settings-focus').then((m) => ({ default: m.SettingsFocus })),
-);
-const SettingsPrivacy = lazy(() =>
-  import('@/features/settings/settings-privacy').then((m) => ({ default: m.SettingsPrivacy })),
-);
-const SettingsAccount = lazy(() =>
-  import('@/features/settings/settings-account').then((m) => ({ default: m.SettingsAccount })),
-);
-const SettingsStartingPoint = lazy(() =>
-  import('@/features/settings/settings-starting-point').then((m) => ({
-    default: m.SettingsStartingPoint,
+const NotificationsSection = lazy(() =>
+  import('@/features/settings/notifications-section').then((m) => ({
+    default: m.NotificationsSection,
   })),
 );
-const SettingsSync = lazy(() =>
-  import('@/features/settings/settings-sync').then((m) => ({ default: m.SettingsSync })),
+const FocusSection = lazy(() =>
+  import('@/features/settings/focus-section').then((m) => ({ default: m.FocusSection })),
+);
+const SecuritySection = lazy(() =>
+  import('@/features/settings/security-section').then((m) => ({ default: m.SecuritySection })),
+);
+const AppSection = lazy(() =>
+  import('@/features/settings/app-section').then((m) => ({ default: m.AppSection })),
 );
 
-/** Settings › General (15a, 15h, flow 04): preferences, the way to the other sections, and the app. */
-function SettingsIndex() {
-  const { t } = useTranslation(['settings', 'common']);
-  const online = useOnline();
-  const me = useMe();
-  const calendar = useCalendarIntegration({ enabled: online });
-  const product = usePublicProduct();
-  const install = useInstallPrompt();
-
-  if (!me.data) return <PageLoading label={t('title')} />;
-  const user = me.data;
-  const supportEmail = product.data?.support_email || env.supportEmail;
-  const newWindow = t('common:a11y.newWindow');
-
+/** Opens on the form on the way back from Google, which an account without a password needs. */
+function Profile({ onClose }: SectionProps) {
+  const { search } = useLocation();
   return (
-    <Stack gap={6}>
-      <PreferencesSection user={user} />
-      <ListSection title={t('sections.account')}>
-        <ListRow
-          as="li"
-          divider
-          icon={ShieldCheck}
-          title={t('nav.account')}
-          description={t('edit.accountHelp')}
-          control="chevron"
-          asChild
-        >
-          <Link to="/settings/account" />
-        </ListRow>
-        <ListRow
-          as="li"
-          divider
-          icon={Compass}
-          title={t('nav.startingPoint')}
-          description={t('edit.startingPointHelp')}
-          control="chevron"
-          asChild
-        >
-          <Link to="/settings/starting-point" />
-        </ListRow>
-      </ListSection>
-      <ListSection title={t('sections.calendar')}>
-        <ListRow
-          as="li"
-          divider
-          icon={CalendarDays}
-          title={t('calendar.title')}
-          value={calendar.data?.connected ? t('calendar.connected') : t('calendar.notConnected')}
-          control="chevron"
-          asChild
-        >
-          <Link to="/settings/calendar" />
-        </ListRow>
-      </ListSection>
-      <ListSection title={t('sections.notificationsAndFocus')}>
-        <ListRow
-          as="li"
-          divider
-          icon={Bell}
-          title={t('notifications.browserPermission')}
-          control="chevron"
-          asChild
-        >
-          <Link to="/settings/notifications" />
-        </ListRow>
-        <ListRow as="li" divider icon={Timer} title={t('focus.title')} control="chevron" asChild>
-          <Link to="/settings/focus" />
-        </ListRow>
-      </ListSection>
-      <ListSection title={t('sections.dataPrivacy')}>
-        <ListRow
-          as="li"
-          divider
-          icon={Download}
-          title={t('privacy.export')}
-          control="chevron"
-          asChild
-        >
-          <Link to="/settings/privacy" />
-        </ListRow>
-        <ListRow as="li" divider icon={RefreshCw} title={t('nav.sync')} control="chevron" asChild>
-          <Link to="/settings/sync" />
-        </ListRow>
-        {env.privacyPolicyUrl ? (
-          <ListRow
-            as="li"
-            divider
-            icon={Lock}
-            title={t('privacy.policy')}
-            control="external"
-            href={env.privacyPolicyUrl}
-            externalLabel={newWindow}
-          />
-        ) : null}
-      </ListSection>
-      <ListSection
-        title={t('sections.app')}
-        footer={install.ios && !install.installed ? t('app.iosHelp') : undefined}
-      >
-        {install.installed ? (
-          <ListRow
-            as="li"
-            divider
-            icon={Smartphone}
-            title={t('app.install', { appName: env.appName })}
-            description={t('app.installed')}
-          />
-        ) : (
-          <ListRow
-            as="li"
-            divider
-            icon={Smartphone}
-            title={t('app.install', { appName: env.appName })}
-            description={t('app.installHelp')}
-            control="button"
-            action={
-              install.canPrompt ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={Smartphone}
-                  onClick={() => void install.prompt()}
-                >
-                  {t('app.installBtn')}
-                </Button>
-              ) : (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={Smartphone}
-                  disabled
-                  disabledReason={t('edit.installUnavailable')}
-                >
-                  {t('app.installBtn')}
-                </Button>
-              )
-            }
-          />
-        )}
-        {product.data?.docs_url ? (
-          <ListRow
-            as="li"
-            divider
-            icon={BookOpen}
-            title={t('app.docs')}
-            control="external"
-            href={product.data.docs_url}
-            externalLabel={newWindow}
-          />
-        ) : null}
-        {supportEmail ? (
-          <ListRow
-            as="li"
-            divider
-            icon={Mail}
-            title={t('app.support')}
-            control="external"
-            href={`mailto:${supportEmail}`}
-            externalLabel={newWindow}
-          />
-        ) : null}
-        <ListRow as="li" divider title={t('app.version')} value={`${__APP_VERSION__} · MVP`} />
-      </ListSection>
-    </Stack>
+    <ProfileSection onClose={onClose} startEditing={new URLSearchParams(search).has(EMAIL_PARAM)} />
   );
 }
 
-const pages = [
-  { to: '/settings', key: 'general', icon: Settings },
-  { to: '/settings/account', key: 'account', icon: ShieldCheck },
-  { to: '/settings/starting-point', key: 'startingPoint', icon: Compass },
-  { to: '/settings/calendar', key: 'calendar', icon: CalendarDays },
-  { to: '/settings/notifications', key: 'notifications', icon: Bell },
-  { to: '/settings/focus', key: 'focus', icon: Timer },
-  { to: '/settings/privacy', key: 'privacy', icon: Lock },
-  { to: '/settings/sync', key: 'sync', icon: RefreshCw },
-] as const;
+function Calendar({ onClose }: SectionProps) {
+  const { t } = useTranslation('settings');
+  return (
+    <SectionPanel title={t('sections.calendar')} description={t('page.calendar')} onClose={onClose}>
+      <SettingsCalendar />
+    </SectionPanel>
+  );
+}
 
-/** Settings with sub-pages; from 1024 px a 220 px sub-navigation sits beside them. */
+function Privacy({ onClose }: SectionProps) {
+  const { t } = useTranslation('settings');
+  return (
+    <SectionPanel title={t('page.privacyTitle')} description={t('page.privacy')} onClose={onClose}>
+      <SettingsPrivacy />
+    </SectionPanel>
+  );
+}
+
+function Sync({ onClose }: SectionProps) {
+  return <AppSection sync onClose={onClose} />;
+}
+
+/** The cards of the page, in order; the last part of the address is the section that is open. */
+const sections = [
+  { key: 'profile', icon: UserRound, title: 'sections.profile', Section: Profile },
+  { key: 'answers', icon: Compass, title: 'page.answersTitle', Section: AnswersSection },
+  {
+    key: 'preferences',
+    icon: SlidersHorizontal,
+    title: 'sections.preferences',
+    Section: PreferencesSection,
+  },
+  {
+    key: 'notifications',
+    icon: Bell,
+    title: 'sections.notifications',
+    Section: NotificationsSection,
+  },
+  { key: 'focus', icon: Timer, title: 'sections.focus', Section: FocusSection },
+  { key: 'security', icon: ShieldCheck, title: 'page.securityTitle', Section: SecuritySection },
+  { key: 'calendar', icon: CalendarDays, title: 'sections.calendar', Section: Calendar },
+  { key: 'privacy', icon: Lock, title: 'page.privacyTitle', Section: Privacy },
+  { key: 'app', icon: Smartphone, title: 'sections.app', Section: AppSection },
+] as const satisfies readonly {
+  key: string;
+  icon: LucideIcon;
+  title: string;
+  Section: ComponentType<SectionProps>;
+}[];
+
+/** Addresses of before 28-12-2026, still in emails and bookmarks. */
+const moved: Readonly<Record<string, string>> = {
+  account: 'security',
+  sessions: 'security',
+  'starting-point': 'answers',
+};
+
+/**
+ * Settings (flow 04): one card for each section with what it holds. A section opens in a modal
+ * over the page, read only first, and its address opens it directly.
+ */
 export function SettingsPage() {
   const { t } = useTranslation(['settings', 'common']);
-  const { pathname } = useLocation();
-  const label = (key: (typeof pages)[number]['key']) =>
-    key === 'general' || key === 'account' || key === 'startingPoint' || key === 'sync'
-      ? t(`nav.${key}`)
-      : t(`sections.${key}`);
+  const navigate = useNavigate();
+  const { hash, search } = useLocation();
+  const { '*': path = '' } = useParams();
+  const online = useOnline();
+  const me = useMe();
+  const calendar = useCalendarIntegration({ enabled: online });
+  const key = path.replace(/\/$/, '');
   const title = t('title');
+
+  if (key in moved) return <Navigate to={`/settings/${moved[key]}${search}${hash}`} replace />;
+  // The deletion lived in Privacy.
+  if (key === 'privacy' && (hash === '#delete' || new URLSearchParams(search).has(DELETE_PARAM)))
+    return <Navigate to={`/settings/security?${DELETE_PARAM}=1`} replace />;
+  const Section = key === 'sync' ? Sync : sections.find((section) => section.key === key)?.Section;
+  if (key && !Section) return <Navigate to="/settings" replace />;
+
+  const user = me.data;
+  const summaryOf = (section: (typeof sections)[number]['key']) => {
+    if (section === 'profile' && user) return `${shownName(user)} · ${user.email}`;
+    if (section === 'preferences' && user)
+      return [
+        t(user.locale === 'en' ? 'preferences.english' : 'preferences.spanish'),
+        t(`preferences.${user.theme}`),
+        user.timezone.replaceAll('_', ' '),
+      ].join(' · ');
+    if (section === 'calendar' && calendar.data)
+      return `${t('calendar.title')} · ${t(
+        calendar.data.connected ? 'calendar.connected' : 'calendar.notConnected',
+      )}`;
+    return t(`page.${section}`);
+  };
+
   return (
-    <PageTemplate
-      title={title}
-      description={t('edit.pageHelp')}
-      documentTitle={t('common:pageTitle', { page: title })}
-      focusTitle={shouldFocusHeading()}
-    >
-      <SettingsTemplate
-        navLabel={title}
-        nav={pages.map((page) => (
-          <NavItem
-            key={page.key}
-            icon={page.icon}
-            label={label(page.key)}
-            current={pathname.replace(/\/$/, '') === page.to}
-            asChild
-          >
-            <Link to={page.to} />
-          </NavItem>
+    <MainPage title={title} description={t('edit.pageHelp')}>
+      <Stack as="ul" columns={2} gap={3}>
+        {sections.map((section) => (
+          <Card key={section.key} as="li">
+            <ListRow
+              icon={section.icon}
+              title={t(section.title)}
+              description={summaryOf(section.key)}
+              control="chevron"
+              asChild
+            >
+              <Link to={`/settings/${section.key}`} />
+            </ListRow>
+          </Card>
         ))}
-      >
+      </Stack>
+      {Section ? (
         <Suspense fallback={<PageLoading label={title} />}>
-          <Routes>
-            <Route index element={<SettingsIndex />} />
-            <Route path="account" element={<SettingsAccount />} />
-            <Route path="starting-point" element={<SettingsStartingPoint />} />
-            <Route path="calendar" element={<SettingsCalendar />} />
-            <Route path="notifications" element={<SettingsNotifications />} />
-            <Route path="focus" element={<SettingsFocus />} />
-            <Route path="privacy" element={<SettingsPrivacy />} />
-            {/* The devices are part of the account since 28-12-2026; the older address still works. */}
-            <Route path="sessions" element={<Navigate to="/settings/account" replace />} />
-            <Route path="sync" element={<SettingsSync />} />
-          </Routes>
+          <Section key={key} onClose={() => void navigate('/settings', { replace: true })} />
         </Suspense>
-      </SettingsTemplate>
-    </PageTemplate>
+      ) : null}
+    </MainPage>
   );
 }

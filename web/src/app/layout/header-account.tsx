@@ -1,6 +1,6 @@
 import { AccountMenu, LanguageSwitch, SegmentedControl, Stack, Text } from '@mikairo/ui';
 import { Settings, UserRound } from 'lucide-react';
-import { lazy, Suspense, useId, useState } from 'react';
+import { type ComponentProps, lazy, Suspense, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { isCurrent } from '@/app/layout/nav-current';
@@ -14,6 +14,33 @@ const LogoutDialog = lazy(() =>
   import('@/features/auth/logout-dialog').then((m) => ({ default: m.LogoutDialog })),
 );
 
+const ProfileSection = lazy(() =>
+  import('@/features/profile/profile-section').then((m) => ({ default: m.ProfileSection })),
+);
+
+/**
+ * The profile opens over the current page. It is still a link to its place in Settings, so it
+ * can be opened in another tab.
+ */
+function ProfileLink({
+  onOpen,
+  onClick,
+  ...props
+}: Omit<ComponentProps<typeof Link>, 'to'> & { onOpen: () => void }) {
+  return (
+    <Link
+      {...props}
+      to="/settings/profile"
+      onClick={(event) => {
+        onClick?.(event);
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onOpen();
+      }}
+    />
+  );
+}
+
 /** The account at the end of the header; nothing until the account is known. */
 export function HeaderAccount() {
   const me = useMe();
@@ -21,7 +48,7 @@ export function HeaderAccount() {
 }
 
 /**
- * The avatar and its panel: the profile, the settings, the language and the theme, which apply at
+ * The avatar and its panel: the profile, in the same modal as in Settings, the settings, the language and the theme, which apply at
  * once and go back with a shell alert when they cannot be saved, and the sign out.
  */
 function Account({ user }: { user: User }) {
@@ -29,6 +56,7 @@ function Account({ user }: { user: User }) {
   const { pathname } = useLocation();
   const preferences = useUpdateMe();
   const [leaving, setLeaving] = useState(false);
+  const [profile, setProfile] = useState(false);
   const themeLabel = useId();
   const { locale, theme } = user;
   const name = shownName(user);
@@ -77,8 +105,8 @@ function Account({ user }: { user: User }) {
           {
             icon: UserRound,
             label: t('nav.profile'),
-            link: <Link to="/profile" />,
-            current: isCurrent(pathname, '/profile'),
+            link: <ProfileLink onOpen={() => setProfile(true)} />,
+            current: false,
           },
           {
             icon: Settings,
@@ -114,6 +142,11 @@ function Account({ user }: { user: User }) {
           />
         </Stack>
       </AccountMenu>
+      {profile && (
+        <Suspense fallback={null}>
+          <ProfileSection onClose={() => setProfile(false)} />
+        </Suspense>
+      )}
       {leaving && (
         <Suspense fallback={null}>
           <LogoutDialog onClose={() => setLeaving(false)} />
