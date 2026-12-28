@@ -109,7 +109,13 @@ describe('Tabs', () => {
       'not-in-[[role=dialog]]:@regular:w-fit',
       'h-control-sm',
     );
-    expect(screen.getByRole('tablist').parentElement).toHaveClass('@container');
+    expect(screen.getByRole('tablist').closest('.\\@container')).not.toBeNull();
+  });
+
+  it('slides the tabs that do not fit instead of widening the page', () => {
+    render(<Tabs {...base} />);
+    expect(screen.getByRole('tablist')).toHaveClass('min-w-max');
+    expect(screen.getByRole('tablist').parentElement).toHaveClass('overflow-x-auto');
   });
 
   it('keeps every tab as wide as its label and at least 96 px in a wide container', () => {
