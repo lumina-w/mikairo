@@ -53,6 +53,7 @@ class UserSerializer(serializers.ModelSerializer):
             "privacy_policy_version",
             "privacy_policy_current",
             "birth_date",
+            "google_profile_fields",
             "onboarding_completed_at",
             "notify_focus_phase_end",
             "notify_reports",

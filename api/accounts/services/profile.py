@@ -28,6 +28,9 @@ def apply_signup_profile(
     user.display_name = data.get("display_name") or ""
     user.locale = data.get("locale") or _language_of(request)
     user.timezone = data.get("timezone") or "UTC"
+    # Only the Google sign up brings these two (`accounts.headless`), already checked (R31).
+    user.birth_date = data.get("birth_date")
+    user.google_profile_fields = data.get("google_profile_fields") or []
     user.privacy_policy_version = data["privacy_policy_version"]
     user.privacy_accepted_at = now
     user.sensitive_data_consent_at = now if data.get("sensitive_data_consent") else None
@@ -84,6 +87,11 @@ def update_profile(user: Any, data: dict[str, Any]) -> Any:
         elif not data["onboarding_completed"] and user.onboarding_completed_at is not None:
             user.onboarding_completed_at = None
             changed.append("onboarding_completed_at")
+    # A value the person changed is no longer the one Google sent.
+    from_google = [name for name in user.google_profile_fields if name not in changed]
+    if from_google != user.google_profile_fields:
+        user.google_profile_fields = from_google
+        changed.append("google_profile_fields")
     if changed:
         user.save(update_fields=[*changed, "updated_at"])
     return user

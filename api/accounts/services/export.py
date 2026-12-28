@@ -48,6 +48,7 @@ def export_profile(user: Any) -> list[dict[str, Any]]:
             "privacy_accepted_at": user.privacy_accepted_at,
             "sensitive_data_consent_at": user.sensitive_data_consent_at,
             "birth_date": user.birth_date,
+            "google_profile_fields": ",".join(user.google_profile_fields),
             "onboarding_completed_at": user.onboarding_completed_at,
             "notify_focus_phase_end": user.notify_focus_phase_end,
             "notify_reports": user.notify_reports,

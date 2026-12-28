@@ -132,5 +132,23 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
     """Google login: only a verified Google email may connect to an existing account.
 
     allauth already enforces it (SOCIALACCOUNT_EMAIL_AUTHENTICATION uses the
-    provider's verified flag); this adapter is the place for future rules.
+    provider's verified flag).
     """
+
+    def pre_social_login(self, request: HttpRequest, sociallogin: Any) -> None:
+        """A new account reads its birth date from Google once (flow 01).
+
+        The date waits in the pending sign up, inside the server-side session,
+        and the token is dropped here, so it is never kept anywhere (SR-10).
+        """
+        from accounts.services.google_profile import BIRTH_DATE_KEY, fetch_birth_date
+
+        if sociallogin.is_existing or sociallogin.state.get("process") != "login":
+            return
+        token, sociallogin.token = sociallogin.token, None
+        if token is None:
+            return
+        with self.get_requests_session() as session:
+            birth_date = fetch_birth_date(token.token, session)
+        if birth_date is not None:
+            sociallogin.account.extra_data[BIRTH_DATE_KEY] = birth_date.isoformat()

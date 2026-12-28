@@ -24,6 +24,13 @@ class Theme(models.TextChoices):
     SYSTEM = "system", "system"
 
 
+class GoogleProfileField(models.TextChoices):
+    """The profile fields a Google sign up can fill."""
+
+    DISPLAY_NAME = "display_name", "display_name"
+    BIRTH_DATE = "birth_date", "birth_date"
+
+
 class UserManager(BaseUserManager["User"]):
     use_in_migrations = True
 
@@ -74,6 +81,11 @@ class User(AbstractBaseUser, PermissionsMixin):
     privacy_accepted_at = models.DateTimeField(null=True, blank=True)
     sensitive_data_consent_at = models.DateTimeField(null=True, blank=True)
     birth_date = models.DateField(null=True, blank=True)
+    google_profile_fields = ArrayField(
+        models.CharField(max_length=16, choices=GoogleProfileField.choices),
+        default=list,
+        blank=True,
+    )
     last_period_evaluation_at = models.DateTimeField(null=True, blank=True)
     onboarding_completed_at = models.DateTimeField(null=True, blank=True)
     notify_focus_phase_end = models.BooleanField(default=True)

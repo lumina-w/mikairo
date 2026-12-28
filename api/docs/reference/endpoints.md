@@ -48,6 +48,7 @@ envelope instead of RFC 9457 (`conventions.md`, "Authentication").
 | POST | `/auth/browser/v1/account/password/change` | session | Change password |
 | POST | `/auth/browser/v1/auth/reauthenticate` | session | Recent authentication, needed by `DELETE /me` |
 | POST | `/auth/browser/v1/auth/provider/redirect` | none | Start Google login (form post) |
+| GET | `/auth/browser/v1/auth/provider/signup` | none | The pending Google sign up: the name and the email the account will take |
 | POST | `/auth/browser/v1/auth/provider/signup` | none | Complete the first Google login with the consent fields (Law 1581) |
 | GET | `/auth/accounts/google/login/callback/` | none | Google login callback; an account pending deletion returns to the PWA with `error=account_pending_deletion` |
 | GET, DELETE | `/auth/browser/v1/auth/sessions` | session | List sessions, end the others (SR-8) |

@@ -206,6 +206,9 @@ SOCIALACCOUNT_AUTO_SIGNUP = False  # the provider signup form collects the conse
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 SOCIALACCOUNT_STORE_TOKENS = False
+# The birth date of a new Google account (flow 01). The scope is sensitive: it stays off until the
+# People API and the scope are enabled in the OAuth client of the environment.
+GOOGLE_OAUTH_BIRTHDAY_ENABLED = env.bool("GOOGLE_OAUTH_BIRTHDAY_ENABLED", default=False)
 SOCIALACCOUNT_PROVIDERS = {
     "google": {
         "APPS": [
@@ -215,7 +218,16 @@ SOCIALACCOUNT_PROVIDERS = {
                 "key": "",
             }
         ],
-        "SCOPE": ["openid", "email", "profile"],
+        "SCOPE": [
+            "openid",
+            "email",
+            "profile",
+            *(
+                ["https://www.googleapis.com/auth/user.birthday.read"]
+                if GOOGLE_OAUTH_BIRTHDAY_ENABLED
+                else []
+            ),
+        ],
         "AUTH_PARAMS": {"access_type": "online"},
         "OAUTH_PKCE_ENABLED": True,
     }
