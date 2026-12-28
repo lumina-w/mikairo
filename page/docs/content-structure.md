@@ -10,7 +10,7 @@ and `en`.
 
 The landing has two conversion paths:
 
-- **Waitlist form**: the landing form, reached by each waitlist CTA and submitted to OS. The navbar links to the available app login.
+- **Waitlist form**: the waitlist section, reached by each waitlist CTA. It links to an external form until the lead API of OS is configured, then shows the landing form that submits to OS. The navbar links to the available app login.
 - **WhatsApp contact**: a footer link to the Lúmina W WhatsApp
   (`CONTACT_WHATSAPP`) with a localized prefilled message.
 

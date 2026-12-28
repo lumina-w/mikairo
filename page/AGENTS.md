@@ -33,7 +33,8 @@ Read the root `AGENTS.md`, `api/docs/VARIABLES.md`,
 5. Product name from `PUBLIC_APP_NAME`, never hardcoded.
 6. Do not invent final copy or visual design; follow the owner's design and
    `page/docs/content-structure.md`, and ask for the rest. No concrete prices;
-   the conversion paths are the OS-backed waitlist form and the WhatsApp
+   the conversion paths are the waitlist form (external, or OS-backed
+   once its variables are set) and the WhatsApp
    contact.
 7. Commands run from the repository root as
    `pnpm --filter page run <script>`; the list is in `CLAUDE.md`.

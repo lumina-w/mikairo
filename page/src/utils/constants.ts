@@ -11,6 +11,8 @@ export const APP_URL: string | undefined =
   (env.PUBLIC_APP_URL || (env.DEV ? 'http://localhost:5175' : '')).replace(/\/+$/, '') || undefined;
 export const SUPPORT_EMAIL: string = env.PUBLIC_SUPPORT_EMAIL || 'contact@luminaw.co';
 export const WAITLIST_URL = '#lista-espera';
+/** External form of the waitlist section while the lead API is not configured. */
+export const WAITLIST_FORM_URL = 'https://forms.gle/iwtG1UefpFyMf36N7';
 export const ANALYTICS_ID: string = env.PUBLIC_ANALYTICS_ID || '';
 
 /** Digits only, with the country code. */
