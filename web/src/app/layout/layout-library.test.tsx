@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppBottomNav } from '@/app/layout/app-bottom-nav';
 import { AppSideNav } from '@/app/layout/app-side-nav';
@@ -92,10 +92,30 @@ describe('bottom navigation', () => {
     await user.click(screen.getByRole('button', { name: 'Más' }));
     expect(await screen.findByRole('dialog', { name: 'Más' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Tienda' })).toHaveAttribute('href', '/shop');
+    const focus = screen.getByRole('list', { name: 'Enfoque' });
+    expect(
+      within(focus)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Sesiones', 'Cronómetro']);
+    // Reports is in the bar, so its group has nothing left here.
+    expect(screen.queryByRole('list', { name: 'Progreso' })).toBeNull();
   });
 });
 
 describe('side navigation', () => {
+  it('groups the modules by what they are for', () => {
+    renderUi(<AppSideNav />, { route: '/today' });
+    const modules = (name: string) =>
+      within(screen.getByRole('list', { name }))
+        .getAllByRole('link')
+        .map((link) => link.textContent);
+    expect(modules('Mi día')).toEqual(['Hoy', 'Calendario']);
+    expect(modules('Mi plan')).toEqual(['Visión', 'Metas', 'Hábitos']);
+    expect(modules('Enfoque')).toEqual(['Sesiones', 'Cronómetro']);
+    expect(modules('Progreso')).toEqual(['Reportes']);
+  });
+
   it('marks the current page, folds the sidebar and leaves the account to the header', async () => {
     const { user } = renderUi(<AppSideNav />, { route: '/calendar/week' });
     expect(screen.getByRole('link', { name: 'Calendario' })).toHaveAttribute(

@@ -73,6 +73,13 @@ const secondary = [
   <NavItem key="settings" href="#settings" icon={Settings} label="Settings" />,
 ];
 
+const groups = [
+  { label: 'My day', items: [main[0], main[5]] },
+  { label: 'My plan', items: [main[1], main[2]] },
+  { label: 'Focus', items: [main[3], main[4]] },
+  { label: 'Progress', items: [main[6]] },
+];
+
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
   title: 'Organisms/SideNav',
@@ -119,4 +126,13 @@ export const Collapsible: Story = {
 export const Collapsed: Story = {
   tags: ['!dev'],
   render: (args) => <CollapsibleSideNav {...args} startCollapsed />,
+};
+
+/** The main destinations in titled groups. */
+export const Grouped: Story = { tags: ['!dev'], args: { children: undefined, groups } };
+
+/** The rail keeps a line between two groups in place of the titles. */
+export const GroupedRail: Story = {
+  tags: ['!dev'],
+  args: { children: undefined, groups, layout: 'rail' },
 };

@@ -36,23 +36,25 @@ export const bottomNav: NavItem[] = [
   navItems.goals,
   navItems.reports,
 ];
-export const moreNav: NavItem[] = [
-  navItems.sessions,
-  navItems.habits,
-  navItems.stopwatch,
-  navItems.calendar,
-  navItems.shop,
-];
 
-/** Sidebar and rail (768 px and up): the primary items in the order of `navigation.md`, a divider, then Shop. The profile and the settings open from the avatar of the header. */
-export const sideNavPrimary: NavItem[] = [
-  navItems.today,
-  navItems.vision,
-  navItems.goals,
-  navItems.habits,
-  navItems.sessions,
-  navItems.stopwatch,
-  navItems.calendar,
-  navItems.reports,
+export interface NavGroup {
+  labelKey: string;
+  items: NavItem[];
+}
+
+/**
+ * The sidebar and the rail (768 px and up) in the groups of `navigation.md`, then Shop after a
+ * divider. The profile and the settings open from the avatar of the header.
+ */
+export const navGroups: NavGroup[] = [
+  { labelKey: 'nav.groups.day', items: [navItems.today, navItems.calendar] },
+  { labelKey: 'nav.groups.plan', items: [navItems.vision, navItems.goals, navItems.habits] },
+  { labelKey: 'nav.groups.focus', items: [navItems.sessions, navItems.stopwatch] },
+  { labelKey: 'nav.groups.progress', items: [navItems.reports] },
 ];
-export const sideNavSecondary: NavItem[] = [navItems.shop];
+export const navSecondary: NavItem[] = [navItems.shop];
+
+/** "More" of the bottom bar: the same groups without what the bar already holds. */
+export const moreGroups: NavGroup[] = navGroups
+  .map((group) => ({ ...group, items: group.items.filter((item) => !bottomNav.includes(item)) }))
+  .filter((group) => group.items.length > 0);

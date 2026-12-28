@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { Route, Routes, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CalendarPage } from '@/features/calendar/calendar-page';
@@ -43,13 +43,36 @@ describe('calendar page, Week tab (artboards 4a to 4c)', () => {
       screen.getByRole('table', { name: 'Cumplimiento por hábito y día' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('rowheader', { name: 'Drink water' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /^Drink water, Lunes 9: / })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Drink water, Lunes 9: / })).toBeInTheDocument();
     expect(screen.getByText('0 de 7 cumplidos')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Drink water' })).toHaveAttribute(
       'href',
       expect.stringMatching(/^\/habits\//),
     );
     expect(screen.getAllByText('Programado').length).toBeGreaterThan(0);
+  });
+
+  it('explains the seven marks in the legend', async () => {
+    page('/calendar/week/2026-11-09');
+    await screen.findByRole('table', { name: 'Cumplimiento por hábito y día' });
+    for (const name of [
+      'Objetivo cumplido',
+      'Mínimo cumplido',
+      'En progreso',
+      'Pendiente hoy',
+      'Protegido',
+      'No cumplido',
+      'Programado',
+    ])
+      expect(screen.getByText(name)).toBeInTheDocument();
+  });
+
+  it('opens the detail of a day from its mark', async () => {
+    const { user } = page('/calendar/week/2026-11-09');
+    await user.click(await screen.findByRole('button', { name: /^Drink water, Lunes 9: / }));
+    const dialog = await screen.findByRole('dialog', { name: 'Lunes, 9 de noviembre' });
+    expect(await within(dialog).findByText('Registros y sesiones')).toBeInTheDocument();
+    expect(within(dialog).getAllByText(/Drink water/).length).toBeGreaterThan(0);
   });
 
   it('moves to the previous week', async () => {

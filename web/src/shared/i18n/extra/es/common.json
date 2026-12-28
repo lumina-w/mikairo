@@ -1,5 +1,11 @@
 {
   "nav": {
+    "groups": {
+      "day": "Mi día",
+      "plan": "Mi plan",
+      "focus": "Enfoque",
+      "progress": "Progreso"
+    },
     "vision": "Visión",
     "reports": "Reportes",
     "habits": "Hábitos",

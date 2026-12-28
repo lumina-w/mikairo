@@ -1,5 +1,6 @@
 import {
   Card,
+  Dialog,
   ListRow,
   PeriodNavigator,
   type PeriodNavigatorCurrentProps,
@@ -9,11 +10,13 @@ import {
   type WeekTableRow,
 } from '@mikairo/ui';
 import { BarChart3 } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { PageLoader } from '@/app/layout/page-loader';
 import { CalendarEmpty } from '@/features/calendar/calendar-empty';
+import { DayDetail } from '@/features/calendar/day-detail';
 import { useWeek } from '@/features/calendar/use-week';
 import {
   addDaysLocal,
@@ -28,6 +31,7 @@ import {
 import { dayCompletion, weekCompletion, type Week } from '@/shared/lib/week-completion';
 import { areaColor } from '@/shared/lib/life-areas';
 import { dayStatusLabelKey } from '@/shared/lib/day-status';
+import { capitalizeFirst } from '@/shared/lib/format';
 import { dayMark } from '@/shared/lib/status-control';
 
 const toPercent = (share: number | null) => (share == null ? null : Math.round(share * 100));
@@ -35,14 +39,15 @@ const toPercent = (share: number | null) => (share == null ? null : Math.round(s
 /**
  * The Week tab of Calendar (artboards 4a to 4c): habits to build, a separator, habits to quit;
  * seven status cells per row with an accessible label, the met/scheduled counter, the per-day
- * percentage and the week total.
+ * percentage and the week total. A mark opens the detail of its day.
  */
 export function WeekView({ isoWeek }: { isoWeek: string | undefined }) {
-  const { t, i18n } = useTranslation(['week', 'common', 'today']);
+  const { t, i18n } = useTranslation(['week', 'common', 'today', 'calendar']);
   const navigate = useNavigate();
   const me = useMe();
   const start = isoWeek && isLocalDate(isoWeek) ? isoWeek : undefined;
   const week = useWeek(start);
+  const [openDay, setOpenDay] = useState<string | null>(null);
   const locale = i18n.language;
   const weekStartDay = (me.data?.week_start_day ?? 0) as WeekStartDay;
   const today = todayIn(me.data?.timezone ?? 'UTC');
@@ -74,7 +79,13 @@ export function WeekView({ isoWeek }: { isoWeek: string | undefined }) {
         date: formatLocalDate(cell.date, locale, { day: 'numeric' }),
         status: t(`common:${mark.labelKey}`),
       });
-      if (mark.status) return { type: 'status', status: mark.status, label };
+      if (mark.status)
+        return {
+          type: 'status',
+          status: mark.status,
+          label,
+          onClick: () => setOpenDay(cell.date),
+        };
       return { type: mark.scheduled ? 'scheduled' : 'unscheduled', label };
     }),
   }));
@@ -126,6 +137,7 @@ export function WeekView({ isoWeek }: { isoWeek: string | undefined }) {
             total: t('total'),
           }}
           legend={{
+            goal: t(`common:${dayStatusLabelKey.target}`),
             minimum: t(`common:${dayStatusLabelKey.minimum}`),
             inProgress: t('common:status.inProgress'),
             missed: t(`common:${dayStatusLabelKey.failed}`),
@@ -135,6 +147,25 @@ export function WeekView({ isoWeek }: { isoWeek: string | undefined }) {
           }}
         />
       )}
+      <Dialog
+        open={openDay !== null}
+        onClose={() => setOpenDay(null)}
+        title={
+          openDay
+            ? capitalizeFirst(
+                formatLocalDate(openDay, locale, {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'long',
+                }),
+                locale,
+              )
+            : ''
+        }
+        closeLabel={t('calendar:day.close')}
+      >
+        {openDay ? <DayDetail date={openDay} embedded /> : null}
+      </Dialog>
     </Stack>
   );
 }

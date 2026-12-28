@@ -132,6 +132,7 @@ const linkedRows = current.rows.map((row) => ({
 }));
 
 const legend = {
+  goal: 'Goal met',
   minimum: 'Minimum met',
   inProgress: 'In progress',
   missed: 'Missed',

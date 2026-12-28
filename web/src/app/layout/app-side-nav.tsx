@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { env } from '@/app/env/env';
 import { isCurrent } from '@/app/layout/nav-current';
-import { sideNavPrimary, sideNavSecondary, type NavItem as NavEntry } from '@/app/layout/nav-items';
+import { navGroups, navSecondary, type NavItem as NavEntry } from '@/app/layout/nav-items';
 
 /** The rail at tablet width and a collapsible sidebar on desktop. */
 export function AppSideNav() {
@@ -33,9 +33,11 @@ export function AppSideNav() {
         collapseLabel: t('sidebar.collapse'),
         expandLabel: t('sidebar.expand'),
       }}
-      secondary={sideNavSecondary.map(item)}
-    >
-      {sideNavPrimary.map(item)}
-    </SideNav>
+      groups={navGroups.map((group) => ({
+        label: t(group.labelKey),
+        items: group.items.map(item),
+      }))}
+      secondary={navSecondary.map(item)}
+    />
   );
 }

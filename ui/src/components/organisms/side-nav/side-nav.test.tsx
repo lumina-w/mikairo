@@ -193,4 +193,20 @@ describe('SideNav', () => {
     });
     expect(link.querySelector('[data-part="profile-text"]')).toHaveClass('sr-only');
   });
+
+  it('names each group of destinations, also where the rail hides the titles (WCAG 1.3.1)', () => {
+    const groups = [
+      { label: 'My day', items: <NavItem href="/today" icon={CalendarCheck} label="Today" /> },
+      { label: 'My plan', items: <NavItem href="/goals" icon={Target} label="Goals" /> },
+    ];
+    const { rerender } = render(
+      <SideNav label="Main" productName="Mi Kairo" layout="sidebar" groups={groups} />,
+    );
+    const plan = screen.getByRole('list', { name: 'My plan' });
+    expect(within(plan).getByRole('link', { name: 'Goals' })).toBeInTheDocument();
+    expect(screen.getByText('My day')).not.toHaveClass('sr-only');
+    rerender(<SideNav label="Main" productName="Mi Kairo" layout="rail" groups={groups} />);
+    expect(screen.getByRole('list', { name: 'My day' })).toBeInTheDocument();
+    expect(screen.getByText('My day')).toHaveClass('sr-only');
+  });
 });
