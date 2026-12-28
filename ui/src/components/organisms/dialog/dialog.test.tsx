@@ -273,4 +273,22 @@ describe('Dialog', () => {
     // Wrapped in reverse, the main action, last in the DOM, lands on the top line.
     expect(footer?.lastElementChild).toHaveTextContent('See it in the Archive');
   });
+
+  it('takes the focus on a content that scrolls with no control inside (WCAG 2.1.1)', () => {
+    const height = vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(500);
+    const { rerender } = render(
+      <Dialog {...base}>
+        <p>Text</p>
+      </Dialog>,
+    );
+    const body = document.querySelector('[data-part="body"]');
+    expect(body).toHaveAttribute('tabindex', '0');
+    rerender(
+      <Dialog {...base}>
+        <button type="button">Reach me</button>
+      </Dialog>,
+    );
+    expect(body).not.toHaveAttribute('tabindex');
+    height.mockRestore();
+  });
 });

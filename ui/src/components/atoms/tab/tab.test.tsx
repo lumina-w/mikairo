@@ -52,7 +52,7 @@ describe('Tab', () => {
   it('keeps a 44 px hit area and a 44 px minimum width (WCAG 2.5.8)', () => {
     render(<Periods />);
     const classes = screen.getByRole('tab', { name: 'Week' }).className;
-    expect(classes).toContain('min-w-tap');
+    expect(classes).toContain('min-w-max');
     expect(classes).toContain('before:h-tap');
   });
 

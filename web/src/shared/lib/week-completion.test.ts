@@ -26,15 +26,15 @@ function week(...rows: DayStatus[][]): Week {
 }
 
 describe('week completion (week footer and Today strip)', () => {
-  it('counts minimum, target and protected days as met among the evaluated ones', () => {
+  it('counts minimum, partial, target and protected days as met among the evaluated ones', () => {
     const data = week(
       ['minimum', 'failed', 'not_due'],
       ['target', 'partial', 'pending'],
       ['protected', 'failed', 'empty'],
     );
     expect(dayCompletion(data, 0)).toBe(1);
-    expect(dayCompletion(data, 1)).toBe(0);
-    expect(weekCompletion(data)).toBe(3 / 6);
+    expect(dayCompletion(data, 1)).toBe(1 / 3);
+    expect(weekCompletion(data)).toBe(4 / 6);
   });
 
   it('leaves days that are not due, pending, logged or empty out of the share', () => {

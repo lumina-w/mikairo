@@ -19,6 +19,7 @@ function RouterLink({ to, children, ...rest }: ComponentProps<'a'> & { to: strin
 
 const legend = {
   minimum: 'Minimum met',
+  inProgress: 'In progress',
   missed: 'Missed',
   protected: 'Protected',
   pending: 'Pending',
@@ -242,7 +243,7 @@ describe('WeekTable', () => {
     const { container } = renderTable({ legend });
     const list = container.querySelector('[data-part="legend"]');
     expect(list?.tagName).toBe('UL');
-    expect(within(list as HTMLElement).getAllByRole('listitem')).toHaveLength(5);
+    expect(within(list as HTMLElement).getAllByRole('listitem')).toHaveLength(6);
     expect(container.querySelector('[role="region"] [data-part="legend"]')).toBeNull();
   });
 
@@ -252,6 +253,7 @@ describe('WeekTable', () => {
     const items = within(list).getAllByRole('listitem');
     expect(items.map((item) => item.textContent)).toEqual([
       'Minimum met',
+      'In progress',
       'Missed',
       'Protected',
       'Pending',
@@ -261,7 +263,7 @@ describe('WeekTable', () => {
       expect(item.querySelector('[aria-hidden="true"]')).not.toBeNull();
       expect(within(item).queryByRole('img')).toBeNull();
     }
-    expect(items[4]?.querySelector('[data-scheduled]')).toHaveClass('border-dashed');
+    expect(items[5]?.querySelector('[data-scheduled]')).toHaveClass('border-dashed');
   });
 
   it('shows no legend unless the product passes one', () => {

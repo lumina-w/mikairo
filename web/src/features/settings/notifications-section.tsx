@@ -1,7 +1,7 @@
 import { Banner, Button, Card, Illustration, ListRow, ListSection, Stack, Text } from '@mikairo/ui';
 import { useMutation } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Bell, Pencil, RotateCw } from 'lucide-react';
+import { Bell, RotateCw } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type User, useMe, useUpdateMe } from '@/features/account/use-me';
@@ -11,10 +11,10 @@ import {
   permissionState,
   REPORT_ALERT_HOUR,
 } from '@/features/notifications/local-notifications';
-import { SettingsSection } from '@/features/settings/settings-section';
 import { SettingsTab } from '@/features/settings/settings-tab';
 import { api, unwrap } from '@/shared/api/client';
 import { describeError } from '@/shared/api/describe-error';
+import { useOnline } from '@/shared/hooks/use-online';
 import { db } from '@/shared/offline/db';
 
 /** Settings › Notifications (15c, 15d). */
@@ -63,18 +63,22 @@ function Blocked() {
   );
 }
 
+interface Switched {
+  key: string;
+  kind: 'reminder' | 'alert';
+  on: boolean;
+}
+
 /**
- * The habit reminders and the two device alerts, read in the tab and saved together from the form. The alerts are account
- * preferences (`PATCH /me`), fired locally on each device; the permission belongs to the browser,
- * so it is asked for in the tab.
+ * The habit reminders and the two device alerts, each a switch that saves at once and goes back
+ * when it cannot be saved; offline they are only read. The alerts are account preferences
+ * (`PATCH /me`), fired locally on each device; the permission belongs to the browser.
  */
 function Notifications({ user }: { user: User }) {
   const { t, i18n } = useTranslation(['settings', 'common']);
+  const online = useOnline();
   const updateMe = useUpdateMe();
   const [permission, setPermission] = useState(permissionState());
-  const [editing, setEditing] = useState(false);
-  // Only what the person turned on or off, by reminder id or alert.
-  const [changed, setChanged] = useState<Record<string, boolean>>({});
   const reminders = useLiveQuery(() => db.reminders.toArray(), [], []);
   const habits = useLiveQuery(() => db.habits.toArray(), [], []);
   const reportWhen = t('notifications.reportsWhen', {
@@ -86,119 +90,53 @@ function Notifications({ user }: { user: User }) {
     { key: 'notify_focus_phase_end', title: t('notifications.phaseEnd') },
     { key: 'notify_reports', title: t('notifications.reports'), description: reportWhen },
   ];
-  const rows = reminders.map((reminder) => ({
-    key: reminder.id,
-    saved: reminder.enabled,
-    title: habits.find((habit) => habit.id === reminder.habit)?.title ?? '',
-    time: reminder.local_time.slice(0, 5),
-  }));
-  const isOn = (key: string, saved: boolean) => changed[key] ?? saved;
-  const toggle = (key: string, saved: boolean) => (on: boolean) =>
-    setChanged((current) => {
-      const others = Object.entries(current).filter(([other]) => other !== key);
-      return Object.fromEntries(on === saved ? others : [...others, [key, on]]);
-    });
-
   const save = useMutation({
-    mutationFn: async () => {
-      for (const { key } of rows) {
-        const enabled = changed[key];
-        if (enabled === undefined) continue;
-        const reminder = await unwrap(
-          api.PATCH('/reminders/{id}', { params: { path: { id: key } }, body: { enabled } }),
-        );
-        await db.reminders.put(reminder);
+    // One at a time: the answer of a `PATCH /me` carries every preference.
+    scope: { id: 'settings-notifications' },
+    mutationFn: async ({ key, kind, on }: Switched) => {
+      if (kind === 'alert') {
+        await updateMe.mutateAsync({ [key]: on });
+        return;
       }
-      const preferences = Object.fromEntries(
-        alerts.filter(({ key }) => key in changed).map(({ key }) => [key, changed[key]]),
+      const reminder = await unwrap(
+        api.PATCH('/reminders/{id}', { params: { path: { id: key } }, body: { enabled: on } }),
       );
-      if (Object.keys(preferences).length) await updateMe.mutateAsync(preferences);
+      await db.reminders.put(reminder);
+    },
+    onMutate: async ({ key, kind, on }) => {
+      if (kind === 'reminder') await db.reminders.update(key, { enabled: on });
+    },
+    onError: async (_error, { key, kind, on }) => {
+      if (kind === 'reminder') await db.reminders.update(key, { enabled: !on });
     },
   });
-  const onOff = (on: boolean) => t(on ? 'notifications.on' : 'notifications.off');
-
-  const form = (
-    <SettingsSection
-      formOnly
-      title={t('edit.notificationsTitle')}
-      description={t('notifications.synced')}
-      onClose={() => setEditing(false)}
-      banner={
-        save.isError ? (
-          <Banner
-            tone="error"
-            title={t('edit.failedTitle')}
-            action={null}
-            dismissLabel={t('edit.dismiss')}
-            onDismiss={save.reset}
-          >
-            {describeError(save.error)}
-          </Banner>
-        ) : null
-      }
-      form={{
-        title: t('edit.notificationsTitle'),
-        dirty: Object.keys(changed).length > 0,
-        saving: save.isPending,
-        onReset: () => {
-          setChanged({});
-          save.reset();
-        },
-        onSave: (done) => save.mutate(undefined, { onSuccess: done }),
-        children: (
-          <>
-            <ListSection headingLevel="h3" title={t('notifications.reminders')}>
-              {rows.length === 0 ? (
-                <ListRow as="li" title={t('notifications.noReminders')} />
-              ) : (
-                rows.map((row) => (
-                  <ListRow
-                    key={row.key}
-                    as="li"
-                    divider
-                    title={row.title}
-                    description={row.time}
-                    control="switch"
-                    checked={isOn(row.key, row.saved)}
-                    onCheckedChange={toggle(row.key, row.saved)}
-                  />
-                ))
-              )}
-            </ListSection>
-            <ListSection
-              headingLevel="h3"
-              title={t('notifications.sessionsAndReport')}
-              footer={t('notifications.iosNote')}
-            >
-              {alerts.map(({ key, title, description }) => (
-                <ListRow
-                  key={key}
-                  as="li"
-                  divider
-                  title={title}
-                  description={description}
-                  control="switch"
-                  checked={isOn(key, alertEnabled(user, key))}
-                  onCheckedChange={toggle(key, alertEnabled(user, key))}
-                />
-              ))}
-            </ListSection>
-          </>
-        ),
-      }}
-    />
-  );
+  const switchOf = (key: string, kind: Switched['kind'], checked: boolean) =>
+    online
+      ? ({
+          control: 'switch',
+          checked,
+          onCheckedChange: (on: boolean) => save.mutate({ key, kind, on }),
+        } as const)
+      : { value: t(checked ? 'notifications.on' : 'notifications.off') };
 
   return (
-    <SettingsTab
-      title={t('sections.notifications')}
-      description={t('page.notifications')}
-      action={
-        <Button type="button" variant="secondary" icon={Pencil} onClick={() => setEditing(true)}>
-          {t('edit.edit')}
-        </Button>
-      }
-    >
+    <SettingsTab title={t('sections.notifications')} description={t('page.notifications')}>
+      {online ? null : (
+        <Banner tone="warning" title={t('focus.offlineTitle')} action={null}>
+          {t('common:onlineOnly')}
+        </Banner>
+      )}
+      {save.isError ? (
+        <Banner
+          tone="error"
+          title={t('edit.failedTitle')}
+          action={null}
+          dismissLabel={t('edit.dismiss')}
+          onDismiss={save.reset}
+        >
+          {describeError(save.error)}
+        </Banner>
+      ) : null}
       {permission === 'default' ? (
         <Banner
           tone="info"
@@ -219,18 +157,22 @@ function Notifications({ user }: { user: User }) {
         </Banner>
       ) : null}
       {permission === 'denied' ? <Blocked /> : null}
-      <ListSection headingLevel="h3" title={t('notifications.reminders')}>
-        {rows.length === 0 ? (
+      <ListSection
+        headingLevel="h3"
+        title={t('notifications.reminders')}
+        footer={t('notifications.synced')}
+      >
+        {reminders.length === 0 ? (
           <ListRow as="li" title={t('notifications.noReminders')} />
         ) : (
-          rows.map((row) => (
+          reminders.map((reminder) => (
             <ListRow
-              key={row.key}
+              key={reminder.id}
               as="li"
               divider
-              title={row.title}
-              description={row.time}
-              value={onOff(row.saved)}
+              title={habits.find((habit) => habit.id === reminder.habit)?.title ?? ''}
+              description={reminder.local_time.slice(0, 5)}
+              {...switchOf(reminder.id, 'reminder', reminder.enabled)}
             />
           ))
         )}
@@ -247,11 +189,10 @@ function Notifications({ user }: { user: User }) {
             divider
             title={title}
             description={description}
-            value={onOff(alertEnabled(user, key))}
+            {...switchOf(key, 'alert', alertEnabled(user, key))}
           />
         ))}
       </ListSection>
-      {editing ? form : null}
     </SettingsTab>
   );
 }

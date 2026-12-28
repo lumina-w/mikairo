@@ -42,10 +42,19 @@ const markClasses: Record<AppHeaderLayout, string> = {
   responsive: 'md:hidden',
 };
 
+// Stacked, the box is two heading lines high: a week too long for one line takes the second one and
+// pushes the dates out of sight, so its number never gets cut.
 const linesClasses: Record<AppHeaderLayout, string> = {
-  mobile: 'flex-col',
+  mobile: 'max-h-10 flex-col overflow-hidden',
   desktop: 'flex-row items-baseline gap-2',
-  responsive: 'flex-col md:flex-row md:items-baseline md:gap-2',
+  responsive:
+    'max-h-10 flex-col overflow-hidden md:max-h-none md:flex-row md:items-baseline md:gap-2',
+};
+
+const headingClasses: Record<AppHeaderLayout, string> = {
+  mobile: 'line-clamp-2 shrink-0',
+  desktop: 'truncate',
+  responsive: 'line-clamp-2 shrink-0 md:line-clamp-1 md:shrink',
 };
 
 const timerClasses: Record<AppHeaderLayout, string> = {
@@ -76,9 +85,11 @@ export function AppHeader({
     >
       <Logo label={productName} size="sm" className={markClasses[layout]} />
       <div data-part="week" className={cn('flex min-w-0', linesClasses[layout])}>
-        <p className="m-0 truncate text-sm font-semibold text-fg">{heading}</p>
+        <p className={cn('m-0 text-sm font-semibold text-fg', headingClasses[layout])}>{heading}</p>
         {subheading && (
-          <p className="m-0 truncate text-xs font-medium text-fg-muted">{subheading}</p>
+          <p className="m-0 shrink-0 truncate text-xs font-medium text-fg-muted md:shrink">
+            {subheading}
+          </p>
         )}
       </div>
       <div className="ms-auto flex shrink-0 items-center gap-1">

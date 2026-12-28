@@ -283,3 +283,6 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
    Notifications, Focus, Calendar, Privacy and data, Security, in that order;
    nothing shows in two places. A section is read first and edited whole. A
    modal may scroll on a phone, not on a desktop.
+10. **Notifications save at once** (28-12-2026): each reminder and alert is a
+   switch in its tab, with no edit modal; one that cannot be saved goes back
+   and a Banner says why. Offline they are only read.

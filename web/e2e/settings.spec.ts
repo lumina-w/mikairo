@@ -73,20 +73,17 @@ test.describe('settings', () => {
   test('saves the device alerts on the account', async ({ page }) => {
     await page.goto('/settings/notifications');
     await expect(page.getByText('Primer día de cada semana, mes y trimestre, 9:00')).toBeVisible();
-    const main = page.getByRole('main');
-    const report = main.getByRole('listitem').filter({ hasText: 'Reportes' });
-    await expect(report).toContainText('Activado');
-    await main.getByRole('button', { name: 'Editar' }).click();
-    const form = page.getByRole('dialog', { name: 'Editar notificaciones' });
-    await form.getByRole('switch', { name: 'Reportes', exact: true }).click();
+    const report = page.getByRole('switch', { name: 'Reportes', exact: true });
+    await expect(report).toBeChecked();
     await expectAccessible(page);
-    await form.getByRole('button', { name: 'Guardar' }).click();
-    await expect(form).toBeHidden();
+    const saved = page.waitForResponse(
+      (response) => response.request().method() === 'PATCH' && response.url().endsWith('/me'),
+    );
+    await report.click();
+    await saved;
     // The server copy of PATCH /me (the mock echoes it) keeps the alert off.
-    await expect(report).toContainText('Desactivado');
-    await expect(
-      main.getByRole('listitem').filter({ hasText: 'Fin de enfoque y de descanso' }),
-    ).toContainText('Activado');
+    await expect(report).not.toBeChecked();
+    await expect(page.getByRole('switch', { name: /^Fin de enfoque/ })).toBeChecked();
   });
 
   test('withdraws and gives again the sensitive data consent', async ({ page }) => {

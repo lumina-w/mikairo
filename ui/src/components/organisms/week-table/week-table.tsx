@@ -75,6 +75,8 @@ export interface WeekTableLabels {
 
 /** The names of the marks the legend under the grid explains, passed by the product. */
 export interface WeekTableLegend {
+  /** Today with something logged under the minimum, such as "In progress". */
+  inProgress: string;
   /** The minimum met, such as "Minimum met". */
   minimum: string;
   /** A missed day, such as "Missed". */
@@ -142,6 +144,7 @@ const scheduledRing =
 
 const legendMarks: { key: keyof WeekTableLegend; status?: StatusControlProps['status'] }[] = [
   { key: 'minimum', status: 'min-met' },
+  { key: 'inProgress', status: 'in-progress' },
   { key: 'missed', status: 'missed' },
   { key: 'protected', status: 'protected' },
   { key: 'pending', status: 'pending' },

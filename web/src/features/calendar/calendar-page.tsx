@@ -37,8 +37,8 @@ import {
   type WeekStartDay,
 } from '@/shared/lib/dates';
 import { capitalizeFirst, formatNumber, formatPercent } from '@/shared/lib/format';
-import { controlStatus } from '@/shared/lib/status-control';
-import { dayStatusLabelKey } from '@/shared/lib/day-status';
+import { dayMark } from '@/shared/lib/status-control';
+import { isMet } from '@/shared/lib/week-completion';
 
 type CalendarDay = components['schemas']['CalendarDay'];
 type DayHabit = CalendarDay['habits'][number];
@@ -250,9 +250,7 @@ function DayDetail({ date, embedded = false }: { date: string; embedded?: boolea
       </Text>
     );
   const { habits, events } = detail.data;
-  const done = habits.filter(
-    (h) => h.status === 'minimum' || h.status === 'target' || h.status === 'protected',
-  ).length;
+  const done = habits.filter((h) => isMet(h.status)).length;
   const clock = (instant: string) =>
     formatInstant(instant, timezone, locale, { hour: 'numeric', minute: '2-digit' });
   const entries: DayEntry[] = habits.flatMap((item) => [
@@ -290,8 +288,8 @@ function DayDetail({ date, embedded = false }: { date: string; embedded?: boolea
         items: habits,
         getKey: (item) => item.habit.id,
         renderItem: (item) => {
-          const status = controlStatus[item.status];
-          const label = t(`common:${dayStatusLabelKey[item.status]}`);
+          const { status, labelKey } = dayMark({ ...item, date }, todayIn(timezone));
+          const label = t(`common:${labelKey}`);
           return (
             <ListRow
               leading={status ? <StatusControl status={status} label={label} /> : undefined}
