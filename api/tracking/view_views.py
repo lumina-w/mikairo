@@ -43,8 +43,10 @@ class TodayView(APIView):
         query = TodayQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         day = query.validated_data.get("date")
-        if day is not None and day > local_today(user) + timedelta(days=1):
-            raise field_error("date", "out_of_range", _("At most one day ahead."))
+        today = local_today(user)
+        last = max(today + timedelta(days=1), user.weeks.bounds(today)[1])
+        if day is not None and day > last:
+            raise field_error("date", "out_of_range", _("At most the last day of this week."))
         return Response(TodaySerializer(today_view(user, day)).data)
 
 

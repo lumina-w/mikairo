@@ -67,6 +67,7 @@ from tracking.signals import (
     milestone_achieved,
     milestone_revoked,
     period_evaluated,
+    streak_checked,
     user_evaluated,
 )
 
@@ -125,6 +126,16 @@ class Outcome:
     @property
     def met_target(self) -> bool:
         return self.state in (scoring.TARGET, scoring.APPROVED_TARGET)
+
+
+@dataclass(frozen=True)
+class Break:
+    """A closed period that ended a run of the habit's own streak."""
+
+    start: date
+    end: date
+    length: int
+    latest: bool
 
 
 @dataclass
@@ -412,8 +423,9 @@ def evaluate_habit(habit: Habit, now: datetime | None = None) -> Habit:
         if key not in kept:
             result.delete()
 
-    _apply_streaks(habit, plan, by_horizon, open_outcomes)
+    broken = _apply_streaks(habit, plan, by_horizon, open_outcomes)
     habit.save()
+    _announce_streak(habit, broken, today)
     _close_horizons(habit, plan, today, now)
     primary = sorted(
         (r for rows in by_horizon.values() for r in rows if r.is_primary),
@@ -435,6 +447,8 @@ MILESTONE_UNIT = {
     QUARTER: MilestoneUnit.MONTHS,
 }
 MILESTONE_STEP = {BIWEEKLY_HORIZON: 2, QUARTER: 3}
+# The shortest run, in its unit, whose end gets a notice (flow 18 decision 8).
+LOST_STREAK_MINIMUM = 3
 
 
 def _runs(
@@ -474,8 +488,11 @@ def _apply_streaks(
     plan: Plan,
     by_horizon: dict[str, list[PeriodResult]],
     open_outcomes: dict[str, Outcome | None],
-) -> None:
-    """Streaks per streak horizon; `streak_after` on every row; the habit caches its own."""
+) -> list[Break]:
+    """Streaks per streak horizon; `streak_after` on every row; the habit caches its own.
+    Answers what the failed periods of its own streak broke, oldest first."""
+    own_horizon = STREAK_OF[primary_horizon(habit.frequency)]
+    broken: list[Break] = []
     rows_by_streak: dict[str, list[PeriodResult]] = defaultdict(list)
     for horizon, rows in by_horizon.items():
         rows_by_streak[STREAK_OF[horizon]].extend(rows)
@@ -491,6 +508,8 @@ def _apply_streaks(
                     started = row.period_start
                 streak += STREAK_STEP.get(row.horizon, 1)
             elif not row.protected_by_freeze:  # a frozen period neither adds nor breaks
+                if streak_horizon == own_horizon and streak:
+                    broken.append(Break(row.period_start, row.period_end, streak, row is rows[-1]))
                 streak, started = 0, None
             best = max(best, streak)
             if row.streak_after != streak:
@@ -513,9 +532,37 @@ def _apply_streaks(
             row_obj.current, row_obj.best, row_obj.started_on = streak, best, started
             row_obj.save()
         existing[streak_horizon] = row_obj
-    own = existing.get(STREAK_OF[primary_horizon(habit.frequency)])
+    own = existing.get(own_horizon)
     habit.current_streak = own.current if own else 0
     habit.best_streak = own.best if own else 0
+    return broken
+
+
+def _announce_streak(habit: Habit, broken: list[Break], today: date) -> None:
+    """Flow 18 decision 8: the run the last closed period ended, when it was worth a
+    notice. Only a period that just closed counts, so an edit of an old one tells
+    nothing; `broken` lets the notice of a run that was put back go away."""
+    horizon = primary_horizon(habit.frequency)
+    last = broken[-1] if broken else None
+    lost = None
+    if (
+        last is not None
+        and last.latest
+        and habit.status == HabitStatus.ACTIVE
+        and last.end >= today - timedelta(days=7)
+    ):
+        length = last.length * (MILESTONE_STEP[QUARTER] if horizon == QUARTER else 1)
+        if length >= LOST_STREAK_MINIMUM:
+            lost = {
+                "period_start": last.start,
+                "length": length,
+                "unit": MILESTONE_UNIT[horizon],
+            }
+    transaction.on_commit(
+        partial(
+            streak_checked.send, Habit, habit=habit, broken={b.start for b in broken}, lost=lost
+        )
+    )
 
 
 def _close_horizons(habit: Habit, plan: Plan, today: date, now: datetime) -> None:

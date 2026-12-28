@@ -137,6 +137,8 @@ Edge cases:
   broken.
 - `current_streak` and `best_streak` are caches recomputed when a period
   closes and when a log, a session or a freeze changes a closed period.
+- A closed period that ends a run of at least 3 writes one `streak_lost`
+  notice, deleted if the run is put back (flow 18, decision 8).
 
 ### R6. Habit edited mid-period
 
