@@ -45,7 +45,9 @@ Code: `src/shared/offline/`.
   reason.
 - Pull: from the stored cursor until `has_more` is false; rows with a pending
   outbox entry wait for their push; `410 sync_cursor_expired` restarts without
-  a cursor.
+  a cursor. An entity this build has no table for (the API is deployed first)
+  is skipped and kept in `sync_state.skipped_entities`; the first build that
+  has its table pulls again from the start.
 - Failures: a network failure keeps the outbox; `5xx` and `429` back off from
   5 s doubling to 10 min, 6 attempts per run; `401` pauses until sign-in.
 - After a run, the aggregated views are refetched (not awaited) and the

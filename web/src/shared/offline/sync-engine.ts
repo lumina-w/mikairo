@@ -230,6 +230,11 @@ async function push(): Promise<boolean> {
   }
 }
 
+/** The API is deployed before the web app, so it can send entities this build has no table for. */
+function isKnown(entity: string): entity is PullEntity {
+  return Object.hasOwn(pullTables, entity);
+}
+
 async function applyChange(change: SyncChange): Promise<void> {
   const table = db[pullTables[change.entity]];
   // A row with a pending local change waits for its own push.
@@ -251,6 +256,14 @@ async function applyChange(change: SyncChange): Promise<void> {
 
 async function pull(): Promise<void> {
   let cursor = await getState<string>('cursor');
+  // The cursor is already past the rows an older build skipped: once this build
+  // has their table, only a full pull brings them.
+  let skipped = (await getState<string[]>('skipped_entities')) ?? [];
+  if (skipped.some(isKnown)) {
+    cursor = undefined;
+    skipped = [];
+    await db.sync_state.bulkDelete(['cursor', 'skipped_entities']);
+  }
   for (;;) {
     try {
       const page = await unwrap(
@@ -259,7 +272,11 @@ async function pull(): Promise<void> {
         }),
       );
       await db.transaction('rw', db.tables, async () => {
-        for (const change of page.changes) await applyChange(change);
+        for (const change of page.changes) {
+          if (isKnown(change.entity)) await applyChange(change);
+          else if (!skipped.includes(change.entity)) skipped = [...skipped, change.entity];
+        }
+        if (skipped.length > 0) await setState('skipped_entities', skipped);
         await setState('cursor', page.next_cursor);
       });
       // A server that repeats the cursor while reporting more pages would loop forever: stop.

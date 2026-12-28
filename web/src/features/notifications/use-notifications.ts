@@ -74,15 +74,32 @@ export function noticeTarget(notice: AppNotification): string | null {
   }
 }
 
+/** The kinds this build has words, an icon and a link for. */
+const KNOWN_TYPES: Record<AppNotification['type'], true> = {
+  calendar_link_broken: true,
+  calendar_sync_error: true,
+  checkpoint_unplanned: true,
+  checkpoint_window_open: true,
+  export_ready: true,
+  goal_closed: true,
+  goal_progress: true,
+  habit_horizon_closed: true,
+  limit_proposal: true,
+  milestone: true,
+  report_ready: true,
+};
+
 /**
  * The synced notices on the device, newest first, readable offline (flow 18); a read mark still
- * waiting to be sent counts as read (flow 20, decision 5). Undefined while the table loads.
+ * waiting to be sent counts as read (flow 20, decision 5). A kind this build does not know, sent by
+ * a newer API, is left out. Undefined while the table loads.
  */
 export function useLocalNotices(): AppNotification[] | undefined {
   return useLiveQuery(async () => {
     const [rows, pending] = await Promise.all([db.notifications.toArray(), pendingMarks('notice')]);
     const marked = new Set(pending);
     return rows
+      .filter((row) => Object.hasOwn(KNOWN_TYPES, row.type))
       .map((row) =>
         row.read_at === null && marked.has(row.id) ? { ...row, read_at: row.created_at } : row,
       )

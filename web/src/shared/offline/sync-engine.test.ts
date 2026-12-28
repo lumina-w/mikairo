@@ -396,6 +396,49 @@ describe('sync engine', () => {
     expect((await db.habit_logs.get('local'))?.value).toBe(9);
   });
 
+  it('skips an entity it has no table for and still applies the rest', async () => {
+    server.use(
+      http.get(`${base}/sync/pull`, () =>
+        HttpResponse.json({
+          changes: [
+            { entity: 'from_a_newer_api', id: 'x', op: 'upsert', change_seq: 1, data: { id: 'x' } },
+            { entity: 'habit_log', id: 'a', op: 'upsert', change_seq: 2, data: log('a') },
+          ],
+          next_cursor: 'c1',
+          has_more: false,
+        }),
+      ),
+    );
+    await runSync();
+    expect(useSyncStore.getState().state).toBe('synced');
+    expect(await db.habit_logs.get('a')).toBeDefined();
+    expect((await db.sync_state.get('cursor'))?.value).toBe('c1');
+    expect((await db.sync_state.get('skipped_entities'))?.value).toEqual(['from_a_newer_api']);
+  });
+
+  it('pulls from the start once it has the table of a skipped entity', async () => {
+    await db.sync_state.bulkPut([
+      { key: 'cursor', value: 'c1' },
+      { key: 'skipped_entities', value: ['habit_log'] },
+    ]);
+    const cursors: (string | null)[] = [];
+    server.use(
+      http.get(`${base}/sync/pull`, ({ request }) => {
+        cursors.push(new URL(request.url).searchParams.get('cursor'));
+        return HttpResponse.json({
+          changes: [{ entity: 'habit_log', id: 'a', op: 'upsert', change_seq: 1, data: log('a') }],
+          next_cursor: 'c2',
+          has_more: false,
+        });
+      }),
+    );
+    await runSync();
+    await runSync();
+    expect(cursors).toEqual([null, 'c2']);
+    expect(await db.habit_logs.get('a')).toBeDefined();
+    expect(await db.sync_state.get('skipped_entities')).toBeUndefined();
+  });
+
   it('keeps the outbox and reports pending while offline', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     await writeLocal('habit_log', 'upsert', log('offline'));
