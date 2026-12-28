@@ -77,8 +77,9 @@ version 5 adds `metric_readings` (flow 14), version 6 adds
   the cached account (`forgetSession` in `src/features/account/use-me.ts`)
   and keeps the outbox for the same account, which syncs after signing in
   again.
-- The persisted cache is dropped when the app version or the API source
-  (mocks or real API) changes (`PERSIST_BUSTER` in `query-persister.ts`), and
+- The persisted cache is dropped when the app version, the generated API types
+  or the API source (mocks or real API) changes (`PERSIST_BUSTER` in
+  `query-persister.ts`), so a screen never reads data without its new fields, and
   kept for at most 7 days. A database this build cannot open (left by an
   older build or a mocked dev server on the same origin) is deleted and the
   page reloads once (`openLocalDatabase`).

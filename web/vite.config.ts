@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
@@ -108,6 +109,26 @@ function devManifest(manifest: WebAppManifest): Plugin {
   };
 }
 
+/**
+ * `virtual:contract-hash`: a fingerprint of the generated API types, so the persisted cache is
+ * dropped when the shape of its data changes even if the version does not. The file is watched, so
+ * a running dev server sees the change too.
+ */
+function contractHash(): Plugin {
+  const id = 'virtual:contract-hash';
+  const file = fileURLToPath(new URL('./src/shared/api/schema.gen.ts', import.meta.url));
+  return {
+    name: 'kairo-contract-hash',
+    resolveId: (source) => (source === id ? `\0${id}` : undefined),
+    load(source) {
+      if (source !== `\0${id}`) return undefined;
+      this.addWatchFile(file);
+      const hash = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 12);
+      return `export default ${JSON.stringify(hash)};`;
+    },
+  };
+}
+
 execFileSync(process.execPath, [
   join(dirname(process.cwd()), 'ui/scripts/sync-brand-files.mjs'),
   'web',
@@ -135,6 +156,7 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       appNameInHtml(appName),
+      contractHash(),
       react(),
       tailwindcss(),
       cspMeta(),
