@@ -96,7 +96,14 @@ export function ForgotPasswordPage() {
           error={copy.message(form.formState.errors.email?.message)}
           {...fieldProps(form.register('email'))}
         />
-        <Button type="submit" icon={Send} fullWidth {...busy(request.isPending, t('ui.sending'))}>
+        <Button
+          type="submit"
+          icon={Send}
+          fullWidth
+          {...(form.formState.isValid
+            ? busy(request.isPending, t('ui.sending'))
+            : { disabled: true, disabledReason: t('recover.emailFirst') })}
+        >
           {t('recover.submit')}
         </Button>
       </Stack>

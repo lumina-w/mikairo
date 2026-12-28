@@ -145,7 +145,9 @@ incomplete step; a later step opened by URL sends it back there.
 | 11 | First habit | The habit form of flow 06 (the CSV import left the MVP), one part at a time; a part that does not fit goes in tabs, and Next opens the tab that holds a problem | One habit |
 | 12 | Calendar | Connect or skip; what connecting does and what the app never does sit in two tabs | |
 
-"Continue" is disabled until the step is valid.
+"Continue" is disabled until the step is valid and, in a step with tabs (5, 11
+and 12, where it holds both answers), until every tab on screen was opened; its
+tooltip says so. The horizon of step 11 is a list of option cards, not tabs.
 
 ### States
 

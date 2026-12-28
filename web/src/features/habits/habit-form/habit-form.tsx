@@ -74,6 +74,7 @@ import {
   useCalendarSources,
 } from '@/features/integrations/use-calendar';
 import { type IsoWeekday, subcategoryRefusal } from '@/features/onboarding/first-habit';
+import { useSeenTabs } from '@/features/onboarding/use-seen-tabs';
 import type { Habit } from '@/features/habits/use-habits';
 import { describeError } from '@/shared/api/describe-error';
 import { useEnums } from '@/shared/api/enums';
@@ -106,7 +107,10 @@ export interface HabitFormFrame {
 export interface HabitFormProps {
   /** Where the draft is kept on this device. */
   draftKey: string;
-  /** Splits each step in tabs, for a frame that must not scroll, such as the onboarding's. */
+  /**
+   * Splits each step in tabs, for a frame that must not scroll, such as the onboarding's; Next
+   * waits until every tab of the step was opened.
+   */
   compact?: boolean;
   /** Leaves out the free or calendar step: the habit is free. */
   freeOnly?: boolean;
@@ -193,6 +197,9 @@ export function HabitForm({
   const [draft, setDraft] = useState<HabitDraft>();
   const [step, setStep] = useState(0);
   const [openPart, setOpenPart] = useState<{ step: Step; part: StepPart }>();
+  const { allSeen, show: showTabs } = useSeenTabs();
+  /** The step a resumed draft was at: the tabs before it were seen on that visit. */
+  const [resumedAt, setResumedAt] = useState(0);
   const [tried, setTried] = useState<ReadonlySet<Step>>(new Set());
   const [stored, setStored] = useState<{ draft: HabitDraft; step: number } | null>();
   const [titleError, setTitleError] = useState<string>();
@@ -290,7 +297,9 @@ export function HabitForm({
         : undefined;
 
   const consentWithdrawn = user ? !user.sensitive_data_consent : false;
-  const blockedReason = !online ? t('create.offlineReason') : undefined;
+  const unseen = !allSeen && step >= resumedAt;
+  const unseenReason = unseen ? t('onboarding:seeAllTabs') : undefined;
+  const blockedReason = !online ? t('create.offlineReason') : unseenReason;
 
   const save = (confirmed = false) => {
     if (!draft) return;
@@ -351,7 +360,7 @@ export function HabitForm({
   };
 
   const next = () => {
-    if (!draft) return;
+    if (!draft || unseen) return;
     setTried((value) => new Set(value).add(current));
     const problem = STEP_PROBLEMS[current].find((item) => problems.includes(item));
     if (problem) {
@@ -490,7 +499,7 @@ export function HabitForm({
       {t('create.create')}
     </Button>
   ) : (
-    <Button type="submit" icon={ChevronRight}>
+    <Button type="submit" icon={ChevronRight} {...blockedBy(unseenReason)}>
       {t('create.next')}
     </Button>
   );
@@ -499,6 +508,8 @@ export function HabitForm({
     ? {
         value: openPart?.step === current ? openPart.part : undefined,
         onChange: (part) => setOpenPart({ step: current, part }),
+        step: current,
+        onShow: showTabs,
       }
     : undefined;
 
@@ -646,6 +657,7 @@ export function HabitForm({
                 label={labelName}
                 labels={compact ? null : labelProps}
                 paged={compact}
+                onShowTabs={showTabs}
               />
             ) : null}
             {draft && current === 'name' ? (
@@ -759,7 +771,9 @@ export function HabitForm({
         onConfirm={() => {
           if (stored) {
             setDraft(stored.draft);
-            setStep(Math.min(stored.step, STEPS.length - 1));
+            const resumed = Math.min(stored.step, STEPS.length - 1);
+            setStep(resumed);
+            setResumedAt(resumed);
           }
           setStored(null);
         }}

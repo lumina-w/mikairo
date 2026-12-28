@@ -443,6 +443,9 @@ export function AreasStep({ answers, user }: StepProps) {
   const update = useUpdateAnswers();
   const goNext = useGoNext('areas', user);
   const [value, setValue] = useState<string[]>(answers.focus_areas ?? []);
+  // Someone who already answered and comes back has seen them all.
+  const [answeredBefore] = useState((answers.focus_areas ?? []).length > 0);
+  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set(['1']));
   const title = t('areas.title');
   const all = areas.data ?? [];
   const tabs = Array.from({ length: Math.ceil(all.length / AREAS_PER_TAB) }, (_, index) => {
@@ -478,13 +481,15 @@ export function AreasStep({ answers, user }: StepProps) {
       ),
     };
   });
+  const allSeen = answeredBefore || tabs.every((tab) => seen.has(tab.value));
   return (
     <StepFrame
       step="areas"
       hasPassword={user.has_password}
       title={title}
       subtitle={t('areas.subtitle')}
-      valid={value.length > 0 && value.length <= MAX_AREAS}
+      valid={allSeen && value.length > 0 && value.length <= MAX_AREAS}
+      invalidReason={allSeen ? undefined : t('seeAllTabs')}
       saving={update.isPending}
       failed={update.isError || areas.isError}
       onContinue={() => {
@@ -499,7 +504,12 @@ export function AreasStep({ answers, user }: StepProps) {
       }}
     >
       {tabs.length > 0 && (
-        <Tabs aria-label={t('areas.tabs')} invalidLabel={t('areas.tabInvalid')} items={tabs} />
+        <Tabs
+          aria-label={t('areas.tabs')}
+          invalidLabel={t('areas.tabInvalid')}
+          items={tabs}
+          onValueChange={(tab) => setSeen((opened) => new Set(opened).add(tab))}
+        />
       )}
     </StepFrame>
   );
@@ -619,6 +629,8 @@ export function CalendarStep({ user, onIncomplete }: StepProps & { onIncomplete:
   const update = useUpdateMe();
   const connect = useConnectGoogleCalendar('today', { redirect: false });
   const [choice, setChoice] = useState<'connect' | 'later' | null>(null);
+  // The step opens on the benefits, so what is left to see is that it is optional.
+  const [allSeen, setAllSeen] = useState(false);
   // Completing the onboarding updates the account optimistically, which sends the page to /today
   // and unmounts this step, so the authorization URL is fetched first and the rest is awaited.
   const finish = async (next: 'connect' | 'later') => {
@@ -638,12 +650,14 @@ export function CalendarStep({ user, onIncomplete }: StepProps & { onIncomplete:
       !(isApiError(update.error) && update.error.code === 'onboarding_incomplete'));
   const connecting = connect.isPending || (update.isPending && choice === 'connect');
   const leaving = update.isPending && choice === 'later';
+  const blocked = { disabled: true, disabledReason: t('seeAllTabs') } as const;
   return (
     <StepFrame
       step="calendar"
       hasPassword={user.has_password}
       title={t('step3.title')}
       failed={failed}
+      valid={allSeen}
       onContinue={() => void finish(choice ?? 'later')}
       actions={
         <Stack gap={3}>
@@ -651,7 +665,7 @@ export function CalendarStep({ user, onIncomplete }: StepProps & { onIncomplete:
             icon={CalendarPlus}
             fullWidth
             onClick={() => void finish('connect')}
-            {...busy(connecting, t('actions.saving'))}
+            {...(allSeen ? busy(connecting, t('actions.saving')) : blocked)}
           >
             {t('step3.connect')}
           </Button>
@@ -660,7 +674,7 @@ export function CalendarStep({ user, onIncomplete }: StepProps & { onIncomplete:
             icon={ArrowRightIcon}
             fullWidth
             onClick={() => void finish('later')}
-            {...busy(leaving, t('actions.saving'))}
+            {...(allSeen ? busy(leaving, t('actions.saving')) : blocked)}
           >
             {t('step3.later')}
           </Button>
@@ -669,6 +683,9 @@ export function CalendarStep({ user, onIncomplete }: StepProps & { onIncomplete:
     >
       <Tabs
         aria-label={t('step3.tabs.label')}
+        onValueChange={(tab) => {
+          if (tab === 'optional') setAllSeen(true);
+        }}
         invalidLabel={t('areas.tabInvalid')}
         items={[
           {

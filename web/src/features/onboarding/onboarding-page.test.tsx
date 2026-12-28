@@ -66,10 +66,18 @@ function Where() {
 
 type Actor = ReturnType<typeof renderAt>['user'];
 
-/** Presses Next on as many parts of the first habit as given. */
+/** Opens every tab on screen, which the button of the step waits for. */
+async function openEveryTab(actor: Actor) {
+  for (const tab of screen.queryAllByRole('tab')) await actor.click(tab);
+}
+
+/** Opens the tabs and presses Next on as many parts of the first habit as given. */
 async function nextParts(actor: Actor, count: number) {
-  for (let index = 0; index < count; index += 1)
-    await actor.click(await screen.findByRole('button', { name: 'Siguiente' }));
+  for (let index = 0; index < count; index += 1) {
+    await screen.findByRole('button', { name: 'Siguiente' });
+    await openEveryTab(actor);
+    await actor.click(screen.getByRole('button', { name: 'Siguiente' }));
+  }
 }
 
 function renderAt(route: string) {
@@ -282,6 +290,12 @@ describe('onboarding page', () => {
     await user.click(shown().getByRole('checkbox', { name: /Salud/ }));
     await user.click(shown().getByRole('checkbox', { name: /Trabajo/ }));
     expect(shown().getByText('8 áreas, 2 de 3 elegidas')).toBeInTheDocument();
+    // The answer is valid, but two tabs were not opened yet.
+    const next = () => screen.getByRole('button', { name: 'Continuar' });
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
+    expect(next()).toHaveAccessibleDescription(
+      'Abre todas las pestañas de este paso para continuar.',
+    );
 
     await user.click(screen.getByRole('tab', { name: '4 a 6' }));
     await user.click(shown().getByRole('checkbox', { name: /Dinero/ }));
@@ -292,7 +306,10 @@ describe('onboarding page', () => {
     );
     expect(screen.getByRole('tab', { name: '4 a 6, 1 elegida' })).toBeInTheDocument();
 
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
+
     await user.click(screen.getByRole('tab', { name: '7 a 8' }));
+    expect(next()).not.toHaveAttribute('aria-disabled');
     expect(shown().getByRole('checkbox', { name: /Hogar/ })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -387,6 +404,7 @@ describe('onboarding page', () => {
     await nextParts(actor, 1);
     await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), 'Tomar agua');
     await nextParts(actor, 4);
+    await openEveryTab(actor);
     await actor.click(await screen.findByRole('button', { name: 'Crear hábito' }));
     await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'));
     // The suggested glass of 250 ml starts on, so the habit counts glasses and adds them up.
@@ -447,6 +465,45 @@ describe('onboarding page', () => {
     expect(screen.getByTestId('path')).toHaveTextContent('/welcome/first-habit');
   });
 
+  it('holds Next until every tab of a part was opened, once per part', async () => {
+    atFirstHabit();
+    const { user: actor } = renderAt('/welcome');
+    await actor.click(await screen.findByRole('button', { name: /Salud/ }));
+    await actor.click(screen.getByRole('button', { name: /Física/ }));
+    await actor.click(screen.getByText('Hidratación'));
+    await nextParts(actor, 1);
+    await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), 'Tomar agua');
+    const next = () => screen.getByRole('button', { name: 'Siguiente' });
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
+    // Enter does not get around the button.
+    await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), '{Enter}');
+    expect(screen.getByText(/· Parte 2 de 6$/)).toBeInTheDocument();
+    await actor.click(screen.getByRole('tab', { name: 'Etiqueta' }));
+    expect(next()).not.toHaveAttribute('aria-disabled');
+    await actor.click(next());
+    expect(screen.getByText(/· Parte 3 de 6$/)).toBeInTheDocument();
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
+    // Going back does not ask to open them again.
+    await actor.click(screen.getByRole('button', { name: 'Atrás' }));
+    expect(next()).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('asks the horizon with option cards, not tabs', async () => {
+    atFirstHabit();
+    const { user: actor } = renderAt('/welcome');
+    await actor.click(await screen.findByRole('button', { name: /Salud/ }));
+    await actor.click(screen.getByRole('button', { name: /Física/ }));
+    await actor.click(screen.getByText('Hidratación'));
+    await nextParts(actor, 1);
+    await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), 'Tomar agua');
+    await nextParts(actor, 3);
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    const horizon = within(screen.getByRole('group', { name: 'Horizonte' }));
+    expect(horizon.getByRole('radio', { name: '30 días' })).toBeChecked();
+    await actor.click(horizon.getByRole('radio', { name: '90 días' }));
+    expect(horizon.getByRole('radio', { name: '90 días' })).toBeChecked();
+  });
+
   it('offers only the chosen areas and polarity and shows the refusal of the API', async () => {
     const health = example<LifeAreaTree[]>('getLifeAreaTree')[0];
     if (!health) throw new Error('The contract example has no life area');
@@ -483,6 +540,7 @@ describe('onboarding page', () => {
     await nextParts(actor, 1);
     await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), 'Tomar agua');
     await nextParts(actor, 4);
+    await openEveryTab(actor);
     await actor.click(await screen.findByRole('button', { name: 'Crear hábito' }));
     // The refusal sends the person back to the place part, where the answer is asked.
     expect(
@@ -546,11 +604,25 @@ describe('onboarding page', () => {
       await waitFor(() =>
         expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'),
       );
+      await openEveryTab(user);
       await user.click(screen.getByRole('button', { name: /Conectar/ }));
       await waitFor(() =>
         expect(assign).toHaveBeenCalledWith('https://accounts.google.com/o/oauth2'),
       );
       expect(calls).toEqual(['connect', 'complete']);
+    });
+
+    it('holds both answers until the two tabs were opened', async () => {
+      atCalendarStep(() => HttpResponse.json({ authorization_url: 'https://example.com' }));
+      const { user } = renderAt('/welcome');
+      await screen.findByRole('tab', { name: 'Es opcional' });
+      const connect = () => screen.getByRole('button', { name: /Conectar/ });
+      const later = () => screen.getByRole('button', { name: /^Ahora no/ });
+      expect(connect()).toHaveAttribute('aria-disabled', 'true');
+      expect(later()).toHaveAttribute('aria-disabled', 'true');
+      await user.click(screen.getByRole('tab', { name: 'Es opcional' }));
+      expect(connect()).not.toHaveAttribute('aria-disabled');
+      expect(later()).not.toHaveAttribute('aria-disabled');
     });
 
     it('does not complete the onboarding when the connection cannot start', async () => {
@@ -564,6 +636,7 @@ describe('onboarding page', () => {
       await waitFor(() =>
         expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'),
       );
+      await openEveryTab(user);
       await user.click(screen.getByRole('button', { name: /Conectar/ }));
       await waitFor(() => expect(calls).toEqual(['connect']));
       expect(assign).not.toHaveBeenCalled();

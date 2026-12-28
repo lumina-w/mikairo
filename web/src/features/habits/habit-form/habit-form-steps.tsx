@@ -23,7 +23,7 @@ import {
   VolumeField,
 } from '@mikairo/ui';
 import { CalendarDays, Leaf, Plus, Repeat, Sprout } from 'lucide-react';
-import { Fragment, type ReactNode, useId, useState } from 'react';
+import { Fragment, type ReactNode, useId, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { busy } from '@/features/auth/field-copy';
 import {
@@ -58,6 +58,7 @@ import {
   type MeasureUnit,
   suggestedServing,
 } from '@/features/onboarding/first-habit';
+import type { ShownTabs } from '@/features/onboarding/use-seen-tabs';
 import type { components } from '@/shared/api/schema.gen';
 import { formatLocalDate } from '@/shared/lib/dates';
 
@@ -85,6 +86,10 @@ export interface StepProps {
 export interface StepTabs {
   value: StepPart | undefined;
   onChange: (part: StepPart) => void;
+  /** The step the tabs belong to. */
+  step: string;
+  /** Told the tabs on screen and the open one, so Next can wait until all were opened. */
+  onShow: (shown: ShownTabs | null) => void;
 }
 
 /** The parts of a step one after the other or, with `tabs`, one per tab; `false` has no content. */
@@ -100,7 +105,18 @@ export function StepParts({
   const { t } = useTranslation('habitForm');
   const filled = parts.filter(({ content }) => content !== false);
   const [first] = filled;
-  if (!tabs || !first || filled.length === 1)
+  const open = filled.find(({ part }) => part === tabs?.value) ?? first;
+  const inTabs = tabs !== undefined && filled.length > 1;
+  const names = inTabs ? filled.map(({ part }) => part).join() : '';
+  const step = tabs?.step;
+  const onShow = tabs?.onShow;
+  const openPart = open?.part;
+  useLayoutEffect(() => {
+    if (!names || !step || !openPart) return undefined;
+    onShow?.({ list: step, open: openPart, tabs: names.split(',') });
+    return () => onShow?.(null);
+  }, [names, onShow, openPart, step]);
+  if (!inTabs || !open)
     return (
       <Stack gap={6}>
         {filled.map(({ part, content }) => (
@@ -108,7 +124,6 @@ export function StepParts({
         ))}
       </Stack>
     );
-  const open = filled.find(({ part }) => part === tabs.value) ?? first;
   const invalid = (part: StepPart) =>
     Object.entries(PROBLEM_PARTS).some(
       ([problem, holder]) => holder === part && show?.(problem as DraftProblem),
@@ -153,6 +168,7 @@ export function PlaceStep({
   labels,
   label,
   paged = false,
+  onShowTabs,
 }: {
   areas: TreePickerArea[];
   loading: boolean;
@@ -172,6 +188,8 @@ export function PlaceStep({
   label: (item: { name_es: string | null; name_en: string | null }) => string;
   /** Shows a long category in tabs, for a page that must not scroll. */
   paged?: boolean;
+  /** Told the tabs of a long category on screen and the open one. */
+  onShowTabs?: (shown: ShownTabs | null) => void;
 }) {
   const { t, i18n } = useTranslation('habitForm');
   const [otherCategory, setOtherCategory] = useState<string>();
@@ -270,6 +288,7 @@ export function PlaceStep({
                 name: t('create.tabs.subcategories'),
                 label: (first: number, last: number) => t('create.tabs.range', { first, last }),
                 mark: t('create.tabs.chosen'),
+                onShow: onShowTabs,
               },
             }
           : {})}
@@ -1043,7 +1062,6 @@ export function HorizonStep({
   fixed = false,
 }: StepProps & { goal: Goal | undefined; fixed?: boolean }) {
   const { t, i18n } = useTranslation('habitForm');
-  const ids = useId();
   if (goal)
     return (
       <Text as="p">
@@ -1055,18 +1073,16 @@ export function HorizonStep({
     );
   return (
     <Stack gap={6}>
-      <Labeled id={`${ids}-horizon`} label={t('create.horizon.label')}>
-        <SegmentedControl
-          aria-labelledby={`${ids}-horizon`}
-          value={String(draft.horizon)}
-          onValueChange={(value) => update({ horizon: Number(value) as Horizon })}
-          options={[
-            { value: '7', label: t('create.horizon.days', { count: 7 }) },
-            { value: '30', label: t('create.horizon.days', { count: 30 }) },
-            { value: '90', label: t('create.horizon.days', { count: 90 }) },
-          ]}
-        />
-      </Labeled>
+      <RadioCardGroup
+        legend={t('create.horizon.label')}
+        size="sm"
+        value={String(draft.horizon)}
+        onValueChange={(value) => update({ horizon: Number(value) as Horizon })}
+        options={[7, 30, 90].map((count) => ({
+          value: String(count),
+          label: t('create.horizon.days', { count }),
+        }))}
+      />
       {fixed ? null : (
         <RadioCardGroup
           legend={t('create.horizon.start')}
