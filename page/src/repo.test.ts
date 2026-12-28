@@ -38,6 +38,14 @@ describe('repository rules', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('links only to the mikairo.co domain, never to kairo.co', () => {
+    const offenders = ['src', 'public']
+      .flatMap((d) => files(join(ROOT, d)))
+      .concat(join(ROOT, 'astro.config.mjs'))
+      .filter((f) => /https:\/\/([a-z]+\.)?kairo\.co/.test(readFileSync(f, 'utf8')));
+    expect(offenders).toEqual([]);
+  });
+
   it('keeps a strict CSP that still allows Google Analytics', () => {
     const vercel = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8')) as {
       headers: { headers: { key: string; value: string }[] }[];
