@@ -156,6 +156,7 @@
       "goalHint": "Open goals of this area.",
       "goalOptional": "Goal (optional)",
       "goalNone": "No goal",
+      "checkpoint": "Plans a checkpoint of {{objective}}: from {{start}} to {{end}}.",
       "goalRequired": "Choose a goal.",
       "goalPeriod": "From {{start}} to {{end}}",
       "seriesNext": "Next: {{when}}",
@@ -281,6 +282,7 @@
       "start": "Starting when?",
       "today": "From today",
       "nextMonth": "From the first day of next month",
+      "checkpoint": "This habit follows the period of the checkpoint: from {{start}} to {{end}}.",
       "goal": "This habit follows its goal's period: from {{start}} to {{end}}."
     },
     "reminders": {

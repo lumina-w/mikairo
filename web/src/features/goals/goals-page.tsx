@@ -16,6 +16,8 @@ import {
 import { Clock, Pencil, Plus, RefreshCw, ShoppingBag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { MainPage } from '@/app/layout/main-page';
+import { useVision } from '@/features/vision/use-vision';
+import { VisionPanel } from '@/features/vision/vision-panel';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
@@ -280,11 +282,25 @@ function HorizonPanel({
 }
 
 /**
- * `/goals` (flow 13): a tab per horizon with a period navigator; each period shows its goal with
- * its pace and sub-goals, or the way to create one. Goals need the network (R30).
+ * The year of the Vision tab: the one of the address or the current one. In December, someone with
+ * no vision for the year that ends starts at the next one.
+ */
+function useVisionTab(asked: string | null, today: string, online: boolean) {
+  const current = Number(today.slice(0, 4));
+  const requested = asked && /^\d{4}$/.test(asked) ? Math.min(Number(asked), current + 1) : null;
+  const thisYear = useVision(requested ? 0 : current, today, online);
+  const ending = today.slice(5, 7) === '12' && thisYear.data === null;
+  const year = requested ?? (ending ? current + 1 : current);
+  return { year, vision: useVision(year, today, online), current };
+}
+
+/**
+ * `/goals`: the vision of the year first (flow 21), then a tab per horizon with a period navigator
+ * (flow 13); each period shows its goal with its pace and sub-goals, or the way to create one.
+ * Goals need the network (R30); the vision also opens offline.
  */
 export function GoalsPage() {
-  const { t } = useTranslation(['goals', 'common']);
+  const { t } = useTranslation(['goals', 'vision', 'common']);
   const openForm = useOpenForm();
   const me = useMe();
   const [params, setParams] = useSearchParams();
@@ -294,12 +310,18 @@ export function GoalsPage() {
   const weekStartDay = (user?.week_start_day ?? 0) as WeekStartDay;
   const requested = params.get('horizon');
   const horizon: GoalHorizon = isHorizon(requested) ? requested : 'monthly';
+  const tab = isHorizon(requested) ? requested : 'vision';
   const asked = params.get('period');
   const periodStart =
     asked && isLocalDate(asked)
       ? periodStartOf(horizon, asked, weekStartDay)
       : periodStartOf(horizon, today, weekStartDay);
-  const goals = usePeriodGoals(horizon, periodStart, online && Boolean(user));
+  const goals = usePeriodGoals(horizon, periodStart, online && Boolean(user) && tab !== 'vision');
+  const board = useVisionTab(
+    params.get('year'),
+    today,
+    online && Boolean(user) && tab === 'vision',
+  );
   // The empty period offers the same button, so the title line leaves it out.
   const offered = online && goals.data?.length === 0;
   if (!user)
@@ -318,7 +340,18 @@ export function GoalsPage() {
       title={t('title')}
       description={t('description')}
       actions={
-        offered ? undefined : (
+        tab === 'vision' ? (
+          // An empty board offers the same button, and a past year takes no more objectives.
+          online && board.vision.data?.objectives.length && board.year >= board.current ? (
+            <Button
+              type="button"
+              icon={Plus}
+              onClick={() => openForm(`/goals/vision/objectives/new?year=${board.year}`)}
+            >
+              {t('vision:board.add')}
+            </Button>
+          ) : undefined
+        ) : offered ? undefined : (
           <Button
             type="button"
             icon={Plus}
@@ -332,22 +365,38 @@ export function GoalsPage() {
       <Tabs
         aria-label={t('tabs')}
         invalidLabel={t('tabsInvalid')}
-        value={horizon}
-        onValueChange={(value) => go(isHorizon(value) ? value : 'monthly')}
-        items={HORIZONS.map((item) => ({
-          value: item,
-          label: t(`horizon.${item}`),
-          panel:
-            item === horizon ? (
-              <HorizonPanel
-                horizon={item}
-                periodStart={periodStart}
-                today={today}
-                weekStartDay={weekStartDay}
-                onPeriod={(start) => go(item, start)}
-              />
-            ) : null,
-        }))}
+        value={tab}
+        onValueChange={(value) => (isHorizon(value) ? go(value) : setParams({}, { replace: true }))}
+        items={[
+          {
+            value: 'vision',
+            label: t('vision:title'),
+            panel:
+              tab === 'vision' ? (
+                <VisionPanel
+                  year={board.year}
+                  vision={board.vision}
+                  today={today}
+                  online={online}
+                  onYear={(year) => setParams({ year: String(year) }, { replace: true })}
+                />
+              ) : null,
+          },
+          ...HORIZONS.map((item) => ({
+            value: item,
+            label: t(`horizon.${item}`),
+            panel:
+              item === tab ? (
+                <HorizonPanel
+                  horizon={item}
+                  periodStart={periodStart}
+                  today={today}
+                  weekStartDay={weekStartDay}
+                  onPeriod={(start) => go(item, start)}
+                />
+              ) : null,
+          })),
+        ]}
       />
     </MainPage>
   );

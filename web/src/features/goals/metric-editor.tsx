@@ -29,6 +29,98 @@ function Labeled({ id, label, children }: { id: string; label: string; children:
   );
 }
 
+type NumberName = 'start' | 'minimum' | 'target';
+
+/** The numbers of a metric in a row, with what is wrong between them under it. */
+export function MetricNumbers({
+  metric,
+  names,
+  labels = {},
+  onChange,
+}: {
+  metric: MetricDraft;
+  names: readonly NumberName[];
+  /** Other words for a number, such as "Price" for the target of an objective that is bought. */
+  labels?: Partial<Record<NumberName, string>>;
+  onChange: (patch: Partial<MetricDraft>) => void;
+}) {
+  const { t } = useTranslation('goals');
+  const problems = metricProblems(metric);
+  // Both compare the numbers, so they show at once, only after every number is in.
+  const order = problems.includes('order')
+    ? t(ORDER_COPY[metric.kind === 'outcome' ? metric.direction : 'process'])
+    : problems.includes('percent')
+      ? t('form.percentMax')
+      : undefined;
+  return (
+    <Stack gap={1}>
+      <StepDialogFields columns={names.length === 3 ? 3 : 2} keepColumns>
+        {names.map((name) => (
+          <FormField
+            key={name}
+            type="number"
+            min={0}
+            step={1}
+            label={labels[name] ?? t(`form.${name}`)}
+            placeholder={t('form.numberPlaceholder')}
+            required
+            errorMessages={{
+              valueMissing: t('form.numberMissing'),
+              rangeUnderflow: t('form.numberInvalid'),
+              stepMismatch: t('form.numberInvalid'),
+              badInput: t('form.numberInvalid'),
+            }}
+            value={metric[name]}
+            onChange={(event) => onChange({ [name]: event.target.value })}
+          />
+        ))}
+      </StepDialogFields>
+      {order ? <FieldMessage tone="error">{order}</FieldMessage> : null}
+    </Stack>
+  );
+}
+
+/** The unit of an outcome and whether it goes up or down. */
+export function OutcomeUnit({
+  metric,
+  onChange,
+}: {
+  metric: MetricDraft;
+  onChange: (patch: Partial<MetricDraft>) => void;
+}) {
+  const { t } = useTranslation('goals');
+  const ids = useId();
+  return (
+    <>
+      <SelectField
+        label={t('form.unit')}
+        placeholder={t('form.unitPlaceholder')}
+        labels={{ empty: t('form.selectEmpty') }}
+        required
+        value={metric.unit || undefined}
+        onValueChange={(value) =>
+          onChange({ unit: METRIC_UNITS.find((unit) => unit === value) ?? '' })
+        }
+        options={METRIC_UNITS.map((unit) => ({
+          value: unit,
+          label: t(`form.units.${unit}`),
+        }))}
+      />
+      <Labeled id={`${ids}-direction`} label={t('form.direction')}>
+        <SegmentedControl
+          aria-labelledby={`${ids}-direction`}
+          value={metric.direction}
+          onValueChange={(value) => onChange({ direction: value === 'down' ? 'down' : 'up' })}
+          options={[
+            { value: 'up', label: t('form.up') },
+            { value: 'down', label: t('form.down') },
+          ]}
+        />
+      </Labeled>
+    </>
+  );
+}
+
 /**
  * One metric of a goal (flow 13, step 5): an outcome the person reads (title, unit, direction,
  * start, minimum, target) or a process the app computes from a linked habit or the calendar plan.
@@ -49,31 +141,6 @@ export function MetricEditor({
   const { t } = useTranslation('goals');
   const ids = useId();
   const outcome = metric.kind === 'outcome';
-  const problems = metricProblems(metric);
-  // Both compare the numbers, so they show at once, only after every number is in.
-  const order = problems.includes('order')
-    ? t(ORDER_COPY[outcome ? metric.direction : 'process'])
-    : problems.includes('percent')
-      ? t('form.percentMax')
-      : undefined;
-  const number = (field: 'start' | 'minimum' | 'target') => (
-    <FormField
-      type="number"
-      min={0}
-      step={1}
-      label={t(`form.${field}`)}
-      placeholder={t('form.numberPlaceholder')}
-      required
-      errorMessages={{
-        valueMissing: t('form.numberMissing'),
-        rangeUnderflow: t('form.numberInvalid'),
-        stepMismatch: t('form.numberInvalid'),
-        badInput: t('form.numberInvalid'),
-      }}
-      value={metric[field]}
-      onChange={(event) => onChange({ [field]: event.target.value })}
-    />
-  );
   const selectLabels = { empty: t('form.selectEmpty') };
 
   return (
@@ -105,33 +172,7 @@ export function MetricEditor({
       </StepDialogFields>
       <StepDialogFields keepColumns>
         {outcome ? (
-          <>
-            <SelectField
-              label={t('form.unit')}
-              placeholder={t('form.unitPlaceholder')}
-              labels={selectLabels}
-              required
-              value={metric.unit || undefined}
-              onValueChange={(value) =>
-                onChange({ unit: METRIC_UNITS.find((unit) => unit === value) ?? '' })
-              }
-              options={METRIC_UNITS.map((unit) => ({
-                value: unit,
-                label: t(`form.units.${unit}`),
-              }))}
-            />
-            <Labeled id={`${ids}-direction`} label={t('form.direction')}>
-              <SegmentedControl
-                aria-labelledby={`${ids}-direction`}
-                value={metric.direction}
-                onValueChange={(value) => onChange({ direction: value === 'down' ? 'down' : 'up' })}
-                options={[
-                  { value: 'up', label: t('form.up') },
-                  { value: 'down', label: t('form.down') },
-                ]}
-              />
-            </Labeled>
-          </>
+          <OutcomeUnit metric={metric} onChange={onChange} />
         ) : (
           <>
             <SelectField
@@ -164,14 +205,11 @@ export function MetricEditor({
           </>
         )}
       </StepDialogFields>
-      <Stack gap={1}>
-        <StepDialogFields columns={outcome ? 3 : 2} keepColumns>
-          {outcome ? number('start') : null}
-          {number('minimum')}
-          {number('target')}
-        </StepDialogFields>
-        {order ? <FieldMessage tone="error">{order}</FieldMessage> : null}
-      </Stack>
+      <MetricNumbers
+        metric={metric}
+        names={outcome ? ['start', 'minimum', 'target'] : ['minimum', 'target']}
+        onChange={onChange}
+      />
     </Stack>
   );
 }

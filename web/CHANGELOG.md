@@ -9,9 +9,12 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
-- 28-12-2026: the vision (flow 21) is pulled into the device (`visions`,
-  `objectives` and `checkpoints`, Dexie version 8); its two notices stay hidden
-  until its screens exist. The stages of a session backlog are called "sección"
+- 28-12-2026: the vision (flow 21), first tab of Goals: the board of a year with
+  its cover, filters and objective cards; the objective form in steps, with an
+  even split into checkpoints and up to three images shrunk on the device; the
+  objective with its values, checkpoints and end; habits and the goal of the
+  quarter created from an open checkpoint; its two notices. `/goals` opens on
+  it, and the pulled tables (Dexie version 8) keep it readable offline. The stages of a session backlog are called "sección"
   in Spanish.
 - 22-12-2026: the onboarding of flow 03 runs its twelve steps against the
   API with `@mikairo/ui` components: profile (Continue stays disabled until

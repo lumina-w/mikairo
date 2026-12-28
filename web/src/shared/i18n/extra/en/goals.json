@@ -77,6 +77,7 @@
     "takenTitle": "That period already has a goal",
     "takenOpen": "Open the goal",
     "parent": "Hangs from {{goal}}",
+    "fromCheckpoint": "Plans a checkpoint of {{objective}}",
     "subgoalOf": "Sub-goal of {{goal}}",
     "area": "Area",
     "areaPlaceholder": "Choose an area",
@@ -315,5 +316,5 @@
     },
     "plan": "Plan"
   },
-  "description": "What you want to achieve each week, month and quarter."
+  "description": "What you want from the year and from each quarter, month and week."
 }

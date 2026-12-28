@@ -54,6 +54,8 @@ test.describe('360 px', () => {
     for (const route of [
       '/today',
       '/goals',
+      '/goals?horizon=monthly',
+      '/goals/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6',
       '/habits',
       '/sessions',
       '/stopwatch',

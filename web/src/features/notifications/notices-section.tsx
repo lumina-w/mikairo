@@ -76,6 +76,11 @@ export function NoticesSection() {
               date: formatLocalDate(start, locale, { day: 'numeric', month: 'short' }),
             });
     }
+    if (start && notice.type.startsWith('checkpoint_'))
+      return t('notices.quarterOf', {
+        number: Math.floor((Number(start.slice(5, 7)) - 1) / 3) + 1,
+        year: Number(start.slice(0, 4)),
+      });
     const goal = text(payload.goal_id);
     if (goal) return known.goals.get(goal) ?? t('notices.gone.goal');
     const habit = text(payload.habit_id);

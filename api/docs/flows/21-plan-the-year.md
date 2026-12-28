@@ -1,7 +1,7 @@
 # Flow 21. Plan the year
 
-Status: approved by the owner on 28-12-2026. API built on 28-12-2026 (the
-`vision` app); the screens wait for their `@mikairo/ui` components.
+Status: approved by the owner on 28-12-2026. Built on 28-12-2026: the
+`vision` app of the API and `src/features/vision/` of `web`.
 
 The user builds the vision of a calendar year: objectives with images in the
 eight areas, split into checkpoints ("etapas" in Spanish). When the planning
@@ -147,16 +147,16 @@ Every write of this flow is online (R30), and is refused with
 
 ## Web
 
-- **Routes:** `/goals/vision/:year?` (first tab of Goals, the same on mobile
-  and desktop), `/goals/vision/objectives/:id`, and the objective form as a
-  step dialog, like the goal form.
+- **Routes:** `/goals` opens on the Vision tab, the same on mobile and desktop,
+  and `?year=` chooses the year (`/goals/vision/:year?` leads there);
+  `/goals/vision/objectives/:id`; and the cover and the objective forms as
+  dialogs, like the goal form.
 - **Board:** cover, year progress and the cards. Filters by area, type,
   quarter and state.
 - **States:** no vision, empty area, checkpoint locked, open or closed, no
   image (area colour and icon), offline (read only).
-- **New `@mikairo/ui` components**, to be approved one by one: vision cover,
-  objective card, image field for several images and checkpoint timeline. The
-  rest exists: tabs, step dialog, metric row, progress bar, goal pace row,
+- **New `@mikairo/ui` components** (approved on 28-12-2026): `VisionCover`,
+  `ObjectiveCard`, `ImagesField` and `CheckpointTimeline`. The rest existed: tabs, step dialog, metric row, progress bar, goal pace row,
   habit row, chip group, filter sheet and empty state.
 
 ## Owner decisions
@@ -201,5 +201,12 @@ Approved on 28-12-2026:
   expected one.
 - The type of an objective never changes, and its unit only while it has no
   recorded values.
-- The web already pulls the vision into the device, but hides the two notices
-  until their screens exist.
+- In December, someone with no vision for the year that ends starts at the next
+  one. The board starts with the active objectives; the rest is under a filter.
+- Images are shrunk on the device to 1280 px and sent one by one after the
+  objective is created: one that fails does not undo it.
+- `/habits/new` and `/goals/new` take `objective` and `checkpoint`: the form
+  then has the period decided, and the goal starts with the objective's area,
+  texts and measure.
+- Offline, the board and the detail open from the last answer of the API, or
+  from the pulled tables when they were never opened, without the images.

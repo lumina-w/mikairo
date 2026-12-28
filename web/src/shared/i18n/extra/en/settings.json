@@ -210,6 +210,8 @@
       "calendar_sync_error": "We could not sync your calendar",
       "calendar_link_broken": "A linked block no longer exists",
       "limit_proposal": "You could lower your limit",
+      "checkpoint_window_open": "You can plan your next quarter now",
+      "checkpoint_unplanned": "Your quarter starts tomorrow and has checkpoints with no plan",
       "goal_progress": "Your goal is behind its pace",
       "export_ready": "Your data export is ready"
     },

@@ -450,6 +450,7 @@ export function LinkStep({
   show,
   calendarReason,
   goals,
+  checkpoint,
   series,
   seriesLoading,
   holders,
@@ -460,6 +461,8 @@ export function LinkStep({
   /** Why a calendar habit is not possible here, or undefined. */
   calendarReason: string | undefined;
   goals: readonly Goal[];
+  /** The checkpoint the habit plans, which leaves no goal to choose. */
+  checkpoint?: { objective: string; period_start: string; period_end: string } | undefined;
   series: readonly CalendarSeries[];
   seriesLoading: boolean;
   /** Titles of the user's habits by id, to name the one that holds a series. */
@@ -491,6 +494,15 @@ export function LinkStep({
   }));
   return (
     <Stack gap={6}>
+      {checkpoint ? (
+        <Text as="p">
+          {t('create.link.checkpoint', {
+            objective: checkpoint.objective,
+            start: formatDate(checkpoint.period_start, i18n.language),
+            end: formatDate(checkpoint.period_end, i18n.language),
+          })}
+        </Text>
+      ) : null}
       <RadioCardGroup
         legend={t('create.link.legend')}
         legendHidden
@@ -567,17 +579,19 @@ export function LinkStep({
                 : { disabled: false as const }),
             }))}
           />
-          <RadioCardGroup
-            legend={t('create.link.goal')}
-            hint={t('create.link.goalHint')}
-            required
-            value={draft.goal ?? undefined}
-            onValueChange={(value) => update({ goal: value })}
-            error={show('goal') ? t('create.link.goalRequired') : undefined}
-            options={goalOptions}
-          />
+          {checkpoint ? null : (
+            <RadioCardGroup
+              legend={t('create.link.goal')}
+              hint={t('create.link.goalHint')}
+              required
+              value={draft.goal ?? undefined}
+              onValueChange={(value) => update({ goal: value })}
+              error={show('goal') ? t('create.link.goalRequired') : undefined}
+              options={goalOptions}
+            />
+          )}
         </>
-      ) : goals.length > 0 ? (
+      ) : goals.length > 0 && !checkpoint ? (
         <RadioCardGroup
           legend={t('create.link.goalOptional')}
           hint={t('create.link.goalHint')}
@@ -1059,13 +1073,20 @@ export function HorizonStep({
   draft,
   update,
   goal,
+  checkpoint = false,
   fixed = false,
-}: StepProps & { goal: Goal | undefined; fixed?: boolean }) {
+}: StepProps & {
+  /** What gives the habit its period: its goal, or the checkpoint it plans. */
+  goal: Pick<Goal, 'period_end' | 'period_start'> | undefined;
+  /** Whether that period is of a checkpoint. */
+  checkpoint?: boolean;
+  fixed?: boolean;
+}) {
   const { t, i18n } = useTranslation('habitForm');
   if (goal)
     return (
       <Text as="p">
-        {t('create.horizon.goal', {
+        {t(checkpoint ? 'create.horizon.checkpoint' : 'create.horizon.goal', {
           start: formatDate(goal.period_start, i18n.language),
           end: formatDate(goal.period_end, i18n.language),
         })}

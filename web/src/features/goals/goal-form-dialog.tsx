@@ -16,8 +16,8 @@ import {
   type GoalProblem,
   goalProblems,
   type GoalStep,
+  METRIC_COPY,
   metricDraftOf,
-  type MetricProblem,
   metricProblems,
   newMetric,
   ORDER_COPY,
@@ -50,6 +50,8 @@ import {
   useUpdateGoal,
 } from '@/features/goals/use-goals';
 import { usePeriodRange } from '@/features/goals/use-period-range';
+import { checkpointGoalDraft } from '@/features/goals/checkpoint-goal';
+import { useObjective } from '@/features/vision/use-vision';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { branchesOf } from '@/features/habits/habit-list/habit-groups';
 import { describeError } from '@/shared/api/describe-error';
@@ -68,16 +70,6 @@ const PROBLEM_COPY = {
   why: 'form.whyRequired',
   verification: 'form.verificationRequired',
 } as const satisfies Record<GoalProblem, string>;
-const METRIC_COPY = {
-  title: 'form.metricTitleRequired',
-  unit: 'form.unitPlaceholder',
-  source: 'form.sourceRequired',
-  habit: 'form.habitRequired',
-  start: 'form.numbersInvalid',
-  minimum: 'form.numbersInvalid',
-  target: 'form.numbersInvalid',
-  percent: 'form.percentMax',
-} as const satisfies Record<Exclude<MetricProblem, 'order'>, string>;
 
 function optionsOf(
   items: readonly { key: string; name_es: string; name_en: string }[],
@@ -135,6 +127,8 @@ function rescheduleDraft(goal: Goal | Subgoal, deadline: string, area: string): 
 /** Where the form starts: the goal's place and its first draft, known once the data arrived. */
 interface FormStart {
   source: Goal | undefined;
+  /** The checkpoint of the vision this goal plans, with what to call it (flow 21, step 7). */
+  checkpoint: { id: string; objective: string } | undefined;
   editGoal: Goal | undefined;
   parent: Goal | undefined;
   subgoalOf: string | null;
@@ -160,9 +154,16 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
   const above = useGoal(subgoalOf ?? parentId ?? undefined);
   const rescheduledFrom = params.get('rescheduled_from');
   const failed = useGoal(rescheduledFrom ?? undefined);
+  const online = useOnline();
+  const checkpointId = params.get('checkpoint');
+  const objective = useObjective(
+    checkpointId ? (params.get('objective') ?? undefined) : undefined,
+    todayIn(me.data?.timezone ?? 'UTC'),
+    online,
+  );
 
   // The goal the form starts from cannot be read: there is nothing to show, so say why and leave.
-  const error = editing.error ?? above.error ?? failed.error;
+  const error = editing.error ?? above.error ?? failed.error ?? objective.error;
   const left = useRef(false);
   const { onClose } = dialog;
   useEffect(() => {
@@ -177,7 +178,8 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
     tree.isPending ||
     (editId && !editing.data) ||
     ((subgoalOf || parentId) && !above.data) ||
-    (rescheduledFrom && !failed.data);
+    (rescheduledFrom && !failed.data) ||
+    (checkpointId && !objective.data);
   if (waiting || !user) return null;
 
   const today = todayIn(user.timezone);
@@ -191,25 +193,42 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
     source?.horizon ??
     (subgoalOf ? parent?.horizon : undefined) ??
     (isHorizon(asked) ? asked : 'monthly');
+  const checkpoint = objective.data?.checkpoints.find((item) => item.id === checkpointId);
   const periods = creatablePeriods(horizon, today, weekStartDay);
   const askedStart = params.get('period_start');
   const requested =
     askedStart && isLocalDate(askedStart) ? periodStartOf(horizon, askedStart, weekStartDay) : '';
   const periodStart =
     editGoal?.period_start ??
+    checkpoint?.period_start ??
     (subgoalOf ? parent?.period_start : undefined) ??
     (parentId && requested ? requested : periods.includes(requested) ? requested : periods[0]);
   const draft = editGoal
     ? draftOf(editGoal)
     : source
       ? rescheduleDraft(source, periodEndOf(horizon, periodStart), source.area)
-      : emptyDraft(periodEndOf(horizon, periodStart), parent?.area ?? '');
+      : objective.data && checkpoint
+        ? checkpointGoalDraft(objective.data, checkpoint)
+        : emptyDraft(periodEndOf(horizon, periodStart), parent?.area ?? '');
   return (
     <GoalForm
       {...dialog}
       today={today}
       weekStartDay={weekStartDay}
-      start={{ source, editGoal, parent, subgoalOf, parentId, horizon, periodStart, draft }}
+      start={{
+        source,
+        editGoal,
+        parent,
+        subgoalOf,
+        parentId,
+        horizon,
+        periodStart,
+        draft,
+        checkpoint:
+          objective.data && checkpoint
+            ? { id: checkpoint.id, objective: objective.data.title }
+            : undefined,
+      }}
     />
   );
 }
@@ -238,7 +257,7 @@ function GoalForm({
   const range = usePeriodRange();
   // A refetch while the form is open never replaces what it started from.
   const [start] = useState(given);
-  const { source, editGoal, parent, subgoalOf, parentId } = start;
+  const { source, editGoal, parent, subgoalOf, parentId, checkpoint } = start;
   const [horizon, setHorizon] = useState<GoalHorizon>(start.horizon);
   const [periodStart, setPeriodStart] = useState(start.periodStart);
   const [draft, setDraft] = useState<GoalDraft>(start.draft);
@@ -255,7 +274,13 @@ function GoalForm({
       ? null
       : source
         ? { kind: 'goal', horizon, periodStart, parent: source.parent, rescheduledFrom: source.id }
-        : { kind: 'goal', horizon, periodStart, parent: parentId };
+        : {
+            kind: 'goal',
+            horizon,
+            periodStart,
+            parent: parentId,
+            ...(checkpoint ? { checkpoint: checkpoint.id } : {}),
+          };
   const lastDay = periodEndOf(horizon, periodStart);
   const firstDay = today > periodStart ? today : periodStart;
   const started = Boolean(editGoal && today >= editGoal.period_start);
@@ -271,11 +296,13 @@ function GoalForm({
       async () =>
         (await db.habits.toArray()).filter((habit) => {
           if (habit.status !== 'active') return false;
+          // The goal of a checkpoint takes habits of any area (R34).
+          if (checkpoint) return true;
           const branch = branches.get(habit.subcategory);
           if (!branch || branch.area.key !== area) return false;
           return !subgoalOf || !draft.category || branch.category.key === draft.category;
         }),
-      [branches, area, subgoalOf, draft.category],
+      [branches, area, subgoalOf, draft.category, checkpoint],
     ) ?? [];
   const planWith = (chosen: string[]) =>
     habits.some((habit) => habit.link_type === 'calendar' && chosen.includes(habit.id));
@@ -287,7 +314,7 @@ function GoalForm({
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
 
   const rules = {
-    needsArea: creatingParent && !parentId,
+    needsArea: creatingParent && !parentId && !checkpoint,
     needsCategory: Boolean(subgoalOf),
     firstDay: started && editGoal ? editGoal.deadline : firstDay,
     lastDay,
@@ -355,12 +382,12 @@ function GoalForm({
       }
       // The toast leads to the goal only when the screen under the form does not show it.
       const screen = new URLSearchParams(search);
-      const [current] = creatablePeriods('monthly', today, weekStartDay);
       const shown =
         editGoal !== undefined ||
         (pathname === '/goals' &&
-          (screen.get('horizon') ?? 'monthly') === horizon &&
-          (screen.get('period') ?? (screen.has('horizon') ? '' : current)) === periodStart);
+          screen.get('horizon') === horizon &&
+          (screen.get('period') ?? creatablePeriods(horizon, today, weekStartDay)[0]) ===
+            periodStart);
       toast(t('form.saved'), {
         tone: 'success',
         ...(shown
@@ -444,10 +471,12 @@ function GoalForm({
               ? `${t('form.parent', { goal: parent.title })} · ${fixedPeriod}`
               : source
                 ? `${t('form.rescheduledFrom', { goal: source.title })} · ${t(`horizonGoal.${horizon}`)}`
-                : undefined
+                : checkpoint
+                  ? `${t('form.fromCheckpoint', { objective: checkpoint.objective })} · ${fixedPeriod}`
+                  : undefined
         }
-        horizonFixed={Boolean(parent ?? source)}
-        periodFixed={Boolean(parent)}
+        horizonFixed={Boolean(parent ?? source ?? checkpoint)}
+        periodFixed={Boolean(parent ?? checkpoint)}
         horizon={horizon}
         periodStart={periodStart}
         today={today}

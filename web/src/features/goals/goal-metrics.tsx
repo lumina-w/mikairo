@@ -1,13 +1,4 @@
-import {
-  Banner,
-  MetricRow,
-  ReadingRow,
-  ReadingSheet,
-  type ReadingSheetSaveProps,
-  Stack,
-  Text,
-  toast,
-} from '@mikairo/ui';
+import { MetricRow, ReadingRow, Stack, Text, toast } from '@mikairo/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -19,8 +10,9 @@ import {
   useRecordReading,
 } from '@/features/goals/use-goals';
 import { metricFormat, useMetricRowProps, useUnitLabel } from '@/features/goals/goal-metric-format';
+import { type RecordedValue, ValueSheet } from '@/features/goals/value-sheet';
 import { describeError } from '@/shared/api/describe-error';
-import { formatLocalDate, type WeekStartDay } from '@/shared/lib/dates';
+import type { WeekStartDay } from '@/shared/lib/dates';
 
 /**
  * The readings of one outcome metric, newest day first, with delete while the goal is open. Values
@@ -105,10 +97,8 @@ export function GoalMetrics({
   online: boolean;
   habitTitles: ReadonlyMap<string, string>;
 }) {
-  const { t, i18n } = useTranslation(['goals', 'habitForm']);
-  const locale = i18n.language;
+  const { t } = useTranslation(['goals', 'habitForm']);
   const rowProps = useMetricRowProps();
-  const unitOf = useUnitLabel();
   const record = useRecordReading();
   const [adding, setAdding] = useState<{ metric: GoalMetric; owner: Goal | Subgoal }>();
   const [banner, setBanner] = useState<string>();
@@ -117,16 +107,12 @@ export function GoalMetrics({
     { owner: goal },
     ...goal.subgoals.map((sub) => ({ owner: sub, heading: sub.title })),
   ];
-  const lastDay = (owner: Goal | Subgoal) => (owner.deadline < today ? owner.deadline : today);
 
-  const saveState: ReadingSheetSaveProps = record.isPending
-    ? { saving: true, savingReason: t('detail.sheet.saving') }
-    : {};
   const close = () => {
     setAdding(undefined);
     setBanner(undefined);
   };
-  const save = (metric: GoalMetric, reading: { localDate: string; value: number; note: string }) =>
+  const save = (metric: GoalMetric, reading: RecordedValue) =>
     void record
       .mutateAsync({
         metricId: metric.id,
@@ -184,84 +170,16 @@ export function GoalMetrics({
         );
       })}
       {adding ? (
-        <ReadingSheet
-          open
-          title={t('detail.sheet.title', { metric: adding.metric.title })}
-          description={t('detail.sheet.description', {
-            minimum: adding.metric.minimum,
-            target: adding.metric.target,
-          })}
-          locale={locale}
+        <ValueSheet
+          of={{
+            ...adding.metric,
+            first_day: adding.owner.first_day,
+            deadline: adding.owner.deadline,
+          }}
           today={today}
-          firstDay={adding.owner.first_day}
-          deadline={adding.owner.deadline}
-          {...(adding.metric.current_value === null
-            ? {}
-            : { defaultValue: adding.metric.current_value })}
-          saveLabel={t('detail.sheet.save')}
-          cancelLabel={t('detail.sheet.cancel')}
-          closeLabel={t('detail.sheet.close')}
-          {...saveState}
-          {...(banner
-            ? {
-                banner: (
-                  <Banner
-                    tone="error"
-                    title={t('form.failedTitle')}
-                    dismissLabel={t('dismiss')}
-                    action={null}
-                  >
-                    {banner}
-                  </Banner>
-                ),
-              }
-            : {})}
-          valueField={{
-            label: t('detail.sheet.value'),
-            helper: t('detail.sheet.valueHelper', {
-              unit: unitOf(adding.metric) ?? t(`form.units.${adding.metric.unit}`).toLowerCase(),
-            }),
-            placeholder: t('detail.sheet.valuePlaceholder'),
-            unit: unitOf(adding.metric) ?? (adding.metric.unit === 'percent' ? '%' : ''),
-            ...(adding.metric.unit === 'percent' ? { max: 100 } : {}),
-            errorMessages: {
-              valueMissing: t('detail.sheet.valueMissing'),
-              badInput: t('detail.sheet.valueBad'),
-              rangeUnderflow: t('detail.sheet.valueLow'),
-              rangeOverflow: t('detail.sheet.valueHigh'),
-            },
-          }}
-          dateField={{
-            label: t('detail.sheet.date'),
-            helper: t('detail.sheet.dateHelper'),
-            placeholder: t('detail.sheet.datePlaceholder'),
-            calendar: {
-              labels: t('habitForm:create.calendar', { returnObjects: true }) as never,
-              weekStartDay,
-            },
-            ...(() => {
-              const range = t('detail.sheet.dateRange', {
-                from: formatLocalDate(adding.owner.first_day, locale, {
-                  day: 'numeric',
-                  month: 'short',
-                }),
-                to: formatLocalDate(lastDay(adding.owner), locale, {
-                  day: 'numeric',
-                  month: 'short',
-                }),
-              });
-              return {
-                outOfRangeReason: range,
-                errorMessages: { valueMissing: range, rangeUnderflow: range, rangeOverflow: range },
-              };
-            })(),
-          }}
-          noteField={{
-            label: t('detail.sheet.note'),
-            helper: t('detail.sheet.noteHelper'),
-            placeholder: t('detail.sheet.notePlaceholder'),
-            counterLabel: (count, max) => t('form.counter', { count, max }),
-          }}
+          weekStartDay={weekStartDay}
+          saving={record.isPending}
+          problem={banner}
           onClose={close}
           onSave={(reading) => save(adding.metric, reading)}
         />

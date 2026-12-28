@@ -30,9 +30,15 @@ const now = () => new Date().toISOString();
 /** Deep work, the calendar habit of the contract examples. */
 const DEEP_WORK = '5b4c3d2e-1f0a-4987-a654-32fedcba9876';
 
+/** The example branches plus the areas the example leaves out, so every screen has the eight. */
+function wholeTree(tree: LifeAreaTree[]): LifeAreaTree[] {
+  const missing = LIFE_AREAS.filter((area) => !tree.some(({ key }) => key === area.key));
+  return [...tree, ...missing.map((area) => ({ ...area, categories: [] }))];
+}
+
 /** In-memory stores seeded from the contract examples. */
 export const mockDb = {
-  tree: example<LifeAreaTree[]>('getLifeAreaTree'),
+  tree: wholeTree(example<LifeAreaTree[]>('getLifeAreaTree')),
   labels: example<Page<Label>>('listLabels').results,
   habits: withTimedHabit(example<Page<Habit>>('listHabits').results),
   goals: [...example<Goal[]>('listGoals').map(withPlan), lastWeekGoal()],
@@ -406,6 +412,7 @@ export const categoryHabitHandlers = [
       period_end: body.deadline ?? start,
       area: body.area ?? 'health',
       parent: body.parent ?? null,
+      checkpoint: body.checkpoint ?? null,
       title: body.title,
       why: body.why,
       verification: body.verification,

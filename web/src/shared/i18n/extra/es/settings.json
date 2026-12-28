@@ -210,6 +210,8 @@
       "calendar_sync_error": "No pudimos sincronizar tu calendario",
       "calendar_link_broken": "Un bloque vinculado ya no existe",
       "limit_proposal": "Podrías bajar tu límite",
+      "checkpoint_window_open": "Ya puedes planear tu próximo trimestre",
+      "checkpoint_unplanned": "Tu trimestre empieza mañana y tiene etapas sin plan",
       "goal_progress": "Tu meta va por detrás de su ritmo",
       "export_ready": "Tu exportación de datos está lista"
     },

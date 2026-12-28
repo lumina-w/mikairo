@@ -178,6 +178,8 @@ export type GoalPlace =
       parent: string | null;
       /** The failed goal this one replaces (flow 14, decision 7). */
       rescheduledFrom?: string;
+      /** The checkpoint of the vision it plans (R34). */
+      checkpoint?: string;
     }
   | { kind: 'subgoal'; of: string };
 
@@ -199,6 +201,7 @@ export function toGoalCreate(draft: GoalDraft, place: GoalPlace, currency: strin
         period_start: place.periodStart,
         area: draft.area as GoalCreate['area'],
         parent: place.parent,
+        ...(place.checkpoint ? { checkpoint: place.checkpoint } : {}),
         ...(place.rescheduledFrom ? { rescheduled_from: place.rescheduledFrom } : {}),
       };
 }
@@ -241,3 +244,15 @@ export const ORDER_COPY = {
   down: 'form.orderDown',
   process: 'form.orderProcess',
 } as const;
+
+/** What to say about the first thing missing in a metric, but for the order of its numbers. */
+export const METRIC_COPY = {
+  title: 'form.metricTitleRequired',
+  unit: 'form.unitPlaceholder',
+  source: 'form.sourceRequired',
+  habit: 'form.habitRequired',
+  start: 'form.numbersInvalid',
+  minimum: 'form.numbersInvalid',
+  target: 'form.numbersInvalid',
+  percent: 'form.percentMax',
+} as const satisfies Record<Exclude<MetricProblem, 'order'>, string>;

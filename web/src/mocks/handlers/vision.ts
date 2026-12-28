@@ -1,0 +1,318 @@
+import { HttpResponse } from 'msw';
+import { example } from '@/mocks/examples';
+import { mockDb } from '@/mocks/handlers/habits';
+import { http, problem } from '@/mocks/http';
+import type { components } from '@/shared/api/schema.gen';
+
+type Schemas = components['schemas'];
+type Vision = Schemas['Vision'];
+type Objective = Schemas['Objective'];
+type Checkpoint = Schemas['Checkpoint'];
+type Reading = Schemas['ObjectiveReading'];
+
+const now = () => new Date().toISOString();
+const today = () => now().slice(0, 10);
+const day = (date: string, days: number) =>
+  new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+
+/** The visions of the mocked account, starting from the example of the contract. */
+const visions = new Map<number, Vision>();
+let readings: Reading[] = [];
+
+export function resetMockVision(): void {
+  const sample = example<Vision>('getVision');
+  visions.clear();
+  visions.set(sample.year, structuredClone(sample));
+  readings = structuredClone(example<Reading[]>('listObjectiveReadings'));
+}
+resetMockVision();
+
+/** What the API computes on every read: the state of each checkpoint and the average. */
+function shown(vision: Vision): Vision {
+  const counted = vision.objectives.filter((item) => item.status !== 'dropped');
+  return {
+    ...vision,
+    progress_pct: counted.length
+      ? counted.reduce((sum, item) => sum + item.progress_pct, 0) / counted.length
+      : 0,
+    objectives: vision.objectives.map(objectiveShown),
+  };
+}
+
+function objectiveShown(objective: Objective): Objective {
+  return {
+    ...objective,
+    checkpoints: [...objective.checkpoints]
+      .sort(
+        (a, b) =>
+          a.period_start.localeCompare(b.period_start) || b.period_end.localeCompare(a.period_end),
+      )
+      .map((checkpoint) => ({
+        ...checkpoint,
+        state:
+          checkpoint.closed_at !== null
+            ? checkpoint.state
+            : today() >= checkpoint.opens_on
+              ? 'open'
+              : 'locked',
+        goal: mockDb.goals.find((goal) => goal.checkpoint === checkpoint.id)?.id ?? null,
+        habits: [
+          ...checkpoint.habits,
+          ...mockDb.habits
+            .filter((habit) => habit.checkpoint === checkpoint.id)
+            .map((habit) => habit.id)
+            .filter((id) => !checkpoint.habits.includes(id)),
+        ],
+      })),
+  };
+}
+
+const missing = () =>
+  HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 }) as never;
+const every = () => [...visions.values()].flatMap((vision) => vision.objectives);
+const objectiveOf = (id: unknown) => every().find((objective) => objective.id === id);
+
+/** Replaces an objective and answers it. */
+function save(objective: Objective, status = 200) {
+  const vision = [...visions.values()].find((item) => item.id === objective.vision);
+  if (!vision) return missing();
+  const next = { ...objective, updated_at: now() };
+  const known = vision.objectives.some((item) => item.id === next.id);
+  visions.set(vision.year, {
+    ...vision,
+    objectives: known
+      ? vision.objectives.map((item) => (item.id === next.id ? next : item))
+      : [...vision.objectives, next],
+  });
+  return HttpResponse.json(objectiveShown(next), { status }) as never;
+}
+
+function measured(objective: Objective): Objective {
+  const { start_value: start, target } = objective;
+  if (start === null || target === null) return objective;
+  const latest = readings
+    .filter((reading) => reading.objective === objective.id)
+    .sort((a, b) => b.local_date.localeCompare(a.local_date))[0];
+  const value = latest?.value ?? start;
+  const done = ((value - start) / (target - start)) * 100;
+  return {
+    ...objective,
+    current_value: value,
+    progress_pct: Math.min(100, Math.max(0, Math.round(done * 100) / 100)),
+  };
+}
+
+function checkpointOf(objective: string, input: Schemas['CheckpointInput']): Checkpoint {
+  const months = input.span === 'quarter' ? 3 : 6;
+  const month = Number(input.period_start.slice(5, 7)) + months;
+  const year = Number(input.period_start.slice(0, 4)) + (month > 12 ? 1 : 0);
+  const after = `${year}-${String(((month - 1) % 12) + 1).padStart(2, '0')}-01`;
+  return {
+    id: crypto.randomUUID(),
+    objective,
+    span: input.span,
+    period_start: input.period_start,
+    period_end: day(after, -1),
+    opens_on: day(input.period_start, -3),
+    expected_value: input.expected_value ?? null,
+    expected_text: input.expected_text ?? null,
+    done: false,
+    final_value: null,
+    closed_at: null,
+    state: 'locked',
+    goal: null,
+    habits: [],
+    created_at: now(),
+    updated_at: now(),
+  };
+}
+
+/** The image of a multipart body as an address the page can show. */
+async function imageUrl(request: Request): Promise<string> {
+  const image = (await request.formData()).get('image');
+  if (!(image instanceof Blob)) return '';
+  const bytes = new Uint8Array(await image.arrayBuffer());
+  return `data:${image.type};base64,${btoa(bytes.reduce((text, byte) => text + String.fromCharCode(byte), ''))}`;
+}
+
+const move = (id: unknown, patch: Partial<Objective>) => {
+  const objective = objectiveOf(id);
+  return objective ? save({ ...objective, ...patch }) : missing();
+};
+
+export const visionHandlers = [
+  http.get('/visions/{year}', ({ params }) => {
+    const vision = visions.get(Number(params.year));
+    return vision ? HttpResponse.json(shown(vision)) : missing();
+  }),
+  http.put('/visions/{year}', async ({ params, request }) => {
+    const year = Number(params.year);
+    const phrase = (await request.json())?.phrase ?? null;
+    const known = visions.get(year);
+    const vision: Vision = known
+      ? { ...known, phrase, updated_at: now() }
+      : {
+          id: crypto.randomUUID(),
+          year,
+          phrase,
+          cover_url: null,
+          created_at: now(),
+          updated_at: now(),
+          progress_pct: 0,
+          objectives: [],
+        };
+    visions.set(year, vision);
+    return HttpResponse.json(shown(vision), { status: known ? 200 : 201 });
+  }),
+  http.put('/visions/{year}/cover', async ({ params, request }) => {
+    const vision = visions.get(Number(params.year));
+    if (!vision) return missing();
+    const next = { ...vision, cover_url: await imageUrl(request) };
+    visions.set(vision.year, next);
+    return HttpResponse.json(shown(next));
+  }),
+  http.delete('/visions/{year}/cover', ({ params }) => {
+    const vision = visions.get(Number(params.year));
+    if (!vision) return missing();
+    const next = { ...vision, cover_url: null };
+    visions.set(vision.year, next);
+    return HttpResponse.json(shown(next));
+  }),
+  http.post('/visions/{year}/objectives', async ({ params, request }) => {
+    const vision = visions.get(Number(params.year));
+    if (!vision) return missing();
+    const { checkpoints = [], ...body } = await request.json();
+    const id = crypto.randomUUID();
+    const objective: Objective = {
+      verification: null,
+      item_model: null,
+      priority: 'normal',
+      unit: null,
+      currency: null,
+      direction: null,
+      start_value: null,
+      minimum: null,
+      target: null,
+      habit: null,
+      ...body,
+      deadline: body.deadline ?? `${vision.year}-12-31`,
+      id,
+      vision: vision.id,
+      year: vision.year,
+      first_day: [today(), `${vision.year}-01-01`].sort()[1] ?? today(),
+      current_value: body.start_value ?? null,
+      progress_pct: 0,
+      expected_pct: 0,
+      status: 'active',
+      achieved_on: null,
+      drop_note: null,
+      images: [],
+      checkpoints: checkpoints.map((item) => checkpointOf(id, item)),
+      created_at: now(),
+      updated_at: now(),
+    };
+    return save(objective, 201);
+  }),
+  http.get('/objectives/{id}', ({ params }) => {
+    const objective = objectiveOf(params.id);
+    return objective ? HttpResponse.json(objectiveShown(objective)) : missing();
+  }),
+  http.patch('/objectives/{id}', async ({ params, request }) => {
+    const objective = objectiveOf(params.id);
+    if (!objective) return missing();
+    const patch = { ...(await request.json()), updated_at: now() };
+    return save(measured({ ...objective, ...patch }));
+  }),
+  http.delete('/objectives/{id}', ({ params }) => {
+    for (const vision of visions.values())
+      visions.set(vision.year, {
+        ...vision,
+        objectives: vision.objectives.filter((item) => item.id !== params.id),
+      });
+    return new HttpResponse(null, { status: 204 }) as never;
+  }),
+  http.post('/objectives/{id}/achieve', ({ params }) =>
+    move(params.id, { status: 'achieved', achieved_on: today(), progress_pct: 100 }),
+  ),
+  http.post('/objectives/{id}/drop', async ({ params, request }) => {
+    const note = (await request.json())?.note ?? null;
+    return move(params.id, { status: 'dropped', drop_note: note });
+  }),
+  http.post('/objectives/{id}/reopen', ({ params }) =>
+    move(params.id, { status: 'active', achieved_on: null, drop_note: null }),
+  ),
+  http.get('/objectives/{id}/readings', ({ params }) =>
+    HttpResponse.json(
+      readings
+        .filter((reading) => reading.objective === params.id)
+        .sort((a, b) => b.local_date.localeCompare(a.local_date)),
+    ),
+  ),
+  http.post('/objectives/{id}/readings', async ({ params, request }) => {
+    const objective = objectiveOf(params.id);
+    if (!objective) return missing();
+    const body = await request.json();
+    const reading: Reading = {
+      id: crypto.randomUUID(),
+      objective: objective.id,
+      local_date: body.local_date,
+      value: body.value,
+      note: body.note ?? null,
+      created_at: now(),
+      updated_at: now(),
+    };
+    readings = [
+      ...readings.filter(
+        (item) => item.objective !== objective.id || item.local_date !== body.local_date,
+      ),
+      reading,
+    ];
+    save(measured(objective));
+    return HttpResponse.json(reading, { status: 201 });
+  }),
+  http.delete('/objective-readings/{id}', ({ params }) => {
+    const reading = readings.find((item) => item.id === params.id);
+    readings = readings.filter((item) => item !== reading);
+    const objective = objectiveOf(reading?.objective);
+    if (objective) save(measured(objective));
+    return new HttpResponse(null, { status: 204 }) as never;
+  }),
+  http.post('/objectives/{id}/images', async ({ params, request }) => {
+    const objective = objectiveOf(params.id);
+    if (!objective) return missing();
+    const image = { id: crypto.randomUUID(), url: await imageUrl(request) };
+    return save({ ...objective, images: [...objective.images, image] }, 201);
+  }),
+  http.delete('/vision-images/{id}', ({ params }) => {
+    const objective = every().find((item) => item.images.some(({ id }) => id === params.id));
+    if (objective)
+      save({ ...objective, images: objective.images.filter(({ id }) => id !== params.id) });
+    return new HttpResponse(null, { status: 204 }) as never;
+  }),
+  http.post('/objectives/{id}/checkpoints', async ({ params, request }) => {
+    const objective = objectiveOf(params.id);
+    if (!objective) return missing();
+    const checkpoint = checkpointOf(objective.id, await request.json());
+    return save({ ...objective, checkpoints: [...objective.checkpoints, checkpoint] }, 201);
+  }),
+  http.patch('/checkpoints/{id}', async ({ params, request }) => {
+    const objective = every().find((item) => item.checkpoints.some(({ id }) => id === params.id));
+    if (!objective) return missing();
+    const patch = await request.json();
+    return save({
+      ...objective,
+      checkpoints: objective.checkpoints.map((item) =>
+        item.id === params.id ? { ...item, ...patch } : item,
+      ),
+    });
+  }),
+  http.delete('/checkpoints/{id}', ({ params }) => {
+    const objective = every().find((item) => item.checkpoints.some(({ id }) => id === params.id));
+    if (objective)
+      save({
+        ...objective,
+        checkpoints: objective.checkpoints.filter(({ id }) => id !== params.id),
+      });
+    return new HttpResponse(null, { status: 204 }) as never;
+  }),
+];

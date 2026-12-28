@@ -1,0 +1,63 @@
+import type { components } from '@/shared/api/schema.gen';
+import type { LocalDate } from '@/shared/lib/dates';
+
+export type CheckpointSpan = components['schemas']['CheckpointSpan'];
+
+/** A half-year or a quarter of the vision's year. */
+export interface VisionPeriod {
+  /** Unique within the year, such as `quarter-3`. */
+  key: string;
+  span: CheckpointSpan;
+  /** Its place among the periods of its span, from 1. */
+  number: number;
+  start: LocalDate;
+  end: LocalDate;
+}
+
+const period = (
+  year: number,
+  span: CheckpointSpan,
+  number: number,
+  start: string,
+  end: string,
+): VisionPeriod => ({
+  key: `${span}-${number}`,
+  span,
+  number,
+  start: `${year}-${start}`,
+  end: `${year}-${end}`,
+});
+
+/** The periods of a year in the order they show: each half-year before its quarters. */
+export function periodsOf(year: number): VisionPeriod[] {
+  return [
+    period(year, 'half_year', 1, '01-01', '06-30'),
+    period(year, 'quarter', 1, '01-01', '03-31'),
+    period(year, 'quarter', 2, '04-01', '06-30'),
+    period(year, 'half_year', 2, '07-01', '12-31'),
+    period(year, 'quarter', 3, '07-01', '09-30'),
+    period(year, 'quarter', 4, '10-01', '12-31'),
+  ];
+}
+
+/** The periods that can still take a checkpoint: not over, and started by the deadline (R33). */
+export function openPeriodsOf(year: number, deadline: LocalDate, today: LocalDate) {
+  return periodsOf(year).filter(({ start, end }) => end >= today && start <= deadline);
+}
+
+/** The period of a checkpoint. */
+export function periodOf(checkpoint: { span: CheckpointSpan; period_start: LocalDate }) {
+  return periodsOf(Number(checkpoint.period_start.slice(0, 4))).find(
+    ({ span, start }) => span === checkpoint.span && start === checkpoint.period_start,
+  );
+}
+
+const DAY = 86_400_000;
+const daysIn = (from: LocalDate, to: LocalDate) => (Date.parse(to) - Date.parse(from)) / DAY + 1;
+
+/** The share of the days from `first` to `last` gone by the end of `day`, from 0 to 1. */
+export function shareOf(first: LocalDate, last: LocalDate, day: LocalDate): number {
+  const total = daysIn(first, last);
+  if (total <= 0) return 1;
+  return Math.min(1, Math.max(0, daysIn(first, day) / total));
+}

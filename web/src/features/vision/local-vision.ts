@@ -1,0 +1,55 @@
+import type { components } from '@/shared/api/schema.gen';
+import { shareOf } from '@/features/vision/vision-periods';
+import { addDaysLocal, type LocalDate } from '@/shared/lib/dates';
+import { db } from '@/shared/offline/db';
+
+type Schemas = components['schemas'];
+
+/** The objectives pulled to this device with their checkpoints, as the API answers them. */
+export async function localObjectives(today: LocalDate): Promise<Schemas['Objective'][]> {
+  const [objectives, checkpoints, goals, habits] = await Promise.all([
+    db.objectives.toArray(),
+    db.checkpoints.toArray(),
+    db.goals.toArray(),
+    db.habits.toArray(),
+  ]);
+  return objectives.map((objective) => ({
+    ...objective,
+    expected_pct:
+      Math.round(
+        shareOf(objective.first_day, objective.deadline, addDaysLocal(today, -1)) * 10_000,
+      ) / 100,
+    checkpoints: checkpoints
+      .filter((checkpoint) => checkpoint.objective === objective.id)
+      .map(({ result, ...checkpoint }) => ({
+        ...checkpoint,
+        state: result === 'pending' ? (today >= checkpoint.opens_on ? 'open' : 'locked') : result,
+        goal:
+          goals.find(
+            (goal) =>
+              goal.checkpoint === checkpoint.id &&
+              goal.subgoal_of === null &&
+              goal.horizon === 'quarterly' &&
+              goal.period_start === checkpoint.period_start,
+          )?.id ?? null,
+        habits: habits.filter((habit) => habit.checkpoint === checkpoint.id).map(({ id }) => id),
+      })),
+  }));
+}
+
+/** The vision of a year from the pulled tables, or null when this device has none. */
+export async function localVision(
+  year: number,
+  today: LocalDate,
+): Promise<Schemas['Vision'] | null> {
+  const vision = (await db.visions.toArray()).find((row) => row.year === year);
+  if (!vision) return null;
+  const objectives = (await localObjectives(today)).filter((row) => row.vision === vision.id);
+  const counted = objectives.filter((row) => row.status !== 'dropped');
+  const total = counted.reduce((sum, row) => sum + row.progress_pct, 0);
+  return {
+    ...vision,
+    progress_pct: counted.length ? Math.round((total / counted.length) * 100) / 100 : 0,
+    objectives,
+  };
+}

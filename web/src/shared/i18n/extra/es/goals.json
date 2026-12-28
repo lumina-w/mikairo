@@ -77,6 +77,7 @@
     "takenTitle": "Ese periodo ya tiene meta",
     "takenOpen": "Abrir la meta",
     "parent": "Cuelga de {{goal}}",
+    "fromCheckpoint": "Planea una etapa de {{objective}}",
     "subgoalOf": "Submeta de {{goal}}",
     "area": "Área",
     "areaPlaceholder": "Elige un área",
@@ -315,5 +316,5 @@
     },
     "plan": "Plan"
   },
-  "description": "Lo que quieres lograr cada semana, mes y trimestre."
+  "description": "Lo que quieres lograr en el año y en cada trimestre, mes y semana."
 }

@@ -5,6 +5,7 @@ import { i18n, initI18n } from '@/shared/i18n/i18n';
 import { PageLoader } from '@/app/layout/page-loader';
 import { ProviderLink, ResetPasswordLink, VerifyEmailLink } from '@/app/routing/account-links';
 import { RequireAuth, RequireGuest, RequireOnboarded } from '@/app/routing/guards';
+import { VisionAddress } from '@/app/routing/vision-address';
 import { OpenForm } from '@/app/routing/open-form';
 import { WeekRedirect } from '@/app/routing/legacy-redirects';
 
@@ -200,11 +201,30 @@ export const routes: RouteObject[] = [
                         path: '/goals',
                         ...page(() => import('@/features/goals/goals-page'), 'GoalsPage', [
                           'goals',
+                          'vision',
                         ]),
                       },
                       // Forms open over the current screen (FormDialogHost); their address opens
                       // them over the screen they belong to.
                       { path: '/goals/new', element: <OpenForm over="/goals" /> },
+                      { path: '/goals/vision/:year?', element: <VisionAddress /> },
+                      { path: '/goals/vision/edit', element: <OpenForm over="/goals" /> },
+                      {
+                        path: '/goals/vision/objectives/new',
+                        element: <OpenForm over="/goals" />,
+                      },
+                      {
+                        path: '/goals/vision/objectives/:id',
+                        ...page(
+                          () => import('@/features/vision/objective-detail-page'),
+                          'ObjectiveDetailPage',
+                          ['vision', 'goals', 'habitForm'],
+                        ),
+                      },
+                      {
+                        path: '/goals/vision/objectives/:id/edit',
+                        element: <OpenForm over="/goals/vision/objectives/:id" />,
+                      },
                       {
                         path: '/goals/:id',
                         ...page(

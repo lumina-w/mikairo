@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import {
+  expectedOf,
+  newObjective,
+  type ObjectiveDraft,
+  objectiveDraftOf,
+  objectiveProblems,
+  stepsOf,
+  toObjectiveCreate,
+  toObjectiveUpdate,
+} from '@/features/vision/objective-draft';
+import type { Objective } from '@/features/vision/use-vision';
+import { openPeriodsOf, periodOf, shareOf } from '@/features/vision/vision-periods';
+import { shrunkSize } from '@/features/vision/shrink-image';
+import { example } from '@/mocks/examples';
+
+const rules = { year: 2027, today: '2026-12-28' };
+
+function draftWith(patch: Partial<ObjectiveDraft>, measure: Partial<ObjectiveDraft['measure']>) {
+  const base = newObjective(2027);
+  return {
+    ...base,
+    area: 'work',
+    type: 'measurable' as const,
+    title: 'Crecer en redes',
+    why: 'Quiero vivir de lo que hago',
+    ...patch,
+    measure: { ...base.measure, ...measure },
+  };
+}
+const followers = draftWith({}, { unit: 'times', start: '0', minimum: '40000', target: '50000' });
+const guitar = draftWith({ type: 'material' }, { start: '0', target: '2400000' });
+const trip = draftWith({ type: 'achievement' }, {});
+
+describe('periods of the vision', () => {
+  it('leaves out the ones that are over and the ones after the deadline', () => {
+    const keys = openPeriodsOf(2027, '2027-08-15', '2027-04-01').map(({ key }) => key);
+    expect(keys).toEqual(['half_year-1', 'quarter-2', 'half_year-2', 'quarter-3']);
+  });
+
+  it('tells a half-year from the quarter that starts the same day', () => {
+    expect(periodOf({ span: 'half_year', period_start: '2027-07-01' })?.key).toBe('half_year-2');
+    expect(periodOf({ span: 'quarter', period_start: '2027-07-01' })?.key).toBe('quarter-3');
+  });
+
+  it('counts the share of the days gone, both ends included', () => {
+    expect(shareOf('2027-01-01', '2027-01-10', '2027-01-05')).toBe(0.5);
+    expect(shareOf('2027-01-01', '2027-01-10', '2026-12-31')).toBe(0);
+    expect(shareOf('2027-01-01', '2027-01-10', '2027-02-01')).toBe(1);
+  });
+});
+
+describe('the objective form', () => {
+  it('splits the measure evenly until the person changes a value', () => {
+    const expected = expectedOf(followers, rules);
+    expect(expected['quarter-4']).toBe('50000');
+    expect(expected['quarter-2']).toBe(expected['half_year-1']);
+    expect(Number(expected['quarter-1'])).toBeCloseTo((50_000 * 90) / 365, -1);
+    expect(expectedOf({ ...followers, expected: { 'quarter-1': '5' } }, rules)).toEqual({
+      'quarter-1': '5',
+    });
+  });
+
+  it('splits a measure that goes down', () => {
+    const weight = draftWith(
+      { type: 'physical' },
+      { unit: 'grams', direction: 'down', start: '80000', minimum: '72000', target: '70000' },
+    );
+    expect(expectedOf(weight, rules)['quarter-4']).toBe('70000');
+    expect(objectiveProblems(weight, rules)).toEqual([]);
+  });
+
+  it('asks nothing to measure of an achievement', () => {
+    expect(objectiveProblems(trip, rules)).toEqual([]);
+    expect(stepsOf('achievement', false)).not.toContain('measure');
+    expect(expectedOf(trip, rules)).toEqual({});
+  });
+
+  it('names what is missing in each step', () => {
+    expect(objectiveProblems(newObjective(2027), rules)).toEqual([
+      'area',
+      'type',
+      'titleShort',
+      'why',
+      'measure',
+    ]);
+    expect(objectiveProblems({ ...followers, title: 'Llegar a 50' }, rules)).toEqual([
+      'titleDigits',
+    ]);
+    expect(objectiveProblems({ ...followers, deadline: '2028-01-01' }, rules)).toEqual([
+      'deadline',
+    ]);
+    expect(objectiveProblems({ ...followers, expected: { 'quarter-1': '60000' } }, rules)).toEqual([
+      'checkpoints',
+    ]);
+  });
+
+  it('sends a material objective as money up to its price', () => {
+    expect(toObjectiveCreate({ ...guitar, expected: { 'quarter-1': '600000' } }, rules)).toEqual(
+      expect.objectContaining({
+        type: 'material',
+        unit: 'money',
+        currency: 'cop',
+        direction: 'up',
+        start_value: 0,
+        minimum: 2_400_000,
+        target: 2_400_000,
+        checkpoints: [{ span: 'quarter', period_start: '2027-01-01', expected_value: 600_000 }],
+      }),
+    );
+  });
+
+  it('sends the checkpoints of an achievement as texts, without the empty ones', () => {
+    const body = toObjectiveCreate(
+      { ...trip, expected: { 'quarter-1': ' Reserva lista ', 'quarter-2': ' ' } },
+      rules,
+    );
+    expect(body).not.toHaveProperty('unit');
+    expect(body.checkpoints).toEqual([
+      { span: 'quarter', period_start: '2027-01-01', expected_text: 'Reserva lista' },
+    ]);
+  });
+
+  it('edits an objective from what it has, with its version', () => {
+    const objective = example<Objective>('getObjective');
+    const body = toObjectiveUpdate(objectiveDraftOf(objective), objective);
+    expect(body).toMatchObject({
+      title: objective.title,
+      target: objective.target,
+      updated_at: objective.updated_at,
+    });
+    expect(body).not.toHaveProperty('type');
+    expect(body).not.toHaveProperty('checkpoints');
+  });
+});
+
+describe('images', () => {
+  it('shrinks the longest side to the limit and never enlarges', () => {
+    expect(shrunkSize(4000, 3000)).toEqual({ width: 1280, height: 960 });
+    expect(shrunkSize(300, 200)).toEqual({ width: 300, height: 200 });
+  });
+});

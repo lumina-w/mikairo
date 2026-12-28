@@ -44,6 +44,8 @@ export interface HabitDraft {
   linkType: LinkType;
   /** Required for a calendar habit, optional for a free one. */
   goal: string | null;
+  /** The open checkpoint of the vision it plans, instead of a goal (R34). */
+  checkpoint?: string;
   series: string | null;
   unit: MeasureUnit;
   currency: Currency;
@@ -152,7 +154,7 @@ export function draftProblems(draft: HabitDraft, today: string): DraftProblem[] 
   if (draft.description.length > DESCRIPTION_MAX) problems.push('description');
   if (draft.linkType === 'calendar') {
     if (!draft.series) problems.push('series');
-    if (!draft.goal) problems.push('goal');
+    if (!draft.goal && !draft.checkpoint) problems.push('goal');
   }
 
   const needed = daysNeeded(draft);
@@ -210,7 +212,11 @@ export function toHabitCreate(draft: HabitDraft, monthDaysConfirmed = false): Ha
     title: draft.title.trim(),
     ...(description ? { description } : {}),
     link_type: draft.linkType,
-    ...(draft.goal ? { goal: draft.goal } : {}),
+    ...(draft.checkpoint
+      ? { checkpoint: draft.checkpoint }
+      : draft.goal
+        ? { goal: draft.goal }
+        : {}),
     ...(calendar && draft.series ? { calendar_series: draft.series } : {}),
     unit,
     ...(unit === 'money' ? { currency: draft.currency } : {}),

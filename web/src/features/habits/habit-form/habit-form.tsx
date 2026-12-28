@@ -104,6 +104,14 @@ export interface HabitFormFrame {
   children: ReactNode;
 }
 
+/** A checkpoint a habit is created from: its period, and the objective it belongs to. */
+export interface PlannedCheckpoint {
+  id: string;
+  objective: string;
+  period_start: string;
+  period_end: string;
+}
+
 export interface HabitFormProps {
   /** Where the draft is kept on this device. */
   draftKey: string;
@@ -118,6 +126,8 @@ export interface HabitFormProps {
   narrowTree?: (tree: readonly LifeAreaTree[]) => LifeAreaTree[];
   /** Why the "Otro" form cannot create a subcategory of a polarity, when it cannot. */
   polarityReasons?: Partial<Record<Polarity, string>>;
+  /** The open checkpoint of the vision the habit plans; it takes the place of a goal (flow 21). */
+  checkpoint?: PlannedCheckpoint;
   onCreated: (created: { habit: Habit; dueToday: boolean }) => void;
   frame: (props: HabitFormFrame) => ReactNode;
 }
@@ -169,6 +179,7 @@ export function HabitForm({
   freeOnly = false,
   narrowTree,
   polarityReasons,
+  checkpoint,
   onCreated,
   frame,
 }: HabitFormProps) {
@@ -285,14 +296,19 @@ export function HabitForm({
     setRefusal(undefined);
     const base = draft && draft.subcategory.id !== id ? { ...draft, subcategory: from } : draft;
     const next = base ?? newDraft(from, 'cop');
-    setDraft({ ...next, subcategory: from, ...withSuggestion(next, from, from.default_unit) });
+    setDraft({
+      ...next,
+      ...(checkpoint ? { checkpoint: checkpoint.id } : {}),
+      subcategory: from,
+      ...withSuggestion(next, from, from.default_unit),
+    });
   };
 
   const calendarReason = !connected
     ? t('create.link.noConnection')
     : draft && !draft.subcategory.allowed_units.includes('minutes')
       ? t('create.link.noTime')
-      : openGoals.length === 0
+      : openGoals.length === 0 && !checkpoint
         ? t('create.link.noGoal')
         : undefined;
 
@@ -344,6 +360,8 @@ export function HabitForm({
             'calendar_series_taken',
             'goal_branch_mismatch',
             'goal_not_open',
+            'checkpoint_not_open',
+            'checkpoint_not_plannable',
           ].includes(error.code) ||
           field('goal') ||
           field('calendar_series')
@@ -581,7 +599,11 @@ export function HabitForm({
               icon={Hourglass}
               title={t('create.summary.horizon')}
               value={
-                chosenGoal ? chosenGoal.title : t('create.horizon.days', { count: draft.horizon })
+                checkpoint
+                  ? checkpoint.objective
+                  : chosenGoal
+                    ? chosenGoal.title
+                    : t('create.horizon.days', { count: draft.horizon })
               }
               action={{
                 label: t('create.summary.edit'),
@@ -685,6 +707,7 @@ export function HabitForm({
                 show={shows}
                 calendarReason={calendarReason}
                 goals={openGoals}
+                checkpoint={checkpoint}
                 series={activeSeries}
                 holders={holders}
                 colors={colors}
@@ -707,7 +730,13 @@ export function HabitForm({
               <MeasureStep draft={draft} update={update} show={shows} tabs={tabs} />
             ) : null}
             {draft && current === 'horizon' ? (
-              <HorizonStep draft={draft} update={update} show={shows} goal={chosenGoal} />
+              <HorizonStep
+                draft={draft}
+                update={update}
+                show={shows}
+                goal={checkpoint ?? chosenGoal}
+                checkpoint={Boolean(checkpoint)}
+              />
             ) : null}
             {draft && summary && current === 'reminders' ? (
               tabs ? (

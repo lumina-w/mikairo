@@ -4345,10 +4345,10 @@ paths:
                   currency: cop
                   direction: up
                   start_value: 0
-                  minimum: 240000000
-                  target: 240000000
+                  minimum: 2400000
+                  target: 2400000
                   habit: null
-                  current_value: 60000000
+                  current_value: 600000
                   progress_pct: 25
                   status: active
                   achieved_on: null
@@ -4366,7 +4366,7 @@ paths:
                     period_start: '2027-01-01'
                     period_end: '2027-03-31'
                     opens_on: '2026-12-29'
-                    expected_value: 60000000
+                    expected_value: 600000
                     expected_text: null
                     done: false
                     final_value: null
@@ -4442,10 +4442,10 @@ paths:
                   currency: cop
                   direction: up
                   start_value: 0
-                  minimum: 240000000
-                  target: 240000000
+                  minimum: 2400000
+                  target: 2400000
                   habit: null
-                  current_value: 60000000
+                  current_value: 600000
                   progress_pct: 25
                   status: active
                   achieved_on: null
@@ -4463,7 +4463,7 @@ paths:
                     period_start: '2027-01-01'
                     period_end: '2027-03-31'
                     opens_on: '2026-12-29'
-                    expected_value: 60000000
+                    expected_value: 600000
                     expected_text: null
                     done: false
                     final_value: null
@@ -4505,10 +4505,10 @@ paths:
                   currency: cop
                   direction: up
                   start_value: 0
-                  minimum: 240000000
-                  target: 240000000
+                  minimum: 2400000
+                  target: 2400000
                   habit: null
-                  current_value: 60000000
+                  current_value: 600000
                   progress_pct: 25
                   status: active
                   achieved_on: null
@@ -4526,7 +4526,7 @@ paths:
                     period_start: '2027-01-01'
                     period_end: '2027-03-31'
                     opens_on: '2026-12-29'
-                    expected_value: 60000000
+                    expected_value: 600000
                     expected_text: null
                     done: false
                     final_value: null
@@ -4606,10 +4606,10 @@ paths:
                   currency: cop
                   direction: up
                   start_value: 0
-                  minimum: 240000000
-                  target: 240000000
+                  minimum: 2400000
+                  target: 2400000
                   habit: null
-                  current_value: 60000000
+                  current_value: 600000
                   progress_pct: 25
                   status: active
                   achieved_on: null
@@ -4627,7 +4627,7 @@ paths:
                     period_start: '2027-01-01'
                     period_end: '2027-03-31'
                     opens_on: '2026-12-29'
-                    expected_value: 60000000
+                    expected_value: 600000
                     expected_text: null
                     done: false
                     final_value: null
@@ -4708,10 +4708,10 @@ paths:
                   currency: cop
                   direction: up
                   start_value: 0
-                  minimum: 240000000
-                  target: 240000000
+                  minimum: 2400000
+                  target: 2400000
                   habit: null
-                  current_value: 60000000
+                  current_value: 600000
                   progress_pct: 25
                   status: active
                   achieved_on: null
@@ -4729,7 +4729,7 @@ paths:
                     period_start: '2027-01-01'
                     period_end: '2027-03-31'
                     opens_on: '2026-12-29'
-                    expected_value: 60000000
+                    expected_value: 600000
                     expected_text: null
                     done: false
                     final_value: null
@@ -4780,11 +4780,11 @@ paths:
               title: Comprar una guitarra
               why: Quiero tocar con mis amigos
               item_model: Acústica de concierto
-              target: 240000000
+              target: 2400000
               checkpoints:
               - span: quarter
                 period_start: '2027-01-01'
-                expected_value: 60000000
+                expected_value: 600000
       responses:
         '201':
           description: Created
@@ -4809,10 +4809,10 @@ paths:
                 currency: cop
                 direction: up
                 start_value: 0
-                minimum: 240000000
-                target: 240000000
+                minimum: 2400000
+                target: 2400000
                 habit: null
-                current_value: 60000000
+                current_value: 600000
                 progress_pct: 25
                 status: active
                 achieved_on: null
@@ -4830,7 +4830,7 @@ paths:
                   period_start: '2027-01-01'
                   period_end: '2027-03-31'
                   opens_on: '2026-12-29'
-                  expected_value: 60000000
+                  expected_value: 600000
                   expected_text: null
                   done: false
                   final_value: null
@@ -4902,10 +4902,10 @@ paths:
                 currency: cop
                 direction: up
                 start_value: 0
-                minimum: 240000000
-                target: 240000000
+                minimum: 2400000
+                target: 2400000
                 habit: null
-                current_value: 60000000
+                current_value: 600000
                 progress_pct: 25
                 status: active
                 achieved_on: null
@@ -4923,7 +4923,7 @@ paths:
                   period_start: '2027-01-01'
                   period_end: '2027-03-31'
                   opens_on: '2026-12-29'
-                  expected_value: 60000000
+                  expected_value: 600000
                   expected_text: null
                   done: false
                   final_value: null
@@ -4988,10 +4988,10 @@ paths:
                 currency: cop
                 direction: up
                 start_value: 0
-                minimum: 240000000
-                target: 240000000
+                minimum: 2400000
+                target: 2400000
                 habit: null
-                current_value: 60000000
+                current_value: 600000
                 progress_pct: 25
                 status: active
                 achieved_on: null
@@ -5009,7 +5009,7 @@ paths:
                   period_start: '2027-01-01'
                   period_end: '2027-03-31'
                   opens_on: '2026-12-29'
-                  expected_value: 60000000
+                  expected_value: 600000
                   expected_text: null
                   done: false
                   final_value: null
@@ -5114,10 +5114,10 @@ paths:
                 currency: cop
                 direction: up
                 start_value: 0
-                minimum: 240000000
-                target: 240000000
+                minimum: 2400000
+                target: 2400000
                 habit: null
-                current_value: 60000000
+                current_value: 600000
                 progress_pct: 25
                 status: active
                 achieved_on: null
@@ -5135,7 +5135,7 @@ paths:
                   period_start: '2027-01-01'
                   period_end: '2027-03-31'
                   opens_on: '2026-12-29'
-                  expected_value: 60000000
+                  expected_value: 600000
                   expected_text: null
                   done: false
                   final_value: null
@@ -5206,10 +5206,10 @@ paths:
                 currency: cop
                 direction: up
                 start_value: 0
-                minimum: 240000000
-                target: 240000000
+                minimum: 2400000
+                target: 2400000
                 habit: null
-                current_value: 60000000
+                current_value: 600000
                 progress_pct: 25
                 status: active
                 achieved_on: null
@@ -5227,7 +5227,7 @@ paths:
                   period_start: '2027-01-01'
                   period_end: '2027-03-31'
                   opens_on: '2026-12-29'
-                  expected_value: 60000000
+                  expected_value: 600000
                   expected_text: null
                   done: false
                   final_value: null
@@ -5291,10 +5291,10 @@ paths:
                 currency: cop
                 direction: up
                 start_value: 0
-                minimum: 240000000
-                target: 240000000
+                minimum: 2400000
+                target: 2400000
                 habit: null
-                current_value: 60000000
+                current_value: 600000
                 progress_pct: 25
                 status: active
                 achieved_on: null
@@ -5312,7 +5312,7 @@ paths:
                   period_start: '2027-01-01'
                   period_end: '2027-03-31'
                   opens_on: '2026-12-29'
-                  expected_value: 60000000
+                  expected_value: 600000
                   expected_text: null
                   done: false
                   final_value: null
@@ -5363,7 +5363,7 @@ paths:
               - id: e4f5a6b7-c8d9-4e0f-8a1b-2c3d4e5f6a7b
                 objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
                 local_date: '2027-02-10'
-                value: 60000000
+                value: 600000
                 note: null
                 created_at: '2027-02-10T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
@@ -5397,7 +5397,7 @@ paths:
               $ref: '#/components/schemas/ObjectiveReadingInput'
             example:
               local_date: '2027-02-10'
-              value: 60000000
+              value: 600000
       responses:
         '200':
           description: Saved
@@ -5409,7 +5409,7 @@ paths:
                 id: e4f5a6b7-c8d9-4e0f-8a1b-2c3d4e5f6a7b
                 objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
                 local_date: '2027-02-10'
-                value: 60000000
+                value: 600000
                 note: null
                 created_at: '2027-02-10T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
@@ -5423,7 +5423,7 @@ paths:
                 id: e4f5a6b7-c8d9-4e0f-8a1b-2c3d4e5f6a7b
                 objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
                 local_date: '2027-02-10'
-                value: 60000000
+                value: 600000
                 note: null
                 created_at: '2027-02-10T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
@@ -5517,10 +5517,10 @@ paths:
                 currency: cop
                 direction: up
                 start_value: 0
-                minimum: 240000000
-                target: 240000000
+                minimum: 2400000
+                target: 2400000
                 habit: null
-                current_value: 60000000
+                current_value: 600000
                 progress_pct: 25
                 status: active
                 achieved_on: null
@@ -5538,7 +5538,7 @@ paths:
                   period_start: '2027-01-01'
                   period_end: '2027-03-31'
                   opens_on: '2026-12-29'
-                  expected_value: 60000000
+                  expected_value: 600000
                   expected_text: null
                   done: false
                   final_value: null
@@ -5675,10 +5675,10 @@ paths:
                 currency: cop
                 direction: up
                 start_value: 0
-                minimum: 240000000
-                target: 240000000
+                minimum: 2400000
+                target: 2400000
                 habit: null
-                current_value: 60000000
+                current_value: 600000
                 progress_pct: 25
                 status: active
                 achieved_on: null
@@ -5696,7 +5696,7 @@ paths:
                   period_start: '2027-01-01'
                   period_end: '2027-03-31'
                   opens_on: '2026-12-29'
-                  expected_value: 60000000
+                  expected_value: 600000
                   expected_text: null
                   done: false
                   final_value: null
@@ -5772,10 +5772,10 @@ paths:
                 currency: cop
                 direction: up
                 start_value: 0
-                minimum: 240000000
-                target: 240000000
+                minimum: 2400000
+                target: 2400000
                 habit: null
-                current_value: 60000000
+                current_value: 600000
                 progress_pct: 25
                 status: active
                 achieved_on: null
@@ -5793,7 +5793,7 @@ paths:
                   period_start: '2027-01-01'
                   period_end: '2027-03-31'
                   opens_on: '2026-12-29'
-                  expected_value: 60000000
+                  expected_value: 600000
                   expected_text: null
                   done: false
                   final_value: null

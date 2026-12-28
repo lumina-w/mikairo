@@ -25,7 +25,7 @@ are designed in `ui/docs/design` before they are built.
 | Item | Content | Absorbs |
 |---|---|---|
 | **Today** | Habits due today in priority order (calendar blocks in progress first), quick logging, relapse action, the stopwatch on free Time habits, the days of the current week | |
-| **Goals** | Tabs Vision (ADR 0021, not built: the year with its cover and objective cards), Quarter, Month and Week, each of the last three with a period navigator. Goals of the period with their sub-goals, metrics and read-only progress against the horizon | |
+| **Goals** | Tabs Vision (flow 21, the one Goals opens on: the year with its cover and objective cards), Quarter, Month and Week, each of the last three with a period navigator. Goals of the period with their sub-goals, metrics and read-only progress against the horizon | |
 | **Habits** | Tabs Active and Archived. Views: list, by area (the tree) and by label | Categories, Archive |
 | **Sessions** | Focus sessions of calendar habits only: start, running timer, the session plan, history of the day | |
 | **Stopwatch** | The running stopwatch, or a picker of free habits that use Time (main or extra unit) | |
@@ -42,7 +42,8 @@ which opens Habits, Stopwatch, Calendar, Shop and Settings.
 
 ## Goal detail
 
-Route `/goals/:id`.
+Route `/goals/:id`. An objective of the vision has its own detail,
+`/goals/vision/objectives/:id` (flow 21).
 
 - A breadcrumb: horizon and period, then the parent goal when it is a
   sub-goal.

@@ -6,16 +6,7 @@ import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
 import { db } from '@/shared/offline/db';
 
-type AnyNotification = components['schemas']['Notification'];
-/** The notices of the vision (flow 21) wait for its screens: they are synced but not shown. */
-type VisionNoticeType = 'checkpoint_window_open' | 'checkpoint_unplanned';
-export type AppNotification = Omit<AnyNotification, 'type'> & {
-  type: Exclude<AnyNotification['type'], VisionNoticeType>;
-};
-
-function hasScreen(notice: AnyNotification): notice is AppNotification {
-  return notice.type !== 'checkpoint_window_open' && notice.type !== 'checkpoint_unplanned';
-}
+export type AppNotification = components['schemas']['Notification'];
 
 /** In-app notices (first page of the cursor list). The payload holds ids and codes; the client writes the text. */
 export function useNotifications(options: { enabled?: boolean; unread?: boolean } = {}) {
@@ -24,7 +15,7 @@ export function useNotifications(options: { enabled?: boolean; unread?: boolean 
     queryKey: queryKeys.notifications.list(query),
     queryFn: () =>
       unwrap(api.GET('/notifications', { params: { query: { ...query, limit: 50 } } })),
-    select: (page) => page.results.filter(hasScreen),
+    select: (page) => page.results,
     enabled: options.enabled ?? true,
   });
 }
@@ -51,7 +42,7 @@ export function noticePayload(notice: AppNotification): Record<string, unknown> 
   return notice.payload;
 }
 
-/** Where a notice leads: the habit, the goal, its report or the calendar settings (flow 18). */
+/** Where a notice leads: the habit, the goal, the vision, its report or the calendar settings (flow 18). */
 export function noticeTarget(notice: AppNotification): string | null {
   const payload = noticePayload(notice);
   const habit = typeof payload.habit_id === 'string' ? payload.habit_id : null;
@@ -72,6 +63,11 @@ export function noticeTarget(notice: AppNotification): string | null {
       return typeof payload.export_id === 'string'
         ? `/settings/privacy?export=${encodeURIComponent(payload.export_id)}`
         : '/settings/privacy';
+    case 'checkpoint_window_open':
+    case 'checkpoint_unplanned':
+      return typeof payload.period_start === 'string'
+        ? `/goals?year=${payload.period_start.slice(0, 4)}`
+        : '/goals';
     case 'goal_closed':
     case 'goal_progress':
       return typeof payload.goal_id === 'string' ? `/goals/${payload.goal_id}` : null;
@@ -87,7 +83,6 @@ export function useLocalNotices(): AppNotification[] | undefined {
     const [rows, pending] = await Promise.all([db.notifications.toArray(), pendingMarks('notice')]);
     const marked = new Set(pending);
     return rows
-      .filter(hasScreen)
       .map((row) =>
         row.read_at === null && marked.has(row.id) ? { ...row, read_at: row.created_at } : row,
       )

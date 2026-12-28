@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import type { GoalMetric } from '@/features/goals/use-goals';
 
+/** What says how a number is written: the unit of a metric or of an objective of the vision. */
+type Measured = Pick<GoalMetric, 'currency' | 'unit'>;
+
 /** How a metric's numbers are written: a percentage, money or a plain number with its unit. */
-export function metricFormat(metric: GoalMetric): Intl.NumberFormatOptions | undefined {
+export function metricFormat(metric: Measured): Intl.NumberFormatOptions | undefined {
   if (metric.unit === 'percent') return { style: 'unit', unit: 'percent' };
   if (metric.unit === 'money')
     return {
@@ -15,7 +18,7 @@ export function metricFormat(metric: GoalMetric): Intl.NumberFormatOptions | und
 
 export function useUnitLabel() {
   const { t } = useTranslation('goals');
-  return (metric: GoalMetric) =>
+  return (metric: Measured) =>
     metric.unit === 'percent' || metric.unit === 'money' || metric.unit === 'yes_no'
       ? undefined
       : t(`form.units.${metric.unit}`).toLowerCase();

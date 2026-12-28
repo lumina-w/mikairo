@@ -46,6 +46,12 @@ export const queryKeys = {
     locks: () => ['goals', 'locks'] as const,
     readings: (metricId: string) => ['goals', 'readings', metricId] as const,
   },
+  vision: {
+    all: ['vision'] as const,
+    year: (year: number) => ['vision', 'year', year] as const,
+    objective: (id: string) => ['vision', 'objective', id] as const,
+    readings: (id: string) => ['vision', 'readings', id] as const,
+  },
   habits: {
     all: ['habits'] as const,
     list: (filters: Record<string, unknown> = {}) => ['habits', 'list', filters] as const,

@@ -156,6 +156,7 @@
       "goalHint": "Metas abiertas de esta área.",
       "goalOptional": "Meta (opcional)",
       "goalNone": "Sin meta",
+      "checkpoint": "Planea una etapa de {{objective}}: del {{start}} al {{end}}.",
       "goalRequired": "Elige una meta.",
       "goalPeriod": "Del {{start}} al {{end}}",
       "seriesNext": "Próxima: {{when}}",
@@ -281,6 +282,7 @@
       "start": "¿Desde cuándo?",
       "today": "Desde hoy",
       "nextMonth": "Desde el primer día del próximo mes",
+      "checkpoint": "Este hábito sigue el periodo de la etapa: del {{start}} al {{end}}.",
       "goal": "Este hábito sigue el periodo de su meta: del {{start}} al {{end}}."
     },
     "reminders": {

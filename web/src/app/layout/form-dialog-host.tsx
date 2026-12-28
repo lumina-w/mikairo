@@ -28,8 +28,27 @@ const GoalFormDialog = lazy(async () => {
   return { default: module.GoalFormDialog };
 });
 
+const ObjectiveFormDialog = lazy(async () => {
+  const [module] = await Promise.all([
+    import('@/features/vision/objective-form-dialog'),
+    i18n.loadNamespaces(['vision', 'goals', 'habitForm']),
+  ]);
+  return { default: module.ObjectiveFormDialog };
+});
+
+const CoverFormDialog = lazy(async () => {
+  const [module] = await Promise.all([
+    import('@/features/vision/cover-form-dialog'),
+    i18n.loadNamespaces(['vision']),
+  ]);
+  return { default: module.CoverFormDialog };
+});
+
 const forms: readonly { path: string; Form: ComponentType<FormDialogProps> }[] = [
   { path: '/goals/new', Form: GoalFormDialog },
+  { path: '/goals/vision/edit', Form: CoverFormDialog },
+  { path: '/goals/vision/objectives/new', Form: ObjectiveFormDialog },
+  { path: '/goals/vision/objectives/:id/edit', Form: ObjectiveFormDialog },
   { path: '/goals/:id/edit', Form: GoalFormDialog },
 ];
 

@@ -2,7 +2,7 @@ import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('follow and close a goal (flow 14)', () => {
   test('records a value on an outcome metric', async ({ page }) => {
-    await page.goto('/goals');
+    await page.goto('/goals?horizon=monthly');
     await page.getByRole('link', { name: 'Abrir Correr una carrera de diez kilómetros' }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: 'Correr una carrera de diez kilómetros' }),

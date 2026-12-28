@@ -2,7 +2,7 @@ import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('create a goal (flow 13)', () => {
   test('shows the month goal and its lock, then creates a weekly goal', async ({ page }) => {
-    await page.goto('/goals');
+    await page.goto('/goals?horizon=monthly');
     await expect(page.getByRole('heading', { level: 1, name: 'Metas' })).toBeVisible();
     await expect(page.getByText('Correr una carrera de diez kilómetros')).toBeVisible();
     await expect(page.getByText('Horizonte bloqueado')).toBeVisible();
