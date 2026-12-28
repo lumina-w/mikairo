@@ -61,6 +61,7 @@ PULL_ENTITIES = [
     "vision",
     "objective",
     "checkpoint",
+    "objective_review",
     "goal",
     "goal_metric",
     "metric_reading",

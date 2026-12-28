@@ -8,6 +8,9 @@ import type { Checkpoint, Objective } from '@/features/vision/use-vision';
 export function checkpointGoalDraft(objective: Objective, checkpoint: Checkpoint): GoalDraft {
   const metric = { ...newMetric(), title: objective.title };
   const expected = checkpoint.expected_value;
+  const current = objective.current_value ?? objective.start_value ?? 0;
+  // Its savings plans already say what is saved: the goal reads what the period still needs.
+  const saving = objective.savings_plans > 0 && expected !== null && expected > current;
   return {
     area: objective.area,
     category: '',
@@ -18,16 +21,24 @@ export function checkpointGoalDraft(objective: Objective, checkpoint: Checkpoint
       objective.deadline < checkpoint.period_end ? objective.deadline : checkpoint.period_end,
     notes: '',
     metrics: [
-      objective.unit && expected !== null
+      saving
         ? {
             ...metric,
-            unit: objective.unit,
-            direction: objective.direction ?? 'up',
-            start: String(objective.current_value ?? objective.start_value ?? 0),
-            minimum: String(expected),
-            target: String(expected),
+            kind: 'process',
+            source: 'savings_total',
+            minimum: String(expected - current),
+            target: String(expected - current),
           }
-        : metric,
+        : objective.unit && expected !== null
+          ? {
+              ...metric,
+              unit: objective.unit,
+              direction: objective.direction ?? 'up',
+              start: String(current),
+              minimum: String(expected),
+              target: String(expected),
+            }
+          : metric,
     ],
     habits: checkpoint.habits,
   };

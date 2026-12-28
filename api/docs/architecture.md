@@ -56,7 +56,7 @@ Every MVP app is built.
 | `accounts` | `User`, `DataExport` | R1, R12, privacy | Built |
 | `categories` | `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label` | R21 to R25 | Built |
 | `habits` | `Habit`, `HabitConfigVersion`, `HabitHorizon`, `HabitStreak`, `HabitArchivedRange`, `Reminder` | R2, R6, R7, R8, R14, R26 | Built |
-| `vision` | `Vision`, `Objective`, `ObjectiveReading`, `VisionImage`, `Checkpoint` (flow 21) | R32 to R34 | Built |
+| `vision` | `Vision`, `Objective`, `ObjectiveReading`, `VisionImage`, `Checkpoint` (flow 21), `ObjectiveReview` (flow 25) | R32 to R34, R38 | Built |
 | `plans` | `TaskStage`, `Task` (flow 22), `Routine`, `RoutineMark` (flow 23), `SavingsPlan`, `SavingsMovement` (flow 24) | R35 to R37 | Built |
 | `goals` | `Goal`, `GoalMetric`, `MetricReading`; progress, closing with goal coins and the horizon lock (flows 13 and 14) | R18, R24, R26 | Built |
 | `tracking` | `HabitLog`, `PeriodResult`, `Milestone`, `StopwatchRun`; aggregated views and sync | R1 to R5, R8, R9, R10, R13, R28 | Built |

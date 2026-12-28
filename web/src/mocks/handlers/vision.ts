@@ -3,6 +3,7 @@ import { example } from '@/mocks/examples';
 import { mockDb } from '@/mocks/handlers/habits';
 import { http, problem } from '@/mocks/http';
 import { routineVersions } from '@/mocks/routine-store';
+import { mockSavedOf, mockSavings, savingsPlans } from '@/mocks/savings-store';
 import { mockCountsOf } from '@/mocks/task-store';
 import type { components } from '@/shared/api/schema.gen';
 
@@ -43,7 +44,8 @@ function shown(vision: Vision): Vision {
 
 function objectiveShown(objective: Objective): Objective {
   return {
-    ...objective,
+    ...measured(objective),
+    savings_plans: savingsPlans.get(objective.id)?.length ?? 0,
     checkpoints: [...objective.checkpoints]
       .sort(
         (a, b) =>
@@ -83,6 +85,24 @@ export function mockCheckpoint(id: string) {
   return objective && checkpoint ? { objective, checkpoint } : null;
 }
 
+export const mockObjective = (id: string) => objectiveOf(id);
+
+/** The open checkpoints take what the savings plans would leave in them. */
+export function fillMockCheckpoints(id: string): void {
+  const objective = objectiveOf(id);
+  if (!objective) return;
+  const { checkpoints } = mockSavings(objective);
+  save({
+    ...objective,
+    checkpoints: objective.checkpoints.map((row) => ({
+      ...row,
+      expected_value:
+        checkpoints.find((item) => item.checkpoint === row.id)?.proposed_value ??
+        row.expected_value,
+    })),
+  });
+}
+
 /** Replaces an objective and answers it. */
 function save(objective: Objective, status = 200) {
   const vision = [...visions.values()].find((item) => item.id === objective.vision);
@@ -104,7 +124,7 @@ function measured(objective: Objective): Objective {
   const latest = readings
     .filter((reading) => reading.objective === objective.id)
     .sort((a, b) => b.local_date.localeCompare(a.local_date))[0];
-  const value = latest?.value ?? start;
+  const value = mockSavedOf(objective.id) ?? latest?.value ?? start;
   const done = ((value - start) / (target - start)) * 100;
   return {
     ...objective,
@@ -217,6 +237,7 @@ export const visionHandlers = [
       current_value: body.start_value ?? null,
       progress_pct: 0,
       expected_pct: 0,
+      savings_plans: 0,
       status: 'active',
       achieved_on: null,
       drop_note: null,

@@ -124,6 +124,13 @@ def notify_checkpoints(user_id: Any, type_: str, period_start: Any, checkpoints:
     )
 
 
+def notify_review(user_id: Any, period_start: Any) -> None:
+    """Flow 25: once per quarter, when its review opens."""
+    start = period_start.isoformat()
+    if not _notices(user_id, NotificationType.REVIEW_OPEN, period_start=start).exists():
+        notify(user_id, NotificationType.REVIEW_OPEN, {"period_start": start})
+
+
 def purge_read_notifications() -> int:
     """Daily cleaner (flow 18 decision 7)."""
     limit = timezone.now() - timedelta(days=READ_RETENTION_DAYS)

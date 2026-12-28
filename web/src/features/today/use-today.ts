@@ -3,6 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback } from 'react';
 import { pendingMarks } from '@/features/routines/routine-marks';
 import { withMarks } from '@/features/routines/use-routine';
+import { pendingMovements } from '@/features/savings/savings-movements';
+import { withoutContributed } from '@/features/savings/use-savings';
 import { withPendingTicks } from '@/features/tasks/task-ticks';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
@@ -28,6 +30,7 @@ export function useToday() {
         ...today,
         habits: today.habits.map((line) => withMarks(line, marks)),
         tasks: await withPendingTicks(today.tasks),
+        contributions: (await pendingMovements()).reduce(withoutContributed, today.contributions),
       };
     },
   });

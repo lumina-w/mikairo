@@ -392,10 +392,11 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
         PeriodResultSerializer,
         StopwatchRunSerializer,
     )
-    from vision.models import Checkpoint, Objective, Vision
+    from vision.models import Checkpoint, Objective, ObjectiveReview, Vision
     from vision.selectors.visions import images_prefetch
     from vision.serializers import (
         CheckpointSyncSerializer,
+        ObjectiveReviewSerializer,
         ObjectiveSyncSerializer,
         VisionSyncSerializer,
     )
@@ -431,6 +432,12 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
             Checkpoint.objects.filter(user=user),
             deleted_at,
             CheckpointSyncSerializer,
+        ),
+        (
+            "objective_review",
+            ObjectiveReview.objects.filter(user=user),
+            None,
+            ObjectiveReviewSerializer,
         ),
         (
             "goal",

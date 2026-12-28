@@ -1,0 +1,506 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as SavingsPlanCardStories from './savings-plan-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={SavingsPlanCardStories} />
+
+# SavingsPlanCard
+
+## Overview
+
+**Status:** `beta`
+
+A savings plan card shows one savings plan of an objective: its name, what is saved of the total, what the current period asks for and how it goes. The whole card opens the plan.
+
+It is a [Card](?path=/docs/atoms-card--docs) with a [Text](?path=/docs/atoms-text--docs) heading, a [StatusPill](?path=/docs/atoms-statuspill--docs) with the state and a [ProgressBar](?path=/docs/atoms-progressbar--docs).
+
+## When to use
+
+- **A savings plan:** one card per fund of an objective.
+- **An objective of the vision:** Use an [ObjectiveCard](?path=/docs/organisms-objectivecard--docs).
+- **A contribution to make today:** Use a [ListRow](?path=/docs/molecules-listrow--docs) with the amount.
+- **A movement of the plan:** Use a [ListRow](?path=/docs/molecules-listrow--docs) with its date and amount.
+- **A measure with a minimum and a target:** Use a [MetricRow](?path=/docs/molecules-metricrow--docs).
+
+## Anatomy
+
+1. **Name:** `name` in the `title` style, inside the link that covers the card.
+2. **State:** a [StatusPill](?path=/docs/atoms-statuspill--docs) with `stateLabel`; `state` sets its icon and tone.
+3. **Figure:** `figure`, what is saved of the total.
+4. **Bar:** a [ProgressBar](?path=/docs/atoms-progressbar--docs) of `progress`, read with the figure.
+5. **Contribution (optional):** what the current period asks for or already has.
+6. **Note (optional):** one muted line, such as the projected date.
+7. **Action (optional):** a small Button, above the link.
+
+<ThemePreview of={SavingsPlanCardStories.Playground} layout="light" />
+
+## Variants
+
+The state of the plan changes the pill and the bar.
+
+### On time
+
+The info pill and the `action` bar.
+
+**When to use:** what is saved follows the even pace.
+
+**When not to use:** a plan with an amount ahead or behind.
+
+<ThemePreview of={SavingsPlanCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-subtle',
+      value: 'info, CircleDot',
+    },
+    {
+      part: 'Bar',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-color-action',
+      utility: 'bg-action',
+    },
+  ]}
+/>
+
+### Ahead
+
+The success pill says by how much.
+
+**When to use:** more is saved than the pace asks for.
+
+**When not to use:** a complete plan.
+
+<ThemePreview of={SavingsPlanCardStories.Ahead} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, TrendingUp',
+    },
+    {
+      part: 'Bar',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-color-success',
+      utility: 'bg-success',
+    },
+  ]}
+/>
+
+### Behind
+
+The warning pill says by how much.
+
+**When to use:** a period closed below the pace.
+
+**When not to use:** the current period, which is not over.
+
+<ThemePreview of={SavingsPlanCardStories.Behind} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning, Clock',
+    },
+    {
+      part: 'Bar',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-color-warning',
+      utility: 'bg-warning',
+    },
+  ]}
+/>
+
+### Not started
+
+The neutral pill says when it starts.
+
+**When to use:** a plan of next year's vision.
+
+**When not to use:** a plan with nothing saved yet.
+
+<ThemePreview of={SavingsPlanCardStories.NotStarted} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-surface-sunken',
+      value: 'neutral, CalendarClock',
+    },
+    {
+      part: 'Bar',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-color-action',
+      utility: 'bg-action',
+    },
+  ]}
+/>
+
+### Complete
+
+The success pill and a full bar.
+
+**When to use:** the total is saved.
+
+**When not to use:** an achieved objective; the person decides that.
+
+<ThemePreview of={SavingsPlanCardStories.Complete} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, CircleCheck',
+    },
+    {
+      part: 'Bar',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-color-success',
+      utility: 'bg-success',
+    },
+  ]}
+/>
+
+### Past its date
+
+The warning pill, with what is missing.
+
+**When to use:** the deadline passed before the total.
+
+**When not to use:** a plan that can still arrive.
+
+<ThemePreview of={SavingsPlanCardStories.Overdue} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning, CalendarX2',
+    },
+    {
+      part: 'Bar',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-color-warning',
+      utility: 'bg-warning',
+    },
+  ]}
+/>
+
+### With an action
+
+A small Button under the figures.
+
+**When to use:** the current period still asks for money.
+
+**When not to use:** a closed objective.
+
+<ThemePreview of={SavingsPlanCardStories.WithAction} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Action', component: 'Atoms/Button', value: 'secondary, sm' }]}
+/>
+
+### In a list
+
+`as="li"` inside a list of plans.
+
+**When to use:** an objective with several funds.
+
+**When not to use:** a single plan.
+
+<ThemePreview of={SavingsPlanCardStories.InList} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Element', value: 'li in a ul' }]} />
+
+## Sizes
+
+One size; the card grows with its lines.
+
+### Default
+
+The full width of its container with 12 px inside. The pill goes under a long name.
+
+**When to use:** every plan.
+
+**When not to use:** a compact list; no smaller size exists.
+
+<ThemePreview of={SavingsPlanCardStories.LongName} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', component: 'Atoms/Card', token: '--mk-space-3', utility: 'p-3' },
+    { part: 'Gap', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+## States
+
+The states of its link; the plan states are variants.
+
+### Rest
+
+Nothing has focus or a pointer.
+
+**When to use:** every card at rest.
+
+**When not to use:** a disabled look; a plan always opens.
+
+<ThemePreview of={SavingsPlanCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Border',
+      component: 'Atoms/Card',
+      token: '--mk-color-border',
+      utility: 'border-border',
+    },
+  ]}
+/>
+
+### Hover
+
+The border takes the `action` colour.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** to add another effect.
+
+<ThemePreview of={SavingsPlanCardStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Border, hover',
+      component: 'Atoms/Card',
+      token: '--mk-color-action',
+      utility: 'hover:border-action',
+    },
+  ]}
+/>
+
+### Focus
+
+The shared 2 px `action` outline on the link and the border of the card.
+
+**When to use:** shown by the browser with the keyboard.
+
+**When not to use:** never removed.
+
+<ThemePreview of={SavingsPlanCardStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focus outline colour', token: '--mk-color-action' }]}
+/>
+
+## Responsive
+
+The card fills its cell; the page decides the columns.
+
+### Phone
+
+One card under the other.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SavingsPlanCardStories.InList} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Width', utility: 'min-w-0' }]} />
+
+### Tablet
+
+Nothing changes inside the card.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SavingsPlanCardStories.Ahead} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of its cell' }]}
+/>
+
+### Desktop
+
+Nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SavingsPlanCardStories.WithAction} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of its cell' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Name',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-title',
+      utility: 'text-style-title',
+    },
+    {
+      part: 'Figure',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body-sm',
+      utility: 'text-style-body-sm',
+    },
+    {
+      part: 'Note colour',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+    { part: 'Corner', component: 'Atoms/Card', token: '--mk-radius-card', utility: 'rounded-card' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SavingsPlanCardStories} />
+
+`name`, `figure`, `progress`, `state`, `stateLabel` and `link` are required. The product writes every amount in the language and the currency of the person.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The name is a heading and, in a list, the card is an item of it.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The state is written, with its amount.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. The link comes first and the action after it.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of the link is clear. Its text is the name of the plan.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The bar is named by the plan and read with its amounts.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves to the link, then to the action.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Opens the plan or runs the action.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Name:** what the money is for, one to four words (Guitar).
+- **Figure:** what is saved of the total (`$400,000 of $2,400,000`).
+- **State:** plain and with its amount (`$200,000 behind`), never a reproach.
+- **Contribution:** the period and the amount (This month: `$200,000`).
+- **Note:** one short sentence.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say how much it is behind.
+        <PracticeExample>
+          <code>{"stateLabel={t('behind', { amount })}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Judge the person.
+        <PracticeExample>
+          <code>{'stateLabel="You failed to save"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Write the amounts with their currency.
+        <PracticeExample>
+          <code>{'figure={t("of", { saved: money(saved), total: money(total) })}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Send bare numbers.
+        <PracticeExample>
+          <code>{'figure={`${saved}/${total}`}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer the action only while the period asks for money.
+        <PracticeExample>
+          <code>{'action={plan.pending > 0 ? contribute : undefined}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Keep it on a complete plan.
+        <PracticeExample>
+          <code>{'action={contribute}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let the person decide when the objective is achieved.
+        <PracticeExample>
+          <code>{'state="complete"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Celebrate by yourself.
+        <PracticeExample>
+          <code>{'stateLabel="Objective achieved!"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

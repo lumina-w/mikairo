@@ -1,7 +1,6 @@
 """The contributions Today shows (flow 24, step 3)."""
 
 from datetime import date
-from itertools import groupby
 from typing import Any
 
 from core.enums import ObjectiveStatus, SavingsState
@@ -25,25 +24,21 @@ def contributions_of_day(user: Any, day: date, today: date) -> list[dict[str, An
             first_day__lte=today,
             deadline__gte=today,
         )
-        .select_related("objective__area", "objective__user")
+        .select_related("objective__area")
         .order_by("objective_id", "created_at")
     )
-    lines = []
-    for _id, rows in groupby(plans, key=lambda p: p.objective_id):
-        group = list(rows)
-        objective = group[0].objective
-        for plan, now in with_figures(objective, group, today):
-            if now.state in SHOWN and now.pending and now.due_on and now.due_on <= today:
-                lines.append(
-                    {
-                        "plan": plan.id,
-                        "name": plan.name,
-                        "objective": objective.id,
-                        "objective_title": objective.title,
-                        "area": objective.area.key,
-                        "currency": objective.currency,
-                        "amount": now.pending,
-                        "due_on": now.due_on,
-                    }
-                )
+    lines = [
+        {
+            "plan": plan.id,
+            "name": plan.name,
+            "objective": plan.objective_id,
+            "objective_title": plan.objective.title,
+            "area": plan.objective.area.key,
+            "currency": plan.objective.currency,
+            "amount": now.pending,
+            "due_on": now.due_on,
+        }
+        for plan, now in with_figures(user, list(plans), today)
+        if now.state in SHOWN and now.pending and now.due_on and now.due_on <= today
+    ]
     return sorted(lines, key=lambda line: (line["due_on"], line["name"]))

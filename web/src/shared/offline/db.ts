@@ -72,6 +72,8 @@ export class KairoDb extends Dexie {
   tasks!: EntityTable<Local<S['Task']>, 'id'>;
   routines!: EntityTable<Local<S['RoutineSync']>, 'id'>;
   routine_marks!: EntityTable<Local<S['RoutineMark']>, 'id'>;
+  savings_plans!: EntityTable<Local<S['SavingsPlanSync']>, 'id'>;
+  savings_movements!: EntityTable<Local<S['SavingsMovement']>, 'id'>;
   reminders!: EntityTable<Local<S['Reminder']>, 'id'>;
   habit_logs!: EntityTable<Local<S['HabitLog']>, 'id'>;
   focus_sessions!: EntityTable<Local<S['FocusSession']>, 'id'>;
@@ -149,6 +151,11 @@ export class KairoDb extends Dexie {
     this.version(10).stores({
       routines: 'id, checkpoint, goal',
       routine_marks: 'id, [item+local_date], local_date',
+    });
+    // The savings plans of an objective and their movements (flow 24).
+    this.version(11).stores({
+      savings_plans: 'id, objective',
+      savings_movements: 'id, plan, local_date',
     });
   }
 }

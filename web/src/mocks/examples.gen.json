@@ -1789,6 +1789,18 @@
             "area": "leisure"
           }
         ],
+        "contributions": [
+          {
+            "plan": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+            "name": "Guitarra",
+            "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+            "objective_title": "Comprar la guitarra",
+            "area": "leisure",
+            "currency": "cop",
+            "amount": 200000,
+            "due_on": "2027-01-15"
+          }
+        ],
         "calendar_blocks": [
           {
             "instance": "e29eab01-2d3f-40e1-9c6d-7e8f9a0b1c2d",
@@ -2240,6 +2252,7 @@
             "created_at": "2026-12-28T12:00:00Z",
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
+            "savings_plans": 0,
             "checkpoints": [
               {
                 "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -2315,6 +2328,7 @@
             "created_at": "2026-12-28T12:00:00Z",
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
+            "savings_plans": 0,
             "checkpoints": [
               {
                 "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -2384,6 +2398,7 @@
             "created_at": "2026-12-28T12:00:00Z",
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
+            "savings_plans": 0,
             "checkpoints": [
               {
                 "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -2459,6 +2474,7 @@
             "created_at": "2026-12-28T12:00:00Z",
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
+            "savings_plans": 0,
             "checkpoints": [
               {
                 "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -2534,6 +2550,7 @@
             "created_at": "2026-12-28T12:00:00Z",
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
+            "savings_plans": 0,
             "checkpoints": [
               {
                 "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -2600,6 +2617,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "savings_plans": 0,
         "checkpoints": [
           {
             "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -2664,6 +2682,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "savings_plans": 0,
         "checkpoints": [
           {
             "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -2728,6 +2747,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "savings_plans": 0,
         "checkpoints": [
           {
             "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -2797,6 +2817,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "savings_plans": 0,
         "checkpoints": [
           {
             "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -2861,6 +2882,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "savings_plans": 0,
         "checkpoints": [
           {
             "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -2925,6 +2947,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "savings_plans": 0,
         "checkpoints": [
           {
             "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -2992,6 +3015,164 @@
       }
     }
   },
+  "getSavingsPlans": {
+    "method": "GET",
+    "path": "/objectives/{id}/savings-plans",
+    "responses": {
+      "200": {
+        "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+        "currency": "cop",
+        "editable": true,
+        "plans": [
+          {
+            "id": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+            "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+            "name": "Guitarra",
+            "total": 2400000,
+            "starting_amount": 0,
+            "first_day": "2027-01-01",
+            "deadline": "2027-12-31",
+            "frequency": "monthly",
+            "day": 15,
+            "created_at": "2027-01-01T12:00:00Z",
+            "updated_at": "2027-01-01T12:00:00Z",
+            "saved": 500000,
+            "missing": 1900000,
+            "contribution": 200000,
+            "contributed": 500000,
+            "pending": 0,
+            "next_contribution": 173000,
+            "due_on": "2027-01-15",
+            "periods_left": 12,
+            "balance": 300000,
+            "state": "ahead",
+            "projected_on": null
+          }
+        ],
+        "checkpoints": [
+          {
+            "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+            "span": "quarter",
+            "period_start": "2027-01-01",
+            "expected_value": 600000,
+            "proposed_value": 846000
+          }
+        ]
+      }
+    }
+  },
+  "createSavingsPlan": {
+    "method": "POST",
+    "path": "/objectives/{id}/savings-plans",
+    "responses": {
+      "201": {
+        "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+        "currency": "cop",
+        "editable": true,
+        "plans": [
+          {
+            "id": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+            "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+            "name": "Guitarra",
+            "total": 2400000,
+            "starting_amount": 0,
+            "first_day": "2027-01-01",
+            "deadline": "2027-12-31",
+            "frequency": "monthly",
+            "day": 15,
+            "created_at": "2027-01-01T12:00:00Z",
+            "updated_at": "2027-01-01T12:00:00Z",
+            "saved": 500000,
+            "missing": 1900000,
+            "contribution": 200000,
+            "contributed": 500000,
+            "pending": 0,
+            "next_contribution": 173000,
+            "due_on": "2027-01-15",
+            "periods_left": 12,
+            "balance": 300000,
+            "state": "ahead",
+            "projected_on": null
+          }
+        ],
+        "checkpoints": [
+          {
+            "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+            "span": "quarter",
+            "period_start": "2027-01-01",
+            "expected_value": 600000,
+            "proposed_value": 846000
+          }
+        ]
+      }
+    }
+  },
+  "previewSavingsPlan": {
+    "method": "POST",
+    "path": "/objectives/{id}/savings-plans/preview",
+    "responses": {
+      "200": {
+        "contribution": 200000,
+        "periods_left": 12,
+        "due_on": "2027-01-15",
+        "checkpoints": [
+          {
+            "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+            "span": "quarter",
+            "period_start": "2027-01-01",
+            "expected_value": 600000,
+            "proposed_value": 600000
+          }
+        ]
+      }
+    }
+  },
+  "fillCheckpointsFromSavings": {
+    "method": "POST",
+    "path": "/objectives/{id}/savings-plans/checkpoints",
+    "responses": {
+      "200": {
+        "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+        "currency": "cop",
+        "editable": true,
+        "plans": [
+          {
+            "id": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+            "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+            "name": "Guitarra",
+            "total": 2400000,
+            "starting_amount": 0,
+            "first_day": "2027-01-01",
+            "deadline": "2027-12-31",
+            "frequency": "monthly",
+            "day": 15,
+            "created_at": "2027-01-01T12:00:00Z",
+            "updated_at": "2027-01-01T12:00:00Z",
+            "saved": 500000,
+            "missing": 1900000,
+            "contribution": 200000,
+            "contributed": 500000,
+            "pending": 0,
+            "next_contribution": 173000,
+            "due_on": "2027-01-15",
+            "periods_left": 12,
+            "balance": 300000,
+            "state": "ahead",
+            "projected_on": null
+          }
+        ],
+        "checkpoints": [
+          {
+            "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+            "span": "quarter",
+            "period_start": "2027-01-01",
+            "expected_value": 600000,
+            "proposed_value": 846000
+          }
+        ]
+      }
+    }
+  },
   "deleteObjectiveReading": {
     "method": "DELETE",
     "path": "/objective-readings/{id}",
@@ -3035,6 +3216,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "savings_plans": 0,
         "checkpoints": [
           {
             "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -3109,6 +3291,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "savings_plans": 0,
         "checkpoints": [
           {
             "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -3173,6 +3356,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "savings_plans": 0,
         "checkpoints": [
           {
             "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
@@ -4026,6 +4210,150 @@
       }
     }
   },
+  "updateSavingsPlan": {
+    "method": "PATCH",
+    "path": "/savings-plans/{id}",
+    "responses": {
+      "200": {
+        "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+        "currency": "cop",
+        "editable": true,
+        "plans": [
+          {
+            "id": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+            "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+            "name": "Guitarra",
+            "total": 2400000,
+            "starting_amount": 0,
+            "first_day": "2027-01-01",
+            "deadline": "2027-12-31",
+            "frequency": "monthly",
+            "day": 15,
+            "created_at": "2027-01-01T12:00:00Z",
+            "updated_at": "2027-01-01T12:00:00Z",
+            "saved": 500000,
+            "missing": 1900000,
+            "contribution": 200000,
+            "contributed": 500000,
+            "pending": 0,
+            "next_contribution": 173000,
+            "due_on": "2027-01-15",
+            "periods_left": 12,
+            "balance": 300000,
+            "state": "ahead",
+            "projected_on": null
+          }
+        ],
+        "checkpoints": [
+          {
+            "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+            "span": "quarter",
+            "period_start": "2027-01-01",
+            "expected_value": 600000,
+            "proposed_value": 846000
+          }
+        ]
+      }
+    }
+  },
+  "deleteSavingsPlan": {
+    "method": "DELETE",
+    "path": "/savings-plans/{id}",
+    "responses": {
+      "200": {
+        "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+        "currency": "cop",
+        "editable": true,
+        "plans": [
+          {
+            "id": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+            "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+            "name": "Guitarra",
+            "total": 2400000,
+            "starting_amount": 0,
+            "first_day": "2027-01-01",
+            "deadline": "2027-12-31",
+            "frequency": "monthly",
+            "day": 15,
+            "created_at": "2027-01-01T12:00:00Z",
+            "updated_at": "2027-01-01T12:00:00Z",
+            "saved": 500000,
+            "missing": 1900000,
+            "contribution": 200000,
+            "contributed": 500000,
+            "pending": 0,
+            "next_contribution": 173000,
+            "due_on": "2027-01-15",
+            "periods_left": 12,
+            "balance": 300000,
+            "state": "ahead",
+            "projected_on": null
+          }
+        ],
+        "checkpoints": [
+          {
+            "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+            "span": "quarter",
+            "period_start": "2027-01-01",
+            "expected_value": 600000,
+            "proposed_value": 846000
+          }
+        ]
+      }
+    }
+  },
+  "listSavingsMovements": {
+    "method": "GET",
+    "path": "/savings-plans/{id}/movements",
+    "responses": {
+      "200": [
+        {
+          "id": "b2d3f4a5-1627-4384-95a6-b7c8d9e0f1a2",
+          "plan": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+          "amount": 500000,
+          "local_date": "2027-01-20",
+          "note": "Prima",
+          "created_at": "2027-01-20T22:10:00Z",
+          "updated_at": "2027-01-20T22:10:00Z"
+        }
+      ]
+    }
+  },
+  "createSavingsMovement": {
+    "method": "POST",
+    "path": "/savings-plans/{id}/movements",
+    "responses": {
+      "201": {
+        "id": "b2d3f4a5-1627-4384-95a6-b7c8d9e0f1a2",
+        "plan": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+        "amount": 500000,
+        "local_date": "2027-01-20",
+        "note": "Prima",
+        "created_at": "2027-01-20T22:10:00Z",
+        "updated_at": "2027-01-20T22:10:00Z"
+      }
+    }
+  },
+  "updateSavingsMovement": {
+    "method": "PATCH",
+    "path": "/savings-movements/{id}",
+    "responses": {
+      "200": {
+        "id": "b2d3f4a5-1627-4384-95a6-b7c8d9e0f1a2",
+        "plan": "a1c2e3f4-0516-4273-8495-a6b7c8d9e0f1",
+        "amount": 500000,
+        "local_date": "2027-01-20",
+        "note": "Prima",
+        "created_at": "2027-01-20T22:10:00Z",
+        "updated_at": "2027-01-20T22:10:00Z"
+      }
+    }
+  },
+  "deleteSavingsMovement": {
+    "method": "DELETE",
+    "path": "/savings-movements/{id}",
+    "responses": {}
+  },
   "updateTask": {
     "method": "PATCH",
     "path": "/tasks/{id}",
@@ -4249,6 +4577,7 @@
           "status": "active",
           "progress_pct": 0,
           "expected_pct": 0,
+          "savings_plans": 0,
           "coins": null,
           "closed_at": null,
           "rescheduled_to": null,
@@ -4305,6 +4634,7 @@
         "status": "active",
         "progress_pct": 0,
         "expected_pct": 0,
+        "savings_plans": 0,
         "coins": null,
         "closed_at": null,
         "rescheduled_to": null,
@@ -4374,6 +4704,7 @@
         "status": "active",
         "progress_pct": 0,
         "expected_pct": 0,
+        "savings_plans": 0,
         "coins": null,
         "closed_at": null,
         "rescheduled_to": null,
@@ -4429,6 +4760,7 @@
         "status": "active",
         "progress_pct": 0,
         "expected_pct": 0,
+        "savings_plans": 0,
         "coins": null,
         "closed_at": null,
         "rescheduled_to": null,
@@ -4494,6 +4826,7 @@
         "status": "active",
         "progress_pct": 0,
         "expected_pct": 0,
+        "savings_plans": 0,
         "coins": null,
         "closed_at": null,
         "rescheduled_to": null,
@@ -4549,6 +4882,7 @@
         "status": "active",
         "progress_pct": 0,
         "expected_pct": 0,
+        "savings_plans": 0,
         "coins": null,
         "closed_at": null,
         "rescheduled_to": null,

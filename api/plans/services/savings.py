@@ -97,24 +97,31 @@ def terms_of(plan: SavingsPlan, currency: str) -> Terms:
     )
 
 
+def _loaded(objective: Objective) -> list[SavingsPlan]:
+    return list(plans_of(objective).select_related("objective"))
+
+
 def with_figures(
-    objective: Objective, plans: list[SavingsPlan], today: date
+    user: Any, plans: list[SavingsPlan], today: date
 ) -> list[tuple[SavingsPlan, Figures]]:
-    """The plans of one objective with their numbers of today, in one query."""
+    """Plans of a user with their numbers of today, in one query however many they are. Each
+    needs its objective loaded: it has the currency."""
     movements: dict[Any, list[tuple[date, int]]] = defaultdict(list)
     for plan_id, day, amount in SavingsMovement.objects.filter(plan__in=plans).values_list(
         "plan_id", "local_date", "amount"
     ):
         movements[plan_id].append((day, amount))
-    weeks = objective.user.weeks
-    currency = str(objective.currency)
-    return [(p, figures(terms_of(p, currency), weeks, movements[p.id], today)) for p in plans]
+    weeks = user.weeks
+    return [
+        (p, figures(terms_of(p, str(p.objective.currency)), weeks, movements[p.id], today))
+        for p in plans
+    ]
 
 
 def savings_list(objective: Objective) -> dict[str, Any]:
     """The plans and what each open checkpoint would expect if they are followed."""
     today = local_today(objective.user)
-    rows = with_figures(objective, list(plans_of(objective)), today)
+    rows = with_figures(objective.user, _loaded(objective), today)
     return {
         "objective": objective.id,
         "currency": objective.currency,
@@ -285,7 +292,7 @@ def preview(objective: Objective, data: dict[str, Any]) -> dict[str, Any]:
         raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
     today = local_today(objective.user)
     plan = _new_plan(objective, data, today)
-    rows = with_figures(objective, list(plans_of(objective)), today)
+    rows = with_figures(objective.user, _loaded(objective), today)
     new = figures(terms_of(plan, str(objective.currency)), objective.user.weeks, [], today)
     return {
         "contribution": new.contribution,

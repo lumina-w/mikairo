@@ -24,9 +24,10 @@ export const PROCESS_SOURCES: readonly ProcessSource[] = [
   'habit_total',
   'plan_progress',
   'task_progress',
+  'savings_total',
 ];
 /** The sources that read the goal itself, with no habit to choose. */
-export const OWN_SOURCES: readonly string[] = ['plan_progress', 'task_progress'];
+export const OWN_SOURCES: readonly string[] = ['plan_progress', 'task_progress', 'savings_total'];
 /** A goal or sub-goal holds 1 to 5 metrics, and a parent goal up to 5 sub-goals (decision 2). */
 export const MAX_METRICS = 5;
 export const MAX_SUBGOALS = 5;
@@ -100,9 +101,11 @@ export function metricDraftOf(metric: GoalMetric): MetricDraft {
 const whole = (value: string): number | null =>
   /^\d+$/.test(value.trim()) ? Number(value.trim()) : null;
 
-/** Whether a process metric is a percentage (compliance, plan or tasks). */
+/** Whether a metric is a percentage: a process is one unless it adds up a habit or the savings. */
 const isPercent = (metric: MetricDraft) =>
-  metric.kind === 'outcome' ? metric.unit === 'percent' : metric.source !== 'habit_total';
+  metric.kind === 'outcome'
+    ? metric.unit === 'percent'
+    : metric.source !== 'habit_total' && metric.source !== 'savings_total';
 
 /** What is wrong with a metric, in the order the fields show. */
 export function metricProblems(metric: MetricDraft): MetricProblem[] {

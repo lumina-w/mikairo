@@ -1,0 +1,121 @@
+# Flow 26. Vision as its own module
+
+Status: approved by the owner on 28-12-2026. The API is built; the screens are
+in progress. It is built before flow 25, whose review opens from here.
+
+Flow 21 put the vision inside Goals, as its first tab. With tasks, routines and
+savings it holds more than a tab, and there is no place that shows the plans of
+every objective together. This flow gives Vision its own place in the
+navigation, like Today, and a second view with everything by quarter. The owner
+approved on 28-12-2026 that it is a module and that Sessions goes to "More" on
+mobile. It replaces decision 6 of
+[flow 21](21-plan-the-year.md#owner-decisions).
+
+## Contents
+
+- [Journey](#journey)
+- [What exists and what changes](#what-exists-and-what-changes)
+- [API](#api)
+- [Web](#web)
+- [Owner decisions](#owner-decisions)
+- [How it is built](#how-it-is-built-28-12-2026)
+
+## Journey
+
+1. **Open.** Vision is in the bottom bar and in the sidebar, after Today. It
+   opens on the current year, with the cover, the year selector and two views.
+2. **Board.** What flow 21 built: the objectives with their image and progress.
+3. **Plan.** One quarter at a time, the current one first. Each objective with
+   something in that quarter shows:
+   - its checkpoint: what it expects, what it has and its state;
+   - the goal it became, with its progress;
+   - its tasks: done of the total, and the late ones;
+   - its routine: how many lists its typical week has;
+   - its savings: what this period asks for and whether it is ahead or behind.
+4. **Open one.** Each line opens the page it already has: the goal, the tasks,
+   the routine or the savings plan. Nothing is edited in this view.
+5. **Filter.** The filters of the board work in both views and are kept when
+   changing from one to the other. In Plan the quarter comes from the selector,
+   and there is one more filter: with tasks, with a routine or with savings.
+6. **What is missing.** An objective without a checkpoint in the quarter goes
+   in a group at the end, "Without a checkpoint this quarter", with a link to
+   add one. An open checkpoint without any plan says so.
+
+## What exists and what changes
+
+| Today | After this flow |
+|---|---|
+| Goals has the tabs Vision, Quarter, Month and Week | Quarter, Month and Week, and it opens on Quarter |
+| Mobile bar: Today, Goals, Sessions, Reports, More | Today, Vision, Goals, Reports, More; Sessions is the first item of More |
+| Sidebar: Today, Goals, Habits, Sessions and the rest | Vision goes between Today and Goals |
+| `/goals?year=` and `/goals/vision/*` | `/vision` and `/vision/objectives/*`; the old addresses lead to the new ones |
+| The plans of an objective are seen by opening it | Also together, by quarter |
+
+A session still starts from Today, on the card of the habit. No table changes.
+
+## API
+
+| Operation | Purpose |
+|---|---|
+| `GET /visions/{year}/plan?quarter=` | The objectives with what each has in that quarter, in one read |
+
+Each line answers the objective (id, title, area, type, status, progress), its
+checkpoint or null, the goal or null, `tasks` (`done`, `total`, `late`),
+`routine_lists` and `savings` (what is pending, balance and state) or null.
+When the checkpoint became the goal of the quarter, its tasks and its routine
+are read from the goal.
+
+| Case | Answer |
+|---|---|
+| No vision for that year | `404 not_found` |
+| A quarter outside 1 to 4 | `400 validation_error` on `quarter` |
+
+### Tests
+
+- A checkpoint with its own plans, one that became a goal and an objective
+  without a checkpoint in the quarter.
+- Late tasks in the user's timezone.
+- The number of queries does not grow with the objectives.
+- Another user's data never appears.
+
+## Web
+
+- **Routes:** `/vision?year=&view=plan&quarter=`, `/vision/edit`,
+  `/vision/objectives/new`, `/vision/objectives/:id` and, under it,
+  `/edit`, `/checkpoints/:checkpointId`, `/checkpoints/:checkpointId/routine`
+  and `/savings/:planId`. Notices and saved links to the old addresses keep
+  working.
+- **States:** no vision, a quarter without anything, no match for the filters,
+  offline (read only, from what was pulled to the device).
+- **Components:** the navigation, the tabs, the period navigator and the filter
+  sheet exist. One new `@mikairo/ui` component: an
+  **objective plan card**, with the objective, its checkpoint and one line per
+  plan.
+
+## Owner decisions
+
+Approved on 28-12-2026:
+
+1. **Order:** Today, Vision, Goals, Reports and More on mobile. On the sidebar
+   Vision goes after Today.
+2. **Goals opens on Quarter,** the horizon a checkpoint becomes.
+3. **Vision opens on Board,** and remembers the last view on the device.
+4. **Plan shows one quarter,** not the whole year: four quarters of up to 40
+   objectives do not read well on a phone.
+5. **Half-year checkpoints** show in both of their quarters, marked as such.
+6. **Only active objectives** by default, as on the board.
+7. **Plan only reads.** Ticking tasks and contributing stay in Today and in
+   each page.
+8. **Order inside Plan:** late tasks or savings behind first, then by priority
+   and by deadline.
+9. **Plans outside the vision** (a goal with its own tasks) do not show here;
+   they are in Goals.
+10. **Old addresses** lead to the new ones and are not removed.
+
+## How it is built (28-12-2026)
+
+- `vision/selectors/plan.py`, in a fixed number of queries.
+- An objective may have two checkpoints in a quarter: its own and the one of the
+  half-year.
+- `savings` adds up the plans that run in the quarter, with their numbers of
+  today, and takes the state that most needs a look.

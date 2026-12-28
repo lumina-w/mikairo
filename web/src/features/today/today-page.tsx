@@ -22,6 +22,7 @@ import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
 import { CalendarConnectResult } from '@/features/integrations/calendar-connect-result';
 import { InstallOffer } from '@/features/pwa/install-offer';
 import { MissedReminders } from '@/features/today/missed-reminders';
+import { TodaySavings } from '@/features/savings/today-savings';
 import { TodayTasks } from '@/features/tasks/today-tasks';
 import { TodayHabitCard } from '@/features/today/today-habit-card';
 import { TodayLogSheet } from '@/features/today/today-log-sheet';
@@ -33,7 +34,7 @@ import {
   useToday,
 } from '@/features/today/use-today';
 import { useWeek } from '@/features/calendar/use-week';
-import { formatLocalDate, todayIn } from '@/shared/lib/dates';
+import { formatLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
 
 const longDate = { weekday: 'long', day: 'numeric', month: 'long' } as const;
 const hourMinute = { hour: 'numeric', minute: '2-digit' } as const;
@@ -180,7 +181,7 @@ export function TodayPage() {
     <MainPage
       {...header}
       actions={create}
-      {...(data.habits.length === 0 && data.tasks.length === 0
+      {...(data.habits.length === 0 && data.tasks.length === 0 && data.contributions.length === 0
         ? {
             emptyState: {
               illustration: 'empty-today',
@@ -258,6 +259,13 @@ export function TodayPage() {
           tasks={data.tasks}
           today={data.date}
           timeZone={timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone}
+        />
+        <TodaySavings
+          contributions={data.contributions}
+          clock={{
+            today: data.date,
+            weekStartDay: (me.data?.week_start_day ?? 0) as WeekStartDay,
+          }}
         />
       </Stack>
       {date ? (
