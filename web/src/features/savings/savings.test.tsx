@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import { HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { checkpointGoalDraft } from '@/features/goals/checkpoint-goal';
@@ -12,6 +13,7 @@ import { formatMoney } from '@/features/savings/savings-text';
 import { ObjectiveDetailPage } from '@/features/vision/objective-detail-page';
 import { example } from '@/mocks/examples';
 import { resetMockVision } from '@/mocks/handlers/vision';
+import { http } from '@/mocks/http';
 import { resetMockSavings, savingsMovements, savingsPlans } from '@/mocks/savings-store';
 import { mockSession } from '@/mocks/state';
 import type { components } from '@/shared/api/schema.gen';
@@ -20,7 +22,7 @@ import { runSync } from '@/shared/offline/sync-engine';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
 
-setupMockServer();
+const server = setupMockServer();
 type Schemas = components['schemas'];
 const guitar = example<Schemas['Objective']>('getObjective');
 const NOW = new Date('2027-01-20T15:00:00Z');
@@ -104,6 +106,26 @@ describe('savings plans (flow 24)', () => {
     await user.click(screen.getByRole('button', { name: /^Eliminar el movimiento/ }));
     expect(await screen.findByText('Aún no hay movimientos.')).toBeInTheDocument();
     expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('deletes a plan and goes back to its objective without reading it again', async () => {
+    savingsPlans.set(guitar.id, [{ ...plan }]);
+    const { user } = renderUi(pages, { route: `${detail}/savings/${plan.id}` });
+    await user.click(await screen.findByRole('button', { name: 'Eliminar plan' }));
+    const read = vi.fn();
+    server.use(
+      http.get('/savings-plans/{id}/movements', () => {
+        read();
+        return HttpResponse.json([]);
+      }),
+    );
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Eliminar plan' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: guitar.title }),
+    ).toBeInTheDocument();
+    expect(savingsPlans.get(guitar.id)).toEqual([]);
+    expect(read).not.toHaveBeenCalled();
   });
 
   it('gives back a movement the server refuses and reports it', async () => {

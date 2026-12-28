@@ -299,8 +299,7 @@ export function SavingsPlanPage() {
           <Stack direction="horizontal">
             <Button
               type="button"
-              variant="secondary"
-              icon={Trash2}
+              variant="dangerGhost"
               {...offline}
               onClick={() => setAsking('delete')}
             >

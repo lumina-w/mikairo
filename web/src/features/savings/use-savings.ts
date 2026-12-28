@@ -111,11 +111,18 @@ export function useMovements(plan: string, online: boolean) {
   };
 }
 
-/** What shows the savings elsewhere: the objective, the metric of a goal and Today. */
-const refreshReaders = (client: QueryClient) =>
+/**
+ * What shows the savings elsewhere: the objective, the metric of a goal and Today. The queries of a
+ * deleted plan stay as they are: its page, still open, would get a 404.
+ */
+const refreshReaders = (client: QueryClient, deleted?: string) =>
   Promise.all(
     [queryKeys.savings.all, queryKeys.vision.all, queryKeys.goals.all, queryKeys.views.all].map(
-      (queryKey) => client.invalidateQueries({ queryKey }),
+      (queryKey) =>
+        client.invalidateQueries({
+          queryKey,
+          predicate: (query) => deleted === undefined || !query.queryKey.includes(deleted),
+        }),
     ),
   );
 
@@ -138,8 +145,13 @@ export const useUpdatePlan = () =>
   useListWrite(({ id, body }: { id: string; body: SavingsPlanUpdate }) =>
     unwrap(api.PATCH('/savings-plans/{id}', { ...pathOf(id), body })),
   );
-export const useDeletePlan = () =>
-  useListWrite((id: string) => unwrap(api.DELETE('/savings-plans/{id}', pathOf(id))));
+export function useDeletePlan() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => unwrap(api.DELETE('/savings-plans/{id}', pathOf(id))),
+    onSuccess: (_list, id) => refreshReaders(client, id),
+  });
+}
 export const useFillCheckpoints = () =>
   useListWrite((objective: string) =>
     unwrap(api.POST('/objectives/{id}/savings-plans/checkpoints', pathOf(objective))),

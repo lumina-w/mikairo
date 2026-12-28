@@ -137,8 +137,7 @@ export function ObjectiveSavings({
           {waiting.length > 0 ? (
             <Button
               type="button"
-              variant="secondary"
-              icon={RefreshCw}
+              variant="ghost"
               {...blockedBy(offline)}
               onClick={() => setFilling(true)}
             >
