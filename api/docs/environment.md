@@ -174,7 +174,7 @@ A local Lúmina OS (luminaw-os-back) pulls this stack's internal APIs with ficti
 | `EXPORT_STORAGE_PATH` | C | Directory for export archives (outside the web root) |
 | `EXPORT_LINK_TTL_HOURS` | C | Lifetime of an export download link, default 72 |
 | `ACCOUNT_DELETION_GRACE_DAYS` | C | Grace period before deletion runs, default 7 |
-| `API_RATE_LIMITS` | C | Overrides of the DRF throttle scopes as `scope=rate` pairs (`anon`, `internal`, `user`, `sync`, `calendar_sync`, `calendar_connect`, `export`, `purchase`, `account_delete`, `account_restore`) |
+| `API_RATE_LIMITS` | C | Overrides of the DRF throttle scopes as `scope=rate` pairs (`anon`, `internal`, `user`, `sync`, `calendar_sync`, `calendar_connect`, `export`, `purchase`, `account_delete`, `account_restore`, `email_change`, `email_change_confirm`, `profile_photo`) |
 
 ## Deployment, proxy and backups
 

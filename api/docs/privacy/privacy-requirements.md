@@ -1,6 +1,6 @@
 # Privacy requirements
 
-Last updated: 01-12-2026
+Last updated: 28-12-2026
 
 Mikairo processes personal data of individuals in Colombia first, so the
 baseline is **Law 1581 of 2012** (Habeas Data) with Decree 1377 of 2013, and
@@ -28,6 +28,8 @@ product-specific legal drafting (decided on 09-11-2026).
 | Data | Source | Purpose | Legal basis (Law 1581) | Legal basis (GDPR) | Retention |
 |---|---|---|---|---|---|
 | Email, password hash, display name | Registration | Account and authentication | Consent at registration (explicit, informed) | Contract (art. 6.1.b) | Until deletion |
+| Profile photo (optional), stored without metadata | User upload | Show the person their own account; never sent to Lúmina OS | Consent | Consent (art. 6.1.a) | Until removed or deletion |
+| New email waiting for its confirmation | User input | Change the account email | Consent | Contract | Until confirmed or cancelled; otherwise purged daily once its 24 h link expires |
 | Timezone, week start, language, theme, device alert preferences, onboarding completion | Settings | Correct dates and localization | Consent | Contract | Until deletion |
 | Birth date | Onboarding, or Google with the user's authorization when the account is created with it (kept only from 18 years on) | Check the minimum age of 18 (R31); never sent to Lúmina OS | Consent | Contract (art. 6.1.b) | Until deletion |
 | Onboarding answers (intent, focus areas, experience, obstacle, daily time, current tracking) | Onboarding | Personalize the starting point; never sent to Lúmina OS | Consent | Contract | Until deletion |
@@ -152,6 +154,9 @@ staff by need.
   applying them, and step 4 of the consent flow asks for renewed acceptance.
   The namespace stays off in production until this is published (MVP item
   16). Legal review pending.
+
+- Update for the profile photo (28-12-2026): add the optional photo to the
+  data the policy lists. Pending, before the photo reaches production.
 
 ## Registration with the national database (RNBD)
 

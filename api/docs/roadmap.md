@@ -202,8 +202,8 @@ In progress on `feature/app-improvements` (PR #226, a draft, 22-12-2026):
 - [ ] Responsive (U7): stage 1 is committed (named container sizes, the new
   size tokens, `fullWidth` deprecated on Tabs and SegmentedControl). Left:
   whole-page screenshots of the stage 1 components; the layout pieces
-  (Avatar, Menu groups, AccountMenu, LegalLinks, the SideNav and AuthShell
-  footer, BottomNav More, the AppHeader account trigger); `web` still
+  (Menu groups, LegalLinks, the SideNav and AuthShell
+  footer, BottomNav More); `web` still
   passes `fullWidth` and must drop it (W7). GroupResultCard moves from
   `@lg` (512 px) to a named size when its page migrates.
 - [ ] Waiting for the owner: the Foundations and Guides reorganization
