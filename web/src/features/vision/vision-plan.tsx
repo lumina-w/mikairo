@@ -23,6 +23,7 @@ import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
 import { quarterNumber } from '@/features/vision/vision-periods';
 import { describeError } from '@/shared/api/describe-error';
 import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
+import { isOpen } from '@/features/vision/objective-status';
 
 /** What needs a look first, then by priority and by deadline (flow 26, decision 8). */
 const byUrgency = (a: PlanEntry, b: PlanEntry) =>
@@ -35,7 +36,7 @@ function useEntryGroups(quarterEnd: LocalDate | undefined, today: LocalDate) {
   const { t } = useTranslation('vision');
   const { checkpointGroup, savingsGroup } = usePlanGroups();
   const addGroup = ({ objective }: PlanEntry): ObjectivePlanCardGroup[] =>
-    objective.status === 'active' && quarterEnd && quarterEnd >= today
+    isOpen(objective.status) && quarterEnd && quarterEnd >= today
       ? [
           {
             id: 'add',

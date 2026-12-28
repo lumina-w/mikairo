@@ -599,8 +599,12 @@ to 25). Each rule gets its edge cases in its flow
   next one. Each objective sits in one area
   (R21) and has one type: material, physical, measurable, or experience or
   achievement.
-- At most five active objectives per area; achieved and dropped ones do not
-  count.
+- An objective starts as planned (To start) and the user moves it to active
+  (In progress) or achieved; no percentage moves it. Its first habit, goal or
+  savings plan makes it active. A planned one takes the same plans and values,
+  is never late, and enters the quarterly review (flow 27).
+- At most five planned or active objectives per area; achieved and dropped ones
+  do not count.
 - Progress is computed from habits, readings, contributions and tasks. The
   vision never pays or deducts coins.
 

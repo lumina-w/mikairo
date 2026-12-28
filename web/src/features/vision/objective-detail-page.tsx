@@ -48,6 +48,7 @@ import { describeError } from '@/shared/api/describe-error';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
+import { isOpen } from '@/features/vision/objective-status';
 
 /** The images of the objective, each saved as soon as it is added or taken out. */
 function ObjectiveImages({ objective }: { objective: Objective }) {
@@ -106,7 +107,7 @@ function ObjectiveClosing({ objective, online }: { objective: Objective; online:
         onSettled: () => setAsking(undefined),
       },
     );
-  const active = objective.status === 'active';
+  const active = isOpen(objective.status);
   return (
     <>
       <Stack direction="horizontal" gap={2} wrap>
@@ -270,7 +271,7 @@ export function ObjectiveDetailPage() {
       </PageTemplate>
     );
 
-  const active = data.status === 'active';
+  const active = isOpen(data.status);
   const [image] = data.images;
   const date = (value: string) =>
     formatLocalDate(value, i18n.language, { day: 'numeric', month: 'long', year: 'numeric' });

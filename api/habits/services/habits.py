@@ -161,8 +161,11 @@ def _checkpoint_of(user: Any, checkpoint_id: Any) -> Any:
     if checkpoint_id is None:
         return None
     from vision.services.checkpoints import plannable
+    from vision.services.visions import start_objective
 
-    return plannable(user, checkpoint_id)
+    checkpoint = plannable(user, checkpoint_id)
+    start_objective(checkpoint.objective)
+    return checkpoint
 
 
 def _check_one_link(data: dict[str, Any], errors: Errors) -> None:

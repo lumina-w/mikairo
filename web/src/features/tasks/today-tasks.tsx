@@ -29,7 +29,7 @@ export function TodayTasks({
   const { dateOf } = useTaskText(today, timeZone);
   const tick = useTickTask();
   if (tasks.length === 0) return null;
-  const sorted = [...tasks].sort((a, b) => a.due_date.localeCompare(b.due_date));
+  const sorted = [...tasks].sort((a, b) => (a.due_date ?? '').localeCompare(b.due_date ?? ''));
   return (
     <Stack as="section" gap={3} aria-labelledby="today-tasks">
       <Text as="h2" id="today-tasks" variant="heading2">

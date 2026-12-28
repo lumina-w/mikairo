@@ -32,6 +32,7 @@ import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
 import { openPeriodsOf } from '@/features/vision/vision-periods';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import type { LocalDate } from '@/shared/lib/dates';
+import { isOpen } from '@/features/vision/objective-status';
 
 type Decision = 'achieve' | 'adjust' | 'drop' | 'keep';
 /** How to adjust: what the API does with what is missing, or changing the objective by hand. */
@@ -171,7 +172,7 @@ export function ReviewStep({
         ]}
       />
       {item.checkpoints.length === 0 ? <Text tone="muted">{t('review.noCheckpoint')}</Text> : null}
-      {tasks.length > 0 && later.length > 0 && objective.status === 'active' ? (
+      {tasks.length > 0 && later.length > 0 && isOpen(objective.status) ? (
         <Stack gap={2}>
           <Text>{t('review.pendingTasks', { count: tasks.length })}</Text>
           <Stack direction="horizontal">

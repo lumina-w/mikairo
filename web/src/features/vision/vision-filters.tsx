@@ -6,7 +6,7 @@ import { OBJECTIVE_TYPES } from '@/features/vision/objective-draft';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
 import { periodsOf } from '@/features/vision/vision-periods';
 
-const STATUSES = ['active', 'achieved', 'dropped'] as const;
+const STATUSES = ['planned', 'active', 'achieved', 'dropped'] as const;
 /** The filter each view adds: the plan has its quarter in the navigator. */
 const OWN: Record<VisionView, string> = { board: 'quarter', plan: 'plans' };
 
@@ -33,7 +33,7 @@ export function VisionFilterBar({
   const chosen = Object.entries(filters)
     .filter(([id]) => id !== other)
     .flatMap(([, values]) => values)
-    .filter((value) => value !== 'active').length;
+    .filter((value) => value !== 'planned' && value !== 'active').length;
   const own =
     view === 'board'
       ? {

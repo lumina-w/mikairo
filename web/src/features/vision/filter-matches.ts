@@ -7,7 +7,7 @@ export type VisionFilters = FilterSheetValue;
 export type VisionView = 'board' | 'plan';
 
 /** Both views start with what is still going; the rest waits under the filter. */
-export const DEFAULT_FILTERS: VisionFilters = { status: ['active'] };
+export const DEFAULT_FILTERS: VisionFilters = { status: ['planned', 'active'] };
 
 const passes = (filters: VisionFilters, id: string, values: readonly string[]) => {
   const chosen = filters[id] ?? [];

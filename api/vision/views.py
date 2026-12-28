@@ -14,6 +14,7 @@ from core.idempotency import idempotent
 from core.images import CONTENT_TYPE
 from core.schema import IDEMPOTENCY_KEY, IF_UNMODIFIED_SINCE
 from vision.models import Objective, Vision
+from vision.selectors.following import objective_progress_detail
 from vision.selectors.plan import vision_plan
 from vision.selectors.visions import objectives_of
 from vision.serializers import (
@@ -23,6 +24,8 @@ from vision.serializers import (
     ObjectiveAchieveSerializer,
     ObjectiveCreateSerializer,
     ObjectiveDropSerializer,
+    ObjectiveMoveSerializer,
+    ObjectiveProgressSerializer,
     ObjectiveReadingInputSerializer,
     ObjectiveReadingSerializer,
     ObjectiveSerializer,
@@ -49,6 +52,7 @@ from vision.services.visions import (
     delete_objective,
     delete_reading,
     drop_objective,
+    move_objective,
     objective_for,
     reading_for,
     record_reading,
@@ -232,6 +236,32 @@ class ObjectiveAchieveView(APIView):
         objective = objective_for(request.user, id)
         achieve_objective(objective, _valid(ObjectiveAchieveSerializer, request).get("achieved_on"))
         return Response(_objective_out(request.user, objective.id))
+
+
+class ObjectiveMoveView(APIView):
+    @extend_schema(
+        operation_id="moveObjective",
+        tags=["vision"],
+        request=ObjectiveMoveSerializer,
+        responses={200: VisionSerializer},
+    )
+    @requires_sensitive_consent
+    def post(self, request: Request, id: str) -> Response:
+        objective = objective_for(request.user, id)
+        data = _valid(ObjectiveMoveSerializer, request)
+        move_objective(objective, data["status"], data.get("before"))
+        return Response(_vision_out(request.user, objective.vision))
+
+
+class ObjectiveProgressView(APIView):
+    @extend_schema(
+        operation_id="getObjectiveProgress",
+        tags=["vision"],
+        responses={200: ObjectiveProgressSerializer},
+    )
+    def get(self, request: Request, id: str) -> Response:
+        found = objective_progress_detail(objective_for(request.user, id))
+        return Response(ObjectiveProgressSerializer(found).data)
 
 
 class ObjectiveDropView(APIView):

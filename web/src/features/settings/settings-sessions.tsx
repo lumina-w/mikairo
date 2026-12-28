@@ -13,6 +13,7 @@ import { LogOut, MonitorSmartphone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
 import { allauth } from '@/features/auth/allauth';
+import { deviceName } from '@/features/settings/device-name';
 import { queryKeys } from '@/shared/api/query-keys';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant } from '@/shared/lib/dates';
@@ -71,7 +72,7 @@ export function SettingsSessions() {
     <Stack gap={6}>
       <ListSection headingLevel="h3" title={t('sessions.title')} footer={t('sessions.help')}>
         {list.map((session) => {
-          const name = session.user_agent ?? t('sessions.unknown');
+          const name = session.user_agent ? deviceName(session.user_agent) : t('sessions.unknown');
           const lastSeen = session.last_seen_at
             ? t('sessions.lastSeen', { time: when(session.last_seen_at) })
             : undefined;

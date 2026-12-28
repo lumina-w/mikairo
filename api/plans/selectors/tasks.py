@@ -3,7 +3,7 @@ from typing import Any
 
 from django.db.models import Q
 
-from core.enums import CheckpointResult, GoalStatus, ObjectiveStatus
+from core.enums import OPEN_OBJECTIVE, CheckpointResult, GoalStatus
 from core.time import local_midnight
 from plans.models import Task
 
@@ -15,7 +15,7 @@ def _running(today: date) -> Q:
         checkpoint__result=CheckpointResult.PENDING,
         checkpoint__period_end__gte=today,
         checkpoint__objective__deleted_at__isnull=True,
-        checkpoint__objective__status=ObjectiveStatus.ACTIVE,
+        checkpoint__objective__status__in=OPEN_OBJECTIVE,
     ) | Q(goal__deleted_at__isnull=True, goal__status=GoalStatus.ACTIVE)
 
 
@@ -33,6 +33,31 @@ def tasks_of_day(user: Any, day: date, today: date) -> list[dict[str, Any]]:
         Task.objects.filter(wanted, _running(today), user=user, deleted_at__isnull=True)
         .select_related("checkpoint__objective__area", "goal__area")
         .order_by("due_date", "position", "created_at")
+    )
+    return [_line(task, today) for task in rows]
+
+
+def undated_tasks(user: Any, day: date, today: date) -> list[dict[str, Any]]:
+    """The tasks without a date of the periods that already started, and the ones done
+    today (flow 27). Only today."""
+    if day != today:
+        return []
+    done_today = Q(
+        done_at__gte=local_midnight(user, today),
+        done_at__lt=local_midnight(user, today + timedelta(days=1)),
+    )
+    started = Q(checkpoint__period_start__lte=today) | Q(goal__period_start__lte=today)
+    rows = (
+        Task.objects.filter(
+            Q(done_at__isnull=True) | done_today,
+            _running(today),
+            started,
+            user=user,
+            deleted_at__isnull=True,
+            due_date__isnull=True,
+        )
+        .select_related("checkpoint__objective__area", "goal__area")
+        .order_by("checkpoint", "goal", "position", "created_at")
     )
     return [_line(task, today) for task in rows]
 

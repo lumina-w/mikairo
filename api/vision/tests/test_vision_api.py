@@ -172,7 +172,7 @@ class TestVision:
 class TestObjectives:
     def test_create_with_a_checkpoint(self, vision, auth_client):
         data = objective(auth_client)
-        assert (data["current_value"], data["progress_pct"], data["status"]) == (1000, 0, "active")
+        assert (data["current_value"], data["progress_pct"], data["status"]) == (1000, 0, "planned")
         [checkpoint] = data["checkpoints"]
         assert (checkpoint["period_end"], checkpoint["opens_on"], checkpoint["state"]) == (
             "2027-09-30",

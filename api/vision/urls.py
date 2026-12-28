@@ -39,6 +39,8 @@ urlpatterns = [
     ),
     path(OBJECTIVE, views.ObjectiveDetailView.as_view(), name="objective-detail"),
     path(f"{OBJECTIVE}/achieve", views.ObjectiveAchieveView.as_view(), name="objective-achieve"),
+    path(f"{OBJECTIVE}/move", views.ObjectiveMoveView.as_view(), name="objective-move"),
+    path(f"{OBJECTIVE}/progress", views.ObjectiveProgressView.as_view(), name="objective-progress"),
     path(f"{OBJECTIVE}/drop", views.ObjectiveDropView.as_view(), name="objective-drop"),
     path(f"{OBJECTIVE}/reopen", views.ObjectiveReopenView.as_view(), name="objective-reopen"),
     path(

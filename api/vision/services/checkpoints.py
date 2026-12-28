@@ -9,13 +9,13 @@ from django.utils.translation import gettext_lazy as _
 
 from core.enums import (
     DEFAULT_HORIZON_DAYS,
+    OPEN_OBJECTIVE,
     CheckpointResult,
     CheckpointSpan,
     GoalHorizon,
     GoalStatus,
     LinkType,
     NotificationType,
-    ObjectiveStatus,
 )
 from core.errors import ApiError, ErrorCode
 from core.models import lock_change_seq
@@ -80,7 +80,7 @@ def plannable(user: Any, checkpoint_id: Any) -> Checkpoint:
         checkpoint.span != CheckpointSpan.QUARTER
         or checkpoint.result != CheckpointResult.PENDING
         or checkpoint.period_end < today
-        or checkpoint.objective.status != ObjectiveStatus.ACTIVE
+        or not checkpoint.objective.is_open
         or goal_of(checkpoint) is not None
     ):
         raise ApiError(
@@ -114,7 +114,7 @@ def _clean_expected(objective: Objective, data: dict[str, Any], errors: Errors) 
 
 @transaction.atomic
 def add_checkpoint(objective: Objective, data: dict[str, Any], prefix: str = "") -> Checkpoint:
-    if objective.status != ObjectiveStatus.ACTIVE:
+    if not objective.is_open:
         raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
     bounds = span_bounds(data["span"], data["period_start"])
     if (
@@ -305,7 +305,7 @@ def notify_windows(user: Any, today: date) -> None:
             span=CheckpointSpan.QUARTER,
             deleted_at__isnull=True,
             objective__deleted_at__isnull=True,
-            objective__status=ObjectiveStatus.ACTIVE,
+            objective__status__in=OPEN_OBJECTIVE,
             result=CheckpointResult.PENDING,
             period_start__gt=today,
         )

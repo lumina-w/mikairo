@@ -35,6 +35,7 @@ from plans.serializers import (
     TaskTickSyncSerializer,
     TodayContributionSerializer,
     TodayRoutineSerializer,
+    TodaySavingSerializer,
     TodayTaskSerializer,
 )
 from tracking.serializers import (
@@ -42,6 +43,11 @@ from tracking.serializers import (
     HabitLogSerializer,
     StopwatchRunSerializer,
     StopwatchRunSyncSerializer,
+)
+from vision.serializers import (
+    ObjectiveReadingSerializer,
+    ObjectiveReadingSyncSerializer,
+    TodayMeasureSerializer,
 )
 
 DAY_STATUSES = [
@@ -94,6 +100,7 @@ SYNC_ENTITIES = [
     "task",
     "routine_mark",
     "savings_movement",
+    "objective_reading",
 ]
 
 
@@ -212,6 +219,9 @@ class TodaySerializer(serializers.Serializer):
     habits = TodayHabitSerializer(many=True)
     tasks = TodayTaskSerializer(many=True)
     contributions = TodayContributionSerializer(many=True)
+    undated_tasks = TodayTaskSerializer(many=True)
+    savings = TodaySavingSerializer(many=True)
+    measures = TodayMeasureSerializer(many=True)
     calendar_blocks = CalendarBlockSerializer(many=True)
     unread_notifications = serializers.IntegerField(min_value=0)
     unseen_milestones = serializers.IntegerField(min_value=0)
@@ -308,6 +318,7 @@ SYNC_DATA = PolymorphicProxySerializer(
         TaskTickSyncSerializer,
         RoutineMarkSyncSerializer,
         SavingsMovementSyncSerializer,
+        ObjectiveReadingSyncSerializer,
         SyncDeleteSerializer,
     ],
     resource_type_field_name=None,
@@ -323,6 +334,7 @@ SERVER_VERSION = {
         {"$ref": "#/components/schemas/Task"},
         {"$ref": "#/components/schemas/RoutineMark"},
         {"$ref": "#/components/schemas/SavingsMovement"},
+        {"$ref": "#/components/schemas/ObjectiveReading"},
         {"type": "null"},
     ]
 }
@@ -375,6 +387,8 @@ class SyncResultSerializer(serializers.Serializer):
             return TaskSerializer(row).data
         if obj["entity"] == "routine_mark":
             return RoutineMarkSerializer(row).data
+        if obj["entity"] == "objective_reading":
+            return ObjectiveReadingSerializer(row).data
         if obj["entity"] == "savings_movement":
             return SavingsMovementSerializer(row).data
         return FocusSessionSerializer(row).data

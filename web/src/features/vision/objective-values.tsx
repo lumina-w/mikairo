@@ -18,6 +18,7 @@ import { useVisionError } from '@/features/vision/vision-error';
 import { useVisionText } from '@/features/vision/vision-format';
 import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
+import { isOpen } from '@/features/vision/objective-status';
 
 /**
  * How far a measured objective has come: its value between the start and the target, and the values
@@ -68,7 +69,7 @@ export function ObjectiveValues({
   const reaches = (mark: number) => (up ? value >= mark : value <= mark);
   // Nothing to record before the year starts, after the end or while something else counts it.
   const recordable =
-    online && objective.status === 'active' && !habit && !saved && today >= objective.first_day;
+    online && isOpen(objective.status) && !habit && !saved && today >= objective.first_day;
 
   const add = recordable
     ? {
@@ -111,7 +112,7 @@ export function ObjectiveValues({
             ? { reached: 'minimum' as const, reachedLabel: t('goals:detail.metric.reachedMinimum') }
             : { reached: 'none' as const })}
         {...add}
-        closed={objective.status !== 'active'}
+        closed={!isOpen(objective.status)}
       />
       {habit ? (
         <ListRow

@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Any
 
-from core.enums import CheckpointResult, GoalStatus, ObjectiveStatus
+from core.enums import OPEN_OBJECTIVE, CheckpointResult, GoalStatus
 from habits.models import Habit
 from plans.models import Routine, RoutineMark
 from plans.services.owners import owner_of
@@ -32,7 +32,7 @@ def routines_of_day(user: Any, habits: list[Habit], day: date) -> dict[Any, dict
         *base.filter(
             checkpoint__in=checkpoints,
             checkpoint__result=CheckpointResult.PENDING,
-            checkpoint__objective__status=ObjectiveStatus.ACTIVE,
+            checkpoint__objective__status__in=OPEN_OBJECTIVE,
         ).select_related("checkpoint__objective"),
     ]:
         versions.setdefault(version.goal_id or version.checkpoint_id, []).append(version)

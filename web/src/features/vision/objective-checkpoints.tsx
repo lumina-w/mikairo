@@ -43,6 +43,7 @@ import { openPeriodsOf, quarterNumber } from '@/features/vision/vision-periods';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
+import { isOpen } from '@/features/vision/objective-status';
 
 /** The look of each way to plan a quarter, in order: no variant repeats, and a ghost has no icon. */
 function planLook(index: number, icon: LucideIcon) {
@@ -83,7 +84,7 @@ export function ObjectiveCheckpoints({
     () => db.objective_reviews.where('objective').equals(objective.id).toArray(),
     [objective.id],
   );
-  const active = objective.status === 'active';
+  const active = isOpen(objective.status);
   const offline = blockedBy(online ? undefined : t('offlineReason'));
   const day = (date: LocalDate) =>
     formatLocalDate(date, i18n.language, { day: 'numeric', month: 'long' });

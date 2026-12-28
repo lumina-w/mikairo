@@ -26,6 +26,7 @@ import {
 } from '@/features/savings/use-savings';
 import type { Objective } from '@/features/vision/use-vision';
 import { useVisionText } from '@/features/vision/vision-format';
+import { isOpen } from '@/features/vision/objective-status';
 
 /**
  * The savings plans of an objective measured in money, which give it its value (flow 24). Without
@@ -52,7 +53,7 @@ export function ObjectiveSavings({
   const [filling, setFilling] = useState(false);
   const [target, setTarget] = useState<MovementTarget>();
   const { today } = clock;
-  const active = objective.status === 'active' && today <= objective.deadline;
+  const active = isOpen(objective.status) && today <= objective.deadline;
   const offline = online ? undefined : t('offlineReason');
   const plans = list?.plans ?? [];
   const waiting = (list?.checkpoints ?? []).filter(

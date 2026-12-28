@@ -85,6 +85,14 @@ def goal_of_loaded(checkpoint: Any) -> Any:
     )
 
 
+def task_counts(today: date) -> dict[str, Count]:
+    return {
+        "total": Count("id"),
+        "done": Count("id", filter=Q(done_at__isnull=False)),
+        "late": Count("id", filter=Q(done_at__isnull=True, due_date__lt=today)),
+    }
+
+
 def _task_counts(checkpoints: Iterable[Any], goals: list[Any], today: date) -> dict[Any, Any]:
     counts = (
         Task.objects.filter(
@@ -92,11 +100,7 @@ def _task_counts(checkpoints: Iterable[Any], goals: list[Any], today: date) -> d
         )
         .order_by()
         .values("checkpoint", "goal")
-        .annotate(
-            total=Count("id"),
-            done=Count("id", filter=Q(done_at__isnull=False)),
-            late=Count("id", filter=Q(done_at__isnull=True, due_date__lt=today)),
-        )
+        .annotate(**task_counts(today))
     )
     return {
         row["goal"] or row["checkpoint"]: {k: row[k] for k in ("done", "total", "late")}

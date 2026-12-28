@@ -8,6 +8,7 @@ import { routineVersions } from '@/mocks/routine-store';
 import { mockSavedOf, mockSavings, savingsPlans } from '@/mocks/savings-store';
 import { mockCountsOf, taskLists } from '@/mocks/task-store';
 import type { components } from '@/shared/api/schema.gen';
+import { isOpen } from '@/features/vision/objective-status';
 
 type Schemas = components['schemas'];
 type Vision = Schemas['Vision'];
@@ -136,7 +137,7 @@ function mockReviewOf(vision: Vision, quarter: number): Schemas['Review'] {
   const plan = mockPlanOf(vision, quarter);
   const objectives = plan.objectives
     .filter(
-      ({ objective }) => objective.status === 'active' || reviews.has(`${objective.id}/${quarter}`),
+      ({ objective }) => isOpen(objective.status) || reviews.has(`${objective.id}/${quarter}`),
     )
     .map((entry): Schemas['ReviewItem'] => {
       const whole = vision.objectives.find((row) => row.id === entry.objective.id);
@@ -403,6 +404,8 @@ export const visionHandlers = [
     const objective: Objective = {
       verification: null,
       item_model: null,
+      resources: null,
+      sort_order: vision.objectives.length,
       priority: 'normal',
       unit: null,
       currency: null,
@@ -421,7 +424,7 @@ export const visionHandlers = [
       progress_pct: 0,
       expected_pct: 0,
       savings_plans: 0,
-      status: 'active',
+      status: 'planned',
       achieved_on: null,
       drop_note: null,
       images: [],

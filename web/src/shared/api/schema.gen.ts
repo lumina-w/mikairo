@@ -1311,7 +1311,7 @@ export interface paths {
     put?: never;
     /**
      * Push a batch of offline operations
-     * @description Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16), outcome metric readings (`metric_reading`, flow 20), ticked tasks (`task`, flow 22) ticked routine items (`routine_mark`, flow 23) and savings movements (`savings_movement`, flow 24: each keeps its own id, so two devices add up, and they are deleted online) only; other entities are edited online. A routine mark is one per item and day: a new id for a day that has one changes that row, whose id the device takes; the latest tick wins, and one made after the week of its day ended, for a future day or for another weekday answers `routine_day_closed`. A task takes only its tick: `updated_at` says when it was made, the latest tick wins over an earlier one whatever was edited in between, one made after the list closed answers `tasks_closed`, and a `delete` is `rejected`. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
+     * @description Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16), outcome metric readings (`metric_reading`, flow 20), ticked tasks (`task`, flow 22) ticked routine items (`routine_mark`, flow 23) savings movements (`savings_movement`, flow 24: each keeps its own id, so two devices add up, and they are deleted online) and values of an objective (`objective_reading`, flow 27: one per day, a newer value replaces the stored one, whose id the device takes; deleted online) only; other entities are edited online. A routine mark is one per item and day: a new id for a day that has one changes that row, whose id the device takes; the latest tick wins, and one made after the week of its day ended, for a future day or for another weekday answers `routine_day_closed`. A task takes only its tick: `updated_at` says when it was made, the latest tick wins over an earlier one whatever was edited in between, one made after the list closed answers `tasks_closed`, and a `delete` is `rejected`. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
      *
      *     **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
      *
@@ -1766,6 +1766,54 @@ export interface paths {
      *     **Rate limit scope:** `user`.
      */
     patch: operations['updateObjective'];
+    trace?: never;
+  };
+  '/objectives/{id}/move': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Move a card of the board
+     * @description Flow 27 (`api/docs/flows/27-vision-board.md`). Takes the objective to a column and puts it before another card of that column, or last. `achieved` sets today as its date, and leaving it takes the date away; an open one counts for the limit of its area. Nothing else changes: no coins, goals or habits.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['moveObjective'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/objectives/{id}/progress': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * How an objective goes
+     * @description Flow 27. What the other modules recorded for the objective, only to read: its habits with their closed periods, its goals, its tasks, its savings of today and the last thing recorded.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getObjectiveProgress'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/objectives/{id}/achieve': {
@@ -3813,7 +3861,8 @@ export interface components {
       | 'metric_reading'
       | 'task'
       | 'routine_mark'
-      | 'savings_movement';
+      | 'savings_movement'
+      | 'objective_reading';
     /** @enum {string} */
     PullEntity:
       | 'subcategory'
@@ -4519,6 +4568,8 @@ export interface components {
       readonly why: string;
       readonly verification: string | null;
       readonly item_model: string | null;
+      /** @description What the user counts on to reach it. */
+      readonly resources: string | null;
       /**
        * Format: date
        * @description First counted day.
@@ -4546,6 +4597,8 @@ export interface components {
       /** Format: double */
       progress_pct: number;
       readonly status: components['schemas']['ObjectiveStatus'];
+      /** @description Its place in its column of the board. */
+      readonly sort_order: number;
       /** Format: date */
       readonly achieved_on: string | null;
       readonly drop_note: string | null;
@@ -4574,6 +4627,8 @@ export interface components {
       why: string;
       verification?: string | null;
       item_model?: string | null;
+      /** @description What the user counts on to reach it (flow 27). */
+      resources?: string | null;
       /** Format: date */
       deadline?: string;
       priority?: components['schemas']['ObjectivePriority'];
@@ -4618,8 +4673,11 @@ export interface components {
       value: number;
       note?: string | null;
     };
-    /** @enum {string} */
-    ObjectiveStatus: 'active' | 'achieved' | 'dropped';
+    /**
+     * @description planned is To start (flow 27); planned and active are open.
+     * @enum {string}
+     */
+    ObjectiveStatus: 'planned' | 'active' | 'achieved' | 'dropped';
     /** @enum {string} */
     ObjectiveType: 'material' | 'physical' | 'measurable' | 'achievement';
     ObjectiveUpdate: {
@@ -4628,6 +4686,8 @@ export interface components {
       why?: string;
       verification?: string | null;
       item_model?: string | null;
+      /** @description What the user counts on to reach it (flow 27). */
+      resources?: string | null;
       /** Format: date */
       deadline?: string;
       priority?: components['schemas']['ObjectivePriority'];
@@ -4644,6 +4704,96 @@ export interface components {
       habit?: string | null;
       /** Format: date-time */
       updated_at?: string;
+    };
+    ObjectiveMove: {
+      status: components['schemas']['BoardStatus'];
+      /**
+       * Format: uuid
+       * @description The card of that column it goes before; last without one.
+       */
+      before?: string | null;
+    };
+    /**
+     * @description A column of the board (flow 27).
+     * @enum {string}
+     */
+    BoardStatus: 'planned' | 'active' | 'achieved';
+    FollowHabit: {
+      /** Format: uuid */
+      id: string;
+      title: string;
+      /** @description Its closed periods in the objective. */
+      due: number;
+      met: number;
+      current_streak: number;
+    };
+    /**
+     * @description What was recorded last.
+     * @enum {string}
+     */
+    RecordKind: 'habit' | 'value' | 'savings' | 'task';
+    FollowRecord: {
+      kind: components['schemas']['RecordKind'];
+      title: string;
+      /** Format: date */
+      local_date: string;
+      value: number | null;
+      unit: string | null;
+      currency: components['schemas']['Currency'] | null;
+    };
+    ObjectiveProgress: {
+      habits: components['schemas']['FollowHabit'][];
+      goals: components['schemas']['PlanGoal'][];
+      tasks: components['schemas']['PlanTasks'];
+      savings: components['schemas']['PlanSavings'] | null;
+      last: components['schemas']['FollowRecord'] | null;
+    };
+    TodayMeasure: {
+      /** Format: uuid */
+      objective: string;
+      title: string;
+      area: components['schemas']['LifeAreaKey'];
+      unit: components['schemas']['MetricUnit'];
+      currency: components['schemas']['Currency'] | null;
+      target: number;
+      /** Format: date */
+      first_day: string;
+      /** @description The last value, or the starting one. */
+      value: number;
+      /**
+       * Format: date
+       * @description When it was recorded.
+       */
+      last_date: string | null;
+    };
+    TodaySaving: {
+      /** Format: uuid */
+      plan: string;
+      name: string;
+      /** Format: uuid */
+      objective: string;
+      objective_title: string;
+      area: components['schemas']['LifeAreaKey'];
+      currency: components['schemas']['Currency'];
+      /** @description What the period still asks for. */
+      amount: number;
+      /** Format: date */
+      due_on: string | null;
+      saved: number;
+      total: number;
+      state: components['schemas']['SavingsState'];
+    };
+    ObjectiveReadingPush: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      objective: string;
+      /** Format: date */
+      local_date: string;
+      value: number;
+      note?: string | null;
+      /** Format: date-time */
+      updated_at: string;
     };
     /** @description What the user wants from a calendar year (flow 21, ADR 0021). */
     Vision: {
@@ -4859,6 +5009,8 @@ export interface components {
       readonly why: string;
       readonly verification: string | null;
       readonly item_model: string | null;
+      /** @description What the user counts on to reach it. */
+      readonly resources: string | null;
       /**
        * Format: date
        * @description First counted day.
@@ -4886,6 +5038,8 @@ export interface components {
       /** Format: double */
       progress_pct: number;
       readonly status: components['schemas']['ObjectiveStatus'];
+      /** @description Its place in its column of the board. */
+      readonly sort_order: number;
       /** Format: date */
       readonly achieved_on: string | null;
       readonly drop_note: string | null;
@@ -4982,7 +5136,7 @@ export interface components {
       id: string;
       title: string;
       /** Format: date */
-      due_date: string;
+      due_date: string | null;
       /** Format: date-time */
       done_at: string | null;
       late: boolean;
@@ -6055,6 +6209,12 @@ export interface components {
       habits: components['schemas']['TodayHabit'][];
       /** @description What the savings plans still ask for, from the day of each one (flow 24). Only today. */
       contributions: components['schemas']['TodayContribution'][];
+      /** @description The pending tasks without a date of the periods that already started, and the ones done today (flow 27). Only today. */
+      undated_tasks: components['schemas']['TodayTask'][];
+      /** @description Every running savings plan, due or not (flow 27). Only today. */
+      savings: components['schemas']['TodaySaving'][];
+      /** @description The open objectives whose value the user writes (flow 27). Only today. */
+      measures: components['schemas']['TodayMeasure'][];
       /** @description Today's included instances of series linked to habits. */
       calendar_blocks: components['schemas']['CalendarBlock'][];
       unread_notifications: number;
@@ -6231,6 +6391,7 @@ export interface components {
         | components['schemas']['TaskTickSync']
         | components['schemas']['RoutineMarkSync']
         | components['schemas']['SavingsMovementSync']
+        | components['schemas']['ObjectiveReadingPush']
         | components['schemas']['SyncDelete'];
     };
     SyncDelete: {
@@ -6264,6 +6425,7 @@ export interface components {
         | components['schemas']['Task']
         | components['schemas']['RoutineMark']
         | components['schemas']['SavingsMovement']
+        | components['schemas']['ObjectiveReading']
         | null;
     };
     SyncPushResponse: {
@@ -10604,6 +10766,35 @@ export interface operations {
            *           "due_on": "2027-01-15"
            *         }
            *       ],
+           *       "undated_tasks": [],
+           *       "savings": [
+           *         {
+           *           "plan": "a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d",
+           *           "name": "Guitarra",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "objective_title": "Comprar una guitarra",
+           *           "area": "leisure",
+           *           "currency": "cop",
+           *           "amount": 200000,
+           *           "due_on": "2026-11-05",
+           *           "saved": 400000,
+           *           "total": 2400000,
+           *           "state": "on_time"
+           *         }
+           *       ],
+           *       "measures": [
+           *         {
+           *           "objective": "8e2f3a4b-5c6d-4e7f-8a81-92a3b4c5d6e7",
+           *           "title": "Ganar masa muscular",
+           *           "area": "health",
+           *           "unit": "kilograms",
+           *           "currency": null,
+           *           "target": 62,
+           *           "first_day": "2026-01-01",
+           *           "value": 58,
+           *           "last_date": "2026-11-02"
+           *         }
+           *       ],
            *       "calendar_blocks": [
            *         {
            *           "instance": "e29eab01-2d3f-40e1-9c6d-7e8f9a0b1c2d",
@@ -11460,6 +11651,7 @@ export interface operations {
            *           "why": "Quiero tocar con mis amigos",
            *           "verification": "La factura de la compra",
            *           "item_model": "Acústica de concierto",
+           *           "resources": null,
            *           "first_day": "2027-01-01",
            *           "deadline": "2027-12-31",
            *           "priority": "high",
@@ -11473,6 +11665,7 @@ export interface operations {
            *           "current_value": 600000,
            *           "progress_pct": 25,
            *           "status": "active",
+           *           "sort_order": 0,
            *           "achieved_on": null,
            *           "drop_note": null,
            *           "images": [
@@ -11568,6 +11761,7 @@ export interface operations {
            *           "why": "Quiero tocar con mis amigos",
            *           "verification": "La factura de la compra",
            *           "item_model": "Acústica de concierto",
+           *           "resources": null,
            *           "first_day": "2027-01-01",
            *           "deadline": "2027-12-31",
            *           "priority": "high",
@@ -11581,6 +11775,7 @@ export interface operations {
            *           "current_value": 600000,
            *           "progress_pct": 25,
            *           "status": "active",
+           *           "sort_order": 0,
            *           "achieved_on": null,
            *           "drop_note": null,
            *           "images": [
@@ -11651,6 +11846,7 @@ export interface operations {
            *           "why": "Quiero tocar con mis amigos",
            *           "verification": "La factura de la compra",
            *           "item_model": "Acústica de concierto",
+           *           "resources": null,
            *           "first_day": "2027-01-01",
            *           "deadline": "2027-12-31",
            *           "priority": "high",
@@ -11664,6 +11860,7 @@ export interface operations {
            *           "current_value": 600000,
            *           "progress_pct": 25,
            *           "status": "active",
+           *           "sort_order": 0,
            *           "achieved_on": null,
            *           "drop_note": null,
            *           "images": [
@@ -11755,6 +11952,7 @@ export interface operations {
            *           "why": "Quiero tocar con mis amigos",
            *           "verification": "La factura de la compra",
            *           "item_model": "Acústica de concierto",
+           *           "resources": null,
            *           "first_day": "2027-01-01",
            *           "deadline": "2027-12-31",
            *           "priority": "high",
@@ -11768,6 +11966,7 @@ export interface operations {
            *           "current_value": 600000,
            *           "progress_pct": 25,
            *           "status": "active",
+           *           "sort_order": 0,
            *           "achieved_on": null,
            *           "drop_note": null,
            *           "images": [
@@ -11858,6 +12057,7 @@ export interface operations {
            *           "why": "Quiero tocar con mis amigos",
            *           "verification": "La factura de la compra",
            *           "item_model": "Acústica de concierto",
+           *           "resources": null,
            *           "first_day": "2027-01-01",
            *           "deadline": "2027-12-31",
            *           "priority": "high",
@@ -11871,6 +12071,7 @@ export interface operations {
            *           "current_value": 600000,
            *           "progress_pct": 25,
            *           "status": "active",
+           *           "sort_order": 0,
            *           "achieved_on": null,
            *           "drop_note": null,
            *           "images": [
@@ -12142,6 +12343,7 @@ export interface operations {
            *       "why": "Quiero tocar con mis amigos",
            *       "verification": "La factura de la compra",
            *       "item_model": "Acústica de concierto",
+           *       "resources": null,
            *       "first_day": "2027-01-01",
            *       "deadline": "2027-12-31",
            *       "priority": "high",
@@ -12155,6 +12357,7 @@ export interface operations {
            *       "current_value": 600000,
            *       "progress_pct": 25,
            *       "status": "active",
+           *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
            *       "images": [
@@ -12233,6 +12436,7 @@ export interface operations {
            *       "why": "Quiero tocar con mis amigos",
            *       "verification": "La factura de la compra",
            *       "item_model": "Acústica de concierto",
+           *       "resources": null,
            *       "first_day": "2027-01-01",
            *       "deadline": "2027-12-31",
            *       "priority": "high",
@@ -12246,6 +12450,7 @@ export interface operations {
            *       "current_value": 600000,
            *       "progress_pct": 25,
            *       "status": "active",
+           *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
            *       "images": [
@@ -12357,6 +12562,7 @@ export interface operations {
            *       "why": "Quiero tocar con mis amigos",
            *       "verification": "La factura de la compra",
            *       "item_model": "Acústica de concierto",
+           *       "resources": null,
            *       "first_day": "2027-01-01",
            *       "deadline": "2027-12-31",
            *       "priority": "high",
@@ -12370,6 +12576,7 @@ export interface operations {
            *       "current_value": 600000,
            *       "progress_pct": 25,
            *       "status": "active",
+           *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
            *       "images": [
@@ -12420,6 +12627,184 @@ export interface operations {
       429: components['responses']['TooManyRequests'];
     };
   };
+  moveObjective: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "status": "active",
+         *       "before": null
+         *     }
+         */
+        'application/json': components['schemas']['ObjectiveMove'];
+      };
+    };
+    responses: {
+      /** @description The vision with its columns in order */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "phrase": "Un año para crear",
+           *       "cover_url": null,
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2026-12-28T12:00:00Z",
+           *       "progress_pct": 25,
+           *       "objectives": [
+           *         {
+           *           "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *           "year": 2027,
+           *           "area": "leisure",
+           *           "type": "material",
+           *           "title": "Comprar una guitarra",
+           *           "why": "Quiero tocar con mis amigos",
+           *           "verification": "La factura de la compra",
+           *           "item_model": "Acústica de concierto",
+           *           "resources": null,
+           *           "first_day": "2027-01-01",
+           *           "deadline": "2027-12-31",
+           *           "priority": "high",
+           *           "unit": "money",
+           *           "currency": "cop",
+           *           "direction": "up",
+           *           "start_value": 0,
+           *           "minimum": 2400000,
+           *           "target": 2400000,
+           *           "habit": null,
+           *           "current_value": 600000,
+           *           "progress_pct": 25,
+           *           "status": "active",
+           *           "sort_order": 0,
+           *           "achieved_on": null,
+           *           "drop_note": null,
+           *           "images": [
+           *             {
+           *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *             }
+           *           ],
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2027-02-10T12:00:00Z",
+           *           "expected_pct": 11.23,
+           *           "savings_plans": 0,
+           *           "checkpoints": [
+           *             {
+           *               "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *               "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *               "span": "quarter",
+           *               "period_start": "2027-01-01",
+           *               "period_end": "2027-03-31",
+           *               "opens_on": "2026-12-29",
+           *               "expected_value": 600000,
+           *               "expected_text": null,
+           *               "done": false,
+           *               "final_value": null,
+           *               "closed_at": null,
+           *               "created_at": "2026-12-28T12:00:00Z",
+           *               "updated_at": "2026-12-28T12:00:00Z",
+           *               "state": "open",
+           *               "goal": null,
+           *               "habits": [
+           *                 "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *               ],
+           *               "tasks_count": 3,
+           *               "tasks_done": 1,
+           *               "routine_lists": 0
+           *             }
+           *           ]
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Vision'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getObjectiveProgress: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Its progress */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habits": [
+           *         {
+           *           "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *           "title": "Practicar guitarra",
+           *           "due": 26,
+           *           "met": 22,
+           *           "current_streak": 4
+           *         }
+           *       ],
+           *       "goals": [
+           *         {
+           *           "id": "b3c4d5e6-f7a8-4b9c-8d0e-1f2a3b4c5d6e",
+           *           "title": "Elegir el modelo",
+           *           "status": "active",
+           *           "progress_pct": 60
+           *         }
+           *       ],
+           *       "tasks": {
+           *         "done": 3,
+           *         "total": 5,
+           *         "late": 0
+           *       },
+           *       "savings": {
+           *         "plans": 1,
+           *         "pending": 0,
+           *         "balance": 0,
+           *         "state": "on_time"
+           *       },
+           *       "last": {
+           *         "kind": "habit",
+           *         "title": "Practicar guitarra",
+           *         "local_date": "2027-04-03",
+           *         "value": 30,
+           *         "unit": "minutes",
+           *         "currency": null
+           *       }
+           *     }
+           */
+          'application/json': components['schemas']['ObjectiveProgress'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
   achieveObjective: {
     parameters: {
       query?: never;
@@ -12457,6 +12842,7 @@ export interface operations {
            *       "why": "Quiero tocar con mis amigos",
            *       "verification": "La factura de la compra",
            *       "item_model": "Acústica de concierto",
+           *       "resources": null,
            *       "first_day": "2027-01-01",
            *       "deadline": "2027-12-31",
            *       "priority": "high",
@@ -12470,6 +12856,7 @@ export interface operations {
            *       "current_value": 600000,
            *       "progress_pct": 25,
            *       "status": "active",
+           *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
            *       "images": [
@@ -12556,6 +12943,7 @@ export interface operations {
            *       "why": "Quiero tocar con mis amigos",
            *       "verification": "La factura de la compra",
            *       "item_model": "Acústica de concierto",
+           *       "resources": null,
            *       "first_day": "2027-01-01",
            *       "deadline": "2027-12-31",
            *       "priority": "high",
@@ -12569,6 +12957,7 @@ export interface operations {
            *       "current_value": 600000,
            *       "progress_pct": 25,
            *       "status": "active",
+           *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
            *       "images": [
@@ -12646,6 +13035,7 @@ export interface operations {
            *       "why": "Quiero tocar con mis amigos",
            *       "verification": "La factura de la compra",
            *       "item_model": "Acústica de concierto",
+           *       "resources": null,
            *       "first_day": "2027-01-01",
            *       "deadline": "2027-12-31",
            *       "priority": "high",
@@ -12659,6 +13049,7 @@ export interface operations {
            *       "current_value": 600000,
            *       "progress_pct": 25,
            *       "status": "active",
+           *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
            *       "images": [
@@ -13264,6 +13655,7 @@ export interface operations {
            *       "why": "Quiero tocar con mis amigos",
            *       "verification": "La factura de la compra",
            *       "item_model": "Acústica de concierto",
+           *       "resources": null,
            *       "first_day": "2027-01-01",
            *       "deadline": "2027-12-31",
            *       "priority": "high",
@@ -13277,6 +13669,7 @@ export interface operations {
            *       "current_value": 600000,
            *       "progress_pct": 25,
            *       "status": "active",
+           *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
            *       "images": [
@@ -13415,6 +13808,7 @@ export interface operations {
            *       "why": "Quiero tocar con mis amigos",
            *       "verification": "La factura de la compra",
            *       "item_model": "Acústica de concierto",
+           *       "resources": null,
            *       "first_day": "2027-01-01",
            *       "deadline": "2027-12-31",
            *       "priority": "high",
@@ -13428,6 +13822,7 @@ export interface operations {
            *       "current_value": 600000,
            *       "progress_pct": 25,
            *       "status": "active",
+           *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
            *       "images": [
@@ -13539,6 +13934,7 @@ export interface operations {
            *       "why": "Quiero tocar con mis amigos",
            *       "verification": "La factura de la compra",
            *       "item_model": "Acústica de concierto",
+           *       "resources": null,
            *       "first_day": "2027-01-01",
            *       "deadline": "2027-12-31",
            *       "priority": "high",
@@ -13552,6 +13948,7 @@ export interface operations {
            *       "current_value": 600000,
            *       "progress_pct": 25,
            *       "status": "active",
+           *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
            *       "images": [

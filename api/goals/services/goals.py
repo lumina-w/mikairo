@@ -358,8 +358,10 @@ def _checkpoint_of(user: Any, data: dict[str, Any], errors: Errors) -> Any:
     if data.get("checkpoint") is None:
         return None
     from vision.services.checkpoints import plannable
+    from vision.services.visions import start_objective
 
     checkpoint = plannable(user, data["checkpoint"])
+    start_objective(checkpoint.objective)
     fixed = {
         "horizon": GoalHorizon.QUARTERLY,
         "period_start": checkpoint.period_start,
