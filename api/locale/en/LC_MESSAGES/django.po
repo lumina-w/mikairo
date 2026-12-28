@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 19:29+0000\n"
+"POT-Creation-Date: 2026-12-28 20:59+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -637,7 +637,7 @@ msgid "Server error"
 msgstr "Server error"
 
 #: core/errors.py:232 core/exceptions.py:127 core/idempotency.py:56
-#: habits/services/habits.py:615 habits/services/rules.py:45
+#: habits/services/habits.py:618 habits/services/rules.py:45
 #: tracking/services/stopwatch.py:119 tracking/services/stopwatch.py:128
 #: tracking/services/stopwatch.py:150 tracking/services/stopwatch.py:238
 #: tracking/services/stopwatch.py:250 tracking/services/sync.py:163
@@ -700,9 +700,9 @@ msgstr "That item is already in the plan."
 #: goals/services/goals.py:46 goals/services/readings.py:34
 #: goals/services/readings.py:50 goals/services/readings.py:129
 #: goals/services/readings.py:135 habits/services/habits.py:97
-#: plans/services/routines.py:375 plans/services/savings.py:47
+#: plans/services/routines.py:375 plans/services/savings.py:46
 #: plans/services/tasks.py:69 vision/services/checkpoints.py:45
-#: vision/services/images.py:80 vision/services/visions.py:32
+#: vision/services/images.py:80 vision/services/visions.py:34
 msgid "Not found."
 msgstr "Not found."
 
@@ -712,8 +712,8 @@ msgid "The session has ended."
 msgstr "The session has ended."
 
 #: focus/services/plans.py:125 goals/services/readings.py:158
-#: plans/services/savings.py:461 tracking/services/stopwatch.py:239
-#: tracking/services/sync.py:164
+#: plans/services/savings.py:463 tracking/services/stopwatch.py:239
+#: tracking/services/sync.py:164 vision/services/visions.py:457
 msgid "Cannot change."
 msgstr "Cannot change."
 
@@ -860,7 +860,7 @@ msgstr "Only an approved goal can be archived."
 msgid "Choose only habits linked to this goal."
 msgstr "Choose only habits linked to this goal."
 
-#: goals/services/closing.py:206 goals/services/goals.py:452
+#: goals/services/closing.py:206 goals/services/goals.py:454
 msgid "Only a failed goal is rescheduled, once, in its own horizon."
 msgstr "Only a failed goal is rescheduled, once, in its own horizon."
 
@@ -868,7 +868,7 @@ msgstr "Only a failed goal is rescheduled, once, in its own horizon."
 msgid "The goal's period has started: this can no longer change."
 msgstr "The goal's period has started: this can no longer change."
 
-#: goals/services/goals.py:81 goals/services/goals.py:436
+#: goals/services/goals.py:81 goals/services/goals.py:438
 msgid "That goal is closed or its period is over."
 msgstr "That goal is closed or its period is over."
 
@@ -877,12 +877,12 @@ msgid "The habit and the goal sit in different branches of the tree."
 msgstr "The habit and the goal sit in different branches of the tree."
 
 #: goals/services/goals.py:113 habits/services/habits.py:71
-#: vision/services/visions.py:111
+#: vision/services/visions.py:113
 msgid "Titles cannot have digits."
 msgstr "Titles cannot have digits."
 
 #: goals/services/goals.py:115 habits/services/habits.py:74
-#: vision/services/visions.py:113
+#: vision/services/visions.py:115
 msgid "Use at least 3 characters."
 msgstr "Use at least 3 characters."
 
@@ -892,8 +892,8 @@ msgstr "Use at least 3 characters."
 #: habits/services/rules.py:146 habits/services/rules.py:153
 #: habits/services/rules.py:174 habits/services/rules.py:182
 #: tracking/services/stopwatch.py:252 vision/services/checkpoints.py:103
-#: vision/services/checkpoints.py:107 vision/services/visions.py:118
-#: vision/services/visions.py:160
+#: vision/services/checkpoints.py:107 vision/services/visions.py:120
+#: vision/services/visions.py:162
 msgid "This field is required."
 msgstr "This field is required."
 
@@ -909,21 +909,21 @@ msgstr "Choose a unit."
 msgid "Enter the starting value."
 msgstr "Enter the starting value."
 
-#: goals/services/goals.py:174 vision/services/visions.py:170
+#: goals/services/goals.py:174 vision/services/visions.py:172
 msgid "Use start < minimum <= target."
 msgstr "Use start < minimum <= target."
 
-#: goals/services/goals.py:176 vision/services/visions.py:172
+#: goals/services/goals.py:176 vision/services/visions.py:174
 msgid "Use start > minimum >= target."
 msgstr "Use start > minimum >= target."
 
 #: goals/services/goals.py:178 goals/services/goals.py:215
-#: goals/services/readings.py:99 vision/services/visions.py:174
-#: vision/services/visions.py:358
+#: goals/services/readings.py:99 vision/services/visions.py:176
+#: vision/services/visions.py:418
 msgid "Percentages go up to 100."
 msgstr "Percentages go up to 100."
 
-#: goals/services/goals.py:182 vision/services/visions.py:164
+#: goals/services/goals.py:182 vision/services/visions.py:166
 msgid "Only money metrics use a currency."
 msgstr "Only money metrics use a currency."
 
@@ -965,51 +965,51 @@ msgid ""
 msgstr ""
 "A goal hangs from a goal of its area one horizon above, in the same period."
 
-#: goals/services/goals.py:371
+#: goals/services/goals.py:373
 msgid "The checkpoint sets this value."
 msgstr "The checkpoint sets this value."
 
-#: goals/services/goals.py:390
+#: goals/services/goals.py:392
 msgid "This period already has a goal of that horizon."
 msgstr "This period already has a goal of that horizon."
 
-#: goals/services/goals.py:403
+#: goals/services/goals.py:405
 msgid "Sub-goals live inside an open goal, one level deep."
 msgstr "Sub-goals live inside an open goal, one level deep."
 
-#: goals/services/goals.py:414 goals/services/goals.py:547
+#: goals/services/goals.py:416 goals/services/goals.py:549
 msgid "Choose a category of the goal's area."
 msgstr "Choose a category of the goal's area."
 
-#: goals/services/goals.py:431
+#: goals/services/goals.py:433
 msgid "That goal reached its limit."
 msgstr "That goal reached its limit."
 
-#: goals/services/goals.py:464
+#: goals/services/goals.py:466
 msgid "Add 1 to 5 metrics."
 msgstr "Add 1 to 5 metrics."
 
-#: goals/services/goals.py:536
+#: goals/services/goals.py:538
 msgid "Once the period started, the deadline only moves later."
 msgstr "Once the period started, the deadline only moves later."
 
-#: goals/services/goals.py:539
+#: goals/services/goals.py:541
 msgid "Only sub-goals have a category."
 msgstr "Only sub-goals have a category."
 
-#: goals/services/goals.py:557
+#: goals/services/goals.py:559
 msgid "Unlink the habits of the old category first."
 msgstr "Unlink the habits of the old category first."
 
-#: goals/services/goals.py:589
+#: goals/services/goals.py:591
 msgid "Move its calendar habits to another goal first."
 msgstr "Move its calendar habits to another goal first."
 
-#: goals/services/goals.py:703
+#: goals/services/goals.py:705
 msgid "A goal keeps at least one metric."
 msgstr "A goal keeps at least one metric."
 
-#: goals/services/goals.py:730
+#: goals/services/goals.py:732
 msgid "This habit feeds a metric of its goal: it stays until the goal closes."
 msgstr ""
 "This habit feeds a metric of its goal: it stays until the goal closes."
@@ -1040,47 +1040,47 @@ msgstr "Choose a category of the tree."
 msgid "Pick a habit of the kind you chose: to build or to quit."
 msgstr ""
 
-#: habits/services/habits.py:170
+#: habits/services/habits.py:173
 msgid "Link a goal or a checkpoint, not both."
 msgstr "Link a goal or a checkpoint, not both."
 
-#: habits/services/habits.py:190
+#: habits/services/habits.py:193
 msgid "Use another unit of the subcategory's list."
 msgstr "Use another unit of the subcategory's list."
 
-#: habits/services/habits.py:193
+#: habits/services/habits.py:196
 msgid "Only repeatable habits use moments."
 msgstr "Only repeatable habits use moments."
 
-#: habits/services/habits.py:252 habits/services/habits.py:322
+#: habits/services/habits.py:255 habits/services/habits.py:325
 msgid "Calendar habits need a goal."
 msgstr "Calendar habits need a goal."
 
-#: habits/services/habits.py:291
+#: habits/services/habits.py:294
 msgid "This unit is not used by the subcategory."
 msgstr "This unit is not used by the subcategory."
 
-#: habits/services/habits.py:294
+#: habits/services/habits.py:297
 msgid "Calendar habits count minutes."
 msgstr "Calendar habits count minutes."
 
-#: habits/services/habits.py:296
+#: habits/services/habits.py:299
 msgid "Calendar habits are not repeatable."
 msgstr "Calendar habits are not repeatable."
 
-#: habits/services/habits.py:298
+#: habits/services/habits.py:301
 msgid "Yes or no habits are not repeatable."
 msgstr "Yes or no habits are not repeatable."
 
-#: habits/services/habits.py:303
+#: habits/services/habits.py:306
 msgid "Only money habits use a currency."
 msgstr "Only money habits use a currency."
 
-#: habits/services/habits.py:318 habits/services/habits.py:618
+#: habits/services/habits.py:321 habits/services/habits.py:621
 msgid "At most 10 reminders."
 msgstr "At most 10 reminders."
 
-#: habits/services/habits.py:328
+#: habits/services/habits.py:331
 msgid ""
 "You have reached the most habits an account can hold. Delete one to add "
 "another."
@@ -1088,11 +1088,11 @@ msgstr ""
 "You have reached the most habits an account can hold. Delete one to add "
 "another."
 
-#: habits/services/habits.py:411
+#: habits/services/habits.py:414
 msgid "A habit to quit never raises its limit."
 msgstr "A habit to quit never raises its limit."
 
-#: habits/services/habits.py:445 habits/services/rules.py:221
+#: habits/services/habits.py:448 habits/services/rules.py:221
 msgid "Free habits are not linked to a calendar."
 msgstr "Free habits are not linked to a calendar."
 
@@ -1250,7 +1250,7 @@ msgstr "The habit is not due on that day."
 msgid "The habit already has a list that day."
 msgstr "The habit already has a list that day."
 
-#: plans/services/routines.py:261 plans/services/savings.py:253
+#: plans/services/routines.py:261 plans/services/savings.py:252
 msgid "Enter a name."
 msgstr "Enter a name."
 
@@ -1274,46 +1274,46 @@ msgstr "This routine already has lists."
 msgid "No list of that routine fits here."
 msgstr "No list of that routine fits here."
 
-#: plans/services/savings.py:228 plans/services/savings.py:292
-#: vision/services/checkpoints.py:118 vision/services/reviews.py:190
-#: vision/services/visions.py:217 vision/services/visions.py:334
-#: vision/services/visions.py:390
+#: plans/services/savings.py:227 plans/services/savings.py:291
+#: vision/services/checkpoints.py:118 vision/services/reviews.py:191
+#: vision/services/visions.py:220 vision/services/visions.py:399
+#: vision/services/visions.py:486
 msgid "Reopen the objective first."
 msgstr "Reopen the objective first."
 
-#: plans/services/savings.py:237
+#: plans/services/savings.py:236
 msgid "Only an objective that counts money upwards takes a savings plan."
 msgstr "Only an objective that counts money upwards takes a savings plan."
 
-#: plans/services/savings.py:243
+#: plans/services/savings.py:242
 msgid "A habit counts this objective. Remove it from the objective first."
 msgstr "A habit counts this objective. Remove it from the objective first."
 
-#: plans/services/savings.py:255
+#: plans/services/savings.py:254
 msgid "Use a total above what is already saved."
 msgstr "Use a total above what is already saved."
 
-#: plans/services/savings.py:257
+#: plans/services/savings.py:256
 msgid "Choose a day of that frequency."
 msgstr "Choose a day of that frequency."
 
-#: plans/services/savings.py:262
+#: plans/services/savings.py:261
 msgid "Choose a day from today to the objective's deadline."
 msgstr "Choose a day from today to the objective's deadline."
 
-#: plans/services/savings.py:274
+#: plans/services/savings.py:273
 msgid "This objective already has its most savings plans."
 msgstr "This objective already has its most savings plans."
 
-#: plans/services/savings.py:376
+#: plans/services/savings.py:378
 msgid "Choose a day of the plan, up to today."
 msgstr "Choose a day of the plan, up to today."
 
-#: plans/services/savings.py:378
+#: plans/services/savings.py:380
 msgid "Enter an amount."
 msgstr "Enter an amount."
 
-#: plans/services/savings.py:393
+#: plans/services/savings.py:395
 msgid "That leaves the plan with less than zero."
 msgstr "That leaves the plan with less than zero."
 
@@ -1437,6 +1437,10 @@ msgstr "Untick the item instead."
 msgid "Movements are deleted online."
 msgstr "Movements are deleted online."
 
+#: tracking/services/sync.py:311
+msgid "Values are deleted online."
+msgstr "Values are deleted online."
+
 #: tracking/view_views.py:47
 msgid "At most one day ahead."
 msgstr "At most one day ahead."
@@ -1455,7 +1459,7 @@ msgid ""
 msgstr ""
 "Only an open quarter of an active objective, without a goal, takes a plan."
 
-#: vision/services/checkpoints.py:101 vision/services/visions.py:147
+#: vision/services/checkpoints.py:101 vision/services/visions.py:149
 msgid "An achievement has no measure."
 msgstr "An achievement has no measure."
 
@@ -1491,92 +1495,96 @@ msgstr "The image is too large."
 msgid "An objective takes up to three images."
 msgstr "An objective takes up to three images."
 
-#: vision/services/reviews.py:55
+#: vision/services/reviews.py:56
 msgid "The review opens the day after the quarter ends."
 msgstr "The review opens the day after the quarter ends."
 
-#: vision/services/reviews.py:180
+#: vision/services/reviews.py:181
 msgid "The time to review that quarter is over."
 msgstr "The time to review that quarter is over."
 
-#: vision/services/reviews.py:187
+#: vision/services/reviews.py:188
 msgid "It did not exist in that quarter."
 msgstr "It did not exist in that quarter."
 
-#: vision/services/reviews.py:195
+#: vision/services/reviews.py:196
 msgid "Only an adjusted objective takes this."
 msgstr "Only an adjusted objective takes this."
 
-#: vision/services/reviews.py:220
+#: vision/services/reviews.py:221
 msgid "That choice does not fit this objective."
 msgstr "That choice does not fit this objective."
 
-#: vision/services/reviews.py:249
+#: vision/services/reviews.py:250
 msgid "Choose a later quarter."
 msgstr "Choose a later quarter."
 
-#: vision/services/reviews.py:273
+#: vision/services/reviews.py:274
 msgid "That checkpoint has no room for it."
 msgstr "That checkpoint has no room for it."
 
-#: vision/services/visions.py:49
+#: vision/services/visions.py:51
 msgid "Plan the current year or the next one."
 msgstr "Plan the current year or the next one."
 
-#: vision/services/visions.py:92
+#: vision/services/visions.py:94
 msgid "That area already has its most active objectives."
 msgstr "That area already has its most active objectives."
 
-#: vision/services/visions.py:129
+#: vision/services/visions.py:131
 msgid "Choose a day of the year, from today on."
 msgstr "Choose a day of the year, from today on."
 
-#: vision/services/visions.py:153
+#: vision/services/visions.py:155
 msgid "A material objective counts money."
 msgstr "A material objective counts money."
 
-#: vision/services/visions.py:179
+#: vision/services/visions.py:181
 msgid "Choose a habit that counts the same unit, upwards."
 msgstr "Choose a habit that counts the same unit, upwards."
 
-#: vision/services/visions.py:227
+#: vision/services/visions.py:230
 msgid "Remove the later checkpoints first."
 msgstr "Remove the later checkpoints first."
 
-#: vision/services/visions.py:229
+#: vision/services/visions.py:232
 msgid "Shorten its savings plans first."
 msgstr "Shorten its savings plans first."
 
-#: vision/services/visions.py:237
+#: vision/services/visions.py:240
 msgid "Delete its values before changing the unit."
 msgstr "Delete its values before changing the unit."
 
-#: vision/services/visions.py:245
+#: vision/services/visions.py:248
 msgid "Adjust the values of its checkpoints."
 msgstr "Adjust the values of its checkpoints."
 
-#: vision/services/visions.py:251
+#: vision/services/visions.py:254
 msgid "Close its goal before changing the area."
 msgstr "Close its goal before changing the area."
 
-#: vision/services/visions.py:264
+#: vision/services/visions.py:267
 msgid "Delete its savings plans before changing this."
 msgstr "Delete its savings plans before changing this."
 
-#: vision/services/visions.py:266
+#: vision/services/visions.py:269
 msgid "Its savings plans already give its value."
 msgstr "Its savings plans already give its value."
 
-#: vision/services/visions.py:290 vision/services/visions.py:356
+#: vision/services/visions.py:303 vision/services/visions.py:416
 msgid "Choose a day up to today."
 msgstr "Choose a day up to today."
 
-#: vision/services/visions.py:339
+#: vision/services/visions.py:363
+msgid "Choose a card of that column."
+msgstr "Choose a card of that column."
+
+#: vision/services/visions.py:404
 msgid ""
 "This objective takes no values: it has no measure or a habit counts it."
 msgstr ""
 "This objective takes no values: it has no measure or a habit counts it."
 
-#: vision/services/visions.py:343
+#: vision/services/visions.py:408
 msgid "The savings plans give this objective its value."
 msgstr "The savings plans give this objective its value."

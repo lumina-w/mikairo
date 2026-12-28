@@ -41,7 +41,7 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 24 | Savings plan | [24-savings-plan.md](24-savings-plan.md) | Approved; API done; Web done |
 | 25 | Quarterly review | [25-quarterly-review.md](25-quarterly-review.md) | Done |
 | 26 | Vision as its own module (built before 25) | [26-vision-module.md](26-vision-module.md) | Done |
-| 27 | The vision as a board and a compass | [27-vision-board.md](27-vision-board.md) | Proposal |
+| 27 | The vision as a board and a compass | [27-vision-board.md](27-vision-board.md) | Approved; API done |
 
 Statuses: Not written, Proposal (written, waiting for the owner), Approved,
 Contract (in `api/openapi.yaml`), API done, Web done.

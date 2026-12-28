@@ -6,6 +6,7 @@ from rest_framework import serializers
 
 from core.enums import (
     CHECKPOINT_STATES,
+    OPEN_OBJECTIVE,
     CheckpointResult,
     CheckpointSpan,
     Currency,
@@ -15,6 +16,7 @@ from core.enums import (
     MetricDirection,
     MetricUnit,
     ObjectivePriority,
+    ObjectiveStatus,
     ObjectiveType,
     ReviewDecision,
     ReviewMissing,
@@ -30,6 +32,7 @@ from vision.models import (
     Vision,
     VisionImage,
 )
+from vision.selectors.following import RECORD_KINDS
 from vision.selectors.visions import cover_id
 from vision.services.checkpoints import state_of
 from vision.services.periods import opens_on
@@ -153,6 +156,7 @@ class ObjectiveSyncSerializer(serializers.ModelSerializer):
             "why",
             "verification",
             "item_model",
+            "resources",
             "first_day",
             "deadline",
             "priority",
@@ -166,6 +170,7 @@ class ObjectiveSyncSerializer(serializers.ModelSerializer):
             "current_value",
             "progress_pct",
             "status",
+            "sort_order",
             "achieved_on",
             "drop_note",
             "images",
@@ -451,6 +456,9 @@ class ObjectiveUpdateSerializer(serializers.Serializer):
     item_model = serializers.CharField(
         max_length=120, required=False, allow_null=True, allow_blank=True
     )
+    resources = serializers.CharField(
+        max_length=500, required=False, allow_null=True, allow_blank=True
+    )
     deadline = serializers.DateField(required=False)
     priority = serializers.ChoiceField(choices=ObjectivePriority.choices, required=False)
     unit = serializers.ChoiceField(choices=MetricUnit.choices, required=False, allow_null=True)
@@ -476,6 +484,65 @@ class ObjectiveCreateSerializer(ObjectiveUpdateSerializer):
 
 class ObjectiveAchieveSerializer(serializers.Serializer):
     achieved_on = serializers.DateField(required=False, allow_null=True)
+
+
+class ObjectiveMoveSerializer(serializers.Serializer):
+    """A column of the board and the card it goes before; last without one."""
+
+    status = serializers.ChoiceField(choices=[*OPEN_OBJECTIVE, ObjectiveStatus.ACHIEVED])
+    before = serializers.UUIDField(required=False, allow_null=True)
+
+
+class ObjectiveReadingSyncSerializer(serializers.Serializer):
+    """A value pushed by a device: `updated_at` is when it was recorded."""
+
+    id = serializers.UUIDField()
+    objective = serializers.UUIDField()
+    local_date = serializers.DateField()
+    value = _value()
+    note = serializers.CharField(max_length=280, required=False, allow_null=True, allow_blank=True)
+    updated_at = serializers.DateTimeField()
+
+
+class FollowHabitSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    title = serializers.CharField()
+    due = serializers.IntegerField(min_value=0, help_text="Its closed periods in the objective.")
+    met = serializers.IntegerField(min_value=0)
+    current_streak = serializers.IntegerField(min_value=0)
+
+
+class FollowRecordSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=RECORD_KINDS)
+    title = serializers.CharField()
+    local_date = serializers.DateField()
+    value = serializers.IntegerField(allow_null=True)
+    unit = serializers.CharField(allow_null=True)
+    currency = serializers.ChoiceField(choices=Currency.choices, allow_null=True)
+
+
+class ObjectiveProgressSerializer(serializers.Serializer):
+    """How an objective goes with what is recorded elsewhere; only to read (flow 27)."""
+
+    habits = FollowHabitSerializer(many=True)
+    goals = PlanGoalSerializer(many=True)
+    tasks = PlanTasksSerializer()
+    savings = PlanSavingsSerializer(allow_null=True)
+    last = FollowRecordSerializer(allow_null=True)
+
+
+class TodayMeasureSerializer(serializers.Serializer):
+    """An open objective whose value nobody counts, for Today (flow 27)."""
+
+    objective = serializers.UUIDField()
+    title = serializers.CharField()
+    area = serializers.ChoiceField(choices=LifeAreaKey.choices)
+    unit = serializers.ChoiceField(choices=MetricUnit.choices)
+    currency = serializers.ChoiceField(choices=Currency.choices, allow_null=True)
+    target = _value()
+    first_day = serializers.DateField()
+    value = _value()
+    last_date = serializers.DateField(allow_null=True)
 
 
 class ObjectiveDropSerializer(serializers.Serializer):

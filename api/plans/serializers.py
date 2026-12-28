@@ -48,7 +48,7 @@ class TaskListSerializer(serializers.Serializer):
 class TodayTaskSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     title = serializers.CharField()
-    due_date = serializers.DateField()
+    due_date = serializers.DateField(allow_null=True)
     done_at = serializers.DateTimeField(allow_null=True)
     late = serializers.BooleanField()
     goal = serializers.UUIDField(allow_null=True)
@@ -377,3 +377,12 @@ class TodayContributionSerializer(serializers.Serializer):
     currency = serializers.ChoiceField(choices=Currency.choices)
     amount = quantity_field(help_text="What the period still asks for.")
     due_on = serializers.DateField()
+
+
+class TodaySavingSerializer(TodayContributionSerializer):
+    """A running savings plan, due today or not (flow 27)."""
+
+    due_on = serializers.DateField(allow_null=True)
+    saved = quantity_field()
+    total = quantity_field()
+    state = serializers.ChoiceField(choices=SavingsState.choices)

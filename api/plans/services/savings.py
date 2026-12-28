@@ -19,7 +19,6 @@ from core.enums import (
     GoalStatus,
     MetricDirection,
     MetricUnit,
-    ObjectiveStatus,
     ProcessSource,
     SavingsFrequency,
 )
@@ -125,7 +124,7 @@ def savings_list(objective: Objective) -> dict[str, Any]:
     return {
         "objective": objective.id,
         "currency": objective.currency,
-        "editable": objective.status == ObjectiveStatus.ACTIVE,
+        "editable": objective.is_open,
         "plans": rows,
         "checkpoints": _proposals(objective, rows, today),
     }
@@ -224,7 +223,7 @@ def _editable(objective: Objective) -> Objective:
     lock_change_seq()
     Objective.objects.select_for_update().get(id=objective.id)
     objective.refresh_from_db()
-    if objective.status != ObjectiveStatus.ACTIVE:
+    if not objective.is_open:
         raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
     return objective
 
@@ -288,7 +287,7 @@ def _new_plan(objective: Objective, data: dict[str, Any], today: date) -> Saving
 
 def preview(objective: Objective, data: dict[str, Any]) -> dict[str, Any]:
     """The numbers of a plan that is not saved, next to the ones the objective has."""
-    if objective.status != ObjectiveStatus.ACTIVE:
+    if not objective.is_open:
         raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
     today = local_today(objective.user)
     plan = _new_plan(objective, data, today)
@@ -304,8 +303,11 @@ def preview(objective: Objective, data: dict[str, Any]) -> dict[str, Any]:
 
 @transaction.atomic
 def create_plan(objective: Objective, data: dict[str, Any]) -> dict[str, Any]:
+    from vision.services.visions import start_objective
+
     objective = _editable(objective)
     _new_plan(objective, data, local_today(objective.user)).save(force_insert=True)
+    start_objective(objective)
     _refresh(objective)
     body = savings_list(objective)
     if data.get("fill_checkpoints"):

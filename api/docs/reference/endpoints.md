@@ -154,6 +154,8 @@ deletion answers `sensitive_consent_required` while that consent is withdrawn.
 | POST | `/visions/{year}/objectives` | | Create an objective with its measure and checkpoints; `Idempotency-Key` | `validation_error`, `vision_year_invalid`, `objective_limit_reached`, `checkpoint_period_invalid`, `checkpoint_period_taken` | R32, R33 |
 | GET, PATCH | `/objectives/{id}` | | Read or edit while active | `validation_error`, `stale_update`, `objective_not_active`, `objective_limit_reached`, `objective_in_use` | R32 |
 | DELETE | `/objectives/{id}` | | Without an active goal or a calendar habit | `objective_in_use` | R32 |
+| POST | `/objectives/{id}/move` | | Take a card to a column of the board, before another one or last `{status, before}`; answers the vision (flow 27) | `validation_error`, `objective_limit_reached` | R32 |
+| GET | `/objectives/{id}/progress` | none | Its habits, goals, tasks, savings and last record, only to read (flow 27) | | R32 |
 | POST | `/objectives/{id}/achieve`, `/drop`, `/reopen` | | Change its state | `validation_error`, `objective_limit_reached` | R32 |
 | GET, POST | `/objectives/{id}/readings` | none | List or record values, one per day | `validation_error`, `objective_not_active`, `objective_computed` | R32 |
 | DELETE | `/objective-readings/{id}` | | Remove a value | `objective_not_active` | |

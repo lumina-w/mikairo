@@ -348,7 +348,7 @@ class TestProgress:
         assert progress(auth_client, data) == 50
         ok(auth_client.delete(f"{API}/tasks/{two}"))
         assert progress(auth_client, data) == 100
-        assert auth_client.get(f"{API}/objectives/{data['id']}").json()["status"] == "active"
+        assert auth_client.get(f"{API}/objectives/{data['id']}").json()["status"] == "planned"
         ok(auth_client.patch(f"{API}/tasks/{one}", {"done": False}))
         assert progress(auth_client, data) == 0
 

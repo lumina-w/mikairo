@@ -1,10 +1,10 @@
 # Flow 27. The vision as a board and a compass
 
-Status: proposal of 28-12-2026, waiting for the owner (decisions 1 to 12).
-Nothing is built.
+Status: approved by the owner on 28-12-2026. The API is built; the screens are
+in progress.
 
-The owner wants Vision to be a compass: a place to write down what she wants,
-see it and move it as it advances, in the look of a vision board. The daily
+Vision is a compass: a place to write down what the user wants, see it and
+move it as it advances, in the look of a vision board. The daily
 records stay in Today, Goals, Habits and Sessions, and their progress reaches
 the vision by itself. Flows 21 to 26 built the data and its connections; this
 flow changes how the vision looks, how an objective is defined and where its
@@ -97,7 +97,7 @@ Rules that change:
 |---|---|
 | `before` is not in that column | `400 validation_error` on `before` |
 | Another user's objective | `404 not_found` |
-| An achieved objective goes back while its area is full | `409 objective_limit_reached` |
+| An achieved objective goes back while its area is full | `422 objective_limit_reached` |
 
 ### Tests
 
@@ -122,7 +122,7 @@ Rules that change:
 
 ## Owner decisions
 
-Recommended answers, to approve or change:
+Approved on 28-12-2026:
 
 1. **Columns by status:** To start, In progress, Achieved. The quarter stays in
    Plan.

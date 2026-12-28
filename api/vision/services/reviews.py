@@ -14,6 +14,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from core.enums import (
+    OPEN_OBJECTIVE,
     CheckpointResult,
     CheckpointSpan,
     GoalHorizon,
@@ -61,7 +62,7 @@ def ensure_opened(user: Any, period_end: date, today: date) -> None:
 def reviewed(vision: Vision, period_start: date, period_end: date) -> Q:
     """The active objectives that existed in the quarter, and the ones already decided."""
     return Q(vision=vision, first_day__lte=period_end) & (
-        Q(status=ObjectiveStatus.ACTIVE) | Q(reviews__period_start=period_start)
+        Q(status__in=OPEN_OBJECTIVE) | Q(reviews__period_start=period_start)
     )
 
 
@@ -185,7 +186,7 @@ def decide(objective: Objective, quarter: int, data: dict[str, Any]) -> None:
     decision, missing = data["decision"], data.get("missing")
     if objective.first_day > end:
         raise ApiError(422, ErrorCode.REVIEW_NOT_OPEN, _("It did not exist in that quarter."))
-    if objective.status != ObjectiveStatus.ACTIVE:
+    if not objective.is_open:
         if before is None or before.decision not in CLOSING:
             raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
         if decision != before.decision:
@@ -203,7 +204,7 @@ def decide(objective: Objective, quarter: int, data: dict[str, Any]) -> None:
     ):
         raise _no_fit()
     note = (data.get("note") or "").strip() or None
-    if objective.status == ObjectiveStatus.ACTIVE:
+    if objective.is_open:
         if decision == ReviewDecision.DROP:
             drop_objective(objective, note)
         elif decision == ReviewDecision.ACHIEVE:

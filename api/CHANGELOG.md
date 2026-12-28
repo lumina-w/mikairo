@@ -19,6 +19,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
   values, up to three images each and a cover, checkpoints with a planning
   window, `checkpoint` on goals and habits, two notices, the sync entities
   `vision`, `objective` and `checkpoint`, and its export sections.
+- 28-12-2026: the board of the vision (flow 27): the status `planned`,
+  `/objectives/{id}/move`, `/objectives/{id}/progress` and `resources`. `/today`
+  adds `undated_tasks`, `savings` and `measures`, and `/sync/push` takes
+  `objective_reading`.
 - 28-12-2026: the quarterly review of the vision (flow 25):
   `/visions/{year}/reviews/{quarter}`, `/objectives/{id}/reviews/{quarter}`
   and `/vision-reviews/current`, the notice `review_open`, and its pull

@@ -254,9 +254,10 @@ def today_view(user: Any, day: date | None = None, now: datetime | None = None) 
     from gamification.models import FreezeStatus, StreakFreeze
     from notifications.models import Notification
     from plans.selectors.routines import routines_of_day
-    from plans.selectors.savings import contributions_of_day
-    from plans.selectors.tasks import tasks_of_day
+    from plans.selectors.savings import savings_of_day
+    from plans.selectors.tasks import tasks_of_day, undated_tasks
     from tracking.models import Milestone
+    from vision.selectors.following import measures_of_day
 
     now = now or timezone.now()
     today = local_today(user, now)
@@ -326,7 +327,9 @@ def today_view(user: Any, day: date | None = None, now: datetime | None = None) 
         },
         "habits": lines,
         "tasks": tasks_of_day(user, day, today),
-        "contributions": contributions_of_day(user, day, today),
+        "undated_tasks": undated_tasks(user, day, today),
+        **savings_of_day(user, day, today),
+        "measures": measures_of_day(user, day, today),
         "calendar_blocks": blocks,
         "unread_notifications": Notification.objects.filter(
             user=user, read_at__isnull=True

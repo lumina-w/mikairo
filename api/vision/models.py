@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 
 from core.enums import (
+    OPEN_OBJECTIVE,
     CheckpointResult,
     CheckpointSpan,
     Currency,
@@ -51,6 +52,8 @@ class Objective(BaseModel, ChangeSeqModel):
     why = models.CharField(max_length=500)
     verification = models.CharField(max_length=500, null=True, blank=True)
     item_model = models.CharField(max_length=120, null=True, blank=True)
+    # "What you count on" of the Achievable step (flow 27).
+    resources = models.CharField(max_length=500, null=True, blank=True)
     first_day = models.DateField()
     deadline = models.DateField()
     priority = models.CharField(
@@ -70,7 +73,7 @@ class Objective(BaseModel, ChangeSeqModel):
     current_value = models.BigIntegerField(null=True, blank=True)
     progress_pct = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     status = models.CharField(
-        max_length=8, choices=ObjectiveStatus.choices, default=ObjectiveStatus.ACTIVE
+        max_length=8, choices=ObjectiveStatus.choices, default=ObjectiveStatus.PLANNED
     )
     achieved_on = models.DateField(null=True, blank=True)
     drop_note = models.CharField(max_length=280, null=True, blank=True)
@@ -85,6 +88,10 @@ class Objective(BaseModel, ChangeSeqModel):
 
     def __str__(self) -> str:
         return self.title
+
+    @property
+    def is_open(self) -> bool:
+        return self.status in OPEN_OBJECTIVE
 
     @property
     def is_measured(self) -> bool:

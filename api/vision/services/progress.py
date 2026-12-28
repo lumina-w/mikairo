@@ -6,7 +6,7 @@ from typing import Any
 
 from django.db.models import Count, Q
 
-from core.enums import MetricDirection, MetricUnit, ObjectiveStatus
+from core.enums import OPEN_OBJECTIVE, MetricDirection, MetricUnit, ObjectiveStatus
 from core.time import local_today
 from vision.models import Objective
 
@@ -81,7 +81,10 @@ def objective_progress(objective: Objective) -> Decimal:
 
 
 def expected_pct(objective: Objective, today: date) -> Decimal:
-    """The share of the objective's days already gone (today is not gone yet)."""
+    """The share of the objective's days already gone (today is not gone yet). One that has
+    not started expects nothing (flow 27)."""
+    if objective.status == ObjectiveStatus.PLANNED:
+        return ZERO
     total = (objective.deadline - objective.first_day).days + 1
     gone = min(max((today - objective.first_day).days, 0), total)
     return _pct(Decimal(gone) * HUNDRED / Decimal(total))
@@ -107,14 +110,14 @@ def refresh_objective(objective: Objective, today: date | None = None) -> Object
 
 def refresh_for_tasks(checkpoint: Any) -> None:
     objective = checkpoint.objective
-    if not objective.is_measured and objective.status == ObjectiveStatus.ACTIVE:
+    if not objective.is_measured and objective.is_open:
         refresh_objective(objective)
 
 
 def refresh_for_habit(habit: Any) -> None:
     for objective in (
         Objective.objects.live()
-        .filter(habit=habit, status=ObjectiveStatus.ACTIVE)
+        .filter(habit=habit, status__in=OPEN_OBJECTIVE)
         .select_related("user", "habit")
     ):
         refresh_objective(objective)
