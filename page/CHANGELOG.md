@@ -5,6 +5,20 @@ All notable changes to this repository are documented here. The format follows
 the Lúmina W release standard (`docs/release-standard.md` in
 `@lumina-w/dev-standards`). Dates are `DD-MM-YYYY`.
 
+## 1.0.0 (2026-12-25)
+
+### Added
+
+- feat(deploy): build page and docs in CI and upload them prebuilt (#250)
+- feat(api): close the api first beta with the ui and web screens (#226)
+- feat(core): turn mikairo-back into the mikairo monorepo (#143)
+
+### Other
+
+- chore(deps): update nginxinc/nginx-unprivileged docker tag to v1.31 (#191)
+- chore(config): align local environment with container and env standards (#180)
+- chore(ci): add the pnpm audit check and name the components (#146)
+
 ## [Unreleased]
 
 ### Added
