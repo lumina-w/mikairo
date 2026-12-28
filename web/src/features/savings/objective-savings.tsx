@@ -104,7 +104,7 @@ export function ObjectiveSavings({
                 as="li"
                 headingLevel={3}
                 name={plan.name}
-                link={<Link to={`/goals/vision/objectives/${objective.id}/savings/${plan.id}`} />}
+                link={<Link to={`/vision/objectives/${objective.id}/savings/${plan.id}`} />}
                 figure={text.figure(plan)}
                 progress={progressOf(plan)}
                 state={plan.state}

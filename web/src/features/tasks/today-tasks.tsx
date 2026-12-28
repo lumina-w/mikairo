@@ -10,7 +10,7 @@ import type { LocalDate } from '@/shared/lib/dates';
 const listOf = (task: TodayTask) =>
   task.goal
     ? `/goals/${task.goal}?tab=plan`
-    : `/goals/vision/objectives/${task.objective ?? ''}/checkpoints/${task.checkpoint ?? ''}`;
+    : `/vision/objectives/${task.objective ?? ''}/checkpoints/${task.checkpoint ?? ''}`;
 
 /**
  * The tasks of the day under the habits (flow 22, steps 5 and 6): the late ones first, each with

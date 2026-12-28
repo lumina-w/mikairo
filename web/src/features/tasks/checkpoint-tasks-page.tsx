@@ -19,7 +19,7 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { todayIn } from '@/shared/lib/dates';
 
 /**
- * `/goals/vision/objectives/:id/checkpoints/:checkpointId` (flow 22): the tasks of a checkpoint.
+ * `/vision/objectives/:id/checkpoints/:checkpointId` (flow 22): the tasks of a checkpoint.
  * Once it became the goal of the quarter its tasks are in the plan of that goal.
  */
 export function CheckpointTasksPage() {
@@ -88,7 +88,7 @@ export function CheckpointTasksPage() {
         <Button
           type="button"
           variant="ghost"
-          onClick={() => void navigate(`/goals/vision/objectives/${id}`)}
+          onClick={() => void navigate(`/vision/objectives/${id}`)}
         >
           {t('page.back')}
         </Button>

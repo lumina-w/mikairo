@@ -74,6 +74,7 @@ export class KairoDb extends Dexie {
   routine_marks!: EntityTable<Local<S['RoutineMark']>, 'id'>;
   savings_plans!: EntityTable<Local<S['SavingsPlanSync']>, 'id'>;
   savings_movements!: EntityTable<Local<S['SavingsMovement']>, 'id'>;
+  objective_reviews!: EntityTable<Local<S['ObjectiveReview']>, 'id'>;
   reminders!: EntityTable<Local<S['Reminder']>, 'id'>;
   habit_logs!: EntityTable<Local<S['HabitLog']>, 'id'>;
   focus_sessions!: EntityTable<Local<S['FocusSession']>, 'id'>;
@@ -157,6 +158,8 @@ export class KairoDb extends Dexie {
       savings_plans: 'id, objective',
       savings_movements: 'id, plan, local_date',
     });
+    // What the quarterly reviews decided (flow 25).
+    this.version(12).stores({ objective_reviews: 'id, objective, period_start' });
   }
 }
 

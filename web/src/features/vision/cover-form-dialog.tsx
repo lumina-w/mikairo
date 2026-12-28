@@ -12,7 +12,7 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { todayIn } from '@/shared/lib/dates';
 
 /**
- * The form of `/goals/vision/edit?year=` (flow 21, step 2): the phrase and the cover of a year, both
+ * The form of `/vision/edit?year=` (flow 21, step 2): the phrase and the cover of a year, both
  * optional. Saving it creates the vision the first time.
  */
 export function CoverFormDialog({ params, ...dialog }: FormDialogProps) {

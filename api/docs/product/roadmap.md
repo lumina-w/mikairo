@@ -101,7 +101,8 @@ built in `page`. Product items stay open until confirmed against
 - [x] 20. Action plans: tasks, then routines with the "X times a month"
       frequency, then savings (ADR 0021, R35 to R37). Tasks built (flow 22); routine
       and monthly frequency built (flow 23); savings built (flow 24)
-- [ ] 21. Quarterly review of the vision (ADR 0021, R38). Defined, not built
+- [x] 21. Quarterly review of the vision (ADR 0021, R38, flow 25), and Vision as
+      its own module (flow 26). Built on 28-12-2026
 
 ### Quality and release
 

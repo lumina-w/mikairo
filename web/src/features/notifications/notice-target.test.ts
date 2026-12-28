@@ -19,3 +19,10 @@ describe('export_ready notice (flow 05)', () => {
     expect(noticeTarget(notice({}))).toBe('/settings/privacy');
   });
 });
+
+describe('review_open notice (flow 25)', () => {
+  it('opens the review of the quarter that ended', () => {
+    const open = { ...notice({ period_start: '2027-10-01' }), type: 'review_open' as const };
+    expect(noticeTarget(open)).toBe('/vision/review/2027/4');
+  });
+});

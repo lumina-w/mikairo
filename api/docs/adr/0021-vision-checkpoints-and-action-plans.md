@@ -171,7 +171,8 @@ construction:
 4. An objective may end on any day of the year.
 5. Planning is online, like goals. Ticking a task or a routine item and
    recording a contribution work offline (R30).
-6. Vision is the first tab of Goals.
+6. Vision is the first tab of Goals. Replaced on 28-12-2026: it is its own
+   module (`flows/26-vision-module.md`).
 
 ## Alternatives considered
 

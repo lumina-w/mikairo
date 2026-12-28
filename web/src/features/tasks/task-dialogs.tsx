@@ -164,7 +164,7 @@ export function MoveTasksDialog({
   explain,
   onClose,
 }: {
-  pending: readonly Task[];
+  pending: readonly Pick<Task, 'id' | 'title'>[];
   targets: readonly MoveTarget[];
   explain: (error: unknown) => string;
   onClose: () => void;

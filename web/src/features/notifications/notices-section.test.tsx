@@ -56,4 +56,18 @@ describe('notices (flow 18)', () => {
     );
     expect((await db.notifications.get('n-milestone'))?.read_at).not.toBeNull();
   });
+
+  it('leaves out a kind of notice this build does not know', async () => {
+    await db.notifications.put({
+      ...base,
+      id: 'n-newer',
+      type: 'from_a_newer_api' as never,
+      payload: {} as never,
+      read_at: null,
+      created_at: '2026-12-21T10:00:00Z',
+    });
+    renderUi(<NoticesSection />, { route: '/notifications' });
+    expect(await screen.findByRole('link', { name: /Nuevo hito: 7 días/ })).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  });
 });
