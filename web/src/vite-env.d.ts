@@ -13,5 +13,11 @@ interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
 
+/** Fingerprint of the generated API types (vite.config.ts). */
+declare module 'virtual:contract-hash' {
+  const hash: string;
+  export default hash;
+}
+
 /** package.json version, used as the cache buster and shown in Settings. */
 declare const __APP_VERSION__: string;

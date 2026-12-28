@@ -1,5 +1,6 @@
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import type { Query } from '@tanstack/react-query';
+import contractHash from 'virtual:contract-hash';
 
 /** Dexie loads in its own chunk, in parallel with the first screen, instead of in the entry bundle. */
 const database = () => import('@/shared/offline/db').then((module) => module.db);
@@ -40,10 +41,11 @@ export function shouldPersistQuery(query: Query): boolean {
 export const PERSIST_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
- * Invalidates the persisted cache per build and per API: a cache written against the mocks
- * never opens against the real server on the same origin, nor the other way round.
+ * Invalidates the persisted cache per version, per contract and per API: a screen never reads
+ * data saved before a field it needs existed, and a cache written against the mocks never opens
+ * against the real server on the same origin, nor the other way round.
  */
-export const PERSIST_BUSTER = `${__APP_VERSION__}:${import.meta.env.VITE_MOCKS ? 'mocks' : 'api'}`;
+export const PERSIST_BUSTER = `${__APP_VERSION__}:${contractHash}:${import.meta.env.VITE_MOCKS ? 'mocks' : 'api'}`;
 
 /** The database of an older or newer app version that this one cannot open. */
 const UNOPENABLE = new Set(['VersionError', 'UpgradeError', 'InvalidStateError']);

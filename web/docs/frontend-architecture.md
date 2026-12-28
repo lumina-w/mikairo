@@ -42,9 +42,9 @@ Guards read the session state from the local store first (a cached
 every cached query, the persisted cache and the cached account
 (`forgetSession` in `src/features/account/use-me.ts`) before sending the user
 to sign in, so a stale account never loops between the sign in and the app.
-The persisted cache is also dropped when the build or the API source changes
-(`PERSIST_BUSTER` in `src/shared/offline/query-persister.ts`: app version,
-mocks or real API). Finishing the last onboarding step sends
+The persisted cache is also dropped when the version, the API types or the API
+source changes (`PERSIST_BUSTER` in `src/shared/offline/query-persister.ts`: app
+version, fingerprint of `schema.gen.ts`, mocks or real API). Finishing the last onboarding step sends
 `PATCH /me` with `onboarding_completed: true`, which stores
 `onboarding_completed_at` on the account, so the onboarding is not shown again
 on another device.
