@@ -55,6 +55,7 @@ const meta = {
   },
   argTypes: {
     banner: { control: false },
+    details: { control: false },
     edit: { control: false },
     facts: { control: false },
     media: { control: false },
@@ -78,6 +79,10 @@ export const Large: Story = { tags: ['!dev'], args: { size: 'lg' } };
 export const Saving: Story = {
   tags: ['!dev'],
   args: { mode: 'edit', edit: { ...edit, savingReason: 'Saving your profile' } },
+};
+export const SaveBlocked: Story = {
+  tags: ['!dev'],
+  args: { mode: 'edit', edit: { ...edit, saveDisabledReason: 'You need a connection to save.' } },
 };
 export const WithBanner: Story = {
   tags: ['!dev'],

@@ -255,6 +255,8 @@ export type {
   PeriodResultRowStreak,
   PeriodResultState,
 } from '@/components/molecules/period-result-row';
+export { PhotoField } from '@/components/molecules/photo-field';
+export type { PhotoFieldBusyProps, PhotoFieldProps } from '@/components/molecules/photo-field';
 export { PlanCountsRow } from '@/components/molecules/plan-counts-row';
 export type {
   PlanCountsRowCounts,

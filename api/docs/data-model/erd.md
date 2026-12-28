@@ -68,6 +68,8 @@ erDiagram
     User ||--o| OnboardingAnswers : answers
     User ||--o{ WeekStartChange : changes
     User ||--o{ ConsentEvent : consents
+    User ||--o| ProfilePhoto : shows
+    User ||--o| EmailChange : "asks for"
     LifeArea ||--o{ LifeCategory : groups
     LifeCategory ||--o{ Subcategory : groups
     Subcategory ||--o{ Habit : places
@@ -122,6 +124,7 @@ Custom user model from the first migration (`accounts.User`, email login).
 | `id` | uuid | |
 | `email` | string, unique (case-insensitive) | Login identifier, stored lowercase |
 | `display_name` | string, max 80 | |
+| `photo_updated_at` | datetime, nullable | When the photo was last set; null without one. Its value versions `photo_url` on `GET /me`. Included in the export |
 | `locale` | enum `es`, `en` | Language of server-generated text; default from `Accept-Language` at signup |
 | `timezone` | string (IANA) | R1; validated against the IANA database; default from the browser at signup |
 | `week_start_day` | integer `0..6` | `0 = Monday`, default `0` (R12). The latest value, pending or not; week boundaries read `WeekStartChange` |
@@ -161,6 +164,28 @@ also writes the row of the day in force before it (dated the sign-up day).
 At most one row lies in the future (the pending change); a later change
 replaces it. Served on `GET /me` as `week_starts`.
 
+### ProfilePhoto
+
+One to one with `User` (`user_id` is the primary key, CASCADE). `content` is
+the photo re-encoded as a 256 px square WebP without metadata (flow 04). It
+lives in the database, not on disk, so the backups, the restore and the purge
+cover it. In the export as `profile-photo.webp`.
+
+### EmailChange
+
+The new email waiting for its confirmation (flow 04), at most one per user.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `user_id` | | `user_id` unique, CASCADE with the user |
+| `email` | string, max 254 | Lowercase. Not unique: whether it is registered is checked again on confirmation. In the export as `pending_email` while the link works |
+| `token_hash` | string | SHA-256 of the key in the link; the key itself is never stored |
+| `expires_at` | datetime | 24 hours after the request |
+
+Kept apart from allauth's `EmailAddress`, where an unconfirmed address could
+already sign in. Deleted when confirmed or cancelled; `cleanup_expired`
+deletes the expired ones.
+
 ### ConsentEvent
 
 The consent history (flow 05, Law 1581 art. 8.b): one row per consent
@@ -196,7 +221,7 @@ across devices (owner decision, 10-11-2026).
 | `id` | uuid | |
 | `user_id` | FK User, nullable | Null after the account is purged |
 | `user_ref` | string | HMAC of the user id, kept after the purge so a deleted account's events stay linkable without personal data |
-| `action` | enum | `login`, `failed_login`, `logout`, `password_change`, `password_reset`, `calendar_connect`, `calendar_disconnect`, `data_export`, `account_delete`, `account_restore` |
+| `action` | enum | `login`, `failed_login`, `logout`, `password_change`, `password_reset`, `calendar_connect`, `calendar_disconnect`, `data_export`, `account_delete`, `account_restore`, `email_change` |
 | `ip_hash` | string | HMAC-SHA256 of the client IP with `AUDIT_HASH_KEY` |
 | `user_agent_hash` | string | Same, for the user agent |
 | `created_at` | datetime | Retained 1 year (SR-13) |

@@ -17,10 +17,12 @@ function Harness({
   onSave = () => undefined,
   onClose = () => undefined,
   savingReason,
+  saveDisabledReason,
 }: {
   onSave?: () => void;
   onClose?: () => void;
   savingReason?: string;
+  saveDisabledReason?: string;
 }) {
   const [mode, setMode] = useState<SectionDialogMode>('view');
   const edit: SectionDialogEdit = {
@@ -32,6 +34,7 @@ function Harness({
     onCancel: () => setMode('view'),
     onSave,
     ...(savingReason ? { savingReason } : {}),
+    ...(saveDisabledReason ? { saveDisabledReason } : {}),
     children: (
       <>
         <input aria-label="Name" />
@@ -47,6 +50,7 @@ function Harness({
       onClose={onClose}
       media={<span>Photo</span>}
       facts={facts}
+      details={<p>Two habits to start</p>}
       mode={mode}
       edit={edit}
     />
@@ -112,6 +116,26 @@ describe('SectionDialog', () => {
     expect(onSave).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('blocks only Save, and Enter, while it cannot be saved', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    render(<Harness onSave={onSave} saveDisabledReason="Only online" />);
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-disabled', 'true');
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), '{Enter}');
+    expect(onSave).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('dialog', { name: 'Profile' })).toBeInTheDocument();
+  });
+
+  it('shows the details under the facts only while reading', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    expect(screen.getByText('Two habits to start')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.queryByText('Two habits to start')).not.toBeInTheDocument();
   });
 
   it('has no actions without a form, even in edit mode', () => {

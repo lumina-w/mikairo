@@ -1,7 +1,8 @@
 # Flow 04. Profile and settings
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
-recommended); API built on 19-12-2026. The Profile, preference and week
+recommended; decision 2 replaced and decision 8 added on 28-12-2026); API
+built on 19-12-2026, the email change and the photo on 28-12-2026. The Profile, preference and week
 start screens are built on `@mikairo/ui` by 24-12-2026 (`web/src/features/settings/`).
 
 How the user reviews and changes their profile and preferences after the
@@ -54,7 +55,8 @@ app, install and sync (flow 20), and export, consent and account deletion
 | Today | After this flow |
 |---|---|
 | `display_name` may be blank | 1 to 80 characters after trimming (decision 1) |
-| The email is shown, never changed | Read-only in the MVP; changing it is a Phase 2 item (decision 2) |
+| The email is shown, never changed | It can be changed, once the new address is confirmed (decision 2) |
+| No photo | An optional photo, or the initials (decision 8) |
 | Changing `week_start_day` moves every week, past ones included, the next time they are evaluated or reported | Weeks before the change keep their boundaries; a transition week ends the day before the first new start day (decision 3) |
 | No rule for a week shorter than seven days | Weekly requirements prorated in the transition week (decision 4) |
 | Settings shows the timezone with no device check | A notice when the device timezone differs (R1, decision 5) |
@@ -65,14 +67,29 @@ app, install and sync (flow 20), and export, consent and account deletion
 | Field | Rule | Saved with |
 |---|---|---|
 | Name | 1 to 80 characters after trimming | `PATCH /me` `display_name` |
-| Email | Read only (decision 2) | |
+| Photo | Optional; JPG, PNG or WebP, cropped to a square (decision 8) | `PUT` and `DELETE /me/photo` |
+| Email | Confirmed from the new address (decision 2) | `POST /me/email-change` |
 | Birth date | From 1900-01-01, not in the future, age at least 18 (R31) | `PATCH /me` `birth_date` |
 | Password | Current password, new one of at least 12 characters (SR-3); a Google-only account sets its first one | allauth `POST /auth/browser/v1/account/password/change` |
 | Intent, areas, experience, obstacle, daily time, current tracking | As their onboarding steps | `PATCH /me/onboarding-answers` |
 | Starting point | Computed on the device (`starting-plan.ts`), never stored | |
 
-Every write sends `updated_at` (or `If-Unmodified-Since`), so a stale edit
+Every `PATCH` sends `updated_at` (or `If-Unmodified-Since`), so a stale edit
 from another device answers `409 stale_update`.
+
+### Changing the email
+
+1. The user confirms their password, or signs in again with Google when the
+   account has none, and gives the new address.
+2. The new address gets a link valid for 24 hours. `GET /me` shows it as
+   `pending_email`; the current email keeps signing in. Asking again replaces
+   the link, and the change can be cancelled.
+3. Opening the link (`/confirm-email?key=`) while signed in to that account
+   moves it to the new address. The previous one stops signing in and gets a
+   notice; Google sign-in keeps working.
+
+An address that already has an account gets a notice instead of the link, and
+the answer is the same, so nobody learns which addresses are registered.
 
 ## Preferences
 
@@ -134,6 +151,8 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 | `GET /me` | Adds `week_starts`: the week start history, `[{"effective_on": date, "day": 0..6}]`, oldest first, the last one possibly in the future (pending) |
 | `PATCH /me` | `display_name` 1 to 80 characters after trimming; `week_start_day` follows decision 3 and answers the user with its `week_starts` |
 | `GET /today`, `GET /calendar/month`, `GET /reports...` | Unchanged shapes; week boundaries from the history |
+| `POST`, `DELETE /me/email-change`, `POST /me/email-change/confirm` | New (28-12-2026): ask for, cancel and confirm a new email |
+| `GET`, `PUT`, `DELETE /me/photo` | New (28-12-2026); `GET /me` adds `photo_url` and `pending_email` |
 | `PATCH /me/onboarding-answers`, allauth password change and sessions | Unchanged |
 
 ### Data
@@ -141,6 +160,8 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 - `WeekStartChange` (new, `accounts`): `user`, `day` (0 to 6), `effective_on`
   (date), `created_at`. Unique on `(user, effective_on)`. The first change
   also writes the row of the day in force before it, dated the sign-up day.
+- `ProfilePhoto` and `EmailChange` (new, `accounts`, 28-12-2026) and
+  `User.photo_updated_at`: `api/docs/data-model/erd.md`.
 - `User.week_start_day` keeps the latest value (pending or not), so existing
   readers stay correct from `effective_on` on.
 - `User.weeks` (`core.periods.Weeks`) gives the week that contains a day
@@ -155,8 +176,11 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 | `validation_error` on `week_start_day` | Outside 0 to 6 |
 | `stale_update` (409) | The `updated_at` sent is older than the stored one |
 | `age_below_minimum` (422) | Unchanged (R31) |
-
-No new error code.
+| `reauthentication_required` (401) | Asking for a new email without a recent reauthentication |
+| `validation_error` on `email` | Not an email, or already the account's (`unchanged`) |
+| `email_change_unavailable` (410) | The link was used, replaced, cancelled or expired, belongs to another account, or its address was registered meanwhile |
+| `validation_error` on `photo` (`invalid_image`) | Not a JPG, PNG or WebP, or over 4096 px per side |
+| `payload_too_large` (413) | A photo over 900 KB |
 
 ### Tests
 
@@ -169,6 +193,8 @@ No new error code.
 - Proration: weekday habits, "X times" habits and weekly quantities.
 - A blank or too long name is refused.
 - A password change ends every other session and keeps the current one.
+- The email change and the photo: `accounts/tests/test_email_change.py` and
+  `accounts/tests/test_photo.py`.
 
 ## Web
 
@@ -216,12 +242,14 @@ No new error code.
 
 ## Owner decisions (approved on 19-12-2026)
 
-1. **Profile contents:** name (1 to 80, required), email (read only), birth
+1. **Profile contents:** name (1 to 80, required), email, birth
    date with the age (R31), password, the six onboarding answers and the
    starting point, each edited on its own with the onboarding step's
    validation.
-2. **Email change out of the MVP:** the email stays read only; changing it
-   (with verification of the new address) is added to the Phase 2 list.
+2. **Email change in the MVP** (28-12-2026; until then the email was read only
+   and the change was in Phase 2): with a recent reauthentication and the
+   confirmation of the new address; the previous one works until then and gets
+   a notice.
 3. **Week start change from the next new start day:** the current week
    becomes a transition week that ends the day before; earlier weeks keep
    their boundaries, results, coins and reports; at most one pending change.
@@ -239,3 +267,6 @@ No new error code.
    server's translated text.
 7. **Signed-in devices:** list with "Sign out" per session and "Sign out of
    all other devices"; a password change ends every other session (SR-8).
+8. **Profile photo** (28-12-2026): optional, cropped at the centre to a
+   square, served from the app's own domain to its owner only; the initials
+   show when there is none.

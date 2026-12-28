@@ -78,7 +78,8 @@ summarized in `api/docs/security.md` and `web/docs/architecture.md`.
 
 - **SR-13 Audit events.** `AuditLog` actions: `login`, `failed_login`,
   `logout`, `password_change`, `password_reset`, `calendar_connect`,
-  `calendar_disconnect`, `data_export`, `account_delete`, `account_restore`.
+  `calendar_disconnect`, `data_export`, `account_delete`, `account_restore`,
+  `email_change`.
   Each with actor, action, timestamp, HMAC-hashed IP and user agent. No
   content payloads. Retention 1 year (`AUDIT_LOG_RETENTION_DAYS`), purged by the daily
   `cleanup_expired` cleaner `core.audit.purge_old_audit_logs`. Admin access is logged by Django's admin

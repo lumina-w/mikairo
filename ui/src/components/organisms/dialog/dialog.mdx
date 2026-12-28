@@ -260,7 +260,7 @@ From 1024 px every size reaches its cap, `lg` included, and the card stays centr
 
 <PropsTable of={DialogStories} />
 
-`title`, `closeLabel`, `open`, `onClose` and `children` are required. `actions` takes one to three actions from the main one down, each with a `label`, an `onSelect`, a `variant` and, except on `ghost`, an `icon`. `inline` renders the card in place for documentation previews only.
+`title`, `closeLabel`, `open`, `onClose` and `children` are required. `actions` takes one to three actions from the main one down, each with a `label`, an `onSelect`, a `variant` and, except on `ghost`, an `icon`. An action with `disabledReason` is disabled on its own and says why in a tooltip; the rest of the dialog keeps working. `inline` renders the card in place for documentation previews only.
 
 ## Accessibility
 
