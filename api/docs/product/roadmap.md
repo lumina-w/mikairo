@@ -99,7 +99,8 @@ built in `page`. Product items stay open until confirmed against
 - [x] 19. Vision: objectives, checkpoints and the planning window (ADR 0021,
       R32 to R34, flow 21). Built on 28-12-2026
 - [ ] 20. Action plans: tasks, then routines with the "X times a month"
-      frequency, then savings (ADR 0021, R35 to R37). Defined, not built
+      frequency, then savings (ADR 0021, R35 to R37). Tasks: API built (flow 22);
+      the rest is defined, not built
 - [ ] 21. Quarterly review of the vision (ADR 0021, R38). Defined, not built
 
 ### Quality and release

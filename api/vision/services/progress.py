@@ -4,6 +4,8 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
+from django.db.models import Count, Q
+
 from core.enums import MetricDirection, ObjectiveStatus
 from core.time import local_today
 from vision.models import Objective
@@ -43,10 +45,26 @@ def reached(objective: Objective, value: int | None, level: int | None) -> bool:
     return value <= level if objective.direction == MetricDirection.DOWN else value >= level
 
 
+def _task_progress(objective: Objective) -> Decimal:
+    """An achievement moves with the tasks of its checkpoints and of the goals that
+    come from them (flow 22, decision 7)."""
+    from plans.models import Task
+
+    counts = Task.objects.filter(
+        Q(checkpoint__objective=objective) | Q(goal__checkpoint__objective=objective),
+        deleted_at__isnull=True,
+    ).aggregate(all=Count("id"), done=Count("id", filter=Q(done_at__isnull=False)))
+    if not counts["all"]:
+        return ZERO
+    return _pct(Decimal(counts["done"]) * HUNDRED / Decimal(counts["all"]))
+
+
 def objective_progress(objective: Objective) -> Decimal:
     if objective.status == ObjectiveStatus.ACHIEVED:
         return HUNDRED.quantize(CENT)
-    if not objective.is_measured or objective.current_value is None:
+    if not objective.is_measured:
+        return _task_progress(objective)
+    if objective.current_value is None:
         return ZERO
     start = objective.start_value or 0
     span = (objective.target or 0) - start
@@ -78,6 +96,12 @@ def refresh_objective(objective: Objective, today: date | None = None) -> Object
     if (objective.current_value, objective.progress_pct) != before:
         objective.save(update_fields=["current_value", "progress_pct", "updated_at"])
     return objective
+
+
+def refresh_for_tasks(checkpoint: Any) -> None:
+    objective = checkpoint.objective
+    if not objective.is_measured and objective.status == ObjectiveStatus.ACTIVE:
+        refresh_objective(objective)
 
 
 def refresh_for_habit(habit: Any) -> None:

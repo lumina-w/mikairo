@@ -137,7 +137,11 @@ def _check_deadline(
 
 
 def _metric_values(
-    data: dict[str, Any], habits: dict[Any, Any], errors: Errors, prefix: str
+    data: dict[str, Any],
+    habits: dict[Any, Any],
+    errors: Errors,
+    prefix: str,
+    is_subgoal: bool = False,
 ) -> dict[str, Any]:
     """The stored fields of one metric, validated (flow 13, step 5)."""
 
@@ -187,6 +191,9 @@ def _metric_values(
         h.link_type == LinkType.CALENDAR for h in habits.values()
     ):
         add("process_source", "no_calendar_habit", _("Link a calendar habit to this goal first."))
+        return out
+    if source == ProcessSource.TASK_PROGRESS and is_subgoal:
+        add("process_source", "not_allowed", _("The tasks of a sub-goal go in its goal."))
         return out
     if source in (ProcessSource.HABIT_COMPLIANCE, ProcessSource.HABIT_TOTAL):
         habit = habits.get(data.get("habit"))
@@ -445,7 +452,10 @@ def create_goal(user: Any, data: dict[str, Any]) -> Goal:
         linked = {h.id for h in habits}
         habits += [h for h in _checkpoint_habits(place["checkpoint"]) if h.id not in linked]
     scope = _scope_habits(None, habits)
-    values = [_metric_values(m, scope, errors, f"metrics.{i}.") for i, m in enumerate(metrics)]
+    is_subgoal = data.get("subgoal_of") is not None
+    values = [
+        _metric_values(m, scope, errors, f"metrics.{i}.", is_subgoal) for i, m in enumerate(metrics)
+    ]
     errors.raise_if_any()
 
     try:
@@ -474,6 +484,11 @@ def create_goal(user: Any, data: dict[str, Any]) -> Goal:
         _create_metric(goal, item, order, today)
     if old is not None:
         finish_reschedule(old, goal)
+    if data.get("checkpoint") is not None:
+        from plans.services.owners import Owner
+        from plans.services.tasks import adopt
+
+        adopt(Owner("checkpoint", place["checkpoint"]), Owner("goal", goal))
     from goals.services.progress import refresh_goal
 
     return refresh_goal(goal)
@@ -553,6 +568,13 @@ def delete_goal(goal: Goal) -> None:
         )
     for habit in habits:
         set_habit_goal(habit, None, checkpoint)
+    from plans.services.owners import Owner
+    from plans.services.tasks import adopt, delete_list
+
+    if checkpoint is not None:
+        adopt(Owner("goal", goal), Owner("checkpoint", checkpoint))
+    else:
+        delete_list(Owner("goal", goal))
     now = timezone.now()
     for item in goals:
         for metric in item.metrics.filter(deleted_at__isnull=True):
@@ -575,7 +597,7 @@ def add_metric(goal: Goal, data: dict[str, Any]) -> GoalMetric:
     if metrics.count() >= MAX_METRICS:
         raise _limit(MAX_METRICS)
     errors = Errors()
-    values = _metric_values(data, _scope_habits(goal, []), errors, "")
+    values = _metric_values(data, _scope_habits(goal, []), errors, "", goal.is_subgoal)
     errors.raise_if_any()
     order = (metrics.order_by("-sort_order").values_list("sort_order", flat=True).first() or 0) + 1
     metric = _create_metric(goal, values, order, today)
@@ -613,7 +635,7 @@ def update_metric(metric: GoalMetric, data: dict[str, Any]) -> GoalMetric:
             **changes,
         }
         errors = Errors()
-        values = _metric_values(merged, _scope_habits(goal, []), errors, "")
+        values = _metric_values(merged, _scope_habits(goal, []), errors, "", goal.is_subgoal)
         errors.raise_if_any()
         for name, value in values.items():
             setattr(metric, name, value)

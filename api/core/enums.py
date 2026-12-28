@@ -237,6 +237,7 @@ class ProcessSource(models.TextChoices):
     HABIT_COMPLIANCE = "habit_compliance", "habit_compliance"
     HABIT_TOTAL = "habit_total", "habit_total"
     PLAN_PROGRESS = "plan_progress", "plan_progress"
+    TASK_PROGRESS = "task_progress", "task_progress"
 
 
 class MetricDirection(models.TextChoices):

@@ -16,6 +16,7 @@ api_v1 = [
     path("", include("habits.urls")),
     path("", include("vision.urls")),
     path("", include("goals.urls")),
+    path("", include("plans.urls")),
     path("", include("tracking.urls")),
     path("", include("integrations.urls")),
     path("", include("focus.urls")),

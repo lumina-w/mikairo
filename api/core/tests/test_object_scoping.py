@@ -17,6 +17,7 @@ from goals.tests.helpers import make_goal
 from habits.models import Reminder
 from integrations.models import CalendarConnection, CalendarSource
 from notifications.models import Notification
+from plans.models import Task, TaskStage
 from tracking.models import Milestone, StopwatchRun
 from tracking.tests.helpers import log, make_habit, subcategory
 from vision.models import Checkpoint, Objective, ObjectiveReading, Vision, VisionImage
@@ -59,6 +60,8 @@ def _theirs(owner: Any) -> dict[str, Any]:
             period_start=today,
             period_end=today,
         ),
+        "tasks": Task.objects.create(user=owner, goal=goal, title="Theirs"),
+        "task-stages": TaskStage.objects.create(user=owner, goal=goal, title="Theirs"),
         "vision-images": VisionImage.objects.create(user=owner, vision=vision, content=b"x"),
         "me/exports": DataExport.objects.create(user=owner),
         "subcategories": None,  # covered by habits/tests/test_habits_api.py

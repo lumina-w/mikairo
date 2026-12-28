@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "habits",
     "vision",
     "goals",
+    "plans",
     "tracking",
     "integrations",
     "focus",

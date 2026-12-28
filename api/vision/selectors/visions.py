@@ -1,6 +1,6 @@
 from typing import Any
 
-from django.db.models import Prefetch, QuerySet
+from django.db.models import Count, Prefetch, Q, QuerySet
 
 from goals.models import Goal
 from habits.models import Habit
@@ -12,11 +12,22 @@ def images_prefetch() -> Prefetch:
     return Prefetch("images", queryset=VisionImage.objects.defer("content"), to_attr="all_images")
 
 
+def _tasks(**extra: Any) -> Count:
+    """How many live tasks a checkpoint has of its own; its goal keeps its own."""
+    return Count("tasks", filter=Q(tasks__deleted_at__isnull=True, **extra))
+
+
 def objectives_with_details(queryset: QuerySet[Objective]) -> QuerySet[Objective]:
     """Objectives with images (never their bytes), checkpoints, goals and habit ids."""
     checkpoints = Prefetch(
         "checkpoints",
-        queryset=Checkpoint.objects.filter(deleted_at__isnull=True).prefetch_related(
+        queryset=Checkpoint.objects.filter(deleted_at__isnull=True)
+        .annotate(
+            tasks_count=_tasks(),
+            tasks_done=_tasks(tasks__done_at__isnull=False),
+        )
+        .order_by("period_start", "span")  # an aggregate drops the model's own order
+        .prefetch_related(
             Prefetch(
                 "goals",
                 queryset=Goal.objects.live().filter(subgoal_of__isnull=True),

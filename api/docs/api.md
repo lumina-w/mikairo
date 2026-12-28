@@ -73,7 +73,10 @@ every environment (`stg` included, never on a landing):
   `/docs/`, `/redoc/`), `accounts` (`/auth/csrf`, `/auth/restore`, `/me*`),
   `categories` (`/life-areas*`, `/subcategories*`, `/labels*`), `habits`
   (habits, reminders), `goals` (`/goals*`, `/goal-metrics/*`,
-  `/metric-readings/*`), `tracking` (logs, stats, history,
+  `/metric-readings/*`), `vision` (`/visions/*`, `/objectives/*`,
+  `/objective-readings/*`, `/vision-images/*`, `/checkpoints/{id}`), `plans`
+  (`/checkpoints/{id}/task*`, `/goals/{id}/task*`, `/tasks/*`,
+  `/task-stages/*`), `tracking` (logs, stats, history,
   `/stopwatch-runs*`, `/today`, `/week`, `/calendar/month`,
   `/calendar/days/*`, `/sync/*`), `integrations` (`/integrations/*`,
   `/calendar/series`, `/calendar/events`), `focus` (`/focus/*`,

@@ -124,28 +124,14 @@ def _total(habit: Any, first_day: date, deadline: date) -> int:
     return sum(day_values(habit, first_day, deadline).values())
 
 
-def _plan_progress(goal: Goal) -> int:
-    """Items done in the counted days over the items pending on the first day
-    plus those added until the deadline; deleted items leave both counts.
-
-    The habits are the live calendar habits of the goal and, for a parent
-    goal, of its sub-goals.
-    """
+def _done_share(goal: Goal, rows: Any) -> int:
+    """Rows done in the counted days over the ones pending on the first day plus
+    those added until the deadline, in percent."""
     from django.db.models import Count, Q
-
-    from core.enums import LinkType
-    from focus.models import BacklogItem
 
     start = local_midnight(goal.user, goal.first_day)
     end = local_midnight(goal.user, goal.deadline + timedelta(days=1))
-    goal_ids = [goal.id, *goal.subgoals.live().values_list("id", flat=True)]
-    counts = BacklogItem.objects.filter(
-        habit__goal_id__in=goal_ids,
-        habit__deleted_at__isnull=True,
-        habit__link_type=LinkType.CALENDAR,
-        deleted_at__isnull=True,
-        created_at__lt=end,
-    ).aggregate(
+    counts = rows.filter(created_at__lt=end).aggregate(
         counted=Count("id", filter=Q(done_at__isnull=True) | Q(done_at__gte=start)),
         done=Count("id", filter=Q(done_at__gte=start, done_at__lt=end)),
     )
@@ -154,11 +140,42 @@ def _plan_progress(goal: Goal) -> int:
     return int(counts["done"] * 100 // counts["counted"])
 
 
+def _plan_progress(goal: Goal) -> int:
+    """The backlog items of the goal; deleted ones leave both counts.
+
+    The habits are the live calendar habits of the goal and, for a parent
+    goal, of its sub-goals.
+    """
+    from core.enums import LinkType
+    from focus.models import BacklogItem
+
+    goal_ids = [goal.id, *goal.subgoals.live().values_list("id", flat=True)]
+    return _done_share(
+        goal,
+        BacklogItem.objects.filter(
+            habit__goal_id__in=goal_ids,
+            habit__deleted_at__isnull=True,
+            habit__link_type=LinkType.CALENDAR,
+            deleted_at__isnull=True,
+        ),
+    )
+
+
+def _task_progress(goal: Goal) -> int:
+    """The goal's own tasks, counted as the plan progress counts items (flow 22,
+    decision 8)."""
+    from plans.models import Task
+
+    return _done_share(goal, Task.objects.filter(goal=goal, deleted_at__isnull=True))
+
+
 def metric_value(metric: GoalMetric) -> int | None:
     if metric.kind == MetricKind.OUTCOME:
         return _latest_reading(metric)
     if metric.process_source == ProcessSource.PLAN_PROGRESS:
         return _plan_progress(metric.goal)
+    if metric.process_source == ProcessSource.TASK_PROGRESS:
+        return _task_progress(metric.goal)
     if metric.habit_id is None:
         return 0
     from habits.models import Habit
@@ -234,6 +251,17 @@ def refresh_for_backlog(habit: Any) -> None:
     ).distinct()
     for item in goals:
         refresh_goal(item)
+
+
+def refresh_for_tasks(goal: Goal) -> None:
+    """The task metric of an open goal follows its tasks."""
+    if (
+        goal.status == GoalStatus.ACTIVE
+        and goal.metrics.filter(
+            deleted_at__isnull=True, process_source=ProcessSource.TASK_PROGRESS
+        ).exists()
+    ):
+        refresh_goal(goal)
 
 
 def is_due(goal: Goal, today: date | None = None) -> bool:

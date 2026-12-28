@@ -130,7 +130,7 @@ One call per screen; all computed in the user's timezone.
 
 | Method | Path | Purpose | Rules |
 |---|---|---|---|
-| GET | `/today?date=` | Active habits due or loggable today with the period's progress against minimum and target (archived habits never appear; each summary carries what the log sheet needs: `currency`, `extra_unit`, `repeatable`, `serving`, `moments`, `start_date`), today's linked calendar blocks, week header, the seven days of the week (`week_days`), summary, wallet | R3, R4, R5, R10, R12 |
+| GET | `/today?date=` | Active habits due or loggable today with the period's progress against minimum and target (archived habits never appear; each summary carries what the log sheet needs: `currency`, `extra_unit`, `repeatable`, `serving`, `moments`, `start_date`), today's linked calendar blocks, the tasks due that day (and, for today, the late ones and those done today), week header, the seven days of the week (`week_days`), summary, wallet | R3, R4, R5, R10, R12 |
 | GET | `/week?start=` | Grid of habits by day with counters | R2, R3, R12 |
 | GET | `/calendar/month?year=&month=` | Compliance of each day | R3, R4 |
 | GET | `/calendar/days/{date}` | Day detail: habits, logs, sessions, events | |
@@ -161,6 +161,23 @@ deletion answers `sensitive_consent_required` while that consent is withdrawn.
 `POST /goals`, `POST /habits` and `PATCH /habits/{id}` take `checkpoint`
 (`checkpoint_not_open`, `checkpoint_not_plannable`, R34).
 
+## Tasks
+
+Flow 22. Edited online; only the tick works offline (R30). Pulled by sync as
+`task_stage` and `task`. Every write answers the whole list. Once the period
+is over or the objective is not active they answer `tasks_closed`; a
+checkpoint that became a goal answers `checkpoint_not_plannable` and a
+sub-goal `tasks_need_parent_goal`.
+
+| Method | Path | Pagination | Purpose | Main error codes | Rules |
+|---|---|---|---|---|---|
+| GET, POST | `/checkpoints/{id}/tasks`, `/goals/{id}/tasks` | none | Sections and tasks in order, or add a task `{title, stage, due_date}` | `validation_error`, `task_limit_reached`, `tasks_closed` | R35 |
+| POST | `/checkpoints/{id}/task-stages`, `/goals/{id}/task-stages` | | Add a section `{title}` | `validation_error`, `task_limit_reached`, `tasks_closed` | R35 |
+| PUT | `/checkpoints/{id}/tasks/order`, `/goals/{id}/tasks/order` | | The whole order, every id once | `validation_error`, `tasks_closed` | |
+| POST | `/checkpoints/{id}/tasks/move` | | Bring pending tasks of the same objective, without their date | `validation_error`, `task_limit_reached`, `tasks_closed` | R35 |
+| PATCH, DELETE | `/tasks/{id}` | | Edit `{title, stage, due_date, done}` or delete | `validation_error`, `tasks_closed` | R35 |
+| PATCH, DELETE | `/task-stages/{id}` | | Rename, or delete and keep its tasks | `validation_error`, `tasks_closed` | |
+
 ## Goals
 
 Flows 13 and 14. Online only (R30); pulled by sync as `goal`, `goal_metric`
@@ -189,8 +206,8 @@ closes those whose closing window (3 days after the deadline) ended, with a
 
 | Method | Path | Purpose | Main error codes | Rules |
 |---|---|---|---|---|
-| POST | `/sync/push` | Batch of up to 500 log, session, stopwatch, session plan row and outcome metric reading operations, `Idempotency-Key`; per item `applied`, `duplicate`, `conflict` or `rejected` | `payload_too_large`, `idempotency_key_required`; per item `habit_archived` and `sensitive_consent_required` among others | R13 |
-| GET | `/sync/pull?cursor=&limit=` | Changes since the cursor (own subcategories, labels, habits, habit horizons, goals, goal metrics, metric readings, reminders, logs, sessions, presets, backlog stages and items, session plan rows, stopwatch runs, period results, milestones, notifications), tombstones included | `invalid_cursor`, `sync_cursor_expired` | R13 |
+| POST | `/sync/push` | Batch of up to 500 log, session, stopwatch, session plan row, outcome metric reading and task tick operations, `Idempotency-Key`; per item `applied`, `duplicate`, `conflict` or `rejected` | `payload_too_large`, `idempotency_key_required`; per item `habit_archived` and `sensitive_consent_required` among others | R13 |
+| GET | `/sync/pull?cursor=&limit=` | Changes since the cursor (own subcategories, labels, habits, habit horizons, goals, goal metrics, metric readings, reminders, logs, sessions, presets, backlog stages and items, session plan rows, stopwatch runs, period results, milestones, notifications, visions, objectives, checkpoints, task sections and tasks), tombstones included | `invalid_cursor`, `sync_cursor_expired` | R13 |
 
 Protocol: `api/docs/architecture/offline-sync.md`.
 

@@ -253,6 +253,7 @@ def _today_line(data: HabitDays, day: date) -> dict[str, Any]:
 def today_view(user: Any, day: date | None = None, now: datetime | None = None) -> dict[str, Any]:
     from gamification.models import FreezeStatus, StreakFreeze
     from notifications.models import Notification
+    from plans.selectors.tasks import tasks_of_day
     from tracking.models import Milestone
 
     now = now or timezone.now()
@@ -317,6 +318,7 @@ def today_view(user: Any, day: date | None = None, now: datetime | None = None) 
             ).count(),
         },
         "habits": lines,
+        "tasks": tasks_of_day(user, day, today),
         "calendar_blocks": blocks,
         "unread_notifications": Notification.objects.filter(
             user=user, read_at__isnull=True

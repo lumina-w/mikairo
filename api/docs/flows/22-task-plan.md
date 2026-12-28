@@ -1,7 +1,7 @@
 # Flow 22. Task plan
 
-Status: proposal of 28-12-2026, waiting for the owner (decisions 1 to 10).
-Nothing is built.
+Status: approved by the owner on 28-12-2026. The API is built (`plans` app);
+the component and the screens are in progress.
 
 The user lists what has to be done once to reach a checkpoint of the vision
 or a goal: book, buy, call, publish. A task may have a section and a date; a
@@ -18,6 +18,7 @@ its backlog (flow 15).
 - [API](#api)
 - [Web](#web)
 - [Owner decisions](#owner-decisions)
+- [How it is built](#how-it-is-built-28-12-2026)
 
 ## Journey
 
@@ -76,10 +77,9 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 | `POST /checkpoints/{id}/tasks/move` | Take pending tasks `{tasks}` from another checkpoint of the objective |
 | `GET /today` | Gains `tasks`: due that day and, for today, the late ones |
 
-Every write but the last two answers the whole list, as the backlog does.
+Every write answers the whole list, as the backlog does.
 Tasks and sections join the sync pull, and `task` joins the push with one
-change: `done`, resolved by the latest `updated_at`, as the ticked items of a
-session are.
+change: `done`, resolved by the latest tick.
 
 ### Validation and errors
 
@@ -122,12 +122,12 @@ A tick made offline before the period closed and synced later is accepted.
   only, with "Move pending tasks").
 - **Components:** the backlog's exist (item row with checkbox and drag handle,
   inline field, section heading, disclosure). One new `@mikairo/ui`
-  component, to be approved: a **task row** with checkbox, date, "Late" mark
+  component: a **task row** with checkbox, date, "Late" mark
   and where it belongs.
 
 ## Owner decisions
 
-Recommended answers, to approve or change:
+Approved on 28-12-2026, with the component:
 
 1. **When they can be written.** From the first day of the year, for any
    checkpoint, half-years included, even while it is locked. Only habits,
@@ -154,3 +154,20 @@ Recommended answers, to approve or change:
    routine, and Today already shows what is due.
 10. **Not in Calendar or Reports** in the MVP; only in Today and in their own
     list.
+
+## How it is built (28-12-2026)
+
+- `plans/services/`: `owners.py` (what a list hangs from, its days and when it
+  closes), `tasks.py` (changes, moves, ticks) and `export.py`.
+  `plans/selectors/tasks.py` reads the tasks of Today. Flows 23 and 24 reuse
+  `Owner` and the abstract `PlanRow`.
+- `Task.ticked_at` keeps the instant of the last tick on its device, apart
+  from `updated_at`: editing the title in between never discards a tick made
+  offline.
+- `tasks/move` also takes pending tasks of a goal of the same objective, and
+  puts them in the goal when the target checkpoint already became one. A
+  section of the same name is reused, or added while there is room.
+- `task_progress` is refused on a sub-goal (`not_allowed`), which has no list.
+- `tasks_count` and `tasks_done` of a checkpoint count only its own list; once
+  it is the goal they are in the goal. The sync entity does not carry them:
+  the client counts the tasks it has.

@@ -69,6 +69,9 @@ erDiagram
     Objective ||--o{ Checkpoint : "split into"
     Objective ||--o{ ObjectiveReading : records
     Checkpoint |o--o{ Goal : "becomes"
+    Checkpoint |o--o{ Task : "done with"
+    Goal |o--o{ Task : "done with"
+    TaskStage |o--o{ Task : groups
     Checkpoint |o--o{ Habit : "fed by"
     User ||--o{ GoalLock : "locked by"
     User ||--o{ Label : owns
@@ -605,6 +608,27 @@ a WebP of at most 300 KB. In the database, so backups and the purge cover it.
 
 `Goal.checkpoint_id` and `Habit.checkpoint_id` (nullable, SET_NULL) point here;
 a habit has a goal or a checkpoint, never both.
+
+## Action plans
+
+Flow 22 (`plans` app). Both tables carry `change_seq`, `deleted_at` and
+`position`, belong to one checkpoint or to one goal (check constraint
+`<model>_has_one_owner`) and are pulled by sync.
+
+### TaskStage
+
+`title` (80). At most 10 live ones per list.
+
+### Task
+
+| Field | Type | Notes |
+|---|---|---|
+| `checkpoint_id`, `goal_id` | FK, one of them null | Change when the checkpoint becomes the goal |
+| `stage_id` | FK TaskStage, nullable, SET_NULL | A section of the same list |
+| `title` | string (120) | |
+| `due_date` | date, nullable | Inside the period; indexed with `user_id` for Today |
+| `done_at` | timestamp, nullable | |
+| `ticked_at` | timestamp, nullable | Device time of the last tick or untick: the latest wins (R13). Never served |
 
 ## Calendar
 

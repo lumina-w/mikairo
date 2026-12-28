@@ -26,6 +26,7 @@ from goals.serializers import MetricReadingSerializer, MetricReadingSyncSerializ
 from habits.models import HabitStatus
 from habits.serializers import MomentsField, quantity_field
 from integrations.serializers import CalendarEventInstanceSerializer
+from plans.serializers import TaskSerializer, TaskTickSyncSerializer, TodayTaskSerializer
 from tracking.serializers import (
     HabitLogCreateSerializer,
     HabitLogSerializer,
@@ -59,6 +60,8 @@ PULL_ENTITIES = [
     "habit_log",
     "focus_session",
     "focus_preset",
+    "task_stage",
+    "task",
     "backlog_stage",
     "backlog_item",
     "session_plan_item",
@@ -73,6 +76,7 @@ SYNC_ENTITIES = [
     "stopwatch_run",
     "session_plan_item",
     "metric_reading",
+    "task",
 ]
 
 
@@ -188,6 +192,7 @@ class TodaySerializer(serializers.Serializer):
     summary = TodaySummarySerializer()
     wallet = TodayWalletSerializer()
     habits = TodayHabitSerializer(many=True)
+    tasks = TodayTaskSerializer(many=True)
     calendar_blocks = CalendarBlockSerializer(many=True)
     unread_notifications = serializers.IntegerField(min_value=0)
     unseen_milestones = serializers.IntegerField(min_value=0)
@@ -281,6 +286,7 @@ SYNC_DATA = PolymorphicProxySerializer(
         StopwatchRunSyncSerializer,
         SessionPlanItemSyncSerializer,
         MetricReadingSyncSerializer,
+        TaskTickSyncSerializer,
         SyncDeleteSerializer,
     ],
     resource_type_field_name=None,
@@ -293,6 +299,7 @@ SERVER_VERSION = {
         {"$ref": "#/components/schemas/StopwatchRun"},
         {"$ref": "#/components/schemas/SessionPlanItem"},
         {"$ref": "#/components/schemas/MetricReading"},
+        {"$ref": "#/components/schemas/Task"},
         {"type": "null"},
     ]
 }
@@ -341,6 +348,8 @@ class SyncResultSerializer(serializers.Serializer):
             return SessionPlanItemSerializer(row).data
         if obj["entity"] == "metric_reading":
             return MetricReadingSerializer(row).data
+        if obj["entity"] == "task":
+            return TaskSerializer(row).data
         return FocusSessionSerializer(row).data
 
 

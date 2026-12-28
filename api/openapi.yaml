@@ -40,6 +40,8 @@ tags:
   description: Habits, reminders, stats, history
 - name: vision
   description: The year, its objectives and checkpoints
+- name: plans
+  description: Action plans of a checkpoint or a goal
 - name: goals
   description: Goals, sub-goals and their metrics
 - name: logs
@@ -3464,6 +3466,17 @@ paths:
                     current: 6
                     best: 12
                   calendar_block: null
+                tasks:
+                - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                  title: Pedir tres cotizaciones
+                  due_date: '2026-11-08'
+                  done_at: null
+                  late: true
+                  goal: null
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  owner_title: Comprar una guitarra
+                  area: leisure
                 calendar_blocks:
                 - instance: e29eab01-2d3f-40e1-9c6d-7e8f9a0b1c2d
                   series: d18d9fa0-1c2e-4fd0-8b5c-6d7e8f9a0b1c
@@ -3718,7 +3731,7 @@ paths:
       operationId: pushSync
       summary: Push a batch of offline operations
       description: |-
-        Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16) and outcome metric readings (`metric_reading`, flow 20) only; other entities are edited online. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
+        Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16), outcome metric readings (`metric_reading`, flow 20) and ticked tasks (`task`, flow 22) only; other entities are edited online. A task takes only its tick: `updated_at` says when it was made, the latest tick wins over an earlier one whatever was edited in between, one made after the list closed answers `tasks_closed`, and a `delete` is `rejected`. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
 
         **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
 
@@ -4377,6 +4390,8 @@ paths:
                     goal: null
                     habits:
                     - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    tasks_count: 3
+                    tasks_done: 1
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -4474,6 +4489,8 @@ paths:
                     goal: null
                     habits:
                     - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    tasks_count: 3
+                    tasks_done: 1
         '201':
           description: Saved
           content:
@@ -4537,6 +4554,8 @@ paths:
                     goal: null
                     habits:
                     - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    tasks_count: 3
+                    tasks_done: 1
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4638,6 +4657,8 @@ paths:
                     goal: null
                     habits:
                     - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    tasks_count: 3
+                    tasks_done: 1
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4740,6 +4761,8 @@ paths:
                     goal: null
                     habits:
                     - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    tasks_count: 3
+                    tasks_done: 1
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -4841,6 +4864,8 @@ paths:
                   goal: null
                   habits:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                  tasks_count: 3
+                  tasks_done: 1
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4934,6 +4959,8 @@ paths:
                   goal: null
                   habits:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                  tasks_count: 3
+                  tasks_done: 1
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -5020,6 +5047,8 @@ paths:
                   goal: null
                   habits:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                  tasks_count: 3
+                  tasks_done: 1
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5146,6 +5175,8 @@ paths:
                   goal: null
                   habits:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                  tasks_count: 3
+                  tasks_done: 1
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5238,6 +5269,8 @@ paths:
                   goal: null
                   habits:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                  tasks_count: 3
+                  tasks_done: 1
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5323,6 +5356,8 @@ paths:
                   goal: null
                   habits:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                  tasks_count: 3
+                  tasks_done: 1
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -5549,6 +5584,8 @@ paths:
                   goal: null
                   habits:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                  tasks_count: 3
+                  tasks_done: 1
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5707,6 +5744,8 @@ paths:
                   goal: null
                   habits:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                  tasks_count: 3
+                  tasks_done: 1
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5804,6 +5843,8 @@ paths:
                   goal: null
                   habits:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                  tasks_count: 3
+                  tasks_done: 1
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5851,6 +5892,1042 @@ paths:
       - not_found
       - checkpoint_closed
       - objective_in_use
+  /checkpoints/{id}/tasks:
+    get:
+      tags:
+      - plans
+      operationId: getCheckpointTasks
+      summary: The tasks of a checkpoint
+      description: |-
+        Flow 22 (`api/docs/flows/22-task-plan.md`, R35). Sections and tasks in order, done ones included (`done_at`). `editable` is false once its period or goal is closed, its objective is not active, or the checkpoint became the goal of the quarter, whose list is then the one to use. A sub-goal has no list (`tasks_need_parent_goal`).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                first_day: '2027-01-01'
+                last_day: '2027-03-31'
+                stages:
+                - id: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  title: Buscar
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                tasks:
+                - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: null
+                  title: Pedir tres cotizaciones
+                  due_date: '2027-01-20'
+                  done_at: null
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  title: Probar dos modelos en la tienda
+                  due_date: null
+                  done_at: '2027-01-12T15:00:00Z'
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-12T15:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+    post:
+      tags:
+      - plans
+      operationId: createCheckpointTask
+      summary: Add a task to a checkpoint
+      description: |-
+        Flow 22. Added at the end of its `stage`, at most 100 live tasks (`task_limit_reached` with `limit`). `due_date` falls between `first_day` and `last_day` of the list. A checkpoint takes tasks from the first day of the year, before its planning window too. Online only (R30). Answers the whole list.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskInput'
+            example:
+              title: Pedir tres cotizaciones
+              due_date: '2027-01-20'
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                first_day: '2027-01-01'
+                last_day: '2027-03-31'
+                stages:
+                - id: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  title: Buscar
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                tasks:
+                - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: null
+                  title: Pedir tres cotizaciones
+                  due_date: '2027-01-20'
+                  done_at: null
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  title: Probar dos modelos en la tienda
+                  due_date: null
+                  done_at: '2027-01-12T15:00:00Z'
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-12T15:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - task_limit_reached
+      - tasks_closed
+      - checkpoint_not_plannable
+      - sensitive_consent_required
+  /checkpoints/{id}/task-stages:
+    post:
+      tags:
+      - plans
+      operationId: createCheckpointTaskStage
+      summary: Add a section to the tasks of a checkpoint
+      description: |-
+        Flow 22. Added at the end, at most 10 (`task_limit_reached` with `limit`). Online only (R30). Answers the whole list.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskStageInput'
+            example:
+              title: Buscar
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                first_day: '2027-01-01'
+                last_day: '2027-03-31'
+                stages:
+                - id: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  title: Buscar
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                tasks:
+                - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: null
+                  title: Pedir tres cotizaciones
+                  due_date: '2027-01-20'
+                  done_at: null
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  title: Probar dos modelos en la tienda
+                  due_date: null
+                  done_at: '2027-01-12T15:00:00Z'
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-12T15:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - task_limit_reached
+      - tasks_closed
+      - checkpoint_not_plannable
+      - sensitive_consent_required
+  /checkpoints/{id}/tasks/order:
+    put:
+      tags:
+      - plans
+      operationId: reorderCheckpointTasks
+      summary: Order the tasks of a checkpoint
+      description: |-
+        Flow 22. Every live section and every live task exactly once, in the new order, each task with its section; a partial or foreign list answers `validation_error` on `stages` or `tasks`. Online only (R30). Answers the whole list.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskOrder'
+            example:
+              stages:
+              - a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+              tasks:
+              - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                stage: null
+              - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+      responses:
+        '200':
+          description: Ordered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                first_day: '2027-01-01'
+                last_day: '2027-03-31'
+                stages:
+                - id: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  title: Buscar
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                tasks:
+                - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: null
+                  title: Pedir tres cotizaciones
+                  due_date: '2027-01-20'
+                  done_at: null
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  title: Probar dos modelos en la tienda
+                  due_date: null
+                  done_at: '2027-01-12T15:00:00Z'
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-12T15:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - tasks_closed
+      - checkpoint_not_plannable
+      - sensitive_consent_required
+  /checkpoints/{id}/tasks/move:
+    post:
+      tags:
+      - plans
+      operationId: moveTasksToCheckpoint
+      summary: Move pending tasks to a checkpoint
+      description: |-
+        Flow 22, decision 4. Pending tasks of the same objective, from another checkpoint or from a goal that comes from one, closed or not. They lose their date and keep the name of their section. When the checkpoint already became the goal of the quarter they go to that goal, and its list is the answer. Online only (R30).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskMove'
+            example:
+              tasks:
+              - d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+      responses:
+        '200':
+          description: Moved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                first_day: '2027-01-01'
+                last_day: '2027-03-31'
+                stages:
+                - id: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  title: Buscar
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                tasks:
+                - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: null
+                  title: Pedir tres cotizaciones
+                  due_date: '2027-01-20'
+                  done_at: null
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  title: Probar dos modelos en la tienda
+                  due_date: null
+                  done_at: '2027-01-12T15:00:00Z'
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-12T15:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - task_limit_reached
+      - tasks_closed
+      - sensitive_consent_required
+  /goals/{id}/tasks:
+    get:
+      tags:
+      - plans
+      operationId: getGoalTasks
+      summary: The tasks of a goal
+      description: |-
+        Flow 22 (`api/docs/flows/22-task-plan.md`, R35). Sections and tasks in order, done ones included (`done_at`). `editable` is false once its period or goal is closed, its objective is not active, or the checkpoint became the goal of the quarter, whose list is then the one to use. A sub-goal has no list (`tasks_need_parent_goal`).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                first_day: '2027-01-01'
+                last_day: '2027-03-31'
+                stages:
+                - id: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  title: Buscar
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                tasks:
+                - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: null
+                  title: Pedir tres cotizaciones
+                  due_date: '2027-01-20'
+                  done_at: null
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  title: Probar dos modelos en la tienda
+                  due_date: null
+                  done_at: '2027-01-12T15:00:00Z'
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-12T15:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - tasks_need_parent_goal
+    post:
+      tags:
+      - plans
+      operationId: createGoalTask
+      summary: Add a task to a goal
+      description: |-
+        Flow 22. Added at the end of its `stage`, at most 100 live tasks (`task_limit_reached` with `limit`). `due_date` falls between `first_day` and `last_day` of the list. A checkpoint takes tasks from the first day of the year, before its planning window too. Online only (R30). Answers the whole list.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskInput'
+            example:
+              title: Pedir tres cotizaciones
+              due_date: '2027-01-20'
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                first_day: '2027-01-01'
+                last_day: '2027-03-31'
+                stages:
+                - id: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  title: Buscar
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                tasks:
+                - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: null
+                  title: Pedir tres cotizaciones
+                  due_date: '2027-01-20'
+                  done_at: null
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  title: Probar dos modelos en la tienda
+                  due_date: null
+                  done_at: '2027-01-12T15:00:00Z'
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-12T15:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - task_limit_reached
+      - tasks_closed
+      - tasks_need_parent_goal
+      - sensitive_consent_required
+  /goals/{id}/task-stages:
+    post:
+      tags:
+      - plans
+      operationId: createGoalTaskStage
+      summary: Add a section to the tasks of a goal
+      description: |-
+        Flow 22. Added at the end, at most 10 (`task_limit_reached` with `limit`). Online only (R30). Answers the whole list.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskStageInput'
+            example:
+              title: Buscar
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                first_day: '2027-01-01'
+                last_day: '2027-03-31'
+                stages:
+                - id: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  title: Buscar
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                tasks:
+                - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: null
+                  title: Pedir tres cotizaciones
+                  due_date: '2027-01-20'
+                  done_at: null
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  title: Probar dos modelos en la tienda
+                  due_date: null
+                  done_at: '2027-01-12T15:00:00Z'
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-12T15:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - task_limit_reached
+      - tasks_closed
+      - tasks_need_parent_goal
+      - sensitive_consent_required
+  /goals/{id}/tasks/order:
+    put:
+      tags:
+      - plans
+      operationId: reorderGoalTasks
+      summary: Order the tasks of a goal
+      description: |-
+        Flow 22. Every live section and every live task exactly once, in the new order, each task with its section; a partial or foreign list answers `validation_error` on `stages` or `tasks`. Online only (R30). Answers the whole list.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskOrder'
+            example:
+              stages:
+              - a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+              tasks:
+              - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                stage: null
+              - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+      responses:
+        '200':
+          description: Ordered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                first_day: '2027-01-01'
+                last_day: '2027-03-31'
+                stages:
+                - id: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  title: Buscar
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                tasks:
+                - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: null
+                  title: Pedir tres cotizaciones
+                  due_date: '2027-01-20'
+                  done_at: null
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  title: Probar dos modelos en la tienda
+                  due_date: null
+                  done_at: '2027-01-12T15:00:00Z'
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-12T15:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - tasks_closed
+      - tasks_need_parent_goal
+      - sensitive_consent_required
+  /tasks/{id}:
+    patch:
+      tags:
+      - plans
+      operationId: updateTask
+      summary: Edit a task
+      description: |-
+        Flow 22. `title`; `due_date`, or null for none; `stage` moves it to the end of that section; `done` sets or clears `done_at`. A tick made offline goes through `/sync/push`. Online only (R30). Answers the whole list.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdate'
+            example:
+              done: true
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                first_day: '2027-01-01'
+                last_day: '2027-03-31'
+                stages:
+                - id: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  title: Buscar
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                tasks:
+                - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: null
+                  title: Pedir tres cotizaciones
+                  due_date: '2027-01-20'
+                  done_at: null
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  title: Probar dos modelos en la tienda
+                  due_date: null
+                  done_at: '2027-01-12T15:00:00Z'
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-12T15:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - tasks_closed
+      - checkpoint_not_plannable
+      - sensitive_consent_required
+    delete:
+      tags:
+      - plans
+      operationId: deleteTask
+      summary: Delete a task
+      description: |-
+        Flow 22. Online only (R30). Answers the whole list.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                first_day: '2027-01-01'
+                last_day: '2027-03-31'
+                stages:
+                - id: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  title: Buscar
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                tasks:
+                - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: null
+                  title: Pedir tres cotizaciones
+                  due_date: '2027-01-20'
+                  done_at: null
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  title: Probar dos modelos en la tienda
+                  due_date: null
+                  done_at: '2027-01-12T15:00:00Z'
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-12T15:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - tasks_closed
+      - checkpoint_not_plannable
+  /task-stages/{id}:
+    patch:
+      tags:
+      - plans
+      operationId: updateTaskStage
+      summary: Rename a section
+      description: |-
+        Flow 22. Online only (R30). Answers the whole list.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskStageInput'
+            example:
+              title: Comprar
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                first_day: '2027-01-01'
+                last_day: '2027-03-31'
+                stages:
+                - id: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  title: Buscar
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                tasks:
+                - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: null
+                  title: Pedir tres cotizaciones
+                  due_date: '2027-01-20'
+                  done_at: null
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  title: Probar dos modelos en la tienda
+                  due_date: null
+                  done_at: '2027-01-12T15:00:00Z'
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-12T15:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - tasks_closed
+      - checkpoint_not_plannable
+      - sensitive_consent_required
+    delete:
+      tags:
+      - plans
+      operationId: deleteTaskStage
+      summary: Delete a section
+      description: |-
+        Flow 22. Its tasks move to the end of the ones without a section. Online only (R30). Answers the whole list.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskList'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                first_day: '2027-01-01'
+                last_day: '2027-03-31'
+                stages:
+                - id: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  title: Buscar
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                tasks:
+                - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: null
+                  title: Pedir tres cotizaciones
+                  due_date: '2027-01-20'
+                  done_at: null
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-10T12:00:00Z'
+                - id: e2f3a4b5-c6d7-4e8f-9a01-b2c3d4e5f6a7
+                  checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  goal: null
+                  stage: a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d
+                  title: Probar dos modelos en la tienda
+                  due_date: null
+                  done_at: '2027-01-12T15:00:00Z'
+                  position: 0
+                  created_at: '2027-01-10T12:00:00Z'
+                  updated_at: '2027-01-12T15:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - tasks_closed
+      - checkpoint_not_plannable
   /goals:
     get:
       tags:
@@ -9445,6 +10522,7 @@ components:
       - stopwatch_run
       - session_plan_item
       - metric_reading
+      - task
     PullEntity:
       type: string
       enum:
@@ -9462,6 +10540,8 @@ components:
       - habit_log
       - focus_session
       - focus_preset
+      - task_stage
+      - task
       - backlog_stage
       - backlog_item
       - session_plan_item
@@ -9613,6 +10693,9 @@ components:
       - checkpoint_not_plannable
       - checkpoint_closed
       - image_limit_reached
+      - tasks_need_parent_goal
+      - task_limit_reached
+      - tasks_closed
       description: Stable machine code. New codes are added, existing ones never change meaning.
     Problem:
       type: object
@@ -10585,6 +11668,7 @@ components:
       - habit_compliance
       - habit_total
       - plan_progress
+      - task_progress
     MetricDirection:
       type: string
       enum:
@@ -10835,8 +11919,17 @@ components:
       - period_start
       - span
       - state
+      - tasks_count
+      - tasks_done
       - updated_at
       properties:
+        tasks_count:
+          type: integer
+          minimum: 0
+          description: Its own live tasks, done ones included; once it became a goal they are in the goal.
+        tasks_done:
+          type: integer
+          minimum: 0
         id:
           type: string
           format: uuid
@@ -11752,6 +12845,300 @@ components:
           - pending
           - reached
           - missed
+    Task:
+      type: object
+      description: Something to do once, of a checkpoint or of a goal (R35). It never changes a habit, a streak or the coins.
+        Pulled by sync as `task`; a deleted task is a tombstone.
+      required:
+      - checkpoint
+      - created_at
+      - done_at
+      - due_date
+      - goal
+      - id
+      - position
+      - stage
+      - title
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        checkpoint:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        stage:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        title:
+          type: string
+          readOnly: true
+        due_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        done_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        position:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    TaskStage:
+      type: object
+      description: A section of a task list. Pulled by sync as `task_stage`; a deleted one is a tombstone.
+      required:
+      - checkpoint
+      - created_at
+      - goal
+      - id
+      - position
+      - title
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        checkpoint:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        title:
+          type: string
+          readOnly: true
+        position:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    TaskList:
+      type: object
+      description: The tasks of a checkpoint or of a goal, exactly one of them, in order. Tasks without a section have `stage`
+        null.
+      required:
+      - checkpoint
+      - editable
+      - first_day
+      - goal
+      - last_day
+      - stages
+      - tasks
+      properties:
+        checkpoint:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        editable:
+          type: boolean
+        first_day:
+          type: string
+          format: date
+        last_day:
+          type: string
+          format: date
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskStage'
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+    TodayTask:
+      type: object
+      description: A task of the day, or one that is late (flow 22). `goal` or `checkpoint` says what it belongs to; `objective`
+        is the one of its checkpoint.
+      required:
+      - area
+      - checkpoint
+      - done_at
+      - due_date
+      - goal
+      - id
+      - late
+      - objective
+      - owner_title
+      - title
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        due_date:
+          type: string
+          format: date
+        done_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        late:
+          type: boolean
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        checkpoint:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        objective:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        owner_title:
+          type: string
+        area:
+          $ref: '#/components/schemas/LifeAreaKey'
+    TaskInput:
+      type: object
+      required:
+      - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        stage:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        due_date:
+          type:
+          - string
+          - 'null'
+          format: date
+    TaskUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        stage:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        due_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        done:
+          type: boolean
+    TaskStageInput:
+      type: object
+      required:
+      - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+    TaskOrderItem:
+      type: object
+      required:
+      - id
+      - stage
+      properties:
+        id:
+          type: string
+          format: uuid
+        stage:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    TaskOrder:
+      type: object
+      required:
+      - stages
+      - tasks
+      properties:
+        stages:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 10
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskOrderItem'
+          maxItems: 100
+    TaskMove:
+      type: object
+      required:
+      - tasks
+      properties:
+        tasks:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+          minItems: 1
+    TaskTickSync:
+      type: object
+      description: A task ticked or unticked on a device (`/sync/push`). `updated_at` is when; the latest tick wins.
+      required:
+      - done
+      - id
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        done:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
     Goal:
       type: object
       description: A SMART goal of a calendar week (by the user's week start day), month or quarter (flow 13, ADR 0019
@@ -13343,6 +14730,7 @@ components:
       - summary
       - wallet
       - habits
+      - tasks
       - calendar_blocks
       - unread_notifications
       - unseen_milestones
@@ -13350,6 +14738,12 @@ components:
         date:
           type: string
           format: date
+        tasks:
+          type: array
+          description: The tasks of the day (flow 22). Today also has the late ones and those done today after
+            their date. They are not part of `summary`.
+          items:
+            $ref: '#/components/schemas/TodayTask'
         week:
           $ref: '#/components/schemas/WeekInfo'
         week_days:
@@ -13878,6 +15272,7 @@ components:
           - $ref: '#/components/schemas/StopwatchRunSync'
           - $ref: '#/components/schemas/SessionPlanItemSync'
           - $ref: '#/components/schemas/MetricReadingSync'
+          - $ref: '#/components/schemas/TaskTickSync'
           - $ref: '#/components/schemas/SyncDelete'
       additionalProperties: false
     SyncDelete:
@@ -13953,6 +15348,7 @@ components:
           - $ref: '#/components/schemas/StopwatchRun'
           - $ref: '#/components/schemas/SessionPlanItem'
           - $ref: '#/components/schemas/MetricReading'
+          - $ref: '#/components/schemas/Task'
           - type: 'null'
       additionalProperties: false
     SyncPushResponse:

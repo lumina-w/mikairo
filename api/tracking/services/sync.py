@@ -255,12 +255,29 @@ def _push_reading(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, b
     return row, status, skew
 
 
+def _push_task(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool]:
+    from plans.models import Task
+    from plans.serializers import TaskTickSyncSerializer
+    from plans.services.tasks import push_tick
+
+    if op == "delete":
+        raise ApiError(422, ErrorCode.VALIDATION_ERROR, _("Tasks are deleted online."))
+    payload = TaskTickSyncSerializer(data=data)
+    payload.is_valid(raise_exception=True)
+    values = dict(payload.validated_data)
+    ticked_at, skew = clamp_updated_at(values["updated_at"])
+    _owned(Task, user, values["id"])
+    row, status = push_tick(user, values, ticked_at)
+    return row, status, skew
+
+
 PUSHERS = {
     "habit_log": _push_log,
     "focus_session": _push_session,
     "stopwatch_run": _push_run,
     "session_plan_item": _push_plan_item,
     "metric_reading": _push_reading,
+    "task": _push_task,
 }
 
 
@@ -319,6 +336,8 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
     from habits.serializers import HabitHorizonSyncSerializer, HabitSerializer, ReminderSerializer
     from notifications.models import Notification
     from notifications.serializers import MilestoneSerializer, NotificationSerializer
+    from plans.models import Task, TaskStage
+    from plans.serializers import TaskSerializer, TaskStageSerializer
     from tracking.models import Milestone, PeriodResult, StopwatchRun
     from tracking.serializers import (
         HabitLogSerializer,
@@ -399,6 +418,8 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
             None,
             FocusPresetSerializer,
         ),
+        ("task_stage", TaskStage.objects.filter(user=user), deleted_at, TaskStageSerializer),
+        ("task", Task.objects.filter(user=user), deleted_at, TaskSerializer),
         (
             "backlog_stage",
             BacklogStage.objects.filter(user=user),

@@ -19,6 +19,11 @@ the Lúmina W release standard (`docs/release-standard.md` in
   values, up to three images each and a cover, checkpoints with a planning
   window, `checkpoint` on goals and habits, two notices, the sync entities
   `vision`, `objective` and `checkpoint`, and its export sections.
+- 28-12-2026: tasks of a checkpoint or a goal (flow 22, `plans` app): lists
+  with sections, dates and an order, `tasks` in `/today`, `tasks_count` and
+  `tasks_done` on a checkpoint, the goal metric source `task_progress`, the
+  progress of an achievement, ticks through `/sync/push`, the pull entities
+  `task_stage` and `task`, and their export sections.
 - 28-12-2026: ADR 0021 defines the yearly vision, checkpoints, action plans
   (tasks, savings, routine) and the quarterly review as MVP items 19 to 21
   (rules R32 to R38). Documentation only, nothing built.

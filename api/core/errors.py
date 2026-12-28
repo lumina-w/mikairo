@@ -64,6 +64,9 @@ class ErrorCode:
     CHECKPOINT_NOT_PLANNABLE = "checkpoint_not_plannable"
     CHECKPOINT_CLOSED = "checkpoint_closed"
     IMAGE_LIMIT_REACHED = "image_limit_reached"
+    TASKS_NEED_PARENT_GOAL = "tasks_need_parent_goal"
+    TASK_LIMIT_REACHED = "task_limit_reached"
+    TASKS_CLOSED = "tasks_closed"
     BACKLOG_NEEDS_CALENDAR_HABIT = "backlog_needs_calendar_habit"
     BACKLOG_LIMIT_REACHED = "backlog_limit_reached"
     HABIT_LIMIT_REACHED = "habit_limit_reached"
@@ -162,6 +165,9 @@ TITLES: dict[str, Any] = {
     ErrorCode.CHECKPOINT_NOT_PLANNABLE: _("The checkpoint takes no plan"),
     ErrorCode.CHECKPOINT_CLOSED: _("The checkpoint has ended"),
     ErrorCode.IMAGE_LIMIT_REACHED: _("Image limit reached"),
+    ErrorCode.TASKS_NEED_PARENT_GOAL: _("A sub-goal has no tasks of its own"),
+    ErrorCode.TASK_LIMIT_REACHED: _("Task limit reached"),
+    ErrorCode.TASKS_CLOSED: _("The task list is closed"),
     ErrorCode.BACKLOG_NEEDS_CALENDAR_HABIT: _("Only calendar habits have a backlog"),
     ErrorCode.BACKLOG_LIMIT_REACHED: _("Backlog limit reached"),
     ErrorCode.HABIT_LIMIT_REACHED: _("Habit limit reached"),

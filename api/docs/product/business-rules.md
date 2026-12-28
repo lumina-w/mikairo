@@ -570,8 +570,8 @@ import is a Phase 2 item of `roadmap.md`.
 
 - Goals, labels, "Otro" subcategories and backlogs are created and edited
   online, like habits; the interface says so when offline.
-- Logs, focus sessions, stopwatch runs, ticked session plan items and
-  outcome metric readings work offline through the outbox (R13).
+- Logs, focus sessions, stopwatch runs, ticked session plan items,
+  outcome metric readings and ticked tasks work offline through the outbox (R13).
 - Reminders, moments of the day and the stopwatch use local notifications.
 
 ## Accounts
@@ -585,8 +585,8 @@ import is a Phase 2 item of `roadmap.md`.
 
 ## Vision and action plans
 
-Added on 28-12-2026 (ADR 0021). The API of R32 to R34 is built (flow 21); R35
-to R38 are defined, not built. Each rule gets its edge cases in its flow (`api/docs/flows/README.md`, flows 21 to 25).
+Added on 28-12-2026 (ADR 0021). The API of R32 to R35 is built (flows 21
+and 22); R36 to R38 are defined, not built. Each rule gets its edge cases in its flow (`api/docs/flows/README.md`, flows 21 to 25).
 
 ### R32. Vision and objectives
 
@@ -626,9 +626,20 @@ that day is due from 1 July.
 
 ### R35. Tasks
 
-- A checkpoint or a goal may have tasks, in optional stages, each with an
-  optional date. A dated task shows in Today on its day; a late one stays
-  pending and is marked late.
+- A checkpoint or a goal may have up to 100 tasks, in up to 10 optional
+  sections, each with an optional date inside the period. A sub-goal has none.
+- They can be written from the first day of the year, before the planning
+  window opens (R33).
+- A dated task shows in Today on its day; a late one stays pending, is marked
+  late and shows in Today until it is done, moved or left without a date.
+- A checkpoint that becomes the goal gives it its tasks, and a failed goal its
+  pending ones to the goal that reschedules it. Otherwise nothing moves by
+  itself when a period ends: the list is read only and the user moves what is
+  pending to a later checkpoint, without its date.
+- An achieved or dropped objective makes the tasks of its checkpoints read
+  only and takes them out of Today, until it is reopened.
+- An achievement's progress is its done tasks over all of them, 0 % with none;
+  finishing them never marks it as achieved. A goal may measure "Tasks done".
 - Tasks have no streaks or coins and never change a habit's result.
 
 ### R36. Savings plan
