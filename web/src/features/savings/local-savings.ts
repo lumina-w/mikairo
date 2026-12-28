@@ -2,6 +2,7 @@ import { expectedOn, figuresOf } from '@/features/savings/savings-math';
 import type { SavingsPlanList } from '@/features/savings/use-savings';
 import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
+import { isOpen } from '@/features/vision/objective-status';
 
 /** The savings plans pulled to this device, as the API answers them, or `null` when it has none. */
 export async function localSavings(
@@ -33,7 +34,7 @@ export async function localSavings(
   return {
     objective: id,
     currency,
-    editable: objective.status === 'active',
+    editable: isOpen(objective.status),
     plans,
     checkpoints: plans.length
       ? checkpoints.map((row) => ({

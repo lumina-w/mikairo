@@ -42,6 +42,7 @@ import { useVisionError } from '@/features/vision/vision-error';
 import { useOnline } from '@/shared/hooks/use-online';
 import { type LocalDate, todayIn } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
+import { isOpen } from '@/features/vision/objective-status';
 
 /**
  * The form of `/vision/objectives/new?year=` and `/vision/objectives/:id/edit`
@@ -110,7 +111,7 @@ function ObjectiveForm({
   const steps = stepsOf(draft.type, Boolean(objective));
   const problems = objectiveProblems(draft, rules);
   const inArea = (vision?.objectives ?? []).filter(
-    (item) => item.status === 'active' && item.area === draft.area && item.id !== objective?.id,
+    (item) => isOpen(item.status) && item.area === draft.area && item.id !== objective?.id,
   ).length;
   const blocked = !online
     ? t('offlineReason')

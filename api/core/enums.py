@@ -146,9 +146,14 @@ class ObjectivePriority(models.TextChoices):
 
 
 class ObjectiveStatus(models.TextChoices):
+    PLANNED = "planned", "planned"
     ACTIVE = "active", "active"
     ACHIEVED = "achieved", "achieved"
     DROPPED = "dropped", "dropped"
+
+
+# To start and in progress (flow 27): both take plans and values.
+OPEN_OBJECTIVE = (ObjectiveStatus.PLANNED, ObjectiveStatus.ACTIVE)
 
 
 class CheckpointSpan(models.TextChoices):

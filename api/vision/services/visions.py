@@ -1,13 +1,15 @@
 """The vision and its objectives (flow 21, R32)."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 from django.db import IntegrityError, transaction
+from django.db.models import Max
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from core.enums import (
+    OPEN_OBJECTIVE,
     Currency,
     GoalStatus,
     MetricDirection,
@@ -80,10 +82,10 @@ def objective_for(user: Any, objective_id: Any) -> Objective:
 
 
 def _check_room(vision: Vision, area_id: Any, exclude: Any = None) -> None:
-    """At most five active objectives per area. The vision row serializes the count."""
+    """At most five open objectives per area. The vision row serializes the count."""
     Vision.objects.select_for_update().get(id=vision.id)
     active = Objective.objects.live().filter(
-        vision=vision, area_id=area_id, status=ObjectiveStatus.ACTIVE
+        vision=vision, area_id=area_id, status__in=OPEN_OBJECTIVE
     )
     if active.exclude(id=exclude).count() >= MAX_ACTIVE_PER_AREA:
         raise ApiError(
@@ -116,7 +118,7 @@ def _clean_text(data: dict[str, Any], errors: Errors) -> dict[str, Any]:
         out["why"] = data["why"].strip()
         if not out["why"]:
             errors.add("why", "required", _("This field is required."))
-    for name in ("verification", "item_model"):
+    for name in ("verification", "item_model", "resources"):
         if name in data:
             out[name] = (data[name] or "").strip() or None
     if "priority" in data:
@@ -203,6 +205,7 @@ def create_objective(vision: Vision, data: dict[str, Any]) -> Objective:
         type=data["type"],
         first_day=max(today, date(vision.year, 1, 1)),
         deadline=deadline,
+        sort_order=_last_place(vision, ObjectiveStatus.PLANNED),
         **text,
         **measure,
     )
@@ -213,7 +216,7 @@ def create_objective(vision: Vision, data: dict[str, Any]) -> Objective:
 
 @transaction.atomic
 def update_objective(objective: Objective, data: dict[str, Any]) -> Objective:
-    if objective.status != ObjectiveStatus.ACTIVE:
+    if not objective.is_open:
         raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
     user = objective.user
     lock_change_seq()
@@ -272,7 +275,19 @@ def _active_goals(objective: Objective) -> Any:
     return Goal.objects.live().filter(checkpoint__objective=objective, status=GoalStatus.ACTIVE)
 
 
+def _last_place(vision: Vision, status: str) -> int:
+    """After every other card of its column."""
+    top = (
+        Objective.objects.live()
+        .filter(vision=vision, status=status)
+        .aggregate(top=Max("sort_order"))["top"]
+    )
+    return 0 if top is None else top + 1
+
+
 def _set_status(objective: Objective, status: str, **values: Any) -> Objective:
+    if objective.status != status:
+        objective.sort_order = _last_place(objective.vision, status)
     objective.status = status
     objective.achieved_on = values.get("achieved_on")
     objective.drop_note = values.get("drop_note")
@@ -280,15 +295,20 @@ def _set_status(objective: Objective, status: str, **values: Any) -> Objective:
     return refresh_objective(objective)
 
 
-@transaction.atomic
-def achieve_objective(objective: Objective, achieved_on: date | None) -> Objective:
-    """Its active goal keeps running until it closes (flow 21, decision 11)."""
+def _achieved_day(objective: Objective, achieved_on: date | None) -> date:
     today = local_today(objective.user)
     day = achieved_on or today
     if day > today or day < objective.first_day:
         errors = Errors()
         errors.add("achieved_on", "outside_period", _("Choose a day up to today."))
         errors.raise_if_any()
+    return day
+
+
+@transaction.atomic
+def achieve_objective(objective: Objective, achieved_on: date | None) -> Objective:
+    """Its active goal keeps running until it closes (flow 21, decision 11)."""
+    day = _achieved_day(objective, achieved_on)
     return _set_status(objective, ObjectiveStatus.ACHIEVED, achieved_on=day)
 
 
@@ -299,11 +319,56 @@ def drop_objective(objective: Objective, note: str | None) -> Objective:
 
 @transaction.atomic
 def reopen_objective(objective: Objective) -> Objective:
-    if objective.status == ObjectiveStatus.ACTIVE:
+    if objective.is_open:
         return objective
     lock_change_seq()
     _check_room(objective.vision, objective.area_id, exclude=objective.id)
     return _set_status(objective, ObjectiveStatus.ACTIVE)
+
+
+def start_objective(objective: Objective) -> None:
+    """Its first habit, goal or savings plan moves it from To start to In progress
+    (flow 27, decision 4)."""
+    if objective.status == ObjectiveStatus.PLANNED:
+        lock_change_seq()
+        _set_status(objective, ObjectiveStatus.ACTIVE)
+
+
+@transaction.atomic
+def move_objective(objective: Objective, status: str, before: Any = None) -> Objective:
+    """Take a card to a column of the board and put it before another one, or last
+    (flow 27). The order is saved for the whole column."""
+    lock_change_seq()  # before the row lock (ADR 0013, lock order)
+    Vision.objects.select_for_update().get(id=objective.vision_id)
+    objective.refresh_from_db()
+    if objective.status != status:
+        if status == ObjectiveStatus.ACHIEVED:
+            _set_status(
+                objective, ObjectiveStatus.ACHIEVED, achieved_on=_achieved_day(objective, None)
+            )
+        else:
+            if not objective.is_open:
+                _check_room(objective.vision, objective.area_id, exclude=objective.id)
+            _set_status(objective, status)
+    column = list(
+        Objective.objects.live()
+        .filter(vision=objective.vision, status=status)
+        .exclude(id=objective.id)
+    )
+    place = len(column)
+    if before is not None:
+        found = [index for index, row in enumerate(column) if row.id == before]
+        if not found:
+            errors = Errors()
+            errors.add("before", "not_found", _("Choose a card of that column."))
+            errors.raise_if_any()
+        place = found[0]
+    column.insert(place, objective)
+    for index, row in enumerate(column):
+        if row.sort_order != index:
+            row.sort_order = index
+            row.save(update_fields=["sort_order", "updated_at"])
+    return objective
 
 
 @transaction.atomic
@@ -330,7 +395,7 @@ def _savings_of(objective: Objective) -> Any:
 
 
 def _check_recordable(objective: Objective) -> None:
-    if objective.status != ObjectiveStatus.ACTIVE:
+    if not objective.is_open:
         raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
     if not objective.is_measured or objective.habit_id is not None:
         raise ApiError(
@@ -344,12 +409,7 @@ def _check_recordable(objective: Objective) -> None:
         )
 
 
-@transaction.atomic
-def record_reading(objective: Objective, data: dict[str, Any]) -> tuple[ObjectiveReading, bool]:
-    """One value per day: the same day replaces it. True when created."""
-    _check_recordable(objective)
-    lock_change_seq()
-    Objective.objects.select_for_update().get(id=objective.id)
+def _check_reading(objective: Objective, data: dict[str, Any]) -> None:
     errors = Errors()
     last = min(objective.deadline, local_today(objective.user))
     if not objective.first_day <= data["local_date"] <= last:
@@ -357,6 +417,15 @@ def record_reading(objective: Objective, data: dict[str, Any]) -> tuple[Objectiv
     if objective.unit == MetricUnit.PERCENT and data["value"] > MAX_PERCENT:
         errors.add("value", "max_value", _("Percentages go up to 100."))
     errors.raise_if_any()
+
+
+@transaction.atomic
+def record_reading(objective: Objective, data: dict[str, Any]) -> tuple[ObjectiveReading, bool]:
+    """One value per day: the same day replaces it. True when created."""
+    _check_recordable(objective)
+    lock_change_seq()
+    Objective.objects.select_for_update().get(id=objective.id)
+    _check_reading(objective, data)
     reading, created = ObjectiveReading.objects.update_or_create(
         objective=objective,
         local_date=data["local_date"],
@@ -368,6 +437,33 @@ def record_reading(objective: Objective, data: dict[str, Any]) -> tuple[Objectiv
     )
     refresh_objective(objective)
     return reading, created
+
+
+def push_objective_reading(
+    user: Any, values: dict[str, Any], updated_at: datetime
+) -> tuple[ObjectiveReading, str]:
+    """A value recorded on a device (flow 27). A day keeps one: a newer value replaces the
+    stored one, whose id the device takes, and an older one is a conflict."""
+    objective = objective_for(user, values["objective"])
+    day = {"objective": objective, "local_date": values["local_date"]}
+    existing = ObjectiveReading.objects.filter(**day).first()
+    if existing is not None and updated_at <= existing.updated_at:
+        return existing, "duplicate" if updated_at == existing.updated_at else "conflict"
+    taken = ObjectiveReading.objects.filter(id=values["id"]).exclude(**day).first()
+    if taken is not None:
+        if taken.user_id != user.id:
+            raise _not_found()
+        errors = Errors()
+        errors.add("local_date", "immutable", _("Cannot change."))
+        errors.raise_if_any()
+    if existing is None:
+        ObjectiveReading(id=values["id"], user=user, value=values["value"], **day).save(
+            force_insert=True
+        )
+    reading, _created = record_reading(objective, values)
+    ObjectiveReading.objects.filter(id=reading.id).update(updated_at=updated_at)
+    reading.refresh_from_db()
+    return reading, "applied"
 
 
 def reading_for(user: Any, reading_id: Any) -> ObjectiveReading:
@@ -386,7 +482,7 @@ def reading_for(user: Any, reading_id: Any) -> ObjectiveReading:
 @transaction.atomic
 def delete_reading(reading: ObjectiveReading) -> None:
     objective = reading.objective
-    if objective.status != ObjectiveStatus.ACTIVE:
+    if not objective.is_open:
         raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
     reading.delete()
     refresh_objective(objective)

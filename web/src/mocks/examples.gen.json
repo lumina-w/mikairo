@@ -1801,6 +1801,35 @@
             "due_on": "2027-01-15"
           }
         ],
+        "undated_tasks": [],
+        "savings": [
+          {
+            "plan": "a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d",
+            "name": "Guitarra",
+            "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+            "objective_title": "Comprar una guitarra",
+            "area": "leisure",
+            "currency": "cop",
+            "amount": 200000,
+            "due_on": "2026-11-05",
+            "saved": 400000,
+            "total": 2400000,
+            "state": "on_time"
+          }
+        ],
+        "measures": [
+          {
+            "objective": "8e2f3a4b-5c6d-4e7f-8a81-92a3b4c5d6e7",
+            "title": "Ganar masa muscular",
+            "area": "health",
+            "unit": "kilograms",
+            "currency": null,
+            "target": 62,
+            "first_day": "2026-01-01",
+            "value": 58,
+            "last_date": "2026-11-02"
+          }
+        ],
         "calendar_blocks": [
           {
             "instance": "e29eab01-2d3f-40e1-9c6d-7e8f9a0b1c2d",
@@ -2244,6 +2273,7 @@
             "why": "Quiero tocar con mis amigos",
             "verification": "La factura de la compra",
             "item_model": "Acústica de concierto",
+            "resources": null,
             "first_day": "2027-01-01",
             "deadline": "2027-12-31",
             "priority": "high",
@@ -2257,6 +2287,7 @@
             "current_value": 600000,
             "progress_pct": 25,
             "status": "active",
+            "sort_order": 0,
             "achieved_on": null,
             "drop_note": null,
             "images": [
@@ -2320,6 +2351,7 @@
             "why": "Quiero tocar con mis amigos",
             "verification": "La factura de la compra",
             "item_model": "Acústica de concierto",
+            "resources": null,
             "first_day": "2027-01-01",
             "deadline": "2027-12-31",
             "priority": "high",
@@ -2333,6 +2365,7 @@
             "current_value": 600000,
             "progress_pct": 25,
             "status": "active",
+            "sort_order": 0,
             "achieved_on": null,
             "drop_note": null,
             "images": [
@@ -2390,6 +2423,7 @@
             "why": "Quiero tocar con mis amigos",
             "verification": "La factura de la compra",
             "item_model": "Acústica de concierto",
+            "resources": null,
             "first_day": "2027-01-01",
             "deadline": "2027-12-31",
             "priority": "high",
@@ -2403,6 +2437,7 @@
             "current_value": 600000,
             "progress_pct": 25,
             "status": "active",
+            "sort_order": 0,
             "achieved_on": null,
             "drop_note": null,
             "images": [
@@ -2466,6 +2501,7 @@
             "why": "Quiero tocar con mis amigos",
             "verification": "La factura de la compra",
             "item_model": "Acústica de concierto",
+            "resources": null,
             "first_day": "2027-01-01",
             "deadline": "2027-12-31",
             "priority": "high",
@@ -2479,6 +2515,7 @@
             "current_value": 600000,
             "progress_pct": 25,
             "status": "active",
+            "sort_order": 0,
             "achieved_on": null,
             "drop_note": null,
             "images": [
@@ -2542,6 +2579,7 @@
             "why": "Quiero tocar con mis amigos",
             "verification": "La factura de la compra",
             "item_model": "Acústica de concierto",
+            "resources": null,
             "first_day": "2027-01-01",
             "deadline": "2027-12-31",
             "priority": "high",
@@ -2555,6 +2593,7 @@
             "current_value": 600000,
             "progress_pct": 25,
             "status": "active",
+            "sort_order": 0,
             "achieved_on": null,
             "drop_note": null,
             "images": [
@@ -2732,6 +2771,7 @@
         "why": "Quiero tocar con mis amigos",
         "verification": "La factura de la compra",
         "item_model": "Acústica de concierto",
+        "resources": null,
         "first_day": "2027-01-01",
         "deadline": "2027-12-31",
         "priority": "high",
@@ -2745,6 +2785,7 @@
         "current_value": 600000,
         "progress_pct": 25,
         "status": "active",
+        "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
         "images": [
@@ -2797,6 +2838,7 @@
         "why": "Quiero tocar con mis amigos",
         "verification": "La factura de la compra",
         "item_model": "Acústica de concierto",
+        "resources": null,
         "first_day": "2027-01-01",
         "deadline": "2027-12-31",
         "priority": "high",
@@ -2810,6 +2852,7 @@
         "current_value": 600000,
         "progress_pct": 25,
         "status": "active",
+        "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
         "images": [
@@ -2862,6 +2905,7 @@
         "why": "Quiero tocar con mis amigos",
         "verification": "La factura de la compra",
         "item_model": "Acústica de concierto",
+        "resources": null,
         "first_day": "2027-01-01",
         "deadline": "2027-12-31",
         "priority": "high",
@@ -2875,6 +2919,7 @@
         "current_value": 600000,
         "progress_pct": 25,
         "status": "active",
+        "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
         "images": [
@@ -2918,6 +2963,128 @@
     "path": "/objectives/{id}",
     "responses": {}
   },
+  "moveObjective": {
+    "method": "POST",
+    "path": "/objectives/{id}/move",
+    "responses": {
+      "200": {
+        "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+        "year": 2027,
+        "phrase": "Un año para crear",
+        "cover_url": null,
+        "created_at": "2026-12-28T12:00:00Z",
+        "updated_at": "2026-12-28T12:00:00Z",
+        "progress_pct": 25,
+        "objectives": [
+          {
+            "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+            "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+            "year": 2027,
+            "area": "leisure",
+            "type": "material",
+            "title": "Comprar una guitarra",
+            "why": "Quiero tocar con mis amigos",
+            "verification": "La factura de la compra",
+            "item_model": "Acústica de concierto",
+            "resources": null,
+            "first_day": "2027-01-01",
+            "deadline": "2027-12-31",
+            "priority": "high",
+            "unit": "money",
+            "currency": "cop",
+            "direction": "up",
+            "start_value": 0,
+            "minimum": 2400000,
+            "target": 2400000,
+            "habit": null,
+            "current_value": 600000,
+            "progress_pct": 25,
+            "status": "active",
+            "sort_order": 0,
+            "achieved_on": null,
+            "drop_note": null,
+            "images": [
+              {
+                "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+                "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+              }
+            ],
+            "created_at": "2026-12-28T12:00:00Z",
+            "updated_at": "2027-02-10T12:00:00Z",
+            "expected_pct": 11.23,
+            "savings_plans": 0,
+            "checkpoints": [
+              {
+                "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+                "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+                "span": "quarter",
+                "period_start": "2027-01-01",
+                "period_end": "2027-03-31",
+                "opens_on": "2026-12-29",
+                "expected_value": 600000,
+                "expected_text": null,
+                "done": false,
+                "final_value": null,
+                "closed_at": null,
+                "created_at": "2026-12-28T12:00:00Z",
+                "updated_at": "2026-12-28T12:00:00Z",
+                "state": "open",
+                "goal": null,
+                "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
+                "tasks_count": 3,
+                "tasks_done": 1,
+                "routine_lists": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "getObjectiveProgress": {
+    "method": "GET",
+    "path": "/objectives/{id}/progress",
+    "responses": {
+      "200": {
+        "habits": [
+          {
+            "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+            "title": "Practicar guitarra",
+            "due": 26,
+            "met": 22,
+            "current_streak": 4
+          }
+        ],
+        "goals": [
+          {
+            "id": "b3c4d5e6-f7a8-4b9c-8d0e-1f2a3b4c5d6e",
+            "title": "Elegir el modelo",
+            "status": "active",
+            "progress_pct": 60
+          }
+        ],
+        "tasks": {
+          "done": 3,
+          "total": 5,
+          "late": 0
+        },
+        "savings": {
+          "plans": 1,
+          "pending": 0,
+          "balance": 0,
+          "state": "on_time"
+        },
+        "last": {
+          "kind": "habit",
+          "title": "Practicar guitarra",
+          "local_date": "2027-04-03",
+          "value": 30,
+          "unit": "minutes",
+          "currency": null
+        }
+      }
+    }
+  },
   "achieveObjective": {
     "method": "POST",
     "path": "/objectives/{id}/achieve",
@@ -2932,6 +3099,7 @@
         "why": "Quiero tocar con mis amigos",
         "verification": "La factura de la compra",
         "item_model": "Acústica de concierto",
+        "resources": null,
         "first_day": "2027-01-01",
         "deadline": "2027-12-31",
         "priority": "high",
@@ -2945,6 +3113,7 @@
         "current_value": 600000,
         "progress_pct": 25,
         "status": "active",
+        "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
         "images": [
@@ -2997,6 +3166,7 @@
         "why": "Quiero tocar con mis amigos",
         "verification": "La factura de la compra",
         "item_model": "Acústica de concierto",
+        "resources": null,
         "first_day": "2027-01-01",
         "deadline": "2027-12-31",
         "priority": "high",
@@ -3010,6 +3180,7 @@
         "current_value": 600000,
         "progress_pct": 25,
         "status": "active",
+        "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
         "images": [
@@ -3062,6 +3233,7 @@
         "why": "Quiero tocar con mis amigos",
         "verification": "La factura de la compra",
         "item_model": "Acústica de concierto",
+        "resources": null,
         "first_day": "2027-01-01",
         "deadline": "2027-12-31",
         "priority": "high",
@@ -3075,6 +3247,7 @@
         "current_value": 600000,
         "progress_pct": 25,
         "status": "active",
+        "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
         "images": [
@@ -3412,6 +3585,7 @@
         "why": "Quiero tocar con mis amigos",
         "verification": "La factura de la compra",
         "item_model": "Acústica de concierto",
+        "resources": null,
         "first_day": "2027-01-01",
         "deadline": "2027-12-31",
         "priority": "high",
@@ -3425,6 +3599,7 @@
         "current_value": 600000,
         "progress_pct": 25,
         "status": "active",
+        "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
         "images": [
@@ -3487,6 +3662,7 @@
         "why": "Quiero tocar con mis amigos",
         "verification": "La factura de la compra",
         "item_model": "Acústica de concierto",
+        "resources": null,
         "first_day": "2027-01-01",
         "deadline": "2027-12-31",
         "priority": "high",
@@ -3500,6 +3676,7 @@
         "current_value": 600000,
         "progress_pct": 25,
         "status": "active",
+        "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
         "images": [
@@ -3552,6 +3729,7 @@
         "why": "Quiero tocar con mis amigos",
         "verification": "La factura de la compra",
         "item_model": "Acústica de concierto",
+        "resources": null,
         "first_day": "2027-01-01",
         "deadline": "2027-12-31",
         "priority": "high",
@@ -3565,6 +3743,7 @@
         "current_value": 600000,
         "progress_pct": 25,
         "status": "active",
+        "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
         "images": [

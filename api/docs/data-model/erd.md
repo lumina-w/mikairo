@@ -582,15 +582,16 @@ One per user and `year` (unique), with an optional `phrase` (160).
 
 | Field | Type | Notes |
 |---|---|---|
-| `vision_id`, `area_id` | FK | At most five `active` rows per vision and area |
+| `vision_id`, `area_id` | FK | At most five open rows (`planned` or `active`) per vision and area |
 | `type` | enum `material`, `physical`, `measurable`, `achievement` | Never changes |
-| `title`, `why`, `verification`, `item_model` | text | Title without digits (R24) |
+| `title`, `why`, `verification`, `item_model`, `resources` | text | Title without digits (R24) |
 | `first_day`, `deadline` | date | First counted day and a day of the year |
 | `priority` | enum `high`, `normal`, `low` | |
 | `unit`, `currency`, `direction`, `start_value`, `minimum`, `target` | | The measure, all null for an achievement |
 | `habit_id` | FK Habit, nullable, SET_NULL | Its total is the value |
 | `current_value`, `progress_pct` | | Cached |
-| `status`, `achieved_on`, `drop_note` | | `active`, `achieved` or `dropped` |
+| `status`, `achieved_on`, `drop_note` | | `planned`, `active`, `achieved` or `dropped` |
+| `sort_order` | integer | Its place in its column of the board (flow 27) |
 | `deleted_at` | timestamp | Soft delete |
 
 ### ObjectiveReading

@@ -51,21 +51,23 @@ const fieldError = (status: number, code: string, message: string, param?: strin
 let sessions = [
   {
     id: 1,
-    user_agent: 'Firefox on Linux',
+    user_agent: 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0',
     is_current: true,
     created_at: 1766300000,
     last_seen_at: 1766330000,
   },
   {
     id: 2,
-    user_agent: 'Safari on iPhone',
+    user_agent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
     is_current: false,
     created_at: 1766000000,
     last_seen_at: 1766320000,
   },
   {
     id: 3,
-    user_agent: 'Chrome on Windows',
+    user_agent:
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
     is_current: false,
     created_at: 1765000000,
     last_seen_at: 1766100000,

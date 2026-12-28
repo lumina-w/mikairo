@@ -117,9 +117,9 @@ export function VisionBoard({
                   {...(image ? { image: image.url } : {})}
                   {...(figure ? { figure } : {})}
                   progress={objective.progress_pct}
-                  expected={objective.expected_pct}
+                  expected={objective.status === 'planned' ? 0 : objective.expected_pct}
                   progressText={text.pace(objective)}
-                  status={objective.status}
+                  status={objective.status === 'planned' ? 'active' : objective.status}
                   statusLabel={t(`status.${objective.status}`)}
                 />
               );

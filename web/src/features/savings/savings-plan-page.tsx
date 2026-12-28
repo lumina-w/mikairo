@@ -42,6 +42,7 @@ import { describeError } from '@/shared/api/describe-error';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
 import { capitalizeFirst } from '@/shared/lib/format';
+import { isOpen } from '@/features/vision/objective-status';
 
 /** The movements of a plan by month, newest first (flow 24, "Plan page"). */
 function Movements({
@@ -188,7 +189,7 @@ export function SavingsPlanPage() {
   }
 
   const data = objective.data;
-  const editable = data.status === 'active' && clock.today <= data.deadline;
+  const editable = isOpen(data.status) && clock.today <= data.deadline;
   const running = editable && plan.state !== 'not_started';
   const offline = blockedBy(online ? undefined : t('offlineReason'));
   const complete = plan.state === 'complete';

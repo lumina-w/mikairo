@@ -17,7 +17,8 @@ export type GoalRow = Omit<S['Goal'], 'metrics' | 'habits' | 'subgoals'> & {
 
 export interface OutboxEntry {
   seq?: number;
-  entity: SyncEntity;
+  /** Values of an objective still go straight to the API, not through the outbox (flow 27). */
+  entity: Exclude<SyncEntity, 'objective_reading'>;
   op: 'upsert' | 'delete';
   /** Client id (UUID v4) of the row; one pending entry per row. */
   id: string;

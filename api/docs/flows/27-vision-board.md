@@ -1,0 +1,144 @@
+# Flow 27. The vision as a board and a compass
+
+Status: approved by the owner on 28-12-2026. The API is built; the screens are
+in progress.
+
+Vision is a compass: a place to write down what the user wants, see it and
+move it as it advances, in the look of a vision board. The daily
+records stay in Today, Goals, Habits and Sessions, and their progress reaches
+the vision by itself. Flows 21 to 26 built the data and its connections; this
+flow changes how the vision looks, how an objective is defined and where its
+values are recorded.
+
+## Contents
+
+- [Journey](#journey)
+- [What exists and what changes](#what-exists-and-what-changes)
+- [Where each thing is recorded](#where-each-thing-is-recorded)
+- [API](#api)
+- [Web](#web)
+- [Owner decisions](#owner-decisions)
+
+## Journey
+
+1. **Open.** The cover with the phrase of the year on top, then the board:
+   three columns, To start, In progress and Achieved, with a card for each
+   objective. The card shows its image, area, title, key figure, progress and
+   deadline. Priority sets the size of its image.
+2. **Move.** The user drags a card to another column or to another place in its
+   column. Each card also has a "Move to" menu, which is the way on a phone and
+   with a keyboard. Dropping it on Achieved asks to confirm.
+3. **Define.** The form of an objective has five steps, named after SMART:
+
+   | Step | Question | Fields |
+   |---|---|---|
+   | Specific | What exactly do you want? | Title, area, type, model, images |
+   | Measurable | How do you measure it? | Unit, target, how it is verified |
+   | Achievable | Where do you start? | Starting value, minimum, what you count on (new) and the pace it takes, such as "about 200,000 a month" |
+   | Relevant | Why does it matter? | Why, priority |
+   | Time-bound | When do you want it? | Deadline and the checkpoints, already split |
+
+4. **Ground it.** From an open quarter of the objective: a habit, a goal, tasks,
+   a routine or savings. They are created there and live in their own module.
+5. **Follow.** The page of the objective is read only below its definition:
+   - progress against the expected pace;
+   - each habit with its days done of the ones due, each goal with its
+     progress, the tasks done and the savings with their state;
+   - the checkpoints, reached and next;
+   - the last thing recorded, each line with a link to where it is changed.
+6. **Review.** The quarterly review (flow 25) and Plan (flow 26) stay.
+
+## What exists and what changes
+
+| Today | After this flow |
+|---|---|
+| The board is a grid ordered by priority, active ones only | Three columns that the user orders; dropped ones wait under a filter |
+| The statuses are active, achieved and dropped | A new one, `planned` (To start) |
+| `Objective.sort_order` exists in the database, but no screen or operation changes it | It is the order inside a column |
+| The form has six steps: area and type, objective, reason, measure, checkpoints and images | The same fields in five SMART steps, plus one optional text |
+| Values by hand and contributions are recorded in the objective | In Today |
+| The objective lists its habits by name | It also says how each one goes |
+
+## Where each thing is recorded
+
+| What | Where it is recorded | In the vision |
+|---|---|---|
+| Habits, sessions, routine items | Today, Sessions | Days done, read only |
+| Goals and their metrics | Goals | Progress, read only |
+| Tasks with a date | Today | Done of the total |
+| Tasks without a date | Today, in a closed group "No date", only those of open checkpoints | Done of the total |
+| Savings | Today, in a group with every plan that runs, not only the one due | Balance and state |
+| A value by hand, such as a weight | Today, in a group "Measures" | The last value and its date |
+
+"Measures" lists the active objectives whose value nobody counts. It is
+closed, and opens by itself on the first day of the week while that week has no
+value. The pages of tasks, routine and savings keep their lists to plan and to
+correct a mistake.
+
+## API
+
+| Operation | Change |
+|---|---|
+| `POST /visions/{year}/objectives` | Starts as `planned`; takes `resources` (what you count on, up to 500, optional) |
+| `POST /objectives/{id}/move` | New: `{status, before}` with `planned`, `active` or `achieved`, and the card it goes before. Dropping keeps its own operation |
+| `GET /objectives/{id}/progress` | New: habits with days done and due, goals, tasks, savings and the last record |
+| `GET /today` | Adds `measures`, the undated tasks and every running savings plan |
+| `POST /objectives/{id}/readings` | Also through the sync outbox, so it works offline |
+
+Rules that change:
+
+- `planned` counts for the limit of five per area (R32), has progress but is
+  never late, and enters the review as an active one does.
+- Creating a habit, a goal or a savings plan from a planned objective moves it
+  to In progress.
+- Existing objectives stay active. Nothing is lost.
+
+| Case | Answer |
+|---|---|
+| `before` is not in that column | `400 validation_error` on `before` |
+| Another user's objective | `404 not_found` |
+| An achieved objective goes back while its area is full | `422 objective_limit_reached` |
+
+### Tests
+
+- Moving inside a column and between columns keeps every other card in order.
+- Achieved sets its date, and leaving it takes the date away.
+- The days of a habit match the ones of its own page.
+- A measure recorded offline arrives once; "Measures" opens on the first day of
+  the user's week.
+- No coins, streaks or reports change when a card moves.
+
+## Web
+
+- **Sketch:** <https://claude.ai/artifact/SasCdWgLjqSPNKq2UatiVG> (private to
+  the owner). Its pictures are examples; the cards show the user's own images.
+- **Phone:** one column at a time, with the three as tabs and "Move to".
+- **Dragging:** pointer, touch and keyboard, with the change announced. It is
+  saved at once and goes back if the API refuses it.
+- **Offline:** the board is read only, as today; Today records.
+- **Components** of `@mikairo/ui`: one new, the **vision board** (columns, drag
+  and "Move to"). The objective card and the vision cover change their look: a
+  bigger image, the area over it and the phrase as the title.
+
+## Owner decisions
+
+Approved on 28-12-2026:
+
+1. **Columns by status:** To start, In progress, Achieved. The quarter stays in
+   Plan.
+2. **Dropped has no column.** It is in the menu of the card and in the filters.
+3. **Moving is by hand.** A percentage never moves a card, not even at 100 %:
+   the app only offers it.
+4. **One exception:** creating its first habit, goal or savings plan moves it
+   to In progress.
+5. **Order:** the one the user gives. A new card goes last in To start.
+6. **To start counts** for the five objectives per area, so the board stays a
+   compass and not a list of wishes.
+7. **SMART form** with the five names. The checkpoints go in Time-bound,
+   because they need the deadline.
+8. **"What you count on"** is new and optional. It is the only new text.
+9. **Values by hand go to Today,** in "Measures", and leave the objective.
+10. **Savings and undated tasks** can also be recorded from Today.
+11. **Checkpoints of an achievement** are still marked in the vision: it is a
+    decision, not a record.
+12. **Habits and goals** are still created only when their quarter opens (R33).

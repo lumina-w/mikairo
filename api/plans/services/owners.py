@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from django.utils.translation import gettext_lazy as _
 
-from core.enums import CheckpointResult, GoalStatus, ObjectiveStatus
+from core.enums import CheckpointResult, GoalStatus
 from core.errors import ApiError, ErrorCode
 from core.models import lock_change_seq
 from core.time import local_midnight, local_today
@@ -47,7 +47,7 @@ class Owner:
             return None if row.status == GoalStatus.ACTIVE else row.closed_at or row.updated_at
         if row.result != CheckpointResult.PENDING or row.period_end < local_today(row.user):
             return local_midnight(row.user, row.period_end + timedelta(days=1))
-        if row.objective.status != ObjectiveStatus.ACTIVE:
+        if not row.objective.is_open:
             return row.objective.updated_at
         return None
 

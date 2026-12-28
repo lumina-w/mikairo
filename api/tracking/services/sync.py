@@ -303,6 +303,20 @@ def _push_movement(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, 
     return row, status, skew
 
 
+def _push_value(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool]:
+    from vision.serializers import ObjectiveReadingSyncSerializer
+    from vision.services.visions import push_objective_reading
+
+    if op == "delete":
+        raise ApiError(422, ErrorCode.VALIDATION_ERROR, _("Values are deleted online."))
+    payload = ObjectiveReadingSyncSerializer(data=data)
+    payload.is_valid(raise_exception=True)
+    values = dict(payload.validated_data)
+    updated_at, skew = clamp_updated_at(values["updated_at"])
+    row, status = push_objective_reading(user, values, updated_at)
+    return row, status, skew
+
+
 PUSHERS = {
     "habit_log": _push_log,
     "focus_session": _push_session,
@@ -312,6 +326,7 @@ PUSHERS = {
     "task": _push_task,
     "routine_mark": _push_mark,
     "savings_movement": _push_movement,
+    "objective_reading": _push_value,
 }
 
 

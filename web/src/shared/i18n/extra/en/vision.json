@@ -77,6 +77,7 @@
     "progress": "{{progress}} done"
   },
   "status": {
+    "planned": "To start",
     "active": "In progress",
     "achieved": "Achieved",
     "dropped": "Dropped"
