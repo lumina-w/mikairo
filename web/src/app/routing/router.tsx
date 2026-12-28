@@ -135,6 +135,8 @@ export const routes: RouteObject[] = [
                           'tasks',
                           'routines',
                           'savings',
+                          'vision',
+                          'goals',
                         ]),
                       },
                       // Calendar absorbs Week (navigation.md): one route for both tabs, so

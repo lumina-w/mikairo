@@ -4,8 +4,9 @@ import { useCallback } from 'react';
 import { pendingMarks } from '@/features/routines/routine-marks';
 import { withMarks } from '@/features/routines/use-routine';
 import { pendingMovements } from '@/features/savings/savings-movements';
-import { withoutContributed } from '@/features/savings/use-savings';
+import { withoutContributed, withSaved } from '@/features/savings/use-savings';
 import { withPendingTicks } from '@/features/tasks/task-ticks';
+import { pendingReadings, withReading } from '@/features/vision/measure-writes';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
@@ -26,11 +27,15 @@ export function useToday() {
       const today = await unwrap(api.GET('/today'));
       // A tick still in the outbox stays on screen (flow 22).
       const marks = (await pendingMarks()).filter((mark) => mark.local_date === today.date);
+      const movements = await pendingMovements();
       return {
         ...today,
         habits: today.habits.map((line) => withMarks(line, marks)),
         tasks: await withPendingTicks(today.tasks),
-        contributions: (await pendingMovements()).reduce(withoutContributed, today.contributions),
+        undated_tasks: await withPendingTicks(today.undated_tasks),
+        contributions: movements.reduce(withoutContributed, today.contributions),
+        savings: movements.reduce(withSaved, today.savings),
+        measures: (await pendingReadings()).reduce(withReading, today.measures),
       };
     },
   });

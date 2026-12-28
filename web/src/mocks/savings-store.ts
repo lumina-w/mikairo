@@ -1,4 +1,6 @@
 import { expectedOn, figuresOf, type SavingsPlanRow } from '@/features/savings/savings-math';
+import { isOpen } from '@/features/vision/objective-status';
+import { withSaved } from '@/features/savings/use-savings';
 import { example } from '@/mocks/examples';
 import type { components } from '@/shared/api/schema.gen';
 import { todayIn } from '@/shared/lib/dates';
@@ -11,11 +13,13 @@ export const savingsPlans = new Map<string, SavingsPlanRow[]>();
 export let savingsMovements: Movement[] = [];
 /** The contributions of Today, which has a plan of its own in the example of the contract. */
 export let todayContributions: Schemas['TodayContribution'][] = [];
+export let todaySavings: Schemas['TodaySaving'][] = [];
 
 export function resetMockSavings(): void {
   savingsPlans.clear();
   savingsMovements = [];
   todayContributions = structuredClone(example<Schemas['Today']>('getToday').contributions);
+  todaySavings = structuredClone(example<Schemas['Today']>('getToday').savings);
 }
 resetMockSavings();
 
@@ -58,7 +62,7 @@ export function mockSavings(
   return {
     objective: objective.id,
     currency,
-    editable: objective.status === 'active',
+    editable: isOpen(objective),
     plans: rows,
     checkpoints: rows.length
       ? objective.checkpoints
@@ -97,6 +101,7 @@ export function saveMockMovement(
       line.plan === row.plan ? { ...line, amount: line.amount - Math.max(row.amount, 0) } : line,
     )
     .filter((line) => line.amount > 0);
+  todaySavings = withSaved(todaySavings, row);
   return row;
 }
 

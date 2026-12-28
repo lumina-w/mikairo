@@ -1,3 +1,4 @@
+import { isOpen } from '@/features/vision/objective-status';
 import { localPlan } from '@/features/vision/local-plan';
 import { localVision } from '@/features/vision/local-vision';
 import type { components } from '@/shared/api/schema.gen';
@@ -30,7 +31,7 @@ export async function localReview(
     const objective = vision.objectives.find((row) => row.id === entry.objective.id);
     const decision = reviews.find((row) => row.objective === entry.objective.id) ?? null;
     if (!objective || objective.first_day > plan.period_end) return [];
-    if (objective.status !== 'active' && !decision) return [];
+    if (!isOpen(objective) && !decision) return [];
     const closed = objective.checkpoints.filter((row) => row.period_end === plan.period_end);
     const owners = closed.flatMap((row) => [row.id, row.goal]);
     return [

@@ -14,15 +14,15 @@ test.describe('savings plans of an objective (flow 24)', () => {
     await expectAccessible(page);
     await dialog.getByRole('button', { name: 'Guardar' }).click();
 
-    await page.getByRole('button', { name: 'Aportar a Guitarra' }).click();
+    await page.getByRole('link', { name: 'Guitarra', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Guitarra' })).toBeVisible();
+    await page.getByRole('button', { name: 'Aportar' }).click();
     const sheet = page.getByRole('dialog', { name: 'Aportar a Guitarra' });
     await expectAccessible(page);
     await sheet.getByRole('button', { name: 'Guardar' }).click();
     await expect(page.getByText(/^Ya aportaste este mes/)).toBeVisible();
     await expectAccessible(page);
 
-    await page.getByRole('link', { name: 'Guitarra', exact: true }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Guitarra' })).toBeVisible();
     await page.getByRole('button', { name: 'Retirar' }).click();
     const take = page.getByRole('dialog', { name: 'Retirar de Guitarra' });
     await take.getByRole('textbox', { name: /^Monto/ }).fill('50000');
@@ -31,14 +31,15 @@ test.describe('savings plans of an objective (flow 24)', () => {
     await expectAccessible(page);
   });
 
-  test('contributes from Today and the line goes away', async ({ page }) => {
+  test('contributes from Today and nothing is left to put aside', async ({ page }) => {
     await page.goto('/today');
     const group = page.getByRole('region', { name: 'Ahorro' });
     await expect(group).toBeVisible();
     await group.getByRole('button', { name: 'Aportar a Guitarra' }).click();
     const sheet = page.getByRole('dialog', { name: 'Aportar a Guitarra' });
     await sheet.getByRole('button', { name: 'Guardar' }).click();
-    await expect(group).toBeHidden();
+    await expect(group.getByText('Guitarra', { exact: true })).toBeVisible();
+    await expect(group.getByText(/600[.,]000/)).toBeVisible();
     await expectAccessible(page);
   });
 });

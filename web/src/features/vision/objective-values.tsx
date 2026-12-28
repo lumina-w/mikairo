@@ -1,18 +1,16 @@
 import { ListRow, MetricRow, ReadingRow, Stack, Text, toast } from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Repeat } from 'lucide-react';
-import { useState } from 'react';
+import { CalendarCheck, Repeat } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { metricFormat, useUnitLabel } from '@/features/goals/goal-metric-format';
-import { ValueSheet } from '@/features/goals/value-sheet';
 import { ObjectiveSavings } from '@/features/savings/objective-savings';
 import { useSavings } from '@/features/savings/use-savings';
+import { isOpen } from '@/features/vision/objective-status';
 import {
   type Objective,
   useDeleteObjectiveReading,
   useObjectiveReadings,
-  useRecordObjectiveReading,
 } from '@/features/vision/use-vision';
 import { useVisionError } from '@/features/vision/vision-error';
 import { useVisionText } from '@/features/vision/vision-format';
@@ -21,8 +19,8 @@ import { db } from '@/shared/offline/db';
 
 /**
  * How far a measured objective has come: its value between the start and the target, and the values
- * recorded by hand, one per day, unless a habit or its savings plans count them. Values are recorded
- * online only (R30).
+ * recorded by hand, one per day, unless a habit or its savings plans count them. They are recorded
+ * in Today (flow 27, decision 9); here a mistaken one can be taken out, online.
  */
 export function ObjectiveValues({
   objective,
@@ -46,9 +44,7 @@ export function ObjectiveValues({
   const clock = { today, weekStartDay };
   const savings = useSavings(objective.id, clock, online, saved);
   const readings = useObjectiveReadings(objective.id, online && !habit && !saved && unit !== null);
-  const record = useRecordObjectiveReading();
   const remove = useDeleteObjectiveReading();
-  const [adding, setAdding] = useState(false);
   const source = useLiveQuery(() => (habit ? db.habits.get(habit) : undefined), [habit]);
   if (!unit || minimum === null || target === null) return null;
 
@@ -66,19 +62,9 @@ export function ObjectiveValues({
     : objective.progress_pct;
   const up = objective.direction !== 'down';
   const reaches = (mark: number) => (up ? value >= mark : value <= mark);
-  // Nothing to record before the year starts, after the end or while something else counts it.
-  const recordable =
-    online && objective.status === 'active' && !habit && !saved && today >= objective.first_day;
-
-  const add = recordable
-    ? {
-        addValueLabel: t('goals:detail.metric.add'),
-        onAddValue: () => {
-          record.reset();
-          setAdding(true);
-        },
-      }
-    : {};
+  const editable = online && isOpen(objective);
+  // Today asks for it while it is under way and nothing else counts it.
+  const inToday = objective.status === 'active' && !habit && !saved && today >= objective.first_day;
 
   return (
     <Stack as="section" gap={4} aria-labelledby="objective-values">
@@ -110,9 +96,19 @@ export function ObjectiveValues({
           : reaches(minimum)
             ? { reached: 'minimum' as const, reachedLabel: t('goals:detail.metric.reachedMinimum') }
             : { reached: 'none' as const })}
-        {...add}
-        closed={objective.status !== 'active'}
+        closed={!isOpen(objective)}
       />
+      {inToday ? (
+        <ListRow
+          icon={CalendarCheck}
+          title={t('values.record')}
+          description={t('values.recordIn')}
+          control="chevron"
+          asChild
+        >
+          <Link to="/today" />
+        </ListRow>
+      ) : null}
       {habit ? (
         <ListRow
           icon={Repeat}
@@ -137,7 +133,7 @@ export function ObjectiveValues({
               numberFormat,
               ...(reading.note ? { note: reading.note } : {}),
             };
-            return recordable ? (
+            return editable ? (
               <ReadingRow
                 key={reading.id}
                 {...common}
@@ -168,42 +164,6 @@ export function ObjectiveValues({
           failed={Boolean(savings.error)}
           clock={clock}
           online={online}
-        />
-      ) : null}
-      {adding ? (
-        <ValueSheet
-          of={{
-            ...measure,
-            title: objective.title,
-            minimum,
-            target,
-            current_value: objective.current_value,
-            first_day: objective.first_day,
-            deadline: objective.deadline,
-          }}
-          today={today}
-          weekStartDay={weekStartDay}
-          saving={record.isPending}
-          problem={record.error ? explain(record.error) : undefined}
-          onClose={() => setAdding(false)}
-          onSave={(given) =>
-            record.mutate(
-              {
-                id: objective.id,
-                body: {
-                  local_date: given.localDate,
-                  value: given.value,
-                  note: given.note || null,
-                },
-              },
-              {
-                onSuccess: () => {
-                  setAdding(false);
-                  toast(t('goals:detail.sheet.saved'), { tone: 'success' });
-                },
-              },
-            )
-          }
         />
       ) : null}
     </Stack>

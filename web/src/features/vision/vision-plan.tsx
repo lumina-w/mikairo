@@ -17,6 +17,7 @@ import { PRIORITIES } from '@/features/vision/objective-draft';
 import { usePlanGroups } from '@/features/vision/plan-groups';
 import { needsLook, type PlanEntry } from '@/features/vision/plan-summary';
 import { useVisionPlan } from '@/features/vision/use-vision-plan';
+import { isOpen } from '@/features/vision/objective-status';
 import { matchesPlan, type VisionFilters } from '@/features/vision/filter-matches';
 import { VisionFilterBar } from '@/features/vision/vision-filters';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
@@ -35,7 +36,7 @@ function useEntryGroups(quarterEnd: LocalDate | undefined, today: LocalDate) {
   const { t } = useTranslation('vision');
   const { checkpointGroup, savingsGroup } = usePlanGroups();
   const addGroup = ({ objective }: PlanEntry): ObjectivePlanCardGroup[] =>
-    objective.status === 'active' && quarterEnd && quarterEnd >= today
+    isOpen(objective) && quarterEnd && quarterEnd >= today
       ? [
           {
             id: 'add',

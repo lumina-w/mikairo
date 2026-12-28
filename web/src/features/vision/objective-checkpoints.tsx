@@ -31,6 +31,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { CheckpointDialog, LinkHabitsDialog } from '@/features/vision/checkpoint-dialogs';
+import { isOpen } from '@/features/vision/objective-status';
 import {
   type Checkpoint,
   type Objective,
@@ -83,7 +84,7 @@ export function ObjectiveCheckpoints({
     () => db.objective_reviews.where('objective').equals(objective.id).toArray(),
     [objective.id],
   );
-  const active = objective.status === 'active';
+  const active = isOpen(objective);
   const offline = blockedBy(online ? undefined : t('offlineReason'));
   const day = (date: LocalDate) =>
     formatLocalDate(date, i18n.language, { day: 'numeric', month: 'long' });

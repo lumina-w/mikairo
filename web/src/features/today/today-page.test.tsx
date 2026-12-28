@@ -217,7 +217,15 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
   });
 
   it('invites to create a first habit when there is none', async () => {
-    today = { ...base, habits: [], tasks: [], contributions: [], calendar_blocks: [] };
+    today = {
+      ...base,
+      habits: [],
+      tasks: [],
+      undated_tasks: [],
+      savings: [],
+      measures: [],
+      calendar_blocks: [],
+    };
     renderToday();
     expect(
       await screen.findByRole('heading', { name: 'Aún no tienes hábitos' }),

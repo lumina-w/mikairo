@@ -20,7 +20,7 @@ export const OBJECTIVE_TYPES: readonly ObjectiveType[] = [
   'achievement',
 ];
 export const PRIORITIES: readonly ObjectivePriority[] = ['high', 'normal', 'low'];
-/** Active objectives an area takes, and images an objective takes (R32). */
+/** Open objectives an area takes, and images an objective takes (R32). */
 export const MAX_PER_AREA = 5;
 export const MAX_IMAGES = 3;
 export const PHRASE_MAX = 160;
@@ -36,6 +36,8 @@ export interface ObjectiveDraft {
   priority: ObjectivePriority;
   why: string;
   verification: string;
+  /** What the person counts on to reach it (flow 27, decision 8). */
+  resources: string;
   /** The measure, checked as an outcome metric of a goal; unused by an achievement. */
   measure: MetricDraft;
   /** What each period expects by its key, or null while the even split is kept. */
@@ -52,6 +54,7 @@ export function newObjective(year: number): ObjectiveDraft {
     priority: 'normal',
     why: '',
     verification: '',
+    resources: '',
     measure: newMetric(),
     expected: null,
   };
@@ -70,6 +73,7 @@ export function objectiveDraftOf(objective: Objective): ObjectiveDraft {
     priority: objective.priority,
     why: objective.why,
     verification: objective.verification ?? '',
+    resources: objective.resources ?? '',
     measure: {
       ...newMetric(),
       unit: objective.unit ?? '',
@@ -96,7 +100,15 @@ export function measureOf(draft: ObjectiveDraft): MetricDraft {
 }
 
 export type ObjectiveProblem =
-  'area' | 'type' | 'titleShort' | 'titleDigits' | 'deadline' | 'why' | 'measure' | 'checkpoints';
+  | 'area'
+  | 'type'
+  | 'titleShort'
+  | 'titleDigits'
+  | 'deadline'
+  | 'why'
+  | 'target'
+  | 'measure'
+  | 'checkpoints';
 
 /** The first day its deadline can take, and the last. */
 export interface ObjectiveRules {
@@ -138,6 +150,15 @@ export function isExpectedValid(measure: Pick<MetricDraft, 'start' | 'target'>, 
   return Number(value) >= Math.min(...limits) && Number(value) <= Math.max(...limits);
 }
 
+/** What the measurable step asks of a measure; the rest is asked in the achievable one. */
+export const MEASURE_FIRST: ReadonlySet<string> = new Set(['unit', 'target']);
+
+/** What the achievable step still needs; the minimum of something bought is its price. */
+export const measureLeft = (draft: ObjectiveDraft) =>
+  metricProblems(measureOf(draft)).filter(
+    (wrong) => !MEASURE_FIRST.has(wrong) && !(draft.type === 'material' && wrong === 'minimum'),
+  );
+
 /** What is wrong with the draft, in the order the form asks for it. */
 export function objectiveProblems(
   draft: ObjectiveDraft,
@@ -158,8 +179,11 @@ export function objectiveProblems(
   if (!draft.why.trim()) problems.push('why');
   if (draft.type === 'achievement') return problems;
   const measure = measureOf(draft);
-  if (metricProblems(measure).length > 0) problems.push('measure');
-  else {
+  const wrongs = metricProblems(measure);
+  // The unit and the target are asked before where it starts.
+  if (wrongs.some((wrong) => MEASURE_FIRST.has(wrong))) problems.push('target');
+  if (measureLeft(draft).length > 0) problems.push('measure');
+  if (wrongs.length === 0) {
     const expected = expectedOf(draft, rules);
     const wrong = periodsFor(draft, rules).some(({ key }) => {
       const value = expected[key]?.trim();
@@ -210,6 +234,7 @@ const toTexts = (draft: ObjectiveDraft) => ({
   priority: draft.priority,
   why: draft.why.trim(),
   verification: draft.verification.trim() || null,
+  resources: draft.resources.trim() || null,
 });
 
 export function toObjectiveCreate(draft: ObjectiveDraft, rules: ObjectiveRules): ObjectiveCreate {
@@ -232,33 +257,47 @@ export function toObjectiveUpdate(draft: ObjectiveDraft, objective: Objective): 
   };
 }
 
-/** The steps of the form, in order. An edit leaves the checkpoints and the images to the detail. */
+/**
+ * How much the person has to do on average from where they start to the target, by month or, with
+ * less than two months left, by week. Nothing while the measure or the deadline is missing.
+ */
+export function paceOf(
+  draft: ObjectiveDraft,
+  { year, today }: ObjectiveRules,
+): { amount: number; every: 'month' | 'week' } | undefined {
+  const measure = measureOf(draft);
+  if (draft.type === 'achievement' || metricProblems(measure).length > 0 || !draft.deadline)
+    return undefined;
+  const first = today > `${year}-01-01` ? today : `${year}-01-01`;
+  const days = (Date.parse(draft.deadline) - Date.parse(first)) / 86_400_000 + 1;
+  if (!(days > 0)) return undefined;
+  const every = days >= 60 ? 'month' : 'week';
+  const rest = Math.abs(Number(measure.target) - Number(measure.start));
+  const amount = Math.ceil(rest / Math.max(1, days / (every === 'month' ? 30.4 : 7)));
+  // It is said as "about", so a large number keeps its first two figures.
+  const step = amount < 1000 ? 1 : 10 ** (String(amount).length - 2);
+  return { amount: Math.round(amount / step) * step, every };
+}
+
+/** The steps of the form, one per letter of SMART (flow 27, decision 7). */
 export const OBJECTIVE_STEPS = [
-  'place',
-  'objective',
-  'reason',
-  'measure',
-  'checkpoints',
-  'images',
+  'specific',
+  'measurable',
+  'achievable',
+  'relevant',
+  'timebound',
 ] as const;
 export type ObjectiveStep = (typeof OBJECTIVE_STEPS)[number];
 
-export function stepsOf(type: ObjectiveType | '', editing: boolean): ObjectiveStep[] {
-  return OBJECTIVE_STEPS.filter(
-    (step) =>
-      !(step === 'measure' && type === 'achievement') &&
-      !(editing && (step === 'checkpoints' || step === 'images')),
-  );
-}
-
 /** The step that asks for the field of each problem. */
 export const PROBLEM_STEPS: Record<ObjectiveProblem, ObjectiveStep> = {
-  area: 'place',
-  type: 'place',
-  titleShort: 'objective',
-  titleDigits: 'objective',
-  deadline: 'objective',
-  why: 'reason',
-  measure: 'measure',
-  checkpoints: 'checkpoints',
+  area: 'specific',
+  type: 'specific',
+  titleShort: 'specific',
+  titleDigits: 'specific',
+  target: 'measurable',
+  measure: 'achievable',
+  why: 'relevant',
+  deadline: 'timebound',
+  checkpoints: 'timebound',
 };

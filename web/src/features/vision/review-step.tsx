@@ -20,6 +20,7 @@ import {
   SkipForward,
   Trophy,
 } from 'lucide-react';
+import { isOpen } from '@/features/vision/objective-status';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -171,7 +172,7 @@ export function ReviewStep({
         ]}
       />
       {item.checkpoints.length === 0 ? <Text tone="muted">{t('review.noCheckpoint')}</Text> : null}
-      {tasks.length > 0 && later.length > 0 && objective.status === 'active' ? (
+      {tasks.length > 0 && later.length > 0 && isOpen(objective) ? (
         <Stack gap={2}>
           <Text>{t('review.pendingTasks', { count: tasks.length })}</Text>
           <Stack direction="horizontal">

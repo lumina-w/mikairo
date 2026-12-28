@@ -16,22 +16,51 @@ test.describe('plan the year (flow 21)', () => {
     await page.getByRole('button', { name: 'Añadir objetivo' }).click();
     const dialog = page.getByRole('dialog', { name: 'Nuevo objetivo' });
     const next = dialog.getByRole('button', { name: 'Siguiente' });
+    await dialog.getByRole('textbox', { name: /^Título/ }).fill('Conocer el mar');
     await dialog.getByRole('combobox', { name: /Área/ }).click();
     await page.getByRole('option', { name: 'Ocio' }).click();
     await dialog.getByRole('radio', { name: /Experiencia o logro/ }).check({ force: true });
     await expectAccessible(page);
     await next.click();
-    await dialog.getByRole('textbox', { name: /^Título/ }).fill('Conocer el mar');
+    await dialog.getByRole('textbox', { name: /^Cómo lo verificas/ }).fill('Una foto en la playa');
+    await expectAccessible(page);
+    await next.click();
+    await dialog.getByRole('textbox', { name: /^Con qué cuentas/ }).fill('Dos semanas libres');
     await expectAccessible(page);
     await next.click();
     await dialog.getByRole('textbox', { name: /^Por qué importa/ }).fill('Nunca lo he visto');
     await next.click();
     await dialog.getByRole('textbox', { name: 'Primer trimestre' }).fill('Reserva confirmada');
     await expectAccessible(page);
-    await next.click();
     await dialog.getByRole('button', { name: 'Guardar objetivo' }).click();
+    await expect(dialog).toBeHidden();
+    // It starts in the first column, which a phone shows once chosen.
+    const column = page.getByRole('radio', { name: /^Por empezar/ });
+    if (await column.isVisible()) await column.check({ force: true });
     await page.getByRole('link', { name: 'Conocer el mar' }).click();
     await expect(page.getByText('Reserva confirmada')).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test('moves an objective from its menu and by dragging it (flow 27)', async ({ page }) => {
+    await page.goto('/vision?year=2027');
+    const column = (name: string) => page.getByRole('region', { name, exact: true });
+    const card = page.getByRole('link', { name: 'Comprar una guitarra' });
+    await page.getByRole('button', { name: 'Mover Comprar una guitarra' }).click();
+    await expectAccessible(page);
+    await page.getByRole('menuitem', { name: 'Mover a Por empezar' }).click();
+    await expect(column('Por empezar').getByRole('link')).toBeVisible();
+    await expect(page.getByText('Comprar una guitarra: Por empezar, 1 de 1')).toBeAttached();
+    // A phone shows one column, so there is nowhere to drag it.
+    if (await page.getByRole('radio', { name: /^Por empezar/ }).isVisible()) return;
+    await card.dragTo(column('En curso'));
+    await expect(column('En curso').getByRole('link')).toBeVisible();
+    await card.dragTo(column('Logrado'));
+    await page
+      .getByRole('alertdialog', { name: '¿Lo lograste?' })
+      .getByRole('button', { name: 'Marcar como logrado' })
+      .click();
+    await expect(column('Logrado').getByRole('link')).toBeVisible();
     await expectAccessible(page);
   });
 

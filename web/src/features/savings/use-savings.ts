@@ -25,6 +25,7 @@ export type SavingsPlanInput = Schemas['SavingsPlanInput'];
 export type SavingsPlanPreview = Schemas['SavingsPlanPreview'];
 export type SavingsPlanUpdate = Schemas['SavingsPlanUpdate'];
 export type TodayContribution = Schemas['TodayContribution'];
+export type TodaySaving = Schemas['TodaySaving'];
 
 /** The day and the week start every number of a plan depends on. */
 export interface SavingsClock {
@@ -189,6 +190,24 @@ export function withoutContributed(
     .filter((line) => line.amount > 0);
 }
 
+/** The plans of Today once a movement is recorded; the server works out the rest of the state. */
+export function withSaved(
+  plans: readonly TodaySaving[],
+  movement: Pick<SavingsMovement, 'amount' | 'plan'>,
+): TodaySaving[] {
+  return plans.map((row) => {
+    if (row.plan !== movement.plan) return row;
+    const saved = Math.max(0, row.saved + movement.amount);
+    const complete = saved >= row.total;
+    return {
+      ...row,
+      saved,
+      amount: complete ? 0 : Math.max(0, row.amount - Math.max(movement.amount, 0)),
+      ...(complete ? { state: 'complete' as const } : {}),
+    };
+  });
+}
+
 /** Records or removes a movement here and wherever it is on screen; the next sync does the rest. */
 export function useMovementActions(clock: SavingsClock) {
   const client = useQueryClient();
@@ -214,7 +233,13 @@ export function useMovementActions(clock: SavingsClock) {
       const row = await recordLocally(movement);
       show(row, 1);
       client.setQueryData<Today>(queryKeys.views.today(), (view) =>
-        view ? { ...view, contributions: withoutContributed(view.contributions, row) } : view,
+        view
+          ? {
+              ...view,
+              contributions: withoutContributed(view.contributions, row),
+              savings: withSaved(view.savings, row),
+            }
+          : view,
       );
     },
     [client, show],

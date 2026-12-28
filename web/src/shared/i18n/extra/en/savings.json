@@ -163,7 +163,8 @@
     "deleted": "Savings plan deleted."
   },
   "today": {
-    "line": "{{name}}: {{amount}}"
+    "line": "{{name}}: {{amount}}",
+    "detail": "{{objective}} · {{figure}}"
   },
   "errors": {
     "savings_not_available": "Only an objective that counts money upwards takes a savings plan.",

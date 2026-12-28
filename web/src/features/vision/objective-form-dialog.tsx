@@ -11,23 +11,26 @@ import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import {
   MAX_IMAGES,
   MAX_PER_AREA,
+  MEASURE_FIRST,
+  measureLeft,
   measureOf,
   newObjective,
   type ObjectiveDraft,
   objectiveDraftOf,
+  OBJECTIVE_STEPS,
   objectiveProblems,
   type ObjectiveStep,
   PROBLEM_STEPS,
-  stepsOf,
   toObjectiveCreate,
   toObjectiveUpdate,
 } from '@/features/vision/objective-draft';
+import { isOpen } from '@/features/vision/objective-status';
 import {
-  CheckpointsStep,
-  MeasureStep,
-  ObjectiveStepFields,
-  PlaceStep,
-  ReasonStep,
+  AchievableStep,
+  MeasurableStep,
+  RelevantStep,
+  SpecificStep,
+  TimeboundStep,
 } from '@/features/vision/objective-form-steps';
 import { useImageDrafts } from '@/features/vision/use-image-picker';
 import {
@@ -45,8 +48,8 @@ import { db } from '@/shared/offline/db';
 
 /**
  * The form of `/vision/objectives/new?year=` and `/vision/objectives/:id/edit`
- * (flow 21, steps 3 to 5): the area and type, the texts, the measure, the checkpoints and the
- * images, a step each. A step opens once the earlier ones are complete. Online only (R30).
+ * (flow 27, step 3): what it is, how it is measured, where it starts, why it matters and by when, the
+ * five questions of SMART. A step opens once the earlier ones are complete. Online only (R30).
  */
 export function ObjectiveFormDialog({ id, params, ...dialog }: FormDialogProps) {
   const me = useMe();
@@ -95,7 +98,7 @@ function ObjectiveForm({
     given ? objectiveDraftOf(given) : newObjective(year),
   );
   const [draft, setDraft] = useState(start);
-  const [step, setStep] = useState<ObjectiveStep>(given ? 'objective' : 'place');
+  const [step, setStep] = useState<ObjectiveStep>('specific');
   const habits =
     useLiveQuery(
       async () => (await db.habits.toArray()).filter((habit) => habit.status === 'active'),
@@ -107,10 +110,10 @@ function ObjectiveForm({
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
 
   const rules = { year, today };
-  const steps = stepsOf(draft.type, Boolean(objective));
+  const steps = OBJECTIVE_STEPS;
   const problems = objectiveProblems(draft, rules);
   const inArea = (vision?.objectives ?? []).filter(
-    (item) => item.status === 'active' && item.area === draft.area && item.id !== objective?.id,
+    (item) => isOpen(item) && item.area === draft.area && item.id !== objective?.id,
   ).length;
   const blocked = !online
     ? t('offlineReason')
@@ -122,12 +125,15 @@ function ObjectiveForm({
 
   /** The first thing a step still needs, in words. */
   const missing = (item: ObjectiveStep): string | undefined => {
-    if (item === 'place' && blocked) return blocked;
+    if (item === 'specific' && blocked) return blocked;
     const problem = problems.find((value) => PROBLEM_STEPS[value] === item);
     if (!problem) return undefined;
-    if (problem !== 'measure') return t(`form.problems.${problem}`);
+    if (problem !== 'measure' && problem !== 'target') return t(`form.problems.${problem}`);
     const measure = measureOf(draft);
-    const [first] = metricProblems(measure);
+    const [first] =
+      problem === 'measure'
+        ? measureLeft(draft)
+        : metricProblems(measure).filter((wrong) => MEASURE_FIRST.has(wrong));
     if (!first) return undefined;
     if (first === 'order')
       return draft.type === 'material'
@@ -166,37 +172,37 @@ function ObjectiveForm({
       );
   };
 
+  const pictures = objective ? null : (
+    <ImagesField
+      label={t('images.label')}
+      addLabel={t('images.add')}
+      help={t('images.formHelp')}
+      max={MAX_IMAGES}
+      maxReason={t('images.max')}
+      images={images.drafts.map(({ url }, index) => ({
+        id: url,
+        src: url,
+        removeLabel: t('images.remove', { number: index + 1 }),
+      }))}
+      onAdd={images.pick}
+      onRemove={images.remove}
+      {...(images.unreadable ? { error: t('images.unreadable') } : {})}
+      {...(images.reading
+        ? { loading: true as const, loadingReason: t('images.reading') }
+        : { loading: false as const })}
+    />
+  );
+  const common = { draft, change };
   const fields: Record<ObjectiveStep, () => ReactNode> = {
-    place: () => <PlaceStep draft={draft} change={change} editing={Boolean(objective)} />,
-    objective: () => (
-      <ObjectiveStepFields draft={draft} change={change} problems={problems} rules={rules} />
+    specific: () => (
+      <SpecificStep {...common} problems={problems} editing={Boolean(objective)}>
+        {pictures}
+      </SpecificStep>
     ),
-    reason: () => <ReasonStep draft={draft} change={change} />,
-    measure: () => <MeasureStep draft={draft} change={change} habits={habits} />,
-    checkpoints: () => <CheckpointsStep draft={draft} change={change} rules={rules} />,
-    images: () => (
-      <>
-        <Text tone="muted">{t('images.formHelp')}</Text>
-        <ImagesField
-          label={t('images.label')}
-          addLabel={t('images.add')}
-          help={t('images.formats')}
-          max={MAX_IMAGES}
-          maxReason={t('images.max')}
-          images={images.drafts.map(({ url }, index) => ({
-            id: url,
-            src: url,
-            removeLabel: t('images.remove', { number: index + 1 }),
-          }))}
-          onAdd={images.pick}
-          onRemove={images.remove}
-          {...(images.unreadable ? { error: t('images.unreadable') } : {})}
-          {...(images.reading
-            ? { loading: true as const, loadingReason: t('images.reading') }
-            : { loading: false as const })}
-        />
-      </>
-    ),
+    measurable: () => <MeasurableStep {...common} habits={habits} />,
+    achievable: () => <AchievableStep {...common} rules={rules} />,
+    relevant: () => <RelevantStep {...common} />,
+    timebound: () => <TimeboundStep {...common} rules={rules} editing={Boolean(objective)} />,
   };
 
   return (
@@ -220,19 +226,15 @@ function ObjectiveForm({
         const chosen = steps.find((item) => item === value);
         if (chosen) setStep(chosen);
       }}
-      steps={steps.map((item, index) => ({
-        value: item,
-        label: t(`form.steps.${item}`),
-        doneLabel:
-          missing(item) || (item === 'images' && images.drafts.length === 0)
-            ? undefined
-            : t('goals:form.steps.done'),
-        ...blockedBy(
-          steps.slice(0, index).some((earlier) => missing(earlier))
-            ? t('goals:form.steps.locked')
-            : undefined,
-        ),
-      }))}
+      steps={steps.map((item, index) => {
+        const locked = steps.slice(0, index).some((earlier) => missing(earlier));
+        return {
+          value: item,
+          label: t(`form.steps.${item}`),
+          doneLabel: locked || missing(item) ? undefined : t('goals:form.steps.done'),
+          ...blockedBy(locked ? t('goals:form.steps.locked') : undefined),
+        };
+      })}
       {...(previous
         ? { back: { label: t('goals:form.steps.back'), onBack: () => setStep(previous) } }
         : {})}
@@ -267,6 +269,7 @@ function ObjectiveForm({
         )
       }
     >
+      <Text variant="heading3">{t(`form.questions.${step}`)}</Text>
       {fields[step]()}
     </StepDialog>
   );

@@ -18,10 +18,13 @@ export async function localObjectives(today: LocalDate): Promise<Schemas['Object
   ]);
   return objectives.map((objective) => ({
     ...objective,
+    // Nothing is expected of an objective that has not started (flow 27).
     expected_pct:
-      Math.round(
-        shareOf(objective.first_day, objective.deadline, addDaysLocal(today, -1)) * 10_000,
-      ) / 100,
+      objective.status === 'planned'
+        ? 0
+        : Math.round(
+            shareOf(objective.first_day, objective.deadline, addDaysLocal(today, -1)) * 10_000,
+          ) / 100,
     savings_plans: plans.filter((plan) => plan.objective === objective.id).length,
     checkpoints: checkpoints
       .filter((checkpoint) => checkpoint.objective === objective.id)
@@ -55,7 +58,9 @@ export async function localVision(
 ): Promise<Schemas['Vision'] | null> {
   const vision = (await db.visions.toArray()).find((row) => row.year === year);
   if (!vision) return null;
-  const objectives = (await localObjectives(today)).filter((row) => row.vision === vision.id);
+  const objectives = (await localObjectives(today))
+    .filter((row) => row.vision === vision.id)
+    .sort((a, b) => a.sort_order - b.sort_order);
   const counted = objectives.filter((row) => row.status !== 'dropped');
   const total = counted.reduce((sum, row) => sum + row.progress_pct, 0);
   return {

@@ -131,6 +131,14 @@ describe('VisionBoard', () => {
     expect(onMove).toHaveBeenLastCalledWith('trip', 'planned', 'house');
   });
 
+  it('keeps the focus on the card it moved', async () => {
+    const user = userEvent.setup();
+    render(<Board onMove={vi.fn()} />);
+    await user.click(screen.getByRole('button', { name: 'Move Buy a guitar' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Move to In progress' }));
+    expect(screen.getByRole('button', { name: 'Move Buy a guitar' })).toHaveFocus();
+  });
+
   it('says where the card landed (WCAG 4.1.3)', async () => {
     const user = userEvent.setup();
     render(<Board onMove={vi.fn()} />);

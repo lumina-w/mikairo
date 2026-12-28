@@ -5,10 +5,8 @@ import type { GoalMetric } from '@/features/goals/use-goals';
 import { formatLocalDate, type LocalDate, type WeekStartDay } from '@/shared/lib/dates';
 
 /** What the value is of: a metric of a goal or an objective of the vision, with its days. */
-type Recorded = Pick<
-  GoalMetric,
-  'currency' | 'current_value' | 'minimum' | 'target' | 'title' | 'unit'
-> & {
+type Recorded = Pick<GoalMetric, 'currency' | 'current_value' | 'target' | 'title' | 'unit'> & {
+  minimum?: number;
   first_day: LocalDate;
   deadline: LocalDate;
 };
@@ -22,6 +20,7 @@ export interface RecordedValue {
 /** The sheet that takes the value of a day, one per day until the deadline (flow 14, step 2). */
 export function ValueSheet({
   of,
+  about,
   today,
   weekStartDay,
   saving,
@@ -30,6 +29,8 @@ export function ValueSheet({
   onSave,
 }: {
   of: Recorded;
+  /** What the sheet says under its title; the minimum and the target by default. */
+  about?: string;
   today: LocalDate;
   weekStartDay: WeekStartDay;
   saving: boolean;
@@ -54,7 +55,9 @@ export function ValueSheet({
     <ReadingSheet
       open
       title={t('detail.sheet.title', { metric: of.title })}
-      description={t('detail.sheet.description', { minimum: of.minimum, target: of.target })}
+      description={
+        about ?? t('detail.sheet.description', { minimum: of.minimum ?? 0, target: of.target })
+      }
       locale={locale}
       today={today}
       firstDay={of.first_day}

@@ -1,14 +1,17 @@
 import { Button, FilterSheet, Stack, Text } from '@mikairo/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { VisionFilters, VisionView } from '@/features/vision/filter-matches';
+import {
+  changedFilters,
+  OWN_FILTERS,
+  type VisionFilters,
+  type VisionView,
+} from '@/features/vision/filter-matches';
 import { OBJECTIVE_TYPES } from '@/features/vision/objective-draft';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
 import { periodsOf } from '@/features/vision/vision-periods';
 
-const STATUSES = ['active', 'achieved', 'dropped'] as const;
-/** The filter each view adds: the plan has its quarter in the navigator. */
-const OWN: Record<VisionView, string> = { board: 'quarter', plan: 'plans' };
+const STATUSES = ['planned', 'active', 'achieved', 'dropped'] as const;
 
 /** How many objectives a view shows and its filters; the shared ones are kept between views. */
 export function VisionFilterBar({
@@ -28,12 +31,8 @@ export function VisionFilterBar({
   const { areas } = useVisionAreas();
   const text = useVisionText();
   const [open, setOpen] = useState(false);
-  const other = OWN[view === 'board' ? 'plan' : 'board'];
-  // The status both views start with is not a filter the person added.
-  const chosen = Object.entries(filters)
-    .filter(([id]) => id !== other)
-    .flatMap(([, values]) => values)
-    .filter((value) => value !== 'active').length;
+  const others = OWN_FILTERS[view === 'board' ? 'plan' : 'board'];
+  const chosen = changedFilters(filters, view);
   const own =
     view === 'board'
       ? {
@@ -74,13 +73,15 @@ export function VisionFilterBar({
         defaultValue={filters}
         onClose={() => setOpen(false)}
         onApply={(value) => {
-          const kept = filters[other];
-          onFilters(kept ? { ...value, [other]: kept } : value);
+          const kept = Object.fromEntries(
+            others.flatMap((id) => (filters[id] ? [[id, filters[id]]] : [])),
+          );
+          onFilters({ ...value, ...kept });
           setOpen(false);
         }}
         filters={[
           {
-            id: 'status',
+            id: view === 'board' ? 'board' : 'status',
             label: t('filters.status'),
             allLabel: t('filters.all'),
             options: STATUSES.map((value) => ({ value, label: t(`status.${value}`) })),

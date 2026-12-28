@@ -1,9 +1,17 @@
 import { HttpResponse } from 'msw';
+import { placeObjective } from '@/features/vision/board-order';
+import { isOpen } from '@/features/vision/objective-status';
 import { countTasks, savingsIn } from '@/features/vision/plan-summary';
 import { periodsOf, quarterEndOf, quarterNumber } from '@/features/vision/vision-periods';
 import { example } from '@/mocks/examples';
 import { mockDb } from '@/mocks/handlers/habits';
 import { http, problem } from '@/mocks/http';
+import {
+  dropMockReading,
+  objectiveReadings,
+  resetMockMeasures,
+  saveMockReading,
+} from '@/mocks/measure-store';
 import { routineVersions } from '@/mocks/routine-store';
 import { mockSavedOf, mockSavings, savingsPlans } from '@/mocks/savings-store';
 import { mockCountsOf, taskLists } from '@/mocks/task-store';
@@ -13,7 +21,6 @@ type Schemas = components['schemas'];
 type Vision = Schemas['Vision'];
 type Objective = Schemas['Objective'];
 type Checkpoint = Schemas['Checkpoint'];
-type Reading = Schemas['ObjectiveReading'];
 
 const now = () => new Date().toISOString();
 const today = () => now().slice(0, 10);
@@ -25,7 +32,6 @@ const quarterStartOf = (date: string) =>
 
 /** The visions of the mocked account, starting from the example of the contract. */
 const visions = new Map<number, Vision>();
-let readings: Reading[] = [];
 /** What the reviews decided, by objective and quarter (flow 25). */
 const reviews = new Map<string, Schemas['ObjectiveReview']>();
 
@@ -34,7 +40,7 @@ export function resetMockVision(): void {
   visions.clear();
   reviews.clear();
   visions.set(sample.year, structuredClone(sample));
-  readings = structuredClone(example<Reading[]>('listObjectiveReadings'));
+  resetMockMeasures();
 }
 resetMockVision();
 
@@ -135,9 +141,7 @@ function mockPlanOf(vision: Vision, quarter: number): Schemas['VisionPlan'] {
 function mockReviewOf(vision: Vision, quarter: number): Schemas['Review'] {
   const plan = mockPlanOf(vision, quarter);
   const objectives = plan.objectives
-    .filter(
-      ({ objective }) => objective.status === 'active' || reviews.has(`${objective.id}/${quarter}`),
-    )
+    .filter(({ objective }) => isOpen(objective) || reviews.has(`${objective.id}/${quarter}`))
     .map((entry): Schemas['ReviewItem'] => {
       const whole = vision.objectives.find((row) => row.id === entry.objective.id);
       const rows = whole?.checkpoints ?? [];
@@ -196,7 +200,11 @@ function mockDecide(objective: Objective, quarter: number, body: Schemas['Review
     (row) => row.objective.id === objective.id,
   );
   const status =
-    body.decision === 'drop' ? 'dropped' : body.decision === 'achieve' ? 'achieved' : 'active';
+    body.decision === 'drop'
+      ? 'dropped'
+      : body.decision === 'achieve'
+        ? 'achieved'
+        : objective.status;
   save({
     ...objective,
     status,
@@ -267,7 +275,7 @@ function save(objective: Objective, status = 200) {
 function measured(objective: Objective): Objective {
   const { start_value: start, target } = objective;
   if (start === null || target === null) return objective;
-  const latest = readings
+  const latest = objectiveReadings
     .filter((reading) => reading.objective === objective.id)
     .sort((a, b) => b.local_date.localeCompare(a.local_date))[0];
   const value = mockSavedOf(objective.id) ?? latest?.value ?? start;
@@ -403,6 +411,7 @@ export const visionHandlers = [
     const objective: Objective = {
       verification: null,
       item_model: null,
+      resources: null,
       priority: 'normal',
       unit: null,
       currency: null,
@@ -421,7 +430,8 @@ export const visionHandlers = [
       progress_pct: 0,
       expected_pct: 0,
       savings_plans: 0,
-      status: 'active',
+      status: 'planned',
+      sort_order: vision.objectives.length,
       achieved_on: null,
       drop_note: null,
       images: [],
@@ -449,6 +459,25 @@ export const visionHandlers = [
       });
     return new HttpResponse(null, { status: 204 }) as never;
   }),
+  http.post('/objectives/{id}/move', async ({ params, request }) => {
+    const vision = [...visions.values()].find((item) =>
+      item.objectives.some(({ id }) => id === params.id),
+    );
+    if (!vision) return missing();
+    const { status, before } = await request.json();
+    const objectives = placeObjective(vision.objectives, params.id, status, before).map((item) =>
+      item.id === params.id
+        ? { ...item, achieved_on: status === 'achieved' ? today() : null }
+        : item,
+    );
+    visions.set(vision.year, { ...vision, objectives });
+    return HttpResponse.json(shown({ ...vision, objectives }));
+  }),
+  http.get('/objectives/{id}/progress', ({ params }) =>
+    objectiveOf(params.id)
+      ? HttpResponse.json(example<Schemas['ObjectiveProgress']>('getObjectiveProgress'))
+      : missing(),
+  ),
   http.post('/objectives/{id}/achieve', ({ params }) =>
     move(params.id, { status: 'achieved', achieved_on: today(), progress_pct: 100 }),
   ),
@@ -461,7 +490,7 @@ export const visionHandlers = [
   ),
   http.get('/objectives/{id}/readings', ({ params }) =>
     HttpResponse.json(
-      readings
+      objectiveReadings
         .filter((reading) => reading.objective === params.id)
         .sort((a, b) => b.local_date.localeCompare(a.local_date)),
     ),
@@ -470,27 +499,18 @@ export const visionHandlers = [
     const objective = objectiveOf(params.id);
     if (!objective) return missing();
     const body = await request.json();
-    const reading: Reading = {
+    const reading = saveMockReading({
       id: crypto.randomUUID(),
       objective: objective.id,
       local_date: body.local_date,
       value: body.value,
       note: body.note ?? null,
-      created_at: now(),
-      updated_at: now(),
-    };
-    readings = [
-      ...readings.filter(
-        (item) => item.objective !== objective.id || item.local_date !== body.local_date,
-      ),
-      reading,
-    ];
+    });
     save(measured(objective));
     return HttpResponse.json(reading, { status: 201 });
   }),
   http.delete('/objective-readings/{id}', ({ params }) => {
-    const reading = readings.find((item) => item.id === params.id);
-    readings = readings.filter((item) => item !== reading);
+    const reading = dropMockReading(params.id);
     const objective = objectiveOf(reading?.objective);
     if (objective) save(measured(objective));
     return new HttpResponse(null, { status: 204 }) as never;

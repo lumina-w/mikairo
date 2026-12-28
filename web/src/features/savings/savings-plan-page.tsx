@@ -13,6 +13,7 @@ import {
   Text,
   toast,
 } from '@mikairo/ui';
+import { isOpen } from '@/features/vision/objective-status';
 import { Minus, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -188,7 +189,7 @@ export function SavingsPlanPage() {
   }
 
   const data = objective.data;
-  const editable = data.status === 'active' && clock.today <= data.deadline;
+  const editable = isOpen(data) && clock.today <= data.deadline;
   const running = editable && plan.state !== 'not_started';
   const offline = blockedBy(online ? undefined : t('offlineReason'));
   const complete = plan.state === 'complete';

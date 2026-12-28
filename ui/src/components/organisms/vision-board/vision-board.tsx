@@ -146,26 +146,33 @@ export function VisionBoard({
 }: VisionBoardProps) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
-  const refocus = useRef<string | undefined>(undefined);
+  const refocus = useRef<{ id: string; from: string } | undefined>(undefined);
   const [shown, setShown] = useState(defaultColumn ?? columns[0]?.value ?? '');
   const [dragged, setDragged] = useState<string>();
   const [target, setTarget] = useState<Target>();
   const [moved, setMoved] = useState<string>();
 
-  // A card moved from its menu keeps the focus in its new place.
-  useEffect(() => {
-    if (!refocus.current) return;
-    const button = [...(root.current?.querySelectorAll<HTMLElement>('[data-move]') ?? [])].find(
-      (element) => element.dataset.move === refocus.current,
-    );
-    if (button) {
-      refocus.current = undefined;
-      button.focus();
+  const placeOf = (card: string) => {
+    for (const column of columns) {
+      const index = column.items.findIndex((item) => item.id === card);
+      if (index >= 0) return `${column.value}/${index}`;
     }
+    return undefined;
+  };
+
+  // A card moved from its menu keeps the focus once it is in its new place, which can come after
+  // a question of the product.
+  useEffect(() => {
+    const waiting = refocus.current;
+    if (!waiting || placeOf(waiting.id) === waiting.from) return;
+    refocus.current = undefined;
+    [...(root.current?.querySelectorAll<HTMLElement>('[data-move]') ?? [])]
+      .find((element) => element.dataset.move === waiting.id)
+      ?.focus();
   });
 
   const go = (item: VisionBoardItem, from: string, to: string, before: string | undefined) => {
-    refocus.current = item.id;
+    refocus.current = { id: item.id, from: placeOf(item.id) ?? '' };
     if (to !== from) setShown(to);
     setMoved(item.id);
     onMove(item.id, to, before);

@@ -52,7 +52,19 @@
     "count_other": "{{count}} objetivos",
     "emptyTitle": "Tu visión no tiene objetivos",
     "emptyBody": "Añade el primero: algo que quieres comprar, medir, mejorar en tu cuerpo o vivir este año.",
-    "noneMatches": "Ningún objetivo coincide con los filtros."
+    "noneMatches": "Ningún objetivo coincide con los filtros.",
+    "move": "Mover {{name}}",
+    "moveTo": "Mover a {{column}}",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "moved": "{{name}}: {{column}}, {{place}} de {{total}}",
+    "dropped": "Descartados",
+    "past": "Ese año ya pasó.",
+    "column": {
+      "planned": "Aquí empieza lo que anotas para este año.",
+      "active": "Mueve aquí el objetivo en el que ya trabajas.",
+      "achieved": "Mueve aquí lo que vas logrando."
+    }
   },
   "filters": {
     "open": "Filtros",
@@ -74,12 +86,15 @@
   "card": {
     "figure": "{{value}} de {{target}}",
     "pace": "{{progress}} de avance, {{expected}} esperado",
-    "progress": "{{progress}} de avance"
+    "progress": "{{progress}} de avance",
+    "planned": "Sin empezar",
+    "deadline": "Hasta {{month}}"
   },
   "status": {
     "active": "En curso",
     "achieved": "Logrado",
-    "dropped": "Descartado"
+    "dropped": "Descartado",
+    "planned": "Por empezar"
   },
   "type": {
     "material": "Material",
@@ -175,12 +190,24 @@
     "steps": {
       "name": "Pasos del objetivo",
       "progress": "Paso {{step}} de {{total}}: {{name}}",
-      "place": "Área y tipo",
-      "objective": "Objetivo",
-      "reason": "Motivo",
-      "measure": "Medida",
-      "checkpoints": "Etapas",
-      "images": "Imágenes"
+      "specific": "Específico",
+      "measurable": "Medible",
+      "achievable": "Alcanzable",
+      "relevant": "Relevante",
+      "timebound": "Temporal"
+    },
+    "resources": "Con qué cuentas",
+    "resourcesPlaceholder": "Un ahorro inicial, dos tardes libres y un profesor conocido",
+    "pace": {
+      "month": "Para llegar el {{date}} son unos {{amount}} cada mes.",
+      "week": "Para llegar el {{date}} son unos {{amount}} cada semana."
+    },
+    "questions": {
+      "specific": "¿Qué quieres exactamente?",
+      "measurable": "¿Cómo lo mides?",
+      "achievable": "¿Desde dónde partes?",
+      "relevant": "¿Por qué importa?",
+      "timebound": "¿Para cuándo lo quieres?"
     }
   },
   "detail": {
@@ -189,14 +216,19 @@
     "place": "{{area}} · {{type}} · {{year}}",
     "progressLabel": "Avance del objetivo",
     "facts": "Detalles",
-    "achievedOn": "Logrado el"
+    "achievedOn": "Logrado el",
+    "until": "hasta el {{date}}",
+    "complete": "Llegaste a lo que querías",
+    "completeBody": "Puedes marcarlo como logrado cuando quieras, al final de esta página o en el tablero."
   },
   "values": {
-    "title": "Avance",
+    "title": "Medida",
     "current": "Valor actual",
     "progress": "{{value}}, {{progress}} del camino a {{target}}",
     "history": "Valores registrados",
-    "fromHabit": "Este hábito cuenta el avance."
+    "fromHabit": "Este hábito cuenta el avance.",
+    "record": "Registrar un valor",
+    "recordIn": "En Hoy, en el grupo Medidas"
   },
   "checkpoint": {
     "title": "Etapas del año",
@@ -397,5 +429,22 @@
     "stale_update": "Este objetivo cambió en otro lugar. Ciérralo y vuelve a abrirlo.",
     "review_not_open": "La revisión se abre el día después de que termina el trimestre.",
     "review_closed": "Ya pasó el tiempo para revisar ese trimestre."
+  },
+  "measures": {
+    "title": "Medidas",
+    "last": "{{value}} el {{date}} · objetivo {{target}}",
+    "none": "Sin valores · objetivo {{target}}",
+    "record": "Registrar",
+    "recordNamed": "Registrar: {{title}}",
+    "about": "Tu objetivo es {{target}}."
+  },
+  "follow": {
+    "title": "Cómo avanza",
+    "about": "Llega solo desde Hoy, Metas, Hábitos y Sesiones. Aquí solo se mira.",
+    "nothing": "Aún no tiene hábitos, metas, tareas ni ahorro. Créalos desde una etapa abierta y su avance llegará aquí.",
+    "habit": "{{met}} de {{due}} cumplidos",
+    "habitNew": "Aún sin periodos terminados",
+    "streak": "racha de {{streak}}",
+    "last": "Último registro"
   }
 }

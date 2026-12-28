@@ -1,4 +1,5 @@
 import type { TaskList, TaskOwner } from '@/features/tasks/use-tasks';
+import { isOpen } from '@/features/vision/objective-status';
 import type { LocalDate } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
@@ -16,10 +17,7 @@ export async function periodOf({ kind, id }: TaskOwner, today: LocalDate) {
   return {
     first: checkpoint.period_start,
     last: [checkpoint.period_end, objective.deadline].sort()[0] ?? checkpoint.period_end,
-    open:
-      checkpoint.result === 'pending' &&
-      checkpoint.period_end >= today &&
-      objective.status === 'active',
+    open: checkpoint.result === 'pending' && checkpoint.period_end >= today && isOpen(objective),
   };
 }
 

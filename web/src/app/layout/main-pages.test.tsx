@@ -143,7 +143,14 @@ describe('an empty main page says what is missing and offers one button', () => 
     const today = example<Schemas['Today']>('getToday');
     server.use(
       http.get('/today', () =>
-        HttpResponse.json({ ...today, habits: [], tasks: [], contributions: [] }),
+        HttpResponse.json({
+          ...today,
+          habits: [],
+          tasks: [],
+          undated_tasks: [],
+          savings: [],
+          measures: [],
+        }),
       ),
     );
     open(pageOf('Hoy'));
