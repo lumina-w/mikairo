@@ -111,4 +111,12 @@ describe('Tabs', () => {
     );
     expect(screen.getByRole('tablist').parentElement).toHaveClass('@container');
   });
+
+  it('keeps every tab as wide as its label and at least 96 px in a wide container', () => {
+    render(<Tabs {...base} />);
+    for (const tab of screen.getAllByRole('tab')) {
+      expect(tab).toHaveClass('min-w-max', 'flex-1');
+      expect(tab.firstElementChild).toHaveClass('@regular:min-w-18');
+    }
+  });
 });

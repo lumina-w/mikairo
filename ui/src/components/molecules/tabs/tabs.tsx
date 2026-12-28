@@ -85,7 +85,7 @@ export function Tabs({
         aria-label={ariaLabel}
         className={cn(
           // Fills a narrow column and any dialog; elsewhere, from 480 px of its own width, it fits its
-          // tabs, so they never stretch.
+          // tabs, so they never stretch; each tab is then at least 96 px wide.
           'flex w-full rounded-control bg-surface-sunken p-1 not-in-[[role=dialog]]:@regular:w-fit',
           sizeClasses[size],
         )}
@@ -98,7 +98,7 @@ export function Tabs({
               ? { disabled: true, disabledReason: item.disabledReason }
               : { disabled: false })}
           >
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex min-w-5 items-center justify-center gap-1.5 @regular:min-w-18">
               {item.label}
               {item.invalid && (
                 <>
