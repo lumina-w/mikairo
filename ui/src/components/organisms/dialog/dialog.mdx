@@ -267,6 +267,7 @@ From 1024 px every size reaches its cap, `lg` included, and the card stays centr
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `dialog` with `aria-modal="true"`, named by its title and described by its description when it has one; the title is a heading of the level the product picks.
 - [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the title, the X, the description, the content, then the actions.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The card stays apart from the page under forced colors, where the shadow disappears: it gains a `CanvasText` border.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Everything works from the keyboard. A content that scrolls with no control inside takes the focus itself, so the arrow keys scroll it.
 - [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the dialog, and Escape or the X closes it once nothing is saving.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the dialog itself, so its name is read first and Tab reaches the X, then the content and the actions; it returns to the control that opened the dialog.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The X and the actions are at least 44 px high.

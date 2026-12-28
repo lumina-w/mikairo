@@ -59,7 +59,7 @@ describe('header', () => {
       await screen.findByRole('link', { name: 'Racha más larga: 3 semanas, Correr' }),
     ).toHaveAttribute('href', '/habits/h-week');
     await db.habits.clear();
-    expect(await screen.findByRole('link', { name: 'Sin racha activa' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Racha activa: 0' })).toHaveAttribute(
       'href',
       '/habits',
     );
