@@ -1,5 +1,6 @@
 """What a plan hangs from: a checkpoint of the vision or a goal (R35)."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any, Literal
@@ -57,8 +58,20 @@ def owner_of(plan_row: Any) -> Owner:
     return Owner("checkpoint", plan_row.checkpoint)
 
 
-def owner_for(user: Any, kind: Kind, owner_id: Any, lock: bool = False) -> Owner:
-    """The user's own live checkpoint or goal. A sub-goal's tasks go in its goal."""
+def needs_parent_goal() -> ApiError:
+    return ApiError(
+        422, ErrorCode.TASKS_NEED_PARENT_GOAL, _("The tasks of a sub-goal go in its goal.")
+    )
+
+
+def owner_for(
+    user: Any,
+    kind: Kind,
+    owner_id: Any,
+    lock: bool = False,
+    subgoal_error: Callable[[], ApiError] = needs_parent_goal,
+) -> Owner:
+    """The user's own live checkpoint or goal. A sub-goal's plans go in its goal."""
     if kind == "checkpoint":
         from vision.services.checkpoints import checkpoint_for
 
@@ -69,11 +82,7 @@ def owner_for(user: Any, kind: Kind, owner_id: Any, lock: bool = False) -> Owner
 
         row, model = goal_for(user, owner_id), Goal
         if row.is_subgoal:
-            raise ApiError(
-                422,
-                ErrorCode.TASKS_NEED_PARENT_GOAL,
-                _("The tasks of a sub-goal go in its goal."),
-            )
+            raise subgoal_error()
     if lock:
         model.objects.select_for_update().get(id=row.id)
     return Owner(kind, row)

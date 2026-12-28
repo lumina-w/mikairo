@@ -32,6 +32,7 @@ class MonthlyMode(models.TextChoices):
     WEEKDAYS = "weekdays", "weekdays"
     NTH_WEEKDAY = "nth_weekday", "nth_weekday"
     MONTH_DAYS = "month_days", "month_days"
+    ANY_DAY = "any_day", "any_day"
 
 
 class RecurrenceEnd(models.TextChoices):

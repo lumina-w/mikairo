@@ -72,6 +72,9 @@ erDiagram
     Checkpoint |o--o{ Task : "done with"
     Goal |o--o{ Task : "done with"
     TaskStage |o--o{ Task : groups
+    Checkpoint |o--o{ Routine : "repeats"
+    Goal |o--o{ Routine : "repeats"
+    Routine ||--o{ RoutineMark : ticked
     Checkpoint |o--o{ Habit : "fed by"
     User ||--o{ GoalLock : "locked by"
     User ||--o{ Label : owns
@@ -340,8 +343,8 @@ section 2).
 | `moments` | array of `morning`, `afternoon`, `evening`, nullable | Labels and reminders only |
 | `frequency` | enum `daily`, `weekly`, `biweekly`, `monthly`, `quarterly` | ADR 0019 section 3 |
 | `schedule_days` | array of integer `1..7`, nullable | Weekdays of daily, weekly, biweekly and monthly-by-weekday habits |
-| `times_per_period` | integer, nullable | Weekly "X times" |
-| `monthly_mode` | enum `weekdays`, `nth_weekday`, `month_days`, nullable | Monthly only |
+| `times_per_period` | integer, nullable | Weekly "X times"; monthly with `any_day`, 1 to 28 |
+| `monthly_mode` | enum `weekdays`, `nth_weekday`, `month_days`, `any_day`, nullable | Monthly only |
 | `nth_week` | integer `1..5`, nullable | `nth_weekday` only |
 | `month_days` | array of integer `1..31`, nullable | `month_days` only; a day a month lacks moves to its last day once the user confirms (`month_day_confirmation_required`) |
 | `recurrence_end` | enum `never`, `on_date`, `after_count`, `once` | |
@@ -629,6 +632,24 @@ Flow 22 (`plans` app). Both tables carry `change_seq`, `deleted_at` and
 | `due_date` | date, nullable | Inside the period; indexed with `user_id` for Today |
 | `done_at` | timestamp, nullable | |
 | `ticked_at` | timestamp, nullable | Device time of the last tick or untick: the latest wins (R13). Never served |
+
+### Routine
+
+Flow 23. One row per version of the typical week, in force from
+`effective_from` until the next one.
+
+| Field | Type | Notes |
+|---|---|---|
+| `checkpoint_id`, `goal_id` | FK, one of them null | Unique with `effective_from` among live rows |
+| `effective_from` | date | The first day of the first version, then the first day of a week |
+| `lists` | JSON | `[{id, habit, weekday, name, items: [{id, text}]}]`; read and saved whole. An item keeps its id across versions |
+| `deleted_at` | timestamp | Soft delete |
+
+### RoutineMark
+
+`routine_id`, `item` (the id inside `lists`), `local_date` (unique per user
+with `item`), `done` and `ticked_at`, the device time of the last tick, served
+as `updated_at`. Pulled and pushed by sync.
 
 ## Calendar
 

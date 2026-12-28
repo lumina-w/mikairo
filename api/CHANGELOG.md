@@ -19,6 +19,11 @@ the Lúmina W release standard (`docs/release-standard.md` in
   values, up to three images each and a cover, checkpoints with a planning
   window, `checkpoint` on goals and habits, two notices, the sync entities
   `vision`, `objective` and `checkpoint`, and its export sections.
+- 28-12-2026: the weekly routine of a goal or a checkpoint (flow 23): lists of
+  a weekday tied to a habit, versioned by week, `routine` on each habit of
+  `/today`, `routine_lists` on a checkpoint, copy from an earlier period,
+  ticks through `/sync/push` (`routine_mark`) and its pull and export. The
+  monthly mode `any_day`: X times a month on any day.
 - 28-12-2026: tasks of a checkpoint or a goal (flow 22, `plans` app): lists
   with sections, dates and an order, `tasks` in `/today`, `tasks_count` and
   `tasks_done` on a checkpoint, the goal metric source `task_progress`, the

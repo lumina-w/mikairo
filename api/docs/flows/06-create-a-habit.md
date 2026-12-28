@@ -118,7 +118,7 @@ for COP); `yes_no` is 0 or 1.
 | `frequency` | Yes | `daily`, `weekly`, `biweekly`, `monthly`, `quarterly`. Calendar habits take one too, like today; due days from the series events arrive with goals (flow 13) |
 | `schedule_days` | Depends | ISO weekdays 1 to 7. Daily (default all), weekly and biweekly: required. Monthly `weekdays`: required. Monthly `nth_weekday`: exactly one |
 | `times_per_period` | Weekly | 1 to the number of `schedule_days` |
-| `monthly_mode` | Monthly | `weekdays`, `nth_weekday`, `month_days` |
+| `monthly_mode` | Monthly | `weekdays`, `nth_weekday`, `month_days`, `any_day` (flow 23, with `times_per_period` from 1 to 28) |
 | `nth_week` | `nth_weekday` | 1 to 5; 5 means the last |
 | `month_days` | `month_days` | 1 to 31, distinct |
 | `month_days_confirmed` | When a month day is above 28 | Must be true (`month_day_confirmation_required`) |

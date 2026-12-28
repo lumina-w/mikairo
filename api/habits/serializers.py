@@ -29,7 +29,7 @@ TIME_PATTERN = r"^([01][0-9]|2[0-3]):[0-5][0-9]$"
 
 
 class IsoWeekdaysField(serializers.ListField):
-    child = serializers.IntegerField(min_value=1, max_value=7)
+    child = serializers.IntegerField(min_value=1, max_value=28)
 
     def __init__(self, **kwargs: Any) -> None:
         kwargs.setdefault("min_length", 1)
@@ -65,7 +65,7 @@ class HabitConfigSerializer(serializers.ModelSerializer):
     target = quantity_field()
     serving = quantity_field(allow_null=True, min_value=1)
     schedule_days = IsoWeekdaysField(allow_null=True)
-    times_per_period = serializers.IntegerField(allow_null=True, min_value=1, max_value=7)
+    times_per_period = serializers.IntegerField(allow_null=True, min_value=1, max_value=28)
     nth_week = serializers.IntegerField(allow_null=True, min_value=1, max_value=5)
     month_days = MonthDaysField(allow_null=True)
 
@@ -147,7 +147,7 @@ class HabitSerializer(serializers.ModelSerializer):
     serving = quantity_field(allow_null=True, min_value=1)
     moments = MomentsField(allow_null=True)
     schedule_days = IsoWeekdaysField(allow_null=True)
-    times_per_period = serializers.IntegerField(allow_null=True, min_value=1, max_value=7)
+    times_per_period = serializers.IntegerField(allow_null=True, min_value=1, max_value=28)
     nth_week = serializers.IntegerField(allow_null=True, min_value=1, max_value=5)
     month_days = MonthDaysField(allow_null=True)
     end_count = serializers.IntegerField(allow_null=True, min_value=2, max_value=365)

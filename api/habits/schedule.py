@@ -2,10 +2,11 @@
 
 A habit's due occurrences are grouped in **slots**:
 
-- day-specific forms (daily, biweekly and every monthly form) have one slot
+- day-specific forms (daily, biweekly and monthly on set days) have one slot
   per due day, each requiring one occurrence;
 - counted forms have one slot per period: a week requiring `times_per_period`
-  occurrences on its chosen weekdays, or a calendar quarter requiring one.
+  occurrences on its chosen weekdays, a month requiring them on any day
+  (flow 23), or a calendar quarter requiring one.
 
 Slots start on the habit's start date (a shorter first period) and stop at
 its recurrence end. Weekdays: `week_start_day` is 0..6 with 0 = Monday, or
@@ -29,6 +30,7 @@ DAILY, WEEKLY, BIWEEKLY, MONTHLY, QUARTERLY = (
     "quarterly",
 )
 WEEKDAYS, NTH_WEEKDAY, MONTH_DAYS = "weekdays", "nth_weekday", "month_days"
+ANY_DAY = "any_day"
 NEVER, ON_DATE, AFTER_COUNT, ONCE = "never", "on_date", "after_count", "once"
 LAST_WEEK = 5
 ALL_DAYS = (1, 2, 3, 4, 5, 6, 7)
@@ -53,6 +55,11 @@ STREAK_OF = {DAY: DAY, WEEK: WEEK, BIWEEKLY_HORIZON: WEEK, MONTH: MONTH, QUARTER
 STREAK_STEP = {BIWEEKLY_HORIZON: 2}
 
 
+def is_counted(frequency: str, monthly_mode: str | None) -> bool:
+    """Whether the form asks for a number of days in its period instead of set days."""
+    return frequency in (WEEKLY, QUARTERLY) or (frequency == MONTHLY and monthly_mode == ANY_DAY)
+
+
 def primary_horizon(frequency: str) -> str:
     return HORIZONS[frequency][0]
 
@@ -73,7 +80,7 @@ class Schedule:
 
     @property
     def counted(self) -> bool:
-        return self.frequency in (WEEKLY, QUARTERLY)
+        return is_counted(self.frequency, self.monthly_mode)
 
     @property
     def days(self) -> tuple[int, ...]:
@@ -152,6 +159,8 @@ def effective_month_days(schedule: Schedule, day: date) -> set[int]:
 
 
 def _monthly_match(schedule: Schedule, day: date) -> bool:
+    if schedule.monthly_mode == ANY_DAY:
+        return True
     if schedule.monthly_mode == MONTH_DAYS:
         return day.day in effective_month_days(schedule, day)
     if day.isoweekday() not in schedule.days:
@@ -200,6 +209,12 @@ def _weekly_required(schedule: Schedule, first: date, last: date) -> int:
     return max(1, math.ceil(times * days / 7))
 
 
+def _monthly_required(schedule: Schedule, first: date, last: date) -> int:
+    """`times_per_period`, prorated in the habit's first month (flow 23, decision 12)."""
+    times = schedule.times_per_period or 1
+    return max(1, math.ceil(times * ((last - first).days + 1) / last.day))
+
+
 def _raw_slots(schedule: Schedule, through: date, cap: date | None) -> Iterator[Slot]:
     """Slots starting up to `through`; a counted period is cut at `cap`."""
     day = schedule.start_date
@@ -216,6 +231,13 @@ def _raw_slots(schedule: Schedule, through: date, cap: date | None) -> Iterator[
             required = min(_weekly_required(schedule, max(week_first, day), week_last), allowed)
             if required:
                 yield Slot(day, end, required)
+            day = end + timedelta(days=1)
+    elif schedule.frequency == MONTHLY and schedule.counted:
+        while day <= through:
+            month_last = month_bounds(day)[1]
+            end = month_last if cap is None else min(month_last, cap)
+            required = _monthly_required(schedule, day, month_last)
+            yield Slot(day, end, min(required, (end - day).days + 1))
             day = end + timedelta(days=1)
     elif schedule.frequency == QUARTERLY:
         while day <= through:

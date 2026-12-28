@@ -1,7 +1,7 @@
 # Flow 23. Weekly routine and "X times a month"
 
-Status: proposal of 28-12-2026, waiting for the owner (decisions 1 to 13).
-Nothing is built.
+Status: approved by the owner on 28-12-2026. The API is built (`plans` app);
+the component and the screens are in progress.
 
 Two things that repeat. A **routine** is a typical week with a list per day,
 each list tied to a habit: what the Monday training is made of. **X times a
@@ -18,6 +18,7 @@ once is flow 22, savings are flow 24.
 - [API](#api)
 - [Web](#web)
 - [Owner decisions](#owner-decisions)
+- [How it is built](#how-it-is-built-28-12-2026)
 
 ## Journey: the routine
 
@@ -78,12 +79,9 @@ is approved.
 
 New tables in the `plans` app of flow 22:
 
-- **`RoutineVersion`:** user, checkpoint or goal (exactly one),
-  `effective_from`, a first day of a week. The same idea as
+- **`Routine`:** a version of the typical week: user, checkpoint or goal
+  (exactly one), `effective_from` and its lists. The same idea as
   `HabitConfigVersion` (R6).
-- **`RoutineList`:** version, habit, weekday, name, position.
-- **`RoutineItem`:** list, `item_key` (the same item across versions), text,
-  position.
 - **`RoutineMark`:** user, item, `local_date`, done, `ticked_at`. One per item
   and day.
 
@@ -101,8 +99,8 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 |---|---|
 | `GET /checkpoints/{id}/routine?week=`, `GET /goals/{id}/routine?week=` | The lists in force that week with their marks, whether it can change, and the version that starts later, if any |
 | `PUT /checkpoints/{id}/routine`, `PUT /goals/{id}/routine` | The whole typical week in one call; saves the next version |
-| `POST /checkpoints/{id}/routine/copy`, `POST /goals/{id}/routine/copy` | Start from the routine of an earlier goal or checkpoint `{from}` |
-| `GET /today` | Each habit gains `routine`: its lists of the day with their items and marks |
+| `POST /checkpoints/{id}/routine/copy`, `POST /goals/{id}/routine/copy` | Start from the routine of an earlier `{goal}` or `{checkpoint}` |
+| `GET /today` | Each habit gains `routine`: its list of the day with its items and marks |
 | `POST /habits`, `PATCH /habits/{id}` | `monthly_mode: any_day` with `times_per_period` |
 
 The routine is saved whole, not item by item: every change belongs to the same
@@ -156,13 +154,13 @@ A mark made offline before its week ended and synced later is accepted.
 - **States:** empty, day without lists, change waiting for next week, offline
   (only ticking), closed (read only, with "Use it in the next period").
 - **Components:** the inline field, checkbox row, day picker, stepper and
-  sheet exist. One new `@mikairo/ui` component, to be approved: a **routine
+  sheet exist. One new `@mikairo/ui` component: a **routine
   day card** with the weekday, the habit, the name of the list and how many
   items are done.
 
 ## Owner decisions
 
-Recommended answers, to approve or change:
+Approved on 28-12-2026, with the component:
 
 1. **Where it lives.** In a goal or a checkpoint, for the habits linked to it.
    A habit linked to nothing has no routine.
@@ -194,3 +192,18 @@ Recommended answers, to approve or change:
 13. **Only for habits to build.** For a habit to quit, a day without a log is a
     clean day, so any X would be reached by itself. Coins and milestones are
     those of a monthly habit.
+
+## How it is built (28-12-2026)
+
+- `plans/services/routines.py` (versions, copy, moves and marks) and
+  `plans/selectors/routines.py` (the list of each habit in Today).
+- The lists live in one JSON column of the version, because they are always
+  read and saved whole and a saved week never changes. The proposal had two
+  more tables for them.
+- Only a quarter of the vision has a routine: half-years take no habits (R34).
+- A list kept as it was is not checked again against its habit, so one that
+  its habit left behind never blocks saving the others. `in_today` marks it.
+- In the last week of a period there is no next week left: the routine cannot
+  change and `saves_on` is null.
+- `habits/schedule.py` treats `any_day` as a counted form (`is_counted`), as
+  the weekly "X times": one slot per month, no result by day.

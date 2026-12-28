@@ -271,6 +271,22 @@ def _push_task(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool
     return row, status, skew
 
 
+def _push_mark(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool]:
+    from plans.models import RoutineMark
+    from plans.serializers import RoutineMarkSyncSerializer
+    from plans.services.routines import push_mark
+
+    if op == "delete":
+        raise ApiError(422, ErrorCode.VALIDATION_ERROR, _("Untick the item instead."))
+    payload = RoutineMarkSyncSerializer(data=data)
+    payload.is_valid(raise_exception=True)
+    values = dict(payload.validated_data)
+    ticked_at, skew = clamp_updated_at(values["updated_at"])
+    _owned(RoutineMark, user, values["id"])
+    row, status = push_mark(user, values, ticked_at)
+    return row, status, skew
+
+
 PUSHERS = {
     "habit_log": _push_log,
     "focus_session": _push_session,
@@ -278,6 +294,7 @@ PUSHERS = {
     "session_plan_item": _push_plan_item,
     "metric_reading": _push_reading,
     "task": _push_task,
+    "routine_mark": _push_mark,
 }
 
 
@@ -336,8 +353,13 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
     from habits.serializers import HabitHorizonSyncSerializer, HabitSerializer, ReminderSerializer
     from notifications.models import Notification
     from notifications.serializers import MilestoneSerializer, NotificationSerializer
-    from plans.models import Task, TaskStage
-    from plans.serializers import TaskSerializer, TaskStageSerializer
+    from plans.models import Routine, RoutineMark, Task, TaskStage
+    from plans.serializers import (
+        RoutineMarkSerializer,
+        RoutineSyncSerializer,
+        TaskSerializer,
+        TaskStageSerializer,
+    )
     from tracking.models import Milestone, PeriodResult, StopwatchRun
     from tracking.serializers import (
         HabitLogSerializer,
@@ -420,6 +442,8 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
         ),
         ("task_stage", TaskStage.objects.filter(user=user), deleted_at, TaskStageSerializer),
         ("task", Task.objects.filter(user=user), deleted_at, TaskSerializer),
+        ("routine", Routine.objects.filter(user=user), deleted_at, RoutineSyncSerializer),
+        ("routine_mark", RoutineMark.objects.filter(user=user), None, RoutineMarkSerializer),
         (
             "backlog_stage",
             BacklogStage.objects.filter(user=user),

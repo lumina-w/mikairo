@@ -209,8 +209,8 @@ def reschedulable(user: Any, goal_id: Any, horizon: str | None) -> Goal:
 
 
 def finish_reschedule(old: Goal, new: Goal) -> None:
-    """Mark the failed goal and move its pending tasks and the habits still linked to
-    it to the new one."""
+    """Mark the failed goal, move its pending tasks and the habits still linked to it to
+    the new one, and copy its routine there."""
     from goals.services.goals import check_branch
     from habits.models import Habit
     from habits.services.habits import set_habit_goal
@@ -222,9 +222,11 @@ def finish_reschedule(old: Goal, new: Goal) -> None:
         check_branch(habit.subcategory.category, new)
         set_habit_goal(habit, new)
     from plans.services.owners import Owner
+    from plans.services.routines import copy_routine
     from plans.services.tasks import carry_pending
 
     carry_pending(Owner("goal", old), Owner("goal", new))
+    copy_routine(Owner("goal", old), Owner("goal", new))
     old.status = GoalStatus.RESCHEDULED
     old.rescheduled_to = new
     old.save(update_fields=["status", "rescheduled_to", "updated_at"])

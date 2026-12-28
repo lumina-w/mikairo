@@ -26,7 +26,14 @@ from goals.serializers import MetricReadingSerializer, MetricReadingSyncSerializ
 from habits.models import HabitStatus
 from habits.serializers import MomentsField, quantity_field
 from integrations.serializers import CalendarEventInstanceSerializer
-from plans.serializers import TaskSerializer, TaskTickSyncSerializer, TodayTaskSerializer
+from plans.serializers import (
+    RoutineMarkSerializer,
+    RoutineMarkSyncSerializer,
+    TaskSerializer,
+    TaskTickSyncSerializer,
+    TodayRoutineSerializer,
+    TodayTaskSerializer,
+)
 from tracking.serializers import (
     HabitLogCreateSerializer,
     HabitLogSerializer,
@@ -62,6 +69,8 @@ PULL_ENTITIES = [
     "focus_preset",
     "task_stage",
     "task",
+    "routine",
+    "routine_mark",
     "backlog_stage",
     "backlog_item",
     "session_plan_item",
@@ -77,6 +86,7 @@ SYNC_ENTITIES = [
     "session_plan_item",
     "metric_reading",
     "task",
+    "routine_mark",
 ]
 
 
@@ -162,6 +172,7 @@ class TodayHabitSerializer(serializers.Serializer):
     today = TodayProgressSerializer()
     streak = StreakSerializer()
     calendar_block = CalendarBlockSerializer(allow_null=True)
+    routine = TodayRoutineSerializer(allow_null=True)
 
 
 class TodaySummarySerializer(serializers.Serializer):
@@ -287,6 +298,7 @@ SYNC_DATA = PolymorphicProxySerializer(
         SessionPlanItemSyncSerializer,
         MetricReadingSyncSerializer,
         TaskTickSyncSerializer,
+        RoutineMarkSyncSerializer,
         SyncDeleteSerializer,
     ],
     resource_type_field_name=None,
@@ -300,6 +312,7 @@ SERVER_VERSION = {
         {"$ref": "#/components/schemas/SessionPlanItem"},
         {"$ref": "#/components/schemas/MetricReading"},
         {"$ref": "#/components/schemas/Task"},
+        {"$ref": "#/components/schemas/RoutineMark"},
         {"type": "null"},
     ]
 }
@@ -350,6 +363,8 @@ class SyncResultSerializer(serializers.Serializer):
             return MetricReadingSerializer(row).data
         if obj["entity"] == "task":
             return TaskSerializer(row).data
+        if obj["entity"] == "routine_mark":
+            return RoutineMarkSerializer(row).data
         return FocusSessionSerializer(row).data
 
 

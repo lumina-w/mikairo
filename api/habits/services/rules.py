@@ -27,6 +27,9 @@ SCHEDULE_FIELDS = (
 MIN_END_COUNT, MAX_END_COUNT = 2, 365
 
 
+MAX_MONTHLY_TIMES = 28  # every month has them
+
+
 class Errors:
     def __init__(self) -> None:
         self.items: dict[str, list[dict[str, str]]] = {}
@@ -50,15 +53,20 @@ def normalize_config(config: dict[str, Any]) -> dict[str, Any]:
     for name in ("serving", *SCHEDULE_FIELDS[1:]):
         config.setdefault(name, None)
     frequency = config["frequency"]
-    if frequency != Frequency.WEEKLY:
-        config["times_per_period"] = None
     if frequency != Frequency.MONTHLY:
         config["monthly_mode"] = None
+    any_day = config["monthly_mode"] == MonthlyMode.ANY_DAY
+    if frequency != Frequency.WEEKLY and not any_day:
+        config["times_per_period"] = None
     if config["monthly_mode"] != MonthlyMode.NTH_WEEKDAY:
         config["nth_week"] = None
     if config["monthly_mode"] != MonthlyMode.MONTH_DAYS:
         config["month_days"] = None
-    if frequency == Frequency.QUARTERLY or config["monthly_mode"] == MonthlyMode.MONTH_DAYS:
+    if (
+        frequency == Frequency.QUARTERLY
+        or any_day
+        or config["monthly_mode"] == MonthlyMode.MONTH_DAYS
+    ):
         config["schedule_days"] = None
     for name in ("schedule_days", "month_days"):
         if config[name]:
@@ -102,7 +110,18 @@ def validate_measure(
                     )
 
 
-def validate_schedule(config: dict[str, Any], confirmed: bool, errors: Errors) -> None:
+def _validate_any_day(kind: str, times: int | None, errors: Errors) -> None:
+    """X times a month on any day (flow 23): only to build, since a day without a log
+    of a habit to quit already counts."""
+    if kind == HabitKind.NEGATIVE:
+        errors.add("monthly_mode", "not_allowed", _("Only for habits to build."))
+    if times is None:
+        errors.add("times_per_period", "required", _("This field is required."))
+    elif not 1 <= times <= MAX_MONTHLY_TIMES:
+        errors.add("times_per_period", "out_of_range", _("Use 1 to 28 times a month."))
+
+
+def validate_schedule(kind: str, config: dict[str, Any], confirmed: bool, errors: Errors) -> None:
     """The frequency forms (flow 06 step 5); raises 422 for an unconfirmed short month day."""
     frequency = config["frequency"]
     days = config.get("schedule_days")
@@ -125,6 +144,8 @@ def validate_schedule(config: dict[str, Any], confirmed: bool, errors: Errors) -
     if frequency == Frequency.MONTHLY:
         if mode is None:
             errors.add("monthly_mode", "required", _("This field is required."))
+        elif mode == MonthlyMode.ANY_DAY:
+            _validate_any_day(kind, config.get("times_per_period"), errors)
         elif mode == MonthlyMode.NTH_WEEKDAY:
             if days and len(days) != 1:
                 errors.add("schedule_days", "one_weekday", _("Choose exactly one weekday."))
