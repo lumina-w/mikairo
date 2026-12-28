@@ -260,6 +260,20 @@ class Command(BaseCommand):
                         end_at=start + timedelta(minutes=minutes),
                     )
                 day += timedelta(days=1)
+        self.open_blocks(user)
+
+    def open_blocks(self, user: Any) -> None:
+        """A long block a day from today on, so a session can be started at almost any hour."""
+        for offset in range(46):
+            day = self.today + timedelta(days=offset)
+            CalendarEventInstance.objects.create(
+                user=user,
+                series_id=self.series["deep_work"],
+                external_id=f"demo-open-{day}",
+                title="Tarde de trabajo: tienda",
+                start_at=self.moment(day, 10.75),
+                end_at=self.moment(day, 23.75),
+            )
 
     # -------------------------------------------------------------- day by day
 
@@ -395,7 +409,7 @@ class Command(BaseCommand):
         steps: list[tuple[float, Callable[[], None]]] = []
         for key, spec in data.HABITS.items():
             block = self.blocks.get((spec.get("series", ""), day))
-            if block is None or not self.chance(spec["rate"]):
+            if block is None or not (self.chance(spec["rate"]) or day == self.today):
                 continue
             start = block.start_at.astimezone(TZ)
             hour = start.hour + start.minute / 60 + 0.05
