@@ -1,0 +1,357 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as CheckpointTimelineStories from './checkpoint-timeline.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={CheckpointTimelineStories} />
+
+# CheckpointTimeline
+
+## Overview
+
+**Status:** `beta`
+
+A checkpoint timeline shows the checkpoints of an objective along the year: each half-year and quarter, what is expected at its end and its state in words. What hangs from a checkpoint, such as its goal and its habits, and what can be done with it sit under it.
+
+It is built from [Text](?path=/docs/atoms-text--docs) for its words and a [StatusPill](?path=/docs/atoms-statuspill--docs) for each state.
+
+## When to use
+
+- **The checkpoints of an objective:** the half-years and quarters of the year, on the detail of the objective.
+- **The progress of an objective:** Use the [ProgressBar](?path=/docs/atoms-progressbar--docs).
+- **The goals of a report:** Use the [GoalPaceRow](?path=/docs/molecules-goalpacerow--docs).
+
+## Anatomy
+
+1. **Marker:** a dot on the line of the year, its colour from the state; decorative.
+2. **Period:** the half-year or the quarter in words, in the `label` style.
+3. **Expected:** what the objective should have reached at its end, in `bodySm`.
+4. **Note (optional):** when it opens or how it ended, in the `caption` style.
+5. **State:** a [StatusPill](?path=/docs/atoms-statuspill--docs) with its icon and its words.
+6. **Content (optional):** what hangs from the checkpoint, such as its goal and its habits.
+7. **Actions (optional):** what can be done with it, such as a Button that plans it.
+
+<ThemePreview of={CheckpointTimelineStories.Playground} layout="light" />
+
+## Variants
+
+Half-years with their quarters, or quarters alone.
+
+### Nested
+
+A quarter indented under the half-year that holds it (`nested`).
+
+**When to use:** an objective with both spans.
+
+**When not to use:** for a quarter whose half-year has no checkpoint.
+
+<ThemePreview of={CheckpointTimelineStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Indent', token: '--mk-space-6', utility: 'ms-6' }]}
+/>
+
+### Flat
+
+Every checkpoint at the same level.
+
+**When to use:** an objective with only one span.
+
+**When not to use:** to mix half-years and quarters; indent the quarters.
+
+<ThemePreview of={CheckpointTimelineStories.Quarters} />
+
+<ComponentTokens componentColumn rows={[{ part: 'List', utility: 'flex flex-col' }]} />
+
+## Sizes
+
+One size; each item is as tall as its content.
+
+### Default
+
+The full width of its container, with 24 px between checkpoints.
+
+**When to use:** every objective.
+
+**When not to use:** inside a card of the board.
+
+<ThemePreview of={CheckpointTimelineStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between checkpoints', token: '--mk-space-6', utility: 'pb-6' },
+    { part: 'Marker', token: '--mk-space-3', utility: 'size-3' },
+  ]}
+/>
+
+## States
+
+One per `state` of the API: its marker, its icon and its tone.
+
+### Locked
+
+A padlock in the neutral tone; its planning window has not opened (`locked`).
+
+**When to use:** a period that cannot be planned yet; say when it opens in `note`.
+
+**When not to use:** for a period that ended.
+
+<ThemePreview of={CheckpointTimelineStories.Locked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Marker', token: '--mk-color-border-control', utility: 'border-border-control' },
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-surface-sunken',
+      value: 'neutral, Lock',
+    },
+  ]}
+/>
+
+### Open
+
+An hourglass in the info tone (`open`).
+
+**When to use:** a period that can be planned or is running.
+
+**When not to use:** before its planning window opens.
+
+<ThemePreview of={CheckpointTimelineStories.Open} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Marker', token: '--mk-color-action', utility: 'bg-action' },
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-subtle',
+      value: 'info, Hourglass',
+    },
+  ]}
+/>
+
+### Reached
+
+A check in green (`reached`).
+
+**When to use:** a period that ended with what was expected, or an achievement marked as done.
+
+**When not to use:** to celebrate; the timeline only records.
+
+<ThemePreview of={CheckpointTimelineStories.Reached} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Marker', token: '--mk-color-success', utility: 'bg-success' },
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, CircleCheck',
+    },
+  ]}
+/>
+
+### Missed
+
+A cross in the warning tone (`missed`).
+
+**When to use:** a period that ended below what was expected.
+
+**When not to use:** to blame the person; say how it ended in `note`.
+
+<ThemePreview of={CheckpointTimelineStories.Missed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Marker', token: '--mk-color-warning', utility: 'bg-warning' },
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning, CircleX',
+    },
+  ]}
+/>
+
+## Responsive
+
+The timeline fills its container; its words wrap.
+
+### Phone
+
+The words wrap beside the pill, which keeps to the first line.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={CheckpointTimelineStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Words', utility: 'min-w-0 break-words' }]} />
+
+### Tablet
+
+The words fit one line each.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={CheckpointTimelineStories.Quarters} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Item', utility: 'flex gap-3' }]} />
+
+### Desktop
+
+Nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={CheckpointTimelineStories.Reached} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Item', utility: 'flex-1' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Period',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    {
+      part: 'Expected',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body-sm',
+      utility: 'text-style-body-sm',
+    },
+    {
+      part: 'Note',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+    { part: 'Line of the year', token: '--mk-color-border', utility: 'bg-border' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={CheckpointTimelineStories} />
+
+`label` and `items` are required. Each item takes `id`, `period`, `expected`, `state` and `stateLabel`, and optionally `nested`, `note`, `children` and `actions`.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The timeline is an ordered list with a name, and each checkpoint is one item with its period first.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. Each state has an icon and its name in words; the marker only repeats it.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The pill uses the `-text` colour of its tone on its `-subtle` background.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Moves to the actions and links the product passes, in the order of the year; the timeline
+        itself has nothing to focus.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Period:** the period in words (Third quarter).
+- **Expected:** the figure with its unit, or the result (20,000 followers).
+- **Note:** one short line (Opens on 28 June).
+- **State:** one word (Locked, Open, Reached, Missed).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say when a locked checkpoint opens.
+        <PracticeExample>
+          <code>{"note={t('opensOn', { date })}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the person to guess.
+        <PracticeExample>
+          <code>{"stateLabel={t('locked')}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say how a missed checkpoint ended.
+        <PracticeExample>
+          <code>{"note={t('endedWith', { value })}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Judge the person.
+        <PracticeExample>
+          <code>{"note={t('youFailed')}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Indent a quarter under its half-year.
+        <PracticeExample>
+          <code>{'{ nested: true }'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the half-year into the quarter.
+        <PracticeExample>
+          <code>{"period: 'Q1 (first half)'"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer the plan only while it is open.
+        <PracticeExample>
+          <code>{"actions: state === 'open' && <Button />"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a plan button that fails.
+        <PracticeExample>
+          <code>{'actions: <Button />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

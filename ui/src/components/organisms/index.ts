@@ -150,6 +150,15 @@ export type {
   MiniTimerPhase,
   MiniTimerProps,
 } from '@/components/organisms/mini-timer';
+export { ObjectiveCard } from '@/components/organisms/objective-card';
+export type {
+  ObjectiveCardArea,
+  ObjectiveCardElement,
+  ObjectiveCardHeadingLevel,
+  ObjectiveCardPriority,
+  ObjectiveCardProps,
+  ObjectiveCardStatus,
+} from '@/components/organisms/objective-card';
 export { PlannedVsLogged } from '@/components/organisms/planned-vs-logged';
 export type {
   PlannedVsLoggedItem,
@@ -235,6 +244,11 @@ export type {
   TrendLinePoint,
   TrendLineProps,
 } from '@/components/organisms/trend-line';
+export { VisionCover } from '@/components/organisms/vision-cover';
+export type {
+  VisionCoverHeadingLevel,
+  VisionCoverProps,
+} from '@/components/organisms/vision-cover';
 export { WalletBalanceCard } from '@/components/organisms/wallet-balance-card';
 export type {
   WalletBalanceCardHeadingLevel,

@@ -1,0 +1,321 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as VisionCoverStories from './vision-cover.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={VisionCoverStories} />
+
+# VisionCover
+
+## Overview
+
+**Status:** `beta`
+
+A vision cover opens the vision board of a year: the image and the phrase the person chose for it, how much of it is achieved and how long it has left. The words sit under the image, never over it, so any photo keeps them legible.
+
+It is a [Card](?path=/docs/atoms-card--docs) section with [Text](?path=/docs/atoms-text--docs) for its words and a [ProgressBar](?path=/docs/atoms-progressbar--docs) for the year.
+
+## When to use
+
+- **The top of the vision board:** one per year.
+- **An objective of the year:** Use the [ObjectiveCard](?path=/docs/organisms-objectivecard--docs).
+- **An empty board:** Show the [EmptyState](?path=/docs/molecules-emptystate--docs) under the cover.
+
+## Anatomy
+
+1. **Image (optional):** the cover, cropped to the frame; left out when it cannot load.
+2. **Title:** the year, a heading at `headingLevel` in the `eyebrow` style; it names the section.
+3. **Phrase (optional):** what the person wrote for the year, in `heading1`.
+4. **Time left (optional):** the days the year has left, in `bodySm`.
+5. **Progress:** the average progress of the objectives, on a bar and in words.
+6. **Actions (optional):** the Buttons that edit the cover or add an objective.
+
+<ThemePreview of={VisionCoverStories.Playground} layout="light" />
+
+## Variants
+
+With an image, or only its words.
+
+### With an image
+
+The image over the words.
+
+**When to use:** the person added a cover.
+
+**When not to use:** to carry text inside the image.
+
+<ThemePreview of={VisionCoverStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Image corner', token: '--mk-radius-control', utility: 'rounded-control' }]}
+/>
+
+### Without an image
+
+Only the words and the progress.
+
+**When to use:** there is no cover, or it cannot load, such as offline.
+
+**When not to use:** to fill the place with a stock photo.
+
+<ThemePreview of={VisionCoverStories.WithoutImage} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Phrase',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-heading-1',
+      utility: 'text-style-heading-1',
+    },
+  ]}
+/>
+
+### With actions
+
+The actions of the product under the progress.
+
+**When to use:** the person can edit the vision.
+
+**When not to use:** offline; the cover is read only.
+
+<ThemePreview of={VisionCoverStories.WithActions} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Actions', component: 'Atoms/Button', value: 'primary and secondary' }]}
+/>
+
+## Sizes
+
+One size; it fills the page.
+
+### Default
+
+The full width of the board, with 16 px between its parts.
+
+**When to use:** every vision.
+
+**When not to use:** inside another card.
+
+<ThemePreview of={VisionCoverStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap', token: '--mk-space-4', utility: 'gap-4' },
+    { part: 'Padding', component: 'Atoms/Card', token: '--mk-inset-card', utility: 'p-inset-card' },
+  ]}
+/>
+
+## States
+
+The year as it starts and as it runs.
+
+### Just started
+
+No phrase and no image yet, at 0%.
+
+**When to use:** a vision that was just created.
+
+**When not to use:** for a year without a vision; show the empty state.
+
+<ThemePreview of={VisionCoverStories.Started} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', component: 'Atoms/ProgressBar', token: '--mk-color-track' }]}
+/>
+
+### Running
+
+The progress of the year.
+
+**When to use:** a vision with objectives.
+
+**When not to use:** to compare it with other people.
+
+<ThemePreview of={VisionCoverStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar', component: 'Atoms/ProgressBar', token: '--mk-color-action', value: 'action' },
+  ]}
+/>
+
+## Responsive
+
+The image gets wider and the words keep their size.
+
+### Phone
+
+The image is 16 by 9.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={VisionCoverStories.WithoutImage} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Image ratio', utility: 'aspect-video' }]} />
+
+### Tablet
+
+The image is three times as wide as tall, so the board starts higher.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={VisionCoverStories.Playground} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Image ratio', utility: '@tablet:aspect-3/1' }]} />
+
+### Desktop
+
+The same as on a tablet.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={VisionCoverStories.WithActions} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of the page' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Surface',
+      component: 'Atoms/Card',
+      token: '--mk-color-surface',
+      utility: 'bg-surface',
+    },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-eyebrow',
+      utility: 'text-style-eyebrow',
+    },
+    {
+      part: 'Time left, progress',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={VisionCoverStories} />
+
+`title`, `progress`, `progressLabel` and `progressText` are required.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Images have a text alternative when they carry information. The cover is decoration, so it has an empty alternative; the phrase says what the year is about.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The cover is a region named by its heading.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The words sit on the surface, never on the image.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The bar has its own name and gives its value in words.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves to the actions the product passes; the cover itself has nothing to focus.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** the vision and its year (My vision for 2027).
+- **Phrase:** one sentence, as the person wrote it.
+- **Time left:** the days (280 days left).
+- **Progress:** the percentage and of what (25% of the year achieved).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say what the percentage measures.
+        <PracticeExample>
+          <code>{"progressText={t('yearProgress', { value })}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a bare number.
+        <PracticeExample>
+          <code>{'progressText="25%"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the words outside the image.
+        <PracticeExample>
+          <code>{'phrase={vision.phrase}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write over the photo.
+        <PracticeExample>
+          <code>{'<img alt={vision.phrase} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Leave the image out offline.
+        <PracticeExample>
+          <code>{'image={online ? cover : undefined}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a broken frame.
+        <PracticeExample>
+          <code>{'<img src={gone} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give one primary action.
+        <PracticeExample>
+          <code>{"<Button icon={Plus}>{t('addObjective')}</Button>"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Give several with the same weight.
+        <PracticeExample>
+          <code>{'<Button /><Button /><Button />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

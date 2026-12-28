@@ -44,6 +44,12 @@ export type {
   CheckboxGroupOption,
   CheckboxGroupProps,
 } from '@/components/molecules/checkbox-group';
+export { CheckpointTimeline } from '@/components/molecules/checkpoint-timeline';
+export type {
+  CheckpointTimelineItem,
+  CheckpointTimelineProps,
+  CheckpointTimelineState,
+} from '@/components/molecules/checkpoint-timeline';
 export { ChipGroup } from '@/components/molecules/chip-group';
 export type {
   ChipGroupDisabledProps,
@@ -135,6 +141,12 @@ export type {
   HabitRowProps,
   HabitRowStreak,
 } from '@/components/molecules/habit-row';
+export { ImagesField } from '@/components/molecules/images-field';
+export type {
+  ImagesFieldBusyProps,
+  ImagesFieldImage,
+  ImagesFieldProps,
+} from '@/components/molecules/images-field';
 export { InlineTextField } from '@/components/molecules/inline-text-field';
 export type {
   InlineTextFieldMode,

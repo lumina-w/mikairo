@@ -1,0 +1,113 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { Compass } from 'lucide-react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { ObjectiveCard, type ObjectiveCardProps } from '@/components/organisms/objective-card';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
+
+const trip: ObjectiveCardProps = {
+  area: { name: 'Leisure', color: 'orange', icon: Compass },
+  title: 'Travel to the coast',
+  link: <a href="/objective">Travel to the coast</a>,
+  figure: '$600,000 of $2,400,000',
+  progress: 25,
+  expected: 20,
+  progressText: '25%, expected 20%',
+  statusLabel: 'Active',
+};
+
+const imagePart = (container: HTMLElement) => container.querySelector('[data-part="image"]');
+
+describe('ObjectiveCard', () => {
+  it('renders on the server', () => {
+    const html = renderToStaticMarkup(<ObjectiveCard {...trip} />);
+    expect(html).toContain('Travel to the coast');
+    expect(html).toContain('$600,000 of $2,400,000');
+  });
+
+  it('titles the card with a heading at the level of its place (WCAG 1.3.1)', () => {
+    const { rerender } = render(<ObjectiveCard {...trip} />);
+    expect(screen.getByRole('heading', { level: 3, name: 'Travel to the coast' })).toBeVisible();
+    rerender(<ObjectiveCard {...trip} headingLevel={2} />);
+    expect(screen.getByRole('heading', { level: 2 })).toBeVisible();
+  });
+
+  it('opens the objective through one link that covers the card (WCAG 2.4.4)', () => {
+    render(<ObjectiveCard {...trip} />);
+    const link = screen.getByRole('link', { name: 'Travel to the coast' });
+    expect(link).toHaveAttribute('href', '/objective');
+    expect(link).toHaveClass('after:absolute', 'after:inset-0');
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
+  it('names the bar by the title, with its value in words (WCAG 4.1.2)', () => {
+    render(<ObjectiveCard {...trip} />);
+    const bar = screen.getByRole('progressbar', { name: 'Travel to the coast' });
+    expect(bar).toHaveAttribute('aria-valuenow', '25');
+    expect(bar).toHaveAttribute('aria-valuetext', '25%, expected 20%');
+  });
+
+  it('marks the pace of an active objective and warns behind it, the figures in words (WCAG 1.4.1)', () => {
+    const { container } = render(
+      <ObjectiveCard {...trip} progress={10} expected={40} progressText="10%, expected 40%" />,
+    );
+    expect(container.querySelector('[data-part="pace"]')).toHaveStyle({ left: '40%' });
+    expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'warning');
+    expect(screen.getByText('10%, expected 40%')).toBeInTheDocument();
+  });
+
+  it('shows the colour and the icon of the area without an image', () => {
+    const { container } = render(<ObjectiveCard {...trip} />);
+    expect(imagePart(container)).toHaveClass('bg-category-orange');
+    expect(imagePart(container)?.querySelector('svg')).toBeInTheDocument();
+  });
+
+  it('falls back to the area when the image fails', () => {
+    const { container } = render(<ObjectiveCard {...trip} image="/gone.jpg" />);
+    const image = imagePart(container)?.querySelector('img');
+    expect(image).toHaveAttribute('alt', '');
+    if (image) fireEvent.error(image);
+    expect(imagePart(container)?.querySelector('img')).not.toBeInTheDocument();
+    expect(imagePart(container)).toHaveClass('bg-category-orange');
+  });
+
+  it('gives a high priority the whole row and a low one a small image', () => {
+    const { container, rerender } = render(<ObjectiveCard {...trip} priority="high" />);
+    expect(container.firstElementChild).toHaveClass('@tablet:col-span-full');
+    rerender(<ObjectiveCard {...trip} priority="low" />);
+    expect(container.firstElementChild).not.toHaveClass('@tablet:col-span-full');
+    expect(imagePart(container)).toHaveClass('size-(--mk-size-control-lg)');
+  });
+
+  it.each([
+    ['achieved', 'Achieved', 'success', false],
+    ['dropped', 'Dropped', 'action', true],
+  ] as const)('says it is %s and drops the pace', (status, statusLabel, tone, dimmed) => {
+    const { container } = render(
+      <ObjectiveCard {...trip} status={status} statusLabel={statusLabel} progress={10} />,
+    );
+    expect(screen.getByText(statusLabel)).toBeInTheDocument();
+    const bar = screen.getByRole('progressbar');
+    expect(bar).toHaveAttribute('data-tone', tone);
+    expect(bar.hasAttribute('data-disabled')).toBe(dimmed);
+    expect(container.querySelector('[data-part="pace"]')).not.toBeInTheDocument();
+  });
+
+  it('is an item of a list', () => {
+    render(
+      <ul>
+        <ObjectiveCard {...trip} as="li" />
+      </ul>,
+    );
+    expect(screen.getByRole('listitem')).toBeInTheDocument();
+  });
+
+  it('keeps its texts at 4.5:1, in light and dark (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const text of ['fg', 'fg-muted'] as const)
+        expect(
+          contrastRatio(tokens.color[mode][text], tokens.color[mode].surface),
+        ).toBeGreaterThanOrEqual(4.5);
+  });
+});

@@ -1,0 +1,70 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { VisionCover, type VisionCoverProps } from '@/components/organisms/vision-cover';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
+
+const vision: VisionCoverProps = {
+  title: 'My vision for 2027',
+  progress: 25,
+  progressLabel: 'Progress of the year',
+  progressText: '25% of the year achieved',
+};
+
+describe('VisionCover', () => {
+  it('renders on the server with only its title and progress', () => {
+    const html = renderToStaticMarkup(<VisionCover {...vision} />);
+    expect(html).toContain('My vision for 2027');
+    expect(html).not.toContain('<img');
+  });
+
+  it('is a section named by its heading (WCAG 1.3.1)', () => {
+    render(<VisionCover {...vision} headingLevel={3} />);
+    expect(screen.getByRole('region', { name: 'My vision for 2027' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('My vision for 2027');
+  });
+
+  it('shows the phrase, the time left and the actions', () => {
+    render(
+      <VisionCover
+        {...vision}
+        phrase="A year to build with calm"
+        detail="280 days left"
+        actions={<button type="button">Edit cover</button>}
+      />,
+    );
+    expect(screen.getByText('A year to build with calm')).toBeInTheDocument();
+    expect(screen.getByText('280 days left')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit cover' })).toBeInTheDocument();
+  });
+
+  it('gives the progress in words, on the bar and under it (WCAG 4.1.2)', () => {
+    render(<VisionCover {...vision} />);
+    const bar = screen.getByRole('progressbar', { name: 'Progress of the year' });
+    expect(bar).toHaveAttribute('aria-valuenow', '25');
+    expect(bar).toHaveAttribute('aria-valuetext', '25% of the year achieved');
+    expect(screen.getByText('25% of the year achieved')).toBeInTheDocument();
+  });
+
+  it('keeps an out of range progress inside the bar', () => {
+    render(<VisionCover {...vision} progress={140} />);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+  });
+
+  it('shows the image as decoration and leaves it out when it fails (WCAG 1.1.1)', () => {
+    const { container } = render(<VisionCover {...vision} image="/cover.jpg" />);
+    const image = container.querySelector('img');
+    expect(image).toHaveAttribute('alt', '');
+    if (image) fireEvent.error(image);
+    expect(container.querySelector('img')).not.toBeInTheDocument();
+  });
+
+  it('keeps its texts on the surface, at 4.5:1 in light and dark (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const text of ['fg', 'fg-muted'] as const)
+        expect(
+          contrastRatio(tokens.color[mode][text], tokens.color[mode].surface),
+        ).toBeGreaterThanOrEqual(4.5);
+  });
+});
