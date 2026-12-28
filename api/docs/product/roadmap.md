@@ -123,6 +123,9 @@ Starts only when every MVP checkbox above is checked. Listed, not designed.
 - Weekly report as PDF (and by email).
 - Garden as visual gamification: each habit is a plant, coins buy plants.
 - AI chatbot to analyze the user's data.
+- AI chat with Claude that proposes goals and habits from what the user
+  describes, as drafts the user adds, edits or discards; it never saves on its
+  own (owner idea, 28-12-2026, no date).
 - Google Fit integration (a new provider in `integrations`; logs with
   `source = integration`).
 - Microsoft Calendar integration (a new provider in `integrations`).
