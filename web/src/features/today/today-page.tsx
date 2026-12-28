@@ -25,7 +25,10 @@ import { MissedReminders } from '@/features/today/missed-reminders';
 import { TodaySavings } from '@/features/savings/today-savings';
 import { TodayTasks } from '@/features/tasks/today-tasks';
 import { type DayOnScreen, TodayHabitCard } from '@/features/today/today-habit-card';
+import { TodayHabits } from '@/features/today/today-habits';
 import { TodayLogSheet } from '@/features/today/today-log-sheet';
+import { blocksInOrder } from '@/features/today/today-order';
+import { TodaySection } from '@/features/today/today-section';
 import {
   type Today,
   type TodayHabit,
@@ -199,36 +202,27 @@ export function TodayPage() {
       ? week.data.habits.map((row) => [row.habit.id, row.cells] as const)
       : [],
   );
-  const sorted = data.habits.filter(onTheDay).sort((a, b) => a.priority - b.priority);
-  const build = sorted.filter((item) => item.habit.kind !== 'negative');
-  const quit = sorted.filter((item) => item.habit.kind === 'negative');
+  const due = data.habits.filter(onTheDay);
+  const build = due.filter((item) => item.habit.kind !== 'negative');
+  const quit = due.filter((item) => item.habit.kind === 'negative');
   const toggle = (item: TodayHabit) =>
     void logQuantity(item, item.today.total_value > 0 ? -item.today.total_value : 1);
 
-  const list = (title: string, items: TodayHabit[]) =>
-    items.length ? (
-      <Stack as="section" gap={3}>
-        <Text as="h2" variant="heading2">
-          {title}
-        </Text>
-        <Stack as="ul" columns={2} gap={3}>
-          {items.map((item) => (
-            <TodayHabitCard
-              key={item.habit.id}
-              item={item}
-              meta={meta(item)}
-              day={data.date}
-              when={when}
-              week={cells.get(item.habit.id)}
-              notSynced={pending.has(item.habit.id)}
-              onToggle={toggle}
-              onServing={(next) => void logServing(next)}
-              onOpenSheet={setSheetFor}
-            />
-          ))}
-        </Stack>
-      </Stack>
-    ) : null;
+  const card = (item: TodayHabit, headingLevel: 3 | 4) => (
+    <TodayHabitCard
+      key={item.habit.id}
+      item={item}
+      meta={meta(item)}
+      day={data.date}
+      when={when}
+      week={cells.get(item.habit.id)}
+      headingLevel={headingLevel}
+      notSynced={pending.has(item.habit.id)}
+      onToggle={toggle}
+      onServing={(next) => void logServing(next)}
+      onOpenSheet={setSheetFor}
+    />
+  );
 
   const { summary } = data;
   return (
@@ -268,7 +262,7 @@ export function TodayPage() {
           </SkeletonRegion>
         ) : (
           <>
-            {data.habits.length > 0 && sorted.length === 0 ? (
+            {data.habits.length > 0 && due.length === 0 ? (
               <Text as="p" tone="muted">
                 {t(other ? 'page.nothingDueOther' : 'page.nothingDue')}
               </Text>
@@ -288,53 +282,69 @@ export function TodayPage() {
               />
             )}
             {data.calendar_blocks.length ? (
-              <Stack as="section" gap={3}>
-                <Text as="h2" variant="heading2">
-                  {t(other ? 'blocks.titleOther' : 'blocks.title')}
-                </Text>
-                <Stack as="ul" gap={2}>
-                  {data.calendar_blocks.map((block) => {
-                    const live: CalendarBlockCardLiveProps = block.in_progress
-                      ? { live: true, liveLabel: t('blocks.now') }
-                      : {};
-                    return (
-                      <CalendarBlockCard
-                        key={block.instance}
-                        as="li"
-                        title={block.title}
-                        start={block.start_at}
-                        end={block.end_at}
-                        locale={locale}
-                        {...(timeZone ? { timeZone } : {})}
-                        habits={data.habits
-                          .filter((item) => block.habits.includes(item.habit.id))
-                          .map((item) => item.habit.title)
-                          .join(' · ')}
-                        {...live}
-                        {...(block.in_progress
-                          ? {
-                              action: (
-                                <Button
-                                  type="button"
-                                  variant="primary"
-                                  icon={Play}
-                                  onClick={() => void navigate('/sessions')}
-                                >
-                                  {t('card.startSession')}
-                                </Button>
-                              ),
-                            }
-                          : {})}
-                      />
-                    );
-                  })}
-                </Stack>
-              </Stack>
+              <TodaySection
+                id="blocks"
+                title={t(other ? 'blocks.titleOther' : 'blocks.title')}
+                groups={[
+                  {
+                    key: 'blocks',
+                    // The hour of the data, which also says which block is in progress.
+                    items: blocksInOrder(data.calendar_blocks, today.dataUpdatedAt).map((block) => {
+                      const live: CalendarBlockCardLiveProps = block.in_progress
+                        ? { live: true, liveLabel: t('blocks.now') }
+                        : {};
+                      return (
+                        <CalendarBlockCard
+                          key={block.instance}
+                          as="li"
+                          title={block.title}
+                          start={block.start_at}
+                          end={block.end_at}
+                          locale={locale}
+                          {...(timeZone ? { timeZone } : {})}
+                          habits={data.habits
+                            .filter((item) => block.habits.includes(item.habit.id))
+                            .map((item) => item.habit.title)
+                            .join(' · ')}
+                          {...live}
+                          {...(block.in_progress
+                            ? {
+                                action: (
+                                  <Button
+                                    type="button"
+                                    variant="primary"
+                                    icon={Play}
+                                    onClick={() => void navigate('/sessions')}
+                                  >
+                                    {t('card.startSession')}
+                                  </Button>
+                                ),
+                              }
+                            : {})}
+                        />
+                      );
+                    }),
+                  },
+                ]}
+              />
             ) : null}
-            {list(t('sections.build'), build)}
-            {list(t('sections.quit'), quit)}
+            <TodayHabits
+              id="build"
+              title={t('sections.build')}
+              habits={build}
+              branches={branches}
+              card={card}
+            />
+            <TodayHabits
+              id="quit"
+              title={t('sections.quit')}
+              habits={quit}
+              branches={branches}
+              card={card}
+            />
             <TodayTasks
               tasks={data.tasks}
+              day={data.date}
               today={currentDate}
               timeZone={timeZone ?? deviceTimeZone()}
             />

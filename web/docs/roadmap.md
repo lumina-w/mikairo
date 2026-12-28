@@ -11,6 +11,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 <!-- toc -->
 - [MVP (frontend deliverables)](#mvp-frontend-deliverables)
 - [Staging feedback (25-12-2026)](#staging-feedback-25-12-2026)
+- [Shell and Today (28-12-2026)](#shell-and-today-28-12-2026)
 - [Phase 2 and later](#phase-2-and-later)
 - [Future proposal: shared product catalog](#future-proposal-shared-product-catalog)
 - [Engineering standards adoption (audit 2026-12-07)](#engineering-standards-adoption-audit-2026-12-07)
@@ -113,6 +114,18 @@ Added on 27-12-2026, same branch and same rules:
 - [x] **16. Every page has the same layout.** Built on 28-12-2026: `MainPage` over PageTemplate, one primary button only in Today, Habits and Goals, a sentence under every title, and an empty state with a drawing, an explanation and a button, also in Calendar. `src/app/layout/main-pages.test.tsx` checks it.
 
 Related, waiting on the owner: `VITE_PRIVACY_POLICY_URL` (`https://mikairo.co/privacidad`) is not in the web build of `stg` or of production, so the privacy policy shows as plain text without a link.
+
+## Shell and Today (28-12-2026)
+
+Built on `feature/shell-and-actions`, stopped at the owner's order.
+
+- [x] Calendar legend with seven marks and the day detail; side menu in groups. Merged locally into `feature/app-improvements`.
+- [ ] Today in sections that open in place (`CollapsibleSection`), habits by area and category with filters, the side menu that scrolls on a low screen, and the unit of the header streak. Built and committed on `feature/shell-and-actions` (ui 3024 and web 665 unit tests passed), not merged. Open:
+  - [ ] Merge the current `feature/app-improvements` first: it changes `GET /today` (`undated_tasks`, `savings`, `measures`), so those need their place in the sections (three items in sight, the most urgent first).
+  - [ ] Run the full e2e suite. `tasks.spec.ts` (a late task from Today) was corrected and not run again; `settings.spec.ts` (the menu stays in place) passed with the side menu fix.
+  - [ ] Look at the filter sheet of Today on a phone, never seen in a screenshot, and at a section with more items than its limit.
+- [ ] Past days in the calendar show the amount without the target, since `GET /calendar` does not give the target of that date. A contract change, if the owner wants it.
+- [ ] Before the PR into `dev`: web coverage and the `page` build, not run on this work.
 
 ## Phase 2 and later
 

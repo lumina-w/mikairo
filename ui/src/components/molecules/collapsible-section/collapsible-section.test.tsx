@@ -1,0 +1,82 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  CollapsibleSection,
+  type CollapsibleSectionProps,
+} from '@/components/molecules/collapsible-section';
+
+const items = (...titles: string[]) => titles.map((title) => <li key={title}>{title}</li>);
+const base: CollapsibleSectionProps = {
+  title: 'Habits',
+  groups: [
+    { key: 'a', path: ['Health', 'Food'], items: items('One', 'Two', 'Three') },
+    { key: 'b', path: ['Health', 'Body'], items: items('Four', 'Five', 'Six') },
+  ],
+  limit: 4,
+  moreLabel: (hidden) => `Show ${hidden} more`,
+  lessLabel: 'Show less',
+};
+const shown = () => screen.getAllByRole('listitem').map((row) => row.textContent);
+
+describe('CollapsibleSection', () => {
+  it('shows the first items across the groups and opens the rest in place, with the focus on its button (WCAG 2.4.3, 2.5.8, 4.1.2)', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const user = userEvent.setup();
+    render(<CollapsibleSection {...base} />);
+    expect(shown()).toEqual(['One', 'Two', 'Three', 'Four']);
+    const more = screen.getByRole('button', { name: 'Show 2 more' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    expect(more).toHaveClass('min-h-control-md');
+    expect(more).toHaveAccessibleDescription('Habits');
+    await user.click(more);
+    expect(shown()).toHaveLength(6);
+    const less = screen.getByRole('button', { name: 'Show less' });
+    expect(less).toHaveAttribute('aria-expanded', 'true');
+    expect(less).toHaveFocus();
+    await user.click(less);
+    expect(shown()).toHaveLength(4);
+  });
+
+  it('has no button when everything fits, or with no limit', () => {
+    const { rerender } = render(<CollapsibleSection {...base} limit={6} />);
+    expect(shown()).toHaveLength(6);
+    expect(screen.queryByRole('button')).toBeNull();
+    rerender(<CollapsibleSection {...base} limit={undefined} />);
+    expect(shown()).toHaveLength(6);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('leaves out a group with nothing to show', () => {
+    render(<CollapsibleSection {...base} limit={3} />);
+    expect(screen.getByRole('heading', { level: 3, name: 'Health, Food' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Health, Body' })).toBeNull();
+  });
+
+  it('names the section, its progress and each list (WCAG 1.3.1)', () => {
+    render(<CollapsibleSection {...base} progress="2 of 6" />);
+    const region = screen.getByRole('region', { name: 'Habits · 2 of 6' });
+    expect(within(region).getByRole('list', { name: 'Health, Food' })).toBeInTheDocument();
+  });
+
+  it('leaves the state to the product with `open`', async () => {
+    const onOpenChange = vi.fn();
+    render(<CollapsibleSection {...base} open={false} onOpenChange={onOpenChange} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Show 2 more' }));
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(shown()).toHaveLength(4);
+  });
+
+  it('says so when there is nothing, and keeps its action', () => {
+    render(
+      <CollapsibleSection
+        {...base}
+        groups={[]}
+        empty={<p>Nothing here</p>}
+        action={<button type="button">Filter</button>}
+      />,
+    );
+    expect(screen.getByText('Nothing here')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filter' })).toBeInTheDocument();
+  });
+});

@@ -122,4 +122,9 @@ describe('StreakFlame', () => {
         expect(contrastRatio(c['fg-subtle'], fill), `unlit in ${mode}`).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it('writes the unit after the number when nothing near says it', () => {
+    render(<StreakFlame count={4} unit="months" unitLabel="months" label="4 month streak" />);
+    expect(screen.getByRole('img', { name: '4 month streak' })).toHaveTextContent('4 months');
+  });
 });

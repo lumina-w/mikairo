@@ -31,6 +31,11 @@ export interface StreakFlameProps {
    * grows, at the milestone thresholds of that unit.
    */
   unit?: StreakFlameUnit;
+  /**
+   * The unit in words after the number, such as "months", where nothing near the flame says what
+   * it counts; short, since the full sentence is `label`.
+   */
+  unitLabel?: string;
 }
 
 /** Where the flame reaches the 7, 30 and 90 day steps in each unit: the milestone ladder of R9. */
@@ -88,6 +93,7 @@ export function StreakFlame({
   label,
   locale,
   unit = 'days',
+  unitLabel,
 }: StreakFlameProps) {
   const tier = tierOf(count, unit);
   const classes = tierClasses[tier];
@@ -111,6 +117,7 @@ export function StreakFlame({
       />
       <span className={classes.number}>
         {new Intl.NumberFormat(locale).format(Math.max(count, 0))}
+        {unitLabel && ` ${unitLabel}`}
       </span>
     </span>
   );

@@ -106,5 +106,29 @@
     "title_other": "While you were away: {{count}} reminders today",
     "log": "Log now",
     "dismiss": "Dismiss"
+  },
+  "sections": {
+    "progress": "{{done}} of {{total}}",
+    "more_one": "Show {{count}} more",
+    "more_other": "Show {{count}} more",
+    "less": "Show less"
+  },
+  "filters": {
+    "open": "Filter",
+    "openCount": "Filter ({{count}})",
+    "openOf": "{{label}}: {{section}}",
+    "title": "Filter {{section}}",
+    "apply": "Apply",
+    "clear": "Clear filters",
+    "close": "Close",
+    "all": "All",
+    "type": "Type",
+    "calendar": "Calendar",
+    "free": "Free",
+    "area": "Area",
+    "status": "Status",
+    "pending": "To do",
+    "met": "Met",
+    "empty": "No habit matches these filters."
   }
 }

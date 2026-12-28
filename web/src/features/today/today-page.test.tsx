@@ -86,6 +86,7 @@ const outboxLogs = async () =>
   (await db.outbox.where('entity').equals('habit_log').toArray()).map((entry) => entry.data);
 
 beforeEach(async () => {
+  localStorage.removeItem('kairo.todayOpen');
   await wipeLocalData();
   mockSession.signedIn = true;
   today = { ...base, habits: [water, meditate, read, writing] };
@@ -104,7 +105,7 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     expect(screen.getByText('1 de 3 con el mínimo cumplido')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Bloques de hoy' })).toBeInTheDocument();
     expect(screen.getByText('Ahora')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 3, name: 'Drink water' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 4, name: 'Drink water' })).toBeInTheDocument();
     expect(screen.getByText('500 ml · mínimo 1500 ml · objetivo 2000 ml')).toBeInTheDocument();
   });
 
@@ -182,7 +183,7 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
 
   it('offers a focus session, not a log, for a calendar habit', async () => {
     renderToday();
-    const card = (await screen.findByRole('heading', { level: 3, name: 'Escribir' })).closest('li');
+    const card = (await screen.findByRole('heading', { level: 4, name: 'Escribir' })).closest('li');
     expect(card).not.toBeNull();
     expect(
       within(card as HTMLElement).getByRole('button', { name: 'Iniciar sesión' }),
@@ -230,7 +231,7 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     };
     renderToday();
     for (const title of titles) {
-      const card = (await screen.findByRole('heading', { level: 3, name: title })).closest('li')!;
+      const card = (await screen.findByRole('heading', { level: 4, name: title })).closest('li')!;
       const looks = within(card)
         .getAllByRole('button', { name: /^(Cronómetro|Sumar|Registrar$)/ })
         .map((button) => button.className);
@@ -243,9 +244,9 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     const off = { is_due_today: false, calendar_block: null, routine: null };
     today = { ...base, habits: [read, { ...meditate, ...off }, { ...water, ...off }] };
     renderToday();
-    expect(await screen.findByRole('heading', { level: 3, name: 'Leer' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 3, name: 'Drink water' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 3, name: 'Meditar' })).toBeNull();
+    expect(await screen.findByRole('heading', { level: 4, name: 'Leer' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 4, name: 'Drink water' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 4, name: 'Meditar' })).toBeNull();
   });
 
   it('says so when no habit is due', async () => {
@@ -288,8 +289,8 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
       expect(
         await screen.findByRole('heading', { level: 1, name: 'Miércoles 11 de noviembre' }),
       ).toBeInTheDocument();
-      expect(await screen.findByRole('heading', { level: 3, name: 'Leer' })).toBeInTheDocument();
-      expect(screen.queryByRole('heading', { level: 3, name: 'Drink water' })).toBeNull();
+      expect(await screen.findByRole('heading', { level: 4, name: 'Leer' })).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { level: 4, name: 'Drink water' })).toBeNull();
       expect(screen.getByRole('heading', { name: 'Bloques del día' })).toBeInTheDocument();
       expect(
         within(screen.getByRole('list', { name: 'Esta semana' })).getByRole('link', {
@@ -319,8 +320,106 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     it('shows a day after tomorrow without anything to log (R1)', async () => {
       serve({ habits: [water, meditate] });
       renderToday('/today?date=2099-01-07');
-      expect(await screen.findByRole('heading', { level: 3, name: 'Meditar' })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { level: 4, name: 'Meditar' })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /Registrar|Sumar|Marcar/ })).toBeNull();
     });
+  });
+
+  const many = (count: number) =>
+    Array.from({ length: count }, (_, index) =>
+      habitLike(`many-${index}`, `Hábito ${String.fromCharCode(65 + index)}`, {}),
+    );
+  const cards = (region: HTMLElement) =>
+    within(region)
+      .getAllByRole('heading', { level: 4 })
+      .map((heading) => heading.textContent);
+
+  it('keeps four habits in sight and opens the rest in place, remembered on the device', async () => {
+    today = { ...base, habits: many(6) };
+    const { user, unmount } = renderToday();
+    const region = await screen.findByRole('region', { name: 'Hábitos a implementar · 0 de 6' });
+    await waitFor(() => expect(cards(region)).toHaveLength(4));
+    await user.click(within(region).getByRole('button', { name: 'Ver 2 más' }));
+    expect(cards(region)).toHaveLength(6);
+    expect(within(region).getByRole('button', { name: 'Ver menos' })).toBeInTheDocument();
+    unmount();
+    renderToday();
+    expect(await screen.findByRole('button', { name: 'Ver menos' })).toBeInTheDocument();
+  });
+
+  it('does not collapse four habits', async () => {
+    today = { ...base, habits: many(4) };
+    renderToday();
+    const region = await screen.findByRole('region', { name: 'Hábitos a implementar · 0 de 4' });
+    await waitFor(() => expect(cards(region)).toHaveLength(4));
+    expect(within(region).queryByRole('button', { name: /^Ver/ })).toBeNull();
+  });
+
+  it('groups the habits under their area and category, in alphabetical order', async () => {
+    today = { ...base, habits: [water, read, meditate] };
+    renderToday();
+    const list = await screen.findByRole('list', { name: /^Salud, / });
+    expect(cards(list)).toEqual(['Drink water', 'Leer', 'Meditar']);
+  });
+
+  it('filters the habits of a section and then shows every result', async () => {
+    today = { ...base, habits: [...many(5), writing] };
+    const { user } = renderToday();
+    await user.click(await screen.findByRole('button', { name: 'Filtrar: Hábitos a implementar' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Filtrar hábitos a implementar' });
+    await user.click(within(sheet).getByRole('button', { name: 'Libre' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Aplicar' }));
+    const region = screen.getByRole('region', { name: 'Hábitos a implementar · 0 de 6' });
+    await waitFor(() => expect(cards(region)).toHaveLength(5));
+    expect(within(region).queryByRole('button', { name: /^Ver/ })).toBeNull();
+    await user.click(
+      within(region).getByRole('button', { name: 'Filtrar (1): Hábitos a implementar' }),
+    );
+    const again = await screen.findByRole('dialog', { name: 'Filtrar hábitos a implementar' });
+    await user.click(within(again).getByRole('button', { name: 'Cumplido' }));
+    await user.click(within(again).getByRole('button', { name: 'Aplicar' }));
+    expect(
+      await screen.findByText('Ningún hábito coincide con estos filtros.'),
+    ).toBeInTheDocument();
+  });
+
+  it('puts the late tasks first, under their own heading, and collapses from four', async () => {
+    const [task] = base.tasks;
+    const due = (id: string, title: string, due_date: string) => ({
+      ...task!,
+      id,
+      title,
+      due_date,
+      late: due_date < base.date,
+    });
+    today = {
+      ...base,
+      tasks: [
+        due('t1', 'Hoy B', base.date),
+        due('t2', 'Hoy A', base.date),
+        due('t3', 'Ayer', '2026-11-08'),
+        due('t4', 'Antes', '2026-11-02'),
+      ],
+    };
+    const { user } = renderToday();
+    const region = await screen.findByRole('region', { name: 'Tareas · 0 de 4' });
+    const names = () =>
+      within(region)
+        .getAllByRole('checkbox')
+        .map(
+          (box) =>
+            box.getAttribute('aria-label') ?? (box as HTMLInputElement).labels?.[0]?.textContent,
+        );
+    expect(within(region).getAllByRole('checkbox')).toHaveLength(3);
+    expect(
+      within(within(region).getByRole('list', { name: 'Atrasadas' })).getAllByRole('checkbox'),
+    ).toHaveLength(2);
+    await user.click(within(region).getByRole('button', { name: 'Ver 1 más' }));
+    expect(names().map((name) => /Antes|Ayer|Hoy A|Hoy B/.exec(name ?? '')?.[0])).toEqual([
+      'Antes',
+      'Ayer',
+      'Hoy A',
+      'Hoy B',
+    ]);
   });
 });

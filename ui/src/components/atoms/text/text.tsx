@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/cn';
 
-export type TextElement = 'h1' | 'h2' | 'h3' | 'p' | 'span';
+export type TextElement = 'h1' | 'h2' | 'h3' | 'h4' | 'p' | 'span';
 export type TextTone = 'danger' | 'default' | 'info' | 'muted' | 'subtle' | 'success' | 'warning';
 export type TextVariant =
   | 'display'

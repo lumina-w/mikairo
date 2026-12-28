@@ -146,6 +146,12 @@
       "weeks_other": "Longest streak: {{count}} weeks, {{habit}}",
       "months_one": "Longest streak: {{count}} month, {{habit}}",
       "months_other": "Longest streak: {{count}} months, {{habit}}"
+    },
+    "streakUnit": {
+      "weeks_one": "wk",
+      "weeks_other": "wks",
+      "months_one": "mo",
+      "months_other": "mos"
     }
   },
   "sidebar": {

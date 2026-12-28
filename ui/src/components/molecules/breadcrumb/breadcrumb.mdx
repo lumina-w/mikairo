@@ -99,6 +99,25 @@ A step with neither `href` nor `link` is a [Text](?path=/docs/atoms-text--docs):
   ]}
 />
 
+### Group heading
+
+`headingLevel` makes the trail the heading of a group of a list: plain steps, with no landmark and no links, the last one in `fg` and medium weight.
+
+**When to use:** to group a list by its branch, such as the habits of Today by area and category.
+
+**When not to use:** to say where the page sits; that trail is a landmark with links.
+
+<ThemePreview of={BreadcrumbStories.GroupHeading} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Step', component: 'Atoms/Text', value: 'bodySm, muted' },
+    { part: 'Last step', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Last step weight', token: '--mk-font-weight-medium' },
+  ]}
+/>
+
 ## Sizes
 
 Breadcrumb has one size; the steps wrap when the column is narrow.
@@ -109,7 +128,7 @@ Every step in the `body-sm` text style, 4 px apart in a line and 2 px between li
 
 **When to use:** every screen, from a 320 px phone.
 
-**When not to use:** a heading or a title; the breadcrumb only says where the page sits.
+**When not to use:** the title of a page; the breadcrumb only says where the page or a group sits.
 
 <ThemePreview of={BreadcrumbStories.Playground} />
 
