@@ -44,7 +44,7 @@ the hero CTA scrolls out of view.
 | Page | Goal | Source |
 |---|---|---|
 | Privacy policy | Data processing policy with the content Decree 1377 of 2013 requires, GDPR-ready, covering the app and the waitlist | Standard template adapted to `api/docs/privacy/privacy-requirements.md` |
-| Habeas Data (personal data processing policy) | Controller, purposes, rights, inquiry and claim procedure (Law 1581, arts. 14 and 15), validity; the NIT and the effective date are pending and render as placeholders | Owner's design, pending legal review |
+| Habeas Data (personal data processing policy) | Controller, purposes, rights, inquiry and claim procedure (Law 1581, arts. 14 and 15), validity; the effective date is pending and renders as a placeholder | Owner's design, pending legal review |
 | Terms of service | Conditions of use | Standard template |
 | 404 | Recover lost visitors | None |
 

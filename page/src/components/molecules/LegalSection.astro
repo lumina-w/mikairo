@@ -1,5 +1,4 @@
 ---
-import PendingValue from '@atoms/PendingValue.astro';
 import type { LegalSection } from '@content/types';
 
 interface Props {
@@ -19,7 +18,7 @@ const { section: s, number } = Astro.props;
         {s.fields.map((f) => (
           <div class="dl-row">
             <dt class="dt">{f.label}</dt>
-            <dd class="dd">{f.placeholder ? <PendingValue>{f.value}</PendingValue> : f.value}</dd>
+            <dd class="dd">{f.value}</dd>
           </div>
         ))}
       </dl>

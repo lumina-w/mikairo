@@ -376,8 +376,7 @@ export const dataProtection: LegalContent = {
         `${COMPANY_NAME} es responsable de los datos personales recolectados a través de mikairo.co y app.mikairo.co.`,
       ],
       fields: [
-        { label: 'Razón social', value: COMPANY_NAME },
-        { label: 'NIT', value: 'NIT', placeholder: true },
+        { label: 'Responsable', value: COMPANY_NAME },
         { label: 'Correo', value: SUPPORT_EMAIL },
         { label: 'Domicilio', value: 'Antioquia, Colombia' },
       ],
@@ -460,8 +459,7 @@ export const privacy: LegalContent = {
         `${COMPANY_NAME} es responsable de los datos personales recolectados a través de mikairo.co y app.mikairo.co.`,
       ],
       fields: [
-        { label: 'Razón social', value: COMPANY_NAME },
-        { label: 'NIT', value: 'NIT', placeholder: true },
+        { label: 'Responsable', value: COMPANY_NAME },
         { label: 'Correo', value: SUPPORT_EMAIL },
         { label: 'Domicilio', value: 'Antioquia, Colombia' },
       ],

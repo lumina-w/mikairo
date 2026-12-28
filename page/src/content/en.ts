@@ -369,8 +369,7 @@ export const dataProtection: LegalContent = {
         `${COMPANY_NAME} is responsible for the personal data collected through mikairo.co and app.mikairo.co.`,
       ],
       fields: [
-        { label: 'Company', value: COMPANY_NAME },
-        { label: 'Tax ID (NIT)', value: 'NIT', placeholder: true },
+        { label: 'Controller', value: COMPANY_NAME },
         { label: 'Email', value: SUPPORT_EMAIL },
         { label: 'Address', value: 'Antioquia, Colombia' },
       ],
@@ -450,8 +449,7 @@ export const privacy: LegalContent = {
         `${COMPANY_NAME} is responsible for the personal data collected through mikairo.co and app.mikairo.co.`,
       ],
       fields: [
-        { label: 'Company', value: COMPANY_NAME },
-        { label: 'Tax ID (NIT)', value: 'NIT', placeholder: true },
+        { label: 'Controller', value: COMPANY_NAME },
         { label: 'Email', value: SUPPORT_EMAIL },
         { label: 'Address', value: 'Antioquia, Colombia' },
       ],

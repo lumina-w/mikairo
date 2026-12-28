@@ -18,7 +18,8 @@ export const ANALYTICS_ID: string = env.PUBLIC_ANALYTICS_ID || '';
 /** Digits only, with the country code. */
 export const WHATSAPP_NUMBER: string = (env.CONTACT_WHATSAPP || '573108283088').replace(/\D/g, '');
 
-export const COMPANY_NAME = 'Lúmina W S.A.S.';
+/** No legal suffix: the company is not incorporated yet. */
+export const COMPANY_NAME = 'Lúmina W';
 export const COMPANY_SHORT_NAME = 'Lúmina W';
 export const COMPANY_URL = 'https://luminaw.co';
 export const COMPANY_LOCATION = 'Antioquia, Colombia';
@@ -33,10 +34,9 @@ export const FOUNDER = {
 } as const;
 
 /**
- * Legal values still pending from the owner. While empty, the legal pages
- * render the variable name as a highlighted placeholder, as in the design.
+ * Set on the day the site is published. While empty, the legal pages render
+ * the variable name as a highlighted placeholder, as in the design.
  */
-export const LEGAL_NIT = '';
 export const LEGAL_EFFECTIVE_DATE = '';
 
 /** `wa.me` link with a prefilled message, encoded like the design links. */
