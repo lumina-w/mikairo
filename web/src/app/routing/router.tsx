@@ -302,14 +302,7 @@ export const routes: RouteObject[] = [
                           'onboarding',
                         ]),
                       },
-                      {
-                        path: '/notifications',
-                        ...page(
-                          () => import('@/features/notifications/notifications-page'),
-                          'NotificationsPage',
-                          ['settings'],
-                        ),
-                      },
+                      { path: '/notifications', element: <OpenForm over="/today" /> },
                       { path: '/archive', element: <Navigate to="/habits?tab=archived" replace /> },
                       {
                         path: '/shop',

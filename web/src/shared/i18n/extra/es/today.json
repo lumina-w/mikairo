@@ -1,9 +1,13 @@
 {
   "summary": {
-    "label": "Tu día"
+    "label": "Tu día",
+    "pendingOther_one": "{{count}} pendiente",
+    "pendingOther_other": "{{count}} pendientes",
+    "allDoneOther": "Todo al mínimo ese día."
   },
   "blocks": {
-    "now": "Ahora"
+    "now": "Ahora",
+    "titleOther": "Bloques del día"
   },
   "card": {
     "block": "Hoy {{range}}",
@@ -31,7 +35,8 @@
     },
     "weekCount": "{{met}} de {{due}} esta semana",
     "stopwatch": "Cronómetro",
-    "month": "{{met}} de {{due}} este mes"
+    "month": "{{met}} de {{due}} este mes",
+    "blockOther": "{{range}}"
   },
   "page": {
     "title": "Hoy",
@@ -39,7 +44,12 @@
     "failedTitle": "No pudimos cargar Hoy",
     "failed": "Revisa tu conexión e inténtalo de nuevo.",
     "retry": "Reintentar",
-    "dismiss": "Cerrar aviso"
+    "dismiss": "Cerrar aviso",
+    "day": "{{weekday}} {{date}}",
+    "loadingDay": "Cargando ese día",
+    "failedDay": "No pudimos cargar ese día",
+    "nothingDue": "Hoy no te toca ningún hábito.",
+    "nothingDueOther": "Ese día no te toca ningún hábito."
   },
   "week": {
     "label": "Esta semana",

@@ -49,6 +49,7 @@ export function noticeTarget(notice: AppNotification): string | null {
   const habit = typeof payload.habit_id === 'string' ? payload.habit_id : null;
   switch (notice.type) {
     case 'milestone':
+    case 'streak_lost':
     case 'habit_horizon_closed':
       return habit ? `/habits/${habit}` : null;
     case 'limit_proposal':
@@ -79,19 +80,35 @@ export function noticeTarget(notice: AppNotification): string | null {
   }
 }
 
-/** The kinds this build has words, an icon and a link for. */
-const KNOWN_TYPES: Record<AppNotification['type'], true> = {
-  calendar_link_broken: true,
-  calendar_sync_error: true,
-  checkpoint_unplanned: true,
-  checkpoint_window_open: true,
-  export_ready: true,
-  goal_closed: true,
-  goal_progress: true,
-  habit_horizon_closed: true,
-  limit_proposal: true,
-  milestone: true,
-  report_ready: true,
+/** What the history is filtered by: the types a person tells apart, in the order of the filter. */
+export const NOTICE_KINDS = [
+  'report',
+  'recommendation',
+  'milestone',
+  'streak_lost',
+  'goal',
+  'horizon',
+  'vision',
+  'calendar',
+  'export',
+] as const;
+export type NoticeKind = (typeof NOTICE_KINDS)[number];
+
+/** The kind of each type this build has words, an icon and a link for. */
+export const KIND_OF: Record<AppNotification['type'], NoticeKind> = {
+  calendar_link_broken: 'calendar',
+  calendar_sync_error: 'calendar',
+  checkpoint_unplanned: 'vision',
+  checkpoint_window_open: 'vision',
+  export_ready: 'export',
+  goal_closed: 'goal',
+  goal_progress: 'goal',
+  habit_horizon_closed: 'horizon',
+  limit_proposal: 'recommendation',
+  milestone: 'milestone',
+  report_ready: 'report',
+  review_open: 'vision',
+  streak_lost: 'streak_lost',
 };
 
 /**
@@ -104,7 +121,7 @@ export function useLocalNotices(): AppNotification[] | undefined {
     const [rows, pending] = await Promise.all([db.notifications.toArray(), pendingMarks('notice')]);
     const marked = new Set(pending);
     return rows
-      .filter((row) => Object.hasOwn(KNOWN_TYPES, row.type))
+      .filter((row) => Object.hasOwn(KIND_OF, row.type))
       .map((row) =>
         row.read_at === null && marked.has(row.id) ? { ...row, read_at: row.created_at } : row,
       )

@@ -28,6 +28,9 @@ const DONE_STATES: ReadonlySet<string> = new Set([
   'protected',
 ]);
 
+/** How the day on screen stands against the current one. */
+export type DayOnScreen = 'past' | 'today' | 'tomorrow' | 'later';
+
 /** A day of the week strip of the card: done, due or not scheduled (`not_due`). */
 function dotState(status: DayStatus): HabitCardDay['state'] {
   if (status === 'not_due') return 'not-scheduled';
@@ -90,7 +93,8 @@ export function TodayHabitCard({
   item,
   meta,
   week,
-  today,
+  day,
+  when,
   notSynced,
   onToggle,
   onServing,
@@ -100,8 +104,10 @@ export function TodayHabitCard({
   meta: string;
   /** The current week's cells of a weekly habit, from `GET /week`; no dots without them. */
   week?: readonly DayCell[] | undefined;
-  /** Today's date (`Today.date`), whose dot follows Today instead of the week. */
-  today: string;
+  /** The day on screen (`Today.date`), whose dot follows Today instead of the week. */
+  day: string;
+  /** Only today starts sessions and the stopwatch; a day after tomorrow takes no logs (R1). */
+  when: DayOnScreen;
   notSynced: boolean;
   onToggle: (item: TodayHabit) => void;
   onServing: (item: TodayHabit) => void;
@@ -117,91 +123,99 @@ export function TodayHabitCard({
   const yesNo = habit.unit === 'yes_no';
   const done = item.today.total_value > 0;
 
-  const control = calendar
-    ? { controlLabel: t('card.statusOf', { habit: habit.title, status: statusLabel }) }
-    : yesNo
-      ? {
-          controlLabel: done
-            ? t('card.unmark', { habit: habit.title })
-            : t('card.markDone', { habit: habit.title }),
-          pressed: done,
-          onStatusClick: () => onToggle(item),
-        }
-      : {
-          controlLabel: t('card.log', { habit: habit.title }),
-          onStatusClick: () => onOpenSheet(item),
-        };
+  const loggable = when !== 'later';
+  const control =
+    calendar || !loggable
+      ? { controlLabel: t('card.statusOf', { habit: habit.title, status: statusLabel }) }
+      : yesNo
+        ? {
+            controlLabel: done
+              ? t('card.unmark', { habit: habit.title })
+              : t('card.markDone', { habit: habit.title }),
+            pressed: done,
+            onStatusClick: () => onToggle(item),
+          }
+        : {
+            controlLabel: t('card.log', { habit: habit.title }),
+            onStatusClick: () => onOpenSheet(item),
+          };
 
   const serving =
     habit.repeatable && habit.serving
       ? amountText(habit.serving, habit.unit, habit.currency, t, locale)
       : null;
   // The buttons that log never repeat a variant: the quickest way leads and the sheet goes last.
-  const timed = isTimed(habit);
-  const logging = calendar ? (
-    <Button type="button" variant="primary" icon={Play} onClick={() => void navigate('/sessions')}>
-      {t('card.startSession')}
-    </Button>
-  ) : yesNo ? null : (
-    <>
-      {timed ? (
-        <Button
-          type="button"
-          variant="primary"
-          size="sm"
-          icon={Play}
-          onClick={() => void navigate(`/stopwatch?habit=${habit.id}`)}
-        >
-          {t('card.stopwatch')}
-        </Button>
-      ) : null}
-      {serving ? (
-        <Button
-          type="button"
-          variant={timed ? 'secondary' : 'primary'}
-          size="sm"
-          icon={Plus}
-          aria-label={t('card.add', { amount: serving })}
-          onClick={() => onServing(item)}
-        >
-          {t('card.serving', { amount: serving })}
-        </Button>
-      ) : null}
-      {timed && serving ? (
-        <Button type="button" variant="ghost" size="sm" onClick={() => onOpenSheet(item)}>
-          {t('card.logAction')}
-        </Button>
-      ) : (
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          icon={PencilLine}
-          onClick={() => onOpenSheet(item)}
-        >
-          {t('card.logAction')}
-        </Button>
-      )}
-    </>
-  );
+  const timed = when === 'today' && isTimed(habit);
+  const logging =
+    !loggable || (calendar && when !== 'today') ? null : calendar ? (
+      <Button
+        type="button"
+        variant="primary"
+        icon={Play}
+        onClick={() => void navigate('/sessions')}
+      >
+        {t('card.startSession')}
+      </Button>
+    ) : yesNo ? null : (
+      <>
+        {timed ? (
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            icon={Play}
+            onClick={() => void navigate(`/stopwatch?habit=${habit.id}`)}
+          >
+            {t('card.stopwatch')}
+          </Button>
+        ) : null}
+        {serving ? (
+          <Button
+            type="button"
+            variant={timed ? 'secondary' : 'primary'}
+            size="sm"
+            icon={Plus}
+            aria-label={t('card.add', { amount: serving })}
+            onClick={() => onServing(item)}
+          >
+            {t('card.serving', { amount: serving })}
+          </Button>
+        ) : null}
+        {timed && serving ? (
+          <Button type="button" variant="ghost" size="sm" onClick={() => onOpenSheet(item)}>
+            {t('card.logAction')}
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            icon={PencilLine}
+            onClick={() => onOpenSheet(item)}
+          >
+            {t('card.logAction')}
+          </Button>
+        )}
+      </>
+    );
 
   // Its list of the day goes with the logging actions, apart from them (flow 23).
   const actions = item.routine ? (
     <>
       {logging}
-      <TodayRoutine item={item} today={today} />
+      <TodayRoutine item={item} day={day} upcoming={when === 'tomorrow' || when === 'later'} />
     </>
   ) : (
     logging
   );
 
-  // Today's dot follows Today, which a local log patches at once, so it stays right offline.
+  // The dot of the day on screen follows Today, which a local log patches at once, so it stays right offline.
   const todayState = item.today.day_state;
   const days: HabitCardDay[] | null =
     week && habit.frequency === 'weekly'
       ? week.map((cell) => {
           const state: HabitCardDay['state'] =
-            cell.date === today && cell.status !== 'not_due' && todayState !== null
+            cell.date === day && cell.status !== 'not_due' && todayState !== null
               ? DONE_STATES.has(todayState)
                 ? 'done'
                 : 'scheduled'

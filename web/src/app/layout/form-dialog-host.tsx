@@ -44,12 +44,22 @@ const CoverFormDialog = lazy(async () => {
   return { default: module.CoverFormDialog };
 });
 
+const NotificationsDialog = lazy(async () => {
+  const [module] = await Promise.all([
+    import('@/features/notifications/notifications-dialog'),
+    i18n.loadNamespaces(['settings', 'report']),
+  ]);
+  return { default: module.NotificationsDialog };
+});
+
 const forms: readonly { path: string; Form: ComponentType<FormDialogProps> }[] = [
   { path: '/goals/new', Form: GoalFormDialog },
   { path: '/vision/edit', Form: CoverFormDialog },
   { path: '/vision/objectives/new', Form: ObjectiveFormDialog },
   { path: '/vision/objectives/:id/edit', Form: ObjectiveFormDialog },
   { path: '/goals/:id/edit', Form: GoalFormDialog },
+  // Not a form, but the same dialog over any screen (flow 18, decision 9).
+  { path: '/notifications', Form: NotificationsDialog },
 ];
 
 /**

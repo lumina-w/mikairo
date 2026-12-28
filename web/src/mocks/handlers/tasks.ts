@@ -234,8 +234,19 @@ export const taskHandlers = [
  * habit has the first list of the example routine.
  */
 export const todayHandlers = [
-  http.get('/today', () => {
-    const sample = example<Schemas['Today']>('getToday');
+  http.get('/today', ({ request }) => {
+    const base = example<Schemas['Today']>('getToday');
+    const day = new URL(request.url).searchParams.get('date');
+    if (day && day !== base.date)
+      return HttpResponse.json({
+        ...base,
+        date: day,
+        tasks: todayTasks.filter((task) => task.due_date === day),
+        contributions: [],
+        calendar_blocks: [],
+        habits: base.habits.map((line) => ({ ...line, calendar_block: null, routine: null })),
+      });
+    const sample = base;
     const version = example<Schemas['Routine']>('getCheckpointRoutine').current;
     const list = version?.lists[0];
     return HttpResponse.json({

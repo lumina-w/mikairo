@@ -42,16 +42,19 @@ function numberField(
 
 /**
  * The log sheet of flow 08 for one Today habit: the value in its unit, the extra value and the
- * moment when the habit has them, the day from its first day to tomorrow (R1) and a note.
+ * moment when the habit has them, the day from its first day to tomorrow (R1) and a note. It starts
+ * on the day Today shows.
  */
 export function TodayLogSheet({
   item,
+  day,
   today,
   weekStartDay,
   onClose,
   onSave,
 }: {
   item: TodayHabit | null;
+  day: string;
   today: string;
   weekStartDay: number;
   onClose: () => void;
@@ -84,6 +87,7 @@ export function TodayLogSheet({
       saveLabel={t('sheet.save')}
       locale={locale}
       today={today}
+      defaultDate={day}
       firstDay={habit?.start_date ?? today}
       lastDay={addDaysLocal(today, 1)}
       valueField={numberField(t, 'value', unit)}

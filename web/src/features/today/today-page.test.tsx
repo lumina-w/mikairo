@@ -72,13 +72,13 @@ const gymWeek: Week = {
 
 let today: Today;
 
-function renderToday() {
+function renderToday(route = '/today') {
   return renderUi(
     <Routes>
       <Route path="/today" element={<TodayPage />} />
       <Route path="*" element={null} />
     </Routes>,
-    { route: '/today' },
+    { route },
   );
 }
 
@@ -239,11 +239,88 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     }
   });
 
+  it('shows only the habits of the day: due, or already logged on it', async () => {
+    const off = { is_due_today: false, calendar_block: null, routine: null };
+    today = { ...base, habits: [read, { ...meditate, ...off }, { ...water, ...off }] };
+    renderToday();
+    expect(await screen.findByRole('heading', { level: 3, name: 'Leer' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Drink water' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 3, name: 'Meditar' })).toBeNull();
+  });
+
+  it('says so when no habit is due', async () => {
+    const summary = { ...base.summary, due: 0, met: 0, pending: 0 };
+    const off = { is_due_today: false, calendar_block: null, routine: null };
+    today = { ...base, summary, habits: [{ ...meditate, ...off }] };
+    renderToday();
+    expect(await screen.findByText('Hoy no te toca ningún hábito.')).toBeInTheDocument();
+    expect(screen.queryByText('Tu día')).toBeNull();
+  });
+
   it('invites to create a first habit when there is none', async () => {
     today = { ...base, habits: [], tasks: [], contributions: [], calendar_blocks: [] };
     renderToday();
     expect(
       await screen.findByRole('heading', { name: 'Aún no tienes hábitos' }),
     ).toBeInTheDocument();
+  });
+
+  describe('another day of the week', () => {
+    const asked: (string | null)[] = [];
+    const serve = (patch: Partial<Today> = {}) =>
+      server.use(
+        http.get('/today', ({ request }) => {
+          const date = new URL(request.url).searchParams.get('date');
+          asked.push(date);
+          return HttpResponse.json(date ? { ...today, ...patch, date } : today);
+        }),
+      );
+    beforeEach(() => {
+      asked.length = 0;
+    });
+
+    it('changes the day in the same page from the week strip, and comes back', async () => {
+      today = { ...base, habits: [water] };
+      serve({ habits: [read] });
+      const { user } = renderToday();
+      const week = await screen.findByRole('list', { name: 'Esta semana' });
+      await user.click(within(week).getByRole('link', { name: /miércoles/ }));
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Miércoles 11 de noviembre' }),
+      ).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { level: 3, name: 'Leer' })).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { level: 3, name: 'Drink water' })).toBeNull();
+      expect(screen.getByRole('heading', { name: 'Bloques del día' })).toBeInTheDocument();
+      expect(
+        within(screen.getByRole('list', { name: 'Esta semana' })).getByRole('link', {
+          current: 'page',
+        }),
+      ).toHaveAccessibleName(/miércoles/);
+      expect(asked).toEqual([null, '2026-11-11']);
+    });
+
+    it('logs a past day on that day, without a session or the stopwatch', async () => {
+      const timed = habitLike('a4', 'Correr', { unit: 'minutes', serving: null });
+      serve({ habits: [water, timed, writing], calendar_blocks: [] });
+      const { user } = renderToday('/today?date=2026-11-11');
+      await user.click(await screen.findByRole('button', { name: 'Sumar 250 ml' }));
+      await waitFor(async () =>
+        expect(await outboxLogs()).toEqual([
+          expect.objectContaining({ habit: water.habit.id, local_date: '2026-11-11' }),
+        ]),
+      );
+      expect(
+        await screen.findByText('750 ml · mínimo 1500 ml · objetivo 2000 ml'),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Cronómetro' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Iniciar sesión' })).toBeNull();
+    });
+
+    it('shows a day after tomorrow without anything to log (R1)', async () => {
+      serve({ habits: [water, meditate] });
+      renderToday('/today?date=2099-01-07');
+      expect(await screen.findByRole('heading', { level: 3, name: 'Meditar' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Registrar|Sumar|Marcar/ })).toBeNull();
+    });
   });
 });

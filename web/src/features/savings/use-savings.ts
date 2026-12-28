@@ -213,7 +213,7 @@ export function useMovementActions(clock: SavingsClock) {
     async (movement: NewMovement) => {
       const row = await recordLocally(movement);
       show(row, 1);
-      client.setQueryData<Today>(queryKeys.views.today(), (view) =>
+      client.setQueriesData<Today>({ queryKey: queryKeys.views.todays() }, (view) =>
         view ? { ...view, contributions: withoutContributed(view.contributions, row) } : view,
       );
     },

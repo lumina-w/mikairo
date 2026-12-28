@@ -8,11 +8,12 @@ import {
 } from '@mikairo/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { env } from '@/app/env/env';
 import { HeaderAccount } from '@/app/layout/header-account';
 import { useWallet } from '@/features/gamification/use-wallet';
 import { useUnreadNoticeCount } from '@/features/notifications/use-notifications';
+import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
 import { useUnreadSyncReport } from '@/shared/offline/sync-report';
 import { useSyncStore } from '@/shared/offline/sync-store';
@@ -38,7 +39,7 @@ export function Header({
   const review = useUnreadSyncReport();
   const streak = useTopStreak();
   const unread = useUnreadNoticeCount();
-  const { pathname } = useLocation();
+  const openForm = useOpenForm();
   const { t, i18n } = useTranslation('common');
   const coins = wallet.data?.balance ?? 0;
   const coinsLabel = t('header.coins', { count: coins });
@@ -87,20 +88,17 @@ export function Header({
           onOpen={onSyncClick}
         />
       )}
-      {/* The bell opens the Notifications page with the unread count (flow 18, decision 7). */}
+      {/* The bell opens Notifications over the current page (flow 18, decision 9). */}
       <NotificationBell
-        asChild
         count={unread}
-        current={pathname === '/notifications'}
         label={
           unread === 0
             ? t('header.notifications_zero')
             : t('header.notifications', { count: unread })
         }
         locale={i18n.language}
-      >
-        <Link to="/notifications" />
-      </NotificationBell>
+        onOpen={() => openForm('/notifications')}
+      />
       {streak === undefined ? null : (
         <Tooltip content={streakLabel}>
           <Link to={streak ? `/habits/${streak.habitId}` : '/habits'} aria-label={streakLabel}>
