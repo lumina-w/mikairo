@@ -7,13 +7,14 @@ type Schemas = components['schemas'];
 
 /** The objectives pulled to this device with their checkpoints, as the API answers them. */
 export async function localObjectives(today: LocalDate): Promise<Schemas['Objective'][]> {
-  const [objectives, checkpoints, goals, habits, tasks, routines] = await Promise.all([
+  const [objectives, checkpoints, goals, habits, tasks, routines, plans] = await Promise.all([
     db.objectives.toArray(),
     db.checkpoints.toArray(),
     db.goals.toArray(),
     db.habits.toArray(),
     db.tasks.toArray(),
     db.routines.toArray(),
+    db.savings_plans.toArray(),
   ]);
   return objectives.map((objective) => ({
     ...objective,
@@ -21,6 +22,7 @@ export async function localObjectives(today: LocalDate): Promise<Schemas['Object
       Math.round(
         shareOf(objective.first_day, objective.deadline, addDaysLocal(today, -1)) * 10_000,
       ) / 100,
+    savings_plans: plans.filter((plan) => plan.objective === objective.id).length,
     checkpoints: checkpoints
       .filter((checkpoint) => checkpoint.objective === objective.id)
       .map(({ result, ...checkpoint }) => ({

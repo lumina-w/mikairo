@@ -1,8 +1,9 @@
 # Flow 24. Savings plan
 
 Status: approved by the owner on 28-12-2026 (decisions 1 to 14 and the
-component). The API is built (`plans` app); the component and the screens are
-in progress.
+component). The API, the `SavingsPlanCard` component and the screens are
+built; the screens were tested against the mocks, not yet against the real
+API.
 
 An objective measured in money says how much and by when. A savings plan says
 how much to put aside each week, fortnight or month to get there, records what
@@ -196,3 +197,14 @@ Approved on 28-12-2026, with the component:
   may use it too.
 - A plan of next year's vision starts on 1 January and is `not_started` until
   then.
+- Web: `features/savings/`. `savings-math.ts` repeats the arithmetic of
+  `plans/savings.py` with the same test cases, so a contribution shows at once
+  and a plan can be read offline.
+- A movement goes through the outbox, with or without a connection. One that
+  never reached the server can be deleted offline. One the server refuses
+  leaves the device and goes to the sync report.
+- A movement is corrected by deleting it and recording it again; the API also
+  takes `PATCH`.
+- The form writes whole amounts, without cents.
+- The goal of a checkpoint starts with the metric "Saved" when its objective
+  has plans, for what the period still needs.

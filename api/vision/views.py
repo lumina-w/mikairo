@@ -2,7 +2,7 @@ from typing import Any
 
 from django.http import HttpResponse
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework.parsers import MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -14,10 +14,12 @@ from core.idempotency import idempotent
 from core.images import CONTENT_TYPE
 from core.schema import IDEMPOTENCY_KEY, IF_UNMODIFIED_SINCE
 from vision.models import Objective, Vision
+from vision.selectors.plan import vision_plan
 from vision.selectors.visions import objectives_of
 from vision.serializers import (
     CheckpointInputSerializer,
     CheckpointUpdateSerializer,
+    CurrentReviewSerializer,
     ObjectiveAchieveSerializer,
     ObjectiveCreateSerializer,
     ObjectiveDropSerializer,
@@ -25,8 +27,12 @@ from vision.serializers import (
     ObjectiveReadingSerializer,
     ObjectiveSerializer,
     ObjectiveUpdateSerializer,
+    ReviewInputSerializer,
+    ReviewSerializer,
     VisionImageUploadSerializer,
     VisionInputSerializer,
+    VisionPlanQuerySerializer,
+    VisionPlanSerializer,
     VisionSerializer,
 )
 from vision.services.checkpoints import (
@@ -36,6 +42,7 @@ from vision.services.checkpoints import (
     update_checkpoint,
 )
 from vision.services.images import add_image, delete_image, image_for, remove_cover, set_cover
+from vision.services.reviews import decide, open_review, review_of
 from vision.services.visions import (
     achieve_objective,
     create_objective,
@@ -93,6 +100,55 @@ class VisionView(APIView):
     def put(self, request: Request, year: int) -> Response:
         vision, created = save_vision(request.user, year, _valid(VisionInputSerializer, request))
         return Response(_vision_out(request.user, vision), status=201 if created else 200)
+
+
+class VisionPlanView(APIView):
+    @extend_schema(
+        operation_id="getVisionPlan",
+        tags=["vision"],
+        parameters=[
+            OpenApiParameter("quarter", OpenApiTypes.INT, required=True, enum=[1, 2, 3, 4])
+        ],
+        responses={200: VisionPlanSerializer},
+    )
+    def get(self, request: Request, year: int) -> Response:
+        vision = vision_for(request.user, year)
+        query = VisionPlanQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        plan = vision_plan(vision, query.validated_data["quarter"])
+        return Response(VisionPlanSerializer(plan).data)
+
+
+class CurrentReviewView(APIView):
+    @extend_schema(
+        operation_id="getCurrentReview",
+        tags=["vision"],
+        responses={200: CurrentReviewSerializer},
+    )
+    def get(self, request: Request) -> Response:
+        return Response(CurrentReviewSerializer({"review": open_review(request.user)}).data)
+
+
+class VisionReviewView(APIView):
+    @extend_schema(
+        operation_id="getVisionReview", tags=["vision"], responses={200: ReviewSerializer}
+    )
+    def get(self, request: Request, year: int, quarter: int) -> Response:
+        return Response(ReviewSerializer(review_of(vision_for(request.user, year), quarter)).data)
+
+
+class ObjectiveReviewView(APIView):
+    @extend_schema(
+        operation_id="reviewObjective",
+        tags=["vision"],
+        request=ReviewInputSerializer,
+        responses={200: ReviewSerializer},
+    )
+    @requires_sensitive_consent
+    def put(self, request: Request, id: str, quarter: int) -> Response:
+        objective = objective_for(request.user, id)
+        decide(objective, quarter, _valid(ReviewInputSerializer, request))
+        return Response(ReviewSerializer(review_of(objective.vision, quarter)).data)
 
 
 class VisionCoverView(ImageUploadView):

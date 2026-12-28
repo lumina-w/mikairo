@@ -147,6 +147,10 @@ deletion answers `sensitive_consent_required` while that consent is withdrawn.
 | GET | `/visions/{year}` | none | The vision with its objectives, checkpoints, goals and habit ids | `not_found` | R32 |
 | PUT | `/visions/{year}` | | Create it (`201`) or edit its phrase | `validation_error`, `vision_year_invalid` | R32 |
 | PUT, DELETE | `/visions/{year}/cover` | | Set (multipart `image`) or remove the cover | `validation_error`, `payload_too_large` | |
+| GET | `/visions/{year}/plan?quarter=` | none | Each objective with its checkpoints of the quarter and what each has: goal, tasks, routine and savings (flow 26) | `not_found`, `validation_error` | R33 |
+| GET | `/vision-reviews/current` | | The quarterly review that can be done now and how far it is, or null (flow 25) | | R38 |
+| GET | `/visions/{year}/reviews/{quarter}` | none | The review of a closed quarter | `not_found`, `review_not_open` | R38 |
+| PUT | `/objectives/{id}/reviews/{quarter}` | | Decide about an objective `{decision, missing, target_period_start, note}` | `validation_error`, `review_not_open`, `review_closed`, `objective_not_active` | R38 |
 | POST | `/visions/{year}/objectives` | | Create an objective with its measure and checkpoints; `Idempotency-Key` | `validation_error`, `vision_year_invalid`, `objective_limit_reached`, `checkpoint_period_invalid`, `checkpoint_period_taken` | R32, R33 |
 | GET, PATCH | `/objectives/{id}` | | Read or edit while active | `validation_error`, `stale_update`, `objective_not_active`, `objective_limit_reached`, `objective_in_use` | R32 |
 | DELETE | `/objectives/{id}` | | Without an active goal or a calendar habit | `objective_in_use` | R32 |

@@ -3,6 +3,7 @@ import { http } from '@/mocks/http';
 import { gamificationDb } from '@/mocks/handlers/gamification';
 import { mockDb, pushReading } from '@/mocks/handlers/habits';
 import { pushMark } from '@/mocks/routine-store';
+import { saveMockMovement } from '@/mocks/savings-store';
 import { pushTick } from '@/mocks/task-store';
 
 /**
@@ -49,6 +50,20 @@ export const syncHandlers = [
             errors: null,
             clock_skew: false,
             server_version: mark,
+          };
+        }
+        if (operation.entity === 'savings_movement') {
+          const sent = operation.data as unknown as Parameters<typeof saveMockMovement>[0];
+          const movement = saveMockMovement(sent);
+          return {
+            index,
+            entity: operation.entity,
+            id: sent.id,
+            status: movement ? ('applied' as const) : ('rejected' as const),
+            code: movement ? null : ('savings_balance_negative' as const),
+            errors: null,
+            clock_skew: false,
+            server_version: movement,
           };
         }
         const habit = mockDb.habits.find((h) => h.id === data.habit);

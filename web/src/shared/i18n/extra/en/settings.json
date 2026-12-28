@@ -195,7 +195,8 @@
       "session_plan_item": "Session plans",
       "metric_reading": "Metric readings",
       "task": "Tasks",
-      "routine_mark": "Routine"
+      "routine_mark": "Routine",
+      "savings_movement": "Savings"
     },
     "syncing": "Syncing",
     "tick": {

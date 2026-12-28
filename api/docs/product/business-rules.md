@@ -587,8 +587,8 @@ import is a Phase 2 item of `roadmap.md`.
 
 ## Vision and action plans
 
-Added on 28-12-2026 (ADR 0021). R32 to R37 are built (flows 21
-to 24); R38 is defined, not built. Each rule gets its edge cases in its flow
+Added on 28-12-2026 (ADR 0021). R32 to R38 are built (flows 21
+to 25). Each rule gets its edge cases in its flow
 (`api/docs/flows/README.md`, flows 21 to 25).
 
 ### R32. Vision and objectives
@@ -693,7 +693,21 @@ for 200,000 a month. If the first month has nothing, the next ones ask for
 
 ### R38. Quarterly review
 
-- After a quarter closes, each objective of the vision can be kept, adjusted
-  or dropped, and the missing part of a checkpoint moved to a later one.
-- Past checkpoints keep their values and result. The review is optional and
-  changes no coins.
+- The review of a quarter opens the day after it ends, once its checkpoints
+  have closed, and lasts until the end of the next quarter. Later it can only
+  be read. The one of the fourth quarter is done the next year.
+- It covers the objectives that existed in the quarter and are still active.
+  Each one is kept, adjusted, achieved or dropped, on its own; the decision can
+  change while the review is open, and what the last one changed stays.
+- The value a checkpoint expects adds up from the start of the year, so later
+  ones already contain what is missing: it is never added again. To adjust,
+  the user catches up (later checkpoints stay as they are), spreads it (they
+  are split evenly by quarter from the value of today to the target, or take
+  the amounts of the savings plans) or changes the objective.
+- The text of an achievement can be copied to a later quarter. Pending tasks
+  can move to a later checkpoint (R35).
+- Closed checkpoints keep their values and result. The review is optional and
+  changes no coins, streaks or reports. One notice when it opens.
+
+Example: the first quarter expected 600,000 of 2,400,000 COP and got 400,000.
+Spreading it leaves 1,067,000, 1,733,000 and 2,400,000.

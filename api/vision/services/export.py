@@ -1,7 +1,14 @@
 from collections.abc import Iterable
 from typing import Any
 
-from vision.models import Checkpoint, Objective, ObjectiveReading, Vision, VisionImage
+from vision.models import (
+    Checkpoint,
+    Objective,
+    ObjectiveReading,
+    ObjectiveReview,
+    Vision,
+    VisionImage,
+)
 
 
 def _rows(queryset: Any, *names: str) -> list[dict[str, Any]]:
@@ -69,3 +76,8 @@ def export_checkpoints(user: Any) -> list[dict[str, Any]]:
 def export_images(user: Any) -> Iterable[tuple[str, bytes]]:
     for image in VisionImage.objects.filter(user=user).iterator(chunk_size=5):
         yield f"vision-images/{image.objective_id or 'cover'}-{image.id}.webp", bytes(image.content)
+
+
+def export_reviews(user: Any) -> list[dict[str, Any]]:
+    reviews = ObjectiveReview.objects.filter(user=user, objective__deleted_at__isnull=True)
+    return _rows(reviews, "id", "objective", "period_start", "decision", "missing", "note")

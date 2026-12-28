@@ -1,0 +1,44 @@
+import { expect, expectAccessible, test } from '@e2e/fixtures';
+
+const GUITAR = '/goals/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6';
+
+test.describe('savings plans of an objective (flow 24)', () => {
+  test('creates a plan, contributes and takes money out', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-01-10T15:00:00Z'));
+    await page.goto(GUITAR);
+    await page.getByRole('button', { name: 'Crear plan de ahorro' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Nuevo plan de ahorro' });
+    await dialog.getByRole('textbox', { name: /^Nombre/ }).fill('Guitarra');
+    await expect(dialog.getByText(/al mes$/)).toBeVisible();
+    await expect(dialog.getByRole('checkbox')).toBeVisible();
+    await expectAccessible(page);
+    await dialog.getByRole('button', { name: 'Guardar' }).click();
+
+    await page.getByRole('button', { name: 'Aportar a Guitarra' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Aportar a Guitarra' });
+    await expectAccessible(page);
+    await sheet.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText(/^Ya aportaste este mes/)).toBeVisible();
+    await expectAccessible(page);
+
+    await page.getByRole('link', { name: 'Guitarra', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Guitarra' })).toBeVisible();
+    await page.getByRole('button', { name: 'Retirar' }).click();
+    const take = page.getByRole('dialog', { name: 'Retirar de Guitarra' });
+    await take.getByRole('textbox', { name: /^Monto/ }).fill('50000');
+    await take.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText(/^Retiro/).first()).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test('contributes from Today and the line goes away', async ({ page }) => {
+    await page.goto('/today');
+    const group = page.getByRole('region', { name: 'Ahorro' });
+    await expect(group).toBeVisible();
+    await group.getByRole('button', { name: 'Aportar a Guitarra' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Aportar a Guitarra' });
+    await sheet.getByRole('button', { name: 'Guardar' }).click();
+    await expect(group).toBeHidden();
+    await expectAccessible(page);
+  });
+});

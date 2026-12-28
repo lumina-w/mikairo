@@ -4,6 +4,7 @@ import { mockDb } from '@/mocks/handlers/habits';
 import { mockCheckpoint } from '@/mocks/handlers/vision';
 import { http, problem } from '@/mocks/http';
 import { isMockMarked } from '@/mocks/routine-store';
+import { todayContributions } from '@/mocks/savings-store';
 import { mockListOf, taskLists, todayTasks } from '@/mocks/task-store';
 import type { components } from '@/shared/api/schema.gen';
 
@@ -240,6 +241,7 @@ export const todayHandlers = [
     return HttpResponse.json({
       ...sample,
       tasks: todayTasks,
+      contributions: todayContributions,
       habits: sample.habits.map((line, index) =>
         index === 0 && version && list
           ? {

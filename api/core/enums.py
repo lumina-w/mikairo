@@ -109,6 +109,24 @@ class NotificationType(models.TextChoices):
     EXPORT_READY = "export_ready", "export_ready"
     CHECKPOINT_WINDOW_OPEN = "checkpoint_window_open", "checkpoint_window_open"
     CHECKPOINT_UNPLANNED = "checkpoint_unplanned", "checkpoint_unplanned"
+    REVIEW_OPEN = "review_open", "review_open"
+
+
+class ReviewDecision(models.TextChoices):
+    """What the quarterly review decides about an objective (R38)."""
+
+    KEEP = "keep", "keep"
+    ADJUST = "adjust", "adjust"
+    ACHIEVE = "achieve", "achieve"
+    DROP = "drop", "drop"
+
+
+class ReviewMissing(models.TextChoices):
+    """What to do with what a checkpoint did not reach (R38)."""
+
+    CATCH_UP = "catch_up", "catch_up"
+    SPREAD = "spread", "spread"
+    COPY_TEXT = "copy_text", "copy_text"
 
 
 class ObjectiveType(models.TextChoices):

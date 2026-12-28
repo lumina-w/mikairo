@@ -76,6 +76,7 @@ erDiagram
     Goal |o--o{ Routine : "repeats"
     Routine ||--o{ RoutineMark : ticked
     Objective ||--o{ SavingsPlan : "is saved by"
+    Objective ||--o{ ObjectiveReview : "is reviewed in"
     SavingsPlan ||--o{ SavingsMovement : records
     Checkpoint |o--o{ Habit : "fed by"
     User ||--o{ GoalLock : "locked by"
@@ -652,6 +653,13 @@ Flow 23. One row per version of the typical week, in force from
 `routine_id`, `item` (the id inside `lists`), `local_date` (unique per user
 with `item`), `done` and `ticked_at`, the device time of the last tick, served
 as `updated_at`. Pulled and pushed by sync.
+
+### ObjectiveReview
+
+Flow 25. `objective_id`, `period_start` (the first day of the quarter, unique
+with the objective), `decision` (`keep`, `adjust`, `achieve`, `drop`),
+`missing` (`catch_up`, `spread`, `copy_text` or null) and `note` (280). Pulled
+by sync.
 
 ### SavingsPlan
 

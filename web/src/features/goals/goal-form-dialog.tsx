@@ -128,7 +128,7 @@ function rescheduleDraft(goal: Goal | Subgoal, deadline: string, area: string): 
 interface FormStart {
   source: Goal | undefined;
   /** The checkpoint of the vision this goal plans, with what to call it (flow 21, step 7). */
-  checkpoint: { id: string; objective: string } | undefined;
+  checkpoint: { id: string; objective: string; saves: boolean } | undefined;
   editGoal: Goal | undefined;
   parent: Goal | undefined;
   subgoalOf: string | null;
@@ -226,7 +226,11 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
         draft,
         checkpoint:
           objective.data && checkpoint
-            ? { id: checkpoint.id, objective: objective.data.title }
+            ? {
+                id: checkpoint.id,
+                objective: objective.data.title,
+                saves: objective.data.savings_plans > 0,
+              }
             : undefined,
       }}
     />
@@ -306,6 +310,16 @@ function GoalForm({
     ) ?? [];
   const planWith = (chosen: string[]) =>
     habits.some((habit) => habit.link_type === 'calendar' && chosen.includes(habit.id));
+
+  // A sub-goal and a goal that replaces a failed one read the savings of the same objective.
+  const plannedBy = (subgoalOf ? parent : source)?.checkpoint;
+  const savesAbove =
+    useLiveQuery(async () => {
+      const row = plannedBy ? await db.checkpoints.get(plannedBy) : undefined;
+      return row
+        ? (await db.savings_plans.where('objective').equals(row.objective).count()) > 0
+        : false;
+    }, [plannedBy]) ?? false;
 
   const change = (patch: Partial<GoalDraft>) => setDraft((value) => ({ ...value, ...patch }));
   const dirty =
@@ -531,6 +545,7 @@ function GoalForm({
         habits={habits.filter((habit) => draft.habits.includes(habit.id))}
         planAvailable={planWith(draft.habits)}
         tasksAvailable={!subgoalOf}
+        savingsAvailable={Boolean(checkpoint?.saves) || savesAbove}
         openKey={openMetric}
         onOpen={(key) => {
           setSaveError(undefined);

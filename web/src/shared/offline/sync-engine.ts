@@ -38,6 +38,8 @@ type LocalTable =
   | 'tasks'
   | 'routines'
   | 'routine_marks'
+  | 'savings_plans'
+  | 'savings_movements'
   | 'reminders'
   | 'habit_logs'
   | 'focus_sessions'
@@ -65,6 +67,8 @@ const pullTables: Record<PullEntity, LocalTable> = {
   task: 'tasks',
   routine: 'routines',
   routine_mark: 'routine_marks',
+  savings_plan: 'savings_plans',
+  savings_movement: 'savings_movements',
   reminder: 'reminders',
   habit_log: 'habit_logs',
   focus_session: 'focus_sessions',
@@ -106,6 +110,9 @@ export interface RejectedChange {
   entity: OutboxEntry['entity'];
   code: string | null;
 }
+
+/** The entities whose refused row was never true for the server, so the device drops it. */
+const LEAVES_ON_REJECT: ReadonlySet<string> = new Set(['metric_reading', 'savings_movement']);
 
 /**
  * Applies one push result (offline-sync protocol, client side). Answers false when the entry
@@ -160,9 +167,10 @@ async function applyResult(
         const logId = (entry.data as { log_id?: string | null }).log_id;
         if (logId) await db.habit_logs.delete(logId);
       }
-      // A refused reading (a closed goal, the starting value, a process metric) leaves the device
-      // and goes to the report (flow 20, decision 4).
-      if (entry.entity === 'metric_reading' && entry.op === 'upsert') await table.delete(entry.id);
+      // A refused reading (a closed goal, the starting value, a process metric) or savings
+      // movement (less than zero left, a closed objective) leaves the device and goes to the
+      // report (flows 20 and 24).
+      if (LEAVES_ON_REJECT.has(entry.entity) && entry.op === 'upsert') await table.delete(entry.id);
       // A refused tick (its list or its week closed before) goes back to what it was.
       if (TICKED.has(entry.entity) && !DROPPED_ON_REJECT.has(result.code ?? '')) {
         if (entry.before) await table.put(entry.before as never);
@@ -231,6 +239,7 @@ async function applyChange(change: SyncChange): Promise<void> {
     change.entity === 'stopwatch_run' ||
     change.entity === 'session_plan_item' ||
     change.entity === 'metric_reading' ||
+    change.entity === 'savings_movement' ||
     TICKED.has(change.entity)
   ) {
     const pending = await db.outbox.where('[entity+id]').equals([change.entity, change.id]).count();
@@ -307,6 +316,7 @@ export function runSync(): Promise<void> {
           // A pushed tick moves its list, the counts of its checkpoint and an achievement (flow 22).
           queryKeys.tasks.all,
           queryKeys.routines.all,
+          queryKeys.savings.all,
           queryKeys.vision.all,
         ]) {
           void queryClient.invalidateQueries({ queryKey: key });

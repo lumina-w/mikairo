@@ -61,6 +61,13 @@ export const queryKeys = {
     week: (kind: 'checkpoint' | 'goal', id: string, week: string) =>
       ['routines', kind, id, week] as const,
   },
+  savings: {
+    all: ['savings'] as const,
+    lists: ['savings', 'plans'] as const,
+    plans: (objective: string) => ['savings', 'plans', objective] as const,
+    movements: (plan: string) => ['savings', 'movements', plan] as const,
+    preview: (objective: string, body: unknown) => ['savings', 'preview', objective, body] as const,
+  },
   habits: {
     all: ['habits'] as const,
     list: (filters: Record<string, unknown> = {}) => ['habits', 'list', filters] as const,

@@ -9,6 +9,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 28-12-2026: savings plans on an objective measured in money (flow 24):
+  create, edit and delete a plan, contribute and take money out also offline,
+  the page of a plan, "Ahorro" on Today, filling the checkpoints and the goal
+  metric "Saved in the period".
 - 28-12-2026: the weekly routine (flow 23) of a goal or a quarter of the
   vision: lists by weekday tied to a habit, edited from the next week on, past
   weeks, copy from an earlier period, the list of the day on the habit's card
