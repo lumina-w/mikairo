@@ -80,6 +80,30 @@ describe('the tasks of a checkpoint (flow 22)', () => {
     expect(await screen.findByRole('checkbox', { name: 'Comparar precios' })).toBeInTheDocument();
   });
 
+  it('does not save a half typed date as a task without a day', async () => {
+    const added = vi.fn();
+    server.use(
+      http.post('/checkpoints/{id}/tasks', async ({ request }) => {
+        added(await request.json());
+        return HttpResponse.json(list, { status: 201 });
+      }),
+    );
+    const { user } = renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Añadir con fecha' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nueva tarea' });
+    await user.type(within(dialog).getByRole('textbox', { name: /^Tarea/ }), 'Llamar');
+    const day = within(dialog).getByLabelText('Día');
+    // jsdom never reports `badInput`, which is how a browser tells a half typed date.
+    const validity = vi.spyOn(day as HTMLInputElement, 'validity', 'get');
+    validity.mockReturnValue({ badInput: true } as ValidityState);
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    expect(day).toHaveFocus();
+    expect(added).not.toHaveBeenCalled();
+    validity.mockRestore();
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(added).toHaveBeenCalledOnce());
+  });
+
   it('says why the list takes no more', async () => {
     server.use(
       http.post('/checkpoints/{id}/tasks', () =>

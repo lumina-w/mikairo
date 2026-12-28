@@ -9,7 +9,7 @@ import {
   toast,
 } from '@mikairo/ui';
 import { ArrowRight, Check } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Task } from '@/features/tasks/task-ticks';
 import {
@@ -60,6 +60,7 @@ export function TaskDialog({
   const [title, setTitle] = useState(task?.title ?? '');
   const [stage, setStage] = useState(task?.stage ?? LOOSE);
   const [due, setDue] = useState(task?.due_date ?? '');
+  const dayField = useRef<HTMLInputElement>(null);
   const inside = !due || (due >= list.first_day && due <= list.last_day);
   const reason = !title.trim()
     ? t('form.titleRequired')
@@ -68,6 +69,11 @@ export function TaskDialog({
       : t('form.dateOutside');
   const error = addTask.error ?? updateTask.error;
   const save = () => {
+    // The browser reports a half typed date as an empty value: saving it would drop the day.
+    if (dayField.current?.validity.badInput) {
+      dayField.current.focus();
+      return;
+    }
     const body = {
       title: title.trim(),
       stage: stage === LOOSE ? null : stage,
@@ -112,6 +118,7 @@ export function TaskDialog({
           onChange={(event) => setTitle(event.target.value)}
         />
         <FormField
+          ref={dayField}
           type="date"
           calendar={{
             labels: t('habitForm:create.calendar', { returnObjects: true }) as never,
