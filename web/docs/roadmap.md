@@ -115,7 +115,7 @@ No open items.
 - [ ] AGENTS.md/CLAUDE.md not in template structure (commands in `CLAUDE.md ## Commands` line 64).
 - [ ] SECURITY.md not the template (no advisory URL, Supported versions, response, safe harbor).
 - [ ] CONTRIBUTING.md lacks "Branches and commits" (open PR #71).
-- [ ] LICENSE custom text ("Lúmina W S.A.S."), not the PROPRIETARY template.
+- [ ] LICENSE custom text, not the PROPRIETARY template.
 - [ ] No `shared-docs-check.yml` caller.
 
 ### Security testing (App)

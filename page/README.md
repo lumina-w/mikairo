@@ -21,7 +21,8 @@ in [`CLAUDE.md`](CLAUDE.md); the dev server
 - Hosts the legal pages: privacy policy and Habeas Data authorization (Law
   1581 of 2012, GDPR-ready) and terms of service, in Spanish and English.
 - Never calls the Mi Kairo API from the browser and stores no personal data on the landing: the
-  waitlist submits directly to Lúmina OS, analytics (GA4) only loads after cookie
+  waitlist opens an external form, or submits directly to Lúmina OS once its
+  variables are set, analytics (GA4) only loads after cookie
   consent, and public catalog data (`/api/v1/public/*`) is fetched at build time
   when `CATALOG_API_URL` is configured (falling back to local copy).
 
@@ -68,4 +69,4 @@ Repository-level pending work is in `api/docs/roadmap.md`.
   `release.yml` (tags `page-vX.Y.Z`, changelog in
   [`CHANGELOG.md`](CHANGELOG.md)).
 
-The waitlist needs `PUBLIC_LEAD_API_URL`, `PUBLIC_LEAD_SITE_ORIGIN`, `PUBLIC_TURNSTILE_SITE_KEY` and `PUBLIC_TURNSTILE_SCRIPT_URL` in Production. Local and Preview builds cannot submit.
+The waitlist needs `PUBLIC_LEAD_API_URL`, `PUBLIC_LEAD_SITE_ORIGIN`, `PUBLIC_TURNSTILE_SITE_KEY` and `PUBLIC_TURNSTILE_SCRIPT_URL` in Production to submit to Lúmina OS. While any of them is missing, and in Local and Preview builds, the section links to the external form (`WAITLIST_FORM_URL` in `src/utils/constants.ts`).
