@@ -1,10 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Settings, UserRound } from 'lucide-react';
+import { fn } from 'storybook/test';
+import { AccountMenu } from '@/components/molecules/account-menu';
 import { CoinCounter } from '@/components/molecules/coin-counter';
 import { NotificationBell } from '@/components/molecules/notification-bell';
 import { SyncIndicator } from '@/components/molecules/sync-indicator';
 import { AppHeader } from '@/components/organisms/app-header';
 import { MiniTimer } from '@/components/organisms/mini-timer';
 import { deviceFrame } from '@/foundations/desktop-frame';
+import type { ComponentProps } from 'react';
+
+/** Stands in for the product's router link: it renders the anchor with the content the menu gives. */
+function RouterLink({ to, children, ...rest }: ComponentProps<'a'> & { to: string }) {
+  return (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  );
+}
 
 function controls({ unread = 3, offline = false } = {}) {
   return (
@@ -33,6 +46,16 @@ function controls({ unread = 3, offline = false } = {}) {
         locale="en-US"
       />
       <CoinCounter balance={120} label="120 coins" locale="en-US" />
+      <AccountMenu
+        label="Account of Ana Torres"
+        name="Ana Torres"
+        email="ana@example.com"
+        links={[
+          { icon: UserRound, label: 'My profile', link: <RouterLink to="#profile" /> },
+          { icon: Settings, label: 'Settings', link: <RouterLink to="#settings" /> },
+        ]}
+        signOut={{ label: 'Sign out', onSelect: fn() }}
+      />
     </>
   );
 }

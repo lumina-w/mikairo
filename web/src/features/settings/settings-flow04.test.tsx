@@ -5,8 +5,9 @@ import { type User, useMe } from '@/features/account/use-me';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
 import { PreferencesSection } from '@/features/settings/settings-preferences';
-import { ProfileSection } from '@/features/settings/settings-profile';
+import { SettingsAccount } from '@/features/settings/settings-account';
 import { SettingsSessions } from '@/features/settings/settings-sessions';
+import { ProfilePage } from '@/features/profile/profile-page';
 import { mockSession } from '@/mocks/state';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
@@ -32,20 +33,15 @@ function recordBodies(method: string, pathEnd: string): unknown[] {
   return bodies;
 }
 
-function Profile() {
-  const me = useMe();
-  return me.data ? <ProfileSection user={me.data} /> : null;
-}
-
 function Preferences() {
   const me = useMe();
   return me.data ? <PreferencesSection user={me.data} /> : null;
 }
 
-describe('profile (flow 04)', () => {
+describe('profile and account (flow 04)', () => {
   it('saves a new name with the updated_at it read', async () => {
     const patches = recordBodies('PATCH', '/me');
-    const { user } = renderUi(<Profile />, { route: '/settings' });
+    const { user } = renderUi(<ProfilePage />, { route: '/profile' });
     await user.click(await screen.findByRole('button', { name: /Nombre/ }));
     const sheet = await screen.findByRole('dialog');
     const field = within(sheet).getByRole('textbox', { name: /Nombre/ });
@@ -59,7 +55,7 @@ describe('profile (flow 04)', () => {
   });
 
   it('says so when the current password is wrong', async () => {
-    const { user } = renderUi(<Profile />, { route: '/settings' });
+    const { user } = renderUi(<SettingsAccount />, { route: '/settings/account' });
     await user.click(await screen.findByRole('button', { name: /Contraseña/ }));
     const sheet = await screen.findByRole('dialog');
     await user.type(within(sheet).getByLabelText(/Contraseña actual/), 'wrong');
@@ -91,7 +87,7 @@ describe('preferences (flow 04)', () => {
 describe('sessions (flow 04)', () => {
   it('signs out one other device', async () => {
     const deletes = recordBodies('DELETE', '/auth/sessions');
-    const { user } = renderUi(<SettingsSessions />, { route: '/settings/sessions' });
+    const { user } = renderUi(<SettingsSessions />, { route: '/settings/account' });
     expect(await screen.findByText('Este dispositivo')).toBeVisible();
     await user.click(await screen.findByRole('button', { name: /Cerrar sesión en .*Safari/ }));
 

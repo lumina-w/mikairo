@@ -1,0 +1,4 @@
+{% load i18n %}{% blocktranslate %}Someone asked to use this address for a {{ app_name }} account, but it already belongs to one. Nothing changed.{% endblocktranslate %}
+
+{% blocktranslate %}If it was you, sign in with this address, or choose another one for the account you were editing.{% endblocktranslate %}
+{{ app_url }}/login

@@ -92,6 +92,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     notify_reports = models.BooleanField(default=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
     purge_after = models.DateTimeField(null=True, blank=True, db_index=True)
+    # Set while a `ProfilePhoto` exists, so reading the user never loads the image.
+    photo_updated_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -156,6 +158,33 @@ class WeekStartChange(models.Model):
 
     def __str__(self) -> str:
         return f"{self.effective_on}: {self.day}"
+
+
+class ProfilePhoto(models.Model):
+    """The person's photo (flow 04), re-encoded as a square WebP. It lives in the
+    database so the backups, the restore and the purge cover it."""
+
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, primary_key=True, related_name="profile_photo"
+    )
+    content = models.BinaryField()
+
+    def __str__(self) -> str:
+        return f"Photo of {self.user_id}"
+
+
+class EmailChange(BaseModel):
+    """A new email waiting for its confirmation (flow 04). Kept apart from allauth's
+    `EmailAddress`: an unconfirmed address there could already sign in and receive a
+    password reset."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="email_change")
+    email = models.EmailField(max_length=254)
+    token_hash = models.CharField(max_length=64)
+    expires_at = models.DateTimeField()
+
+    def __str__(self) -> str:
+        return f"Email change of {self.user_id}"
 
 
 class ConsentKind(models.TextChoices):

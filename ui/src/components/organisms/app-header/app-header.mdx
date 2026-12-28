@@ -16,9 +16,9 @@ import {
 
 **Status:** `beta`
 
-The app header is the top bar of every page of the AppShell. At the start it says the current week and its dates; at the end it holds the sync state, the notification bell and the coins, in that order. Below 768 px it shows the product's mark and stacks the two lines; from 768 px it sits on `surface` with a bottom border and puts the lines on one baseline; from 1024 px it also holds the MiniTimer of a running session or stopwatch.
+The app header is the top bar of every page of the AppShell. At the start it says the current week and its dates; at the end it holds the sync state, the notification bell, the coins and the account, in that order. Below 768 px it shows the product's mark and stacks the two lines; from 768 px it sits on `surface` with a bottom border and puts the lines on one baseline; from 1024 px it also holds the MiniTimer of a running session or stopwatch.
 
-AppHeader renders a [Logo](?path=/docs/atoms-logo--docs). The controls at the end come from the product: a [SyncIndicator](?path=/docs/molecules-syncindicator--docs), a [NotificationBell](?path=/docs/molecules-notificationbell--docs) and a [CoinCounter](?path=/docs/molecules-coincounter--docs). It is a `header`, the `banner` landmark of the page.
+AppHeader renders a [Logo](?path=/docs/atoms-logo--docs). The controls at the end come from the product: a [SyncIndicator](?path=/docs/molecules-syncindicator--docs), a [NotificationBell](?path=/docs/molecules-notificationbell--docs), a [CoinCounter](?path=/docs/molecules-coincounter--docs) and an [AccountMenu](?path=/docs/molecules-accountmenu--docs). It is a `header`, the `banner` landmark of the page.
 
 ## When to use
 
@@ -33,7 +33,7 @@ AppHeader renders a [Logo](?path=/docs/atoms-logo--docs). The controls at the en
 2. **Mark:** the [Logo](?path=/docs/atoms-logo--docs) isotype, named by `productName`, below 768 px only.
 3. **Week:** `heading` at 14 px `semibold` in `fg`; `subheading` at 12 px `medium` in `fg-muted`, under it below 768 px and on the same baseline from 768 px. Each truncates on one line.
 4. **Timer:** the optional [MiniTimer](?path=/docs/organisms-minitimer--docs) in its `header` layout, from 1024 px only, before the controls.
-5. **Controls:** what the product passes, 4 px apart: the [SyncIndicator](?path=/docs/molecules-syncindicator--docs), the [NotificationBell](?path=/docs/molecules-notificationbell--docs) and the [CoinCounter](?path=/docs/molecules-coincounter--docs).
+5. **Controls:** what the product passes, 4 px apart: the [SyncIndicator](?path=/docs/molecules-syncindicator--docs), the [NotificationBell](?path=/docs/molecules-notificationbell--docs), the [CoinCounter](?path=/docs/molecules-coincounter--docs) and the [AccountMenu](?path=/docs/molecules-accountmenu--docs).
 
 <ThemePreview of={AppHeaderStories.Playground} layout="light" />
 
@@ -119,11 +119,11 @@ One height per layout.
 
 ## States
 
-The states of the controls belong to them (see [SyncIndicator](?path=/docs/molecules-syncindicator--docs), [NotificationBell](?path=/docs/molecules-notificationbell--docs) and [CoinCounter](?path=/docs/molecules-coincounter--docs)). AppHeader has no interactive state of its own.
+The states of the controls belong to them (see [SyncIndicator](?path=/docs/molecules-syncindicator--docs), [NotificationBell](?path=/docs/molecules-notificationbell--docs), [CoinCounter](?path=/docs/molecules-coincounter--docs) and [AccountMenu](?path=/docs/molecules-accountmenu--docs)). AppHeader has no interactive state of its own.
 
 ### Synced
 
-Everything is saved: the SyncIndicator draws nothing, so the bell and the coins remain.
+Everything is saved: the SyncIndicator draws nothing, so the bell, the coins and the account remain.
 
 **When to use:** the usual state of the bar.
 
@@ -322,7 +322,7 @@ AppHeader takes no keyboard input of its own. Tab reaches the timer and then eac
         <PracticeExample>
           <code>
             {
-              '<AppHeader ...><SyncIndicator ... /><NotificationBell ... /><CoinCounter ... /></AppHeader>'
+              '<AppHeader ...><SyncIndicator ... /><NotificationBell ... /><CoinCounter ... /><AccountMenu ... /></AppHeader>'
             }
           </code>
         </PracticeExample>

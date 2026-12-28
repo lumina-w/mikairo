@@ -1,0 +1,347 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as AccountMenuStories from './account-menu.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={AccountMenuStories} />
+
+# AccountMenu
+
+## Overview
+
+**Status:** `beta`
+
+The account menu is the person's avatar in the header: a button that opens a panel with their name and email, the pages of the account, quick preferences such as the language and the theme, and the way to sign out.
+
+The trigger holds an [Avatar](?path=/docs/atoms-avatar--docs). The panel is a [Popover](?path=/docs/atoms-popover--docs) with the name and the email in [Text](?path=/docs/atoms-text--docs), the pages as [NavItem](?path=/docs/molecules-navitem--docs) rows, a [Divider](?path=/docs/atoms-divider--docs) between the groups and a secondary [Button](?path=/docs/atoms-button--docs) at the foot. It holds links and controls, so it is a dialog that Tab walks through, not an ARIA menu.
+
+## When to use
+
+- **The account in the header of the app:** last in the [AppHeader](?path=/docs/organisms-appheader--docs), at every width.
+- **Actions on one object:** Use a [Menu](?path=/docs/molecules-menu--docs).
+- **The destinations of every day:** Use the [SideNav](?path=/docs/organisms-sidenav--docs) or the [BottomNav](?path=/docs/organisms-bottomnav--docs).
+
+## Anatomy
+
+1. **Trigger:** a 44 px round button named by `label`, with the avatar at `sm`; `surface-sunken` under the pointer.
+2. **Panel:** the popover, 18 rem wide, 4 px under the trigger and lined up with its end edge.
+3. **Person:** the avatar at `md`, the name and the email, each on one line.
+4. **Pages:** the `links`, each a row 44 px high; the open page is marked.
+5. **Preferences (optional):** what the product passes as `children`, each control with its visible label.
+6. **Sign out:** a secondary button as wide as the panel.
+
+<ThemePreview of={AccountMenuStories.Playground} layout="light" />
+
+## Variants
+
+With or without preferences, and with a photo.
+
+### With preferences
+
+The language, the theme or both between the pages and the sign out; each applies at once.
+
+**When to use:** preferences the person changes from any page.
+
+**When not to use:** settings that need an explanation; keep them in the settings page.
+
+<ThemePreview of={AccountMenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Preferences gap', token: '--mk-space-3', utility: 'gap-3' }]}
+/>
+
+### Without preferences
+
+No `children`: the pages, then the sign out.
+
+**When to use:** an app with nothing to switch from the header.
+
+**When not to use:** to hide a preference offline; disable its control.
+
+<ThemePreview of={AccountMenuStories.WithoutPreferences} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel', component: 'Atoms/Popover', utility: 'w-72', value: 'align end' }]}
+/>
+
+### Photo
+
+With `photo`, the avatar shows it on the trigger and in the panel.
+
+**When to use:** an account with a photo.
+
+**When not to use:** a photo of someone else.
+
+<ThemePreview of={AccountMenuStories.Photo} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Avatar', component: 'Atoms/Avatar', value: 'src' }]}
+/>
+
+## Sizes
+
+AccountMenu has one size.
+
+### Default
+
+A 44 px trigger with a 36 px avatar, and a panel 18 rem wide.
+
+**When to use:** every header.
+
+**When not to use:** a row of a list; the menu is one per app.
+
+<ThemePreview of={AccountMenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Trigger size', token: '--mk-size-tap', utility: 'size-tap' },
+    { part: 'Avatar', component: 'Atoms/Avatar', value: 'size sm' },
+  ]}
+/>
+
+## States
+
+The states of the links, the preferences and the button belong to them.
+
+### Closed
+
+The avatar alone.
+
+**When to use:** the usual state.
+
+**When not to use:** never set by the product to hide the account.
+
+<ThemePreview of={AccountMenuStories.Closed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Trigger shape', token: '--mk-radius-full', utility: 'rounded-full' }]}
+/>
+
+### Hover
+
+`surface-sunken` around the avatar.
+
+**When to use:** shown by itself under the pointer.
+
+**When not to use:** to mark the open page; the link in the panel does.
+
+<ThemePreview of={AccountMenuStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Trigger', token: '--mk-color-surface-sunken', utility: 'hover:bg-surface-sunken' },
+  ]}
+/>
+
+### Focus
+
+The global 2 px `action` outline around the trigger.
+
+**When to use:** shown by itself with the keyboard.
+
+**When not to use:** never removed.
+
+<ThemePreview of={AccountMenuStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focus outline', token: '--mk-color-action', value: 'global' }]}
+/>
+
+### Current page
+
+The page that is open is marked in the list.
+
+**When to use:** while the profile or the settings are open.
+
+**When not to use:** a page outside the account.
+
+<ThemePreview of={AccountMenuStories.CurrentPage} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Current link', component: 'Molecules/NavItem', value: 'current' }]}
+/>
+
+## Responsive
+
+The trigger and the panel are the same at every width; the panel never passes the edge of the screen.
+
+### Phone
+
+The panel keeps 8 px from the edges and scrolls inside when the screen is short.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={AccountMenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel', component: 'Atoms/Popover', utility: 'w-72', value: 'align end' }]}
+/>
+
+### Tablet
+
+Nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={AccountMenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Trigger', utility: 'flex-none', value: 'never shrinks' }]}
+/>
+
+### Desktop
+
+Nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={AccountMenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Name and email', utility: 'truncate', value: 'one line each' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Groups gap', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Links gap', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Email', token: '--mk-color-fg-muted', value: 'muted' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={AccountMenuStories} />
+
+`label`, `name`, `email`, `links` and `signOut` are required, all in the product's language. Each `link` is the product's router link with no content; the menu adds the row and closes when it is followed. `signOut.onSelect` runs after the panel closes, so the product can open its confirmation. Leave `open` out unless the product needs to own the state.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The pages are a list of links, and the open one has `aria-current="page"`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Enter or Space opens the panel, Tab walks its links and controls, and Escape closes it.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus moves in an order that keeps meaning. It moves to the first page on open and back to the trigger on Escape.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The trigger is 44 by 44 px.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The trigger and the panel are named by `label`, and the trigger exposes `aria-expanded`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>On the trigger, opens the panel on the first page.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the pages, the preferences and the sign out, and stays in the panel.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the panel and returns the focus to the trigger.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** whose account it is, such as "Account of Ana Torres".
+- **Links:** the name of the page, the same as its title.
+- **Sign out:** the verb, such as "Sign out"; the confirmation explains what happens.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Put it last in the header.
+        <PracticeExample>
+          <code>{'<AppHeader ...><CoinCounter ... /><AccountMenu ... /></AppHeader>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put it in the sidebar too.
+        <PracticeExample>
+          <code>{'<SideNav profile={account} ... />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name whose account it is.
+        <PracticeExample>
+          <code>{'<AccountMenu label="Account of Ana Torres" ... />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name it after the picture.
+        <PracticeExample>
+          <code>{'<AccountMenu label="Avatar" ... />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the pages of the account in it.
+        <PracticeExample>
+          <code>{'links={[profile, settings]}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Repeat the main destinations.
+        <PracticeExample>
+          <code>{'links={[today, goals, habits, settings]}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Ask before signing out with unsaved changes.
+        <PracticeExample>
+          <code>{'signOut={{ label: "Sign out", onSelect: askFirst }}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Close the panel yourself.
+        <PracticeExample>
+          <code>{'signOut={{ label: "Sign out", onSelect: closeAndLeave }}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

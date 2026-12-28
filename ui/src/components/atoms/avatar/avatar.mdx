@@ -1,0 +1,291 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as AvatarStories from './avatar.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={AvatarStories} />
+
+# Avatar
+
+## Overview
+
+**Status:** `beta`
+
+An avatar stands for the person: their photo in a circle, or the initials of their name when there is none. It is decorative, so assistive technology skips it: the name is in text next to it, or names the control it sits in.
+
+Avatar renders no other component. The [AccountMenu](?path=/docs/molecules-accountmenu--docs) shows it on its trigger and in its panel.
+
+## When to use
+
+- **The account of the person:** the trigger of the account menu and the head of the profile page.
+- **A category or a habit:** Use a [CategoryDot](?path=/docs/atoms-categorydot--docs) or an [Icon](?path=/docs/atoms-icon--docs).
+- **The brand:** Use the [Logo](?path=/docs/atoms-logo--docs).
+- **A photo that is loading for the first time:** Use a [Skeleton](?path=/docs/atoms-skeleton--docs) `circle` with the rest of the card.
+
+## Anatomy
+
+1. **Circle:** the `full` radius with the `action-subtle` fill, clipping what it holds.
+2. **Initials:** the first letter of the first and the last word of `name`, in capitals, `action-text` at the `semibold` weight.
+3. **Photo (optional):** the image of `src`, covering the circle in place of the initials.
+
+<ThemePreview of={AvatarStories.Playground} layout="light" />
+
+## Variants
+
+With a photo or without one.
+
+### Initials
+
+Without `src`, the initials of the name.
+
+**When to use:** an account with no photo.
+
+**When not to use:** a photo the product knows about; pass it.
+
+<ThemePreview of={AvatarStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+    { part: 'Initials', token: '--mk-color-action-text', utility: 'text-action-text' },
+  ]}
+/>
+
+### Photo
+
+With `src`, the photo covers the circle, cropped to its centre.
+
+**When to use:** an account with a photo.
+
+**When not to use:** a picture that says something the page does not; the avatar has no text alternative.
+
+<ThemePreview of={AvatarStories.Photo} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Photo', utility: 'size-full object-cover', value: 'covers the circle' }]}
+/>
+
+## Sizes
+
+Three diameters; the initials grow with them.
+
+### Small
+
+36 px.
+
+**When to use:** the header, inside a 44 px trigger.
+
+**When not to use:** the head of a page; use `lg`.
+
+<ThemePreview of={AvatarStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Diameter', token: '--mk-size-control-sm', utility: 'size-(--mk-size-control-sm)' },
+    { part: 'Initials size', token: '--mk-font-size-xs', utility: 'text-xs' },
+  ]}
+/>
+
+### Medium
+
+44 px, the default.
+
+**When to use:** a row or a panel, next to the name.
+
+**When not to use:** the header; `sm` leaves room around it.
+
+<ThemePreview of={AvatarStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Diameter', token: '--mk-size-control-md', utility: 'size-(--mk-size-control-md)' },
+    { part: 'Initials size', token: '--mk-font-size-sm', utility: 'text-sm' },
+  ]}
+/>
+
+### Large
+
+56 px.
+
+**When to use:** the head of the profile page.
+
+**When not to use:** a list; use `md`.
+
+<ThemePreview of={AvatarStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Diameter', token: '--mk-size-icon-hero', utility: 'size-(--mk-size-icon-hero)' },
+    { part: 'Initials size', token: '--mk-font-size-lg', utility: 'text-lg' },
+  ]}
+/>
+
+## States
+
+Avatar is static and never interactive: hover, focus and pressed belong to the control it sits in.
+
+### Photo that cannot load
+
+The initials take the place of a photo that fails, such as offline; a new `src` is tried again.
+
+**When to use:** shown by itself when the image fails.
+
+**When not to use:** to hide a photo; leave `src` out.
+
+<ThemePreview of={AvatarStories.PhotoFailed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Initials', token: '--mk-color-action-text', utility: 'text-action-text' }]}
+/>
+
+## Responsive
+
+An avatar keeps its size at every width.
+
+### Phone
+
+The circle never shrinks next to a long name.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={AvatarStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Avatar', utility: 'flex-none', value: 'never shrinks' }]}
+/>
+
+### Tablet
+
+Nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={AvatarStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Avatar layout', utility: 'inline-flex', value: 'width of its size' }]}
+/>
+
+### Desktop
+
+Nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={AvatarStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Content', utility: 'items-center justify-center', value: 'centred' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Circle', token: '--mk-radius-full', utility: 'rounded-full' },
+    { part: 'Fill', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+    { part: 'Initials weight', token: '--mk-font-weight-semibold', utility: 'font-semibold' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={AvatarStories} />
+
+`name` is required, even with a photo: its initials show when the photo cannot load. `className` places the avatar and never resizes it.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Decoration is hidden from assistive technology. The avatar is `aria-hidden` and its image has an empty `alt`, so it never repeats the name beside it.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. `action-text` on `action-subtle` in both themes.
+
+Avatar takes no keyboard input and is never focusable.
+
+## Content
+
+- **Name:** the person's name as they wrote it, or the part of the email before the at sign when there is no name.
+- **Photo:** a square image, such as 256 by 256 px; another shape is cropped to its centre.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name the control the avatar sits in.
+        <PracticeExample>
+          <code>{'<button aria-label="Account of Ana"><Avatar name="Ana" /></button>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the avatar as the only name.
+        <PracticeExample>
+          <code>{'<button><Avatar name="Ana" /></button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the name with the photo.
+        <PracticeExample>
+          <code>{'<Avatar name="Ana Torres" src={user.photoUrl} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass an empty name with a photo.
+        <PracticeExample>
+          <code>{'<Avatar name="" src={user.photoUrl} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pick one of the sizes.
+        <PracticeExample>
+          <code>{'<Avatar name="Ana Torres" size="lg" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Resize it with a class.
+        <PracticeExample>
+          <code>{'<Avatar name="Ana Torres" className="size-20" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the whole name; the avatar takes the initials.
+        <PracticeExample>
+          <code>{'<Avatar name="Ana Torres" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Cut the initials yourself.
+        <PracticeExample>
+          <code>{'<Avatar name="AT" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

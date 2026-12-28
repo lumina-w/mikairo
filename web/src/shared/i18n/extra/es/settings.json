@@ -56,8 +56,9 @@
   },
   "nav": {
     "general": "General",
-    "sessions": "Sesiones activas",
-    "sync": "Sincronización"
+    "sync": "Sincronización",
+    "account": "Cuenta y seguridad",
+    "startingPoint": "Tu punto de partida"
   },
   "app": {
     "iosHelp": "En iPhone o iPad: abre el menú Compartir de Safari y elige \"Agregar a inicio\". Las notificaciones solo funcionan con la app instalada.",
@@ -258,7 +259,6 @@
     "reload": "Cargar el valor nuevo",
     "notSet": "Sin definir",
     "unchanged": "Cambia el valor para guardarlo.",
-    "emailReadOnly": "El correo de tu cuenta todavía no se puede cambiar.",
     "underage": "Debes tener 18 años o más.",
     "passwordGoogleOnly": "Entras con Google. Crea una contraseña para entrar también con tu correo.",
     "passwordCreate": "Crear contraseña",
@@ -299,6 +299,50 @@
     "sessionEnded": "Cerramos la sesión en ese dispositivo.",
     "signOutDevice": "Cerrar sesión en {{device}}",
     "signingOut": "Cerrando sesión",
-    "installUnavailable": "Tu navegador no ofrece instalarla desde aquí."
+    "installUnavailable": "Tu navegador no ofrece instalarla desde aquí.",
+    "pageHelp": "Ajusta la app, tu cuenta y tus datos.",
+    "accountHelp": "Contraseña, dispositivos y eliminar la cuenta",
+    "startingPointHelp": "Fecha de nacimiento, respuestas y sugerencias",
+    "access": "Acceso",
+    "aboutYou": "Sobre ti",
+    "yourData": "Tus datos"
+  },
+  "sections": {
+    "account": "Cuenta"
+  },
+  "photo": {
+    "pageHelp": "Tu foto, tu nombre y tu correo.",
+    "add": "Agregar foto",
+    "change": "Cambiar foto",
+    "remove": "Quitar foto",
+    "help": "JPG, PNG o WebP. La recortamos al centro y solo tú la ves.",
+    "saved": "Foto guardada.",
+    "removed": "Foto eliminada.",
+    "failedTitle": "No pudimos guardar tu foto",
+    "other": "Elegir otra foto",
+    "unreadable": "No pudimos leer esta imagen. Prueba con otra en JPG, PNG o WebP."
+  },
+  "email": {
+    "change": "Cambiar correo",
+    "help": "Te enviamos un enlace al correo nuevo. El actual sigue activo hasta que lo abras.",
+    "new": "Correo nuevo",
+    "newHelper": "Ábrelo en este dispositivo o en otro donde tengas tu sesión.",
+    "placeholder": "ana@ejemplo.com",
+    "fillFirst": "Escribe el correo nuevo y tu contraseña.",
+    "fillEmail": "Escribe el correo nuevo.",
+    "failedTitle": "No pudimos cambiar tu correo",
+    "passwordAgain": "Escribe de nuevo tu contraseña y repite este paso.",
+    "googleAgain": "Vuelve a entrar con Google y repite este paso.",
+    "sent": "Enviamos un enlace a {{email}}.",
+    "pendingTitle": "Confirma tu correo nuevo",
+    "pendingBody": "Enviamos un enlace a {{email}}. Vence a las 24 horas; mientras tanto entras con tu correo actual.",
+    "cancel": "Cancelar el cambio",
+    "cancelled": "Cambio de correo cancelado.",
+    "confirmTitle": "Confirma tu correo nuevo",
+    "confirmSubtitle": "Terminamos el cambio de correo de tu cuenta.",
+    "confirming": "Confirmando tu correo",
+    "changed": "Tu correo ahora es {{email}}.",
+    "linkInvalid": "El enlace venció, ya se usó o es de otra cuenta. Pide el cambio de nuevo desde tu perfil.",
+    "backToProfile": "Ir a mi perfil"
   }
 }

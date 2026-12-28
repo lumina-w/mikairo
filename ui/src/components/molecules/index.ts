@@ -1,3 +1,9 @@
+export { AccountMenu } from '@/components/molecules/account-menu';
+export type {
+  AccountMenuLink,
+  AccountMenuProps,
+  AccountMenuSignOut,
+} from '@/components/molecules/account-menu';
 export { BacklogItemRow } from '@/components/molecules/backlog-item-row';
 export type {
   BacklogItemRowActionsProps,

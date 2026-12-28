@@ -1,3 +1,5 @@
+export { Avatar } from '@/components/atoms/avatar';
+export type { AvatarProps, AvatarSize } from '@/components/atoms/avatar';
 export { Button } from '@/components/atoms/button';
 export type {
   ButtonDisabledProps,

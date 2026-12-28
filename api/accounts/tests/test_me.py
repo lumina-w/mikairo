@@ -18,7 +18,9 @@ pytestmark = pytest.mark.django_db
 USER_FIELDS = {
     "id",
     "email",
+    "pending_email",
     "display_name",
+    "photo_url",
     "locale",
     "timezone",
     "week_start_day",

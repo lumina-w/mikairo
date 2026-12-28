@@ -1,0 +1,5 @@
+{% load i18n %}{% blocktranslate %}You asked to use this address for your {{ app_name }} account. Open the link in the next 24 hours, signed in to your account, to confirm it:{% endblocktranslate %}
+
+{{ app_url }}/confirm-email?key={{ key }}
+
+{% blocktranslate %}Until then your account keeps its current email. If you did not ask for this, ignore this message.{% endblocktranslate %}

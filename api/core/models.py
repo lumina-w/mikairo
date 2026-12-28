@@ -117,6 +117,7 @@ class AuditAction(models.TextChoices):
     LOGOUT = "logout", "logout"
     PASSWORD_CHANGE = "password_change", "password_change"
     PASSWORD_RESET = "password_reset", "password_reset"
+    EMAIL_CHANGE = "email_change", "email_change"
     CALENDAR_CONNECT = "calendar_connect", "calendar_connect"
     CALENDAR_DISCONNECT = "calendar_disconnect", "calendar_disconnect"
     DATA_EXPORT = "data_export", "data_export"

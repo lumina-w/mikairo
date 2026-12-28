@@ -1,6 +1,7 @@
 from datetime import date
 from typing import Any
 
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema_field
@@ -19,6 +20,7 @@ from accounts.models import (
     User,
 )
 from accounts.services.consent import policy_is_current
+from accounts.services.email_change import pending_email
 from accounts.validators import validate_timezone
 from core.enums import LifeAreaKey
 
@@ -35,13 +37,17 @@ class UserSerializer(serializers.ModelSerializer):
     week_starts = serializers.SerializerMethodField()
     sensitive_data_consent = serializers.SerializerMethodField()
     privacy_policy_current = serializers.SerializerMethodField()
+    pending_email = serializers.SerializerMethodField()
+    photo_url = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = [
             "id",
             "email",
+            "pending_email",
             "display_name",
+            "photo_url",
             "locale",
             "timezone",
             "week_start_day",
@@ -72,6 +78,17 @@ class UserSerializer(serializers.ModelSerializer):
             if effective_on != date.min
         ]
 
+    @extend_schema_field(serializers.EmailField(allow_null=True))
+    def get_pending_email(self, obj: User) -> str | None:
+        return pending_email(obj)
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_photo_url(self, obj: User) -> str | None:
+        """Changes with every upload, so the browser never shows the previous photo."""
+        if obj.photo_updated_at is None:
+            return None
+        return f"{reverse('me-photo')}?v={int(obj.photo_updated_at.timestamp() * 1000)}"
+
     def get_has_password(self, obj: User) -> bool:
         return obj.has_usable_password()
 
@@ -86,6 +103,18 @@ class UserSerializer(serializers.ModelSerializer):
 
 class PrivacyAcceptanceSerializer(serializers.Serializer):
     version = serializers.CharField(max_length=16)
+
+
+class EmailChangeRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+
+
+class EmailChangeConfirmSerializer(serializers.Serializer):
+    key = serializers.CharField(max_length=128)
+
+
+class ProfilePhotoSerializer(serializers.Serializer):
+    photo = serializers.FileField()
 
 
 class UserUpdateSerializer(serializers.Serializer):
