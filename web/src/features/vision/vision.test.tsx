@@ -213,6 +213,23 @@ describe('an objective (flow 21)', () => {
     expect(await screen.findByRole('button', { name: 'Marcar como logrado' })).toBeInTheDocument();
   });
 
+  it('deletes it without asking for it again', async () => {
+    const read = vi.fn();
+    const { user, router } = renderAt(detail);
+    await screen.findByRole('heading', { name: guitar.title });
+    await user.click(screen.getByRole('button', { name: 'Eliminar' }));
+    server.use(
+      http.get('/objectives/{id}', () => {
+        read();
+        return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+      }),
+    );
+    const dialog = await screen.findByRole('alertdialog', { name: '¿Eliminar el objetivo?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/goals'));
+    expect(read).not.toHaveBeenCalled();
+  });
+
   it('says why it cannot be deleted while something runs from it', async () => {
     server.use(
       http.delete('/objectives/{id}', () =>
