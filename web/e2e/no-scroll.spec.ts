@@ -1,54 +1,12 @@
 import { expect, test } from '@e2e/fixtures';
+import { start } from '@e2e/no-scroll';
 import type { Page } from '@playwright/test';
-import seedFile from '../../api/categories/data/life_area_tree.json' with { type: 'json' };
 
 /**
  * Every screen before the app (sign in, sign up, password reset, email verification, Google
  * completion, policy renewal and onboarding) fits the window without scrolling, in both languages:
  * 360x640 in the mobile project and 1280x720 in the desktop one.
  */
-
-interface SeedSubcategory {
-  key: string;
-  name_es: string;
-  name_en: string;
-  polarity: string;
-  units: string[];
-  keywords_es: string[];
-  keywords_en: string[];
-}
-interface Seed {
-  areas: {
-    key: string;
-    categories: {
-      key: string;
-      name_es: string;
-      name_en: string;
-      subcategories: SeedSubcategory[];
-    }[];
-  }[];
-  suggestions: { subcategory: string; unit: string }[];
-}
-
-const seed: Seed = seedFile;
-
-/** The real tree in the shape of `GET /life-areas/tree`: the contract example has one subcategory. */
-const tree = seed.areas.map((area) => ({
-  ...area,
-  categories: area.categories.map((category) => ({
-    ...category,
-    subcategories: category.subcategories.map(({ units, ...item }) => ({
-      ...item,
-      id: `id-${item.key}`,
-      category: category.key,
-      created_locale: null,
-      is_custom: false,
-      allowed_units: units,
-      default_unit: units[0],
-      suggestions: seed.suggestions.filter((entry) => entry.subcategory === item.key),
-    })),
-  })),
-}));
 
 const USER_ID = '0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a';
 const onboarding = {
@@ -70,41 +28,6 @@ const onboarding = {
   },
   me: { birth_date: '1996-04-12' },
 };
-
-interface Setup {
-  /** Merged over the account of `GET /me`. */
-  me?: Record<string, unknown>;
-  /** Answers of a `GET`, by path. */
-  responses?: Record<string, unknown>;
-  storage?: Record<string, string>;
-}
-
-async function start(page: Page, lang: 'es' | 'en', setup: Setup = {}): Promise<void> {
-  await page.addInitScript(
-    ({ lang, me, responses, storage }: Required<Setup> & { lang: string }) => {
-      for (const [key, value] of Object.entries(storage)) localStorage.setItem(key, value);
-      localStorage.setItem('kairo.lang', lang);
-      const real = window.fetch.bind(window);
-      const json = (body: unknown) =>
-        new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
-      window.fetch = async (input, init) => {
-        const request = new Request(input, init);
-        const path = new URL(request.url).pathname.replace(/^.*\/api\/v1/, '');
-        if (request.method !== 'GET') return real(request);
-        if (path in responses) return json(responses[path]);
-        const response = await real(request);
-        if (path !== '/me' || !response.ok) return response;
-        return json({ ...((await response.json()) as object), locale: lang, ...me });
-      };
-    },
-    {
-      lang,
-      me: setup.me ?? {},
-      responses: { '/life-areas/tree': tree, ...setup.responses },
-      storage: setup.storage ?? {},
-    },
-  );
-}
 
 /** How far the page goes past the window, in its column or in the document. */
 function overflow(page: Page): Promise<number> {

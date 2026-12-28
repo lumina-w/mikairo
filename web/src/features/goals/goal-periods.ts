@@ -69,3 +69,7 @@ export function childHorizonOf(horizon: GoalHorizon): GoalHorizon | null {
 export function inClosingWindow(goal: { status: string; deadline: string }, today: string) {
   return goal.status === 'active' && today > goal.deadline;
 }
+
+export function isHorizon(value: string | null): value is GoalHorizon {
+  return HORIZONS.some((horizon) => horizon === value);
+}

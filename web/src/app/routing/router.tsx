@@ -5,6 +5,7 @@ import { i18n, initI18n } from '@/shared/i18n/i18n';
 import { PageLoader } from '@/app/layout/page-loader';
 import { ProviderLink, ResetPasswordLink, VerifyEmailLink } from '@/app/routing/account-links';
 import { RequireAuth, RequireGuest, RequireOnboarded } from '@/app/routing/guards';
+import { OpenForm } from '@/app/routing/open-form';
 import { WeekRedirect } from '@/app/routing/legacy-redirects';
 
 type PageModule = Record<string, React.ComponentType>;
@@ -193,13 +194,9 @@ export const routes: RouteObject[] = [
                           'goals',
                         ]),
                       },
-                      {
-                        path: '/goals/new',
-                        ...page(() => import('@/features/goals/goal-form-page'), 'GoalFormPage', [
-                          'goals',
-                          'habitForm',
-                        ]),
-                      },
+                      // Forms open over the current screen (FormDialogHost); their address opens
+                      // them over the screen they belong to.
+                      { path: '/goals/new', element: <OpenForm over="/goals" /> },
                       {
                         path: '/goals/:id',
                         ...page(
@@ -208,13 +205,7 @@ export const routes: RouteObject[] = [
                           ['goals', 'habitForm'],
                         ),
                       },
-                      {
-                        path: '/goals/:id/edit',
-                        ...page(() => import('@/features/goals/goal-form-page'), 'GoalFormPage', [
-                          'goals',
-                          'habitForm',
-                        ]),
-                      },
+                      { path: '/goals/:id/edit', element: <OpenForm over="/goals/:id" /> },
                       {
                         path: '/stopwatch',
                         ...page(

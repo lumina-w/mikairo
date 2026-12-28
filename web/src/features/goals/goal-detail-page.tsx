@@ -24,6 +24,7 @@ import { GoalPlan } from '@/features/goals/goal-plan';
 import { GoalMetrics } from '@/features/goals/goal-metrics';
 import { type Goal, useGoal } from '@/features/goals/use-goals';
 import { describeError } from '@/shared/api/describe-error';
+import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
@@ -122,6 +123,7 @@ export function GoalDetailPage() {
   const { t, i18n } = useTranslation(['goals', 'common']);
   const { id } = useParams();
   const navigate = useNavigate();
+  const openForm = useOpenForm();
   const [params, setParams] = useSearchParams();
   const me = useMe();
   const online = useOnline();
@@ -219,7 +221,7 @@ export function GoalDetailPage() {
               type="button"
               variant="secondary"
               icon={Pencil}
-              onClick={() => void navigate(`/goals/${data.id}/edit`)}
+              onClick={() => openForm(`/goals/${data.id}/edit`)}
             >
               {t('actions.edit')}
             </Button>

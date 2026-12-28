@@ -1,0 +1,100 @@
+import { ConfirmDialog } from '@mikairo/ui';
+import { Trash2, TriangleAlert } from 'lucide-react';
+import { type ComponentType, lazy, Suspense, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { matchPath, useBlocker, useLocation, useNavigate } from 'react-router';
+import { formDialogOf } from '@/shared/hooks/use-form-dialog';
+import { i18n } from '@/shared/i18n/i18n';
+
+/** What every form shown over a screen receives. */
+export interface FormDialogProps {
+  /** The `:id` of the address, for an edit. */
+  id: string | undefined;
+  /** The query of the address. */
+  params: URLSearchParams;
+  /** Asks to close; the host asks first when something would be lost. */
+  onClose: () => void;
+  /** Tells whether closing now loses what the person filled in. */
+  onDirtyChange: (dirty: boolean) => void;
+  /** Closes once saved, without asking. */
+  onSaved: () => void;
+}
+
+const GoalFormDialog = lazy(async () => {
+  const [module] = await Promise.all([
+    import('@/features/goals/goal-form-dialog'),
+    i18n.loadNamespaces(['goals', 'habitForm']),
+  ]);
+  return { default: module.GoalFormDialog };
+});
+
+const forms: readonly { path: string; Form: ComponentType<FormDialogProps> }[] = [
+  { path: '/goals/new', Form: GoalFormDialog },
+  { path: '/goals/:id/edit', Form: GoalFormDialog },
+];
+
+/**
+ * Shows the form of the current history entry over the screen (`useOpenForm`). Leaving it with
+ * something filled in, by its X, Escape or the browser's Back, asks first.
+ */
+export function FormDialogHost() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const dirty = useRef(false);
+  const open = formDialogOf(location.state);
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => {
+    const current = formDialogOf(currentLocation.state)?.form;
+    return (
+      dirty.current && current !== undefined && formDialogOf(nextLocation.state)?.form !== current
+    );
+  });
+
+  const address = open && new URL(open.form, window.location.origin);
+  const match = forms
+    .map(({ path, Form }) => ({ Form, found: address && matchPath(path, address.pathname) }))
+    .find(({ found }) => found);
+  if (!open || !address || !match) return null;
+
+  const close = () => {
+    if (open.pushed) void navigate(-1);
+    else void navigate(location.pathname + location.search, { replace: true });
+  };
+  const { Form, found } = match;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <Form
+          key={open.form}
+          id={found?.params.id}
+          params={address.searchParams}
+          onClose={close}
+          onDirtyChange={(next) => {
+            dirty.current = next;
+          }}
+          onSaved={() => {
+            dirty.current = false;
+            close();
+          }}
+        />
+      </Suspense>
+      <ConfirmDialog
+        open={blocker.state === 'blocked'}
+        tone="destructive"
+        icon={TriangleAlert}
+        title={t('formDialog.discardTitle')}
+        closeLabel={t('formDialog.close')}
+        cancelLabel={t('formDialog.keep')}
+        confirmLabel={t('formDialog.discard')}
+        confirmIcon={Trash2}
+        onCancel={() => blocker.reset?.()}
+        onConfirm={() => {
+          dirty.current = false;
+          blocker.proceed?.();
+        }}
+      >
+        {t('formDialog.discardBody')}
+      </ConfirmDialog>
+    </>
+  );
+}

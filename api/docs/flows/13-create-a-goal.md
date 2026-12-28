@@ -153,9 +153,14 @@ them offline.
 
 - `/goals`: tabs Quarter, Month and Week with a period navigator
   (`navigation.md`). An empty period shows "Create a goal".
-- `/goals/new?horizon=&period_start=&parent_id=&subgoal_of_id=`: the form.
-- `/goals/:id/edit`: the same form, with the fixed fields read-only once
-  the period started and a note that says why.
+- `/goals/new?horizon=&period_start=&parent_id=&subgoal_of_id=`: the form, a
+  dialog over the screen the person is on; its address opens it over `/goals`.
+  Five steps that never scroll: period and area (the category for a sub-goal),
+  goal, reason, habits (optional) and metrics, one metric at a time. A step
+  opens once the earlier ones are complete, and closing with something filled
+  in asks first.
+- `/goals/:id/edit`: the same dialog over the goal, with only what an edit can
+  change (goal and reason) and a note that says why once the period started.
 
 ### States
 

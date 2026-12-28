@@ -25,7 +25,7 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/week/:isoWeek?` | Redirects to `/calendar/week/:isoWeek?` (Calendar absorbed Week) | Signed in |
 | `/sessions`, `/sessions/setup`, `/sessions/active`, `/sessions/:id/summary` | Sessions (start, plan, running timer, day history, summary) | Signed in; actions require a calendar connection |
 | `/stopwatch` | Stopwatch (flow 09) | Signed in |
-| `/goals`, `/goals/new`, `/goals/:id`, `/goals/:id/edit` | Goals (flows 13 and 14): list, create, detail with metrics and readings, edit | Signed in |
+| `/goals`, `/goals/new`, `/goals/:id`, `/goals/:id/edit` | Goals (flows 13 and 14): list, create, detail with metrics and readings, edit. Create and edit are a dialog over the current screen (`src/app/layout/form-dialog-host.tsx`), kept in the state of the history entry (`useOpenForm`); their address opens it over `/goals` or the goal | Signed in |
 | `/notifications` | Notification center (flow 18) | Signed in |
 | `/reports/:horizon?/:periodStart?` | Weekly, monthly and quarterly reports (flow 17, replaces the Dashboard) | Signed in |
 | `/habits` | Habits (flow 07): tabs Active and Archived, views list, by area and by label, title search and filters, kept in the address | Signed in |

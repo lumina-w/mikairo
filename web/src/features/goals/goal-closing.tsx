@@ -26,6 +26,7 @@ import {
   useGoalLocks,
 } from '@/features/goals/use-goals';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
+import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { describeError } from '@/shared/api/describe-error';
 import { formatLocalDate } from '@/shared/lib/dates';
 
@@ -81,6 +82,7 @@ export function GoalClosing({
   const locale = i18n.language;
   const ids = useId();
   const navigate = useNavigate();
+  const openForm = useOpenForm();
   const close = useCloseGoal();
   const archive = useArchiveGoal();
   const locks = useGoalLocks(online);
@@ -279,7 +281,7 @@ export function GoalClosing({
               type="button"
               icon={RotateCcw}
               {...blockedBy(offline ?? (locked ? t('detail.lockedReason') : undefined))}
-              onClick={() => void navigate(`/goals/new?rescheduled_from=${goal.id}`)}
+              onClick={() => openForm(`/goals/new?rescheduled_from=${goal.id}`)}
             >
               {t('detail.reschedule')}
             </Button>

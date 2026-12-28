@@ -5,6 +5,7 @@ import { markNavigated } from '@/app/routing/route-focus';
 import { PageLoader } from '@/app/layout/page-loader';
 import { AppBottomNav } from '@/app/layout/app-bottom-nav';
 import { AppSideNav } from '@/app/layout/app-side-nav';
+import { FormDialogHost } from '@/app/layout/form-dialog-host';
 import { Header } from '@/app/layout/header';
 import { MilestoneQueue } from '@/app/layout/milestone-queue';
 import { SessionRunner, ShellMiniTimer } from '@/app/layout/session-runner';
@@ -84,6 +85,7 @@ export function AppShell() {
       }
       overlays={
         <>
+          <FormDialogHost />
           <SessionRunner />
           <UpdatePrompt />
           <MilestoneQueue />

@@ -11,26 +11,39 @@ test.describe('create a goal (flow 13)', () => {
     await page.getByRole('tab', { name: 'Semana' }).click();
     await expect(page.getByText('Sin meta en este periodo')).toBeVisible();
     await page.getByRole('main').getByRole('button', { name: 'Crear meta' }).last().click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Nueva meta' })).toBeVisible();
+    const dialog = page.getByRole('dialog', { name: 'Nueva meta' });
+    const next = dialog.getByRole('button', { name: 'Siguiente' });
+    await expect(dialog).toBeVisible();
+    await expect(page).toHaveURL(/\/goals\?horizon=weekly/);
+    await expect(next).toHaveAttribute('aria-disabled', 'true');
     await expectAccessible(page);
 
-    await page.getByRole('button', { name: 'Guardar meta' }).click();
-    await expect(page.getByText('Elige un área.')).toBeVisible();
-
-    await page.getByRole('combobox', { name: /Área/ }).click();
+    await dialog.getByRole('combobox', { name: /Área/ }).click();
     await page.getByRole('option', { name: 'Salud' }).click();
-    await page.getByRole('textbox', { name: /^Título/ }).fill('Dormir mejor cada noche');
-    await page.getByRole('textbox', { name: /^Por qué importa/ }).fill('Rindo más');
-    await page.getByRole('textbox', { name: /^Cómo lo verificas/ }).fill('El registro de sueño');
-    await page.getByRole('textbox', { name: /^Nombre/ }).fill('Noches completas');
-    await page.getByRole('combobox', { name: /Unidad/ }).click();
-    await page.getByRole('option', { name: 'Veces' }).click();
-    await page.getByRole('spinbutton', { name: /Valor inicial/ }).fill('0');
-    await page.getByRole('spinbutton', { name: /Mínimo/ }).fill('4');
-    await page.getByRole('spinbutton', { name: /Objetivo/ }).fill('6');
+    await next.click();
+    await dialog.getByRole('textbox', { name: /^Título/ }).fill('Dormir mejor cada noche');
     await expectAccessible(page);
-    await page.getByRole('button', { name: 'Guardar meta' }).click();
 
+    // Back asks before losing what was filled in.
+    await page.goBack();
+    await page.getByRole('button', { name: 'Seguir editando' }).click();
+    await next.click();
+    await dialog.getByRole('textbox', { name: /^Por qué importa/ }).fill('Rindo más');
+    await dialog.getByRole('textbox', { name: /^Cómo lo verificas/ }).fill('El registro de sueño');
+    await expectAccessible(page);
+    await next.click();
+    await expectAccessible(page);
+    await next.click();
+    await dialog.getByRole('textbox', { name: /^Nombre/ }).fill('Noches completas');
+    await dialog.getByRole('combobox', { name: /Unidad/ }).click();
+    await page.getByRole('option', { name: 'Veces' }).click();
+    await dialog.getByRole('spinbutton', { name: /Inicial/ }).fill('0');
+    await dialog.getByRole('spinbutton', { name: /Mínimo/ }).fill('4');
+    await dialog.getByRole('spinbutton', { name: /Objetivo/ }).fill('6');
+    await expectAccessible(page);
+    await dialog.getByRole('button', { name: 'Guardar meta' }).click();
+
+    await expect(dialog).toBeHidden();
     await expect(page.getByText('Meta guardada.')).toBeVisible();
     await expect(page).toHaveURL(/\/goals\?horizon=weekly/);
     await expect(page.getByText('Dormir mejor cada noche')).toBeVisible();

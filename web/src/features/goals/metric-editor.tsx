@@ -1,10 +1,19 @@
-import { Button, FormField, SegmentedControl, SelectField, Stack, Text } from '@mikairo/ui';
+import {
+  FieldMessage,
+  FormField,
+  SegmentedControl,
+  SelectField,
+  Stack,
+  StepDialogFields,
+  Text,
+} from '@mikairo/ui';
 import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   METRIC_UNITS,
   type MetricDraft,
-  type MetricProblem,
+  ORDER_COPY,
+  metricProblems,
   PROCESS_SOURCES,
 } from '@/features/goals/goal-draft';
 
@@ -25,37 +34,29 @@ function Labeled({ id, label, children }: { id: string; label: string; children:
  * start, minimum, target) or a process the app computes from a linked habit or the calendar plan.
  */
 export function MetricEditor({
-  index,
   metric,
   habits,
   planAvailable,
-  problems,
-  removable,
   onChange,
-  onRemove,
 }: {
-  index: number;
   metric: MetricDraft;
   /** The habits linked in the form, the only ones a process metric can follow (decision 4). */
   habits: readonly { id: string; title: string }[];
   /** Whether a calendar habit is linked, so the plan progress source is offered (flow 15, decision 5). */
   planAvailable: boolean;
-  /** What to flag, once the person tried to save. */
-  problems: readonly MetricProblem[];
-  removable: boolean;
   onChange: (patch: Partial<MetricDraft>) => void;
-  onRemove: () => void;
 }) {
   const { t } = useTranslation('goals');
   const ids = useId();
   const outcome = metric.kind === 'outcome';
-  const has = (problem: MetricProblem) => problems.includes(problem);
-  const order = has('order')
-    ? t(outcome && metric.direction === 'down' ? 'form.orderDown' : 'form.orderUp')
-    : has('percent')
+  const problems = metricProblems(metric);
+  // Both compare the numbers, so they show at once, only after every number is in.
+  const order = problems.includes('order')
+    ? t(ORDER_COPY[outcome ? metric.direction : 'process'])
+    : problems.includes('percent')
       ? t('form.percentMax')
       : undefined;
-  const number = (field: 'start' | 'minimum' | 'target', error?: string) => (
+  const number = (field: 'start' | 'minimum' | 'target') => (
     <FormField
       type="number"
       min={0}
@@ -64,12 +65,11 @@ export function MetricEditor({
       placeholder={t('form.numberPlaceholder')}
       required
       errorMessages={{
-        valueMissing: t('form.numberInvalid'),
+        valueMissing: t('form.numberMissing'),
         rangeUnderflow: t('form.numberInvalid'),
         stepMismatch: t('form.numberInvalid'),
         badInput: t('form.numberInvalid'),
       }}
-      error={has(field) ? t('form.numberInvalid') : error}
       value={metric[field]}
       onChange={(event) => onChange({ [field]: event.target.value })}
     />
@@ -77,101 +77,101 @@ export function MetricEditor({
   const selectLabels = { empty: t('form.selectEmpty') };
 
   return (
-    <Stack as="section" gap={4}>
-      <Stack direction="horizontal" gap={2} justify="between" align="center">
-        <Text as="h3" variant="heading3">
-          {t('form.metricN', { n: index + 1 })}
-        </Text>
-        {removable ? (
-          <Button type="button" variant="ghost" size="sm" onClick={onRemove}>
-            {t('form.removeMetric')}
-          </Button>
-        ) : null}
-      </Stack>
-      <Labeled id={`${ids}-kind`} label={t('form.kind')}>
-        <SegmentedControl
-          aria-labelledby={`${ids}-kind`}
-          value={metric.kind}
-          onValueChange={(value) => onChange({ kind: value === 'process' ? 'process' : 'outcome' })}
-          options={[
-            { value: 'outcome', label: t('form.kindOutcome') },
-            { value: 'process', label: t('form.kindProcess') },
-          ]}
+    <Stack gap={4}>
+      <StepDialogFields>
+        <Labeled id={`${ids}-kind`} label={t('form.kind')}>
+          <SegmentedControl
+            aria-labelledby={`${ids}-kind`}
+            value={metric.kind}
+            onValueChange={(value) =>
+              onChange({ kind: value === 'process' ? 'process' : 'outcome' })
+            }
+            options={[
+              { value: 'outcome', label: t('form.kindOutcome') },
+              { value: 'process', label: t('form.kindProcess') },
+            ]}
+          />
+        </Labeled>
+        <FormField
+          label={t('form.metricTitle')}
+          placeholder={t('form.metricTitlePlaceholder')}
+          required
+          maxLength={80}
+          counterLabel={(count, max) => t('form.counter', { count, max })}
+          errorMessages={{ valueMissing: t('form.metricTitleRequired') }}
+          value={metric.title}
+          onChange={(event) => onChange({ title: event.target.value })}
         />
-      </Labeled>
-      <FormField
-        label={t('form.metricTitle')}
-        placeholder={t('form.metricTitlePlaceholder')}
-        required
-        maxLength={80}
-        counterLabel={(count, max) => t('form.counter', { count, max })}
-        errorMessages={{ valueMissing: t('form.metricTitleRequired') }}
-        error={has('title') ? t('form.metricTitleRequired') : undefined}
-        value={metric.title}
-        onChange={(event) => onChange({ title: event.target.value })}
-      />
-      {outcome ? (
-        <>
-          <SelectField
-            label={t('form.unit')}
-            placeholder={t('form.unitPlaceholder')}
-            labels={selectLabels}
-            required
-            error={has('unit') ? t('form.unitPlaceholder') : undefined}
-            value={metric.unit || undefined}
-            onValueChange={(value) =>
-              onChange({ unit: METRIC_UNITS.find((unit) => unit === value) ?? '' })
-            }
-            options={METRIC_UNITS.map((unit) => ({ value: unit, label: t(`form.units.${unit}`) }))}
-          />
-          <Labeled id={`${ids}-direction`} label={t('form.direction')}>
-            <SegmentedControl
-              aria-labelledby={`${ids}-direction`}
-              value={metric.direction}
-              onValueChange={(value) => onChange({ direction: value === 'down' ? 'down' : 'up' })}
-              options={[
-                { value: 'up', label: t('form.up') },
-                { value: 'down', label: t('form.down') },
-              ]}
-            />
-          </Labeled>
-          {number('start')}
-        </>
-      ) : (
-        <>
-          <SelectField
-            label={t('form.source')}
-            placeholder={t('form.sourcePlaceholder')}
-            labels={selectLabels}
-            required
-            error={has('source') ? t('form.sourceRequired') : undefined}
-            value={metric.source || undefined}
-            onValueChange={(value) =>
-              onChange({ source: PROCESS_SOURCES.find((source) => source === value) ?? '' })
-            }
-            options={PROCESS_SOURCES.filter(
-              (source) => planAvailable || source !== 'plan_progress',
-            ).map((source) => ({
-              value: source,
-              label: t(`form.sources.${source}`),
-            }))}
-          />
-          {metric.source && metric.source !== 'plan_progress' ? (
+      </StepDialogFields>
+      <StepDialogFields keepColumns>
+        {outcome ? (
+          <>
             <SelectField
-              label={t('form.habit')}
-              placeholder={t('form.habitPlaceholder')}
+              label={t('form.unit')}
+              placeholder={t('form.unitPlaceholder')}
               labels={selectLabels}
               required
-              error={has('habit') ? t('form.habitRequired') : undefined}
-              value={metric.habit || undefined}
-              onValueChange={(value) => onChange({ habit: value })}
-              options={habits.map((habit) => ({ value: habit.id, label: habit.title }))}
+              value={metric.unit || undefined}
+              onValueChange={(value) =>
+                onChange({ unit: METRIC_UNITS.find((unit) => unit === value) ?? '' })
+              }
+              options={METRIC_UNITS.map((unit) => ({
+                value: unit,
+                label: t(`form.units.${unit}`),
+              }))}
             />
-          ) : null}
-        </>
-      )}
-      {number('minimum')}
-      {number('target', order)}
+            <Labeled id={`${ids}-direction`} label={t('form.direction')}>
+              <SegmentedControl
+                aria-labelledby={`${ids}-direction`}
+                value={metric.direction}
+                onValueChange={(value) => onChange({ direction: value === 'down' ? 'down' : 'up' })}
+                options={[
+                  { value: 'up', label: t('form.up') },
+                  { value: 'down', label: t('form.down') },
+                ]}
+              />
+            </Labeled>
+          </>
+        ) : (
+          <>
+            <SelectField
+              label={t('form.source')}
+              placeholder={t('form.sourcePlaceholder')}
+              labels={selectLabels}
+              required
+              value={metric.source || undefined}
+              onValueChange={(value) =>
+                onChange({ source: PROCESS_SOURCES.find((source) => source === value) ?? '' })
+              }
+              options={PROCESS_SOURCES.filter(
+                (source) => planAvailable || source !== 'plan_progress',
+              ).map((source) => ({
+                value: source,
+                label: t(`form.sources.${source}`),
+              }))}
+            />
+            {metric.source && metric.source !== 'plan_progress' ? (
+              <SelectField
+                label={t('form.habit')}
+                placeholder={t('form.habitPlaceholder')}
+                labels={selectLabels}
+                required
+                value={metric.habit || undefined}
+                onValueChange={(value) => onChange({ habit: value })}
+                options={habits.map((habit) => ({ value: habit.id, label: habit.title }))}
+              />
+            ) : null}
+          </>
+        )}
+      </StepDialogFields>
+      <Stack gap={1}>
+        <StepDialogFields columns={outcome ? 3 : 2} keepColumns>
+          {outcome ? number('start') : null}
+          {number('minimum')}
+          {number('target')}
+        </StepDialogFields>
+        {order ? <FieldMessage tone="error">{order}</FieldMessage> : null}
+      </Stack>
     </Stack>
   );
 }

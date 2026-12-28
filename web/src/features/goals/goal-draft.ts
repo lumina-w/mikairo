@@ -202,3 +202,42 @@ export function toGoalCreate(draft: GoalDraft, place: GoalPlace, currency: strin
         ...(place.rescheduledFrom ? { rescheduled_from: place.rescheduledFrom } : {}),
       };
 }
+
+/** The steps of the goal form, in order; an edit keeps to the goal and its reason (R26). */
+export const GOAL_STEPS = ['period', 'goal', 'reason', 'habits', 'metrics'] as const;
+export type GoalStep = (typeof GOAL_STEPS)[number];
+export const GOAL_EDIT_STEPS = ['goal', 'reason'] as const satisfies readonly GoalStep[];
+
+/** The step that asks for the field of each problem. */
+export const PROBLEM_STEPS: Record<GoalProblem, GoalStep> = {
+  area: 'period',
+  category: 'period',
+  titleShort: 'goal',
+  titleDigits: 'goal',
+  deadline: 'goal',
+  why: 'reason',
+  verification: 'reason',
+};
+
+/** The draft with other linked habits: a metric that followed one no longer linked asks again. */
+export function withHabits(
+  draft: GoalDraft,
+  habits: string[],
+  planAvailable: boolean,
+): Pick<GoalDraft, 'habits' | 'metrics'> {
+  return {
+    habits,
+    metrics: draft.metrics.map((metric) => ({
+      ...metric,
+      habit: habits.includes(metric.habit) ? metric.habit : '',
+      source: metric.source === 'plan_progress' && !planAvailable ? '' : metric.source,
+    })),
+  };
+}
+
+/** The order the numbers of a metric must keep, by its direction; a process has no start. */
+export const ORDER_COPY = {
+  up: 'form.orderUp',
+  down: 'form.orderDown',
+  process: 'form.orderProcess',
+} as const;
