@@ -1,4 +1,5 @@
-"""Action plans of a checkpoint or a goal (ADR 0021 section 5): tasks (flow 22)."""
+"""Action plans of a checkpoint or a goal (ADR 0021 section 5): tasks (flow 22)
+and the weekly routine (flow 23)."""
 
 from django.conf import settings
 from django.db import models
@@ -63,3 +64,74 @@ class Task(PlanRow):
 
     def __str__(self) -> str:
         return self.title
+
+
+class Routine(BaseModel, ChangeSeqModel):
+    """A version of the typical week of a checkpoint or a goal, in force from `effective_from`
+    until the next one (R37), as `HabitConfigVersion` does with a habit's rules.
+
+    It is always read and saved whole, so its lists live in one column:
+    `[{id, habit, weekday, name, items: [{id, text}]}]`, weekdays being ISO 1 to 7. An item keeps
+    its id from one version to the next, which is what its marks point at.
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    checkpoint = models.ForeignKey(
+        "vision.Checkpoint",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="routines",
+    )
+    goal = models.ForeignKey(
+        "goals.Goal", null=True, blank=True, on_delete=models.CASCADE, related_name="routines"
+    )
+    effective_from = models.DateField()
+    lists = models.JSONField(default=list)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["effective_from"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(checkpoint__isnull=False, goal__isnull=True)
+                | Q(checkpoint__isnull=True, goal__isnull=False),
+                name="routine_has_one_owner",
+            ),
+            models.UniqueConstraint(
+                fields=["checkpoint", "effective_from"],
+                condition=Q(deleted_at__isnull=True, checkpoint__isnull=False),
+                name="uniq_routine_checkpoint_from",
+            ),
+            models.UniqueConstraint(
+                fields=["goal", "effective_from"],
+                condition=Q(deleted_at__isnull=True, goal__isnull=False),
+                name="uniq_routine_goal_from",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Routine from {self.effective_from}"
+
+
+class RoutineMark(BaseModel, ChangeSeqModel):
+    """An item of a routine ticked on a day. It never logs the habit (R37)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    routine = models.ForeignKey(Routine, on_delete=models.CASCADE, related_name="marks")
+    item = models.UUIDField()
+    local_date = models.DateField()
+    done = models.BooleanField(default=True)
+    # The device time of the last tick or untick: the latest one wins (R13).
+    ticked_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["local_date"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "item", "local_date"], name="uniq_routine_mark_item_day"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.item} on {self.local_date}"

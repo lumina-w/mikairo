@@ -235,7 +235,11 @@
     "deleted": "Etapa eliminada.",
     "tasks": "Tareas",
     "tasksNone": "Anota lo que harás para lograrla",
-    "tasksDone": "{{done}} de {{total}} hechas"
+    "tasksDone": "{{done}} de {{total}} hechas",
+    "routine": "Rutina semanal",
+    "routineNone": "Arma tu semana típica",
+    "routineLists_one": "{{count}} lista",
+    "routineLists_other": "{{count}} listas"
   },
   "closing": {
     "achieve": "Marcar como logrado",

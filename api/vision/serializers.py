@@ -84,6 +84,7 @@ class CheckpointSerializer(CheckpointSyncSerializer):
     habits = serializers.SerializerMethodField()
     tasks_count = serializers.IntegerField(min_value=0)
     tasks_done = serializers.IntegerField(min_value=0)
+    routine_lists = serializers.IntegerField(min_value=0)
 
     class Meta(CheckpointSyncSerializer.Meta):
         fields = [
@@ -93,6 +94,7 @@ class CheckpointSerializer(CheckpointSyncSerializer):
             "habits",
             "tasks_count",
             "tasks_done",
+            "routine_lists",
         ]
         read_only_fields = fields
 

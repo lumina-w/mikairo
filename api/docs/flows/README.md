@@ -36,9 +36,9 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 19 | Shop | [19-shop.md](19-shop.md) | Approved; API done; Web done |
 | 20 | Installable and offline app | [20-installable-and-offline-app.md](20-installable-and-offline-app.md) | Approved; API done; Web done |
 | 21 | Plan the year (vision, objectives and checkpoints) | [21-plan-the-year.md](21-plan-the-year.md) | Approved; API done; Web done |
-| 22 | Task plan | [22-task-plan.md](22-task-plan.md) | Built |
-| 23 | Weekly routine and "X times a month" | | Not written (ADR 0021) |
-| 24 | Savings plan | | Not written (ADR 0021) |
+| 22 | Task plan | [22-task-plan.md](22-task-plan.md) | Approved; API done; Web done |
+| 23 | Weekly routine and "X times a month" | [23-weekly-routine.md](23-weekly-routine.md) | Approved; API done; Web done |
+| 24 | Savings plan | [24-savings-plan.md](24-savings-plan.md) | Proposal |
 | 25 | Quarterly review | | Not written (ADR 0021) |
 
 Statuses: Not written, Proposal (written, waiting for the owner), Approved,

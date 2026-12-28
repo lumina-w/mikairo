@@ -3466,6 +3466,7 @@ paths:
                     current: 6
                     best: 12
                   calendar_block: null
+                  routine: null
                 tasks:
                 - id: d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6
                   title: Pedir tres cotizaciones
@@ -3731,7 +3732,7 @@ paths:
       operationId: pushSync
       summary: Push a batch of offline operations
       description: |-
-        Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16), outcome metric readings (`metric_reading`, flow 20) and ticked tasks (`task`, flow 22) only; other entities are edited online. A task takes only its tick: `updated_at` says when it was made, the latest tick wins over an earlier one whatever was edited in between, one made after the list closed answers `tasks_closed`, and a `delete` is `rejected`. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
+        Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16), outcome metric readings (`metric_reading`, flow 20), ticked tasks (`task`, flow 22) and ticked routine items (`routine_mark`, flow 23) only; other entities are edited online. A routine mark is one per item and day: a new id for a day that has one changes that row, whose id the device takes; the latest tick wins, and one made after the week of its day ended, for a future day or for another weekday answers `routine_day_closed`. A task takes only its tick: `updated_at` says when it was made, the latest tick wins over an earlier one whatever was edited in between, one made after the list closed answers `tasks_closed`, and a `delete` is `rejected`. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
 
         **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
 
@@ -4392,6 +4393,7 @@ paths:
                     - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                     tasks_count: 3
                     tasks_done: 1
+                    routine_lists: 0
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -4491,6 +4493,7 @@ paths:
                     - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                     tasks_count: 3
                     tasks_done: 1
+                    routine_lists: 0
         '201':
           description: Saved
           content:
@@ -4556,6 +4559,7 @@ paths:
                     - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                     tasks_count: 3
                     tasks_done: 1
+                    routine_lists: 0
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4659,6 +4663,7 @@ paths:
                     - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                     tasks_count: 3
                     tasks_done: 1
+                    routine_lists: 0
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4763,6 +4768,7 @@ paths:
                     - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                     tasks_count: 3
                     tasks_done: 1
+                    routine_lists: 0
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -4866,6 +4872,7 @@ paths:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                   tasks_count: 3
                   tasks_done: 1
+                  routine_lists: 0
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4961,6 +4968,7 @@ paths:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                   tasks_count: 3
                   tasks_done: 1
+                  routine_lists: 0
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -5049,6 +5057,7 @@ paths:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                   tasks_count: 3
                   tasks_done: 1
+                  routine_lists: 0
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5177,6 +5186,7 @@ paths:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                   tasks_count: 3
                   tasks_done: 1
+                  routine_lists: 0
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5271,6 +5281,7 @@ paths:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                   tasks_count: 3
                   tasks_done: 1
+                  routine_lists: 0
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5358,6 +5369,7 @@ paths:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                   tasks_count: 3
                   tasks_done: 1
+                  routine_lists: 0
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -5586,6 +5598,7 @@ paths:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                   tasks_count: 3
                   tasks_done: 1
+                  routine_lists: 0
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5746,6 +5759,7 @@ paths:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                   tasks_count: 3
                   tasks_done: 1
+                  routine_lists: 0
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5845,6 +5859,7 @@ paths:
                   - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                   tasks_count: 3
                   tasks_done: 1
+                  routine_lists: 0
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -6298,6 +6313,462 @@ paths:
       - task_limit_reached
       - tasks_closed
       - sensitive_consent_required
+  /checkpoints/{id}/routine:
+    get:
+      tags:
+      - plans
+      operationId: getCheckpointRoutine
+      summary: The weekly routine of a checkpoint
+      description: |-
+        Flow 23 (`api/docs/flows/23-weekly-routine.md`, R37). The lists in force in a week, each tied to a habit and a weekday, with the marks of that week. `waiting` is the change that starts next week, only when the current week is read. `saves_on` says from which day a change saved now applies. `copy_from` offers the routine of an earlier period while this one has none. A sub-goal has no routine (`routine_needs_parent_goal`).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - name: week
+        in: query
+        description: Any day of the week to read; the current one if absent.
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: The routine
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Routine'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                saves_on: '2027-01-18'
+                week_start: '2027-01-11'
+                week_end: '2027-01-17'
+                current:
+                  id: f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8
+                  effective_from: '2027-01-04'
+                  lists:
+                  - id: a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9
+                    habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    weekday: 1
+                    name: Mano izquierda
+                    items:
+                    - id: b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0
+                      text: Escala de do 5 x 1 min
+                    - id: c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1
+                      text: Cambios de acorde
+                    in_today: true
+                  - id: d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2
+                    habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    weekday: 4
+                    name: Canción nueva
+                    items:
+                    - id: e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3
+                      text: Primera estrofa
+                    in_today: true
+                waiting: null
+                marks:
+                - id: f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4
+                  routine: f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8
+                  item: b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0
+                  local_date: '2027-01-11'
+                  done: true
+                  updated_at: '2027-01-11T22:10:00Z'
+                copy_from: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    put:
+      tags:
+      - plans
+      operationId: saveCheckpointRoutine
+      summary: Save the weekly routine of a checkpoint
+      description: |-
+        The whole typical week in one call. The first version starts today, or on the first day of the period, and is corrected in place until its first week ends; any later change starts on the next week, and past weeks keep their lists. Send the `id` of the lists and items that stay. A list takes a habit linked here (`not_linked`) on a weekday it is due (`not_due`), one per habit and day (`duplicated`). At most 3 lists a day and 20 items a list (`routine_limit_reached`). Closed, or without weeks left, it answers `routine_closed`; a checkpoint waits for its planning window (`checkpoint_not_open`) and a half-year or one with a goal takes none (`checkpoint_not_plannable`).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoutineInput'
+      responses:
+        '200':
+          description: The routine
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Routine'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                saves_on: '2027-01-18'
+                week_start: '2027-01-11'
+                week_end: '2027-01-17'
+                current:
+                  id: f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8
+                  effective_from: '2027-01-04'
+                  lists:
+                  - id: a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9
+                    habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    weekday: 1
+                    name: Mano izquierda
+                    items:
+                    - id: b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0
+                      text: Escala de do 5 x 1 min
+                    - id: c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1
+                      text: Cambios de acorde
+                    in_today: true
+                  - id: d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2
+                    habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    weekday: 4
+                    name: Canción nueva
+                    items:
+                    - id: e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3
+                      text: Primera estrofa
+                    in_today: true
+                waiting: null
+                marks:
+                - id: f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4
+                  routine: f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8
+                  item: b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0
+                  local_date: '2027-01-11'
+                  done: true
+                  updated_at: '2027-01-11T22:10:00Z'
+                copy_from: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /checkpoints/{id}/routine/copy:
+    post:
+      tags:
+      - plans
+      operationId: copyRoutineToCheckpoint
+      summary: Start with the routine of another period
+      description: |-
+        Copies the last lists of a goal or a checkpoint to a checkpoint that has none (`not_empty`). Only the lists whose habit is linked here and still due that weekday are copied; with none it answers `nothing_to_copy`.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoutineCopy'
+      responses:
+        '200':
+          description: The routine
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Routine'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                saves_on: '2027-01-18'
+                week_start: '2027-01-11'
+                week_end: '2027-01-17'
+                current:
+                  id: f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8
+                  effective_from: '2027-01-04'
+                  lists:
+                  - id: a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9
+                    habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    weekday: 1
+                    name: Mano izquierda
+                    items:
+                    - id: b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0
+                      text: Escala de do 5 x 1 min
+                    - id: c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1
+                      text: Cambios de acorde
+                    in_today: true
+                  - id: d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2
+                    habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    weekday: 4
+                    name: Canción nueva
+                    items:
+                    - id: e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3
+                      text: Primera estrofa
+                    in_today: true
+                waiting: null
+                marks:
+                - id: f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4
+                  routine: f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8
+                  item: b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0
+                  local_date: '2027-01-11'
+                  done: true
+                  updated_at: '2027-01-11T22:10:00Z'
+                copy_from: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /goals/{id}/routine:
+    get:
+      tags:
+      - plans
+      operationId: getGoalRoutine
+      summary: The weekly routine of a goal
+      description: |-
+        Flow 23 (`api/docs/flows/23-weekly-routine.md`, R37). The lists in force in a week, each tied to a habit and a weekday, with the marks of that week. `waiting` is the change that starts next week, only when the current week is read. `saves_on` says from which day a change saved now applies. `copy_from` offers the routine of an earlier period while this one has none. A sub-goal has no routine (`routine_needs_parent_goal`).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - name: week
+        in: query
+        description: Any day of the week to read; the current one if absent.
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: The routine
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Routine'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                saves_on: '2027-01-18'
+                week_start: '2027-01-11'
+                week_end: '2027-01-17'
+                current:
+                  id: f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8
+                  effective_from: '2027-01-04'
+                  lists:
+                  - id: a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9
+                    habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    weekday: 1
+                    name: Mano izquierda
+                    items:
+                    - id: b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0
+                      text: Escala de do 5 x 1 min
+                    - id: c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1
+                      text: Cambios de acorde
+                    in_today: true
+                  - id: d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2
+                    habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    weekday: 4
+                    name: Canción nueva
+                    items:
+                    - id: e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3
+                      text: Primera estrofa
+                    in_today: true
+                waiting: null
+                marks:
+                - id: f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4
+                  routine: f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8
+                  item: b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0
+                  local_date: '2027-01-11'
+                  done: true
+                  updated_at: '2027-01-11T22:10:00Z'
+                copy_from: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    put:
+      tags:
+      - plans
+      operationId: saveGoalRoutine
+      summary: Save the weekly routine of a goal
+      description: |-
+        The whole typical week in one call. The first version starts today, or on the first day of the period, and is corrected in place until its first week ends; any later change starts on the next week, and past weeks keep their lists. Send the `id` of the lists and items that stay. A list takes a habit linked here (`not_linked`) on a weekday it is due (`not_due`), one per habit and day (`duplicated`). At most 3 lists a day and 20 items a list (`routine_limit_reached`). Closed, or without weeks left, it answers `routine_closed`; a checkpoint waits for its planning window (`checkpoint_not_open`) and a half-year or one with a goal takes none (`checkpoint_not_plannable`).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoutineInput'
+      responses:
+        '200':
+          description: The routine
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Routine'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                saves_on: '2027-01-18'
+                week_start: '2027-01-11'
+                week_end: '2027-01-17'
+                current:
+                  id: f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8
+                  effective_from: '2027-01-04'
+                  lists:
+                  - id: a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9
+                    habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    weekday: 1
+                    name: Mano izquierda
+                    items:
+                    - id: b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0
+                      text: Escala de do 5 x 1 min
+                    - id: c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1
+                      text: Cambios de acorde
+                    in_today: true
+                  - id: d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2
+                    habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    weekday: 4
+                    name: Canción nueva
+                    items:
+                    - id: e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3
+                      text: Primera estrofa
+                    in_today: true
+                waiting: null
+                marks:
+                - id: f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4
+                  routine: f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8
+                  item: b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0
+                  local_date: '2027-01-11'
+                  done: true
+                  updated_at: '2027-01-11T22:10:00Z'
+                copy_from: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /goals/{id}/routine/copy:
+    post:
+      tags:
+      - plans
+      operationId: copyRoutineToGoal
+      summary: Start with the routine of another period
+      description: |-
+        Copies the last lists of a goal or a checkpoint to a goal that has none (`not_empty`). Only the lists whose habit is linked here and still due that weekday are copied; with none it answers `nothing_to_copy`.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoutineCopy'
+      responses:
+        '200':
+          description: The routine
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Routine'
+              example:
+                checkpoint: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                goal: null
+                editable: true
+                saves_on: '2027-01-18'
+                week_start: '2027-01-11'
+                week_end: '2027-01-17'
+                current:
+                  id: f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8
+                  effective_from: '2027-01-04'
+                  lists:
+                  - id: a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9
+                    habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    weekday: 1
+                    name: Mano izquierda
+                    items:
+                    - id: b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0
+                      text: Escala de do 5 x 1 min
+                    - id: c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1
+                      text: Cambios de acorde
+                    in_today: true
+                  - id: d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2
+                    habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    weekday: 4
+                    name: Canción nueva
+                    items:
+                    - id: e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3
+                      text: Primera estrofa
+                    in_today: true
+                waiting: null
+                marks:
+                - id: f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4
+                  routine: f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8
+                  item: b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0
+                  local_date: '2027-01-11'
+                  done: true
+                  updated_at: '2027-01-11T22:10:00Z'
+                copy_from: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /goals/{id}/tasks:
     get:
       tags:
@@ -10322,6 +10793,7 @@ components:
       - weekdays
       - nth_weekday
       - month_days
+      - any_day
     RecurrenceEnd:
       type: string
       enum:
@@ -10523,6 +10995,7 @@ components:
       - session_plan_item
       - metric_reading
       - task
+      - routine_mark
     PullEntity:
       type: string
       enum:
@@ -10542,6 +11015,8 @@ components:
       - focus_preset
       - task_stage
       - task
+      - routine
+      - routine_mark
       - backlog_stage
       - backlog_item
       - session_plan_item
@@ -10696,6 +11171,10 @@ components:
       - tasks_need_parent_goal
       - task_limit_reached
       - tasks_closed
+      - routine_needs_parent_goal
+      - routine_limit_reached
+      - routine_closed
+      - routine_day_closed
       description: Stable machine code. New codes are added, existing ones never change meaning.
     Problem:
       type: object
@@ -11921,12 +12400,17 @@ components:
       - state
       - tasks_count
       - tasks_done
+      - routine_lists
       - updated_at
       properties:
         tasks_count:
           type: integer
           minimum: 0
           description: Its own live tasks, done ones included; once it became a goal they are in the goal.
+        routine_lists:
+          type: integer
+          minimum: 0
+          description: Lists of its weekly routine, in the latest version.
         tasks_done:
           type: integer
           minimum: 0
@@ -13139,6 +13623,354 @@ components:
         updated_at:
           type: string
           format: date-time
+    RoutineItem:
+      type: object
+      required:
+      - id
+      - text
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Kept from one version to the next; marks point at it.
+        text:
+          type: string
+          maxLength: 120
+    RoutineListSync:
+      type: object
+      description: A list of a weekday, tied to a habit, as it is stored.
+      required:
+      - id
+      - habit
+      - weekday
+      - name
+      - items
+      properties:
+        id:
+          type: string
+          format: uuid
+        habit:
+          type: string
+          format: uuid
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: ISO weekday, 1 is Monday.
+        name:
+          type: string
+          maxLength: 40
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutineItem'
+    RoutineList:
+      type: object
+      required:
+      - id
+      - habit
+      - weekday
+      - name
+      - items
+      - in_today
+      properties:
+        id:
+          type: string
+          format: uuid
+        habit:
+          type: string
+          format: uuid
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: ISO weekday, 1 is Monday.
+        name:
+          type: string
+          maxLength: 40
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutineItem'
+        in_today:
+          type: boolean
+          description: False when its habit is no longer linked, active or due on that weekday.
+    RoutineVersion:
+      type: object
+      required:
+      - id
+      - effective_from
+      - lists
+      properties:
+        id:
+          type: string
+          format: uuid
+        effective_from:
+          type: string
+          format: date
+        lists:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutineList'
+    RoutineSync:
+      type: object
+      description: A version as `/sync/pull` sends it.
+      required:
+      - id
+      - checkpoint
+      - goal
+      - effective_from
+      - lists
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        checkpoint:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        effective_from:
+          type: string
+          format: date
+        lists:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutineListSync'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    RoutineMark:
+      type: object
+      required:
+      - id
+      - routine
+      - item
+      - local_date
+      - done
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        routine:
+          type: string
+          format: uuid
+        item:
+          type: string
+          format: uuid
+        local_date:
+          type: string
+          format: date
+        done:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
+          description: When it was ticked or unticked on its device.
+    RoutineMarkSync:
+      type: object
+      description: A tick pushed by a device.
+      required:
+      - id
+      - routine
+      - item
+      - local_date
+      - done
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        routine:
+          type: string
+          format: uuid
+        item:
+          type: string
+          format: uuid
+        local_date:
+          type: string
+          format: date
+        done:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
+          description: When it was ticked or unticked on its device.
+    RoutineSource:
+      type: object
+      required:
+      - goal
+      - checkpoint
+      - title
+      properties:
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        checkpoint:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        title:
+          type: string
+    Routine:
+      type: object
+      required:
+      - checkpoint
+      - goal
+      - editable
+      - saves_on
+      - week_start
+      - week_end
+      - current
+      - waiting
+      - marks
+      - copy_from
+      properties:
+        checkpoint:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        editable:
+          type: boolean
+        saves_on:
+          type:
+          - string
+          - 'null'
+          format: date
+          description: From which day a change saved now applies; null when none can.
+        week_start:
+          type: string
+          format: date
+        week_end:
+          type: string
+          format: date
+        current:
+          oneOf:
+          - $ref: '#/components/schemas/RoutineVersion'
+          - type: 'null'
+        waiting:
+          oneOf:
+          - $ref: '#/components/schemas/RoutineVersion'
+          - type: 'null'
+        marks:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutineMark'
+        copy_from:
+          oneOf:
+          - $ref: '#/components/schemas/RoutineSource'
+          - type: 'null'
+    RoutineItemInput:
+      type: object
+      required:
+      - text
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+          maxLength: 120
+    RoutineListInput:
+      type: object
+      required:
+      - habit
+      - weekday
+      - name
+      - items
+      properties:
+        id:
+          type: string
+          format: uuid
+        habit:
+          type: string
+          format: uuid
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+        name:
+          type: string
+          maxLength: 40
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutineItemInput'
+    RoutineInput:
+      type: object
+      required:
+      - lists
+      properties:
+        lists:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutineListInput'
+    RoutineCopy:
+      type: object
+      description: Exactly one of the two.
+      properties:
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        checkpoint:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    TodayRoutineItem:
+      type: object
+      required:
+      - id
+      - text
+      - done
+      properties:
+        id:
+          type: string
+          format: uuid
+        text:
+          type: string
+          maxLength: 120
+        done:
+          type: boolean
+    TodayRoutine:
+      type: object
+      required:
+      - routine
+      - name
+      - items
+      properties:
+        routine:
+          type: string
+          format: uuid
+          description: The version it belongs to, sent back with a mark.
+        name:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TodayRoutineItem'
     Goal:
       type: object
       description: A SMART goal of a calendar week (by the user's week start day), month or quarter (flow 13, ADR 0019
@@ -13626,7 +14458,8 @@ components:
           - integer
           - 'null'
           minimum: 1
-          maximum: 7
+          maximum: 28
+          description: Weekly, at most one per chosen weekday; monthly with `any_day`, 1 to 28 (flow 23).
         monthly_mode: &id010
           oneOf:
           - $ref: '#/components/schemas/MonthlyMode'
@@ -14672,6 +15505,7 @@ components:
       - today
       - streak
       - calendar_block
+      - routine
       properties:
         habit:
           $ref: '#/components/schemas/TodayHabitSummary'
@@ -14716,6 +15550,11 @@ components:
               type: integer
               minimum: 0
           additionalProperties: false
+        routine:
+          description: Its list of the day (flow 23), apart from its logs.
+          oneOf:
+          - $ref: '#/components/schemas/TodayRoutine'
+          - type: 'null'
         calendar_block:
           oneOf:
           - $ref: '#/components/schemas/CalendarBlock'
@@ -15273,6 +16112,7 @@ components:
           - $ref: '#/components/schemas/SessionPlanItemSync'
           - $ref: '#/components/schemas/MetricReadingSync'
           - $ref: '#/components/schemas/TaskTickSync'
+          - $ref: '#/components/schemas/RoutineMarkSync'
           - $ref: '#/components/schemas/SyncDelete'
       additionalProperties: false
     SyncDelete:
@@ -15349,6 +16189,7 @@ components:
           - $ref: '#/components/schemas/SessionPlanItem'
           - $ref: '#/components/schemas/MetricReading'
           - $ref: '#/components/schemas/Task'
+          - $ref: '#/components/schemas/RoutineMark'
           - type: 'null'
       additionalProperties: false
     SyncPushResponse:

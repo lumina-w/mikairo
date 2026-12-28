@@ -76,7 +76,8 @@ every environment (`stg` included, never on a landing):
   `/metric-readings/*`), `vision` (`/visions/*`, `/objectives/*`,
   `/objective-readings/*`, `/vision-images/*`, `/checkpoints/{id}`), `plans`
   (`/checkpoints/{id}/task*`, `/goals/{id}/task*`, `/tasks/*`,
-  `/task-stages/*`), `tracking` (logs, stats, history,
+  `/task-stages/*`, `/checkpoints/{id}/routine*`, `/goals/{id}/routine*`),
+  `tracking` (logs, stats, history,
   `/stopwatch-runs*`, `/today`, `/week`, `/calendar/month`,
   `/calendar/days/*`, `/sync/*`), `integrations` (`/integrations/*`,
   `/calendar/series`, `/calendar/events`), `focus` (`/focus/*`,

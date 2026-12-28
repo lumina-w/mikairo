@@ -20,7 +20,7 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant } from '@/shared/lib/dates';
 import { formatNumber } from '@/shared/lib/format';
 import { db, type SyncEntity, type SyncRejection } from '@/shared/offline/db';
-import { writeLocal } from '@/shared/offline/outbox';
+import { TICKED, writeLocal } from '@/shared/offline/outbox';
 import { runSync } from '@/shared/offline/sync-engine';
 import { markSyncReportSeen } from '@/shared/offline/sync-report';
 import { useSyncStore } from '@/shared/offline/sync-store';
@@ -42,6 +42,7 @@ const kinds: SyncEntity[] = [
   'session_plan_item',
   'metric_reading',
   'task',
+  'routine_mark',
 ];
 
 /**
@@ -84,9 +85,11 @@ export function SettingsSync() {
   const titleOf = (rejection: SyncRejection) =>
     rejection.entity === 'task'
       ? (tasks.find((task) => task.id === rejection.id)?.title ?? t('sync.kinds.task'))
-      : (habits.find((h) => h.id === rejection.local.habit)?.title ?? '');
+      : rejection.entity === 'routine_mark'
+        ? t('sync.kinds.routine_mark')
+        : (habits.find((h) => h.id === rejection.local.habit)?.title ?? '');
   const valueOf = (rejection: SyncRejection) =>
-    rejection.entity === 'task'
+    TICKED.has(rejection.entity)
       ? t(rejection.local.done ? 'sync.tick.done' : 'sync.tick.pending')
       : describe(rejection.local, locale);
 

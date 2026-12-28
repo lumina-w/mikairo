@@ -30,7 +30,7 @@ mikairo/               # the monorepo; web/, ui/, page/ and docs/ are the other 
     categories/        # LifeArea, LifeCategory, Subcategory, UnitSuggestion, Label
     habits/            # Habit, HabitConfigVersion, HabitHorizon, HabitStreak, HabitArchivedRange, Reminder; validation and R6 scheduling
     vision/            # Vision, Objective, Checkpoint; values, images, planning window
-    plans/             # TaskStage, Task: the action plans of a checkpoint or a goal
+    plans/             # TaskStage, Task, Routine, RoutineMark: the action plans of a checkpoint or a goal
     goals/             # Goal, GoalMetric, MetricReading; progress, closing, lock
     tracking/          # HabitLog, PeriodResult, Milestone, StopwatchRun; evaluation, logs, stats, Today/Week/Calendar, sync
     integrations/      # Google Calendar connection, sources, series, instances; OAuth with PKCE, sync
@@ -57,7 +57,7 @@ Every MVP app is built.
 | `categories` | `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label` | R21 to R25 | Built |
 | `habits` | `Habit`, `HabitConfigVersion`, `HabitHorizon`, `HabitStreak`, `HabitArchivedRange`, `Reminder` | R2, R6, R7, R8, R14, R26 | Built |
 | `vision` | `Vision`, `Objective`, `ObjectiveReading`, `VisionImage`, `Checkpoint` (flow 21) | R32 to R34 | Built |
-| `plans` | `TaskStage`, `Task` (flow 22) | R35 | Built |
+| `plans` | `TaskStage`, `Task` (flow 22), `Routine`, `RoutineMark` (flow 23) | R35, R37 | Built |
 | `goals` | `Goal`, `GoalMetric`, `MetricReading`; progress, closing with goal coins and the horizon lock (flows 13 and 14) | R18, R24, R26 | Built |
 | `tracking` | `HabitLog`, `PeriodResult`, `Milestone`, `StopwatchRun`; aggregated views and sync | R1 to R5, R8, R9, R10, R13, R28 | Built |
 | `focus` | `FocusPreset`, `FocusSession`, `BacklogStage`, `BacklogItem`, `SessionPlanItem` | R15, R16, R27 | Built |

@@ -227,7 +227,13 @@
         "body": "En los meses más cortos el hábito te toca el último día del mes.",
         "confirm": "Entendido, crear",
         "cancel": "Revisar los días"
-      }
+      },
+      "monthTimes": "Veces al mes",
+      "monthTimesMaximum": "28 es el máximo: todos los meses lo tienen",
+      "monthProrated": "Cada día cuenta una vez. Si empiezas a mitad de mes, el primero pide solo la parte que cabe en los días que quedan.",
+      "anyDay": "X veces, cualquier día",
+      "anyDaySummary_one": "{{count}} vez al mes, cualquier día",
+      "anyDaySummary_other": "{{count}} veces al mes, cualquier día"
     },
     "measure": {
       "unit": "Unidad",

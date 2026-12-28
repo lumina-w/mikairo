@@ -5,7 +5,7 @@ import { isApiError } from '@/shared/api/problem';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
 import { db, type OutboxEntry } from '@/shared/offline/db';
-import { onOutboxChange, tableOf } from '@/shared/offline/outbox';
+import { onOutboxChange, tableOf, TICKED } from '@/shared/offline/outbox';
 import { useSyncStore } from '@/shared/offline/sync-store';
 
 type SyncResult = components['schemas']['SyncResult'];
@@ -36,6 +36,8 @@ type LocalTable =
   | 'checkpoints'
   | 'task_stages'
   | 'tasks'
+  | 'routines'
+  | 'routine_marks'
   | 'reminders'
   | 'habit_logs'
   | 'focus_sessions'
@@ -61,6 +63,8 @@ const pullTables: Record<PullEntity, LocalTable> = {
   checkpoint: 'checkpoints',
   task_stage: 'task_stages',
   task: 'tasks',
+  routine: 'routines',
+  routine_mark: 'routine_marks',
   reminder: 'reminders',
   habit_log: 'habit_logs',
   focus_session: 'focus_sessions',
@@ -133,8 +137,8 @@ async function applyResult(
     } else if (result.status === 'conflict') {
       // Last write wins on the server: keep its version and record the local one for the sync report.
       if (result.server_version) await table.put(result.server_version as never);
-      // A task ticked later on another device needs no review: the latest tick is what counts.
-      if (entry.entity !== 'task')
+      // An item ticked later on another device needs no review: the latest tick is what counts.
+      if (!TICKED.has(entry.entity))
         await db.sync_rejections.add({
           entity: entry.entity,
           id: entry.id,
@@ -159,8 +163,8 @@ async function applyResult(
       // A refused reading (a closed goal, the starting value, a process metric) leaves the device
       // and goes to the report (flow 20, decision 4).
       if (entry.entity === 'metric_reading' && entry.op === 'upsert') await table.delete(entry.id);
-      // A refused tick (its list closed before) goes back to what the task was (flow 22).
-      if (entry.entity === 'task' && !DROPPED_ON_REJECT.has(result.code ?? '')) {
+      // A refused tick (its list or its week closed before) goes back to what it was.
+      if (TICKED.has(entry.entity) && !DROPPED_ON_REJECT.has(result.code ?? '')) {
         if (entry.before) await table.put(entry.before as never);
         else await table.delete(entry.id);
       }
@@ -227,7 +231,7 @@ async function applyChange(change: SyncChange): Promise<void> {
     change.entity === 'stopwatch_run' ||
     change.entity === 'session_plan_item' ||
     change.entity === 'metric_reading' ||
-    change.entity === 'task'
+    TICKED.has(change.entity)
   ) {
     const pending = await db.outbox.where('[entity+id]').equals([change.entity, change.id]).count();
     if (pending > 0) return;
@@ -302,6 +306,7 @@ export function runSync(): Promise<void> {
           queryKeys.goals.all,
           // A pushed tick moves its list, the counts of its checkpoint and an achievement (flow 22).
           queryKeys.tasks.all,
+          queryKeys.routines.all,
           queryKeys.vision.all,
         ]) {
           void queryClient.invalidateQueries({ queryKey: key });

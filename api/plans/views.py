@@ -1,12 +1,17 @@
 from typing import Any
 
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.consent import requires_sensitive_consent
 from plans.serializers import (
+    RoutineCopySerializer,
+    RoutineInputSerializer,
+    RoutineSerializer,
+    RoutineWeekQuerySerializer,
     TaskInputSerializer,
     TaskListSerializer,
     TaskMoveSerializer,
@@ -14,7 +19,7 @@ from plans.serializers import (
     TaskStageInputSerializer,
     TaskUpdateSerializer,
 )
-from plans.services import tasks
+from plans.services import routines, tasks
 from plans.services.owners import Kind, owner_for
 
 LIST = {200: TaskListSerializer}
@@ -172,3 +177,95 @@ class TaskStageDetailView(APIView):
     @extend_schema(operation_id="deleteTaskStage", tags=["plans"], responses=LIST)
     def delete(self, request: Request, id: str) -> Response:
         return _out(tasks.delete_stage(request.user, id))
+
+
+# --------------------------------------------------------------------- routines
+
+WEEK = OpenApiParameter(
+    "week", OpenApiTypes.DATE, description="Any day of the week to read; the current one if absent."
+)
+
+
+def _read_routine(kind: Kind, request: Request, id: str) -> Response:
+    query = RoutineWeekQuerySerializer(data=request.query_params)
+    query.is_valid(raise_exception=True)
+    week = query.validated_data.get("week")
+    return Response(RoutineSerializer(routines.routine_for(request.user, kind, id, week)).data)
+
+
+def _save_routine(kind: Kind, request: Request, id: str) -> Response:
+    routines.routine_owner(request.user, kind, id)  # 404 before the body is read
+    data = _valid(RoutineInputSerializer, request)
+    return Response(RoutineSerializer(routines.save_routine(request.user, kind, id, data)).data)
+
+
+def _copy_routine(kind: Kind, request: Request, id: str) -> Response:
+    routines.routine_owner(request.user, kind, id)
+    data = _valid(RoutineCopySerializer, request)
+    return Response(RoutineSerializer(routines.copy_from(request.user, kind, id, data)).data)
+
+
+class CheckpointRoutineView(APIView):
+    @extend_schema(
+        operation_id="getCheckpointRoutine",
+        tags=["plans"],
+        parameters=[WEEK],
+        responses={200: RoutineSerializer},
+    )
+    def get(self, request: Request, id: str) -> Response:
+        return _read_routine("checkpoint", request, id)
+
+    @extend_schema(
+        operation_id="saveCheckpointRoutine",
+        tags=["plans"],
+        request=RoutineInputSerializer,
+        responses={200: RoutineSerializer},
+    )
+    @requires_sensitive_consent
+    def put(self, request: Request, id: str) -> Response:
+        return _save_routine("checkpoint", request, id)
+
+
+class GoalRoutineView(APIView):
+    @extend_schema(
+        operation_id="getGoalRoutine",
+        tags=["plans"],
+        parameters=[WEEK],
+        responses={200: RoutineSerializer},
+    )
+    def get(self, request: Request, id: str) -> Response:
+        return _read_routine("goal", request, id)
+
+    @extend_schema(
+        operation_id="saveGoalRoutine",
+        tags=["plans"],
+        request=RoutineInputSerializer,
+        responses={200: RoutineSerializer},
+    )
+    @requires_sensitive_consent
+    def put(self, request: Request, id: str) -> Response:
+        return _save_routine("goal", request, id)
+
+
+class CheckpointRoutineCopyView(APIView):
+    @extend_schema(
+        operation_id="copyRoutineToCheckpoint",
+        tags=["plans"],
+        request=RoutineCopySerializer,
+        responses={200: RoutineSerializer},
+    )
+    @requires_sensitive_consent
+    def post(self, request: Request, id: str) -> Response:
+        return _copy_routine("checkpoint", request, id)
+
+
+class GoalRoutineCopyView(APIView):
+    @extend_schema(
+        operation_id="copyRoutineToGoal",
+        tags=["plans"],
+        request=RoutineCopySerializer,
+        responses={200: RoutineSerializer},
+    )
+    @requires_sensitive_consent
+    def post(self, request: Request, id: str) -> Response:
+        return _copy_routine("goal", request, id)

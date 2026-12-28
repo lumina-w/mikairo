@@ -30,7 +30,8 @@
       "not-scheduled": "{{day}}: no programado"
     },
     "weekCount": "{{met}} de {{due}} esta semana",
-    "stopwatch": "Cronómetro"
+    "stopwatch": "Cronómetro",
+    "month": "{{met}} de {{due}} este mes"
   },
   "page": {
     "title": "Hoy",

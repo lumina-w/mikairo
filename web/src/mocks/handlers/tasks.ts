@@ -3,6 +3,7 @@ import { example } from '@/mocks/examples';
 import { mockDb } from '@/mocks/handlers/habits';
 import { mockCheckpoint } from '@/mocks/handlers/vision';
 import { http, problem } from '@/mocks/http';
+import { isMockMarked } from '@/mocks/routine-store';
 import { mockListOf, taskLists, todayTasks } from '@/mocks/task-store';
 import type { components } from '@/shared/api/schema.gen';
 
@@ -227,9 +228,33 @@ export const taskHandlers = [
   ),
 ];
 
-/** Today keeps the ticks of the mocked account; the rest is the example of the contract. */
+/**
+ * Today keeps the ticks of the mocked account; the rest is the example of the contract, whose first
+ * habit has the first list of the example routine.
+ */
 export const todayHandlers = [
-  http.get('/today', () =>
-    HttpResponse.json({ ...example<Schemas['Today']>('getToday'), tasks: todayTasks }),
-  ),
+  http.get('/today', () => {
+    const sample = example<Schemas['Today']>('getToday');
+    const version = example<Schemas['Routine']>('getCheckpointRoutine').current;
+    const list = version?.lists[0];
+    return HttpResponse.json({
+      ...sample,
+      tasks: todayTasks,
+      habits: sample.habits.map((line, index) =>
+        index === 0 && version && list
+          ? {
+              ...line,
+              routine: {
+                routine: version.id,
+                name: list.name,
+                items: list.items.map((item) => ({
+                  ...item,
+                  done: isMockMarked(item.id, sample.date),
+                })),
+              },
+            }
+          : line,
+      ),
+    });
+  }),
 ];

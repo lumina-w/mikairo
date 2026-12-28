@@ -9,6 +9,11 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 28-12-2026: the weekly routine (flow 23) of a goal or a quarter of the
+  vision: lists by weekday tied to a habit, edited from the next week on, past
+  weeks, copy from an earlier period, the list of the day on the habit's card
+  in Today and ticking offline (Dexie version 10). Monthly habits "X times, any
+  day", and the count of the month on every monthly habit of Today.
 - 28-12-2026: tasks (flow 22): a list for every checkpoint and goal with
   sections, days and an order, the group "Tasks" in Today, the goal metric
   "Tasks done", moving pending tasks to a later checkpoint and ticking offline

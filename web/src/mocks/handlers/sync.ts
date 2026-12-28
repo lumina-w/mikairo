@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw';
 import { http } from '@/mocks/http';
 import { gamificationDb } from '@/mocks/handlers/gamification';
 import { mockDb, pushReading } from '@/mocks/handlers/habits';
+import { pushMark } from '@/mocks/routine-store';
 import { pushTick } from '@/mocks/task-store';
 
 /**
@@ -35,6 +36,19 @@ export const syncHandlers = [
             errors: null,
             clock_skew: false,
             server_version: task,
+          };
+        }
+        if (operation.entity === 'routine_mark') {
+          const mark = pushMark(operation.data as never);
+          return {
+            index,
+            entity: operation.entity,
+            id: mark.id,
+            status: 'applied' as const,
+            code: null,
+            errors: null,
+            clock_skew: false,
+            server_version: mark,
           };
         }
         const habit = mockDb.habits.find((h) => h.id === data.habit);

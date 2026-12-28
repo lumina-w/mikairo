@@ -67,6 +67,10 @@ class ErrorCode:
     TASKS_NEED_PARENT_GOAL = "tasks_need_parent_goal"
     TASK_LIMIT_REACHED = "task_limit_reached"
     TASKS_CLOSED = "tasks_closed"
+    ROUTINE_NEEDS_PARENT_GOAL = "routine_needs_parent_goal"
+    ROUTINE_LIMIT_REACHED = "routine_limit_reached"
+    ROUTINE_CLOSED = "routine_closed"
+    ROUTINE_DAY_CLOSED = "routine_day_closed"
     BACKLOG_NEEDS_CALENDAR_HABIT = "backlog_needs_calendar_habit"
     BACKLOG_LIMIT_REACHED = "backlog_limit_reached"
     HABIT_LIMIT_REACHED = "habit_limit_reached"
@@ -168,6 +172,10 @@ TITLES: dict[str, Any] = {
     ErrorCode.TASKS_NEED_PARENT_GOAL: _("A sub-goal has no tasks of its own"),
     ErrorCode.TASK_LIMIT_REACHED: _("Task limit reached"),
     ErrorCode.TASKS_CLOSED: _("The task list is closed"),
+    ErrorCode.ROUTINE_NEEDS_PARENT_GOAL: _("A sub-goal has no routine of its own"),
+    ErrorCode.ROUTINE_LIMIT_REACHED: _("Routine limit reached"),
+    ErrorCode.ROUTINE_CLOSED: _("The routine is closed"),
+    ErrorCode.ROUTINE_DAY_CLOSED: _("That day of the routine is closed"),
     ErrorCode.BACKLOG_NEEDS_CALENDAR_HABIT: _("Only calendar habits have a backlog"),
     ErrorCode.BACKLOG_LIMIT_REACHED: _("Backlog limit reached"),
     ErrorCode.HABIT_LIMIT_REACHED: _("Habit limit reached"),

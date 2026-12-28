@@ -1771,7 +1771,8 @@
               "current": 6,
               "best": 12
             },
-            "calendar_block": null
+            "calendar_block": null,
+            "routine": null
           }
         ],
         "tasks": [
@@ -2258,7 +2259,8 @@
                 "goal": null,
                 "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
                 "tasks_count": 3,
-                "tasks_done": 1
+                "tasks_done": 1,
+                "routine_lists": 0
               }
             ]
           }
@@ -2332,7 +2334,8 @@
                 "goal": null,
                 "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
                 "tasks_count": 3,
-                "tasks_done": 1
+                "tasks_done": 1,
+                "routine_lists": 0
               }
             ]
           }
@@ -2400,7 +2403,8 @@
                 "goal": null,
                 "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
                 "tasks_count": 3,
-                "tasks_done": 1
+                "tasks_done": 1,
+                "routine_lists": 0
               }
             ]
           }
@@ -2474,7 +2478,8 @@
                 "goal": null,
                 "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
                 "tasks_count": 3,
-                "tasks_done": 1
+                "tasks_done": 1,
+                "routine_lists": 0
               }
             ]
           }
@@ -2548,7 +2553,8 @@
                 "goal": null,
                 "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
                 "tasks_count": 3,
-                "tasks_done": 1
+                "tasks_done": 1,
+                "routine_lists": 0
               }
             ]
           }
@@ -2613,7 +2619,8 @@
             "goal": null,
             "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
             "tasks_count": 3,
-            "tasks_done": 1
+            "tasks_done": 1,
+            "routine_lists": 0
           }
         ]
       }
@@ -2676,7 +2683,8 @@
             "goal": null,
             "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
             "tasks_count": 3,
-            "tasks_done": 1
+            "tasks_done": 1,
+            "routine_lists": 0
           }
         ]
       }
@@ -2739,7 +2747,8 @@
             "goal": null,
             "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
             "tasks_count": 3,
-            "tasks_done": 1
+            "tasks_done": 1,
+            "routine_lists": 0
           }
         ]
       }
@@ -2807,7 +2816,8 @@
             "goal": null,
             "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
             "tasks_count": 3,
-            "tasks_done": 1
+            "tasks_done": 1,
+            "routine_lists": 0
           }
         ]
       }
@@ -2870,7 +2880,8 @@
             "goal": null,
             "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
             "tasks_count": 3,
-            "tasks_done": 1
+            "tasks_done": 1,
+            "routine_lists": 0
           }
         ]
       }
@@ -2933,7 +2944,8 @@
             "goal": null,
             "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
             "tasks_count": 3,
-            "tasks_done": 1
+            "tasks_done": 1,
+            "routine_lists": 0
           }
         ]
       }
@@ -3042,7 +3054,8 @@
             "goal": null,
             "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
             "tasks_count": 3,
-            "tasks_done": 1
+            "tasks_done": 1,
+            "routine_lists": 0
           }
         ]
       }
@@ -3115,7 +3128,8 @@
             "goal": null,
             "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
             "tasks_count": 3,
-            "tasks_done": 1
+            "tasks_done": 1,
+            "routine_lists": 0
           }
         ]
       }
@@ -3178,7 +3192,8 @@
             "goal": null,
             "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
             "tasks_count": 3,
-            "tasks_done": 1
+            "tasks_done": 1,
+            "routine_lists": 0
           }
         ]
       }
@@ -3436,6 +3451,378 @@
             "updated_at": "2027-01-12T15:00:00Z"
           }
         ]
+      }
+    }
+  },
+  "getCheckpointRoutine": {
+    "method": "GET",
+    "path": "/checkpoints/{id}/routine",
+    "responses": {
+      "200": {
+        "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+        "goal": null,
+        "editable": true,
+        "saves_on": "2027-01-18",
+        "week_start": "2027-01-11",
+        "week_end": "2027-01-17",
+        "current": {
+          "id": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+          "effective_from": "2027-01-04",
+          "lists": [
+            {
+              "id": "a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9",
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "weekday": 1,
+              "name": "Mano izquierda",
+              "items": [
+                {
+                  "id": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+                  "text": "Escala de do 5 x 1 min"
+                },
+                {
+                  "id": "c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1",
+                  "text": "Cambios de acorde"
+                }
+              ],
+              "in_today": true
+            },
+            {
+              "id": "d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2",
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "weekday": 4,
+              "name": "Canción nueva",
+              "items": [
+                {
+                  "id": "e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3",
+                  "text": "Primera estrofa"
+                }
+              ],
+              "in_today": true
+            }
+          ]
+        },
+        "waiting": null,
+        "marks": [
+          {
+            "id": "f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4",
+            "routine": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+            "item": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+            "local_date": "2027-01-11",
+            "done": true,
+            "updated_at": "2027-01-11T22:10:00Z"
+          }
+        ],
+        "copy_from": null
+      }
+    }
+  },
+  "saveCheckpointRoutine": {
+    "method": "PUT",
+    "path": "/checkpoints/{id}/routine",
+    "responses": {
+      "200": {
+        "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+        "goal": null,
+        "editable": true,
+        "saves_on": "2027-01-18",
+        "week_start": "2027-01-11",
+        "week_end": "2027-01-17",
+        "current": {
+          "id": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+          "effective_from": "2027-01-04",
+          "lists": [
+            {
+              "id": "a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9",
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "weekday": 1,
+              "name": "Mano izquierda",
+              "items": [
+                {
+                  "id": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+                  "text": "Escala de do 5 x 1 min"
+                },
+                {
+                  "id": "c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1",
+                  "text": "Cambios de acorde"
+                }
+              ],
+              "in_today": true
+            },
+            {
+              "id": "d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2",
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "weekday": 4,
+              "name": "Canción nueva",
+              "items": [
+                {
+                  "id": "e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3",
+                  "text": "Primera estrofa"
+                }
+              ],
+              "in_today": true
+            }
+          ]
+        },
+        "waiting": null,
+        "marks": [
+          {
+            "id": "f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4",
+            "routine": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+            "item": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+            "local_date": "2027-01-11",
+            "done": true,
+            "updated_at": "2027-01-11T22:10:00Z"
+          }
+        ],
+        "copy_from": null
+      }
+    }
+  },
+  "copyRoutineToCheckpoint": {
+    "method": "POST",
+    "path": "/checkpoints/{id}/routine/copy",
+    "responses": {
+      "200": {
+        "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+        "goal": null,
+        "editable": true,
+        "saves_on": "2027-01-18",
+        "week_start": "2027-01-11",
+        "week_end": "2027-01-17",
+        "current": {
+          "id": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+          "effective_from": "2027-01-04",
+          "lists": [
+            {
+              "id": "a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9",
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "weekday": 1,
+              "name": "Mano izquierda",
+              "items": [
+                {
+                  "id": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+                  "text": "Escala de do 5 x 1 min"
+                },
+                {
+                  "id": "c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1",
+                  "text": "Cambios de acorde"
+                }
+              ],
+              "in_today": true
+            },
+            {
+              "id": "d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2",
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "weekday": 4,
+              "name": "Canción nueva",
+              "items": [
+                {
+                  "id": "e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3",
+                  "text": "Primera estrofa"
+                }
+              ],
+              "in_today": true
+            }
+          ]
+        },
+        "waiting": null,
+        "marks": [
+          {
+            "id": "f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4",
+            "routine": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+            "item": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+            "local_date": "2027-01-11",
+            "done": true,
+            "updated_at": "2027-01-11T22:10:00Z"
+          }
+        ],
+        "copy_from": null
+      }
+    }
+  },
+  "getGoalRoutine": {
+    "method": "GET",
+    "path": "/goals/{id}/routine",
+    "responses": {
+      "200": {
+        "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+        "goal": null,
+        "editable": true,
+        "saves_on": "2027-01-18",
+        "week_start": "2027-01-11",
+        "week_end": "2027-01-17",
+        "current": {
+          "id": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+          "effective_from": "2027-01-04",
+          "lists": [
+            {
+              "id": "a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9",
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "weekday": 1,
+              "name": "Mano izquierda",
+              "items": [
+                {
+                  "id": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+                  "text": "Escala de do 5 x 1 min"
+                },
+                {
+                  "id": "c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1",
+                  "text": "Cambios de acorde"
+                }
+              ],
+              "in_today": true
+            },
+            {
+              "id": "d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2",
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "weekday": 4,
+              "name": "Canción nueva",
+              "items": [
+                {
+                  "id": "e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3",
+                  "text": "Primera estrofa"
+                }
+              ],
+              "in_today": true
+            }
+          ]
+        },
+        "waiting": null,
+        "marks": [
+          {
+            "id": "f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4",
+            "routine": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+            "item": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+            "local_date": "2027-01-11",
+            "done": true,
+            "updated_at": "2027-01-11T22:10:00Z"
+          }
+        ],
+        "copy_from": null
+      }
+    }
+  },
+  "saveGoalRoutine": {
+    "method": "PUT",
+    "path": "/goals/{id}/routine",
+    "responses": {
+      "200": {
+        "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+        "goal": null,
+        "editable": true,
+        "saves_on": "2027-01-18",
+        "week_start": "2027-01-11",
+        "week_end": "2027-01-17",
+        "current": {
+          "id": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+          "effective_from": "2027-01-04",
+          "lists": [
+            {
+              "id": "a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9",
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "weekday": 1,
+              "name": "Mano izquierda",
+              "items": [
+                {
+                  "id": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+                  "text": "Escala de do 5 x 1 min"
+                },
+                {
+                  "id": "c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1",
+                  "text": "Cambios de acorde"
+                }
+              ],
+              "in_today": true
+            },
+            {
+              "id": "d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2",
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "weekday": 4,
+              "name": "Canción nueva",
+              "items": [
+                {
+                  "id": "e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3",
+                  "text": "Primera estrofa"
+                }
+              ],
+              "in_today": true
+            }
+          ]
+        },
+        "waiting": null,
+        "marks": [
+          {
+            "id": "f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4",
+            "routine": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+            "item": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+            "local_date": "2027-01-11",
+            "done": true,
+            "updated_at": "2027-01-11T22:10:00Z"
+          }
+        ],
+        "copy_from": null
+      }
+    }
+  },
+  "copyRoutineToGoal": {
+    "method": "POST",
+    "path": "/goals/{id}/routine/copy",
+    "responses": {
+      "200": {
+        "checkpoint": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+        "goal": null,
+        "editable": true,
+        "saves_on": "2027-01-18",
+        "week_start": "2027-01-11",
+        "week_end": "2027-01-17",
+        "current": {
+          "id": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+          "effective_from": "2027-01-04",
+          "lists": [
+            {
+              "id": "a4b5c6d7-e8f9-4a01-b2c3-d4e5f6a7b8c9",
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "weekday": 1,
+              "name": "Mano izquierda",
+              "items": [
+                {
+                  "id": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+                  "text": "Escala de do 5 x 1 min"
+                },
+                {
+                  "id": "c6d7e8f9-a0b1-4c23-94e5-f6a7b8c9d0e1",
+                  "text": "Cambios de acorde"
+                }
+              ],
+              "in_today": true
+            },
+            {
+              "id": "d7e8f9a0-b1c2-4d34-a5f6-a7b8c9d0e1f2",
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "weekday": 4,
+              "name": "Canción nueva",
+              "items": [
+                {
+                  "id": "e8f9a0b1-c2d3-4e45-86a7-b8c9d0e1f2a3",
+                  "text": "Primera estrofa"
+                }
+              ],
+              "in_today": true
+            }
+          ]
+        },
+        "waiting": null,
+        "marks": [
+          {
+            "id": "f9a0b1c2-d3e4-4f56-97b8-c9d0e1f2a3b4",
+            "routine": "f3a4b5c6-d7e8-4f90-a1b2-c3d4e5f6a7b8",
+            "item": "b5c6d7e8-f9a0-4b12-83d4-e5f6a7b8c9d0",
+            "local_date": "2027-01-11",
+            "done": true,
+            "updated_at": "2027-01-11T22:10:00Z"
+          }
+        ],
+        "copy_from": null
       }
     }
   },

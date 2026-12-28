@@ -55,8 +55,9 @@ Edge cases:
   1. The same rule prorates a transition week (R12, flow 04).
 - Weekly: seven days starting on the user's `week_start_day`.
 - Monthly: the calendar month in the user's timezone. A monthly habit may
-  also be due X times on any day of the month (ADR 0021 section 6, not built
-  yet): it is approved when X days reach the minimum.
+  also be due X times on any day of the month, 1 to 28 (`any_day`, flow 23,
+  only habits to build): it is approved when X days reach the minimum. Its
+  first month asks for `ceil(times × days left / days of the month)`.
 - A period closes at the user's local midnight after its last day. The
   hourly evaluation job (`api/docs/architecture/background-jobs.md`) evaluates every
   closed, not yet evaluated period.
@@ -76,9 +77,10 @@ Rewritten on 18-12-2026 with the habit core (ADR 0019 sections 3 and 4).
   between the two `partial`, at or above the target `target`.
 - **Above the day** every due occurrence counts. A day, week or biweekly
   period needs all of them at the minimum; a month or quarter needs 90%,
-  rounded up (31 due days need 28). The period is `approved_target` when the
+  rounded up (31 due days need 28), except a month asked for X times on any
+  day, which needs them all. The period is `approved_target` when the
   rule holds at the target, `approved` when it holds at the minimum, else
-  `failed`. A weekly "X times" or quarterly habit counts the days that
+  `failed`. A weekly or monthly "X times" or quarterly habit counts the days that
   reached each level, capped at the times it requires.
 - Every frequency is judged on several horizons (flow 10); the first, its
   own, pays coins, takes freezes and drives milestones.
@@ -571,7 +573,7 @@ import is a Phase 2 item of `roadmap.md`.
 - Goals, labels, "Otro" subcategories and backlogs are created and edited
   online, like habits; the interface says so when offline.
 - Logs, focus sessions, stopwatch runs, ticked session plan items,
-  outcome metric readings and ticked tasks work offline through the outbox (R13).
+  outcome metric readings, ticked tasks and routine items work offline through the outbox (R13).
 - Reminders, moments of the day and the stopwatch use local notifications.
 
 ## Accounts
@@ -585,8 +587,8 @@ import is a Phase 2 item of `roadmap.md`.
 
 ## Vision and action plans
 
-Added on 28-12-2026 (ADR 0021). The API of R32 to R35 is built (flows 21
-and 22); R36 to R38 are defined, not built. Each rule gets its edge cases in its flow (`api/docs/flows/README.md`, flows 21 to 25).
+Added on 28-12-2026 (ADR 0021). The API of R32 to R35 and R37 is
+built (flows 21 to 23); R36 and R38 are defined, not built. Each rule gets its edge cases in its flow (`api/docs/flows/README.md`, flows 21 to 25).
 
 ### R32. Vision and objectives
 
@@ -655,9 +657,19 @@ for 1,000,000 a month.
 
 ### R37. Routine
 
-- A typical week with a list per day, each day's list tied to one habit. An
-  item has a text and a done mark, and never changes the habit's result.
-- A change applies from the next week; past weeks keep their list.
+- A goal, or an open quarter of the vision, may have a typical week: lists of
+  a weekday, each tied to a habit linked there and due that day, at most one
+  per habit and day, 3 lists a day and 20 items a list. A sub-goal has none.
+- An item has a text and a done mark. Ticking never logs the habit and a log
+  never ticks an item.
+- The first version starts today, or on the first day of the period, and is
+  corrected in place until its first week ends. Any later change applies from
+  the next week; past weeks keep their lists.
+- A mark can be changed until the week of its day ends, never for a future
+  day.
+- The routine goes with a checkpoint that becomes the goal. Another period
+  starts empty and offers a copy; a goal that reschedules a failed one takes
+  the copy by itself, only of the lists whose habit is linked there.
 
 ### R38. Quarterly review
 

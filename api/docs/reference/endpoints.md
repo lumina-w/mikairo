@@ -130,7 +130,7 @@ One call per screen; all computed in the user's timezone.
 
 | Method | Path | Purpose | Rules |
 |---|---|---|---|
-| GET | `/today?date=` | Active habits due or loggable today with the period's progress against minimum and target (archived habits never appear; each summary carries what the log sheet needs: `currency`, `extra_unit`, `repeatable`, `serving`, `moments`, `start_date`), today's linked calendar blocks, the tasks due that day (and, for today, the late ones and those done today), week header, the seven days of the week (`week_days`), summary, wallet | R3, R4, R5, R10, R12 |
+| GET | `/today?date=` | Active habits due or loggable today with the period's progress against minimum and target (archived habits never appear; each line carries `routine`, its list of the day (flow 23), and each summary what the log sheet needs: `currency`, `extra_unit`, `repeatable`, `serving`, `moments`, `start_date`), today's linked calendar blocks, the tasks due that day (and, for today, the late ones and those done today), week header, the seven days of the week (`week_days`), summary, wallet | R3, R4, R5, R10, R12 |
 | GET | `/week?start=` | Grid of habits by day with counters | R2, R3, R12 |
 | GET | `/calendar/month?year=&month=` | Compliance of each day | R3, R4 |
 | GET | `/calendar/days/{date}` | Day detail: habits, logs, sessions, events | |
@@ -178,6 +178,18 @@ sub-goal `tasks_need_parent_goal`.
 | PATCH, DELETE | `/tasks/{id}` | | Edit `{title, stage, due_date, done}` or delete | `validation_error`, `tasks_closed` | R35 |
 | PATCH, DELETE | `/task-stages/{id}` | | Rename, or delete and keep its tasks | `validation_error`, `tasks_closed` | |
 
+## Routines
+
+Flow 23. Edited online; only the marks work offline (R30). Pulled by sync as
+`routine` (a version with its lists) and `routine_mark`. A sub-goal answers
+`routine_needs_parent_goal`.
+
+| Method | Path | Pagination | Purpose | Main error codes | Rules |
+|---|---|---|---|---|---|
+| GET | `/checkpoints/{id}/routine?week=`, `/goals/{id}/routine?week=` | none | The lists in force that week, its marks, the change that waits, from which day a save applies and the routine to copy | `not_found` | R37 |
+| PUT | `/checkpoints/{id}/routine`, `/goals/{id}/routine` | | Save the whole typical week `{lists}` | `validation_error`, `routine_limit_reached`, `routine_closed`, `checkpoint_not_open`, `checkpoint_not_plannable` | R33, R37 |
+| POST | `/checkpoints/{id}/routine/copy`, `/goals/{id}/routine/copy` | | Start with the last lists of `{goal}` or `{checkpoint}` | `validation_error`, `routine_closed` | R37 |
+
 ## Goals
 
 Flows 13 and 14. Online only (R30); pulled by sync as `goal`, `goal_metric`
@@ -206,8 +218,8 @@ closes those whose closing window (3 days after the deadline) ended, with a
 
 | Method | Path | Purpose | Main error codes | Rules |
 |---|---|---|---|---|
-| POST | `/sync/push` | Batch of up to 500 log, session, stopwatch, session plan row, outcome metric reading and task tick operations, `Idempotency-Key`; per item `applied`, `duplicate`, `conflict` or `rejected` | `payload_too_large`, `idempotency_key_required`; per item `habit_archived` and `sensitive_consent_required` among others | R13 |
-| GET | `/sync/pull?cursor=&limit=` | Changes since the cursor (own subcategories, labels, habits, habit horizons, goals, goal metrics, metric readings, reminders, logs, sessions, presets, backlog stages and items, session plan rows, stopwatch runs, period results, milestones, notifications, visions, objectives, checkpoints, task sections and tasks), tombstones included | `invalid_cursor`, `sync_cursor_expired` | R13 |
+| POST | `/sync/push` | Batch of up to 500 log, session, stopwatch, session plan row, outcome metric reading, task tick and routine mark operations, `Idempotency-Key`; per item `applied`, `duplicate`, `conflict` or `rejected` | `payload_too_large`, `idempotency_key_required`; per item `habit_archived` and `sensitive_consent_required` among others | R13 |
+| GET | `/sync/pull?cursor=&limit=` | Changes since the cursor (own subcategories, labels, habits, habit horizons, goals, goal metrics, metric readings, reminders, logs, sessions, presets, backlog stages and items, session plan rows, stopwatch runs, period results, milestones, notifications, visions, objectives, checkpoints, task sections, tasks, routines and their marks), tombstones included | `invalid_cursor`, `sync_cursor_expired` | R13 |
 
 Protocol: `api/docs/architecture/offline-sync.md`.
 

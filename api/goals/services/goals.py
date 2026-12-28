@@ -486,9 +486,12 @@ def create_goal(user: Any, data: dict[str, Any]) -> Goal:
         finish_reschedule(old, goal)
     if data.get("checkpoint") is not None:
         from plans.services.owners import Owner
+        from plans.services.routines import adopt as adopt_routine
         from plans.services.tasks import adopt
 
-        adopt(Owner("checkpoint", place["checkpoint"]), Owner("goal", goal))
+        source, target = Owner("checkpoint", place["checkpoint"]), Owner("goal", goal)
+        adopt(source, target)
+        adopt_routine(source, target)
     from goals.services.progress import refresh_goal
 
     return refresh_goal(goal)
@@ -569,12 +572,16 @@ def delete_goal(goal: Goal) -> None:
     for habit in habits:
         set_habit_goal(habit, None, checkpoint)
     from plans.services.owners import Owner
+    from plans.services.routines import adopt as adopt_routine
+    from plans.services.routines import delete_routine
     from plans.services.tasks import adopt, delete_list
 
     if checkpoint is not None:
         adopt(Owner("goal", goal), Owner("checkpoint", checkpoint))
+        adopt_routine(Owner("goal", goal), Owner("checkpoint", checkpoint))
     else:
         delete_list(Owner("goal", goal))
+        delete_routine(Owner("goal", goal))
     now = timezone.now()
     for item in goals:
         for metric in item.metrics.filter(deleted_at__isnull=True):

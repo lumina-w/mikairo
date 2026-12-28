@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback } from 'react';
+import { pendingMarks } from '@/features/routines/routine-marks';
+import { withMarks } from '@/features/routines/use-routine';
 import { withPendingTicks } from '@/features/tasks/task-ticks';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
@@ -21,7 +23,12 @@ export function useToday() {
     queryFn: async () => {
       const today = await unwrap(api.GET('/today'));
       // A tick still in the outbox stays on screen (flow 22).
-      return { ...today, tasks: await withPendingTicks(today.tasks) };
+      const marks = (await pendingMarks()).filter((mark) => mark.local_date === today.date);
+      return {
+        ...today,
+        habits: today.habits.map((line) => withMarks(line, marks)),
+        tasks: await withPendingTicks(today.tasks),
+      };
     },
   });
 }

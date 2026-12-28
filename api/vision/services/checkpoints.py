@@ -215,11 +215,13 @@ def remove(checkpoints: list[Checkpoint]) -> None:
     for habit in Habit.objects.live().filter(checkpoint__in=checkpoints).select_related("user"):
         set_habit_goal(habit, None)
     from plans.services.owners import Owner
+    from plans.services.routines import delete_routine
     from plans.services.tasks import delete_list, refresh
 
     now = timezone.now()
     for checkpoint in checkpoints:
         delete_list(Owner("checkpoint", checkpoint))
+        delete_routine(Owner("checkpoint", checkpoint))
         refresh(Owner("checkpoint", checkpoint))
         checkpoint.deleted_at = now
         checkpoint.save(update_fields=["deleted_at", "updated_at"])

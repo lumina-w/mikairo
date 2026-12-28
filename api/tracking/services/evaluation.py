@@ -40,6 +40,7 @@ from habits.models import (
 )
 from habits.schedule import (
     ALL_DAYS,
+    ANY_DAY,
     BIWEEKLY,
     BIWEEKLY_HORIZON,
     DAILY,
@@ -203,7 +204,9 @@ class Plan:
             )
             for i in items
         ]
-        rule = scoring.NINETY_PERCENT if horizon in NINETY_HORIZONS else scoring.EVERY
+        # A month asked for X days needs them all, as a week does (flow 23, decision 11).
+        whole = horizon == MONTH and version.monthly_mode == ANY_DAY
+        rule = scoring.NINETY_PERCENT if horizon in NINETY_HORIZONS and not whole else scoring.EVERY
         result = scoring.period_outcome(slot_outcomes, rule)
         if result is None:
             return None

@@ -313,8 +313,12 @@ for (const lang of ['es', 'en'] as const) {
       await frequencies.nth(index).click();
       await fitsInEveryTab(page, `frequency ${String(index + 1)}`);
     }
-    for (const mode of ['nth_weekday', 'month_days']) {
-      await radio(page, mode).click();
+    for (const [index, mode] of ['nth_weekday', 'month_days', 'any_day'].entries()) {
+      await page.getByRole('main').getByRole('combobox').click();
+      await page
+        .getByRole('option')
+        .nth(index + 1)
+        .click();
       await fitsInEveryTab(page, `frequency, monthly ${mode}`);
     }
     await page.getByRole('main').getByRole('tab').first().click();
