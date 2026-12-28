@@ -67,7 +67,6 @@
     "kcal": "kcal"
   },
   "status": {
-    "partial": "Partial",
     "goalMet": "Target reached"
   },
   "toast": {
@@ -133,7 +132,7 @@
     "notifications_one": "Notifications, {{count}} unread",
     "notifications_other": "Notifications, {{count}} unread",
     "streak": {
-      "none": "No running streak",
+      "none": "Running streak: 0",
       "days_one": "Longest streak: {{count}} day, {{habit}}",
       "days_other": "Longest streak: {{count}} days, {{habit}}",
       "weeks_one": "Longest streak: {{count}} week, {{habit}}",

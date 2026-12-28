@@ -28,7 +28,7 @@ import {
 import { dayCompletion, weekCompletion, type Week } from '@/shared/lib/week-completion';
 import { areaColor } from '@/shared/lib/life-areas';
 import { dayStatusLabelKey } from '@/shared/lib/day-status';
-import { controlStatus } from '@/shared/lib/status-control';
+import { dayMark } from '@/shared/lib/status-control';
 
 const toPercent = (share: number | null) => (share == null ? null : Math.round(share * 100));
 
@@ -67,17 +67,15 @@ export function WeekView({ isoWeek }: { isoWeek: string | undefined }) {
     met: item.counters.met_days,
     scheduled: item.counters.due_days,
     cells: item.cells.map((cell): WeekTableCell => {
+      const mark = dayMark(cell, today);
       const label = t('cellAria', {
         habit: item.habit.title,
         day: long[isoWeekday(cell.date) - 1],
         date: formatLocalDate(cell.date, locale, { day: 'numeric' }),
-        status: t(`common:${dayStatusLabelKey[cell.status]}`),
+        status: t(`common:${mark.labelKey}`),
       });
-      const status = controlStatus[cell.status];
-      if (status) return { type: 'status', status, label };
-      return cell.status === 'empty'
-        ? { type: 'scheduled', label }
-        : { type: 'unscheduled', label };
+      if (mark.status) return { type: 'status', status: mark.status, label };
+      return { type: mark.scheduled ? 'scheduled' : 'unscheduled', label };
     }),
   }));
 
@@ -129,6 +127,7 @@ export function WeekView({ isoWeek }: { isoWeek: string | undefined }) {
           }}
           legend={{
             minimum: t(`common:${dayStatusLabelKey.minimum}`),
+            inProgress: t('common:status.inProgress'),
             missed: t(`common:${dayStatusLabelKey.failed}`),
             protected: t(`common:${dayStatusLabelKey.protected}`),
             pending: t(`common:${dayStatusLabelKey.pending}`),

@@ -133,6 +133,7 @@ const linkedRows = current.rows.map((row) => ({
 
 const legend = {
   minimum: 'Minimum met',
+  inProgress: 'In progress',
   missed: 'Missed',
   protected: 'Protected',
   pending: 'Pending',

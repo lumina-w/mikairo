@@ -7,7 +7,8 @@ export const dayStatusLabelKey: Record<DayStatus, string> = {
   target: 'status.goalMet',
   minimum: 'status.minMet',
   logged: 'status.doneToday',
-  partial: 'status.partial',
+  // Between the minimum and the target: the minimum is met (R3), or the limit kept (R4).
+  partial: 'status.minMet',
   failed: 'status.missed',
   protected: 'status.protected',
   pending: 'status.pendingToday',
