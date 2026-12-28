@@ -71,6 +71,9 @@ class ErrorCode:
     ROUTINE_LIMIT_REACHED = "routine_limit_reached"
     ROUTINE_CLOSED = "routine_closed"
     ROUTINE_DAY_CLOSED = "routine_day_closed"
+    SAVINGS_NOT_AVAILABLE = "savings_not_available"
+    SAVINGS_LIMIT_REACHED = "savings_limit_reached"
+    SAVINGS_BALANCE_NEGATIVE = "savings_balance_negative"
     BACKLOG_NEEDS_CALENDAR_HABIT = "backlog_needs_calendar_habit"
     BACKLOG_LIMIT_REACHED = "backlog_limit_reached"
     HABIT_LIMIT_REACHED = "habit_limit_reached"
@@ -176,6 +179,9 @@ TITLES: dict[str, Any] = {
     ErrorCode.ROUTINE_LIMIT_REACHED: _("Routine limit reached"),
     ErrorCode.ROUTINE_CLOSED: _("The routine is closed"),
     ErrorCode.ROUTINE_DAY_CLOSED: _("That day of the routine is closed"),
+    ErrorCode.SAVINGS_NOT_AVAILABLE: _("The objective takes no savings plan"),
+    ErrorCode.SAVINGS_LIMIT_REACHED: _("Savings plan limit reached"),
+    ErrorCode.SAVINGS_BALANCE_NEGATIVE: _("Not enough saved"),
     ErrorCode.BACKLOG_NEEDS_CALENDAR_HABIT: _("Only calendar habits have a backlog"),
     ErrorCode.BACKLOG_LIMIT_REACHED: _("Backlog limit reached"),
     ErrorCode.HABIT_LIMIT_REACHED: _("Habit limit reached"),

@@ -29,8 +29,11 @@ from integrations.serializers import CalendarEventInstanceSerializer
 from plans.serializers import (
     RoutineMarkSerializer,
     RoutineMarkSyncSerializer,
+    SavingsMovementSerializer,
+    SavingsMovementSyncSerializer,
     TaskSerializer,
     TaskTickSyncSerializer,
+    TodayContributionSerializer,
     TodayRoutineSerializer,
     TodayTaskSerializer,
 )
@@ -71,6 +74,8 @@ PULL_ENTITIES = [
     "task",
     "routine",
     "routine_mark",
+    "savings_plan",
+    "savings_movement",
     "backlog_stage",
     "backlog_item",
     "session_plan_item",
@@ -87,6 +92,7 @@ SYNC_ENTITIES = [
     "metric_reading",
     "task",
     "routine_mark",
+    "savings_movement",
 ]
 
 
@@ -204,6 +210,7 @@ class TodaySerializer(serializers.Serializer):
     wallet = TodayWalletSerializer()
     habits = TodayHabitSerializer(many=True)
     tasks = TodayTaskSerializer(many=True)
+    contributions = TodayContributionSerializer(many=True)
     calendar_blocks = CalendarBlockSerializer(many=True)
     unread_notifications = serializers.IntegerField(min_value=0)
     unseen_milestones = serializers.IntegerField(min_value=0)
@@ -299,6 +306,7 @@ SYNC_DATA = PolymorphicProxySerializer(
         MetricReadingSyncSerializer,
         TaskTickSyncSerializer,
         RoutineMarkSyncSerializer,
+        SavingsMovementSyncSerializer,
         SyncDeleteSerializer,
     ],
     resource_type_field_name=None,
@@ -313,6 +321,7 @@ SERVER_VERSION = {
         {"$ref": "#/components/schemas/MetricReading"},
         {"$ref": "#/components/schemas/Task"},
         {"$ref": "#/components/schemas/RoutineMark"},
+        {"$ref": "#/components/schemas/SavingsMovement"},
         {"type": "null"},
     ]
 }
@@ -365,6 +374,8 @@ class SyncResultSerializer(serializers.Serializer):
             return TaskSerializer(row).data
         if obj["entity"] == "routine_mark":
             return RoutineMarkSerializer(row).data
+        if obj["entity"] == "savings_movement":
+            return SavingsMovementSerializer(row).data
         return FocusSessionSerializer(row).data
 
 

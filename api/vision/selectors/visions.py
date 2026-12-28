@@ -62,8 +62,13 @@ def objectives_with_details(queryset: QuerySet[Objective]) -> QuerySet[Objective
         ),
         to_attr="live_checkpoints",
     )
-    return queryset.select_related("area", "vision", "user").prefetch_related(
-        checkpoints, images_prefetch()
+    return (
+        queryset.select_related("area", "vision", "user")
+        .annotate(
+            savings_count=Count("savings_plans", filter=Q(savings_plans__deleted_at__isnull=True))
+        )
+        .order_by("sort_order", "created_at")  # an aggregate drops the model's own order
+        .prefetch_related(checkpoints, images_prefetch())
     )
 
 

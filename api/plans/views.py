@@ -7,11 +7,21 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.consent import requires_sensitive_consent
+from core.idempotency import idempotent
+from core.schema import IDEMPOTENCY_KEY
 from plans.serializers import (
     RoutineCopySerializer,
     RoutineInputSerializer,
     RoutineSerializer,
     RoutineWeekQuerySerializer,
+    SavingsMovementInputSerializer,
+    SavingsMovementSerializer,
+    SavingsMovementUpdateSerializer,
+    SavingsPlanInputSerializer,
+    SavingsPlanListSerializer,
+    SavingsPlanPreviewSerializer,
+    SavingsPlanUpdateSerializer,
+    SavingsPreviewSerializer,
     TaskInputSerializer,
     TaskListSerializer,
     TaskMoveSerializer,
@@ -19,8 +29,9 @@ from plans.serializers import (
     TaskStageInputSerializer,
     TaskUpdateSerializer,
 )
-from plans.services import routines, tasks
+from plans.services import routines, savings, tasks
 from plans.services.owners import Kind, owner_for
+from vision.services.visions import objective_for
 
 LIST = {200: TaskListSerializer}
 CREATED = {201: TaskListSerializer}
@@ -269,3 +280,125 @@ class GoalRoutineCopyView(APIView):
     @requires_sensitive_consent
     def post(self, request: Request, id: str) -> Response:
         return _copy_routine("goal", request, id)
+
+
+# --------------------------------------------------------------------- savings
+
+
+def _savings(body: dict[str, Any], status: int = 200) -> Response:
+    return Response(SavingsPlanListSerializer(body).data, status=status)
+
+
+class SavingsPlanListView(APIView):
+    @extend_schema(
+        operation_id="getSavingsPlans",
+        tags=["plans"],
+        responses={200: SavingsPlanListSerializer},
+    )
+    def get(self, request: Request, id: str) -> Response:
+        return _savings(savings.savings_list(objective_for(request.user, id)))
+
+    @extend_schema(
+        operation_id="createSavingsPlan",
+        tags=["plans"],
+        parameters=[IDEMPOTENCY_KEY],
+        request=SavingsPlanInputSerializer,
+        responses={201: SavingsPlanListSerializer},
+    )
+    @requires_sensitive_consent
+    @idempotent("createSavingsPlan")
+    def post(self, request: Request, id: str) -> Response:
+        objective = objective_for(request.user, id)
+        data = _valid(SavingsPlanInputSerializer, request)
+        return _savings(savings.create_plan(objective, data), 201)
+
+
+class SavingsPlanPreviewView(APIView):
+    @extend_schema(
+        operation_id="previewSavingsPlan",
+        tags=["plans"],
+        request=SavingsPlanPreviewSerializer,
+        responses={200: SavingsPreviewSerializer},
+    )
+    def post(self, request: Request, id: str) -> Response:
+        objective = objective_for(request.user, id)
+        data = _valid(SavingsPlanPreviewSerializer, request)
+        return Response(SavingsPreviewSerializer(savings.preview(objective, data)).data)
+
+
+class SavingsCheckpointsView(APIView):
+    @extend_schema(
+        operation_id="fillCheckpointsFromSavings",
+        tags=["plans"],
+        request=None,
+        responses={200: SavingsPlanListSerializer},
+    )
+    @requires_sensitive_consent
+    def post(self, request: Request, id: str) -> Response:
+        return _savings(savings.fill_checkpoints(objective_for(request.user, id)))
+
+
+class SavingsPlanDetailView(APIView):
+    @extend_schema(
+        operation_id="updateSavingsPlan",
+        tags=["plans"],
+        request=SavingsPlanUpdateSerializer,
+        responses={200: SavingsPlanListSerializer},
+    )
+    @requires_sensitive_consent
+    def patch(self, request: Request, id: str) -> Response:
+        plan = savings.plan_for(request.user, id)
+        data = _valid(SavingsPlanUpdateSerializer, request, partial=True)
+        return _savings(savings.update_plan(plan, data))
+
+    @extend_schema(
+        operation_id="deleteSavingsPlan",
+        tags=["plans"],
+        responses={200: SavingsPlanListSerializer},
+    )
+    def delete(self, request: Request, id: str) -> Response:
+        return _savings(savings.delete_plan(savings.plan_for(request.user, id)))
+
+
+class SavingsMovementListView(APIView):
+    @extend_schema(
+        operation_id="listSavingsMovements",
+        tags=["plans"],
+        responses={200: SavingsMovementSerializer(many=True)},
+    )
+    def get(self, request: Request, id: str) -> Response:
+        rows = savings.movements_of(savings.plan_for(request.user, id))
+        return Response(SavingsMovementSerializer(rows, many=True).data)
+
+    @extend_schema(
+        operation_id="createSavingsMovement",
+        tags=["plans"],
+        parameters=[IDEMPOTENCY_KEY],
+        request=SavingsMovementInputSerializer,
+        responses={201: SavingsMovementSerializer},
+    )
+    @requires_sensitive_consent
+    @idempotent("createSavingsMovement")
+    def post(self, request: Request, id: str) -> Response:
+        plan = savings.plan_for(request.user, id)
+        row = savings.add_movement(plan, _valid(SavingsMovementInputSerializer, request))
+        return Response(SavingsMovementSerializer(row).data, status=201)
+
+
+class SavingsMovementDetailView(APIView):
+    @extend_schema(
+        operation_id="updateSavingsMovement",
+        tags=["plans"],
+        request=SavingsMovementUpdateSerializer,
+        responses={200: SavingsMovementSerializer},
+    )
+    @requires_sensitive_consent
+    def patch(self, request: Request, id: str) -> Response:
+        movement = savings.movement_for(request.user, id)
+        data = _valid(SavingsMovementUpdateSerializer, request, partial=True)
+        return Response(SavingsMovementSerializer(savings.update_movement(movement, data)).data)
+
+    @extend_schema(operation_id="deleteSavingsMovement", tags=["plans"], responses={204: None})
+    def delete(self, request: Request, id: str) -> Response:
+        savings.delete_movement(savings.movement_for(request.user, id))
+        return Response(status=204)

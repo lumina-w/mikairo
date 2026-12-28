@@ -173,10 +173,16 @@ class ObjectiveSyncSerializer(serializers.ModelSerializer):
 
 class ObjectiveSerializer(ObjectiveSyncSerializer):
     expected_pct = serializers.SerializerMethodField()
+    savings_plans = serializers.IntegerField(source="savings_count", min_value=0)
     checkpoints = serializers.SerializerMethodField()
 
     class Meta(ObjectiveSyncSerializer.Meta):
-        fields = [*ObjectiveSyncSerializer.Meta.fields, "expected_pct", "checkpoints"]
+        fields = [
+            *ObjectiveSyncSerializer.Meta.fields,
+            "expected_pct",
+            "savings_plans",
+            "checkpoints",
+        ]
         read_only_fields = fields
 
     @extend_schema_field(_pct())

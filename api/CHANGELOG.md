@@ -19,6 +19,12 @@ the Lúmina W release standard (`docs/release-standard.md` in
   values, up to three images each and a cover, checkpoints with a planning
   window, `checkpoint` on goals and habits, two notices, the sync entities
   `vision`, `objective` and `checkpoint`, and its export sections.
+- 28-12-2026: the savings plans of an objective measured in money (flow 24):
+  what to put aside each week, two weeks or month, contributions and
+  withdrawals, the amounts of the open checkpoints, `contributions` on
+  `/today`, `savings_plans` on an objective, the goal metric
+  `savings_total`, movements through `/sync/push` (`savings_movement`) and
+  the pull and export of both.
 - 28-12-2026: the weekly routine of a goal or a checkpoint (flow 23): lists of
   a weekday tied to a habit, versioned by week, `routine` on each habit of
   `/today`, `routine_lists` on a checkpoint, copy from an earlier period,

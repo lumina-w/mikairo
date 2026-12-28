@@ -573,7 +573,7 @@ import is a Phase 2 item of `roadmap.md`.
 - Goals, labels, "Otro" subcategories and backlogs are created and edited
   online, like habits; the interface says so when offline.
 - Logs, focus sessions, stopwatch runs, ticked session plan items,
-  outcome metric readings, ticked tasks and routine items work offline through the outbox (R13).
+  outcome metric readings, ticked tasks, ticked routine items and savings movements work offline through the outbox (R13).
 - Reminders, moments of the day and the stopwatch use local notifications.
 
 ## Accounts
@@ -587,8 +587,9 @@ import is a Phase 2 item of `roadmap.md`.
 
 ## Vision and action plans
 
-Added on 28-12-2026 (ADR 0021). The API of R32 to R35 and R37 is
-built (flows 21 to 23); R36 and R38 are defined, not built. Each rule gets its edge cases in its flow (`api/docs/flows/README.md`, flows 21 to 25).
+Added on 28-12-2026 (ADR 0021). R32 to R37 are built (flows 21
+to 24); R38 is defined, not built. Each rule gets its edge cases in its flow
+(`api/docs/flows/README.md`, flows 21 to 25).
 
 ### R32. Vision and objectives
 
@@ -646,14 +647,33 @@ that day is due from 1 July.
 
 ### R36. Savings plan
 
-- Contribution per period = (total - saved) / periods left until the deadline,
-  rounded up to the currency's unit. It is recalculated after each
-  contribution and when a period closes.
-- An objective may hold several savings plans. Amounts are integers in minor
-  units of COP or USD (R25). The app records amounts and never moves money.
+- An objective measured in money that goes up may hold up to 5 savings plans,
+  in its currency. Its value is then the sum of what they have: no value is
+  typed and no habit counts it. When its last plan is deleted it goes back to
+  its last recorded value.
+- A period is a week, two weeks counted from the first one, or a month. Its
+  contribution day is a weekday or a day of the month; a month without that
+  day uses its last one.
+- Contribution = (total - saved at the start of the period) / periods left,
+  the current one included, rounded up to 1,000 COP or 1 USD. The last one is
+  only what is missing. It does not move during its period: what is recorded
+  changes the next ones. A missed one is shared among the ones left.
+- Ahead or behind compares what is saved with the even pace from the first
+  day: behind only once a period has closed.
+- Withdrawals are allowed and never leave less than zero on any day.
+- Open checkpoints take the amounts of the plans only when the user asks.
+- The projected date uses the average of the closed periods, once there are
+  two of them. With nothing put aside there is none.
+- Reaching the total never marks the objective as achieved. A goal that comes
+  from a checkpoint of the objective, and its sub-goals, may measure "Saved":
+  what was put aside in its days, withdrawals taken off.
+- No coins, streaks, reports or notifications. Amounts are integers in minor
+  units (R25). The app records amounts, never moves money and never advises
+  where to keep it.
 
-Example: a total of 12,000,000 COP with nothing saved and 12 months left asks
-for 1,000,000 a month.
+Example: a total of 2,400,000 COP with nothing saved and 12 months left asks
+for 200,000 a month. If the first month has nothing, the next ones ask for
+219,000.
 
 ### R37. Routine
 
