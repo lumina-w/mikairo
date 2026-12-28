@@ -22,6 +22,16 @@ are designed in `ui/docs/design` before they are built.
 
 ## Sidebar
 
+The items come in titled groups (owner, 28-12-2026). The rail shows a line
+between groups instead of the titles, and no group folds.
+
+| Group | Items | For |
+|---|---|---|
+| **My day** | Today, Calendar | What is due and what was done |
+| **My plan** | Vision, Goals, Habits | What the person wants, from large to small |
+| **Focus** | Sessions, Stopwatch | Time given to a habit |
+| **Progress** | Reports | How it is going |
+
 | Item | Content | Absorbs |
 |---|---|---|
 | **Today** | Habits due today in priority order (calendar blocks in progress first), quick logging, relapse action, the stopwatch on free Time habits, the days of the current week | |
@@ -33,13 +43,14 @@ are designed in `ui/docs/design` before they are built.
 | **Calendar** | Tabs Week and Month: the week header, each day's compliance per habit, calendar blocks | Week |
 | **Reports** | Tabs Weekly, Monthly and Quarterly, with filters: build or quit, approved or failed, area, category, subcategory, goal and label (R29) | Dashboard |
 
-Secondary items: **Shop** (streak freezes, goal repurchase) and
-**Settings**.
+Secondary item, after a line: **Shop** (streak freezes, goal repurchase).
+**Settings** opens from the avatar.
 
 ## Mobile
 
 The bottom bar holds Today, Vision, Goals and Reports, plus **More**, which
-opens Sessions, Habits, Stopwatch, Calendar and Shop (flow 26).
+opens Calendar, Habits, Sessions and Stopwatch under the same group titles,
+then Shop (flow 26).
 
 ## Goal detail
 

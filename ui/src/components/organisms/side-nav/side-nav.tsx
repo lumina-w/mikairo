@@ -6,6 +6,7 @@ import {
   isValidElement,
   type ReactElement,
   type ReactNode,
+  useId,
 } from 'react';
 import { Divider } from '@/components/atoms/divider/divider';
 import { Icon } from '@/components/atoms/icon/icon';
@@ -49,9 +50,17 @@ export interface SideNavProfile {
   name: string;
 }
 
+/** Main destinations that go together, under a title. */
+export interface SideNavGroup {
+  /** The NavItems of the group, in order. */
+  items: ReactNode;
+  /** What the group is for, one or two words, such as "My day"; unique among the groups. */
+  label: string;
+}
+
 export interface SideNavProps {
-  /** The NavItems of the main destinations, in order. */
-  children: ReactNode;
+  /** The NavItems of the main destinations, in order, when they need no groups. */
+  children?: ReactNode;
   /** Extra classes for placement, such as `sticky top-0 h-dvh`; never to restyle it. */
   className?: string;
   /**
@@ -59,6 +68,11 @@ export interface SideNavProps {
    * Tooltip. Left out, the sidebar stays open. A `rail` layout ignores it.
    */
   collapse?: SideNavCollapse;
+  /**
+   * The main destinations in titled groups, in order, instead of `children`. The rail has no room
+   * for the titles: it draws a line between two groups and keeps the titles for screen readers.
+   */
+  groups?: SideNavGroup[];
   /** The accessible name of the navigation, in the product's language, such as "Main". */
   label: string;
   /** The rail, the sidebar, or the rail that grows into the sidebar from 1024 px (the default). */
@@ -101,6 +115,19 @@ const profileRow: Record<SideNavLayout, string> = {
   sidebar: 'w-full gap-3 px-2',
 };
 
+const groupTitle: Record<SideNavLayout, string> = {
+  rail: 'sr-only',
+  responsive: 'sr-only lg:not-sr-only lg:px-3 lg:pb-1',
+  sidebar: 'px-3 pb-1',
+};
+
+// Between two groups, only where their titles do not show.
+const groupLine: Record<SideNavLayout, string> = {
+  rail: 'mb-4',
+  responsive: 'mb-4 lg:hidden',
+  sidebar: 'hidden',
+};
+
 /** Every item on its own row, also the items the product passes inside a fragment. */
 function flatItems(children: ReactNode): ReactNode[] {
   return Children.toArray(children).flatMap((child) =>
@@ -119,9 +146,17 @@ function itemName(child: ReactNode): string | undefined {
   return typeof child.props.label === 'string' ? child.props.label : undefined;
 }
 
-function ItemList({ children, named }: { children: ReactNode; named: boolean }) {
+function ItemList({
+  children,
+  labelledBy,
+  named,
+}: {
+  children: ReactNode;
+  labelledBy?: string;
+  named: boolean;
+}) {
   return (
-    <ul className="m-0 flex w-full list-none flex-col gap-1 p-0">
+    <ul aria-labelledby={labelledBy} className="m-0 flex w-full list-none flex-col gap-1 p-0">
       {flatItems(children).map((child, index) => {
         const name = named ? itemName(child) : undefined;
         return (
@@ -142,7 +177,7 @@ function ItemList({ children, named }: { children: ReactNode; named: boolean }) 
 
 /**
  * The navigation of the app from 768 px: a column on the start edge with the logo, the main
- * NavItems and, after a divider, the secondary ones, and the person's profile link at the foot.
+ * NavItems, alone or in titled groups, and, after a divider, the secondary ones, and the person's profile link at the foot.
  * Between 768 and 1023 px it is a 72 px rail of icons; from 1024 px a 240 px sidebar with labels,
  * which a toggle can fold into the rail. The product places it in the AppShell.
  */
@@ -150,12 +185,14 @@ export function SideNav({
   children,
   className,
   collapse,
+  groups,
   label,
   layout = 'responsive',
   productName,
   profile,
   secondary,
 }: SideNavProps) {
+  const groupId = useId();
   const folded = collapse?.collapsed === true && layout !== 'rail';
   const shape: SideNavLayout = folded ? 'rail' : layout;
   // The rail names each icon in a Tooltip; a responsive rail below 1024 px keeps the plain icons.
@@ -267,7 +304,24 @@ export function SideNav({
       </div>
       {folded && toggle}
       <NavItemLayoutProvider value={itemLayout[shape]}>
-        <ItemList named={named}>{children}</ItemList>
+        {children && <ItemList named={named}>{children}</ItemList>}
+        {groups?.map((group, index) => (
+          <div key={group.label} data-part="group" className="flex w-full flex-col">
+            {index > 0 && <Divider className={cn('w-full', groupLine[shape])} />}
+            <Text
+              as="span"
+              id={`${groupId}-${index}`}
+              variant="eyebrow"
+              tone="muted"
+              className={groupTitle[shape]}
+            >
+              {group.label}
+            </Text>
+            <ItemList named={named} labelledBy={`${groupId}-${index}`}>
+              {group.items}
+            </ItemList>
+          </div>
+        ))}
         {secondary && (
           <>
             <Divider className="w-full" />

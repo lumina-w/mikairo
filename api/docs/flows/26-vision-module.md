@@ -97,7 +97,7 @@ are read from the goal.
 Approved on 28-12-2026:
 
 1. **Order:** Today, Vision, Goals, Reports and More on mobile. On the sidebar
-   Vision goes after Today.
+   Vision opens the group My plan (`navigation.md`, 28-12-2026).
 2. **Goals opens on Quarter,** the horizon a checkpoint becomes.
 3. **Vision opens on Board,** and remembers the last view on the device.
 4. **Plan shows one quarter,** not the whole year: four quarters of up to 40
