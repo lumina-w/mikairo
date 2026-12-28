@@ -57,15 +57,16 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
   sections are one list in General. This replaces the page of section cards
   without tabs.
 - [ ] Settings sections in one modal each (design approved by the owner on
-  28-12-2026; stopped by the owner the same day, unfinished on the branch
-  `feature/settings-modals`): a section opens read only, "Edit" turns the same
+  28-12-2026; stopped by the owner the same day, unfinished on
+  `feature/app-improvements`, where web does not typecheck until the steps
+  below are done): a section opens read only, "Edit" turns the same
   modal into a form with every field, "Save" sends the whole section and
   "Cancel" asks before it drops changes. The avatar opens the same profile
   modal and there is no separate profile page. A modal may scroll on a phone,
-  not on a desktop. The library part (`SectionDialog`, `PhotoField`) is on
-  `feature/app-improvements`; the web part has the shared wrapper
+  not on a desktop. The library part (`SectionDialog`, `PhotoField`) is done;
+  the web part has the shared wrapper
   (`settings-section.tsx`), the nine sections and the strings in `es` and `en`.
-  Left to do there:
+  Left to do:
   - Fix the type errors: `disabled` and `loading` spreads need typed constants
     (`app-section.tsx`, `focus-section.tsx`, `profile-section.tsx`) and the
     Tabs of `app-section.tsx` need `invalidLabel`.
@@ -85,8 +86,6 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
   (the browser crashed) and "withdraws and gives again the sensitive data
   consent", and `shell.spec.ts` "keeps the page content in the main landmark"
   (both still loading after 10 s). It looks like machine load, not confirmed.
-- [ ] Merge `feature/step-dialog` (create and edit goals in a dialog over the
-  screen) into `feature/app-improvements` after its own checks pass.
 - [x] Account privacy (flow 05 in `api/docs/flows/`, approved on 19-12-2026): built on 22-12-2026 with `@mikairo/ui` (`src/features/privacy/`, `src/features/settings/settings-privacy.tsx`). Settings › Privacy shows the accepted policy version and its link, the ExportStatusCard (idle, preparing, the ZIP with its size and expiry, failed with try again, expired; read from `/me/exports/latest`, the ZIP downloaded only on click), the consent switch with its ConfirmDialog and the delete row; `RequireCurrentPolicy` shows the renewal InterstitialTemplate before the onboarding and the app while `privacy_policy_current` is false and accepts the version of `/meta/enums`; Today shows a Banner while the consent is withdrawn; the DeletionSheet (password or Google, typed email, "Export first") opens from Settings, the renewal screen and the under 18 screen. The outbox keeps changes rejected with `sensitive_consent_required`. Open: Google reauthentication before deleting is not verified against real Google (the API accepts a recent Google sign-in for accounts without a password)
 - [x] Onboarding (flow 03 in `api/docs/flows/`): done on 22-12-2026 with `@mikairo/ui` (`src/features/onboarding/`); step 11 runs the flow 06 form (`HabitForm`) inside the onboarding frame, with the areas and the polarity of steps 4 and 5 and no free or calendar part (the first habit is free; the calendar is step 12), and keeps its own draft
 - [ ] Create a habit (flow 06, revision approved on 20-12-2026): `/habits/new` built on 22-12-2026 with `@mikairo/ui` (`src/features/habits/habit-form/`, `HabitForm` with a frame per screen): a SteppedFormTemplate of seven steps in the order of the journey (place with search, "Otro" subcategory and label; name and description; free or calendar with the series and an open goal of the area; frequency in its five forms with the end and the month day confirmation; the measure per due day with currency, ml or L, glasses, repeatable logs, moments and an extra unit; the horizon or the goal's period; reminders and a review). The draft stays in IndexedDB and is offered on the next visit; creating sends an `Idempotency-Key`, is blocked offline and while the sensitive data consent is withdrawn, and sends each error back to its step. Open: a calendar habit without a fitting goal cannot create it inside the form until flow 13 (the calendar card says why); money prefills COP, the API's default while the account has no currency; after saving it opens `/today?habit=<id>` or the habit detail, both still the redesign notice
