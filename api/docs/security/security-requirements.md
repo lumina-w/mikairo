@@ -62,8 +62,10 @@ summarized in `api/docs/security.md` and `web/docs/architecture.md`.
 
 - **SR-10 OAuth.** Authorization code flow with PKCE, signed single-use
   `state` bound to the session, exact redirect URI, minimal scopes
-  (`calendar.readonly`; `openid email profile` for sign-in), scopes verified
-  after exchange.
+  (`calendar.readonly`; `openid email profile` for sign-in, plus
+  `user.birthday.read` to check the minimum age while
+  `GOOGLE_OAUTH_BIRTHDAY_ENABLED` is on), scopes verified after exchange. The
+  sign-in token is used once, in the callback, and never stored.
 - **SR-11 Secrets at rest.** OAuth tokens encrypted with `MultiFernet`
   (`CALENDAR_TOKEN_KEYS`, newest first) so keys rotate without downtime, plus
   a re-encryption task; database and backups encrypted at rest; the encryption

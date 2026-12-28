@@ -51,6 +51,7 @@ production.
 |---|---|---|
 | `GOOGLE_OAUTH_CLIENT_ID` | C, R | OAuth client for sign-in (scopes `openid email profile`) |
 | `GOOGLE_OAUTH_CLIENT_SECRET` | S, R | Its secret |
+| `GOOGLE_OAUTH_BIRTHDAY_ENABLED` | C | Default `false`. Asks for the scope `user.birthday.read` too and reads the birth date of a new account from the People API (flow 01). Turn it on only after the People API is enabled and the consent screen declares the scope |
 
 Locally, Google answers `Error 400: invalid_request` to a sign-in started
 from `http://app.mikairo.localhost:5174`: it accepts plain `http` redirect
@@ -117,6 +118,9 @@ each of local, `stg` and `prod`):
 - The Google Calendar API is enabled and the consent screen declares
   `calendar.readonly`. The consent screen, its test users and its publishing
   status belong to the project, so the three environments share them.
+- The birth date of a new account needs the People API and the scope
+  `user.birthday.read` on the consent screen, then
+  `GOOGLE_OAUTH_BIRTHDAY_ENABLED=true` in that environment.
 - While the status is `Testing`, access is limited to the listed test users
   and a calendar connection expires after 7 days. Opening production to the
   public needs `In production` and Google's verification, because

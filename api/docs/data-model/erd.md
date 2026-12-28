@@ -135,6 +135,7 @@ Custom user model from the first migration (`accounts.User`, email login).
 | `privacy_accepted_at` | datetime | |
 | `sensitive_data_consent_at` | datetime, nullable | Explicit authorization for health-related habit data; while null, new sensitive data is refused (`sensitive_consent_required`, flow 05) |
 | `birth_date` | date, nullable | Onboarding step 1; the age it gives is at least 18 in the user's timezone (R31). Included in the export |
+| `google_profile_fields` | array of string | `display_name`, `birth_date`: what Google gave when the account was created. The onboarding shows them read only; changing one removes it. Included in the export |
 | `onboarding_completed_at` | datetime, nullable | Set by `PATCH /me` with `onboarding_completed: true` (first value kept), cleared with `false`; the migration that adds it sets it to `created_at` on existing accounts. Included in the export |
 | `notify_focus_phase_end` | boolean | Default `true`. Synced preference of the local alert at the end of a focus phase; the PWA fires it. Included in the export |
 | `notify_reports` | boolean | Default `true`. Synced preference of the local report alert (09:00 local on the first day of the new week, month or quarter, R11; was `notify_weekly_report` until flow 17). Included in the export |
