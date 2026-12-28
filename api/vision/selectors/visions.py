@@ -1,9 +1,20 @@
 from typing import Any
 
-from django.db.models import Count, Prefetch, Q, QuerySet
+from django.db.models import (
+    Count,
+    Func,
+    IntegerField,
+    OuterRef,
+    Prefetch,
+    Q,
+    QuerySet,
+    Subquery,
+)
+from django.db.models.functions import Coalesce
 
 from goals.models import Goal
 from habits.models import Habit
+from plans.models import Routine
 from vision.models import Checkpoint, Objective, VisionImage
 
 
@@ -17,6 +28,15 @@ def _tasks(**extra: Any) -> Count:
     return Count("tasks", filter=Q(tasks__deleted_at__isnull=True, **extra))
 
 
+def _routine_lists() -> Coalesce:
+    """How many lists the typical week of a checkpoint has in its latest version."""
+    latest = Routine.objects.filter(checkpoint=OuterRef("pk"), deleted_at__isnull=True).order_by(
+        "-effective_from"
+    )
+    length = Func("lists", function="jsonb_array_length", output_field=IntegerField())
+    return Coalesce(Subquery(latest.annotate(n=length).values("n")[:1]), 0)
+
+
 def objectives_with_details(queryset: QuerySet[Objective]) -> QuerySet[Objective]:
     """Objectives with images (never their bytes), checkpoints, goals and habit ids."""
     checkpoints = Prefetch(
@@ -25,6 +45,7 @@ def objectives_with_details(queryset: QuerySet[Objective]) -> QuerySet[Objective
         .annotate(
             tasks_count=_tasks(),
             tasks_done=_tasks(tasks__done_at__isnull=False),
+            routine_lists=_routine_lists(),
         )
         .order_by("period_start", "span")  # an aggregate drops the model's own order
         .prefetch_related(
@@ -41,8 +62,13 @@ def objectives_with_details(queryset: QuerySet[Objective]) -> QuerySet[Objective
         ),
         to_attr="live_checkpoints",
     )
-    return queryset.select_related("area", "vision", "user").prefetch_related(
-        checkpoints, images_prefetch()
+    return (
+        queryset.select_related("area", "vision", "user")
+        .annotate(
+            savings_count=Count("savings_plans", filter=Q(savings_plans__deleted_at__isnull=True))
+        )
+        .order_by("sort_order", "created_at")  # an aggregate drops the model's own order
+        .prefetch_related(checkpoints, images_prefetch())
     )
 
 

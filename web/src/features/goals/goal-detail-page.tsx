@@ -201,6 +201,7 @@ export function GoalDetailPage() {
         habits={calendarHabits}
         today={today}
         timeZone={user.timezone}
+        weekStartDay={weekStartDay}
         online={online}
       />
     ),

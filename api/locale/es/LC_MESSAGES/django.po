@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 17:20+0000\n"
+"POT-Creation-Date: 2026-12-28 18:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -226,388 +226,416 @@ msgstr ""
 "Vuelve a dar el consentimiento de datos sensibles para agregar o cambiar "
 "esto."
 
-#: core/errors.py:89
+#: core/errors.py:96
 msgid "Account pending deletion"
 msgstr "Cuenta pendiente de eliminación"
 
-#: core/errors.py:90
+#: core/errors.py:97
 msgid "Below the minimum age"
 msgstr "Por debajo de la edad mínima"
 
-#: core/errors.py:91
+#: core/errors.py:98
 msgid "Onboarding incomplete"
 msgstr "Bienvenida incompleta"
 
-#: core/errors.py:92
+#: core/errors.py:99
 msgid "Sensitive data consent required"
 msgstr "Se requiere el consentimiento de datos sensibles"
 
-#: core/errors.py:93
+#: core/errors.py:100
 msgid "That subcategory already exists"
 msgstr "Esa subcategoría ya existe"
 
-#: core/errors.py:94
+#: core/errors.py:101
 msgid "The subcategory has active habits"
 msgstr "La subcategoría tiene hábitos activos"
 
-#: core/errors.py:95
+#: core/errors.py:102
 msgid "That label already exists"
 msgstr "Esa etiqueta ya existe"
 
-#: core/errors.py:96
+#: core/errors.py:103
 msgid "The deletion can no longer be cancelled here"
 msgstr "Ya no se puede cancelar la eliminación desde aquí"
 
-#: core/errors.py:97
+#: core/errors.py:104
 msgid "Validation error"
 msgstr "Error de validación"
 
-#: core/errors.py:98
+#: core/errors.py:105
 msgid "Confirmation does not match"
 msgstr "La confirmación no coincide"
 
-#: core/errors.py:99
+#: core/errors.py:106
 msgid "Invalid cursor"
 msgstr "Cursor no válido"
 
-#: core/errors.py:100
+#: core/errors.py:107
 msgid "Authentication required"
 msgstr "Debes iniciar sesión"
 
-#: core/errors.py:101
+#: core/errors.py:108
 msgid "Recent authentication required"
 msgstr "Debes confirmar tu identidad de nuevo"
 
-#: core/errors.py:102
+#: core/errors.py:109
 msgid "Permission denied"
 msgstr "Permiso denegado"
 
-#: core/errors.py:103
+#: core/errors.py:110
 msgid "Not found"
 msgstr "No encontrado"
 
-#: core/errors.py:104
+#: core/errors.py:111
 msgid "Method not allowed"
 msgstr "Método no permitido"
 
-#: core/errors.py:105
+#: core/errors.py:112
 msgid "Not acceptable"
 msgstr "Formato no aceptable"
 
-#: core/errors.py:106
+#: core/errors.py:113
 msgid "The resource changed since you read it"
 msgstr "El recurso cambió desde que lo leíste"
 
-#: core/errors.py:107
+#: core/errors.py:114
 msgid "Calendar already connected"
 msgstr "Calendario ya conectado"
 
-#: core/errors.py:108
+#: core/errors.py:115
 msgid "A stopwatch is already open"
 msgstr "Ya hay un cronómetro abierto"
 
-#: core/errors.py:109
+#: core/errors.py:116
 msgid "The stopwatch does not time this habit"
 msgstr "El cronómetro no mide este hábito"
 
-#: core/errors.py:110
+#: core/errors.py:117
 msgid "The stopwatch is closed"
 msgstr "El cronómetro está cerrado"
 
-#: core/errors.py:111
+#: core/errors.py:118
 msgid "Habit not linked to the calendar"
 msgstr "El hábito no está vinculado al calendario"
 
-#: core/errors.py:112
+#: core/errors.py:119
 msgid "Habit not measured in time"
 msgstr "El hábito no se mide en tiempo"
 
-#: core/errors.py:113
+#: core/errors.py:120
 msgid "Calendar not connected"
 msgstr "Calendario no conectado"
 
-#: core/errors.py:114
+#: core/errors.py:121
 msgid "Calendar link broken"
 msgstr "Vínculo con el calendario roto"
 
-#: core/errors.py:115
+#: core/errors.py:122
 msgid "A session is already running"
 msgstr "Ya hay una sesión en curso"
 
-#: core/errors.py:116
+#: core/errors.py:123
 msgid "Focused time exceeds the duration"
 msgstr "El tiempo de foco supera la duración"
 
-#: core/errors.py:117
+#: core/errors.py:124
 msgid "No calendar block to start"
 msgstr "No hay un bloque del calendario para iniciar"
 
-#: core/errors.py:118
+#: core/errors.py:125
 msgid "Session plan limit reached"
 msgstr "Límite del plan de la sesión alcanzado"
 
-#: core/errors.py:119
+#: core/errors.py:126
 msgid "Default presets are read-only"
 msgstr "Los preajustes predeterminados son de solo lectura"
 
-#: core/errors.py:120
+#: core/errors.py:127
 msgid "Not enough coins"
 msgstr "Monedas insuficientes"
 
-#: core/errors.py:121
+#: core/errors.py:128
 msgid "Streak freeze limit reached"
 msgstr "Llegaste al máximo de protectores de racha"
 
-#: core/errors.py:122
+#: core/errors.py:129
 msgid "No streak freeze available"
 msgstr "No tienes protectores de racha disponibles"
 
-#: core/errors.py:123
+#: core/errors.py:130
 msgid "The streak freeze window is closed"
 msgstr "El plazo para proteger la racha terminó"
 
-#: core/errors.py:124
+#: core/errors.py:131
 msgid "This habit cannot take streak freezes"
 msgstr "Este hábito no admite protectores de racha"
 
-#: core/errors.py:125
+#: core/errors.py:132
 msgid "A day of that week is already protected"
 msgstr "Ya hay un día protegido esa semana"
 
-#: core/errors.py:126
+#: core/errors.py:133
 msgid "Protected days cannot be in a row"
 msgstr "Los días protegidos no pueden ser seguidos"
 
-#: core/errors.py:127
+#: core/errors.py:134
 msgid "That date is already protected"
 msgstr "Esa fecha ya está protegida"
 
-#: core/errors.py:128
+#: core/errors.py:135
 msgid "The period is not closed yet"
 msgstr "El periodo aún no ha cerrado"
 
-#: core/errors.py:129
+#: core/errors.py:136
 msgid "The period was not failed"
 msgstr "El periodo no se incumplió"
 
-#: core/errors.py:130
+#: core/errors.py:137
 msgid "The period is already protected"
 msgstr "El periodo ya está protegido"
 
-#: core/errors.py:131
+#: core/errors.py:138
 msgid "Sync cursor expired"
 msgstr "Cursor de sincronización expirado"
 
-#: core/errors.py:132
+#: core/errors.py:139
 msgid "Already logged"
 msgstr "Ya está registrado"
 
-#: core/errors.py:133
+#: core/errors.py:140
 msgid "The habit is archived"
 msgstr "El hábito está archivado"
 
-#: core/errors.py:134
+#: core/errors.py:141
 msgid "That habit already exists"
 msgstr "Ese hábito ya existe"
 
-#: core/errors.py:135
+#: core/errors.py:142
 msgid "Confirm the last day of short months"
 msgstr "Confirma el último día de los meses cortos"
 
-#: core/errors.py:136
+#: core/errors.py:143
 msgid "Calendar connection required"
 msgstr "Debes conectar un calendario"
 
-#: core/errors.py:137
+#: core/errors.py:144
 msgid "Invalid calendar series"
 msgstr "Serie del calendario no válida"
 
-#: core/errors.py:138
+#: core/errors.py:145
 msgid "Calendar series already linked"
 msgstr "Serie de calendario ya vinculada"
 
-#: core/errors.py:139
+#: core/errors.py:146
 msgid "This habit is tracked by focus sessions"
 msgstr "Este hábito se mide con sesiones de enfoque"
 
-#: core/errors.py:140
+#: core/errors.py:147
 msgid "Goal period not available"
 msgstr "Período de meta no disponible"
 
-#: core/errors.py:141
+#: core/errors.py:148
 msgid "That period already has a goal"
 msgstr "Ese período ya tiene una meta"
 
-#: core/errors.py:142
+#: core/errors.py:149
 msgid "Goal horizon locked"
 msgstr "Horizonte de metas bloqueado"
 
-#: core/errors.py:143
+#: core/errors.py:150
 msgid "Invalid parent goal"
 msgstr "Meta superior no válida"
 
-#: core/errors.py:144
+#: core/errors.py:151
 msgid "Category outside the goal's area"
 msgstr "Categoría fuera del área de la meta"
 
-#: core/errors.py:145
+#: core/errors.py:152
 msgid "Goal limit reached"
 msgstr "Límite de la meta alcanzado"
 
-#: core/errors.py:146
+#: core/errors.py:153
 msgid "The goal's period has started"
 msgstr "El período de la meta ya empezó"
 
-#: core/errors.py:147
+#: core/errors.py:154
 msgid "The goal has calendar habits"
 msgstr "La meta tiene hábitos de calendario"
 
-#: core/errors.py:148
+#: core/errors.py:155
 msgid "Habit and goal in different branches"
 msgstr "Hábito y meta en ramas distintas"
 
-#: core/errors.py:149
+#: core/errors.py:156
 msgid "The goal is not open"
 msgstr "La meta no está abierta"
 
-#: core/errors.py:150
+#: core/errors.py:157
 msgid "A goal needs a metric"
 msgstr "La meta necesita una métrica"
 
-#: core/errors.py:151
+#: core/errors.py:158
 msgid "The goal is not due yet"
 msgstr "La meta aún no vence"
 
-#: core/errors.py:152
+#: core/errors.py:159
 msgid "The goal is not approved"
 msgstr "La meta no está aprobada"
 
-#: core/errors.py:153
+#: core/errors.py:160
 msgid "The goal cannot be rescheduled"
 msgstr "La meta no se puede reprogramar"
 
-#: core/errors.py:154
+#: core/errors.py:161
 msgid "Process metrics are computed"
 msgstr "Las métricas de proceso se calculan"
 
-#: core/errors.py:155
+#: core/errors.py:162
 msgid "That is the starting value"
 msgstr "Ese es el valor inicial"
 
-#: core/errors.py:156
+#: core/errors.py:163
 msgid "The habit feeds a goal metric"
 msgstr "El hábito alimenta una métrica de meta"
 
-#: core/errors.py:157
+#: core/errors.py:164
 msgid "That year cannot be planned"
 msgstr "Ese año no se puede planear"
 
-#: core/errors.py:158
+#: core/errors.py:165
 msgid "Objective limit reached"
 msgstr "Límite de objetivos alcanzado"
 
-#: core/errors.py:159
+#: core/errors.py:166
 msgid "The objective is not active"
 msgstr "El objetivo no está activo"
 
-#: core/errors.py:160
+#: core/errors.py:167
 msgid "The objective has open work"
 msgstr "El objetivo tiene trabajo en curso"
 
-#: core/errors.py:161
+#: core/errors.py:168
 msgid "The value comes from a habit"
 msgstr "El valor viene de un hábito"
 
-#: core/errors.py:162
+#: core/errors.py:169
 msgid "Checkpoint period not available"
 msgstr "Período de etapa no disponible"
 
-#: core/errors.py:163
+#: core/errors.py:170
 msgid "That period already has a checkpoint"
 msgstr "Ese período ya tiene una etapa"
 
-#: core/errors.py:164
+#: core/errors.py:171
 msgid "The checkpoint is not open yet"
 msgstr "La etapa aún no se abre"
 
-#: core/errors.py:165
+#: core/errors.py:172
 msgid "The checkpoint takes no plan"
 msgstr "Esta etapa no admite un plan"
 
-#: core/errors.py:166
+#: core/errors.py:173
 msgid "The checkpoint has ended"
 msgstr "La etapa ya terminó"
 
-#: core/errors.py:167
+#: core/errors.py:174
 msgid "Image limit reached"
 msgstr "Límite de imágenes alcanzado"
 
-#: core/errors.py:168
+#: core/errors.py:175
 msgid "A sub-goal has no tasks of its own"
 msgstr "Una submeta no tiene tareas propias"
 
-#: core/errors.py:169
+#: core/errors.py:176
 msgid "Task limit reached"
 msgstr "Límite de tareas alcanzado"
 
-#: core/errors.py:170
+#: core/errors.py:177
 msgid "The task list is closed"
 msgstr "La lista de tareas está cerrada"
 
-#: core/errors.py:171
+#: core/errors.py:178
+msgid "A sub-goal has no routine of its own"
+msgstr "Una submeta no tiene rutina propia"
+
+#: core/errors.py:179
+msgid "Routine limit reached"
+msgstr "Límite de la rutina alcanzado"
+
+#: core/errors.py:180
+msgid "The routine is closed"
+msgstr "La rutina está cerrada"
+
+#: core/errors.py:181
+msgid "That day of the routine is closed"
+msgstr "Ese día de la rutina está cerrado"
+
+#: core/errors.py:182
+msgid "The objective takes no savings plan"
+msgstr "El objetivo no admite un plan de ahorro"
+
+#: core/errors.py:183
+msgid "Savings plan limit reached"
+msgstr "Límite de planes de ahorro alcanzado"
+
+#: core/errors.py:184
+msgid "Not enough saved"
+msgstr "No hay suficiente ahorrado"
+
+#: core/errors.py:185
 msgid "Only calendar habits have a backlog"
 msgstr "Solo los hábitos de calendario tienen plan"
 
-#: core/errors.py:172
+#: core/errors.py:186
 msgid "Backlog limit reached"
 msgstr "Límite del plan alcanzado"
 
-#: core/errors.py:173
+#: core/errors.py:187
 msgid "Habit limit reached"
 msgstr "Límite de hábitos alcanzado"
 
-#: core/errors.py:174
+#: core/errors.py:188
 msgid "Subcategory limit reached"
 msgstr "Límite de subcategorías alcanzado"
 
-#: core/errors.py:175
+#: core/errors.py:189
 msgid "Label limit reached"
 msgstr "Límite de etiquetas alcanzado"
 
-#: core/errors.py:176
+#: core/errors.py:190
 msgid "Export expired"
 msgstr "La exportación venció"
 
-#: core/errors.py:177
+#: core/errors.py:191
 msgid "The confirmation link no longer works"
 msgstr "El enlace de confirmación ya no funciona"
 
-#: core/errors.py:178
+#: core/errors.py:192
 msgid "Payload too large"
 msgstr "El contenido es demasiado grande"
 
-#: core/errors.py:179
+#: core/errors.py:193
 msgid "Unsupported media type"
 msgstr "Tipo de contenido no soportado"
 
-#: core/errors.py:180
+#: core/errors.py:194
 msgid "Idempotency-Key header required"
 msgstr "Falta el encabezado Idempotency-Key"
 
-#: core/errors.py:181
+#: core/errors.py:195
 msgid "Idempotency-Key reused with another request"
 msgstr "Idempotency-Key reutilizada con otra solicitud"
 
-#: core/errors.py:182
+#: core/errors.py:196
 msgid "Too many requests"
 msgstr "Demasiadas solicitudes"
 
-#: core/errors.py:183 core/views.py:137
+#: core/errors.py:197 core/views.py:137
 msgid "Server error"
 msgstr "Error del servidor"
 
-#: core/errors.py:214 core/exceptions.py:127 core/idempotency.py:56
-#: habits/services/habits.py:615 habits/services/rules.py:42
+#: core/errors.py:228 core/exceptions.py:127 core/idempotency.py:56
+#: habits/services/habits.py:615 habits/services/rules.py:45
 #: tracking/services/stopwatch.py:119 tracking/services/stopwatch.py:128
 #: tracking/services/stopwatch.py:150 tracking/services/stopwatch.py:238
 #: tracking/services/stopwatch.py:250 tracking/services/sync.py:163
@@ -670,6 +698,7 @@ msgstr "Ese elemento ya está en el plan."
 #: goals/services/goals.py:46 goals/services/readings.py:34
 #: goals/services/readings.py:50 goals/services/readings.py:129
 #: goals/services/readings.py:135 habits/services/habits.py:97
+#: plans/services/routines.py:375 plans/services/savings.py:47
 #: plans/services/tasks.py:69 vision/services/checkpoints.py:45
 #: vision/services/images.py:80 vision/services/visions.py:32
 msgid "Not found."
@@ -681,7 +710,8 @@ msgid "The session has ended."
 msgstr "La sesión ya terminó."
 
 #: focus/services/plans.py:125 goals/services/readings.py:158
-#: tracking/services/stopwatch.py:239 tracking/services/sync.py:164
+#: plans/services/savings.py:454 tracking/services/stopwatch.py:239
+#: tracking/services/sync.py:164
 msgid "Cannot change."
 msgstr "No se puede cambiar."
 
@@ -701,7 +731,7 @@ msgstr "Las sesiones necesitan un hábito vinculado al calendario."
 msgid "Sessions need a habit measured in minutes."
 msgstr "Las sesiones necesitan un hábito medido en minutos."
 
-#: focus/services/sessions.py:34 habits/services/rules.py:206
+#: focus/services/sessions.py:34 habits/services/rules.py:227
 #: integrations/services/links.py:21
 msgid "Connect a calendar first."
 msgstr "Primero conecta un calendario."
@@ -830,7 +860,7 @@ msgstr "Solo se puede archivar una meta aprobada."
 msgid "Choose only habits linked to this goal."
 msgstr "Elige solo hábitos vinculados a esta meta."
 
-#: goals/services/closing.py:206 goals/services/goals.py:435
+#: goals/services/closing.py:206 goals/services/goals.py:452
 msgid "Only a failed goal is rescheduled, once, in its own horizon."
 msgstr "Solo una meta fallida se reprograma, una vez, en su mismo horizonte."
 
@@ -838,7 +868,7 @@ msgstr "Solo una meta fallida se reprograma, una vez, en su mismo horizonte."
 msgid "The goal's period has started: this can no longer change."
 msgstr "El período de la meta ya empezó: esto ya no puede cambiar."
 
-#: goals/services/goals.py:81 goals/services/goals.py:419
+#: goals/services/goals.py:81 goals/services/goals.py:436
 msgid "That goal is closed or its period is over."
 msgstr "Esa meta está cerrada o su período terminó."
 
@@ -856,13 +886,14 @@ msgstr "Los títulos no pueden tener números."
 msgid "Use at least 3 characters."
 msgstr "Usa al menos 3 caracteres."
 
-#: goals/services/goals.py:121 goals/services/goals.py:276
-#: goals/services/goals.py:278 goals/services/goals.py:280
-#: habits/services/rules.py:120 habits/services/rules.py:127
-#: habits/services/rules.py:132 habits/services/rules.py:153
-#: habits/services/rules.py:161 tracking/services/stopwatch.py:252
-#: vision/services/checkpoints.py:103 vision/services/checkpoints.py:107
-#: vision/services/visions.py:118 vision/services/visions.py:160
+#: goals/services/goals.py:121 goals/services/goals.py:293
+#: goals/services/goals.py:295 goals/services/goals.py:297
+#: habits/services/rules.py:119 habits/services/rules.py:139
+#: habits/services/rules.py:146 habits/services/rules.py:153
+#: habits/services/rules.py:174 habits/services/rules.py:182
+#: tracking/services/stopwatch.py:252 vision/services/checkpoints.py:103
+#: vision/services/checkpoints.py:107 vision/services/visions.py:118
+#: vision/services/visions.py:160
 msgid "This field is required."
 msgstr "Este campo es obligatorio."
 
@@ -870,112 +901,116 @@ msgstr "Este campo es obligatorio."
 msgid "Choose a day of the goal's period, from today on."
 msgstr "Elige un día del período de la meta, desde hoy."
 
-#: goals/services/goals.py:169
+#: goals/services/goals.py:170
 msgid "Choose a unit."
 msgstr "Elige una unidad."
 
-#: goals/services/goals.py:171
+#: goals/services/goals.py:172
 msgid "Enter the starting value."
 msgstr "Ingresa el valor inicial."
 
-#: goals/services/goals.py:173 vision/services/visions.py:170
+#: goals/services/goals.py:174 vision/services/visions.py:170
 msgid "Use start < minimum <= target."
 msgstr "Usa inicio < mínimo <= objetivo."
 
-#: goals/services/goals.py:175 vision/services/visions.py:172
+#: goals/services/goals.py:176 vision/services/visions.py:172
 msgid "Use start > minimum >= target."
 msgstr "Usa inicio > mínimo >= objetivo."
 
-#: goals/services/goals.py:177 goals/services/goals.py:209
+#: goals/services/goals.py:178 goals/services/goals.py:215
 #: goals/services/readings.py:99 vision/services/visions.py:174
-#: vision/services/visions.py:330
+#: vision/services/visions.py:358
 msgid "Percentages go up to 100."
 msgstr "Los porcentajes llegan hasta 100."
 
-#: goals/services/goals.py:181 vision/services/visions.py:164
+#: goals/services/goals.py:182 vision/services/visions.py:164
 msgid "Only money metrics use a currency."
 msgstr "Solo las métricas de dinero usan moneda."
 
-#: goals/services/goals.py:188
+#: goals/services/goals.py:189
 msgid "Choose what the metric measures."
 msgstr "Elige qué mide la métrica."
 
-#: goals/services/goals.py:193
+#: goals/services/goals.py:194
 msgid "Link a calendar habit to this goal first."
 msgstr "Primero vincula un hábito de calendario a esta meta."
 
-#: goals/services/goals.py:196 plans/services/owners.py:75
+#: goals/services/goals.py:197 plans/services/owners.py:63
 msgid "The tasks of a sub-goal go in its goal."
 msgstr "Las tareas de una submeta van en su meta."
 
-#: goals/services/goals.py:201
+#: goals/services/goals.py:202
 msgid "Choose a habit linked to this goal."
 msgstr "Elige un hábito vinculado a esta meta."
 
-#: goals/services/goals.py:211
+#: goals/services/goals.py:206
+msgid "Its objective needs a savings plan first."
+msgstr "Su objetivo necesita primero un plan de ahorro."
+
+#: goals/services/goals.py:217
 msgid "Use 0 < minimum <= target."
 msgstr "Usa 0 < mínimo <= objetivo."
 
-#: goals/services/goals.py:286
+#: goals/services/goals.py:303
 msgid "Choose the current or the next period of the horizon."
 msgstr "Elige el período actual o el siguiente del horizonte."
 
-#: goals/services/goals.py:293
+#: goals/services/goals.py:310
 msgid "Repurchase this horizon in the Shop to create goals again."
 msgstr "Recompra este horizonte en la Tienda para volver a crear metas."
 
-#: goals/services/goals.py:317
+#: goals/services/goals.py:334
 msgid ""
 "A goal hangs from a goal of its area one horizon above, in the same period."
 msgstr ""
 "Una meta depende de una meta de su área un horizonte arriba, en el mismo "
 "período."
 
-#: goals/services/goals.py:354
+#: goals/services/goals.py:371
 msgid "The checkpoint sets this value."
 msgstr "La etapa define este valor."
 
-#: goals/services/goals.py:373
+#: goals/services/goals.py:390
 msgid "This period already has a goal of that horizon."
 msgstr "Este período ya tiene una meta de ese horizonte."
 
-#: goals/services/goals.py:386
+#: goals/services/goals.py:403
 msgid "Sub-goals live inside an open goal, one level deep."
 msgstr "Las submetas viven dentro de una meta abierta, en un solo nivel."
 
-#: goals/services/goals.py:397 goals/services/goals.py:525
+#: goals/services/goals.py:414 goals/services/goals.py:547
 msgid "Choose a category of the goal's area."
 msgstr "Elige una categoría del área de la meta."
 
-#: goals/services/goals.py:414
+#: goals/services/goals.py:431
 msgid "That goal reached its limit."
 msgstr "Esa meta alcanzó su límite."
 
-#: goals/services/goals.py:447
+#: goals/services/goals.py:464
 msgid "Add 1 to 5 metrics."
 msgstr "Agrega de 1 a 5 métricas."
 
-#: goals/services/goals.py:514
+#: goals/services/goals.py:536
 msgid "Once the period started, the deadline only moves later."
 msgstr "Una vez iniciado el período, la fecha límite solo puede posponerse."
 
-#: goals/services/goals.py:517
+#: goals/services/goals.py:539
 msgid "Only sub-goals have a category."
 msgstr "Solo las submetas tienen categoría."
 
-#: goals/services/goals.py:535
+#: goals/services/goals.py:557
 msgid "Unlink the habits of the old category first."
 msgstr "Primero desvincula los hábitos de la categoría anterior."
 
-#: goals/services/goals.py:567
+#: goals/services/goals.py:589
 msgid "Move its calendar habits to another goal first."
 msgstr "Primero pasa sus hábitos de calendario a otra meta."
 
-#: goals/services/goals.py:673
+#: goals/services/goals.py:703
 msgid "A goal keeps at least one metric."
 msgstr "Una meta conserva al menos una métrica."
 
-#: goals/services/goals.py:700
+#: goals/services/goals.py:730
 msgid "This habit feeds a metric of its goal: it stays until the goal closes."
 msgstr ""
 "Este hábito alimenta una métrica de su meta: se queda hasta que la meta "
@@ -1057,79 +1092,87 @@ msgstr ""
 msgid "A habit to quit never raises its limit."
 msgstr "Un hábito para dejar nunca sube su límite."
 
-#: habits/services/habits.py:445 habits/services/rules.py:200
+#: habits/services/habits.py:445 habits/services/rules.py:221
 msgid "Free habits are not linked to a calendar."
 msgstr "Los hábitos libres no se vinculan a un calendario."
 
-#: habits/services/rules.py:80 habits/services/rules.py:96
+#: habits/services/rules.py:88 habits/services/rules.py:104
 msgid "Must be greater than zero."
 msgstr "Debe ser mayor que cero."
 
-#: habits/services/rules.py:83
+#: habits/services/rules.py:91
 msgid "Must be greater than or equal to the minimum."
 msgstr "Debe ser mayor o igual al mínimo."
 
-#: habits/services/rules.py:86
+#: habits/services/rules.py:94
 msgid "Must be less than or equal to the limit."
 msgstr "Debe ser menor o igual al límite."
 
-#: habits/services/rules.py:91
+#: habits/services/rules.py:99
 msgid "Yes or no habits count 1 a day."
 msgstr "Los hábitos de sí o no cuentan 1 al día."
 
-#: habits/services/rules.py:94
+#: habits/services/rules.py:102
 msgid "Only repeatable habits use servings."
 msgstr "Solo los hábitos repetibles usan porciones."
 
-#: habits/services/rules.py:101
+#: habits/services/rules.py:109
 msgid "Must be a whole number of servings."
 msgstr "Debe ser un número entero de porciones."
 
-#: habits/services/rules.py:111
+#: habits/services/rules.py:117
+msgid "Only for habits to build."
+msgstr "Solo para hábitos a construir."
+
+#: habits/services/rules.py:121
+msgid "Use 1 to 28 times a month."
+msgstr "Usa de 1 a 28 veces al mes."
+
+#: habits/services/rules.py:130
 msgid "Use ISO weekdays 1 (Monday) to 7 (Sunday)."
 msgstr "Usa días ISO del 1 (lunes) al 7 (domingo)."
 
-#: habits/services/rules.py:116
+#: habits/services/rules.py:135
 msgid "Choose at least one weekday."
 msgstr "Elige al menos un día de la semana."
 
-#: habits/services/rules.py:123
+#: habits/services/rules.py:142
 msgid "At most one time per chosen weekday."
 msgstr "Como máximo una vez por cada día elegido."
 
-#: habits/services/rules.py:130
+#: habits/services/rules.py:151
 msgid "Choose exactly one weekday."
 msgstr "Elige exactamente un día de la semana."
 
-#: habits/services/rules.py:136
+#: habits/services/rules.py:157
 msgid "Choose at least one day of the month."
 msgstr "Elige al menos un día del mes."
 
-#: habits/services/rules.py:138
+#: habits/services/rules.py:159
 msgid "Use days 1 to 31."
 msgstr "Usa días del 1 al 31."
 
-#: habits/services/rules.py:144
+#: habits/services/rules.py:165
 msgid "Shorter months use their last day instead. Confirm to continue."
 msgstr "Los meses más cortos usan su último día. Confirma para continuar."
 
-#: habits/services/rules.py:155
+#: habits/services/rules.py:176
 msgid "Must be after the start date."
 msgstr "Debe ser posterior a la fecha de inicio."
 
-#: habits/services/rules.py:157
+#: habits/services/rules.py:178
 msgid "Only used when the habit ends on a date."
 msgstr "Solo se usa cuando el hábito termina en una fecha."
 
-#: habits/services/rules.py:163
+#: habits/services/rules.py:184
 msgid "Use 2 to 365 occurrences."
 msgstr "Usa de 2 a 365 repeticiones."
 
-#: habits/services/rules.py:165
+#: habits/services/rules.py:186
 msgid "Only used when the habit ends after a count."
 msgstr "Solo se usa cuando el hábito termina tras un número de repeticiones."
 
-#: habits/services/rules.py:172
+#: habits/services/rules.py:193
 msgid "Another active habit is linked to that calendar series."
 msgstr "Otro hábito activo ya está vinculado a esa serie del calendario."
 
@@ -1171,13 +1214,108 @@ msgstr "%(count)s meses seguidos. ¡Sigue así!"
 msgid "%(count)s days in a row. Keep going!"
 msgstr "%(count)s días seguidos. ¡Sigue así!"
 
-#: plans/services/owners.py:84
+#: plans/serializers.py:214
+msgid "Choose a goal or a checkpoint."
+msgstr "Elige una meta o una etapa."
+
+#: plans/services/owners.py:93 plans/services/routines.py:42
 msgid "Its period is over or its objective is not active."
 msgstr "Su período terminó o su objetivo no está activo."
 
-#: plans/services/owners.py:98
+#: plans/services/owners.py:107
 msgid "This checkpoint is the goal of the quarter: its tasks are there."
 msgstr "Esta etapa es la meta del trimestre: sus tareas están allí."
+
+#: plans/services/routines.py:36
+msgid "The routine of a sub-goal goes in its goal."
+msgstr "La rutina de una submeta va en su meta."
+
+#: plans/services/routines.py:48
+msgid "Only the days of the current week can be ticked."
+msgstr "Solo se pueden marcar los días de la semana en curso."
+
+#: plans/services/routines.py:56
+msgid "The routine takes no more on that day."
+msgstr "La rutina no admite más en ese día."
+
+#: plans/services/routines.py:253
+msgid "Link the habit here first."
+msgstr "Primero vincula aquí el hábito."
+
+#: plans/services/routines.py:255
+msgid "The habit is not due on that day."
+msgstr "El hábito no toca ese día."
+
+#: plans/services/routines.py:257
+msgid "The habit already has a list that day."
+msgstr "El hábito ya tiene una lista ese día."
+
+#: plans/services/routines.py:261 plans/services/savings.py:246
+msgid "Enter a name."
+msgstr "Escribe un nombre."
+
+#: plans/services/routines.py:266
+msgid "Enter a text."
+msgstr "Escribe un texto."
+
+#: plans/services/routines.py:269
+msgid "Add at least one item."
+msgstr "Añade al menos un elemento."
+
+#: plans/services/routines.py:300
+msgid "This period has no more weeks to change."
+msgstr "A este período no le quedan semanas por cambiar."
+
+#: plans/services/routines.py:341
+msgid "This routine already has lists."
+msgstr "Esta rutina ya tiene listas."
+
+#: plans/services/routines.py:343
+msgid "No list of that routine fits here."
+msgstr "Ninguna lista de esa rutina sirve aquí."
+
+#: plans/services/savings.py:221 plans/services/savings.py:285
+#: vision/services/checkpoints.py:118 vision/services/visions.py:217
+#: vision/services/visions.py:334 vision/services/visions.py:390
+msgid "Reopen the objective first."
+msgstr "Primero reabre el objetivo."
+
+#: plans/services/savings.py:230
+msgid "Only an objective that counts money upwards takes a savings plan."
+msgstr ""
+"Solo un objetivo que cuenta dinero hacia arriba admite un plan de ahorro."
+
+#: plans/services/savings.py:236
+msgid "A habit counts this objective. Remove it from the objective first."
+msgstr "Un hábito cuenta este objetivo. Quítalo primero del objetivo."
+
+#: plans/services/savings.py:248
+msgid "Use a total above what is already saved."
+msgstr "Usa un total mayor que lo ya ahorrado."
+
+#: plans/services/savings.py:250
+msgid "Choose a day of that frequency."
+msgstr "Elige un día de esa frecuencia."
+
+#: plans/services/savings.py:255
+msgid "Choose a day from today to the objective's deadline."
+msgstr "Elige un día desde hoy hasta la fecha límite del objetivo."
+
+#: plans/services/savings.py:267
+msgid "This objective already has its most savings plans."
+msgstr "Este objetivo ya tiene el máximo de planes de ahorro."
+
+#: plans/services/savings.py:369
+msgid "Choose a day of the plan, up to today."
+msgstr "Elige un día del plan, hasta hoy."
+
+#: plans/services/savings.py:371
+msgid "Enter an amount."
+msgstr "Escribe un monto."
+
+#: plans/services/savings.py:386
+msgid "That leaves the plan with less than zero."
+msgstr "Eso deja el plan con menos de cero."
 
 #: plans/services/tasks.py:89
 msgid "This list is full."
@@ -1291,6 +1429,14 @@ msgstr "El cursor expiró. Vuelve a sincronizar sin cursor."
 msgid "Tasks are deleted online."
 msgstr "Las tareas se eliminan con conexión."
 
+#: tracking/services/sync.py:280
+msgid "Untick the item instead."
+msgstr "Desmarca el elemento en su lugar."
+
+#: tracking/services/sync.py:296
+msgid "Movements are deleted online."
+msgstr "Los movimientos se eliminan con conexión."
+
 #: tracking/view_views.py:47
 msgid "At most one day ahead."
 msgstr "Como máximo un día adelante."
@@ -1317,11 +1463,6 @@ msgstr "Un logro no lleva medida."
 #: vision/services/checkpoints.py:110
 msgid "Use a value between the start and the target."
 msgstr "Usa un valor entre el inicial y el objetivo."
-
-#: vision/services/checkpoints.py:118 vision/services/visions.py:217
-#: vision/services/visions.py:310 vision/services/visions.py:362
-msgid "Reopen the objective first."
-msgstr "Primero reabre el objetivo."
 
 #: vision/services/checkpoints.py:129
 msgid "Choose a half-year or a quarter of the year, up to the deadline."
@@ -1375,24 +1516,40 @@ msgstr "Elige un hábito que mida la misma unidad y que sume."
 msgid "Remove the later checkpoints first."
 msgstr "Primero quita las etapas posteriores."
 
-#: vision/services/visions.py:235
+#: vision/services/visions.py:229
+msgid "Shorten its savings plans first."
+msgstr "Acorta primero sus planes de ahorro."
+
+#: vision/services/visions.py:237
 msgid "Delete its values before changing the unit."
 msgstr "Borra sus valores antes de cambiar la unidad."
 
-#: vision/services/visions.py:241
+#: vision/services/visions.py:245
 msgid "Adjust the values of its checkpoints."
 msgstr "Ajusta los valores de sus etapas."
 
-#: vision/services/visions.py:247
+#: vision/services/visions.py:251
 msgid "Close its goal before changing the area."
 msgstr "Cierra su meta antes de cambiar el área."
 
-#: vision/services/visions.py:276 vision/services/visions.py:328
+#: vision/services/visions.py:264
+msgid "Delete its savings plans before changing this."
+msgstr "Elimina sus planes de ahorro antes de cambiar esto."
+
+#: vision/services/visions.py:266
+msgid "Its savings plans already give its value."
+msgstr "Sus planes de ahorro ya le dan su valor."
+
+#: vision/services/visions.py:290 vision/services/visions.py:356
 msgid "Choose a day up to today."
 msgstr "Elige un día hasta hoy."
 
-#: vision/services/visions.py:315
+#: vision/services/visions.py:339
 msgid ""
 "This objective takes no values: it has no measure or a habit counts it."
 msgstr ""
 "Este objetivo no admite valores: no tiene medida o la cuenta un hábito."
+
+#: vision/services/visions.py:343
+msgid "The savings plans give this objective its value."
+msgstr "Los planes de ahorro le dan su valor a este objetivo."

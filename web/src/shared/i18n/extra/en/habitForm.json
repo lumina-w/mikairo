@@ -227,7 +227,13 @@
         "body": "In shorter months the habit is due on the last day of the month.",
         "confirm": "Got it, create",
         "cancel": "Review the days"
-      }
+      },
+      "monthTimes": "Times a month",
+      "monthTimesMaximum": "28 is the most: every month has them",
+      "monthProrated": "Each day counts once. If you start mid-month, the first one asks only for the part that fits in the days left.",
+      "anyDay": "X times, any day",
+      "anyDaySummary_one": "{{count}} time a month, any day",
+      "anyDaySummary_other": "{{count}} times a month, any day"
     },
     "measure": {
       "unit": "Unit",

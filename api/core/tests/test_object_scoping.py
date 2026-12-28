@@ -1,6 +1,7 @@
 """IDOR guard: every `{id}` route answers 404 for another user's object (SR-2)."""
 
 import re
+import uuid
 from datetime import timedelta
 from typing import Any
 
@@ -17,7 +18,7 @@ from goals.tests.helpers import make_goal
 from habits.models import Reminder
 from integrations.models import CalendarConnection, CalendarSource
 from notifications.models import Notification
-from plans.models import Task, TaskStage
+from plans.models import SavingsMovement, SavingsPlan, Task, TaskStage
 from tracking.models import Milestone, StopwatchRun
 from tracking.tests.helpers import log, make_habit, subcategory
 from vision.models import Checkpoint, Objective, ObjectiveReading, Vision, VisionImage
@@ -48,8 +49,22 @@ def _theirs(owner: Any) -> dict[str, Any]:
         first_day=today,
         deadline=today,
     )
+    savings = SavingsPlan.objects.create(
+        user=owner,
+        objective=objective,
+        name="Theirs",
+        total=10,
+        first_day=today,
+        deadline=today,
+        frequency="monthly",
+        day=1,
+    )
     return {
         "objectives": objective,
+        "savings-plans": savings,
+        "savings-movements": SavingsMovement.objects.create(
+            user=owner, plan=savings, amount=1, local_date=today
+        ),
         "objective-readings": ObjectiveReading.objects.create(
             user=owner, objective=objective, local_date=today, value=1
         ),
@@ -125,7 +140,9 @@ def test_another_users_object_answers_404_on_every_method(auth_client, other_use
             continue
         url = "/" + route.replace("<uuid:id>", str(target.id))
         for method in (m for m in METHODS if hasattr(view, m)):
-            response = getattr(auth_client, method)(url, {}, format="json")
+            response = getattr(auth_client, method)(
+                url, {}, format="json", HTTP_IDEMPOTENCY_KEY=uuid.uuid4().hex
+            )
             if response.status_code != 404:
                 leaks.append(f"{method.upper()} {route}: {response.status_code}")
     assert not leaks

@@ -233,8 +233,20 @@ function useRemoval(remove: (id: string) => Promise<unknown>) {
   return useMutation({ mutationFn: remove, onSuccess: () => refreshVision(client) });
 }
 
-export const useDeleteObjective = () =>
-  useRemoval((id) => unwrap(api.DELETE('/objectives/{id}', { params: { path: { id } } })));
+/** Deletes an objective. Its own queries stay as they are: the page still open would get a 404. */
+export function useDeleteObjective() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(api.DELETE('/objectives/{id}', { params: { path: { id } } })),
+    onSuccess: (_answer, id) =>
+      client.invalidateQueries({
+        queryKey: queryKeys.vision.all,
+        predicate: (query) => !query.queryKey.includes(id),
+      }),
+  });
+}
+
 export const useDeleteCheckpoint = () =>
   useRemoval((id) => unwrap(api.DELETE('/checkpoints/{id}', { params: { path: { id } } })));
 export const useDeleteVisionImage = () =>

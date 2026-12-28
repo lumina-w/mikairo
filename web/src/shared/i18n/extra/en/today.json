@@ -30,7 +30,8 @@
       "not-scheduled": "{{day}}: not scheduled"
     },
     "weekCount": "{{met}} of {{due}} this week",
-    "stopwatch": "Stopwatch"
+    "stopwatch": "Stopwatch",
+    "month": "{{met}} of {{due}} this month"
   },
   "page": {
     "title": "Today",

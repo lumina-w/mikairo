@@ -38,6 +38,7 @@ export const namespaces = [
   'goals',
   'vision',
   'tasks',
+  'routines',
 ] as const;
 export type Namespace = (typeof namespaces)[number];
 

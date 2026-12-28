@@ -168,3 +168,38 @@ def test_slot_on_and_matches():
 )
 def test_horizon_bounds(horizon, expected):
     assert horizon_bounds(horizon, date(2026, 12, 10), 0) == expected
+
+
+class TestAnyDayOfTheMonth:
+    """Flow 23: X times a month on any day."""
+
+    def month(self, start, times, **over):
+        return Schedule("monthly", start, monthly_mode="any_day", times_per_period=times, **over)
+
+    def test_a_month_is_one_slot_that_asks_for_its_times(self):
+        result = list(slots(self.month(date(2027, 2, 1), 28), date(2027, 3, 31)))
+        assert result == [
+            Slot(date(2027, 2, 1), date(2027, 2, 28), 28),
+            Slot(date(2027, 3, 1), date(2027, 3, 31), 28),
+        ]
+
+    def test_the_first_month_is_prorated(self):
+        # 4 x 15 / 30, decision 12.
+        assert next(slots(self.month(date(2027, 6, 16), 4), date(2027, 6, 30))).required == 2
+        assert next(slots(self.month(date(2027, 6, 30), 4), date(2027, 6, 30))).required == 1
+
+    def test_an_end_on_a_date_never_asks_for_more_days_than_it_leaves(self):
+        schedule = self.month(
+            date(2027, 6, 1), 20, recurrence_end="on_date", end_date=date(2027, 7, 3)
+        )
+        result = list(slots(schedule, date(2027, 7, 31)))
+        assert [(s.end, s.required) for s in result] == [
+            (date(2027, 6, 30), 20),
+            (date(2027, 7, 3), 3),
+        ]
+
+    def test_an_end_after_a_count_stops_at_it(self):
+        schedule = self.month(date(2027, 6, 1), 4, recurrence_end="after_count", end_count=6)
+        assert [s.required for s in slots(schedule, date(2027, 9, 30))] == [4, 2]
+        assert ended(schedule, date(2027, 8, 1))
+        assert not ended(schedule, date(2027, 7, 31))

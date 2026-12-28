@@ -229,13 +229,18 @@
     "markDone": "Marcar lograda",
     "undo": "Quitar la marca",
     "editNamed": "Editar: {{period}}",
+    "moreNamed": "Más acciones: {{period}}",
     "deleteNamed": "Eliminar: {{period}}",
     "deleteTitle": "¿Eliminar la etapa?",
     "deleteBody": "Sus hábitos quedan libres y sus tareas se borran. No se puede deshacer.",
     "deleted": "Etapa eliminada.",
     "tasks": "Tareas",
     "tasksNone": "Anota lo que harás para lograrla",
-    "tasksDone": "{{done}} de {{total}} hechas"
+    "tasksDone": "{{done}} de {{total}} hechas",
+    "routine": "Rutina semanal",
+    "routineNone": "Arma tu semana típica",
+    "routineLists_one": "{{count}} lista",
+    "routineLists_other": "{{count}} listas"
   },
   "closing": {
     "achieve": "Marcar como logrado",

@@ -28,7 +28,7 @@ export interface OutboxEntry {
   created_at: string;
   /**
    * The row as it was before its first pending change, `null` when the device did not have it. Kept
-   * for tasks, whose refused tick is undone (flow 22).
+   * for tasks and routine items, whose refused tick is undone (flows 22 and 23).
    */
   before?: Record<string, unknown> | null;
   /** The row was created on this device and the server has not acknowledged it yet. */
@@ -70,6 +70,8 @@ export class KairoDb extends Dexie {
   checkpoints!: EntityTable<Local<S['CheckpointSync']>, 'id'>;
   task_stages!: EntityTable<Local<S['TaskStage']>, 'id'>;
   tasks!: EntityTable<Local<S['Task']>, 'id'>;
+  routines!: EntityTable<Local<S['RoutineSync']>, 'id'>;
+  routine_marks!: EntityTable<Local<S['RoutineMark']>, 'id'>;
   reminders!: EntityTable<Local<S['Reminder']>, 'id'>;
   habit_logs!: EntityTable<Local<S['HabitLog']>, 'id'>;
   focus_sessions!: EntityTable<Local<S['FocusSession']>, 'id'>;
@@ -142,6 +144,11 @@ export class KairoDb extends Dexie {
     this.version(9).stores({
       task_stages: 'id, checkpoint, goal',
       tasks: 'id, checkpoint, goal',
+    });
+    // The weekly routine (flow 23): its versions and the marks of its items.
+    this.version(10).stores({
+      routines: 'id, checkpoint, goal',
+      routine_marks: 'id, [item+local_date], local_date',
     });
   }
 }

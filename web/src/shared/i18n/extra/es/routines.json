@@ -1,0 +1,98 @@
+{
+  "title": "Rutina semanal",
+  "loading": "Cargando la rutina",
+  "failed": "No pudimos cargar la rutina.",
+  "missing": "Esta etapa ya no existe.",
+  "retry": "Reintentar",
+  "close": "Cerrar",
+  "save": "Guardar",
+  "saving": "Guardando",
+  "saveFailed": "No se guardó",
+  "edit": "Editar lista",
+  "add": "Añadir lista",
+  "counter": "{{length}} de {{max}} caracteres",
+  "today": "{{name}}, {{done}} de {{total}}",
+  "offline": "Conéctate para cambiar la rutina",
+  "offlineBody": "Sin conexión puedes marcar los elementos de tu rutina. Para cambiarla, conéctate.",
+  "closed": "Esta rutina está cerrada: su periodo terminó, su objetivo no está activo o aún no se puede planear.",
+  "weekOver": "Esa semana ya terminó.",
+  "future": "Podrás marcarla cuando llegue el día.",
+  "lastWeek": "A este periodo no le quedan más semanas: la rutina ya no cambia.",
+  "noHabits": "Vincula primero un hábito: cada lista va con uno.",
+  "page": {
+    "title": "Rutina: {{period}}",
+    "back": "Volver al objetivo"
+  },
+  "empty": {
+    "title": "Arma tu semana típica",
+    "body": "Una lista para cada día que lo necesite, atada a un hábito: qué ejercicios haces el lunes o qué estudias el jueves.",
+    "closed": "Este periodo terminó sin rutina."
+  },
+  "view": {
+    "label": "Qué semana ver",
+    "week": "Esta semana",
+    "plan": "Desde el {{day}}",
+    "planHelp": "Lo que cambies aquí aplica desde el {{day}}. Las semanas anteriores conservan sus listas.",
+    "waiting": "Tus cambios empiezan el {{day}}. Las semanas anteriores conservan sus listas."
+  },
+  "week": {
+    "navigator": "Semana",
+    "range": "{{start}} a {{end}}",
+    "previous": "Semana anterior",
+    "next": "Semana siguiente",
+    "noFuture": "Aún no llega",
+    "current": "Ir a esta semana"
+  },
+  "day": {
+    "empty": "Nada planeado",
+    "today": "Hoy",
+    "done": "{{done}} de {{total}}",
+    "items_one": "{{count}} elemento",
+    "items_other": "{{count}} elementos",
+    "notInToday": "No sale en Hoy"
+  },
+  "sheet": {
+    "description": "{{habit}}. {{done}} de {{total}} hechos.",
+    "apart": "Marcar la lista no registra el hábito: regístralo aparte."
+  },
+  "copy": {
+    "title": "Usa tu rutina anterior",
+    "body": "Copia las listas de {{title}} que correspondan a los hábitos vinculados aquí.",
+    "action": "Copiar rutina",
+    "done": "Rutina copiada."
+  },
+  "form": {
+    "new": "Nueva lista",
+    "edit": "Editar lista",
+    "applies": "Aplica desde el {{day}}.",
+    "habit": "Hábito",
+    "noHabits": "No hay hábitos vinculados.",
+    "days": "Días",
+    "daysHelp": "Cada día elegido tiene su propia lista. Elige otro para copiarla.",
+    "name": "Nombre",
+    "namePlaceholder": "Pierna",
+    "items": "Elementos",
+    "itemsPlaceholder": "Sentadillas 3 x 12\nZancadas 3 x 10",
+    "itemsHelp": "Uno por línea, en orden. {{count}} de {{max}}.",
+    "saved": "Rutina guardada.",
+    "delete": "Borrar lista",
+    "deleted": "Lista borrada.",
+    "problem": {
+      "habit": "Elige un hábito.",
+      "days": "Elige al menos un día.",
+      "notDue": "El hábito no toca uno de esos días.",
+      "taken": "El hábito ya tiene una lista uno de esos días.",
+      "name": "Escribe un nombre.",
+      "items": "Escribe al menos un elemento.",
+      "tooMany": "Máximo 20 elementos.",
+      "long": "Cada elemento lleva máximo 120 caracteres."
+    }
+  },
+  "errors": {
+    "routine_limit_reached": "Llegaste al máximo de {{limit}} en ese día.",
+    "routine_closed": "Esta rutina ya no se puede cambiar.",
+    "routine_needs_parent_goal": "La rutina de una submeta va en su meta.",
+    "checkpoint_not_open": "Esta etapa aún no abre su planeación.",
+    "checkpoint_not_plannable": "Esta etapa no admite una rutina: si ya es tu meta, está allí."
+  }
+}

@@ -169,6 +169,17 @@ def _task_progress(goal: Goal) -> int:
     return _done_share(goal, Task.objects.filter(goal=goal, deleted_at__isnull=True))
 
 
+def _savings_total(goal: Goal) -> int:
+    """What the savings plans of its objective put aside in the counted days (flow 24,
+    decision 9). A sub-goal reads the ones of its goal."""
+    from plans.services.savings import saved_between
+
+    checkpoint = (goal.subgoal_of or goal).checkpoint
+    if checkpoint is None:
+        return 0
+    return saved_between(checkpoint.objective, goal.first_day, goal.deadline)
+
+
 def metric_value(metric: GoalMetric) -> int | None:
     if metric.kind == MetricKind.OUTCOME:
         return _latest_reading(metric)
@@ -176,6 +187,8 @@ def metric_value(metric: GoalMetric) -> int | None:
         return _plan_progress(metric.goal)
     if metric.process_source == ProcessSource.TASK_PROGRESS:
         return _task_progress(metric.goal)
+    if metric.process_source == ProcessSource.SAVINGS_TOTAL:
+        return _savings_total(metric.goal)
     if metric.habit_id is None:
         return 0
     from habits.models import Habit

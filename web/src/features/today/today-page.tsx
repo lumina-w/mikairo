@@ -110,11 +110,14 @@ export function TodayPage() {
   const meta = (item: TodayHabit) => {
     const branch = branches.get(item.habit.subcategory);
     const block = item.calendar_block;
+    const { horizon, met_occurrences: met, due_occurrences: due } = item.period;
     return [
       branch ? nameIn(branch.subcategory, locale) : undefined,
       block
         ? t('card.block', { range: blockTime(block.start_at, block.end_at) })
         : t(`habitForm:create.frequency.${item.habit.frequency}`),
+      // How far the month is, for every monthly habit (flow 23, step 2).
+      horizon === 'month' && due > 0 ? t('card.month', { met, due }) : undefined,
     ]
       .filter(Boolean)
       .join(' · ');

@@ -55,8 +55,9 @@ Edge cases:
   1. The same rule prorates a transition week (R12, flow 04).
 - Weekly: seven days starting on the user's `week_start_day`.
 - Monthly: the calendar month in the user's timezone. A monthly habit may
-  also be due X times on any day of the month (ADR 0021 section 6, not built
-  yet): it is approved when X days reach the minimum.
+  also be due X times on any day of the month, 1 to 28 (`any_day`, flow 23,
+  only habits to build): it is approved when X days reach the minimum. Its
+  first month asks for `ceil(times × days left / days of the month)`.
 - A period closes at the user's local midnight after its last day. The
   hourly evaluation job (`api/docs/architecture/background-jobs.md`) evaluates every
   closed, not yet evaluated period.
@@ -76,9 +77,10 @@ Rewritten on 18-12-2026 with the habit core (ADR 0019 sections 3 and 4).
   between the two `partial`, at or above the target `target`.
 - **Above the day** every due occurrence counts. A day, week or biweekly
   period needs all of them at the minimum; a month or quarter needs 90%,
-  rounded up (31 due days need 28). The period is `approved_target` when the
+  rounded up (31 due days need 28), except a month asked for X times on any
+  day, which needs them all. The period is `approved_target` when the
   rule holds at the target, `approved` when it holds at the minimum, else
-  `failed`. A weekly "X times" or quarterly habit counts the days that
+  `failed`. A weekly or monthly "X times" or quarterly habit counts the days that
   reached each level, capped at the times it requires.
 - Every frequency is judged on several horizons (flow 10); the first, its
   own, pays coins, takes freezes and drives milestones.
@@ -571,7 +573,7 @@ import is a Phase 2 item of `roadmap.md`.
 - Goals, labels, "Otro" subcategories and backlogs are created and edited
   online, like habits; the interface says so when offline.
 - Logs, focus sessions, stopwatch runs, ticked session plan items,
-  outcome metric readings and ticked tasks work offline through the outbox (R13).
+  outcome metric readings, ticked tasks, ticked routine items and savings movements work offline through the outbox (R13).
 - Reminders, moments of the day and the stopwatch use local notifications.
 
 ## Accounts
@@ -585,8 +587,9 @@ import is a Phase 2 item of `roadmap.md`.
 
 ## Vision and action plans
 
-Added on 28-12-2026 (ADR 0021). The API of R32 to R35 is built (flows 21
-and 22); R36 to R38 are defined, not built. Each rule gets its edge cases in its flow (`api/docs/flows/README.md`, flows 21 to 25).
+Added on 28-12-2026 (ADR 0021). R32 to R37 are built (flows 21
+to 24); R38 is defined, not built. Each rule gets its edge cases in its flow
+(`api/docs/flows/README.md`, flows 21 to 25).
 
 ### R32. Vision and objectives
 
@@ -644,20 +647,49 @@ that day is due from 1 July.
 
 ### R36. Savings plan
 
-- Contribution per period = (total - saved) / periods left until the deadline,
-  rounded up to the currency's unit. It is recalculated after each
-  contribution and when a period closes.
-- An objective may hold several savings plans. Amounts are integers in minor
-  units of COP or USD (R25). The app records amounts and never moves money.
+- An objective measured in money that goes up may hold up to 5 savings plans,
+  in its currency. Its value is then the sum of what they have: no value is
+  typed and no habit counts it. When its last plan is deleted it goes back to
+  its last recorded value.
+- A period is a week, two weeks counted from the first one, or a month. Its
+  contribution day is a weekday or a day of the month; a month without that
+  day uses its last one.
+- Contribution = (total - saved at the start of the period) / periods left,
+  the current one included, rounded up to 1,000 COP or 1 USD. The last one is
+  only what is missing. It does not move during its period: what is recorded
+  changes the next ones. A missed one is shared among the ones left.
+- Ahead or behind compares what is saved with the even pace from the first
+  day: behind only once a period has closed.
+- Withdrawals are allowed and never leave less than zero on any day.
+- Open checkpoints take the amounts of the plans only when the user asks.
+- The projected date uses the average of the closed periods, once there are
+  two of them. With nothing put aside there is none.
+- Reaching the total never marks the objective as achieved. A goal that comes
+  from a checkpoint of the objective, and its sub-goals, may measure "Saved":
+  what was put aside in its days, withdrawals taken off.
+- No coins, streaks, reports or notifications. Amounts are integers in minor
+  units (R25). The app records amounts, never moves money and never advises
+  where to keep it.
 
-Example: a total of 12,000,000 COP with nothing saved and 12 months left asks
-for 1,000,000 a month.
+Example: a total of 2,400,000 COP with nothing saved and 12 months left asks
+for 200,000 a month. If the first month has nothing, the next ones ask for
+219,000.
 
 ### R37. Routine
 
-- A typical week with a list per day, each day's list tied to one habit. An
-  item has a text and a done mark, and never changes the habit's result.
-- A change applies from the next week; past weeks keep their list.
+- A goal, or an open quarter of the vision, may have a typical week: lists of
+  a weekday, each tied to a habit linked there and due that day, at most one
+  per habit and day, 3 lists a day and 20 items a list. A sub-goal has none.
+- An item has a text and a done mark. Ticking never logs the habit and a log
+  never ticks an item.
+- The first version starts today, or on the first day of the period, and is
+  corrected in place until its first week ends. Any later change applies from
+  the next week; past weeks keep their lists.
+- A mark can be changed until the week of its day ends, never for a future
+  day.
+- The routine goes with a checkpoint that becomes the goal. Another period
+  starts empty and offers a copy; a goal that reschedules a failed one takes
+  the copy by itself, only of the lists whose habit is linked there.
 
 ### R38. Quarterly review
 

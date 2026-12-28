@@ -142,6 +142,7 @@ def _metric_values(
     errors: Errors,
     prefix: str,
     is_subgoal: bool = False,
+    checkpoint: Any = None,
 ) -> dict[str, Any]:
     """The stored fields of one metric, validated (flow 13, step 5)."""
 
@@ -201,7 +202,12 @@ def _metric_values(
             add("habit", "not_linked", _("Choose a habit linked to this goal."))
             return out
         out["habit"] = habit
-    if source == ProcessSource.HABIT_TOTAL:
+    if source == ProcessSource.SAVINGS_TOTAL and not _saves(checkpoint):
+        add("process_source", "no_savings_plan", _("Its objective needs a savings plan first."))
+        return out
+    if source == ProcessSource.SAVINGS_TOTAL:
+        out["unit"], out["currency"] = MetricUnit.MONEY, checkpoint.objective.currency
+    elif source == ProcessSource.HABIT_TOTAL:
         out["unit"], out["currency"] = out["habit"].unit, out["habit"].currency
     else:
         out["unit"] = MetricUnit.PERCENT
@@ -210,6 +216,17 @@ def _metric_values(
     if not 0 < minimum <= target:
         add("minimum", "out_of_order", _("Use 0 < minimum <= target."))
     return out
+
+
+def _saves(checkpoint: Any) -> bool:
+    from plans.services.savings import plans_of
+
+    return checkpoint is not None and plans_of(checkpoint.objective).exists()
+
+
+def _savings_source(goal: Goal) -> Any:
+    """The checkpoint a goal comes from; a sub-goal reads the one of its goal."""
+    return (goal.subgoal_of or goal).checkpoint
 
 
 def _scope_habits(goal: Goal | None, linked: list[Any]) -> dict[Any, Any]:
@@ -453,8 +470,10 @@ def create_goal(user: Any, data: dict[str, Any]) -> Goal:
         habits += [h for h in _checkpoint_habits(place["checkpoint"]) if h.id not in linked]
     scope = _scope_habits(None, habits)
     is_subgoal = data.get("subgoal_of") is not None
+    source = place["subgoal_of"].checkpoint if is_subgoal else place.get("checkpoint")
     values = [
-        _metric_values(m, scope, errors, f"metrics.{i}.", is_subgoal) for i, m in enumerate(metrics)
+        _metric_values(m, scope, errors, f"metrics.{i}.", is_subgoal, source)
+        for i, m in enumerate(metrics)
     ]
     errors.raise_if_any()
 
@@ -486,9 +505,12 @@ def create_goal(user: Any, data: dict[str, Any]) -> Goal:
         finish_reschedule(old, goal)
     if data.get("checkpoint") is not None:
         from plans.services.owners import Owner
+        from plans.services.routines import adopt as adopt_routine
         from plans.services.tasks import adopt
 
-        adopt(Owner("checkpoint", place["checkpoint"]), Owner("goal", goal))
+        source, target = Owner("checkpoint", place["checkpoint"]), Owner("goal", goal)
+        adopt(source, target)
+        adopt_routine(source, target)
     from goals.services.progress import refresh_goal
 
     return refresh_goal(goal)
@@ -569,12 +591,16 @@ def delete_goal(goal: Goal) -> None:
     for habit in habits:
         set_habit_goal(habit, None, checkpoint)
     from plans.services.owners import Owner
+    from plans.services.routines import adopt as adopt_routine
+    from plans.services.routines import delete_routine
     from plans.services.tasks import adopt, delete_list
 
     if checkpoint is not None:
         adopt(Owner("goal", goal), Owner("checkpoint", checkpoint))
+        adopt_routine(Owner("goal", goal), Owner("checkpoint", checkpoint))
     else:
         delete_list(Owner("goal", goal))
+        delete_routine(Owner("goal", goal))
     now = timezone.now()
     for item in goals:
         for metric in item.metrics.filter(deleted_at__isnull=True):
@@ -597,7 +623,9 @@ def add_metric(goal: Goal, data: dict[str, Any]) -> GoalMetric:
     if metrics.count() >= MAX_METRICS:
         raise _limit(MAX_METRICS)
     errors = Errors()
-    values = _metric_values(data, _scope_habits(goal, []), errors, "", goal.is_subgoal)
+    values = _metric_values(
+        data, _scope_habits(goal, []), errors, "", goal.is_subgoal, _savings_source(goal)
+    )
     errors.raise_if_any()
     order = (metrics.order_by("-sort_order").values_list("sort_order", flat=True).first() or 0) + 1
     metric = _create_metric(goal, values, order, today)
@@ -635,7 +663,9 @@ def update_metric(metric: GoalMetric, data: dict[str, Any]) -> GoalMetric:
             **changes,
         }
         errors = Errors()
-        values = _metric_values(merged, _scope_habits(goal, []), errors, "", goal.is_subgoal)
+        values = _metric_values(
+            merged, _scope_habits(goal, []), errors, "", goal.is_subgoal, _savings_source(goal)
+        )
         errors.raise_if_any()
         for name, value in values.items():
             setattr(metric, name, value)

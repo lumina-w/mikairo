@@ -229,13 +229,18 @@
     "markDone": "Mark as reached",
     "undo": "Remove the mark",
     "editNamed": "Edit: {{period}}",
+    "moreNamed": "More actions: {{period}}",
     "deleteNamed": "Delete: {{period}}",
     "deleteTitle": "Delete the checkpoint?",
     "deleteBody": "Its habits are set free and its tasks are deleted. This cannot be undone.",
     "deleted": "Checkpoint deleted.",
     "tasks": "Tasks",
     "tasksNone": "Write down what you will do to reach it",
-    "tasksDone": "{{done}} of {{total}} done"
+    "tasksDone": "{{done}} of {{total}} done",
+    "routine": "Weekly routine",
+    "routineNone": "Set up your typical week",
+    "routineLists_one": "{{count}} list",
+    "routineLists_other": "{{count}} lists"
   },
   "closing": {
     "achieve": "Mark as achieved",

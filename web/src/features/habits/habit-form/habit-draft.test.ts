@@ -107,6 +107,14 @@ describe('the body of POST /habits', () => {
     expect(days).not.toHaveProperty('schedule_days');
   });
 
+  it('sends X times a month on any day with no weekdays, up to 28 (flow 23)', () => {
+    const body = toHabitCreate(
+      draft({ frequency: 'monthly', monthlyMode: 'any_day', timesPerPeriod: 40 }),
+    );
+    expect(body).toMatchObject({ monthly_mode: 'any_day', times_per_period: 28 });
+    expect(body).not.toHaveProperty('schedule_days');
+  });
+
   it('asks to confirm a month day above 28 only', () => {
     expect(
       needsMonthDayConfirmation(

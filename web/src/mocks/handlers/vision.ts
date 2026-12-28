@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw';
 import { example } from '@/mocks/examples';
 import { mockDb } from '@/mocks/handlers/habits';
 import { http, problem } from '@/mocks/http';
+import { routineVersions } from '@/mocks/routine-store';
 import { mockCountsOf } from '@/mocks/task-store';
 import type { components } from '@/shared/api/schema.gen';
 
@@ -57,6 +58,7 @@ function objectiveShown(objective: Objective): Objective {
               ? 'open'
               : 'locked',
         ...mockCountsOf(checkpoint.id),
+        routine_lists: routineVersions.get(checkpoint.id)?.at(-1)?.lists.length ?? 0,
         goal: mockDb.goals.find((goal) => goal.checkpoint === checkpoint.id)?.id ?? null,
         habits: [
           ...checkpoint.habits,
@@ -133,6 +135,7 @@ function checkpointOf(objective: string, input: Schemas['CheckpointInput']): Che
     habits: [],
     tasks_count: 0,
     tasks_done: 0,
+    routine_lists: 0,
     created_at: now(),
     updated_at: now(),
   };

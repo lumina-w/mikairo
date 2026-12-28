@@ -12,7 +12,7 @@ from core.enums import HabitKind
 from core.periods import week_number
 from core.time import daterange, local_midnight, local_today
 from habits.models import Habit, HabitArchivedRange, HabitStatus
-from habits.schedule import WEEK, primary_horizon
+from habits.schedule import WEEK, is_counted, primary_horizon
 from tracking import scoring
 from tracking.models import HabitLog, PeriodResult
 from tracking.services.evaluation import Outcome, Plan, SlotItem, plan_for
@@ -125,7 +125,7 @@ def day_status(data: HabitDays, day: date, today: date) -> str:
     if day < habit.start_date or data.plan.archived(day):
         return "not_due"  # archived days are frozen like days off
     version = data.plan.version_on(day)
-    if version.frequency in ("weekly", "quarterly"):
+    if is_counted(version.frequency, version.monthly_mode):
         return "logged" if data.logs.get(day) or data.values.get(day, 0) > 0 else "empty"
     item = data.day_item(day)
     if item is None:
@@ -253,6 +253,8 @@ def _today_line(data: HabitDays, day: date) -> dict[str, Any]:
 def today_view(user: Any, day: date | None = None, now: datetime | None = None) -> dict[str, Any]:
     from gamification.models import FreezeStatus, StreakFreeze
     from notifications.models import Notification
+    from plans.selectors.routines import routines_of_day
+    from plans.selectors.savings import contributions_of_day
     from plans.selectors.tasks import tasks_of_day
     from tracking.models import Milestone
 
@@ -262,17 +264,19 @@ def today_view(user: Any, day: date | None = None, now: datetime | None = None) 
     habits = live_habits(user, day, active_only=True)  # archived habits never appear
     loaded = load(habits, day - timedelta(days=6), day)
     blocks = calendar_blocks(user, habits, day, now)
+    lists = routines_of_day(user, habits, day)
     lines: list[dict[str, Any]] = []
     for habit in habits:
         data = loaded[habit.id]
         progress = period_progress(data, day, now)
         line_today = _today_line(data, day)
         version = data.plan.version_on(day)
-        if version.frequency in ("weekly", "quarterly"):
+        if is_counted(version.frequency, version.monthly_mode):
             schedule = habit.schedule(rules=version)
-            due = not progress["met_minimum"] and day.isoweekday() in schedule.days
+            can_do = day.isoweekday() in schedule.days
+            due = not progress["met_minimum"] and can_do
         else:
-            due = data.day_item(day) is not None
+            due = can_do = data.day_item(day) is not None
         block = next(
             (
                 b
@@ -291,6 +295,9 @@ def today_view(user: Any, day: date | None = None, now: datetime | None = None) 
                 "today": line_today,
                 "streak": {"current": habit.current_streak, "best": habit.best_streak},
                 "calendar_block": block,
+                # A list of a weekday the habit skips this time, such as the off week of a
+                # biweekly one, waits for its turn.
+                "routine": lists.get(habit.id) if can_do else None,
             }
         )
     lines.sort(key=lambda line: line["priority"])
@@ -319,6 +326,7 @@ def today_view(user: Any, day: date | None = None, now: datetime | None = None) 
         },
         "habits": lines,
         "tasks": tasks_of_day(user, day, today),
+        "contributions": contributions_of_day(user, day, today),
         "calendar_blocks": blocks,
         "unread_notifications": Notification.objects.filter(
             user=user, read_at__isnull=True

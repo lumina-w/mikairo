@@ -30,6 +30,7 @@ import { useLifeTree } from '@/features/categories/use-life-tree';
 import { clearDraft, loadDraft, saveDraft } from '@/features/habits/habit-form/draft-store';
 import {
   daysNeeded,
+  isAnyDay,
   type DraftProblem,
   draftProblems,
   type HabitDraft,
@@ -569,7 +570,11 @@ export function HabitForm({
               as="li"
               icon={CalendarDays}
               title={t('create.summary.frequency')}
-              value={t(`create.frequency.${draft.frequency}`)}
+              value={
+                isAnyDay(draft)
+                  ? t('create.frequency.anyDaySummary', { count: draft.timesPerPeriod })
+                  : t(`create.frequency.${draft.frequency}`)
+              }
               action={{
                 label: t('create.summary.edit'),
                 ariaLabel: t('create.summary.editLabel', { part: t('create.summary.frequency') }),

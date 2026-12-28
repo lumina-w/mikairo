@@ -36,8 +36,8 @@ export interface TabsProps {
   /** The tab selected first when the tabs are uncontrolled. */
   defaultValue?: string;
   /**
-   * @deprecated The tab list sets its own width now (it fills a narrow container and fits its tabs
-   * in a wide one), so this prop is ignored; it goes once the product stops passing it.
+   * @deprecated The tab list sets its own width now (it fills a dialog or a narrow container and fits
+   * its tabs in a wide one), so this prop is ignored; it goes once the product stops passing it.
    */
   fullWidth?: boolean;
   /** Read after the label of an invalid tab, such as "has errors"; translated by the product. */
@@ -84,8 +84,9 @@ export function Tabs({
       <RadixTabs.List
         aria-label={ariaLabel}
         className={cn(
-          // Fills a narrow column; from 480 px of its own width it fits its tabs, so they never stretch.
-          'flex w-full rounded-control bg-surface-sunken p-1 @regular:w-fit',
+          // Fills a narrow column and any dialog; elsewhere, from 480 px of its own width, it fits its
+          // tabs, so they never stretch.
+          'flex w-full rounded-control bg-surface-sunken p-1 not-in-[[role=dialog]]:@regular:w-fit',
           sizeClasses[size],
         )}
       >

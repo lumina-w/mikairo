@@ -145,6 +145,31 @@ class TestHorizonsAboveTheDay:
             logged,
         )
 
+    def test_monthly_times_on_any_day_need_every_time(self, user):
+        """Flow 23, decision 11: 9 of 10 is not enough, and a day counts once."""
+        habit = make_habit(
+            user,
+            date(2026, 10, 1),
+            unit="minutes",
+            minimum=20,
+            target=30,
+            frequency="monthly",
+            monthly_mode="any_day",
+            times_per_period=10,
+        )
+        for day in range(1, 10):
+            log(habit, date(2026, 10, day), 30)
+        log(habit, date(2026, 10, 9), 30)
+        evaluate_habit(habit, NOW)
+        (month,) = [r for r in results(habit, "month") if r.period_start == date(2026, 10, 1)]
+        assert month.is_primary and (month.due_occurrences, month.met_occurrences) == (10, 9)
+        assert not month.met_minimum
+        log(habit, date(2026, 10, 31), 20)
+        evaluate_habit(habit, NOW)
+        (month,) = [r for r in results(habit, "month") if r.period_start == date(2026, 10, 1)]
+        assert month.met_minimum and not month.met_target
+        assert not results(habit)  # a counted form has no day rows
+
     def test_weekly_times_count_the_days_at_the_minimum(self, user):
         habit = make_habit(
             user,

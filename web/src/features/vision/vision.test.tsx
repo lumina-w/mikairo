@@ -191,6 +191,30 @@ describe('an objective (flow 21)', () => {
     );
   });
 
+  it('leads an open achievement with its mark and plans it from a menu', async () => {
+    at('2026-12-29');
+    server.use(
+      http.get('/objectives/{id}', () =>
+        HttpResponse.json({ ...guitar, type: 'achievement' as const }),
+      ),
+    );
+    const { user, router } = renderAt(detail);
+    expect(await screen.findByRole('button', { name: 'Marcar lograda' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Crear hábito' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Más acciones: / }));
+    const menu = await screen.findByRole('menu', { name: /^Más acciones: / });
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Crear hábito', 'Vincular hábitos', 'Hacerla mi meta']);
+    await user.click(within(menu).getByRole('menuitem', { name: 'Crear hábito' }));
+    await screen.findByText('habit form');
+    expect(router.state.location.search).toBe(
+      `?objective=${guitar.id}&checkpoint=${guitar.checkpoints[0]!.id}`,
+    );
+  });
+
   it('turns an open quarter into its goal, with the area and the period decided', async () => {
     at('2026-12-29');
     const { user } = renderAt(detail);
@@ -211,6 +235,23 @@ describe('an objective (flow 21)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Descartar' }));
     await user.click(await screen.findByRole('button', { name: 'Retomar' }));
     expect(await screen.findByRole('button', { name: 'Marcar como logrado' })).toBeInTheDocument();
+  });
+
+  it('deletes it without asking for it again', async () => {
+    const read = vi.fn();
+    const { user, router } = renderAt(detail);
+    await screen.findByRole('heading', { name: guitar.title });
+    await user.click(screen.getByRole('button', { name: 'Eliminar' }));
+    server.use(
+      http.get('/objectives/{id}', () => {
+        read();
+        return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+      }),
+    );
+    const dialog = await screen.findByRole('alertdialog', { name: '¿Eliminar el objetivo?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/goals'));
+    expect(read).not.toHaveBeenCalled();
   });
 
   it('says why it cannot be deleted while something runs from it', async () => {

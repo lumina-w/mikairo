@@ -194,7 +194,8 @@
       "stopwatch_run": "Stopwatch runs",
       "session_plan_item": "Session plans",
       "metric_reading": "Metric readings",
-      "task": "Tasks"
+      "task": "Tasks",
+      "routine_mark": "Routine"
     },
     "syncing": "Syncing",
     "tick": {

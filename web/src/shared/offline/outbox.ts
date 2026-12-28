@@ -10,6 +10,8 @@ type MetricReading = components['schemas']['MetricReading'];
 type MetricReadingSync = components['schemas']['MetricReadingSync'];
 type Task = components['schemas']['Task'];
 type TaskTickSync = components['schemas']['TaskTickSync'];
+type RoutineMark = components['schemas']['RoutineMark'];
+type RoutineMarkSync = components['schemas']['RoutineMarkSync'];
 
 /** Change counter listeners (the sync engine schedules a push 2 s after a write). */
 const listeners = new Set<() => void>();
@@ -28,7 +30,11 @@ export const tableOf = {
   session_plan_item: 'session_plan_items',
   metric_reading: 'metric_readings',
   task: 'tasks',
+  routine_mark: 'routine_marks',
 } as const;
+
+/** The entities a device only ticks: a refused tick is undone and the latest one needs no report. */
+export const TICKED: ReadonlySet<string> = new Set(['task', 'routine_mark']);
 type WritableEntity = keyof typeof tableOf;
 
 /**
@@ -71,6 +77,12 @@ export async function writeLocal(
   data: TaskTickSync,
 ): Promise<void>;
 export async function writeLocal(
+  entity: 'routine_mark',
+  op: 'upsert',
+  row: RoutineMark,
+  data: RoutineMarkSync,
+): Promise<void>;
+export async function writeLocal(
   entity: WritableEntity,
   op: 'delete',
   row: { id: string; updated_at: string },
@@ -107,7 +119,7 @@ export async function writeLocal(
       attempts: 0,
       status: 'pending',
       created_at: pending?.created_at ?? new Date().toISOString(),
-      ...(entity === 'task'
+      ...(TICKED.has(entity)
         ? {
             before: pending ? (pending.before ?? null) : (previous ?? null),
           }

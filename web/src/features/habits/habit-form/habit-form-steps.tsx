@@ -36,6 +36,8 @@ import {
 import {
   canRepeat,
   daysNeeded,
+  isAnyDay,
+  MONTHLY_TIMES_MAX,
   type DraftProblem,
   END_COUNT_MAX,
   END_COUNT_MIN,
@@ -604,6 +606,14 @@ export function LinkStep({
   );
 }
 
+const MONTHLY_MODES = ['weekdays', 'nth_weekday', 'month_days', 'any_day'] as const;
+const MODE_COPY = {
+  weekdays: 'create.frequency.weekdays',
+  nth_weekday: 'create.frequency.nthWeekday',
+  month_days: 'create.frequency.monthDays',
+  any_day: 'create.frequency.anyDay',
+} as const satisfies Record<MonthlyMode, string>;
+
 export function FrequencyStep({
   draft,
   update,
@@ -615,9 +625,43 @@ export function FrequencyStep({
   const { t, i18n } = useTranslation('habitForm');
   const ids = useId();
   const needed = daysNeeded(draft);
+  // A day without a log of a habit to quit already counts, so it takes no number of times.
+  const build = draft.subcategory.polarity === 'build';
   const locale = i18n.language;
   const setDays = (days: readonly IsoWeekday[]) =>
     update({ days, timesPerPeriod: Math.max(1, Math.min(draft.timesPerPeriod, days.length)) });
+  const modes = MONTHLY_MODES.filter((mode) => mode !== 'any_day' || build).map((value) => ({
+    value,
+    label: t(MODE_COPY[value]),
+  }));
+  const setMode = (value: string) => {
+    const monthlyMode = value as MonthlyMode;
+    update({
+      monthlyMode,
+      ...(monthlyMode === 'nth_weekday' ? { days: draft.days.slice(0, 1) } : {}),
+    });
+  };
+  const monthTimes = isAnyDay(draft) ? (
+    <Labeled id={`${ids}-month-times`} label={t('create.frequency.monthTimes')}>
+      <Stepper
+        aria-labelledby={`${ids}-month-times`}
+        min={1}
+        max={MONTHLY_TIMES_MAX}
+        value={Math.max(1, Math.min(draft.timesPerPeriod, MONTHLY_TIMES_MAX))}
+        onValueChange={(timesPerPeriod) => update({ timesPerPeriod })}
+        valueText={(_, value) => t('create.frequency.timesValue', { count: value })}
+        labels={{
+          decrease: t('create.frequency.timesDecrease'),
+          increase: t('create.frequency.timesIncrease'),
+          minimumReached: t('create.frequency.timesMinimum'),
+          maximumReached: t('create.frequency.monthTimesMaximum'),
+        }}
+      />
+      <Text as="p" variant="bodySm" tone="muted">
+        {t('create.frequency.monthProrated')}
+      </Text>
+    </Labeled>
+  ) : null;
   const frequency = (
     <>
       <ChipGroup
@@ -652,30 +696,26 @@ export function FrequencyStep({
           </Text>
         </Labeled>
       ) : null}
-      {draft.frequency === 'monthly' ? (
+      {draft.frequency !== 'monthly' ? null : tabs ? (
+        // Four cards do not fit the step without scrolling, so it chooses as the end does.
+        <SelectField
+          label={t('create.frequency.monthlyMode')}
+          placeholder={t('create.frequency.monthlyMode')}
+          labels={{ empty: t('create.measure.unitEmpty') }}
+          value={draft.monthlyMode}
+          onValueChange={setMode}
+          options={modes}
+        />
+      ) : (
         <RadioCardGroup
           legend={t('create.frequency.monthlyMode')}
           size="sm"
           value={draft.monthlyMode}
-          onValueChange={(value) => {
-            const monthlyMode = value as MonthlyMode;
-            update({
-              monthlyMode,
-              ...(monthlyMode === 'nth_weekday' ? { days: draft.days.slice(0, 1) } : {}),
-            });
-          }}
-          options={(['weekdays', 'nth_weekday', 'month_days'] as const).map((value) => ({
-            value,
-            label: t(
-              value === 'weekdays'
-                ? 'create.frequency.weekdays'
-                : value === 'nth_weekday'
-                  ? 'create.frequency.nthWeekday'
-                  : 'create.frequency.monthDays',
-            ),
-          }))}
+          onValueChange={setMode}
+          options={modes}
         />
-      ) : null}
+      )}
+      {tabs ? null : monthTimes}
       {draft.frequency === 'quarterly' ? (
         <Text as="p" variant="bodySm" tone="muted">
           {t('create.frequency.quarterlyHint')}
@@ -685,6 +725,7 @@ export function FrequencyStep({
   );
   const days = (
     <>
+      {tabs ? monthTimes : null}
       {needed === 'many' ? (
         <DayPicker
           label={t('create.frequency.days')}

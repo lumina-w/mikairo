@@ -5,12 +5,26 @@ import {
   ConfirmDialog,
   IconButton,
   ListRow,
+  Menu,
+  type MenuItem,
   Stack,
   Text,
   toast,
 } from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Flag, Link2, ListChecks, Pencil, Plus, Repeat, SquareCheck, Trash2 } from 'lucide-react';
+import {
+  CalendarRange,
+  Ellipsis,
+  Flag,
+  Link2,
+  ListChecks,
+  type LucideIcon,
+  Pencil,
+  Plus,
+  Repeat,
+  SquareCheck,
+  Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
@@ -28,6 +42,12 @@ import { openPeriodsOf } from '@/features/vision/vision-periods';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
+
+/** The look of each way to plan a quarter, in order: no variant repeats, and a ghost has no icon. */
+function planLook(index: number, icon: LucideIcon) {
+  if (index === 0) return { variant: 'primary', icon } as const;
+  return index === 1 ? ({ variant: 'secondary', icon } as const) : ({ variant: 'ghost' } as const);
+}
 
 /**
  * The checkpoints of an objective (flow 21, steps 5 to 9): what each period expects, when it opens
@@ -81,53 +101,59 @@ export function ObjectiveCheckpoints({
     return undefined;
   };
 
-  const planOf = (checkpoint: Checkpoint) => {
+  const planOf = (checkpoint: Checkpoint): (MenuItem & { icon: LucideIcon })[] => {
     const query = `objective=${objective.id}&checkpoint=${checkpoint.id}`;
-    return (
-      <>
-        <Button
-          type="button"
-          size="sm"
-          icon={Repeat}
-          {...offline}
-          onClick={() => void navigate(`/habits/new?${query}`)}
-        >
-          {t('checkpoint.createHabit')}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          icon={Link2}
-          {...offline}
-          onClick={() => setLinking(checkpoint)}
-        >
-          {t('checkpoint.link')}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          icon={Flag}
-          {...offline}
-          onClick={() => openForm(`/goals/new?horizon=quarterly&${query}`)}
-        >
-          {t('checkpoint.makeGoal')}
-        </Button>
-      </>
-    );
+    return [
+      {
+        value: 'habit',
+        label: t('checkpoint.createHabit'),
+        icon: Repeat,
+        ...offline,
+        onSelect: () => void navigate(`/habits/new?${query}`),
+      },
+      {
+        value: 'link',
+        label: t('checkpoint.link'),
+        icon: Link2,
+        ...offline,
+        onSelect: () => setLinking(checkpoint),
+      },
+      {
+        value: 'goal',
+        label: t('checkpoint.makeGoal'),
+        icon: Flag,
+        ...offline,
+        onSelect: () => openForm(`/goals/new?horizon=quarterly&${query}`),
+      },
+    ];
   };
 
   const actionsOf = (checkpoint: Checkpoint) => {
     const running = checkpoint.state === 'locked' || checkpoint.state === 'open';
     if (!active || !running || checkpoint.period_end < today) return undefined;
     const name = checkpointName(checkpoint);
+    const open = checkpoint.state === 'open';
+    const plan =
+      checkpoint.span === 'quarter' && open && !checkpoint.goal ? planOf(checkpoint) : [];
+    // An achievement leads with its mark, so the ways to plan it wait in a menu.
+    const marked = objective.type === 'achievement' && open;
     return (
       <Stack direction="horizontal" gap={2} wrap>
-        {checkpoint.span === 'quarter' && checkpoint.state === 'open' && !checkpoint.goal
-          ? planOf(checkpoint)
-          : null}
-        {objective.type === 'achievement' && checkpoint.state === 'open' ? (
+        {marked
+          ? null
+          : plan.map(({ value, label, icon, onSelect }, index) => (
+              <Button
+                key={value}
+                type="button"
+                size="sm"
+                {...planLook(index, icon)}
+                {...offline}
+                onClick={onSelect}
+              >
+                {label}
+              </Button>
+            ))}
+        {marked ? (
           <Button
             type="button"
             size="sm"
@@ -160,6 +186,20 @@ export function ObjectiveCheckpoints({
           {...offline}
           onClick={() => setDeleting(checkpoint)}
         />
+        {marked && plan.length > 0 ? (
+          <Menu
+            label={t('checkpoint.moreNamed', { period: name })}
+            items={plan}
+            trigger={
+              <IconButton
+                type="button"
+                variant="ghost"
+                icon={Ellipsis}
+                aria-label={t('checkpoint.moreNamed', { period: name })}
+              />
+            }
+          />
+        ) : null}
       </Stack>
     );
   };
@@ -169,6 +209,11 @@ export function ObjectiveCheckpoints({
     const { goal, habits, tasks_count: total } = checkpoint;
     // Once it is the goal of the quarter its tasks are in the plan of that goal.
     const listed = !goal && (total > 0 || (active && checkpoint.period_end >= today));
+    const repeated =
+      !goal &&
+      checkpoint.span === 'quarter' &&
+      (checkpoint.routine_lists > 0 ||
+        (active && checkpoint.state === 'open' && checkpoint.period_end >= today));
     return {
       id: checkpoint.id,
       period: checkpointName(checkpoint),
@@ -188,7 +233,7 @@ export function ObjectiveCheckpoints({
         ),
       ...(note ? { note } : {}),
       children:
-        goal || listed || habits.length > 0 ? (
+        goal || listed || repeated || habits.length > 0 ? (
           <Stack as="ul" gap={1} aria-label={t('checkpoint.plan')}>
             {goal ? (
               <ListRow
@@ -219,6 +264,25 @@ export function ObjectiveCheckpoints({
               >
                 <Link
                   to={`/goals/vision/objectives/${objective.id}/checkpoints/${checkpoint.id}`}
+                />
+              </ListRow>
+            ) : null}
+            {repeated ? (
+              <ListRow
+                as="li"
+                divider
+                icon={CalendarRange}
+                title={t('checkpoint.routine')}
+                description={
+                  checkpoint.routine_lists > 0
+                    ? t('checkpoint.routineLists', { count: checkpoint.routine_lists })
+                    : t('checkpoint.routineNone')
+                }
+                control="chevron"
+                asChild
+              >
+                <Link
+                  to={`/goals/vision/objectives/${objective.id}/checkpoints/${checkpoint.id}/routine`}
                 />
               </ListRow>
             ) : null}

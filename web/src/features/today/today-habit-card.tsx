@@ -10,6 +10,7 @@ import { PencilLine, Play, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { amountText } from '@/features/habits/habit-detail/habit-amount';
+import { TodayRoutine } from '@/features/routines/today-routine';
 import type { TodayHabit } from '@/features/today/use-today';
 import type { components } from '@/shared/api/schema.gen';
 import { formatLocalDate } from '@/shared/lib/dates';
@@ -135,9 +136,9 @@ export function TodayHabitCard({
     habit.repeatable && habit.serving
       ? amountText(habit.serving, habit.unit, habit.currency, t, locale)
       : null;
-  // One card never repeats a button variant: the quickest way to log leads and the sheet goes last.
+  // The buttons that log never repeat a variant: the quickest way leads and the sheet goes last.
   const timed = isTimed(habit);
-  const actions = calendar ? (
+  const logging = calendar ? (
     <Button type="button" variant="primary" icon={Play} onClick={() => void navigate('/sessions')}>
       {t('card.startSession')}
     </Button>
@@ -182,6 +183,16 @@ export function TodayHabitCard({
         </Button>
       )}
     </>
+  );
+
+  // Its list of the day goes with the logging actions, apart from them (flow 23).
+  const actions = item.routine ? (
+    <>
+      {logging}
+      <TodayRoutine item={item} today={today} />
+    </>
+  ) : (
+    logging
   );
 
   // Today's dot follows Today, which a local log patches at once, so it stays right offline.

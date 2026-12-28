@@ -13,7 +13,7 @@ import {
   Text,
   VisionCover,
 } from '@mikairo/ui';
-import { Pencil, Plus, RefreshCw, SlidersHorizontal } from 'lucide-react';
+import { Pencil, Plus, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -136,13 +136,7 @@ function Board({
             <Text as="p" tone="muted">
               {t('board.count', { count: shown.length })}
             </Text>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              icon={SlidersHorizontal}
-              onClick={() => setFiltering(true)}
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={() => setFiltering(true)}>
               {chosen ? t('filters.openCount', { count: chosen }) : t('filters.open')}
             </Button>
           </Stack>

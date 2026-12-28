@@ -44,6 +44,7 @@ flowchart TB
     plans --> goals
     goals --> plans
     vision --> plans
+    plans --> habits
     tracking --> plans
     habits --> vision
     goals --> gamification
@@ -72,7 +73,7 @@ flowchart TB
 | `categories` | The life area tree, the user's own subcategories and labels (ADR 0020) | `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label` | |
 | `habits` | Habits, configuration versions, implementation horizons, streaks, reminders, archive and unarchive (archived ranges), validations, due slots (`schedule.py`), stats and history selectors | `Habit`, `HabitConfigVersion`, `HabitHorizon`, `HabitStreak`, `HabitArchivedRange`, `Reminder` | R2, R6, R7, R8, R14, R26 |
 | `vision` | The year's vision, its objectives with values and images, checkpoints with their planning window, closing and notices (flow 21) | `Vision`, `Objective`, `ObjectiveReading`, `VisionImage`, `Checkpoint` | R32, R33, R34 |
-| `plans` | The action plans of a checkpoint or a goal: the task list with sections, order and dates, the tasks of Today, moving them between lists and offline ticks (flow 22). A change refreshes the goal's task metric and the progress of an achievement | `TaskStage`, `Task` | R35 |
+| `plans` | The action plans of a checkpoint or a goal: the task list with sections, order and dates, the tasks of Today, moving them between lists and offline ticks (flow 22). A change refreshes the goal's task metric and the progress of an achievement; the weekly routine versioned by week, its lists in Today, copying it and offline marks (flow 23); the savings plans of a money objective, which give it its value, their contributions and withdrawals, also offline, and the ones of Today (flow 24, arithmetic in `plans/savings.py`) | `TaskStage`, `Task`, `Routine`, `RoutineMark`, `SavingsPlan`, `SavingsMovement` | R35 to R37 |
 | `goals` | SMART goals of a week, month or quarter in a life area, their sub-goals, outcome and process metrics with readings, and the habits linked to them (flow 13); progress against the expected pace, closing with goal coins and the horizon lock, archive and reschedule (flow 14); plan progress metrics read the backlogs of the goal's calendar habits (flow 15) | `Goal`, `GoalMetric`, `MetricReading` | R18, R24, R26 |
 | `tracking` | Logs, period evaluation per horizon (`PeriodResult`, `scoring.py`), streaks, horizon closing, milestones, the aggregated views (`/today`, `/week`, `/calendar/*`), the stopwatch (`/stopwatch-runs`) and offline sync (`/sync/push`, `/sync/pull`) | `HabitLog`, `PeriodResult`, `Milestone`, `StopwatchRun` | R1 to R5, R8, R9, R10, R13, R28 |
 | `focus` | Presets (two read-only defaults), sessions, preconditions, block suggestion, midnight attribution; the backlog of each calendar habit (flow 15), whose changes refresh the goals' plan progress metrics; the block window and the plan of each session (flow 16) | `FocusPreset`, `FocusSession`, `BacklogStage`, `BacklogItem`, `SessionPlanItem` | R15, R16, R27 |

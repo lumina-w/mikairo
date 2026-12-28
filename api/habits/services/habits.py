@@ -316,7 +316,7 @@ def create_habit(user: Any, data: dict[str, Any]) -> Habit:
     reminders = data.get("reminders") or []
     if len(reminders) > MAX_REMINDERS:
         errors.add("reminders", "max_length", _("At most 10 reminders."))
-    validate_schedule(config, bool(data.get("month_days_confirmed")), errors)
+    validate_schedule(kind, config, bool(data.get("month_days_confirmed")), errors)
     validate_link(user, link_type, data.get("calendar_series"), errors)
     if link_type == LinkType.CALENDAR and goal is None and checkpoint is None:
         errors.add("goal", "required", _("Calendar habits need a goal."))
@@ -464,7 +464,7 @@ def update_habit(habit: Habit, data: dict[str, Any]) -> Habit:
         new_config = normalize_config({**base, **rule_changes})
         validate_measure(habit.kind, habit.unit, habit.repeatable, new_config, errors)
         waits_for_horizon = _limit_changes(habit, habit.rule_values(), new_config, errors)
-        validate_schedule(new_config, bool(data.get("month_days_confirmed")), errors)
+        validate_schedule(habit.kind, new_config, bool(data.get("month_days_confirmed")), errors)
     errors.raise_if_any()
     if "title" in data:
         _title_taken(user, habit.subcategory_id, key, exclude=habit.id)

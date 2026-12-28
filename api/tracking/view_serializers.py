@@ -26,7 +26,17 @@ from goals.serializers import MetricReadingSerializer, MetricReadingSyncSerializ
 from habits.models import HabitStatus
 from habits.serializers import MomentsField, quantity_field
 from integrations.serializers import CalendarEventInstanceSerializer
-from plans.serializers import TaskSerializer, TaskTickSyncSerializer, TodayTaskSerializer
+from plans.serializers import (
+    RoutineMarkSerializer,
+    RoutineMarkSyncSerializer,
+    SavingsMovementSerializer,
+    SavingsMovementSyncSerializer,
+    TaskSerializer,
+    TaskTickSyncSerializer,
+    TodayContributionSerializer,
+    TodayRoutineSerializer,
+    TodayTaskSerializer,
+)
 from tracking.serializers import (
     HabitLogCreateSerializer,
     HabitLogSerializer,
@@ -62,6 +72,10 @@ PULL_ENTITIES = [
     "focus_preset",
     "task_stage",
     "task",
+    "routine",
+    "routine_mark",
+    "savings_plan",
+    "savings_movement",
     "backlog_stage",
     "backlog_item",
     "session_plan_item",
@@ -77,6 +91,8 @@ SYNC_ENTITIES = [
     "session_plan_item",
     "metric_reading",
     "task",
+    "routine_mark",
+    "savings_movement",
 ]
 
 
@@ -162,6 +178,7 @@ class TodayHabitSerializer(serializers.Serializer):
     today = TodayProgressSerializer()
     streak = StreakSerializer()
     calendar_block = CalendarBlockSerializer(allow_null=True)
+    routine = TodayRoutineSerializer(allow_null=True)
 
 
 class TodaySummarySerializer(serializers.Serializer):
@@ -193,6 +210,7 @@ class TodaySerializer(serializers.Serializer):
     wallet = TodayWalletSerializer()
     habits = TodayHabitSerializer(many=True)
     tasks = TodayTaskSerializer(many=True)
+    contributions = TodayContributionSerializer(many=True)
     calendar_blocks = CalendarBlockSerializer(many=True)
     unread_notifications = serializers.IntegerField(min_value=0)
     unseen_milestones = serializers.IntegerField(min_value=0)
@@ -287,6 +305,8 @@ SYNC_DATA = PolymorphicProxySerializer(
         SessionPlanItemSyncSerializer,
         MetricReadingSyncSerializer,
         TaskTickSyncSerializer,
+        RoutineMarkSyncSerializer,
+        SavingsMovementSyncSerializer,
         SyncDeleteSerializer,
     ],
     resource_type_field_name=None,
@@ -300,6 +320,8 @@ SERVER_VERSION = {
         {"$ref": "#/components/schemas/SessionPlanItem"},
         {"$ref": "#/components/schemas/MetricReading"},
         {"$ref": "#/components/schemas/Task"},
+        {"$ref": "#/components/schemas/RoutineMark"},
+        {"$ref": "#/components/schemas/SavingsMovement"},
         {"type": "null"},
     ]
 }
@@ -350,6 +372,10 @@ class SyncResultSerializer(serializers.Serializer):
             return MetricReadingSerializer(row).data
         if obj["entity"] == "task":
             return TaskSerializer(row).data
+        if obj["entity"] == "routine_mark":
+            return RoutineMarkSerializer(row).data
+        if obj["entity"] == "savings_movement":
+            return SavingsMovementSerializer(row).data
         return FocusSessionSerializer(row).data
 
 
