@@ -1,6 +1,6 @@
 # Business rules
 
-Last updated: 20-12-2026
+Last updated: 28-12-2026
 
 > **Being rewritten (ADR 0019, 17-12-2026, and ADR 0020, 18-12-2026).** The
 > owner moved goals, the fixed life-area tree, evaluation horizons and
@@ -54,7 +54,9 @@ Edge cases:
   Monday week asks for 3 × 5 / 7, rounded up to 3; started on a Saturday,
   1. The same rule prorates a transition week (R12, flow 04).
 - Weekly: seven days starting on the user's `week_start_day`.
-- Monthly: the calendar month in the user's timezone.
+- Monthly: the calendar month in the user's timezone. A monthly habit may
+  also be due X times on any day of the month (ADR 0021 section 6, not built
+  yet): it is approved when X days reach the minimum.
 - A period closes at the user's local midnight after its last day. The
   hourly evaluation job (`api/docs/architecture/background-jobs.md`) evaluates every
   closed, not yet evaluated period.
@@ -580,3 +582,73 @@ import is a Phase 2 item of `roadmap.md`.
   older, computed in the user's timezone. A younger date is refused with
   `age_below_minimum` and is not stored. Detail in
   `api/docs/product/onboarding.md`.
+
+## Vision and action plans
+
+Added on 28-12-2026 (ADR 0021). Defined, not built: each rule gets its edge
+cases in its flow (`api/docs/flows/README.md`, flows 21 to 25).
+
+### R32. Vision and objectives
+
+- One vision per user and calendar year. Each objective sits in one area
+  (R21) and has one type: material, physical, measurable, or experience or
+  achievement.
+- At most five active objectives per area; achieved and dropped ones do not
+  count.
+- Progress is computed from habits, readings, contributions and tasks. The
+  vision never pays or deducts coins.
+
+### R33. Checkpoints and the planning window
+
+- An objective is split into half-year and quarter checkpoints, all writable
+  from the first day of the year.
+- Goals, habits and routines that come from a checkpoint can be created only
+  from its planning window on: 3 days before a quarter or a month, 2 days
+  before a week, in the user's timezone (R1).
+- Before the first day of the period nothing is due: no logs, evaluation,
+  streaks or coins, and nothing shows in Today. From that day everything is
+  active and metric values are fixed (R26).
+- Goals that do not come from the vision keep the current or next period. A
+  failed goal of the vision can be rescheduled like any other (flow 14).
+
+Example: a checkpoint of the third quarter opens on 28 June; a habit created
+that day is due from 1 July.
+
+### R34. A checkpoint as the main goal
+
+- An open quarterly checkpoint has its own plans and habits. At most one
+  becomes the parent goal of the quarter, and only that one pays or deducts
+  goal coins. Its habits always follow R18.
+- A habit linked to a checkpoint, or to a goal that comes from one, may
+  belong to any area and is reported in its own.
+
+### R35. Tasks
+
+- A checkpoint or a goal may have tasks, in optional stages, each with an
+  optional date. A dated task shows in Today on its day; a late one stays
+  pending and is marked late.
+- Tasks have no streaks or coins and never change a habit's result.
+
+### R36. Savings plan
+
+- Contribution per period = (total - saved) / periods left until the deadline,
+  rounded up to the currency's unit. It is recalculated after each
+  contribution and when a period closes.
+- An objective may hold several savings plans. Amounts are integers in minor
+  units of COP or USD (R25). The app records amounts and never moves money.
+
+Example: a total of 12,000,000 COP with nothing saved and 12 months left asks
+for 1,000,000 a month.
+
+### R37. Routine
+
+- A typical week with a list per day, each day's list tied to one habit. An
+  item has a text and a done mark, and never changes the habit's result.
+- A change applies from the next week; past weeks keep their list.
+
+### R38. Quarterly review
+
+- After a quarter closes, each objective of the vision can be kept, adjusted
+  or dropped, and the missing part of a checkpoint moved to a later one.
+- Past checkpoints keep their values and result. The review is optional and
+  changes no coins.

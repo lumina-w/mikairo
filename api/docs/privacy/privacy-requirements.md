@@ -1,6 +1,6 @@
 # Privacy requirements
 
-Last updated: 01-12-2026
+Last updated: 28-12-2026
 
 Mikairo processes personal data of individuals in Colombia first, so the
 baseline is **Law 1581 of 2012** (Habeas Data) with Decree 1377 of 2013, and
@@ -32,6 +32,7 @@ product-specific legal drafting (decided on 09-11-2026).
 | Birth date | Onboarding | Check the minimum age of 18 (R31); never sent to Lúmina OS | Consent | Contract (art. 6.1.b) | Until deletion |
 | Onboarding answers (intent, focus areas, experience, obstacle, daily time, current tracking) | Onboarding | Personalize the starting point; never sent to Lúmina OS | Consent | Contract | Until deletion |
 | Habits (titles, descriptions, values, relapses), categories | User input | Core service | Explicit consent; **sensitive data** when it reveals health (art. 5 and 6: explicit, informed authorization; required to create the account) | Contract; explicit consent for health data (art. 9.2.a) | Until deletion |
+| Vision images, objectives, tasks, routines and savings amounts (ADR 0021, not built) | User input | Core service | Explicit consent; **sensitive data** when it reveals health | Contract; explicit consent for health data (art. 9.2.a) | Until deletion |
 | Focus sessions, timestamps | User action | Core service | Consent | Contract | Until deletion |
 | Calendar connection (account email, encrypted tokens) and cached event titles and times | Google, with the user's authorization | Linking habits to blocks | Consent, plus Google's user data policy | Consent (art. 6.1.a) | Tokens until disconnect; cache until disconnect or deselection |
 | Coins, streaks, milestones, reports | Derived | Core service | Consent | Contract | Until deletion |
@@ -152,6 +153,10 @@ staff by need.
   applying them, and step 4 of the consent flow asks for renewed acceptance.
   The namespace stays off in production until this is published (MVP item
   16). Legal review pending.
+
+- Update for the vision and the action plans (ADR 0021): add the data of the
+  inventory row above and the storage provider of the images, before they are
+  available in production.
 
 ## Registration with the national database (RNBD)
 

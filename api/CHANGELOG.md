@@ -9,6 +9,9 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 28-12-2026: ADR 0021 defines the yearly vision, checkpoints, action plans
+  (tasks, savings, routine) and the quarterly review as MVP items 19 to 21
+  (rules R32 to R38). Documentation only, nothing built.
 - 21-12-2026: first beta of the API, contract `1.0.0-beta.1` (the served
   schema carries the same version).
 - 21-12-2026: SR-4 absolute session lifetime, 180 days from login

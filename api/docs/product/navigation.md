@@ -1,6 +1,6 @@
 # Navigation
 
-Last updated: 18-12-2026
+Last updated: 28-12-2026
 
 How the PWA is organized, approved by the owner on 18-12-2026 (ADR 0020
 section 13). It replaced the view list of `mvp-scope.md` §12 and the
@@ -25,6 +25,7 @@ are designed in `ui/docs/design` before they are built.
 | Item | Content | Absorbs |
 |---|---|---|
 | **Today** | Habits due today in priority order (calendar blocks in progress first), quick logging, relapse action, the stopwatch on free Time habits, the days of the current week | |
+| **Vision** (ADR 0021, not built) | The year: cover, the eight areas with their objective cards, filters by area, type and quarter. A card opens its images, checkpoints, plans, goals and habits | |
 | **Goals** | Tabs Quarter, Month and Week, each with a period navigator. Goals of the period with their sub-goals, metrics and read-only progress against the horizon | |
 | **Habits** | Tabs Active and Archived. Views: list, by area (the tree) and by label | Categories, Archive |
 | **Sessions** | Focus sessions of calendar habits only: start, running timer, the session plan, history of the day | |
@@ -38,7 +39,8 @@ Secondary items: **Shop** (streak freezes, goal repurchase) and
 ## Mobile
 
 The bottom bar holds Today, Goals, Sessions and Reports, plus **More**,
-which opens Habits, Stopwatch, Calendar, Shop and Settings.
+which opens Habits, Stopwatch, Calendar, Shop and Settings. Where Vision goes
+on mobile is an open point of ADR 0021.
 
 ## Goal detail
 

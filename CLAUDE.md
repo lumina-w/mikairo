@@ -54,7 +54,7 @@ where they overlap. Then:
 
 1. `api/docs/VARIABLES.md`: product-wide values, the `APP_NAME` rule.
 2. `api/docs/product/mvp-scope.md` and `api/docs/product/business-rules.md`:
-   scope and rules (R1 to R31).
+   scope and rules (R1 to R38).
 3. `api/docs/architecture/backend-modules.md`, `api/docs/data-model/erd.md`,
    `api/docs/reference/conventions.md` and `api/openapi.yaml`.
 4. `api/docs/security/security-requirements.md` (SR-1 to SR-30) and

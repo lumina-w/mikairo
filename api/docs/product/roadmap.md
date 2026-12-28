@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 20-12-2026
+Last updated: 28-12-2026
 
 > **No Phase 2 work starts until every MVP item is complete.**
 
@@ -96,6 +96,11 @@ built in `page`. Product items stay open until confirmed against
 - [ ] 17. Goals and plans: SMART goals, metrics, horizons, backlogs (ADR
       0019, ADR 0020)
 - [ ] 18. Stopwatch (R28)
+- [ ] 19. Vision: objectives, checkpoints and the planning window (ADR 0021,
+      R32 to R34). Defined, not built
+- [ ] 20. Action plans: tasks, then routines with the "X times a month"
+      frequency, then savings (ADR 0021, R35 to R37). Defined, not built
+- [ ] 21. Quarterly review of the vision (ADR 0021, R38). Defined, not built
 
 ### Quality and release
 
@@ -119,6 +124,8 @@ Starts only when every MVP checkbox above is checked. Listed, not designed.
 - Google Fit integration (a new provider in `integrations`; logs with
   `source = integration`).
 - Microsoft Calendar integration (a new provider in `integrations`).
+- OKroot integration, read-only: water, meals and calories (ADR 0021).
+- Detailed routines: sets, repetitions, weights and nutrition values.
 - Habit import from a CSV or `.xlsx` file (left the MVP on 18-12-2026).
 - Change the account email, with verification of the new address (flow 04,
   decision 2, 19-12-2026).

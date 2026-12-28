@@ -1,6 +1,6 @@
 # MVP scope
 
-Last updated: 20-12-2026
+Last updated: 28-12-2026
 
 The MVP is the only scope under construction. Each item below has acceptance
 criteria; an item is done when every criterion holds, is covered by tests
@@ -13,7 +13,8 @@ Rules referenced here are detailed in `business-rules.md`. Entities are in
 no habits or goals. Items 2, 3, 5, 6, 8, 11, 14 and 17 follow ADR 0019
 (owner decision, 17-12-2026), and items 1 to 4, 7, 8, 11, 12, 17 and 18
 follow ADR 0020 (owner decisions, 18-12-2026); the ADRs win where a rule
-still says otherwise.
+still says otherwise. Items 19 to 21 follow ADR 0021 (owner decisions,
+28-12-2026), which closes the scope: new ideas go to Phase 2.
 
 ## 1. Accounts
 
@@ -357,6 +358,37 @@ and pending items.
 Acceptance criteria: rule R28; it keeps counting offline and with the app
 closed; on stop the user confirms or adjusts the minutes, rounded to the
 nearest minute (at least 1) and logged on the day it started.
+
+## 19. Vision
+
+- One vision per calendar year with objectives in the eight areas, images and
+  four types (material, physical, measurable, experience or achievement), at
+  most five active per area.
+- Half-year and quarter checkpoints for the whole year, with a planning window
+  before each period.
+
+Acceptance criteria: ADR 0021 sections 1 to 4, rules R32 to R34; every
+checkpoint of the year can be written on the first day; nothing can be created
+under a checkpoint before its window, and nothing is due before its period;
+images are private to their owner and are part of the export and the deletion.
+
+## 20. Action plans
+
+- Tasks, savings plans and weekly routines for any checkpoint or goal, next to
+  the session backlog of item 17.
+- A monthly frequency of X times on any day.
+
+Acceptance criteria: ADR 0021 sections 5 and 6, rules R35 to R37; no plan
+changes a habit's result, streak or coins; the savings plan recalculates after
+each contribution and projects the date at the current pace.
+
+## 21. Quarterly review
+
+- After each quarter the user keeps, adjusts or drops each objective and moves
+  what a checkpoint is missing.
+
+Acceptance criteria: ADR 0021 section 7, rule R38; past checkpoints never
+change.
 
 ## Out of the MVP
 

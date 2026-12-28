@@ -1,6 +1,6 @@
 # User flows
 
-Last updated: 24-12-2026
+Last updated: 28-12-2026
 
 One file per user flow, each with the functional definition of its API and
 web parts: what the user does, in which order, which data is required or
@@ -35,6 +35,11 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 18 | Milestones and notifications | [18-milestones-and-notifications.md](18-milestones-and-notifications.md) | Approved; API done; Web done |
 | 19 | Shop | [19-shop.md](19-shop.md) | Approved; API done; Web done |
 | 20 | Installable and offline app | [20-installable-and-offline-app.md](20-installable-and-offline-app.md) | Approved; API done; Web done |
+| 21 | Plan the year (vision, objectives and checkpoints) | | Not written (ADR 0021) |
+| 22 | Task plan | | Not written (ADR 0021) |
+| 23 | Weekly routine and "X times a month" | | Not written (ADR 0021) |
+| 24 | Savings plan | | Not written (ADR 0021) |
+| 25 | Quarterly review | | Not written (ADR 0021) |
 
 Statuses: Not written, Proposal (written, waiting for the owner), Approved,
 Contract (in `api/openapi.yaml`), API done, Web done.
