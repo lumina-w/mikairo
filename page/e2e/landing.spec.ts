@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test';
 import { acceptNoCookies, stubAnalytics } from '@e2e/helpers';
 
 const WAITLIST = '/#lista-espera';
+const WAITLIST_FORM = 'https://forms.gle/iwtG1UefpFyMf36N7';
+/** Same site built with the lead API configured (see playwright.config.ts). */
+const LEAD_SITE = 'http://page.mikairo.localhost:4322/';
 
 test.beforeEach(async ({ page }) => {
   await stubAnalytics(page);
@@ -18,9 +21,9 @@ test('Spanish home renders the hero and every section', async ({ page }) => {
   }
 });
 
-test('every waitlist CTA links to the landing form', async ({ page }) => {
+test('every waitlist CTA links to the waitlist section', async ({ page }) => {
   await page.goto('/');
-  const ctas = page.locator('a[data-cta]:not([data-cta^="pricing_"])');
+  const ctas = page.locator('a[data-cta]:not([data-cta^="pricing_"], [data-cta="waitlist"])');
   expect(await ctas.count()).toBeGreaterThanOrEqual(5);
   for (const cta of await ctas.all()) {
     await expect(cta).toHaveAttribute('href', WAITLIST);
@@ -28,27 +31,36 @@ test('every waitlist CTA links to the landing form', async ({ page }) => {
   }
 });
 
-test('waitlist collects the approved fields and is disabled without production configuration', async ({ page }) => {
-  await page.goto('/');
+test('waitlist opens the external form while the lead API is not configured', async ({ page }) => {
+  for (const home of ['/', '/en/']) {
+    await page.goto(home);
+    const link = page.locator('#lista-espera a[data-cta="waitlist"]');
+    await expect(link).toHaveAttribute('href', WAITLIST_FORM);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(page.locator('[data-lead-form]')).toHaveCount(0);
+  }
+});
+
+test('waitlist collects the approved fields when the lead API is configured', async ({ page }) => {
+  await page.goto(LEAD_SITE);
   const form = page.locator('[data-lead-form]');
   await expect(form.locator('[name="name"]')).toBeAttached();
   await expect(form.locator('[name="email"]')).toHaveAttribute('required');
   await expect(form.locator('[name="consent"]')).toHaveAttribute('required');
   await expect(form.locator('[name="message"]')).not.toHaveAttribute('required');
-  await expect(form.getByRole('button')).toBeDisabled();
+  await expect(form.getByRole('button')).toBeEnabled();
+  await expect(page.locator('#lista-espera a[data-cta="waitlist"]')).toHaveCount(0);
 });
 
 test('waitlist submits the common fields to the configured API', async ({ page }) => {
-  await page.goto('/');
+  await page.goto(LEAD_SITE);
   const form = page.locator('[data-lead-form]');
   await form.evaluate((element: HTMLFormElement) => {
-    element.dataset.endpoint = 'https://example.test/api/public/v1/leads/';
     element.dataset.origin = location.origin;
     const token = document.createElement('input');
     token.name = 'cf-turnstile-response';
     token.value = 'test';
     element.append(token);
-    element.querySelector<HTMLButtonElement>('button')!.disabled = false;
     window.fetch = async (_input, init) => {
       element.dataset.sent = String(init?.body);
       return new Response('{}', { status: 201 });
