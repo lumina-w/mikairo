@@ -8,7 +8,6 @@ import {
   type HabitRowArchivedProps,
   ListSection,
   LoadMore,
-  PageTemplate,
   SearchField,
   SegmentedControl,
   SkeletonRegion,
@@ -20,6 +19,7 @@ import { Plus, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { type ReactNode, useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { MainPage } from '@/app/layout/main-page';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { useLabels } from '@/features/habits/habit-form/use-habit-form-data';
 import {
@@ -142,6 +142,13 @@ export function HabitsPage() {
         ? byLabel(habits, labels.data ?? [])
         : [{ key: 'all', title: t('habits.listTitle'), habits }];
 
+  const create = (
+    <Button type="button" icon={Plus} onClick={() => void navigate('/habits/new')}>
+      {t('habits.new')}
+    </Button>
+  );
+  // The empty list offers the same button, so the title line leaves it out.
+  const offered = list.isSuccess && habits.length === 0 && !filtered;
   const emptyKey = filtered ? 'filtered' : tab;
   let body: ReactNode;
   if (list.isPending)
@@ -194,9 +201,7 @@ export function HabitsPage() {
               {t('habits.empty.clear')}
             </Button>
           ) : (
-            <Button type="button" icon={Plus} onClick={() => void navigate('/habits/new')}>
-              {t('habits.new')}
-            </Button>
+            create
           )
         }
       >
@@ -258,13 +263,10 @@ export function HabitsPage() {
   );
 
   return (
-    <PageTemplate
+    <MainPage
       title={t('habits.title')}
-      actions={
-        <Button type="button" icon={Plus} onClick={() => void navigate('/habits/new')}>
-          {t('habits.new')}
-        </Button>
-      }
+      description={t('habits.description')}
+      actions={offered ? undefined : create}
     >
       <Tabs
         aria-label={t('habits.tabs.label')}
@@ -337,6 +339,6 @@ export function HabitsPage() {
           },
         ]}
       />
-    </PageTemplate>
+    </MainPage>
   );
 }

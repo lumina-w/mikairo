@@ -1,0 +1,189 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import type { ComponentType } from 'react';
+import { HttpResponse } from 'msw';
+import { Route, Routes } from 'react-router';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { CalendarPage } from '@/features/calendar/calendar-page';
+import { ShopPage } from '@/features/gamification/shop-page';
+import { GoalsPage } from '@/features/goals/goals-page';
+import { HabitsPage } from '@/features/habits/habit-list/habits-page';
+import { NotificationsPage } from '@/features/notifications/notifications-page';
+import { ReportsPage } from '@/features/reports/reports-page';
+import { SessionsPage } from '@/features/sessions/sessions-page';
+import { StopwatchPage } from '@/features/stopwatch/stopwatch-page';
+import { TodayPage } from '@/features/today/today-page';
+import { example } from '@/mocks/examples';
+import { http } from '@/mocks/http';
+import { mockSession } from '@/mocks/state';
+import { env } from '@/app/env/env';
+import type { components } from '@/shared/api/schema.gen';
+import { db } from '@/shared/offline/db';
+import { setupMockServer } from '@/test/msw';
+import { renderUi } from '@/test/render';
+
+type Schemas = components['schemas'];
+
+const server = setupMockServer();
+
+interface MainPageCase {
+  path: string;
+  route: string;
+  Page: ComponentType;
+  title: string;
+  /** The button in the title line; none in a page that only shows or measures. */
+  creates?: string;
+}
+
+const pages: MainPageCase[] = [
+  { path: '/today', route: '/today', Page: TodayPage, title: 'Hoy', creates: 'Crear hábito' },
+  {
+    path: '/habits',
+    route: '/habits',
+    Page: HabitsPage,
+    title: 'Hábitos',
+    creates: 'Nuevo hábito',
+  },
+  { path: '/goals', route: '/goals', Page: GoalsPage, title: 'Metas', creates: 'Crear meta' },
+  { path: '/calendar/:view?/:param?', route: '/calendar', Page: CalendarPage, title: 'Calendario' },
+  { path: '/sessions', route: '/sessions', Page: SessionsPage, title: 'Sesiones' },
+  { path: '/stopwatch', route: '/stopwatch', Page: StopwatchPage, title: 'Cronómetro' },
+  {
+    path: '/reports/:horizon?/:periodStart?',
+    route: '/reports',
+    Page: ReportsPage,
+    title: 'Reportes',
+  },
+  { path: '/shop', route: '/shop', Page: ShopPage, title: 'Tienda de monedas' },
+  {
+    path: '/notifications',
+    route: '/notifications',
+    Page: NotificationsPage,
+    title: 'Notificaciones',
+  },
+];
+
+function open({ path, route, Page }: MainPageCase, at = route) {
+  return renderUi(
+    <Routes>
+      <Route path={path} element={<Page />} />
+      <Route path="*" element={null} />
+    </Routes>,
+    { route: at },
+  );
+}
+
+const pageOf = (title: string) => {
+  const found = pages.find((page) => page.title === title);
+  if (!found) throw new Error(`No main page is called ${title}`);
+  return found;
+};
+
+async function headerOf(title: string) {
+  const heading = await screen.findByRole('heading', { level: 1, name: title });
+  const header = heading.closest<HTMLElement>('[data-part="header"]');
+  if (!header) throw new Error(`${title} is not built with PageTemplate`);
+  return { heading, header };
+}
+
+/** One drawing, one title, one explanation and one button, never repeated in the title line. */
+async function expectEmpty(page: string, title: string, action: string) {
+  const heading = await screen.findByRole('heading', { level: 2, name: title });
+  const empty = heading.closest<HTMLElement>('[data-size="page"]');
+  if (!empty) throw new Error(`"${title}" is not an EmptyState of page size`);
+  expect(heading.nextElementSibling?.textContent).toBeTruthy();
+  expect(within(empty).getAllByRole('button')).toHaveLength(1);
+  expect(within(empty).getByRole('button', { name: action })).toBeInTheDocument();
+  await waitFor(() => expect(screen.getAllByRole('button', { name: action })).toHaveLength(1));
+  const { header } = await headerOf(page);
+  expect(within(header).queryByRole('button')).not.toBeInTheDocument();
+}
+
+beforeEach(async () => {
+  mockSession.signedIn = true;
+  await db.habits.clear();
+});
+
+describe('every main page follows the page rules of PageTemplate', () => {
+  it.each(pages)('$title names itself, says what it is for and names its tab', async (page) => {
+    open(page);
+    const { heading } = await headerOf(page.title);
+    expect(heading.nextElementSibling?.textContent).toBeTruthy();
+    expect(document.title).toBe(`${page.title} · ${env.appName}`);
+  });
+
+  it.each(pages.filter((page) => page.creates))(
+    '$title creates from one primary button in the title line',
+    async (page) => {
+      open(page);
+      const { header } = await headerOf(page.title);
+      const button = await within(header).findByRole('button', { name: page.creates });
+      expect(within(header).getAllByRole('button')).toHaveLength(1);
+      expect(button).toHaveClass('bg-action');
+    },
+  );
+
+  it.each(pages.filter((page) => !page.creates))(
+    '$title has no button in the title line',
+    async (page) => {
+      open(page);
+      const { header } = await headerOf(page.title);
+      expect(within(header).queryByRole('button')).not.toBeInTheDocument();
+    },
+  );
+});
+
+describe('an empty main page says what is missing and offers one button', () => {
+  it('Today', async () => {
+    const today = example<Schemas['Today']>('getToday');
+    server.use(http.get('/today', () => HttpResponse.json({ ...today, habits: [] })));
+    open(pageOf('Hoy'));
+    await expectEmpty('Hoy', 'Aún no tienes hábitos', 'Crear hábito');
+  });
+
+  it('Habits', async () => {
+    server.use(
+      http.get('/habits', () =>
+        HttpResponse.json({ count: 0, next: null, previous: null, results: [] }),
+      ),
+    );
+    open(pageOf('Hábitos'));
+    await expectEmpty('Hábitos', 'Aún no tienes hábitos', 'Nuevo hábito');
+  });
+
+  it('Goals', async () => {
+    server.use(http.get('/goals', () => HttpResponse.json([])));
+    open(pageOf('Metas'));
+    await expectEmpty('Metas', 'Sin meta en este periodo', 'Crear meta');
+  });
+
+  it('the Week tab of Calendar', async () => {
+    const week = example<Schemas['Week']>('getWeek');
+    server.use(http.get('/week', () => HttpResponse.json({ ...week, habits: [] })));
+    open(pageOf('Calendario'));
+    await expectEmpty('Calendario', 'Sin hábitos esta semana', 'Crear hábito');
+  });
+
+  it('the Month tab of Calendar', async () => {
+    const month = example<Schemas['CalendarMonth']>('getCalendarMonth');
+    server.use(
+      http.get('/calendar/month', () =>
+        HttpResponse.json({
+          ...month,
+          days: month.days.map((day) => ({ ...day, due: 0, met: 0, completion_rate: null })),
+        }),
+      ),
+    );
+    open(pageOf('Calendario'), '/calendar/month/2026-11');
+    await expectEmpty('Calendario', 'Sin hábitos este mes', 'Crear hábito');
+  });
+
+  it('Stopwatch', async () => {
+    open(pageOf('Cronómetro'));
+    await expectEmpty('Cronómetro', 'Aún no tienes hábitos para medir', 'Crear hábito');
+  });
+
+  it('Sessions without calendar habits', async () => {
+    open(pageOf('Sesiones'));
+    await expectEmpty('Sesiones', 'Aún no tienes hábitos de calendario', 'Crear hábito');
+  });
+});

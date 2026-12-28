@@ -51,5 +51,6 @@
   "errors": {
     "offline": "Continue once you are back online."
   },
+  "seeAllTabs": "Open every tab of this step to continue.",
   "fromGoogle": "It comes from your Google account. You can change it later in Settings."
 }

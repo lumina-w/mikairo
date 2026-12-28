@@ -2,7 +2,6 @@ import {
   Banner,
   Button,
   EmptyState,
-  PageTemplate,
   PeriodNavigator,
   type PeriodNavigatorCurrentProps,
   Stack,
@@ -12,6 +11,7 @@ import { CalendarCheck, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router';
+import { MainPage } from '@/app/layout/main-page';
 import { PageLoader } from '@/app/layout/page-loader';
 import { useMe } from '@/features/account/use-me';
 import { localizedName, useLifeTree } from '@/features/categories/use-life-tree';
@@ -55,11 +55,7 @@ export function ReportsPage() {
   const horizon: ReportHorizon = rawHorizon ?? 'week';
 
   return (
-    <PageTemplate
-      title={t('title')}
-      description={t('description')}
-      documentTitle={t('common:pageTitle', { page: t('title') })}
-    >
+    <MainPage title={t('title')} description={t('description')}>
       <Tabs
         aria-label={t('tabs.label')}
         invalidLabel={t('tabs.invalid')}
@@ -74,7 +70,7 @@ export function ReportsPage() {
             ) : null,
         }))}
       />
-    </PageTemplate>
+    </MainPage>
   );
 }
 
@@ -194,6 +190,11 @@ function HorizonReports({
     );
 
   if (report.isError) {
+    const goToday = (
+      <Button type="button" icon={CalendarCheck} onClick={() => void navigate('/today')}>
+        {t('state.goToday')}
+      </Button>
+    );
     const missing = isApiError(report.error) && report.error.status === 404;
     return (
       <Stack gap={4}>
@@ -203,7 +204,7 @@ function HorizonReports({
             illustration="offline"
             headingLevel={2}
             title={t('state.offlineMissingTitle')}
-            action={null}
+            action={goToday}
           >
             {t('state.offlineMissing')}
           </EmptyState>
@@ -212,16 +213,7 @@ function HorizonReports({
             illustration="empty-dashboard"
             headingLevel={2}
             title={t('state.notFoundTitle')}
-            action={
-              <Button
-                type="button"
-                variant="secondary"
-                icon={CalendarCheck}
-                onClick={() => void navigate('/today')}
-              >
-                {t('state.goToday')}
-              </Button>
-            }
+            action={goToday}
           >
             {t('state.notFound')}
           </EmptyState>

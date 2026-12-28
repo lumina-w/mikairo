@@ -1,5 +1,6 @@
-import { Banner, PageTemplate, Stack } from '@mikairo/ui';
+import { Banner, Stack } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
+import { MainPage } from '@/app/layout/main-page';
 import { NoticesSection } from '@/features/notifications/notices-section';
 import { useOnline } from '@/shared/hooks/use-online';
 
@@ -8,11 +9,7 @@ export function NotificationsPage() {
   const { t } = useTranslation('settings');
   const online = useOnline();
   return (
-    <PageTemplate
-      title={t('notices.page.title')}
-      description={t('notices.page.description')}
-      documentTitle={t('common:pageTitle', { page: t('notices.page.title') })}
-    >
+    <MainPage title={t('notices.page.title')} description={t('notices.page.description')}>
       <Stack gap={4}>
         {online ? null : (
           <Banner tone="info" title={t('notices.page.offlineTitle')} action={null}>
@@ -21,6 +18,6 @@ export function NotificationsPage() {
         )}
         <NoticesSection />
       </Stack>
-    </PageTemplate>
+    </MainPage>
   );
 }

@@ -166,6 +166,23 @@ describe('TreePicker', () => {
       ]);
     });
 
+    it('tells the product which tabs show and which one is open', async () => {
+      const onShow = vi.fn();
+      render(
+        <TreePicker
+          {...base}
+          pages={{ ...pages, onShow }}
+          defaultPath={{ area: 'health', category: 'movement' }}
+        />,
+      );
+      const shown = { list: 'movement', tabs: ['0', '1'] };
+      expect(onShow).toHaveBeenLastCalledWith({ ...shown, open: '0' });
+      await userEvent.click(screen.getByRole('tab', { name: /3 to 3/ }));
+      expect(onShow).toHaveBeenLastCalledWith({ ...shown, open: '1' });
+      await userEvent.click(screen.getByRole('button', { name: 'Back to categories' }));
+      expect(onShow).toHaveBeenLastCalledWith(null);
+    });
+
     it('leaves the search field to the areas and moves the focus when a search is cleared', async () => {
       render(<TreePicker {...base} {...search} pages={pages} />);
       const field = screen.getByRole('searchbox', { name: 'Search the tree' });

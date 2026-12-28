@@ -145,6 +145,13 @@ async function fitsOffline(page: Page, screen: string): Promise<void> {
   await page.locator('main [data-slot=banner]').waitFor({ state: 'detached' });
 }
 
+/** Opens every tab, which Next waits for in the onboarding, and presses Next. */
+async function submitSeen(page: Page): Promise<void> {
+  const tabs = page.getByRole('main').getByRole('tab');
+  for (let index = (await tabs.count()) - 1; index >= 0; index -= 1) await tabs.nth(index).click();
+  await submit(page);
+}
+
 const submit = (page: Page) => page.locator('main form button[type=submit]').click();
 const radio = (page: Page, value: string) =>
   page.locator(`main form [role=radio][value="${value}"]`);
@@ -364,13 +371,13 @@ for (const lang of ['es', 'en'] as const) {
     await rows.nth(0).click();
     await radio(page, 'id-health.physical.training').click();
     await fitsInEveryTab(page, 'place, chosen');
-    await submit(page);
+    await submitSeen(page);
 
     await page.locator('main textarea').waitFor();
-    await submit(page);
+    await submitSeen(page);
     await fitsInEveryTab(page, 'name, empty');
     await page.locator('main input:visible').first().fill('Mi rutina');
-    await submit(page);
+    await submitSeen(page);
 
     await page.getByRole('main').getByRole('tab').nth(2).waitFor();
     await fitsInEveryTab(page, 'frequency, daily');
@@ -397,22 +404,22 @@ for (const lang of ['es', 'en'] as const) {
     await end.click();
     await chooseEnd(1);
     await page.getByRole('main').getByRole('tab').first().click();
-    await submit(page);
+    await submitSeen(page);
     // Next opens the tab that holds the missing date.
     await expect(end).toHaveAttribute('aria-selected', 'true');
     await fits(page, 'frequency, no end date');
     await chooseEnd(2);
     await fits(page, 'frequency, ends after a count');
-    await submit(page);
+    await submitSeen(page);
 
     await page.locator('main [role=switch]').first().waitFor({ state: 'attached' });
     await fitsInEveryTab(page, 'measure');
     await page.getByRole('main').getByRole('tab').last().click();
     await page.locator('main [role=switch]:visible').click();
     await fits(page, 'measure, several a day');
-    await submit(page);
+    await submitSeen(page);
     await fits(page, 'horizon');
-    await submit(page);
+    await submitSeen(page);
     await page.locator('main input[type=time]').waitFor();
     await fitsInEveryTab(page, 'reminders');
     await fitsOffline(page, 'reminders');
@@ -438,11 +445,11 @@ for (const lang of ['es', 'en'] as const) {
       for (let index = 0; index < 4 && !(await chosen.isVisible()); index += 1)
         await tabs.nth(index).click();
       await chosen.click();
-      await submit(page);
+      await submitSeen(page);
       await page.locator('main textarea').waitFor();
       await page.locator('main input:visible').first().fill('Mi rutina');
-      await submit(page);
-      await submit(page);
+      await submitSeen(page);
+      await submitSeen(page);
       await expect(page.getByText(/ (5|4) (de|of) 6$/).first()).toBeAttached();
       await fitsInEveryTab(page, `measure, ${key}`);
       // A weekly habit explains its rule with the numbers of the person, which takes more lines.
@@ -452,7 +459,7 @@ for (const lang of ['es', 'en'] as const) {
         .click();
       await page.getByRole('main').getByRole('tab').first().click();
       await page.getByRole('tabpanel').first().locator('button:visible').nth(1).click();
-      await submit(page);
+      await submitSeen(page);
       await expect(page.getByText(/ 4 (de|of) 6$/).first()).toBeAttached();
       await fitsInEveryTab(page, `measure, weekly ${key}`);
     });

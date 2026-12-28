@@ -143,5 +143,6 @@
   "protectRow": {
     "note": "You can protect it until {{deadline}}",
     "button": "Protect with a shield"
-  }
+  },
+  "description": "Earn coins with your habits and use them to protect your streaks."
 }

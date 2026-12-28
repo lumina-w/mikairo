@@ -143,5 +143,6 @@
   "protectRow": {
     "note": "Puedes protegerlo hasta el {{deadline}}",
     "button": "Proteger con un protector"
-  }
+  },
+  "description": "Gana monedas con tus hábitos y úsalas para proteger tus rachas."
 }

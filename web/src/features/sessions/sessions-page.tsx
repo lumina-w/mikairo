@@ -6,15 +6,15 @@ import {
   EmptyState,
   ListRow,
   ListSection,
-  PageTemplate,
   SessionRow,
   Stack,
   Text,
 } from '@mikairo/ui';
-import { CalendarPlus, Play } from 'lucide-react';
+import { CalendarPlus, Play, Plus } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate } from 'react-router';
+import { MainPage } from '@/app/layout/main-page';
 import { PageLoader } from '@/app/layout/page-loader';
 import { useMe } from '@/features/account/use-me';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
@@ -53,14 +53,14 @@ export function SessionsPage() {
   const connect = useConnectGoogleCalendar();
   const active = useSessionStore((store) => store.active);
   const connected = integration.data?.connected === true;
-  const habits =
-    useLiveQuery(
-      async () =>
-        (await db.habits.toArray())
-          .filter((habit) => habit.status === 'active' && habit.link_type === 'calendar')
-          .sort((a, b) => a.sort_order - b.sort_order),
-      [],
-    ) ?? [];
+  const stored = useLiveQuery(
+    async () =>
+      (await db.habits.toArray())
+        .filter((habit) => habit.status === 'active' && habit.link_type === 'calendar')
+        .sort((a, b) => a.sort_order - b.sort_order),
+    [],
+  );
+  const habits = stored ?? [];
   const sessions = useLiveQuery(() => db.focus_sessions.toArray(), []) ?? [];
   const blocks = useStartableBlocks(
     habits.map((habit) => habit.id),
@@ -76,11 +76,14 @@ export function SessionsPage() {
 
   if (!connected && online) {
     return (
-      <PageTemplate title={t('title')} description={t('subtitle')}>
-        <EmptyState
-          illustration="sessions-locked-calendar"
-          title={t('locked.title')}
-          action={
+      <MainPage
+        title={t('title')}
+        description={t('subtitle')}
+        emptyState={{
+          illustration: 'sessions-locked-calendar',
+          title: t('locked.title'),
+          children: t('locked.body'),
+          action: (
             <Button
               type="button"
               icon={CalendarPlus}
@@ -89,11 +92,9 @@ export function SessionsPage() {
             >
               {t('locked.cta')}
             </Button>
-          }
-        >
-          {t('locked.body')}
-        </EmptyState>
-      </PageTemplate>
+          ),
+        }}
+      />
     );
   }
 
@@ -131,10 +132,27 @@ export function SessionsPage() {
         }) === today,
     )
     .sort((a, b) => b.started_at.localeCompare(a.started_at));
+  if (stored?.length === 0 && todaySessions.length === 0 && !active)
+    return (
+      <MainPage
+        title={t('title')}
+        description={t('subtitle')}
+        emptyState={{
+          illustration: 'empty-sessions',
+          title: t('noHabitsTitle'),
+          children: t('noHabits'),
+          action: (
+            <Button type="button" icon={Plus} onClick={() => void navigate('/habits/new')}>
+              {t('noHabitsAction')}
+            </Button>
+          ),
+        }}
+      />
+    );
   const titleOf = (id: string) => habits.find((habit) => habit.id === id)?.title ?? '';
 
   return (
-    <PageTemplate title={t('title')} description={t('subtitle')}>
+    <MainPage title={t('title')} description={t('subtitle')}>
       <Stack gap={6}>
         {active ? (
           <Banner
@@ -261,6 +279,6 @@ export function SessionsPage() {
           )}
         </Stack>
       </Stack>
-    </PageTemplate>
+    </MainPage>
   );
 }

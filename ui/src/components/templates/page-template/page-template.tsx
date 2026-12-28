@@ -1,18 +1,30 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Text } from '@/components/atoms/text/text';
+import { EmptyState, type EmptyStateProps } from '@/components/molecules/empty-state/empty-state';
 import { cn } from '@/lib/cn';
 
+/** An EmptyState at the size and heading level of a page. */
+export type PageTemplateEmptyState = Omit<EmptyStateProps, 'headingLevel' | 'size'>;
+
 export interface PageTemplateProps {
-  /** Buttons at the end of the title line, such as a small primary "New habit". */
+  /**
+   * The page's one way to create something, such as a primary "New habit", at the end of the title
+   * line. Hidden while `emptyState` shows its own button.
+   */
   actions?: ReactNode;
-  /** The content of the page, under its title. */
-  children: ReactNode;
+  /** The content of the page, under its title; with `emptyState`, only what stays above it. */
+  children?: ReactNode;
   /** Extra classes for layout, such as a width; never to restyle the page. */
   className?: string;
   /** One sentence under the title, such as what the page is for. */
   description?: string;
   /** The text of the browser tab, such as "Settings · Mi Kairo"; the product composes it. */
   documentTitle?: string;
+  /**
+   * What a page with nothing to show yet says after its content: a drawing, a title, an
+   * explanation and one button. It takes the place of `actions`.
+   */
+  emptyState?: PageTemplateEmptyState;
   /**
    * Moves the focus to the title when the page opens, so a screen reader starts at the new page
    * after a navigation. The product turns it on for navigations, never for the first load.
@@ -40,11 +52,13 @@ export function PageTemplate({
   className,
   description,
   documentTitle,
+  emptyState,
   focusTitle = false,
   hideTitle = false,
   title,
   wrapActions = false,
 }: PageTemplateProps) {
+  const shownActions = emptyState ? undefined : actions;
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -59,14 +73,14 @@ export function PageTemplate({
         data-part="header"
         className={cn(
           'flex flex-wrap items-start gap-3',
-          hideTitle && (actions ? 'justify-end' : 'sr-only'),
+          hideTitle && (shownActions ? 'justify-end' : 'sr-only'),
         )}
       >
         <div
           className={cn(
             'min-w-0',
             wrapActions ? 'flex-auto' : 'flex-1',
-            hideTitle && !!actions && 'sr-only',
+            hideTitle && !!shownActions && 'sr-only',
           )}
         >
           {/* A plain h1, since the focus after a navigation needs its ref. */}
@@ -83,13 +97,14 @@ export function PageTemplate({
             </Text>
           )}
         </div>
-        {actions && (
+        {shownActions && (
           <div data-part="actions" className="flex flex-none flex-wrap items-center gap-2">
-            {actions}
+            {shownActions}
           </div>
         )}
       </div>
       {children}
+      {emptyState && <EmptyState {...emptyState} />}
     </div>
   );
 }

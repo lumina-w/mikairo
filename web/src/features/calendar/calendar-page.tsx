@@ -5,7 +5,6 @@ import {
   Card,
   Dialog,
   ListRow,
-  PageTemplate,
   PeriodNavigator,
   type PeriodNavigatorCurrentProps,
   SplitTemplate,
@@ -21,9 +20,10 @@ import { CalendarDays, Pencil, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router';
+import { MainPage } from '@/app/layout/main-page';
 import { PageLoader } from '@/app/layout/page-loader';
-import { shouldFocusHeading } from '@/app/routing/route-focus';
 import { useMe } from '@/features/account/use-me';
+import { CalendarEmpty } from '@/features/calendar/calendar-empty';
 import { WeekView } from '@/features/calendar/week-view';
 import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
 import { api, unwrap } from '@/shared/api/client';
@@ -89,11 +89,7 @@ export function CalendarPage() {
   const view: CalendarView = rawView ?? 'week';
 
   return (
-    <PageTemplate
-      title={t('title')}
-      documentTitle={t('common:pageTitle', { page: t('title') })}
-      focusTitle={shouldFocusHeading()}
-    >
+    <MainPage title={t('title')} description={t('description')}>
       <Tabs
         aria-label={t('tabs.label')}
         invalidLabel={t('tabs.invalid')}
@@ -110,7 +106,7 @@ export function CalendarPage() {
             ),
         }))}
       />
-    </PageTemplate>
+    </MainPage>
   );
 }
 
@@ -148,6 +144,7 @@ function MonthView({ param }: { param: string | undefined }) {
       ? {}
       : { currentLabel: t('month.current'), onCurrent: () => goMonth(today.slice(0, 7)) };
 
+  const empty = calendar.data.days.every((d) => d.due === 0);
   const byDate = new Map(calendar.data.days.map((d) => [d.date, d]));
   const days: CalendarGridDay[] = calendar.data.days.map((d) => ({
     date: d.date,
@@ -184,6 +181,8 @@ function MonthView({ param }: { param: string | undefined }) {
             >
               <DayDetail date={day} />
             </Card>
+          ) : empty && !day ? (
+            <CalendarEmpty period="month" />
           ) : null
         }
       >

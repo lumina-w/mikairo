@@ -8,7 +8,7 @@ import {
   type NoticeRowReadProps,
   Stack,
 } from '@mikairo/ui';
-import { CheckCheck } from 'lucide-react';
+import { CalendarCheck, CheckCheck } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,7 +36,7 @@ const count = (value: unknown) => (typeof value === 'number' ? value : 0);
  * Reading one marks it read, offline too (flow 20, decision 5).
  */
 export function NoticesSection() {
-  const { t, i18n } = useTranslation(['settings', 'common']);
+  const { t, i18n } = useTranslation(['settings', 'common', 'report']);
   const online = useOnline();
   const navigate = useNavigate();
   const me = useMe();
@@ -174,7 +174,11 @@ export function NoticesSection() {
           illustration="empty-today"
           headingLevel={2}
           title={t('notices.emptyTitle')}
-          action={null}
+          action={
+            <Button type="button" icon={CalendarCheck} onClick={() => void navigate('/today')}>
+              {t('report:state.goToday')}
+            </Button>
+          }
         >
           {t('notices.empty')}
         </EmptyState>

@@ -5,7 +5,6 @@ import {
   GoalPaceRow,
   HabitCardSkeleton,
   Link,
-  PageTemplate,
   PeriodNavigator,
   type PeriodNavigatorCurrentProps,
   SkeletonRegion,
@@ -16,6 +15,7 @@ import {
 } from '@mikairo/ui';
 import { Clock, Pencil, Plus, RefreshCw, ShoppingBag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { MainPage } from '@/app/layout/main-page';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
@@ -289,17 +289,10 @@ export function GoalsPage() {
   const navigate = useNavigate();
   const me = useMe();
   const [params, setParams] = useSearchParams();
+  const online = useOnline();
   const user = me.data;
-  if (!user)
-    return (
-      <PageTemplate title={t('title')}>
-        <SkeletonRegion label={t('loading')}>
-          <HabitCardSkeleton />
-        </SkeletonRegion>
-      </PageTemplate>
-    );
-  const today = todayIn(user.timezone);
-  const weekStartDay = user.week_start_day as WeekStartDay;
+  const today = todayIn(user?.timezone ?? 'UTC');
+  const weekStartDay = (user?.week_start_day ?? 0) as WeekStartDay;
   const requested = params.get('horizon');
   const horizon: GoalHorizon = isHorizon(requested) ? requested : 'monthly';
   const asked = params.get('period');
@@ -307,21 +300,36 @@ export function GoalsPage() {
     asked && isLocalDate(asked)
       ? periodStartOf(horizon, asked, weekStartDay)
       : periodStartOf(horizon, today, weekStartDay);
+  const goals = usePeriodGoals(horizon, periodStart, online && Boolean(user));
+  // The empty period offers the same button, so the title line leaves it out.
+  const offered = online && goals.data?.length === 0;
+  if (!user)
+    return (
+      <MainPage title={t('title')} description={t('description')}>
+        <SkeletonRegion label={t('loading')}>
+          <HabitCardSkeleton />
+        </SkeletonRegion>
+      </MainPage>
+    );
   const go = (next: GoalHorizon, start?: string) =>
     setParams(start ? { horizon: next, period: start } : { horizon: next }, { replace: true });
 
   return (
-    <PageTemplate
+    <MainPage
       title={t('title')}
-      documentTitle={t('common:pageTitle', { page: t('title') })}
+      description={t('description')}
       actions={
-        <Button
-          type="button"
-          icon={Plus}
-          onClick={() => void navigate(`/goals/new?horizon=${horizon}&period_start=${periodStart}`)}
-        >
-          {t('new')}
-        </Button>
+        offered ? undefined : (
+          <Button
+            type="button"
+            icon={Plus}
+            onClick={() =>
+              void navigate(`/goals/new?horizon=${horizon}&period_start=${periodStart}`)
+            }
+          >
+            {t('new')}
+          </Button>
+        )
       }
     >
       <Tabs
@@ -344,6 +352,6 @@ export function GoalsPage() {
             ) : null,
         }))}
       />
-    </PageTemplate>
+    </MainPage>
   );
 }

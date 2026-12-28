@@ -20,5 +20,12 @@
   "month": {
     "label": "Mes",
     "current": "Ir a este mes"
+  },
+  "description": "Cómo te fue cada día, por semana o por mes.",
+  "empty": {
+    "week": "Sin hábitos esta semana",
+    "month": "Sin hábitos este mes",
+    "body": "Cuando tengas hábitos programados, verás aquí cómo te fue cada día.",
+    "action": "Crear hábito"
   }
 }

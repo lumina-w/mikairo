@@ -1,6 +1,6 @@
 import * as RadioGroup from '@radix-ui/react-radio-group';
 import { ChevronLeft, Plus, TrendingDown, TrendingUp } from 'lucide-react';
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Button, type ButtonDisabledProps } from '@/components/atoms/button/button';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Label } from '@/components/atoms/label/label';
@@ -66,6 +66,16 @@ export interface TreePickerPath {
   category?: string;
 }
 
+/** The tabs on screen, told to `pages.onShow`. */
+export interface TreePickerShownTabs {
+  /** What the tabs split: the key of the open category, or the search. */
+  list: string;
+  /** The id of the open tab, one of `tabs`. */
+  open: string;
+  /** The ids of the tabs, in order. */
+  tabs: string[];
+}
+
 /** Splits the subcategories in tabs, so a long category fits a page that must not scroll. */
 export interface TreePickerPages {
   /** The words of a tab from the first and the last row it holds, such as "1 to 4". */
@@ -74,6 +84,11 @@ export interface TreePickerPages {
   mark: string;
   /** Names the tab list, such as "Groups of subcategories". */
   name: string;
+  /**
+   * Called with the tabs on screen each time they or the open one change, and with null once there
+   * are none, so the product can wait until the person has opened them all. Pass a stable function.
+   */
+  onShow?: (shown: TreePickerShownTabs | null) => void;
   /** The rows of each tab; search results, one line taller, show one less. */
   size: number;
 }
@@ -384,6 +399,7 @@ export function TreePicker({
         <SubcategoryRows
           // A new search starts on its first tab.
           key={query}
+          list={`search:${query}`}
           rows={matches}
           pages={pages && { ...pages, size: Math.max(1, pages.size - 1) }}
           labels={labels}
@@ -425,6 +441,7 @@ export function TreePicker({
         {ordered.length > 0 && (
           <SubcategoryRows
             key={category.key}
+            list={category.key}
             rows={ordered.map((subcategory) => ({ subcategory }))}
             pages={
               pages && {
@@ -550,6 +567,8 @@ interface SubcategoryRowsProps {
   'aria-labelledby': string;
   invalid: boolean;
   labels: TreePickerLabels;
+  /** Tells the tabs of these rows from others in `pages.onShow`. */
+  list: string;
   onValueChange: (value: string) => void;
   pages: TreePickerPages | undefined;
   rows: readonly (Pick<TreePickerMatch, 'subcategory'> & Partial<TreePickerMatch>)[];
@@ -560,12 +579,25 @@ interface SubcategoryRowsProps {
 function SubcategoryRows({
   invalid,
   labels,
+  list,
   onValueChange,
   pages,
   rows,
   value,
   ...names
 }: SubcategoryRowsProps) {
+  const count = pages ? Math.min(MAX_PAGES, Math.ceil(rows.length / pages.size)) : 1;
+  const [open, setOpen] = useState(() => {
+    const index = rows.findIndex((row) => row.subcategory.id === value);
+    const tab = pages && index >= 0 ? Math.floor(index / pages.size) : 0;
+    return String(tab < count ? tab : 0);
+  });
+  const onShow = pages?.onShow;
+  useLayoutEffect(() => {
+    if (!onShow || count < 2) return undefined;
+    onShow({ list, open, tabs: Array.from({ length: count }, (_, index) => String(index)) });
+    return () => onShow(null);
+  }, [count, list, onShow, open]);
   const group = (shown: SubcategoryRowsProps['rows']) => (
     <RadioGroup.Root
       value={shown.some((row) => row.subcategory.id === value) ? value : ''}
@@ -584,8 +616,7 @@ function SubcategoryRows({
       ))}
     </RadioGroup.Root>
   );
-  if (!pages || rows.length <= pages.size) return group(rows);
-  const count = Math.min(MAX_PAGES, Math.ceil(rows.length / pages.size));
+  if (!pages || count < 2) return group(rows);
   const items = Array.from({ length: count }, (_, index) => {
     const first = index * pages.size;
     const shown = rows.slice(first, first + pages.size);
@@ -600,7 +631,8 @@ function SubcategoryRows({
   return (
     <Tabs
       aria-label={pages.name}
-      defaultValue={items.find((item) => item.mark)?.value}
+      value={open}
+      onValueChange={setOpen}
       invalidLabel=""
       items={items}
     />
