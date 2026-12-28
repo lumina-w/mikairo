@@ -29,6 +29,8 @@ export interface WeekStripProps {
   days: WeekStripDay[];
   /** Names the strip, such as "This week". */
   label: string;
+  /** The ISO date of the day on screen, when the strip changes the day of its page. */
+  selected?: string;
   /** The ISO date of today, marked as the current date. */
   today: string;
 }
@@ -39,9 +41,9 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 /**
  * The days of the current week in a row: each the weekday over its date in a ring that fills with
  * the share of what was due and met, green once all was met, dashed when nothing was scheduled.
- * Today is marked. A day with an address is a link to it, such as its detail.
+ * Today is marked, and so is the day on screen. A day with an address is a link to it.
  */
-export function WeekStrip({ className, days, label, today }: WeekStripProps) {
+export function WeekStrip({ className, days, label, selected, today }: WeekStripProps) {
   return (
     <ol
       aria-label={label}
@@ -50,6 +52,7 @@ export function WeekStrip({ className, days, label, today }: WeekStripProps) {
     >
       {days.map((day) => {
         const isToday = day.date === today;
+        const isSelected = day.date === selected;
         const share = day.due > 0 ? Math.min(Math.max(day.met / day.due, 0), 1) : 0;
         const complete = day.due > 0 && share >= 1;
         // The letter stays outside the link, so the link's visible text is only the day number,
@@ -93,7 +96,14 @@ export function WeekStrip({ className, days, label, today }: WeekStripProps) {
                 )}
               </svg>
             )}
-            <span className="relative">{day.number}</span>
+            <span
+              className={cn(
+                'relative grid size-6 place-items-center rounded-full',
+                isSelected && 'bg-action text-on-action',
+              )}
+            >
+              {day.number}
+            </span>
           </span>
         );
         const itemClasses =
@@ -103,7 +113,7 @@ export function WeekStrip({ className, days, label, today }: WeekStripProps) {
           'cursor-pointer transition-control hover:bg-surface-sunken hover:text-fg',
         );
         const common = {
-          'aria-current': isToday ? ('date' as const) : undefined,
+          'aria-current': isSelected ? ('page' as const) : isToday ? ('date' as const) : undefined,
           'aria-label': day.label,
         };
 
@@ -111,6 +121,7 @@ export function WeekStrip({ className, days, label, today }: WeekStripProps) {
           <li
             key={day.date}
             data-today={isToday ? '' : undefined}
+            data-selected={isSelected ? '' : undefined}
             data-complete={complete ? '' : undefined}
             className="flex flex-col items-center gap-1"
           >

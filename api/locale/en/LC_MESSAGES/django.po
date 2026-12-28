@@ -1438,8 +1438,8 @@ msgid "Movements are deleted online."
 msgstr "Movements are deleted online."
 
 #: tracking/view_views.py:47
-msgid "At most one day ahead."
-msgstr "At most one day ahead."
+msgid "At most the last day of this week."
+msgstr "At most the last day of this week."
 
 #: tracking/view_views.py:64
 msgid "Must be the first day of a week."

@@ -20,6 +20,13 @@ describe('export_ready notice (flow 05)', () => {
   });
 });
 
+describe('streak_lost notice (flow 18)', () => {
+  it('opens the habit', () => {
+    const lost = { ...notice({ habit_id: 'h1' }), type: 'streak_lost' as const };
+    expect(noticeTarget(lost)).toBe('/habits/h1');
+  });
+});
+
 describe('review_open notice (flow 25)', () => {
   it('opens the review of the quarter that ended', () => {
     const open = { ...notice({ period_start: '2027-10-01' }), type: 'review_open' as const };

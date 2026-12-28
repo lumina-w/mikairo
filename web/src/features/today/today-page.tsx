@@ -14,7 +14,7 @@ import {
 import { CalendarCheck, Play, Plus, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { MainPage } from '@/app/layout/main-page';
 import { useMe } from '@/features/account/use-me';
 import { useLifeTree } from '@/features/categories/use-life-tree';
@@ -24,7 +24,7 @@ import { InstallOffer } from '@/features/pwa/install-offer';
 import { MissedReminders } from '@/features/today/missed-reminders';
 import { TodaySavings } from '@/features/savings/today-savings';
 import { TodayTasks } from '@/features/tasks/today-tasks';
-import { TodayHabitCard } from '@/features/today/today-habit-card';
+import { type DayOnScreen, TodayHabitCard } from '@/features/today/today-habit-card';
 import { TodayLogSheet } from '@/features/today/today-log-sheet';
 import {
   type Today,
@@ -34,33 +34,73 @@ import {
   useToday,
 } from '@/features/today/use-today';
 import { useWeek } from '@/features/calendar/use-week';
-import { formatLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
+import {
+  addDaysLocal,
+  deviceTimeZone,
+  formatLocalDate,
+  isLocalDate,
+  todayIn,
+  type WeekStartDay,
+} from '@/shared/lib/dates';
 
 const longDate = { weekday: 'long', day: 'numeric', month: 'long' } as const;
 const hourMinute = { hour: 'numeric', minute: '2-digit' } as const;
 
-/** `/today` (flow 08): the week, the day's summary, today's calendar blocks and the habits to log. */
+/** The days between two local dates, negative when `date` is before `from`. */
+const daysFrom = (from: string, date: string) =>
+  Math.round((Date.parse(date) - Date.parse(from)) / 86_400_000);
+
+/** Whether a habit has a place on the day: it is due, it has a block or a list, or it was logged. */
+const onTheDay = ({ is_due_today: due, today, calendar_block: block, routine }: TodayHabit) =>
+  due ||
+  today.logs_count > 0 ||
+  today.total_value > 0 ||
+  (today.focused_minutes ?? 0) > 0 ||
+  block !== null ||
+  routine !== null;
+
+const capitalized = (text: string, locale: string) =>
+  text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+
+/**
+ * `/today` (flow 08): the week, the day's summary, its calendar blocks and the habits to log.
+ * `?date=` shows another day of the week in the same page.
+ */
 export function TodayPage() {
   const { t, i18n } = useTranslation(['today', 'habitForm', 'onboarding', 'habitDetail']);
   const locale = i18n.language;
   const navigate = useNavigate();
-  const today = useToday();
   const me = useMe();
+  const timeZone = me.data?.timezone;
+  const current = todayIn(timeZone ?? deviceTimeZone());
+  const [params] = useSearchParams();
+  const asked = params.get('date');
+  const other = asked && isLocalDate(asked) && asked !== current ? asked : undefined;
+  const today = useToday(other);
   const tree = useLifeTree();
   const pending = usePendingHabits();
   const week = useWeek(undefined);
   const date = today.data?.date;
   const { logQuantity, logServing, saveLog } = useLogActions(date);
   const [sheetFor, setSheetFor] = useState<TodayHabit | null>(null);
-  const timeZone = me.data?.timezone;
-  const header = {
-    title: t('page.title'),
-    description: formatLocalDate(
-      date ?? todayIn(timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone),
-      locale,
-      longDate,
-    ),
-  };
+  const header = other
+    ? {
+        title: t('page.day', {
+          weekday: capitalized(formatLocalDate(other, locale, { weekday: 'long' }), locale),
+          date: formatLocalDate(other, locale, { day: 'numeric', month: 'long' }),
+        }),
+        description: capitalized(
+          new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(
+            daysFrom(current, other),
+            'day',
+          ),
+          locale,
+        ),
+      }
+    : {
+        title: t('page.title'),
+        description: formatLocalDate(date ?? current, locale, longDate),
+      };
   const create = (
     <Button type="button" icon={Plus} onClick={() => void navigate('/habits/new')}>
       {t('empty.cta')}
@@ -72,7 +112,7 @@ export function TodayPage() {
       <MainPage {...header}>
         <Banner
           tone="error"
-          title={t('page.failedTitle')}
+          title={t(other ? 'page.failedDay' : 'page.failedTitle')}
           dismissLabel={t('page.dismiss')}
           action={
             <Button
@@ -102,6 +142,17 @@ export function TodayPage() {
     );
 
   const data: Today = today.data;
+  // The strip stays while another day loads; the day before never shows under the new title.
+  const loading = today.isPlaceholderData;
+  // The cached view may be from before midnight: it is still the day it says.
+  const currentDate = other ? current : data.date;
+  const when: DayOnScreen = !other
+    ? 'today'
+    : other < current
+      ? 'past'
+      : other === addDaysLocal(current, 1)
+        ? 'tomorrow'
+        : 'later';
   const branches = branchesOf(tree.data ?? []);
   const blockTime = (start: string, end: string) =>
     new Intl.DateTimeFormat(locale, { ...hourMinute, timeZone }).formatRange(
@@ -115,7 +166,9 @@ export function TodayPage() {
     return [
       branch ? nameIn(branch.subcategory, locale) : undefined,
       block
-        ? t('card.block', { range: blockTime(block.start_at, block.end_at) })
+        ? t(other ? 'card.blockOther' : 'card.block', {
+            range: blockTime(block.start_at, block.end_at),
+          })
         : t(`habitForm:create.frequency.${item.habit.frequency}`),
       // How far the month is, for every monthly habit (flow 23, step 2).
       horizon === 'month' && due > 0 ? t('card.month', { met, due }) : undefined,
@@ -136,7 +189,7 @@ export function TodayPage() {
         day.due === 0
           ? t('week.dayFree', { day: name })
           : t('week.day', { day: name, met: day.met, due: day.due }),
-      link: <Link to={`/calendar/month/${day.date}`} />,
+      link: <Link to={day.date === currentDate ? '/today' : `/today?date=${day.date}`} />,
     };
   });
 
@@ -146,7 +199,7 @@ export function TodayPage() {
       ? week.data.habits.map((row) => [row.habit.id, row.cells] as const)
       : [],
   );
-  const sorted = [...data.habits].sort((a, b) => a.priority - b.priority);
+  const sorted = data.habits.filter(onTheDay).sort((a, b) => a.priority - b.priority);
   const build = sorted.filter((item) => item.habit.kind !== 'negative');
   const quit = sorted.filter((item) => item.habit.kind === 'negative');
   const toggle = (item: TodayHabit) =>
@@ -164,7 +217,8 @@ export function TodayPage() {
               key={item.habit.id}
               item={item}
               meta={meta(item)}
-              today={data.date}
+              day={data.date}
+              when={when}
               week={cells.get(item.habit.id)}
               notSynced={pending.has(item.habit.id)}
               onToggle={toggle}
@@ -181,7 +235,10 @@ export function TodayPage() {
     <MainPage
       {...header}
       actions={create}
-      {...(data.habits.length === 0 && data.tasks.length === 0 && data.contributions.length === 0
+      {...(!other &&
+      data.habits.length === 0 &&
+      data.tasks.length === 0 &&
+      data.contributions.length === 0
         ? {
             emptyState: {
               illustration: 'empty-today',
@@ -195,83 +252,107 @@ export function TodayPage() {
       <Stack gap={6}>
         <CalendarConnectResult returnTo="today" />
         <InstallOffer />
-        <MissedReminders habits={data.habits} timeZone={timeZone} onLog={setSheetFor} />
-        <WeekStrip label={t('week.label')} days={days} today={data.date} />
-        {data.habits.length === 0 ? null : (
-          <SummaryCard
-            icon={CalendarCheck}
-            title={t('summary.label')}
-            value={t('summary.title', { done: summary.met, total: summary.due })}
-            detail={
-              summary.due > 0 && summary.met >= summary.due
-                ? t('summary.allDone')
-                : t('summary.pending', { count: summary.pending })
-            }
-          />
+        {other ? null : (
+          <MissedReminders habits={data.habits} timeZone={timeZone} onLog={setSheetFor} />
         )}
-        {data.calendar_blocks.length ? (
-          <Stack as="section" gap={3}>
-            <Text as="h2" variant="heading2">
-              {t('blocks.title')}
-            </Text>
-            <Stack as="ul" gap={2}>
-              {data.calendar_blocks.map((block) => {
-                const live: CalendarBlockCardLiveProps = block.in_progress
-                  ? { live: true, liveLabel: t('blocks.now') }
-                  : {};
-                return (
-                  <CalendarBlockCard
-                    key={block.instance}
-                    as="li"
-                    title={block.title}
-                    start={block.start_at}
-                    end={block.end_at}
-                    locale={locale}
-                    {...(timeZone ? { timeZone } : {})}
-                    habits={data.habits
-                      .filter((item) => block.habits.includes(item.habit.id))
-                      .map((item) => item.habit.title)
-                      .join(' · ')}
-                    {...live}
-                    {...(block.in_progress
-                      ? {
-                          action: (
-                            <Button
-                              type="button"
-                              variant="primary"
-                              icon={Play}
-                              onClick={() => void navigate('/sessions')}
-                            >
-                              {t('card.startSession')}
-                            </Button>
-                          ),
-                        }
-                      : {})}
-                  />
-                );
-              })}
-            </Stack>
-          </Stack>
-        ) : null}
-        {list(t('sections.build'), build)}
-        {list(t('sections.quit'), quit)}
-        <TodayTasks
-          tasks={data.tasks}
-          today={data.date}
-          timeZone={timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone}
+        <WeekStrip
+          label={t('week.label')}
+          days={days}
+          today={currentDate}
+          selected={other ?? currentDate}
         />
-        <TodaySavings
-          contributions={data.contributions}
-          clock={{
-            today: data.date,
-            weekStartDay: (me.data?.week_start_day ?? 0) as WeekStartDay,
-          }}
-        />
+        {loading ? (
+          <SkeletonRegion label={t('page.loadingDay')}>
+            <HabitCardSkeleton />
+            <HabitCardSkeleton />
+          </SkeletonRegion>
+        ) : (
+          <>
+            {data.habits.length > 0 && sorted.length === 0 ? (
+              <Text as="p" tone="muted">
+                {t(other ? 'page.nothingDueOther' : 'page.nothingDue')}
+              </Text>
+            ) : null}
+            {summary.due === 0 ? null : (
+              <SummaryCard
+                icon={CalendarCheck}
+                title={t('summary.label')}
+                value={t('summary.title', { done: summary.met, total: summary.due })}
+                detail={
+                  summary.due > 0 && summary.met >= summary.due
+                    ? t(other ? 'summary.allDoneOther' : 'summary.allDone')
+                    : t(other ? 'summary.pendingOther' : 'summary.pending', {
+                        count: summary.pending,
+                      })
+                }
+              />
+            )}
+            {data.calendar_blocks.length ? (
+              <Stack as="section" gap={3}>
+                <Text as="h2" variant="heading2">
+                  {t(other ? 'blocks.titleOther' : 'blocks.title')}
+                </Text>
+                <Stack as="ul" gap={2}>
+                  {data.calendar_blocks.map((block) => {
+                    const live: CalendarBlockCardLiveProps = block.in_progress
+                      ? { live: true, liveLabel: t('blocks.now') }
+                      : {};
+                    return (
+                      <CalendarBlockCard
+                        key={block.instance}
+                        as="li"
+                        title={block.title}
+                        start={block.start_at}
+                        end={block.end_at}
+                        locale={locale}
+                        {...(timeZone ? { timeZone } : {})}
+                        habits={data.habits
+                          .filter((item) => block.habits.includes(item.habit.id))
+                          .map((item) => item.habit.title)
+                          .join(' · ')}
+                        {...live}
+                        {...(block.in_progress
+                          ? {
+                              action: (
+                                <Button
+                                  type="button"
+                                  variant="primary"
+                                  icon={Play}
+                                  onClick={() => void navigate('/sessions')}
+                                >
+                                  {t('card.startSession')}
+                                </Button>
+                              ),
+                            }
+                          : {})}
+                      />
+                    );
+                  })}
+                </Stack>
+              </Stack>
+            ) : null}
+            {list(t('sections.build'), build)}
+            {list(t('sections.quit'), quit)}
+            <TodayTasks
+              tasks={data.tasks}
+              today={currentDate}
+              timeZone={timeZone ?? deviceTimeZone()}
+            />
+            <TodaySavings
+              contributions={data.contributions}
+              clock={{
+                today: currentDate,
+                weekStartDay: (me.data?.week_start_day ?? 0) as WeekStartDay,
+              }}
+            />
+          </>
+        )}
       </Stack>
       {date ? (
         <TodayLogSheet
           item={sheetFor}
-          today={date}
+          day={date}
+          today={currentDate}
           weekStartDay={me.data?.week_start_day ?? 0}
           onClose={() => setSheetFor(null)}
           onSave={(item, entry) => {

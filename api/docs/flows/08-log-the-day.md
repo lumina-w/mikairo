@@ -21,8 +21,9 @@ protocol in `api/docs/architecture/offline-sync.md`.
 
 ## Journey
 
-1. **Open Today.** Active habits due or loggable today, a calendar habit
-   with a block in progress first. Each shows the period's progress against
+1. **Open Today.** The habits due that day and those already logged on it, a
+   calendar habit with a block in progress first; a habit that is not due
+   does not show (owner, 28-12-2026). Each shows the period's progress against
    the minimum and the target, today's state, its streak and, when at risk,
    a warning. Archived habits never appear.
 2. **Log.** By unit:
@@ -36,7 +37,9 @@ protocol in `api/docs/architecture/offline-sync.md`.
    (R16).
 4. **Other days.** A log can go on any day from the habit's start to
    tomorrow (R1). Editing or deleting a log re-evaluates the closed periods
-   it touches (R5).
+   it touches (R5). A day of the week strip shows Today as of that day, in
+   the same page: its blocks, habits, tasks and lists. Days after tomorrow
+   are only shown; nothing is logged on them.
 5. **Offline.** Logs are written on the device and pushed later (R13).
 
 ## API
@@ -91,7 +94,7 @@ pull of logs.
 
 ### Route
 
-`/today`.
+`/today`; `/today?date=YYYY-MM-DD` shows another day of the week.
 
 ### States
 

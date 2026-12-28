@@ -36,9 +36,11 @@ flow 10; goal and report notices from flows 14 and 17.
    ("30 days in a row", "4 weeks clean", decision 2). Closing it marks it
    seen.
 3. **Notices.** A bell in the header shows the unread count and opens
-   **Notifications** (`/notifications`, decision 7): every notice, newest
-   first, each leading to its habit, goal, report or calendar settings.
-   Opening one marks it read; "Mark all as read" clears the count.
+   **Notifications**, a dialog over the current page (decision 9): every
+   notice, newest first, in pages, filtered by kind. Opening one shows its
+   detail in a second dialog, which says what it is about and leads to its
+   habit, goal, report, vision or settings, and marks it read; "Mark all as
+   read" clears the count.
 4. **Act on a notice.** A closed horizon offers to archive an approved habit
    (R8); a limit proposal offers a lower limit for a quit habit (decision 5);
    a goal behind its pace leads to the goal (decision 6).
@@ -59,6 +61,7 @@ coin or streak.
 | A revoked milestone keeps its notice | The notice goes too (decision 3) |
 | Notice types `milestone`, `report_ready`, `goal_closed`, `calendar_sync_error`, `calendar_link_broken` | Plus `habit_horizon_closed`, `limit_proposal` and `goal_progress` (decisions 4 to 6) |
 | Notices inside Settings › Notifications | A header bell and a Notifications page; Settings keeps the device alert switches (decision 7) |
+| Nothing tells that a streak ended | `streak_lost` (decision 8, 28-12-2026) |
 | Notices kept forever | Read notices older than 90 days are purged (decision 7) |
 
 ## Milestones
@@ -89,6 +92,7 @@ coin or streak.
 | `goal_progress` | Decision 6 | `goal_id`, `progress_pct`, `expected_pct` | The goal |
 | `habit_horizon_closed` | A habit's implementation horizon closes approved or failed | `habit_id`, `horizon_id`, `result` | The habit, with the archive offer when approved (R8) |
 | `limit_proposal` | Decision 5 | `habit_id`, `period_start` (the approved week), `current_limit`, `proposed_limit` | The habit's limit, prefilled |
+| `streak_lost` | Decision 8 | `habit_id`, `period_start` (the period that broke it), `length`, `length_unit` | The habit |
 | `calendar_sync_error` | The calendar connection fails | `error_code` | Calendar settings |
 | `calendar_link_broken` | A linked series disappears | `habit_id` | Calendar settings |
 
@@ -161,23 +165,30 @@ No new error code. Reading another user's notice or milestone answers
 - Limit proposal: an approved week below the limit proposes its highest day;
   a week at the limit or a failed week proposes nothing; at most one open
   proposal per habit.
+- `streak_lost` once per broken run of at least 3; a late log or a freeze that
+  puts the run back removes it; an old break and a short run write nothing.
 - `goal_progress` once per goal, only when behind the pace at half its days.
 - The purge keeps unread notices and read ones younger than 90 days.
 - The migration converts the stored milestones (decision 1).
 
 ## Web
 
-- **Header bell** with the unread count (from the synced notices) and the
-  **Notifications** page (`/notifications`): list, read on open, "Mark all as
-  read", the offline state (list readable; read marks stored on the device
-  and sent on reconnect, flow 20).
+- **Header bell** with the unread count (from the synced notices) that opens
+  the **Notifications** dialog over the page the person is on; `/notifications`
+  opens it over Today. The history has pages (never an endless scroll) and a
+  filter by kind: reports, recommendations, streak milestones, lost streaks,
+  goals, habit horizons, vision, calendar and data export. "Mark all as
+  read" and the offline state stay (list readable; read marks stored on the
+  device and sent on reconnect, flow 20).
+- **Notice detail**, a dialog over the list: what happened and why, its data
+  (habit, goal, period, streak, date) and one button to its section.
 - The milestone dialog queue reads `threshold` and `threshold_unit`.
-- The limit proposal opens the habit's limit field prefilled; the horizon
-  notice opens the habit with the archive offer.
+- The detail of an unread limit proposal accepts or dismisses it in place; the
+  horizon notice leads to the habit with the archive offer.
 - Settings › Notifications keeps the device alert switches and the reminder
   list; the notices leave it.
 - States: loading, empty, offline, a notice whose habit or goal was deleted
-  (shown without a link).
+  (its detail says so and has no button).
 - Components from `@mikairo/ui`, proposed after this flow is approved: bell
   button with count badge, notice row (icon, title, period, time, unread dot),
   notices list with its empty state, milestone celebration dialog by unit,
@@ -246,3 +257,15 @@ No new error code. Reading another user's notice or milestone answers
    a Notifications page; Settings keeps only the device alert switches and
    reminders. Read notices older than 90 days are purged by the daily
    cleanup; unread ones are kept.
+
+Added by the owner on 28-12-2026:
+
+8. **A lost streak gets a notice**: when the period that just closed ends a
+   run of the habit's own streak of at least 3 (days, weeks or months), one
+   `streak_lost` notice says how long it was. Shorter runs and edits of
+   periods closed more than 7 days ago write nothing. A late log or a streak
+   freeze that puts the run back deletes the notice, as decision 3 does with
+   milestones.
+9. **Notifications is a dialog, not a page** (replaces the page of decision
+   7): it opens over any page, with pages, a filter by kind and the detail of
+   each notice in a dialog that leads to its section.

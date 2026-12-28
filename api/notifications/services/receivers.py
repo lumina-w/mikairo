@@ -99,6 +99,33 @@ def on_limit_proposed(
     )
 
 
+def on_streak_checked(
+    sender: Any, habit: Any, broken: set[Any], lost: dict[str, Any] | None, **kwargs: Any
+) -> None:
+    """Flow 18 decision 8: once per lost run; a late log or a freeze that puts the
+    run back takes its notice away."""
+    habit_id = str(habit.id)
+    starts = {start.isoformat() for start in broken}
+    known = set()
+    for notice in _notices(habit.user_id, NotificationType.STREAK_LOST, habit_id=habit_id):
+        if notice.payload["period_start"] in starts:
+            known.add(notice.payload["period_start"])
+        else:
+            _delete([notice])
+    if lost is None or lost["period_start"].isoformat() in known:
+        return
+    notify(
+        habit.user_id,
+        NotificationType.STREAK_LOST,
+        {
+            "habit_id": habit_id,
+            "period_start": lost["period_start"].isoformat(),
+            "length": lost["length"],
+            "length_unit": lost["unit"],
+        },
+    )
+
+
 def notify_goal_progress(goal: Any, progress_pct: Any, expected_pct: Any) -> None:
     """Flow 18 decision 6: once per goal."""
     if _notices(goal.user_id, NotificationType.GOAL_PROGRESS, goal_id=str(goal.id)).exists():

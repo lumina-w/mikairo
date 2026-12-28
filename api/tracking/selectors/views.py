@@ -270,6 +270,10 @@ def today_view(user: Any, day: date | None = None, now: datetime | None = None) 
         data = loaded[habit.id]
         progress = period_progress(data, day, now)
         line_today = _today_line(data, day)
+        if habit.kind == HabitKind.NEGATIVE and progress["period_start"] > today:
+            # Nothing to stay under yet: no log of a day to come is not a limit kept.
+            progress.update(met_minimum=False, met_target=False)
+            line_today["day_state"] = None
         version = data.plan.version_on(day)
         if is_counted(version.frequency, version.monthly_mode):
             schedule = habit.schedule(rules=version)

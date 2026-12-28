@@ -88,6 +88,8 @@ export const queryKeys = {
   },
   views: {
     all: ['views'] as const,
+    /** Every day Today has shown, for patches that reach all of them. */
+    todays: () => ['views', 'today'] as const,
     today: (date?: string) => ['views', 'today', date ?? 'current'] as const,
     week: (weekStart?: string) => ['views', 'week', weekStart ?? 'current'] as const,
     month: (year: number, month: number) => ['views', 'month', year, month] as const,

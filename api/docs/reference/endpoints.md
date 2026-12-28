@@ -130,7 +130,7 @@ One call per screen; all computed in the user's timezone.
 
 | Method | Path | Purpose | Rules |
 |---|---|---|---|
-| GET | `/today?date=` | Active habits due or loggable today with the period's progress against minimum and target (archived habits never appear; each line carries `routine`, its list of the day (flow 23), and each summary what the log sheet needs: `currency`, `extra_unit`, `repeatable`, `serving`, `moments`, `start_date`), today's linked calendar blocks, the tasks due that day (and, for today, the late ones and those done today), week header, the seven days of the week (`week_days`), summary, wallet | R3, R4, R5, R10, R12 |
+| GET | `/today?date=` | Active habits due or loggable today with the period's progress against minimum and target (archived habits never appear; each line carries `routine`, its list of the day (flow 23), and each summary what the log sheet needs: `currency`, `extra_unit`, `repeatable`, `serving`, `moments`, `start_date`), today's linked calendar blocks, the tasks due that day (and, for today, the late ones and those done today), week header, the seven days of the week (`week_days`), summary, wallet. `date` goes up to the end of the current week, or tomorrow when the week ends today | R3, R4, R5, R10, R12 |
 | GET | `/week?start=` | Grid of habits by day with counters | R2, R3, R12 |
 | GET | `/calendar/month?year=&month=` | Compliance of each day | R3, R4 |
 | GET | `/calendar/days/{date}` | Day detail: habits, logs, sessions, events | |
@@ -307,7 +307,7 @@ user, instants from the device.
 
 | Method | Path | Pagination | Purpose | Rules |
 |---|---|---|---|---|
-| GET | `/notifications?unread=` | cursor | In-app notifications: `milestone`, `report_ready`, `goal_closed`, `goal_progress`, `habit_horizon_closed`, `limit_proposal`, `export_ready`, `calendar_sync_error`, `calendar_link_broken` (flow 18); a malformed cursor answers `invalid_cursor` | R9, R11 |
+| GET | `/notifications?unread=` | cursor | In-app notifications: `milestone`, `report_ready`, `goal_closed`, `goal_progress`, `habit_horizon_closed`, `limit_proposal`, `streak_lost`, `export_ready`, `calendar_sync_error`, `calendar_link_broken` (flow 18); a malformed cursor answers `invalid_cursor` | R9, R11 |
 | POST | `/notifications/{id}/read` | | Mark read | |
 | POST | `/notifications/read-all` | | Mark all read | |
 | GET | `/milestones?unseen=&habit=` | page | Milestones (revoked excluded): `threshold` and `threshold_unit`, `message` by kind and unit | R9 |

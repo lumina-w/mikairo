@@ -11,20 +11,20 @@ import { NotificationBell } from '@/components/molecules/notification-bell';
 
 **Status:** `beta`
 
-The notification bell sits in the header and leads to the Notifications page: a 44 px link with the Bell icon and, while there are unread notices, a [CountBadge](?path=/docs/atoms-countbadge--docs) with their number over its top end corner. It is a link, not a button: it opens a page, never a panel, and it works offline, since the notices are read from the device.
+The notification bell sits in the header and opens Notifications: a 44 px link or button with the Bell icon and, while there are unread notices, a [CountBadge](?path=/docs/atoms-countbadge--docs) with their number over its top end corner. It is a link where Notifications is a page and a button where it is a dialog over the current page, and it works offline, since the notices are read from the device.
 
-NotificationBell renders two other components of the library: an [Icon](?path=/docs/atoms-icon--docs) with the Bell glyph and a [CountBadge](?path=/docs/atoms-countbadge--docs). With `asChild` it renders the product's router link, such as a React Router `Link`, instead of its own `a`.
+NotificationBell renders two other components of the library: an [Icon](?path=/docs/atoms-icon--docs) with the Bell glyph and a [CountBadge](?path=/docs/atoms-countbadge--docs). With `asChild` it renders the product's router link instead of its own `a`, and with `onOpen` a button.
 
 ## When to use
 
-- **The entry to the Notifications page in the header:** one bell per header, next to the coins and the sync state.
+- **The entry to Notifications in the header:** one bell per header, next to the coins and the sync state.
 - **An action that runs where the person is, such as marking every notice read:** Use an [IconButton](?path=/docs/atoms-iconbutton--docs) or a [Button](?path=/docs/atoms-button--docs).
 - **A count on an item of the navigation:** Put a [CountBadge](?path=/docs/atoms-countbadge--docs) on that item.
 - **A notice that needs the person now:** Use a [Banner](?path=/docs/molecules-banner--docs) or a [Toast](?path=/docs/molecules-toast--docs).
 
 ## Anatomy
 
-1. **Target:** a 44 px square link (`size-tap`) with the `control` radius, transparent at rest.
+1. **Target:** a 44 px square link or button (`size-tap`) with the `control` radius, transparent at rest.
 2. **Icon:** the Bell glyph at 20 px (`icon-md`) in `fg-muted`, only seen.
 3. **Badge:** a [CountBadge](?path=/docs/atoms-countbadge--docs) of the unread count, placed 8 px in from the top end corner of the target, over the corner of the icon, only seen; it leaves at 0.
 4. **Name:** `label`, with the count in it, as text inside the link: the CountBadge's hidden text, or a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text without unread notices. It is never an `aria-label`, so the name always contains what the badge shows.
@@ -39,9 +39,9 @@ NotificationBell has one look; the count and `current` change what it shows (see
 
 A muted bell in a transparent 44 px target, with the unread count over its top end corner.
 
-**When to use:** the header of every screen, as the way to the Notifications page.
+**When to use:** the header of every screen, as the way to Notifications.
 
-**When not to use:** a list of notices; use [NoticeRow](?path=/docs/molecules-noticerow--docs) on the Notifications page.
+**When not to use:** a list of notices; use [NoticeRow](?path=/docs/molecules-noticerow--docs) in Notifications.
 
 <ThemePreview of={NotificationBellStories.Playground} />
 
@@ -77,7 +77,7 @@ A 44 px square target with the Bell icon at 20 px.
 
 ## States
 
-One state per count, pointer, focus and open page. NotificationBell has no disabled state: the Notifications page opens offline too, so the bell always leads somewhere. A count under 1, or one that is not a number, shows no badge, so the product passes the count as it is.
+One state per count, pointer, focus and open page. NotificationBell has no disabled state: Notifications opens offline too, so the bell always leads somewhere. A count under 1, or one that is not a number, shows no badge, so the product passes the count as it is.
 
 ### Rest, unread
 
@@ -180,9 +180,9 @@ It is being pressed: it shrinks to 94% and grows back on release. With reduced m
 
 ### Current
 
-`current` sets `aria-current="page"` while the Notifications page is open: the `action-subtle` fill and the icon in `action-text`.
+`current` sets `aria-current="page"` while Notifications is the open page: the `action-subtle` fill and the icon in `action-text`.
 
-**When to use:** the header on the Notifications page.
+**When to use:** the header while Notifications is the open page.
 
 **When not to use:** any other page.
 
@@ -254,7 +254,7 @@ From 1024 px nothing changes; the bell keeps its size.
 
 <PropsTable of={NotificationBellStories} />
 
-`label` is required and names the link with the count in it, in the product's language. `count` is required and is the unread count as the product has it. `href` gives the address, or `asChild` takes the product's router link as the only child, with its `to` and no content: the bell puts its own icon and badge inside it. `current` marks the bell while the Notifications page is open. `locale` formats the number of the badge.
+`label` is required and names the link with the count in it, in the product's language. `count` is required and is the unread count as the product has it. `href` gives the address, `asChild` takes the product's router link as the only child, with its `to` and no content, or `onOpen` opens a dialog: the bell puts its own icon and badge inside it. `current` marks the bell while Notifications is the open page; with `onOpen` leave it out, the button says `aria-haspopup="dialog"`. `locale` formats the number of the badge.
 
 ## Accessibility
 
@@ -284,7 +284,7 @@ From 1024 px nothing changes; the bell keeps its size.
       <td>
         <kbd>Enter</kbd>
       </td>
-      <td>Opens the Notifications page.</td>
+      <td>Opens Notifications.</td>
     </tr>
   </tbody>
 </table>
@@ -294,7 +294,7 @@ It is a native link; Space scrolls the page, as on every link.
 ## Content
 
 - **Label:** what the bell opens and the real unread count, in the product's language, such as "Notifications, 3 unread"; with nothing unread, "Notifications" alone.
-- **Address:** the Notifications page, `/notifications`.
+- **Address:** `/notifications`.
 
 ## Do and don't
 

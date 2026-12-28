@@ -90,6 +90,63 @@ class TestRevocation:
         assert len(notices(NotificationType.MILESTONE)) == 1
 
 
+class TestStreakLost:
+    @pytest.fixture
+    def habit(self, user):
+        return make_habit(user, days_before(6), minimum=1)
+
+    def test_one_notice_when_the_closed_day_ends_the_run(self, habit, run):
+        for back in (5, 4, 3, 2):
+            log(habit, days_before(back), 1)
+        run(habit)
+        run(habit)
+        (notice,) = notices(NotificationType.STREAK_LOST)
+        assert notice.payload == {
+            "habit_id": str(habit.id),
+            "period_start": days_before(1).isoformat(),
+            "length": 4,
+            "length_unit": "days",
+        }
+        run(habit, NOW + timedelta(days=1))
+        assert len(notices(NotificationType.STREAK_LOST)) == 1
+
+    def test_a_late_log_takes_it_away(self, habit, run):
+        for back in (4, 3, 2):
+            log(habit, days_before(back), 1)
+        run(habit)
+        (notice,) = notices(NotificationType.STREAK_LOST)
+        log(habit, days_before(1), 1)
+        run(habit)
+        assert not notices(NotificationType.STREAK_LOST)
+        assert SyncTombstone.objects.filter(entity="notification", object_id=notice.id).exists()
+
+    def test_a_freeze_takes_it_away(self, habit, run):
+        for back in (4, 3, 2):
+            log(habit, days_before(back), 1)
+        run(habit)
+        habit.period_results.filter(period_start=days_before(1), horizon="day").update(
+            protected_by_freeze=True
+        )
+        run(habit)
+        assert not notices(NotificationType.STREAK_LOST)
+
+    def test_a_short_run_or_an_old_break_tells_nothing(self, habit, run):
+        for back in (3, 2):
+            log(habit, days_before(back), 1)
+        run(habit)
+        assert not notices(NotificationType.STREAK_LOST)
+        log(habit, days_before(4), 1)
+        run(habit, NOW + timedelta(days=1))  # the last closed day broke nothing
+        assert not notices(NotificationType.STREAK_LOST)
+
+    def test_a_relapse_of_a_quit_habit_counts(self, user, run):
+        habit = make_habit(user, days_before(6), kind="negative", unit="times")
+        log(habit, days_before(1), 1)
+        run(habit)
+        (notice,) = notices(NotificationType.STREAK_LOST)
+        assert notice.payload["length"] == 5
+
+
 class TestHorizonClosed:
     def test_one_notice_per_closed_horizon(self, user, run):
         habit = make_habit(user, days_before(40), kind="negative", unit="times")

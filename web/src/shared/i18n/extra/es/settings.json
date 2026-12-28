@@ -213,7 +213,6 @@
     "markRead": "Marcar como leído",
     "types": {
       "milestone": "Nuevo hito: {{days}} días",
-      "habit_consolidated": "Hábito consolidado",
       "report_ready": "Tu reporte está listo",
       "calendar_sync_error": "No pudimos sincronizar tu calendario",
       "calendar_link_broken": "Un bloque vinculado ya no existe",
@@ -254,9 +253,86 @@
     },
     "page": {
       "title": "Notificaciones",
-      "description": "Tus avisos, del más reciente al más antiguo.",
       "offlineTitle": "Sin conexión",
       "offline": "Ves los avisos guardados; lo que marques como leído se envía al volver la conexión."
+    },
+    "streakLost": "Perdiste tu racha de {{length}}",
+    "length": {
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días",
+      "weeks_one": "{{count}} semana",
+      "weeks_other": "{{count}} semanas",
+      "months_one": "{{count}} mes",
+      "months_other": "{{count}} meses"
+    },
+    "unreadCount_zero": "Estás al día.",
+    "unreadCount_one": "{{count}} sin leer.",
+    "unreadCount_other": "{{count}} sin leer.",
+    "close": "Cerrar",
+    "filter": {
+      "label": "Tipo de aviso",
+      "placeholder": "Elige un tipo",
+      "empty": "No hay tipos",
+      "none": "No tienes avisos de este tipo.",
+      "all": "Todos"
+    },
+    "kinds": {
+      "report": "Reportes",
+      "recommendation": "Recomendaciones",
+      "milestone": "Hitos de racha",
+      "streak_lost": "Rachas perdidas",
+      "goal": "Metas",
+      "horizon": "Implementación de hábitos",
+      "vision": "Visión",
+      "calendar": "Calendario",
+      "export": "Exportación de datos"
+    },
+    "pages": {
+      "label": "Páginas de notificaciones",
+      "page": "Página {{page}}",
+      "status": "Página {{page}} de {{total}}",
+      "previous": "Página anterior",
+      "next": "Página siguiente",
+      "first": "Ya estás en la primera página",
+      "last": "Ya estás en la última página"
+    },
+    "facts": {
+      "kind": "Tipo",
+      "habit": "Hábito",
+      "goal": "Meta",
+      "period": "Periodo",
+      "streak": "Racha",
+      "received": "Recibido"
+    },
+    "about": {
+      "milestone": "Tu racha con {{habit}} llegó a {{length}}.",
+      "streakLost": "Llevabas {{length}} con {{habit}} y el último periodo cerró sin llegar al mínimo. Si te faltó un registro, agrégalo y la racha vuelve.",
+      "streakLostQuit": "Llevabas {{length}} con {{habit}} y en el último periodo pasaste el límite. Hoy empieza una racha nueva.",
+      "report": "Resume cómo te fue con tus hábitos, sesiones y metas en ese periodo.",
+      "goalApproved": "{{goal}} terminó su plazo y cumpliste lo que te propusiste.",
+      "goalFailed": "{{goal}} terminó su plazo sin llegar al mínimo.",
+      "goalProgress": "{{goal}} va en {{progress}} y a esta altura se esperaba {{expected}}. Todavía puedes recuperar el ritmo.",
+      "horizonApproved": "Completaste el tiempo de implementación de {{habit}}. Puedes archivarlo o seguir midiéndolo.",
+      "horizonFailed": "El tiempo de implementación de {{habit}} terminó sin llegar al 90 % de cumplimiento.",
+      "limitProposal": "Tu semana aprobada con {{habit}} mostró que puedes con menos: propusimos bajar el límite de {{current}} a {{proposed}}.",
+      "calendarSync": "No pudimos leer tu calendario. Revisa la conexión para que tus bloques sigan al día.",
+      "calendarLink": "El evento de calendario de {{habit}} ya no existe. Sin él no podemos medir sus sesiones.",
+      "exportReady": "Ya puedes descargar la copia de tus datos.",
+      "exportReadyUntil": "Ya puedes descargar la copia de tus datos, hasta el {{date}}.",
+      "windowOpen": "Ya puedes definir las metas y los hábitos de las etapas de {{quarter}}.",
+      "unplanned": "Las etapas de {{quarter}} todavía no tienen un plan.",
+      "review": "Repasa cada objetivo de {{quarter}} y decide si sigue, se ajusta o se cierra.",
+      "goneHabit": "El hábito de este aviso ya no existe.",
+      "goneGoal": "La meta de este aviso ya no existe."
+    },
+    "go": {
+      "habit": "Ver el hábito",
+      "goal": "Ver la meta",
+      "report": "Ver el reporte",
+      "vision": "Ir a la visión",
+      "review": "Hacer la revisión",
+      "calendar": "Revisar el calendario",
+      "privacy": "Ir a mis datos"
     }
   },
   "edit": {

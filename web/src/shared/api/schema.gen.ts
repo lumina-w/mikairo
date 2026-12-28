@@ -1213,7 +1213,7 @@ export interface paths {
     };
     /**
      * Today screen in one call
-     * @description Active habits due or loggable today with their period progress (archived habits never appear), today's linked calendar blocks, the week header, the seven days of the current week (`week_days`, same counts as `GET /calendar/month` for those dates), a summary and the wallet. `date` defaults to the user's local today and accepts at most 1 day ahead.
+     * @description Active habits due or loggable today with their period progress (archived habits never appear), today's linked calendar blocks, the week header, the seven days of the current week (`week_days`, same counts as `GET /calendar/month` for those dates), a summary and the wallet. `date` defaults to the user's local today and accepts up to the last day of the current week, or tomorrow when the week ends today.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -3778,7 +3778,8 @@ export interface components {
       | 'export_ready'
       | 'checkpoint_window_open'
       | 'checkpoint_unplanned'
-      | 'review_open';
+      | 'review_open'
+      | 'streak_lost';
     /** @enum {string} */
     ExportStatus: 'pending' | 'ready' | 'failed' | 'expired';
     /** @enum {string} */
@@ -6014,7 +6015,7 @@ export interface components {
       today: {
         total_value: number;
         logs_count: number;
-        /** @description Today's state when today is a due day of a day-specific form; null otherwise. */
+        /** @description Today's state when today is a due day of a day-specific form; null otherwise, and for a habit to quit on a day to come. */
         day_state: components['schemas']['ResultState'] | null;
         focused_minutes: number | null;
       };
@@ -6938,7 +6939,7 @@ export interface components {
       /** Format: uuid */
       id: string;
       type: components['schemas']['NotificationType'];
-      /** @description Ids and codes only, by type: `milestone` (`habit_id`, `milestone_id`, `threshold`, `threshold_unit`), `report_ready` (`horizon`, `period_start`), `goal_closed` (`goal_id`, `status`), `goal_progress` (`goal_id`, `progress_pct`, `expected_pct`, decimal strings), `habit_horizon_closed` (`habit_id`, `horizon_id`, `result`: `approved` or `failed`, `bonus`: `freeze`, `coins` or null, flow 19), `limit_proposal` (`habit_id`, `period_start` of the approved week, `current_limit`, `proposed_limit`, integers in the habit's base unit), `calendar_sync_error` (`error_code`), `calendar_link_broken` (`habit_id`) and `export_ready` (`export_id`, `expires_at`; removed when the export expires, flow 05). The client renders the text. */
+      /** @description Ids and codes only, by type: `milestone` (`habit_id`, `milestone_id`, `threshold`, `threshold_unit`), `report_ready` (`horizon`, `period_start`), `goal_closed` (`goal_id`, `status`), `goal_progress` (`goal_id`, `progress_pct`, `expected_pct`, decimal strings), `habit_horizon_closed` (`habit_id`, `horizon_id`, `result`: `approved` or `failed`, `bonus`: `freeze`, `coins` or null, flow 19), `limit_proposal` (`habit_id`, `period_start` of the approved week, `current_limit`, `proposed_limit`, integers in the habit's base unit), `calendar_sync_error` (`error_code`), `calendar_link_broken` (`habit_id`), `streak_lost` (`habit_id`, `period_start` of the period that broke it, `length`, `length_unit`: `days`, `weeks` or `months`; removed when the streak is put back, flow 18) and `export_ready` (`export_id`, `expires_at`; removed when the export expires, flow 05). The client renders the text. */
       payload: Record<string, never>;
       /** Format: date-time */
       read_at: string | null;

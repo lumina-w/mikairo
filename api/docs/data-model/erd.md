@@ -885,7 +885,7 @@ user; a purchase at the limit is refused (`freeze_limit_reached`, R19).
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id` | | |
-| `type` | enum `milestone`, `report_ready`, `calendar_sync_error`, `calendar_link_broken`, `goal_closed`, `goal_progress`, `habit_horizon_closed`, `limit_proposal`, `export_ready`, `checkpoint_window_open`, `checkpoint_unplanned` | The `weekly_report` notices were deleted with their reports (flow 17); an `export_ready` notice is deleted when its export expires (flow 05) |
+| `type` | enum `milestone`, `report_ready`, `calendar_sync_error`, `calendar_link_broken`, `goal_closed`, `goal_progress`, `habit_horizon_closed`, `limit_proposal`, `export_ready`, `checkpoint_window_open`, `checkpoint_unplanned`, `review_open`, `streak_lost` | The `weekly_report` notices were deleted with their reports (flow 17); an `export_ready` notice is deleted when its export expires (flow 05) |
 | `payload` | json | Ids and codes only, by type (`Notification.payload` in `api/openapi.yaml`); the client renders the text |
 | `read_at` | datetime, nullable | Read notices older than 90 days are purged (flow 18) |
 | `created_at` | datetime | |
