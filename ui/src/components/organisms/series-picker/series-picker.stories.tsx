@@ -68,3 +68,19 @@ export const WithError: Story = {
   tags: ['!dev'],
   args: { defaultValue: undefined, error: 'Choose the series this habit follows.', required: true },
 };
+
+export const InParts: Story = {
+  tags: ['!dev'],
+  args: {
+    pages: {
+      size: 2,
+      name: 'Parts of the list',
+      status: (part: number, parts: number) => `Part ${part} of ${parts}`,
+      pageLabel: (part: number) => `Part ${part}`,
+      previousLabel: 'Previous part',
+      nextLabel: 'Next part',
+      firstPageReason: 'This is the first part',
+      lastPageReason: 'This is the last part',
+    },
+  },
+};

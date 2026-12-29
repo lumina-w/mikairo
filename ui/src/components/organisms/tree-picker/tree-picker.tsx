@@ -1,6 +1,6 @@
 import * as RadioGroup from '@radix-ui/react-radio-group';
 import { ChevronLeft, Plus, TrendingDown, TrendingUp } from 'lucide-react';
-import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Button, type ButtonDisabledProps } from '@/components/atoms/button/button';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Label } from '@/components/atoms/label/label';
@@ -11,9 +11,9 @@ import { Text } from '@/components/atoms/text/text';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { FieldMessage } from '@/components/molecules/field-message/field-message';
 import { ListRow } from '@/components/molecules/list-row/list-row';
+import { Pagination } from '@/components/molecules/pagination/pagination';
 import { SearchField } from '@/components/molecules/search-field/search-field';
 import { SkeletonRegion } from '@/components/molecules/skeleton-region/skeleton-region';
-import { Tabs } from '@/components/molecules/tabs/tabs';
 import { cn } from '@/lib/cn';
 
 /** Whether the habits of a subcategory build something (positive) or quit something (negative). */
@@ -66,35 +66,28 @@ export interface TreePickerPath {
   category?: string;
 }
 
-/** The tabs on screen, told to `pages.onShow`. */
-export interface TreePickerShownTabs {
-  /** What the tabs split: the key of the open category, or the search. */
-  list: string;
-  /** The id of the open tab, one of `tabs`. */
-  open: string;
-  /** The ids of the tabs, in order. */
-  tabs: string[];
-}
-
-/** Splits the subcategories in tabs, so a long category fits a page that must not scroll. */
+/** Splits the subcategories in parts, so a long category fits a page that must not scroll. */
 export interface TreePickerPages {
-  /** The words of a tab from the first and the last row it holds, such as "1 to 4". */
-  label: (first: number, last: number) => string;
-  /** Read after the label of the tab that holds the chosen subcategory, such as "chosen". */
-  mark: string;
-  /** Names the tab list, such as "Groups of subcategories". */
+  /** Why the previous button is disabled on the first part, such as "This is the first part". */
+  firstPageReason: string;
+  /** Why the next button is disabled on the last part, such as "This is the last part". */
+  lastPageReason: string;
+  /** Names the parts, such as "Parts of the list". */
   name: string;
-  /**
-   * Called with the tabs on screen each time they or the open one change, and with null once there
-   * are none, so the product can wait until the person has opened them all. Pass a stable function.
-   */
-  onShow?: (shown: TreePickerShownTabs | null) => void;
-  /** The rows of each tab; search results, one line taller, show one less. */
+  /** Names the next button, such as "Next part". */
+  nextLabel: string;
+  /** Names the button of a part from its number, such as "Part 2". */
+  pageLabel: (page: number) => string;
+  /** Names the previous button, such as "Previous part". */
+  previousLabel: string;
+  /** The rows of each part; search results, one line taller, show one less. */
   size: number;
+  /** Where the person is, such as "Part 1 of 2"; announced when it changes. */
+  status: (page: number, count: number) => string;
 }
 
-/** The tabs a tab list holds at most. */
-const MAX_PAGES = 4;
+/** With `pages`, more areas than these take two columns in a wide container. */
+const AREAS_IN_ONE_COLUMN = 4;
 
 /** The words the picker draws, passed by the product in its language. */
 export interface TreePickerLabels {
@@ -187,10 +180,9 @@ export type TreePickerProps = TreePickerOtherProps &
     /** Called with the id of the subcategory the person chooses. */
     onValueChange?: (value: string) => void;
     /**
-     * Shows the subcategories in tabs of `size` rows, four tabs at most: a category with more fills
-     * each tab further, and a search shows only its first matches. The search field then shows on
-     * the areas alone, to leave its room to the rows, and more than four areas take two columns in a
-     * wide container. Left out, every row shows in one list.
+     * Shows the subcategories in parts of `size` rows, with a Pagination under them. The search
+     * field then shows on the areas alone, to leave its room to the rows, and more than four areas
+     * take two columns in a wide container. Left out, every row shows in one list.
      */
     pages?: TreePickerPages;
     /** The chosen subcategory when the product owns the state; pair it with `onValueChange`. */
@@ -398,9 +390,8 @@ export function TreePicker({
         placeholder(noMatchesLabel ?? '')
       ) : (
         <SubcategoryRows
-          // A new search starts on its first tab.
+          // A new search starts on its first part.
           key={query}
-          list={`search:${query}`}
           rows={matches}
           pages={pages && { ...pages, size: Math.max(1, pages.size - 1) }}
           labels={labels}
@@ -442,14 +433,8 @@ export function TreePicker({
         {ordered.length > 0 && (
           <SubcategoryRows
             key={category.key}
-            list={category.key}
             rows={ordered.map((subcategory) => ({ subcategory }))}
-            pages={
-              pages && {
-                ...pages,
-                size: Math.max(pages.size, Math.ceil(ordered.length / MAX_PAGES)),
-              }
-            }
+            pages={pages}
             labels={labels}
             value={current}
             onValueChange={choose}
@@ -504,7 +489,10 @@ export function TreePicker({
       <ul
         ref={listRef}
         aria-labelledby={legendId}
-        className={cn(frame, pages && areas.length > MAX_PAGES && '@wide:grid @wide:grid-cols-2')}
+        className={cn(
+          frame,
+          pages && areas.length > AREAS_IN_ONE_COLUMN && '@wide:grid @wide:grid-cols-2',
+        )}
       >
         {areas.map((item) => (
           <ListRow
@@ -544,7 +532,7 @@ export function TreePicker({
             value={query}
             onValueChange={(next) => {
               setQuery(next);
-              // With tabs the field leaves the open level, so its focus goes to the heading.
+              // With parts the field leaves the open level, so its focus goes to the heading.
               if (pages && area && next.trim() === '') open(path);
             }}
             resultsLabel={
@@ -572,75 +560,63 @@ interface SubcategoryRowsProps {
   'aria-labelledby': string;
   invalid: boolean;
   labels: TreePickerLabels;
-  /** Tells the tabs of these rows from others in `pages.onShow`. */
-  list: string;
   onValueChange: (value: string) => void;
   pages: TreePickerPages | undefined;
   rows: readonly (Pick<TreePickerMatch, 'subcategory'> & Partial<TreePickerMatch>)[];
   value: string;
 }
 
-/** The subcategories as a radio group, or as one per tab that share the choice. */
+/** The subcategories as a radio group: all of them, or the ones of the part on screen. */
 function SubcategoryRows({
   invalid,
   labels,
-  list,
   onValueChange,
   pages,
   rows,
   value,
   ...names
 }: SubcategoryRowsProps) {
-  const count = pages ? Math.min(MAX_PAGES, Math.ceil(rows.length / pages.size)) : 1;
-  const [open, setOpen] = useState(() => {
+  const count = pages ? Math.ceil(rows.length / pages.size) : 1;
+  const [page, setPage] = useState(() => {
     const index = rows.findIndex((row) => row.subcategory.id === value);
-    const tab = pages && index >= 0 ? Math.floor(index / pages.size) : 0;
-    return String(tab < count ? tab : 0);
+    return pages && index >= 0 ? Math.floor(index / pages.size) + 1 : 1;
   });
-  const onShow = pages?.onShow;
-  useLayoutEffect(() => {
-    if (!onShow || count < 2) return undefined;
-    onShow({ list, open, tabs: Array.from({ length: count }, (_, index) => String(index)) });
-    return () => onShow(null);
-  }, [count, list, onShow, open]);
-  const group = (shown: SubcategoryRowsProps['rows']) => (
-    <RadioGroup.Root
-      value={shown.some((row) => row.subcategory.id === value) ? value : ''}
-      onValueChange={onValueChange}
-      aria-invalid={invalid || undefined}
-      className={cn(frame, 'flex flex-col divide-y divide-border')}
-      {...names}
-    >
-      {shown.map(({ area, category, subcategory }) => (
-        <SubcategoryRow
-          key={subcategory.id}
-          labels={labels}
-          place={area && category ? `${area.name} · ${category.name}` : undefined}
-          subcategory={subcategory}
-        />
-      ))}
-    </RadioGroup.Root>
-  );
-  if (!pages || count < 2) return group(rows);
-  const items = Array.from({ length: count }, (_, index) => {
-    const first = index * pages.size;
-    const shown = rows.slice(first, first + pages.size);
-    const holdsChoice = shown.some((row) => row.subcategory.id === value);
-    return {
-      value: String(index),
-      label: pages.label(first + 1, first + shown.length),
-      mark: holdsChoice ? pages.mark : undefined,
-      panel: group(shown),
-    };
-  });
+  // The rows can get fewer, such as once a subcategory of the person is gone.
+  const shownPage = Math.min(page, Math.max(1, count));
+  const shown = pages ? rows.slice((shownPage - 1) * pages.size, shownPage * pages.size) : rows;
   return (
-    <Tabs
-      aria-label={pages.name}
-      value={open}
-      onValueChange={setOpen}
-      invalidLabel=""
-      items={items}
-    />
+    <>
+      <RadioGroup.Root
+        value={shown.some((row) => row.subcategory.id === value) ? value : ''}
+        onValueChange={onValueChange}
+        aria-invalid={invalid || undefined}
+        className={cn(frame, 'flex flex-col divide-y divide-border')}
+        {...names}
+      >
+        {shown.map(({ area, category, subcategory }) => (
+          <SubcategoryRow
+            key={subcategory.id}
+            labels={labels}
+            place={area && category ? `${area.name} · ${category.name}` : undefined}
+            subcategory={subcategory}
+          />
+        ))}
+      </RadioGroup.Root>
+      {pages && (
+        <Pagination
+          label={pages.name}
+          page={shownPage}
+          pageCount={count}
+          onPageChange={setPage}
+          pageLabel={pages.pageLabel}
+          previousLabel={pages.previousLabel}
+          nextLabel={pages.nextLabel}
+          firstPageReason={pages.firstPageReason}
+          lastPageReason={pages.lastPageReason}
+          status={pages.status(shownPage, count)}
+        />
+      )}
+    </>
   );
 }
 

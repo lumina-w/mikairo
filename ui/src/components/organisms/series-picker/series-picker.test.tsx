@@ -118,4 +118,40 @@ describe('SeriesPicker', () => {
     render(<SeriesPicker {...base} legendHidden />);
     expect(screen.getByRole('radiogroup', { name: 'Calendar series' })).toBeInTheDocument();
   });
+
+  it('splits a long list in parts and opens the one of the chosen series (WCAG 2.1.1)', async () => {
+    const pages = {
+      size: 2,
+      name: 'Parts of the list',
+      status: (part: number, parts: number) => `Part ${part} of ${parts}`,
+      pageLabel: (part: number) => `Part ${part}`,
+      previousLabel: 'Previous part',
+      nextLabel: 'Next part',
+      firstPageReason: 'This is the first part',
+      lastPageReason: 'This is the last part',
+    };
+    const user = userEvent.setup();
+    render(<SeriesPicker {...base} pages={pages} defaultValue="reading" />);
+    expect(screen.getByRole('radio', { name: 'Reading before bed' })).toBeChecked();
+    expect(screen.queryByRole('radio', { name: 'Guitar practice' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Previous part' }));
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
+    await user.click(screen.getByRole('radio', { name: 'Guitar practice' }));
+    expect(screen.getByRole('radio', { name: 'Guitar practice' })).toBeChecked();
+  });
+
+  it('draws no parts for a list that fits in one', () => {
+    const pages = {
+      size: 2,
+      name: 'Parts of the list',
+      status: (part: number, parts: number) => `Part ${part} of ${parts}`,
+      pageLabel: (part: number) => `Part ${part}`,
+      previousLabel: 'Previous part',
+      nextLabel: 'Next part',
+      firstPageReason: 'This is the first part',
+      lastPageReason: 'This is the last part',
+    };
+    render(<SeriesPicker {...base} pages={{ ...pages, size: 3 }} />);
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
 });

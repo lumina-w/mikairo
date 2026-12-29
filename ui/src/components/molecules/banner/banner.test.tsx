@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { CalendarSync, CalendarX2, RefreshCw, Unlink } from 'lucide-react';
+import { Archive, CalendarSync, CalendarX2, RefreshCw } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from '@/components/atoms/button';
@@ -274,10 +274,7 @@ describe('Banner', () => {
             <Button size="sm" icon={CalendarSync}>
               Link to another series
             </Button>
-            <Button variant="secondary" size="sm" icon={Unlink}>
-              Make it free
-            </Button>
-            <Button variant="ghost" size="sm">
+            <Button variant="secondary" size="sm" icon={Archive}>
               Archive
             </Button>
           </>
@@ -290,8 +287,6 @@ describe('Banner', () => {
     expect(relink.parentElement).toHaveClass('flex', 'flex-wrap', 'gap-inline');
     await user.tab();
     expect(relink).toHaveFocus();
-    await user.tab();
-    expect(screen.getByRole('button', { name: 'Make it free' })).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Archive' })).toHaveFocus();
   });

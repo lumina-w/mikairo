@@ -5,8 +5,10 @@ import { Text } from '@/components/atoms/text/text';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { EmptyState } from '@/components/molecules/empty-state/empty-state';
 import { FieldMessage } from '@/components/molecules/field-message/field-message';
+import { Pagination } from '@/components/molecules/pagination/pagination';
 import { SeriesRow, type SeriesRowProps } from '@/components/molecules/series-row/series-row';
 import { SkeletonRegion } from '@/components/molecules/skeleton-region/skeleton-region';
+import type { TreePickerPages } from '@/components/organisms/tree-picker/tree-picker';
 import { cn } from '@/lib/cn';
 
 /** One series of `GET /calendar/series`, as its SeriesRow shows it. */
@@ -21,6 +23,9 @@ export interface SeriesPickerEmpty {
   /** What is empty, such as "No series in your calendars". */
   title: string;
 }
+
+/** The parts of a long list and their words, the same as those of TreePicker. */
+export type SeriesPickerPages = TreePickerPages;
 
 export interface SeriesPickerProps {
   /** Extra classes for layout, such as a margin; never to restyle the component. */
@@ -43,6 +48,11 @@ export interface SeriesPickerProps {
   loadingLabel?: string;
   /** Called with the id of the series the person chooses. */
   onValueChange?: (value: string) => void;
+  /**
+   * Shows the series in parts of `size` rows, with a Pagination under them, so the list fits where
+   * it is. It opens on the part of the chosen series. Left out, every row shows in one list.
+   */
+  pages?: SeriesPickerPages;
   /** Marks the group required (`aria-required`); the product sets `error` when none is chosen. */
   required?: boolean;
   /** The series, in the order they show; the product keeps taken ones, blocked. */
@@ -69,6 +79,7 @@ export function SeriesPicker({
   loading = false,
   loadingLabel,
   onValueChange,
+  pages,
   required = false,
   series,
   value,
@@ -80,6 +91,16 @@ export function SeriesPicker({
   const [own, setOwn] = useState(defaultValue ?? '');
   const current = value ?? own;
   const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
+
+  const count = pages ? Math.max(1, Math.ceil(series.length / pages.size)) : 1;
+  // Until a part is opened, the one of the chosen series shows, also when the series load later.
+  const [opened, setOpened] = useState<number>();
+  const chosen = series.findIndex((item) => item.value === current);
+  const page = Math.min(
+    opened ?? (pages && chosen >= 0 ? Math.floor(chosen / pages.size) + 1 : 1),
+    count,
+  );
+  const shown = pages ? series.slice((page - 1) * pages.size, page * pages.size) : series;
 
   let body: ReactNode;
   if (loading) {
@@ -133,7 +154,7 @@ export function SeriesPicker({
         aria-required={required || undefined}
         className={cn(frame, 'flex flex-col divide-y divide-border')}
       >
-        {series.map((item) => (
+        {shown.map((item) => (
           <SeriesRow key={item.value} {...item} />
         ))}
       </RadioGroup.Root>
@@ -152,6 +173,20 @@ export function SeriesPicker({
         )}
       </legend>
       {body}
+      {pages && !loading && count > 1 && (
+        <Pagination
+          label={pages.name}
+          page={page}
+          pageCount={count}
+          onPageChange={setOpened}
+          pageLabel={pages.pageLabel}
+          previousLabel={pages.previousLabel}
+          nextLabel={pages.nextLabel}
+          firstPageReason={pages.firstPageReason}
+          lastPageReason={pages.lastPageReason}
+          status={pages.status(page, count)}
+        />
+      )}
       {hint && (
         <FieldMessage id={hintId} tone="helper">
           {hint}

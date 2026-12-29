@@ -65,6 +65,21 @@ With no series and no loading, the box holds an [EmptyState](?path=/docs/molecul
   rows={[{ part: 'Empty', component: 'Molecules/EmptyState', value: 'calendar' }]}
 />
 
+### In parts
+
+`pages`: the series split in parts of `size` rows, with a [Pagination](?path=/docs/molecules-pagination--docs) under them and the same words as [TreePicker](?path=/docs/organisms-treepicker--docs). It opens on the part of the chosen series, and a list that fits in one part draws no Pagination.
+
+**When to use:** in a step that must fit a phone without scroll, such as the habit form.
+
+**When not to use:** on a page that scrolls; one list is faster to read.
+
+<ThemePreview of={SeriesPickerStories.InParts} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Parts', component: 'Molecules/Pagination', value: 'pages' }]}
+/>
+
 ## Sizes
 
 SeriesPicker has one size.

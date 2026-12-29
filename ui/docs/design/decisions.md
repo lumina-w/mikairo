@@ -154,7 +154,7 @@ below, the entry wins. Paths are from the repository root: the rules are in
   bloqueado hasta reconectar." (en: "linked habits become free habits").
 - **Decision:** superseded. Disconnecting breaks the link of the linked
   habits: they keep their link type and history and show the broken link
-  state until the user relinks them or makes them free. The PWA overrides the
+  state until the user relinks or archives them. The PWA overrides the
   string (es: "Si lo desconectas, tus hábitos vinculados pierden su bloque,
   conservan su historial y Sesiones queda bloqueado hasta reconectar.").
 - **Date:** 10-11-2026.

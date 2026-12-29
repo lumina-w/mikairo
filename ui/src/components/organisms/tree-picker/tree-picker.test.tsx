@@ -103,12 +103,16 @@ describe('TreePicker', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: /Health/ })).toHaveFocus());
   });
 
-  describe('in tabs', () => {
+  describe('in parts', () => {
     const pages = {
-      label: (first: number, last: number) => `${first} to ${last}`,
-      mark: 'chosen',
-      name: 'Groups',
+      firstPageReason: 'First part',
+      lastPageReason: 'Last part',
+      name: 'Parts',
+      nextLabel: 'Next part',
+      pageLabel: (page: number) => `Part ${page}`,
+      previousLabel: 'Previous part',
       size: 2,
+      status: (page: number, count: number) => `Part ${page} of ${count}`,
     };
     const search = {
       noMatchesLabel: 'None',
@@ -117,7 +121,7 @@ describe('TreePicker', () => {
       searchPlaceholder: 'Water',
     };
 
-    it('splits a long category, opens at the choice and keeps one choice across tabs', async () => {
+    it('splits a long category, opens at the choice and keeps one choice across parts', async () => {
       const onValueChange = vi.fn();
       render(
         <TreePicker
@@ -127,23 +131,25 @@ describe('TreePicker', () => {
           onValueChange={onValueChange}
         />,
       );
-      const tabs = within(screen.getByRole('tablist', { name: 'Groups' })).getAllByRole('tab');
-      expect(tabs).toHaveLength(2);
-      expect(tabs[1]).toHaveAttribute('aria-selected', 'true');
-      expect(tabs[1]).toHaveAccessibleName(/3 to 3.*chosen/);
+      expect(screen.queryByRole('tab')).toBeNull();
+      expect(screen.getByRole('status')).toHaveTextContent('Part 2 of 2');
       expect(screen.getByRole('radio', { name: 'Climbing' })).toBeChecked();
-      await userEvent.click(screen.getByRole('tab', { name: /1 to 2/ }));
+      expect(screen.getByRole('button', { name: 'Next part' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Previous part' }));
       await userEvent.click(screen.getByRole('radio', { name: 'Run' }));
       expect(onValueChange).toHaveBeenLastCalledWith('run');
-      await userEvent.click(screen.getByRole('tab', { name: /3 to 3/ }));
+      await userEvent.click(screen.getByRole('button', { name: 'Next part' }));
       expect(screen.getByRole('radio', { name: 'Climbing' })).not.toBeChecked();
     });
 
-    it('shows no tabs when the rows fit in one, and four at most', () => {
+    it('shows no parts when the rows fit in one, and as many as the rows need', () => {
       const { rerender } = render(
         <TreePicker {...base} pages={pages} defaultPath={{ area: 'health', category: 'food' }} />,
       );
-      expect(screen.queryByRole('tablist')).toBeNull();
+      expect(screen.queryByRole('navigation')).toBeNull();
       const subcategories = Array.from({ length: 11 }, (_, index) => ({
         id: `s${index}`,
         name: `Sub ${index}`,
@@ -158,29 +164,8 @@ describe('TreePicker', () => {
           defaultPath={{ area: 'a', category: 'c' }}
         />,
       );
-      expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
-        '1 to 3',
-        '4 to 6',
-        '7 to 9',
-        '10 to 11',
-      ]);
-    });
-
-    it('tells the product which tabs show and which one is open', async () => {
-      const onShow = vi.fn();
-      render(
-        <TreePicker
-          {...base}
-          pages={{ ...pages, onShow }}
-          defaultPath={{ area: 'health', category: 'movement' }}
-        />,
-      );
-      const shown = { list: 'movement', tabs: ['0', '1'] };
-      expect(onShow).toHaveBeenLastCalledWith({ ...shown, open: '0' });
-      await userEvent.click(screen.getByRole('tab', { name: /3 to 3/ }));
-      expect(onShow).toHaveBeenLastCalledWith({ ...shown, open: '1' });
-      await userEvent.click(screen.getByRole('button', { name: 'Back to categories' }));
-      expect(onShow).toHaveBeenLastCalledWith(null);
+      expect(screen.getByRole('status')).toHaveTextContent('Part 1 of 6');
+      expect(screen.getAllByRole('radio')).toHaveLength(2);
     });
 
     it('puts more than four areas in two columns on a wide container', () => {

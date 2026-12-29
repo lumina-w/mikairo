@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CalendarSync, CalendarX2, RefreshCw, Unlink } from 'lucide-react';
+import { Archive, CalendarSync, CalendarX2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { Link } from '@/components/atoms/link';
 import { Banner } from '@/components/molecules/banner';
@@ -149,10 +149,7 @@ export const SeveralActions: Story = {
         <Button size="sm" icon={CalendarSync}>
           Link to another series
         </Button>
-        <Button variant="secondary" size="sm" icon={Unlink}>
-          Make it free
-        </Button>
-        <Button variant="ghost" size="sm">
+        <Button variant="secondary" size="sm" icon={Archive}>
           Archive
         </Button>
       </>
@@ -170,14 +167,11 @@ export const SeveralActionsBusy: Story = {
           size="sm"
           icon={CalendarSync}
           disabled
-          disabledReason="Wait until the habit is free"
+          disabledReason="Wait until the habit is archived"
         >
           Link to another series
         </Button>
-        <Button variant="secondary" size="sm" icon={Unlink} loading loadingReason="Making it free">
-          Make it free
-        </Button>
-        <Button variant="ghost" size="sm" disabled disabledReason="Wait until the habit is free">
+        <Button variant="secondary" size="sm" icon={Archive} loading loadingReason="Archiving">
           Archive
         </Button>
       </>
