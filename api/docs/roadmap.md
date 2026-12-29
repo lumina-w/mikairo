@@ -46,7 +46,6 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 
 ## MVP (backend deliverables)
 
-- [ ] Remove the temporary demo account before `feature/app-improvements` goes to `dev`: delete `api/core/management/`, `api/core/tests/test_seed_demo.py` and its step in [`environment.md`](environment.md). Added on 28-12-2026 so the owner can look at every module with data.
 - [ ] Permanent deletion of an account fails once a habit has a closed period: `PeriodResult.config_version` and `Habit.subcategory` are `PROTECT`, so `purge_due_accounts` logs `account_purge_failed` and retries every day (found on 28-12-2026 with the demo account). It needs its fix and a test with evaluated habits before production.
 - [ ] Repository setup: `dev` and `stg`, branch protection (required checks on `dev`), GitHub environments `staging` and `production` with the deploy secrets and variables (`deploy/DEPLOYMENT.md`), `@lumina-w/dev-standards`, CI (`ci.yml` with `gate`, gitleaks, commitlint, PR title, base validation)
 - [ ] Onboarding redesign (defined on 18-12-2026; API built, flow 03; the web steps are built on `@mikairo/ui` since 22-12-2026, with the gaps listed in `web/docs/roadmap.md`): personal details with birth date and a minimum age of 18, a password for Google accounts, mandatory profiling questions, a personalized starting point and answers editable in Settings › Profile. Detail: [`product/onboarding.md`](product/onboarding.md). Depends on: the approved copy (es and en) and the life-area tree being seeded for the first habit step.
@@ -63,58 +62,25 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 
 What is missing of the vision, checked against ADR 0021, MVP items 19 to 21, rules R32 to R38 and flows 21 to 27 on 29-12-2026.
 
-Already on the branch, API and screens: the vision with its cover, objectives, images and checkpoints (flow 21), tasks (22), routine and "X times a month" (23), savings (24), the quarterly review (25) and Vision as its own module with the Plan view (26). Of flow 27 only the API is there.
+Built on `feature/app-improvements`, API and screens: the vision with its cover, objectives, images and checkpoints (flow 21), tasks (22), routine and "X times a month" (23), savings (24), the quarterly review (25), Vision as its own module with the Plan view (26) and the board, the SMART form and the values recorded in Today (27). Tasks, sections and the backlog of a habit are ordered by dragging too (flows 15 and 22). The public guide has its Vision pages in es and en.
 
-### 1. Screens of flow 27
+### 1. Checks
 
-Built on 28-12-2026 in four commits that exist only in the workspace where they were written. They are not on GitHub, so they are lost if that workspace is.
+Passed on the joined branch on 29-12-2026: the API suite with its coverage gate, the `web` and `ui` unit tests, `web` coverage and its bundle budget, the full e2e suite, and the builds of `web`, `page` and `docs`. After the last fix (amounts in dollars), only the `web` unit tests, its build and the vision, savings, tasks, Today, goals and dragging e2e specs ran again. Walked on the real API: the board, the form, the page of an objective, Today, the closing of a checkpoint with its notices, linking an existing habit, a physical objective from its form, savings in USD and the reviews of the first and the fourth quarter.
 
-- [ ] Join those commits with the branch, keeping both sides. 23 files conflict: `api/docs/roadmap.md`, `today-page.tsx`, `schema.gen.ts`, `examples.gen.json`, the vision mocks, and the files of `features/vision` (11), `features/savings` (4) and `features/tasks` (3) in `web`. Both sides wrote their own `isOpen` in `objective-status.ts`, one with the status and one with the objective: keep one. The generated files are generated again, not merged by hand.
-- [ ] Fit the new groups of Today to the day that is shown. The branch now opens any day of the week (`/today?date=`), and the commits were written before that. The API sends measures, undated tasks and savings only for the current day, so on another day the three groups must stay hidden, and a value or contribution must update the data of the day on screen.
-
-What those commits bring, to check once joined:
-
-- [ ] **Board.** Three columns, To start, In progress and Achieved, with the order the user gives. Dragging, and a "Move to" menu for a keyboard and a phone. Dropping on Achieved asks first. A move shows at once and goes back if the API refuses it. On a phone, one column at a time. Offline, read only.
-- [ ] **Dropped objectives** in the menu of the card and under the filter, without a column.
-- [ ] **Look.** `VisionBoard`, new in `@mikairo/ui`; the objective card with a bigger image and its area over it; the cover with the phrase as its title.
-- [ ] **SMART form.** Specific, Measurable, Achievable, Relevant and Time-bound, with "What you count on" and the pace it takes ("about 200,000 a month").
-- [ ] **Page of an objective.** Below its definition it follows and does not record: habits with days done and due, goals, tasks, savings and the last record, each with a link to its module.
-- [ ] **Today.** "Measures", which opens by itself on the first day of the week while a value is missing and records offline; tasks without a date in a closed group; every savings plan that runs.
-- [ ] Show the link to record a value in Today also for a planned objective. The API lists it in "Measures" (R32), but its page only links there once it is in progress.
-
-### 2. Checks
-
-- [ ] The full e2e suite on the joined result. The run of 28-12-2026 after flow 27 was not valid: it reached a server without mocks. Before joining, only the vision, savings and tasks specs had passed.
-- [ ] The full API suite. Its last run gave 1539 passed and one failure, in `vision/tests/test_board_api.py`. The fix is in the unpushed commits and passes with its file.
-- [ ] Coverage of `api` (85 % on services and selectors) and of `web`, the bundle budget, and the builds of `web`, `page` and `docs`.
 - [ ] CI and the Docker images. Neither has run on this branch.
-- [ ] Walk again on the real API, joined: the board, the form, the page of an objective and Today. The commits passed that walk on their own on 28-12-2026.
-- [ ] Walk what never was, on the real API:
-  - a checkpoint that closes, with its notices;
-  - linking a habit that already exists;
-  - a physical objective created from its form;
-  - savings in USD;
-  - the review of the fourth quarter.
-- [ ] Try the board by hand on a touch tablet and with a screen reader. Dragging was only tested with a mouse in Chrome.
+- [ ] Try the board and the dragging of tasks by hand on a touch tablet and with a screen reader. They were only tested in Chrome: the board with a mouse, the tasks with a mouse and an emulated finger.
 
-### 3. Defined and not built
-
-- [ ] Drag tasks and sections with a pointer (flow 22, journey step 4). Today they move with the arrow keys on the handle or with the menu. The backlog of a habit has the same gap (flow 15).
-
-### 4. Privacy and documentation
+### 2. Privacy
 
 - [ ] Privacy policy, in es and en (`page/src/content/`). It names the profile photo but not the images of the vision, the amounts of objectives and savings, or body values such as a weight. ADR 0021 asks for the images to have their place in it. Depends on: the owner (text and version).
-- [ ] Public guide (`docs/`), in es and en: it has no page about the vision. Missing: creating the vision and its objectives, the board, checkpoints and when they open, tasks, routine, savings, the quarterly review and what Today shows of them.
-- [ ] Flow 27 and `flows/README.md` as built, and the measures in R30, `navigation.md` and `web/docs/offline.md`. Written in the unpushed commits.
-- [ ] Status of flow 24: it still says its screens were not tested against the real API. They were walked on 28-12-2026.
 
-### 5. Before the pull request
+### 3. Before the pull request
 
-- [ ] Remove the temporary demo account (item in [MVP](#mvp-backend-deliverables)).
 - [ ] Approval of the owner to open the PR into `dev`.
 - [ ] Before production: fix the permanent deletion of an account whose habits have a closed period (item in [MVP](#mvp-backend-deliverables)).
 
-### 6. For the owner to confirm
+### 4. For the owner to confirm
 
 Decided while building flow 27, not in its twelve decisions:
 
@@ -122,7 +88,14 @@ Decided while building flow 27, not in its twelve decisions:
 - [ ] Contributions and withdrawals can still be made in the page of the savings plan, besides Today. A withdrawal is made only there.
 - [ ] The board and Plan keep a status filter each: the board starts with its three columns, and Plan with To start and In progress.
 
-### 7. Phase 2
+### 5. Money in US dollars
+
+The API takes objectives and goals in COP and USD, but their forms only create them in COP.
+
+- [ ] Decide whether the forms offer USD. Depends on: the owner.
+- [ ] If they do: goals still show and take USD amounts in cents (`goal-metric-format.ts`, `goal-draft.ts`, `value-sheet.tsx`). The vision and savings already use dollars since 29-12-2026.
+
+### 6. Phase 2
 
 Decided with the vision and left out of the MVP: carrying an objective to the next year (flow 25, decision 9), connecting OKroot, read only (ADR 0021 section 8), and sets, repetitions, weights and nutrition values in routines (ADR 0021 section 5).
 

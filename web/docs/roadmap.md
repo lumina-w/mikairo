@@ -52,13 +52,14 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 - [x] Settings in six tabs with one modal per section (approved by the owner
   and built on 28-12-2026, flow 04 decision 9): `settings-page.tsx`, the tabs
   in `src/features/settings/` and the fixed side menu of `SettingsTemplate`.
-- [ ] Screens of flow 27: built, not pushed yet. What they bring and every other
-  pending item of the vision is in the section Vision of
+- [x] Screens of flow 27, on the branch since 29-12-2026. What is still open of
+  the vision is in the section Vision of
   [`api/docs/roadmap.md`](../../api/docs/roadmap.md#vision).
 - [x] Checks of the joined branch, 28-12-2026: the e2e suite gave 174 passed and
   2 skipped, web 627 and ui 2974 unit tests, the production build with its
-  offline cold start, and 179.6 KB of the 200 KB budget. Still to run before
-  the PR into `dev`: web coverage and the `page` build. Run one e2e container
+  offline cold start, and 179.6 KB of the 200 KB budget. On 29-12-2026, with
+  flow 27 joined: e2e 189 passed and 3 skipped, web 691 and ui 3029 unit tests,
+  76.7 % of branches covered, 180.3 KB, and the `page` and `docs` builds. Run one e2e container
   at a time: with 5.5 GB for Docker, three at once crash the browsers.
 - [x] Account privacy (flow 05 in `api/docs/flows/`, approved on 19-12-2026): built on 22-12-2026 with `@mikairo/ui` (`src/features/privacy/`, `src/features/settings/settings-privacy.tsx`). Settings › Privacy shows the accepted policy version and its link, the ExportStatusCard (idle, preparing, the ZIP with its size and expiry, failed with try again, expired; read from `/me/exports/latest`, the ZIP downloaded only on click), the consent switch with its ConfirmDialog and the delete row; `RequireCurrentPolicy` shows the renewal InterstitialTemplate before the onboarding and the app while `privacy_policy_current` is false and accepts the version of `/meta/enums`; Today shows a Banner while the consent is withdrawn; the DeletionSheet (password or Google, typed email, "Export first") opens from Settings, the renewal screen and the under 18 screen. The outbox keeps changes rejected with `sensitive_consent_required`. Open: Google reauthentication before deleting is not verified against real Google (the API accepts a recent Google sign-in for accounts without a password)
 - [x] Onboarding (flow 03 in `api/docs/flows/`): done on 22-12-2026 with `@mikairo/ui` (`src/features/onboarding/`); step 11 runs the flow 06 form (`HabitForm`) inside the onboarding frame, with the areas and the polarity of steps 4 and 5 and no free or calendar part (the first habit is free; the calendar is step 12), and keeps its own draft
