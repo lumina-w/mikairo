@@ -314,6 +314,17 @@ describe('an objective (flow 21)', () => {
     });
   });
 
+  it('leaves the details out when the objective has none', async () => {
+    server.use(
+      http.get('/objectives/{id}', () =>
+        HttpResponse.json({ ...guitar, item_model: null, verification: null, resources: null }),
+      ),
+    );
+    renderAt(detail);
+    await screen.findByRole('heading', { level: 1, name: guitar.title });
+    expect(screen.queryByRole('heading', { name: 'Detalles' })).not.toBeInTheDocument();
+  });
+
   it('leads an open achievement with its mark and plans it from a menu', async () => {
     at('2026-12-29');
     server.use(

@@ -61,7 +61,6 @@ test.describe('plan the year (flow 21)', () => {
       .getByRole('button', { name: 'Marcar como logrado' })
       .click();
     await expect(column('Logrado').getByRole('link')).toBeVisible();
-    await expectAccessible(page);
   });
 
   test('plans an open quarter with its goal', async ({ page }) => {

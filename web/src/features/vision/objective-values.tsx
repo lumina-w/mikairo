@@ -13,7 +13,7 @@ import {
   useObjectiveReadings,
 } from '@/features/vision/use-vision';
 import { useVisionError } from '@/features/vision/vision-error';
-import { useVisionText } from '@/features/vision/vision-format';
+import { unitScale, useVisionText } from '@/features/vision/vision-format';
 import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
@@ -51,6 +51,7 @@ export function ObjectiveValues({
   const locale = i18n.language;
   const measure = { unit, currency: objective.currency };
   const numberFormat = metricFormat(measure);
+  const scale = unitScale(measure);
   const start = objective.start_value ?? 0;
   const value =
     saved && savings.data
@@ -76,10 +77,10 @@ export function ObjectiveValues({
         locale={locale}
         unit={unitOf(measure)}
         numberFormat={numberFormat}
-        start={start}
-        minimum={minimum}
-        target={target}
-        value={value}
+        start={start / scale}
+        minimum={minimum / scale}
+        target={target / scale}
+        value={value / scale}
         progress={progress}
         progressText={t('values.progress', {
           value: amount(objective, value),
@@ -128,7 +129,7 @@ export function ObjectiveValues({
               divider: index > 0,
               date: reading.local_date,
               locale,
-              value: reading.value,
+              value: reading.value / scale,
               unit: unitOf(measure),
               numberFormat,
               ...(reading.note ? { note: reading.note } : {}),
