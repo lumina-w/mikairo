@@ -43,5 +43,8 @@
     "offline": "Continúa cuando vuelvas a tener conexión."
   },
   "seeAllTabs": "Abre todas las pestañas de este paso para continuar.",
-  "fromGoogle": "Viene de tu cuenta de Google. Puedes cambiarlo después en Ajustes."
+  "fromGoogle": "Viene de tu cuenta de Google. Puedes cambiarlo después en Ajustes.",
+  "plan": {
+    "freeze": "Usa el protector de racha"
+  }
 }

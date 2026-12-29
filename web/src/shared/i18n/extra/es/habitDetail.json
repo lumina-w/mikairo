@@ -94,7 +94,7 @@
     "results": "Resultados",
     "noResults": "Aún no hay periodos cerrados.",
     "compliance": "{{value}} %",
-    "freeze": "Protegido con un congelador",
+    "freeze": "Protegido con un protector",
     "state": {
       "failed": "No cumplido",
       "minimum": "Mínimo",

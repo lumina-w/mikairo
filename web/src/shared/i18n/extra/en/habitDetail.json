@@ -94,7 +94,7 @@
     "results": "Results",
     "noResults": "No closed periods yet.",
     "compliance": "{{value}}%",
-    "freeze": "Protected by a freeze",
+    "freeze": "Protected by a shield",
     "state": {
       "failed": "Not met",
       "minimum": "Minimum",

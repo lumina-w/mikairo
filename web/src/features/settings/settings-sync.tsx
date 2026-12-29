@@ -185,7 +185,7 @@ export function SettingsSync() {
                     <Text as="p" variant="bodySm" tone="muted">
                       {rejection.status === 'conflict'
                         ? t('sync.conflict')
-                        : rejection.code === 'habit_logging_off'
+                        : rejection.code === 'habit_archived'
                           ? t('sync.loggingOff')
                           : t('sync.rejected')}
                     </Text>

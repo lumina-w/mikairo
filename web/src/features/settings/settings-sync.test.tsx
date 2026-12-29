@@ -101,6 +101,24 @@ describe('Settings › Sync status (flow 20, decision 6)', () => {
     expect(runSync).not.toHaveBeenCalled();
   });
 
+  it('explains that an archived habit refused the change', async () => {
+    await db.sync_rejections.add({
+      entity: 'habit_log',
+      id: 'l-9',
+      status: 'rejected',
+      code: 'habit_archived',
+      local: { id: 'l-9', local_date: '2026-12-20' },
+      server: null,
+      created_at: '2026-12-23T10:00:00Z',
+    });
+    renderUi(<SettingsSync />, { route: '/settings/sync' });
+    expect(
+      await screen.findByText(
+        'El hábito está archivado, así que no acepta registros ni sesiones. Reactívalo para volver a registrarlo.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('marks the sync report seen when it opens', async () => {
     renderUi(<SettingsSync />, { route: '/settings/sync' });
     await waitFor(async () =>

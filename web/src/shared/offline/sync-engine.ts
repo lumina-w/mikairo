@@ -163,7 +163,7 @@ async function applyResult(
         });
     } else {
       // Rows the server will never take leave the device: a missing parent, or an archived
-      // habit with `keep_logging` off (`habit_logging_off`, R8). The report keeps the local copy.
+      // habit (`habit_archived`, R8). The report keeps the local copy.
       if (DROPPED_ON_REJECT.has(result.code ?? '')) await table.delete(entry.id);
       // A refused run (another one open, a closed run, a habit that cannot take it) never
       // existed for the server: the device drops it and the log its stop wrote; the open run of

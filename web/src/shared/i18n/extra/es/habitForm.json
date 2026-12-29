@@ -138,7 +138,7 @@
       "calendarDescription": "Sigue una serie de eventos de tu calendario y cuenta minutos.",
       "noConnection": "Conecta tu calendario en Ajustes para crear hábitos de calendario.",
       "noTime": "Esta subcategoría no se mide en tiempo.",
-      "noGoal": "Necesitas una meta abierta de esta área; podrás crearla aquí cuando lleguen las metas.",
+      "noGoal": "Necesitas una meta o una etapa abierta de esta área. Créala primero.",
       "series": "Serie de eventos",
       "seriesHint": "Una serie la usa un solo hábito activo.",
       "seriesEmptyTitle": "No hay series en tus calendarios",
