@@ -246,7 +246,8 @@ export function SideNav({
       data-layout={layout}
       data-collapsed={collapse && layout !== 'rail' ? String(folded) : undefined}
       className={cn(
-        'flex shrink-0 flex-col gap-4 border-e border-border bg-surface px-2 py-4 transition-[width] duration-base ease-standard motion-reduce:transition-none',
+        // A window too short for every item scrolls the column, not the page.
+        'flex shrink-0 flex-col gap-4 overflow-y-auto border-e border-border bg-surface px-2 py-4 transition-[width] duration-base ease-standard motion-reduce:transition-none',
         widthClasses[shape],
         className,
       )}

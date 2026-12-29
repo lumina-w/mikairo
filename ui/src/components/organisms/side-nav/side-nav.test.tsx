@@ -131,6 +131,15 @@ describe('SideNav', () => {
     expect(within(rows[1]!).getByRole('link', { name: 'Settings' })).toBeInTheDocument();
   });
 
+  it('scrolls the column by itself when the window is too short for every item (WCAG 1.4.10)', () => {
+    render(
+      <SideNav label="Main" productName="Mi Kairo">
+        <NavItem href="#today" icon={CalendarCheck} label="Today" />
+      </SideNav>,
+    );
+    expect(screen.getByRole('navigation', { name: 'Main' })).toHaveClass('overflow-y-auto');
+  });
+
   it('leaves the divider out without secondary items', () => {
     renderNav('sidebar', false);
     const nav = screen.getByRole('navigation');
