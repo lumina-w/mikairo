@@ -161,7 +161,8 @@ export function StepDialog({
         />
       </div>
       <div data-part="progress" className="shrink-0">
-        <StepProgress {...progress} />
+        {/* Back is in the footer, so the row keeps no room for a button. */}
+        <StepProgress {...progress} className="min-h-0" />
       </div>
       <form noValidate onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col gap-4">
         <div

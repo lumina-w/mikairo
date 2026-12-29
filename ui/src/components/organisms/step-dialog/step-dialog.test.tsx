@@ -106,6 +106,13 @@ describe('StepDialog', () => {
     expect(bar).toHaveAttribute('aria-valuenow', '2');
   });
 
+  it('keeps no room for a back button beside the steps, since Back is in the footer', () => {
+    render(<StepDialog {...base} inline />);
+    const row = document.querySelector('[data-part="progress"]')?.firstElementChild;
+    expect(row).toHaveClass('min-h-0');
+    expect(row).not.toHaveClass('min-h-tap');
+  });
+
   it('closes with the X and stays open on a click on the scrim', async () => {
     const onClose = vi.fn();
     const { user } = await openDialog({ onClose });
