@@ -66,7 +66,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 - [x] Account privacy (flow 05 in `api/docs/flows/`, approved on 19-12-2026): built on 22-12-2026 with `@mikairo/ui` (`src/features/privacy/`, `src/features/settings/settings-privacy.tsx`). Settings › Privacy shows the accepted policy version and its link, the ExportStatusCard (idle, preparing, the ZIP with its size and expiry, failed with try again, expired; read from `/me/exports/latest`, the ZIP downloaded only on click), the consent switch with its ConfirmDialog and the delete row; `RequireCurrentPolicy` shows the renewal InterstitialTemplate before the onboarding and the app while `privacy_policy_current` is false and accepts the version of `/meta/enums`; Today shows a Banner while the consent is withdrawn; the DeletionSheet (password or Google, typed email, "Export first") opens from Settings, the renewal screen and the under 18 screen. The outbox keeps changes rejected with `sensitive_consent_required`. Open: Google reauthentication before deleting is not verified against real Google (the API accepts a recent Google sign-in for accounts without a password)
 - [x] Onboarding (flow 03 in `api/docs/flows/`): done on 22-12-2026 with `@mikairo/ui` (`src/features/onboarding/`); step 11 runs the flow 06 form (`HabitForm`) inside the onboarding frame, with the areas and the polarity of steps 4 and 5 and no free or calendar part (the first habit is free; the calendar is step 12), and keeps its own draft
 - [x] Create a habit (flow 06, revision approved on 20-12-2026): `/habits/new` built on 22-12-2026 with `@mikairo/ui` (`src/features/habits/habit-form/`, `HabitForm` with a frame per screen), in a dialog since 29-12-2026 (item 17 of the staging feedback), in the order of the journey (place with search, "Otro" subcategory and label; name and description; free or calendar with the series and an open goal of the area; frequency in its five forms with the end and the month day confirmation; the measure per due day with currency, ml or L, glasses, repeatable logs, moments and an extra unit; the horizon or the goal's period; reminders and a review). The draft stays in IndexedDB and is offered on the next visit; creating sends an `Idempotency-Key`, is blocked offline and while the sensitive data consent is withdrawn, and sends each error back to its step. A calendar habit without a fitting goal cannot create it inside the form (the calendar card says why); money prefills COP, the API's default while the account has no currency
-- [x] Manage habits (flow 07, approved on 18-12-2026), built on 22-12-2026 with `@mikairo/ui`: `/habits` (`src/features/habits/habit-list/`: tabs Active and Archived, views list, by area and by label, title search, FilterSheet by kind, link type, area and label, pages of 50 with LoadMore; the Habits item replaces Categories and Archive), `/habits/:id` (`habit-detail/`: breadcrumb, Summary and History tabs, menu with confirmed archive, unarchive and delete) and `/habits/:id/edit` (`habit-edit/`: changed fields only, `stale_update` keeps the changes, `limit_cannot_increase` on its field). Open: changing the calendar series or the goal of a habit (flow 13)
+- [x] Manage habits (flow 07, approved on 18-12-2026), built on 22-12-2026 with `@mikairo/ui`: `/habits` (`src/features/habits/habit-list/`: tabs Active and Archived, views list, by area and by label, title search, FilterSheet by kind, link type, area, category of the chosen area and label, pages of 50 with LoadMore; the Habits item replaces Categories and Archive), `/habits/:id` (`habit-detail/`: breadcrumb, Summary and History tabs, menu with confirmed archive, unarchive and delete) and `/habits/:id/edit` (`habit-edit/`: changed fields only, `stale_update` keeps the changes, `limit_cannot_increase` on its field). Open: changing the calendar series or the goal of a habit (flow 13)
 
 ## Staging feedback (25-12-2026)
 
@@ -135,13 +135,15 @@ Related, waiting on the owner: `VITE_PRIVACY_POLICY_URL` (`https://mikairo.co/pr
   dialog, flow 27 and dragging).
 - [ ] Steps instead of tabs (owner, 29-12-2026): everything done in steps shows
   "Step 2 of 5: Name" over a progress bar, never tabs, with its button disabled
-  until the step is complete. In progress: the `StepProgress` molecule of `ui`
-  and `StepDialog`, sign up, the goal and objective dialogs and the onboarding.
-  Not started: the tabs inside the habit form and the first habit of the
-  onboarding (`StepParts`, the subcategory pages of `TreePicker`,
-  `useSeenTabs`), which become parts ("Part 1 of 2").
-- [ ] `habits-page.tsx` still opens the form through `/habits/new`; use
-  `useOpenForm`, as the other screens do.
+  until the step is complete.
+  - [x] The `StepProgress` molecule of `ui`, `StepDialog`, sign up, the
+    onboarding and the goal, objective and habit dialogs (29-12-2026).
+  - [ ] The tabs inside the habit form and the first habit of the onboarding
+    (`StepParts`, the subcategory pages of `TreePicker`, `useSeenTabs`), which
+    become parts ("Part 1 of 2").
+- [x] The area and category headings of Today open `/habits` with every habit
+  of that branch and kind, through its new category filter (29-12-2026).
+- [x] The error pages show the full logo, mark and name (29-12-2026).
 - [x] The screens of the vision board (flow 27 in `api/docs/flows/`): joined on
   29-12-2026. The tasks with no date are the last group of the tasks of Today,
   the running savings its savings section, and the measures a closed group.
