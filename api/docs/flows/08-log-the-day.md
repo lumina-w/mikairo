@@ -113,6 +113,9 @@ pull of logs.
 | Tasks | 3 | Latest first, then by name; late ones apart |
 | Savings, and any new section | 3 | Nearest date, then name; by objective when there are several |
 
+- Every block shows its button to start a session. Outside its hour, from 5
+  minutes before it starts to its end (R15), the button is disabled and its
+  tooltip says why (owner, 29-12-2026).
 - With more than that, a button at the end opens the rest in place; each
   section remembers on the device whether it was open.
 - Two columns where the content has 768 px, one below it.

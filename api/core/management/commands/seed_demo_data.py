@@ -1196,7 +1196,6 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
                 "title": "Dar mi primer taller de velas",
                 "why": "Quiero enseñar lo que aprendí.",
                 "verification": "Un taller con diez personas inscritas.",
-                "priority": "medium",
                 "deadline": "2027-12-31",
                 "checkpoints": [
                     quarter(Q1, text="Temario y lugar definidos"),
@@ -1213,7 +1212,6 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
                 "title": "Atender un cliente en inglés",
                 "why": "El examen fue el comienzo, ahora toca usarlo.",
                 "verification": "Una venta cerrada en inglés.",
-                "priority": "medium",
                 "deadline": "2027-12-31",
                 "checkpoints": [
                     quarter(Q1, text="Conversar cada semana"),
@@ -1280,7 +1278,6 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
                 "title": "Acompañar a una emprendedora",
                 "why": "A mí también me ayudaron al comenzar.",
                 "verification": "Su negocio vende por su cuenta.",
-                "priority": "medium",
                 "deadline": "2027-12-31",
                 "checkpoints": [
                     quarter(Q1, text="Conocernos y trazar un plan"),
@@ -1297,7 +1294,6 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
                 "title": "Hacer mi primera dominada",
                 "why": "Quiero sentirme fuerte.",
                 "verification": "Una dominada completa en video.",
-                "priority": "medium",
                 "deadline": "2027-12-31",
                 "checkpoints": [
                     quarter(Q1, text="Colgarme un minuto"),

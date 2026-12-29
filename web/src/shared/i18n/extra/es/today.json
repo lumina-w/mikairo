@@ -6,6 +6,11 @@
     "allDoneOther": "Todo al mínimo ese día."
   },
   "blocks": {
+    "startOf": "Iniciar sesión: {{title}}",
+    "soon": "Podrás iniciarla a las {{time}}, desde 5 minutos antes.",
+    "ended": "Este bloque ya terminó.",
+    "otherDay": "Solo se puede iniciar el día del bloque.",
+    "noHabit": "Este bloque no tiene un hábito vinculado.",
     "now": "Ahora",
     "titleOther": "Bloques del día"
   },

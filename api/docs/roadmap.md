@@ -63,13 +63,13 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 
 What is missing of the vision, checked against ADR 0021, MVP items 19 to 21, rules R32 to R38 and flows 21 to 27 on 29-12-2026.
 
-Already on the branch, API and screens: the vision with its cover, objectives, images and checkpoints (flow 21), tasks (22), routine and "X times a month" (23), savings (24), the quarterly review (25) and Vision as its own module with the Plan view (26). Of flow 27 only the API is there.
+Already on the branch, API and screens: the vision with its cover, objectives, images and checkpoints (flow 21), tasks (22), routine and "X times a month" (23), savings (24), the quarterly review (25) and Vision as its own module with the Plan view (26). Flow 27 too, joined on 29-12-2026.
 
 ### 1. Screens of flow 27
 
-Built on 28-12-2026 in four commits that exist only in the workspace where they were written. They are not on GitHub, so they are lost if that workspace is.
+Built on 28-12-2026 and joined with the branch on 29-12-2026.
 
-- [ ] Join those commits with the branch, keeping both sides. 23 files conflict: `api/docs/roadmap.md`, `today-page.tsx`, `schema.gen.ts`, `examples.gen.json`, the vision mocks, and the files of `features/vision` (11), `features/savings` (4) and `features/tasks` (3) in `web`. Both sides wrote their own `isOpen` in `objective-status.ts`, one with the status and one with the objective: keep one. The generated files are generated again, not merged by hand.
+- [x] Join those commits with the branch, keeping both sides. 23 files conflict: `api/docs/roadmap.md`, `today-page.tsx`, `schema.gen.ts`, `examples.gen.json`, the vision mocks, and the files of `features/vision` (11), `features/savings` (4) and `features/tasks` (3) in `web`. Both sides wrote their own `isOpen` in `objective-status.ts`, one with the status and one with the objective: keep one. The generated files are generated again, not merged by hand.
 - [ ] Fit the new groups of Today to the day that is shown. The branch now opens any day of the week (`/today?date=`), and the commits were written before that. The API sends measures, undated tasks and savings only for the current day, so on another day the three groups must stay hidden, and a value or contribution must update the data of the day on screen.
 
 What those commits bring, to check once joined:
@@ -79,7 +79,7 @@ What those commits bring, to check once joined:
 - [ ] **Look.** `VisionBoard`, new in `@mikairo/ui`; the objective card with a bigger image and its area over it; the cover with the phrase as its title.
 - [ ] **SMART form.** Specific, Measurable, Achievable, Relevant and Time-bound, with "What you count on" and the pace it takes ("about 200,000 a month").
 - [ ] **Page of an objective.** Below its definition it follows and does not record: habits with days done and due, goals, tasks, savings and the last record, each with a link to its module.
-- [ ] **Today.** "Measures", which opens by itself on the first day of the week while a value is missing and records offline; tasks without a date in a closed group; every savings plan that runs.
+- [ ] **Today.** "Measures", which opens by itself on the first day of the week while a value is missing and records offline; tasks without a date in the last group of the tasks; every savings plan that runs.
 - [ ] Show the link to record a value in Today also for a planned objective. The API lists it in "Measures" (R32), but its page only links there once it is in progress.
 
 ### 2. Checks

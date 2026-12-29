@@ -1,8 +1,6 @@
 import {
   Banner,
   Button,
-  CalendarBlockCard,
-  type CalendarBlockCardLiveProps,
   HabitCardSkeleton,
   SkeletonRegion,
   Stack,
@@ -11,7 +9,7 @@ import {
   WeekStrip,
   type WeekStripDay,
 } from '@mikairo/ui';
-import { CalendarCheck, Play, Plus, RefreshCw } from 'lucide-react';
+import { CalendarCheck, Plus, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -24,11 +22,10 @@ import { InstallOffer } from '@/features/pwa/install-offer';
 import { MissedReminders } from '@/features/today/missed-reminders';
 import { TodaySavings } from '@/features/savings/today-savings';
 import { TodayTasks } from '@/features/tasks/today-tasks';
+import { TodayBlocks } from '@/features/today/today-blocks';
 import { type DayOnScreen, TodayHabitCard } from '@/features/today/today-habit-card';
 import { TodayHabits } from '@/features/today/today-habits';
 import { TodayLogSheet } from '@/features/today/today-log-sheet';
-import { blocksInOrder } from '@/features/today/today-order';
-import { TodaySection } from '@/features/today/today-section';
 import {
   type Today,
   type TodayHabit,
@@ -285,53 +282,13 @@ export function TodayPage() {
                 }
               />
             )}
-            {data.calendar_blocks.length ? (
-              <TodaySection
-                id="blocks"
-                title={t(other ? 'blocks.titleOther' : 'blocks.title')}
-                groups={[
-                  {
-                    key: 'blocks',
-                    // The hour of the data, which also says which block is in progress.
-                    items: blocksInOrder(data.calendar_blocks, today.dataUpdatedAt).map((block) => {
-                      const live: CalendarBlockCardLiveProps = block.in_progress
-                        ? { live: true, liveLabel: t('blocks.now') }
-                        : {};
-                      return (
-                        <CalendarBlockCard
-                          key={block.instance}
-                          as="li"
-                          title={block.title}
-                          start={block.start_at}
-                          end={block.end_at}
-                          locale={locale}
-                          {...(timeZone ? { timeZone } : {})}
-                          habits={data.habits
-                            .filter((item) => block.habits.includes(item.habit.id))
-                            .map((item) => item.habit.title)
-                            .join(' · ')}
-                          {...live}
-                          {...(block.in_progress
-                            ? {
-                                action: (
-                                  <Button
-                                    type="button"
-                                    variant="primary"
-                                    icon={Play}
-                                    onClick={() => void navigate('/sessions')}
-                                  >
-                                    {t('card.startSession')}
-                                  </Button>
-                                ),
-                              }
-                            : {})}
-                        />
-                      );
-                    }),
-                  },
-                ]}
-              />
-            ) : null}
+            <TodayBlocks
+              blocks={data.calendar_blocks}
+              habits={data.habits}
+              when={when}
+              readAt={today.dataUpdatedAt}
+              timeZone={timeZone ?? deviceTimeZone()}
+            />
             <TodayHabits
               id="build"
               title={t('sections.build')}

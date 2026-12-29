@@ -193,6 +193,31 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     ).not.toBeInTheDocument();
   });
 
+  it('keeps the start button on every block, disabled with its reason outside its hour', async () => {
+    const [block] = base.calendar_blocks;
+    const at = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString();
+    const make = (title: string, from: number, to: number) => ({
+      ...block!,
+      instance: title,
+      title,
+      start_at: at(from),
+      end_at: at(to),
+      in_progress: from < 0 && to > 0,
+    });
+    today = {
+      ...base,
+      calendar_blocks: [make('Ahora mismo', -1, 1), make('Luego', 2, 3), make('Antes', -3, -2)],
+    };
+    renderToday();
+    const button = (title: string) =>
+      screen.findByRole('button', { name: `Iniciar sesión: ${title}` });
+    expect(await button('Ahora mismo')).not.toHaveAttribute('aria-disabled', 'true');
+    expect(await button('Luego')).toHaveAttribute('aria-disabled', 'true');
+    expect(await button('Luego')).toHaveAccessibleDescription(/^Podrás iniciarla a las /);
+    expect(await button('Antes')).toHaveAttribute('aria-disabled', 'true');
+    expect(await button('Antes')).toHaveAccessibleDescription('Este bloque ya terminó.');
+  });
+
   it("shows the week of a weekly habit and marks today's dot after a local log", async () => {
     today = { ...base, habits: [gym] };
     const { user } = renderToday();

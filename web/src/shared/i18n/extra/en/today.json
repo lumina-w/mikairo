@@ -6,6 +6,11 @@
     "allDoneOther": "Everything at its minimum that day."
   },
   "blocks": {
+    "startOf": "Start session: {{title}}",
+    "soon": "You can start it at {{time}}, from 5 minutes before.",
+    "ended": "This block is already over.",
+    "otherDay": "It can only start on the day of the block.",
+    "noHabit": "This block has no linked habit.",
     "now": "Now",
     "titleOther": "Blocks of the day"
   },

@@ -42,6 +42,19 @@ export function habitsByCategory(
   ];
 }
 
+/** Whether a session of the block can start, or why not. */
+export type BlockStart = 'ended' | 'noHabit' | 'open' | 'otherDay' | 'soon';
+
+/** A session starts from 5 minutes before its block (R15). */
+const EARLY_MS = 5 * 60_000;
+
+export function blockStart(block: CalendarBlock, now: number): Exclude<BlockStart, 'otherDay'> {
+  if (block.habits.length === 0) return 'noHabit';
+  if (block.in_progress) return 'open';
+  if (now >= Date.parse(block.end_at)) return 'ended';
+  return now >= Date.parse(block.start_at) - EARLY_MS ? 'open' : 'soon';
+}
+
 /** The block in progress, then the next ones by hour, then those already over. */
 export function blocksInOrder(blocks: readonly CalendarBlock[], now: number): CalendarBlock[] {
   const rank = (block: CalendarBlock) =>

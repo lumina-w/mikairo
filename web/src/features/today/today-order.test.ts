@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blocksInOrder } from '@/features/today/today-order';
+import { blocksInOrder, blockStart } from '@/features/today/today-order';
 import type { Today } from '@/features/today/use-today';
 
 const block = (title: string, from: string, to: string, in_progress = false) =>
@@ -30,5 +30,22 @@ describe('blocksInOrder', () => {
       'dawn',
       'early',
     ]);
+  });
+});
+
+describe('blockStart', () => {
+  const linked = { ...block('noon', '13:00', '14:00'), habits: ['habit'] };
+  const at = (time: string) => Date.parse(`2026-11-09T${time}:00Z`);
+
+  it('opens from five minutes before the block until its end (R15)', () => {
+    expect(blockStart(linked, at('12:54'))).toBe('soon');
+    expect(blockStart(linked, at('12:55'))).toBe('open');
+    expect(blockStart(linked, at('13:59'))).toBe('open');
+    expect(blockStart(linked, at('14:00'))).toBe('ended');
+    expect(blockStart({ ...linked, in_progress: true }, at('10:00'))).toBe('open');
+  });
+
+  it('never opens a block with no habit', () => {
+    expect(blockStart(block('noon', '13:00', '14:00', true), at('13:30'))).toBe('noHabit');
   });
 });
