@@ -89,6 +89,18 @@ export const GROUPS: NavGroup[] = [
     ],
   },
   {
+    id: 'vision',
+    label: { es: 'Visión', en: 'Vision' },
+    icon: 'telescope',
+    pages: [
+      'vision/checkpoints',
+      'vision/tasks',
+      'vision/routine',
+      'vision/savings',
+      'vision/quarterly-review',
+    ],
+  },
+  {
     id: 'goals',
     label: { es: 'Metas', en: 'Goals' },
     icon: 'goal',
