@@ -33,6 +33,8 @@
       "scheduled": "{{day}}: pendiente",
       "not-scheduled": "{{day}}: no programado"
     },
+    "times_one": "{{met}} de {{count}} vez",
+    "times_other": "{{met}} de {{count}} veces",
     "weekCount": "{{met}} de {{due}} esta semana",
     "stopwatch": "Cronómetro",
     "month": "{{met}} de {{due}} este mes",

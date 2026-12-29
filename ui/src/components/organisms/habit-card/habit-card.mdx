@@ -64,7 +64,7 @@ A serving Button and a Button that opens the log sheet; the control opens it too
 
 ### Yes or no
 
-No actions and no bar: the control is a toggle (`pressed`).
+No actions: the control is a toggle (`pressed`), and the bar counts the times done, such as "0 of 1 time".
 
 **When to use:** a habit done or not, such as meditating.
 
@@ -74,7 +74,10 @@ No actions and no bar: the control is a toggle (`pressed`).
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Control', component: 'Atoms/StatusControl', value: 'toggle, aria-pressed' }]}
+  rows={[
+    { part: 'Control', component: 'Atoms/StatusControl', value: 'toggle, aria-pressed' },
+    { part: 'Progress', component: 'Atoms/ProgressBar', value: 'times done of the times due' },
+  ]}
 />
 
 ### Weekdays

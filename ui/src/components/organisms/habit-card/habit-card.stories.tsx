@@ -61,7 +61,7 @@ export const YesOrNo: Story = {
     controlLabel: 'Mark Meditate done',
     meta: 'Mind · Daily',
     pressed: false,
-    progress: undefined,
+    progress: { max: 1, summary: '0 of 1 time', value: 0, valueText: '0 of 1 time' },
     status: 'pending',
     statusLabel: 'To do',
     streak: { count: 3, label: '3 day streak' },

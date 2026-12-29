@@ -119,13 +119,13 @@ export type HabitCardProps = HabitCardTitleProps & {
   pendingSyncLabel?: string;
   /** Makes the control a toggle for a yes or no habit: `true` once done today. */
   pressed?: boolean;
-  /** The progress of the open period; left out for a calendar habit. */
+  /** The progress of the open period; Today passes it for every habit, also once complete. */
   progress?: HabitCardProgress;
   /** Where the habit stands today. */
   status: HabitCardStatus;
   /** The status in words, such as "In progress" or "Minimum met". */
   statusLabel: string;
-  /** The current streak; left out when the habit has none yet. */
+  /** The current streak; Today passes it for every habit, unlit at 0. */
   streak?: HabitCardStreak;
   /** The name of the habit, such as "Drink water". */
   title: string;

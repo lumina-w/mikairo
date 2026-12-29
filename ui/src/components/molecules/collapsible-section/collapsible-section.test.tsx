@@ -38,6 +38,27 @@ describe('CollapsibleSection', () => {
     expect(shown()).toHaveLength(4);
   });
 
+  it('keeps each item at its own height in two columns', () => {
+    render(<CollapsibleSection {...base} columns={2} />);
+    for (const list of screen.getAllByRole('list')) {
+      if (list.dataset.columns) expect(list).toHaveClass('items-start');
+    }
+    expect(document.querySelectorAll('[data-columns="2"].items-start').length).toBeGreaterThan(0);
+  });
+
+  it('pairs the groups of one item in two columns and gives a longer one the whole width', () => {
+    const groups = [
+      { key: 'a', path: ['Health', 'Food'], items: items('One') },
+      { key: 'b', path: ['Health', 'Body'], items: items('Two') },
+      { key: 'c', path: ['Home', 'Order'], items: items('Three', 'Four') },
+    ];
+    render(<CollapsibleSection {...base} columns={2} groups={groups} />);
+    const wide = [...document.querySelectorAll('[data-part="group"]')].map((group) =>
+      group.classList.contains('@tablet:col-span-2'),
+    );
+    expect(wide).toEqual([false, false, true]);
+  });
+
   it('has no button when everything fits, or with no limit', () => {
     const { rerender } = render(<CollapsibleSection {...base} limit={6} />);
     expect(shown()).toHaveLength(6);

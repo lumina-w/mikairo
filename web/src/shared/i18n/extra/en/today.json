@@ -33,6 +33,8 @@
       "scheduled": "{{day}}: to do",
       "not-scheduled": "{{day}}: not scheduled"
     },
+    "times_one": "{{met}} of {{count}} time",
+    "times_other": "{{met}} of {{count}} times",
     "weekCount": "{{met}} of {{due}} this week",
     "stopwatch": "Stopwatch",
     "month": "{{met}} of {{due}} this month",

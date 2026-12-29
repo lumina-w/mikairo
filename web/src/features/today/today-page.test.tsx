@@ -201,6 +201,27 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     expect(screen.getByRole('img', { name: 'martes: no programado' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Marcar Gimnasio como hecho' }));
     expect(await screen.findByRole('img', { name: 'lunes: hecho' })).toBeInTheDocument();
+    // One day of three: the bar moves and the week is still open.
+    const bar = screen.getByRole('progressbar', { name: 'Gimnasio' });
+    expect(bar).toHaveAttribute('aria-valuetext', '1 de 3 veces');
+    expect(bar).toHaveAttribute('data-tone', 'action');
+  });
+
+  it('gives every habit its bar, its number and its streak, also at zero and once done', async () => {
+    const none = { current: 0, best: 0 };
+    const quit = habitLike('q1', 'No fumar', { unit: 'yes_no', kind: 'negative', serving: null });
+    quit.period = { ...quit.period, minimum: 0, target: 0 };
+    today = { ...base, habits: [{ ...meditate, streak: none }, read, writing, quit] };
+    const { user } = renderToday();
+    for (const name of ['Meditar', 'Leer', 'Escribir', 'No fumar']) {
+      const card = (await screen.findByRole('heading', { level: 4, name })).closest('li')!;
+      expect(within(card).getByRole('progressbar', { name })).toBeInTheDocument();
+      expect(within(card).getByRole('img', { name: /^Racha de/ })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('img', { name: 'Racha de 0 días' })).toBeInTheDocument();
+    expect(screen.getByText('0 de 1 vez')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Marcar Meditar como hecho' }));
+    expect(await screen.findByText('1 de 1 vez')).toBeInTheDocument();
   });
 
   it('shows the tasks of the day apart from the habit counter and ticks them here (flow 22)', async () => {

@@ -4,6 +4,7 @@ import { Icon } from '@/components/atoms/icon/icon';
 import { Stack, type StackColumns, type StackGap } from '@/components/atoms/stack/stack';
 import { Text } from '@/components/atoms/text/text';
 import { Breadcrumb } from '@/components/molecules/breadcrumb/breadcrumb';
+import { cn } from '@/lib/cn';
 
 /** Items that go together inside the section. */
 export interface CollapsibleSectionGroup {
@@ -18,7 +19,10 @@ export interface CollapsibleSectionGroup {
 export interface CollapsibleSectionProps {
   /** A control of the whole section beside the title, such as its Filter button. */
   action?: ReactNode;
-  /** The columns of the items: `2` lays two from 768 px of the space it has. One by default. */
+  /**
+   * The columns of the items: `2` lays two from 768 px of the space it has, where groups of one
+   * item sit side by side and a longer group takes the whole width. One by default.
+   */
   columns?: StackColumns;
   /** What shows in place of the items when there are none, such as after filtering. */
   empty?: ReactNode;
@@ -97,27 +101,48 @@ export function CollapsibleSection({
         </Text>
         {action}
       </div>
-      <div id={bodyId} className="flex min-w-0 flex-col gap-5">
+      <div id={bodyId} className="@container min-w-0">
         {total === 0 && empty}
-        {shown
-          .filter((group) => group.items.length > 0)
-          .map((group) => {
-            const headingId = group.path?.length ? `${baseId}-${group.key}` : undefined;
-            return (
-              <div key={group.key} data-part="group" className="flex min-w-0 flex-col gap-2">
-                {group.path && headingId && (
-                  <Breadcrumb
-                    headingLevel={3}
-                    id={headingId}
-                    items={group.path.map((label) => ({ label }))}
-                  />
-                )}
-                <Stack as="ul" columns={columns} gap={gap} aria-labelledby={headingId ?? titleId}>
-                  {group.items}
-                </Stack>
-              </div>
-            );
-          })}
+        <div
+          className={cn(
+            'grid min-w-0 grid-cols-1 items-start gap-x-3 gap-y-5',
+            columns === 2 && '@tablet:grid-cols-2',
+          )}
+        >
+          {shown
+            .filter((group) => group.items.length > 0)
+            .map((group) => {
+              const headingId = group.path?.length ? `${baseId}-${group.key}` : undefined;
+              return (
+                <div
+                  key={group.key}
+                  data-part="group"
+                  className={cn(
+                    'flex min-w-0 flex-col gap-2',
+                    columns === 2 && group.items.length > 1 && '@tablet:col-span-2',
+                  )}
+                >
+                  {group.path && headingId && (
+                    <Breadcrumb
+                      headingLevel={3}
+                      id={headingId}
+                      items={group.path.map((label) => ({ label }))}
+                    />
+                  )}
+                  <Stack
+                    as="ul"
+                    // In two columns each item keeps its own height, not that of its neighbour.
+                    align={columns === 2 ? 'start' : 'stretch'}
+                    columns={columns}
+                    gap={gap}
+                    aria-labelledby={headingId ?? titleId}
+                  >
+                    {group.items}
+                  </Stack>
+                </div>
+              );
+            })}
+        </div>
       </div>
       {collapsible && (
         <button

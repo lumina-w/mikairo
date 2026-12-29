@@ -24,8 +24,9 @@ protocol in `api/docs/architecture/offline-sync.md`.
 1. **Open Today.** The habits due that day and those already logged on it, by
    area and category in alphabetical order; a habit that is not due
    does not show (owner, 28-12-2026). Each shows the period's progress against
-   the minimum and the target, today's state, its streak and, when at risk,
-   a warning. Archived habits never appear.
+   the minimum and the target (times done of the times due for a yes or no
+   habit), today's state, its streak, also at zero, and, when at risk, a
+   warning (owner, 29-12-2026). Archived habits never appear.
 2. **Log.** By unit:
    - Yes or no: one tap logs 1.
    - A quantity: type it, or tap a serving when the habit has one.

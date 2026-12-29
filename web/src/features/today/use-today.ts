@@ -12,7 +12,7 @@ import type { components } from '@/shared/api/schema.gen';
 import { sumDecimal } from '@/shared/lib/format';
 import { db } from '@/shared/offline/db';
 import { pendingHabitIds, writeLocal } from '@/shared/offline/outbox';
-import { dayState } from '@/shared/rules/r3-r4-evaluation';
+import { dayState, requiredOccurrences } from '@/shared/rules/r3-r4-evaluation';
 
 export type Today = components['schemas']['Today'];
 export type TodayHabit = components['schemas']['TodayHabit'];
@@ -100,6 +100,22 @@ export function estimateDayState(
   );
 }
 
+/**
+ * The period of a yes or no habit to build due over more than a day, after a local log: the day
+ * counts as one occurrence, and the period is met with those it needs, not with one log.
+ */
+function countOccurrence(item: TodayHabit, total: number): Partial<TodayHabit['period']> {
+  const { habit, period, today } = item;
+  if (habit.unit !== 'yes_no' || habit.kind === 'negative' || period.horizon === 'day') return {};
+  const change = Number(total > 0) - Number(today.total_value > 0);
+  if (change === 0) return { met_minimum: period.met_minimum, met_target: period.met_target };
+  const met = Math.min(Math.max(period.met_occurrences + change, 0), period.due_occurrences);
+  const done =
+    period.due_occurrences > 0 &&
+    met >= requiredOccurrences(period.horizon, period.due_occurrences);
+  return { met_occurrences: met, met_minimum: done, met_target: done };
+}
+
 /** Live local logs of the day the write functions edit (removals). */
 type DayLogs = readonly HabitLog[];
 
@@ -169,6 +185,7 @@ export function withTotal(
       total_value: periodTotal,
       met_minimum: minimum > 0 ? periodTotal >= minimum : item.period.met_minimum,
       met_target: target > 0 ? periodTotal >= target : item.period.met_target,
+      ...countOccurrence(item, total),
     },
   };
 }

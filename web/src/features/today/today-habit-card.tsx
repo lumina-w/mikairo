@@ -14,6 +14,7 @@ import { TodayRoutine } from '@/features/routines/today-routine';
 import type { TodayHabit } from '@/features/today/use-today';
 import type { components } from '@/shared/api/schema.gen';
 import { formatLocalDate } from '@/shared/lib/dates';
+import { formatNumber } from '@/shared/lib/format';
 import { isTimed } from '@/features/stopwatch/stopwatch-time';
 import { areaColor } from '@/shared/lib/life-areas';
 
@@ -52,10 +53,32 @@ function cardStatus(item: TodayHabit): HabitCardStatus {
   return item.today.total_value > 0 ? 'in-progress' : 'pending';
 }
 
-/** The bar against the minimum and the target; a habit to quit fills it up to its limit. */
+/**
+ * The bar against the minimum and the target; a habit to quit fills it up to its limit, and a yes
+ * or no habit to build counts the times done of the times due in its period.
+ */
 function progressOf(item: TodayHabit, t: TFunction, locale: string): HabitCardProgress {
   const { habit, period } = item;
   const amount = (value: number) => amountText(value, habit.unit, habit.currency, t, locale);
+  if (habit.unit === 'yes_no') {
+    if (habit.kind === 'negative') {
+      const count = {
+        total: formatNumber(period.total_value, locale),
+        limit: formatNumber(period.minimum, locale),
+      };
+      return {
+        value: period.total_value,
+        max: Math.max(period.minimum, 1),
+        summary: t('card.progressQuit', count),
+        valueText: t('card.progressQuitText', count),
+      };
+    }
+    const daily = period.horizon === 'day';
+    const due = daily ? 1 : Math.max(period.due_occurrences, 1);
+    const met = daily ? Math.min(period.total_value, 1) : period.met_occurrences;
+    const times = t('card.times', { met, count: due });
+    return { value: met, max: due, summary: times, valueText: times };
+  }
   if (habit.kind === 'negative') {
     return {
       value: period.total_value,
@@ -245,7 +268,7 @@ export function TodayHabitCard({
       statusLabel={statusLabel}
       {...control}
       {...(actions ? { actions } : {})}
-      {...(yesNo ? {} : { progress: progressOf(item, t, locale) })}
+      progress={progressOf(item, t, locale)}
       {...(days
         ? {
             week: {
@@ -257,15 +280,11 @@ export function TodayHabitCard({
             },
           }
         : {})}
-      {...(streak > 0
-        ? {
-            streak: {
-              count: streak,
-              unit: STREAK_UNITS[item.period.horizon],
-              label: t(`card.streak.${STREAK_UNITS[item.period.horizon]}`, { count: streak }),
-            },
-          }
-        : {})}
+      streak={{
+        count: streak,
+        unit: STREAK_UNITS[item.period.horizon],
+        label: t(`card.streak.${STREAK_UNITS[item.period.horizon]}`, { count: streak }),
+      }}
       {...(item.period.at_risk ? { atRiskLabel: t('card.atRisk') } : {})}
       {...(notSynced ? { pendingSyncLabel: t('card.notSynced') } : {})}
     />
