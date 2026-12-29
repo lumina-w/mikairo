@@ -54,10 +54,11 @@ function GoalBlock({
   const open = goal.status === 'active' && goal.period_end >= today;
   const pace = (
     title: string,
-    item: Pick<Goal, 'progress_pct' | 'expected_pct' | 'status'>,
+    item: Pick<Goal, 'id' | 'progress_pct' | 'expected_pct' | 'status'>,
     divider = false,
   ) => (
     <GoalPaceRow
+      key={item.id}
       divider={divider}
       title={title}
       horizonLabel={t(`horizonGoal.${goal.horizon}`)}

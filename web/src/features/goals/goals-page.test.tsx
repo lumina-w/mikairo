@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormDialogHost } from '@/app/layout/form-dialog-host';
 import { OpenForm } from '@/app/routing/open-form';
 import { GoalDetailPage } from '@/features/goals/goal-detail-page';
@@ -58,6 +58,21 @@ describe('goals of a period (flow 13)', () => {
     expect(await screen.findByText('Correr una carrera de diez kilómetros')).toBeInTheDocument();
     expect(await screen.findByText('Horizonte bloqueado')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ir a la tienda' })).toBeInTheDocument();
+  });
+
+  it('lists the sub-goals without a React warning', async () => {
+    const [goal] = example<Goal[]>('listGoals');
+    if (!goal) throw new Error('The contract has no example goal');
+    const subgoals = [
+      { ...goal, category: null, id: 'first-subgoal', title: 'Una submeta' },
+      { ...goal, category: null, id: 'second-subgoal', title: 'Otra submeta' },
+    ];
+    server.use(http.get('/goals', () => HttpResponse.json([{ ...goal, subgoals }])));
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    renderAt(`/goals?horizon=${goal.horizon}&period=${goal.period_start}`);
+    expect(await screen.findByText('Otra submeta')).toBeInTheDocument();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
   });
 
   it('says a taken period before the form is filled in', async () => {
