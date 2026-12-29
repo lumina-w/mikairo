@@ -430,7 +430,7 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
 
 Removed from the MVP by the owner on 18-12-2026, with its endpoints and its
 `ImportJob` model. The number stays so the later rules keep theirs; a habit
-import is a Phase 2 item of `roadmap.md`.
+import is a Phase 2 item of `ROADMAP.md`.
 
 ## Life-area tree, labels and units
 

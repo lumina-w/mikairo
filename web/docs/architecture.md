@@ -173,4 +173,4 @@ Reviewed on 10-11-2026 against `api/docs/security/threat-model.md`:
 ## Not built here in the MVP
 
 Web Push handler, PDF, garden, AI chatbot, `.xlsx` import, Microsoft Calendar,
-Google Fit, projects and tasks. Listed only in `api/docs/product/roadmap.md`.
+Google Fit, projects and tasks. Listed only in `ROADMAP.md`.

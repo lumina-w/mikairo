@@ -1,6 +1,6 @@
 # Definition of done
 
-Last updated: 20-12-2026
+Last updated: 29-12-2026
 
 Applies to every change in the Mikairo monorepo (ADR 0018). An MVP item in
 `api/docs/product/mvp-scope.md` is done when all of its acceptance criteria meet
@@ -8,7 +8,7 @@ this definition.
 
 ## For every change
 
-- [ ] Scope: inside the MVP, or only `api/docs/product/roadmap.md` changed.
+- [ ] Scope: inside the MVP, or only `ROADMAP.md` changed.
 - [ ] Branch and PR follow the shared git flow (`.claude/shared-git-flow.md`):
       branch from `dev`, Conventional Commit title with scope, body with What,
       Why, Test plan, Not verified.
@@ -49,8 +49,8 @@ this definition.
 
 ## For a release (MVP)
 
-- [ ] Every item of `api/docs/product/mvp-scope.md` checked off in
-      `api/docs/roadmap.md`.
+- [ ] Every item of `api/docs/product/mvp-scope.md` accepted in
+      `ROADMAP.md`, "Acceptance".
 - [ ] Manual checks of `testing-strategy.md` executed on staging and recorded
       in a checkpoint.
 - [ ] Threat model mitigations marked MVP verified; backup restore rehearsed.

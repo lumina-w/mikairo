@@ -6,7 +6,7 @@ The MVP is the only scope under construction. Each item below has acceptance
 criteria; an item is done when every criterion holds, is covered by tests
 (`api/docs/quality/testing-strategy.md`) and meets the definition of done
 (`api/docs/quality/definition-of-done.md`). Anything not listed here is out of the
-MVP and lives only in `api/docs/product/roadmap.md`.
+MVP and lives only in `ROADMAP.md`.
 
 Rules referenced here are detailed in `business-rules.md`. Entities are in
 `api/docs/data-model/erd.md`. The app starts with the fixed life-area tree and
@@ -270,7 +270,7 @@ and the definitions in the glossary.
 
 Removed from the MVP by the owner on 18-12-2026: habits are created in the
 app, and importing them (CSV or `.xlsx`) is a Phase 2 item of
-`roadmap.md`. The number stays so the references to items 14 to 16 hold.
+`ROADMAP.md`. The number stays so the references to items 14 to 16 hold.
 
 ## 14. Gamification
 
@@ -399,5 +399,5 @@ change.
 
 ## Out of the MVP
 
-Phase 2, Phase 3+ and the backlog are only in `api/docs/product/roadmap.md`. Nothing there
+Phase 2, Phase 3+ and the backlog are only in `ROADMAP.md`. Nothing there
 is designed, estimated or started before every item above is done.

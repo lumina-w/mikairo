@@ -72,8 +72,8 @@ The done criteria of the root `CLAUDE.md`, and for this component:
 `format:check`, `lint`, `typecheck`, `test`, `build` and `test:e2e` pass
 locally, every page exists in both languages (`constants.test.ts` checks it)
 and `LAST_REVIEWED` in `src/utils/constants.ts` moves when the content is
-reviewed against the product. Repository-level pending work is in
-`api/docs/roadmap.md`.
+reviewed against the product. Pending work goes to the root
+`ROADMAP.md`.
 
 ## Guide site
 

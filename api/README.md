@@ -8,7 +8,7 @@ comes from the `APP_NAME` setting.
 
 **Status: first beta (contract `1.0.0-beta.1`).** Every MVP module is built
 and every operation of the contract is served. What is still open:
-[`docs/roadmap.md`](docs/roadmap.md).
+[`ROADMAP.md`](../ROADMAP.md).
 
 ## Stack
 

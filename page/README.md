@@ -53,10 +53,8 @@ Component-specific documents only.
 | [`docs/content-structure.md`](docs/content-structure.md) | Sections and the goal of each one (no final copy, no design) |
 | [`docs/seo.md`](docs/seo.md) | Metadata, structured data, sitemap, performance targets |
 | [`docs/i18n.md`](docs/i18n.md) | Localized routes and content |
-| [`docs/roadmap.md`](docs/roadmap.md) | Pending work of this component |
+| [`ROADMAP.md`](../ROADMAP.md) | Pending work of the repository, this component included |
 | [`docs/adr/`](docs/adr/) | Index of the ADRs that affect this component |
-
-Repository-level pending work is in `api/docs/roadmap.md`.
 
 ## Working here
 

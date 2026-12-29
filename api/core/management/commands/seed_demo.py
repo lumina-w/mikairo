@@ -5,7 +5,7 @@ from 01-09-2026 to the present, moving the clock day by day, and does everything
 through the API, so results, streaks, coins, milestones, reports and notifications
 come from the real rules. Running it again deletes and rebuilds the demo account
 and touches no other. Remove it before the work branch goes to `dev`
-(`api/docs/roadmap.md`).
+(`ROADMAP.md`).
 """
 
 import io

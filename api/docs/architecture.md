@@ -209,4 +209,4 @@ storage to the implementation:
 ## What is not built here in the MVP
 
 Server push, PDF reports, any calendar write, Microsoft Calendar, Google Fit,
-billing and plans. They are listed only in `api/docs/product/roadmap.md`.
+billing and plans. They are listed only in `ROADMAP.md`.

@@ -71,7 +71,7 @@ there is no sharing between users in the MVP.
 - Not a bank or a financial adviser: savings plans only record amounts.
 - Not a paid-tier product yet (plans and limits are Phase 3+).
 
-Everything outside the MVP is listed, and only listed, in `api/docs/product/roadmap.md`.
+Everything outside the MVP is listed, and only listed, in `ROADMAP.md`.
 
 ## How the pieces fit
 

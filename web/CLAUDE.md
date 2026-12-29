@@ -126,6 +126,5 @@ or `main`, no merge, no committed `.env`) are in the root `CLAUDE.md`.
 ## Done criteria
 
 The done criteria of the root `CLAUDE.md`, with the commands above green for
-this component. Component work that stays pending goes to
-`web/docs/roadmap.md`; repository-level pending work is in
-`api/docs/roadmap.md`.
+this component. Work that stays pending goes to the root
+`ROADMAP.md`.

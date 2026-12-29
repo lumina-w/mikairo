@@ -21,7 +21,7 @@ and `api/docs/architecture/sessions-module.md`.
 - `lang`, the description and the shortcut names come from the default
   language's translations (`pwa.manifest` in `extra/<lang>/common.json`,
   `VITE_DEFAULT_LANGUAGE`, Spanish by default) at build time. Install
-  screenshots are pending (`roadmap.md`).
+  screenshots are pending (`ROADMAP.md`).
 - Install (flow 20, decision 1): `beforeinstallprompt` is kept from
   bootstrap (`src/features/pwa/install-prompt.ts`). Today offers to install
   once after the first log while the app is not installed and the browser can
@@ -40,7 +40,7 @@ and `api/docs/architecture/sessions-module.md`.
   offline opens the app.
 - No runtime caching of authenticated API responses: offline data comes from
   IndexedDB (`docs/offline.md`). `/api/v1/sync/*` is network only.
-- No `push` handler in the MVP; Web Push is Phase 2 (`api/docs/product/roadmap.md`).
+- No `push` handler in the MVP; Web Push is Phase 2 (`ROADMAP.md`).
 
 ## Storage
 
@@ -109,4 +109,4 @@ shortcuts and the iOS install steps on the dev server, and
 on a production build, the shell served by the Workbox service worker; CI
 runs both in `web / end-to-end and accessibility`. Pending: Lighthouse CI
 (shared workflow of `lumina-w/engineering-standards`) to verify installability
-on every PR (`roadmap.md`).
+on every PR (`ROADMAP.md`).

@@ -3,7 +3,7 @@
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
 recommended); API built on 19-12-2026. The web parts (install offer, iOS
 sheet, sync indicator) are built on `@mikairo/ui` by 24-12-2026 (`web/src/features/pwa/`, `src/app/layout/`); what is
-still open is in `web/docs/roadmap.md`.
+still open is in `ROADMAP.md`.
 
 How the user installs the app, keeps it up to date and uses it with no
 connection: what is readable and writable offline, how pending changes and

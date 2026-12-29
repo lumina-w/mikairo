@@ -72,4 +72,4 @@ pnpm --filter @mikairo/ui run test:a11y
 
 - Corporate standard: [React Design System Standard](https://github.com/lumina-w/engineering-standards/blob/main/docs/engineering-standard/react-design-system-standard.md)
 - Product design handoff: [`docs/design/`](docs/design/), the first delivery, kept as it was received. Where it disagrees with the product rules or the library, [`docs/design/decisions.md`](docs/design/decisions.md) wins.
-- Pending work of this component: [`docs/roadmap.md`](docs/roadmap.md); repository-level pending work is in `api/docs/roadmap.md`.
+- Pending work: the root [`ROADMAP.md`](../ROADMAP.md), "Component library".

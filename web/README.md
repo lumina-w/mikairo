@@ -8,7 +8,7 @@ and desktop.
 
 **Status: Build phase, MVP only.** Built and tested against MSW mocks
 generated from the contract and against the API: every flow, 01 to 27,
-built on `@mikairo/ui` only ([`docs/roadmap.md`](docs/roadmap.md)). The visual design handoff lives in
+built on `@mikairo/ui` only ([`ROADMAP.md`](../ROADMAP.md)). The visual design handoff lives in
 `ui/docs/design/`; the API contract is `api/openapi.yaml`.
 
 ## Getting started
@@ -73,10 +73,8 @@ Component-specific documents only.
 | [`docs/offline.md`](docs/offline.md) | Dexie schema, outbox, sync client, conflicts, account switch |
 | [`docs/i18n.md`](docs/i18n.md) | Namespaces, keys, formatting |
 | [`docs/pwa.md`](docs/pwa.md) | Manifest, service worker, caching, notifications, iOS limitations |
-| [`docs/roadmap.md`](docs/roadmap.md) | Pending work of this component |
+| [`ROADMAP.md`](../ROADMAP.md) | Pending work of the repository, this component included |
 | [`docs/adr/`](docs/adr/) | Index of the ADRs that affect this component |
-
-Repository-level pending work is in `api/docs/roadmap.md`.
 
 ## Working here
 

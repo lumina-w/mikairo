@@ -33,8 +33,7 @@ of `web/docs/`.
 
 ## Rules
 
-1. MVP only; non-MVP ideas go to the roadmap (`web/docs/roadmap.md` for this
-   component, `api/docs/roadmap.md` for the repository).
+1. MVP only; non-MVP ideas go to the root `ROADMAP.md`.
 2. English in everything committed; every user-facing string translated to
    `es` and `en`; no em dashes, no emojis.
 3. Offline first: read from Dexie, write through the outbox with `client_id`

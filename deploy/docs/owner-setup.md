@@ -1,59 +1,34 @@
 # Owner setup checklist
 
-Last updated: 10-11-2026
+Last updated: 29-12-2026
 
-The settings that live outside the repositories and that only the owner can
+The settings that live outside the repository and that only the owner can
 make, in the order they unblock each other. Each step points to the document
 that holds the details; this file adds no rule of its own. Names only: no
 value, hostname, address or account identifier is written here or in any
-other file of the repositories.
+other file of the repository.
 
-Status on 10-11-2026: step 2 is done (`dev` only, see there); every other
-step is pending, and the decisions they needed are taken.
+Status on 29-12-2026: steps 1, 2 and 3 are done, and both environments of step
+5 are deployed; what is left of each step is in `ROADMAP.md`, "Release of the
+MVP".
 
-## 1. GitHub: secrets of the four repositories
+## 1. GitHub: secrets
 
-In `mikairo-docs`, `mikairo-back`, `mikairo-front` and `mikairo-page`
-(Settings, Secrets and variables, Actions):
+In `lumina-w/mikairo` (Settings, Secrets and variables, Actions) or inherited
+from the organization:
 
-| Secret | Used by |
+| Secret or variable | Used by |
 |---|---|
-| `PROMOTE_TOKEN` | `automerge-dev.yml` and `promote-dev-to-stg.yml` (shared git flow) |
+| `AUTOMERGE_APP_PRIVATE_KEY`, `AUTOMERGE_APP_CLIENT_ID` (variable) | `automerge-dev.yml` and `promote-dev-to-stg.yml`, which act as the `lumina-w-automerge` App |
 | `GITLEAKS_LICENSE` | `ci.yml`, `gitleaks` job |
-| `DEV_STANDARDS_DEPLOY_KEY` | `commit-lint.yml` and `pr-title.yml` (reads `@lumina-w/dev-standards`) |
-
-The default branch of each repository is `dev`: set by `repo-sync.yml`
-(step 2) on 10-11-2026, since the four repositories had `main`.
 
 ## 2. GitHub: branch protection
 
 The settings of `dev`, `stg` and `main` (required checks per branch, the
 up-to-date rule on `dev`, review count, deletion and force push, merge
-methods) are defined once in `rules/flow.json` of `@lumina-w/dev-standards`.
-They are not copied here: that file is the only source.
-
-Done on 10-11-2026 for `dev`, through the manual `repo-sync.yml` workflow of
-`lumina-w/agents`, which applies that file to the repositories of its
-`.github/repo-sync.config.yml` (the four Mikairo repositories since agents
-PR 36; `BRANCH_PROTECTION_TOKEN` covers them):
-
-- Default branch `dev`, squash and merge commits allowed, no rebase, head
-  branches deleted on merge (agents PR 37 added the default branch).
-- `dev` of `mikairo`: the checks of `flow.json` that its workflows produce,
-  plus its two own jobs, `Types, Redis tests and coverage` and `Deploy scripts
-  (shellcheck, compose config, backup and restore tests)`, listed in
-  `extra_required_checks` of that config file (owner decision).
-- `dev` of `mikairo-docs`, `mikairo-front` and `mikairo-page`: the checks their
-  workflows produce today (pull request title, base, commit format, secret
-  scan); the stack CI and audit checks join with their first application
-  code, on the next run of `repo-sync.yml`.
-- `stg` and `main` are still unprotected: they hold only the initial commit,
-  with no workflow, and `repo-sync.yml` skips a branch with none. Run it again
-  once the first `dev -> stg` promotion is merged (for `stg`) and once the
-  first `stg -> main` is merged (for `main`).
-
-Why it matters: until the checks are required, `automerge-dev.yml` merges a
-pull request into `dev` before its checks finish (it happened on 10-11-2026).
+methods) are defined once in `rules/flow.json` of
+`lumina-w/engineering-standards` and applied by its `repo-sync` workflow. They
+are not copied here: that file is the only source.
 
 Check: a pull request into `dev` shows its required checks as "Expected" or
 pending and does not merge until they are green.
@@ -122,5 +97,4 @@ A third-party account (free tier) watching `https://<APP_DOMAIN>/api/v1/health`
 
 - Rehearse a restore on staging (`deploy/DEPLOYMENT.md`, "Restore")
   and record the date in the checkpoint (SR-25).
-- Run the manual release checks on staging (`/docs/roadmap.md`, "Quality and
-  release").
+- Run the manual release checks on staging (`ROADMAP.md`, "Acceptance").

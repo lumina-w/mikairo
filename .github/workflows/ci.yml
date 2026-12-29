@@ -327,7 +327,7 @@ jobs:
 
   # Storybook accessibility (1275 Playwright checks, about 30 minutes) stays out
   # of gate (owner, 24-12-2026): it reports, it never blocks a merge. Its open
-  # failures are listed in ui/docs/roadmap.md.
+  # failures are listed in ROADMAP.md.
   ui-a11y:
     name: ui / storybook accessibility
     needs: changes

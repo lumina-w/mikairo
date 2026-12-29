@@ -22,7 +22,7 @@ the library itself win where they disagree.
    shows in `api/openapi.yaml`.
 4. The Docs page of every library component it uses, and of the component
    closest to it: a new component copies their structure to the letter.
-5. `docs/roadmap.md` for pending work of the library.
+5. The root `ROADMAP.md`, "Component library", for pending work of the library.
 
 ## Scope
 
@@ -145,5 +145,5 @@ Exports of a new component go into the level's `index.ts` in the same change.
 
 The root done criteria for `ui`: lint, format, typecheck, the full Vitest
 suite and the build green; the component's Docs page complete; and this
-file, `README.md` and `docs/roadmap.md` updated when the change makes them
+file, `README.md` and the root `ROADMAP.md` updated when the change makes them
 false.

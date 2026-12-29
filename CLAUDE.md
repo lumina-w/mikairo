@@ -43,7 +43,8 @@ the commercial status and technical map Lúmina OS edits, and
 `/internal/commercial/v1/profile` is built from it, never from env vars. The
 PWA builds every MVP flow (01 to 27) against the API, every screen made of
 `@mikairo/ui` components (24-12-2026; web keeps no component kit of its own).
-The monorepo migration and what is still open: `api/docs/roadmap.md`.
+What is still open, of every component: `ROADMAP.md`, the only roadmap of the
+repository.
 
 ## Read before acting
 
@@ -213,4 +214,4 @@ endpoints, settings or CI.
 shared flow callers of `lumina-w/agents` live in `.github/workflows/`,
 byte-identical to the other Lúmina W repos. Local hooks: run
 `pnpm run setup` once per clone (lefthook). GitHub settings that are still
-pending: `api/docs/roadmap.md`.
+pending: `ROADMAP.md`.

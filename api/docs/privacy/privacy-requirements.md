@@ -148,8 +148,8 @@ staff by need.
 - Version 3 (text approved by the owner on 29-12-2026, not published yet): the
   birth date, the vision with its images, the amounts and the body values as
   sensitive data. Publishing it takes `PRIVACY_POLICY_VERSION=3`, the notice by
-  email the policy promises, and its legal review (`api/docs/roadmap.md`,
-  section Vision).
+  email the policy promises, and its legal review (`ROADMAP.md`,
+  "Privacy and legal").
 - Terms of service.
 - Cookie notice (the app uses only strictly necessary cookies; the landing's
   analytics, if any, need consent).

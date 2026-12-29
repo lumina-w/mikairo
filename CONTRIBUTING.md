@@ -68,17 +68,11 @@ and the contract test green.
 
 ## Repository setup
 
-Done on 09-11-2026:
-
-- Branches `dev` and `stg` created from `main`.
-- The six shared flow callers (`automerge-dev.yml`, `commit-lint.yml`,
-  `pr-title.yml`, `validate-pr-base.yml`, `delete-merged-branches.yml`,
-  `promote-dev-to-stg.yml`) copied byte-identical from the other Lúmina W
-  repos, pinned to `lumina-w/engineering-standards@v1.0.1` and to
-  `dev-standards-ref: v0.6.0`.
-- `ci.yml` with the gitleaks job.
-- `.commitlintrc.json` extending `@lumina-w/dev-standards/commitlint` and
-  `.claude/shared-git-flow.md` copied from `@lumina-w/dev-standards`.
+The shared flow callers in `.github/workflows/`, `.commitlintrc.json` and
+`.claude/shared-git-flow.md` come from `lumina-w/engineering-standards` and are
+never edited here. Branch protection and the settings of the repository are
+applied by its `repo-sync` workflow; the secrets and environments are in
+[`deploy/docs/owner-setup.md`](deploy/docs/owner-setup.md).
 
 Local hooks, once per clone (layer 1 git hooks and layer 2 Claude Code
 adapters of `@lumina-w/dev-standards`; the symlinks are gitignored):
@@ -87,23 +81,3 @@ adapters of `@lumina-w/dev-standards`; the symlinks are gitignored):
 pnpm run setup
 ```
 
-Pending, in GitHub settings (needs admin rights):
-
-1. Make `dev` the default branch, so the scheduled
-   workflows (`promote-dev-to-stg.yml`, `delete-merged-branches.yml`) run from
-   it.
-2. Turn on "Allow auto-merge" and "Automatically delete head branches".
-3. Apply branch protection from `rules/flow.json` of `@lumina-w/dev-standards`
-   (by the `repo-sync` workflow of `lumina-w/engineering-standards`, or by
-   hand).
-4. Secrets: `AUTOMERGE_APP_PRIVATE_KEY` and the `AUTOMERGE_APP_CLIENT_ID`
-   variable of the `lumina-w-automerge` App (organization; auto-merge and
-   promotion run as that App), `GITLEAKS_LICENSE` (Actions store).
-5. Give this repository access to the runner group `mikairo-build`, which
-   holds the build runners (`["self-hosted", "build", "mikairo"]`) and the
-   image runners (`["self-hosted", "image", "mikairo"]`).
-
-6. Required checks for branch protection on `dev`, `stg` and `main`:
-   `validate-base / PR base must follow dev -> stg -> main`, `gate` (the one
-   check of `ci.yml`; every component job reports through it) and
-   `pr-title / PR title (Conventional Commits)`.

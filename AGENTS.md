@@ -44,7 +44,7 @@ the task touches.
 
 ## Rules
 
-1. MVP only; non-MVP ideas go to `api/docs/product/roadmap.md`.
+1. MVP only; non-MVP ideas go to `ROADMAP.md`, "Phase 2".
 2. English in everything committed; user-facing strings translated to `es`
    and `en`; no em dashes, no emojis.
 3. Every query scoped to the authenticated user; 404 across users; no `user`

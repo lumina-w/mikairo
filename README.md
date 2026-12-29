@@ -9,8 +9,8 @@ Last updated: 29-12-2026
 `1.0.0-beta.1`, see [`api/README.md`](api/README.md)).** Every MVP module of
 the API exists and every operation of the approved contract is served. The
 PWA builds every MVP flow (01 to 27) against it, with every screen made of
-`@mikairo/ui` components ([`web/docs/roadmap.md`](web/docs/roadmap.md)). What is still open, the
-monorepo migration included: [`api/docs/roadmap.md`](api/docs/roadmap.md).
+`@mikairo/ui` components. What is still open, of the whole repository:
+[`ROADMAP.md`](ROADMAP.md).
 
 ## Layout
 
@@ -59,9 +59,9 @@ its schema against it; `web` generates its types and mock examples from it
 | [`api/docs/api.md`](api/docs/api.md) | The contract, the contract test and the served reference |
 | [`api/docs/environment.md`](api/docs/environment.md) | Environment variables (names and descriptions only) |
 | [`api/docs/security.md`](api/docs/security.md) | Security rules of the api |
-| [`api/docs/roadmap.md`](api/docs/roadmap.md) | Pending work |
+| [`ROADMAP.md`](ROADMAP.md) | The only roadmap: state of the product, pending work of every component, phases |
 | [`api/docs/adr/`](api/docs/adr/) | Architecture decision records |
-| [`api/docs/product/`](api/docs/product/) | Product overview, MVP scope, business rules, glossary, product roadmap |
+| [`api/docs/product/`](api/docs/product/) | Product overview, MVP scope, business rules, glossary |
 | [`api/docs/architecture/`](api/docs/architecture/), [`api/docs/data-model/`](api/docs/data-model/), [`api/docs/reference/`](api/docs/reference/) | System architecture, data model, API conventions and endpoint reference |
 | [`api/docs/security/`](api/docs/security/), [`api/docs/privacy/`](api/docs/privacy/), [`api/docs/quality/`](api/docs/quality/) | Security and privacy requirements, threat model, testing strategy, definition of done |
 | [`deploy/DEPLOYMENT.md`](deploy/DEPLOYMENT.md), [`deploy/docs/`](deploy/docs/) | Deployment, backup and restore runbook; VPS design and owner setup |
