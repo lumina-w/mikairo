@@ -1,10 +1,6 @@
 import type { TFunction } from 'i18next';
 import { amountText } from '@/features/habits/habit-detail/habit-amount';
-import {
-  type DraftProblem,
-  type HabitDraft,
-  unitOf,
-} from '@/features/habits/habit-form/habit-draft';
+import { type HabitDraft, unitOf } from '@/features/habits/habit-form/habit-draft';
 import {
   type Currency,
   type MeasureUnit,
@@ -74,6 +70,8 @@ export function measureRule(draft: HabitDraft, t: TFunction, locale: string): st
 export type StepPart =
   | 'name'
   | 'label'
+  | 'kind'
+  | 'series'
   | 'frequency'
   | 'days'
   | 'end'
@@ -84,17 +82,3 @@ export type StepPart =
   | 'times'
   | 'habit'
   | 'plan';
-
-/** The tab that holds the field of each problem. */
-export const PROBLEM_PARTS: Partial<Record<DraftProblem, StepPart>> = {
-  title: 'name',
-  titleDigits: 'name',
-  description: 'name',
-  days: 'days',
-  nthDay: 'days',
-  monthDays: 'days',
-  endDate: 'end',
-  endCount: 'end',
-  minimum: 'amounts',
-  target: 'amounts',
-};

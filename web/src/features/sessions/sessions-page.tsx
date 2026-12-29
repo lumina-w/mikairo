@@ -26,6 +26,7 @@ import {
 import { useSessionStore } from '@/features/sessions/session-store';
 import { useNow } from '@/features/sessions/use-now';
 import { useStartableBlocks } from '@/features/sessions/use-startable-block';
+import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant, todayIn } from '@/shared/lib/dates';
 import type { components } from '@/shared/api/schema.gen';
@@ -47,6 +48,7 @@ function unavailableReason(habit: Habit): 'unitNotTime' | 'linkBroken' | null {
 export function SessionsPage() {
   const { t, i18n } = useTranslation(['sessions', 'common']);
   const navigate = useNavigate();
+  const openForm = useOpenForm();
   const online = useOnline();
   const me = useMe();
   const integration = useCalendarIntegration();
@@ -142,7 +144,7 @@ export function SessionsPage() {
           title: t('noHabitsTitle'),
           children: t('noHabits'),
           action: (
-            <Button type="button" icon={Plus} onClick={() => void navigate('/habits/new')}>
+            <Button type="button" icon={Plus} onClick={() => openForm('/habits/new')}>
               {t('noHabitsAction')}
             </Button>
           ),

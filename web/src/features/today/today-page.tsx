@@ -12,7 +12,7 @@ import {
 import { CalendarCheck, Plus, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { MainPage } from '@/app/layout/main-page';
 import { useMe } from '@/features/account/use-me';
 import { useLifeTree } from '@/features/categories/use-life-tree';
@@ -35,6 +35,7 @@ import {
 } from '@/features/today/use-today';
 import { TodayMeasures } from '@/features/vision/today-measures';
 import { useWeek } from '@/features/calendar/use-week';
+import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import {
   addDaysLocal,
   deviceTimeZone,
@@ -70,7 +71,7 @@ const capitalized = (text: string, locale: string) =>
 export function TodayPage() {
   const { t, i18n } = useTranslation(['today', 'habitForm', 'onboarding', 'habitDetail']);
   const locale = i18n.language;
-  const navigate = useNavigate();
+  const openForm = useOpenForm();
   const me = useMe();
   const timeZone = me.data?.timezone;
   const current = todayIn(timeZone ?? deviceTimeZone());
@@ -103,7 +104,7 @@ export function TodayPage() {
         description: formatLocalDate(date ?? current, locale, longDate),
       };
   const create = (
-    <Button type="button" icon={Plus} onClick={() => void navigate('/habits/new')}>
+    <Button type="button" icon={Plus} onClick={() => openForm('/habits/new')}>
       {t('empty.cta')}
     </Button>
   );

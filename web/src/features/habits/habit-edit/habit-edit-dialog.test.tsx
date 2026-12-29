@@ -1,37 +1,51 @@
-import { screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
-import { Route, Routes, useLocation } from 'react-router';
+import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { HabitEditPage } from '@/features/habits/habit-edit/habit-edit-page';
+import { FormDialogHost } from '@/app/layout/form-dialog-host';
+import { OpenForm } from '@/app/routing/open-form';
 import type { Habit, HabitUpdate } from '@/features/habits/use-habits';
 import { example } from '@/mocks/examples';
 import { http, problem } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
 import { setupMockServer } from '@/test/msw';
-import { renderUi } from '@/test/render';
 
 const server = setupMockServer();
 const base = example<Habit>('getHabit');
 
-function Where() {
-  const location = useLocation();
-  return <output data-testid="path">{location.pathname}</output>;
-}
-
 let habit: Habit;
 let bodies: HabitUpdate[];
 
+/** The dialog over the page of the habit, as its address opens it. */
 function renderEdit() {
-  return renderUi(
-    <>
-      <Routes>
-        <Route path="/habits/:id/edit" element={<HabitEditPage />} />
-        <Route path="*" element={null} />
-      </Routes>
-      <Where />
-    </>,
-    { route: `/habits/${base.id}/edit` },
+  const router = createMemoryRouter(
+    [
+      {
+        element: (
+          <>
+            <Outlet />
+            <FormDialogHost />
+          </>
+        ),
+        children: [
+          { path: '/habits/:id/edit', element: <OpenForm over="/habits/:id" /> },
+          { path: '*', element: null },
+        ],
+      },
+    ],
+    { initialEntries: [`/habits/${base.id}/edit`] },
   );
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  return { user: userEvent.setup(), router };
 }
 
 beforeEach(() => {
@@ -49,22 +63,32 @@ beforeEach(() => {
   );
 });
 
-const titleField = () => screen.findByLabelText('Nombre', { exact: false });
+const titleField = () => screen.findByRole('textbox', { name: /^Nombre(?! de)/ });
 
 describe('the habit edit (flow 07)', { timeout: 20000 }, () => {
   it('shows the fixed fields read-only and sends only what changed', async () => {
-    const { user } = renderEdit();
+    const { user, router } = renderEdit();
     const title = await titleField();
     expect(title).toHaveValue('Tomar agua');
-    expect(screen.getByRole('heading', { name: 'No cambian' })).toBeInTheDocument();
-    expect(screen.getByText('Hidratación')).toBeInTheDocument();
     await user.clear(title);
     await user.type(title, 'Beber agua');
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
-    await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent(`/habits/${base.id}`));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(router.state.location.pathname).toBe(`/habits/${base.id}`);
     expect(bodies).toEqual([
       { title: 'Beber agua', month_days_confirmed: false, updated_at: base.updated_at },
     ]);
+  });
+
+  it('lists what does not change and asks before losing what was written', async () => {
+    const { user } = renderEdit();
+    await user.type(await titleField(), 's');
+    while (!screen.queryByText('Hidratación'))
+      await user.click(screen.getByRole('button', { name: 'Siguiente' }));
+    expect(screen.getByRole('heading', { name: 'No cambian' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cerrar el formulario' }));
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
+    expect(bodies).toEqual([]);
   });
 
   it('keeps the changes on screen when the habit changed elsewhere', async () => {

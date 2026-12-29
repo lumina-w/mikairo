@@ -189,7 +189,8 @@ export type TreePickerProps = TreePickerOtherProps &
     /**
      * Shows the subcategories in tabs of `size` rows, four tabs at most: a category with more fills
      * each tab further, and a search shows only its first matches. The search field then shows on
-     * the areas alone, to leave its room to the rows. Left out, every row shows in one list.
+     * the areas alone, to leave its room to the rows, and more than four areas take two columns in a
+     * wide container. Left out, every row shows in one list.
      */
     pages?: TreePickerPages;
     /** The chosen subcategory when the product owns the state; pair it with `onValueChange`. */
@@ -500,7 +501,11 @@ export function TreePicker({
     );
   } else {
     body = (
-      <ul ref={listRef} aria-labelledby={legendId} className={frame}>
+      <ul
+        ref={listRef}
+        aria-labelledby={legendId}
+        className={cn(frame, pages && areas.length > MAX_PAGES && '@wide:grid @wide:grid-cols-2')}
+      >
         {areas.map((item) => (
           <ListRow
             key={item.key}

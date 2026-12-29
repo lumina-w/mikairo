@@ -17,7 +17,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { MainPage } from '@/app/layout/main-page';
 import { useMe } from '@/features/account/use-me';
@@ -36,6 +36,7 @@ import {
 } from '@/features/stopwatch/use-stopwatch';
 import { useToday } from '@/features/today/use-today';
 import type { components } from '@/shared/api/schema.gen';
+import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { formatLocalDate, todayIn } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 import { areaColor } from '@/shared/lib/life-areas';
@@ -51,7 +52,7 @@ type Moment = components['schemas']['Moment'];
 export function StopwatchPage() {
   const { t, i18n } = useTranslation('stopwatch');
   const locale = i18n.language;
-  const navigate = useNavigate();
+  const openForm = useOpenForm();
   const [params] = useSearchParams();
   const me = useMe();
   const tree = useLifeTree();
@@ -94,7 +95,7 @@ export function StopwatchPage() {
           title: t('empty.title'),
           children: t('empty.body'),
           action: (
-            <Button type="button" icon={Plus} onClick={() => void navigate('/habits/new')}>
+            <Button type="button" icon={Plus} onClick={() => openForm('/habits/new')}>
               {t('empty.action')}
             </Button>
           ),

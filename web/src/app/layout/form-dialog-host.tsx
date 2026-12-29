@@ -28,6 +28,22 @@ const GoalFormDialog = lazy(async () => {
   return { default: module.GoalFormDialog };
 });
 
+const HabitFormDialog = lazy(async () => {
+  const [module] = await Promise.all([
+    import('@/features/habits/habit-form/habit-form-dialog'),
+    i18n.loadNamespaces(['habitForm', 'onboarding', 'settings', 'auth']),
+  ]);
+  return { default: module.HabitFormDialog };
+});
+
+const HabitEditDialog = lazy(async () => {
+  const [module] = await Promise.all([
+    import('@/features/habits/habit-edit/habit-edit-dialog'),
+    i18n.loadNamespaces(['habitForm', 'habitDetail', 'categories', 'onboarding']),
+  ]);
+  return { default: module.HabitEditDialog };
+});
+
 const ObjectiveFormDialog = lazy(async () => {
   const [module] = await Promise.all([
     import('@/features/vision/objective-form-dialog'),
@@ -53,6 +69,8 @@ const NotificationsDialog = lazy(async () => {
 });
 
 const forms: readonly { path: string; Form: ComponentType<FormDialogProps> }[] = [
+  { path: '/habits/new', Form: HabitFormDialog },
+  { path: '/habits/:id/edit', Form: HabitEditDialog },
   { path: '/goals/new', Form: GoalFormDialog },
   { path: '/vision/edit', Form: CoverFormDialog },
   { path: '/vision/objectives/new', Form: ObjectiveFormDialog },

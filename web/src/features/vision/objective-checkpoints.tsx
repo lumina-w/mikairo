@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { CheckpointDialog, LinkHabitsDialog } from '@/features/vision/checkpoint-dialogs';
 import { isOpen } from '@/features/vision/objective-status';
@@ -65,7 +65,6 @@ export function ObjectiveCheckpoints({
   online: boolean;
 }) {
   const { t, i18n } = useTranslation('vision');
-  const navigate = useNavigate();
   const openForm = useOpenForm();
   const { amount, checkpointName } = useVisionText();
   const explain = useVisionError();
@@ -115,7 +114,7 @@ export function ObjectiveCheckpoints({
         label: t('checkpoint.createHabit'),
         icon: Repeat,
         ...offline,
-        onSelect: () => void navigate(`/habits/new?${query}`),
+        onSelect: () => openForm(`/habits/new?${query}`),
       },
       {
         value: 'link',

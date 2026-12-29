@@ -7,6 +7,7 @@ import { mark } from '@/features/notifications/notice-marks';
 import { countOf, type NoticeWords, textOf } from '@/features/notifications/use-notice-words';
 import { type AppNotification, noticePayload } from '@/features/notifications/use-notifications';
 import type { components } from '@/shared/api/schema.gen';
+import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
 
 /**
@@ -26,6 +27,7 @@ export function NoticeDetailDialog({
 }) {
   const { t, i18n } = useTranslation(['settings', 'common']);
   const navigate = useNavigate();
+  const openForm = useOpenForm();
   const online = useOnline();
   const update = useUpdateHabit();
   const payload = noticePayload(notice);
@@ -85,7 +87,7 @@ export function NoticeDetailDialog({
                 },
                 {
                   onSuccess: answer,
-                  onError: () => void navigate(`/habits/${proposalFor.id}/edit`),
+                  onError: () => openForm(`/habits/${proposalFor.id}/edit`),
                 },
               )
             }

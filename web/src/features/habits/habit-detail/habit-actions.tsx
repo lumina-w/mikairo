@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router';
 import { busy } from '@/features/auth/field-copy';
 import { type Habit, useArchiveHabit, useDeleteHabit } from '@/features/habits/use-habits';
 import { describeError } from '@/shared/api/describe-error';
+import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
 
 type Dialog = 'archive' | 'unarchive' | 'delete' | null;
@@ -21,6 +22,7 @@ export function HabitActions({
 }) {
   const { t } = useTranslation('habitDetail');
   const navigate = useNavigate();
+  const openForm = useOpenForm();
   const online = useOnline();
   const archive = useArchiveHabit();
   const remove = useDeleteHabit();
@@ -50,7 +52,7 @@ export function HabitActions({
       value: 'edit',
       label: t('edit'),
       icon: Pencil,
-      onSelect: () => void navigate(`/habits/${habit.id}/edit`),
+      onSelect: () => openForm(`/habits/${habit.id}/edit`),
       ...offline,
     },
     archived

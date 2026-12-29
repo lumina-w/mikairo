@@ -183,6 +183,16 @@ describe('TreePicker', () => {
       expect(onShow).toHaveBeenLastCalledWith(null);
     });
 
+    it('puts more than four areas in two columns on a wide container', () => {
+      const [area] = base.areas;
+      if (!area) throw new Error('The tree of the test has no areas');
+      const areas = Array.from({ length: 5 }, (_, index) => ({ ...area, key: String(index) }));
+      const { rerender } = render(<TreePicker {...base} areas={areas} pages={pages} />);
+      expect(screen.getByRole('list')).toHaveClass('@wide:grid-cols-2');
+      rerender(<TreePicker {...base} areas={areas.slice(0, 4)} pages={pages} />);
+      expect(screen.getByRole('list')).not.toHaveClass('@wide:grid-cols-2');
+    });
+
     it('leaves the search field to the areas and moves the focus when a search is cleared', async () => {
       render(<TreePicker {...base} {...search} pages={pages} />);
       const field = screen.getByRole('searchbox', { name: 'Search the tree' });

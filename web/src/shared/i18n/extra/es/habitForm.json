@@ -45,7 +45,6 @@
   },
   "create": {
     "pageTitle": "Crear un hábito",
-    "progress": "Paso {{step}} de {{total}}",
     "close": "Cerrar el formulario",
     "back": "Atrás",
     "next": "Siguiente",
@@ -55,11 +54,7 @@
     "retry": "Intentar de nuevo",
     "dismiss": "Cerrar el aviso",
     "offlineTitle": "Sin conexión",
-    "offline": "Crear un hábito necesita conexión. Tus respuestas se guardan en este dispositivo.",
     "offlineReason": "Necesitas conexión para crear el hábito.",
-    "consentTitle": "Autorización de datos sensibles retirada",
-    "consent": "Para crear hábitos vuelve a autorizar el uso de tus datos sensibles.",
-    "consentAction": "Autorizar",
     "habitLimitTitle": "Llegaste al máximo de hábitos",
     "habitLimit": "Puedes tener hasta {{limit}} hábitos entre activos y archivados. Elimina uno para crear otro.",
     "habitLimitReason": "Llegaste al máximo de {{limit}} hábitos.",
@@ -109,9 +104,7 @@
       "polarity": "¿Qué quieres hacer?",
       "polarityHint": "No se puede cambiar después.",
       "build": "Construir un hábito",
-      "buildDescription": "Algo que quieres hacer más.",
       "quit": "Dejar un hábito",
-      "quitDescription": "Algo que quieres hacer menos o dejar.",
       "save": "Crear subcategoría",
       "cancel": "Cancelar",
       "creating": "Creando la subcategoría",
@@ -353,24 +346,40 @@
       "plan": "Plan",
       "subcategories": "Grupos de subcategorías",
       "range": "{{first}} a {{last}}",
-      "chosen": "elegida"
+      "chosen": "elegida",
+      "kind": "Tipo",
+      "series": "Evento"
     },
     "consentAsk": "¿Autorizas el uso de tus datos sensibles?",
     "consentConfirm": "Autorizar",
     "consentCancel": "Ahora no",
     "consentSaving": "Guardando la autorización",
-    "consentFailed": "No pudimos guardar tu autorización. Inténtalo de nuevo."
+    "consentFailed": "No pudimos guardar tu autorización. Inténtalo de nuevo.",
+    "dialog": {
+      "steps": "Pasos del hábito",
+      "progress": "Paso {{step}} de {{total}}: {{name}}",
+      "part": "{{title}} · Parte {{part}} de {{parts}}",
+      "done": "completo",
+      "locked": "Completa primero los pasos anteriores.",
+      "placeFirst": "Elige primero una subcategoría.",
+      "see": "Ver",
+      "tabs": {
+        "place": "Categoría",
+        "name": "Nombre y tipo",
+        "frequency": "Frecuencia",
+        "measure": "Medida",
+        "reminders": "Avisos"
+      }
+    }
   },
   "edit": {
     "save": "Guardar cambios",
-    "cancel": "Cancelar",
     "saved": "Cambios guardados.",
     "offline": "Sin conexión no puedes guardar cambios. Lo que escribas sigue aquí.",
     "offlineReason": "Necesitas conexión para guardar.",
     "staleTitle": "El hábito cambió en otro dispositivo",
     "stale": "Cargamos la versión más reciente y dejamos tus cambios en pantalla. Revísalos y guarda de nuevo.",
     "fixed": "No cambian",
-    "fixedReason": "La categoría, el tipo, el vínculo, la unidad, la moneda, la porción y los varios registros al día quedan fijos al crear el hábito. Si necesitas otros, crea un hábito nuevo.",
     "kind": "Tipo",
     "yes": "Sí",
     "no": "No",
@@ -387,6 +396,7 @@
       "measure": "Medida",
       "horizon": "Horizonte",
       "reminders": "Recordatorios"
-    }
+    },
+    "fixedHint": "Quedan así desde que se crea. Si necesitas otros, crea un hábito nuevo."
   }
 }

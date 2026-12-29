@@ -26,10 +26,9 @@ import { CalendarDays, Leaf, Plus, Repeat, Sprout } from 'lucide-react';
 import { Fragment, type ReactNode, useId, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { busy } from '@/features/auth/field-copy';
+import { measureFields, PROBLEM_PARTS } from '@/features/habits/habit-form/form-pages';
 import {
   blockedBy,
-  measureRule,
-  PROBLEM_PARTS,
   type StepPart,
   withSuggestion,
 } from '@/features/habits/habit-form/form-helpers';
@@ -72,7 +71,7 @@ type Polarity = Subcategory['polarity'];
 
 /** A glass, the serving when the subcategory suggests none. */
 const DEFAULT_SERVING = 250;
-/** Subcategories per tab in the onboarding: with their polarity they fit 360x640 four at a time. */
+/** Subcategories per tab: with their polarity they fit 360x640 four at a time. */
 const SUBCATEGORIES_PER_TAB = 4;
 
 export interface StepProps {
@@ -92,6 +91,8 @@ export interface StepTabs {
   step: string;
   /** Told the tabs on screen and the open one, so Next can wait until all were opened. */
   onShow: (shown: ShownTabs | null) => void;
+  /** Shows only these parts, without tabs: a page of the dialog. */
+  only?: readonly StepPart[] | undefined;
 }
 
 /** The parts of a step one after the other or, with `tabs`, one per tab; `false` has no content. */
@@ -105,10 +106,13 @@ export function StepParts({
   show?: StepProps['show'];
 }) {
   const { t } = useTranslation('habitForm');
-  const filled = parts.filter(({ content }) => content !== false);
+  const only = tabs?.only;
+  const filled = parts.filter(
+    ({ part, content }) => content !== false && (!only || only.includes(part)),
+  );
   const [first] = filled;
   const open = filled.find(({ part }) => part === tabs?.value) ?? first;
-  const inTabs = tabs !== undefined && filled.length > 1;
+  const inTabs = tabs !== undefined && !only && filled.length > 1;
   const names = inTabs ? filled.map(({ part }) => part).join() : '';
   const step = tabs?.step;
   const onShow = tabs?.onShow;
@@ -120,7 +124,7 @@ export function StepParts({
   }, [names, onShow, openPart, step]);
   if (!inTabs || !open)
     return (
-      <Stack gap={6}>
+      <Stack gap={only ? 4 : 6}>
         {filled.map(({ part, content }) => (
           <Fragment key={part}>{content}</Fragment>
         ))}
@@ -167,9 +171,6 @@ export function PlaceStep({
   other,
   otherReason,
   polarityReasons = {},
-  labels,
-  label,
-  paged = false,
   onShowTabs,
 }: {
   areas: TreePickerArea[];
@@ -186,12 +187,8 @@ export function PlaceStep({
   otherReason: string | undefined;
   /** Why a polarity cannot be chosen for a new subcategory, such as the onboarding's intent. */
   polarityReasons?: Partial<Record<Polarity, string>>;
-  labels: LabelFieldProps['labels'] | null;
-  label: (item: { name_es: string | null; name_en: string | null }) => string;
-  /** Shows a long category in tabs, for a page that must not scroll. */
-  paged?: boolean;
   /** Told the tabs of a long category on screen and the open one. */
-  onShowTabs?: (shown: ShownTabs | null) => void;
+  onShowTabs?: ((shown: ShownTabs | null) => void) | undefined;
 }) {
   const { t, i18n } = useTranslation('habitForm');
   const [otherCategory, setOtherCategory] = useState<string>();
@@ -222,21 +219,19 @@ export function PlaceStep({
         <RadioCardGroup
           legend={t('create.other.polarity')}
           hint={t('create.other.polarityHint')}
-          size={paged ? 'sm' : 'md'}
+          size="sm"
           value={polarity}
           onValueChange={(value) => setPolarity(value === 'quit' ? 'quit' : 'build')}
           options={[
             {
               value: 'build',
               label: t('create.other.build'),
-              description: paged ? undefined : t('create.other.buildDescription'),
               icon: Sprout,
               ...blockedBy(polarityReasons.build),
             },
             {
               value: 'quit',
               label: t('create.other.quit'),
-              description: paged ? undefined : t('create.other.quitDescription'),
               icon: Leaf,
               ...blockedBy(polarityReasons.quit),
             },
@@ -283,17 +278,13 @@ export function PlaceStep({
         value={subcategoryId}
         onValueChange={onPick}
         error={refusal}
-        {...(paged
-          ? {
-              pages: {
-                size: SUBCATEGORIES_PER_TAB,
-                name: t('create.tabs.subcategories'),
-                label: (first: number, last: number) => t('create.tabs.range', { first, last }),
-                mark: t('create.tabs.chosen'),
-                onShow: onShowTabs,
-              },
-            }
-          : {})}
+        pages={{
+          size: SUBCATEGORIES_PER_TAB,
+          name: t('create.tabs.subcategories'),
+          label: (first: number, last: number) => t('create.tabs.range', { first, last }),
+          mark: t('create.tabs.chosen'),
+          onShow: onShowTabs,
+        }}
         locale={i18n.language}
         searchLabel={t('onboarding:firstHabit.search.label')}
         searchPlaceholder={t('onboarding:firstHabit.search.placeholder')}
@@ -317,7 +308,6 @@ export function PlaceStep({
           loading: t('onboarding:firstHabit.tree.loading'),
         }}
       />
-      {labels ? <LabelField labels={labels} label={label} /> : null}
     </Stack>
   );
 }
@@ -450,6 +440,7 @@ export function LinkStep({
   draft,
   update,
   show,
+  tabs,
   calendarReason,
   goals,
   checkpoint,
@@ -494,8 +485,24 @@ export function LinkStep({
       end: formatDate(goal.period_end, i18n.language),
     }),
   }));
-  return (
-    <Stack gap={6}>
+  // A list to choose from, as many goals as cards would not fit.
+  const goalField = (props: { label: string; error: string | undefined; none?: string }) => (
+    <SelectField
+      label={props.label}
+      hint={t('create.link.goalHint')}
+      placeholder={t('create.link.goal')}
+      labels={{ empty: t('create.measure.unitEmpty') }}
+      error={props.error}
+      value={draft.goal ?? ''}
+      onValueChange={(value) => update({ goal: value || null })}
+      options={[
+        ...(props.none === undefined ? [] : [{ value: '', label: props.none }]),
+        ...goalOptions,
+      ]}
+    />
+  );
+  const kind = (
+    <>
       {checkpoint ? (
         <Text as="p">
           {t('create.link.checkpoint', {
@@ -532,77 +539,81 @@ export function LinkStep({
           },
         ]}
       />
-      {calendar ? (
-        <>
-          <SeriesPicker
-            legend={t('create.link.series')}
-            hint={t('create.link.seriesHint')}
-            required
-            loading={seriesLoading}
-            loadingLabel={t('create.link.seriesLoading')}
-            value={draft.series ?? undefined}
-            onValueChange={(value) => update({ series: value })}
-            error={show('series') ? t('create.link.seriesRequired') : linkError}
-            empty={{
-              title: t('create.link.seriesEmptyTitle'),
-              description: t('create.link.seriesEmpty'),
-              action: null,
-            }}
-            series={series.map((item) => ({
-              value: item.id,
-              title: item.title,
-              calendarName: item.source_name,
-              calendarColor: colors.get(item.source_name) ?? null,
-              ...recurrenceOf(item.recurrence),
-              ...(item.next_instance
-                ? {
-                    next: t('create.link.seriesNext', {
-                      when: new Intl.DateTimeFormat(i18n.language, {
-                        weekday: 'short',
-                        day: 'numeric',
-                        month: 'short',
-                        hour: 'numeric',
-                        minute: '2-digit',
-                        timeZone,
-                      }).formatRange(
-                        new Date(item.next_instance.start_at),
-                        new Date(item.next_instance.end_at),
-                      ),
-                    }),
-                  }
-                : {}),
-              ...(item.held_by
-                ? {
-                    disabled: true as const,
-                    disabledReason: t('create.link.seriesHeld', {
-                      habit: holders.get(item.held_by) ?? t('create.link.seriesHeldOther'),
-                    }),
-                  }
-                : { disabled: false as const }),
-            }))}
-          />
-          {checkpoint ? null : (
-            <RadioCardGroup
-              legend={t('create.link.goal')}
-              hint={t('create.link.goalHint')}
-              required
-              value={draft.goal ?? undefined}
-              onValueChange={(value) => update({ goal: value })}
-              error={show('goal') ? t('create.link.goalRequired') : undefined}
-              options={goalOptions}
-            />
-          )}
-        </>
-      ) : goals.length > 0 && !checkpoint ? (
-        <RadioCardGroup
-          legend={t('create.link.goalOptional')}
-          hint={t('create.link.goalHint')}
-          value={draft.goal ?? ''}
-          onValueChange={(value) => update({ goal: value || null })}
-          options={[{ value: '', label: t('create.link.goalNone') }, ...goalOptions]}
-        />
-      ) : null}
-    </Stack>
+      {!calendar && goals.length > 0 && !checkpoint
+        ? goalField({
+            label: t('create.link.goalOptional'),
+            error: linkError,
+            none: t('create.link.goalNone'),
+          })
+        : null}
+    </>
+  );
+  const event = calendar && (
+    <>
+      <SeriesPicker
+        legend={t('create.link.series')}
+        hint={t('create.link.seriesHint')}
+        required
+        loading={seriesLoading}
+        loadingLabel={t('create.link.seriesLoading')}
+        value={draft.series ?? undefined}
+        onValueChange={(value) => update({ series: value })}
+        error={show('series') ? t('create.link.seriesRequired') : linkError}
+        empty={{
+          title: t('create.link.seriesEmptyTitle'),
+          description: t('create.link.seriesEmpty'),
+          action: null,
+        }}
+        series={series.map((item) => ({
+          value: item.id,
+          title: item.title,
+          calendarName: item.source_name,
+          calendarColor: colors.get(item.source_name) ?? null,
+          ...recurrenceOf(item.recurrence),
+          ...(item.next_instance
+            ? {
+                next: t('create.link.seriesNext', {
+                  when: new Intl.DateTimeFormat(i18n.language, {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    timeZone,
+                  }).formatRange(
+                    new Date(item.next_instance.start_at),
+                    new Date(item.next_instance.end_at),
+                  ),
+                }),
+              }
+            : {}),
+          ...(item.held_by
+            ? {
+                disabled: true as const,
+                disabledReason: t('create.link.seriesHeld', {
+                  habit: holders.get(item.held_by) ?? t('create.link.seriesHeldOther'),
+                }),
+              }
+            : { disabled: false as const }),
+        }))}
+      />
+      {checkpoint
+        ? null
+        : goalField({
+            label: t('create.link.goal'),
+            error: show('goal') ? t('create.link.goalRequired') : undefined,
+          })}
+    </>
+  );
+  return (
+    <StepParts
+      tabs={tabs}
+      show={show}
+      parts={[
+        { part: 'kind', content: kind },
+        { part: 'series', content: event },
+      ]}
+    />
   );
 }
 
@@ -875,7 +886,6 @@ export function MeasureStep({
   const locale = i18n.language;
   const quit = draft.subcategory.polarity === 'quit';
   const unit = unitOf(draft);
-  const calendar = draft.linkType === 'calendar';
   const glasses = unit === 'milliliters' && draft.serving !== null;
   const numberMessages = {
     valueMissing: t('create.measure.number'),
@@ -961,9 +971,10 @@ export function MeasureStep({
   };
   const otherUnits = draft.subcategory.allowed_units.filter((value) => value !== unit);
   const repeats = canRepeat(draft) && (draft.repeatable || draft.serving !== null);
-  const choosesUnit = !fixed && !calendar && draft.subcategory.allowed_units.length > 1;
-  const choosesCurrency = !fixed && unit === 'money';
-  const choosesServing = !fixed && unit === 'milliliters' && !calendar;
+  const { choosesUnit, choosesCurrency, choosesServing, hasAmounts, hasMore } = measureFields(
+    draft,
+    fixed,
+  );
   const unitFields = (choosesUnit || choosesCurrency || choosesServing) && (
     <>
       {choosesUnit ? (
@@ -1018,14 +1029,8 @@ export function MeasureStep({
     </>
   );
   const weekly = draft.frequency === 'weekly';
-  const amounts = unit !== 'yes_no' && (
+  const amounts = hasAmounts && (
     <>
-      {/* The create form says it under the title of the step. */}
-      {fixed ? (
-        <Text as="p" variant="bodySm" tone="muted">
-          {measureRule(draft, t, locale)}
-        </Text>
-      ) : null}
       {amount({
         label: weekly
           ? t(quit ? 'create.measure.limitEach' : 'create.measure.minimumEach')
@@ -1060,7 +1065,7 @@ export function MeasureStep({
       })}
     </>
   );
-  const more = ((!fixed && canRepeat(draft)) || repeats || otherUnits.length > 0) && (
+  const more = hasMore && (
     <>
       {!fixed && canRepeat(draft) ? (
         <Switch
@@ -1134,7 +1139,7 @@ export function HorizonStep({
       </Text>
     );
   return (
-    <Stack gap={6}>
+    <Stack gap={4}>
       <RadioCardGroup
         legend={t('create.horizon.label')}
         size="sm"

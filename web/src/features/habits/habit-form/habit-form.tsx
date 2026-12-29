@@ -32,6 +32,8 @@ import {
   daysNeeded,
   isAnyDay,
   type DraftProblem,
+  END_COUNT_MAX,
+  END_COUNT_MIN,
   draftProblems,
   type HabitDraft,
   needsMonthDayConfirmation,
@@ -56,9 +58,17 @@ import {
   blockedBy,
   measureRule,
   withSuggestion,
-  PROBLEM_PARTS,
   type StepPart,
 } from '@/features/habits/habit-form/form-helpers';
+import {
+  DIALOG_TABS,
+  type DialogTab,
+  habitPages,
+  holdsProblem,
+  pageIndexOf,
+  PROBLEM_PARTS,
+  STEP_PROBLEMS,
+} from '@/features/habits/habit-form/form-pages';
 import {
   isOpenGoalOf,
   useCreateLabel,
@@ -88,7 +98,18 @@ type Subcategory = components['schemas']['Subcategory'];
 type LifeAreaTree = components['schemas']['LifeAreaTree'];
 type Polarity = Subcategory['polarity'];
 
-/** What the form hands its frame: the page's SteppedFormTemplate or the onboarding's StepFrame. */
+/** The tabs of the dialog and the page of the open one. */
+export interface HabitFormTabs {
+  open: DialogTab;
+  /** `done`: complete and before the open one; `locked`: an earlier one is not complete. */
+  items: readonly { value: DialogTab; done: boolean; locked: boolean }[];
+  /** The page on screen among the ones of the open tab, from 1. */
+  part: number;
+  parts: number;
+  onOpen: (tab: DialogTab) => void;
+}
+
+/** What the form hands its frame: the dialog of `/habits/new` or the onboarding's StepFrame. */
 export interface HabitFormFrame {
   title: string;
   subtitle: string;
@@ -100,6 +121,10 @@ export interface HabitFormFrame {
   banner: ReactNode;
   action: ReactNode;
   busy: boolean;
+  /** Only with `paged`: what the amounts of the measure mean. */
+  hint: string | undefined;
+  /** Only with `paged`. */
+  tabs: HabitFormTabs | undefined;
   /** Runs Next, or Create on the last step. */
   onSubmit: () => void;
   children: ReactNode;
@@ -117,10 +142,10 @@ export interface HabitFormProps {
   /** Where the draft is kept on this device. */
   draftKey: string;
   /**
-   * Splits each step in tabs, for a frame that must not scroll, such as the onboarding's; Next
-   * waits until every tab of the step was opened.
+   * Splits the steps in the pages of the dialog, where Next waits until the page is complete;
+   * `wide` joins the short ones. Left out, each step has tabs and Next waits until all were opened.
    */
-  compact?: boolean;
+  paged?: { wide: boolean };
   /** Leaves out the free or calendar step: the habit is free. */
   freeOnly?: boolean;
   /** The part of the tree offered, such as the areas and the polarity chosen in the onboarding. */
@@ -133,6 +158,9 @@ export interface HabitFormProps {
   frame: (props: HabitFormFrame) => ReactNode;
 }
 
+/** Up to this many areas say what they cover. */
+const AREAS_WITH_DESCRIPTION = 4;
+
 const ALL_STEPS = [
   'place',
   'name',
@@ -144,16 +172,25 @@ const ALL_STEPS = [
 ] as const;
 type Step = (typeof ALL_STEPS)[number];
 
-/** The problems each step stops on before Next. */
-const STEP_PROBLEMS: Record<Step, readonly DraftProblem[]> = {
-  place: [],
-  name: ['title', 'titleDigits', 'description'],
-  link: ['series', 'goal'],
-  frequency: ['days', 'nthDay', 'monthDays', 'endDate', 'endCount'],
-  measure: ['minimum', 'target'],
-  horizon: [],
-  reminders: [],
-};
+/** What to say about each problem. */
+const PROBLEM_COPY = {
+  title: 'create.errors.title',
+  titleDigits: 'create.errors.titleDigits',
+  description: 'create.errors.description',
+  series: 'create.link.seriesRequired',
+  goal: 'create.link.goalRequired',
+  days: 'create.frequency.daysRequired',
+  nthDay: 'create.frequency.dayRequired',
+  monthDays: 'create.frequency.monthDaysRequired',
+  endDate: 'create.frequency.endDateInvalid',
+  endCount: 'create.frequency.endCountInvalid',
+  minimum: 'create.measure.minimumInvalid',
+  target: 'create.measure.targetInvalid',
+} as const satisfies Record<DraftProblem, string>;
+const QUIT_COPY = {
+  minimum: 'create.measure.limitInvalid',
+  target: 'create.measure.targetInvalidQuit',
+} as const;
 
 /** A tree name in the reader's language, the other one when it is missing (own subcategories). */
 function nameIn(item: { name_es: string | null; name_en: string | null }, locale: string): string {
@@ -171,12 +208,12 @@ function dueToday(draft: HabitDraft, today: string): boolean {
 
 /**
  * The habit form of flow 06 in the order of the journey. The draft stays on this device while the
- * form is open and is offered on the next visit (decision 5). `/habits/new` and step 11 of the
- * onboarding each give it their own frame.
+ * form is open and is offered on the next visit (decision 5). The dialog of `/habits/new` and step
+ * 11 of the onboarding each give it their own frame.
  */
 export function HabitForm({
   draftKey,
-  compact = false,
+  paged,
   freeOnly = false,
   narrowTree,
   polarityReasons,
@@ -222,14 +259,28 @@ export function HabitForm({
   const [labelError, setLabelError] = useState<string>();
   const [existingLabel, setExistingLabel] = useState<string>();
   const [confirmingDays, setConfirmingDays] = useState(false);
-  /** The consent being asked, and whether giving it goes on to create the habit. */
-  const [consent, setConsent] = useState<{ creating: boolean }>();
+  const [askingConsent, setAskingConsent] = useState(false);
 
   const user = me.data;
   const today = user ? todayIn(user.timezone) : '';
   const limits = enums.data?.limits;
   const STEPS: readonly Step[] = freeOnly ? ALL_STEPS.filter((item) => item !== 'link') : ALL_STEPS;
   const current: Step = STEPS[step] ?? 'place';
+  const pages = paged ? habitPages(draft, paged) : [];
+  const pageIndex = pageIndexOf(pages, {
+    step: current,
+    part: openPart?.step === current ? openPart.part : undefined,
+  });
+  const page = pages[pageIndex];
+  const goTo = (target: Step, part?: StepPart) => {
+    setStep(STEPS.indexOf(target));
+    if (paged) setOpenPart(part && { step: target, part });
+  };
+  const goToPage = (index: number) => {
+    const target = pages[index];
+    // An edit is the only one with `fixed`, and it has its own dialog.
+    if (target && target.step !== 'fixed') goTo(target.step, target.parts[0]);
+  };
 
   useEffect(() => {
     let live = true;
@@ -260,7 +311,10 @@ export function HabitForm({
       offered.map((area) => ({
         key: area.key,
         name: nameIn(area, locale),
-        description: locale.startsWith('en') ? area.description_en : area.description_es,
+        // The eight areas fit without scrolling only by their names.
+        ...(offered.length > AREAS_WITH_DESCRIPTION
+          ? {}
+          : { description: locale.startsWith('en') ? area.description_en : area.description_es }),
         categories: area.categories.map((category) => ({
           key: category.key,
           name: nameIn(category, locale),
@@ -288,7 +342,17 @@ export function HabitForm({
   const ownSubcategories = [...subcategories.values()].filter((item) => item.is_custom).length;
 
   const problems = draft && today ? draftProblems(draft, today) : [];
-  const shows = (problem: DraftProblem) => tried.has(current) && problems.includes(problem);
+  // The dialog keeps Next closed, so it says at once what is wrong with a value already there.
+  const wrong: Partial<Record<DraftProblem, boolean>> = {
+    titleDigits: true,
+    description: true,
+    days: true,
+    monthDays: true,
+    minimum: draft?.minimum !== null,
+    target: draft?.target !== null,
+  };
+  const shows = (problem: DraftProblem) =>
+    problems.includes(problem) && (paged ? wrong[problem] === true : tried.has(current));
   const update = (patch: Partial<HabitDraft>) =>
     setDraft((value) => (value ? { ...value, ...patch } : value));
 
@@ -313,10 +377,25 @@ export function HabitForm({
         ? t('create.link.noGoal')
         : undefined;
 
+  const quit = draft?.subcategory.polarity === 'quit';
+  const problemText = (problem: DraftProblem) =>
+    problem === 'endCount'
+      ? t(PROBLEM_COPY.endCount, { min: END_COUNT_MIN, max: END_COUNT_MAX })
+      : t(
+          quit && problem in QUIT_COPY
+            ? QUIT_COPY[problem as keyof typeof QUIT_COPY]
+            : PROBLEM_COPY[problem],
+        );
+
   const consentWithdrawn = user ? !user.sensitive_data_consent : false;
-  const unseen = !allSeen && step >= resumedAt;
+  const unseen = !paged && !allSeen && step >= resumedAt;
   const unseenReason = unseen ? t('onboarding:seeAllTabs') : undefined;
   const blockedReason = !online ? t('create.offlineReason') : unseenReason;
+
+  /** What the page of the dialog still needs, in words. */
+  const [problem] = page ? problems.filter((item) => holdsProblem(page, item)) : [];
+  const missing =
+    paged && !draft ? t('create.dialog.placeFirst') : draft && problem && problemText(problem);
 
   const save = (confirmed = false) => {
     if (!draft) return;
@@ -341,17 +420,17 @@ export function HabitForm({
         const refused = subcategoryRefusal(field('subcategory')?.code);
         if (refused) {
           setRefusal(t(`create.errors.${refused}`));
-          setStep(STEPS.indexOf('place'));
+          goTo('place');
         } else if (error.code === 'habit_title_taken') {
           setTitleError(t('create.errors.titleTaken'));
-          setStep(STEPS.indexOf('name'));
+          goTo('name');
         } else if (field('title')) {
           setTitleError(
             field('title')?.code === 'title_has_digits'
               ? t('create.errors.titleDigits')
               : field('title')?.message,
           );
-          setStep(STEPS.indexOf('name'));
+          goTo('name');
         } else if (error.code === 'month_day_confirmation_required') {
           setConfirmingDays(true);
         } else if (
@@ -368,7 +447,7 @@ export function HabitForm({
           field('calendar_series')
         ) {
           setLinkError(describeError(error));
-          setStep(STEPS.indexOf('link'));
+          goTo('link', draft.linkType === 'calendar' ? 'series' : 'kind');
           void series.refetch();
           void goals.refetch();
         } else if (error.code === 'habit_limit_reached') {
@@ -380,6 +459,13 @@ export function HabitForm({
 
   const next = () => {
     if (!draft || unseen) return;
+    if (page) {
+      if (missing) return;
+      if (pageIndex < pages.length - 1) goToPage(pageIndex + 1);
+      else if (consentWithdrawn) setAskingConsent(true);
+      else save();
+      return;
+    }
     setTried((value) => new Set(value).add(current));
     const problem = STEP_PROBLEMS[current].find((item) => problems.includes(item));
     if (problem) {
@@ -388,12 +474,12 @@ export function HabitForm({
       return;
     }
     if (step < STEPS.length - 1) setStep(step + 1);
-    else if (consentWithdrawn) setConsent({ creating: true });
+    else if (consentWithdrawn) setAskingConsent(true);
     else save();
   };
 
   const closeConsent = () => {
-    setConsent(undefined);
+    setAskingConsent(false);
     grantConsent.reset();
   };
   const giveConsent = () =>
@@ -403,7 +489,7 @@ export function HabitForm({
         onSuccess: () => {
           toast(t('settings:privacy.granted'));
           closeConsent();
-          if (consent?.creating) save();
+          save();
         },
       },
     );
@@ -454,39 +540,25 @@ export function HabitForm({
     }
   };
 
-  const last = step === STEPS.length - 1;
+  const last = page ? pageIndex === pages.length - 1 && Boolean(draft) : step === STEPS.length - 1;
+  const incomplete = (tab: DialogTab) =>
+    !draft ||
+    problems.some((problem) =>
+      pages.some((item) => item.tab === tab && holdsProblem(item, problem)),
+    );
   const unitName = draft ? t(`onboarding:firstHabit.units.${unitOf(draft)}.name`) : '';
 
   // In tabs the offline notice waits for the step it blocks: the answers before it stay on this
   // device. The consent has no notice there: Create asks for it.
   const banner =
-    !online && (!compact || last) ? (
+    !online && last ? (
       <Banner
         tone="warning"
         title={t('create.offlineTitle')}
         dismissLabel={t('create.dismiss')}
         action={null}
       >
-        {t(compact ? 'create.offlineReason' : 'create.offline')}
-      </Banner>
-    ) : consentWithdrawn && !compact ? (
-      <Banner
-        tone="warning"
-        title={t('create.consentTitle')}
-        dismissLabel={t('create.dismiss')}
-        action={
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            icon={ShieldCheck}
-            onClick={() => setConsent({ creating: false })}
-          >
-            {t('create.consentAction')}
-          </Button>
-        }
-      >
-        {t('create.consent')}
+        {t('create.offlineReason')}
       </Banner>
     ) : saveError ? (
       <Banner
@@ -518,21 +590,19 @@ export function HabitForm({
       {t('create.create')}
     </Button>
   ) : (
-    <Button type="submit" icon={ChevronRight} {...blockedBy(unseenReason)}>
+    <Button type="submit" icon={ChevronRight} {...blockedBy(missing ?? unseenReason)}>
       {t('create.next')}
     </Button>
   );
 
-  const tabs: StepTabs | undefined = compact
-    ? {
-        value: openPart?.step === current ? openPart.part : undefined,
-        onChange: (part) => setOpenPart({ step: current, part }),
-        step: current,
-        onShow: showTabs,
-      }
-    : undefined;
+  const tabs: StepTabs = {
+    value: openPart?.step === current ? openPart.part : undefined,
+    onChange: (part) => setOpenPart({ step: current, part }),
+    step: current,
+    onShow: showTabs,
+    only: page?.parts,
+  };
 
-  const goTo = (target: Step) => setStep(STEPS.indexOf(target));
   const measureTitle = t(
     draft?.frequency === 'weekly' ? 'create.summary.measureEach' : 'create.summary.measure',
   );
@@ -659,7 +729,28 @@ export function HabitForm({
             : t(`create.steps.${current}.subtitle`),
         step: step + 1,
         total: STEPS.length,
-        onBack: step > 0 ? () => setStep(step - 1) : undefined,
+        onBack: page
+          ? pageIndex > 0
+            ? () => goToPage(pageIndex - 1)
+            : undefined
+          : step > 0
+            ? () => setStep(step - 1)
+            : undefined,
+        hint:
+          draft && current === 'measure' && page?.parts.includes('amounts')
+            ? measureRule(draft, t, locale)
+            : undefined,
+        tabs: page && {
+          open: page.tab,
+          items: DIALOG_TABS.map((value, index) => ({
+            value,
+            done: index < DIALOG_TABS.indexOf(page.tab) && !incomplete(value),
+            locked: DIALOG_TABS.slice(0, index).some(incomplete),
+          })),
+          part: pageIndex - pages.findIndex(({ tab }) => tab === page.tab) + 1,
+          parts: pages.filter(({ tab }) => tab === page.tab).length,
+          onOpen: (value) => goToPage(pages.findIndex(({ tab }) => tab === value)),
+        },
         banner,
         action: draft || !last ? action : null,
         busy: create.isPending,
@@ -681,10 +772,7 @@ export function HabitForm({
                 }}
                 otherReason={otherReason}
                 polarityReasons={polarityReasons}
-                label={labelName}
-                labels={compact ? null : labelProps}
-                paged={compact}
-                onShowTabs={showTabs}
+                onShowTabs={paged ? undefined : showTabs}
               />
             ) : null}
             {draft && current === 'name' ? (
@@ -696,14 +784,13 @@ export function HabitForm({
                 onTitleChange={() => setTitleError(undefined)}
                 tabs={tabs}
                 labelField={
-                  compact && labelProps ? (
-                    <LabelField labels={labelProps} label={labelName} />
-                  ) : undefined
+                  labelProps ? <LabelField labels={labelProps} label={labelName} /> : undefined
                 }
               />
             ) : null}
             {draft && current === 'link' ? (
               <LinkStep
+                tabs={tabs}
                 draft={draft}
                 update={(patch) => {
                   setLinkError(undefined);
@@ -744,48 +831,38 @@ export function HabitForm({
               />
             ) : null}
             {draft && summary && current === 'reminders' ? (
-              tabs ? (
-                <StepParts
-                  tabs={tabs}
-                  parts={[
-                    {
-                      part: 'reminders',
-                      content: <RemindersField draft={draft} update={update} split />,
-                    },
-                    {
-                      part: 'times',
-                      count: draft.reminders.length,
-                      content: draft.reminders.length > 0 && (
-                        <ReminderTimes draft={draft} update={update} bare />
-                      ),
-                    },
-                    {
-                      part: 'habit',
-                      content: (
-                        <Stack as="ul" gap={2}>
-                          {summary.habit}
-                        </Stack>
-                      ),
-                    },
-                    {
-                      part: 'plan',
-                      content: (
-                        <Stack as="ul" gap={2}>
-                          {summary.plan}
-                        </Stack>
-                      ),
-                    },
-                  ]}
-                />
-              ) : (
-                <Stack gap={6}>
-                  <RemindersField draft={draft} update={update} />
-                  <Stack as="ul" gap={3}>
-                    {summary.habit}
-                    {summary.plan}
-                  </Stack>
-                </Stack>
-              )
+              <StepParts
+                tabs={tabs}
+                parts={[
+                  {
+                    part: 'reminders',
+                    content: <RemindersField draft={draft} update={update} split />,
+                  },
+                  {
+                    part: 'times',
+                    count: draft.reminders.length,
+                    content: draft.reminders.length > 0 && (
+                      <ReminderTimes draft={draft} update={update} bare />
+                    ),
+                  },
+                  {
+                    part: 'habit',
+                    content: (
+                      <Stack as="ul" gap={2}>
+                        {summary.habit}
+                      </Stack>
+                    ),
+                  },
+                  {
+                    part: 'plan',
+                    content: (
+                      <Stack as="ul" gap={2}>
+                        {summary.plan}
+                      </Stack>
+                    ),
+                  },
+                ]}
+              />
             ) : null}
           </>
         ),
@@ -835,7 +912,7 @@ export function HabitForm({
         {t('create.frequency.monthDayConfirm.body')}
       </ConfirmDialog>
       <ConfirmDialog
-        open={Boolean(consent)}
+        open={askingConsent}
         icon={ShieldCheck}
         title={t('create.consentAsk')}
         cancelLabel={t('create.consentCancel')}

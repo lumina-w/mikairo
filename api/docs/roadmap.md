@@ -79,7 +79,6 @@ What those commits bring, to check once joined:
 - [ ] **SMART form.** Specific, Measurable, Achievable, Relevant and Time-bound, with "What you count on" and the pace it takes ("about 200,000 a month").
 - [ ] **Page of an objective.** Below its definition it follows and does not record: habits with days done and due, goals, tasks, savings and the last record, each with a link to its module.
 - [ ] **Today.** "Measures", which opens by itself on the first day of the week while a value is missing and records offline; tasks without a date in the last group of the tasks; every savings plan that runs.
-- [ ] Show the link to record a value in Today also for a planned objective. The API lists it in "Measures" (R32), but its page only links there once it is in progress.
 
 ### 2. Checks
 
@@ -103,9 +102,9 @@ What those commits bring, to check once joined:
 ### 4. Privacy and documentation
 
 - [ ] Privacy policy, in es and en (`page/src/content/`). It names the profile photo but not the images of the vision, the amounts of objectives and savings, or body values such as a weight. ADR 0021 asks for the images to have their place in it. Depends on: the owner (text and version).
-- [ ] Public guide (`docs/`), in es and en: it has no page about the vision. Missing: creating the vision and its objectives, the board, checkpoints and when they open, tasks, routine, savings, the quarterly review and what Today shows of them.
+- [ ] Public guide (`docs/`), in es and en. Written on 29-12-2026: checkpoints, tasks, routine, savings and the quarterly review. Missing: creating the vision and its objectives, the board and what Today shows of them.
+- [ ] The guide pages that create and edit a habit (`docs/src/content/guide/*/habits/create.mdx` and `edit-delete.mdx`) describe the first design of the form, not the dialog of five tabs nor its fields.
 - [x] Flow 27 and `flows/README.md` as built, and the measures in R30, `navigation.md` and `web/docs/offline.md`: on the branch since 29-12-2026.
-- [ ] Status of flow 24: it still says its screens were not tested against the real API. They were walked on 28-12-2026.
 
 ### 5. Before the pull request
 

@@ -7,8 +7,8 @@ import {
 } from '@mikairo/ui';
 import { CalendarX2, Link2, Unlink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { useArchiveHabit, useUpdateHabit } from '@/features/habits/use-habits';
+import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
 
 /**
@@ -18,7 +18,7 @@ import { useOnline } from '@/shared/hooks/use-online';
  */
 export function BrokenLinkNotice({ habitId, habitTitle }: { habitId: string; habitTitle: string }) {
   const { t } = useTranslation(['settings', 'common']);
-  const navigate = useNavigate();
+  const openForm = useOpenForm();
   const online = useOnline();
   const update = useUpdateHabit();
   const archive = useArchiveHabit();
@@ -43,7 +43,7 @@ export function BrokenLinkNotice({ habitId, habitTitle }: { habitId: string; hab
             size="sm"
             icon={Link2}
             {...offline}
-            onClick={() => void navigate(`/habits/${habitId}/edit`)}
+            onClick={() => openForm(`/habits/${habitId}/edit`)}
           >
             {t('broken.relink')}
           </Button>

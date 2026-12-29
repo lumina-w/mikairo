@@ -82,9 +82,9 @@ the filters and the scoping.
 ### Routes
 
 `/habits` (list inside the life-area screens), `/habits/:id` (detail with
-history and stats) and `/habits/:id/edit` (the flow 06 form with the fixed
-fields read-only). Until the components exist they show the redesign
-notice.
+history and stats) and `/habits/:id/edit` (the dialog of flow 06 over
+the habit, with every tab open, the fixed fields read-only and Save on every
+page).
 
 ### States
 

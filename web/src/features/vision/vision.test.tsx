@@ -40,7 +40,6 @@ function renderAt(route: string) {
           { path: '/vision/edit', element: <OpenForm over="/vision" /> },
           { path: '/vision/objectives/new', element: <OpenForm over="/vision" /> },
           { path: '/vision/objectives/:id', element: <ObjectiveDetailPage /> },
-          { path: '/habits/new', element: <p>habit form</p> },
         ],
       },
     ],
@@ -306,10 +305,13 @@ describe('an objective (flow 21)', () => {
     at('2026-12-29');
     const { user, router } = renderAt(detail);
     await user.click(await screen.findByRole('button', { name: 'Crear hábito' }));
-    await screen.findByText('habit form');
-    expect(router.state.location.search).toBe(
-      `?objective=${guitar.id}&checkpoint=${guitar.checkpoints[0]!.id}`,
-    );
+    expect(await screen.findByRole('dialog', { name: 'Crear un hábito' })).toBeInTheDocument();
+    expect(router.state.location).toMatchObject({
+      pathname: detail,
+      state: {
+        form: `/habits/new?objective=${guitar.id}&checkpoint=${guitar.checkpoints[0]!.id}`,
+      },
+    });
   });
 
   it('leads an open achievement with its mark and plans it from a menu', async () => {
@@ -330,10 +332,13 @@ describe('an objective (flow 21)', () => {
         .map((item) => item.textContent),
     ).toEqual(['Crear hábito', 'Vincular hábitos', 'Hacerla mi meta']);
     await user.click(within(menu).getByRole('menuitem', { name: 'Crear hábito' }));
-    await screen.findByText('habit form');
-    expect(router.state.location.search).toBe(
-      `?objective=${guitar.id}&checkpoint=${guitar.checkpoints[0]!.id}`,
-    );
+    expect(await screen.findByRole('dialog', { name: 'Crear un hábito' })).toBeInTheDocument();
+    expect(router.state.location).toMatchObject({
+      pathname: detail,
+      state: {
+        form: `/habits/new?objective=${guitar.id}&checkpoint=${guitar.checkpoints[0]!.id}`,
+      },
+    });
   });
 
   it('turns an open quarter into its goal, with the area and the period decided', async () => {

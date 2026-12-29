@@ -186,8 +186,13 @@ The habit's `kind` comes from the subcategory: build is `positive`, quit is
 
 ### Route
 
-`/habits/new`, a stepped form in the order of the journey; the onboarding
-step 11 reuses it filtered by the chosen areas and intent (flow 03).
+`/habits/new`, a dialog over the current screen since 29-12-2026 (owner), with
+five tabs: category; name and kind; frequency; measure and horizon; reminders
+and review. A tab that does not fit without scrolling goes in parts. Next stays
+disabled, with its reason, until the part is complete, and the later tabs stay
+closed. Saving or closing leaves the person on the same screen; closing keeps
+the draft. The onboarding step 11 reuses the form in its own frame, filtered by
+the chosen areas and intent (flow 03).
 
 ### States
 
@@ -195,7 +200,7 @@ step 11 reuses it filtered by the chosen areas and intent (flow 03).
   title or name field.
 - Offline: creating is disabled with a notice (R30).
 - Consent withdrawn: the form asks for it in place, in a dialog that opens
-  from its notice or from Create, saves it with `PATCH /me` and goes on
+  from Create, saves it with `PATCH /me` and goes on
   (flow 05). It never leaves the form, because Settings is out of reach in
   the onboarding.
 - The month day confirmation is a dialog before saving.
