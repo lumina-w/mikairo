@@ -1358,10 +1358,6 @@ TRIP_PLAN = {
     "day": 5,
     "fill_checkpoints": False,
 }
-TRIP_SAVINGS = [
-    (date(2026, 12, 11), 500000, "Empezamos"),
-    (date(2026, 12, 24), 900000, "Regalos de Navidad en efectivo"),
-]
 
 
 # --------------------------------------------------------------------- goals

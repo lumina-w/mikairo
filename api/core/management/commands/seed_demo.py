@@ -506,10 +506,6 @@ class Command(BaseCommand):
             (on, 12, partial(self.save_money, on, amount, note))
             for on, amount, note in data.SAVINGS
         ]
-        steps += [
-            (on, 12.1, partial(self.save_trip, on, amount, note))
-            for on, amount, note in data.TRIP_SAVINGS
-        ]
         steps += [(on, 18, partial(self.finish_task, title)) for title, on in data.done_tasks()]
         steps += [
             (date(2026, 10, 12), 9, lambda: self.archive_habit("french")),
@@ -637,10 +633,6 @@ class Command(BaseCommand):
         body = {"local_date": str(on), "value": value, "note": note}
         self.call("post", f"/objectives/{self.objectives[key]['id']}/readings", body)
 
-    def save_trip(self, on: date, amount: int, note: str | None) -> None:
-        body = {"amount": amount, "local_date": str(on), "note": note}
-        self.call("post", f"/savings-plans/{self.trip_plan}/movements", body)
-
     def save_money(self, on: date, amount: int, note: str | None) -> None:
         body = {"amount": amount, "local_date": str(on), "note": note}
         self.call("post", f"/savings-plans/{self.savings_plan}/movements", body)
@@ -655,8 +647,7 @@ class Command(BaseCommand):
         self.call("put", "/visions/2027/cover", cover, format="multipart")
         self.create_objectives(2027)
         trip = self.objectives["trip"]["id"]
-        plan = self.call("post", f"/objectives/{trip}/savings-plans", data.TRIP_PLAN)
-        self.trip_plan = plan["plans"][0]["id"]
+        self.call("post", f"/objectives/{trip}/savings-plans", data.TRIP_PLAN)
 
     def review_quarter(self) -> None:
         for key, decision in data.REVIEW.items():
