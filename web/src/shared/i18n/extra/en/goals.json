@@ -181,8 +181,6 @@
       "reason": "Reason",
       "habits": "Habits",
       "metrics": "Metrics",
-      "done": "complete",
-      "locked": "Complete the previous steps first.",
       "next": "Next",
       "back": "Back"
     },

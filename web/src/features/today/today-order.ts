@@ -1,10 +1,13 @@
-import type { CollapsibleSectionGroup } from '@mikairo/ui';
 import { type Branch, nameIn } from '@/features/habits/habit-list/habit-groups';
 import type { Today, TodayHabit } from '@/features/today/use-today';
 
 type CalendarBlock = Today['calendar_blocks'][number];
 
-export interface TodayHabitGroup extends Pick<CollapsibleSectionGroup, 'key' | 'path'> {
+export interface TodayHabitGroup {
+  /** The key of the category, or `other` for the habits out of the tree. */
+  key: string;
+  /** The key of the area and the names of the heading; missing out of the tree. */
+  branch?: { area: string; names: [area: string, category: string] };
   habits: TodayHabit[];
 }
 
@@ -18,7 +21,10 @@ export function habitsByCategory(
   locale: string,
 ): TodayHabitGroup[] {
   const { compare } = new Intl.Collator(locale);
-  const groups = new Map<string, { path: [string, string]; habits: TodayHabit[] }>();
+  const groups = new Map<
+    string,
+    { branch: NonNullable<TodayHabitGroup['branch']>; habits: TodayHabit[] }
+  >();
   const rest: TodayHabit[] = [];
   for (const item of [...habits].sort((a, b) => compare(a.habit.title, b.habit.title))) {
     const branch = branches.get(item.habit.subcategory);
@@ -30,14 +36,21 @@ export function habitsByCategory(
     if (group) group.habits.push(item);
     else
       groups.set(branch.category.key, {
-        path: [nameIn(branch.area, locale), nameIn(branch.category, locale)],
+        branch: {
+          area: branch.area.key,
+          names: [nameIn(branch.area, locale), nameIn(branch.category, locale)],
+        },
         habits: [item],
       });
   }
   return [
     ...[...groups]
       .map(([key, group]) => ({ key, ...group }))
-      .sort((a, b) => compare(a.path[0], b.path[0]) || compare(a.path[1], b.path[1])),
+      .sort(
+        (a, b) =>
+          compare(a.branch.names[0], b.branch.names[0]) ||
+          compare(a.branch.names[1], b.branch.names[1]),
+      ),
     ...(rest.length > 0 ? [{ key: 'other', habits: rest }] : []),
   ];
 }

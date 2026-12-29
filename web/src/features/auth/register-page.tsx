@@ -7,11 +7,11 @@ import {
   Link,
   PasswordRequirements,
   Stack,
-  Tabs,
+  StepProgress,
   Text,
 } from '@mikairo/ui';
 import { ArrowRight, UserPlus } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -40,7 +40,7 @@ import {
 } from '@/features/auth/schemas';
 import { useSignup } from '@/features/auth/use-auth';
 
-/** The tab that holds each field, so an error of the server opens the first tab to fix. */
+/** The step that holds each field, so an error of the server opens the first step to fix. */
 const stepFields: Record<RegisterStep, (keyof RegisterValues)[]> = {
   account: ['display_name'],
   email: ['email'],
@@ -53,10 +53,10 @@ function stepsWithErrors(errors: FieldErrors<RegisterValues>): RegisterStep[] {
 }
 
 /**
- * Sign up (flow 01, journey A): the form split into four tabs so the page does not scroll:
- * Google or the name, the email, the password with its live checklist and its repetition, and the
- * two consents. A tab opens once the ones before are complete; Continue goes to the next one and
- * the last one creates the account. An error of the server marks its tab and opens it.
+ * Sign up (flow 01, journey A): the form in four steps so the page does not scroll: Google or the
+ * name, the email, the password with its live checklist and its repetition, and the two consents.
+ * Continue stays disabled until the step is complete and the last one creates the account; the
+ * back button returns to the previous step. An error of the server opens its step.
  */
 export function RegisterPage() {
   const { t } = useTranslation('auth');
@@ -79,13 +79,8 @@ export function RegisterPage() {
   const progress = registerProgress(values);
   const current = REGISTER_STEPS.indexOf(step);
   const next = REGISTER_STEPS[current + 1];
-  const firstIncomplete = REGISTER_STEPS.findIndex((name) => !progress[name]);
-  const lock = (name: RegisterStep) =>
-    firstIncomplete !== -1 && REGISTER_STEPS.indexOf(name) > firstIncomplete
-      ? { disabled: true as const, disabledReason: t('register.tabs.locked') }
-      : {};
-  const invalidSteps = stepsWithErrors(errors);
-  // Rendered at once, so react-hook-form can focus the first field with an error in its tab.
+  const previous = REGISTER_STEPS[current - 1];
+  // Rendered at once, so react-hook-form can focus the first field with an error in its step.
   const openFirstError = (found: FieldErrors<RegisterValues>) => {
     const first = stepsWithErrors(found)[0];
     if (first) flushSync(() => setStep(first));
@@ -118,7 +113,7 @@ export function RegisterPage() {
     }
   }, openFirstError);
 
-  // Enter submits the form too, so it does what the button of the tab does, or nothing.
+  // Enter submits the form too, so it does what the button of the step does, or nothing.
   const onSubmit = () => {
     if (!progress[step] || signup.isPending) return;
     if (!next) {
@@ -128,6 +123,98 @@ export function RegisterPage() {
     flushSync(() => setStep(next));
     const [field] = stepFields[next];
     if (field) form.setFocus(field);
+  };
+
+  const fields: Record<RegisterStep, () => ReactNode> = {
+    // Google is how to sign up, so it is offered only where the account starts.
+    account: () => (
+      <Stack gap={4}>
+        <GoogleButton next="/welcome" />
+        <LabeledDivider label={t('ui.or')} />
+        <FormField
+          label={t('register.name')}
+          placeholder={t('register.namePlaceholder')}
+          autoComplete="name"
+          required
+          maxLength={NAME_MAX_LENGTH}
+          counterLabel={copy.counterLabel}
+          errorMessages={{ valueMissing: t('errors.nameRequired') }}
+          error={copy.message(errors.display_name?.message)}
+          {...fieldProps(form.register('display_name'))}
+        />
+      </Stack>
+    ),
+    email: () => (
+      <FormField
+        type="email"
+        label={t('login.email')}
+        placeholder={t('ui.emailPlaceholder')}
+        autoComplete="email"
+        required
+        maxLength={EMAIL_MAX_LENGTH}
+        errorMessages={copy.emailMessages}
+        error={copy.message(errors.email?.message)}
+        {...fieldProps(form.register('email'))}
+      />
+    ),
+    password: () => (
+      <Stack gap={4}>
+        <Stack gap={2}>
+          <FormField
+            type="password"
+            label={t('login.password')}
+            revealLabel={t('login.showPassword')}
+            helper={t('register.passwordHelper')}
+            placeholder={t('register.passwordPlaceholder')}
+            autoComplete="new-password"
+            required
+            maxLength={PASSWORD_MAX_LENGTH}
+            errorMessages={copy.passwordMessages}
+            error={copy.message(errors.password?.message)}
+            {...fieldProps(form.register('password'))}
+          />
+          <PasswordRequirements
+            statusLabels={{
+              met: t('ui.ruleMet'),
+              pending: t('ui.rulePending'),
+              failed: t('ui.ruleFailed'),
+            }}
+            requirements={[
+              {
+                id: 'length',
+                label: t('register.rules.length'),
+                status: status(passwordRules.length(password)),
+              },
+              {
+                id: 'notEmail',
+                label: t('register.rules.notEmail'),
+                status: status(password.length > 0 && passwordRules.notEmail(password, email)),
+              },
+            ]}
+          />
+        </Stack>
+        <FormField
+          type="password"
+          label={t('reset.repeat')}
+          revealLabel={t('login.showPassword')}
+          placeholder={t('register.repeatPlaceholder')}
+          autoComplete="new-password"
+          required
+          maxLength={PASSWORD_MAX_LENGTH}
+          errorMessages={copy.passwordMessages}
+          error={copy.message(errors.repeat?.message)}
+          {...fieldProps(form.register('repeat'))}
+        />
+      </Stack>
+    ),
+    permissions: () => (
+      <ConsentFields
+        terms={form.register('terms')}
+        sensitive={form.register('sensitive_data_consent')}
+        termsError={copy.message(errors.terms?.message)}
+        sensitiveError={copy.message(errors.sensitive_data_consent?.message)}
+      />
+    ),
   };
 
   return (
@@ -173,128 +260,20 @@ export function RegisterPage() {
           onSubmit();
         }}
       >
-        <Tabs
-          aria-label={t('register.tabs.label')}
-          invalidLabel={t('ui.hasErrors')}
-          value={step}
-          onValueChange={(value) => setStep(value as RegisterStep)}
-          items={[
-            {
-              value: 'account',
-              label: t('register.tabs.account'),
-              invalid: invalidSteps.includes('account'),
-              // Google is how to sign up, so it is offered only where the account starts.
-              panel: (
-                <Stack gap={4}>
-                  <GoogleButton next="/welcome" />
-                  <LabeledDivider label={t('ui.or')} />
-                  <FormField
-                    label={t('register.name')}
-                    placeholder={t('register.namePlaceholder')}
-                    autoComplete="name"
-                    required
-                    maxLength={NAME_MAX_LENGTH}
-                    counterLabel={copy.counterLabel}
-                    errorMessages={{ valueMissing: t('errors.nameRequired') }}
-                    error={copy.message(errors.display_name?.message)}
-                    {...fieldProps(form.register('display_name'))}
-                  />
-                </Stack>
-              ),
-            },
-            {
-              value: 'email',
-              label: t('register.tabs.email'),
-              ...lock('email'),
-              invalid: invalidSteps.includes('email'),
-              panel: (
-                <FormField
-                  type="email"
-                  label={t('login.email')}
-                  placeholder={t('ui.emailPlaceholder')}
-                  autoComplete="email"
-                  required
-                  maxLength={EMAIL_MAX_LENGTH}
-                  errorMessages={copy.emailMessages}
-                  error={copy.message(errors.email?.message)}
-                  {...fieldProps(form.register('email'))}
-                />
-              ),
-            },
-            {
-              value: 'password',
-              label: t('register.tabs.password'),
-              ...lock('password'),
-              invalid: invalidSteps.includes('password'),
-              panel: (
-                <Stack gap={4}>
-                  <Stack gap={2}>
-                    <FormField
-                      type="password"
-                      label={t('login.password')}
-                      revealLabel={t('login.showPassword')}
-                      helper={t('register.passwordHelper')}
-                      placeholder={t('register.passwordPlaceholder')}
-                      autoComplete="new-password"
-                      required
-                      maxLength={PASSWORD_MAX_LENGTH}
-                      errorMessages={copy.passwordMessages}
-                      error={copy.message(errors.password?.message)}
-                      {...fieldProps(form.register('password'))}
-                    />
-                    <PasswordRequirements
-                      statusLabels={{
-                        met: t('ui.ruleMet'),
-                        pending: t('ui.rulePending'),
-                        failed: t('ui.ruleFailed'),
-                      }}
-                      requirements={[
-                        {
-                          id: 'length',
-                          label: t('register.rules.length'),
-                          status: status(passwordRules.length(password)),
-                        },
-                        {
-                          id: 'notEmail',
-                          label: t('register.rules.notEmail'),
-                          status: status(
-                            password.length > 0 && passwordRules.notEmail(password, email),
-                          ),
-                        },
-                      ]}
-                    />
-                  </Stack>
-                  <FormField
-                    type="password"
-                    label={t('reset.repeat')}
-                    revealLabel={t('login.showPassword')}
-                    placeholder={t('register.repeatPlaceholder')}
-                    autoComplete="new-password"
-                    required
-                    maxLength={PASSWORD_MAX_LENGTH}
-                    errorMessages={copy.passwordMessages}
-                    error={copy.message(errors.repeat?.message)}
-                    {...fieldProps(form.register('repeat'))}
-                  />
-                </Stack>
-              ),
-            },
-            {
-              value: 'permissions',
-              label: t('register.tabs.permissions'),
-              ...lock('permissions'),
-              invalid: invalidSteps.includes('permissions'),
-              panel: (
-                <ConsentFields
-                  terms={form.register('terms')}
-                  sensitive={form.register('sensitive_data_consent')}
-                  termsError={copy.message(errors.terms?.message)}
-                  sensitiveError={copy.message(errors.sensitive_data_consent?.message)}
-                />
-              ),
-            },
-          ]}
+        <StepProgress
+          name={t('register.steps.name')}
+          label={t('register.steps.progress', {
+            step: current + 1,
+            total: REGISTER_STEPS.length,
+            name: t(`register.steps.${step}`),
+          })}
+          step={current + 1}
+          total={REGISTER_STEPS.length}
+          {...(previous
+            ? { back: { label: t('register.steps.back'), onBack: () => setStep(previous) } }
+            : {})}
         />
+        {fields[step]()}
         <Button
           type="submit"
           icon={next ? ArrowRight : UserPlus}

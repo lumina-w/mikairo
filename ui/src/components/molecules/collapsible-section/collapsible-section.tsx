@@ -3,7 +3,7 @@ import { type ReactElement, type ReactNode, useId, useState } from 'react';
 import { Icon } from '@/components/atoms/icon/icon';
 import { Stack, type StackColumns, type StackGap } from '@/components/atoms/stack/stack';
 import { Text } from '@/components/atoms/text/text';
-import { Breadcrumb } from '@/components/molecules/breadcrumb/breadcrumb';
+import { Breadcrumb, type BreadcrumbStep } from '@/components/molecules/breadcrumb/breadcrumb';
 import { cn } from '@/lib/cn';
 
 /** Items that go together inside the section. */
@@ -12,8 +12,11 @@ export interface CollapsibleSectionGroup {
   items: readonly ReactElement[];
   /** A key unique within the section. */
   key: string;
-  /** The steps of its heading, from the widest, such as area and category; none without it. */
-  path?: readonly string[];
+  /**
+   * The steps of its heading, from the widest, such as area and category, each a link when it has
+   * an address; no heading without it.
+   */
+  path?: readonly BreadcrumbStep[];
 }
 
 export interface CollapsibleSectionProps {
@@ -124,11 +127,7 @@ export function CollapsibleSection({
                   )}
                 >
                   {group.path && headingId && (
-                    <Breadcrumb
-                      headingLevel={3}
-                      id={headingId}
-                      items={group.path.map((label) => ({ label }))}
-                    />
+                    <Breadcrumb headingLevel={3} id={headingId} items={group.path} />
                   )}
                   <Stack
                     as="ul"

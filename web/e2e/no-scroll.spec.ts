@@ -113,7 +113,7 @@ for (const lang of ['es', 'en'] as const) {
   test(`sign up fits ${lang}`, async ({ page }) => {
     await start(page, lang, { storage: { 'kairo.mock.signedIn': 'false' } });
     await page.goto('/register');
-    // Each tab opens once the one before is complete; a field left empty shows its error.
+    // Each step opens once the one before is complete; a field left empty shows its error.
     const fill = async (selector: string, value: string) => {
       const field = page.locator(selector).locator('visible=true');
       await field.fill('');
@@ -226,6 +226,13 @@ for (const lang of ['es', 'en'] as const) {
       await expect(page).toHaveURL(new RegExp(`/welcome/${step}$`));
       await fitsInEveryTab(page, step);
       await fitsOffline(page, step);
+      // The areas come in three parts, and only the last one asks for a choice.
+      if (step === 'areas')
+        for (const part of [2, 3]) {
+          await submit(page);
+          await fits(page, `areas, part ${String(part)}`);
+          await fitsOffline(page, `areas, part ${String(part)}`);
+        }
     }
     await submit(page);
     await fits(page, 'plan, part 2');
@@ -260,8 +267,11 @@ for (const lang of ['es', 'en'] as const) {
       responses: { '/me/onboarding-answers': answers },
     });
     await page.goto('/welcome/calendar');
-    await page.getByRole('tab').first().waitFor();
-    await fitsInEveryTab(page, 'calendar');
+    await page.locator('main form').waitFor();
+    await fits(page, 'calendar');
+    await submit(page);
+    await page.locator('main [data-slot=banner], main [data-tone=info]').first().waitFor();
+    await fits(page, 'calendar, optional');
   });
 
   test(`first habit fits ${lang}`, async ({ page }) => {

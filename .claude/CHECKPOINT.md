@@ -1,8 +1,8 @@
 State as of 29-12-2026, 15:30 COT: all the work is on `feature/app-improvements`, the only branch (the owner wants no other), without a PR; nothing of it is in `dev`, `stg` or `main`. It joins the Today redesign, the side menu in groups, flows 21 to 27 of the vision (API and screens), dragging of tasks and habit plans, the Vision pages of the public guide, the fix of the permanent deletion of an account with closed periods, and the habit form in a dialog: it opens over the current screen, goes part by part without scrolling, and Next waits until the part is complete.
 
-In progress: steps instead of tabs in everything done in steps (owner, 29-12-2026), in `web/docs/roadmap.md`, "Open after 28-12-2026", with what is not started. If `ui` has a `StepProgress` molecule, its first half is in; then the habit form and the first habit of the onboarding lose their inner tabs.
+In progress: steps instead of tabs (owner, 29-12-2026), in `web/docs/roadmap.md`, "Open after 28-12-2026". Done: `StepProgress` in `ui`, `StepDialog`, sign up, the onboarding and the goal, objective and habit dialogs. Left: the inner tabs of the habit form and of the first habit of the onboarding. Also in: the headings of Today open every habit of their area or category and kind, and the error pages show the full logo.
 
-Checks: each side passed its own before the merge of 29-12-2026. On the merge itself the full suites, coverage, e2e and builds have not run; nor have CI and the Docker images on this branch.
+Checks on 29-12-2026: web types, lint of `src/features` and the tests of Today, habits, tasks, savings and goals passed just before the last merge, and types and format of `web` and `ui` after it. The full suites, coverage, e2e (the changed `auth`, `onboarding`, `no-scroll` and `habit-dialog` specs included), builds, CI and the Docker images have not run on the result.
 
 Next: finish the steps, remove the scroll of the other dialogs (item 17 of "Staging feedback"), correct the guide pages that create and edit a habit, run everything on the result, then ask the owner for the PR into `dev`.
 

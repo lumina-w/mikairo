@@ -91,19 +91,18 @@ describe('goals of a period (flow 13)', () => {
     const { user } = renderAt('/goals/new?horizon=weekly');
     const dialog = await screen.findByRole('dialog', { name: 'Nueva meta' });
     const next = () => within(dialog).getByRole('button', { name: 'Siguiente' });
-    const tab = (name: RegExp) => within(dialog).getByRole('tab', { name });
     expect(next()).toHaveAttribute('aria-disabled', 'true');
-    expect(tab(/^Meta/)).toHaveAttribute('aria-disabled', 'true');
+    expect(within(dialog).queryByRole('tab')).not.toBeInTheDocument();
 
     await user.click(within(dialog).getByRole('combobox', { name: /Área/ }));
     await user.click(screen.getAllByRole('option')[0]!);
     await user.click(next());
     const title = within(dialog).getByRole('textbox', { name: /^Título/ });
-    expect(tab(/^Motivo/)).toHaveAttribute('aria-disabled', 'true');
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
     await user.type(title, 'Dormir mejor');
-    expect(tab(/^Motivo/)).not.toHaveAttribute('aria-disabled', 'true');
+    expect(next()).not.toHaveAttribute('aria-disabled', 'true');
     await user.clear(title);
-    expect(tab(/^Motivo/)).toHaveAttribute('aria-disabled', 'true');
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('opens over the screen and asks before losing what was filled in', async () => {

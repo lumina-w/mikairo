@@ -9,26 +9,22 @@ import {
   StepDialog,
   StepDialogFields,
   type StepDialogProps,
-  type StepDialogStep,
 } from '@/components/organisms/step-dialog';
 
-const lock = 'Complete the previous steps first';
-const steps: StepDialogStep[] = [
-  { value: 'period', label: 'Period', doneLabel: 'done' },
-  { value: 'goal', label: 'Goal' },
-  { value: 'metrics', label: 'Metrics', disabled: true, disabledReason: lock },
-];
+const at = (step: number, name: string) => ({
+  name: 'Goal steps',
+  label: `Step ${String(step)} of 3: ${name}`,
+  step,
+  total: 3,
+});
 
 const base: StepDialogProps = {
   open: true,
   title: 'New goal',
   closeLabel: 'Close',
-  steps,
-  step: 'goal',
-  progress: { name: 'Goal steps', label: 'Step 2 of 3: Goal' },
+  progress: at(2, 'Goal'),
   back: { label: 'Back', onBack: () => undefined },
   onClose: () => undefined,
-  onStepChange: () => undefined,
   onSubmit: (event) => event.preventDefault(),
   children: <input aria-label="Title" />,
   actions: (
@@ -40,7 +36,7 @@ const base: StepDialogProps = {
 
 function Harness(props: Partial<StepDialogProps>) {
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState('period');
+  const [progress, setProgress] = useState(at(1, 'Period'));
   return (
     <>
       <button type="button" onClick={() => setOpen(true)}>
@@ -50,11 +46,10 @@ function Harness(props: Partial<StepDialogProps>) {
         {...base}
         {...props}
         open={open}
-        step={step}
-        onStepChange={setStep}
+        progress={progress}
         onSubmit={(event) => {
           event.preventDefault();
-          setStep('goal');
+          setProgress(at(2, 'Goal'));
         }}
         onClose={() => {
           props.onClose?.();
@@ -78,28 +73,15 @@ describe('StepDialog', () => {
     expect(renderToStaticMarkup(<StepDialog {...base} inline />)).toContain('role="dialog"');
   });
 
-  it('is a named modal dialog with a tab per step and the panel of the current one (WCAG 1.3.1, 4.1.2)', async () => {
+  it('is a named modal dialog with the step in words and no tabs (WCAG 1.3.1, 4.1.2)', async () => {
     const { dialog } = await openDialog();
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByRole('heading', { level: 2, name: 'New goal' })).toBeInTheDocument();
-    expect(screen.getByRole('tablist', { name: 'Goal steps' })).toBeInTheDocument();
-    expect(screen.getAllByRole('tab')).toHaveLength(3);
-    expect(screen.getByRole('tab', { name: 'Period, done' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
-    expect(screen.getByRole('tabpanel', { name: 'Period, done' })).toContainElement(
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.getByRole('progressbar', { name: 'Goal steps' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Step 1 of 3: Period' })).toContainElement(
       screen.getByRole('textbox', { name: 'Title' }),
     );
-  });
-
-  it('keeps a locked step closed and says why (WCAG 4.1.2)', async () => {
-    const { user } = await openDialog();
-    const metrics = screen.getByRole('tab', { name: 'Metrics' });
-    expect(metrics).toHaveAttribute('aria-disabled', 'true');
-    await user.click(metrics);
-    expect(metrics).toHaveAttribute('aria-selected', 'false');
-    expect(metrics).toHaveAccessibleDescription(lock);
   });
 
   it('starts the focus on the card and gives it back to the control that opened it (WCAG 2.1.2, 2.4.3)', async () => {
@@ -111,12 +93,10 @@ describe('StepDialog', () => {
     expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus();
   });
 
-  it('moves the focus to the new step on submit and leaves it on a picked tab (WCAG 2.4.3)', async () => {
+  it('moves the focus to the new step on submit (WCAG 2.4.3)', async () => {
     const { user } = await openDialog();
     await user.type(screen.getByRole('textbox', { name: 'Title' }), 'Run{Enter}');
-    expect(screen.getByRole('tabpanel', { name: 'Goal' })).toHaveFocus();
-    await user.click(screen.getByRole('tab', { name: 'Period, done' }));
-    expect(screen.getByRole('tab', { name: 'Period, done' })).toHaveFocus();
+    expect(screen.getByRole('group', { name: 'Step 2 of 3: Goal' })).toHaveFocus();
   });
 
   it('reads the step in words in its progress bar', () => {
@@ -145,14 +125,13 @@ describe('StepDialog', () => {
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
   });
 
-  it('blocks closing, the tabs and the fields while it saves', async () => {
+  it('blocks closing and the fields while it saves', async () => {
     const onClose = vi.fn();
     const { user } = await openDialog({ onClose, busy: true, closeDisabledReason: 'Saving' });
     await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).not.toHaveBeenCalled();
     expect(document.querySelector('[data-part="body"]')).toHaveAttribute('inert');
-    expect(document.querySelector('[role="tablist"]')).toHaveAttribute('inert');
   });
 
   it('keeps a border under forced colors and 44 px targets (WCAG 1.4.11, 2.5.8)', async () => {

@@ -1,7 +1,4 @@
-export {
-  OnboardingTemplate,
-  onboardingProgressValue,
-} from '@/components/templates/onboarding-template/onboarding-template';
+export { OnboardingTemplate } from '@/components/templates/onboarding-template/onboarding-template';
 export type {
   OnboardingBack,
   OnboardingProgress,

@@ -90,7 +90,10 @@ export const GroupHeading: Story = {
   tags: ['!dev'],
   args: {
     headingLevel: 3,
-    items: [{ label: 'Health' }, { label: 'Physical health' }],
+    items: [
+      { label: 'Health', href: '#health' },
+      { label: 'Physical health', href: '#physical-health' },
+    ],
     label: undefined,
   } as unknown as Story['args'],
 };

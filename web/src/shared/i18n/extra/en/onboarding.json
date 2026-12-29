@@ -1,11 +1,6 @@
 {
   "step3": {
-    "connectError": "We could not start the connection. Try again.",
-    "tabs": {
-      "label": "About the calendar",
-      "benefits": "What you get",
-      "optional": "It’s optional"
-    }
+    "connectError": "We could not start the connection. Try again."
   },
   "step2": {
     "quit": "Habit to quit",
@@ -42,10 +37,6 @@
   },
   "areas": {
     "summary": "{{total}} areas, {{count}} of {{max}} chosen",
-    "tabs": "Groups of areas",
-    "tab": "{{first}} to {{last}}",
-    "tabMark_one": "{{count}} chosen",
-    "tabMark_other": "{{count}} chosen",
     "tabInvalid": "has errors"
   },
   "errors": {

@@ -27,7 +27,8 @@ describe('ErrorTemplate', () => {
   it('names the logo, titles the page and hides the decorative icon (WCAG 1.1.1, 2.4.1)', () => {
     const { container } = render(<ErrorTemplate {...base} mainId="main" />);
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
-    expect(screen.getByRole('img', { name: 'Product' })).toBeInTheDocument();
+    // The full logo: the name is written beside the mark, not only its accessible name.
+    expect(screen.getByRole('img', { name: 'Product' })).toHaveTextContent('Product');
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
     const icon = container.querySelector('[data-slot="icon"]');
     expect(icon).toHaveAttribute('aria-hidden', 'true');

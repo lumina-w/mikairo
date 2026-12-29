@@ -579,25 +579,9 @@ function GoalForm({
           total: steps.length,
           name: label(step),
         }),
+        step: position + 1,
+        total: steps.length,
       }}
-      step={step}
-      onStepChange={(value) => {
-        const chosen = steps.find((item) => item === value);
-        if (chosen) setStep(chosen);
-      }}
-      steps={steps.map((item, index) => ({
-        value: item,
-        label: label(item),
-        doneLabel:
-          missing(item) || (item === 'habits' && draft.habits.length === 0)
-            ? undefined
-            : t('form.steps.done'),
-        ...blockedBy(
-          steps.slice(0, index).some((earlier) => missing(earlier))
-            ? t('form.steps.locked')
-            : undefined,
-        ),
-      }))}
       {...(previous
         ? { back: { label: t('form.steps.back'), onBack: () => setStep(previous) } }
         : {})}

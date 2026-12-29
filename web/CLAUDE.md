@@ -66,6 +66,11 @@ truth.
 - **One button per variant.** A section (a card, a banner, a form footer) never
   shows two buttons of the same variant (owner, 28-12-2026): the main action is
   `primary`, the next `secondary`, the third `ghost`; deleting is `dangerGhost`.
+- **Steps are never tabs.** Anything done in order (sign up, onboarding, creating
+  or editing in a dialog) shows its steps with `StepProgress`, alone or inside
+  `StepDialog` and `OnboardingTemplate`, and its button stays disabled, with the
+  reason, until the step is complete (owner, 29-12-2026). `Tabs` is only for
+  panels opened in any order: a goal's detail, reports, settings.
 - **One page frame.** Every page the navigation opens uses `MainPage`
   (`src/app/layout/main-page.tsx`), which follows the rules in the PageTemplate
   docs page of `ui`; a new one is added to `main-pages.test.tsx`.

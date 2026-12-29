@@ -416,6 +416,23 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     expect(cards(list)).toEqual(['Drink water', 'Leer', 'Meditar']);
   });
 
+  it.each([
+    ['positive', 'Hábitos a implementar'],
+    ['negative', 'Hábitos a dejar'],
+  ] as const)('links each heading to all the %s habits of its branch', async (kind, title) => {
+    today = { ...base, habits: [{ ...water, habit: { ...water.habit, kind } }] };
+    renderToday();
+    const region = await screen.findByRole('region', { name: new RegExp(`^${title}`) });
+    expect(await within(region).findByRole('link', { name: 'Salud' })).toHaveAttribute(
+      'href',
+      `/habits?kind=${kind}&area=health`,
+    );
+    expect(within(region).getByRole('link', { name: 'Física' })).toHaveAttribute(
+      'href',
+      `/habits?kind=${kind}&area=health&category=health.physical`,
+    );
+  });
+
   it('filters the habits of a section and then shows every result', async () => {
     today = { ...base, habits: [...many(5), writing] };
     const { user } = renderToday();

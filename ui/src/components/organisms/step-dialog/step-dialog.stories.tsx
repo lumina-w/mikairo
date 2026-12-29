@@ -3,20 +3,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/atoms/button/button';
 import { Banner } from '@/components/molecules/banner/banner';
 import { FormField } from '@/components/molecules/form-field/form-field';
-import {
-  StepDialog,
-  StepDialogFields,
-  type StepDialogStep,
-} from '@/components/organisms/step-dialog';
-
-const lock = 'Complete the previous steps first';
-const steps: StepDialogStep[] = [
-  { value: 'period', label: 'Period', doneLabel: 'done' },
-  { value: 'goal', label: 'Goal' },
-  { value: 'reason', label: 'Reason', disabled: true, disabledReason: lock },
-  { value: 'habits', label: 'Habits', disabled: true, disabledReason: lock },
-  { value: 'metrics', label: 'Metrics', disabled: true, disabledReason: lock },
-];
+import { StepDialog, StepDialogFields } from '@/components/organisms/step-dialog';
 
 const counter = (count: number, max: number) => `${String(count)} of ${String(max)}`;
 const fields = (
@@ -67,12 +54,9 @@ const meta = {
     inline: true,
     title: 'New goal',
     closeLabel: 'Close',
-    steps,
-    step: 'goal',
-    progress: { name: 'Goal steps', label: 'Step 2 of 5: Goal' },
+    progress: { name: 'Goal steps', label: 'Step 2 of 5: Goal', step: 2, total: 5 },
     back: { label: 'Back', onBack: () => undefined },
     onClose: () => undefined,
-    onStepChange: () => undefined,
     onSubmit: (event) => event.preventDefault(),
     children: fields,
     actions: (
@@ -93,12 +77,21 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+export const Incomplete: Story = {
+  tags: ['!dev'],
+  args: {
+    actions: (
+      <Button type="submit" icon={ArrowRight} disabled disabledReason="Write a title first">
+        Next
+      </Button>
+    ),
+  },
+};
 export const FirstStep: Story = {
   tags: ['!dev'],
   args: {
     back: undefined,
-    step: 'period',
-    progress: { name: 'Goal steps', label: 'Step 1 of 5: Period' },
+    progress: { name: 'Goal steps', label: 'Step 1 of 5: Period', step: 1, total: 5 },
   },
 };
 export const Failed: Story = {

@@ -2,21 +2,16 @@ import { ChevronLeft, X } from 'lucide-react';
 import type { FormEventHandler, ReactNode } from 'react';
 import { Button } from '@/components/atoms/button/button';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
-import { ProgressBar } from '@/components/atoms/progress-bar/progress-bar';
 import { Text } from '@/components/atoms/text/text';
+import {
+  StepProgress,
+  type StepProgressPosition,
+} from '@/components/molecules/step-progress/step-progress';
 import { stretchedActions } from '@/lib/actions';
 import { cn } from '@/lib/cn';
 
-export interface SteppedFormProgress {
-  /** The step in words, shown above the bar and read as its value, such as "Step 2 of 7". */
-  label: string;
-  /** The accessible name of the bar, such as "Create a habit". */
-  name: string;
-  /** The current step, from 1. */
-  step: number;
-  /** The number of steps of the form; greater than 0. */
-  total: number;
-}
+/** Where the person is in the form, such as "Step 2 of 7". */
+export type SteppedFormProgress = StepProgressPosition;
 
 export interface SteppedFormBack {
   /** The words of the back button, such as "Back". */
@@ -103,19 +98,7 @@ export function SteppedFormTemplate({
           onClick={close.onClose}
           className="-ms-3 shrink-0"
         />
-        <div className="flex flex-1 flex-col gap-2">
-          {/* The bar is named by the same words, so the visible copy is not read twice. */}
-          <Text as="span" variant="caption" tone="muted" aria-hidden="true">
-            {progress.label}
-          </Text>
-          <ProgressBar
-            size="sm"
-            label={progress.name}
-            valueText={progress.label}
-            value={progress.step}
-            max={progress.total}
-          />
-        </div>
+        <StepProgress {...progress} className="flex-1" />
       </div>
       <form noValidate onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col gap-8">
         {/* The page never scrolls: the progress and the actions stay put, and only this part

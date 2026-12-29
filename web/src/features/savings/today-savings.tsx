@@ -90,7 +90,7 @@ export function TodaySavings({
                   const lines = sorted.filter((line) => line.objective === id);
                   return {
                     key: id,
-                    path: [lines[0]?.objective_title ?? ''],
+                    path: [{ label: lines[0]?.objective_title ?? '' }],
                     items: lines.map((line) => row(line, figure(line))),
                   };
                 })

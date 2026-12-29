@@ -1,46 +1,19 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
-import * as RadixTabs from '@radix-ui/react-tabs';
-import { Check, ChevronLeft, X } from 'lucide-react';
+import { ChevronLeft, X } from 'lucide-react';
 import { type FormEventHandler, type ReactNode, useEffect, useId, useRef } from 'react';
 import { Button } from '@/components/atoms/button/button';
-import { Icon } from '@/components/atoms/icon/icon';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
-import { ProgressBar } from '@/components/atoms/progress-bar/progress-bar';
-import { Tab } from '@/components/atoms/tab/tab';
 import { Text } from '@/components/atoms/text/text';
-import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
+import {
+  StepProgress,
+  type StepProgressPosition,
+  stepProgressValue,
+} from '@/components/molecules/step-progress/step-progress';
 import { stretchedActions } from '@/lib/actions';
 import { cn } from '@/lib/cn';
 
-/** A step the person cannot open yet says why in the tooltip of its tab. */
-export type StepDialogStepLock =
-  | {
-      /** Keeps the tab focusable but unselectable; it then needs `disabledReason`. */
-      disabled?: false;
-      disabledReason?: never;
-    }
-  | {
-      /** Keeps the tab focusable but unselectable; it then needs `disabledReason`. */
-      disabled: true;
-      /** Why the step is locked, such as "Complete the previous steps first". */
-      disabledReason: string;
-    };
-
-export type StepDialogStep = StepDialogStepLock & {
-  /** Marks a complete step with a check and this text, read after the label, such as "done". */
-  doneLabel?: string;
-  /** The name of the step on its tab, one or two short words in the product's language. */
-  label: string;
-  /** The value the dialog reports and shows the step by, unique among the steps. */
-  value: string;
-};
-
-export interface StepDialogProgress {
-  /** The step in words, such as "Step 2 of 5: Title", shown on a phone in place of the tabs. */
-  label: string;
-  /** The accessible name of the progress bar and of the tab list, such as "Goal steps". */
-  name: string;
-}
+/** Where the person is in the form, such as "Step 2 of 5: Goal". */
+export type StepDialogProgress = StepProgressPosition;
 
 export interface StepDialogBack {
   /** The words of the back button, such as "Back". */
@@ -59,7 +32,7 @@ export interface StepDialogProps {
   back?: StepDialogBack;
   /** A Banner above the fields, such as a failed save. */
   banner?: ReactNode;
-  /** Keeps the tabs, the fields and the back button out of reach while the form saves. */
+  /** Keeps the fields and the back button out of reach while the form saves. */
   busy?: boolean;
   /** The fields of the current step: short enough to fit, or split into one more step. */
   children: ReactNode;
@@ -74,18 +47,12 @@ export interface StepDialogProps {
   inline?: boolean;
   /** Runs when the person closes it: the X or Escape; the product asks first over unsaved text. */
   onClose: () => void;
-  /** Runs with the value of the step whose tab the person picks. */
-  onStepChange: (value: string) => void;
   /** Goes on or saves: Enter in a field and the submit action run it. */
   onSubmit: FormEventHandler<HTMLFormElement>;
   /** Whether the dialog is shown; the product owns this state. */
   open: boolean;
   /** Where the person is in the form. */
   progress: StepDialogProgress;
-  /** The value of the step shown. */
-  step: string;
-  /** Every step of the form, in order: up to five fit with their check. */
-  steps: readonly StepDialogStep[];
   /** What the dialog creates or edits, such as "New goal"; the dialog's name. */
   title: string;
 }
@@ -138,10 +105,10 @@ export function StepDialogFields({
 }
 
 /**
- * A form split in steps over the current screen, such as creating a goal: a tab per step that the
- * product unlocks as the earlier ones are complete, the fields of the step, and a footer with Back
- * and the primary action. From 768 px it is a centred card of a fixed size, so it never jumps
- * between steps; below it fills the screen and says the step in words over a progress bar. Each
+ * A form split in steps over the current screen, such as creating a goal: the step in words over a
+ * progress bar, the fields of the step, and a footer with Back and the primary action, which the
+ * product keeps disabled until the step is complete. From 768 px it is a centred card of a fixed
+ * size, so it never jumps between steps; below it fills the screen. Each
  * step is written to fit: the content scrolls only when the person enlarges the text or an
  * on-screen keyboard takes the room. A click on the scrim does nothing.
  */
@@ -155,30 +122,24 @@ export function StepDialog({
   closeLabel,
   inline = false,
   onClose,
-  onStepChange,
   onSubmit,
   open,
   progress,
-  step,
-  steps,
   title,
 }: StepDialogProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  const shownStep = useRef(step);
+  const position = stepProgressValue(progress);
+  const shownPosition = useRef(position);
   const titleId = useId();
-  const position = steps.findIndex((item) => item.value === step) + 1;
 
-  // Next and Back change what is on screen under the focus, so it moves to the new step. A tab the
-  // person picked keeps it: the arrow keys go on from there.
+  // Next and Back change what is on screen under the focus, so it moves to the new step.
   useEffect(() => {
-    if (shownStep.current === step) return;
-    shownStep.current = step;
-    const panel = panelRef.current;
-    if (panel?.ownerDocument.activeElement?.getAttribute('role') !== 'tab')
-      panel?.focus({ preventScroll: true });
-  }, [step]);
+    if (shownPosition.current === position) return;
+    shownPosition.current = position;
+    panelRef.current?.focus({ preventScroll: true });
+  }, [position]);
 
   const heading = (
     <Text as="h2" {...(inline ? { id: titleId } : {})} variant="heading3" className="min-w-0 grow">
@@ -187,11 +148,7 @@ export function StepDialog({
   );
 
   const card = (
-    <RadixTabs.Root
-      value={step}
-      onValueChange={onStepChange}
-      className="flex h-full flex-col gap-4 bg-surface-elevated p-4 text-fg md:rounded-sheet md:p-6 md:shadow-lg forced-colors:border forced-colors:border-[CanvasText]"
-    >
+    <div className="flex h-full flex-col gap-4 bg-surface-elevated p-4 text-fg md:rounded-sheet md:p-6 md:shadow-lg forced-colors:border forced-colors:border-[CanvasText]">
       <div className="flex shrink-0 items-start gap-3">
         {inline ? heading : <RadixDialog.Title asChild>{heading}</RadixDialog.Title>}
         <IconButton
@@ -203,48 +160,14 @@ export function StepDialog({
           {...blockedProps(closeDisabledReason)}
         />
       </div>
-      <div data-part="progress" className="flex shrink-0 flex-col gap-2 @wide:hidden">
-        {/* The bar reads the same words as its value, so the visible copy is not read twice. */}
-        <Text as="span" variant="label" aria-hidden="true">
-          {progress.label}
-        </Text>
-        <ProgressBar
-          size="sm"
-          label={progress.name}
-          valueText={progress.label}
-          value={position}
-          max={steps.length}
-        />
+      <div data-part="progress" className="shrink-0">
+        <StepProgress {...progress} />
       </div>
-      <RadixTabs.List
-        aria-label={progress.name}
-        inert={busy || undefined}
-        className="hidden h-control-md w-full shrink-0 rounded-control bg-surface-sunken p-1 @wide:flex"
-      >
-        {steps.map((item) => (
-          <Tab
-            key={item.value}
-            value={item.value}
-            {...(item.disabled
-              ? { disabled: true, disabledReason: item.disabledReason }
-              : { disabled: false })}
-          >
-            <span className="inline-flex items-center gap-1.5">
-              {item.label}
-              {item.doneLabel && (
-                <>
-                  <Icon icon={Check} size="sm" tone="success" />
-                  <VisuallyHidden>{`, ${item.doneLabel}`}</VisuallyHidden>
-                </>
-              )}
-            </span>
-          </Tab>
-        ))}
-      </RadixTabs.List>
       <form noValidate onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col gap-4">
-        <RadixTabs.Content
+        <div
           ref={panelRef}
-          value={step}
+          role="group"
+          aria-label={progress.label}
           tabIndex={-1}
           data-part="body"
           aria-busy={busy || undefined}
@@ -253,7 +176,7 @@ export function StepDialog({
         >
           {banner}
           {children}
-        </RadixTabs.Content>
+        </div>
         <div
           data-part="footer"
           className="flex shrink-0 justify-between gap-3 *:flex-1 @wide:*:flex-none"
@@ -270,7 +193,7 @@ export function StepDialog({
           <div className={cn('flex flex-col', stretchedActions)}>{actions}</div>
         </div>
       </form>
-    </RadixTabs.Root>
+    </div>
   );
 
   if (inline) {

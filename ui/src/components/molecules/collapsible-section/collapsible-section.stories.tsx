@@ -14,10 +14,20 @@ const item = (title: string) => (
 );
 
 const groups = [
-  { key: 'food', path: ['Health', 'Nutrition'], items: ['Cook at home', 'Drink water'].map(item) },
+  {
+    key: 'food',
+    path: [
+      { label: 'Health', href: '#health' },
+      { label: 'Nutrition', href: '#nutrition' },
+    ],
+    items: ['Cook at home', 'Drink water'].map(item),
+  },
   {
     key: 'body',
-    path: ['Health', 'Physical health'],
+    path: [
+      { label: 'Health', href: '#health' },
+      { label: 'Physical health', href: '#physical-health' },
+    ],
     items: ['Run', 'Stretch', 'Walk'].map(item),
   },
 ];

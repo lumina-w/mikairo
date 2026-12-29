@@ -118,7 +118,10 @@ export function HabitDetailPage() {
             label: nameIn(branch.area, locale),
             link: <Link to={`/habits?view=area&area=${branch.area.key}`} />,
           },
-          { label: nameIn(branch.category, locale) },
+          {
+            label: nameIn(branch.category, locale),
+            link: <Link to={`/habits?area=${branch.area.key}&category=${branch.category.key}`} />,
+          },
           { label: nameIn(branch.subcategory, locale) },
         ]
       : []),

@@ -14,7 +14,7 @@ const items = [
   { value: 'permissions', label: 'Permissions', panel: panel('The two consents.') },
 ];
 
-/** A phone-wide column, like the sign-up form, or a 480 px one with `parameters.wide`. */
+/** A phone-wide column, like a dialog, or a 480 px one with `parameters.wide`. */
 const decorators: Meta['decorators'] = [
   (Story, { parameters }) => (
     <div
@@ -31,7 +31,7 @@ const meta = {
   component: Tabs,
   tags: ['beta'],
   args: {
-    'aria-label': 'Sign-up steps',
+    'aria-label': 'Account sections',
     invalidLabel: 'has errors',
     items,
   },

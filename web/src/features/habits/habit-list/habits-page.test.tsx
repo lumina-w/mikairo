@@ -93,6 +93,31 @@ describe('the habit list (flow 07)', () => {
     expect(screen.getByRole('button', { name: 'Filtros (1)' })).toBeInTheDocument();
   });
 
+  it('opens on the habits of a category, named in the title, and clears it', async () => {
+    const { user } = renderAt('/habits?kind=positive&area=health&category=health.physical');
+    expect(await screen.findByText('Salud · Física')).toBeInTheDocument();
+    expect(queries.at(-1)?.get('category')).toBe('health.physical');
+    await user.click(screen.getByRole('button', { name: 'Filtros (3)' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Filtrar hábitos' });
+    const categories = within(sheet).getByRole('group', { name: 'Categoría' });
+    await user.click(within(categories).getByRole('button', { name: 'Todos' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Mostrar hábitos' }));
+    await waitFor(() => expect(queries.at(-1)?.has('category')).toBe(false));
+    expect(screen.getByText('Salud')).toBeInTheDocument();
+  });
+
+  it('drops the category when the area changes', async () => {
+    const { user } = renderAt('/habits?area=health&category=health.physical');
+    await screen.findByText('Salud · Física');
+    await user.click(screen.getByRole('button', { name: 'Filtros (2)' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Filtrar hábitos' });
+    const areas = within(sheet).getByRole('group', { name: 'Área' });
+    await user.click(within(areas).getByRole('button', { name: 'Todos' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Mostrar hábitos' }));
+    await waitFor(() => expect(queries.at(-1)?.has('area')).toBe(false));
+    expect(queries.at(-1)?.has('category')).toBe(false);
+  });
+
   it('groups the habits by area', async () => {
     const { user } = renderAt();
     await screen.findByRole('link', { name: /Tomar agua/ });

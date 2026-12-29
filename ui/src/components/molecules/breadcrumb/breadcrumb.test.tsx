@@ -96,7 +96,7 @@ describe('Breadcrumb', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('is the heading of a group, with no landmark or links (WCAG 1.3.1)', () => {
+  it('is the heading of a group, with no landmark, in plain text without addresses (WCAG 1.3.1)', () => {
     render(
       <Breadcrumb headingLevel={3} items={[{ label: 'Health' }, { label: 'Physical health' }]} />,
     );
@@ -105,5 +105,27 @@ describe('Breadcrumb', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('links the steps of a group heading and keeps its name (WCAG 2.4.4)', () => {
+    render(
+      <Breadcrumb
+        headingLevel={3}
+        items={[
+          { label: 'Health', href: '#health' },
+          { label: 'Physical health', link: <RouterLink href="/router/physical" /> },
+        ]}
+      />,
+    );
+    const heading = screen.getByRole('heading', { level: 3, name: 'Health, Physical health' });
+    expect(within(heading).getByRole('link', { name: 'Health' })).toHaveAttribute(
+      'href',
+      '#health',
+    );
+    expect(within(heading).getByRole('link', { name: 'Physical health' })).toHaveAttribute(
+      'href',
+      '/router/physical',
+    );
+    expect(screen.queryByRole('navigation')).toBeNull();
   });
 });

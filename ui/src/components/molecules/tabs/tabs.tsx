@@ -29,7 +29,7 @@ export type TabsItemDisabled =
   { disabled?: false; disabledReason?: never } | { disabled: true; disabledReason: string };
 
 export interface TabsProps {
-  /** Says what the tabs switch, such as "Sign-up steps"; names the tab list. */
+  /** Says what the tabs switch, such as "Parts of the goal"; names the tab list. */
   'aria-label': string;
   /** Extra classes for layout, such as width or margin; never to restyle the component. */
   className?: string;
@@ -60,7 +60,7 @@ const sizeClasses: Record<TabsSize, string> = {
 /**
  * A named tab list with a panel for each tab, built on the Radix tabs and the Tab atom: one tab
  * stop, the arrow keys move the selection and its panel shows at once. Every panel stays mounted
- * and only the selected one is shown, so a form split across tabs keeps its values and its
+ * and only the selected one is shown, so an edit form split across tabs keeps its values and its
  * validation. A tab whose panel holds an error shows an alert icon and says so in text; one whose
  * panel holds an answer shows a check the same way.
  */

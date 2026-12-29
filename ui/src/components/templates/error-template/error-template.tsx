@@ -34,7 +34,7 @@ export interface ErrorTemplateProps {
   icon: LucideIcon;
   /** The id of the `main` landmark, the target of the product's skip link. */
   mainId?: string;
-  /** The product name, the accessible name of the logo. */
+  /** The product name, written beside the mark and the accessible name of the logo. */
   productName: string;
   /**
    * The support reference: a small line under the actions the person can quote to support, such
@@ -55,7 +55,7 @@ const toneClasses: Record<ErrorTemplateTone, string> = {
 /**
  * The full page of a state with no content to show: a page that does not exist, a failure, an
  * expired session, no connection, a service that is down, too many attempts or a new version.
- * The logo, a big decorative icon, the title, the body, the ways out in a column and an optional
+ * The full logo, a big decorative icon, the title, the body, the ways out in a column and an optional
  * support reference, always centred both ways on a page exactly as high as the window. It speaks
  * only in words, never with an HTTP code. The document never scrolls; only the column does, when
  * its content cannot fit.
@@ -90,7 +90,7 @@ export function ErrorTemplate({
           data-slot="content"
           className="m-auto w-full max-w-96 text-center"
         >
-          <Logo variant="isotype" size="md" label={productName} />
+          <Logo variant="full" size="md" name={productName} label={productName} />
           <span
             aria-hidden="true"
             data-slot="icon"

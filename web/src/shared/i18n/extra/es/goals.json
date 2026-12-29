@@ -181,8 +181,6 @@
       "reason": "Motivo",
       "habits": "Hábitos",
       "metrics": "Métricas",
-      "done": "completo",
-      "locked": "Completa primero los pasos anteriores.",
       "next": "Siguiente",
       "back": "Atrás"
     },
