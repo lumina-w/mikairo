@@ -57,6 +57,10 @@ describe('CollapsibleSection', () => {
       group.classList.contains('@tablet:col-span-2'),
     );
     expect(wide).toEqual([false, false, true]);
+    // A desktop screen keeps the two columns even when the side menu leaves less than 768 px.
+    expect(document.querySelector('[data-part="group"]')?.parentElement).toHaveClass(
+      'lg:grid-cols-2',
+    );
   });
 
   it('has no button when everything fits, or with no limit', () => {

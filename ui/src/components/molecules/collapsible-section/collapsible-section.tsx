@@ -20,8 +20,9 @@ export interface CollapsibleSectionProps {
   /** A control of the whole section beside the title, such as its Filter button. */
   action?: ReactNode;
   /**
-   * The columns of the items: `2` lays two from 768 px of the space it has, where groups of one
-   * item sit side by side and a longer group takes the whole width. One by default.
+   * The columns of the items: `2` lays two on a desktop screen (1024 px) or from 768 px of the
+   * space it has, where groups of one item sit side by side and a longer group takes the whole
+   * width. One by default.
    */
   columns?: StackColumns;
   /** What shows in place of the items when there are none, such as after filtering. */
@@ -106,7 +107,7 @@ export function CollapsibleSection({
         <div
           className={cn(
             'grid min-w-0 grid-cols-1 items-start gap-x-3 gap-y-5',
-            columns === 2 && '@tablet:grid-cols-2',
+            columns === 2 && 'lg:grid-cols-2 @tablet:grid-cols-2',
           )}
         >
           {shown
@@ -119,7 +120,7 @@ export function CollapsibleSection({
                   data-part="group"
                   className={cn(
                     'flex min-w-0 flex-col gap-2',
-                    columns === 2 && group.items.length > 1 && '@tablet:col-span-2',
+                    columns === 2 && group.items.length > 1 && 'lg:col-span-2 @tablet:col-span-2',
                   )}
                 >
                   {group.path && headingId && (
@@ -134,6 +135,7 @@ export function CollapsibleSection({
                     // In two columns each item keeps its own height, not that of its neighbour.
                     align={columns === 2 ? 'start' : 'stretch'}
                     columns={columns}
+                    className={cn(columns === 2 && group.items.length > 1 && 'lg:grid-cols-2')}
                     gap={gap}
                     aria-labelledby={headingId ?? titleId}
                   >
