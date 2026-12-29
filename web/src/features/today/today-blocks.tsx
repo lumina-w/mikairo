@@ -49,6 +49,10 @@ export function TodayBlocks({
               ? { live: true, liveLabel: t('blocks.now') }
               : {};
             const state = when === 'today' ? blockStart(block, now) : 'otherDay';
+            const gate: { disabled: true; disabledReason: string } | { disabled?: false } =
+              state === 'open'
+                ? {}
+                : { disabled: true, disabledReason: reason(state, block.start_at) };
             return (
               <CalendarBlockCard
                 key={block.instance}
@@ -69,9 +73,7 @@ export function TodayBlocks({
                     variant="primary"
                     icon={Play}
                     aria-label={t('blocks.startOf', { title: block.title })}
-                    {...(state === 'open'
-                      ? {}
-                      : { disabled: true, disabledReason: reason(state, block.start_at) })}
+                    {...gate}
                     onClick={() => void navigate('/sessions')}
                   >
                     {t('card.startSession')}
