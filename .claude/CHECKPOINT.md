@@ -4,7 +4,9 @@ In progress: steps instead of tabs (owner, 29-12-2026), in `web/docs/roadmap.md`
 
 Checks on 29-12-2026: web types, lint of `src/features` and the tests of Today, habits, tasks, savings and goals passed just before the last merge, and types and format of `web` and `ui` after it. The full suites, coverage, e2e (the changed `auth`, `onboarding`, `no-scroll` and `habit-dialog` specs included), builds, CI and the Docker images have not run on the result.
 
-Next: finish the steps, remove the scroll of the other dialogs (item 17 of "Staging feedback"), correct the guide pages that create and edit a habit, run everything on the result, then ask the owner for the PR into `dev`.
+In progress in the Vision session since 16:05 (29-12-2026), so no other session does it: the full suites on the joined branch, the guide pages that create and edit a habit, and the alignment of the documents of the whole repository with what is built.
+
+Next: finish the steps, remove the scroll of the other dialogs (item 17 of "Staging feedback"), run everything on the result, then ask the owner for the PR into `dev`.
 
 The forms of objectives and goals offer USD since 29-12-2026.
 
