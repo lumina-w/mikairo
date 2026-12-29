@@ -580,6 +580,13 @@ class Command(BaseCommand):
         if spec.get("checkpoint"):
             objective, start = spec["checkpoint"]
             body["checkpoint"] = self.checkpoint(objective, start)
+        if spec.get("serves"):
+            kind, name = spec["serves"]
+            body[kind] = (
+                self.goals[name]["id"]
+                if kind == "goal"
+                else self.checkpoint(name, date(2026, 10, 1))
+            )
         habit = self.call("post", "/habits", body)
         if habit and "id" in habit:
             self.habits[key] = habit

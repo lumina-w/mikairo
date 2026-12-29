@@ -102,5 +102,6 @@
   "todayGroups": {
     "late": "Late",
     "due": "For today"
-  }
+  },
+  "undated": "No date"
 }

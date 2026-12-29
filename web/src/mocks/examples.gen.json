@@ -1822,11 +1822,11 @@
             "objective": "8e2f3a4b-5c6d-4e7f-8a81-92a3b4c5d6e7",
             "title": "Ganar masa muscular",
             "area": "health",
-            "unit": "kilograms",
+            "unit": "grams",
             "currency": null,
-            "target": 62,
+            "target": 62000,
             "first_day": "2026-01-01",
-            "value": 58,
+            "value": 58000,
             "last_date": "2026-11-02"
           }
         ],

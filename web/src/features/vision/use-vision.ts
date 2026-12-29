@@ -1,5 +1,6 @@
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { type BoardStatus, placeObjective } from '@/features/vision/board-order';
 import { localObjectives, localVision } from '@/features/vision/local-vision';
 import { api, unwrap } from '@/shared/api/client';
 import { newIdempotencyKey } from '@/shared/api/idempotency';
@@ -13,7 +14,7 @@ export type Vision = Schemas['Vision'];
 export type Objective = Schemas['Objective'];
 export type ObjectiveCreate = Schemas['ObjectiveCreate'];
 export type ObjectiveUpdate = Schemas['ObjectiveUpdate'];
-export type ObjectiveReadingInput = Schemas['ObjectiveReadingInput'];
+export type ObjectiveProgress = Schemas['ObjectiveProgress'];
 export type Checkpoint = Schemas['Checkpoint'];
 export type CheckpointInput = Schemas['CheckpointInput'];
 export type CheckpointUpdate = Schemas['CheckpointUpdate'];
@@ -77,6 +78,15 @@ export function useObjectiveReadings(id: string, enabled: boolean) {
     queryKey: queryKeys.vision.readings(id),
     queryFn: () => unwrap(api.GET('/objectives/{id}/readings', { params: { path: { id } } })),
     enabled,
+  });
+}
+
+/** How an objective advances in each module, read only (flow 27, step 5). */
+export function useObjectiveProgress(id: string, online: boolean) {
+  return useQuery({
+    queryKey: queryKeys.vision.progress(id),
+    queryFn: () => unwrap(api.GET('/objectives/{id}/progress', { params: { path: { id } } })),
+    enabled: online,
   });
 }
 
@@ -172,6 +182,48 @@ export const useUpdateObjective = () =>
 
 export type ObjectiveMove = 'achieve' | 'drop' | 'reopen';
 
+export interface CardMove {
+  id: string;
+  status: BoardStatus;
+  /** The card it goes before; last in the column without one. */
+  before?: string | undefined;
+}
+
+/**
+ * Takes a card to a column or to another place of its own (flow 27, step 2). The board shows it at
+ * once and goes back to what the server has when it refuses it. Moves go out one at a time.
+ */
+export function useMoveCard(year: number) {
+  const client = useQueryClient();
+  const key = queryKeys.vision.year(year);
+  const mutationKey = ['vision', 'move', year];
+  return useMutation({
+    mutationKey,
+    scope: { id: `vision-move-${year}` },
+    mutationFn: ({ id, status, before }: CardMove) =>
+      unwrap(
+        api.POST('/objectives/{id}/move', {
+          params: { path: { id } },
+          body: { status, ...(before ? { before } : {}) },
+        }),
+      ),
+    onMutate: ({ id, status, before }) => {
+      void client.cancelQueries({ queryKey: key });
+      client.setQueryData<Vision | null>(
+        key,
+        (vision) =>
+          vision && {
+            ...vision,
+            objectives: placeObjective(vision.objectives, id, status, before),
+          },
+      );
+    },
+    onSettled: () =>
+      // The last move brings what the server has, refused or not.
+      client.isMutating({ mutationKey }) === 1 ? refreshVision(client) : undefined,
+  });
+}
+
 /** Marks an objective as achieved, drops it or brings it back. */
 export const useMoveObjective = () =>
   useObjectiveWrite(({ id, move, note }: { id: string; move: ObjectiveMove; note?: string }) => {
@@ -253,13 +305,3 @@ export const useDeleteVisionImage = () =>
   useRemoval((id) => unwrap(api.DELETE('/vision-images/{id}', { params: { path: { id } } })));
 export const useDeleteObjectiveReading = () =>
   useRemoval((id) => unwrap(api.DELETE('/objective-readings/{id}', { params: { path: { id } } })));
-
-/** Records the value of a day; a second value on the same day replaces the first. */
-export function useRecordObjectiveReading() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, body }: { id: string; body: ObjectiveReadingInput }) =>
-      unwrap(api.POST('/objectives/{id}/readings', { params: { path: { id } }, body })),
-    onSuccess: () => refreshVision(client),
-  });
-}

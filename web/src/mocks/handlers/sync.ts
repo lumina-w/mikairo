@@ -4,6 +4,7 @@ import { gamificationDb } from '@/mocks/handlers/gamification';
 import { mockDb, pushReading } from '@/mocks/handlers/habits';
 import { pushMark } from '@/mocks/routine-store';
 import { saveMockMovement } from '@/mocks/savings-store';
+import { saveMockReading } from '@/mocks/measure-store';
 import { pushTick } from '@/mocks/task-store';
 
 /**
@@ -50,6 +51,19 @@ export const syncHandlers = [
             errors: null,
             clock_skew: false,
             server_version: mark,
+          };
+        }
+        if (operation.entity === 'objective_reading') {
+          const sent = operation.data as unknown as Parameters<typeof saveMockReading>[0];
+          return {
+            index,
+            entity: operation.entity,
+            id: sent.id,
+            status: 'applied' as const,
+            code: null,
+            errors: null,
+            clock_skew: false,
+            server_version: saveMockReading(sent),
           };
         }
         if (operation.entity === 'savings_movement') {

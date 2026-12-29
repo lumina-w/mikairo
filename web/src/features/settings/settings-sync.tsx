@@ -45,6 +45,7 @@ const kinds: SyncEntity[] = [
   'task',
   'routine_mark',
   'savings_movement',
+  'objective_reading',
 ];
 
 /**
@@ -85,6 +86,7 @@ export function SettingsSync() {
   const habits = useLiveQuery(() => db.habits.toArray(), [], []);
   const tasks = useLiveQuery(() => db.tasks.toArray(), [], []);
   const plans = useLiveQuery(() => db.savings_plans.toArray(), [], []);
+  const objectives = useLiveQuery(() => db.objectives.toArray(), [], []);
   const titleOf = (rejection: SyncRejection) =>
     rejection.entity === 'task'
       ? (tasks.find((task) => task.id === rejection.id)?.title ?? t('sync.kinds.task'))
@@ -93,7 +95,10 @@ export function SettingsSync() {
         : rejection.entity === 'savings_movement'
           ? (plans.find((plan) => plan.id === rejection.local.plan)?.name ??
             t('sync.kinds.savings_movement'))
-          : (habits.find((h) => h.id === rejection.local.habit)?.title ?? '');
+          : rejection.entity === 'objective_reading'
+            ? (objectives.find((row) => row.id === rejection.local.objective)?.title ??
+              t('sync.kinds.objective_reading'))
+            : (habits.find((h) => h.id === rejection.local.habit)?.title ?? '');
   const valueOf = (rejection: SyncRejection) =>
     TICKED.has(rejection.entity)
       ? t(rejection.local.done ? 'sync.tick.done' : 'sync.tick.pending')

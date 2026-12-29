@@ -13,6 +13,7 @@ import {
   Text,
   toast,
 } from '@mikairo/ui';
+import { isOpen } from '@/features/vision/objective-status';
 import { Minus, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -42,7 +43,6 @@ import { describeError } from '@/shared/api/describe-error';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
 import { capitalizeFirst } from '@/shared/lib/format';
-import { isOpen } from '@/features/vision/objective-status';
 
 /** The movements of a plan by month, newest first (flow 24, "Plan page"). */
 function Movements({

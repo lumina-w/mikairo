@@ -196,7 +196,8 @@
       "metric_reading": "Metric readings",
       "task": "Tasks",
       "routine_mark": "Routine",
-      "savings_movement": "Savings"
+      "savings_movement": "Savings",
+      "objective_reading": "Measures"
     },
     "syncing": "Syncing",
     "tick": {

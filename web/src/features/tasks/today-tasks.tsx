@@ -15,16 +15,18 @@ const listOf = (task: TodayTask) =>
 
 /**
  * The tasks of the day under the habits (flow 22, steps 5 and 6): the latest first, then by name,
- * the late ones under a heading of their own. A task ticked here keeps its place. Each one has
+ * the late ones under a heading of their own and those with no date last (flow 27). A task ticked here keeps its place. Each one has
  * the objective or goal it belongs to. The day's counter does not include them.
  */
 export function TodayTasks({
   tasks,
+  undated,
   day,
   today,
   timeZone,
 }: {
   tasks: readonly TodayTask[];
+  undated: readonly TodayTask[];
   /** The day on screen: a task due before it is late. */
   day: LocalDate;
   today: LocalDate;
@@ -33,7 +35,7 @@ export function TodayTasks({
   const { t, i18n } = useTranslation(['tasks', 'today']);
   const { dateOf } = useTaskText(today, timeZone);
   const tick = useTickTask();
-  if (tasks.length === 0) return null;
+  if (tasks.length === 0 && undated.length === 0) return null;
   // The contract lets a task have no date: it counts as due on the day on screen.
   const dueOf = (task: TodayTask) => task.due_date ?? day;
   const sorted = [...tasks].sort(
@@ -52,27 +54,27 @@ export function TodayTasks({
       />
     ));
   const late = sorted.filter((task) => dueOf(task) < day);
+  const dated = sorted.filter((task) => dueOf(task) >= day);
+  // The progress is that of the day: a task with no date counts only when there is nothing else.
+  const counted = tasks.length > 0 ? tasks : undated;
   return (
     <TodaySection
       id="tasks"
       title={t('title')}
       progress={t('today:sections.progress', {
-        done: tasks.filter((task) => task.done_at).length,
-        total: tasks.length,
+        done: counted.filter((task) => task.done_at).length,
+        total: counted.length,
       })}
       gap={1}
-      groups={
-        late.length > 0
-          ? [
-              { key: 'late', path: [t('todayGroups.late')], items: rows(late) },
-              {
-                key: 'due',
-                path: [t('todayGroups.due')],
-                items: rows(sorted.filter((task) => dueOf(task) >= day)),
-              },
-            ]
-          : [{ key: 'due', items: rows(sorted) }]
-      }
+      groups={[
+        { key: 'late', path: [t('todayGroups.late')], items: rows(late) },
+        {
+          key: 'due',
+          ...(late.length > 0 || undated.length > 0 ? { path: [t('todayGroups.due')] } : {}),
+          items: rows(dated),
+        },
+        { key: 'undated', path: [t('undated')], items: rows(undated) },
+      ]}
     />
   );
 }

@@ -1,11 +1,13 @@
 import { HttpResponse } from 'msw';
+import { isOpen } from '@/features/vision/objective-status';
 import { example } from '@/mocks/examples';
 import { mockDb } from '@/mocks/handlers/habits';
 import { mockCheckpoint } from '@/mocks/handlers/vision';
 import { http, problem } from '@/mocks/http';
+import { todayMeasures } from '@/mocks/measure-store';
 import { isMockMarked } from '@/mocks/routine-store';
-import { todayContributions } from '@/mocks/savings-store';
-import { mockListOf, taskLists, todayTasks } from '@/mocks/task-store';
+import { todayContributions, todaySavings } from '@/mocks/savings-store';
+import { mockListOf, taskLists, todayTasks, todayUndated } from '@/mocks/task-store';
 import type { components } from '@/shared/api/schema.gen';
 
 type Schemas = components['schemas'];
@@ -50,8 +52,7 @@ function ownerOf(id: string): Owner | null {
     kind: 'checkpoint',
     first: checkpoint.period_start,
     last: checkpoint.period_end,
-    open:
-      objective.status === 'active' && !checkpoint.closed_at && checkpoint.period_end >= today(),
+    open: isOpen(objective.status) && !checkpoint.closed_at && checkpoint.period_end >= today(),
   };
 }
 
@@ -252,7 +253,10 @@ export const todayHandlers = [
     return HttpResponse.json({
       ...sample,
       tasks: todayTasks,
+      undated_tasks: todayUndated,
       contributions: todayContributions,
+      savings: todaySavings,
+      measures: todayMeasures,
       habits: sample.habits.map((line, index) =>
         index === 0 && version && list
           ? {

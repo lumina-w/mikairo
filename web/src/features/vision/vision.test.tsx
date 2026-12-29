@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormDialogHost } from '@/app/layout/form-dialog-host';
 import { OpenForm } from '@/app/routing/open-form';
 import { OldVisionAddress } from '@/app/routing/vision-address';
+import { byOrder, placeObjective } from '@/features/vision/board-order';
 import { ObjectiveDetailPage } from '@/features/vision/objective-detail-page';
 import type { Vision } from '@/features/vision/use-vision';
 import { VisionPage } from '@/features/vision/vision-page';
@@ -136,25 +137,29 @@ describe('the board of the vision (flow 21)', () => {
     const next = () => user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
     const write = (name: RegExp, value: string) =>
       user.type(within(dialog).getByRole('textbox', { name }), value);
+    await write(/^Título/, 'Viajar a la costa');
     await user.click(within(dialog).getByRole('combobox', { name: /Área/ }));
     await user.click(await screen.findByRole('option', { name: 'Ocio' }));
     await user.click(within(dialog).getByRole('radio', { name: /Material/ }));
     await next();
-    await write(/^Título/, 'Viajar a la costa');
+    expect(within(dialog).getByText('¿Cómo lo mides?')).toBeInTheDocument();
+    await user.type(within(dialog).getByRole('spinbutton', { name: /^Precio/ }), '1000000');
+    await next();
+    expect(within(dialog).getByRole('status')).toHaveTextContent(
+      /Para llegar el 31 de diciembre son unos .*83[.,]000.* cada mes/,
+    );
+    await write(/^Con qué cuentas/, 'Mis primas');
     await next();
     await write(/^Por qué importa/, 'Quiero ver el mar');
-    await next();
-    const price = within(dialog).getByRole('spinbutton', { name: /^Precio/ });
-    await user.type(price, '1000000');
     await next();
     expect(within(dialog).getByRole('spinbutton', { name: 'Cuarto trimestre' })).toHaveValue(
       1_000_000,
     );
     await user.clear(within(dialog).getByRole('spinbutton', { name: 'Primer semestre' }));
-    await next();
     await user.click(within(dialog).getByRole('button', { name: 'Guardar objetivo' }));
     expect(await screen.findByRole('link', { name: 'Viajar a la costa' })).toBeInTheDocument();
     expect(sent).toMatchObject({ area: 'leisure', type: 'material', target: 1_000_000 });
+    expect(sent?.resources).toBe('Mis primas');
     expect(sent?.checkpoints).toHaveLength(5);
   });
 
@@ -179,7 +184,108 @@ describe('the board of the vision (flow 21)', () => {
   });
 });
 
+describe('the columns of the board (flow 27)', () => {
+  const column = (name: string) => screen.getByRole('region', { name });
+  const moveTo = async (user: ReturnType<typeof userEvent.setup>, to: string) => {
+    await user.click(await screen.findByRole('button', { name: `Mover ${guitar.title}` }));
+    await user.click(await screen.findByRole('menuitem', { name: to }));
+  };
+
+  it('moves a card at once and keeps it there', async () => {
+    const { user } = renderAt('/vision?year=2027');
+    await moveTo(user, 'Mover a Por empezar');
+    expect(
+      await within(column('Por empezar')).findByRole('link', { name: guitar.title }),
+    ).toBeInTheDocument();
+    expect(within(column('Por empezar')).getByText('25 % de avance')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Mover ${guitar.title}` })).toHaveFocus();
+  });
+
+  it('asks before an objective is achieved', async () => {
+    const { user } = renderAt('/vision?year=2027');
+    await moveTo(user, 'Mover a Logrado');
+    const dialog = await screen.findByRole('alertdialog', { name: '¿Lo lograste?' });
+    expect(screen.getByRole('region', { name: 'En curso', hidden: true })).toHaveTextContent(
+      guitar.title,
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Marcar como logrado' }));
+    expect(
+      await within(column('Logrado')).findByRole('link', { name: guitar.title }),
+    ).toBeInTheDocument();
+  });
+
+  it('puts the card back when the API refuses it', async () => {
+    server.use(
+      http.post('/objectives/{id}/move', () =>
+        HttpResponse.json(problem(422, 'objective_limit_reached', 'Limit'), { status: 422 }),
+      ),
+    );
+    const { user } = renderAt('/vision?year=2027');
+    await moveTo(user, 'Mover a Por empezar');
+    await waitFor(() =>
+      expect(within(column('En curso')).getByRole('link', { name: guitar.title })).toBeVisible(),
+    );
+  });
+
+  it('drops a card from its menu and leaves it under the filter', async () => {
+    const { user } = renderAt('/vision?year=2027');
+    await moveTo(user, 'Descartar');
+    const dialog = await screen.findByRole('dialog', { name: 'Descartar el objetivo' });
+    await user.click(within(dialog).getByRole('button', { name: 'Descartar' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('link', { name: guitar.title })).not.toBeInTheDocument(),
+    );
+    await user.click(await screen.findByRole('button', { name: 'Filtros' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Filtrar objetivos' });
+    await user.click(within(sheet).getByRole('button', { name: 'Descartado' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Ver objetivos' }));
+    const dropped = await screen.findByRole('region', { name: 'Descartados' });
+    expect(within(dropped).getByRole('link', { name: guitar.title })).toBeInTheDocument();
+  });
+
+  it('keeps the order a person gives to a column', () => {
+    const row = (id: string, status: 'active' | 'planned', sort_order: number) => ({
+      ...guitar,
+      id,
+      status,
+      sort_order,
+    });
+    const rows = [row('a', 'planned', 0), row('b', 'planned', 1), row('c', 'active', 0)];
+    const order = (list: typeof rows, status: string) =>
+      [...list]
+        .filter((item) => item.status === status)
+        .sort(byOrder)
+        .map(({ id }) => id);
+    expect(order(placeObjective(rows, 'b', 'planned', 'a') as never, 'planned')).toEqual([
+      'b',
+      'a',
+    ]);
+    expect(order(placeObjective(rows, 'c', 'planned', 'b') as never, 'planned')).toEqual([
+      'a',
+      'c',
+      'b',
+    ]);
+    expect(placeObjective(rows, 'x', 'planned', undefined)).toEqual(rows);
+  });
+});
+
 describe('an objective (flow 21)', () => {
+  it('shows how each module goes and records nothing (flow 27)', async () => {
+    renderAt(detail);
+    const list = await screen.findByRole('list', { name: 'Cómo avanza' });
+    expect(within(list).getByRole('link', { name: /^Practicar guitarra/ })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/habits/'),
+    );
+    expect(within(list).getByText('22 de 26 cumplidos · racha de 4')).toBeInTheDocument();
+    expect(within(list).getByText('3 de 5 hechas')).toBeInTheDocument();
+    expect(within(list).getByRole('link', { name: /Último registro/ })).toHaveAttribute(
+      'href',
+      '/today',
+    );
+    expect(screen.queryByRole('button', { name: 'Añadir valor' })).not.toBeInTheDocument();
+  });
+
   it('keeps a checkpoint closed until its window and says when it opens', async () => {
     renderAt(detail);
     expect(await screen.findByText('Podrás planearla desde el 29 de diciembre')).toBeVisible();

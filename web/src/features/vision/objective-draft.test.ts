@@ -5,7 +5,7 @@ import {
   type ObjectiveDraft,
   objectiveDraftOf,
   objectiveProblems,
-  stepsOf,
+  paceOf,
   toObjectiveCreate,
   toObjectiveUpdate,
 } from '@/features/vision/objective-draft';
@@ -72,8 +72,16 @@ describe('the objective form', () => {
 
   it('asks nothing to measure of an achievement', () => {
     expect(objectiveProblems(trip, rules)).toEqual([]);
-    expect(stepsOf('achievement', false)).not.toContain('measure');
+    expect(paceOf(trip, rules)).toBeUndefined();
     expect(expectedOf(trip, rules)).toEqual({});
+  });
+
+  it('says the pace it takes, by month or by week when little is left', () => {
+    expect(paceOf(guitar, rules)).toEqual({ amount: 200_000, every: 'month' });
+    expect(paceOf({ ...guitar, deadline: '2027-01-28' }, rules)).toEqual({
+      amount: 600_000,
+      every: 'week',
+    });
   });
 
   it('names what is missing in each step', () => {
@@ -82,6 +90,7 @@ describe('the objective form', () => {
       'type',
       'titleShort',
       'why',
+      'target',
       'measure',
     ]);
     expect(objectiveProblems({ ...followers, title: 'Llegar a 50' }, rules)).toEqual([

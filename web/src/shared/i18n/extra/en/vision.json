@@ -52,7 +52,19 @@
     "count_other": "{{count}} objectives",
     "emptyTitle": "Your vision has no objectives",
     "emptyBody": "Add the first one: something you want to buy, measure, improve in your body or live this year.",
-    "noneMatches": "No objective matches the filters."
+    "noneMatches": "No objective matches the filters.",
+    "move": "Move {{name}}",
+    "moveTo": "Move to {{column}}",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "moved": "{{name}}: {{column}}, {{place}} of {{total}}",
+    "dropped": "Dropped",
+    "past": "That year is over.",
+    "column": {
+      "planned": "What you write down for this year starts here.",
+      "active": "Move here the objective you are working on.",
+      "achieved": "Move here what you achieve."
+    }
   },
   "filters": {
     "open": "Filters",
@@ -74,7 +86,9 @@
   "card": {
     "figure": "{{value}} of {{target}}",
     "pace": "{{progress}} done, {{expected}} expected",
-    "progress": "{{progress}} done"
+    "progress": "{{progress}} done",
+    "planned": "Not started",
+    "deadline": "By {{month}}"
   },
   "status": {
     "planned": "To start",
@@ -176,12 +190,24 @@
     "steps": {
       "name": "Steps of the objective",
       "progress": "Step {{step}} of {{total}}: {{name}}",
-      "place": "Area and type",
-      "objective": "Objective",
-      "reason": "Reason",
-      "measure": "Measure",
-      "checkpoints": "Checkpoints",
-      "images": "Images"
+      "specific": "Specific",
+      "measurable": "Measurable",
+      "achievable": "Achievable",
+      "relevant": "Relevant",
+      "timebound": "Time-bound"
+    },
+    "resources": "What you count on",
+    "resourcesPlaceholder": "Some savings, two free afternoons and a teacher I know",
+    "pace": {
+      "month": "To get there by {{date}} it takes about {{amount}} each month.",
+      "week": "To get there by {{date}} it takes about {{amount}} each week."
+    },
+    "questions": {
+      "specific": "What exactly do you want?",
+      "measurable": "How do you measure it?",
+      "achievable": "Where do you start?",
+      "relevant": "Why does it matter?",
+      "timebound": "When do you want it?"
     }
   },
   "detail": {
@@ -190,14 +216,19 @@
     "place": "{{area}} · {{type}} · {{year}}",
     "progressLabel": "Progress of the objective",
     "facts": "Details",
-    "achievedOn": "Achieved on"
+    "achievedOn": "Achieved on",
+    "until": "until {{date}}",
+    "complete": "You reached what you wanted",
+    "completeBody": "You can mark it as achieved whenever you want, at the end of this page or on the board."
   },
   "values": {
-    "title": "Progress",
+    "title": "Measure",
     "current": "Current value",
     "progress": "{{value}}, {{progress}} of the way to {{target}}",
     "history": "Recorded values",
-    "fromHabit": "This habit counts the progress."
+    "fromHabit": "This habit counts the progress.",
+    "record": "Record a value",
+    "recordIn": "In Today, in the group Measures"
   },
   "checkpoint": {
     "title": "Checkpoints of the year",
@@ -398,5 +429,22 @@
     "stale_update": "This objective changed somewhere else. Close it and open it again.",
     "review_not_open": "The review opens the day after the quarter ends.",
     "review_closed": "The time to review that quarter is over."
+  },
+  "measures": {
+    "title": "Measures",
+    "last": "{{value}} on {{date}} · target {{target}}",
+    "none": "No values · target {{target}}",
+    "record": "Record",
+    "recordNamed": "Record: {{title}}",
+    "about": "Your target is {{target}}."
+  },
+  "follow": {
+    "title": "How it is going",
+    "about": "It comes by itself from Today, Goals, Habits and Sessions. Here you only look.",
+    "nothing": "It has no habits, goals, tasks or savings yet. Create them from an open checkpoint and their progress will come here.",
+    "habit": "{{met}} of {{due}} met",
+    "habitNew": "No finished periods yet",
+    "streak": "streak of {{streak}}",
+    "last": "Last record"
   }
 }

@@ -1,7 +1,6 @@
 # Flow 27. The vision as a board and a compass
 
-Status: approved by the owner on 28-12-2026. The API is built; the screens are
-in progress.
+Status: approved by the owner on 28-12-2026 and built the same day.
 
 Vision is a compass: a place to write down what the user wants, see it and
 move it as it advances, in the look of a vision board. The daily
@@ -18,6 +17,7 @@ values are recorded.
 - [API](#api)
 - [Web](#web)
 - [Owner decisions](#owner-decisions)
+- [How it is built](#how-it-is-built)
 
 ## Journey
 
@@ -66,7 +66,7 @@ values are recorded.
 | Habits, sessions, routine items | Today, Sessions | Days done, read only |
 | Goals and their metrics | Goals | Progress, read only |
 | Tasks with a date | Today | Done of the total |
-| Tasks without a date | Today, in a closed group "No date", only those of open checkpoints | Done of the total |
+| Tasks without a date | Today, in the last group of its tasks, "No date", only those of open checkpoints | Done of the total |
 | Savings | Today, in a group with every plan that runs, not only the one due | Balance and state |
 | A value by hand, such as a weight | Today, in a group "Measures" | The last value and its date |
 
@@ -142,3 +142,30 @@ Approved on 28-12-2026:
 11. **Checkpoints of an achievement** are still marked in the vision: it is a
     decision, not a record.
 12. **Habits and goals** are still created only when their quarter opens (R33).
+
+## How it is built
+
+- **Board:** `VisionBoard` of `@mikairo/ui`, filled by
+  `web/src/features/vision/vision-columns.tsx`. Dragging uses the drag and drop
+  of the browser; the menu of each card does the same with a keyboard and on a
+  phone, and a live region says where the card landed.
+- **A move** is shown at once by `useMoveCard` with `board-order.ts`, goes out
+  one at a time and is read again from the API when the last one ends, so a
+  refused card goes back.
+- **Filters:** the board starts with its three columns and Plan with what is
+  still going (To start and In progress). Each view keeps its own status filter.
+- **Form:** `paceOf` in `objective-draft.ts` works out the pace by month, or by
+  week with less than 60 days left. From 1,000 on it is rounded to two figures,
+  because it is said as "about". The pace of the step before the deadline uses
+  31 December until the user changes it.
+- **Images** are asked for only when the objective is created; later they are in
+  its page, as before.
+- **Measures:** `web/src/features/vision/measure-writes.ts` writes them to the
+  Dexie table `objective_readings` and the outbox (`objective_reading`). The API
+  never sends that table back: Today and the objective bring the value.
+- **A mistaken value** can still be deleted from the objective, online, as the
+  page of a savings plan lets a movement be deleted. A second value on the same
+  day replaces the first.
+- **Contributions** can also be made in the page of the savings plan.
+- **How each module goes** needs a connection the first time; after that the
+  last answer read is shown.

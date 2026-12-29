@@ -36,6 +36,7 @@ import {
   usePendingHabits,
   useToday,
 } from '@/features/today/use-today';
+import { TodayMeasures } from '@/features/vision/today-measures';
 import { useWeek } from '@/features/calendar/use-week';
 import {
   addDaysLocal,
@@ -225,6 +226,7 @@ export function TodayPage() {
   );
 
   const { summary } = data;
+  const weekStartDay = (me.data?.week_start_day ?? 0) as WeekStartDay;
   return (
     <MainPage
       {...header}
@@ -232,7 +234,9 @@ export function TodayPage() {
       {...(!other &&
       data.habits.length === 0 &&
       data.tasks.length === 0 &&
-      data.contributions.length === 0
+      data.undated_tasks.length === 0 &&
+      data.savings.length === 0 &&
+      data.measures.length === 0
         ? {
             emptyState: {
               illustration: 'empty-today',
@@ -345,15 +349,15 @@ export function TodayPage() {
             <TodayTasks
               tasks={data.tasks}
               day={data.date}
+              undated={data.undated_tasks}
               today={currentDate}
               timeZone={timeZone ?? deviceTimeZone()}
             />
-            <TodaySavings
-              contributions={data.contributions}
-              clock={{
-                today: currentDate,
-                weekStartDay: (me.data?.week_start_day ?? 0) as WeekStartDay,
-              }}
+            <TodaySavings savings={data.savings} clock={{ today: currentDate, weekStartDay }} />
+            <TodayMeasures
+              measures={data.measures}
+              today={currentDate}
+              weekStartDay={weekStartDay}
             />
           </>
         )}

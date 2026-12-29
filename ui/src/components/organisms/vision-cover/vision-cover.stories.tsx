@@ -66,3 +66,15 @@ export const Started: Story = {
     progressText: '0% of the year achieved',
   },
 };
+
+export const Split: Story = {
+  tags: ['!dev'],
+  args: {
+    layout: 'split',
+    title: 'Buy a guitar',
+    phrase: 'To play with my friends again',
+    detail: '$600,000 of $2,400,000, by December',
+    progressLabel: 'Progress of Buy a guitar',
+    progressText: '25%, expected 20%',
+  },
+};

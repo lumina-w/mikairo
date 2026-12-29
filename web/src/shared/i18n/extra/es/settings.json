@@ -196,7 +196,8 @@
       "metric_reading": "Lecturas de métricas",
       "task": "Tareas",
       "routine_mark": "Rutina",
-      "savings_movement": "Ahorro"
+      "savings_movement": "Ahorro",
+      "objective_reading": "Medidas"
     },
     "syncing": "Sincronizando",
     "tick": {

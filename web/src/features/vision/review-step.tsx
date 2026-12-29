@@ -20,6 +20,7 @@ import {
   SkipForward,
   Trophy,
 } from 'lucide-react';
+import { isOpen } from '@/features/vision/objective-status';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -32,7 +33,6 @@ import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
 import { openPeriodsOf } from '@/features/vision/vision-periods';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import type { LocalDate } from '@/shared/lib/dates';
-import { isOpen } from '@/features/vision/objective-status';
 
 type Decision = 'achieve' | 'adjust' | 'drop' | 'keep';
 /** How to adjust: what the API does with what is missing, or changing the objective by hand. */

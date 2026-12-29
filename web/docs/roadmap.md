@@ -54,11 +54,9 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 - [x] Settings in six tabs with one modal per section (approved by the owner
   and built on 28-12-2026, flow 04 decision 9): `settings-page.tsx`, the tabs
   in `src/features/settings/` and the fixed side menu of `SettingsTemplate`.
-- [ ] Screens of flow 27 (28-12-2026): the board of the vision with its three
-  columns, the SMART form, the page of an objective that only reads, and the
-  measures, undated tasks and savings of Today. Built, with their tests, and
-  not pushed yet: they still have to be joined with the last changes of the
-  branch, and the full e2e suite has to run on the result.
+- [x] Screens of flow 27: built, and joined with the Today redesign on 29-12-2026.
+  What they bring and every pending item of the vision is in the section Vision of
+  [`api/docs/roadmap.md`](../../api/docs/roadmap.md#vision).
 - [x] Checks of the joined branch, 28-12-2026: the e2e suite gave 174 passed and
   2 skipped, web 627 and ui 2974 unit tests, the production build with its
   offline cold start, and 179.6 KB of the 200 KB budget. Still to run before
@@ -134,11 +132,9 @@ Related, waiting on the owner: `VITE_PRIVACY_POLICY_URL` (`https://mikairo.co/pr
 - [ ] Run every gate and the whole e2e suite on the joined branch. Known red:
   `e2e/settings.spec.ts`, "keeps the menu in place while the tab scrolls", on
   desktop: the side menu does not fit in a low window and does not scroll.
-- [ ] The screens of the vision board (flow 27 in `api/docs/flows/`): the API is
-  built, and the screens wait in four unpushed commits of a cloud session.
-  On this branch, web only treats a planned objective as open
-  (`src/features/vision/objective-status.ts`) and does not show the undated
-  tasks, the running savings or the measures that `GET /today` now sends.
+- [x] The screens of the vision board (flow 27 in `api/docs/flows/`): joined on
+  29-12-2026. The tasks with no date are the last group of the tasks of Today,
+  the running savings its savings section, and the measures a closed group.
 - [ ] React warnings: `GoalBlock` renders a list without keys on `/goals`, and
   the sign out dialog nests a `<p>` in a `<p>`.
 - [ ] Before the PR into `dev`: remove the temporary demo account
@@ -150,7 +146,7 @@ Built on `feature/shell-and-actions`, merged into `feature/app-improvements` on 
 
 - [x] Calendar legend with seven marks and the day detail; side menu in groups. Merged locally into `feature/app-improvements`.
 - [ ] Today in sections that open in place (`CollapsibleSection`), habits by area and category with filters, the side menu that scrolls on a low screen, and the unit of the header streak. Built and committed on `feature/shell-and-actions` (ui 3024 and web 665 unit tests passed), merged on 29-12-2026. Open:
-  - [ ] Give `undated_tasks`, `savings` and `measures` of `GET /today` their place in the sections (three items in sight, the most urgent first), with the screens of flow 27.
+  - [x] Every habit card shows its bar, its number and its streak and keeps the height of its content; groups of one habit pair up in two columns (owner, 29-12-2026).
   - [ ] Run the full e2e suite. `tasks.spec.ts` (a late task from Today) was corrected and not run again; `settings.spec.ts` (the menu stays in place) passed with the side menu fix.
   - [ ] Look at the filter sheet of Today on a phone, never seen in a screenshot, and at a section with more items than its limit.
 - [ ] Past days in the calendar show the amount without the target, since `GET /calendar` does not give the target of that date. A contract change, if the owner wants it.

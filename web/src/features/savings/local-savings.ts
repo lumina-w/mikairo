@@ -1,8 +1,8 @@
 import { expectedOn, figuresOf } from '@/features/savings/savings-math';
 import type { SavingsPlanList } from '@/features/savings/use-savings';
+import { isOpen } from '@/features/vision/objective-status';
 import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
-import { isOpen } from '@/features/vision/objective-status';
 
 /** The savings plans pulled to this device, as the API answers them, or `null` when it has none. */
 export async function localSavings(

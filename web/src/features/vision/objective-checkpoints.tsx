@@ -31,6 +31,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { CheckpointDialog, LinkHabitsDialog } from '@/features/vision/checkpoint-dialogs';
+import { isOpen } from '@/features/vision/objective-status';
 import {
   type Checkpoint,
   type Objective,
@@ -43,7 +44,6 @@ import { openPeriodsOf, quarterNumber } from '@/features/vision/vision-periods';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
-import { isOpen } from '@/features/vision/objective-status';
 
 /** The look of each way to plan a quarter, in order: no variant repeats, and a ghost has no icon. */
 function planLook(index: number, icon: LucideIcon) {

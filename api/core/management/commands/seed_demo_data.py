@@ -733,6 +733,10 @@ for _key, (_sub, _title, _low, _high, _days, _rate) in _BLOCKS.items():
         "subcategory": _sub,
         "series": _key,
         "preset": "Pomodoro corto",
+        # A calendar habit works for a goal, or a checkpoint, of its area.
+        "serves": (
+            ("checkpoint", "english") if _sub.startswith("education") else ("goal", "quarter")
+        ),
         "from": MORE_FROM,
         "due": on_weekdays(*_days),
         "rate": _rate,

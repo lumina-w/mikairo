@@ -2,8 +2,6 @@ import {
   Banner,
   Button,
   ConfirmDialog,
-  Dialog,
-  FormField,
   HabitCardSkeleton,
   ImagesField,
   ListRow,
@@ -17,6 +15,7 @@ import {
 } from '@mikairo/ui';
 import {
   CircleCheck,
+  CircleDashed,
   CircleSlash,
   Pencil,
   RefreshCw,
@@ -30,7 +29,10 @@ import { useNavigate, useParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { MAX_IMAGES } from '@/features/vision/objective-draft';
+import { AchieveDialog, DropDialog } from '@/features/vision/closing-dialogs';
 import { ObjectiveCheckpoints } from '@/features/vision/objective-checkpoints';
+import { ObjectiveFollow } from '@/features/vision/objective-follow';
+import { isOpen } from '@/features/vision/objective-status';
 import { ObjectiveValues } from '@/features/vision/objective-values';
 import { useImagePicker } from '@/features/vision/use-image-picker';
 import {
@@ -48,7 +50,6 @@ import { describeError } from '@/shared/api/describe-error';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
-import { isOpen } from '@/features/vision/objective-status';
 
 /** The images of the objective, each saved as soon as it is added or taken out. */
 function ObjectiveImages({ objective }: { objective: Objective }) {
@@ -96,22 +97,21 @@ function ObjectiveClosing({ objective, online }: { objective: Objective; online:
   const move = useMoveObjective();
   const remove = useDeleteObjective();
   const [asking, setAsking] = useState<'achieve' | 'delete' | 'drop'>();
-  const [note, setNote] = useState('');
   const offline = blockedBy(online ? undefined : t('offlineReason'));
   const go = (to: ObjectiveMove) =>
     move.mutate(
-      { id: objective.id, move: to, note: note.trim() },
+      { id: objective.id, move: to },
       {
         onSuccess: () => toast(t(`closing.done.${to}`), { tone: 'success' }),
         onError: (error) => toast(explain(error)),
         onSettled: () => setAsking(undefined),
       },
     );
-  const active = isOpen(objective.status);
+  const open = isOpen(objective.status);
   return (
     <>
       <Stack direction="horizontal" gap={2} wrap>
-        {active ? (
+        {open ? (
           <>
             <Button type="button" icon={Trophy} {...offline} onClick={() => setAsking('achieve')}>
               {t('closing.achieve')}
@@ -146,50 +146,15 @@ function ObjectiveClosing({ objective, online }: { objective: Objective; online:
           {t('delete')}
         </Button>
       </Stack>
-      <ConfirmDialog
+      <AchieveDialog
         open={asking === 'achieve'}
-        icon={Trophy}
-        title={t('closing.achieveTitle')}
-        closeLabel={t('dismiss')}
-        cancelLabel={t('cancel')}
-        confirmLabel={t('closing.achieve')}
-        confirmIcon={CircleCheck}
         loading={move.isPending}
-        loadingReason={t('saving')}
         onCancel={() => setAsking(undefined)}
         onConfirm={() => go('achieve')}
-      >
-        {t('closing.achieveBody')}
-      </ConfirmDialog>
-      <Dialog
-        open={asking === 'drop'}
-        title={t('closing.dropTitle')}
-        description={t('closing.dropBody')}
-        closeLabel={t('dismiss')}
-        onClose={() => setAsking(undefined)}
-        actions={[
-          {
-            variant: 'primary',
-            icon: CircleSlash,
-            label: t('closing.drop'),
-            ...(move.isPending ? { loadingReason: t('saving') } : {}),
-            onSelect: () => go('drop'),
-          },
-        ]}
-      >
-        <FormField
-          type="multiline"
-          rows={2}
-          label={t('closing.note')}
-          placeholder={t('closing.notePlaceholder')}
-          helper={t('optional')}
-          maxLength={280}
-          counterLabel={(count, max) => t('counter', { count, max })}
-          errorMessages={{}}
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-        />
-      </Dialog>
+      />
+      {asking === 'drop' ? (
+        <DropDialog objective={objective} onClose={() => setAsking(undefined)} />
+      ) : null}
       <ConfirmDialog
         open={asking === 'delete'}
         tone="destructive"
@@ -221,9 +186,15 @@ function ObjectiveClosing({ objective, online }: { objective: Objective; online:
   );
 }
 
+const STATUS = {
+  achieved: { icon: CircleCheck, tone: 'success' },
+  dropped: { icon: CircleSlash, tone: 'neutral' },
+  planned: { icon: CircleDashed, tone: 'neutral' },
+} as const;
+
 /**
- * `/vision/objectives/:id` (flow 21): an objective with its image and reason, how far it has
- * come, its checkpoints and how it ends. Read only offline.
+ * `/vision/objectives/:id` (flows 21 and 27): an objective with its image and reason, then how it
+ * advances in each module, which only reads, its checkpoints and how it ends. Read only offline.
  */
 export function ObjectiveDetailPage() {
   const { t, i18n } = useTranslation(['vision', 'common']);
@@ -273,11 +244,12 @@ export function ObjectiveDetailPage() {
 
   const active = isOpen(data.status);
   const [image] = data.images;
+  const figure = text.figure(data);
   const date = (value: string) =>
     formatLocalDate(value, i18n.language, { day: 'numeric', month: 'long', year: 'numeric' });
   const facts = [
-    { title: t('form.deadline'), description: date(data.deadline) },
     ...(data.item_model ? [{ title: t('form.itemModel'), description: data.item_model }] : []),
+    ...(data.resources ? [{ title: t('form.resources'), description: data.resources }] : []),
     ...(data.verification
       ? [{ title: t('form.verification'), description: data.verification }]
       : []),
@@ -326,30 +298,42 @@ export function ObjectiveDetailPage() {
             {t('offline')}
           </Banner>
         ) : null}
-        {active ? null : (
+        {data.status === 'active' ? null : (
           <Stack direction="horizontal">
-            <StatusPill
-              icon={data.status === 'achieved' ? CircleCheck : CircleSlash}
-              tone={data.status === 'achieved' ? 'success' : 'neutral'}
-            >
+            <StatusPill icon={STATUS[data.status].icon} tone={STATUS[data.status].tone}>
               {t(`status.${data.status}`)}
             </StatusPill>
           </Stack>
         )}
         <VisionCover
+          layout="split"
           title={t('form.why')}
           phrase={data.why}
+          detail={[figure, t('detail.until', { date: date(data.deadline) })]
+            .filter(Boolean)
+            .join(' · ')}
           {...(image ? { image: image.url } : {})}
           progress={data.progress_pct}
           progressLabel={t('detail.progressLabel')}
           progressText={text.pace(data)}
         />
+        {active && data.progress_pct >= 100 ? (
+          <Banner
+            tone="success"
+            title={t('detail.complete')}
+            dismissLabel={t('dismiss')}
+            action={null}
+          >
+            {t('detail.completeBody')}
+          </Banner>
+        ) : null}
         <ObjectiveValues
           objective={data}
           today={today}
           weekStartDay={user.week_start_day as WeekStartDay}
           online={online}
         />
+        <ObjectiveFollow objective={data} online={online} />
         <ObjectiveCheckpoints objective={data} today={today} online={online} />
         {online && active ? <ObjectiveImages objective={data} /> : null}
         <ListSection title={t('detail.facts')}>

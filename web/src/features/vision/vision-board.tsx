@@ -1,20 +1,20 @@
-import { Button, EmptyState, ObjectiveCard, Stack, Text, VisionCover } from '@mikairo/ui';
+import { Button, EmptyState, Stack, Text, VisionCover } from '@mikairo/ui';
 import { Pencil, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
-import { PRIORITIES } from '@/features/vision/objective-draft';
+import { byOrder } from '@/features/vision/board-order';
 import type { Vision } from '@/features/vision/use-vision';
 import { matchesBoard, type VisionFilters } from '@/features/vision/filter-matches';
 import { VisionFilterBar } from '@/features/vision/vision-filters';
-import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
+import { VisionColumns } from '@/features/vision/vision-columns';
+import { useVisionText } from '@/features/vision/vision-format';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import type { LocalDate } from '@/shared/lib/dates';
 
 const daysUntil = (date: LocalDate, today: LocalDate) =>
   Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000);
 
-/** The cover and the objectives of a year, from what matters most to what matters least. */
+/** The cover and the objectives of a year, in the columns the person moves them through. */
 export function VisionBoard({
   vision,
   today,
@@ -32,14 +32,13 @@ export function VisionBoard({
 }) {
   const { t } = useTranslation('vision');
   const openForm = useOpenForm();
-  const { areaOf } = useVisionAreas();
   const text = useVisionText();
   const { year } = vision;
   const starts = daysUntil(`${year}-01-01`, today);
   const left = daysUntil(`${year + 1}-01-01`, today);
   const shown = vision.objectives
     .filter((objective) => matchesBoard(objective, filters))
-    .sort((a, b) => PRIORITIES.indexOf(a.priority) - PRIORITIES.indexOf(b.priority));
+    .sort(byOrder);
 
   return (
     <Stack gap={5}>
@@ -101,30 +100,7 @@ export function VisionBoard({
             onFilters={onFilters}
           />
           {shown.length === 0 ? <Text tone="muted">{t('board.noneMatches')}</Text> : null}
-          <Stack as="ul" columns={2} gap={4} aria-label={t('board.list')}>
-            {shown.map((objective) => {
-              const figure = text.figure(objective);
-              const [image] = objective.images;
-              return (
-                <ObjectiveCard
-                  key={objective.id}
-                  as="li"
-                  headingLevel={3}
-                  area={areaOf(objective.area)}
-                  title={objective.title}
-                  link={<Link to={`/vision/objectives/${objective.id}`} />}
-                  priority={objective.priority}
-                  {...(image ? { image: image.url } : {})}
-                  {...(figure ? { figure } : {})}
-                  progress={objective.progress_pct}
-                  expected={objective.status === 'planned' ? 0 : objective.expected_pct}
-                  progressText={text.pace(objective)}
-                  status={objective.status === 'planned' ? 'active' : objective.status}
-                  statusLabel={t(`status.${objective.status}`)}
-                />
-              );
-            })}
-          </Stack>
+          <VisionColumns vision={vision} objectives={shown} editable={editable} online={online} />
         </>
       )}
     </Stack>

@@ -14,6 +14,8 @@ type RoutineMark = components['schemas']['RoutineMark'];
 type RoutineMarkSync = components['schemas']['RoutineMarkSync'];
 type SavingsMovement = components['schemas']['SavingsMovement'];
 type SavingsMovementSync = components['schemas']['SavingsMovementSync'];
+type ObjectiveReading = components['schemas']['ObjectiveReading'];
+type ObjectiveReadingPush = components['schemas']['ObjectiveReadingPush'];
 
 /** Change counter listeners (the sync engine schedules a push 2 s after a write). */
 const listeners = new Set<() => void>();
@@ -34,6 +36,7 @@ export const tableOf = {
   task: 'tasks',
   routine_mark: 'routine_marks',
   savings_movement: 'savings_movements',
+  objective_reading: 'objective_readings',
 } as const;
 
 /** The entities a device only ticks: a refused tick is undone and the latest one needs no report. */
@@ -90,6 +93,12 @@ export async function writeLocal(
   op: 'upsert',
   row: SavingsMovement,
   data: SavingsMovementSync,
+): Promise<void>;
+export async function writeLocal(
+  entity: 'objective_reading',
+  op: 'upsert',
+  row: ObjectiveReading,
+  data: ObjectiveReadingPush,
 ): Promise<void>;
 export async function writeLocal(
   entity: WritableEntity,

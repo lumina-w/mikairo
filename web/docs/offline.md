@@ -6,7 +6,7 @@ Client side of the sync protocol in
 `api/docs/architecture/offline-sync.md` (rule R13), which is canonical.
 Code: `src/shared/offline/`.
 
-## Dexie schema (version 7, `db.ts`)
+## Dexie schema (version 13, `db.ts`)
 
 | Table | Key | Content |
 |---|---|---|
@@ -15,6 +15,10 @@ Code: `src/shared/offline/`.
 | `metric_readings` | `id` (client UUID) | Outcome metric readings written on the device and pushed as `MetricReadingSync`; also pulled. A value for a day that has one edits that reading; the server's row for the day replaces the device's id; a refused reading is dropped and reported (flow 20, decision 4) |
 | `stopwatch_runs` | `id` (client UUID) | Written on the device and pushed as `StopwatchRunSync` (the stop carries its log: `log_id`, `value`, `moment`, `note`); also pulled. A refused run is dropped with the log its stop wrote (flow 09) |
 | `session_plan_items` | `id` (client UUID) | Written on the device by the session plan (`features/sessions/session-plan.ts`) and pushed; also pulled (flow 16) |
+| `visions`, `objectives`, `checkpoints`, `task_stages`, `routines`, `savings_plans`, `objective_reviews` | `id` | Pulled; edited online through REST (flows 21 to 25) |
+| `tasks`, `routine_marks` | `id` | Pulled; only their ticks are written on the device and pushed (flows 22 and 23) |
+| `savings_movements` | `id` (client UUID) | Written on the device and pushed; also pulled (flow 24) |
+| `objective_readings` | `id` (client UUID) | Values of an objective recorded in Today and pushed as `ObjectiveReadingPush`; never pulled, because Today and the objective bring the value. One per objective and day (flow 27) |
 | `period_results`, `milestones`, `notifications` | `id` | Pulled, server generated |
 | `outbox` | `seq` (insertion order), unique `[entity+id]` | Pending `upsert` or `delete` operations |
 | `sync_rejections` | `seq` | Conflicts and rejections for the sync report |

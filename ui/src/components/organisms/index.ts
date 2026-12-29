@@ -253,9 +253,18 @@ export type {
   TrendLinePoint,
   TrendLineProps,
 } from '@/components/organisms/trend-line';
+export { VisionBoard } from '@/components/organisms/vision-board';
+export type {
+  VisionBoardColumn,
+  VisionBoardDisabledProps,
+  VisionBoardItem,
+  VisionBoardLabels,
+  VisionBoardProps,
+} from '@/components/organisms/vision-board';
 export { VisionCover } from '@/components/organisms/vision-cover';
 export type {
   VisionCoverHeadingLevel,
+  VisionCoverLayout,
   VisionCoverProps,
 } from '@/components/organisms/vision-cover';
 export { WalletBalanceCard } from '@/components/organisms/wallet-balance-card';

@@ -143,7 +143,9 @@ export function useTickTask() {
         list ? { ...list, tasks: patch(list.tasks) } : list,
       );
       client.setQueriesData<Today>({ queryKey: queryKeys.views.todays() }, (today) =>
-        today ? { ...today, tasks: patch(today.tasks) } : today,
+        today
+          ? { ...today, tasks: patch(today.tasks), undated_tasks: patch(today.undated_tasks) }
+          : today,
       );
     },
     [client],

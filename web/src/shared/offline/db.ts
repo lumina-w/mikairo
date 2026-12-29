@@ -17,8 +17,7 @@ export type GoalRow = Omit<S['Goal'], 'metrics' | 'habits' | 'subgoals'> & {
 
 export interface OutboxEntry {
   seq?: number;
-  /** Values of an objective still go straight to the API, not through the outbox (flow 27). */
-  entity: Exclude<SyncEntity, 'objective_reading'>;
+  entity: SyncEntity;
   op: 'upsert' | 'delete';
   /** Client id (UUID v4) of the row; one pending entry per row. */
   id: string;
@@ -75,6 +74,7 @@ export class KairoDb extends Dexie {
   routine_marks!: EntityTable<Local<S['RoutineMark']>, 'id'>;
   savings_plans!: EntityTable<Local<S['SavingsPlanSync']>, 'id'>;
   savings_movements!: EntityTable<Local<S['SavingsMovement']>, 'id'>;
+  objective_readings!: EntityTable<Local<S['ObjectiveReading']>, 'id'>;
   objective_reviews!: EntityTable<Local<S['ObjectiveReview']>, 'id'>;
   reminders!: EntityTable<Local<S['Reminder']>, 'id'>;
   habit_logs!: EntityTable<Local<S['HabitLog']>, 'id'>;
@@ -161,6 +161,8 @@ export class KairoDb extends Dexie {
     });
     // What the quarterly reviews decided (flow 25).
     this.version(12).stores({ objective_reviews: 'id, objective, period_start' });
+    // The values recorded in Today for an objective (flow 27): written here, never pulled.
+    this.version(13).stores({ objective_readings: 'id, objective, local_date' });
   }
 }
 

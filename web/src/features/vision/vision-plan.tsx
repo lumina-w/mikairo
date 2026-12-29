@@ -17,13 +17,13 @@ import { PRIORITIES } from '@/features/vision/objective-draft';
 import { usePlanGroups } from '@/features/vision/plan-groups';
 import { needsLook, type PlanEntry } from '@/features/vision/plan-summary';
 import { useVisionPlan } from '@/features/vision/use-vision-plan';
+import { isOpen } from '@/features/vision/objective-status';
 import { matchesPlan, type VisionFilters } from '@/features/vision/filter-matches';
 import { VisionFilterBar } from '@/features/vision/vision-filters';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
 import { quarterNumber } from '@/features/vision/vision-periods';
 import { describeError } from '@/shared/api/describe-error';
 import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
-import { isOpen } from '@/features/vision/objective-status';
 
 /** What needs a look first, then by priority and by deadline (flow 26, decision 8). */
 const byUrgency = (a: PlanEntry, b: PlanEntry) =>

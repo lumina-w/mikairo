@@ -14,8 +14,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
-import { MovementSheet } from '@/features/savings/movement-sheet';
-import { contributionTo, type MovementTarget } from '@/features/savings/movement-target';
 import { MAX_PLANS } from '@/features/savings/plan-draft';
 import { PlanDialog } from '@/features/savings/plan-dialog';
 import { progressOf, useSavingsText } from '@/features/savings/savings-text';
@@ -24,13 +22,13 @@ import {
   type SavingsPlanList,
   useFillCheckpoints,
 } from '@/features/savings/use-savings';
+import { isOpen } from '@/features/vision/objective-status';
 import type { Objective } from '@/features/vision/use-vision';
 import { useVisionText } from '@/features/vision/vision-format';
-import { isOpen } from '@/features/vision/objective-status';
 
 /**
  * The savings plans of an objective measured in money, which give it its value (flow 24). Without
- * one it only offers to create it.
+ * one it only offers to create it. Contributions are recorded in Today (flow 27, decision 10).
  */
 export function ObjectiveSavings({
   objective,
@@ -51,7 +49,6 @@ export function ObjectiveSavings({
   const fill = useFillCheckpoints();
   const [creating, setCreating] = useState(false);
   const [filling, setFilling] = useState(false);
-  const [target, setTarget] = useState<MovementTarget>();
   const { today } = clock;
   const active = isOpen(objective.status) && today <= objective.deadline;
   const offline = online ? undefined : t('offlineReason');
@@ -112,21 +109,6 @@ export function ObjectiveSavings({
                 stateLabel={text.stateLabel(plan)}
                 {...(asks ? { contribution: asks } : {})}
                 {...(note ? { note } : {})}
-                {...(active && plan.state !== 'not_started' && plan.state !== 'complete'
-                  ? {
-                      action: (
-                        <Button
-                          type="button"
-                          size="sm"
-                          icon={Plus}
-                          aria-label={t('contributeTo', { name: plan.name })}
-                          onClick={() => setTarget(contributionTo(plan, objective))}
-                        >
-                          {t('contribute')}
-                        </Button>
-                      ),
-                    }
-                  : {})}
               />
             );
           })}
@@ -163,9 +145,6 @@ export function ObjectiveSavings({
     <>
       {objective.savings_plans === 0 ? invitation : plansOf}
       {dialog}
-      {target ? (
-        <MovementSheet target={target} clock={clock} onClose={() => setTarget(undefined)} />
-      ) : null}
       <ConfirmDialog
         open={filling}
         icon={RefreshCw}

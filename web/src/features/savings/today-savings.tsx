@@ -1,4 +1,5 @@
 import { Button, ListRow } from '@mikairo/ui';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { Plus, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,36 +7,49 @@ import { MovementSheet } from '@/features/savings/movement-sheet';
 import type { MovementTarget } from '@/features/savings/movement-target';
 import { formatMoney } from '@/features/savings/savings-text';
 import { TodaySection } from '@/features/today/today-section';
-import type { SavingsClock, TodayContribution } from '@/features/savings/use-savings';
+import type { SavingsClock, TodaySaving } from '@/features/savings/use-savings';
+import { db } from '@/shared/offline/db';
 
 /**
- * What the savings plans still ask for in their period, under the tasks of Today (flow 24, step 3):
- * the nearest date first, by objective when there are several.
+ * Every savings plan that runs, under the tasks of Today, with what its period still asks for
+ * (flow 24, step 3, and flow 27, decision 10): the nearest date first, by objective when there are
+ * several.
  * The day's counter does not include them.
  */
 export function TodaySavings({
-  contributions,
+  savings,
   clock,
 }: {
-  contributions: readonly TodayContribution[];
+  savings: readonly TodaySaving[];
   clock: SavingsClock;
 }) {
   const { t, i18n } = useTranslation('savings');
   const [target, setTarget] = useState<MovementTarget>();
-  const sorted = [...contributions].sort(
-    (a, b) => a.due_on.localeCompare(b.due_on) || a.name.localeCompare(b.name, i18n.language),
+  const starts = useLiveQuery(
+    async () => new Map((await db.savings_plans.toArray()).map((row) => [row.id, row.first_day])),
+    [],
+  );
+  // A plan with nothing due goes last.
+  const dueOf = (line: TodaySaving) => line.due_on ?? '9999';
+  const sorted = [...savings].sort(
+    (a, b) => dueOf(a).localeCompare(dueOf(b)) || a.name.localeCompare(b.name, i18n.language),
   );
   const objectives = [...new Set(sorted.map((line) => line.objective))];
-  const row = (line: TodayContribution, description?: string) => (
+  const money = (line: TodaySaving, value: number) =>
+    formatMoney(value, line.currency, i18n.language);
+  const figure = (line: TodaySaving) =>
+    t('figure', { saved: money(line, line.saved), total: money(line, line.total) });
+  const row = (line: TodaySaving, description: string) => (
     <ListRow
       key={line.plan}
       as="li"
       icon={Wallet}
-      title={t('today.line', {
-        name: line.name,
-        amount: formatMoney(line.amount, line.currency, i18n.language),
-      })}
-      {...(description ? { description } : {})}
+      title={
+        line.amount > 0
+          ? t('today.line', { name: line.name, amount: money(line, line.amount) })
+          : line.name
+      }
+      description={description}
       control="button"
       action={
         <Button
@@ -50,7 +64,10 @@ export function TodaySavings({
               name: line.name,
               currency: line.currency,
               suggested: line.amount,
-              firstDay: line.due_on < clock.today ? line.due_on : clock.today,
+              firstDay:
+                starts?.get(line.plan) ??
+                [line.due_on ?? clock.today, clock.today].sort()[0] ??
+                clock.today,
               lastDay: clock.today,
             })
           }
@@ -62,7 +79,7 @@ export function TodaySavings({
   );
   return (
     <>
-      {contributions.length > 0 ? (
+      {savings.length > 0 ? (
         <TodaySection
           id="savings"
           title={t('title')}
@@ -74,10 +91,23 @@ export function TodaySavings({
                   return {
                     key: id,
                     path: [lines[0]?.objective_title ?? ''],
-                    items: lines.map((line) => row(line)),
+                    items: lines.map((line) => row(line, figure(line))),
                   };
                 })
-              : [{ key: 'all', items: sorted.map((line) => row(line, line.objective_title)) }]
+              : [
+                  {
+                    key: 'all',
+                    items: sorted.map((line) =>
+                      row(
+                        line,
+                        t('today.detail', {
+                          objective: line.objective_title,
+                          figure: figure(line),
+                        }),
+                      ),
+                    ),
+                  },
+                ]
           }
         />
       ) : null}

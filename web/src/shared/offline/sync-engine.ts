@@ -114,7 +114,11 @@ export interface RejectedChange {
 }
 
 /** The entities whose refused row was never true for the server, so the device drops it. */
-const LEAVES_ON_REJECT: ReadonlySet<string> = new Set(['metric_reading', 'savings_movement']);
+const LEAVES_ON_REJECT: ReadonlySet<string> = new Set([
+  'metric_reading',
+  'savings_movement',
+  'objective_reading',
+]);
 
 /**
  * Applies one push result (offline-sync protocol, client side). Answers false when the entry
@@ -169,9 +173,9 @@ async function applyResult(
         const logId = (entry.data as { log_id?: string | null }).log_id;
         if (logId) await db.habit_logs.delete(logId);
       }
-      // A refused reading (a closed goal, the starting value, a process metric) or savings
-      // movement (less than zero left, a closed objective) leaves the device and goes to the
-      // report (flows 20 and 24).
+      // A refused reading (a closed goal, the starting value, a process metric), savings movement
+      // (less than zero left, a closed objective) or value of an objective leaves the device and
+      // goes to the report (flows 20, 24 and 27).
       if (LEAVES_ON_REJECT.has(entry.entity) && entry.op === 'upsert') await table.delete(entry.id);
       // A refused tick (its list or its week closed before) goes back to what it was.
       if (TICKED.has(entry.entity) && !DROPPED_ON_REJECT.has(result.code ?? '')) {

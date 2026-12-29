@@ -10,21 +10,21 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A vision cover opens the vision board of a year: the image and the phrase the person chose for it, how much of it is achieved and how long it has left. The words sit under the image, never over it, so any photo keeps them legible.
+A vision cover opens the vision board of a year, or the page of one objective: a large image, the phrase the person chose for it, how much of it is achieved and how long it has left. The words sit on a surface of their own, so any photo keeps them legible.
 
-It is a [Card](?path=/docs/atoms-card--docs) section with [Text](?path=/docs/atoms-text--docs) for its words and a [ProgressBar](?path=/docs/atoms-progressbar--docs) for the year.
+It is a section with [Text](?path=/docs/atoms-text--docs) for its words and a [ProgressBar](?path=/docs/atoms-progressbar--docs) for the year.
 
 ## When to use
 
 - **The top of the vision board:** one per year.
-- **The top of one objective:** its image, why it matters and its progress.
+- **The top of an objective:** with `layout="split"`.
 - **An objective on the board:** Use the [ObjectiveCard](?path=/docs/organisms-objectivecard--docs).
 - **An empty board:** Show the [EmptyState](?path=/docs/molecules-emptystate--docs) under the cover.
 
 ## Anatomy
 
 1. **Image (optional):** the cover, cropped to the frame; left out when it cannot load.
-2. **Title:** the year, a heading at `headingLevel` in the `eyebrow` style; it names the section.
+2. **Title:** the year, a heading at `headingLevel` in the `bodySm` style; it names the section.
 3. **Phrase (optional):** what the person wrote for the year, in `heading1`.
 4. **Time left (optional):** the days the year has left, in `bodySm`.
 5. **Progress:** the average progress of the objectives, on a bar and in words.
@@ -34,11 +34,11 @@ It is a [Card](?path=/docs/atoms-card--docs) section with [Text](?path=/docs/ato
 
 ## Variants
 
-With an image, or only its words.
+The two layouts, and the cover without an image.
 
-### With an image
+### Cover
 
-The image over the words.
+The words on a panel over the image (`cover`), the default.
 
 **When to use:** the person added a cover.
 
@@ -48,7 +48,32 @@ The image over the words.
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Image corner', token: '--mk-radius-control', utility: 'rounded-control' }]}
+  rows={[
+    { part: 'Panel', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Corner', token: '--mk-radius-sheet', utility: 'rounded-sheet' },
+  ]}
+/>
+
+### Split
+
+The image on one half and the words on the other (`split`).
+
+**When to use:** the top of one objective.
+
+**When not to use:** for the year.
+
+<ThemePreview of={VisionCoverStories.Split} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Phrase',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-heading-3',
+      utility: 'text-style-heading-3',
+    },
+  ]}
 />
 
 ### Without an image
@@ -67,8 +92,8 @@ Only the words and the progress.
     {
       part: 'Phrase',
       component: 'Atoms/Text',
-      token: '--mk-text-style-heading-1',
-      utility: 'text-style-heading-1',
+      token: '--mk-text-style-heading1',
+      utility: 'text-style-heading1',
     },
   ]}
 />
@@ -98,7 +123,7 @@ The full width of the board, with 16 px between its parts.
 
 **When to use:** every vision.
 
-**When not to use:** inside another card.
+**When not to use:** inside a card.
 
 <ThemePreview of={VisionCoverStories.Playground} layout="rows" />
 
@@ -106,7 +131,7 @@ The full width of the board, with 16 px between its parts.
   componentColumn
   rows={[
     { part: 'Gap', token: '--mk-space-4', utility: 'gap-4' },
-    { part: 'Padding', component: 'Atoms/Card', token: '--mk-inset-card', utility: 'p-inset-card' },
+    { part: 'Padding', token: '--mk-inset-card', utility: 'p-inset-card' },
   ]}
 />
 
@@ -148,11 +173,11 @@ The progress of the year.
 
 ## Responsive
 
-The image gets wider and the words keep their size.
+The words move from under the image to over it or beside it.
 
 ### Phone
 
-The image is 16 by 9.
+The image is 16 by 9, with the words under it.
 
 **Applies:** container below 768 px.
 
@@ -164,7 +189,7 @@ The image is 16 by 9.
 
 ### Tablet
 
-The image is three times as wide as tall, so the board starts higher.
+The image fills the cover and the words sit on a panel at its start.
 
 **Applies:** container from 768 to 1023 px.
 
@@ -172,7 +197,7 @@ The image is three times as wide as tall, so the board starts higher.
 
 <ThemePreview of={VisionCoverStories.Playground} layout="rows" />
 
-<ComponentTokens componentColumn rows={[{ part: 'Image ratio', utility: '@tablet:aspect-3/1' }]} />
+<ComponentTokens componentColumn rows={[{ part: 'Height', utility: '@tablet:min-h-80' }]} />
 
 ### Desktop
 
@@ -184,27 +209,19 @@ The same as on a tablet.
 
 <ThemePreview of={VisionCoverStories.WithActions} layout="rows" />
 
-<ComponentTokens
-  componentColumn
-  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of the page' }]}
-/>
+<ComponentTokens componentColumn rows={[{ part: 'Cover', value: 'width of the page' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
   componentColumn
   rows={[
-    {
-      part: 'Surface',
-      component: 'Atoms/Card',
-      token: '--mk-color-surface',
-      utility: 'bg-surface',
-    },
+    { part: 'Surface', token: '--mk-color-surface', utility: 'bg-surface' },
     {
       part: 'Title',
       component: 'Atoms/Text',
-      token: '--mk-text-style-eyebrow',
-      utility: 'text-style-eyebrow',
+      token: '--mk-text-style-body-sm',
+      utility: 'text-style-body-sm',
     },
     {
       part: 'Time left, progress',
@@ -225,7 +242,7 @@ The same as on a tablet.
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Images have a text alternative when they carry information. The cover is decoration, so it has an empty alternative; the phrase says what the year is about.
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The cover is a region named by its heading.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The words sit on the surface, never on the image.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The words sit on their own surface, never straight on the image.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The bar has its own name and gives its value in words.
 
 <table>
@@ -278,7 +295,7 @@ The same as on a tablet.
     </tr>
     <tr>
       <td>
-        Keep the words outside the image.
+        Leave the words to the cover.
         <PracticeExample>
           <code>{'phrase={vision.phrase}'}</code>
         </PracticeExample>

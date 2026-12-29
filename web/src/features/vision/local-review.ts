@@ -1,10 +1,10 @@
+import { isOpen } from '@/features/vision/objective-status';
 import { localPlan } from '@/features/vision/local-plan';
 import { localVision } from '@/features/vision/local-vision';
 import type { components } from '@/shared/api/schema.gen';
 import { addDaysLocal, type LocalDate, type WeekStartDay } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 import { quarterEndOf } from '@/features/vision/vision-periods';
-import { isOpen } from '@/features/vision/objective-status';
 
 type Schemas = components['schemas'];
 

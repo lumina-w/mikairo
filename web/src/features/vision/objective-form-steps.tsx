@@ -8,7 +8,7 @@ import {
   Text,
 } from '@mikairo/ui';
 import { Dumbbell, Flag, Gift, type LucideIcon, TrendingUp } from 'lucide-react';
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type MetricDraft, newMetric } from '@/features/goals/goal-draft';
 import { MetricNumbers, OutcomeUnit } from '@/features/goals/metric-editor';
@@ -23,10 +23,12 @@ import {
   type ObjectiveProblem,
   type ObjectiveRules,
   type ObjectiveType,
+  paceOf,
   periodsFor,
   PRIORITIES,
 } from '@/features/vision/objective-draft';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
+import { formatLocalDate } from '@/shared/lib/dates';
 
 interface StepProps {
   draft: ObjectiveDraft;
@@ -40,13 +42,42 @@ const typeIcons: Record<ObjectiveType, LucideIcon> = {
   achievement: Flag,
 };
 
-/** Step 1: the area and, while it is created, the type, which decides how it is measured. */
-export function PlaceStep({ draft, change, editing }: StepProps & { editing: boolean }) {
+const useCounter = () => {
+  const { t } = useTranslation('vision');
+  return (count: number, max: number) => t('counter', { count, max });
+};
+
+/** What exactly the person wants: its title, area and type, the model of something bought, images. */
+export function SpecificStep({
+  draft,
+  change,
+  problems,
+  editing,
+  children,
+}: StepProps & {
+  problems: readonly ObjectiveProblem[];
+  editing: boolean;
+  /** The images, while it is created; later they are in its page. */
+  children: ReactNode;
+}) {
   const { t } = useTranslation('vision');
   const { areas } = useVisionAreas();
+  const counterLabel = useCounter();
   return (
     <>
       <StepDialogFields>
+        <FormField
+          label={t('form.title')}
+          placeholder={t('form.titlePlaceholder')}
+          helper={t('form.titleHelper')}
+          required
+          maxLength={80}
+          counterLabel={counterLabel}
+          errorMessages={{ valueMissing: t('form.titleShort') }}
+          error={problems.includes('titleDigits') ? t('form.titleDigits') : undefined}
+          value={draft.title}
+          onChange={(event) => change({ title: event.target.value })}
+        />
         <SelectField
           label={t('form.area')}
           placeholder={t('form.areaPlaceholder')}
@@ -85,59 +116,160 @@ export function PlaceStep({ draft, change, editing }: StepProps & { editing: boo
           }))}
         />
       )}
+      {draft.type === 'material' ? (
+        <StepDialogFields>
+          <FormField
+            label={t('form.itemModel')}
+            placeholder={t('form.itemModelPlaceholder')}
+            helper={t('optional')}
+            maxLength={120}
+            counterLabel={counterLabel}
+            errorMessages={{}}
+            value={draft.itemModel}
+            onChange={(event) => change({ itemModel: event.target.value })}
+          />
+        </StepDialogFields>
+      ) : null}
+      {children}
     </>
   );
 }
 
-/** Step 2: what it is, by when and how much it matters. */
-export function ObjectiveStepFields({
+/** How it is measured: its price or its unit and target, who counts it and how it is verified. */
+export function MeasurableStep({
   draft,
   change,
-  problems,
-  rules,
-}: StepProps & { problems: readonly ObjectiveProblem[]; rules: ObjectiveRules }) {
-  const { t, i18n } = useTranslation(['vision', 'habitForm']);
+  habits,
+}: StepProps & {
+  /** The active habits, of which those that count the same unit can feed the objective. */
+  habits: readonly { id: string; title: string; unit: string }[];
+}) {
+  const { t } = useTranslation('vision');
+  const counterLabel = useCounter();
+  const material = draft.type === 'material';
+  const measure = (patch: Partial<MetricDraft>) =>
+    change({ measure: { ...draft.measure, ...patch }, expected: null });
+  const counting = habits.filter((habit) => habit.unit === measureOf(draft).unit);
+  return (
+    <>
+      {draft.type === 'achievement' ? null : (
+        <>
+          {material ? null : (
+            <StepDialogFields keepColumns>
+              <OutcomeUnit
+                metric={draft.measure}
+                // A habit counts one unit, upwards: another measure lets it go.
+                onChange={(patch) => measure({ ...patch, habit: '' })}
+              />
+            </StepDialogFields>
+          )}
+          <MetricNumbers
+            metric={measureOf(draft)}
+            names={['target']}
+            labels={material ? { target: t('form.price') } : {}}
+            onChange={measure}
+          />
+          {measureOf(draft).direction === 'up' && counting.length > 0 ? (
+            <SelectField
+              label={t('form.habit')}
+              placeholder={t('form.habitPlaceholder')}
+              hint={t('form.habitHelp')}
+              labels={{ empty: t('form.habitNone') }}
+              value={draft.measure.habit || 'none'}
+              onValueChange={(value) => measure({ habit: value === 'none' ? '' : value })}
+              options={[
+                { value: 'none', label: t('form.habitNone') },
+                ...counting.map((habit) => ({ value: habit.id, label: habit.title })),
+              ]}
+            />
+          ) : null}
+        </>
+      )}
+      <StepDialogFields>
+        <FormField
+          type="multiline"
+          rows={2}
+          label={t('form.verification')}
+          placeholder={t('form.verificationPlaceholder')}
+          helper={t('optional')}
+          maxLength={500}
+          counterLabel={counterLabel}
+          errorMessages={{}}
+          value={draft.verification}
+          onChange={(event) => change({ verification: event.target.value })}
+        />
+      </StepDialogFields>
+    </>
+  );
+}
+
+/** Where it starts, what the person counts on and the pace it takes from there. */
+export function AchievableStep({ draft, change, rules }: StepProps & { rules: ObjectiveRules }) {
+  const { t, i18n } = useTranslation('vision');
+  const { amount } = useVisionText();
+  const counterLabel = useCounter();
+  const material = draft.type === 'material';
+  const measure = measureOf(draft);
+  const pace = paceOf(draft, rules);
+  return (
+    <>
+      {draft.type === 'achievement' ? null : (
+        <MetricNumbers
+          metric={measure}
+          names={material ? ['start'] : ['start', 'minimum']}
+          labels={material ? { start: t('form.savedSoFar') } : {}}
+          onChange={(patch) => change({ measure: { ...draft.measure, ...patch }, expected: null })}
+        />
+      )}
+      {pace ? (
+        <Text role="status">
+          {t(`form.pace.${pace.every}`, {
+            amount: amount({ unit: measure.unit || null, currency: 'cop' }, pace.amount),
+            date: formatLocalDate(draft.deadline, i18n.language, {
+              day: 'numeric',
+              month: 'long',
+            }),
+          })}
+        </Text>
+      ) : null}
+      <StepDialogFields>
+        <FormField
+          type="multiline"
+          rows={3}
+          label={t('form.resources')}
+          placeholder={t('form.resourcesPlaceholder')}
+          helper={t('optional')}
+          maxLength={500}
+          counterLabel={counterLabel}
+          errorMessages={{}}
+          value={draft.resources}
+          onChange={(event) => change({ resources: event.target.value })}
+        />
+      </StepDialogFields>
+    </>
+  );
+}
+
+/** Why it matters and how much, which sets the size of its card. */
+export function RelevantStep({ draft, change }: StepProps) {
+  const { t } = useTranslation('vision');
   const ids = useId();
+  const counterLabel = useCounter();
   const option = (value: ObjectivePriority) => ({ value, label: t(`priority.${value}`) });
-  const counterLabel = (count: number, max: number) => t('counter', { count, max });
-  const lastDay = `${rules.year}-12-31`;
-  const firstDay = rules.today > `${rules.year}-01-01` ? rules.today : `${rules.year}-01-01`;
   return (
     <>
       <StepDialogFields>
         <FormField
-          label={t('form.title')}
-          placeholder={t('form.titlePlaceholder')}
-          helper={t('form.titleHelper')}
+          type="multiline"
+          rows={3}
+          label={t('form.why')}
+          placeholder={t('form.whyPlaceholder')}
           required
-          maxLength={80}
+          maxLength={500}
           counterLabel={counterLabel}
-          errorMessages={{ valueMissing: t('form.titleShort') }}
-          error={problems.includes('titleDigits') ? t('form.titleDigits') : undefined}
-          value={draft.title}
-          onChange={(event) => change({ title: event.target.value })}
-        />
-        <FormField
-          type="date"
-          calendar={{
-            labels: t('habitForm:create.calendar', { returnObjects: true }) as never,
-            locale: i18n.language,
-            today: rules.today,
-          }}
-          label={t('form.deadline')}
-          helper={t('form.deadlineHelper')}
-          placeholder={t('form.deadlinePlaceholder')}
-          min={firstDay}
-          max={lastDay}
-          outOfRangeReason={t('form.deadlineInvalid')}
-          required
-          errorMessages={{
-            valueMissing: t('form.deadlineInvalid'),
-            rangeUnderflow: t('form.deadlineInvalid'),
-            rangeOverflow: t('form.deadlineInvalid'),
-          }}
-          value={draft.deadline}
-          onChange={(event) => change({ deadline: event.target.value })}
+          errorMessages={{ valueMissing: t('form.whyRequired') }}
+          value={draft.why}
+          onChange={(event) => change({ why: event.target.value })}
         />
       </StepDialogFields>
       <Stack gap={2}>
@@ -161,102 +293,48 @@ export function ObjectiveStepFields({
   );
 }
 
-/** Step 3: why it matters and, when it helps, how the person will know. */
-export function ReasonStep({ draft, change }: StepProps) {
-  const { t } = useTranslation('vision');
-  const counterLabel = (count: number, max: number) => t('counter', { count, max });
-  return (
-    <StepDialogFields>
-      <FormField
-        type="multiline"
-        rows={3}
-        label={t('form.why')}
-        placeholder={t('form.whyPlaceholder')}
-        required
-        maxLength={500}
-        counterLabel={counterLabel}
-        errorMessages={{ valueMissing: t('form.whyRequired') }}
-        value={draft.why}
-        onChange={(event) => change({ why: event.target.value })}
-      />
-      <FormField
-        type="multiline"
-        rows={3}
-        label={t('form.verification')}
-        placeholder={t('form.verificationPlaceholder')}
-        helper={t('optional')}
-        maxLength={500}
-        counterLabel={counterLabel}
-        errorMessages={{}}
-        value={draft.verification}
-        onChange={(event) => change({ verification: event.target.value })}
-      />
-    </StepDialogFields>
-  );
-}
-
-/** Step 4: the price of something bought, or the unit and the numbers of anything else. */
-export function MeasureStep({
+/** By when, and what each half-year and quarter should have reached, already split. */
+export function TimeboundStep({
   draft,
   change,
-  habits,
-}: StepProps & {
-  /** The active habits, of which those that count the same unit can feed the objective. */
-  habits: readonly { id: string; title: string; unit: string }[];
-}) {
-  const { t } = useTranslation('vision');
-  const material = draft.type === 'material';
-  const measure = (patch: Partial<MetricDraft>) =>
-    change({ measure: { ...draft.measure, ...patch }, expected: null });
-  const counting = habits.filter((habit) => habit.unit === measureOf(draft).unit);
+  rules,
+  editing,
+}: StepProps & { rules: ObjectiveRules; editing: boolean }) {
+  const { t, i18n } = useTranslation(['vision', 'habitForm']);
+  const firstDay = rules.today > `${rules.year}-01-01` ? rules.today : `${rules.year}-01-01`;
   return (
     <>
-      <StepDialogFields keepColumns={!material}>
-        {material ? (
-          <FormField
-            label={t('form.itemModel')}
-            placeholder={t('form.itemModelPlaceholder')}
-            helper={t('optional')}
-            maxLength={120}
-            counterLabel={(count, max) => t('counter', { count, max })}
-            errorMessages={{}}
-            value={draft.itemModel}
-            onChange={(event) => change({ itemModel: event.target.value })}
-          />
-        ) : (
-          <OutcomeUnit
-            metric={draft.measure}
-            // A habit counts one unit, upwards: another measure lets it go.
-            onChange={(patch) => measure({ ...patch, habit: '' })}
-          />
-        )}
-      </StepDialogFields>
-      <MetricNumbers
-        metric={measureOf(draft)}
-        names={material ? ['target', 'start'] : ['start', 'minimum', 'target']}
-        {...(material ? { labels: { target: t('form.price'), start: t('form.savedSoFar') } } : {})}
-        onChange={measure}
-      />
-      {measureOf(draft).direction === 'up' && counting.length > 0 ? (
-        <SelectField
-          label={t('form.habit')}
-          placeholder={t('form.habitPlaceholder')}
-          hint={t('form.habitHelp')}
-          labels={{ empty: t('form.habitNone') }}
-          value={draft.measure.habit || 'none'}
-          onValueChange={(value) => measure({ habit: value === 'none' ? '' : value })}
-          options={[
-            { value: 'none', label: t('form.habitNone') },
-            ...counting.map((habit) => ({ value: habit.id, label: habit.title })),
-          ]}
+      <StepDialogFields>
+        <FormField
+          type="date"
+          calendar={{
+            labels: t('habitForm:create.calendar', { returnObjects: true }) as never,
+            locale: i18n.language,
+            today: rules.today,
+          }}
+          label={t('form.deadline')}
+          helper={t('form.deadlineHelper')}
+          placeholder={t('form.deadlinePlaceholder')}
+          min={firstDay}
+          max={`${rules.year}-12-31`}
+          outOfRangeReason={t('form.deadlineInvalid')}
+          required
+          errorMessages={{
+            valueMissing: t('form.deadlineInvalid'),
+            rangeUnderflow: t('form.deadlineInvalid'),
+            rangeOverflow: t('form.deadlineInvalid'),
+          }}
+          value={draft.deadline}
+          onChange={(event) => change({ deadline: event.target.value })}
         />
-      ) : null}
+      </StepDialogFields>
+      {editing ? null : <CheckpointFields draft={draft} change={change} rules={rules} />}
     </>
   );
 }
 
-/** Step 5, optional: what each half-year and quarter should have reached. */
-export function CheckpointsStep({ draft, change, rules }: StepProps & { rules: ObjectiveRules }) {
+/** Optional: what each half-year and quarter should have reached. */
+function CheckpointFields({ draft, change, rules }: StepProps & { rules: ObjectiveRules }) {
   const { t } = useTranslation('vision');
   const { amount, periodName } = useVisionText();
   const achievement = draft.type === 'achievement';

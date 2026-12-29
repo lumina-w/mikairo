@@ -1,3 +1,4 @@
+import { isOpen } from '@/features/vision/objective-status';
 import { HttpResponse } from 'msw';
 import { mockDb } from '@/mocks/handlers/habits';
 import { mockCheckpoint } from '@/mocks/handlers/vision';
@@ -22,9 +23,7 @@ function open(kind: Kind, id: string): boolean | null {
   if (!found) return null;
   const { checkpoint, objective } = found;
   return (
-    objective.status === 'active' &&
-    checkpoint.opens_on <= today() &&
-    checkpoint.period_end >= today()
+    isOpen(objective.status) && checkpoint.opens_on <= today() && checkpoint.period_end >= today()
   );
 }
 

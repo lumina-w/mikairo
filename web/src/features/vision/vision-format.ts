@@ -17,6 +17,7 @@ import { metricFormat, useUnitLabel } from '@/features/goals/goal-metric-format'
 import type { Checkpoint, Objective } from '@/features/vision/use-vision';
 import { periodOf, type VisionPeriod } from '@/features/vision/vision-periods';
 import { areaColor } from '@/shared/lib/life-areas';
+import { formatLocalDate } from '@/shared/lib/dates';
 import { formatPercent } from '@/shared/lib/format';
 
 const areaIcons: Record<string, LucideIcon> = {
@@ -66,11 +67,15 @@ export function useVisionText() {
     const written = new Intl.NumberFormat(locale, metricFormat(measure)).format(value);
     return unit ? `${written} ${unit}` : written;
   };
+  const month = (date: string) => formatLocalDate(date, locale, { month: 'long' });
   const percent = (value: number) => formatPercent(value / 100, locale);
   const periodName = (period: Pick<VisionPeriod, 'number' | 'span'> | undefined) =>
     period ? t(`period.${period.span}.${period.number}` as 'period.quarter.1') : '';
   return {
     amount,
+    /** When it ends, in short, for its card. */
+    deadline: (objective: Pick<Objective, 'deadline'>) =>
+      t('card.deadline', { month: month(objective.deadline) }),
     percent,
     periodName,
     checkpointName: (checkpoint: Pick<Checkpoint, 'period_start' | 'span'>) =>
@@ -88,6 +93,8 @@ export function useVisionText() {
             progress: percent(objective.progress_pct),
             expected: percent(objective.expected_pct),
           })
-        : t('card.progress', { progress: percent(objective.progress_pct) }),
+        : objective.status === 'planned' && objective.progress_pct === 0
+          ? t('card.planned')
+          : t('card.progress', { progress: percent(objective.progress_pct) }),
   };
 }

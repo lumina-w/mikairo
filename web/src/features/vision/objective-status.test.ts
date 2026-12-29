@@ -5,13 +5,13 @@ import type { Objective } from '@/features/vision/use-vision';
 
 describe('the status of an objective (flow 27)', () => {
   it.each([
-    ['planned', true],
-    ['active', true],
-    ['achieved', false],
-    ['dropped', false],
-  ] as const)('%s is open: %s, and the board starts with the open ones', (status, open) => {
+    ['planned', true, true],
+    ['active', true, true],
+    ['achieved', false, true],
+    ['dropped', false, false],
+  ] as const)('%s is open: %s, and on the board at first: %s', (status, open, onBoard) => {
     expect(isOpen(status)).toBe(open);
     const objective = { status, area: 'leisure', type: 'material', checkpoints: [] };
-    expect(matchesBoard(objective as unknown as Objective, DEFAULT_FILTERS)).toBe(open);
+    expect(matchesBoard(objective as unknown as Objective, DEFAULT_FILTERS)).toBe(onBoard);
   });
 });

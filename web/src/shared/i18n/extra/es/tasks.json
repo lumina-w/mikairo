@@ -102,5 +102,6 @@
   "todayGroups": {
     "late": "Atrasadas",
     "due": "Para hoy"
-  }
+  },
+  "undated": "Sin fecha"
 }

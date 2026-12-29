@@ -10,6 +10,7 @@ import { recordLocally } from '@/features/savings/savings-movements';
 import { SavingsPlanPage } from '@/features/savings/savings-plan-page';
 import { TodaySavings } from '@/features/savings/today-savings';
 import { formatMoney } from '@/features/savings/savings-text';
+import { withSaved } from '@/features/savings/use-savings';
 import { ObjectiveDetailPage } from '@/features/vision/objective-detail-page';
 import { example } from '@/mocks/examples';
 import { resetMockVision } from '@/mocks/handlers/vision';
@@ -79,10 +80,10 @@ describe('savings plans (flow 24)', () => {
     expect(screen.queryByRole('button', { name: 'Actualizar etapas' })).not.toBeInTheDocument();
   });
 
-  it('contributes from the card, shows it at once and syncs it', async () => {
+  it('contributes from the page of the plan, shows it at once and syncs it', async () => {
     savingsPlans.set(guitar.id, [{ ...plan }]);
-    const { user } = renderUi(pages, { route: detail });
-    await user.click(await screen.findByRole('button', { name: 'Aportar a Guitarra' }));
+    const { user } = renderUi(pages, { route: `${detail}/savings/${plan.id}` });
+    await user.click(await screen.findByRole('button', { name: 'Aportar' }));
     const sheet = await screen.findByRole('dialog', { name: 'Aportar a Guitarra' });
     expect(within(sheet).getByRole('textbox', { name: /^Monto/ })).toHaveValue('200000');
     await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
@@ -156,20 +157,30 @@ describe('savings plans (flow 24)', () => {
     });
   });
 
-  it('takes a line of Today away once the period has its contribution', async () => {
-    const [line] = example<Schemas['Today']>('getToday').contributions;
+  it('records a contribution to any plan that runs from Today', async () => {
+    const [line] = example<Schemas['Today']>('getToday').savings;
     const { user } = renderUi(
       <TodaySavings
-        contributions={line ? [{ ...line, due_on: '2027-01-15' }] : []}
+        savings={line ? [line, { ...line, plan: 'p2', name: 'Estuche', amount: 0 }] : []}
         clock={{ today: '2027-01-20', weekStartDay: 0 }}
       />,
     );
     const group = screen.getByRole('region', { name: 'Ahorro' });
     expect(within(group).getByText(says(/^Guitarra: 200\.000 COP$/))).toBeInTheDocument();
+    // Nothing is due in the other one, and it can still take money.
+    expect(within(group).getByRole('button', { name: 'Aportar a Estuche' })).toBeInTheDocument();
     await user.click(within(group).getByRole('button', { name: 'Aportar a Guitarra' }));
     const sheet = await screen.findByRole('dialog', { name: 'Aportar a Guitarra' });
     await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
     await waitFor(async () => expect(await db.savings_movements.count()).toBe(1));
+  });
+
+  it('works out a plan of Today once a movement is recorded', () => {
+    const [line] = example<Schemas['Today']>('getToday').savings;
+    const after = (amount: number) => withSaved([line!], { plan: line!.plan, amount })[0];
+    expect(after(50_000)).toMatchObject({ saved: 450_000, amount: 150_000, state: 'on_time' });
+    expect(after(-50_000)).toMatchObject({ saved: 350_000, amount: 200_000 });
+    expect(after(2_000_000)).toMatchObject({ amount: 0, state: 'complete' });
   });
 
   it('checks the draft in the order of the form', () => {

@@ -1,7 +1,7 @@
 import type { TaskList, TaskOwner } from '@/features/tasks/use-tasks';
+import { isOpen } from '@/features/vision/objective-status';
 import type { LocalDate } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
-import { isOpen } from '@/features/vision/objective-status';
 
 /** The days a list accepts and whether it can still change, from the pulled rows (flow 22). */
 export async function periodOf({ kind, id }: TaskOwner, today: LocalDate) {

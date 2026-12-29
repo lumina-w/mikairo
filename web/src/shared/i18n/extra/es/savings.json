@@ -163,7 +163,8 @@
     "deleted": "Plan de ahorro eliminado."
   },
   "today": {
-    "line": "{{name}}: {{amount}}"
+    "line": "{{name}}: {{amount}}",
+    "detail": "{{objective}} · {{figure}}"
   },
   "errors": {
     "savings_not_available": "Solo un objetivo que cuenta dinero hacia arriba lleva un plan de ahorro.",
