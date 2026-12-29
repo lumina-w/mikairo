@@ -18,7 +18,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 The error template is the full page of a state with no content to show: a page that does not exist, a failure, an expired session, no connection, a service that is down, too many attempts, or a new version to load. It says what happened in plain words and gives one or two ways out, so the person is never left on a dead end. It never shows an HTTP code: the person reads only the title, the body and the actions.
 
-ErrorTemplate centres one column on a page exactly as high as the window: the isotype [Logo](?path=/docs/atoms-logo--docs) named by the product, a big decorative [Icon](?path=/docs/atoms-icon--docs) on a tinted disc, the title and the body in a [Text](?path=/docs/atoms-text--docs), the actions in a [Stack](?path=/docs/atoms-stack--docs) up to 320 px wide, such as a [Button](?path=/docs/atoms-button--docs), and an optional support reference. The column is **always centred, horizontally and vertically**, at every width and in every variant, with one action or two and with or without the reference; no prop moves it. The document never scrolls; only the column does, with the thin brand scrollbar, when its content cannot fit, such as at 200 percent zoom.
+ErrorTemplate centres one column on a page exactly as high as the window: the full [Logo](?path=/docs/atoms-logo--docs), mark and product name, a big decorative [Icon](?path=/docs/atoms-icon--docs) on a tinted disc, the title and the body in a [Text](?path=/docs/atoms-text--docs), the actions in a [Stack](?path=/docs/atoms-stack--docs) up to 320 px wide, such as a [Button](?path=/docs/atoms-button--docs), and an optional support reference. The column is **always centred, horizontally and vertically**, at every width and in every variant, with one action or two and with or without the reference; no prop moves it. The document never scrolls; only the column does, with the thin brand scrollbar, when its content cannot fit, such as at 200 percent zoom.
 
 ## When to use
 
@@ -34,7 +34,7 @@ ErrorTemplate centres one column on a page exactly as high as the window: the is
 
 ## Anatomy
 
-1. **Logo:** the isotype [Logo](?path=/docs/atoms-logo--docs) in the `md` size, named by `productName`.
+1. **Logo:** the full [Logo](?path=/docs/atoms-logo--docs) in the `md` size, the mark with `productName` beside it.
 2. **Icon:** `icon`, a Lucide icon at the 56 px `icon-hero` size on a 104 px round disc: `action-text` on `action-subtle`, or with `tone="streak"` `streak-text` on `streak-subtle`. Decorative and hidden from assistive technology, since the title says the same in words.
 3. **Title:** the page's only `h1`, in the `heading-1` style.
 4. **Body:** one or two sentences in the `body` style in `fg-muted`, 8 px under the title.
@@ -335,7 +335,7 @@ From 1024 px the same column sits in the middle of the screen.
   componentColumn
   rows={[
     { part: 'Page', token: '--mk-color-bg', utility: 'bg-bg' },
-    { part: 'Logo', component: 'Atoms/Logo', value: 'isotype, md' },
+    { part: 'Logo', component: 'Atoms/Logo', value: 'full, md' },
     { part: 'Title', component: 'Atoms/Text', token: '--mk-text-style-heading-1', value: 'h1' },
     { part: 'Column gap', token: '--mk-space-6', utility: 'gap-6' },
     { part: 'Gap between title and body', token: '--mk-space-2', utility: 'gap-2' },
