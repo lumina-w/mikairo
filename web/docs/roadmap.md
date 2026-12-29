@@ -130,11 +130,9 @@ Related, waiting on the owner: `VITE_PRIVACY_POLICY_URL` (`https://mikairo.co/pr
 - [x] Merge `feature/shell-and-actions` into `feature/app-improvements` (the
   Today redesign and the scroll of the side menu): done on 29-12-2026, not
   pushed.
-- [ ] Run every gate and the whole e2e suite on the joined branch. Done on
-  29-12-2026 with everything green but four tests of
-  `e2e/habit-dialog.no-scroll.spec.ts` on the phone (es and en): "areas"
-  overflows 9 px and page 3 of the edition 2 px. Run it again after the steps
-  of the habit form.
+- [x] Run every gate and the whole e2e suite on the joined branch (29-12-2026):
+  all green, 201 e2e tests passed. Run them again after the steps of the habit
+  form.
 - [ ] Steps instead of tabs (owner, 29-12-2026): everything done in steps shows
   "Step 2 of 5: Name" over a progress bar, never tabs, with its button disabled
   until the step is complete.

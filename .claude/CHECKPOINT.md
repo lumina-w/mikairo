@@ -2,7 +2,7 @@ State as of 29-12-2026, 17:00 COT: all the work is on `feature/app-improvements`
 
 In progress: steps instead of tabs (owner, 29-12-2026), in `web/docs/roadmap.md`, "Open after 28-12-2026". Done: `StepProgress` in `ui`, `StepDialog`, sign up, the onboarding and the goal, objective and habit dialogs. Left: the inner tabs of the habit form and of the first habit of the onboarding. Also in: the headings of Today open every habit of their area or category and kind, and the error pages show the full logo.
 
-Checks on 29-12-2026 on the joined branch (`ae2b9035`), outside Docker: api 1551, ui 3062, web 722 with coverage, page 42 and docs 32 tests, with types, lint, builds, the bundle budget, the audits, the e2e of page and docs and the offline cold start, all green. The full web e2e has 197 passed and 4 failed, all in `e2e/habit-dialog.no-scroll.spec.ts` on the phone, which belong to the steps in progress of the habit dialog. CI and the Docker images have not run.
+Checks on 29-12-2026 on the joined branch (`ae2b9035`), outside Docker: api 1551, ui 3062, web 722 with coverage, page 42 and docs 32 tests, with types, lint, builds, the bundle budget, the audits, the e2e of page and docs and the offline cold start, all green. The full web e2e has 201 passed and none failed, after `StepDialog` stopped keeping room for a Back button beside the steps. CI and the Docker images have not run.
 
 The Vision session is finished: flows 21 to 27, the documents of the repository and the whole public guide in es and en describe what is built.
 
