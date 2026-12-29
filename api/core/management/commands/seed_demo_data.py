@@ -28,6 +28,7 @@ OWN_SUBCATEGORY = {"category": "leisure.hobbies", "name": "Bonsái", "polarity":
 PRESETS = {
     "Bloque de tienda": {"work_minutes": 40, "break_minutes": 5, "cycles": 2},
     "Clase": {"work_minutes": 50, "break_minutes": 10, "cycles": 1},
+    "Pomodoro corto": {"work_minutes": 25, "break_minutes": 5, "cycles": 1},
 }
 
 CALENDARS = [
@@ -42,6 +43,10 @@ SERIES: dict[str, tuple[str, str, tuple[int, ...], float, int]] = {
     "suppliers": ("Tienda", "Llamada con proveedores", (3,), 11.5, 45),
     "lunch": ("Personal", "Almuerzo con Camila", (5,), 12.5, 60),
     "market": ("Personal", "Mercado de la semana", (6,), 10, 90),
+    "content": ("Tienda", "Crear contenido de la tienda", (1, 3), 15, 60),
+    "ceramics_class": ("Personal", "Taller de cerámica", (2, 6), 7, 75),
+    "finances": ("Personal", "Hora de las finanzas", (2, 5), 16, 45),
+    "planning": ("Tienda", "Planear la semana", (1, 2), 8, 40),
 }
 
 Due = Callable[[date], bool]
@@ -385,6 +390,364 @@ HABITS: dict[str, dict[str, Any]] = {
     },
 }
 
+
+ALL = (1, 2, 3, 4, 5, 6, 7)
+MORE_FROM = date(2026, 11, 16)
+
+# More of the everyday, several in one subcategory, so the lists and Today look full.
+# key: subcategory, title, unit, minimum (or limit), target, ISO weekdays, rate, hour, step
+_MORE: dict[str, tuple[str, str, str, int, int, tuple[int, ...], float, float, int]] = {
+    "water_wake": (
+        "health.physical.hydration",
+        "Agua al despertar",
+        "milliliters",
+        250,
+        500,
+        ALL,
+        0.9,
+        6.3,
+        50,
+    ),
+    "herbal": (
+        "health.physical.hydration",
+        "Infusión sin azúcar",
+        "milliliters",
+        200,
+        400,
+        ALL,
+        0.7,
+        17,
+        50,
+    ),
+    "breaks_walk": (
+        "health.physical.movement",
+        "Pausas activas",
+        "minutes",
+        5,
+        15,
+        ALL,
+        0.75,
+        11,
+        5,
+    ),
+    "bike": (
+        "health.physical.movement",
+        "Montar en bicicleta",
+        "minutes",
+        30,
+        45,
+        (2, 6),
+        0.8,
+        7,
+        5,
+    ),
+    "vegetables": ("health.physical.nutrition", "Comer verduras", "times", 2, 3, ALL, 0.8, 13, 1),
+    "fruit": ("health.physical.nutrition", "Comer fruta", "times", 1, 2, ALL, 0.85, 10, 1),
+    "breakfast": (
+        "health.physical.nutrition",
+        "Desayunar en casa",
+        "yes_no",
+        1,
+        1,
+        ALL,
+        0.88,
+        7.4,
+        1,
+    ),
+    "stretch": (
+        "health.physical.flexibility",
+        "Estirar la espalda",
+        "minutes",
+        5,
+        10,
+        ALL,
+        0.7,
+        6.9,
+        1,
+    ),
+    "yoga": ("health.physical.flexibility", "Yoga suave", "yes_no", 1, 1, (2, 4), 0.8, 18.8, 1),
+    "gratitude": (
+        "health.emotional.gratitude",
+        "Tres cosas que agradezco",
+        "times",
+        1,
+        3,
+        ALL,
+        0.75,
+        21.5,
+        1,
+    ),
+    "thanks": (
+        "health.emotional.gratitude",
+        "Dar las gracias a alguien",
+        "yes_no",
+        1,
+        1,
+        ALL,
+        0.7,
+        18,
+        1,
+    ),
+    "essay": (
+        "education.self_taught.reading",
+        "Leer sobre negocios",
+        "minutes",
+        10,
+        20,
+        ALL,
+        0.7,
+        13.5,
+        5,
+    ),
+    "poem": (
+        "education.self_taught.reading",
+        "Leer poesía",
+        "pages",
+        2,
+        5,
+        (2, 5, 7),
+        0.75,
+        20.9,
+        1,
+    ),
+    "ceramics": (
+        "education.self_taught.study",
+        "Curso de cerámica",
+        "minutes",
+        20,
+        40,
+        (2, 4),
+        0.8,
+        19.4,
+        5,
+    ),
+    "plan_day": (
+        "work.productivity.planning",
+        "Planear el día",
+        "yes_no",
+        1,
+        1,
+        (1, 2, 3, 4, 5),
+        0.9,
+        8.2,
+        1,
+    ),
+    "plan_top": (
+        "work.productivity.planning",
+        "Elegir mis tres prioridades",
+        "yes_no",
+        1,
+        1,
+        (1, 2, 3, 4, 5),
+        0.82,
+        8.3,
+        1,
+    ),
+    "posts": (
+        "work.entrepreneurship.marketing",
+        "Publicar en la tienda",
+        "times",
+        1,
+        2,
+        (2, 4, 6),
+        0.8,
+        12,
+        1,
+    ),
+    "photos": (
+        "work.entrepreneurship.marketing",
+        "Fotografiar productos",
+        "minutes",
+        20,
+        40,
+        (2, 5),
+        0.75,
+        15,
+        5,
+    ),
+    "expenses": ("money.spending.tracking", "Anotar mis gastos", "yes_no", 1, 1, ALL, 0.8, 20.6, 1),
+    "receipts": (
+        "money.spending.tracking",
+        "Guardar las facturas",
+        "times",
+        1,
+        1,
+        (2, 5),
+        0.85,
+        18.2,
+        1,
+    ),
+    "bed": ("home.order.organizing", "Tender la cama", "yes_no", 1, 1, ALL, 0.94, 6.6, 1),
+    "desk": (
+        "home.order.organizing",
+        "Despejar el escritorio",
+        "minutes",
+        5,
+        10,
+        ALL,
+        0.72,
+        17.8,
+        1,
+    ),
+    "dishes": (
+        "home.cleaning.dishes",
+        "Lavar la loza de la noche",
+        "yes_no",
+        1,
+        1,
+        ALL,
+        0.86,
+        20.2,
+        1,
+    ),
+    "friends": (
+        "relationships.friendships.contact",
+        "Escribir a una amiga",
+        "times",
+        1,
+        1,
+        (2, 6),
+        0.85,
+        19.2,
+        1,
+    ),
+    "no_bed_phone": (
+        "health.mental.social_media",
+        "Nada de redes en la cama",
+        "minutes",
+        15,
+        0,
+        ALL,
+        0.72,
+        21.1,
+        5,
+    ),
+    "no_reels": (
+        "health.mental.social_media",
+        "Menos videos cortos",
+        "minutes",
+        30,
+        10,
+        ALL,
+        0.7,
+        14,
+        5,
+    ),
+    "series": (
+        "health.mental.screens",
+        "Menos series entre semana",
+        "minutes",
+        60,
+        30,
+        ALL,
+        0.76,
+        20.7,
+        5,
+    ),
+    "late_coffee": (
+        "health.physical.caffeine",
+        "Sin café después de las cuatro",
+        "times",
+        1,
+        0,
+        ALL,
+        0.85,
+        17.5,
+        1,
+    ),
+    "soda": ("health.physical.sugar", "Menos gaseosa", "times", 1, 0, ALL, 0.8, 13.2, 1),
+    "sweets": ("health.physical.sugar", "Menos dulces", "times", 2, 1, ALL, 0.75, 16.5, 1),
+    "takeout": ("money.spending.takeout", "Menos domicilios", "times", 1, 0, ALL, 0.86, 20.1, 1),
+    "impulse": (
+        "money.spending.shopping",
+        "Menos compras por impulso",
+        "times",
+        1,
+        0,
+        ALL,
+        0.88,
+        19.8,
+        1,
+    ),
+    "complaints": (
+        "health.emotional.complaining",
+        "Quejarme menos",
+        "times",
+        3,
+        1,
+        ALL,
+        0.7,
+        18.6,
+        1,
+    ),
+    "postpone": (
+        "work.productivity.procrastination",
+        "Dejar de aplazar tareas",
+        "times",
+        2,
+        1,
+        ALL,
+        0.7,
+        17.2,
+        1,
+    ),
+}
+for _key, (_sub, _title, _unit, _low, _high, _days, _rate, _hour, _step) in _MORE.items():
+    HABITS[_key] = {
+        "subcategory": _sub,
+        "from": MORE_FROM,
+        "stopwatch": _unit == "minutes" and _low <= _high,
+        "stopwatch_share": 0.35,
+        "due": every_day if _days == ALL else on_weekdays(*_days),
+        "rate": _rate,
+        "hour": _hour,
+        "step": _step,
+        "body": {
+            "title": _title,
+            "unit": _unit,
+            "minimum": _low,
+            "target": _high,
+            **(
+                {"frequency": "daily"}
+                if _days == ALL
+                else {
+                    "frequency": "weekly",
+                    "schedule_days": list(_days),
+                    "times_per_period": len(_days),
+                }
+            ),
+        },
+    }
+
+
+# Calendar habits whose blocks carry focus sessions besides the store and the English class.
+# key and series: subcategory, title, minimum, target, ISO weekdays, rate
+_BLOCKS: dict[str, tuple[str, str, int, int, tuple[int, ...], float]] = {
+    "content": ("work.entrepreneurship.marketing", "Crear contenido", 25, 50, (1, 3), 0.9),
+    "ceramics_class": ("education.self_taught.study", "Taller de cerámica", 40, 60, (2, 6), 0.9),
+    "finances": ("work.productivity.focus", "Hora de las finanzas", 20, 35, (2, 5), 0.85),
+    "planning": ("work.productivity.planning", "Planear la semana", 15, 30, (1, 2), 0.95),
+}
+for _key, (_sub, _title, _low, _high, _days, _rate) in _BLOCKS.items():
+    HABITS[_key] = {
+        "subcategory": _sub,
+        "series": _key,
+        "preset": "Pomodoro corto",
+        "from": MORE_FROM,
+        "due": on_weekdays(*_days),
+        "rate": _rate,
+        "body": {
+            "title": _title,
+            "unit": "minutes",
+            "minimum": _low,
+            "target": _high,
+            "frequency": "weekly",
+            "schedule_days": list(_days),
+            "times_per_period": len(_days),
+        },
+    }
+
+
 BACKLOGS: dict[str, dict[str, list[str]]] = {
     "deep_work": {
         "Marca": [
@@ -460,6 +823,21 @@ BACKLOGS: dict[str, dict[str, list[str]]] = {
             "Ensayo con tiempo",
             "Repasar errores del simulacro",
         ],
+    },
+    "content": {
+        "Ideas": ["Video del taller", "Cómo se hace una vela", "Antes y después", "Mi escritorio"],
+        "Por publicar": ["Fotos de la feria", "Preguntas de clientes", "Receta de aromas"],
+    },
+    "ceramics_class": {
+        "Torno": ["Centrar la arcilla", "Levantar paredes", "Hacer un cuenco", "Retornear"],
+        "Esmaltes": ["Probar tres azules", "Mate contra brillante", "Registrar temperaturas"],
+    },
+    "finances": {
+        "Cada mes": ["Pagar servicios", "Revisar la tarjeta", "Separar impuestos"],
+        "Año nuevo": ["Presupuesto del año", "Meta de ahorro del viaje", "Comparar bancos"],
+    },
+    "planning": {
+        "Semana": ["Revisar pendientes", "Elegir tres prioridades", "Bloquear la agenda"],
     },
 }
 
@@ -683,7 +1061,10 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
                 "why": "Amanezco cansada cuando me duermo con el celular.",
                 "verification": "El cargador vive en la sala.",
                 "deadline": "2027-06-30",
-                "checkpoints": [quarter(Q1, text="El celular duerme en la sala")],
+                "checkpoints": [
+                    quarter(Q1, text="El celular duerme en la sala"),
+                    quarter(Q2, text="Un mes completo sin recaídas"),
+                ],
             },
         },
         "sister": {
@@ -694,7 +1075,11 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
                 "why": "Hace años no pasamos tiempo las dos.",
                 "verification": "Un fin de semana largo juntas.",
                 "deadline": "2027-08-31",
-                "checkpoints": [quarter(Q2, text="Destino y fechas reservados")],
+                "checkpoints": [
+                    quarter(Q1, text="Destino elegido entre las dos"),
+                    quarter(Q2, text="Destino y fechas reservados"),
+                    quarter(Q3_27, text="El viaje, sin computador"),
+                ],
             },
         },
         "ceramics": {
@@ -707,7 +1092,11 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
                 "deadline": "2027-11-30",
                 "checkpoints": [
                     half(H1, text="Primer módulo aprobado"),
+                    quarter(Q1, text="Torno básico dominado"),
+                    quarter(Q2, text="Primer módulo aprobado"),
                     half(H2, text="Colección final entregada"),
+                    quarter(Q3_27, text="Esmaltes propios probados"),
+                    quarter(Q4_27, text="Colección final entregada"),
                 ],
             },
         },
@@ -725,7 +1114,14 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
                 "minimum": 3000000,
                 "target": 3600000,
                 "deadline": "2027-12-31",
-                "checkpoints": [half(H1, 1800000), half(H2, 3600000)],
+                "checkpoints": [
+                    half(H1, 1800000),
+                    quarter(Q1, 900000),
+                    quarter(Q2, 1800000),
+                    half(H2, 3600000),
+                    quarter(Q3_27, 2700000),
+                    quarter(Q4_27, 3600000),
+                ],
             },
         },
         "library": {
@@ -740,7 +1136,14 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
                 "minimum": 4800,
                 "target": 6000,
                 "deadline": "2027-12-31",
-                "checkpoints": [half(H1, 3000), half(H2, 6000)],
+                "checkpoints": [
+                    half(H1, 3000),
+                    quarter(Q1, 1500),
+                    quarter(Q2, 3000),
+                    half(H2, 6000),
+                    quarter(Q3_27, 4500),
+                    quarter(Q4_27, 6000),
+                ],
             },
         },
         "balcony": {
@@ -752,7 +1155,12 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
                 "verification": "Diez matas vivas en diciembre.",
                 "priority": "low",
                 "deadline": "2027-12-31",
-                "checkpoints": [quarter(Q2, text="Materas y riego instalados")],
+                "checkpoints": [
+                    quarter(Q1, text="Medir el balcón y elegir las matas"),
+                    quarter(Q2, text="Materas y riego instalados"),
+                    quarter(Q3_27, text="Las primeras cinco matas"),
+                    quarter(Q4_27, text="Diez matas vivas"),
+                ],
             },
         },
         "songs": {
@@ -767,7 +1175,132 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
                 "minimum": 8,
                 "target": 12,
                 "deadline": "2027-12-31",
-                "checkpoints": [half(H1, 5), half(H2, 12)],
+                "checkpoints": [
+                    half(H1, 5),
+                    quarter(Q1, 2),
+                    quarter(Q2, 5),
+                    half(H2, 12),
+                    quarter(Q3_27, 8),
+                    quarter(Q4_27, 12),
+                ],
+            },
+        },
+        "workshop": {
+            "body": {
+                "area": "work",
+                "type": "achievement",
+                "title": "Dar mi primer taller de velas",
+                "why": "Quiero enseñar lo que aprendí.",
+                "verification": "Un taller con diez personas inscritas.",
+                "priority": "medium",
+                "deadline": "2027-12-31",
+                "checkpoints": [
+                    quarter(Q1, text="Temario y lugar definidos"),
+                    quarter(Q2, text="Primer taller realizado"),
+                    quarter(Q3_27, text="Segundo grupo abierto"),
+                    quarter(Q4_27, text="Un taller cada mes"),
+                ],
+            },
+        },
+        "english_talk": {
+            "body": {
+                "area": "education",
+                "type": "achievement",
+                "title": "Atender un cliente en inglés",
+                "why": "El examen fue el comienzo, ahora toca usarlo.",
+                "verification": "Una venta cerrada en inglés.",
+                "priority": "medium",
+                "deadline": "2027-12-31",
+                "checkpoints": [
+                    quarter(Q1, text="Conversar cada semana"),
+                    quarter(Q2, text="Primera llamada en inglés"),
+                    quarter(Q3_27, text="Primera venta afuera"),
+                    quarter(Q4_27, text="Tres clientes de otros países"),
+                ],
+            },
+        },
+        "parents": {
+            "body": {
+                "area": "relationships",
+                "type": "achievement",
+                "title": "Comer con mis papás cada semana",
+                "why": "El tiempo con ellos no vuelve.",
+                "verification": "Las fotos de los domingos.",
+                "priority": "high",
+                "deadline": "2027-12-31",
+                "checkpoints": [
+                    quarter(Q1, text="Domingos apartados"),
+                    quarter(Q2, text="Aprender las recetas de mi mamá"),
+                    quarter(Q3_27, text="Paseo en familia"),
+                    quarter(Q4_27, text="Navidad en mi casa"),
+                ],
+            },
+        },
+        "debts": {
+            "body": {
+                "area": "money",
+                "type": "achievement",
+                "title": "Quedar sin deudas",
+                "why": "Quiero que mi plata sea mía.",
+                "verification": "Paz y salvo de todas las tarjetas.",
+                "priority": "high",
+                "deadline": "2027-12-31",
+                "checkpoints": [
+                    quarter(Q1, text="Lista de deudas y plan"),
+                    quarter(Q2, text="Primera tarjeta en cero"),
+                    quarter(Q3_27, text="Segunda tarjeta en cero"),
+                    quarter(Q4_27, text="Paz y salvo de todo"),
+                ],
+            },
+        },
+        "home_kitchen": {
+            "body": {
+                "area": "home",
+                "type": "achievement",
+                "title": "Renovar la cocina",
+                "why": "Cocinar en casa me ahorra y me relaja.",
+                "verification": "Cocina pintada y con buena luz.",
+                "priority": "low",
+                "deadline": "2027-09-30",
+                "checkpoints": [
+                    quarter(Q1, text="Cotizar y escoger colores"),
+                    quarter(Q2, text="Pintar y cambiar la luz"),
+                    quarter(Q3_27, text="Estantes nuevos"),
+                ],
+            },
+        },
+        "mentor": {
+            "body": {
+                "area": "purpose",
+                "type": "achievement",
+                "title": "Acompañar a una emprendedora",
+                "why": "A mí también me ayudaron al comenzar.",
+                "verification": "Su negocio vende por su cuenta.",
+                "priority": "medium",
+                "deadline": "2027-12-31",
+                "checkpoints": [
+                    quarter(Q1, text="Conocernos y trazar un plan"),
+                    quarter(Q2, text="Su primer producto listo"),
+                    quarter(Q3_27, text="Sus primeras ventas"),
+                    quarter(Q4_27, text="Celebrar el año"),
+                ],
+            },
+        },
+        "strong": {
+            "body": {
+                "area": "health",
+                "type": "achievement",
+                "title": "Hacer mi primera dominada",
+                "why": "Quiero sentirme fuerte.",
+                "verification": "Una dominada completa en video.",
+                "priority": "medium",
+                "deadline": "2027-12-31",
+                "checkpoints": [
+                    quarter(Q1, text="Colgarme un minuto"),
+                    quarter(Q2, text="Dominada con banda delgada"),
+                    quarter(Q3_27, text="La primera completa"),
+                    quarter(Q4_27, text="Tres seguidas"),
+                ],
             },
         },
     },
@@ -813,6 +1346,21 @@ SAVINGS = [
     (date(2026, 11, 27), 500000, "Primeras ventas de la tienda"),
     (date(2026, 12, 11), 550000, None),
     (date(2026, 12, 24), 400000, "Prima de Navidad"),
+]
+
+
+TRIP_PLAN = {
+    "name": "Ahorro para Japón",
+    "total": 16000000,
+    "starting_amount": 600000,
+    "deadline": "2027-10-31",
+    "frequency": "biweekly",
+    "day": 5,
+    "fill_checkpoints": False,
+}
+TRIP_SAVINGS = [
+    (date(2026, 12, 11), 500000, "Empezamos"),
+    (date(2026, 12, 24), 900000, "Regalos de Navidad en efectivo"),
 ]
 
 
@@ -865,6 +1413,133 @@ QUARTER_SUBGOALS: dict[str, dict[str, Any]] = {
             "verification": "Acuerdos firmados.",
             "metrics": [outcome("Acuerdos firmados", "times", 0, 2, 3)],
         },
+    },
+    "sub_focus": {
+        "body": {
+            "category": "work.productivity",
+            "title": "Proteger mis mañanas",
+            "why": "Lo importante se hace antes del mediodía.",
+            "verification": "Mañanas sin reuniones.",
+            "metrics": [outcome("Mañanas protegidas", "times", 0, 30, 45)],
+        },
+    },
+    "sub_freelance": {
+        "body": {
+            "category": "work.freelance",
+            "title": "Cerrar los encargos pendientes",
+            "why": "No quiero empezar el año debiendo entregas.",
+            "verification": "Encargos entregados.",
+            "metrics": [outcome("Encargos entregados", "times", 0, 3, 5)],
+        },
+    },
+}
+
+NEXT_QUARTER = date(2027, 1, 1)
+NEXT_GOAL = {
+    "title": "Que la tienda venda cada semana",
+    "why": "El primer trimestre decide si puedo vivir de esto.",
+    "verification": "Ventas pagadas en el panel, semana por semana.",
+    "notes": "Reviso los números cada viernes en la hora de las finanzas.",
+    "metrics": [
+        outcome("Semanas con ventas", "times", 0, 9, 12),
+        outcome("Clientes que repiten", "times", 0, 8, 15),
+        process("Tareas del trimestre", "task_progress", 80, 100),
+        process("Minutos de trabajo profundo", "habit_total", 3600, 4800, "deep_work"),
+        process("Constancia con el contenido", "habit_compliance", 70, 90, "content"),
+    ],
+}
+NEXT_SUBGOALS: dict[str, dict[str, Any]] = {
+    "next_brand": {
+        "body": {
+            "category": "work.career",
+            "title": "Que me encuentren fácil",
+            "why": "Las visitas todavía dependen de mis amigos.",
+            "verification": "Visitas desde el buscador.",
+            "metrics": [outcome("Artículos publicados", "times", 0, 6, 10)],
+        },
+    },
+    "next_stock": {
+        "body": {
+            "category": "work.entrepreneurship",
+            "title": "Nunca quedarme sin inventario",
+            "why": "En diciembre perdí pedidos por falta de cera.",
+            "verification": "Conteo de cada semana.",
+            "metrics": [outcome("Semanas con inventario completo", "times", 0, 10, 12)],
+        },
+    },
+    "next_focus": {
+        "body": {
+            "category": "work.productivity",
+            "title": "Trabajar menos horas y mejor",
+            "why": "No quiero cansarme en marzo.",
+            "verification": "Sesiones completas.",
+            "metrics": [outcome("Sesiones sin interrupciones", "times", 0, 40, 55)],
+        },
+    },
+    "next_clients": {
+        "body": {
+            "category": "work.freelance",
+            "title": "Dos clientes fijos al mes",
+            "why": "Me dan aire mientras la tienda crece.",
+            "verification": "Contratos firmados.",
+            "metrics": [outcome("Contratos firmados", "times", 0, 2, 3)],
+        },
+    },
+}
+NEXT_TASKS: dict[str, list[tuple[str, date, Any]]] = {
+    "Enero": [
+        ("Publicar la colección de enero", date(2027, 1, 8), None),
+        ("Llamar a los clientes de Navidad", date(2027, 1, 13), None),
+        ("Negociar precio de la cera", date(2027, 1, 20), None),
+        ("Montar el inventario en una hoja", date(2027, 1, 27), None),
+    ],
+    "Febrero": [
+        ("Campaña de amor y amistad", date(2027, 2, 5), None),
+        ("Fotos de la colección de barro", date(2027, 2, 12), None),
+        ("Probar anuncios pagos", date(2027, 2, 19), None),
+        ("Encuesta a clientes", date(2027, 2, 26), None),
+    ],
+    "Marzo": [
+        ("Feria de artesanos", date(2027, 3, 6), None),
+        ("Lanzar tarjetas de regalo", date(2027, 3, 15), None),
+        ("Cerrar cuentas de marzo", date(2027, 3, 30), None),
+    ],
+}
+# The first quarter of other objectives of 2027, as lists of tasks of their checkpoint.
+CHECKPOINT_TASKS: dict[str, dict[str, list[tuple[str, date, Any]]]] = {
+    "trip": {
+        "Preparar": [
+            ("Sacar el pasaporte", date(2027, 1, 22), None),
+            ("Comparar vuelos", date(2027, 2, 10), None),
+            ("Hacer la ruta con Camila", date(2027, 3, 20), None),
+        ],
+    },
+    "race": {
+        "Base": [
+            ("Comprar zapatillas para correr", date(2027, 1, 9), None),
+            ("Correr cinco kilómetros sin parar", date(2027, 2, 14), None),
+            ("Inscribirme a una carrera corta", date(2027, 3, 1), None),
+        ],
+    },
+    "debts": {
+        "Orden": [
+            ("Listar todas las deudas", date(2027, 1, 5), None),
+            ("Llamar al banco por la tasa", date(2027, 1, 18), None),
+            ("Pagar la deuda más pequeña", date(2027, 2, 28), None),
+        ],
+    },
+    "workshop": {
+        "Taller": [
+            ("Escribir el temario", date(2027, 1, 30), None),
+            ("Buscar un salón", date(2027, 2, 15), None),
+            ("Abrir inscripciones", date(2027, 3, 10), None),
+        ],
+    },
+    "parents": {
+        "Domingos": [
+            ("Apartar los domingos en la agenda", date(2027, 1, 3), None),
+            ("Pedir la receta del ajiaco", date(2027, 1, 17), None),
+        ],
     },
 }
 
@@ -1070,3 +1745,20 @@ PROTECTED = ["reading", "coffee", "water", "sleep"]
 
 # Not done yesterday, so its streak ends and the account has that notice to show.
 MISSED_YESTERDAY = "walk"
+
+# The goal of next week, planned ahead.
+NEXT_WEEK = date(2027, 1, 4)
+NEXT_WEEK_GOAL = _week("health", "Volver a la rutina", "Entrenos hechos", (2, 3), 0)
+
+# Sub-goals of the months that already have their goal: month, category, title, metric, levels.
+MONTH_SUBGOALS = {
+    "december": [
+        ("health.mental", "Bajar el ritmo", "Tardes sin pantalla", (6, 10)),
+        ("health.emotional", "Escribir lo bueno del año", "Páginas escritas", (8, 12)),
+    ],
+    "january": [
+        ("money.spending", "Gastar con intención", "Días sin compras", (15, 20)),
+        ("money.saving", "Apartar antes de gastar", "Aportes hechos", (2, 3)),
+        ("money.investing", "Aprender a invertir", "Capítulos leídos", (3, 5)),
+    ],
+}

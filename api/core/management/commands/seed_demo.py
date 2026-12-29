@@ -47,6 +47,8 @@ from tracking.services.evaluation import evaluate_habit, evaluate_user
 
 API = "/api/v1"
 EMAIL = "demo@example.com"
+# Days of calendar after today: the whole next quarter.
+AHEAD = 95
 PASSWORD = "Demo-Local-2026"  # noqa: S105  # nosec B105
 TZ = ZoneInfo("America/Bogota")
 START = date(2026, 9, 1)
@@ -248,7 +250,7 @@ class Command(BaseCommand):
             )
             self.series[key] = str(series.id)
             day = START
-            while day <= self.today + timedelta(days=45):
+            while day <= self.today + timedelta(days=AHEAD):
                 if day.isoweekday() in weekdays:
                     start = self.moment(day, hour)
                     self.blocks[key, day] = CalendarEventInstance.objects.create(
@@ -264,7 +266,7 @@ class Command(BaseCommand):
 
     def open_blocks(self, user: Any) -> None:
         """A long block a day from today on, so a session can be started at almost any hour."""
-        for offset in range(46):
+        for offset in range(AHEAD):
             day = self.today + timedelta(days=offset)
             CalendarEventInstance.objects.create(
                 user=user,
@@ -294,6 +296,8 @@ class Command(BaseCommand):
                 self.clock.move_to(at)
                 step()
             self.flush()
+            if day.day == 1 or day.day == 15:
+                self.stdout.write(f"{day}: {len(self.failures)} refused calls")
             day += timedelta(days=1)
         self.clock.move_to(self.end)
         self.evaluate()
@@ -363,7 +367,7 @@ class Command(BaseCommand):
         spec = data.HABITS[key]
         moments = spec["body"].get("moments")
         note = self.rng.choice(spec["notes"]) if spec.get("notes") and self.chance(0.12) else None
-        stopwatch = bool(spec.get("stopwatch")) and self.chance(0.15)
+        stopwatch = bool(spec.get("stopwatch")) and self.chance(spec.get("stopwatch_share", 0.15))
 
         def step() -> None:
             habit = self.habits.get(key)
@@ -476,6 +480,8 @@ class Command(BaseCommand):
         """What happens once, with its day and hour."""
         steps: list[tuple[date, float, Callable[[], None]]] = [
             (START, 6.1, self.first_day),
+            (data.MORE_FROM, 5.6, self.more_habits),
+            (date(2026, 12, 28), 6.5, self.plan_next_quarter),
             (date(2026, 9, 28), 8, self.plan_quarter),
             (date(2026, 11, 30), 8, self.plan_december),
             (date(2026, 12, 6), 17, self.plan_next_year),
@@ -499,6 +505,10 @@ class Command(BaseCommand):
         steps += [
             (on, 12, partial(self.save_money, on, amount, note))
             for on, amount, note in data.SAVINGS
+        ]
+        steps += [
+            (on, 12.1, partial(self.save_trip, on, amount, note))
+            for on, amount, note in data.TRIP_SAVINGS
         ]
         steps += [(on, 18, partial(self.finish_task, title)) for title, on in data.done_tasks()]
         steps += [
@@ -548,6 +558,11 @@ class Command(BaseCommand):
             data.SAVINGS_PLAN,
         )
         self.savings_plan = plan["plans"][0]["id"]
+
+    def more_habits(self) -> None:
+        for key, spec in data.HABITS.items():
+            if spec.get("from") == data.MORE_FROM:
+                self.create_habit(key)
 
     def subcategory(self, key: str) -> str:
         if key not in self.subcategories:
@@ -615,6 +630,10 @@ class Command(BaseCommand):
         body = {"local_date": str(on), "value": value, "note": note}
         self.call("post", f"/objectives/{self.objectives[key]['id']}/readings", body)
 
+    def save_trip(self, on: date, amount: int, note: str | None) -> None:
+        body = {"amount": amount, "local_date": str(on), "note": note}
+        self.call("post", f"/savings-plans/{self.trip_plan}/movements", body)
+
     def save_money(self, on: date, amount: int, note: str | None) -> None:
         body = {"amount": amount, "local_date": str(on), "note": note}
         self.call("post", f"/savings-plans/{self.savings_plan}/movements", body)
@@ -628,6 +647,9 @@ class Command(BaseCommand):
         cover = {"image": picture("cover", (1600, 900), 5)}
         self.call("put", "/visions/2027/cover", cover, format="multipart")
         self.create_objectives(2027)
+        trip = self.objectives["trip"]["id"]
+        plan = self.call("post", f"/objectives/{trip}/savings-plans", data.TRIP_PLAN)
+        self.trip_plan = plan["plans"][0]["id"]
 
     def review_quarter(self) -> None:
         for key, decision in data.REVIEW.items():
@@ -680,12 +702,37 @@ class Command(BaseCommand):
             "patch", f"/habits/{habit['id']}", {"checkpoint": english, "updated_at": self.stamp()}
         )
 
+    def plan_next_quarter(self) -> None:
+        """The quarter that comes: its goal, sub-goals and tasks, and the week after this one."""
+        sales = self.checkpoint("sales", data.NEXT_QUARTER)
+        goal = self.create_goal(
+            "next_quarter", {**data.NEXT_GOAL, "checkpoint": sales}, ["deep_work", "content"]
+        )
+        if goal:
+            for key, spec in data.NEXT_SUBGOALS.items():
+                self.create_goal(key, {**spec["body"], "subgoal_of": goal}, [])
+            self.add_tasks(f"/goals/{goal}", data.NEXT_TASKS)
+        for key, stages in data.CHECKPOINT_TASKS.items():
+            checkpoint = self.checkpoint(key, data.NEXT_QUARTER)
+            self.add_tasks(f"/checkpoints/{checkpoint}", stages)
+        self.weekly(data.NEXT_WEEK, data.NEXT_WEEK_GOAL)
+
     def monthly(self, key: str) -> None:
         spec = data.MONTHLY[key]
         body = dict(spec["body"])
         if spec.get("under_quarter"):
             body["parent"] = self.goals["quarter"]["id"]
-        self.create_goal(key, body, spec.get("habits", []))
+        goal = self.create_goal(key, body, spec.get("habits", []))
+        for category, title, metric, levels in data.MONTH_SUBGOALS.get(key, []) if goal else []:
+            sub = {
+                "subgoal_of": goal,
+                "category": category,
+                "title": title,
+                "why": "Una parte pequeña que puedo medir.",
+                "verification": "La cuenta que llevo aquí mismo.",
+                "metrics": [data.outcome(metric, "times", 0, *levels)],
+            }
+            self.create_goal(f"{key}:{category}", sub, [])
 
     def plan_december(self) -> None:
         goal = self.goals.get("december")
