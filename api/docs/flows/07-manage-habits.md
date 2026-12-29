@@ -22,7 +22,8 @@ sections 2 to 6 and the model in `api/docs/data-model/erd.md`.
    category, subcategory, label, link type or title search.
 2. **Edit.** Title, description, label, extra unit, moments, horizon
    length, end of the recurrence, reminders and, for a calendar habit, its
-   series apply at once. Rule fields (minimum, target, frequency,
+   series and its goal apply at once. A habit whose series is gone opens the
+   form on the series (R14). Rule fields (minimum, target, frequency,
    weekdays, times per week, monthly form, month days) apply from the next
    period (R6), and the habit shows the pending change. Subcategory, kind,
    unit, currency, link type, repeatable and serving never change (R26):

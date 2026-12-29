@@ -78,15 +78,6 @@ Where each version is:
 
 ## 2. On the branch, before the pull request
 
-- [ ] `web`: steps instead of tabs in the first habit of the onboarding and in
-  the subcategories of the tree. Everything done in steps shows "Step 2 of 5:
-  Name" over a progress bar, and its button waits until the step is complete
-  (owner, 29-12-2026). The dialogs, sign up and the rest of the onboarding are
-  done.
-- [ ] `web`: changing the series or the goal of a calendar habit. "Link to
-  another series" of a broken link opens the edit dialog, which has no such
-  field, so today the only ways out are making the habit free or archiving it
-  (R14, R26). The API already takes both.
 - [ ] `web`: no dialog scrolls (owner, 28-12-2026). The goal and habit dialogs
   are done; the settings, logs, filters, focus and vision ones are left.
   Accepted exceptions: the on-screen keyboard, enlarged text and long

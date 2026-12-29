@@ -170,8 +170,8 @@ personal data and are treated as such (`api/docs/privacy/privacy-requirements.md
   series; unarchiving a habit whose series was taken meanwhile brings it
   back unlinked and flagged.
 - `calendar_link_broken` flags a habit whose series disappeared (R14);
-  relinking is a `PATCH /api/v1/habits/{id}` with another `calendar_series`,
-  and `link_type = free` unlinks it.
+  relinking is a `PATCH /api/v1/habits/{id}` with another `calendar_series`.
+  The link type never changes (R6), so the other way out is archiving.
 - Sessions suggest the instance of the habit's series in progress at
   `started_at` (R16). Planned hours are the durations of the series'
   non-cancelled, non-all-day instances (R17).

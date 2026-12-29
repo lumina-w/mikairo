@@ -300,7 +300,8 @@ Edge cases:
   each linked habit gets `calendar_link_broken = true`, and a
   `calendar_link_broken` notification is created. Nothing is deleted.
 - The habit keeps `link_type = calendar` and its history. The user relinks it
-  to another series or changes it to `free` with `PATCH /habits/{id}`.
+  to another series with `PATCH /habits/{id}`, or archives it. It never
+  becomes `free`: the link type does not change after creation (R6).
 - A series that comes back clears the flag on the next sync. Excluding a
   calendar keeps its linked series (inactive, without events), and
   reconnecting the same Google account keeps every series, so both come back

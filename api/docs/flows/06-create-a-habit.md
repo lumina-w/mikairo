@@ -187,10 +187,10 @@ The habit's `kind` comes from the subcategory: build is `positive`, quit is
 ### Route
 
 `/habits/new`, a dialog over the current screen since 29-12-2026 (owner), with
-five tabs: category; name and kind; frequency; measure and horizon; reminders
-and review. A tab that does not fit without scrolling goes in parts. Next stays
-disabled, with its reason, until the part is complete, and the later tabs stay
-closed. Saving or closing leaves the person on the same screen; closing keeps
+five steps: category; name and kind; frequency; measure and horizon; reminders
+and review. A step that does not fit without scrolling goes in parts, and so do
+the subcategories and the calendar series. Next stays disabled, with its reason,
+until the part is complete. Saving or closing leaves the person on the same screen; closing keeps
 the draft. The onboarding step 11 reuses the form in its own frame, filtered by
 the chosen areas and intent (flow 03).
 

@@ -142,7 +142,7 @@ incomplete step; a later step opened by URL sends it back there.
 | 6 | Experience | A 1 to 10 scale, 5 by 2, each option at least 44 px, anchors at 1 and 10 | One |
 | 7, 8, 9 | Obstacle, time, tracking | Option cards | One |
 | 10 | Starting point | Summary cards | |
-| 11 | First habit | The habit form of flow 06 (the CSV import left the MVP), one part at a time; a part that does not fit goes in tabs, and Next opens the tab that holds a problem | One habit |
+| 11 | First habit | The habit form of flow 06 (the CSV import left the MVP), one part at a time, never in tabs; a long list of subcategories goes in parts too, and Next waits for the part on screen | One habit |
 | 12 | Calendar | Connect or skip; what connecting does, then what the app never does with the two answers, in two parts | |
 
 "Continue" is disabled until the step is valid; its tooltip says what is
