@@ -106,5 +106,29 @@
     "title_other": "Mientras no estabas: {{count}} recordatorios de hoy",
     "log": "Registrar ahora",
     "dismiss": "Descartar"
+  },
+  "sections": {
+    "progress": "{{done}} de {{total}}",
+    "more_one": "Ver {{count}} más",
+    "more_other": "Ver {{count}} más",
+    "less": "Ver menos"
+  },
+  "filters": {
+    "open": "Filtrar",
+    "openCount": "Filtrar ({{count}})",
+    "openOf": "{{label}}: {{section}}",
+    "title": "Filtrar {{section}}",
+    "apply": "Aplicar",
+    "clear": "Quitar filtros",
+    "close": "Cerrar",
+    "all": "Todos",
+    "type": "Tipo",
+    "calendar": "De calendario",
+    "free": "Libre",
+    "area": "Área",
+    "status": "Estado",
+    "pending": "Pendiente",
+    "met": "Cumplido",
+    "empty": "Ningún hábito coincide con estos filtros."
   }
 }

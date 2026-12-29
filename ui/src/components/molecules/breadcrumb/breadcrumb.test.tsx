@@ -95,4 +95,15 @@ describe('Breadcrumb', () => {
     const { container } = render(<Breadcrumb label="Trail" items={[]} />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it('is the heading of a group, with no landmark or links (WCAG 1.3.1)', () => {
+    render(
+      <Breadcrumb headingLevel={3} items={[{ label: 'Health' }, { label: 'Physical health' }]} />,
+    );
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Health, Physical health' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
+  });
 });

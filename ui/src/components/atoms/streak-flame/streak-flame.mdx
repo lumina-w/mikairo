@@ -87,6 +87,18 @@ From 7 days the flame and the number sit on the `streak-subtle` pill, which grow
 
 <ComponentTokens componentColumn rows={[{ part: 'Months steps', value: '3, 6, 12' }]} />
 
+### With the unit
+
+`unitLabel` writes the unit after the number, such as 4 months.
+
+**When to use:** where nothing near the flame says what it counts, such as the top bar.
+
+**When not to use:** on the card of a habit, whose line already says its frequency.
+
+<ThemePreview of={StreakFlameStories.WithUnit} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Unit', value: 'the text style of the number' }]} />
+
 ## Sizes
 
 The step follows `count` and `unit`; StreakFlame takes no `size` prop. The days are given; weeks and months reach the same steps at their own milestones.

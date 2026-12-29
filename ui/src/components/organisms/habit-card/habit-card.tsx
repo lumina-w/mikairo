@@ -102,7 +102,7 @@ export type HabitCardProps = HabitCardTitleProps & {
    */
   controlLabel: string;
   /** The heading level of the title, from its place in the page; 3 by default. */
-  headingLevel?: 2 | 3;
+  headingLevel?: 2 | 3 | 4;
   /**
    * The meta line after the category dot, such as "Health · Today 8:00 to 12:00": the category,
    * the calendar block and the description, joined by the product.
@@ -204,7 +204,7 @@ export function HabitCard(props: HabitCardProps) {
           />
           <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
             <Text
-              as={headingLevel === 2 ? 'h2' : 'h3'}
+              as={`h${headingLevel}` as const}
               id={titleId}
               variant="title"
               className="break-words"

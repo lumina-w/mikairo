@@ -12,6 +12,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 - [MVP (frontend deliverables)](#mvp-frontend-deliverables)
 - [Staging feedback (25-12-2026)](#staging-feedback-25-12-2026)
 - [Open after 28-12-2026](#open-after-28-12-2026)
+- [Shell and Today (28-12-2026)](#shell-and-today-28-12-2026)
 - [Phase 2 and later](#phase-2-and-later)
 - [Future proposal: shared product catalog](#future-proposal-shared-product-catalog)
 - [Engineering standards adoption (audit 2026-12-07)](#engineering-standards-adoption-audit-2026-12-07)
@@ -127,9 +128,9 @@ Related, waiting on the owner: `VITE_PRIVACY_POLICY_URL` (`https://mikairo.co/pr
 
 ## Open after 28-12-2026
 
-- [ ] Merge `feature/shell-and-actions` into `feature/app-improvements` (the
-  Today redesign and the scroll of the side menu), then push when the owner
-  says so.
+- [x] Merge `feature/shell-and-actions` into `feature/app-improvements` (the
+  Today redesign and the scroll of the side menu): done on 29-12-2026, not
+  pushed.
 - [ ] Run every gate and the whole e2e suite on the joined branch. Known red:
   `e2e/settings.spec.ts`, "keeps the menu in place while the tab scrolls", on
   desktop: the side menu does not fit in a low window and does not scroll.
@@ -142,6 +143,18 @@ Related, waiting on the owner: `VITE_PRIVACY_POLICY_URL` (`https://mikairo.co/pr
   the sign out dialog nests a `<p>` in a `<p>`.
 - [ ] Before the PR into `dev`: remove the temporary demo account
   (`seed_demo`) or decide to keep it.
+
+## Shell and Today (28-12-2026)
+
+Built on `feature/shell-and-actions`, merged into `feature/app-improvements` on 29-12-2026.
+
+- [x] Calendar legend with seven marks and the day detail; side menu in groups. Merged locally into `feature/app-improvements`.
+- [ ] Today in sections that open in place (`CollapsibleSection`), habits by area and category with filters, the side menu that scrolls on a low screen, and the unit of the header streak. Built and committed on `feature/shell-and-actions` (ui 3024 and web 665 unit tests passed), merged on 29-12-2026. Open:
+  - [ ] Give `undated_tasks`, `savings` and `measures` of `GET /today` their place in the sections (three items in sight, the most urgent first), with the screens of flow 27.
+  - [ ] Run the full e2e suite. `tasks.spec.ts` (a late task from Today) was corrected and not run again; `settings.spec.ts` (the menu stays in place) passed with the side menu fix.
+  - [ ] Look at the filter sheet of Today on a phone, never seen in a screenshot, and at a section with more items than its limit.
+- [ ] Past days in the calendar show the amount without the target, since `GET /calendar` does not give the target of that date. A contract change, if the owner wants it.
+- [ ] Before the PR into `dev`: web coverage and the `page` build, not run on this work.
 
 ## Phase 2 and later
 

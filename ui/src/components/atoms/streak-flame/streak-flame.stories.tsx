@@ -35,3 +35,9 @@ export const Localized: Story = {
   tags: ['!dev'],
   args: { count: 1200, label: 'Racha de 1200 días', locale: 'es-CO' },
 };
+
+/** The unit in words, where nothing near the flame says what it counts, such as the top bar. */
+export const WithUnit: Story = {
+  tags: ['!dev'],
+  args: { count: 4, unit: 'months', unitLabel: 'months', label: '4 month streak' },
+};

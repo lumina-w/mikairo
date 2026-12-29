@@ -29,10 +29,10 @@ test.describe('tasks of a checkpoint and a goal (flow 22)', () => {
   test('ticks a late task from Today', async ({ page }) => {
     await page.goto('/today');
     const section = page.getByRole('region', { name: 'Tareas' });
-    await expect(section.getByText('Atrasada')).toBeVisible();
+    await expect(section.getByText('Atrasada', { exact: true })).toBeVisible();
     await expectAccessible(page);
     await section.getByRole('checkbox').first().click({ force: true });
-    await expect(section.getByText('Atrasada')).toBeHidden();
+    await expect(section.getByText('Atrasada', { exact: true })).toBeHidden();
   });
 
   test('gives every goal a list in its Plan tab', async ({ page }) => {

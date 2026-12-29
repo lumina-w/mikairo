@@ -105,6 +105,10 @@ export function Header({
             <StreakFlame
               count={streak?.count ?? 0}
               unit={streak?.unit ?? 'days'}
+              // A bare number reads as days; weeks and months say so.
+              {...(streak && streak.unit !== 'days'
+                ? { unitLabel: t(`header.streakUnit.${streak.unit}`, { count: streak.count }) }
+                : {})}
               label={streakLabel}
               locale={i18n.language}
             />

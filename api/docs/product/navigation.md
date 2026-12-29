@@ -34,7 +34,7 @@ between groups instead of the titles, and no group folds.
 
 | Item | Content | Absorbs |
 |---|---|---|
-| **Today** | Habits due today in priority order (calendar blocks in progress first), quick logging, relapse action, the stopwatch on free Time habits, the days of the current week | |
+| **Today** | Calendar blocks, then the habits due today by area and category, quick logging, relapse action, the stopwatch on free Time habits, the days of the current week | |
 | **Vision** | The vision of a year (flow 26) in two views: Board, its cover and its objective cards, and Plan, what each objective has in a quarter | |
 | **Goals** | Tabs Quarter, which it opens on, Month and Week, each with a period navigator. Goals of the period with their sub-goals, metrics and read-only progress against the horizon | |
 | **Habits** | Tabs Active and Archived. Views: list, by area (the tree) and by label | Categories, Archive |

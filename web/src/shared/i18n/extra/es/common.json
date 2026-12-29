@@ -140,6 +140,12 @@
       "weeks_other": "Racha más larga: {{count}} semanas, {{habit}}",
       "months_one": "Racha más larga: {{count}} mes, {{habit}}",
       "months_other": "Racha más larga: {{count}} meses, {{habit}}"
+    },
+    "streakUnit": {
+      "weeks_one": "sem.",
+      "weeks_other": "sem.",
+      "months_one": "mes",
+      "months_other": "mes."
     }
   },
   "sidebar": {

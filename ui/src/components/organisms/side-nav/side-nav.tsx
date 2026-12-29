@@ -303,32 +303,38 @@ export function SideNav({
         {!folded && toggle}
       </div>
       {folded && toggle}
-      <NavItemLayoutProvider value={itemLayout[shape]}>
-        {children && <ItemList named={named}>{children}</ItemList>}
-        {groups?.map((group, index) => (
-          <div key={group.label} data-part="group" className="flex w-full flex-col">
-            {index > 0 && <Divider className={cn('w-full', groupLine[shape])} />}
-            <Text
-              as="span"
-              id={`${groupId}-${index}`}
-              variant="eyebrow"
-              tone="muted"
-              className={groupTitle[shape]}
-            >
-              {group.label}
-            </Text>
-            <ItemList named={named} labelledBy={`${groupId}-${index}`}>
-              {group.items}
-            </ItemList>
-          </div>
-        ))}
-        {secondary && (
-          <>
-            <Divider className="w-full" />
-            <ItemList named={named}>{secondary}</ItemList>
-          </>
-        )}
-      </NavItemLayoutProvider>
+      {/* The items scroll on a low screen; the logo and the profile stay. */}
+      <div
+        data-part="items"
+        className="-mx-2 -my-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain scrollbar-brand px-2 py-1"
+      >
+        <NavItemLayoutProvider value={itemLayout[shape]}>
+          {children && <ItemList named={named}>{children}</ItemList>}
+          {groups?.map((group, index) => (
+            <div key={group.label} data-part="group" className="flex w-full flex-col">
+              {index > 0 && <Divider className={cn('w-full', groupLine[shape])} />}
+              <Text
+                as="span"
+                id={`${groupId}-${index}`}
+                variant="eyebrow"
+                tone="muted"
+                className={groupTitle[shape]}
+              >
+                {group.label}
+              </Text>
+              <ItemList named={named} labelledBy={`${groupId}-${index}`}>
+                {group.items}
+              </ItemList>
+            </div>
+          ))}
+          {secondary && (
+            <>
+              <Divider className="w-full" />
+              <ItemList named={named}>{secondary}</ItemList>
+            </>
+          )}
+        </NavItemLayoutProvider>
+      </div>
       {profileEntry}
     </nav>
   );

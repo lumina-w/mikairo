@@ -21,8 +21,8 @@ protocol in `api/docs/architecture/offline-sync.md`.
 
 ## Journey
 
-1. **Open Today.** The habits due that day and those already logged on it, a
-   calendar habit with a block in progress first; a habit that is not due
+1. **Open Today.** The habits due that day and those already logged on it, by
+   area and category in alphabetical order; a habit that is not due
    does not show (owner, 28-12-2026). Each shows the period's progress against
    the minimum and the target, today's state, its streak and, when at risk,
    a warning. Archived habits never appear.
@@ -102,6 +102,22 @@ pull of logs.
   Today view at once ("Sin sincronizar" until pushed).
 - A rejected push item is dropped locally when the server will never take
   it (`not_found`, `habit_archived`) and explained in the sync report.
+
+### Sections (owner, 28-12-2026)
+
+| Section | Always shows | Order |
+|---|---|---|
+| Blocks | 4 | In progress, the next ones by hour, then those already over |
+| Habits to build, habits to quit | 4 | By area and category, alphabetical, under a breadcrumb |
+| Tasks | 3 | Latest first, then by name; late ones apart |
+| Savings, and any new section | 3 | Nearest date, then name; by objective when there are several |
+
+- With more than that, a button at the end opens the rest in place; each
+  section remembers on the device whether it was open.
+- Two columns where the content has 768 px, one below it.
+- Habits and tasks show their progress in the title, such as "2 of 7".
+- Each habit section filters by type (calendar or free), area and status
+  (to do or met). With a filter on, every result shows.
 
 ### Components from `@mikairo/ui`
 

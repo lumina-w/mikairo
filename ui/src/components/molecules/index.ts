@@ -26,7 +26,12 @@ export type {
 export { Banner } from '@/components/molecules/banner';
 export type { BannerDismissProps, BannerProps, BannerTone } from '@/components/molecules/banner';
 export { Breadcrumb } from '@/components/molecules/breadcrumb';
-export type { BreadcrumbItem, BreadcrumbProps } from '@/components/molecules/breadcrumb';
+export type {
+  BreadcrumbHeadingProps,
+  BreadcrumbItem,
+  BreadcrumbProps,
+  BreadcrumbTrailProps,
+} from '@/components/molecules/breadcrumb';
 export { Calendar } from '@/components/molecules/calendar';
 export type { CalendarLabels, CalendarProps } from '@/components/molecules/calendar';
 export { CalendarBlockCard } from '@/components/molecules/calendar-block-card';
@@ -80,6 +85,11 @@ export type {
   DayPickerSingleProps,
   DayPickerWeekday,
 } from '@/components/molecules/day-picker';
+export { CollapsibleSection } from '@/components/molecules/collapsible-section';
+export type {
+  CollapsibleSectionGroup,
+  CollapsibleSectionProps,
+} from '@/components/molecules/collapsible-section';
 export { Disclosure } from '@/components/molecules/disclosure';
 export type { DisclosureHeadingLevel, DisclosureProps } from '@/components/molecules/disclosure';
 export { EmptyState } from '@/components/molecules/empty-state';

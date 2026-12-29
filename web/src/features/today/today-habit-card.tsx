@@ -95,6 +95,7 @@ export function TodayHabitCard({
   week,
   day,
   when,
+  headingLevel,
   notSynced,
   onToggle,
   onServing,
@@ -108,6 +109,7 @@ export function TodayHabitCard({
   day: string;
   /** Only today starts sessions and the stopwatch; a day after tomorrow takes no logs (R1). */
   when: DayOnScreen;
+  headingLevel: 3 | 4;
   notSynced: boolean;
   onToggle: (item: TodayHabit) => void;
   onServing: (item: TodayHabit) => void;
@@ -234,7 +236,7 @@ export function TodayHabitCard({
   return (
     <HabitCard
       as="li"
-      headingLevel={3}
+      headingLevel={headingLevel}
       title={habit.title}
       link={<Link to={`/habits/${habit.id}`} />}
       color={areaColor[habit.area] ?? 'slate'}

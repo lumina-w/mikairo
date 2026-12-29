@@ -1,0 +1,364 @@
+import * as CollapsibleSectionStories from './collapsible-section.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={CollapsibleSectionStories} />
+
+# CollapsibleSection
+
+## Overview
+
+**Status:** `beta`
+
+A collapsible section is one part of a long page: a title, its first items and, when there are more, a button at its end that opens the rest in place, like an accordion. Today uses one for its blocks, each kind of habit, the tasks and the savings, so the page stays short. The items can come in groups, each under a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) used as a heading, and lie in a [Stack](?path=/docs/atoms-stack--docs) of one or two columns. The limit counts items, not groups.
+
+## When to use
+
+- **Several lists on one page:** each shows its most urgent items and the page stays short.
+- **Secondary content that starts hidden:** Use a [Disclosure](?path=/docs/molecules-disclosure--docs).
+- **A long list the server pages:** Use [LoadMore](?path=/docs/molecules-loadmore--docs).
+
+## Anatomy
+
+1. **Title:** an `h2` a [Text](?path=/docs/atoms-text--docs) in the `heading-2` style that names the section.
+2. **Progress (optional):** `progress` after the title, in the `body` text style and `fg-muted`.
+3. **Action (optional):** a control of the whole section at the end of the title line, such as Filter.
+4. **Group heading (optional):** the `path` of the group as a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) heading, an `h3`.
+5. **Items:** the `li` elements of the product, in a list named by its group or by the section.
+6. **More button:** a full-width button in `action-text` with a `ChevronDown` [Icon](?path=/docs/atoms-icon--docs); it points up while the section is open.
+
+<ThemePreview of={CollapsibleSectionStories.Playground} layout="light" />
+
+## Variants
+
+Grouped or plain, with or without an action.
+
+### Grouped
+
+Each group has its trail over its items; the limit counts across the groups.
+
+**When to use:** items that belong to different branches, such as habits by area and category.
+
+**When not to use:** one kind of item; leave `path` out.
+
+<ThemePreview of={CollapsibleSectionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Group heading', component: 'Molecules/Breadcrumb', value: 'headingLevel 3' },
+    { part: 'Gap between groups', token: '--mk-space-5', utility: 'gap-5' },
+  ]}
+/>
+
+### Plain
+
+One group without a `path`: a list under the title.
+
+**When to use:** the blocks of the day, or the tasks when none is late.
+
+**When not to use:** mixed kinds of items, which read better in groups.
+
+<ThemePreview of={CollapsibleSectionStories.Plain} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'List', component: 'Atoms/Stack', value: 'columns 2' }]}
+/>
+
+### With an action
+
+A control at the end of the title line.
+
+**When to use:** to filter the section.
+
+**When not to use:** to act on one item; the item has its own actions.
+
+<ThemePreview of={CollapsibleSectionStories.WithAction} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Action', component: 'Atoms/Button', value: 'secondary, sm' }]}
+/>
+
+## Sizes
+
+CollapsibleSection has one size.
+
+### Default
+
+As wide as its column; the more button is at least `control-md` high.
+
+**When to use:** every section of a long page.
+
+**When not to use:** a page with one list; it needs no section.
+
+<ThemePreview of={CollapsibleSectionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'More button', token: '--mk-size-control-md', utility: 'min-h-control-md' }]}
+/>
+
+## States
+
+Closed, open, empty, hovered or focused.
+
+### Closed
+
+The first `limit` items show and the button says how many it hides.
+
+**When to use:** the default when there are more items than the limit.
+
+**When not to use:** while a filter is on; leave `limit` out so every result shows.
+
+<ThemePreview of={CollapsibleSectionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chevron', component: 'Atoms/Icon', value: 'ChevronDown, points down' }]}
+/>
+
+### Open
+
+Every item shows and the button hides the rest again; it keeps the focus.
+
+**When to use:** after the person opens it; the product can remember it.
+
+**When not to use:** to force every item open; leave `limit` out.
+
+<ThemePreview of={CollapsibleSectionStories.Open} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chevron', utility: 'group-aria-expanded:rotate-180', value: 'points up' }]}
+/>
+
+### Empty
+
+`empty` takes the place of the items.
+
+**When to use:** when the filters leave nothing.
+
+**When not to use:** a section with nothing to hold; do not render it.
+
+<ThemePreview of={CollapsibleSectionStories.Empty} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Sentence', component: 'Atoms/Text', value: 'muted' }]}
+/>
+
+### Hover
+
+A pointer is over the more button: its fill turns `surface-sunken`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={CollapsibleSectionStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Button, hover',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+  ]}
+/>
+
+### Focus
+
+The button has keyboard focus: the shared 2 px `action` outline.
+
+**When to use:** shown by the browser when the button is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={CollapsibleSectionStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+## Responsive
+
+The items follow the width of the section, not of the screen.
+
+### Phone
+
+One column; the action drops under a long title.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `stack`.
+
+<ThemePreview of={CollapsibleSectionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title line', utility: 'flex-wrap', value: 'wraps' }]}
+/>
+
+### Tablet
+
+Two columns when the section has 768 px; one below it, such as beside the rail.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={CollapsibleSectionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'List', component: 'Atoms/Stack', value: 'columns 2' }]}
+/>
+
+### Desktop
+
+Two columns with `columns={2}`.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={CollapsibleSectionStories.Open} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'List', component: 'Atoms/Stack', value: 'columns 2' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Button corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Button text', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Section gap', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={CollapsibleSectionStories} />
+
+- **Items:** each one is an `li` with its `key`; the section slices them, so the hidden ones are not mounted.
+- **Open state:** leave it to the section, or own it with `open` and `onOpenChange` together, such as to remember it on the device.
+- **Order:** the product sorts the items; the ones that must be seen go first.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The section is a region named by its title, and each list is named by its group.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus follows a meaningful order. The button keeps the focus after it opens or closes the section and stays in view.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The button is at least `control-md` (44 px) high.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button exposes `aria-expanded` and is described by the title, so two sections are told apart.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves through the action, the items and the more button.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>On the more button, shows or hides the rest.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** one to three words, sentence case, no final period: Tasks, Habits to build.
+- **Progress:** short, such as 2 of 7.
+- **More button:** a verb and how many it hides: Show 3 more; then Show less.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say how many items wait.
+        <PracticeExample>
+          <code>{'Show 3 more'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the person guessing.
+        <PracticeExample>
+          <code>{'See more'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put what is urgent first, since it always shows.
+        <PracticeExample>
+          <code>{'late tasks, then the ones for today'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide what is late behind the button.
+        <PracticeExample>
+          <code>{'tasks by name'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show every result of a filter.
+        <PracticeExample>
+          <code>{'limit={filtered ? undefined : 4}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide results the person asked for.
+        <PracticeExample>
+          <code>{'limit={4}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the progress in the title.
+        <PracticeExample>
+          <code>{'progress="2 of 7"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Let hidden items go unnoticed.
+        <PracticeExample>
+          <code>{'title="Habits"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

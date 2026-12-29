@@ -84,3 +84,13 @@ export const Narrow: Story = {
     ),
   ],
 };
+
+/** The trail as the heading of a group, such as the habits of a category in Today. */
+export const GroupHeading: Story = {
+  tags: ['!dev'],
+  args: {
+    headingLevel: 3,
+    items: [{ label: 'Health' }, { label: 'Physical health' }],
+    label: undefined,
+  } as unknown as Story['args'],
+};

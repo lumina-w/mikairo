@@ -209,4 +209,12 @@ describe('SideNav', () => {
     expect(screen.getByRole('list', { name: 'My day' })).toBeInTheDocument();
     expect(screen.getByText('My day')).toHaveClass('sr-only');
   });
+
+  it('scrolls its items on a low screen and keeps the logo and the profile (WCAG 1.4.10)', () => {
+    render(<Collapsible />);
+    const items = screen.getByRole('navigation').querySelector('[data-part="items"]');
+    expect(items).toHaveClass('min-h-0', 'overflow-y-auto');
+    expect(items).toContainElement(screen.getByRole('link', { name: 'Today' }));
+    expect(items).not.toContainElement(screen.getByRole('link', { name: /Ana Torres/ }));
+  });
 });
