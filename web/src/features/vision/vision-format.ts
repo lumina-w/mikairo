@@ -1,3 +1,4 @@
+import { moneyScale } from '@/features/savings/savings-text';
 import type { LucideIcon } from 'lucide-react';
 import {
   Briefcase,
@@ -55,6 +56,10 @@ export function useVisionAreas() {
 
 type Measured = Pick<Objective, 'currency' | 'unit'>;
 
+/** What one unit is stored as: money in US dollars is stored in cents, the rest as it is written. */
+export const unitScale = ({ currency, unit }: Measured) =>
+  unit === 'money' ? moneyScale(currency ?? 'cop') : 1;
+
 /** The words every view of an objective shares: its amounts, its pace and its periods. */
 export function useVisionText() {
   const { t, i18n } = useTranslation(['vision', 'goals']);
@@ -64,7 +69,9 @@ export function useVisionText() {
     if (!objective.unit) return String(value);
     const measure = { unit: objective.unit, currency: objective.currency };
     const unit = unitOf(measure);
-    const written = new Intl.NumberFormat(locale, metricFormat(measure)).format(value);
+    const written = new Intl.NumberFormat(locale, metricFormat(measure)).format(
+      value / unitScale(measure),
+    );
     return unit ? `${written} ${unit}` : written;
   };
   const month = (date: string) => formatLocalDate(date, locale, { month: 'long' });
