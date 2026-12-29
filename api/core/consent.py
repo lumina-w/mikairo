@@ -2,7 +2,7 @@
 
 While the consent is withdrawn the account keeps everything it has, but new
 sensitive data is refused: habits, logs, focus sessions, stopwatch runs, plan
-rows and metric readings. Reading, deleting, the export and the account
+rows, metric readings, the vision and its action plans. Reading, deleting, the export and the account
 deletion keep working.
 """
 

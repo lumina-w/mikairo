@@ -1,6 +1,6 @@
 # Product overview
 
-Last updated: 28-12-2026
+Last updated: 29-12-2026
 
 ## Vision
 
@@ -8,7 +8,8 @@ Mikairo helps a person build the
 habits they want and quit the ones they do not, with honest measurement
 instead of streak theater. It connects what the person planned (calendar
 blocks), what they actually did (habit logs and focus sessions) and how that
-adds up over time (reports of each week, month and quarter, milestones).
+adds up over time (reports of each week, month and quarter, milestones). The
+vision of the year says what all of it is for.
 
 ## Problem
 
@@ -48,12 +49,16 @@ there is no sharing between users in the MVP.
 3. **Works offline.** Logging habits and running focus sessions never needs a
    connection. Changes queue locally and sync when the device is back online,
    idempotently.
-4. **Finishes things.** When a horizon closes approved, the app offers to
+4. **A compass for the year.** The vision holds what the person wants, with
+   images, and splits it into quarters with goals, habits, tasks, a routine and
+   savings. It shows how each objective is going; what is done is recorded in
+   Today (ADR 0021).
+5. **Finishes things.** When a horizon closes approved, the app offers to
    archive the habit; it never archives by itself. An archived habit leaves
    the daily list and its history stays.
-5. **Gentle gamification.** Coins for compliance and a purchasable streak
+6. **Gentle gamification.** Coins for compliance and a purchasable streak
    freeze. No leaderboards, no social pressure.
-6. **Bilingual from day one.** Spanish and English in the app, the emails and
+7. **Bilingual from day one.** Spanish and English in the app, the emails and
    the landing.
 
 ## What Mikairo is not (in the MVP)

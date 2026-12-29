@@ -1,6 +1,6 @@
 # Background jobs
 
-Last updated: 20-12-2026
+Last updated: 29-12-2026
 
 Celery tasks of `api`, their schedule and what they own. Redis is the
 broker and result backend; Celery Beat holds the schedule
@@ -13,7 +13,7 @@ to re-run.
 |---|---|---|---|---|
 | `enqueue_calendar_syncs()` / `sync_calendar_connection(connection_id)` | Every 15 min, fan-out per active connection; manual sync enqueues the same task (1/min per user) | `integrations` | Incremental sync of included sources with retries and backoff, cache update, broken links, `410` full resync | R14 |
 | `enqueue_period_evaluations()` | Every hour at :05 | `tracking` | Finds users whose local midnight passed since their last evaluation and enqueues `evaluate_user_periods(user_id)` | R1, R2 |
-| `evaluate_user_periods(user_id)` | Per user, after local midnight | `tracking`, `gamification`, `habits`, `goals` | Closes every finished period of every horizon not yet evaluated, except the periods touching an archived day: `PeriodResult`, streaks, coins (R18), milestones by the frequency's unit, closed horizons, pending `HabitConfigVersion` activation, notifications (`milestone`, `streak_lost`, `habit_horizon_closed`, `limit_proposal`, flow 18). Then recomputes the open goals, writes one `goal_progress` notice for a goal behind its pace at half its days, and closes those whose closing window ended, with their coins, `GoalLock` and `goal_closed` notification (flows 14 and 18) | R3 to R9, R18 |
+| `evaluate_user_periods(user_id)` | Per user, after local midnight | `tracking`, `gamification`, `habits`, `goals`, `vision` | Closes every finished period of every horizon not yet evaluated, except the periods touching an archived day: `PeriodResult`, streaks, coins (R18), milestones by the frequency's unit, closed horizons, pending `HabitConfigVersion` activation, notifications (`milestone`, `streak_lost`, `habit_horizon_closed`, `limit_proposal`, flow 18). Then recomputes the open goals, writes one `goal_progress` notice for a goal behind its pace at half its days, and closes those whose closing window ended, with their coins, `GoalLock` and `goal_closed` notification (flows 14 and 18), and closes the checkpoints whose period ended, with the notices `checkpoint_window_open`, `checkpoint_unplanned` and `review_open` (flows 21 and 25) | R3 to R9, R18, R33, R34, R38 |
 | `generate_report(user_id, horizon, period_start)` | Enqueued by `evaluate_user_periods` right after the user's week, month or quarter closes; again when a period result, a session or a goal closing inside a reported period changes | `reports` | Builds or rebuilds the `Report` (none when nothing was evaluated) and, the first time, its `report_ready` notification | R11, R12, R29 |
 | `build_data_export(export_id)` | On demand | `accounts` | JSON and CSV ZIP (formula-neutralized cells), stored outside the web root, email when ready | MVP item 15 |
 | `purge_deleted_accounts()` | Daily at 03:00 UTC | `accounts` | Deletes accounts past `purge_after`: revokes calendar tokens, deletes user data, keeps only anonymized `AuditLog` rows, and writes `account.erased` plus a `CommercialTombstone` in the same transaction (ADR 0015). Rows that cascade with the account leave no sync tombstones, and an account that fails is logged and retried the next day without blocking the others | Privacy |

@@ -7,7 +7,7 @@ web app of **Mi Kairo**, the habit tracking product by Lúmina W, for mobile
 and desktop.
 
 **Status: Build phase, MVP only.** Built and tested against MSW mocks
-generated from the contract and against the API: every flow, 01 to 21,
+generated from the contract and against the API: every flow, 01 to 27,
 built on `@mikairo/ui` only ([`docs/roadmap.md`](docs/roadmap.md)). The visual design handoff lives in
 `ui/docs/design/`; the API contract is `api/openapi.yaml`.
 
@@ -38,7 +38,7 @@ modules (`me,wallet,...`) to mock only some, or leave it empty and set
   and consumer of the public product catalog (`/api/v1/public/*`).
 - Works offline: reads from IndexedDB, writes through an outbox, syncs when
   the connection returns.
-- Renders every MVP view (flows 01 to 21: onboarding, Today, Habits, Goals with the vision,
+- Renders every MVP view (flows 01 to 27: onboarding, Today, Vision, Goals, Habits,
   Calendar with its Week and Month tabs, Sessions, Stopwatch, Reports,
   Notifications, Shop and Settings) in Spanish and English.
 - Runs the focus session timer from timestamps and fires local notifications

@@ -1,6 +1,6 @@
 # Frontend architecture
 
-Last updated: 24-12-2026
+Last updated: 29-12-2026
 
 `web` is an offline-first PWA built with React, Vite, TypeScript,
 Tailwind, vite-plugin-pwa, Dexie.js (IndexedDB) and react-i18next.
@@ -26,6 +26,12 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/sessions`, `/sessions/setup`, `/sessions/active`, `/sessions/:id/summary` | Sessions (start, plan, running timer, day history, summary) | Signed in; actions require a calendar connection |
 | `/stopwatch` | Stopwatch (flow 09) | Signed in |
 | `/goals`, `/goals/new`, `/goals/:id`, `/goals/:id/edit` | Goals (flows 13 and 14): list, create, detail with metrics and readings, edit. Create and edit are a dialog over the current screen (`src/app/layout/form-dialog-host.tsx`), kept in the state of the history entry (`useOpenForm`); their address opens it over `/goals` or the goal | Signed in |
+| `/vision` | The vision of a year (`?year=`) with its views Board and Plan (flows 21, 26 and 27); `/goals/vision/*` redirects here | Signed in |
+| `/vision/edit`, `/vision/objectives/new`, `/vision/objectives/:id/edit` | The cover and the SMART form of an objective, in the same kind of dialog | Signed in |
+| `/vision/objectives/:id` | An objective: definition, measure, savings, how it advances, checkpoints and images | Signed in |
+| `/vision/objectives/:id/checkpoints/:checkpointId`, `.../routine` | The tasks and the weekly routine of a checkpoint (flows 22 and 23); a goal shows its own in its Plan tab | Signed in |
+| `/vision/objectives/:id/savings/:planId` | A savings plan and its movements (flow 24) | Signed in |
+| `/vision/review/:year/:quarter` | The review of a quarter (flow 25) | Signed in |
 | `/notifications` | Notifications over Today (flow 18): the bell opens the same dialog over any page, in the history state (`FormDialogHost`) | Signed in |
 | `/reports/:horizon?/:periodStart?` | Weekly, monthly and quarterly reports (flow 17, replaces the Dashboard) | Signed in |
 | `/habits` | Habits (flow 07): tabs Active and Archived, views list, by area and by label, title search and filters, kept in the address | Signed in |
@@ -61,6 +67,8 @@ Three layers, each with one job:
    `habit_horizons`, `goals`, `goal_metrics`, `metric_readings`,
    `reminders`, `habit_logs`, `focus_sessions`, `stopwatch_runs`,
    `focus_presets`, `backlog_stages`, `backlog_items`, `session_plan_items`,
+   `visions`, `objectives`, `checkpoints`, `objective_reviews`, `task_stages`,
+   `tasks`, `routines`, `routine_marks`, `savings_plans`, `savings_movements`,
    `period_results`, `milestones`, `notifications`) plus `outbox`,
    `sync_state` and `sync_rejections` (`web/docs/offline.md`). Wallet,
    reports and calendar events are REST reads kept by the server state
@@ -163,7 +171,8 @@ applied when the user accepts, never mid-session.
 | `/api/v1/me`, `/api/v1/calendar/calendars` and other small GETs | Network first with a cached fallback (the TanStack persister covers the data; the SW does not cache API JSON itself to avoid stale auth state) |
 | `/api/v1/sync/*` | Network only; the outbox handles failures |
 | Translations (one JS chunk per namespace and language, from `src/shared/i18n/`) | Precache |
-| Images and charts | Rendered client-side from data; no remote images in the MVP |
+| Images | The profile photo and the images of the vision come from the API, private to the account; the service worker does not cache them |
+| Charts | Rendered client-side from data |
 
 The service worker never caches authenticated API responses: offline data
 comes from IndexedDB, which is cleared on logout and on account switch.

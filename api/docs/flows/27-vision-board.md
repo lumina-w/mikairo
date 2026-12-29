@@ -158,6 +158,10 @@ Approved on 28-12-2026:
   week with less than 60 days left. From 1,000 on it is rounded to two figures,
   because it is said as "about". The pace of the step before the deadline uses
   31 December until the user changes it.
+- **Currency** (owner, 29-12-2026): a price is in COP or USD, and any other
+  measure in money chooses "Money (COP)" or "Money (USD)" in the list of units,
+  as the metrics of a goal do. Amounts are typed in whole units and dollars are
+  stored in cents (`unitScale` in `goal-metric-format.ts`).
 - **Images** are asked for only when the objective is created; later they are in
   its page, as before.
 - **Measures:** `web/src/features/vision/measure-writes.ts` writes them to the

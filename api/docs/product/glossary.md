@@ -1,10 +1,10 @@
 # Glossary
 
-Last updated: 28-12-2026
+Last updated: 29-12-2026
 
 Terms marked (ADR 0019) follow the owner decision of 17-12-2026 and terms
 marked (ADR 0020) those of 18-12-2026; the data model implements them. Terms
-marked (ADR 0021) are defined since 28-12-2026 and not built yet.
+marked (ADR 0021) those of 28-12-2026; all of them are built.
 
 Canonical names used in every Mikairo document and in code. Entity and field
 names match `api/docs/data-model/erd.md`. A rename happens everywhere in one change.

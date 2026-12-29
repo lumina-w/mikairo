@@ -1,6 +1,6 @@
 # Privacy requirements
 
-Last updated: 28-12-2026
+Last updated: 29-12-2026
 
 Mikairo processes personal data of individuals in Colombia first, so the
 baseline is **Law 1581 of 2012** (Habeas Data) with Decree 1377 of 2013, and
@@ -34,7 +34,7 @@ product-specific legal drafting (decided on 09-11-2026).
 | Birth date | Onboarding, or Google with the user's authorization when the account is created with it (kept only from 18 years on) | Check the minimum age of 18 (R31); never sent to Lúmina OS | Consent | Contract (art. 6.1.b) | Until deletion |
 | Onboarding answers (intent, focus areas, experience, obstacle, daily time, current tracking) | Onboarding | Personalize the starting point; never sent to Lúmina OS | Consent | Contract | Until deletion |
 | Habits (titles, descriptions, values, relapses), categories | User input | Core service | Explicit consent; **sensitive data** when it reveals health (art. 5 and 6: explicit, informed authorization; required to create the account) | Contract; explicit consent for health data (art. 9.2.a) | Until deletion |
-| Vision images, objectives, tasks, routines and savings amounts (ADR 0021; images and objectives stored since flow 21, tasks since flow 22, routines since flow 23, savings amounts since flow 24, reviews since flow 25) | User input | Core service | Explicit consent; **sensitive data** when it reveals health | Contract; explicit consent for health data (art. 9.2.a) | Until deletion |
+| Vision images (stored without metadata), objectives, their values (such as a weight), tasks, routines, savings amounts and reviews (ADR 0021, flows 21 to 27); never sent to Lúmina OS | User input | Core service | Explicit consent; **sensitive data** when it reveals health | Contract; explicit consent for health data (art. 9.2.a) | Until deletion |
 | Focus sessions, timestamps | User action | Core service | Consent | Contract | Until deletion |
 | Calendar connection (account email, encrypted tokens) and cached event titles and times | Google, with the user's authorization | Linking habits to blocks | Consent, plus Google's user data policy | Consent (art. 6.1.a) | Tokens until disconnect; cache until disconnect or deselection |
 | Coins, streaks, milestones, reports | Derived | Core service | Consent | Contract | Until deletion |
@@ -91,7 +91,7 @@ Requests through `SUPPORT_EMAIL` (`contact@luminaw.co` for now) are answered wit
    (the screen says so and points to the account deletion for that); giving
    it again stores a new consent time. It needs a connection. While it is
    withdrawn, new sensitive data (habits, logs, sessions, stopwatch runs,
-   plans and metric readings) is refused with `sensitive_consent_required`;
+   plans, metric readings, the vision and its action plans) is refused with `sensitive_consent_required`;
    reading, deleting, the export and the account deletion keep working.
 6. Every consent given, withdrawn or renewed is recorded as a
    `ConsentEvent` and included in the export, as proof of the authorization
@@ -139,15 +139,17 @@ staff by need.
   listed in the policy as transfers before the internal commercial API is
   enabled in production.
 
-## Policy documents (to be written in the landing, both languages)
+## Policy documents (in the landing, both languages: `page/src/content/`)
 
 - Privacy policy ("Política de tratamiento de datos personales"), with the
   content Decree 1377 art. 13 requires: controller identity, purposes, rights,
   channel, procedure, date and validity.
 - Habeas Data authorization text (the registration checkbox).
-- Update for the vision and the action plans (ADR 0021): add the data of its
-  inventory row and where the images are stored, before they are available in
-  production.
+- Version 3 (text approved by the owner on 29-12-2026, not published yet): the
+  birth date, the vision with its images, the amounts and the body values as
+  sensitive data. Publishing it takes `PRIVACY_POLICY_VERSION=3`, the notice by
+  email the policy promises, and its legal review (`api/docs/roadmap.md`,
+  section Vision).
 - Terms of service.
 - Cookie notice (the app uses only strictly necessary cookies; the landing's
   analytics, if any, need consent).

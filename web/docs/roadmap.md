@@ -238,7 +238,9 @@ No open items.
 
 ## Where web stands (24-12-2026)
 
-Flow 21 (the vision) was added on 28-12-2026 (`src/features/vision/`).
+Flows 21 to 27 (the vision, its action plans and the board) were added on
+28-12-2026 and 29-12-2026 (`src/features/vision/`, `tasks/`, `routines/` and
+`savings/`).
 Every flow, 01 to 20, is built on `@mikairo/ui` against the API, and every
 screen uses only library components (`src/shared/ui` and the web Storybook
 are gone). The verification pass the owner moved to 24-12-2026 ran: the unit

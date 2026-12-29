@@ -42,7 +42,8 @@ export sections, deletion hooks and daily cleaners. A new app uses them.
 | `categories` | The life area tree (areas, categories, subcategories) and labels |
 | `habits` | Habits, rule versions, horizons, reminders |
 | `tracking` | Logs, Today, Week, calendar views, stats, stopwatch, period evaluation, streaks, milestones, offline sync |
-| `vision` | The year's vision, objectives, checkpoints and images |
+| `vision` | The year's vision, objectives with their values and images, checkpoints, the board and the quarterly review |
+| `plans` | The action plans of a checkpoint or a goal: tasks, weekly routine and savings |
 | `goals` | SMART goals, metrics and readings, goal closing |
 | `integrations` | Google Calendar connection, calendars, series and events (read only) |
 | `focus` | Focus presets, sessions, session plans and the calendar habit backlog |

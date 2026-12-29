@@ -1,6 +1,6 @@
 # Architecture overview
 
-Last updated: 09-11-2026
+Last updated: 29-12-2026
 
 Mikairo is three deployable pieces plus a product guide site, in one repository. The backend
 is a Django REST API with background workers; the frontend is an offline-first
@@ -90,11 +90,11 @@ upserts by the client-generated id, returns the server state, and the PWA reconc
 **Check-in while offline.** Same first two steps; the push waits for the
 `online` event or the next app open. Views use local data meanwhile.
 
-**Nightly evaluation.** Celery Beat enqueues `evaluate_periods` per user
-timezone bucket shortly after local midnight. The worker closes the finished
-period of each habit, grants coins, applies streak freezes, archives habits
-that reached 30 periods, creates milestones and, after the last day of a week, month or quarter,
-generates its report.
+**Nightly evaluation.** Every hour Celery Beat enqueues
+`evaluate_user_periods` for each user whose local midnight passed. The worker closes the finished
+period of each habit, grants coins, applies streak freezes, creates
+milestones, closes the goals and the checkpoints of the vision that ended and,
+after the last day of a week, month or quarter, generates its report.
 
 **Calendar sync.** Every 15 minutes the worker calls Google with the stored
 `syncToken` per included calendar, updates the series and instances cache, flags habits

@@ -49,6 +49,20 @@ def titles(body):
     return [t["title"] for t in body["tasks"]]
 
 
+def test_the_withdrawn_consent_refuses_every_plan(vision, auth_client, user):
+    _data, ids = trip(auth_client)
+    objective_id = _data["id"]
+    user.sensitive_data_consent_at = None
+    user.save()
+    writes = [
+        add(auth_client, ids[0]),
+        auth_client.put(f"{API}/checkpoints/{ids[0]}/routine", {"lists": []}),
+        auth_client.post(f"{API}/objectives/{objective_id}/savings-plans", {}),
+    ]
+    assert [r.json()["code"] for r in writes] == ["sensitive_consent_required"] * 3
+    assert auth_client.get(f"{API}/checkpoints/{ids[0]}/tasks").status_code == 200
+
+
 def progress(client, data):
     return client.get(f"{API}/objectives/{data['id']}").json()["progress_pct"]
 

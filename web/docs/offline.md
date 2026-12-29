@@ -1,6 +1,6 @@
 # Offline layer
 
-Last updated: 24-12-2026
+Last updated: 29-12-2026
 
 Client side of the sync protocol in
 `api/docs/architecture/offline-sync.md` (rule R13), which is canonical.
@@ -59,7 +59,7 @@ Code: `src/shared/offline/`.
 
 ## Online writes
 
-Everything other than logs and focus sessions is edited online through REST
+Everything the table above does not mark as written on the device is edited online through REST
 (habits, own subcategories, labels, reminders, `PATCH /me`), as the protocol
 defines. That includes the onboarding completion (`onboarding_completed`) and
 the two device alert preferences (`notify_focus_phase_end`,
@@ -70,8 +70,11 @@ habits by subcategory, and its upgrade clears every table except `ui_state`,
 so the device starts over with a full pull. Version 3 adds `stopwatch_runs`,
 version 4 adds `goals` (goals and sub-goals, flat) and `goal_metrics`,
 version 5 adds `metric_readings` (flow 14), version 6 adds
-`backlog_stages` and `backlog_items` (flow 15), and version 7 adds
-`session_plan_items` (flow 16).
+`backlog_stages` and `backlog_items` (flow 15), version 7 adds
+`session_plan_items` (flow 16), version 8 the vision (flow 21), version 9 its
+tasks (flow 22), version 10 the routines (flow 23), version 11 the savings
+(flow 24), version 12 the quarterly reviews (flow 25) and version 13
+`objective_readings` (flow 27).
 
 ## Account switch, logout and expiry
 

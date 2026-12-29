@@ -1,6 +1,6 @@
 # Threat model
 
-Last updated: 01-12-2026
+Last updated: 29-12-2026
 
 STRIDE analysis of Mikairo's MVP architecture (`api/docs/architecture/overview.md`).
 Each threat lists the mitigation and whether it is required for the MVP.
@@ -15,6 +15,7 @@ Requirements referenced as `SR-n` are in `security-requirements.md`.
 | Habit data (titles, values, relapses) | High | Reveals health-adjacent and intimate behavior (quitting substances, sleep, medication); special category data under GDPR when it reveals health |
 | Calendar event titles | High | Third-party personal data; often work-confidential |
 | Focus sessions and timestamps | Medium | Behavioral profile |
+| Vision: images, objectives, tasks, routines, savings amounts and values such as a weight | High | Personal photos, financial plans and body data; sensitive when they reveal health |
 | Coins and streaks | Low | Integrity matters for trust, not confidentiality |
 | Export archives | High | Everything above in one file |
 | Infrastructure secrets | Critical | Database, Redis, encryption key, Brevo key, OAuth client secret, Lúmina OS verification keys and, off the VPS, Cloudflare Access settings |
@@ -76,13 +77,14 @@ flowchart LR
 | Mass assignment of `user_id` or server fields through sync payloads | Tampering | Serializers whitelist writable fields; `user` always from the session; `change_seq`, results, coins and streaks server-computed | Yes |
 | Staff account abused to read user data | Information disclosure | Admin restricted by network (SSH tunnel) and `is_staff`; admin actions audited; no plaintext tokens or passwords visible | Yes |
 
-### Profile photo
+### Profile photo and vision images
 
 | Threat | Category | Mitigation | MVP |
 |---|---|---|---|
-| A malicious or huge image attacks the decoder or the server | Denial of service, Tampering | Only JPG, PNG and WebP; 900 KB and 4096 px limits, the size read from the header before decoding; the stored file is a new WebP made from the pixels alone; 30 uploads per hour | Yes |
-| The photo reveals where it was taken | Information disclosure | Re-encoding drops every metadata field, GPS included | Yes |
-| Someone else reads the photo | Information disclosure | `/me/photo` takes no id and serves only the session user's photo | Yes |
+| A malicious or huge image attacks the decoder or the server | Denial of service, Tampering | Only JPG, PNG and WebP; 900 KB and 4096 px limits, the size read from the header before decoding; the stored file is a new WebP made from the pixels alone, at most 300 KB for the vision; 30 photo and 120 vision uploads per hour | Yes |
+| An image reveals where it was taken | Information disclosure | Re-encoding drops every metadata field, GPS included | Yes |
+| Someone else reads an image | Information disclosure | `/me/photo` takes no id and serves only the session user's photo; `/vision-images/{id}` is scoped to the session user and answers 404 to anyone else; neither is public nor pulled by sync | Yes |
+| An account fills the storage with images | Denial of service | One cover per vision and three images per objective, 300 KB each, with limits of visions and objectives per account (R32) | Yes |
 
 ### Offline sync
 

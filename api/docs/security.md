@@ -1,6 +1,6 @@
 # Backend security rules
 
-Last updated: 20-12-2026
+Last updated: 29-12-2026
 
 The rules from `api/docs/security/security-requirements.md` (SR-n)
 that the backend implements, written as rules for whoever writes the code,
@@ -63,7 +63,7 @@ and how each one is met today. Threats are in
 |---|---|---|
 | Session cookies `Secure`, `HttpOnly`, `SameSite=Lax`, CSRF | `config/settings/base.py` (`SESSION_COOKIE_*`, `CSRF_COOKIE_*`), `production.py` forces `Secure`; `GET /api/v1/auth/csrf` | `core/tests/test_security.py::test_session_cookie_flags`, `accounts/tests/test_auth_flows.py::TestCsrf` |
 | CORS only for the frontend origin | `CORS_ALLOWED_ORIGINS` from the environment, credentials on, `/api/` only | `test_security.py::test_cors_allows_only_the_pwa_origin` |
-| Owner permissions, anti-IDOR | Querysets filtered by `request.user`, `get_object_or_404(..., user=request.user)`, selectors filtered by the user | A two-user test per module: export, categories, habits, goals, logs, stopwatch, focus, notifications, reports, sync |
+| Owner permissions, anti-IDOR | Querysets filtered by `request.user`, `get_object_or_404(..., user=request.user)`, selectors filtered by the user | A two-user test per module: export, categories, habits, goals, vision, plans, logs, stopwatch, focus, notifications, reports, sync |
 | OAuth tokens with MultiFernet, rotation | `core/crypto.py` | `test_security.py::test_multifernet_rotation` |
 | Google login with PKCE and state | allauth provider settings `OAUTH_PKCE_ENABLED` | `test_auth_flows.py::TestGoogle` |
 | Progressive login lockout | `accounts/adapters.py` (lock after every 5 failures, doubling up to 1 h) on top of allauth `login_failed` | `test_auth_flows.py::test_progressive_lockout_blocks_even_the_right_password` |
@@ -80,7 +80,8 @@ and how each one is met today. Threats are in
 | AuditLog for sensitive actions | allauth signals and services call `core.audit.record` | `test_auth_flows.py` (login, failed login, logout, password change and reset), `test_me.py` (account delete), `test_restore.py` (account restore), `test_export.py` (data export) |
 | Account deletion with reauthentication and confirmation | `accounts/services/deletion.py` | `test_me.py::TestDeleteMe` |
 | Email change only by its owner, confirmed from the new address | `accounts/services/email_change.py`: recent reauthentication, hashed single-use key of 24 h, confirmation bound to the signed-in user, notice to the previous address, same answer for a registered one; throttle scopes `email_change` and `email_change_confirm`; `AuditLog` `email_change` | `test_email_change.py` |
-| Uploaded photo re-encoded, without metadata | `accounts/services/photo.py` | `test_photo.py` |
+| Uploaded images re-encoded, without metadata | `core/images.py`, used by `accounts/services/photo.py` and `vision/services/images.py` | `accounts/tests/test_photo.py`, `vision/tests/test_vision_api.py` |
+| New sensitive data refused while the consent is withdrawn | `core/consent.py`, on every write of habits, logs, sessions, the vision and its plans, and per item in sync | A test per module |
 | Cancelling a deletion only after verified credentials, inside the grace period (SR-16) | `accounts/adapters.py::AccountAdapter.pre_login`; `accounts/services/restoration.py`: pending restore kept in the server session only, session key rotated when it is stored, bound to the user id and the `deleted_at` it was issued for, single use (popped before it is checked), 10 minutes (`ACCOUNT_RESTORE_WINDOW_SECONDS`), the user row locked while restoring, sign-in with a new session key; CSRF on `POST` and `DELETE /auth/restore`; throttle scope `account_restore`; `AuditLog` `account_restore` | `test_restore.py` (happy path, wrong password, expired, reused, other session, tampered, earlier deletion, purged, past `purge_after`, CSRF, rate limit, rotation) |
 | Rate limits for login, signup, recovery, sync, general | allauth `ACCOUNT_RATE_LIMITS`; DRF scopes in `REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]` | `test_export.py::test_export_rate_limit` |
 | `Idempotency-Key` for operations with a cost | `core/idempotency.py` | `test_export.py` (required, replay, reused) |
