@@ -1,68 +1,62 @@
 ---
 title: 'Editar, archivar y eliminar'
-summary: 'El detalle de cada hábito muestra su racha y su historial, y desde ahí lo editas, lo archivas o lo eliminas.'
+summary: 'El detalle de cada hábito muestra cómo te va, y desde ahí lo editas, lo archivas o lo eliminas.'
 icon: pencil
 ---
 
-Cada hábito tiene su pantalla de detalle. Ábrela tocando el título del hábito en **Hoy**, en **Semana** o en el **Archivo**. Ahí ves cómo te ha ido y encuentras **Editar hábito**, **Archivar** y **Eliminar**.
+Cada hábito tiene su pantalla de detalle. Ábrela tocando el hábito en **Hoy**, en **Semana** o en **Hábitos**.
 
 ## El detalle del hábito
 
 <Cards>
-  <Card title="Racha actual" icon="flame">
-    Los periodos seguidos en los que cumpliste el mínimo.
+  <Card title="Resumen" icon="layout-list">
+    La regla del hábito, su horizonte de implementación con lo que llevas cumplido, la **Racha
+    actual**, la **Mejor racha** y sus cifras por **Semana**, **Mes** o **Trimestre**.
   </Card>
-  <Card title="Mejor racha" icon="trophy">
-    Tu racha más larga, con la fecha en que empezó: "Desde el 3 de noviembre".
+  <Card title="Historial" icon="history">
+    Los **Resultados** de cada periodo cerrado y todo lo que registraste. Desde aquí puedes usar un
+    [protector de racha](/es/coins/streak-shield/).
   </Card>
-  <Card title="Cumplimiento" icon="percent">
-    El porcentaje de los últimos 90 días con el mínimo cumplido.
-  </Card>
-  <Card title="Próximo hito" icon="award">
-    Cuántos días te faltan para el siguiente: "Te faltan 4".
+  <Card title="Plan" icon="list-checks">
+    Solo en hábitos de calendario: la lista de lo que quieres hacer en tus sesiones, con secciones.
+    Lo ordenas arrastrando o desde el menú de cada elemento.
   </Card>
 </Cards>
 
-Debajo ves:
-
-- **Últimos 6 meses**: un mapa de calor con un cuadro por día. Más intenso, más cumplimiento. Los días no programados tienen borde punteado.
-- **Planeado vs. registrado** de la semana, en hábitos de calendario: las horas de tus bloques contra las de tus sesiones, "en sesión" y "manual".
-- **Historial**: tus registros agrupados por día, con su origen: **Sesión** o **Manual**. Si no hay ninguno: "Todavía no hay registros."
-
-<Shot
-  title="Detalle de un hábito con rachas, mapa de calor e historial"
-  screen="Detalle del hábito"
-/>
+<Shot title="Detalle de un hábito en su pestaña Resumen" screen="Detalle del hábito" />
 
 ## Editar un hábito
 
-Toca **Editar hábito**. Se abre el mismo formulario de creación, sin el tipo, que no cambia.
+Elige **Editar hábito** en el menú del detalle. Se abre el mismo formulario; lo que no se puede cambiar aparece en **No cambian**.
 
-| Lo que cambias                                                                                               | Cuándo se aplica                                                       |
-| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| Título, descripción, categoría, recordatorios, serie del calendario, nombres de los registros, sumas rápidas | De inmediato                                                           |
-| Unidad, mínimo, objetivo, frecuencia, días, veces por periodo, registros por día                             | Desde el próximo periodo. El día en que creas el hábito, de inmediato. |
+| Lo que cambias                                                                         | Cuándo se aplica                                                       |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Nombre, descripción, etiqueta, momentos, unidad extra, fin, recordatorios y serie      | De inmediato                                                           |
+| Subir el mínimo o el objetivo, frecuencia y días                                       | Desde el próximo periodo. El día en que creas el hábito, de inmediato. |
+| Bajar el mínimo o el objetivo de un hábito a implementar                               | Desde el próximo horizonte                                             |
+| Bajar el límite de un hábito a dejar                                                   | Desde el próximo periodo. El límite nunca sube.                        |
+| Subcategoría, unidad, registros por día, medir en vasos, y si es libre o de calendario | No cambian. Crea otro hábito.                                          |
 
-Al guardar verás "Cambios guardados." Si el hábito cambió en otro dispositivo mientras lo editabas: "Este hábito cambió en otro dispositivo. Cargamos la versión actual; revisa y guarda de nuevo." Editar necesita conexión.
+Mientras un cambio espera su periodo, el resumen lo dice: "La regla cambia el 5 de enero". Editar necesita conexión. Si el hábito cambió en otro dispositivo mientras lo editabas, la app te lo avisa antes de guardar.
 
 ## Archivar en vez de eliminar
 
-**Archivar** saca el hábito de **Hoy** y conserva todo. Puedes seguir registrándolo desde el Archivo o reactivarlo cuando quieras: [Archivo y Seguir registrando](/es/habits/archive/).
+**Archivar** pone el hábito en pausa y conserva todo: [Archivar y reactivar](/es/habits/archive/).
 
 ## Eliminar un hábito
 
 <Steps>
-  <Step title="Toca Eliminar">
-    Verás "¿Eliminar Tomar agua?": "Se borran el hábito, sus registros y sus rachas. No se puede
-    deshacer. Si solo quieres pausarlo, archívalo: conservas todo tu historial."
+  <Step title="Elige Eliminar en el menú">
+    "Se borran el hábito, sus registros y sus rachas. No se puede deshacer. Si solo quieres
+    pausarlo, archívalo: conservas todo tu historial."
   </Step>
-  <Step title="Elige">**Eliminar definitivamente** o **Archivar en su lugar**.</Step>
+  <Step title="Decide">**Eliminar definitivamente** o **Archivar en su lugar**.</Step>
 </Steps>
 
 Un hábito eliminado desaparece de todas las pantallas, deja de contar y ya no acepta registros. Sus registros siguen incluidos en la [exportación de tus datos](/es/data/export/) hasta que elimines tu cuenta.
 
 ## Siguientes pasos
 
-- [Archivo y Seguir registrando](/es/habits/archive/)
+- [Archivar y reactivar](/es/habits/archive/)
 - [Rachas](/es/days/streaks/)
 - [Exportar tus datos](/es/data/export/)

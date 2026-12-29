@@ -32,17 +32,16 @@ export const waLink = (lang: Lang): string =>
 export const withApp = (text: string): string => text.replaceAll('{app}', APP_NAME);
 
 /**
- * Gamification values the guide quotes (server settings of api/docs/VARIABLES.md, rules R8,
- * R18 and R19). Change them here and in the pages that quote them when VARIABLES.md
+ * Gamification values the guide quotes (server settings of api/docs/VARIABLES.md, rules R18
+ * and R19). Change them here and in the pages that quote them when VARIABLES.md
  * changes.
  */
 export const GAMIFICATION = {
-  coinsPerMinimum: 5,
-  coinsPerTarget: 5,
+  coinsPerMinimum: 2,
+  coinsPerTarget: 6,
   freezePrice: 100,
   freezeMaxAvailable: 3,
   freezeWindowHours: 48,
-  consolidation: 30,
 } as const;
 
 /** Date the guide content was last reviewed against the product (ISO). */
@@ -117,13 +116,7 @@ export const GROUPS: NavGroup[] = [
     id: 'sessions',
     label: { es: 'Sesiones y cronómetro', en: 'Sessions and stopwatch' },
     icon: 'timer',
-    pages: [
-      'sessions/start',
-      'sessions/timer',
-      'sessions/manual-time',
-      'sessions/focus-setups',
-      'sessions/stopwatch',
-    ],
+    pages: ['sessions/start', 'sessions/timer', 'sessions/focus-setups', 'sessions/stopwatch'],
   },
   {
     id: 'google-calendar',

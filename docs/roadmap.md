@@ -12,8 +12,11 @@ product phases in
 
 ## Content
 
-- [ ] The Shop (flow 19) has no page of its own; `coins/streak-shield` and
-  the goal pages only mention it.
+- [x] Every page describes the app as it is built (29-12-2026, es and en):
+  the habit form by steps, the tree, the coins table, the shield rules, the
+  sessions tied to a block and the archive. The Shop is explained in
+  `coins/coins`; `sessions/manual-time` was removed with the feature.
+- [ ] The `Shot` figures are placeholders: no real screenshot is taken yet.
 
 ## Engineering standards
 

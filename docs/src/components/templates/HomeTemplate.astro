@@ -71,12 +71,16 @@ const firstPage = start?.pages[0]?.id;
     />
     <KpiCard
       label={t.kpiCoinsGoal}
-      value={`+${gamification.coinsPerTarget}`}
+      value={String(gamification.coinsPerTarget)}
       icon="check-check"
       coins
     />
     <KpiCard label={t.kpiShield} value={String(gamification.freezePrice)} icon="shield" coins />
-    <KpiCard label={t.kpiArchive} value={String(gamification.consolidation)} icon="archive" />
+    <KpiCard
+      label={t.kpiShieldWindow}
+      value={String(gamification.freezeWindowHours)}
+      icon="clock"
+    />
   </section>
 
   {

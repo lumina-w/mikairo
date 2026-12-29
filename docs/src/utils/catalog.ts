@@ -100,7 +100,6 @@ export interface ResolvedGamification {
   freezePrice: number;
   freezeMaxAvailable: number;
   freezeWindowHours: number;
-  consolidation: number;
 }
 
 export interface ResolvedProductLinks {
@@ -203,7 +202,6 @@ export function resolveGamification(catalog: DocsCatalogSnapshot | null): Resolv
     freezePrice: g.streak_freeze_price,
     freezeWindowHours: g.streak_freeze_window_hours,
     freezeMaxAvailable: g.streak_freeze_max_available,
-    consolidation: g.consolidation_periods,
   };
 }
 

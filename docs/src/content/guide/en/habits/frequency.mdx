@@ -1,48 +1,51 @@
 ---
 title: 'Frequency'
-summary: 'Choose whether the habit is daily, weekly or monthly, which days it is due and how many times per period.'
+summary: 'Choose whether the habit is daily, weekly, biweekly, monthly or quarterly, which days it is due and when it ends.'
 icon: repeat
 ---
 
-The frequency says how often a habit is measured. That "how often" is the **period**: a day, a week or a month. The streak counts in that same unit: days, weeks or months.
+The frequency says how often a habit is due. That "how often" is the **period**, and the streak counts in it: days, weeks or months.
 
 ## The options
 
 <Fields title="Frequency">
-<Field name="Daily" tag="required">
+<Field name="Daily" tag="required">Select the days it is due. The ones you don't select show as **Not scheduled**: they don't count and never break your streak.</Field>
+<Field name="Weekly" tag="required">Select the possible days and say how many **Times a week**.</Field>
+<Field name="Biweekly" tag="required">One day of the week, every two weeks.</Field>
+<Field name="Monthly" tag="required">
 
-Measured every day. Choose **Every day** or **Specific days** and select the days with the week circles, for example Monday, Wednesday and Friday. Days you don't select show as **Not scheduled**: they don't count and never break your streak.
+Say which days of the month:
+
+- **Every chosen weekday**, for example every Monday.
+- **One weekday of one week**, for example the first Friday.
+- **Days of the month**, for example the 1st and the 15th. Shorter months use their last day.
+- **X times, any day**, up to 28 times a month. Only for habits to build.
 
 </Field>
-<Field name="Weekly" tag="required">Measured every week, which starts on the day you chose in your preferences.</Field>
-<Field name="Monthly" tag="required">Measured every calendar month.</Field>
-<Field name="X times per period" tag="optional">For weekly or monthly: how many days of the period have to reach the minimum. For monthly it is called **X times, any day** and asks for up to 28 times a month.</Field>
+<Field name="Quarterly" tag="required">Once in each calendar quarter.</Field>
+<Field name="When does it end?" tag="optional">**Never**, **On a date**, **After a number of times** or **Only once**.</Field>
 </Fields>
 
-If you want a habit "on Tuesdays and Thursdays", create it as **Daily** with **Specific days**, not as weekly.
+## When a period is met
 
-## How "X times per period" works
-
-- A day **counts** when what you log that day reaches the minimum. Here the minimum is per time.
-- The period is met when the days that count reach the number of times.
-- Example: run, weekly, 3 times per week, minimum 20 minutes. You run 25, 15, 30 and 40 minutes on four days: three days count, you met the week.
-- In **Today** you see the progress of the period, for example "2/3 this week", with one dot per day of the week.
-
-Without "X times per period", a weekly or monthly habit adds up everything you log in the period and compares it with the minimum.
+- **A day**: when you reach the minimum or stay within the limit.
+- **A week or two weeks**: when you meet every time it was due.
+- **A month or a quarter**: when you meet at least 90% of the due days. With **X times, any day**, all of them.
+- Example: run, weekly, 3 times, minimum 20 minutes. You run 25, 15, 30 and 40 minutes on four days: three reach the minimum, so you met the week.
 
 ## When a period starts and ends
 
-- Everything counts in your time zone. A period closes at midnight in your time zone, after its last day.
-- A habit's first period is the one that contains the day you created it. A weekly habit created on a Thursday is measured on that whole week, with logs from Thursday on.
-- While a period is open it never breaks your streak: it is added when you meet it.
-- If you change the first day of the week, the change applies from the current week: [Settings](/en/account/settings/).
+- Everything counts in your time zone. A period closes at midnight, after its last day.
+- If you create the habit in the middle of a week or a month, the first period only asks for the part that fits in the days left.
+- While a period is open it never breaks your streak.
+- If you change the day your week starts, there is a shorter transition week: [Settings](/en/account/settings/).
 
 ## If you change the frequency
 
-Like the measure, the change applies from the next period of the new frequency. For example, if on a Wednesday you change a habit from daily to weekly, the change starts next week. On the day you create the habit the change applies at once.
+The change applies from the next period of the new frequency. For example, if on a Wednesday you change a habit from daily to weekly, it starts next week. On the day you create the habit the change is immediate.
 
 ## Next steps
 
-- [Check-ins and quick adds](/en/habits/check-ins/)
+- [Log a habit](/en/habits/check-ins/)
 - [Streaks](/en/days/streaks/)
 - [Week](/en/days/week/)

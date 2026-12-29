@@ -1,51 +1,55 @@
 ---
-title: 'Registros por día y sumas rápidas'
-summary: 'Cómo registrar un hábito en Hoy: con un toque, con el contador, con las sumas rápidas o por registros con nombre.'
+title: 'Registrar un hábito'
+summary: 'Registra desde Hoy con un toque o escribiendo la cantidad, también para un día pasado y sin conexión.'
 icon: check-check
 ---
 
-Registrar un hábito es decirle a la app cuánto hiciste hoy. Cada registro se guarda primero en tu dispositivo y se sincroniza después, así que funciona sin conexión. La forma de registrar depende de la unidad y de lo que configures en el formulario del hábito.
+Registrar un hábito es decirle a la app cuánto hiciste. Cada registro se guarda primero en tu dispositivo y se sincroniza después, así que funciona sin conexión.
 
-## Las formas de registrar en Hoy
+## Cómo se registra cada hábito
 
-| Hábito                                    | Cómo lo registras                                                                                           |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Hecho / no hecho, un registro al día      | Toca el círculo de estado de la tarjeta: "Marcar Lectura como hecho". Tócalo de nuevo para desmarcar.       |
-| Hecho / no hecho, varios registros al día | Toca cada botón de registro: por ejemplo **Mañana**, **Tarde** y **Noche**. Los hechos se ven con un check. |
-| Con cantidad (veces, litros, gramos...)   | Usa el contador: **−** y **+**, o una suma rápida como "250 ml".                                            |
-| A dejar                                   | **Día limpio** o **Registrar recaída**: [Hábitos a implementar y a dejar](/es/habits/kinds/).               |
-| De calendario medido en tiempo            | Con una sesión de enfoque: **Iniciar sesión**. Ver [Sesiones de enfoque](/es/sessions/start/).              |
+| Hábito                   | Cómo lo registras                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| Hecho / no hecho         | Con un toque en la tarjeta.                                                                    |
+| Medido en vasos          | Cada toque suma un vaso.                                                                       |
+| Con cantidad             | **Registrar** y escribe la cantidad en la unidad del hábito.                                   |
+| Libre, medido en minutos | **Registrar**, o **Cronómetro** para medirlo mientras lo haces.                                |
+| A dejar                  | **Registrar** y escribe lo que consumiste o hiciste. Si no hubo nada, no tienes que registrar. |
+| De calendario            | Con una [sesión de enfoque](/es/sessions/start/): su tiempo no se escribe a mano.              |
 
-<Shot title="Tarjetas de Hoy con contador, sumas rápidas y registros con nombre" screen="Hoy" />
+<Shot title="Tarjetas de Hoy con sus controles para registrar" screen="Hoy" />
 
-Al cruzar el mínimo, la tarjeta te lo celebra con un mensaje como "Cumpliste el mínimo de Tomar agua. Eso es lo que construye el hábito." Si bajas el valor por debajo del mínimo, el estado vuelve atrás.
+## La hoja Registrar
 
-## Registros por día
+<Fields title="Registrar">
+  <Field name="Cantidad" tag="required">
+    Lo que hiciste, en la unidad del hábito.
+  </Field>
+  <Field name="Valor extra" tag="optional">
+    Solo si el hábito tiene una unidad extra. Es una referencia: no cambia si se cumple.
+  </Field>
+  <Field name="Momento del día" tag="optional">
+    Mañana, Tarde o Noche, si el hábito usa momentos.
+  </Field>
+  <Field name="Día" tag="required">
+    El día al que cuenta el registro: desde el inicio del hábito hasta mañana.
+  </Field>
+  <Field name="Nota" tag="optional">
+    Para tu propio registro, por ejemplo "Con el almuerzo".
+  </Field>
+</Fields>
 
-En la sección **Frecuencia** del formulario eliges **Registros por día**:
+Si el hábito acepta **Varios registros al día**, cada registro se suma a los demás de ese día.
 
-- **Uno acumulado**: un solo registro que suma, para hábitos como el agua.
-- **Varios**: para **Hecho / no hecho**, el número de registros que te toca cada día. Cada uno es un botón en **Hoy**.
+## Un día pasado
 
-### Nombre de cada registro
-
-Con varios registros puedes ponerle nombre a cada uno en **Nombre de cada registro**, por ejemplo "Mañana", "Tarde" y "Noche". "Opcional. Lo ves en Hoy; si lo dejas vacío, se muestra el número." Cada nombre tiene de 1 a 24 caracteres. Los nombres no cambian cómo se mide el hábito.
-
-## Sumas rápidas
-
-Las **Sumas rápidas** son botones que suman una cantidad con un toque, por ejemplo 250 y 500 ml para el agua.
-
-- Hasta 4 por hábito: "Hasta 4 botones en Hoy que suman esa cantidad con un toque."
-- Solo en hábitos a implementar con cantidad.
-- Cada una debe ser mayor que 0, con hasta dos decimales y sin repetir.
-- Agrégalas con **Agregar suma rápida** y quítalas con la x de cada una.
+Elige otro **Día** en la hoja. La app recalcula ese día y los siguientes, y ajusta tu racha y tus monedas si el resultado cambia.
 
 ## Sin conexión
 
-Tus registros se guardan en el dispositivo y se suben al volver la conexión. Mientras tanto la tarjeta muestra **Sin sincronizar**. Si registras lo mismo en dos dispositivos, ambos registros se suman, salvo el mismo botón de registro o un segundo registro de un hábito a dejar el mismo día. Ver [Sin conexión y sincronización](/es/data/offline/).
+Tus registros se guardan en el dispositivo y se suben al volver la conexión. Mientras tanto la tarjeta muestra **Sin sincronizar**. Ver [Sin conexión y sincronización](/es/data/offline/).
 
 ## Siguientes pasos
 
 - [Hoy](/es/days/today/)
-- [Recordatorios](/es/habits/reminders/)
-- [Sin conexión y sincronización](/es/data/offline/)
+- [Rachas](/es/days/streaks/)

@@ -36,7 +36,7 @@ mikairo/               # the monorepo; web/, ui/, page/ and docs/ are the other 
     integrations/      # Google Calendar connection, sources, series, instances; OAuth with PKCE, sync
     focus/             # FocusPreset, FocusSession, BacklogStage, BacklogItem, SessionPlanItem; preconditions (R15), midnight split (R16)
     gamification/      # CoinTransaction, StreakFreeze, GoalLock; coins per period (R18), freezes (R19)
-    notifications/     # Notification; milestone, consolidation, calendar and report notices
+    notifications/     # Notification; milestone, lost streak, goal, horizon, vision, calendar and report notices
     reports/           # Report (R11, R29): weekly, monthly and quarterly reports and the live preview
     commercial/        # Internal commercial API for Lúmina OS (/internal/commercial/v1/)
     catalog/           # Public product catalog (/api/v1/public/*) and internal Lúmina OS management (/internal/catalog/v1/)

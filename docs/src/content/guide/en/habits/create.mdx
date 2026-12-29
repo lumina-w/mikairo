@@ -1,88 +1,78 @@
 ---
 title: 'Create a habit'
-summary: 'Open New habit, fill in its sections and save it: from then on it shows in Today on the days it is due.'
+summary: 'Choose where it goes, name it, say how often and how it is measured: from then on it shows in Today on the days it is due.'
 icon: circle-plus
 ---
 
-A habit is something you want to do regularly (a habit to build) or stop doing (a habit to quit). You can create as many as you want: there is no limit. Creating and editing habits needs an internet connection; logging them doesn't.
+A habit is something you want to do regularly (a habit to build) or stop doing (a habit to quit). Creating and editing habits needs an internet connection; logging them doesn't.
 
 ## Open the form
 
-- In **Today**, tap **Create**. If you have no habits yet you see "No habits yet" with the **Create habit** button.
-- **New habit** opens. On a phone it fills the screen; on a computer it shows two columns with the **Preview in Today** on the right.
+- In **Today** or in **Habits**, tap **Create habit** or **New habit**.
+- **Create a habit** opens over the screen you are on and goes step by step. **Next** turns on once the step is complete.
+- If you close it halfway, next time it asks "Continue the habit you left halfway?": choose **Continue** or **Start over**.
 
-<Shot title="New habit form with the preview in Today" screen="New habit" />
+<Shot title="Create a habit form on its first step" screen="Create a habit" />
 
-## The sections of the form
+## The steps
 
-<Fields title="New habit">
-  <Field name="Type" tag="required">
-    **To build** or **To quit**. It can't be changed after you create it. See [Habits to build and
-    to quit](/en/habits/kinds/).
-  </Field>
-  <Field name="Short title" tag="required">
-    Up to 40 characters, for example "Drink water". The counter shows how many you have used.
-  </Field>
-  <Field name="Link" tag="required">
-    **Free** ("Throughout the day, like drinking water.") or **Calendar** ("Tied to blocks. Enables
-    Sessions."). Calendar needs Google Calendar connected: [Link habits to
-    blocks](/en/google-calendar/link-habits/).
-  </Field>
-  <Field name="Measure" tag="required">
-    The **Unit**, **Minimum** and **Target** of a habit to build. The minimum is "With this the day
-    counts as met." and the target is "What you would like to reach." See [Unit, minimum and
-    target](/en/habits/measure/).
-  </Field>
-  <Field name="Frequency" tag="required">
-    **Daily** (every day or specific days), **Weekly** or **Monthly**, with the "X times per period"
-    option. See [Frequency](/en/habits/frequency/).
-  </Field>
-  <Field name="Optional fields" tag="optional">
-    Description, Category, Logs per day, Name of each check-in, Quick adds, Reminders.
-  </Field>
+<Fields title="Create a habit">
+<Field name="Category" tag="required">
+
+The place of the habit in the tree: area, category and subcategory, for example Health, Physical, Water. Search it by name or browse the tree. The subcategory decides whether it is a habit to build or to quit. See [Areas, categories and labels](/en/habits/categories/).
+
+</Field>
+<Field name="Name and kind" tag="required">
+
+The name, 3 to 60 characters without digits, for example "Drink water". The **Description** and the **Label** are here too, both optional, and the kind: **Free**, which you log yourself, or **Calendar**, which follows an event series and counts minutes. See [Link habits to blocks](/en/google-calendar/link-habits/).
+
+</Field>
+<Field name="Frequency" tag="required">
+
+**Daily**, **Weekly**, **Biweekly**, **Monthly** or **Quarterly**, with its days and when it ends. See [Frequency](/en/habits/frequency/).
+
+</Field>
+<Field name="Measure" tag="required">
+
+The unit, the **Minimum** and the **Target**, or the **Limit** of a habit to quit. Then you choose the **Horizon**: how long you will be implementing it. See [Unit, minimum and target](/en/habits/measure/).
+
+</Field>
+<Field name="Alerts" tag="optional">
+
+The **Reminder time** and a summary of everything to review before you create it. See [Reminders](/en/habits/reminders/).
+
+</Field>
 </Fields>
 
-## Step by step
+Tap **Create habit**. The habit shows in **Today** on the days it is due.
 
-<Steps title="Create a habit to build">
-  <Step title="Pick the type">Tap **To build**.</Step>
-  <Step title="Write the title">
-    For example "Drink water". If you want, add a **Description**: "Why you do it, in one sentence."
+## An example
+
+<Steps title="Drink water">
+  <Step title="Category">Search "water" and choose the subcategory.</Step>
+  <Step title="Name and kind">Write "Drink water" and leave the kind on **Free**.</Step>
+  <Step title="Frequency">**Daily**, with the seven days selected.</Step>
+  <Step title="Measure">
+    Minimum 1.5 L and target 2 L. If you want, turn on **Measure in glasses**.
   </Step>
-  <Step title="Pick a category">
-    Tap one of your categories or **New** to create it right there. You can also leave it as **No
-    category**.
-  </Step>
-  <Step title="Set the measure">Unit **Liters**, minimum 1.5 and target 2.</Step>
-  <Step title="Set the frequency">**Daily**, **Every day**.</Step>
-  <Step title="Add quick adds and reminders">
-    For example, quick adds of 0.25 and 0.5 L, and a reminder at 9:00.
-  </Step>
-  <Step title="Tap Save habit">
-    You see "Habit Drink water created. Log it when you do it." and the habit shows in **Today**.
-  </Step>
+  <Step title="Alerts">A reminder at 9:00. Review the summary and tap **Create habit**.</Step>
 </Steps>
 
 ## Form messages
 
-Errors show next to the field after you touch it or when you save. On a phone, **Save** takes you to the first field with an error.
-
-| Message                                     | What to fix                                            |
-| ------------------------------------------- | ------------------------------------------------------ |
-| "Give your habit a name."                   | The title is empty.                                    |
-| "40 characters max."                        | Shorten the title.                                     |
-| "Set a minimum above zero."                 | The minimum of a habit with an amount must be above 0. |
-| "It must be equal to or above the minimum." | Raise the target or lower the minimum.                 |
-| "Pick at least one day."                    | With specific days, select at least one.               |
-| "Pick a calendar block or series."          | A calendar habit needs its event series.               |
-
-<Banner tone="warning">
-  Creating or editing a habit needs a connection. Offline, the app tells you with "Needs an internet
-  connection."
-</Banner>
+| Message                                                        | What to fix                                        |
+| -------------------------------------------------------------- | -------------------------------------------------- |
+| "Write 3 to 60 characters."                                    | The name is too short or too long.                 |
+| "The name cannot contain digits."                              | Numbers go in the measure.                         |
+| "You already have a habit with that name in this subcategory." | Change the name or the subcategory.                |
+| "Pick at least one day."                                       | Select a day of the week.                          |
+| "Write a number above zero."                                   | The minimum must be above 0.                       |
+| "It must be equal to or above the minimum."                    | Raise the target or lower the minimum.             |
+| "Choose a series."                                             | A calendar habit needs its event series.           |
+| "Choose a goal."                                               | A calendar habit goes in an open goal of the area. |
 
 ## Next steps
 
 - [Habits to build and to quit](/en/habits/kinds/)
-- [Check-ins and quick adds](/en/habits/check-ins/)
+- [Log a habit](/en/habits/check-ins/)
 - [Today](/en/days/today/)

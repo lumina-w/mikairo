@@ -128,7 +128,6 @@ describe('resolvers', () => {
       freezePrice: 200,
       freezeWindowHours: 24,
       freezeMaxAvailable: 5,
-      consolidation: 45,
     });
 
     const links = resolveProductLinks(SAMPLE_SNAPSHOT);
