@@ -6,6 +6,8 @@ Checks: each side passed its own before the merge of 29-12-2026. On the merge it
 
 Next: finish the steps, remove the scroll of the other dialogs (item 17 of "Staging feedback"), correct the guide pages that create and edit a habit, draft the privacy policy, run everything on the result, then ask the owner for the PR into `dev`.
 
-Open for the owner: whether the demo account goes now (it was removed in one session and kept in the merge), the privacy policy text and version (images, amounts and body values of the vision, birth date from Google), whether the forms offer USD, the Google People API and its scope, a sign up with a real Google account, the ignore of CVE-2026-137940 in pip-audit and Lighthouse in CI.
+Open for the owner: the privacy policy text and version (images, amounts and body values of the vision, birth date from Google), whether the forms offer USD, the Google People API and its scope, a sign up with a real Google account, the ignore of CVE-2026-137940 in pip-audit and Lighthouse in CI.
+
+Never remove the demo account (`seed_demo`) until the owner says so (29-12-2026), not even for the PR into `dev`: one session already removed it and the merge brought it back.
 
 Traps on this machine: the current local data is in the volume `mikairo-api_pgdata19`, while `compose.yml` uses `mikairo-api_pgdata`, which holds PostgreSQL 16 data and makes `db` fail; `pnpm --filter api run test:coverage` recreates the local database with another volume, so run pytest inside the api image against the running stack; after a change in `ui`, build `ui/dist` again and restart the web container before checking `web`; run one container of tests at a time with two workers, since Docker has 5.5 GB.

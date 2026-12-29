@@ -145,8 +145,8 @@ Related, waiting on the owner: `VITE_PRIVACY_POLICY_URL` (`https://mikairo.co/pr
 - [x] The screens of the vision board (flow 27 in `api/docs/flows/`): joined on
   29-12-2026. The tasks with no date are the last group of the tasks of Today,
   the running savings its savings section, and the measures a closed group.
-- [ ] Before the PR into `dev`: remove the temporary demo account
-  (`seed_demo`) or decide to keep it.
+- The demo account (`seed_demo`) stays until the owner says when to remove it
+  (29-12-2026).
 
 ## Shell and Today (28-12-2026)
 

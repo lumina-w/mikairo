@@ -45,7 +45,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 
 ## MVP (backend deliverables)
 
-- [ ] Demo account (`seed_demo`, `demo@example.com`): the Vision session removed it on 29-12-2026 and the merge of that day kept it, because the owner uses it to look at every module. Remove it before the PR into `dev`: `api/core/management/`, `api/core/tests/test_seed_demo.py` and its step in [`environment.md`](environment.md).
+- [ ] Demo account (`seed_demo`, `demo@example.com`): it stays until the owner says when to remove it (29-12-2026); no session removes it before, not even for the PR into `dev`. When the owner says so: `api/core/management/commands/seed_demo.py` and `seed_demo_data.py`, `api/core/tests/test_seed_demo.py` and the step in [`environment.md`](environment.md).
 - [ ] Repository setup: `dev` and `stg`, branch protection (required checks on `dev`), GitHub environments `staging` and `production` with the deploy secrets and variables (`deploy/DEPLOYMENT.md`), `@lumina-w/dev-standards`, CI (`ci.yml` with `gate`, gitleaks, commitlint, PR title, base validation)
 - [ ] Onboarding redesign (defined on 18-12-2026; API built, flow 03; the web steps are built on `@mikairo/ui` since 22-12-2026, with the gaps listed in `web/docs/roadmap.md`): personal details with birth date and a minimum age of 18, a password for Google accounts, mandatory profiling questions, a personalized starting point and answers editable in Settings › Profile. Detail: [`product/onboarding.md`](product/onboarding.md). Depends on: the approved copy (es and en) and the life-area tree being seeded for the first habit step.
 - [ ] Life-area tree, labels, units, session plans and stopwatch (defined on 18-12-2026, ADR 0020; the API of the tree, labels, units, the habit core of flows 06, 07, 08 and 10, the stopwatch of flow 09 and the calendar connection of flow 12 is built; the backlog and session plans of flows 15 and 16 and the R29 groups of the reports are built too; the CSV import left the MVP; the new navigation waits for its screens): 8 areas, 27 categories and 138 subcategories plus "Otro", labels, 11 units with an informational extra unit, a backlog and a plan per session for calendar habits, a stopwatch for free habits, group evaluation and the new navigation. Detail: [`product/life-area-tree.md`](product/life-area-tree.md), [`product/navigation.md`](product/navigation.md), rules R21 to R31 of [`product/business-rules.md`](product/business-rules.md). Depends on: the English names of the tree and the suggested values, the screen designs, then the data model and the contract.
@@ -82,7 +82,6 @@ The guide pages that create and edit a habit are not of the vision, but are open
 ### 3. Before the pull request
 
 - [ ] Approval of the owner to open the PR into `dev`.
-- [ ] Remove the demo account (item in [MVP](#mvp-backend-deliverables)).
 
 ### 4. Confirmed by the owner
 
