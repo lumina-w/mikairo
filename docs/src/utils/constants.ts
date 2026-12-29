@@ -46,7 +46,7 @@ export const GAMIFICATION = {
 } as const;
 
 /** Date the guide content was last reviewed against the product (ISO). */
-export const LAST_REVIEWED = '2026-12-24';
+export const LAST_REVIEWED = '2026-12-29';
 
 export interface NavGroup {
   id: string;
@@ -87,6 +87,12 @@ export const GROUPS: NavGroup[] = [
       'habits/archive',
       'habits/edit-delete',
     ],
+  },
+  {
+    id: 'vision',
+    label: { es: 'Visión', en: 'Vision' },
+    icon: 'compass',
+    pages: ['vision/create', 'vision/board', 'vision/plans', 'vision/review'],
   },
   {
     id: 'goals',
