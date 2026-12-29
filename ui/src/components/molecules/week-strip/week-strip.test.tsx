@@ -106,4 +106,18 @@ describe('WeekStrip', () => {
       'w-full',
     );
   });
+
+  it('marks the day on screen apart from today, and over it when both are the same', () => {
+    const days = [day('2026-12-15', 1, 0), day('2026-12-16', 1, 0)];
+    const { rerender } = render(
+      <WeekStrip days={days} label="This week" today="2026-12-15" selected="2026-12-16" />,
+    );
+    const current = (name: string) =>
+      screen.getByRole('img', { name }).getAttribute('aria-current');
+    expect(current('2026-12-15: 0 of 1')).toBe('date');
+    expect(current('2026-12-16: 0 of 1')).toBe('page');
+    rerender(<WeekStrip days={days} label="This week" today="2026-12-15" selected="2026-12-15" />);
+    expect(current('2026-12-15: 0 of 1')).toBe('page');
+    expect(current('2026-12-16: 0 of 1')).toBeNull();
+  });
 });

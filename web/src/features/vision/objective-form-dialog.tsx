@@ -113,7 +113,7 @@ function ObjectiveForm({
   const steps = OBJECTIVE_STEPS;
   const problems = objectiveProblems(draft, rules);
   const inArea = (vision?.objectives ?? []).filter(
-    (item) => isOpen(item) && item.area === draft.area && item.id !== objective?.id,
+    (item) => isOpen(item.status) && item.area === draft.area && item.id !== objective?.id,
   ).length;
   const blocked = !online
     ? t('offlineReason')

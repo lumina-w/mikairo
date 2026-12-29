@@ -67,9 +67,6 @@
     "words": "palabras",
     "kcal": "kcal"
   },
-  "status": {
-    "partial": "Parcial"
-  },
   "calendarConnect": {
     "connectedTitle": "Google Calendar conectado",
     "connectedBody": "Tus eventos llegan en la próxima sincronización. Elige qué calendarios incluir.",
@@ -128,7 +125,16 @@
   "header": {
     "notifications_zero": "Notificaciones",
     "notifications_one": "Notificaciones, {{count}} sin leer",
-    "notifications_other": "Notificaciones, {{count}} sin leer"
+    "notifications_other": "Notificaciones, {{count}} sin leer",
+    "streak": {
+      "none": "Racha activa: 0",
+      "days_one": "Racha más larga: {{count}} día, {{habit}}",
+      "days_other": "Racha más larga: {{count}} días, {{habit}}",
+      "weeks_one": "Racha más larga: {{count}} semana, {{habit}}",
+      "weeks_other": "Racha más larga: {{count}} semanas, {{habit}}",
+      "months_one": "Racha más larga: {{count}} mes, {{habit}}",
+      "months_other": "Racha más larga: {{count}} meses, {{habit}}"
+    }
   },
   "sidebar": {
     "collapse": "Contraer barra lateral",

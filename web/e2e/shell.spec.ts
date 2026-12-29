@@ -51,6 +51,8 @@ test.describe('360 px', () => {
   test.use({ viewport: { width: 360, height: 780 } });
 
   test('no screen scrolls sideways at the narrowest supported width', async ({ page }) => {
+    // Twenty routes, each loaded from scratch.
+    test.setTimeout(180_000);
     for (const route of [
       '/today',
       '/goals',
@@ -67,9 +69,12 @@ test.describe('360 px', () => {
       '/notifications',
       '/shop',
       '/habits/new',
-      '/profile',
-      '/settings',
       '/settings/profile',
+      '/settings',
+      '/settings/notifications',
+      '/settings/focus',
+      '/settings/calendar',
+      '/settings/privacy',
       '/settings/security',
       '/settings/sync',
     ]) {

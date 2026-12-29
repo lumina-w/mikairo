@@ -1,5 +1,7 @@
 import {
   Banner,
+  Button,
+  type ButtonDisabledProps,
   FormField,
   ListRow,
   ListSection,
@@ -13,79 +15,93 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
+import { PageLoader } from '@/app/layout/page-loader';
 import { type User, useMe } from '@/features/account/use-me';
 import { allauth } from '@/features/auth/allauth';
 import { PASSWORD_MAX_LENGTH, useFieldCopy } from '@/features/auth/field-copy';
 import { passwordRules } from '@/features/auth/schemas';
 import { DELETE_PARAM, DeleteAccountSheet } from '@/features/privacy/delete-account-sheet';
-import { SectionPanel } from '@/features/settings/section-panel';
 import { SettingsSection } from '@/features/settings/settings-section';
 import { SettingsSessions } from '@/features/settings/settings-sessions';
+import { SettingsTab } from '@/features/settings/settings-tab';
 import { describeError } from '@/shared/api/describe-error';
 import { isApiError } from '@/shared/api/problem';
 import { queryKeys } from '@/shared/api/query-keys';
+import { useOnline } from '@/shared/hooks/use-online';
 
 /**
- * Settings › Security (flow 04): the password, the devices signed in and the account deletion
- * (flow 05), which also opens from `?delete=1`. Each action takes the place of the list, so there
- * is never a modal over another.
+ * Settings › Security (flow 04): the password, the devices signed in and, last and apart, the
+ * account deletion (flow 05), which also opens from `?delete=1`.
  */
-export function SecuritySection({ onClose }: { onClose: () => void }) {
-  const { t } = useTranslation('settings');
+export function SecurityTab() {
+  const { t } = useTranslation(['settings', 'common']);
   const navigate = useNavigate();
+  const online = useOnline();
   const me = useMe();
   const [params, setParams] = useSearchParams();
-  const [action, setAction] = useState<'password' | 'delete' | null>(() =>
-    params.has(DELETE_PARAM) ? 'delete' : null,
-  );
-  if (!me.data) return null;
+  const [changingPassword, setChangingPassword] = useState(false);
+  if (!me.data) return <PageLoader />;
   const user = me.data;
-  const back = () => {
-    setAction(null);
-    if (params.has(DELETE_PARAM)) setParams({}, { replace: true });
-  };
-  if (action === 'password') return <PasswordForm user={user} onDone={back} />;
-  if (action === 'delete')
-    return createPortal(
-      <DeleteAccountSheet
-        open
-        onClose={back}
-        user={user}
-        onExportFirst={() => void navigate('/settings/privacy')}
-      />,
-      document.body,
-    );
+  const offline: ButtonDisabledProps = online
+    ? {}
+    : { disabled: true, disabledReason: t('common:onlineOnly') };
   return (
-    <SectionPanel
-      title={t('page.securityTitle')}
-      description={t('page.security')}
-      onClose={onClose}
-    >
-      <Stack gap={5}>
-        <ListSection headingLevel="h3" title={t('edit.access')}>
-          <ListRow
-            as="li"
-            icon={KeyRound}
-            title={t('profile.password')}
-            description={user.has_password ? undefined : t('edit.passwordGoogleOnly')}
-            value={user.has_password ? t('profile.change') : t('edit.passwordCreate')}
-            control="chevron"
-            onClick={() => setAction('password')}
-          />
-        </ListSection>
-        <SettingsSessions />
-        <ListSection headingLevel="h3" title={t('privacy.accountSection')}>
-          <ListRow
-            as="li"
-            icon={Trash2}
-            title={t('privacy.deleteAccount')}
-            description={t('privacy.deleteHelp')}
-            control="chevron"
-            onClick={() => setAction('delete')}
-          />
-        </ListSection>
-      </Stack>
-    </SectionPanel>
+    <SettingsTab title={t('page.securityTitle')} description={t('page.security')}>
+      <ListSection headingLevel="h3" title={t('edit.access')}>
+        <ListRow
+          as="li"
+          title={t('profile.password')}
+          description={user.has_password ? undefined : t('edit.passwordGoogleOnly')}
+          control="button"
+          action={
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              icon={KeyRound}
+              {...offline}
+              onClick={() => setChangingPassword(true)}
+            >
+              {user.has_password ? t('edit.passwordChange') : t('edit.passwordCreate')}
+            </Button>
+          }
+        />
+      </ListSection>
+      <SettingsSessions />
+      <ListSection headingLevel="h3" title={t('privacy.accountSection')}>
+        <ListRow
+          as="li"
+          icon={Trash2}
+          title={t('privacy.deleteTitle')}
+          description={t('privacy.deleteHelp')}
+          control="button"
+          action={
+            <Button
+              type="button"
+              variant="dangerGhost"
+              size="sm"
+              onClick={() => setParams({ [DELETE_PARAM]: '1' }, { replace: true })}
+            >
+              {t('privacy.deleteAccount')}
+            </Button>
+          }
+        />
+      </ListSection>
+      {changingPassword ? (
+        <PasswordForm user={user} onDone={() => setChangingPassword(false)} />
+      ) : null}
+      {params.has(DELETE_PARAM)
+        ? createPortal(
+            <DeleteAccountSheet
+              open
+              onClose={() => setParams({}, { replace: true })}
+              user={user}
+              onExportFirst={() => void navigate('/settings/privacy')}
+            />,
+            document.body,
+          )
+        : null}
+    </SettingsTab>
   );
 }
 

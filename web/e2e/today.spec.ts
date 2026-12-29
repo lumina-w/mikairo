@@ -13,6 +13,15 @@ test.describe('today (flow 08)', () => {
     await sheet.getByRole('textbox', { name: /Cantidad/ }).fill('300');
     await page.getByRole('button', { name: 'Guardar' }).click();
     await expect(sheet).toBeHidden();
-    await expect(page.getByText('800 ml · mín. 1500 ml · objetivo 2000 ml')).toBeVisible();
+    await expect(page.getByText('800 ml · mínimo 1500 ml · objetivo 2000 ml')).toBeVisible();
+  });
+
+  test('shows another day of the week in the same page', async ({ page }) => {
+    await page.goto('/today');
+    const week = page.getByRole('list', { name: 'Esta semana' });
+    await week.getByRole('link', { name: /miércoles/ }).click();
+    await expect(page).toHaveURL(/\/today\?date=/);
+    await expect(page.getByRole('heading', { level: 1, name: /^Miércoles/ })).toBeVisible();
+    await expectAccessible(page);
   });
 });

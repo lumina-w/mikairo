@@ -1,13 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { User } from '@/features/account/use-me';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { type User } from '@/features/account/use-me';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
-import { PreferencesSection } from '@/features/settings/preferences-section';
-import { SecuritySection } from '@/features/settings/security-section';
-import { SettingsSessions } from '@/features/settings/settings-sessions';
 import { ProfileSection } from '@/features/profile/profile-section';
+import { PreferencesSection } from '@/features/settings/preferences-section';
+import { SecurityTab } from '@/features/settings/security-section';
+import { SettingsSessions } from '@/features/settings/settings-sessions';
 import { mockSession } from '@/mocks/state';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
@@ -33,14 +33,12 @@ function recordBodies(method: string, pathEnd: string): unknown[] {
   return bodies;
 }
 
-const close = () => undefined;
-
 describe('profile and account (flow 04)', () => {
   it('saves a new name with the updated_at it read', async () => {
     const patches = recordBodies('PATCH', '/me');
-    const { user } = renderUi(<ProfileSection onClose={close} />, { route: '/settings/profile' });
+    const { user } = renderUi(<ProfileSection onClose={vi.fn()} />);
     await user.click(await screen.findByRole('button', { name: 'Editar' }));
-    const sheet = await screen.findByRole('dialog');
+    const sheet = await screen.findByRole('dialog', { name: 'Editar perfil' });
     const field = within(sheet).getByRole('textbox', { name: /Nombre/ });
     await user.clear(field);
     await user.type(field, 'Ana María');
@@ -52,9 +50,9 @@ describe('profile and account (flow 04)', () => {
   });
 
   it('says so when the current password is wrong', async () => {
-    const { user } = renderUi(<SecuritySection onClose={close} />, { route: '/settings/security' });
-    await user.click(await screen.findByRole('button', { name: /Contraseña/ }));
-    const sheet = await screen.findByRole('dialog', { name: 'Cambiar contraseña' });
+    const { user } = renderUi(<SecurityTab />, { route: '/settings/security' });
+    await user.click(await screen.findByRole('button', { name: 'Cambiar contraseña' }));
+    const sheet = await screen.findByRole('dialog');
     await user.type(within(sheet).getByLabelText(/Contraseña actual/), 'wrong');
     await user.type(within(sheet).getByLabelText(/Contraseña nueva/), 'a-long-new-passphrase');
     await user.type(within(sheet).getByLabelText(/Repite/), 'a-long-new-passphrase');
@@ -71,15 +69,41 @@ describe('preferences (flow 04)', () => {
     const me: User = { ...example<User>('getMe'), timezone: account };
     server.use(http.get('/me', () => HttpResponse.json(me)));
     const patches = recordBodies('PATCH', '/me');
-    const { user } = renderUi(<PreferencesSection onClose={close} />, {
-      route: '/settings/preferences',
-    });
+    const { user } = renderUi(<PreferencesSection onClose={vi.fn()} />);
 
     await user.click(
       await screen.findByRole('button', { name: 'Usar la zona de este dispositivo' }),
     );
     await waitFor(() => expect(patches).toHaveLength(1));
     expect(patches[0]).toMatchObject({ timezone: device });
+  });
+});
+
+describe('a section with unsaved changes', () => {
+  async function editName() {
+    const onClose = vi.fn();
+    const { user } = renderUi(<ProfileSection onClose={onClose} />);
+    await user.click(await screen.findByRole('button', { name: 'Editar' }));
+    const form = await screen.findByRole('dialog', { name: 'Editar perfil' });
+    const field = within(form).getByRole('textbox', { name: /Nombre/ });
+    await user.clear(field);
+    await user.type(field, 'Otro nombre');
+    await user.click(within(form).getByRole('button', { name: 'Cancelar' }));
+    return { user, onClose, question: await screen.findByRole('alertdialog') };
+  }
+
+  it('asks before dropping them and goes back to reading', async () => {
+    const { user, onClose, question } = await editName();
+    await user.click(within(question).getByRole('button', { name: 'Descartar cambios' }));
+    const view = await screen.findByRole('dialog', { name: 'Mi perfil' });
+    expect(within(view).queryByRole('textbox')).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('keeps them when the person goes on editing', async () => {
+    const { user, question } = await editName();
+    await user.click(within(question).getByRole('button', { name: 'Seguir editando' }));
+    expect(screen.getByRole('textbox', { name: /Nombre/ })).toHaveValue('Otro nombre');
   });
 });
 

@@ -157,7 +157,7 @@ function Profile({
           : undefined,
     };
     setErrors(found);
-    return Object.values(found).every((message) => !message);
+    return !Object.values(found).some(Boolean);
   };
 
   const onFailure = (error: ProfilePartFailed) => {
@@ -229,9 +229,6 @@ function Profile({
   };
 
   const me = useMe();
-  const reading = photo.reading
-    ? { loading: true as const, loadingReason: t('photo.reading') }
-    : { loading: false as const };
   const age = ageOn(draft.birthDate, today);
   return (
     <SettingsSection
@@ -293,7 +290,7 @@ function Profile({
               error={photo.unreadable ? t('photo.unreadable') : undefined}
               onChoose={photo.choose}
               onRemove={shownPhoto ? () => photo.remove(Boolean(user.photo_url)) : undefined}
-              {...reading}
+              {...busy(photo.reading, t('photo.reading'))}
             />
             <FormField
               label={t('onboarding:profile.name')}

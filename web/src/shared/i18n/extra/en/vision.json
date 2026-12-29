@@ -91,10 +91,10 @@
     "deadline": "By {{month}}"
   },
   "status": {
+    "planned": "To start",
     "active": "In progress",
     "achieved": "Achieved",
-    "dropped": "Dropped",
-    "planned": "To start"
+    "dropped": "Dropped"
   },
   "type": {
     "material": "Material",

@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { FocusSection } from '@/features/settings/focus-section';
+import { FocusTab } from '@/features/settings/focus-section';
 import { SettingsSync } from '@/features/settings/settings-sync';
 import { mockSession } from '@/mocks/state';
 import { db } from '@/shared/offline/db';
@@ -19,9 +19,7 @@ afterEach(async () => {
 
 describe('focus setups (15e)', () => {
   it('lists the defaults and asks for a name before saving a new setup', async () => {
-    const { user } = renderUi(<FocusSection onClose={() => undefined} />, {
-      route: '/settings/focus',
-    });
+    const { user } = renderUi(<FocusTab />, { route: '/settings/focus' });
     expect(await screen.findByText('25/5')).toBeInTheDocument();
     expect(screen.getByText('25/5 · 4 ciclos · sin descanso largo')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Nueva configuración' }));
@@ -34,9 +32,7 @@ describe('focus setups (15e)', () => {
     ).toBeInTheDocument();
     await user.type(within(dialog).getByRole('textbox', { name: 'Nombre' }), 'Deep 90');
     await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
-    await waitFor(() =>
-      expect(screen.queryByRole('dialog', { name: 'Nueva configuración' })).toBeNull(),
-    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });
 

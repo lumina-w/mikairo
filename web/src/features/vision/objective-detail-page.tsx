@@ -107,7 +107,7 @@ function ObjectiveClosing({ objective, online }: { objective: Objective; online:
         onSettled: () => setAsking(undefined),
       },
     );
-  const open = isOpen(objective);
+  const open = isOpen(objective.status);
   return (
     <>
       <Stack direction="horizontal" gap={2} wrap>
@@ -242,7 +242,7 @@ export function ObjectiveDetailPage() {
       </PageTemplate>
     );
 
-  const active = isOpen(data);
+  const active = isOpen(data.status);
   const [image] = data.images;
   const figure = text.figure(data);
   const date = (value: string) =>

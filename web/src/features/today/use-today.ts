@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback } from 'react';
 import { pendingMarks } from '@/features/routines/routine-marks';
@@ -19,12 +19,16 @@ export type Today = components['schemas']['Today'];
 export type TodayHabit = components['schemas']['TodayHabit'];
 type HabitLog = components['schemas']['HabitLog'];
 
-/** Today in one call (aggregated view). Persisted, so it opens offline with the last synced data. */
-export function useToday() {
+/**
+ * Today in one call (aggregated view), or another day of its week. Persisted, so it opens offline
+ * with the last synced data. While another day loads, the one before stays as placeholder.
+ */
+export function useToday(date?: string) {
   return useQuery({
-    queryKey: queryKeys.views.today(),
+    queryKey: queryKeys.views.today(date),
+    placeholderData: keepPreviousData,
     queryFn: async () => {
-      const today = await unwrap(api.GET('/today'));
+      const today = await unwrap(api.GET('/today', { params: { query: date ? { date } : {} } }));
       // A tick still in the outbox stays on screen (flow 22).
       const marks = (await pendingMarks()).filter((mark) => mark.local_date === today.date);
       const movements = await pendingMovements();
@@ -180,8 +184,8 @@ export function useLogActions(date: string | undefined) {
 
   const patchToday = useCallback(
     (habitId: string, update: (item: TodayHabit) => TodayHabit) => {
-      client.setQueryData<Today>(queryKeys.views.today(), (today) =>
-        today
+      client.setQueriesData<Today>({ queryKey: queryKeys.views.todays() }, (today) =>
+        today && today.date === date
           ? {
               ...today,
               habits: today.habits.map((item) => (item.habit.id === habitId ? update(item) : item)),
@@ -189,7 +193,7 @@ export function useLogActions(date: string | undefined) {
           : today,
       );
     },
-    [client],
+    [client, date],
   );
 
   const setTotal = withTotal;

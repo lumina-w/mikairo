@@ -10,7 +10,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-SectionDialog shows one section of Settings, such as the profile or the preferences, in one modal. It opens read only, with every field and what it holds; its Edit button turns the same card into a form with all the fields, saved together.
+SectionDialog shows one section of Settings, such as the profile or the preferences, or the detail of one thing, such as a notice, in one modal. It opens read only, with every field and what it holds; its Edit button turns the same card into a form with all the fields, saved together.
 
 It is a [Dialog](?path=/docs/organisms-dialog--docs) whose facts are [Text](?path=/docs/atoms-text--docs). The fields, the photo and the banner come from the product, which also owns the mode.
 
@@ -27,7 +27,7 @@ It is a [Dialog](?path=/docs/organisms-dialog--docs) whose facts are [Text](?pat
 3. **Media:** optional, over the facts, such as the photo.
 4. **Facts:** a list of the fields, the label in `fg-muted` and the value at the end of the row, with a `border` line between two.
 5. **Details:** optional, under the facts, what follows from them, such as the starting plan.
-6. **Footer:** Edit while reading; Save and Cancel while editing.
+6. **Footer:** Edit, or the `actions` of a detail with no form, while reading; Save and Cancel while editing.
 
 <ThemePreview of={SectionDialogStories.Playground} layout="light" />
 
@@ -84,6 +84,21 @@ No `edit`: the facts and the X.
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Card', component: 'Organisms/Dialog', value: 'no actions' }]}
+/>
+
+### With actions
+
+No `edit`, and `actions` in the footer: a detail that leads somewhere else.
+
+**When to use:** the detail of a notice, with the button to what it is about.
+
+**When not to use:** together with `edit`; the Edit button takes their place.
+
+<ThemePreview of={SectionDialogStories.WithActions} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Footer', component: 'Organisms/Dialog', value: 'actions' }]}
 />
 
 ## Sizes

@@ -36,7 +36,7 @@ function useEntryGroups(quarterEnd: LocalDate | undefined, today: LocalDate) {
   const { t } = useTranslation('vision');
   const { checkpointGroup, savingsGroup } = usePlanGroups();
   const addGroup = ({ objective }: PlanEntry): ObjectivePlanCardGroup[] =>
-    isOpen(objective) && quarterEnd && quarterEnd >= today
+    isOpen(objective.status) && quarterEnd && quarterEnd >= today
       ? [
           {
             id: 'add',

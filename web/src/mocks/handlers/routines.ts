@@ -22,7 +22,9 @@ function open(kind: Kind, id: string): boolean | null {
   const found = mockCheckpoint(id);
   if (!found) return null;
   const { checkpoint, objective } = found;
-  return isOpen(objective) && checkpoint.opens_on <= today() && checkpoint.period_end >= today();
+  return (
+    isOpen(objective.status) && checkpoint.opens_on <= today() && checkpoint.period_end >= today()
+  );
 }
 
 function answer(kind: Kind, id: string, week: string) {

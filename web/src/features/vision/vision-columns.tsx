@@ -89,7 +89,7 @@ export function VisionColumns({
       .map((objective) => ({
         id: objective.id,
         name: objective.title,
-        ...(isOpen(objective) ? { menu: [drop(objective)] } : {}),
+        ...(isOpen(objective.status) ? { menu: [drop(objective)] } : {}),
         render: (action: ReactNode) => card(objective, action),
       })),
   }));

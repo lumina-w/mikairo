@@ -172,7 +172,7 @@ export function ReviewStep({
         ]}
       />
       {item.checkpoints.length === 0 ? <Text tone="muted">{t('review.noCheckpoint')}</Text> : null}
-      {tasks.length > 0 && later.length > 0 && isOpen(objective) ? (
+      {tasks.length > 0 && later.length > 0 && isOpen(objective.status) ? (
         <Stack gap={2}>
           <Text>{t('review.pendingTasks', { count: tasks.length })}</Text>
           <Stack direction="horizontal">

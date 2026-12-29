@@ -50,7 +50,7 @@ export function ObjectiveSavings({
   const [creating, setCreating] = useState(false);
   const [filling, setFilling] = useState(false);
   const { today } = clock;
-  const active = isOpen(objective) && today <= objective.deadline;
+  const active = isOpen(objective.status) && today <= objective.deadline;
   const offline = online ? undefined : t('offlineReason');
   const plans = list?.plans ?? [];
   const waiting = (list?.checkpoints ?? []).filter(

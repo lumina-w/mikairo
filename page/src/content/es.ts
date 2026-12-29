@@ -100,7 +100,7 @@ export const landing: LandingContent = {
     goalMet: 'Objetivo cumplido',
     valueBefore: '1,2 L',
     valueAfter: '1,5 L',
-    target: 'mín. 1,5 L · obj. 2 L',
+    target: 'mínimo 1,5 L · objetivo 2 L',
     sidebar: ['Hoy', 'Semana', 'Calendario', 'Sesiones', 'Dashboard'],
     dashboard: 'Dashboard',
     week: 'Semana 46 · 9–15 nov',

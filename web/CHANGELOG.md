@@ -9,8 +9,7 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
-- 28-12-2026: each section of Settings opens in one modal that turns into its
-  form; the profile is one of them. Devices are named by browser and system.
+- 28-12-2026: Settings > Security names each device by browser and system.
 - 28-12-2026: the quarterly review (flow 25), `/vision/review/:year/:quarter`:
   how the quarter ended and, one objective at a time, keep, adjust, achieve or
   drop it. It opens from its notice, a banner of Vision and closed checkpoints.

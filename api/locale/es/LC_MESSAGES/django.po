@@ -1451,8 +1451,8 @@ msgid "Values are deleted online."
 msgstr "Los valores se borran con conexión."
 
 #: tracking/view_views.py:47
-msgid "At most one day ahead."
-msgstr "Como máximo un día adelante."
+msgid "At most the last day of this week."
+msgstr "Como máximo el último día de esta semana."
 
 #: tracking/view_views.py:64
 msgid "Must be the first day of a week."

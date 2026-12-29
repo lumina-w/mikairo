@@ -106,7 +106,7 @@ export function useMarkItem() {
       client.setQueriesData<Routine>({ queryKey: queryKeys.routines.all }, (routine) =>
         routine ? { ...routine, marks: mergeMarks(routine.marks, [mark]) } : routine,
       );
-      client.setQueryData<Today>(queryKeys.views.today(), (today) =>
+      client.setQueriesData<Today>({ queryKey: queryKeys.views.todays() }, (today) =>
         today && today.date === mark.local_date
           ? { ...today, habits: today.habits.map((line) => withMarks(line, [mark])) }
           : today,

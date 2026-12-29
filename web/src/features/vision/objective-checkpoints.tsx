@@ -84,7 +84,7 @@ export function ObjectiveCheckpoints({
     () => db.objective_reviews.where('objective').equals(objective.id).toArray(),
     [objective.id],
   );
-  const active = isOpen(objective);
+  const active = isOpen(objective.status);
   const offline = blockedBy(online ? undefined : t('offlineReason'));
   const day = (date: LocalDate) =>
     formatLocalDate(date, i18n.language, { day: 'numeric', month: 'long' });

@@ -91,10 +91,10 @@
     "deadline": "Hasta {{month}}"
   },
   "status": {
+    "planned": "Por empezar",
     "active": "En curso",
     "achieved": "Logrado",
-    "dropped": "Descartado",
-    "planned": "Por empezar"
+    "dropped": "Descartado"
   },
   "type": {
     "material": "Material",

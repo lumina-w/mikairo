@@ -1,4 +1,13 @@
-import { Button, ListRow, ListSection, PageLoading, Stack, Text } from '@mikairo/ui';
+import {
+  Button,
+  type ButtonDisabledProps,
+  ListRow,
+  ListSection,
+  PageLoading,
+  Stack,
+  Text,
+  toast,
+} from '@mikairo/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LogOut, MonitorSmartphone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +17,6 @@ import { deviceName } from '@/features/settings/device-name';
 import { queryKeys } from '@/shared/api/query-keys';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant } from '@/shared/lib/dates';
-import { toast } from '@mikairo/ui';
 
 interface AuthSession {
   id: number | string;
@@ -57,9 +65,9 @@ export function SettingsSessions() {
           { dateStyle: 'medium', timeStyle: 'short' },
         )
       : '';
-  const offline = online
+  const offline: ButtonDisabledProps = online
     ? {}
-    : ({ disabled: true, disabledReason: t('common:onlineOnly') } as const);
+    : { disabled: true, disabledReason: t('common:onlineOnly') };
   return (
     <Stack gap={6}>
       <ListSection headingLevel="h3" title={t('sessions.title')} footer={t('sessions.help')}>
@@ -88,9 +96,8 @@ export function SettingsSessions() {
               control="button"
               action={
                 <Button
-                  variant="secondary"
+                  variant="ghost"
                   size="sm"
-                  icon={LogOut}
                   aria-label={t('edit.signOutDevice', { device: name })}
                   {...(end.isPending &&
                   end.variables.length === 1 &&
@@ -108,7 +115,8 @@ export function SettingsSessions() {
       </ListSection>
       {others.length > 1 ? (
         <Button
-          variant="dangerGhost"
+          variant="primary"
+          icon={LogOut}
           {...(end.isPending && end.variables.length > 1
             ? { loading: true, loadingReason: t('edit.signingOut') }
             : offline)}

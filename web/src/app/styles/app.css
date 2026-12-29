@@ -270,6 +270,11 @@
 }
 
 @layer base {
+  /* The page and a long note scroll with the one scrollbar of the library. */
+  html,
+  textarea {
+    @apply scrollbar-brand;
+  }
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;

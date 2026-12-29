@@ -189,7 +189,7 @@ export function SavingsPlanPage() {
   }
 
   const data = objective.data;
-  const editable = isOpen(data) && clock.today <= data.deadline;
+  const editable = isOpen(data.status) && clock.today <= data.deadline;
   const running = editable && plan.state !== 'not_started';
   const offline = blockedBy(online ? undefined : t('offlineReason'));
   const complete = plan.state === 'complete';

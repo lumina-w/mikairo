@@ -1,9 +1,10 @@
 # Flow 04. Profile and settings
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
-recommended; decision 2 replaced and decision 8 added on 28-12-2026); API
+recommended; decision 2 replaced and decisions 8 and 9 added on 28-12-2026); API
 built on 19-12-2026, the email change and the photo on 28-12-2026. The Profile, preference and week
-start screens are built on `@mikairo/ui` by 24-12-2026 (`web/src/features/settings/`).
+start screens are built on `@mikairo/ui` (`web/src/features/settings/`); the
+tabs and the section modals of decision 9 on 28-12-2026.
 
 How the user reviews and changes their profile and preferences after the
 onboarding: personal details, password, onboarding answers and starting
@@ -32,21 +33,24 @@ app, install and sync (flow 20), and export, consent and account deletion
 
 ## Journey
 
-1. **Open Settings** (More › Settings). The first section is **Profile**:
-   name, email, birth date with the age, password, the six onboarding answers
-   and the starting point (decision 1).
-2. **Edit a detail.** Each field opens its own form with the onboarding
-   step's validation and saves on its own (`PATCH /me` or
-   `PATCH /me/onboarding-answers`). Saving an answer recomputes the starting
+1. **Open Settings** (More › Settings). **General** lists Profile,
+   Preferences, My answers (with the starting point) and App; the other five
+   tabs are Notifications, Focus, Calendar, Privacy and data, and Security
+   (decision 9).
+2. **Edit a section.** It opens read only in a modal; "Edit" turns the modal
+   into a form with every field and the onboarding step's validation, and
+   "Save" sends the whole section (`PATCH /me` or
+   `PATCH /me/onboarding-answers`). "Cancel" asks before it drops changes.
+   Saving an answer recomputes the starting
    point on the device and shows its suggestions; nothing already created
    changes.
-3. **Change the password.** With the current one; a Google-only account sets
+3. **Change the password** (Settings › Security). With the current one; a Google-only account sets
    its first one without it (SR-3). Every other session ends (decision 7).
-4. **Preferences:** language and theme apply at once (decision 6); the
+4. **Preferences:** language and theme apply as soon as they are saved (decision 6); the
    timezone shows a notice when the device's differs, with "Use this
    device's timezone" (decision 5); the week start day explains when the new
    weeks begin before saving (decisions 3 and 4).
-5. **Signed-in devices:** the list of sessions with their device and last
+5. **Signed-in devices** (Settings › Security): the list of sessions with their device and last
    activity, "Sign out" per session and "Sign out of all other devices"
    (decision 7).
 
@@ -134,7 +138,7 @@ Saturday.
 
 ## Signed-in devices
 
-- Settings › Sessions lists the sessions of `GET /auth/browser/v1/auth/sessions`
+- Settings › Security lists the sessions of `GET /auth/browser/v1/auth/sessions`
   (device, last activity, "This device"); "Sign out" ends one, "Sign out of
   all other devices" ends the rest (`DELETE` with their ids).
 - A password change keeps the current session and ends every other one
@@ -198,21 +202,26 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 
 ## Web
 
-- **Settings › Profile:** the profile table above, each field with its own
-  edit sheet, the answers with the onboarding step components, the starting
-  point card.
-- **Preferences:** language, theme, timezone with the device check, week
-  start with a sheet that shows the transition week and the first new week
-  before saving.
-- **Settings › Sessions:** the existing screen, plus "Sign out" per
-  session.
+- **Settings:** SettingsTemplate with six tabs in a side menu that stays in
+  place while the tab scrolls. A phone has no side menu: General lists the
+  other tabs and each links back.
+- **General:** each row opens its modal at its own address
+  (`/settings/profile`, `/preferences`, `/answers`, `/app`, `/sync`). The
+  avatar of the header opens the same profile modal; there is no profile
+  page.
+- **Preferences:** language, theme, timezone with the device check, and the
+  week start, which shows the transition week and the first new week before
+  saving.
+- **Settings › Security:** the password, the sessions with "Sign out" each,
+  and the account deletion last (flow 05).
+- Earlier addresses redirect: `/settings/account` and `/settings/sessions` to
+  Security, `/settings/starting-point` to the answers, and
+  `/settings/privacy?delete=1` to `/settings/security?delete=1`.
 - Offline: everything here is read from the persisted `/me` and edited
   online only; the controls say so (flow 20).
-- Built on 21-12-2026 in `web/src/features/settings/` with `@mikairo/ui`:
-  PageTemplate and SettingsTemplate, ListSection and ListRow for every
-  row, EditFieldSheet for each edit, SummaryCard for the starting point and
-  a Banner for the timezone notice. Week views that accept a shorter
-  transition week come with the week screens.
+- Built in `web/src/features/settings/` with `@mikairo/ui`: MainPage and
+  SettingsTemplate, `SettingsTab` for each tab, ListSection and ListRow for
+  every row, and `SettingsSection` (SectionDialog) for each modal.
 
 ## How it is built (19-12-2026)
 
@@ -270,3 +279,10 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 8. **Profile photo** (28-12-2026): optional, cropped at the centre to a
    square, served from the app's own domain to its owner only; the initials
    show when there is none.
+9. **Six tabs and one modal per section** (28-12-2026): General,
+   Notifications, Focus, Calendar, Privacy and data, Security, in that order;
+   nothing shows in two places. A section is read first and edited whole. A
+   modal may scroll on a phone, not on a desktop.
+10. **Notifications save at once** (28-12-2026): each reminder and alert is a
+   switch in its tab, with no edit modal; one that cannot be saved goes back
+   and a Banner says why. Offline they are only read.

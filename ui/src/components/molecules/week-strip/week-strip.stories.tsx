@@ -55,6 +55,11 @@ export const Static: Story = {
   args: { days: week(false) },
 };
 
+export const Selected: Story = {
+  tags: ['!dev'],
+  args: { selected: '2026-12-18' },
+};
+
 export const TransitionWeek: Story = {
   tags: ['!dev'],
   args: { days: week(true).slice(2), label: 'This week, from Wednesday' },

@@ -6,13 +6,14 @@ import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidd
 import { Icon } from '@/components/atoms/icon/icon';
 import { cn } from '@/lib/cn';
 
-/** The bell leads to the Notifications page: an address, or the product's router link. */
+/** The bell opens Notifications: an address, the product's router link, or a dialog. */
 export type NotificationBellLinkProps =
   | {
       asChild?: false;
       children?: never;
-      /** The address of the Notifications page, such as `/notifications`. */
+      /** The address of Notifications, such as `/notifications`. */
       href: string;
+      onOpen?: never;
     }
   | {
       /** Renders its only child, such as a router's `Link` with its `to`, as the bell. */
@@ -20,6 +21,14 @@ export type NotificationBellLinkProps =
       /** The router link the bell renders as, with its `to` and no content. */
       children: ReactElement;
       href?: never;
+      onOpen?: never;
+    }
+  | {
+      asChild?: false;
+      children?: never;
+      href?: never;
+      /** Makes the bell a button that opens Notifications in a dialog over the page. */
+      onOpen: () => void;
     };
 
 export type NotificationBellProps = NotificationBellLinkProps & {
@@ -28,8 +37,8 @@ export type NotificationBellProps = NotificationBellLinkProps & {
    */
   count: number;
   /**
-   * Marks the bell as the current page (`aria-current="page"`) while the Notifications page is
-   * open, with the `action-subtle` fill.
+   * Marks the bell as the current page (`aria-current="page"`) while Notifications is a page
+   * and it is open, with the `action-subtle` fill.
    */
   current?: boolean;
   /**
@@ -42,9 +51,9 @@ export type NotificationBellProps = NotificationBellLinkProps & {
 };
 
 /**
- * The bell of the header: a 44 px link to the Notifications page, with the Bell icon and a
+ * The bell of the header: a 44 px link or button that opens Notifications, with the Bell icon and a
  * CountBadge of the unread notices over its top end corner. Its name says the count, since a
- * screen reader on the link reads only the name.
+ * screen reader on it reads only the name.
  */
 export function NotificationBell({
   asChild = false,
@@ -54,6 +63,7 @@ export function NotificationBell({
   href,
   label,
   locale,
+  onOpen,
 }: NotificationBellProps) {
   const content = (
     <>
@@ -80,6 +90,12 @@ export function NotificationBell({
   };
   if (asChild && isValidElement(children))
     return <Slot {...shared}>{cloneElement(children, undefined, content)}</Slot>;
+  if (onOpen)
+    return (
+      <button type="button" aria-haspopup="dialog" onClick={onOpen} {...shared}>
+        {content}
+      </button>
+    );
   return (
     <a href={href} {...shared}>
       {content}

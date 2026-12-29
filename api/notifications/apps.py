@@ -17,6 +17,7 @@ class NotificationsConfig(AppConfig):
             limit_proposed,
             milestone_achieved,
             milestone_revoked,
+            streak_checked,
         )
 
         milestone_achieved.connect(receivers.on_milestone, dispatch_uid="notify-milestone")
@@ -25,6 +26,7 @@ class NotificationsConfig(AppConfig):
         )
         horizon_closed.connect(receivers.on_horizon_closed, dispatch_uid="notify-horizon-closed")
         limit_proposed.connect(receivers.on_limit_proposed, dispatch_uid="notify-limit-proposed")
+        streak_checked.connect(receivers.on_streak_checked, dispatch_uid="notify-streak-lost")
         post_delete.connect(
             _tombstone, sender=Notification, weak=False, dispatch_uid="tomb-notification"
         )

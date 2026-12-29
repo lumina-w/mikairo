@@ -1,7 +1,6 @@
 import { dismissToast, Toaster } from '@mikairo/ui';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
-import { Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { http } from '@/mocks/http';
 import { resetMockExport } from '@/mocks/handlers/me';
@@ -9,7 +8,6 @@ import { mockSession } from '@/mocks/state';
 import type { components } from '@/shared/api/schema.gen';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
-import { SettingsPage } from '@/features/settings/settings-page';
 import { SettingsPrivacy } from '@/features/settings/settings-privacy';
 
 type DataExport = components['schemas']['DataExport'];
@@ -194,17 +192,5 @@ describe('data export (flow 05, decision 3)', () => {
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Intentar de nuevo' }));
     expect(await screen.findByText('Preparando')).toBeInTheDocument();
-  });
-});
-
-describe('older links to the deletion', () => {
-  it('sends ?delete=1 to Security', async () => {
-    renderUi(
-      <Routes>
-        <Route path="/settings/*" element={<SettingsPage />} />
-      </Routes>,
-      { route: '/settings/privacy?delete=1' },
-    );
-    expect(await screen.findByRole('dialog', { name: '¿Eliminar tu cuenta?' })).toBeInTheDocument();
   });
 });

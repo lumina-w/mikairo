@@ -35,7 +35,7 @@ Tabs has one look; the width of its own container, and whether it sits in a dial
 
 ### Narrow container
 
-Below 480 px of its own width, such as a phone or a form column, and in a dialog of any width, the list fills the width and the tabs share it equally, so every tab has room for its label.
+Below 480 px of its own width, such as a phone or a form column, and in a dialog of any width, the list fills the width and the tabs share it equally; a tab whose label needs more room takes it from the others, so no label is ever squeezed. Tabs that do not fit even so slide sideways inside the list, without widening the page.
 
 **When to use:** in a form, a narrow column or a dialog; the list switches by itself.
 
@@ -50,7 +50,7 @@ Below 480 px of its own width, such as a phone or a form column, and in a dialog
 
 ### Wide container
 
-From 480 px of its own width outside a dialog, such as above a report, the list is as wide as its tabs, so they never stretch.
+From 480 px of its own width outside a dialog, such as above a report, the list is as wide as its tabs, so they never stretch. Each tab is at least 96 px wide, and a longer label makes its tab wider.
 
 **When to use:** above a wide panel; the list switches by itself.
 

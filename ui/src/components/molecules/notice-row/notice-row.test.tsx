@@ -42,6 +42,7 @@ const types: NoticeRowType[] = [
   'calendar_sync_error',
   'checkpoint_unplanned',
   'review_open',
+  'streak_lost',
   'checkpoint_window_open',
   'export_ready',
   'goal_closed',
@@ -158,5 +159,23 @@ describe('NoticeRow', () => {
   it('is at least 44 px high (WCAG 2.5.8)', () => {
     const { container } = render(<NoticeRow {...base} href="#water" />);
     expect(container.querySelector('a')).toHaveClass('min-h-tap');
+  });
+
+  it('opens its detail in a dialog as a button (WCAG 4.1.2)', async () => {
+    const onOpen = vi.fn();
+    render(
+      <NoticeRow
+        dialog
+        type="streak_lost"
+        title="You lost your streak"
+        createdAt="2026-11-09T12:00:00Z"
+        locale="en"
+        onOpen={onOpen}
+      />,
+    );
+    const row = screen.getByRole('button', { name: /You lost your streak/ });
+    expect(row).toHaveAttribute('aria-haspopup', 'dialog');
+    await userEvent.click(row);
+    expect(onOpen).toHaveBeenCalledOnce();
   });
 });

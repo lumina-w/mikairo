@@ -99,7 +99,7 @@ export function TodayMeasures({
               value,
               note,
             }).then((reading) => {
-              client.setQueryData<Today>(queryKeys.views.today(), (view) =>
+              client.setQueriesData<Today>({ queryKey: queryKeys.views.todays() }, (view) =>
                 view ? { ...view, measures: withReading(view.measures, reading) } : view,
               );
               setRecording(undefined);

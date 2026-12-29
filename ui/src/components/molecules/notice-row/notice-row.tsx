@@ -9,6 +9,7 @@ import {
   Flag,
   Flame,
   Gauge,
+  HeartCrack,
   Hourglass,
   type LucideIcon,
   TrendingDown,
@@ -35,13 +36,15 @@ export type NoticeRowType =
   | 'habit_horizon_closed'
   | 'limit_proposal'
   | 'milestone'
-  | 'report_ready';
+  | 'report_ready'
+  | 'streak_lost';
 
 /** A notice that opens what it is about, or a static one whose habit or goal was deleted. */
 export type NoticeRowLinkProps =
   | {
       asChild?: false;
       children?: never;
+      dialog?: never;
       /**
        * The address the notice opens, such as the habit or the report; left out, the row is static,
        * as for a notice whose habit or goal was deleted.
@@ -53,6 +56,14 @@ export type NoticeRowLinkProps =
       asChild: true;
       /** The router link the row renders as, with its `to` and no content. */
       children: ReactElement;
+      dialog?: never;
+      href?: never;
+    }
+  | {
+      asChild?: false;
+      children?: never;
+      /** Makes the row a button that opens the detail of the notice in a dialog, in `onOpen`. */
+      dialog: true;
       href?: never;
     };
 
@@ -88,8 +99,8 @@ export type NoticeRowProps = NoticeRowLinkProps &
     /** The BCP 47 locale of the date and time, such as `es-CO`. */
     locale: string;
     /**
-     * Runs when the person opens a linked notice, before the link is followed, so the product marks
-     * it read (`read_at`).
+     * Runs when the person opens the notice, before a link is followed, so the product marks it read
+     * (`read_at`) and, with `dialog`, shows its detail.
      */
     onOpen?: () => void;
     /**
@@ -117,6 +128,7 @@ const typeStyles: Record<NoticeRowType, { icon: LucideIcon; tile: string }> = {
   limit_proposal: { icon: Gauge, tile: 'bg-action-subtle text-action-text' },
   milestone: { icon: Flame, tile: 'bg-streak-subtle text-streak-text' },
   report_ready: { icon: ChartColumn, tile: 'bg-info-subtle text-info-text' },
+  streak_lost: { icon: HeartCrack, tile: 'bg-danger-subtle text-danger-text' },
 };
 
 const timeFormat: Intl.DateTimeFormatOptions = {
@@ -131,7 +143,7 @@ const interactiveClasses =
   'cursor-pointer text-start text-fg no-underline transition-control hover:bg-surface-sunken hover:text-fg focus-visible:outline-offset-[calc(var(--mk-border-width-focus)*-1)]';
 
 /**
- * One notice on the Notifications page: an icon by type, what happened, an optional detail and
+ * One notice of the Notifications list: an icon by type, what happened, an optional detail and
  * when, and a dot while it is unread. A row with `href` or `asChild` is itself the link to what
  * the notice is about, and opening it runs `onOpen` so the product marks it read; a notice whose
  * habit or goal was deleted is a static row.
@@ -156,7 +168,7 @@ export function NoticeRow(props: NoticeRowProps) {
   const when = new Intl.DateTimeFormat(locale, { ...timeFormat, timeZone }).format(
     new Date(createdAt),
   );
-  const linked = props.asChild === true || props.href !== undefined;
+  const linked = props.asChild === true || props.dialog === true || props.href !== undefined;
 
   // The spaces keep the parts apart in the accessible name of a linked row.
   const content: ReactNode = (
@@ -222,6 +234,17 @@ export function NoticeRow(props: NoticeRowProps) {
       <Slot className={cn(rowClasses, interactiveClasses, 'px-inset-control')} onClick={onOpen}>
         {isValidElement(child) ? cloneElement(child, undefined, content) : child}
       </Slot>
+    );
+  } else if (props.dialog) {
+    row = (
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        className={cn(rowClasses, interactiveClasses, 'px-inset-control')}
+        onClick={onOpen}
+      >
+        {content}
+      </button>
     );
   } else if (props.href !== undefined) {
     row = (

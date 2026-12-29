@@ -161,7 +161,8 @@
       "failedTitle": "We could not save your acceptance"
     },
     "exportReadyNoSize": "Your ZIP is ready. You can download it until {{date}}.",
-    "exportExpired": "The last archive expired. Ask for a new one whenever you need it."
+    "exportExpired": "The last archive expired. Ask for a new one whenever you need it.",
+    "deleteTitle": "Delete your account and data"
   },
   "sessions": {
     "title": "Active sessions",
@@ -213,7 +214,6 @@
     "markRead": "Mark as read",
     "types": {
       "milestone": "New milestone: {{days}} days",
-      "habit_consolidated": "Habit consolidated",
       "report_ready": "Your report is ready",
       "calendar_sync_error": "We could not sync your calendar",
       "calendar_link_broken": "A linked block no longer exists",
@@ -254,9 +254,86 @@
     },
     "page": {
       "title": "Notifications",
-      "description": "Your notices, newest first.",
       "offlineTitle": "Offline",
       "offline": "You are reading the saved notices; what you mark read is sent when you are back online."
+    },
+    "streakLost": "You lost your streak of {{length}}",
+    "length": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "weeks_one": "{{count}} week",
+      "weeks_other": "{{count}} weeks",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months"
+    },
+    "unreadCount_zero": "You are up to date.",
+    "unreadCount_one": "{{count}} unread.",
+    "unreadCount_other": "{{count}} unread.",
+    "close": "Close",
+    "filter": {
+      "label": "Kind of notice",
+      "placeholder": "Pick a kind",
+      "empty": "No kinds",
+      "none": "You have no notices of this kind.",
+      "all": "All"
+    },
+    "kinds": {
+      "report": "Reports",
+      "recommendation": "Recommendations",
+      "milestone": "Streak milestones",
+      "streak_lost": "Lost streaks",
+      "goal": "Goals",
+      "horizon": "Habit implementation",
+      "vision": "Vision",
+      "calendar": "Calendar",
+      "export": "Data export"
+    },
+    "pages": {
+      "label": "Pages of notifications",
+      "page": "Page {{page}}",
+      "status": "Page {{page}} of {{total}}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "first": "You are on the first page",
+      "last": "You are on the last page"
+    },
+    "facts": {
+      "kind": "Kind",
+      "habit": "Habit",
+      "goal": "Goal",
+      "period": "Period",
+      "streak": "Streak",
+      "received": "Received"
+    },
+    "about": {
+      "milestone": "Your streak with {{habit}} reached {{length}}.",
+      "streakLost": "You had {{length}} with {{habit}} and the last period closed below the minimum. If a log is missing, add it and the streak comes back.",
+      "streakLostQuit": "You had {{length}} with {{habit}} and went over the limit in the last period. A new streak starts today.",
+      "report": "It sums up how your habits, sessions and goals went in that period.",
+      "goalApproved": "{{goal}} reached its deadline and you met what you set out to do.",
+      "goalFailed": "{{goal}} reached its deadline below the minimum.",
+      "goalProgress": "{{goal}} is at {{progress}} and {{expected}} was expected by now. You can still catch up.",
+      "horizonApproved": "You completed the implementation time of {{habit}}. You can archive it or keep measuring it.",
+      "horizonFailed": "The implementation time of {{habit}} ended below 90% compliance.",
+      "limitProposal": "Your approved week with {{habit}} showed you can do with less: we proposed lowering the limit from {{current}} to {{proposed}}.",
+      "calendarSync": "We could not read your calendar. Check the connection so your blocks stay up to date.",
+      "calendarLink": "The calendar event of {{habit}} no longer exists. Without it we cannot measure its sessions.",
+      "exportReady": "You can download the copy of your data now.",
+      "exportReadyUntil": "You can download the copy of your data until {{date}}.",
+      "windowOpen": "You can set the goals and habits of the checkpoints of {{quarter}} now.",
+      "unplanned": "The checkpoints of {{quarter}} have no plan yet.",
+      "review": "Go over each objective of {{quarter}} and decide whether it goes on, changes or closes.",
+      "goneHabit": "The habit of this notice no longer exists.",
+      "goneGoal": "The goal of this notice no longer exists."
+    },
+    "go": {
+      "habit": "See the habit",
+      "goal": "See the goal",
+      "report": "See the report",
+      "vision": "Go to the vision",
+      "review": "Do the review",
+      "calendar": "Check the calendar",
+      "privacy": "Go to my data"
     }
   },
   "edit": {
@@ -319,7 +396,6 @@
     "profileSaved": "Profile saved.",
     "preferencesTitle": "Edit preferences",
     "answersEdit": "Edit my answers",
-    "notificationsTitle": "Edit notifications",
     "answerTabs": {
       "goal": "Goal",
       "areas": "Areas",
@@ -371,6 +447,8 @@
     "privacyTitle": "Privacy and data",
     "privacy": "Permissions, policy and exporting your data",
     "app": "Installing, help, version and sync",
-    "tabsInvalid": "Has errors"
+    "generalTitle": "General",
+    "more": "More settings",
+    "back": "Back to Settings"
   }
 }

@@ -81,41 +81,45 @@ export function Tabs({
       defaultValue={value === undefined ? (defaultValue ?? items[0]?.value) : undefined}
       onValueChange={onValueChange}
     >
-      <RadixTabs.List
-        aria-label={ariaLabel}
-        className={cn(
-          // Fills a narrow column and any dialog; elsewhere, from 480 px of its own width, it fits its
-          // tabs, so they never stretch.
-          'flex w-full rounded-control bg-surface-sunken p-1 not-in-[[role=dialog]]:@regular:w-fit',
-          sizeClasses[size],
-        )}
-      >
-        {items.map((item) => (
-          <Tab
-            key={item.value}
-            value={item.value}
-            {...(item.disabled
-              ? { disabled: true, disabledReason: item.disabledReason }
-              : { disabled: false })}
-          >
-            <span className="inline-flex items-center gap-1.5">
-              {item.label}
-              {item.invalid && (
-                <>
-                  <Icon icon={CircleAlert} size="sm" tone="danger" />
-                  <VisuallyHidden>{`, ${invalidLabel}`}</VisuallyHidden>
-                </>
-              )}
-              {item.mark && !item.invalid && (
-                <>
-                  <Icon icon={Check} size="sm" tone="success" />
-                  <VisuallyHidden>{`, ${item.mark}`}</VisuallyHidden>
-                </>
-              )}
-            </span>
-          </Tab>
-        ))}
-      </RadixTabs.List>
+      {/* Tabs that do not fit slide sideways here, so they never widen the page. The padding keeps
+          the focus outline and the 44 px hit area of a tab from being cut. */}
+      <div className="-m-1 overflow-x-auto p-1 [scrollbar-width:none]">
+        <RadixTabs.List
+          aria-label={ariaLabel}
+          className={cn(
+            // Fills a narrow column and any dialog; elsewhere, from 480 px of its own width, it fits its
+            // tabs, so they never stretch; each tab is then at least 96 px wide.
+            'flex w-full min-w-max rounded-control bg-surface-sunken p-1 not-in-[[role=dialog]]:@regular:w-fit',
+            sizeClasses[size],
+          )}
+        >
+          {items.map((item) => (
+            <Tab
+              key={item.value}
+              value={item.value}
+              {...(item.disabled
+                ? { disabled: true, disabledReason: item.disabledReason }
+                : { disabled: false })}
+            >
+              <span className="inline-flex min-w-5 items-center justify-center gap-1.5 @regular:min-w-18">
+                {item.label}
+                {item.invalid && (
+                  <>
+                    <Icon icon={CircleAlert} size="sm" tone="danger" />
+                    <VisuallyHidden>{`, ${invalidLabel}`}</VisuallyHidden>
+                  </>
+                )}
+                {item.mark && !item.invalid && (
+                  <>
+                    <Icon icon={Check} size="sm" tone="success" />
+                    <VisuallyHidden>{`, ${item.mark}`}</VisuallyHidden>
+                  </>
+                )}
+              </span>
+            </Tab>
+          ))}
+        </RadixTabs.List>
+      </div>
       {items.map((item) => (
         <RadixTabs.Content
           key={item.value}

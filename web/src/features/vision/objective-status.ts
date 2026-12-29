@@ -1,5 +1,5 @@
-import type { Objective } from '@/features/vision/use-vision';
+import type { components } from '@/shared/api/schema.gen';
 
-/** Whether an objective still counts: written down or under way, not achieved nor dropped. */
-export const isOpen = ({ status }: Pick<Objective, 'status'>): boolean =>
+/** To start and In progress are both open (flow 27): only an achieved or dropped one is closed. */
+export const isOpen = (status: components['schemas']['ObjectiveStatus']): boolean =>
   status === 'planned' || status === 'active';

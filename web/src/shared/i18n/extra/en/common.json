@@ -68,7 +68,6 @@
     "kcal": "kcal"
   },
   "status": {
-    "partial": "Partial",
     "goalMet": "Target reached"
   },
   "toast": {
@@ -132,7 +131,16 @@
   "header": {
     "notifications_zero": "Notifications",
     "notifications_one": "Notifications, {{count}} unread",
-    "notifications_other": "Notifications, {{count}} unread"
+    "notifications_other": "Notifications, {{count}} unread",
+    "streak": {
+      "none": "Running streak: 0",
+      "days_one": "Longest streak: {{count}} day, {{habit}}",
+      "days_other": "Longest streak: {{count}} days, {{habit}}",
+      "weeks_one": "Longest streak: {{count}} week, {{habit}}",
+      "weeks_other": "Longest streak: {{count}} weeks, {{habit}}",
+      "months_one": "Longest streak: {{count}} month, {{habit}}",
+      "months_other": "Longest streak: {{count}} months, {{habit}}"
+    }
   },
   "sidebar": {
     "collapse": "Collapse sidebar",

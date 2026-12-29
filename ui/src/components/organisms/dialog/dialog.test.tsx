@@ -274,22 +274,21 @@ describe('Dialog', () => {
     expect(footer?.lastElementChild).toHaveTextContent('See it in the Archive');
   });
 
-  it('lets a keyboard reach a scrolling body with nothing focusable inside', () => {
-    const sizes = (['scrollHeight', 'clientHeight'] as const).map((side, index) =>
-      vi.spyOn(HTMLElement.prototype, side, 'get').mockReturnValue(index ? 100 : 500),
+  it('takes the focus on a content that scrolls with no control inside (WCAG 2.1.1)', () => {
+    const height = vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(500);
+    const { rerender } = render(
+      <Dialog {...base}>
+        <p>Text</p>
+      </Dialog>,
     );
-    try {
-      const { unmount } = render(
-        <Dialog {...base} inline>
-          <p>A long text to read.</p>
-        </Dialog>,
-      );
-      expect(document.querySelector('[data-part="body"]')).toHaveAttribute('tabindex', '0');
-      unmount();
-      render(<Dialog {...base} inline />);
-      expect(document.querySelector('[data-part="body"]')).not.toHaveAttribute('tabindex');
-    } finally {
-      sizes.forEach((size) => size.mockRestore());
-    }
+    const body = document.querySelector('[data-part="body"]');
+    expect(body).toHaveAttribute('tabindex', '0');
+    rerender(
+      <Dialog {...base}>
+        <button type="button">Reach me</button>
+      </Dialog>,
+    );
+    expect(body).not.toHaveAttribute('tabindex');
+    height.mockRestore();
   });
 });

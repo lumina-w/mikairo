@@ -1,14 +1,23 @@
-import { AppHeader, CoinCounter, NotificationBell, SyncIndicator, Tooltip } from '@mikairo/ui';
+import {
+  AppHeader,
+  CoinCounter,
+  NotificationBell,
+  StreakFlame,
+  SyncIndicator,
+  Tooltip,
+} from '@mikairo/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { env } from '@/app/env/env';
 import { HeaderAccount } from '@/app/layout/header-account';
 import { useWallet } from '@/features/gamification/use-wallet';
 import { useUnreadNoticeCount } from '@/features/notifications/use-notifications';
+import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
 import { useUnreadSyncReport } from '@/shared/offline/sync-report';
 import { useSyncStore } from '@/shared/offline/sync-store';
+import { useTopStreak } from '@/app/layout/use-top-streak';
 import { useWeekLabel } from '@/app/layout/use-week-label';
 
 /**
@@ -28,11 +37,16 @@ export function Header({
   const online = useOnline();
   const sync = useSyncStore();
   const review = useUnreadSyncReport();
+  const streak = useTopStreak();
   const unread = useUnreadNoticeCount();
-  const { pathname } = useLocation();
+  const openForm = useOpenForm();
   const { t, i18n } = useTranslation('common');
   const coins = wallet.data?.balance ?? 0;
   const coinsLabel = t('header.coins', { count: coins });
+
+  const streakLabel = streak
+    ? t(`header.streak.${streak.unit}`, { count: streak.count, habit: streak.habitTitle })
+    : t('header.streak.none');
 
   // Offline wins, then a run in progress, then "Review" when the sync report has something new
   // (flow 20, decision 6); the library has no review state, so it takes the error state's look.
@@ -74,20 +88,29 @@ export function Header({
           onOpen={onSyncClick}
         />
       )}
-      {/* The bell opens the Notifications page with the unread count (flow 18, decision 7). */}
+      {/* The bell opens Notifications over the current page (flow 18, decision 9). */}
       <NotificationBell
-        asChild
         count={unread}
-        current={pathname === '/notifications'}
         label={
           unread === 0
             ? t('header.notifications_zero')
             : t('header.notifications', { count: unread })
         }
         locale={i18n.language}
-      >
-        <Link to="/notifications" />
-      </NotificationBell>
+        onOpen={() => openForm('/notifications')}
+      />
+      {streak === undefined ? null : (
+        <Tooltip content={streakLabel}>
+          <Link to={streak ? `/habits/${streak.habitId}` : '/habits'} aria-label={streakLabel}>
+            <StreakFlame
+              count={streak?.count ?? 0}
+              unit={streak?.unit ?? 'days'}
+              label={streakLabel}
+              locale={i18n.language}
+            />
+          </Link>
+        </Tooltip>
+      )}
       <Tooltip content={coinsLabel}>
         <Link to="/shop" aria-label={coinsLabel}>
           <CoinCounter balance={coins} label={coinsLabel} locale={i18n.language} />

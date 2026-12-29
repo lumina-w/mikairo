@@ -1,9 +1,10 @@
 import { dismissToast, Toaster } from '@mikairo/ui';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
+import { Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { User } from '@/features/account/use-me';
-import { SecuritySection } from '@/features/settings/security-section';
+import { SettingsPage } from '@/features/settings/settings-page';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
@@ -21,19 +22,35 @@ afterEach(() => server.events.removeAllListeners());
 
 const toastRegion = () => screen.getByRole('region', { name: 'Notificaciones' });
 
-function renderAccount(route = '/settings/security') {
+function renderSecurity(route = '/settings/security') {
   return renderUi(
     <>
-      <SecuritySection onClose={() => undefined} />
+      <Routes>
+        <Route path="/settings/*" element={<SettingsPage />} />
+      </Routes>
       <Toaster label="Notificaciones" />
     </>,
     { route },
   );
 }
 
+describe('Settings › Security', () => {
+  it('never shows two buttons of the same variant, but for the sign out of each device', async () => {
+    renderSecurity();
+    expect(await screen.findByRole('button', { name: 'Cambiar contraseña' })).toHaveClass(
+      'border-border-control',
+    );
+    expect(screen.getByRole('button', { name: 'Eliminar cuenta' })).toHaveClass('text-danger-text');
+    for (const button of await screen.findAllByRole('button', {
+      name: /^Cerrar sesión en (?!los)/,
+    }))
+      expect(button).toHaveClass('text-action-text');
+  });
+});
+
 describe('account deletion (flow 05, decision 6)', () => {
   async function openSheet() {
-    const rendered = renderAccount();
+    const rendered = renderSecurity();
     await rendered.user.click(await screen.findByRole('button', { name: /Eliminar cuenta/ }));
     const sheet = await screen.findByRole('dialog', { name: '¿Eliminar tu cuenta?' });
     return { ...rendered, sheet };
@@ -94,8 +111,13 @@ describe('account deletion (flow 05, decision 6)', () => {
     expect(within(sheet).queryByLabelText(/Tu contraseña/)).not.toBeInTheDocument();
   });
 
-  it('opens from ?delete=1, as Google sends it back', async () => {
-    renderAccount('/settings/security?delete=1');
+  it.each([
+    '/settings/security?delete=1',
+    '/settings/account?delete=1',
+    '/settings/privacy?delete=1',
+    '/settings/privacy#delete',
+  ])('opens from %s', async (route) => {
+    renderSecurity(route);
     expect(await screen.findByRole('dialog', { name: '¿Eliminar tu cuenta?' })).toBeInTheDocument();
   });
 });

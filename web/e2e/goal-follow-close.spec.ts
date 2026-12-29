@@ -10,6 +10,10 @@ test.describe('follow and close a goal (flow 14)', () => {
     await expectAccessible(page);
 
     await page.getByRole('tab', { name: 'Métricas' }).click();
+    // Its five tabs slide inside their list on a phone; the page itself never widens.
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    ).toBeLessThanOrEqual(0);
     await page
       .getByRole('button', { name: /Añadir valor/ })
       .first()

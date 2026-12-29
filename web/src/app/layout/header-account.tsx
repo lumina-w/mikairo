@@ -48,8 +48,8 @@ export function HeaderAccount() {
 }
 
 /**
- * The avatar and its panel: the profile, in the same modal as in Settings, the settings, the language and the theme, which apply at
- * once and go back with a shell alert when they cannot be saved, and the sign out.
+ * The avatar and its panel: the profile, in the same modal as in Settings, the settings, the
+ * language and the theme, which apply at once and go back with a shell alert when they cannot be saved, and the sign out.
  */
 function Account({ user }: { user: User }) {
   const { t, i18n } = useTranslation(['common', 'settings']);

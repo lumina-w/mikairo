@@ -62,9 +62,9 @@ export function ObjectiveValues({
     : objective.progress_pct;
   const up = objective.direction !== 'down';
   const reaches = (mark: number) => (up ? value >= mark : value <= mark);
-  const editable = online && isOpen(objective);
-  // Today asks for it while it is under way and nothing else counts it.
-  const inToday = objective.status === 'active' && !habit && !saved && today >= objective.first_day;
+  const editable = online && isOpen(objective.status);
+  // Today asks for it while it is open and nothing else counts it.
+  const inToday = isOpen(objective.status) && !habit && !saved && today >= objective.first_day;
 
   return (
     <Stack as="section" gap={4} aria-labelledby="objective-values">
@@ -96,7 +96,7 @@ export function ObjectiveValues({
           : reaches(minimum)
             ? { reached: 'minimum' as const, reachedLabel: t('goals:detail.metric.reachedMinimum') }
             : { reached: 'none' as const })}
-        closed={!isOpen(objective)}
+        closed={!isOpen(objective.status)}
       />
       {inToday ? (
         <ListRow

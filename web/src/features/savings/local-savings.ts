@@ -34,7 +34,7 @@ export async function localSavings(
   return {
     objective: id,
     currency,
-    editable: isOpen(objective),
+    editable: isOpen(objective.status),
     plans,
     checkpoints: plans.length
       ? checkpoints.map((row) => ({

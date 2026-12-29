@@ -141,7 +141,9 @@ function mockPlanOf(vision: Vision, quarter: number): Schemas['VisionPlan'] {
 function mockReviewOf(vision: Vision, quarter: number): Schemas['Review'] {
   const plan = mockPlanOf(vision, quarter);
   const objectives = plan.objectives
-    .filter(({ objective }) => isOpen(objective) || reviews.has(`${objective.id}/${quarter}`))
+    .filter(
+      ({ objective }) => isOpen(objective.status) || reviews.has(`${objective.id}/${quarter}`),
+    )
     .map((entry): Schemas['ReviewItem'] => {
       const whole = vision.objectives.find((row) => row.id === entry.objective.id);
       const rows = whole?.checkpoints ?? [];

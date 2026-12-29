@@ -27,6 +27,8 @@ the Lúmina W release standard (`docs/release-standard.md` in
   `/visions/{year}/reviews/{quarter}`, `/objectives/{id}/reviews/{quarter}`
   and `/vision-reviews/current`, the notice `review_open`, and its pull
   (`objective_review`) and export.
+- 28-12-2026: the notice `streak_lost`, when a closed period ends a streak of at
+  least 3 (flow 18, `notifications` migration `0009`).
 - 28-12-2026: what a quarter of the vision has, objective by objective
   (`/visions/{year}/plan`, flow 26).
 - 28-12-2026: the savings plans of an objective measured in money (flow 24):

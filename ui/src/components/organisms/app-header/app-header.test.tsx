@@ -80,11 +80,19 @@ describe('AppHeader', () => {
     expect(screen.getByRole('link', { name: 'Notifications' })).toHaveFocus();
   });
 
-  it('truncates the lines and drops the timer below 1024 px, so the bar fits 320 px (WCAG 1.4.10)', () => {
+  it('gives the week the line of the dates when it does not fit in one, below 768 px', () => {
+    renderHeader('responsive', true);
+    const week = screen.getByRole('banner').querySelector('[data-part="week"]');
+    expect(week).toHaveClass('max-h-10', 'overflow-hidden', 'md:max-h-none');
+    expect(week?.firstElementChild).toHaveClass('line-clamp-2', 'shrink-0', 'md:line-clamp-1');
+    // The dates stay in the page for a screen reader.
+    expect(week?.lastElementChild).toHaveClass('truncate', 'shrink-0');
+  });
+
+  it('truncates the dates and drops the timer below 1024 px, so the bar fits 320 px (WCAG 1.4.10)', () => {
     renderHeader('responsive', true);
     const header = screen.getByRole('banner');
-    for (const line of header.querySelectorAll('[data-part="week"] p'))
-      expect(line).toHaveClass('truncate');
+    expect(header.querySelector('[data-part="week"] p:last-child')).toHaveClass('truncate');
     expect(header.querySelector('[data-part="week"]')).toHaveClass('min-w-0');
     expect(header.querySelector('[data-part="timer"]')).toHaveClass('hidden', 'lg:flex');
   });

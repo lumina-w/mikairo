@@ -166,7 +166,7 @@ export function useStopwatchActions() {
         moment: input.moment,
         note: log.note,
       });
-      client.setQueryData<Today>(queryKeys.views.today(), (today) =>
+      client.setQueriesData<Today>({ queryKey: queryKeys.views.todays() }, (today) =>
         today && today.date === run.local_date
           ? {
               ...today,

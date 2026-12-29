@@ -66,7 +66,13 @@ export function PageTemplate({
   }, [focusTitle]);
 
   return (
-    <div className={cn('flex flex-col gap-4', className)}>
+    <div
+      className={cn(
+        // A template that scrolls its own content takes the height the AppShell leaves.
+        'flex flex-col gap-4 md:has-data-[scroll=content]:min-h-0 md:has-data-[scroll=content]:flex-1',
+        className,
+      )}
+    >
       {documentTitle && <title>{documentTitle}</title>}
       {/* A hidden title keeps the actions in sight: a focusable control never goes invisible. */}
       <div

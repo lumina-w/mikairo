@@ -110,6 +110,7 @@ class NotificationType(models.TextChoices):
     CHECKPOINT_WINDOW_OPEN = "checkpoint_window_open", "checkpoint_window_open"
     CHECKPOINT_UNPLANNED = "checkpoint_unplanned", "checkpoint_unplanned"
     REVIEW_OPEN = "review_open", "review_open"
+    STREAK_LOST = "streak_lost", "streak_lost"
 
 
 class ReviewDecision(models.TextChoices):

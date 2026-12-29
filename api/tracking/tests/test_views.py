@@ -78,10 +78,25 @@ def test_r8_today_never_lists_archived_habits(auth_client, user, water, today):
     assert [line["priority"] for line in body["habits"]] == [1]
 
 
-def test_today_date_bounds(auth_client, today):
-    tomorrow = auth_client.get("/api/v1/today", {"date": str(today + timedelta(days=1))})
-    later = auth_client.get("/api/v1/today", {"date": str(today + timedelta(days=2))})
-    assert (tomorrow.status_code, later.status_code) == (200, 400)
+@pytest.mark.parametrize(("weekday", "days_ahead"), [(1, 6), (6, 1), (7, 1)])
+def test_today_goes_up_to_the_end_of_the_week_or_tomorrow(auth_client, user, weekday, days_ahead):
+    monday = user.weeks.start(local_today(user))
+    today = monday + timedelta(days=weekday - 1)
+    with mock.patch("tracking.view_views.local_today", return_value=today):
+        last, later = (
+            auth_client.get("/api/v1/today", {"date": str(today + timedelta(days=ahead))})
+            for ahead in (days_ahead, days_ahead + 1)
+        )
+    assert (last.status_code, later.status_code) == (200, 400)
+    assert last.json()["date"] == str(today + timedelta(days=days_ahead))
+
+
+def test_a_habit_to_quit_is_not_met_on_a_day_to_come(user, today):
+    make_habit(user, today, kind="negative", minimum=3, target=1)
+    now, later = (today_view(user, today + timedelta(days=ahead)) for ahead in (0, 1))
+    assert (now["summary"]["met"], now["habits"][0]["period"]["met_target"]) == (1, True)
+    assert (later["summary"]["due"], later["summary"]["met"]) == (1, 0)
+    assert later["habits"][0]["period"]["met_target"] is False
 
 
 def test_at_risk_after_most_of_the_period(user, water, today):

@@ -203,7 +203,7 @@ export function SettingsSync() {
                   {rejection.status === 'conflict' ? (
                     <Button
                       type="button"
-                      variant="primary"
+                      variant="secondary"
                       size="sm"
                       icon={Undo2}
                       onClick={() => void keepMine(rejection)}

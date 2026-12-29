@@ -66,8 +66,9 @@ export function Tab({ children, disabled = false, disabledReason, value }: TabPr
       onKeyDown={blockKey}
       onFocus={blockFocus}
       className={cn(
-        // The hit area stays 44 px high around the shorter tab.
-        "relative inline-flex min-w-tap flex-1 items-center justify-center rounded-control border border-transparent px-3 text-style-control whitespace-nowrap text-fg-muted transition-control before:absolute before:inset-x-0 before:top-1/2 before:h-tap before:-translate-y-1/2 before:content-['']",
+        // Never narrower than its label, so a long word keeps its padding beside shorter tabs. The
+        // hit area stays 44 px high around the shorter tab.
+        "relative inline-flex min-w-max flex-1 items-center justify-center rounded-control border border-transparent px-3 text-style-control whitespace-nowrap text-fg-muted transition-control before:absolute before:inset-x-0 before:top-1/2 before:h-tap before:-translate-y-1/2 before:content-['']",
         'data-[state=active]:border-border-control data-[state=active]:bg-surface data-[state=active]:font-(weight:--mk-font-weight-semibold) data-[state=active]:text-fg data-[state=active]:shadow-sm',
         disabled
           ? 'cursor-not-allowed opacity-(--mk-opacity-disabled)'
@@ -85,7 +86,7 @@ export function Tab({ children, disabled = false, disabledReason, value }: TabPr
       describeChild={false}
       open={reasonOpen}
       onOpenChange={setReasonOpen}
-      className="flex flex-1"
+      className="flex min-w-max flex-1"
     >
       {tab}
     </Tooltip>

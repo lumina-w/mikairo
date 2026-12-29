@@ -1,9 +1,13 @@
 {
   "summary": {
-    "label": "Your day"
+    "label": "Your day",
+    "pendingOther_one": "{{count}} to go",
+    "pendingOther_other": "{{count}} to go",
+    "allDoneOther": "Everything at its minimum that day."
   },
   "blocks": {
-    "now": "Now"
+    "now": "Now",
+    "titleOther": "Blocks of the day"
   },
   "card": {
     "block": "Today {{range}}",
@@ -20,7 +24,7 @@
     },
     "atRisk": "At risk",
     "notSynced": "Not synced",
-    "progress": "{{total}} · min {{minimum}} · target {{target}}",
+    "progress": "{{total}} · minimum {{minimum}} · target {{target}}",
     "progressText": "{{total}} of {{target}}, minimum {{minimum}}",
     "progressQuit": "{{total}} · limit {{limit}}",
     "progressQuitText": "{{total}} of a {{limit}} limit",
@@ -31,7 +35,8 @@
     },
     "weekCount": "{{met}} of {{due}} this week",
     "stopwatch": "Stopwatch",
-    "month": "{{met}} of {{due}} this month"
+    "month": "{{met}} of {{due}} this month",
+    "blockOther": "{{range}}"
   },
   "page": {
     "title": "Today",
@@ -39,7 +44,12 @@
     "failedTitle": "We could not load Today",
     "failed": "Check your connection and try again.",
     "retry": "Try again",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "day": "{{weekday}}, {{date}}",
+    "loadingDay": "Loading that day",
+    "failedDay": "We could not load that day",
+    "nothingDue": "No habit is due today.",
+    "nothingDueOther": "No habit is due that day."
   },
   "week": {
     "label": "This week",

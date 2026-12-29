@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { ArrowRight } from 'lucide-react';
 import { FormField } from '@/components/molecules/form-field/form-field';
 import { Banner } from '@/components/molecules/banner/banner';
 import { SectionDialog, type SectionDialogEdit } from '@/components/organisms/section-dialog';
@@ -92,5 +93,21 @@ export const WithBanner: Story = {
         Open the link we sent to ana.torres@example.com.
       </Banner>
     ),
+  },
+};
+
+export const WithActions: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'You lost your 5 day streak',
+    description: 'The day that just closed did not reach the minimum.',
+    facts: [
+      { label: 'Habit', value: 'Drink water' },
+      { label: 'Received', value: '28 December 2026, 6:00' },
+    ],
+    actions: [
+      { variant: 'primary', icon: ArrowRight, label: 'See the habit', onSelect: () => undefined },
+    ],
+    edit: undefined,
   },
 };

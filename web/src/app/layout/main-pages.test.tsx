@@ -7,9 +7,9 @@ import { CalendarPage } from '@/features/calendar/calendar-page';
 import { ShopPage } from '@/features/gamification/shop-page';
 import { GoalsPage } from '@/features/goals/goals-page';
 import { HabitsPage } from '@/features/habits/habit-list/habits-page';
-import { NotificationsPage } from '@/features/notifications/notifications-page';
 import { ReportsPage } from '@/features/reports/reports-page';
 import { SessionsPage } from '@/features/sessions/sessions-page';
+import { SettingsPage } from '@/features/settings/settings-page';
 import { StopwatchPage } from '@/features/stopwatch/stopwatch-page';
 import { TodayPage } from '@/features/today/today-page';
 import { example } from '@/mocks/examples';
@@ -60,12 +60,7 @@ const pages: MainPageCase[] = [
     title: 'Reportes',
   },
   { path: '/shop', route: '/shop', Page: ShopPage, title: 'Tienda de monedas' },
-  {
-    path: '/notifications',
-    route: '/notifications',
-    Page: NotificationsPage,
-    title: 'Notificaciones',
-  },
+  { path: '/settings/*', route: '/settings', Page: SettingsPage, title: 'Ajustes' },
 ];
 
 function open({ path, route, Page }: MainPageCase, at = route) {

@@ -62,7 +62,7 @@ export function mockSavings(
   return {
     objective: objective.id,
     currency,
-    editable: isOpen(objective),
+    editable: isOpen(objective.status),
     plans: rows,
     checkpoints: rows.length
       ? objective.checkpoints

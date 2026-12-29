@@ -20,13 +20,13 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/login`, `/register`, `/forgot-password`, `/reset-password` | Auth screens | Public; redirect to `next` (or `/today`) when signed in |
 | `/verify-email`, `/auth/google` | Email verification and the Google sign-in return | Public |
 | `/welcome/:step?` | The twelve onboarding steps of flow 03 | Signed in; a user with `onboarding_completed_at = null` is sent to the first incomplete step (`src/features/onboarding/steps.ts`), and a later step opened by URL goes back there |
-| `/today` | Today (flows 08 and 10): the day's habits, logging sheet, missed reminders summary | Signed in |
+| `/today` | Today (flows 08 and 10), or another day of the week with `?date=`: the day's habits, logging sheet, missed reminders summary | Signed in |
 | `/calendar/:view?/:param?` | Calendar with the tabs Week (`/calendar`, `/calendar/week/:isoWeek`: per-day compliance, link to the week's report) and Month (`/calendar/month/:month-or-date`: monthly compliance and the day detail); an old `/calendar/:month-or-date` opens the Month tab | Signed in |
 | `/week/:isoWeek?` | Redirects to `/calendar/week/:isoWeek?` (Calendar absorbed Week) | Signed in |
 | `/sessions`, `/sessions/setup`, `/sessions/active`, `/sessions/:id/summary` | Sessions (start, plan, running timer, day history, summary) | Signed in; actions require a calendar connection |
 | `/stopwatch` | Stopwatch (flow 09) | Signed in |
 | `/goals`, `/goals/new`, `/goals/:id`, `/goals/:id/edit` | Goals (flows 13 and 14): list, create, detail with metrics and readings, edit. Create and edit are a dialog over the current screen (`src/app/layout/form-dialog-host.tsx`), kept in the state of the history entry (`useOpenForm`); their address opens it over `/goals` or the goal | Signed in |
-| `/notifications` | Notification center (flow 18) | Signed in |
+| `/notifications` | Notifications over Today (flow 18): the bell opens the same dialog over any page, in the history state (`FormDialogHost`) | Signed in |
 | `/reports/:horizon?/:periodStart?` | Weekly, monthly and quarterly reports (flow 17, replaces the Dashboard) | Signed in |
 | `/habits` | Habits (flow 07): tabs Active and Archived, views list, by area and by label, title search and filters, kept in the address | Signed in |
 | `/archive`, `/categories/:id?` | Redirect to `/habits` (archived tab, by-area view): Habits absorbs them (navigation.md) | Signed in |
