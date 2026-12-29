@@ -73,7 +73,10 @@ Passed on the side of the Vision session on 29-12-2026, before the merge with th
 
 ### 2. Privacy
 
-- [ ] Privacy policy, in es and en (`page/src/content/`). It names the profile photo but not the images of the vision, the amounts of objectives and savings, or body values such as a weight. ADR 0021 asks for the images to have their place in it. Depends on: the owner (text and version).
+- [x] Privacy policy, in es and en (`page/src/content/`), approved by the owner on 29-12-2026 as version 3: it names the birth date, the vision with its images, the amounts, and body values as sensitive data; the Habeas Data policy names the same purposes.
+- [ ] Publish it: when the branch reaches production, set `PRIVACY_POLICY_VERSION=3` in `deploy/.env.stg` and `deploy/.env.prod` with the release of `page`, so every account accepts it again. The policy promises notice by email before a change takes effect. Depends on: the owner (VPS).
+- [ ] Legal review of both texts before production. Depends on: the owner.
+- [ ] If the birth date is ever taken from Google (`GOOGLE_OAUTH_BIRTHDAY_ENABLED`), the section about Google must name it first.
 
 The guide pages that create and edit a habit are not of the vision, but are open too:
 

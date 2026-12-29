@@ -352,6 +352,7 @@ const legalCommon = {
 
 export const dataProtection: LegalContent = {
   ...legalCommon,
+  updated: 'Last updated: December 29, 2026',
   meta: {
     title: `Personal Data Processing Policy · ${A}`,
     description: `How ${COMPANY_NAME} collects, uses and protects the personal data of ${A} users (Law 1581 of 2012).`,
@@ -380,7 +381,8 @@ export const dataProtection: LegalContent = {
       paragraphs: ['We collect, store, use and delete personal data only for these purposes:'],
       items: [
         'Manage the waitlist and send launch updates.',
-        `Provide ${A}: account, habits, sessions and reports.`,
+        `Provide ${A}: account, habits, vision, goals, savings, sessions and reports.`,
+        'Process sensitive data, such as health habits or measures, only with your express authorization.',
         'Read your calendar, only if you connect it. We never modify it.',
         'Measure site usage with Google Analytics, if you allow it.',
         `To analyze internally the commercial evolution of ${COMPANY_SHORT_NAME}'s products (number of accounts, statuses, plans and aggregated usage), with an internal id and no contact details. If you delete your account, only a record that does not identify you remains in that analysis.`,
@@ -432,7 +434,7 @@ export const dataProtection: LegalContent = {
 
 export const privacy: LegalContent = {
   ...legalCommon,
-  updated: 'Last updated: December 28, 2026',
+  updated: 'Last updated: December 29, 2026',
   meta: {
     title: `Privacy policy · ${A}`,
     description: `What data ${A} collects, what it is used for, which cookies the site sets and how to exercise your rights.`,
@@ -462,6 +464,10 @@ export const privacy: LegalContent = {
         'Waitlist: the details you type into the sign-up form.',
         `${A}: your account, habits, entries, focus sessions and reports.`,
         'Profile photo: only if you choose to upload it. We store it cropped and without metadata, such as the location; only you see it in the app and you can remove it at any time.',
+        'Date of birth: to confirm that you are an adult.',
+        'Vision: the objectives, checkpoints, tasks and notes you write. Images are optional: we store them reduced and without metadata, such as the location; only you see them in the app and you can remove them at any time.',
+        `Amounts: the prices, savings, contributions and withdrawals you write down. ${A} does not connect to your bank or move your money.`,
+        'Sensitive data: the habits and measures that can reveal your health, such as your weight. We only process them with your authorization, which is voluntary and can be withdrawn in Settings. Withdrawing it does not delete what you already saved; you can delete it yourself or delete your account.',
         'Calendar: read-only access to your events, if you choose to connect it.',
         'Website: anonymous usage data from Google Analytics, only if you accept it.',
         `Internal analytics: account data without contact details (an internal id, the account's status and dates, the plan) and aggregated daily usage counts, so ${COMPANY_SHORT_NAME} can analyze the commercial evolution of its products.`,
@@ -496,7 +502,7 @@ export const privacy: LegalContent = {
       title: 'Who we share data with',
       paragraphs: [
         'We never sell your data. We only share it with providers that help us run the service, such as hosting, the waitlist form and analytics, under agreements that require them to protect it.',
-        `${COMPANY_NAME}, the controller of ${A}, also uses an internal tool for the commercial analysis of its products. That tool receives only the data described in "Internal analytics", over a private network inside the same server, and never your name, email, photo, habits or calendar. It is not a transfer to third parties.`,
+        `${COMPANY_NAME}, the controller of ${A}, also uses an internal tool for the commercial analysis of its products. That tool receives only the data described in "Internal analytics", over a private network inside the same server, and never your name, email, photo, habits, vision, amounts, measures or calendar. It is not a transfer to third parties.`,
       ],
     },
     {

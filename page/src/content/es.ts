@@ -359,6 +359,7 @@ const legalCommon = {
 
 export const dataProtection: LegalContent = {
   ...legalCommon,
+  updated: 'Última actualización: 29 de diciembre de 2026',
   meta: {
     title: `Política de Tratamiento de Datos Personales · ${A}`,
     description: `Cómo ${COMPANY_NAME} recolecta, usa y protege los datos personales de quienes usan ${A} (Ley 1581 de 2012).`,
@@ -387,7 +388,8 @@ export const dataProtection: LegalContent = {
       paragraphs: ['Recolectamos, almacenamos, usamos y suprimimos datos personales solo para estas finalidades:'],
       items: [
         'Gestionar la lista de espera y enviarte novedades del lanzamiento.',
-        `Prestar el servicio de ${A}: cuenta, hábitos, sesiones y reportes.`,
+        `Prestar el servicio de ${A}: cuenta, hábitos, visión, metas, ahorro, sesiones y reportes.`,
+        'Tratar datos sensibles, como hábitos o medidas de salud, solo con tu autorización expresa.',
         'Leer tu calendario, solo si lo conectas. Nunca lo modificamos.',
         'Medir el uso del sitio con Google Analytics, si lo autorizas.',
         `Analizar internamente la evolución comercial de los productos de ${COMPANY_SHORT_NAME} (cantidad de cuentas, estados, planes y uso agregado), con un identificador interno y sin datos de contacto. Si eliminas tu cuenta, en ese análisis solo queda un registro sin datos que te identifiquen.`,
@@ -442,7 +444,7 @@ export const dataProtection: LegalContent = {
 
 export const privacy: LegalContent = {
   ...legalCommon,
-  updated: 'Última actualización: 28 de diciembre de 2026',
+  updated: 'Última actualización: 29 de diciembre de 2026',
   meta: {
     title: `Política de privacidad · ${A}`,
     description: `Qué datos recolecta ${A}, para qué los usa, qué cookies tiene el sitio y cómo ejercer tus derechos.`,
@@ -472,6 +474,10 @@ export const privacy: LegalContent = {
         'Lista de espera: los datos que escribes en el formulario de inscripción.',
         `${A}: tu cuenta, tus hábitos, registros, sesiones de enfoque y reportes.`,
         'Foto de perfil: solo si decides subirla. La guardamos recortada y sin metadatos, como la ubicación; solo tú la ves en la app y puedes quitarla cuando quieras.',
+        'Fecha de nacimiento: para confirmar que eres mayor de edad.',
+        'Visión: los objetivos, etapas, tareas y notas que escribes. Las imágenes son opcionales: las guardamos reducidas y sin metadatos, como la ubicación; solo tú las ves en la app y puedes quitarlas cuando quieras.',
+        `Montos: los precios, ahorros, aportes y retiros que anotas. ${A} no se conecta con tu banco ni mueve tu dinero.`,
+        'Datos sensibles: los hábitos y las medidas que pueden revelar tu salud, como tu peso. Solo los tratamos con tu autorización, que es voluntaria y puedes retirar en Ajustes. Retirarla no borra lo que ya guardaste; puedes borrarlo tú o eliminar tu cuenta.',
         'Calendario: solo lectura de tus eventos, si decides conectarlo.',
         'Sitio web: datos de uso anónimos de Google Analytics, solo si lo aceptas.',
         `Análisis interno: datos de tu cuenta sin información de contacto (un identificador interno, el estado y las fechas de la cuenta, el plan) y conteos diarios de uso agregados, para que ${COMPANY_SHORT_NAME} analice la evolución comercial de sus productos.`,
@@ -506,7 +512,7 @@ export const privacy: LegalContent = {
       title: 'Con quién compartimos datos',
       paragraphs: [
         'No vendemos tus datos. Solo los compartimos con proveedores que nos ayudan a prestar el servicio, como el alojamiento, el formulario de la lista de espera y la analítica, bajo acuerdos que los obligan a protegerlos.',
-        `${COMPANY_NAME}, responsable de ${A}, usa además una herramienta interna de análisis comercial de sus productos. Esa herramienta recibe solo los datos descritos en "Análisis interno", por una red privada dentro del mismo servidor, y nunca tu nombre, tu correo, tu foto, tus hábitos ni tu calendario. No es una transferencia a terceros.`,
+        `${COMPANY_NAME}, responsable de ${A}, usa además una herramienta interna de análisis comercial de sus productos. Esa herramienta recibe solo los datos descritos en "Análisis interno", por una red privada dentro del mismo servidor, y nunca tu nombre, tu correo, tu foto, tus hábitos, tu visión, tus montos, tus medidas ni tu calendario. No es una transferencia a terceros.`,
       ],
     },
     {

@@ -8,7 +8,7 @@ Next: finish the steps, remove the scroll of the other dialogs (item 17 of "Stag
 
 The forms of objectives and goals offer USD since 29-12-2026.
 
-Open for the owner: approve the draft of the privacy policy the Vision session shows in its chat, and its version (images, amounts and body values of the vision, birth date from Google), the Google People API and its scope, a sign up with a real Google account, the ignore of CVE-2026-137940 in pip-audit and Lighthouse in CI.
+Open for the owner: publishing version 3 of the privacy policy (its text is approved and in `page`; `PRIVACY_POLICY_VERSION=3` goes in the VPS with the release) and its legal review, the Google People API and its scope, a sign up with a real Google account, the ignore of CVE-2026-137940 in pip-audit and Lighthouse in CI.
 
 Never remove the demo account (`seed_demo`) until the owner says so (29-12-2026), not even for the PR into `dev`: one session already removed it and the merge brought it back.
 
