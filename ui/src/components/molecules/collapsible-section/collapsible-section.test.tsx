@@ -10,8 +10,16 @@ const items = (...titles: string[]) => titles.map((title) => <li key={title}>{ti
 const base: CollapsibleSectionProps = {
   title: 'Habits',
   groups: [
-    { key: 'a', path: ['Health', 'Food'], items: items('One', 'Two', 'Three') },
-    { key: 'b', path: ['Health', 'Body'], items: items('Four', 'Five', 'Six') },
+    {
+      key: 'a',
+      path: [{ label: 'Health' }, { label: 'Food' }],
+      items: items('One', 'Two', 'Three'),
+    },
+    {
+      key: 'b',
+      path: [{ label: 'Health' }, { label: 'Body' }],
+      items: items('Four', 'Five', 'Six'),
+    },
   ],
   limit: 4,
   moreLabel: (hidden) => `Show ${hidden} more`,
@@ -48,9 +56,9 @@ describe('CollapsibleSection', () => {
 
   it('pairs the groups of one item in two columns and gives a longer one the whole width', () => {
     const groups = [
-      { key: 'a', path: ['Health', 'Food'], items: items('One') },
-      { key: 'b', path: ['Health', 'Body'], items: items('Two') },
-      { key: 'c', path: ['Home', 'Order'], items: items('Three', 'Four') },
+      { key: 'a', path: [{ label: 'Health' }, { label: 'Food' }], items: items('One') },
+      { key: 'b', path: [{ label: 'Health' }, { label: 'Body' }], items: items('Two') },
+      { key: 'c', path: [{ label: 'Home' }, { label: 'Order' }], items: items('Three', 'Four') },
     ];
     render(<CollapsibleSection {...base} columns={2} groups={groups} />);
     const wide = [...document.querySelectorAll('[data-part="group"]')].map((group) =>

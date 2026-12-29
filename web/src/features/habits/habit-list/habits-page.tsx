@@ -18,7 +18,7 @@ import {
 import { Plus, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { type ReactNode, useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { MainPage } from '@/app/layout/main-page';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { useLabels } from '@/features/habits/habit-form/use-habit-form-data';
@@ -31,11 +31,12 @@ import {
 } from '@/features/habits/habit-list/habit-groups';
 import { useHabitList } from '@/features/habits/habit-list/use-habit-list';
 import type { Habit, HabitFilters } from '@/features/habits/use-habits';
+import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { areaColor } from '@/shared/lib/life-areas';
 
 const VIEWS = ['list', 'area', 'label'] as const;
 type View = (typeof VIEWS)[number];
-const FILTER_IDS = ['kind', 'link_type', 'area', 'label'] as const;
+const FILTER_IDS = ['kind', 'link_type', 'area', 'category', 'label'] as const;
 
 /** A tree name in the reader's language, the other one when it is missing (own subcategories). */
 function nameIn(item: { name_es: string | null; name_en: string | null }, locale: string): string {
@@ -50,7 +51,7 @@ function nameIn(item: { name_es: string | null; name_en: string | null }, locale
 export function HabitsPage() {
   const { t, i18n } = useTranslation(['categories', 'habitForm']);
   const locale = i18n.language;
-  const navigate = useNavigate();
+  const openForm = useOpenForm();
   const [params, setParams] = useSearchParams();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [search, setSearch] = useState(params.get('q') ?? '');
@@ -67,18 +68,29 @@ export function HabitsPage() {
   const kind = first('kind');
   const linkType = first('link_type');
   const area = first('area');
+  const category = first('category');
   const label = first('label');
   const filters: HabitFilters = {
     status: tab,
     ...(kind === 'positive' || kind === 'negative' ? { kind } : {}),
     ...(linkType === 'free' || linkType === 'calendar' ? { link_type: linkType } : {}),
     ...(area ? { area: area as NonNullable<HabitFilters['area']> } : {}),
+    ...(category ? { category } : {}),
     ...(label ? { label } : {}),
     ...(deferredSearch ? { search: deferredSearch } : {}),
   };
   const list = useHabitList(filters);
   const filtered = FILTER_IDS.some((id) => first(id)) || deferredSearch !== '';
   const filterCount = FILTER_IDS.filter((id) => first(id)).length;
+
+  // The categories offered are those of the chosen area; a link can name one without its area.
+  const areaTree = tree.data?.find((item) =>
+    area ? item.key === area : item.categories.some((child) => child.key === category),
+  );
+  const categoryTree = areaTree?.categories.find((item) => item.key === category);
+  const listTitle =
+    [areaTree, categoryTree].flatMap((item) => (item ? [nameIn(item, locale)] : [])).join(' · ') ||
+    t('habits.listTitle');
 
   const branches = useMemo(() => branchesOf(tree.data ?? []), [tree.data]);
 
@@ -140,10 +152,10 @@ export function HabitsPage() {
       ? byArea(habits, tree.data ?? [], (item) => nameIn(item, locale))
       : view === 'label'
         ? byLabel(habits, labels.data ?? [])
-        : [{ key: 'all', title: t('habits.listTitle'), habits }];
+        : [{ key: 'all', title: listTitle, habits }];
 
   const create = (
-    <Button type="button" icon={Plus} onClick={() => void navigate('/habits/new')}>
+    <Button type="button" icon={Plus} onClick={() => openForm('/habits/new')}>
       {t('habits.new')}
     </Button>
   );
@@ -194,7 +206,14 @@ export function HabitsPage() {
               variant="ghost"
               onClick={() => {
                 setSearch('');
-                change({ q: null, kind: null, link_type: null, area: null, label: null });
+                change({
+                  q: null,
+                  kind: null,
+                  link_type: null,
+                  area: null,
+                  category: null,
+                  label: null,
+                });
               }}
             >
               {t('habits.empty.clear')}
@@ -294,7 +313,10 @@ export function HabitsPage() {
         defaultValue={chosen}
         onClose={() => setFiltersOpen(false)}
         onApply={(value) => {
-          change(Object.fromEntries(FILTER_IDS.map((id) => [id, value[id]?.[0] ?? null])));
+          const next = Object.fromEntries(FILTER_IDS.map((id) => [id, value[id]?.[0] ?? null]));
+          // A category belongs to one area: choosing another area leaves it out.
+          if (next.area !== (area ?? null)) next.category = null;
+          change(next);
           setFiltersOpen(false);
         }}
         filters={[
@@ -329,6 +351,20 @@ export function HabitsPage() {
               color: areaColor[item.key] ?? 'slate',
             })),
           },
+          ...(areaTree
+            ? [
+                {
+                  id: 'category',
+                  label: t('habits.filters.category'),
+                  selectionMode: 'single' as const,
+                  allLabel: t('habits.filters.all'),
+                  options: areaTree.categories.map((item) => ({
+                    value: item.key,
+                    label: nameIn(item, locale),
+                  })),
+                },
+              ]
+            : []),
           {
             id: 'label',
             label: t('habits.filters.label'),

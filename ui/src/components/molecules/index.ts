@@ -30,6 +30,7 @@ export type {
   BreadcrumbHeadingProps,
   BreadcrumbItem,
   BreadcrumbProps,
+  BreadcrumbStep,
   BreadcrumbTrailProps,
 } from '@/components/molecules/breadcrumb';
 export { Calendar } from '@/components/molecules/calendar';

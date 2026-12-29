@@ -67,13 +67,15 @@ export function TodayTasks({
       })}
       gap={1}
       groups={[
-        { key: 'late', path: [t('todayGroups.late')], items: rows(late) },
+        { key: 'late', path: [{ label: t('todayGroups.late') }], items: rows(late) },
         {
           key: 'due',
-          ...(late.length > 0 || undated.length > 0 ? { path: [t('todayGroups.due')] } : {}),
+          ...(late.length > 0 || undated.length > 0
+            ? { path: [{ label: t('todayGroups.due') }] }
+            : {}),
           items: rows(dated),
         },
-        { key: 'undated', path: [t('undated')], items: rows(undated) },
+        { key: 'undated', path: [{ label: t('undated') }], items: rows(undated) },
       ]}
     />
   );

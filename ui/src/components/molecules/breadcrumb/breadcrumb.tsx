@@ -5,11 +5,9 @@ import { Link } from '@/components/atoms/link/link';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
 
-/** One step of the trail: a link with `href` or a router link, or plain text when neither is set. */
-export type BreadcrumbItem =
+/** One step: a link with `href` or a router link, or plain text when neither is set. */
+export type BreadcrumbStep =
   | {
-      /** Marks the step as the page the person is on (`aria-current="page"`). */
-      current?: boolean;
       /** The address the step opens. */
       href?: string;
       /** The words of the step, passed by the product in its language. */
@@ -17,13 +15,17 @@ export type BreadcrumbItem =
       link?: never;
     }
   | {
-      /** Marks the step as the page the person is on (`aria-current="page"`). */
-      current?: boolean;
       href?: never;
       label: string;
       /** The router link the step renders as, such as a `Link` with its `to` and no content. */
       link: ReactElement;
     };
+
+/** One step of the trail of a page. */
+export type BreadcrumbItem = BreadcrumbStep & {
+  /** Marks the step as the page the person is on (`aria-current="page"`). */
+  current?: boolean;
+};
 
 interface BreadcrumbBaseProps {
   /** Extra classes for layout, such as a margin; never to restyle the component. */
@@ -39,18 +41,43 @@ export interface BreadcrumbTrailProps extends BreadcrumbBaseProps {
   label: string;
 }
 
-/** What a group of a list holds: a heading of plain steps, with no landmark and no links. */
+/** What a group of a list holds: a heading whose steps can be links, with no landmark. */
 export interface BreadcrumbHeadingProps extends BreadcrumbBaseProps {
   /** Makes the trail the heading of a group, at this level, such as the habits of a category. */
   headingLevel: 2 | 3 | 4;
   /** The id of the heading, for the list it names. */
   id?: string;
-  /** The steps as plain text, from the widest to the narrowest, such as area and category. */
-  items: readonly { label: string }[];
+  /** The steps, from the widest to the narrowest, such as area and category. */
+  items: readonly BreadcrumbStep[];
   label?: never;
 }
 
 export type BreadcrumbProps = BreadcrumbHeadingProps | BreadcrumbTrailProps;
+
+/** The words of a step, as its link when it has an address. */
+function StepLink({
+  current,
+  item,
+  tone,
+}: {
+  current?: 'page' | undefined;
+  item: BreadcrumbStep;
+  tone: 'action' | 'muted';
+}) {
+  if (item.link)
+    return (
+      <Link asChild tone={tone} aria-current={current} className="text-style-body-sm">
+        {cloneElement(item.link, undefined, item.label)}
+      </Link>
+    );
+  if (item.href)
+    return (
+      <Link href={item.href} tone={tone} aria-current={current} className="text-style-body-sm">
+        {item.label}
+      </Link>
+    );
+  return item.label;
+}
 
 function BreadcrumbHeading({ className, headingLevel, id, items }: BreadcrumbHeadingProps) {
   return (
@@ -72,7 +99,7 @@ function BreadcrumbHeading({ className, headingLevel, id, items }: BreadcrumbHea
                 <Icon icon={ChevronRight} size="xs" tone="subtle" className="rtl:-scale-x-100" />
               )}
               <span className={cn(last && 'font-(weight:--mk-font-weight-medium) text-fg')}>
-                {item.label}
+                <StepLink item={item} tone={last ? 'action' : 'muted'} />
                 {!last && <span className="sr-only">,</span>}
               </span>
             </span>
@@ -88,7 +115,8 @@ function BreadcrumbHeading({ className, headingLevel, id, items }: BreadcrumbHea
  * area, the category and the subcategory of a habit. Steps are muted links separated by a
  * chevron, and the last one is an action link; a step with no address is plain text, and the
  * current page is marked for assistive technology. The trail wraps on narrow screens rather than hiding steps.
- * With `headingLevel` the trail is instead the heading of a group of a list, in plain text.
+ * With `headingLevel` the trail is instead the heading of a group of a list, with no landmark; its
+ * steps can be links too, to everything the area or the category holds.
  */
 export function Breadcrumb(props: BreadcrumbProps) {
   if (props.items.length === 0) return null;
@@ -105,19 +133,8 @@ export function Breadcrumb(props: BreadcrumbProps) {
               {index > 0 && (
                 <Icon icon={ChevronRight} size="xs" tone="subtle" className="rtl:-scale-x-100" />
               )}
-              {item.link ? (
-                <Link asChild tone={tone} aria-current={current} className="text-style-body-sm">
-                  {cloneElement(item.link, undefined, item.label)}
-                </Link>
-              ) : item.href ? (
-                <Link
-                  href={item.href}
-                  tone={tone}
-                  aria-current={current}
-                  className="text-style-body-sm"
-                >
-                  {item.label}
-                </Link>
+              {item.link || item.href ? (
+                <StepLink item={item} tone={tone} current={current} />
               ) : (
                 <Text
                   as="span"

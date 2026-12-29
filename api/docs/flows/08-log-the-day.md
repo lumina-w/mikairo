@@ -109,7 +109,7 @@ pull of logs.
 | Section | Always shows | Order |
 |---|---|---|
 | Blocks | 4 | In progress, the next ones by hour, then those already over |
-| Habits to build, habits to quit | 4 | By area and category, alphabetical, under a breadcrumb |
+| Habits to build, habits to quit | 4 | By area and category, alphabetical, under a breadcrumb whose steps open `/habits` with every habit of that area or category and kind |
 | Tasks | 3 | Latest first, then by name; late ones apart |
 | Savings, and any new section | 3 | Nearest date, then name; by objective when there are several |
 
