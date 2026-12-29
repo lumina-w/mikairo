@@ -10,6 +10,10 @@ Checks: the unit tests of `api` (1549) and `web` (664) passed for `ca929ab9`; `u
 
 Next: the open steps are in `web/docs/roadmap.md`, section "Open after 28-12-2026". The dialog work is item 17 of "Staging feedback" there: goals are done, habits in `StepDialog` are not started (the owner has not answered the proposed five tabs), and the scroll of the other dialogs comes after. Then ask the owner for the PR into `dev`.
 
+Flow 27 screens: a cloud session built them (the vision as a board, the SMART form, the values recorded in Today) in four commits that it never pushed, because they conflict in 22 files with this branch. They are not in the local clone. Get them pushed to a branch from that session before anyone builds those screens again.
+
+Before the PR into `dev`: remove the demo account and update the public guide with the vision. Before production: fix the permanent deletion of an account with a closed period.
+
 Open for the owner: the Google People API and its scope, the public privacy policy version, a sign up with a real Google account, and Lighthouse in CI. pip-audit may ignore CVE-2026-137940 of Pillow until a fix exists (noted in `api/docs/roadmap.md`, not implemented).
 
 Traps on this machine: `pnpm --filter api run test:coverage` recreates the local database with another volume, so run pytest inside the api image against the running stack; after a change in `ui`, build `ui/dist` again and restart the web container before checking `web`; run one e2e container at a time.

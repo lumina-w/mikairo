@@ -53,6 +53,11 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 - [x] Settings in six tabs with one modal per section (approved by the owner
   and built on 28-12-2026, flow 04 decision 9): `settings-page.tsx`, the tabs
   in `src/features/settings/` and the fixed side menu of `SettingsTemplate`.
+- [ ] Screens of flow 27 (28-12-2026): the board of the vision with its three
+  columns, the SMART form, the page of an objective that only reads, and the
+  measures, undated tasks and savings of Today. Built, with their tests, and
+  not pushed yet: they still have to be joined with the last changes of the
+  branch, and the full e2e suite has to run on the result.
 - [x] Checks of the joined branch, 28-12-2026: the e2e suite gave 174 passed and
   2 skipped, web 627 and ui 2974 unit tests, the production build with its
   offline cold start, and 179.6 KB of the 200 KB budget. Still to run before
@@ -129,7 +134,8 @@ Related, waiting on the owner: `VITE_PRIVACY_POLICY_URL` (`https://mikairo.co/pr
   `e2e/settings.spec.ts`, "keeps the menu in place while the tab scrolls", on
   desktop: the side menu does not fit in a low window and does not scroll.
 - [ ] The screens of the vision board (flow 27 in `api/docs/flows/`): the API is
-  built. Web only treats a planned objective as open
+  built, and the screens wait in four unpushed commits of a cloud session.
+  On this branch, web only treats a planned objective as open
   (`src/features/vision/objective-status.ts`) and does not show the undated
   tasks, the running savings or the measures that `GET /today` now sends.
 - [ ] React warnings: `GoalBlock` renders a list without keys on `/goals`, and
