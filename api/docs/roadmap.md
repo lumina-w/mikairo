@@ -47,7 +47,6 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 ## MVP (backend deliverables)
 
 - [ ] Remove the temporary demo account before `feature/app-improvements` goes to `dev`: delete `api/core/management/`, `api/core/tests/test_seed_demo.py` and its step in [`environment.md`](environment.md). Added on 28-12-2026 so the owner can look at every module with data.
-- [ ] Permanent deletion of an account fails once a habit has a closed period: `PeriodResult.config_version` and `Habit.subcategory` are `PROTECT`, so `purge_due_accounts` logs `account_purge_failed` and retries every day (found on 28-12-2026 with the demo account). It needs its fix and a test with evaluated habits before production.
 - [ ] Repository setup: `dev` and `stg`, branch protection (required checks on `dev`), GitHub environments `staging` and `production` with the deploy secrets and variables (`deploy/DEPLOYMENT.md`), `@lumina-w/dev-standards`, CI (`ci.yml` with `gate`, gitleaks, commitlint, PR title, base validation)
 - [ ] Onboarding redesign (defined on 18-12-2026; API built, flow 03; the web steps are built on `@mikairo/ui` since 22-12-2026, with the gaps listed in `web/docs/roadmap.md`): personal details with birth date and a minimum age of 18, a password for Google accounts, mandatory profiling questions, a personalized starting point and answers editable in Settings › Profile. Detail: [`product/onboarding.md`](product/onboarding.md). Depends on: the approved copy (es and en) and the life-area tree being seeded for the first habit step.
 - [ ] Life-area tree, labels, units, session plans and stopwatch (defined on 18-12-2026, ADR 0020; the API of the tree, labels, units, the habit core of flows 06, 07, 08 and 10, the stopwatch of flow 09 and the calendar connection of flow 12 is built; the backlog and session plans of flows 15 and 16 and the R29 groups of the reports are built too; the CSV import left the MVP; the new navigation waits for its screens): 8 areas, 27 categories and 138 subcategories plus "Otro", labels, 11 units with an informational extra unit, a backlog and a plan per session for calendar habits, a stopwatch for free habits, group evaluation and the new navigation. Detail: [`product/life-area-tree.md`](product/life-area-tree.md), [`product/navigation.md`](product/navigation.md), rules R21 to R31 of [`product/business-rules.md`](product/business-rules.md). Depends on: the English names of the tree and the suggested values, the screen designs, then the data model and the contract.
@@ -112,7 +111,6 @@ What those commits bring, to check once joined:
 
 - [ ] Remove the temporary demo account (item in [MVP](#mvp-backend-deliverables)).
 - [ ] Approval of the owner to open the PR into `dev`.
-- [ ] Before production: fix the permanent deletion of an account whose habits have a closed period (item in [MVP](#mvp-backend-deliverables)).
 
 ### 6. For the owner to confirm
 

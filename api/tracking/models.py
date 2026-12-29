@@ -50,7 +50,7 @@ class PeriodResult(BaseModel, ChangeSeqModel):
         "habits.Habit", on_delete=models.CASCADE, related_name="period_results"
     )
     config_version = models.ForeignKey(
-        "habits.HabitConfigVersion", on_delete=models.PROTECT, related_name="+"
+        "habits.HabitConfigVersion", on_delete=models.RESTRICT, related_name="+"
     )
     horizon = models.CharField(max_length=8, choices=EvaluationHorizon.choices)
     # The horizon of the habit's own frequency: pays coins, takes freezes, drives milestones.

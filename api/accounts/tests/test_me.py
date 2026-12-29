@@ -304,6 +304,48 @@ def test_purge_commits_for_an_account_with_hard_deleted_rows():
     assert not SyncTombstone.objects.filter(user_id=user.id).exists()
 
 
+@pytest.mark.django_db(transaction=True)
+def test_purge_removes_an_account_with_closed_periods_and_its_own_subcategory():
+    """Results keep their rule version and habits their subcategory: neither may be
+    deleted alone, but both leave with the account."""
+    from django.db.models import RestrictedError
+
+    from accounts.tests.factories import UserFactory
+    from categories.models import Subcategory
+    from habits.models import Habit, HabitConfigVersion
+    from tracking.models import PeriodResult
+    from tracking.services.evaluation import evaluate_habit
+    from tracking.tests.helpers import NOW, days_before, log, make_habit, subcategory
+
+    user = UserFactory()
+    factory_row = subcategory()
+    own = Subcategory.objects.create(
+        user=user,
+        category=factory_row.category,
+        polarity=factory_row.polarity,
+        name_es="Propia",
+        created_locale="es",
+        name_key="propia",
+        allowed_units=factory_row.allowed_units,
+        default_unit=factory_row.default_unit,
+    )
+    habit = make_habit(user, days_before(5), subcategory=own)
+    log(habit, days_before(3), 1500)
+    evaluate_habit(habit, NOW)
+    assert PeriodResult.objects.filter(habit=habit).exists()
+    with pytest.raises(RestrictedError):
+        own.delete()
+    with pytest.raises(RestrictedError):
+        HabitConfigVersion.objects.filter(habit=habit).delete()
+    User.objects.filter(id=user.id).update(purge_after=timezone.now() - timedelta(days=1))
+
+    assert purge_due_accounts() == 1
+    assert not User.objects.filter(id=user.id).exists()
+    assert not Habit.objects.filter(id=habit.id).exists()
+    assert not PeriodResult.objects.filter(habit_id=habit.id).exists()
+    assert not Subcategory.objects.filter(id=own.id).exists()
+
+
 def _google_client(user, seconds_ago: float) -> Client:
     """A session whose last authentication was a Google sign-in `seconds_ago`."""
     import time

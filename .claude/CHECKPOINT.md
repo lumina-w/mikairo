@@ -2,7 +2,7 @@ State as of 29-12-2026: all the work is on `feature/app-improvements`, the only 
 
 In progress in other sessions on 29-12-2026: the two React warnings and the public guide pages about the vision (`fix/react-warnings-vision-guide`), then the habit form in `StepDialog` with the five tabs the owner approved (item 17 of "Staging feedback" in `web/docs/roadmap.md`).
 
-Next: the permanent deletion of an account with closed periods (`api/docs/roadmap.md`), the scroll of the other dialogs (item 17), and the open steps of `web/docs/roadmap.md`, "Open after 28-12-2026". Before the PR into `dev`, which waits for the owner's approval: remove or keep the demo account (`seed_demo`), web coverage and the `page` build.
+Next: the scroll of the other dialogs (item 17), and the open steps of `web/docs/roadmap.md`, "Open after 28-12-2026". Before the PR into `dev`, which waits for the owner's approval: remove or keep the demo account (`seed_demo`), web coverage and the `page` build.
 
 Open for the owner: the Google People API and its scope, the public privacy policy version, a sign up with a real Google account, and Lighthouse in CI. pip-audit may ignore CVE-2026-137940 of Pillow until a fix exists (noted in `api/docs/roadmap.md`, not implemented).
 

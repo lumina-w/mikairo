@@ -73,7 +73,7 @@ class Habit(BaseModel, ChangeSeqModel, RuleFieldsMixin):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="habits"
     )
     subcategory = models.ForeignKey(
-        "categories.Subcategory", on_delete=models.PROTECT, related_name="habits"
+        "categories.Subcategory", on_delete=models.RESTRICT, related_name="habits"
     )
     label = models.ForeignKey(
         "categories.Label",

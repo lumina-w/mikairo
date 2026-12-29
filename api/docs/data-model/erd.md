@@ -326,7 +326,7 @@ section 2).
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id` | | |
-| `subcategory_id` | FK Subcategory, PROTECT | Required; immutable (R26) |
+| `subcategory_id` | FK Subcategory, RESTRICT | Required; immutable (R26) |
 | `label_id` | FK Label, nullable, SET_NULL | At most one (R23) |
 | `kind` | enum `positive`, `negative` | Copied from the subcategory's polarity; immutable |
 | `title` | string, 3 to 60 | No digits (R24) |
@@ -469,7 +469,7 @@ pull-only.
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id`, `habit_id` | | |
-| `config_version_id` | FK HabitConfigVersion | Rules used |
+| `config_version_id` | FK HabitConfigVersion, RESTRICT | Rules used |
 | `horizon` | enum `day`, `week`, `biweekly`, `month`, `quarter` | Every horizon of the habit's frequency |
 | `is_primary` | boolean | The horizon of the habit's own frequency: pays coins, takes freezes, drives milestones |
 | `period_start`, `period_end` | date | Inclusive, user's timezone |
