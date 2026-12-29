@@ -1,7 +1,9 @@
+import { unitScale } from '@/features/goals/goal-metric-format';
 import type { components } from '@/shared/api/schema.gen';
 import type { GoalCreate, GoalMetric, MetricInput } from '@/features/goals/use-goals';
 
 type MetricUnit = components['schemas']['MetricUnit'];
+export type Currency = components['schemas']['Currency'];
 type ProcessSource = components['schemas']['ProcessSource'];
 
 export const METRIC_UNITS: readonly MetricUnit[] = [
@@ -38,6 +40,8 @@ export interface MetricDraft {
   kind: 'outcome' | 'process';
   title: string;
   unit: MetricUnit | '';
+  /** Of an amount in money: chosen for an outcome, that of its habit or savings for a process. */
+  currency: Currency;
   direction: 'up' | 'down';
   source: ProcessSource | '';
   habit: string;
@@ -69,6 +73,7 @@ export function newMetric(): MetricDraft {
     kind: 'outcome',
     title: '',
     unit: '',
+    currency: 'cop',
     direction: 'up',
     source: '',
     habit: '',
@@ -84,17 +89,20 @@ export function newMetric(): MetricDraft {
  */
 export function metricDraftOf(metric: GoalMetric): MetricDraft {
   const start = metric.current_value ?? metric.start_value;
+  const scale = unitScale(metric);
+  const text = (value: number) => String(Math.round(value / scale));
   return {
     key: crypto.randomUUID(),
     kind: metric.kind,
     title: metric.title,
     unit: metric.kind === 'outcome' ? metric.unit : '',
+    currency: metric.currency ?? 'cop',
     direction: metric.direction,
     source: metric.process_source ?? '',
     habit: metric.habit ?? '',
-    start: start === null ? '' : String(start),
-    minimum: String(metric.minimum),
-    target: String(metric.target),
+    start: start === null ? '' : text(start),
+    minimum: text(metric.minimum),
+    target: text(metric.target),
   };
 }
 
@@ -159,19 +167,34 @@ export interface GoalRules {
   lastDay: string;
 }
 
-export function toMetricInput(metric: MetricDraft, currency: string): MetricInput {
+/** What the amounts of a metric are stored in; a process in money is known by its currency. */
+export const measureOfMetric = (metric: MetricDraft) => {
+  const money =
+    metric.kind === 'outcome'
+      ? metric.unit === 'money'
+      : metric.source === 'savings_total' ||
+        (metric.source === 'habit_total' && metric.currency === 'usd');
+  return {
+    unit: money ? ('money' as const) : metric.kind === 'outcome' ? metric.unit || null : null,
+    currency: money ? metric.currency : null,
+  };
+};
+
+export function toMetricInput(metric: MetricDraft): MetricInput {
   const outcome = metric.kind === 'outcome';
+  const measure = measureOfMetric(metric);
+  const stored = (value: string) => Number(value) * unitScale(measure);
   return {
     title: metric.title.trim(),
     kind: metric.kind,
     process_source: outcome ? null : metric.source || null,
     habit: outcome || !metric.habit ? null : metric.habit,
     unit: outcome ? metric.unit || null : null,
-    currency: outcome && metric.unit === 'money' ? (currency as MetricInput['currency']) : null,
+    currency: outcome ? measure.currency : null,
     direction: outcome ? metric.direction : 'up',
-    start_value: outcome ? Number(metric.start) : null,
-    minimum: Number(metric.minimum),
-    target: Number(metric.target),
+    start_value: outcome ? stored(metric.start) : null,
+    minimum: stored(metric.minimum),
+    target: stored(metric.target),
   };
 }
 
@@ -189,14 +212,14 @@ export type GoalPlace =
     }
   | { kind: 'subgoal'; of: string };
 
-export function toGoalCreate(draft: GoalDraft, place: GoalPlace, currency: string): GoalCreate {
+export function toGoalCreate(draft: GoalDraft, place: GoalPlace): GoalCreate {
   const common = {
     title: draft.title.trim(),
     why: draft.why.trim(),
     verification: draft.verification.trim(),
     notes: draft.notes.trim() || null,
     deadline: draft.deadline,
-    metrics: draft.metrics.map((metric) => toMetricInput(metric, currency)),
+    metrics: draft.metrics.map(toMetricInput),
     habits: draft.habits,
   };
   return place.kind === 'subgoal'

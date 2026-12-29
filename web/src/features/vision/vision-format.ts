@@ -1,4 +1,3 @@
-import { moneyScale } from '@/features/savings/savings-text';
 import type { LucideIcon } from 'lucide-react';
 import {
   Briefcase,
@@ -14,7 +13,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { nameIn } from '@/features/habits/habit-list/habit-groups';
 import { useLifeTree } from '@/features/categories/use-life-tree';
-import { metricFormat, useUnitLabel } from '@/features/goals/goal-metric-format';
+import { metricFormat, useUnitLabel, unitScale } from '@/features/goals/goal-metric-format';
 import type { Checkpoint, Objective } from '@/features/vision/use-vision';
 import { periodOf, type VisionPeriod } from '@/features/vision/vision-periods';
 import { areaColor } from '@/shared/lib/life-areas';
@@ -55,10 +54,6 @@ export function useVisionAreas() {
 }
 
 type Measured = Pick<Objective, 'currency' | 'unit'>;
-
-/** What one unit is stored as: money in US dollars is stored in cents, the rest as it is written. */
-export const unitScale = ({ currency, unit }: Measured) =>
-  unit === 'money' ? moneyScale(currency ?? 'cop') : 1;
 
 /** The words every view of an objective shares: its amounts, its pace and its periods. */
 export function useVisionText() {

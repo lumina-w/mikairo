@@ -10,7 +10,7 @@ import {
   type TodayMeasure,
   withReading,
 } from '@/features/vision/measure-writes';
-import { unitScale, useVisionText } from '@/features/vision/vision-format';
+import { useVisionText } from '@/features/vision/vision-format';
 import { queryKeys } from '@/shared/api/query-keys';
 import {
   formatLocalDate,
@@ -87,7 +87,7 @@ export function TodayMeasures({
         <ValueSheet
           of={{
             ...recording,
-            current_value: recording.value / unitScale(recording),
+            current_value: recording.value,
             deadline: today,
           }}
           about={t('measures.about', { target: amount(recording, recording.target) })}
@@ -100,7 +100,7 @@ export function TodayMeasures({
             void recordMeasureLocally({
               objective: recording.objective,
               local_date: localDate,
-              value: value * unitScale(recording),
+              value,
               note,
             }).then((reading) => {
               client.setQueriesData<Today>({ queryKey: queryKeys.views.todays() }, (view) =>

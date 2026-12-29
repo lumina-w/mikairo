@@ -207,5 +207,10 @@ describe('savings plans (flow 24)', () => {
     );
     expect(draft.metrics[0]).toMatchObject({ source: 'savings_total', target: '400000' });
     expect(metricProblems(draft.metrics[0]!)).toEqual([]);
+    const dollars = checkpointGoalDraft(
+      { ...guitar, currency: 'usd', savings_plans: 1, current_value: 20_000 },
+      { ...checkpoint!, expected_value: 60_000 },
+    );
+    expect(dollars.metrics[0]).toMatchObject({ currency: 'usd', target: '400' });
   });
 });

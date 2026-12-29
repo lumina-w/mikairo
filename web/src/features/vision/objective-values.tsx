@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { CalendarCheck, Repeat } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { metricFormat, useUnitLabel } from '@/features/goals/goal-metric-format';
+import { metricFormat, useUnitLabel, unitScale } from '@/features/goals/goal-metric-format';
 import { ObjectiveSavings } from '@/features/savings/objective-savings';
 import { useSavings } from '@/features/savings/use-savings';
 import { isOpen } from '@/features/vision/objective-status';
@@ -13,7 +13,7 @@ import {
   useObjectiveReadings,
 } from '@/features/vision/use-vision';
 import { useVisionError } from '@/features/vision/vision-error';
-import { unitScale, useVisionText } from '@/features/vision/vision-format';
+import { useVisionText } from '@/features/vision/vision-format';
 import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 

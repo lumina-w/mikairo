@@ -1,4 +1,5 @@
 import { type GoalDraft, newMetric } from '@/features/goals/goal-draft';
+import { unitScale } from '@/features/goals/goal-metric-format';
 import type { Checkpoint, Objective } from '@/features/vision/use-vision';
 
 /**
@@ -6,7 +7,12 @@ import type { Checkpoint, Objective } from '@/features/vision/use-vision';
  * metric from its current value to what the checkpoint expects, and the habits it already has.
  */
 export function checkpointGoalDraft(objective: Objective, checkpoint: Checkpoint): GoalDraft {
-  const metric = { ...newMetric(), title: objective.title };
+  const metric = {
+    ...newMetric(),
+    title: objective.title,
+    currency: objective.currency ?? 'cop',
+  };
+  const text = (value: number) => String(Math.round(value / unitScale(objective)));
   const expected = checkpoint.expected_value;
   const current = objective.current_value ?? objective.start_value ?? 0;
   // Its savings plans already say what is saved: the goal reads what the period still needs.
@@ -26,17 +32,17 @@ export function checkpointGoalDraft(objective: Objective, checkpoint: Checkpoint
             ...metric,
             kind: 'process',
             source: 'savings_total',
-            minimum: String(expected - current),
-            target: String(expected - current),
+            minimum: text(expected - current),
+            target: text(expected - current),
           }
         : objective.unit && expected !== null
           ? {
               ...metric,
               unit: objective.unit,
               direction: objective.direction ?? 'up',
-              start: String(current),
-              minimum: String(expected),
-              target: String(expected),
+              start: text(current),
+              minimum: text(expected),
+              target: text(expected),
             }
           : metric,
     ],

@@ -142,22 +142,27 @@ describe('the board of the vision (flow 21)', () => {
     await user.click(within(dialog).getByRole('radio', { name: /Material/ }));
     await next();
     expect(within(dialog).getByText('¿Cómo lo mides?')).toBeInTheDocument();
-    await user.type(within(dialog).getByRole('spinbutton', { name: /^Precio/ }), '1000000');
+    await user.click(within(dialog).getByRole('radio', { name: 'USD' }));
+    await user.type(within(dialog).getByRole('spinbutton', { name: /^Precio/ }), '1000');
     await next();
     expect(within(dialog).getByRole('status')).toHaveTextContent(
-      /Para llegar el 31 de diciembre son unos .*83[.,]000.* cada mes/,
+      /Para llegar el 31 de diciembre son unos 84\sUS\$ cada mes/,
     );
     await write(/^Con qué cuentas/, 'Mis primas');
     await next();
     await write(/^Por qué importa/, 'Quiero ver el mar');
     await next();
-    expect(within(dialog).getByRole('spinbutton', { name: 'Cuarto trimestre' })).toHaveValue(
-      1_000_000,
-    );
+    expect(within(dialog).getByRole('spinbutton', { name: 'Cuarto trimestre' })).toHaveValue(1000);
     await user.clear(within(dialog).getByRole('spinbutton', { name: 'Primer semestre' }));
     await user.click(within(dialog).getByRole('button', { name: 'Guardar objetivo' }));
     expect(await screen.findByRole('link', { name: 'Viajar a la costa' })).toBeInTheDocument();
-    expect(sent).toMatchObject({ area: 'leisure', type: 'material', target: 1_000_000 });
+    expect(sent).toMatchObject({
+      area: 'leisure',
+      type: 'material',
+      currency: 'usd',
+      // Dollars are stored in cents.
+      target: 100_000,
+    });
     expect(sent?.resources).toBe('Mis primas');
     expect(sent?.checkpoints).toHaveLength(5);
   });

@@ -24,10 +24,11 @@ import {
   type MetricDraft,
   metricProblems,
   newMetric,
+  type Currency,
 } from '@/features/goals/goal-draft';
 import { creatablePeriods, type GoalHorizon, isHorizon } from '@/features/goals/goal-periods';
 import { usePeriodRange } from '@/features/goals/use-period-range';
-import { MetricEditor } from '@/features/goals/metric-editor';
+import { type LinkedHabit, MetricEditor } from '@/features/goals/metric-editor';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
 import type { WeekStartDay } from '@/shared/lib/dates';
@@ -321,18 +322,20 @@ export function MetricsStep({
   planAvailable,
   tasksAvailable,
   savingsAvailable,
+  savingsCurrency,
   openKey,
   onOpen,
 }: {
   metrics: readonly MetricDraft[];
   onChange: (metrics: MetricDraft[]) => void;
   /** The habits linked in the step before. */
-  habits: readonly { id: string; title: string }[];
+  habits: readonly LinkedHabit[];
   planAvailable: boolean;
   /** Whether "Tasks done" is offered: not in a sub-goal. */
   tasksAvailable: boolean;
   /** Whether "Saved in the period" is offered: its objective has savings plans. */
   savingsAvailable: boolean;
+  savingsCurrency: Currency;
   /** The metric being edited; the list shows without one. */
   openKey: string | undefined;
   onOpen: (key: string | undefined) => void;
@@ -387,6 +390,7 @@ export function MetricsStep({
           planAvailable={planAvailable}
           tasksAvailable={tasksAvailable}
           savingsAvailable={savingsAvailable}
+          savingsCurrency={savingsCurrency}
           onChange={(patch) =>
             onChange(
               metrics.map((metric) => (metric.key === open.key ? { ...metric, ...patch } : metric)),

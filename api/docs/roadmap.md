@@ -93,10 +93,7 @@ Decided while building flow 27, not in its twelve decisions, and confirmed by th
 
 ### 5. Money in US dollars
 
-The API takes objectives and goals in COP and USD, but their forms only create them in COP.
-
-- [ ] Decide whether the forms offer USD. Depends on: the owner.
-- [ ] If they do: goals still show and take USD amounts in cents (`goal-metric-format.ts`, `goal-draft.ts`, `value-sheet.tsx`). The vision and savings already use dollars since 29-12-2026.
+- [x] The forms of objectives and goals offer COP and USD (owner, 29-12-2026). The price of a material objective has its own choice of currency; every other measure in money chooses it in the list of units, "Money (COP)" or "Money (USD)". A process takes the currency of its habit or of the savings. Amounts are typed in whole dollars, as in savings, and stored in cents; everything shows dollars. Walked on the real API: an objective in USD, its goal and a value recorded in it.
 
 ### 6. Phase 2
 

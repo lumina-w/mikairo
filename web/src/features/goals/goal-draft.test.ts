@@ -7,6 +7,7 @@ import {
   metricProblems,
   newMetric,
   toGoalCreate,
+  toMetricInput,
 } from '@/features/goals/goal-draft';
 
 const followers: MetricDraft = {
@@ -87,11 +88,12 @@ describe('goal fields (flow 13, step 4)', () => {
   });
 
   it('builds a parent goal and a sub-goal body', () => {
-    const goal = toGoalCreate(
-      draft,
-      { kind: 'goal', horizon: 'monthly', periodStart: '2026-12-01', parent: null },
-      'COP',
-    );
+    const goal = toGoalCreate(draft, {
+      kind: 'goal',
+      horizon: 'monthly',
+      periodStart: '2026-12-01',
+      parent: null,
+    });
     expect(goal).toMatchObject({
       horizon: 'monthly',
       period_start: '2026-12-01',
@@ -105,11 +107,7 @@ describe('goal fields (flow 13, step 4)', () => {
       target: 2000,
       direction: 'up',
     });
-    const sub = toGoalCreate(
-      { ...draft, category: 'career' },
-      { kind: 'subgoal', of: 'g1' },
-      'COP',
-    );
+    const sub = toGoalCreate({ ...draft, category: 'career' }, { kind: 'subgoal', of: 'g1' });
     expect(sub).toMatchObject({ subgoal_of: 'g1', category: 'career' });
     expect(sub).not.toHaveProperty('horizon');
   });
@@ -153,9 +151,52 @@ describe('reschedule (flow 14, decision 7)', () => {
         parent: null,
         rescheduledFrom: 'g1',
       },
-      'cop',
     );
     expect(body).toMatchObject({ rescheduled_from: 'g1', period_start: '2027-01-01' });
     expect(body.metrics[0]).toMatchObject({ start_value: 9000 });
+  });
+});
+
+describe('metrics in US dollars, stored in cents', () => {
+  const metric = {
+    ...newMetric(),
+    title: 'Ingresos',
+    unit: 'money' as const,
+    currency: 'usd' as const,
+    start: '0',
+    minimum: '500',
+    target: '800',
+  };
+
+  it('sends an outcome in cents and reads it back in dollars', () => {
+    const sent = toMetricInput(metric);
+    expect(sent).toMatchObject({
+      currency: 'usd',
+      start_value: 0,
+      minimum: 50_000,
+      target: 80_000,
+    });
+    expect(toMetricInput({ ...metric, currency: 'cop' })).toMatchObject({
+      currency: 'cop',
+      target: 800,
+    });
+    expect(toMetricInput({ ...metric, unit: 'times' })).toMatchObject({
+      currency: null,
+      target: 800,
+    });
+  });
+
+  it('sends what a habit or the savings add up in their own currency', () => {
+    const process = { ...metric, kind: 'process' as const, unit: '' as const };
+    expect(toMetricInput({ ...process, source: 'savings_total' })).toMatchObject({
+      unit: null,
+      currency: null,
+      target: 80_000,
+    });
+    expect(toMetricInput({ ...process, source: 'habit_total', habit: 'h' }).target).toBe(80_000);
+    expect(
+      toMetricInput({ ...process, source: 'habit_total', habit: 'h', currency: 'cop' }).target,
+    ).toBe(800);
+    expect(toMetricInput({ ...process, source: 'habit_compliance', habit: 'h' }).target).toBe(800);
   });
 });

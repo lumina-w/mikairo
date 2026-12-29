@@ -10,13 +10,22 @@ import {
 import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  type Currency,
   METRIC_UNITS,
   type MetricDraft,
   ORDER_COPY,
+  measureOfMetric,
   metricProblems,
   OWN_SOURCES,
   PROCESS_SOURCES,
 } from '@/features/goals/goal-draft';
+
+/** A habit of the goal that a process can follow, with the currency of one that counts money. */
+export interface LinkedHabit {
+  id: string;
+  title: string;
+  currency: Currency | null;
+}
 
 /** A library control named by a visible label above it. */
 function Labeled({ id, label, children }: { id: string; label: string; children: ReactNode }) {
@@ -27,6 +36,31 @@ function Labeled({ id, label, children }: { id: string; label: string; children:
       </Text>
       {children}
     </Stack>
+  );
+}
+
+/** The currency of the price of an objective that is bought. */
+export function CurrencyField({
+  value,
+  onChange,
+}: {
+  value: Currency;
+  onChange: (currency: Currency) => void;
+}) {
+  const { t } = useTranslation('goals');
+  const id = useId();
+  return (
+    <Labeled id={id} label={t('form.currency')}>
+      <SegmentedControl
+        aria-labelledby={id}
+        value={value}
+        onValueChange={(next) => onChange(next === 'usd' ? 'usd' : 'cop')}
+        options={[
+          { value: 'cop', label: 'COP' },
+          { value: 'usd', label: 'USD' },
+        ]}
+      />
+    </Labeled>
   );
 }
 
@@ -47,6 +81,8 @@ export function MetricNumbers({
 }) {
   const { t } = useTranslation('goals');
   const problems = metricProblems(metric);
+  // A process has no currency to choose: its amounts say the one they are in.
+  const currency = metric.kind === 'process' ? measureOfMetric(metric).currency : null;
   // Both compare the numbers, so they show at once, only after every number is in.
   const order = problems.includes('order')
     ? t(ORDER_COPY[metric.kind === 'outcome' ? metric.direction : 'process'])
@@ -62,7 +98,7 @@ export function MetricNumbers({
             type="number"
             min={0}
             step={1}
-            label={labels[name] ?? t(`form.${name}`)}
+            label={`${labels[name] ?? t(`form.${name}`)}${currency ? ` (${currency.toUpperCase()})` : ''}`}
             placeholder={t('form.numberPlaceholder')}
             required
             errorMessages={{
@@ -81,6 +117,9 @@ export function MetricNumbers({
   );
 }
 
+/** Each currency is one more unit in the list, which keeps the form in one screen. */
+const MONEY_USD = 'money-usd';
+
 /** The unit of an outcome and whether it goes up or down. */
 export function OutcomeUnit({
   metric,
@@ -98,14 +137,27 @@ export function OutcomeUnit({
         placeholder={t('form.unitPlaceholder')}
         labels={{ empty: t('form.selectEmpty') }}
         required
-        value={metric.unit || undefined}
-        onValueChange={(value) =>
-          onChange({ unit: METRIC_UNITS.find((unit) => unit === value) ?? '' })
+        value={
+          metric.unit === 'money' && metric.currency === 'usd'
+            ? MONEY_USD
+            : metric.unit || undefined
         }
-        options={METRIC_UNITS.map((unit) => ({
-          value: unit,
-          label: t(`form.units.${unit}`),
-        }))}
+        onValueChange={(value) =>
+          onChange(
+            value === MONEY_USD
+              ? { unit: 'money', currency: 'usd' }
+              : { unit: METRIC_UNITS.find((unit) => unit === value) ?? '', currency: 'cop' },
+          )
+        }
+        options={METRIC_UNITS.flatMap((unit) => {
+          const label = t(`form.units.${unit}`);
+          return unit === 'money'
+            ? [
+                { value: unit, label: `${label} (COP)` },
+                { value: MONEY_USD, label: `${label} (USD)` },
+              ]
+            : [{ value: unit, label }];
+        })}
       />
       <Labeled id={`${ids}-direction`} label={t('form.direction')}>
         <SegmentedControl
@@ -132,22 +184,26 @@ export function MetricEditor({
   planAvailable,
   tasksAvailable,
   savingsAvailable,
+  savingsCurrency,
   onChange,
 }: {
   metric: MetricDraft;
   /** The habits linked in the form, the only ones a process metric can follow (decision 4). */
-  habits: readonly { id: string; title: string }[];
+  habits: readonly LinkedHabit[];
   /** Whether a calendar habit is linked, so the plan progress source is offered (flow 15, decision 5). */
   planAvailable: boolean;
   /** Whether the goal has a task list; a sub-goal has none (flow 22, decision 2). */
   tasksAvailable: boolean;
   /** Whether the goal comes from an objective with savings plans (flow 24, decision 9). */
   savingsAvailable: boolean;
+  /** The currency those savings are in. */
+  savingsCurrency: Currency;
   onChange: (patch: Partial<MetricDraft>) => void;
 }) {
   const { t } = useTranslation('goals');
   const ids = useId();
   const outcome = metric.kind === 'outcome';
+  const currencyOf = (id: string) => habits.find((habit) => habit.id === id)?.currency ?? 'cop';
   const selectLabels = { empty: t('form.selectEmpty') };
 
   return (
@@ -189,7 +245,10 @@ export function MetricEditor({
               required
               value={metric.source || undefined}
               onValueChange={(value) =>
-                onChange({ source: PROCESS_SOURCES.find((source) => source === value) ?? '' })
+                onChange({
+                  source: PROCESS_SOURCES.find((source) => source === value) ?? '',
+                  currency: value === 'savings_total' ? savingsCurrency : currencyOf(metric.habit),
+                })
               }
               options={PROCESS_SOURCES.filter(
                 (source) =>
@@ -208,7 +267,7 @@ export function MetricEditor({
                 labels={selectLabels}
                 required
                 value={metric.habit || undefined}
-                onValueChange={(value) => onChange({ habit: value })}
+                onValueChange={(value) => onChange({ habit: value, currency: currencyOf(value) })}
                 options={habits.map((habit) => ({ value: habit.id, label: habit.title }))}
               />
             ) : null}

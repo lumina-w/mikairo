@@ -9,7 +9,12 @@ import {
   useMetricReadings,
   useRecordReading,
 } from '@/features/goals/use-goals';
-import { metricFormat, useMetricRowProps, useUnitLabel } from '@/features/goals/goal-metric-format';
+import {
+  metricFormat,
+  useMetricRowProps,
+  unitScale,
+  useUnitLabel,
+} from '@/features/goals/goal-metric-format';
 import { type RecordedValue, ValueSheet } from '@/features/goals/value-sheet';
 import { describeError } from '@/shared/api/describe-error';
 import type { WeekStartDay } from '@/shared/lib/dates';
@@ -42,7 +47,7 @@ function ReadingHistory({
           divider: index > 0,
           date: reading.local_date,
           locale: i18n.language,
-          value: reading.value,
+          value: reading.value / unitScale(metric),
           unit: unitOf(metric),
           numberFormat: metricFormat(metric),
           ...(reading.note ? { note: reading.note } : {}),

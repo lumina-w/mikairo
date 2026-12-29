@@ -116,6 +116,7 @@
     "metricTitleRequired": "Ponle un nombre.",
     "unit": "Unidad",
     "unitPlaceholder": "Elige una unidad",
+    "currency": "Moneda",
     "direction": "Dirección",
     "up": "Subir",
     "down": "Bajar",

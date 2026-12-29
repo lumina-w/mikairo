@@ -1,6 +1,6 @@
 import { Banner, ReadingSheet, type ReadingSheetSaveProps } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
-import { useUnitLabel } from '@/features/goals/goal-metric-format';
+import { unitScale, useUnitLabel } from '@/features/goals/goal-metric-format';
 import type { GoalMetric } from '@/features/goals/use-goals';
 import { formatLocalDate, type LocalDate, type WeekStartDay } from '@/shared/lib/dates';
 
@@ -41,7 +41,10 @@ export function ValueSheet({
 }) {
   const { t, i18n } = useTranslation(['goals', 'habitForm']);
   const locale = i18n.language;
-  const unit = useUnitLabel()(of);
+  const money = of.unit === 'money' ? (of.currency ?? 'cop').toUpperCase() : undefined;
+  const unit = useUnitLabel()(of) ?? money;
+  // The person writes whole units; US dollars are stored in cents.
+  const scale = unitScale(of);
   const day = (date: LocalDate) =>
     formatLocalDate(date, locale, { day: 'numeric', month: 'short' });
   const range = t('detail.sheet.dateRange', {
@@ -56,13 +59,17 @@ export function ValueSheet({
       open
       title={t('detail.sheet.title', { metric: of.title })}
       description={
-        about ?? t('detail.sheet.description', { minimum: of.minimum ?? 0, target: of.target })
+        about ??
+        t('detail.sheet.description', {
+          minimum: (of.minimum ?? 0) / scale,
+          target: of.target / scale,
+        })
       }
       locale={locale}
       today={today}
       firstDay={of.first_day}
       deadline={of.deadline}
-      {...(of.current_value === null ? {} : { defaultValue: of.current_value })}
+      {...(of.current_value === null ? {} : { defaultValue: Math.round(of.current_value / scale) })}
       saveLabel={t('detail.sheet.save')}
       cancelLabel={t('detail.sheet.cancel')}
       closeLabel={t('detail.sheet.close')}
@@ -114,7 +121,7 @@ export function ValueSheet({
         counterLabel: (count, max) => t('form.counter', { count, max }),
       }}
       onClose={onClose}
-      onSave={onSave}
+      onSave={(reading) => onSave({ ...reading, value: reading.value * scale })}
     />
   );
 }

@@ -6,7 +6,7 @@ import type {
   ObjectiveUpdate,
 } from '@/features/vision/use-vision';
 import { openPeriodsOf, shareOf, type VisionPeriod } from '@/features/vision/vision-periods';
-import { unitScale } from '@/features/vision/vision-format';
+import { unitScale } from '@/features/goals/goal-metric-format';
 import type { components } from '@/shared/api/schema.gen';
 import type { LocalDate } from '@/shared/lib/dates';
 
@@ -41,8 +41,6 @@ export interface ObjectiveDraft {
   resources: string;
   /** The measure, checked as an outcome metric of a goal; unused by an achievement. */
   measure: MetricDraft;
-  /** The currency of a measure in money; its amounts are written in whole units of it. */
-  currency: Schemas['Currency'];
   /** What each period expects by its key, or null while the even split is kept. */
   expected: Record<string, string> | null;
 }
@@ -59,7 +57,6 @@ export function newObjective(year: number): ObjectiveDraft {
     verification: '',
     resources: '',
     measure: newMetric(),
-    currency: 'cop',
     expected: null,
   };
 }
@@ -82,13 +79,13 @@ export function objectiveDraftOf(objective: Objective): ObjectiveDraft {
     measure: {
       ...newMetric(),
       unit: objective.unit ?? '',
+      currency: objective.currency ?? 'cop',
       direction: objective.direction ?? 'up',
       habit: objective.habit ?? '',
       start: text(objective.start_value, scale),
       minimum: text(objective.minimum, scale),
       target: text(objective.target, scale),
     },
-    currency: objective.currency ?? 'cop',
   };
 }
 
@@ -223,7 +220,7 @@ export function checkpointInput(
 /** How the draft's measure is stored; its amounts are written in whole units. */
 export const draftUnit = (draft: ObjectiveDraft) => ({
   unit: measureOf(draft).unit || null,
-  currency: draft.currency,
+  currency: draft.measure.currency,
 });
 
 function toMeasure(draft: ObjectiveDraft) {
@@ -232,7 +229,7 @@ function toMeasure(draft: ObjectiveDraft) {
   const scale = unitScale(draftUnit(draft));
   return {
     unit: measure.unit || null,
-    currency: measure.unit === 'money' ? draft.currency : null,
+    currency: measure.unit === 'money' ? measure.currency : null,
     direction: measure.direction,
     start_value: Number(measure.start) * scale,
     minimum: Number(measure.minimum) * scale,

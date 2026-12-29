@@ -17,6 +17,7 @@ import {
   goalProblems,
   type GoalStep,
   METRIC_COPY,
+  type Currency,
   metricDraftOf,
   metricProblems,
   newMetric,
@@ -128,7 +129,7 @@ function rescheduleDraft(goal: Goal | Subgoal, deadline: string, area: string): 
 interface FormStart {
   source: Goal | undefined;
   /** The checkpoint of the vision this goal plans, with what to call it (flow 21, step 7). */
-  checkpoint: { id: string; objective: string; saves: boolean } | undefined;
+  checkpoint: { id: string; objective: string; saves: Currency | undefined } | undefined;
   editGoal: Goal | undefined;
   parent: Goal | undefined;
   subgoalOf: string | null;
@@ -229,7 +230,8 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
             ? {
                 id: checkpoint.id,
                 objective: objective.data.title,
-                saves: objective.data.savings_plans > 0,
+                saves:
+                  objective.data.savings_plans > 0 ? (objective.data.currency ?? 'cop') : undefined,
               }
             : undefined,
       }}
@@ -313,13 +315,12 @@ function GoalForm({
 
   // A sub-goal and a goal that replaces a failed one read the savings of the same objective.
   const plannedBy = (subgoalOf ? parent : source)?.checkpoint;
-  const savesAbove =
-    useLiveQuery(async () => {
-      const row = plannedBy ? await db.checkpoints.get(plannedBy) : undefined;
-      return row
-        ? (await db.savings_plans.where('objective').equals(row.objective).count()) > 0
-        : false;
-    }, [plannedBy]) ?? false;
+  const savesAbove = useLiveQuery(async () => {
+    const row = plannedBy ? await db.checkpoints.get(plannedBy) : undefined;
+    if (!row || !(await db.savings_plans.where('objective').equals(row.objective).count())) return;
+    return (await db.objectives.get(row.objective))?.currency ?? 'cop';
+  }, [plannedBy]);
+  const savingsCurrency = checkpoint?.saves ?? savesAbove;
 
   const change = (patch: Partial<GoalDraft>) => setDraft((value) => ({ ...value, ...patch }));
   const dirty =
@@ -383,15 +384,14 @@ function GoalForm({
           },
         });
       } else if (place) {
-        const created = await create.mutateAsync(toGoalCreate(draft, place, 'cop'));
+        const created = await create.mutateAsync(toGoalCreate(draft, place));
         // The reschedule carries the sub-goals over; the API moves the habits (decision 7).
         for (const sub of source?.subgoals ?? [])
           await create.mutateAsync(
-            toGoalCreate(
-              rescheduleDraft(sub, lastDay, draft.area),
-              { kind: 'subgoal', of: created.id },
-              'cop',
-            ),
+            toGoalCreate(rescheduleDraft(sub, lastDay, draft.area), {
+              kind: 'subgoal',
+              of: created.id,
+            }),
           );
       }
       // The toast leads to the goal only when the screen under the form does not show it.
@@ -545,7 +545,8 @@ function GoalForm({
         habits={habits.filter((habit) => draft.habits.includes(habit.id))}
         planAvailable={planWith(draft.habits)}
         tasksAvailable={!subgoalOf}
-        savingsAvailable={Boolean(checkpoint?.saves) || savesAbove}
+        savingsAvailable={savingsCurrency !== undefined}
+        savingsCurrency={savingsCurrency ?? 'cop'}
         openKey={openMetric}
         onOpen={(key) => {
           setSaveError(undefined);

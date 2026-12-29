@@ -10,8 +10,8 @@ import {
 import { Dumbbell, Flag, Gift, type LucideIcon, TrendingUp } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type MetricDraft, newMetric } from '@/features/goals/goal-draft';
-import { MetricNumbers, OutcomeUnit } from '@/features/goals/metric-editor';
+import { type Currency, type MetricDraft, newMetric } from '@/features/goals/goal-draft';
+import { CurrencyField, MetricNumbers, OutcomeUnit } from '@/features/goals/metric-editor';
 import {
   EXPECTED_TEXT_MAX,
   expectedOf,
@@ -28,7 +28,8 @@ import {
   periodsFor,
   PRIORITIES,
 } from '@/features/vision/objective-draft';
-import { useVisionAreas, unitScale, useVisionText } from '@/features/vision/vision-format';
+import { unitScale } from '@/features/goals/goal-metric-format';
+import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
 import { formatLocalDate } from '@/shared/lib/dates';
 
 interface StepProps {
@@ -143,19 +144,27 @@ export function MeasurableStep({
   habits,
 }: StepProps & {
   /** The active habits, of which those that count the same unit can feed the objective. */
-  habits: readonly { id: string; title: string; unit: string }[];
+  habits: readonly { id: string; title: string; unit: string; currency: Currency | null }[];
 }) {
   const { t } = useTranslation('vision');
   const counterLabel = useCounter();
   const material = draft.type === 'material';
   const measure = (patch: Partial<MetricDraft>) =>
     change({ measure: { ...draft.measure, ...patch }, expected: null });
-  const counting = habits.filter((habit) => habit.unit === measureOf(draft).unit);
+  const { unit, currency } = draftUnit(draft);
+  const counting = habits.filter(
+    (habit) => habit.unit === unit && (unit !== 'money' || habit.currency === currency),
+  );
   return (
     <>
       {draft.type === 'achievement' ? null : (
         <>
-          {material ? null : (
+          {material ? (
+            <CurrencyField
+              value={draft.measure.currency}
+              onChange={(next) => measure({ currency: next, habit: '' })}
+            />
+          ) : (
             <StepDialogFields keepColumns>
               <OutcomeUnit
                 metric={draft.measure}

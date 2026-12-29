@@ -1,8 +1,13 @@
 import { useTranslation } from 'react-i18next';
+import { moneyScale } from '@/features/savings/savings-text';
 import type { GoalMetric } from '@/features/goals/use-goals';
 
 /** What says how a number is written: the unit of a metric or of an objective of the vision. */
-type Measured = Pick<GoalMetric, 'currency' | 'unit'>;
+type Measured = { unit: GoalMetric['unit'] | null; currency: GoalMetric['currency'] };
+
+/** What one unit is stored as: money in US dollars is stored in cents, the rest as it is written. */
+export const unitScale = ({ currency, unit }: Measured) =>
+  unit === 'money' ? moneyScale(currency ?? 'cop') : 1;
 
 /** How a metric's numbers are written: a percentage, money or a plain number with its unit. */
 export function metricFormat(metric: Measured): Intl.NumberFormatOptions | undefined {
@@ -11,7 +16,10 @@ export function metricFormat(metric: Measured): Intl.NumberFormatOptions | undef
     return {
       style: 'currency',
       currency: (metric.currency ?? 'cop').toUpperCase(),
-      maximumFractionDigits: 0,
+      // Pesos have no cents; dollars show them only when there are some.
+      ...(metric.currency === 'usd'
+        ? { trailingZeroDisplay: 'stripIfInteger' as const }
+        : { maximumFractionDigits: 0 }),
     };
   return undefined;
 }
@@ -19,7 +27,10 @@ export function metricFormat(metric: Measured): Intl.NumberFormatOptions | undef
 export function useUnitLabel() {
   const { t } = useTranslation('goals');
   return (metric: Measured) =>
-    metric.unit === 'percent' || metric.unit === 'money' || metric.unit === 'yes_no'
+    metric.unit === null ||
+    metric.unit === 'percent' ||
+    metric.unit === 'money' ||
+    metric.unit === 'yes_no'
       ? undefined
       : t(`form.units.${metric.unit}`).toLowerCase();
 }
@@ -31,8 +42,9 @@ export function useMetricRowProps() {
   return (metric: GoalMetric, habitTitle?: string) => {
     const locale = i18n.language;
     const unit = unitOf(metric);
+    const scale = unitScale(metric);
     const format = (value: number) =>
-      `${new Intl.NumberFormat(locale, metricFormat(metric)).format(value)}${unit ? ` ${unit}` : ''}`;
+      `${new Intl.NumberFormat(locale, metricFormat(metric)).format(value / scale)}${unit ? ` ${unit}` : ''}`;
     const outcome = metric.kind === 'outcome';
     const source = metric.process_source ? t(`form.sources.${metric.process_source}`) : '';
     return {
@@ -40,8 +52,8 @@ export function useMetricRowProps() {
       locale,
       unit,
       numberFormat: metricFormat(metric),
-      minimum: metric.minimum,
-      target: metric.target,
+      minimum: metric.minimum / scale,
+      target: metric.target / scale,
       progress: metric.progress_pct,
       progressText: t('detail.metric.progress', {
         value:
@@ -54,7 +66,7 @@ export function useMetricRowProps() {
         target: t('detail.metric.target'),
         ...(outcome ? { start: t('detail.metric.start') } : {}),
       },
-      ...(outcome && metric.start_value !== null ? { start: metric.start_value } : {}),
+      ...(outcome && metric.start_value !== null ? { start: metric.start_value / scale } : {}),
       ...(outcome
         ? {}
         : {
@@ -69,7 +81,7 @@ export function useMetricRowProps() {
           : { reached: 'none' as const }),
       ...(metric.current_value === null
         ? { value: null, noValueLabel: t('detail.metric.noValue') }
-        : { value: metric.current_value }),
+        : { value: metric.current_value / scale }),
     };
   };
 }

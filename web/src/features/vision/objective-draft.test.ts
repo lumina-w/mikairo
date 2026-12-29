@@ -9,7 +9,7 @@ import {
   toObjectiveCreate,
   toObjectiveUpdate,
 } from '@/features/vision/objective-draft';
-import { unitScale } from '@/features/vision/vision-format';
+import { unitScale } from '@/features/goals/goal-metric-format';
 import type { Objective } from '@/features/vision/use-vision';
 import { openPeriodsOf, periodOf, shareOf } from '@/features/vision/vision-periods';
 import { shrunkSize } from '@/features/vision/shrink-image';

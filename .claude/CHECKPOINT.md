@@ -4,9 +4,11 @@ In progress: steps instead of tabs in everything done in steps (owner, 29-12-202
 
 Checks: each side passed its own before the merge of 29-12-2026. On the merge itself the full suites, coverage, e2e and builds have not run; nor have CI and the Docker images on this branch.
 
-Next: finish the steps, remove the scroll of the other dialogs (item 17 of "Staging feedback"), correct the guide pages that create and edit a habit, draft the privacy policy, run everything on the result, then ask the owner for the PR into `dev`.
+Next: finish the steps, remove the scroll of the other dialogs (item 17 of "Staging feedback"), correct the guide pages that create and edit a habit, run everything on the result, then ask the owner for the PR into `dev`.
 
-Open for the owner: the privacy policy text and version (images, amounts and body values of the vision, birth date from Google), whether the forms offer USD, the Google People API and its scope, a sign up with a real Google account, the ignore of CVE-2026-137940 in pip-audit and Lighthouse in CI.
+The forms of objectives and goals offer USD since 29-12-2026.
+
+Open for the owner: approve the draft of the privacy policy the Vision session shows in its chat, and its version (images, amounts and body values of the vision, birth date from Google), the Google People API and its scope, a sign up with a real Google account, the ignore of CVE-2026-137940 in pip-audit and Lighthouse in CI.
 
 Never remove the demo account (`seed_demo`) until the owner says so (29-12-2026), not even for the PR into `dev`: one session already removed it and the merge brought it back.
 

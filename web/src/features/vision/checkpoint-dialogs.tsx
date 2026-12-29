@@ -26,7 +26,8 @@ import {
   useUpdateCheckpoint,
 } from '@/features/vision/use-vision';
 import { useVisionError } from '@/features/vision/vision-error';
-import { unitScale, useVisionText } from '@/features/vision/vision-format';
+import { unitScale } from '@/features/goals/goal-metric-format';
+import { useVisionText } from '@/features/vision/vision-format';
 import type { VisionPeriod } from '@/features/vision/vision-periods';
 import { db } from '@/shared/offline/db';
 
