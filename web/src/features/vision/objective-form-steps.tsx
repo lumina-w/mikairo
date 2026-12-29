@@ -15,6 +15,7 @@ import { MetricNumbers, OutcomeUnit } from '@/features/goals/metric-editor';
 import {
   EXPECTED_TEXT_MAX,
   expectedOf,
+  draftUnit,
   isExpectedValid,
   measureOf,
   OBJECTIVE_TYPES,
@@ -27,7 +28,7 @@ import {
   periodsFor,
   PRIORITIES,
 } from '@/features/vision/objective-draft';
-import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
+import { useVisionAreas, unitScale, useVisionText } from '@/features/vision/vision-format';
 import { formatLocalDate } from '@/shared/lib/dates';
 
 interface StepProps {
@@ -211,6 +212,7 @@ export function AchievableStep({ draft, change, rules }: StepProps & { rules: Ob
   const material = draft.type === 'material';
   const measure = measureOf(draft);
   const pace = paceOf(draft, rules);
+  const stored = draftUnit(draft);
   return (
     <>
       {draft.type === 'achievement' ? null : (
@@ -224,7 +226,7 @@ export function AchievableStep({ draft, change, rules }: StepProps & { rules: Ob
       {pace ? (
         <Text role="status">
           {t(`form.pace.${pace.every}`, {
-            amount: amount({ unit: measure.unit || null, currency: 'cop' }, pace.amount),
+            amount: amount(stored, pace.amount * unitScale(stored)),
             date: formatLocalDate(draft.deadline, i18n.language, {
               day: 'numeric',
               month: 'long',
@@ -340,6 +342,7 @@ function CheckpointFields({ draft, change, rules }: StepProps & { rules: Objecti
   const achievement = draft.type === 'achievement';
   const measure = measureOf(draft);
   const expected = expectedOf(draft, rules);
+  const stored = draftUnit(draft);
   // The half-years in the first row and the quarters under them.
   const periods = periodsFor(draft, rules).sort((a, b) => a.span.localeCompare(b.span));
   const write = (key: string, value: string) => change({ expected: { ...expected, [key]: value } });
@@ -349,10 +352,7 @@ function CheckpointFields({ draft, change, rules }: StepProps & { rules: Objecti
         {achievement
           ? t('form.checkpointsText')
           : t('form.checkpointsHelp', {
-              target: amount(
-                { unit: measure.unit || null, currency: 'cop' },
-                Number(measure.target),
-              ),
+              target: amount(stored, Number(measure.target) * unitScale(stored)),
             })}
       </Text>
       <StepDialogFields keepColumns={!achievement}>

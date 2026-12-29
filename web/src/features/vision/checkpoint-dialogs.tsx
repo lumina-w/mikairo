@@ -26,7 +26,7 @@ import {
   useUpdateCheckpoint,
 } from '@/features/vision/use-vision';
 import { useVisionError } from '@/features/vision/vision-error';
-import { useVisionText } from '@/features/vision/vision-format';
+import { unitScale, useVisionText } from '@/features/vision/vision-format';
 import type { VisionPeriod } from '@/features/vision/vision-periods';
 import { db } from '@/shared/offline/db';
 
@@ -60,15 +60,21 @@ export function CheckpointDialog({
   const add = useAddCheckpoint();
   const update = useUpdateCheckpoint();
   const achievement = objective.type === 'achievement';
+  const scale = unitScale(objective);
   const [key, setKey] = useState(free[0]?.key ?? '');
   const [value, setValue] = useState(
     checkpoint
       ? achievement
         ? (checkpoint.expected_text ?? '')
-        : String(checkpoint.expected_value ?? '')
+        : checkpoint.expected_value === null
+          ? ''
+          : String(checkpoint.expected_value / scale)
       : '',
   );
-  const limits = { start: String(objective.start_value), target: String(objective.target) };
+  const limits = {
+    start: String((objective.start_value ?? 0) / scale),
+    target: String((objective.target ?? 0) / scale),
+  };
   const valid = achievement ? value.trim() !== '' : isExpectedValid(limits, value);
   const range = achievement
     ? ''
@@ -87,9 +93,12 @@ export function CheckpointDialog({
     };
     const period = free.find((item) => item.key === key);
     if (checkpoint)
-      update.mutate({ id: checkpoint.id, body: expectedInput(objective.type, value) }, done);
+      update.mutate({ id: checkpoint.id, body: expectedInput(objective.type, value, scale) }, done);
     else if (period)
-      add.mutate({ id: objective.id, body: checkpointInput(period, objective.type, value) }, done);
+      add.mutate(
+        { id: objective.id, body: checkpointInput(period, objective.type, value, scale) },
+        done,
+      );
   };
   return (
     <Dialog

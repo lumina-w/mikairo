@@ -6,6 +6,7 @@ import type {
   ObjectiveUpdate,
 } from '@/features/vision/use-vision';
 import { openPeriodsOf, shareOf, type VisionPeriod } from '@/features/vision/vision-periods';
+import { unitScale } from '@/features/vision/vision-format';
 import type { components } from '@/shared/api/schema.gen';
 import type { LocalDate } from '@/shared/lib/dates';
 
@@ -40,6 +41,8 @@ export interface ObjectiveDraft {
   resources: string;
   /** The measure, checked as an outcome metric of a goal; unused by an achievement. */
   measure: MetricDraft;
+  /** The currency of a measure in money; its amounts are written in whole units of it. */
+  currency: Schemas['Currency'];
   /** What each period expects by its key, or null while the even split is kept. */
   expected: Record<string, string> | null;
 }
@@ -56,13 +59,15 @@ export function newObjective(year: number): ObjectiveDraft {
     verification: '',
     resources: '',
     measure: newMetric(),
+    currency: 'cop',
     expected: null,
   };
 }
 
-const text = (value: number | null) => (value === null ? '' : String(value));
+const text = (value: number | null, scale: number) => (value === null ? '' : String(value / scale));
 
 export function objectiveDraftOf(objective: Objective): ObjectiveDraft {
+  const scale = unitScale(objective);
   return {
     ...newObjective(objective.year),
     area: objective.area,
@@ -79,10 +84,11 @@ export function objectiveDraftOf(objective: Objective): ObjectiveDraft {
       unit: objective.unit ?? '',
       direction: objective.direction ?? 'up',
       habit: objective.habit ?? '',
-      start: text(objective.start_value),
-      minimum: text(objective.minimum),
-      target: text(objective.target),
+      start: text(objective.start_value, scale),
+      minimum: text(objective.minimum, scale),
+      target: text(objective.target, scale),
     },
+    currency: objective.currency ?? 'cop',
   };
 }
 
@@ -198,30 +204,39 @@ export function objectiveProblems(
 export function expectedInput(
   type: ObjectiveType | '',
   value: string,
+  scale: number,
 ): Pick<CheckpointInput, 'expected_text' | 'expected_value'> {
   return type === 'achievement'
     ? { expected_text: value.trim() }
-    : { expected_value: Number(value) };
+    : { expected_value: Number(value) * scale };
 }
 
 export function checkpointInput(
   { span, start }: VisionPeriod,
   type: ObjectiveType | '',
   value: string,
+  scale: number,
 ): CheckpointInput {
-  return { span, period_start: start, ...expectedInput(type, value) };
+  return { span, period_start: start, ...expectedInput(type, value, scale) };
 }
 
-function toMeasure(draft: ObjectiveDraft, currency: Schemas['Currency']) {
+/** How the draft's measure is stored; its amounts are written in whole units. */
+export const draftUnit = (draft: ObjectiveDraft) => ({
+  unit: measureOf(draft).unit || null,
+  currency: draft.currency,
+});
+
+function toMeasure(draft: ObjectiveDraft) {
   if (draft.type === 'achievement') return {};
   const measure = measureOf(draft);
+  const scale = unitScale(draftUnit(draft));
   return {
     unit: measure.unit || null,
-    currency: measure.unit === 'money' ? currency : null,
+    currency: measure.unit === 'money' ? draft.currency : null,
     direction: measure.direction,
-    start_value: Number(measure.start),
-    minimum: Number(measure.minimum),
-    target: Number(measure.target),
+    start_value: Number(measure.start) * scale,
+    minimum: Number(measure.minimum) * scale,
+    target: Number(measure.target) * scale,
     habit: measure.direction === 'up' && measure.habit ? measure.habit : null,
   };
 }
@@ -241,18 +256,25 @@ export function toObjectiveCreate(draft: ObjectiveDraft, rules: ObjectiveRules):
   const expected = expectedOf(draft, rules);
   return {
     ...toTexts(draft),
-    ...toMeasure(draft, 'cop'),
+    ...toMeasure(draft),
     type: draft.type as ObjectiveType,
     checkpoints: periodsFor(draft, rules)
       .filter(({ key }) => expected[key]?.trim())
-      .map((period) => checkpointInput(period, draft.type, expected[period.key] ?? '')),
+      .map((period) =>
+        checkpointInput(
+          period,
+          draft.type,
+          expected[period.key] ?? '',
+          unitScale(draftUnit(draft)),
+        ),
+      ),
   };
 }
 
 export function toObjectiveUpdate(draft: ObjectiveDraft, objective: Objective): ObjectiveUpdate {
   return {
     ...toTexts(draft),
-    ...toMeasure(draft, objective.currency ?? 'cop'),
+    ...toMeasure(draft),
     updated_at: objective.updated_at,
   };
 }

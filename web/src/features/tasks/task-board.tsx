@@ -25,8 +25,8 @@ import {
   itemsOf,
   moveItem,
   moveStage,
-  stagesOf,
 } from '@/features/habits/habit-plan/backlog-order';
+import { useDragOrder } from '@/features/habits/habit-plan/use-drag-order';
 import { MoveTasksDialog, type MoveTarget, TaskDialog } from '@/features/tasks/task-dialogs';
 import { useTaskText } from '@/features/tasks/task-text';
 import type { Task } from '@/features/tasks/task-ticks';
@@ -82,7 +82,6 @@ export function TaskBoard({
   const rowEdit: TaskRowEditProps = editable
     ? {}
     : { readOnly: true as const, readOnlyReason: t('row.closed') };
-  const ordered = { stages: list.stages, items: list.tasks };
   const pending = list.tasks.filter((task) => !task.done_at);
   const done = list.tasks
     .filter((task) => task.done_at)
@@ -92,6 +91,10 @@ export function TaskBoard({
   const reorder = (order: ReturnType<typeof moveItem>) => {
     if (order) void run(actions.reorder.mutateAsync({ stages: order.stages, tasks: order.items }));
   };
+  const drag = useDragOrder({ stages: list.stages, items: list.tasks }, ids, (order) =>
+    run(actions.reorder.mutateAsync({ stages: order.stages, tasks: order.items })),
+  );
+  const ordered = drag.list;
   const step = (direction: Direction, order: ReturnType<typeof moveItem>): MenuItem[] =>
     order
       ? [
@@ -133,6 +136,7 @@ export function TaskBoard({
               label: t('row.move', { task: task.title }),
               instructions: t('moveInstructions'),
               onMove: (direction) => reorder(moveItem(ordered, task.id, direction)),
+              onPointerDown: drag.start('item', task.id),
             },
           }
         : {};
@@ -161,7 +165,7 @@ export function TaskBoard({
     const tasks = itemsOf(ordered, stage.id).filter((task) => !task.done_at);
     if (!editable && tasks.length === 0) return null;
     const open = !folded.has(stage.id);
-    const listId = `${ids}-${stage.id}`;
+    const listId = drag.listId(stage.id);
     const rename: StageHeadingRenameProps =
       renaming === stage.id
         ? {
@@ -211,11 +215,12 @@ export function TaskBoard({
             label: t('row.move', { task: stage.title }),
             instructions: t('moveInstructions'),
             onMove: (direction: Direction) => reorder(moveStage(ordered, stage.id, direction)),
+            onPointerDown: drag.start('stage', stage.id),
           },
         }
       : {};
     return (
-      <Stack as="section" gap={2} key={stage.id}>
+      <Stack as="section" gap={2} key={stage.id} id={drag.stageId(stage.id)}>
         <StageHeading
           title={stage.title}
           locale={locale}
@@ -317,8 +322,9 @@ export function TaskBoard({
       {rows(
         itemsOf(ordered, null).filter((task) => !task.done_at),
         t('loose'),
+        drag.listId(null),
       )}
-      {stagesOf(ordered).map(stageBlock)}
+      {drag.stages.map(stageBlock)}
       {editable ? (
         <InlineTextField
           label={t('stage.add')}

@@ -28,12 +28,15 @@ import {
   itemsOf,
   moveItem,
   moveStage,
-  stagesOf,
 } from '@/features/habits/habit-plan/backlog-order';
 import { useBacklog, useBacklogActions } from '@/features/habits/habit-plan/use-backlog';
+import { useDragOrder } from '@/features/habits/habit-plan/use-drag-order';
 import { describeError } from '@/shared/api/describe-error';
 import { isApiError } from '@/shared/api/problem';
 import { db } from '@/shared/offline/db';
+
+/** What the drag holds until the backlog arrives. */
+const NO_BACKLOG: { stages: BacklogStage[]; items: BacklogItem[] } = { stages: [], items: [] };
 
 type Editing = { kind: 'item' | 'stage'; id: string } | null;
 
@@ -68,9 +71,6 @@ export function HabitPlan({
   const ids = useId();
   const locale = i18n.language;
 
-  const data = backlog.data;
-  if (!data) return history ?? null;
-
   const fail = (error: unknown) => {
     if (isApiError(error) && error.code === 'backlog_limit_reached')
       return t('plan.limit', { limit: error.limit });
@@ -82,6 +82,12 @@ export function HabitPlan({
     if (order) void run(actions.reorder.mutateAsync(order));
   };
 
+  const drag = useDragOrder(backlog.data ?? NO_BACKLOG, ids, (order) =>
+    run(actions.reorder.mutateAsync(order)),
+  );
+  if (!backlog.data) return history ?? null;
+  const data = drag.list;
+
   const offline = block?.kind === 'offline' ? block : null;
   const readOnly = block?.kind === 'archived' ? block : null;
   const edit: StageHeadingDisabledProps = offline
@@ -92,7 +98,7 @@ export function HabitPlan({
     : offline
       ? { disabled: true as const, disabledReason: offline.reason }
       : {};
-  const stages = stagesOf(data);
+  const { stages } = drag;
   const done = data.items
     .filter((item) => item.done_at)
     .sort((a, b) => (b.done_at ?? '').localeCompare(a.done_at ?? ''));
@@ -176,6 +182,7 @@ export function HabitPlan({
               label: t('plan.moveItem', { item: item.title }),
               instructions: t('plan.moveInstructions'),
               onMove: (direction: Direction) => reorder(moveItem(data, item.id, direction)),
+              onPointerDown: drag.start('item', item.id),
             },
           }
         : {};
@@ -262,7 +269,7 @@ export function HabitPlan({
   const stageBlock = (stage: BacklogStage) => {
     const items = itemsOf(data, stage.id).filter((item) => !item.done_at);
     const open = !folded.has(stage.id);
-    const listId = `${ids}-stage-${stage.id}`;
+    const listId = drag.listId(stage.id);
     const renaming = editing?.kind === 'stage' && editing.id === stage.id;
     const rename: StageHeadingRenameProps = renaming
       ? {
@@ -296,10 +303,11 @@ export function HabitPlan({
             label: t('plan.moveStage', { stage: stage.title }),
             instructions: t('plan.moveInstructions'),
             onMove: (direction: Direction) => reorder(moveStage(data, stage.id, direction)),
+            onPointerDown: drag.start('stage', stage.id),
           },
         };
     return (
-      <Stack as="section" gap={2} key={stage.id}>
+      <Stack as="section" gap={2} key={stage.id} id={drag.stageId(stage.id)}>
         <StageHeading
           title={stage.title}
           locale={locale}
@@ -390,6 +398,7 @@ export function HabitPlan({
       {list(
         itemsOf(data, null).filter((item) => !item.done_at),
         t('plan.looseItems'),
+        drag.listId(null),
       )}
       {stages.map(stageBlock)}
       {stageField}

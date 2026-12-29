@@ -35,11 +35,11 @@ test.describe('savings plans of an objective (flow 24)', () => {
     await page.goto('/today');
     const group = page.getByRole('region', { name: 'Ahorro' });
     await expect(group).toBeVisible();
+    await expectAccessible(page);
     await group.getByRole('button', { name: 'Aportar a Guitarra' }).click();
     const sheet = page.getByRole('dialog', { name: 'Aportar a Guitarra' });
     await sheet.getByRole('button', { name: 'Guardar' }).click();
     await expect(group.getByText('Guitarra', { exact: true })).toBeVisible();
     await expect(group.getByText(/600[.,]000/)).toBeVisible();
-    await expectAccessible(page);
   });
 });

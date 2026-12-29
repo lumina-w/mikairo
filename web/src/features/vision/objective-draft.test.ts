@@ -9,6 +9,7 @@ import {
   toObjectiveCreate,
   toObjectiveUpdate,
 } from '@/features/vision/objective-draft';
+import { unitScale } from '@/features/vision/vision-format';
 import type { Objective } from '@/features/vision/use-vision';
 import { openPeriodsOf, periodOf, shareOf } from '@/features/vision/vision-periods';
 import { shrunkSize } from '@/features/vision/shrink-image';
@@ -140,6 +141,36 @@ describe('the objective form', () => {
     });
     expect(body).not.toHaveProperty('type');
     expect(body).not.toHaveProperty('checkpoints');
+  });
+});
+
+describe('an objective in US dollars, stored in cents', () => {
+  const objective: Objective = {
+    ...example<Objective>('getObjective'),
+    type: 'material',
+    unit: 'money',
+    currency: 'usd',
+    direction: 'up',
+    start_value: 0,
+    minimum: 120_000,
+    target: 120_000,
+  };
+
+  it('is edited in dollars and sent back in cents', () => {
+    const draft = objectiveDraftOf(objective);
+    expect(draft.measure.target).toBe('1200');
+    expect(toObjectiveUpdate(draft, objective)).toMatchObject({
+      currency: 'usd',
+      start_value: 0,
+      minimum: 120_000,
+      target: 120_000,
+    });
+  });
+
+  it('sends what a checkpoint expects in cents', () => {
+    const draft = { ...objectiveDraftOf(objective), expected: { 'quarter-1': '300' } };
+    expect(toObjectiveCreate(draft, rules).checkpoints?.[0]?.expected_value).toBe(30_000);
+    expect(unitScale({ unit: 'times', currency: null })).toBe(1);
   });
 });
 

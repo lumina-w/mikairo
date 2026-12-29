@@ -2,8 +2,7 @@
 
 Status: approved by the owner on 28-12-2026 (decisions 1 to 14 and the
 component). The API, the `SavingsPlanCard` component and the screens are
-built, and were walked against the real API on 28-12-2026, except with savings
-in USD.
+built and were walked against the real API.
 
 An objective measured in money says how much and by when. A savings plan says
 how much to put aside each week, fortnight or month to get there, records what

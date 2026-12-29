@@ -336,11 +336,13 @@ export function ObjectiveDetailPage() {
         <ObjectiveFollow objective={data} online={online} />
         <ObjectiveCheckpoints objective={data} today={today} online={online} />
         {online && active ? <ObjectiveImages objective={data} /> : null}
-        <ListSection title={t('detail.facts')}>
-          {facts.map((fact) => (
-            <ListRow key={fact.title} as="li" divider {...fact} />
-          ))}
-        </ListSection>
+        {facts.length > 0 ? (
+          <ListSection title={t('detail.facts')}>
+            {facts.map((fact) => (
+              <ListRow key={fact.title} as="li" divider {...fact} />
+            ))}
+          </ListSection>
+        ) : null}
         <ObjectiveClosing objective={data} online={online} />
       </Stack>
     </PageTemplate>
