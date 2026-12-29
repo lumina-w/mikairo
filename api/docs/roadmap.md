@@ -67,7 +67,8 @@ Built on `feature/app-improvements`, API and screens: the vision with its cover,
 
 Passed on the side of the Vision session on 29-12-2026, before the merge with the Today redesign and the habit dialog: the API suite with its coverage gate, the `web` and `ui` unit tests, `web` coverage and its bundle budget, the full e2e suite, and the builds of `web`, `page` and `docs`. After the last fix (amounts in dollars), only the `web` unit tests, its build and the vision, savings, tasks, Today, goals and dragging e2e specs ran again. Walked on the real API: the board, the form, the page of an objective, Today, the closing of a checkpoint with its notices, linking an existing habit, a physical objective from its form, savings in USD and the reviews of the first and the fourth quarter.
 
-- [ ] The full suites, coverage, e2e and builds again, on the merge of 29-12-2026.
+- [x] The full suites on the joined branch (29-12-2026, commit `ae2b9035`), outside Docker: api 1551 tests with its coverage gate, types, lint and migrations; ui 3062; web 722 with coverage (branches 76.93%), build and bundle budget (180.3 of 200 KB); page 42 and docs 32, with their builds and e2e; the offline cold start on a production build. `pnpm audit` has no high finding and pip-audit only the accepted one of Pillow.
+- [ ] Full web e2e: 197 passed, 3 skipped and 4 failed, all in `e2e/habit-dialog.no-scroll.spec.ts` on the phone (es and en): "areas" overflows 9 px and page 3 of the edition 2 px. They belong to the steps of the habit dialog, still in progress (`web/docs/roadmap.md`, "Steps instead of tabs").
 - [ ] CI and the Docker images. Neither has run on this branch.
 - [ ] Try the board and the dragging of tasks by hand on a touch tablet and with a screen reader. They were only tested in Chrome: the board with a mouse, the tasks with a mouse and an emulated finger.
 
@@ -78,9 +79,9 @@ Passed on the side of the Vision session on 29-12-2026, before the merge with th
 - [ ] Legal review of both texts before production. Depends on: the owner.
 - [ ] If the birth date is ever taken from Google (`GOOGLE_OAUTH_BIRTHDAY_ENABLED`), the section about Google must name it first.
 
-The guide pages that create and edit a habit are not of the vision, but are open too:
+The public guide, beyond the vision:
 
-- [ ] `docs/src/content/guide/*/habits/create.mdx` and `edit-delete.mdx` describe the first design of the form, not the dialog nor its fields.
+- [x] Every page in es and en describes the app as it is built (29-12-2026): the first design was still in some thirty pages per language (quick adds, named logs, "Keep logging", automatic consolidation, manual time, own categories, 5 coins per period).
 
 ### 3. Before the pull request
 

@@ -1,12 +1,12 @@
-State as of 29-12-2026, 15:30 COT: all the work is on `feature/app-improvements`, the only branch (the owner wants no other), without a PR; nothing of it is in `dev`, `stg` or `main`. It joins the Today redesign, the side menu in groups, flows 21 to 27 of the vision (API and screens), dragging of tasks and habit plans, the Vision pages of the public guide, the fix of the permanent deletion of an account with closed periods, and the habit form in a dialog: it opens over the current screen, goes part by part without scrolling, and Next waits until the part is complete.
+State as of 29-12-2026, 17:00 COT: all the work is on `feature/app-improvements`, the only branch (the owner wants no other), without a PR; nothing of it is in `dev`, `stg` or `main`. It joins the Today redesign, the side menu in groups, flows 21 to 27 of the vision (API and screens), dragging of tasks and habit plans, the Vision pages of the public guide, the fix of the permanent deletion of an account with closed periods, and the habit form in a dialog: it opens over the current screen, goes part by part without scrolling, and Next waits until the part is complete.
 
 In progress: steps instead of tabs (owner, 29-12-2026), in `web/docs/roadmap.md`, "Open after 28-12-2026". Done: `StepProgress` in `ui`, `StepDialog`, sign up, the onboarding and the goal, objective and habit dialogs. Left: the inner tabs of the habit form and of the first habit of the onboarding. Also in: the headings of Today open every habit of their area or category and kind, and the error pages show the full logo.
 
-Checks on 29-12-2026: web types, lint of `src/features` and the tests of Today, habits, tasks, savings and goals passed just before the last merge, and types and format of `web` and `ui` after it. The full suites, coverage, e2e (the changed `auth`, `onboarding`, `no-scroll` and `habit-dialog` specs included), builds, CI and the Docker images have not run on the result.
+Checks on 29-12-2026 on the joined branch (`ae2b9035`), outside Docker: api 1551, ui 3062, web 722 with coverage, page 42 and docs 32 tests, with types, lint, builds, the bundle budget, the audits, the e2e of page and docs and the offline cold start, all green. The full web e2e has 197 passed and 4 failed, all in `e2e/habit-dialog.no-scroll.spec.ts` on the phone, which belong to the steps in progress of the habit dialog. CI and the Docker images have not run.
 
-In progress in the Vision session since 16:05 (29-12-2026), so no other session does it: the full suites on the joined branch, the guide pages that create and edit a habit, and the alignment of the documents of the whole repository with what is built.
+The Vision session is finished: flows 21 to 27, the documents of the repository and the whole public guide in es and en describe what is built.
 
-Next: finish the steps, remove the scroll of the other dialogs (item 17 of "Staging feedback"), run everything on the result, then ask the owner for the PR into `dev`.
+Next: finish the steps, remove the scroll of the other dialogs (item 17 of "Staging feedback"), run the web gates and the e2e suite again, then ask the owner for the PR into `dev`.
 
 The forms of objectives and goals offer USD since 29-12-2026.
 

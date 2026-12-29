@@ -130,9 +130,11 @@ Related, waiting on the owner: `VITE_PRIVACY_POLICY_URL` (`https://mikairo.co/pr
 - [x] Merge `feature/shell-and-actions` into `feature/app-improvements` (the
   Today redesign and the scroll of the side menu): done on 29-12-2026, not
   pushed.
-- [ ] Run every gate and the whole e2e suite on the joined branch. They passed on
-  each side apart, not after the merge of 29-12-2026 (Today redesign, habit
-  dialog, flow 27 and dragging).
+- [ ] Run every gate and the whole e2e suite on the joined branch. Done on
+  29-12-2026 with everything green but four tests of
+  `e2e/habit-dialog.no-scroll.spec.ts` on the phone (es and en): "areas"
+  overflows 9 px and page 3 of the edition 2 px. Run it again after the steps
+  of the habit form.
 - [ ] Steps instead of tabs (owner, 29-12-2026): everything done in steps shows
   "Step 2 of 5: Name" over a progress bar, never tabs, with its button disabled
   until the step is complete.
@@ -157,10 +159,11 @@ Built on `feature/shell-and-actions`, merged into `feature/app-improvements` on 
 - [x] Calendar legend with seven marks and the day detail; side menu in groups. Merged locally into `feature/app-improvements`.
 - [ ] Today in sections that open in place (`CollapsibleSection`), habits by area and category with filters, the side menu that scrolls on a low screen, and the unit of the header streak. Built and committed on `feature/shell-and-actions` (ui 3024 and web 665 unit tests passed), merged on 29-12-2026. Open:
   - [x] Every habit card shows its bar, its number and its streak and keeps the height of its content; groups of one habit pair up in two columns (owner, 29-12-2026).
-  - [ ] Run the full e2e suite. `tasks.spec.ts` (a late task from Today) was corrected and not run again; `settings.spec.ts` (the menu stays in place) passed with the side menu fix.
+  - [x] Run the full e2e suite (29-12-2026, result above). `tasks.spec.ts` (a late task from Today) was corrected and not run again; `settings.spec.ts` (the menu stays in place) passed with the side menu fix.
   - [ ] Look at the filter sheet of Today on a phone, never seen in a screenshot, and at a section with more items than its limit.
 - [ ] Past days in the calendar show the amount without the target, since `GET /calendar` does not give the target of that date. A contract change, after the PR into `dev` (owner, 29-12-2026).
-- [ ] Before the PR into `dev`: web coverage and the `page` build, not run on this work.
+- [x] Web coverage and the `page` build (29-12-2026): both pass.
+- [x] The sync report explains a log refused by an archived habit: it still looked for the removed code `habit_logging_off` (29-12-2026).
 
 ## Phase 2 and later
 
