@@ -42,7 +42,7 @@ from integrations.models import (
     CalendarEventSeries,
     CalendarSource,
 )
-from tracking.models import PeriodResult
+from tracking.models import Milestone, PeriodResult
 from tracking.services.evaluation import evaluate_habit, evaluate_user
 
 API = "/api/v1"
@@ -481,7 +481,7 @@ class Command(BaseCommand):
         steps: list[tuple[date, float, Callable[[], None]]] = [
             (START, 6.1, self.first_day),
             (data.MORE_FROM, 5.6, self.more_habits),
-            (date(2026, 12, 28), 6.5, self.plan_next_quarter),
+            (date(2026, 12, 29), 6.5, self.plan_next_quarter),
             (date(2026, 9, 28), 8, self.plan_quarter),
             (date(2026, 11, 30), 8, self.plan_december),
             (date(2026, 12, 6), 17, self.plan_next_year),
@@ -664,6 +664,8 @@ class Command(BaseCommand):
         goal = self.call("post", "/goals", {**body, "metrics": metrics, "habits": [*ids.values()]})
         if not goal or "id" not in goal:
             return None
+        if body.get("subgoal_of"):  # the answer is the goal above, with its sub-goals
+            goal = next(s for s in goal["subgoals"] if s["title"] == body["title"])
         self.goals[key] = goal
         return str(goal["id"])
 
@@ -703,9 +705,8 @@ class Command(BaseCommand):
     def plan_next_quarter(self) -> None:
         """The quarter that comes: its goal, sub-goals and tasks, and the week after this one."""
         sales = self.checkpoint("sales", data.NEXT_QUARTER)
-        goal = self.create_goal(
-            "next_quarter", {**data.NEXT_GOAL, "checkpoint": sales}, ["deep_work", "content"]
-        )
+        # Its habits still feed the metrics of open goals, so they cannot move yet (409).
+        goal = self.create_goal("next_quarter", {**data.NEXT_GOAL, "checkpoint": sales}, [])
         if goal:
             for key, spec in data.NEXT_SUBGOALS.items():
                 self.create_goal(key, {**spec["body"], "subgoal_of": goal}, [])
@@ -844,9 +845,11 @@ class Command(BaseCommand):
         for item in news[UNREAD:]:
             if item["read_at"] is None:
                 self.call("post", f"/notifications/{item['id']}/read")
-        for item in self.call("get", "/milestones?page_size=100")["results"][1:]:
-            if item["seen_at"] is None:
-                self.call("post", f"/milestones/{item['id']}/seen")
+        unseen = Milestone.objects.filter(
+            user_id=self.user_id, seen_at__isnull=True, revoked_at__isnull=True
+        )
+        for milestone in list(unseen.order_by("-achieved_at", "-id"))[1:]:
+            self.call("post", f"/milestones/{milestone.id}/seen")
         for horizon in ("week", "month", "quarter"):
             for report in self.call("get", f"/reports?horizon={horizon}")["results"][1:]:
                 self.call("post", f"/reports/{horizon}/{report['period_start']}/read")

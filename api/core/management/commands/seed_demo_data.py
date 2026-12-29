@@ -1440,8 +1440,6 @@ NEXT_GOAL = {
         outcome("Semanas con ventas", "times", 0, 9, 12),
         outcome("Clientes que repiten", "times", 0, 8, 15),
         process("Tareas del trimestre", "task_progress", 80, 100),
-        process("Minutos de trabajo profundo", "habit_total", 3600, 4800, "deep_work"),
-        process("Constancia con el contenido", "habit_compliance", 70, 90, "content"),
     ],
 }
 NEXT_SUBGOALS: dict[str, dict[str, Any]] = {
@@ -1670,6 +1668,14 @@ GOAL_READINGS: dict[str, list[tuple[date, int]]] = {
         (date(2026, 12, 22), 385),
     ],
     "sub_suppliers": [(date(2026, 10, 27), 1), (date(2026, 12, 3), 2)],
+    "sub_focus": [
+        (date(2026, 10, 31), 13),
+        (date(2026, 11, 30), 27),
+        (date(2026, 12, 26), 41),
+    ],
+    "sub_freelance": [(date(2026, 11, 6), 1), (date(2026, 12, 4), 3), (date(2026, 12, 23), 5)],
+    "december:health.mental": [(date(2026, 12, 13), 3), (date(2026, 12, 27), 7)],
+    "december:health.emotional": [(date(2026, 12, 13), 5), (date(2026, 12, 27), 9)],
 }
 
 ROUTINE = [
