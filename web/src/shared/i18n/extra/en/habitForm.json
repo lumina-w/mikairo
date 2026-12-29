@@ -329,26 +329,13 @@
       "previousYear": "Previous year",
       "previousYears": "Previous years"
     },
-    "tabs": {
-      "list": "Parts of this step",
-      "label": "Label",
-      "invalid": "has errors",
-      "name": "Name",
-      "frequency": "Frequency",
-      "days": "Days",
-      "end": "End",
-      "unit": "Unit",
-      "amounts": "Amount",
-      "more": "More",
-      "reminders": "Alerts",
-      "times": "Times ({{count}})",
-      "habit": "Habit",
-      "plan": "Plan",
-      "subcategories": "Groups of subcategories",
-      "range": "{{first}} to {{last}}",
-      "chosen": "chosen",
-      "kind": "Kind",
-      "series": "Event"
+    "parts": {
+      "name": "Parts of the list",
+      "page": "Part {{part}}",
+      "previous": "Previous part",
+      "next": "Next part",
+      "first": "You are on the first part",
+      "last": "You are on the last part"
     },
     "consentAsk": "Allow the use of your sensitive data?",
     "consentConfirm": "Allow",
@@ -390,6 +377,7 @@
     "monthDayConfirm": "Got it, save",
     "parts": {
       "name": "Name and label",
+      "link": "Event and goal",
       "frequency": "Frequency",
       "measure": "Measure",
       "horizon": "Horizon",

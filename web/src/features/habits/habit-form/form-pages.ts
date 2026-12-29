@@ -6,7 +6,10 @@ import {
   unitOf,
 } from '@/features/habits/habit-form/habit-draft';
 
-/** The steps of the dialog of a habit, one tab each (owner, 29-12-2026). */
+/** More reminders than these take a page of their own on the wide card too. */
+const TIMES_BESIDE = 6;
+
+/** The steps of the form of a habit (owner, 29-12-2026). */
 export const DIALOG_TABS = ['place', 'name', 'frequency', 'measure', 'reminders'] as const;
 export type DialogTab = (typeof DIALOG_TABS)[number];
 
@@ -14,7 +17,7 @@ export type DialogTab = (typeof DIALOG_TABS)[number];
 export type FormStep =
   'place' | 'name' | 'link' | 'fixed' | 'frequency' | 'measure' | 'horizon' | 'reminders';
 
-/** What the dialog shows at once: a question, or some of its parts when it does not fit whole. */
+/** What the form shows at once: a question, or some of its parts when it does not fit whole. */
 export interface FormPage {
   tab: DialogTab;
   step: FormStep;
@@ -40,7 +43,7 @@ export const PROBLEM_PARTS: Partial<Record<DraftProblem, StepPart>> = {
   titleDigits: 'name',
   description: 'name',
   series: 'series',
-  goal: 'series',
+  goal: 'goal',
   days: 'days',
   nthDay: 'days',
   monthDays: 'days',
@@ -66,12 +69,17 @@ export function measureFields(draft: HabitDraft, fixed: boolean) {
 }
 
 /**
- * The pages of the dialog, in order. A phone shows one part at a time and a wide card joins the
- * short ones, so nothing scrolls. Without a draft only the place can be asked.
+ * The pages of the form, in order. A phone shows one part at a time and a wide card joins the
+ * short ones, so nothing scrolls. Without a draft only the place can be asked. `freeOnly` leaves out
+ * the free or calendar question.
  */
 export function habitPages(
   draft: HabitDraft | undefined,
-  { wide, editing = false }: { wide: boolean; editing?: boolean },
+  {
+    wide,
+    editing = false,
+    freeOnly = false,
+  }: { wide: boolean; editing?: boolean; freeOnly?: boolean },
 ): FormPage[] {
   const place: FormPage = { tab: 'place', step: 'place', parts: [] };
   if (!draft) return [place];
@@ -85,18 +93,27 @@ export function habitPages(
       .flatMap((group) => (wide ? [group] : group.map((part) => [part])))
       .filter((parts) => parts.length > 0)
       .map((parts) => ({ tab, step, parts }));
+  // A checkpoint takes the place of the goal (R34).
+  const inCheckpoint = draft.checkpoint !== undefined;
   const { choosesUnit, choosesCurrency, choosesServing, hasAmounts, hasMore } = measureFields(
     draft,
     editing,
   );
   // The month of days to pick from takes a page of its own on the wide card too.
   const month = draft.frequency === 'monthly' && draft.monthlyMode === 'month_days';
+  const times = draft.reminders.length;
   return [
     ...(editing ? [] : [place]),
     ...pages('name', 'name', [['name'], ['label']]),
-    ...(editing
-      ? [{ tab: 'name', step: 'fixed', parts: [] } as const]
-      : pages('name', 'link', [['kind'], [draft.linkType === 'calendar' && 'series']])),
+    // A habit keeps its kind of link, but a calendar one can move to another series or goal (R26).
+    ...(freeOnly
+      ? []
+      : pages('name', 'link', [
+          [!editing && 'kind'],
+          [draft.linkType === 'calendar' && 'series'],
+          [draft.linkType === 'calendar' && !inCheckpoint && 'goal'],
+        ])),
+    ...(editing ? [{ tab: 'name', step: 'fixed', parts: [] } as const] : []),
     ...pages('frequency', 'frequency', [
       ['frequency', draft.frequency !== 'quarterly' && !month && 'days'],
       [month && 'days'],
@@ -109,7 +126,8 @@ export function habitPages(
     ]),
     { tab: 'measure', step: 'horizon', parts: [] },
     ...pages('reminders', 'reminders', [
-      ['reminders', draft.reminders.length > 0 && 'times'],
+      ['reminders', times > 0 && times <= TIMES_BESIDE && 'times'],
+      [times > TIMES_BESIDE && 'times'],
       [!editing && 'habit'],
       [!editing && 'plan'],
     ]),

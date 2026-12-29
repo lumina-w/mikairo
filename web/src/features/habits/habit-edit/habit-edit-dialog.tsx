@@ -1,5 +1,6 @@
 import { Banner, Button, ConfirmDialog, ListRow, ListSection, Stack, toast } from '@mikairo/ui';
 import { useQueryClient } from '@tanstack/react-query';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { CalendarCheck, Check } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -31,14 +32,16 @@ import {
   FrequencyStep,
   HorizonStep,
   LabelField,
+  type LinkError,
+  LinkStep,
   MeasureStep,
   NameStep,
   RemindersField,
   ReminderTimes,
   StepParts,
-  type StepTabs,
 } from '@/features/habits/habit-form/habit-form-steps';
 import {
+  isOpenGoalOf,
   useCreateLabel,
   useGoals,
   useLabels,
@@ -46,6 +49,11 @@ import {
 import { branchesOf } from '@/features/habits/habit-list/habit-groups';
 import { type Habit, useHabit, useUpdateHabit } from '@/features/habits/use-habits';
 import { useReminders, useSaveReminders } from '@/features/habits/use-reminders';
+import {
+  useCalendarIntegration,
+  useCalendarSeries,
+  useCalendarSources,
+} from '@/features/integrations/use-calendar';
 import type { IsoWeekday } from '@/features/onboarding/first-habit';
 import { describeError } from '@/shared/api/describe-error';
 import { useEnums } from '@/shared/api/enums';
@@ -54,6 +62,7 @@ import { queryKeys } from '@/shared/api/query-keys';
 import { useMediaQuery } from '@/shared/hooks/use-media-query';
 import { useOnline } from '@/shared/hooks/use-online';
 import { todayIn } from '@/shared/lib/dates';
+import { db } from '@/shared/offline/db';
 
 function nameIn(item: { name_es: string | null; name_en: string | null }, locale: string): string {
   const english = locale.startsWith('en');
@@ -78,6 +87,15 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
   const tree = useLifeTree();
   const labels = useLabels();
   const goals = useGoals();
+  const calendar = useCalendarIntegration();
+  const connected = calendar.data?.connected ?? false;
+  const series = useCalendarSeries(connected);
+  const sources = useCalendarSources(connected);
+  const holders = useLiveQuery(
+    async () => new Map((await db.habits.toArray()).map((item) => [item.id, item.title])),
+    [],
+    new Map<string, string>(),
+  );
   const me = useMe();
   const enums = useEnums();
   const online = useOnline();
@@ -96,6 +114,7 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
   const [saveError, setSaveError] = useState<string>();
   const [titleError, setTitleError] = useState<string>();
   const [measureErrors, setMeasureErrors] = useState<{ minimum?: string; target?: string }>({});
+  const [linkError, setLinkError] = useState<LinkError>();
   const [labelError, setLabelError] = useState<string>();
   const [existingLabel, setExistingLabel] = useState<string>();
   const [confirmingDays, setConfirmingDays] = useState(false);
@@ -115,12 +134,16 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
     setBase(habit.data);
     setDraft(first);
     setOpened(JSON.stringify(first));
+    // The way out of a broken link is another series (R14).
+    if (habit.data.calendar_link_broken) setPlace({ step: 'link', part: 'series' });
   }, [draft, habit.data, branch, reminders.data]);
 
   const user = me.data;
   const today = user ? todayIn(user.timezone) : '';
   const limits = enums.data?.limits;
-  const problems: DraftProblem[] = draft && today ? draftProblems(draft, today) : [];
+  // A habit that lost its series can still change the rest before it gets another one (R14).
+  const problems: DraftProblem[] =
+    draft && today ? draftProblems(draft, today).filter((problem) => problem !== 'series') : [];
   const show = (problem: DraftProblem) => tried && problems.includes(problem);
   const change = (patch: Partial<HabitDraft>) => {
     setMeasureErrors({});
@@ -225,6 +248,22 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
             : {}),
         });
         setPlace({ step: 'measure', part: 'amounts' });
+      } else if (
+        [
+          'calendar_connection_required',
+          'calendar_series_invalid',
+          'calendar_series_taken',
+          'goal_branch_mismatch',
+          'goal_not_open',
+        ].includes(error.code) ||
+        field('goal') ||
+        field('calendar_series')
+      ) {
+        const part = error.code.startsWith('goal_') || field('goal') ? 'goal' : 'series';
+        setLinkError({ field: part, message: describeError(error) });
+        setPlace({ step: 'link', part });
+        void series.refetch();
+        void goals.refetch();
       } else if (field('moments') === 'requires_repeatable') {
         setSaveError(t('edit.requiresRepeatable'));
       } else if (error.code === 'month_day_confirmation_required') {
@@ -257,14 +296,7 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
 
   const unit = (value: Habit['unit']) => t(`onboarding:firstHabit.units.${value}.name`);
 
-  // Shows the parts of the page alone, with the short controls of the dialog.
-  const parts: StepTabs = {
-    value: undefined,
-    onChange: () => undefined,
-    step: page.step,
-    onShow: () => undefined,
-    only: page.parts,
-  };
+  const only = page.parts;
   const banner =
     !online && index === 0 ? (
       <Banner
@@ -319,7 +351,7 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
       }}
     />
   );
-  const content: Record<Exclude<FormStep, 'place' | 'link'>, () => ReactNode> = {
+  const content: Record<Exclude<FormStep, 'place'>, () => ReactNode> = {
     name: () => (
       <NameStep
         draft={draft}
@@ -327,8 +359,34 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
         show={show}
         titleError={titleError}
         onTitleChange={() => setTitleError(undefined)}
-        tabs={parts}
+        only={only}
         labelField={labelField}
+      />
+    ),
+    link: () => (
+      <LinkStep
+        draft={draft}
+        update={(patch) => {
+          setLinkError(undefined);
+          change(patch);
+        }}
+        show={show}
+        only={only}
+        calendarReason={undefined}
+        goals={[
+          // The goal it is in shows too once it is over, so the list never hides the choice.
+          ...(goal && !isOpenGoalOf(goal, branch.area.key, today) ? [goal] : []),
+          ...(goals.data ?? []).filter((item) => isOpenGoalOf(item, branch.area.key, today)),
+        ]}
+        // Its own series is not taken for it.
+        series={(series.data ?? [])
+          .filter((item) => item.is_active)
+          .map((item) => (item.held_by === id ? { ...item, held_by: null } : item))}
+        holders={holders}
+        colors={new Map((sources.data ?? []).map((source) => [source.name, source.color]))}
+        timeZone={user?.timezone ?? 'UTC'}
+        seriesLoading={connected && series.isPending}
+        linkError={linkError}
       />
     ),
     fixed: () => (
@@ -386,7 +444,7 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
         show={show}
         weekStart={((user?.week_start_day ?? 0) + 1) as IsoWeekday}
         today={today}
-        tabs={parts}
+        only={only}
       />
     ),
     measure: () => (
@@ -394,7 +452,7 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
         draft={draft}
         update={change}
         show={show}
-        tabs={parts}
+        only={only}
         fixed
         errors={measureErrors}
       />
@@ -402,7 +460,7 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
     horizon: () => <HorizonStep draft={draft} update={change} show={show} goal={goal} fixed />,
     reminders: () => (
       <StepParts
-        tabs={parts}
+        only={only}
         parts={[
           { part: 'reminders', content: <RemindersField draft={draft} update={change} split /> },
           { part: 'times', content: <ReminderTimes draft={draft} update={change} bare /> },
@@ -419,7 +477,7 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
         : page.parts.includes('amounts')
           ? `${t('edit.rulesTitle')}. ${measureRule(draft, t, locale)}`
           : undefined;
-  const shown = page.step === 'place' || page.step === 'link' ? 'name' : page.step;
+  const shown = page.step === 'place' ? 'name' : page.step;
 
   return (
     <>

@@ -959,7 +959,7 @@ export interface paths {
     head?: never;
     /**
      * Update a habit
-     * @description Rule fields are scheduled from the next period (`scheduled_config`); other fields apply at once. Relinking a broken habit is a `calendar_series` change; `link_type = free` unlinks it.
+     * @description Rule fields are scheduled from the next period (`scheduled_config`); other fields apply at once. Relinking a broken habit is a `calendar_series` change; the link type never changes.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *

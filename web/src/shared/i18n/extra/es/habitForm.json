@@ -329,26 +329,13 @@
       "previousYear": "Año anterior",
       "previousYears": "Años anteriores"
     },
-    "tabs": {
-      "list": "Partes de este paso",
-      "label": "Etiqueta",
-      "invalid": "con errores",
-      "name": "Nombre",
-      "frequency": "Frecuencia",
-      "days": "Días",
-      "end": "Fin",
-      "unit": "Unidad",
-      "amounts": "Cantidad",
-      "more": "Más",
-      "reminders": "Avisos",
-      "times": "Horas ({{count}})",
-      "habit": "Hábito",
-      "plan": "Plan",
-      "subcategories": "Grupos de subcategorías",
-      "range": "{{first}} a {{last}}",
-      "chosen": "elegida",
-      "kind": "Tipo",
-      "series": "Evento"
+    "parts": {
+      "name": "Partes de la lista",
+      "page": "Parte {{part}}",
+      "previous": "Parte anterior",
+      "next": "Parte siguiente",
+      "first": "Ya estás en la primera parte",
+      "last": "Ya estás en la última parte"
     },
     "consentAsk": "¿Autorizas el uso de tus datos sensibles?",
     "consentConfirm": "Autorizar",
@@ -390,6 +377,7 @@
     "monthDayConfirm": "Entendido, guardar",
     "parts": {
       "name": "Nombre y etiqueta",
+      "link": "Evento y meta",
       "frequency": "Frecuencia",
       "measure": "Medida",
       "horizon": "Horizonte",

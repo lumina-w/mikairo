@@ -58,11 +58,30 @@ describe('the pages of the habit dialog', () => {
     ]);
   });
 
+  it('gives many reminders a page of their own on the wide card', () => {
+    const reminders = Array.from({ length: 7 }, (_, hour) => `0${String(hour)}:00`);
+    const pages = names(habitPages(draft({ reminders }), { wide: true }));
+    expect(pages).toContain('reminders reminders');
+    expect(pages).toContain('reminders times');
+  });
+
   it('lists what is fixed and leaves out the place and the review in an edit', () => {
     const pages = names(habitPages(draft(), { wide: true, editing: true }));
     expect(pages).toContain('fixed');
     expect(pages).not.toContain('place');
     expect(pages).not.toContain('reminders habit');
+  });
+
+  it('lets a calendar habit move to another series or goal in an edit, never its link type', () => {
+    const calendar = draft({ linkType: 'calendar' });
+    const link = (value: HabitDraft, wide: boolean) =>
+      names(habitPages(value, { wide, editing: true })).filter((name) => name.startsWith('link'));
+    for (const wide of [true, false]) {
+      expect(link(calendar, wide)).toEqual(['link series', 'link goal']);
+      // A checkpoint takes the place of the goal.
+      expect(link({ ...calendar, checkpoint: 'c1' }, wide)).toEqual(['link series']);
+    }
+    expect(names(habitPages(draft(), { wide: true, editing: true })).join()).not.toContain('link');
   });
 
   it('finds the page of a problem and falls back to the first one of its question', () => {

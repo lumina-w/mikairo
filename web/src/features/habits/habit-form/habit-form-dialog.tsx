@@ -45,7 +45,7 @@ export function HabitFormDialog({ params, onClose, onSaved }: FormDialogProps) {
     <HabitForm
       // A habit of the vision keeps its own draft, so it never mixes with another one half done.
       draftKey={checkpoint ? `${HABIT_FORM_DRAFT}:${checkpoint.id}` : HABIT_FORM_DRAFT}
-      paged={{ wide }}
+      wide={wide}
       {...(checkpoint ? { checkpoint } : {})}
       onCreated={({ habit, dueToday }) => {
         // The page of the objective lists the habits of its checkpoints.
@@ -66,24 +66,22 @@ export function HabitFormDialog({ params, onClose, onSaved }: FormDialogProps) {
         });
         onSaved();
       }}
-      frame={({ title, hint, tabs, onBack, banner, action, busy, onSubmit, children }) =>
-        tabs && (
-          <HabitDialogFrame
-            title={t('create.pageTitle')}
-            pageTitle={tabs.open === 'place' ? undefined : title}
-            hint={hint}
-            tabs={tabs}
-            onBack={onBack}
-            onClose={onClose}
-            busy={busy}
-            banner={banner}
-            actions={action}
-            onSubmit={onSubmit}
-          >
-            {children}
-          </HabitDialogFrame>
-        )
-      }
+      frame={({ title, hint, tabs, onBack, banner, action, busy, onSubmit, children }) => (
+        <HabitDialogFrame
+          title={t('create.pageTitle')}
+          pageTitle={tabs.open === 'place' ? undefined : title}
+          hint={hint}
+          tabs={tabs}
+          onBack={onBack}
+          onClose={onClose}
+          busy={busy}
+          banner={banner}
+          actions={action}
+          onSubmit={onSubmit}
+        >
+          {children}
+        </HabitDialogFrame>
+      )}
     />
   );
 }

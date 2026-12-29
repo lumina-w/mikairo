@@ -16,6 +16,7 @@ import {
 } from '@mikairo/ui';
 import { Archive, CalendarCheck, Sigma, Trophy } from 'lucide-react';
 import { useState } from 'react';
+import { BrokenLinkNotice } from '@/features/integrations/broken-link-notice';
 import { useTranslation } from 'react-i18next';
 import { busy } from '@/features/auth/field-copy';
 import { describeError } from '@/shared/api/describe-error';
@@ -93,15 +94,8 @@ export function HabitSummary({
           })}
         </Banner>
       ) : null}
-      {habit.calendar_link_broken ? (
-        <Banner
-          tone="warning"
-          title={t('page.brokenTitle')}
-          dismissLabel={t('page.dismiss')}
-          action={null}
-        >
-          {t('link.broken')}
-        </Banner>
+      {habit.calendar_link_broken && habit.status === 'active' ? (
+        <BrokenLinkNotice habitId={habit.id} habitTitle={habit.title} />
       ) : null}
 
       <StreakFlame

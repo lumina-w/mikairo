@@ -7,8 +7,7 @@
   "deleted": "Hábito eliminado.",
   "noHistory": "Todavía no hay registros.",
   "link": {
-    "free": "Libre",
-    "broken": "El bloque del calendario ya no existe."
+    "free": "Libre"
   },
   "page": {
     "back": "Volver a hábitos",
@@ -55,7 +54,6 @@
       "title": "La regla cambia el {{date}}",
       "body": "Desde ese periodo: mínimo {{minimum}}, objetivo {{target}}, {{frequency}}."
     },
-    "brokenTitle": "El vínculo con el calendario se rompió",
     "horizon": {
       "title": "Horizonte de implementación",
       "compliance": "{{value}} % cumplido; se aprueba con {{threshold}} %",

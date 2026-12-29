@@ -66,19 +66,16 @@ function Where() {
 
 type Actor = ReturnType<typeof renderAt>['user'];
 
-/** Opens every tab on screen, which the button of the step waits for. */
-async function openEveryTab(actor: Actor) {
-  for (const tab of screen.queryAllByRole('tab')) await actor.click(tab);
+/** Presses Next until the page that holds `found` shows. */
+async function nextTo(actor: Actor, found: () => HTMLElement | null) {
+  for (let presses = 0; presses < 15 && !found(); presses += 1) {
+    await actor.click(await screen.findByRole('button', { name: 'Siguiente' }));
+  }
+  expect(found()).toBeInTheDocument();
 }
 
-/** Opens the tabs and presses Next on as many parts of the first habit as given. */
-async function nextParts(actor: Actor, count: number) {
-  for (let index = 0; index < count; index += 1) {
-    await screen.findByRole('button', { name: 'Siguiente' });
-    await openEveryTab(actor);
-    await actor.click(screen.getByRole('button', { name: 'Siguiente' }));
-  }
-}
+const nameField = () => screen.queryByRole('textbox', { name: /^Nombre/ });
+const createButton = () => screen.queryByRole('button', { name: 'Crear hábito' });
 
 function renderAt(route: string) {
   return renderUi(
@@ -388,10 +385,9 @@ describe('onboarding page', () => {
     await actor.click(await screen.findByRole('button', { name: /Salud/ }));
     await actor.click(screen.getByRole('button', { name: /Física/ }));
     await actor.click(screen.getByText('Hidratación'));
-    await nextParts(actor, 1);
+    await nextTo(actor, nameField);
     await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), 'Tomar agua');
-    await nextParts(actor, 4);
-    await openEveryTab(actor);
+    await nextTo(actor, createButton);
     await actor.click(await screen.findByRole('button', { name: 'Crear hábito' }));
     await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'));
     // The suggested glass of 250 ml starts on, so the habit counts glasses and adds them up.
@@ -430,49 +426,37 @@ describe('onboarding page', () => {
       'tomar agua',
     );
     await actor.click(await screen.findByText('Hidratación'));
-    await nextParts(actor, 1);
+    await nextTo(actor, nameField);
     expect(screen.getByRole('textbox', { name: /^Nombre/ })).toBeInTheDocument();
   });
 
-  it('runs the form in six parts, free only, and Back keeps the answers', async () => {
+  it('runs the form one part at a time, free only, and Back keeps the answers', async () => {
     atFirstHabit();
     const { user: actor } = renderAt('/welcome');
-    expect(await screen.findByText(/· Parte 1 de 6$/)).toBeInTheDocument();
     await actor.click(await screen.findByRole('button', { name: /Salud/ }));
+    // The parts depend on the subcategory, so they are counted once there is one.
+    expect(screen.queryByText(/· Parte/)).toBeNull();
     await actor.click(screen.getByRole('button', { name: /Física/ }));
     await actor.click(screen.getByText('Hidratación'));
-    await nextParts(actor, 1);
-    await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), 'Tomar agua');
-    await nextParts(actor, 1);
+    expect(screen.getByText(/· Parte 1 de \d+$/)).toBeInTheDocument();
+    await nextTo(actor, nameField);
+    expect(screen.getByText(/· Parte 2 de \d+$/)).toBeInTheDocument();
+    expect(screen.queryByRole('tab')).toBeNull();
+    // Next waits for the name.
+    expect(screen.getByRole('button', { name: 'Siguiente' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), 'Tomar agua{Enter}');
+    expect(screen.getByText(/· Parte 3 de \d+$/)).toBeInTheDocument();
+    await actor.click(screen.getByRole('button', { name: 'Siguiente' }));
     // No free or calendar part: the first habit is free and the calendar is step 12.
-    expect(screen.getByText(/· Parte 3 de 6$/)).toBeInTheDocument();
+    expect(screen.getByText(/· Parte 4 de \d+$/)).toBeInTheDocument();
     expect(screen.getByText('¿Cada cuánto?')).toBeInTheDocument();
     await actor.click(screen.getByRole('button', { name: 'Atrás' }));
-    expect(screen.getByRole('textbox', { name: /^Nombre/ })).toHaveValue('Tomar agua');
-    expect(screen.getByTestId('path')).toHaveTextContent('/welcome/first-habit');
-  });
-
-  it('holds Next until every tab of a part was opened, once per part', async () => {
-    atFirstHabit();
-    const { user: actor } = renderAt('/welcome');
-    await actor.click(await screen.findByRole('button', { name: /Salud/ }));
-    await actor.click(screen.getByRole('button', { name: /Física/ }));
-    await actor.click(screen.getByText('Hidratación'));
-    await nextParts(actor, 1);
-    await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), 'Tomar agua');
-    const next = () => screen.getByRole('button', { name: 'Siguiente' });
-    expect(next()).toHaveAttribute('aria-disabled', 'true');
-    // Enter does not get around the button.
-    await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), '{Enter}');
-    expect(screen.getByText(/· Parte 2 de 6$/)).toBeInTheDocument();
-    await actor.click(screen.getByRole('tab', { name: 'Etiqueta' }));
-    expect(next()).not.toHaveAttribute('aria-disabled');
-    await actor.click(next());
-    expect(screen.getByText(/· Parte 3 de 6$/)).toBeInTheDocument();
-    expect(next()).toHaveAttribute('aria-disabled', 'true');
-    // Going back does not ask to open them again.
     await actor.click(screen.getByRole('button', { name: 'Atrás' }));
-    expect(next()).not.toHaveAttribute('aria-disabled');
+    expect(nameField()).toHaveValue('Tomar agua');
+    expect(screen.getByTestId('path')).toHaveTextContent('/welcome/first-habit');
   });
 
   it('asks the horizon with option cards, not tabs', async () => {
@@ -481,9 +465,9 @@ describe('onboarding page', () => {
     await actor.click(await screen.findByRole('button', { name: /Salud/ }));
     await actor.click(screen.getByRole('button', { name: /Física/ }));
     await actor.click(screen.getByText('Hidratación'));
-    await nextParts(actor, 1);
+    await nextTo(actor, nameField);
     await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), 'Tomar agua');
-    await nextParts(actor, 3);
+    await nextTo(actor, () => screen.queryByRole('group', { name: 'Horizonte' }));
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
     const horizon = within(screen.getByRole('group', { name: 'Horizonte' }));
     expect(horizon.getByRole('radio', { name: '30 días' })).toBeChecked();
@@ -524,16 +508,15 @@ describe('onboarding page', () => {
     await actor.click(await screen.findByRole('button', { name: /Salud/ }));
     await actor.click(screen.getByRole('button', { name: /Física/ }));
     await actor.click(screen.getByText('Hidratación'));
-    await nextParts(actor, 1);
+    await nextTo(actor, nameField);
     await actor.type(screen.getByRole('textbox', { name: /^Nombre/ }), 'Tomar agua');
-    await nextParts(actor, 4);
-    await openEveryTab(actor);
+    await nextTo(actor, createButton);
     await actor.click(await screen.findByRole('button', { name: 'Crear hábito' }));
     // The refusal sends the person back to the place part, where the answer is asked.
     expect(
       await screen.findByText('Esta área no está entre las que elegiste.'),
     ).toBeInTheDocument();
-    expect(screen.getByText(/· Parte 1 de 6$/)).toBeInTheDocument();
+    expect(screen.getByText(/· Parte 1 de \d+$/)).toBeInTheDocument();
     expect(screen.getByTestId('path')).toHaveTextContent('/welcome/first-habit');
   });
 

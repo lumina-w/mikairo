@@ -15,7 +15,6 @@ import {
   Stack,
   Stepper,
   Switch,
-  Tabs,
   Text,
   TimeChip,
   TreePicker,
@@ -23,10 +22,11 @@ import {
   VolumeField,
 } from '@mikairo/ui';
 import { CalendarDays, Leaf, Plus, Repeat, Sprout } from 'lucide-react';
-import { Fragment, type ReactNode, useId, useLayoutEffect, useState } from 'react';
+import { Fragment, type ReactNode, useId, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { busy } from '@/features/auth/field-copy';
-import { measureFields, PROBLEM_PARTS } from '@/features/habits/habit-form/form-pages';
+import { measureFields } from '@/features/habits/habit-form/form-pages';
 import {
   blockedBy,
   type StepPart,
@@ -59,7 +59,6 @@ import {
   type MeasureUnit,
   suggestedServing,
 } from '@/features/onboarding/first-habit';
-import type { ShownTabs } from '@/features/onboarding/use-seen-tabs';
 import type { components } from '@/shared/api/schema.gen';
 import { formatLocalDate } from '@/shared/lib/dates';
 
@@ -71,82 +70,48 @@ type Polarity = Subcategory['polarity'];
 
 /** A glass, the serving when the subcategory suggests none. */
 const DEFAULT_SERVING = 250;
-/** Subcategories per tab: with their polarity they fit 360x640 four at a time. */
-const SUBCATEGORIES_PER_TAB = 4;
+/** Subcategories per part: with their polarity they fit 360x640 four at a time. */
+/** How many series fit at once: each one takes three lines. */
+const SERIES_PER_PART = 2;
+
+/** The words of a list split in parts. */
+const partsOf = (t: TFunction<'habitForm'>, size: number) => ({
+  size,
+  name: t('create.parts.name'),
+  status: (part: number, parts: number) => t('create.dialog.part', { part, parts }),
+  pageLabel: (part: number) => t('create.parts.page', { part }),
+  previousLabel: t('create.parts.previous'),
+  nextLabel: t('create.parts.next'),
+  firstPageReason: t('create.parts.first'),
+  lastPageReason: t('create.parts.last'),
+});
+
+const SUBCATEGORIES_PER_PART = 4;
 
 export interface StepProps {
   draft: HabitDraft;
   update: (patch: Partial<HabitDraft>) => void;
   /** Whether a problem shows: after Next was tried on the step. */
   show: (problem: DraftProblem) => boolean;
-  /** Splits the step in tabs, for a page that must not scroll; left out, one column. */
-  tabs?: StepTabs;
-}
-
-/** The tab open in a step, kept by the form so Next can open the one with a problem. */
-export interface StepTabs {
-  value: StepPart | undefined;
-  onChange: (part: StepPart) => void;
-  /** The step the tabs belong to. */
-  step: string;
-  /** Told the tabs on screen and the open one, so Next can wait until all were opened. */
-  onShow: (shown: ShownTabs | null) => void;
-  /** Shows only these parts, without tabs: a page of the dialog. */
+  /** The parts of the step on screen; left out, all of them in one column. */
   only?: readonly StepPart[] | undefined;
 }
 
-/** The parts of a step one after the other or, with `tabs`, one per tab; `false` has no content. */
+/** The parts of a step on screen, one after the other; `false` has no content. */
 export function StepParts({
   parts,
-  show,
-  tabs,
-}: Pick<StepProps, 'tabs'> & {
-  /** `count` shows in the label of the tab. */
-  parts: readonly { part: StepPart; content: ReactNode; count?: number }[];
-  show?: StepProps['show'];
+  only,
+}: Pick<StepProps, 'only'> & {
+  parts: readonly { part: StepPart; content: ReactNode }[];
 }) {
-  const { t } = useTranslation('habitForm');
-  const only = tabs?.only;
-  const filled = parts.filter(
-    ({ part, content }) => content !== false && (!only || only.includes(part)),
-  );
-  const [first] = filled;
-  const open = filled.find(({ part }) => part === tabs?.value) ?? first;
-  const inTabs = tabs !== undefined && !only && filled.length > 1;
-  const names = inTabs ? filled.map(({ part }) => part).join() : '';
-  const step = tabs?.step;
-  const onShow = tabs?.onShow;
-  const openPart = open?.part;
-  useLayoutEffect(() => {
-    if (!names || !step || !openPart) return undefined;
-    onShow?.({ list: step, open: openPart, tabs: names.split(',') });
-    return () => onShow?.(null);
-  }, [names, onShow, openPart, step]);
-  if (!inTabs || !open)
-    return (
-      <Stack gap={only ? 4 : 6}>
-        {filled.map(({ part, content }) => (
+  return (
+    <Stack gap={only ? 4 : 6}>
+      {parts
+        .filter(({ part, content }) => content !== false && (!only || only.includes(part)))
+        .map(({ part, content }) => (
           <Fragment key={part}>{content}</Fragment>
         ))}
-      </Stack>
-    );
-  const invalid = (part: StepPart) =>
-    Object.entries(PROBLEM_PARTS).some(
-      ([problem, holder]) => holder === part && show?.(problem as DraftProblem),
-    );
-  return (
-    <Tabs
-      aria-label={t('create.tabs.list')}
-      invalidLabel={t('create.tabs.invalid')}
-      value={open.part}
-      onValueChange={(value) => tabs.onChange(value as StepPart)}
-      items={filled.map(({ part, content, count }) => ({
-        value: part,
-        label: t(`create.tabs.${part}`, { count }),
-        invalid: invalid(part),
-        panel: <Stack gap={4}>{content}</Stack>,
-      }))}
-    />
+    </Stack>
   );
 }
 
@@ -171,7 +136,6 @@ export function PlaceStep({
   other,
   otherReason,
   polarityReasons = {},
-  onShowTabs,
 }: {
   areas: TreePickerArea[];
   loading: boolean;
@@ -187,8 +151,6 @@ export function PlaceStep({
   otherReason: string | undefined;
   /** Why a polarity cannot be chosen for a new subcategory, such as the onboarding's intent. */
   polarityReasons?: Partial<Record<Polarity, string>>;
-  /** Told the tabs of a long category on screen and the open one. */
-  onShowTabs?: ((shown: ShownTabs | null) => void) | undefined;
 }) {
   const { t, i18n } = useTranslation('habitForm');
   const [otherCategory, setOtherCategory] = useState<string>();
@@ -278,13 +240,7 @@ export function PlaceStep({
         value={subcategoryId}
         onValueChange={onPick}
         error={refusal}
-        pages={{
-          size: SUBCATEGORIES_PER_TAB,
-          name: t('create.tabs.subcategories'),
-          label: (first: number, last: number) => t('create.tabs.range', { first, last }),
-          mark: t('create.tabs.chosen'),
-          onShow: onShowTabs,
-        }}
+        pages={partsOf(t, SUBCATEGORIES_PER_PART)}
         locale={i18n.language}
         searchLabel={t('onboarding:firstHabit.search.label')}
         searchPlaceholder={t('onboarding:firstHabit.search.placeholder')}
@@ -369,7 +325,7 @@ export function NameStep({
   draft,
   update,
   show,
-  tabs,
+  only,
   titleError,
   onTitleChange,
   labelField,
@@ -426,8 +382,7 @@ export function NameStep({
   );
   return (
     <StepParts
-      tabs={tabs}
-      show={show}
+      only={only}
       parts={[
         { part: 'name', content: fields },
         { part: 'label', content: labelField ?? false },
@@ -436,11 +391,17 @@ export function NameStep({
   );
 }
 
+/** The refusal of the server to a calendar series or a goal. */
+export interface LinkError {
+  field: 'series' | 'goal';
+  message: string;
+}
+
 export function LinkStep({
   draft,
   update,
   show,
-  tabs,
+  only,
   calendarReason,
   goals,
   checkpoint,
@@ -463,10 +424,15 @@ export function LinkStep({
   /** The colour of each calendar by its name, from its source. */
   colors: ReadonlyMap<string, string | null>;
   timeZone: string;
-  linkError: string | undefined;
+  /** Why the server refused the series or the goal. */
+  linkError: LinkError | undefined;
 }) {
   const { t, i18n } = useTranslation('habitForm');
   const calendar = draft.linkType === 'calendar';
+  // A checkpoint takes the place of the goal (R34).
+  const inCheckpoint = draft.checkpoint !== undefined;
+  const refusal = (field: LinkError['field']) =>
+    linkError?.field === field ? linkError.message : undefined;
   const recurrenceOf = (rule: string | null) => {
     const recurrence = parseRecurrence(rule);
     if (!recurrence) return {};
@@ -542,76 +508,76 @@ export function LinkStep({
       {!calendar && goals.length > 0 && !checkpoint
         ? goalField({
             label: t('create.link.goalOptional'),
-            error: linkError,
+            error: refusal('goal'),
             none: t('create.link.goalNone'),
           })
         : null}
     </>
   );
   const event = calendar && (
-    <>
-      <SeriesPicker
-        legend={t('create.link.series')}
-        hint={t('create.link.seriesHint')}
-        required
-        loading={seriesLoading}
-        loadingLabel={t('create.link.seriesLoading')}
-        value={draft.series ?? undefined}
-        onValueChange={(value) => update({ series: value })}
-        error={show('series') ? t('create.link.seriesRequired') : linkError}
-        empty={{
-          title: t('create.link.seriesEmptyTitle'),
-          description: t('create.link.seriesEmpty'),
-          action: null,
-        }}
-        series={series.map((item) => ({
-          value: item.id,
-          title: item.title,
-          calendarName: item.source_name,
-          calendarColor: colors.get(item.source_name) ?? null,
-          ...recurrenceOf(item.recurrence),
-          ...(item.next_instance
-            ? {
-                next: t('create.link.seriesNext', {
-                  when: new Intl.DateTimeFormat(i18n.language, {
-                    weekday: 'short',
-                    day: 'numeric',
-                    month: 'short',
-                    hour: 'numeric',
-                    minute: '2-digit',
-                    timeZone,
-                  }).formatRange(
-                    new Date(item.next_instance.start_at),
-                    new Date(item.next_instance.end_at),
-                  ),
-                }),
-              }
-            : {}),
-          ...(item.held_by
-            ? {
-                disabled: true as const,
-                disabledReason: t('create.link.seriesHeld', {
-                  habit: holders.get(item.held_by) ?? t('create.link.seriesHeldOther'),
-                }),
-              }
-            : { disabled: false as const }),
-        }))}
-      />
-      {checkpoint
-        ? null
-        : goalField({
-            label: t('create.link.goal'),
-            error: show('goal') ? t('create.link.goalRequired') : undefined,
-          })}
-    </>
+    <SeriesPicker
+      pages={partsOf(t, SERIES_PER_PART)}
+      legend={t('create.link.series')}
+      hint={t('create.link.seriesHint')}
+      required
+      loading={seriesLoading}
+      loadingLabel={t('create.link.seriesLoading')}
+      value={draft.series ?? undefined}
+      onValueChange={(value) => update({ series: value })}
+      error={show('series') ? t('create.link.seriesRequired') : refusal('series')}
+      empty={{
+        title: t('create.link.seriesEmptyTitle'),
+        description: t('create.link.seriesEmpty'),
+        action: null,
+      }}
+      series={series.map((item) => ({
+        value: item.id,
+        title: item.title,
+        calendarName: item.source_name,
+        calendarColor: colors.get(item.source_name) ?? null,
+        ...recurrenceOf(item.recurrence),
+        ...(item.next_instance
+          ? {
+              next: t('create.link.seriesNext', {
+                when: new Intl.DateTimeFormat(i18n.language, {
+                  weekday: 'short',
+                  day: 'numeric',
+                  month: 'short',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                  timeZone,
+                }).formatRange(
+                  new Date(item.next_instance.start_at),
+                  new Date(item.next_instance.end_at),
+                ),
+              }),
+            }
+          : {}),
+        ...(item.held_by
+          ? {
+              disabled: true as const,
+              disabledReason: t('create.link.seriesHeld', {
+                habit: holders.get(item.held_by) ?? t('create.link.seriesHeldOther'),
+              }),
+            }
+          : { disabled: false as const }),
+      }))}
+    />
   );
+  const calendarGoal =
+    calendar && !inCheckpoint
+      ? goalField({
+          label: t('create.link.goal'),
+          error: show('goal') ? t('create.link.goalRequired') : refusal('goal'),
+        })
+      : null;
   return (
     <StepParts
-      tabs={tabs}
-      show={show}
+      only={only}
       parts={[
         { part: 'kind', content: kind },
         { part: 'series', content: event },
+        { part: 'goal', content: calendarGoal },
       ]}
     />
   );
@@ -629,7 +595,7 @@ export function FrequencyStep({
   draft,
   update,
   show,
-  tabs,
+  only,
   weekStart,
   today,
 }: StepProps & { weekStart: IsoWeekday; today: string }) {
@@ -707,7 +673,7 @@ export function FrequencyStep({
           </Text>
         </Labeled>
       ) : null}
-      {draft.frequency !== 'monthly' ? null : tabs ? (
+      {draft.frequency !== 'monthly' ? null : only ? (
         // Four cards do not fit the step without scrolling, so it chooses as the end does.
         <SelectField
           label={t('create.frequency.monthlyMode')}
@@ -726,7 +692,7 @@ export function FrequencyStep({
           options={modes}
         />
       )}
-      {tabs ? null : monthTimes}
+      {only ? null : monthTimes}
       {draft.frequency === 'quarterly' ? (
         <Text as="p" variant="bodySm" tone="muted">
           {t('create.frequency.quarterlyHint')}
@@ -736,7 +702,7 @@ export function FrequencyStep({
   );
   const days = (
     <>
-      {tabs ? monthTimes : null}
+      {only ? monthTimes : null}
       {needed === 'many' ? (
         <DayPicker
           label={t('create.frequency.days')}
@@ -791,7 +757,7 @@ export function FrequencyStep({
   ];
   const end = (
     <>
-      {tabs ? (
+      {only ? (
         <SelectField
           label={t('create.frequency.end')}
           placeholder={t('create.frequency.endNever')}
@@ -858,8 +824,7 @@ export function FrequencyStep({
   );
   return (
     <StepParts
-      tabs={tabs}
-      show={show}
+      only={only}
       parts={[
         { part: 'frequency', content: frequency },
         { part: 'days', content: draft.frequency !== 'quarterly' && days },
@@ -877,7 +842,7 @@ export function MeasureStep({
   draft,
   update,
   show,
-  tabs,
+  only,
   fixed = false,
   errors = {},
 }: StepProps & { fixed?: boolean; errors?: { minimum?: string; target?: string } }) {
@@ -1103,8 +1068,7 @@ export function MeasureStep({
   );
   return (
     <StepParts
-      tabs={tabs}
-      show={show}
+      only={only}
       parts={[
         { part: 'unit', content: unitFields },
         { part: 'amounts', content: amounts },

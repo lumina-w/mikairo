@@ -50,9 +50,7 @@
     "title": "El bloque de {{habit}} ya no existe en tu calendario",
     "body": "Mientras tanto, el hábito no puede usarse en Sesiones. Elige qué hacer:",
     "relink": "Vincular a otra serie",
-    "toFree": "Pasar a libre",
-    "archive": "Archivar",
-    "done": "Listo. El hábito quedó como libre."
+    "archive": "Archivar"
   },
   "nav": {
     "sync": "Sincronización"

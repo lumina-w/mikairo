@@ -12,6 +12,8 @@ import examples from '../src/mocks/examples.gen.json' with { type: 'json' };
 const habit = examples.getHabit.responses['200'];
 const dialogOf = (page: Page) => page.getByRole('dialog');
 const submit = (page: Page) => dialogOf(page).locator('button[type=submit]');
+const nextPart = (page: Page) =>
+  dialogOf(page).getByRole('button', { name: /^(Parte siguiente|Next part)$/ });
 
 /** How far a box of the dialog goes past what it shows, down or to the side. */
 async function fits(page: Page, step: string): Promise<void> {
@@ -39,11 +41,7 @@ async function pickWater(page: Page): Promise<void> {
     .getByRole('button', { name: /Física|Physical/ })
     .click();
   const water = dialogOf(page).getByRole('radio', { name: /Hidratación|Hydration/ });
-  for (const group of await dialogOf(page).getByRole('tab', { name: /\d/ }).all()) {
-    if (await water.isVisible()) break;
-    await group.click();
-    await expect(group).toHaveAttribute('aria-selected', 'true');
-  }
+  while (!(await water.isVisible())) await nextPart(page).click();
   await water.click();
   await submit(page).click();
 }
@@ -79,10 +77,9 @@ for (const lang of ['es', 'en'] as const) {
       .click();
     await fits(page, 'subcategories');
     const water = dialogOf(page).getByRole('radio', { name: /Hidratación|Hydration/ });
-    for (const group of await dialogOf(page).getByRole('tab', { name: /\d/ }).all()) {
-      if (await water.isVisible()) break;
-      await group.click();
-      await expect(group).toHaveAttribute('aria-selected', 'true');
+    while (!(await water.isVisible())) {
+      await nextPart(page).click();
+      await fits(page, 'subcategories, next part');
     }
     await water.click();
     await expect(submit(page)).not.toHaveAttribute('aria-disabled', 'true');
@@ -139,5 +136,33 @@ for (const lang of ['es', 'en'] as const) {
       if ((await next.count()) === 0) return;
       await next.click();
     }
+  });
+
+  test(`the series of a calendar habit fits ${lang}`, async ({ page }) => {
+    const [series] = examples.listCalendarSeries.responses['200'].results;
+    const results = Array.from({ length: 12 }, (_, index) => ({
+      ...series,
+      id: `d18d9fa0-1c2e-4fd0-8b5c-6d7e8f9a0b${String(index + 10)}`,
+      title: `Serie ${String(index + 1)}`,
+      held_by: null,
+    }));
+    await start(page, lang, {
+      responses: {
+        '/calendar/series': { count: 12, next: null, previous: null, results },
+        [`/habits/${habit.id}`]: {
+          ...habit,
+          subcategory: 'id-health.physical.hydration',
+          link_type: 'calendar',
+          calendar_series: null,
+          calendar_link_broken: true,
+          unit: 'minutes',
+          serving: null,
+          repeatable: false,
+        },
+      },
+    });
+    await page.goto(`/habits/${habit.id}/edit`);
+    await dialogOf(page).getByRole('radio').first().waitFor();
+    await fits(page, 'series');
   });
 }

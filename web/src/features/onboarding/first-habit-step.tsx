@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import type { User } from '@/features/account/use-me';
 import { HabitForm } from '@/features/habits/habit-form/habit-form';
+import { WIDE_DIALOG } from '@/features/habits/habit-form/habit-dialog-frame';
 import { chosenTree } from '@/features/onboarding/first-habit';
 import { StepFrame } from '@/features/onboarding/step-frame';
 import { nextStep } from '@/features/onboarding/steps';
+import { useMediaQuery } from '@/shared/hooks/use-media-query';
 import type { components } from '@/shared/api/schema.gen';
 
 type LifeAreaTree = components['schemas']['LifeAreaTree'];
@@ -31,6 +33,7 @@ export function FirstHabitStep({
 }) {
   const { t } = useTranslation('onboarding');
   const navigate = useNavigate();
+  const wide = useMediaQuery(WIDE_DIALOG);
   const narrowTree = useCallback(
     (tree: readonly LifeAreaTree[]) => chosenTree(tree, answers),
     [answers],
@@ -61,6 +64,7 @@ export function FirstHabitStep({
     <HabitForm
       draftKey={DRAFT_KEY}
       freeOnly
+      wide={wide}
       narrowTree={narrowTree}
       polarityReasons={
         onlyOne
@@ -73,8 +77,8 @@ export function FirstHabitStep({
       frame={({
         title,
         subtitle,
-        step,
-        total,
+        page,
+        pages,
         onBack,
         banner,
         action,
@@ -87,7 +91,7 @@ export function FirstHabitStep({
           hasPassword={user.has_password}
           title={title}
           subtitle={subtitle}
-          subStep={{ current: step, total }}
+          subStep={{ current: page, total: pages }}
           onBack={onBack}
           banner={banner}
           actions={action}

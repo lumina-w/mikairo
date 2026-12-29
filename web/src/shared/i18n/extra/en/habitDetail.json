@@ -7,8 +7,7 @@
   "deleted": "Habit deleted.",
   "noHistory": "No logs yet.",
   "link": {
-    "free": "Free",
-    "broken": "The calendar block no longer exists."
+    "free": "Free"
   },
   "page": {
     "back": "Back to habits",
@@ -55,7 +54,6 @@
       "title": "The rule changes on {{date}}",
       "body": "From that period: minimum {{minimum}}, target {{target}}, {{frequency}}."
     },
-    "brokenTitle": "The calendar link broke",
     "horizon": {
       "title": "Implementation horizon",
       "compliance": "{{value}}% met; it passes at {{threshold}}%",

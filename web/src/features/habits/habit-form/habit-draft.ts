@@ -281,6 +281,7 @@ export function draftFromHabit(
     description: habit.description ?? '',
     linkType: habit.link_type,
     goal: habit.goal,
+    ...(habit.checkpoint ? { checkpoint: habit.checkpoint } : {}),
     series: habit.calendar_series,
     unit: habit.unit,
     currency,
@@ -327,6 +328,8 @@ const EDITABLE = [
   'end_date',
   'end_count',
   'horizon_days',
+  'calendar_series',
+  'goal',
 ] as const;
 
 /** What the form would send for each editable field, in the contract's units. */
@@ -349,7 +352,11 @@ function editableOf(draft: HabitDraft, habit: Habit): Record<(typeof EDITABLE)[n
     recurrence_end: create.recurrence_end,
     end_date: create.end_date ?? null,
     end_count: create.end_count ?? null,
+    // A goal or a checkpoint sets the horizon.
     horizon_days: habit.goal ? habit.horizon_days : create.horizon_days,
+    // R26: only a calendar habit chooses them here, and it never goes without them.
+    calendar_series: draft.linkType === 'calendar' ? draft.series : habit.calendar_series,
+    goal: draft.linkType === 'calendar' ? draft.goal : habit.goal,
   };
 }
 

@@ -19,7 +19,7 @@ function Where() {
 }
 
 describe('broken calendar link (R14)', () => {
-  it('offers the three ways out and has no close button', async () => {
+  it('offers another series or archiving, never free (R6), and has no close button', async () => {
     const { user } = renderUi(
       <>
         <Routes>
@@ -32,7 +32,7 @@ describe('broken calendar link (R14)', () => {
     expect(
       screen.getByText('El bloque de Deep work ya no existe en tu calendario'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Pasar a libre' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /libre/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Archivar' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Cerrar|Descartar/ })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Vincular a otra serie' }));

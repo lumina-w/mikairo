@@ -50,9 +50,7 @@
     "title": "The block of {{habit}} no longer exists in your calendar",
     "body": "Meanwhile the habit cannot be used in Sessions. Choose what to do:",
     "relink": "Link to another series",
-    "toFree": "Make it free",
-    "archive": "Archive",
-    "done": "Done. The habit is now free."
+    "archive": "Archive"
   },
   "nav": {
     "sync": "Sync"

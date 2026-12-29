@@ -66,12 +66,13 @@ export function measureRule(draft: HabitDraft, t: TFunction, locale: string): st
   });
 }
 
-/** A tab of a step split in tabs. */
+/** A part of a step. */
 export type StepPart =
   | 'name'
   | 'label'
   | 'kind'
   | 'series'
+  | 'goal'
   | 'frequency'
   | 'days'
   | 'end'
