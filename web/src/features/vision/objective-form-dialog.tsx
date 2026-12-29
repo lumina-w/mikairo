@@ -220,21 +220,9 @@ function ObjectiveForm({
           total: steps.length,
           name: t(`form.steps.${step}`),
         }),
+        step: position + 1,
+        total: steps.length,
       }}
-      step={step}
-      onStepChange={(value) => {
-        const chosen = steps.find((item) => item === value);
-        if (chosen) setStep(chosen);
-      }}
-      steps={steps.map((item, index) => {
-        const locked = steps.slice(0, index).some((earlier) => missing(earlier));
-        return {
-          value: item,
-          label: t(`form.steps.${item}`),
-          doneLabel: locked || missing(item) ? undefined : t('goals:form.steps.done'),
-          ...blockedBy(locked ? t('goals:form.steps.locked') : undefined),
-        };
-      })}
       {...(previous
         ? { back: { label: t('goals:form.steps.back'), onBack: () => setStep(previous) } }
         : {})}

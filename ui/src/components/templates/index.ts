@@ -10,10 +10,7 @@ export type {
 } from '@/components/templates/error-template';
 export { InterstitialTemplate } from '@/components/templates/interstitial-template';
 export type { InterstitialTemplateProps } from '@/components/templates/interstitial-template';
-export {
-  OnboardingTemplate,
-  onboardingProgressValue,
-} from '@/components/templates/onboarding-template';
+export { OnboardingTemplate } from '@/components/templates/onboarding-template';
 export type {
   OnboardingBack,
   OnboardingProgress,

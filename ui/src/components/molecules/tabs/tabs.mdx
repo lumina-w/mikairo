@@ -10,12 +10,13 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-Tabs show one panel of content among two to four, in one place: the parts of a long form, such as the account, the password and the permissions of the sign-up, or the periods of the goals. A named tab list of [Tab](?path=/docs/atoms-tab--docs) atoms sits on a sunken track above the panels. Every panel stays mounted and only the selected one shows, so a form split across tabs keeps its values and its validation. A tab whose panel holds an error shows an alert [Icon](?path=/docs/atoms-icon--docs) and says so in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text. It is built on the Radix tabs.
+Tabs show one panel of content among two to four, in one place, that the person opens in any order: the parts of a goal's detail, the periods of the goals or the sections of the settings. They are never the steps of a task done in order. A named tab list of [Tab](?path=/docs/atoms-tab--docs) atoms sits on a sunken track above the panels. Every panel stays mounted and only the selected one shows, so a form split across tabs keeps its values and its validation. A tab whose panel holds an error shows an alert [Icon](?path=/docs/atoms-icon--docs) and says so in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text. It is built on the Radix tabs.
 
 ## When to use
 
-- **A long form that would scroll:** split its fields into two to four tabs, so the screen fits without a vertical scroll.
 - **Panels of content in one place:** each tab shows its own panel and the rest of the screen stays.
+- **Values already saved that are edited in any order:** split a long edit form, so it fits without a vertical scroll.
+- **A task done in steps, such as signing up or creating something:** Use a [StepProgress](?path=/docs/molecules-stepprogress--docs) or a [StepDialog](?path=/docs/organisms-stepdialog--docs), with the button disabled until the step is complete.
 - **A setting or a filter that changes one value:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs), which is a radio group.
 - **Moving to another screen:** Use a [Link](?path=/docs/atoms-link--docs) or the navigation; tabs never change the address.
 
@@ -205,7 +206,7 @@ The list has keyboard focus: the focus outline is on the selected tab.
 
 `disabled` with `disabledReason`: a tab with nothing to show yet; it dims, keeps the focus but is never selected, and says why in a tooltip.
 
-**When to use:** a step the person cannot reach yet.
+**When to use:** a panel that is not available, such as a period with no data.
 
 **When not to use:** a tab the person can open; keep it enabled even when its panel is empty.
 
@@ -328,7 +329,7 @@ Each item has a `value`, a `label` and a `panel`, and may be `invalid`, carry a 
 
 ## Content
 
-- **List name:** what the tabs switch, such as Sign-up steps or Period, through `aria-label`.
+- **List name:** what the tabs switch, such as Parts of the goal or Period, through `aria-label`.
 - **Labels:** one or two words each, sentence case, no final period: Account, Password, Permissions.
 - **Invalid label:** a few words read after the label of an invalid tab, such as has errors.
 - **Mark:** a few words read after the label of a tab with an answer, such as 1 chosen.
@@ -346,7 +347,7 @@ Each item has a `value`, a `label` and a `panel`, and may be `invalid`, carry a 
   <tbody>
     <tr>
       <td>
-        Split a long form so the screen does not scroll.
+        Split a long edit form the person opens in any order.
         <PracticeExample>
           <code>{'items={[account, password, permissions]}'}</code>
         </PracticeExample>
@@ -376,7 +377,7 @@ Each item has a `value`, a `label` and a `panel`, and may be `invalid`, carry a 
       <td>
         Name the tab list.
         <PracticeExample>
-          <code>{'aria-label="Sign-up steps"'}</code>
+          <code>{'aria-label="Account sections"'}</code>
         </PracticeExample>
       </td>
       <td>

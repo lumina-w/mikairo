@@ -1,11 +1,6 @@
 {
   "step3": {
-    "connectError": "No pudimos iniciar la conexión. Inténtalo de nuevo.",
-    "tabs": {
-      "label": "Sobre el calendario",
-      "benefits": "Qué ganas",
-      "optional": "Es opcional"
-    }
+    "connectError": "No pudimos iniciar la conexión. Inténtalo de nuevo."
   },
   "step2": {
     "quit": "Hábito a dejar",
@@ -42,10 +37,6 @@
   },
   "areas": {
     "summary": "{{total}} áreas, {{count}} de {{max}} elegidas",
-    "tabs": "Grupos de áreas",
-    "tab": "{{first}} a {{last}}",
-    "tabMark_one": "{{count}} elegida",
-    "tabMark_other": "{{count}} elegidas",
     "tabInvalid": "con errores"
   },
   "errors": {

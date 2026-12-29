@@ -5,8 +5,8 @@ import examples from '../src/mocks/examples.gen.json' with { type: 'json' };
 
 /**
  * No page of the habit form scrolls, in both languages: 360x640 in the mobile project, where it
- * takes the whole screen, and 1280x720 in the desktop one, where it is a centered card. Next and
- * the later tabs stay closed until the page is complete.
+ * takes the whole screen, and 1280x720 in the desktop one, where it is a centered card. Next stays
+ * disabled until the page is complete.
  */
 
 const habit = examples.getHabit.responses['200'];

@@ -1,51 +1,23 @@
-import { ChevronLeft } from 'lucide-react';
 import type { FormEventHandler, ReactNode } from 'react';
-import { IconButton } from '@/components/atoms/icon-button/icon-button';
-import { ProgressBar } from '@/components/atoms/progress-bar/progress-bar';
 import { Text } from '@/components/atoms/text/text';
+import {
+  StepProgress,
+  type StepProgressBack,
+  type StepProgressPart,
+  type StepProgressPosition,
+} from '@/components/molecules/step-progress/step-progress';
 import { AuthShell, yieldToBanner } from '@/components/templates/auth-template/auth-shell';
 import { stretchedActions } from '@/lib/actions';
 import { cn } from '@/lib/cn';
 
-export interface OnboardingSubStep {
-  /** The current part of the step, from 1. */
-  current: number;
-  /** The part in words, shown after the step and read with it, such as "Part 2 of 5". */
-  label: string;
-  /** The number of parts of the step; greater than 1. */
-  total: number;
-}
+/** The part of a step split in several screens, such as the first habit. */
+export type OnboardingSubStep = StepProgressPart;
 
-export interface OnboardingProgress {
-  /** The step in words, shown above the bar and read as its value, such as "Step 4 of 12". */
-  label: string;
-  /** The accessible name of the bar, such as "Onboarding progress". */
-  name: string;
-  /** The current step, from 1. */
-  step: number;
-  /**
-   * The part of a step split in several screens, such as the first habit (area, name and unit,
-   * minimum and target, frequency, horizon): the bar advances inside the step and the part is
-   * shown after the step's words.
-   */
-  subStep?: OnboardingSubStep;
-  /** The number of steps of the journey; greater than 0. */
-  total: number;
-}
+/** Where the person is in the journey, such as "Step 4 of 12". */
+export type OnboardingProgress = StepProgressPosition;
 
-/** How far the journey is, in steps: a step split in parts advances by a fraction for each part. */
-export function onboardingProgressValue({ step, subStep }: OnboardingProgress): number {
-  if (!subStep || subStep.total <= 1) return step;
-  const part = Math.min(subStep.total, Math.max(1, subStep.current));
-  return step - 1 + part / subStep.total;
-}
-
-export interface OnboardingBack {
-  /** The accessible name of the back button, such as "Back". */
-  label: string;
-  /** Goes to the previous step, where the person can change the answer. */
-  onBack: () => void;
-}
+/** The back button before the progress. */
+export type OnboardingBack = StepProgressBack;
 
 export interface OnboardingTemplateProps {
   /**
@@ -103,7 +75,6 @@ export function OnboardingTemplate({
   tagline,
   title,
 }: OnboardingTemplateProps) {
-  const words = progress.subStep ? `${progress.label} · ${progress.subStep.label}` : progress.label;
   const body = (
     <>
       <div data-slot="content" className="flex flex-col gap-4 @tablet:gap-5">
@@ -123,29 +94,8 @@ export function OnboardingTemplate({
       tagline={tagline}
     >
       {documentTitle && <title>{documentTitle}</title>}
-      <div data-slot="progress" className="flex min-h-tap items-center gap-2">
-        {back && (
-          <IconButton
-            variant="ghost"
-            icon={ChevronLeft}
-            aria-label={back.label}
-            onClick={back.onBack}
-            className="-ml-3"
-          />
-        )}
-        <div className="flex flex-1 flex-col gap-2">
-          {/* The bar reads the same words as its value, so the visible copy is not read twice. */}
-          <Text as="span" variant="caption" tone="muted" aria-hidden="true">
-            {words}
-          </Text>
-          <ProgressBar
-            size="sm"
-            label={progress.name}
-            valueText={words}
-            value={onboardingProgressValue(progress)}
-            max={progress.total}
-          />
-        </div>
+      <div data-slot="progress">
+        <StepProgress {...progress} {...(back ? { back } : {})} />
       </div>
       <div className="flex flex-col gap-2">
         <Text as="h1" variant="heading1">

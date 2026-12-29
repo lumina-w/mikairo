@@ -1,11 +1,10 @@
 import { StepDialog, Text } from '@mikairo/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import type { DialogTab } from '@/features/habits/habit-form/form-pages';
 import type { HabitFormTabs } from '@/features/habits/habit-form/habit-form';
 
-/** From here on the dialog is a card with its tabs, wide enough to join the short pages. */
+/** From here on the dialog is a card, wide enough to join the short pages. */
 export const WIDE_DIALOG = '(min-width: 48rem)';
 
 const TAB_COPY = {
@@ -16,7 +15,7 @@ const TAB_COPY = {
   reminders: 'create.dialog.tabs.reminders',
 } as const satisfies Record<DialogTab, string>;
 
-/** The dialog that creates and edits a habit: its tabs, and the title of the page on screen. */
+/** The dialog that creates and edits a habit: its steps, and the title of the page on screen. */
 export function HabitDialogFrame({
   title,
   pageTitle,
@@ -31,7 +30,7 @@ export function HabitDialogFrame({
   children,
 }: {
   title: string;
-  /** Left out when the tab already says it. */
+  /** Left out when the step already says it. */
   pageTitle: string | undefined;
   /** What the fields of the page mean, in a sentence. */
   hint?: string | undefined;
@@ -61,18 +60,18 @@ export function HabitDialogFrame({
           total: tabs.items.length,
           name: t(TAB_COPY[tabs.open]),
         }),
+        step: position + 1,
+        total: tabs.items.length,
+        ...(tabs.parts > 1
+          ? {
+              subStep: {
+                current: tabs.part,
+                total: tabs.parts,
+                label: t('create.dialog.part', { part: tabs.part, parts: tabs.parts }),
+              },
+            }
+          : {}),
       }}
-      step={tabs.open}
-      onStepChange={(value) => {
-        const chosen = tabs.items.find((item) => item.value === value);
-        if (chosen) tabs.onOpen(chosen.value);
-      }}
-      steps={tabs.items.map(({ value, done, locked }) => ({
-        value,
-        label: t(TAB_COPY[value]),
-        doneLabel: done ? t('create.dialog.done') : undefined,
-        ...blockedBy(locked ? t('create.dialog.locked') : undefined),
-      }))}
       {...(onBack ? { back: { label: t('create.back'), onBack } } : {})}
       banner={banner}
       actions={actions}
@@ -83,9 +82,7 @@ export function HabitDialogFrame({
     >
       {pageTitle ? (
         <Text as="h3" variant="label">
-          {tabs.parts > 1
-            ? t('create.dialog.part', { title: pageTitle, part: tabs.part, parts: tabs.parts })
-            : pageTitle}
+          {pageTitle}
         </Text>
       ) : null}
       {hint ? (

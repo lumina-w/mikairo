@@ -146,18 +146,20 @@ describe('create a habit (flow 06)', { timeout: 20000 }, () => {
   });
 
   it.each([false, true])(
-    'keeps Next and the later tabs closed until the step is complete, wide %s',
+    'keeps Next disabled until the step is complete, wide %s',
     async (wide) => {
       const { user: actor } = renderForm({ wide });
       const dialog = await open(actor);
-      const tab = (name: RegExp) => within(dialog).getByRole('tab', { name, hidden: true });
+      const at = (words: RegExp) =>
+        expect(
+          within(dialog).getByRole('progressbar', { name: 'Pasos del hábito' }),
+        ).toHaveAttribute('aria-valuetext', expect.stringMatching(words));
+      at(/^Paso 1 de 5: Categoría/);
       expect(await nextButton()).toHaveAttribute('aria-disabled', 'true');
-      expect(tab(/Nombre y tipo/)).toHaveAttribute('aria-disabled', 'true');
       await placeWater(actor);
       expect(await nextButton()).not.toHaveAttribute('aria-disabled', 'true');
-      expect(tab(/Nombre y tipo/)).not.toHaveAttribute('aria-disabled', 'true');
-      expect(tab(/Frecuencia/)).toHaveAttribute('aria-disabled', 'true');
       await next(actor);
+      at(/^Paso 2 de 5: Nombre y tipo/);
 
       const title = titleField();
       expect(await nextButton()).toHaveAttribute('aria-disabled', 'true');
@@ -169,7 +171,6 @@ describe('create a habit (flow 06)', { timeout: 20000 }, () => {
       await actor.clear(title);
       await actor.type(title, 'Leer');
       expect(await nextButton()).not.toHaveAttribute('aria-disabled', 'true');
-      expect(tab(/Frecuencia/)).not.toHaveAttribute('aria-disabled', 'true');
     },
   );
 
@@ -178,7 +179,7 @@ describe('create a habit (flow 06)', { timeout: 20000 }, () => {
     await open(actor);
     await nameWater(actor);
     await next(actor, 3);
-    expect(screen.getByText('¿Cada cuánto? · Parte 1 de 2')).toBeInTheDocument();
+    expect(screen.getByText('Paso 3 de 5: Frecuencia · Parte 1 de 2')).toBeInTheDocument();
     expect(screen.getByText('Días')).toBeInTheDocument();
   });
 

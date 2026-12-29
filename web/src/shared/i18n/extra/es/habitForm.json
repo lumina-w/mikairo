@@ -358,9 +358,7 @@
     "dialog": {
       "steps": "Pasos del hábito",
       "progress": "Paso {{step}} de {{total}}: {{name}}",
-      "part": "{{title}} · Parte {{part}} de {{parts}}",
-      "done": "completo",
-      "locked": "Completa primero los pasos anteriores.",
+      "part": "Parte {{part}} de {{parts}}",
       "placeFirst": "Elige primero una subcategoría.",
       "see": "Ver",
       "tabs": {

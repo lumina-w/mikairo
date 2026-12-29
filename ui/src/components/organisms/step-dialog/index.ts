@@ -5,6 +5,4 @@ export type {
   StepDialogFieldsProps,
   StepDialogProgress,
   StepDialogProps,
-  StepDialogStep,
-  StepDialogStepLock,
 } from '@/components/organisms/step-dialog/step-dialog';

@@ -358,9 +358,7 @@
     "dialog": {
       "steps": "Habit steps",
       "progress": "Step {{step}} of {{total}}: {{name}}",
-      "part": "{{title}} · Part {{part}} of {{parts}}",
-      "done": "complete",
-      "locked": "Complete the previous steps first.",
+      "part": "Part {{part}} of {{parts}}",
       "placeFirst": "Choose a subcategory first.",
       "see": "View",
       "tabs": {

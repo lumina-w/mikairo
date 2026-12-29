@@ -272,56 +272,43 @@ describe('onboarding page', () => {
     const { user } = renderAt('/welcome/intent');
     await user.click(await screen.findByRole('radio', { name: /Crear hábitos/ }));
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
-    expect(await screen.findByRole('tab', { name: '1 a 3' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
-    // Every panel stays mounted, so what shows is read from the selected one.
-    const shown = () => {
-      const panel = screen.getAllByRole('tabpanel').find((item) => item.dataset.state === 'active');
-      if (!panel) throw new Error('No tab is selected');
-      return within(panel);
-    };
-    expect(shown().getByText('8 áreas, 0 de 3 elegidas')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Continuar' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-    await user.click(shown().getByRole('checkbox', { name: /Salud/ }));
-    await user.click(shown().getByRole('checkbox', { name: /Trabajo/ }));
-    expect(shown().getByText('8 áreas, 2 de 3 elegidas')).toBeInTheDocument();
-    // The answer is valid, but two tabs were not opened yet.
+    expect(await screen.findByText('8 áreas, 0 de 3 elegidas')).toBeInTheDocument();
+    const expectPart = (part: number) =>
+      expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toContain(
+        `Parte ${String(part)} de 3`,
+      );
     const next = () => screen.getByRole('button', { name: 'Continuar' });
+    expect(screen.queryByRole('tab')).toBeNull();
+    expectPart(1);
+    // The area may be in a later part, so the first ones let the person go on.
+    await user.click(next());
+    expectPart(2);
+    await user.click(next());
+    expectPart(3);
     expect(next()).toHaveAttribute('aria-disabled', 'true');
-    expect(next()).toHaveAccessibleDescription(
-      'Abre todas las pestañas de este paso para continuar.',
-    );
-
-    await user.click(screen.getByRole('tab', { name: '4 a 6' }));
-    await user.click(shown().getByRole('checkbox', { name: /Dinero/ }));
-    expect(shown().getByText('8 áreas, 3 de 3 elegidas')).toBeInTheDocument();
-    expect(shown().getByRole('checkbox', { name: /Propósito/ })).toHaveAttribute(
+    await user.click(screen.getByRole('button', { name: 'Atrás' }));
+    await user.click(screen.getByRole('checkbox', { name: /Dinero/ }));
+    await user.click(screen.getByRole('button', { name: 'Atrás' }));
+    await user.click(screen.getByRole('checkbox', { name: /Salud/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Trabajo/ }));
+    expect(screen.getByText('8 áreas, 3 de 3 elegidas')).toBeInTheDocument();
+    await user.click(next());
+    expect(screen.getByRole('checkbox', { name: /Dinero/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Propósito/ })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
-    expect(screen.getByRole('tab', { name: '4 a 6, 1 elegida' })).toBeInTheDocument();
-
-    expect(next()).toHaveAttribute('aria-disabled', 'true');
-
-    await user.click(screen.getByRole('tab', { name: '7 a 8' }));
-    expect(next()).not.toHaveAttribute('aria-disabled');
-    expect(shown().getByRole('checkbox', { name: /Hogar/ })).toHaveAttribute(
+    await user.click(next());
+    expect(screen.getByRole('checkbox', { name: /Hogar/ })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
-    await user.click(screen.getByRole('tab', { name: '1 a 3, 2 elegidas' }));
-    expect(shown().getByRole('checkbox', { name: /Salud/ })).toBeChecked();
     expect(account.answers().focus_areas).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await user.click(next());
     await waitFor(() =>
       expect(screen.getByTestId('path')).toHaveTextContent('/welcome/experience'),
     );
-    expect(account.answers().focus_areas).toEqual(['health', 'work', 'money']);
+    expect(account.answers().focus_areas).toEqual(['money', 'health', 'work']);
   });
 
   it('shows the starting plan in two parts before the first habit', async () => {
@@ -604,7 +591,7 @@ describe('onboarding page', () => {
       await waitFor(() =>
         expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'),
       );
-      await openEveryTab(user);
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
       await user.click(screen.getByRole('button', { name: /Conectar/ }));
       await waitFor(() =>
         expect(assign).toHaveBeenCalledWith('https://accounts.google.com/o/oauth2'),
@@ -612,17 +599,19 @@ describe('onboarding page', () => {
       expect(calls).toEqual(['connect', 'complete']);
     });
 
-    it('holds both answers until the two tabs were opened', async () => {
+    it('says what the calendar gives, then that it is optional with both answers', async () => {
       atCalendarStep(() => HttpResponse.json({ authorization_url: 'https://example.com' }));
       const { user } = renderAt('/welcome');
-      await screen.findByRole('tab', { name: 'Es opcional' });
-      const connect = () => screen.getByRole('button', { name: /Conectar/ });
-      const later = () => screen.getByRole('button', { name: /^Ahora no/ });
-      expect(connect()).toHaveAttribute('aria-disabled', 'true');
-      expect(later()).toHaveAttribute('aria-disabled', 'true');
-      await user.click(screen.getByRole('tab', { name: 'Es opcional' }));
-      expect(connect()).not.toHaveAttribute('aria-disabled');
-      expect(later()).not.toHaveAttribute('aria-disabled');
+      await waitFor(() =>
+        expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'),
+      );
+      expect(screen.queryByRole('tab')).toBeNull();
+      expect(screen.queryByRole('button', { name: /Conectar/ })).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
+      expect(screen.getByRole('button', { name: /Conectar/ })).not.toHaveAttribute('aria-disabled');
+      expect(screen.getByRole('button', { name: /^Ahora no/ })).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Atrás' }));
+      expect(screen.queryByRole('button', { name: /Conectar/ })).toBeNull();
     });
 
     it('does not complete the onboarding when the connection cannot start', async () => {
@@ -636,7 +625,7 @@ describe('onboarding page', () => {
       await waitFor(() =>
         expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'),
       );
-      await openEveryTab(user);
+      await user.click(screen.getByRole('button', { name: 'Continuar' }));
       await user.click(screen.getByRole('button', { name: /Conectar/ }));
       await waitFor(() => expect(calls).toEqual(['connect']));
       expect(assign).not.toHaveBeenCalled();

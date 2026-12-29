@@ -14,13 +14,13 @@ function overflow(page: Page): Promise<number> {
 }
 
 const copies = [
-  { language: 'Español', next: 'Continuar', intent: /Crear hábitos/, tab: 'a', chosen: 'elegida' },
-  { language: 'English', next: 'Continue', intent: /Build habits/, tab: 'to', chosen: 'chosen' },
+  { language: 'Español', next: 'Continuar', intent: /Crear hábitos/, part: 'Parte' },
+  { language: 'English', next: 'Continue', intent: /Build habits/, part: 'Part' },
 ];
 
 test.describe('onboarding', () => {
   for (const copy of copies) {
-    test(`shows the eight areas in tabs that fit 360x640 (${copy.language})`, async ({ page }) => {
+    test(`shows the eight areas in parts that fit 360x640 (${copy.language})`, async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 640 });
       await page.addInitScript(() => localStorage.setItem('kairo.mock.onboardingPending', 'true'));
       await page.goto('/welcome');
@@ -31,18 +31,14 @@ test.describe('onboarding', () => {
       await page.getByRole('radio', { name: copy.intent }).click();
       await page.getByRole('button', { name: copy.next }).click();
 
-      const names = [`1 ${copy.tab} 3`, `4 ${copy.tab} 6`, `7 ${copy.tab} 8`];
-      for (const [index, name] of names.entries()) {
-        const tab = page.getByRole('tab', { name });
-        await tab.click();
+      for (const part of [1, 2, 3]) {
+        await expect(
+          page.getByText(new RegExp(`${copy.part} ${String(part)} .* 3$`)),
+        ).toBeVisible();
         await page.getByRole('checkbox').first().click();
-        await expect(
-          page.getByRole('tab', { name: new RegExp(`^${name} ?, 1 ${copy.chosen}$`) }),
-        ).toBeVisible();
-        await expect(
-          page.getByRole('tabpanel').getByText(new RegExp(`^8 .*${String(index + 1)} .* 3 `)),
-        ).toBeVisible();
+        await expect(page.getByText(new RegExp(`^8 .*${String(part)} .* 3 `))).toBeVisible();
         expect(await overflow(page)).toBeLessThanOrEqual(0);
+        if (part < 3) await page.getByRole('button', { name: copy.next }).click();
       }
       await expectAccessible(page);
       await page.getByRole('button', { name: copy.next }).click();

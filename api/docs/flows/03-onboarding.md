@@ -138,16 +138,16 @@ incomplete step; a later step opened by URL sends it back there.
 | 2 | Password, repeat password | Password fields with toggle and the live checklist | As sign up (flow 01) |
 | 3 | Language, timezone, week start | Select fields | Prefilled from the device |
 | 4 | Intent | Three option cards | One |
-| 5 | Areas | Eight checkbox rows in tabs of three (`1 to 3`, `4 to 6`, `7 to 8`) with the total and the number chosen; a tab with a choice is marked, and the rest are disabled after three | 1 to 3 |
+| 5 | Areas | Eight checkbox rows in three parts (three, three and two) with the total and the number chosen; the rest are disabled after three | 1 to 3 |
 | 6 | Experience | A 1 to 10 scale, 5 by 2, each option at least 44 px, anchors at 1 and 10 | One |
 | 7, 8, 9 | Obstacle, time, tracking | Option cards | One |
 | 10 | Starting point | Summary cards | |
 | 11 | First habit | The habit form of flow 06 (the CSV import left the MVP), one part at a time; a part that does not fit goes in tabs, and Next opens the tab that holds a problem | One habit |
-| 12 | Calendar | Connect or skip; what connecting does and what the app never does sit in two tabs | |
+| 12 | Calendar | Connect or skip; what connecting does, then what the app never does with the two answers, in two parts | |
 
-"Continue" is disabled until the step is valid and, in a step with tabs (5, 11
-and 12, where it holds both answers), until every tab on screen was opened; its
-tooltip says so. The horizon of step 11 is a list of option cards, not tabs.
+"Continue" is disabled until the step is valid; its tooltip says what is
+missing. Steps never use tabs (owner, 29-12-2026): a step that does not fit
+one screen goes in parts, shown as "Part 1 of 2" after the step.
 
 ### States
 

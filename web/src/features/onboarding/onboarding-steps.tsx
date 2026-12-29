@@ -12,7 +12,6 @@ import {
   SelectField,
   Stack,
   SummaryCard,
-  Tabs,
   Text,
 } from '@mikairo/ui';
 import {
@@ -433,8 +432,8 @@ export function ChoiceStep({ answers, field, user }: StepProps & { field: Choice
 }
 
 const MAX_AREAS = 3;
-/** Areas per tab of step 5: eight with their descriptions fit 360x640 three at a time. */
-const AREAS_PER_TAB = 3;
+/** Areas per part of step 5: eight with their descriptions fit 360x640 three at a time. */
+const AREAS_PER_PART = 3;
 
 /** Step 5: one to three of the eight life areas, split in tabs that share one choice. */
 export function AreasStep({ answers, user }: StepProps) {
@@ -443,23 +442,45 @@ export function AreasStep({ answers, user }: StepProps) {
   const update = useUpdateAnswers();
   const goNext = useGoNext('areas', user);
   const [value, setValue] = useState<string[]>(answers.focus_areas ?? []);
-  // Someone who already answered and comes back has seen them all.
-  const [answeredBefore] = useState((answers.focus_areas ?? []).length > 0);
-  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set(['1']));
+  const [part, setPart] = useState(1);
   const title = t('areas.title');
   const all = areas.data ?? [];
-  const tabs = Array.from({ length: Math.ceil(all.length / AREAS_PER_TAB) }, (_, index) => {
-    const first = index * AREAS_PER_TAB;
-    const shown = all.slice(first, first + AREAS_PER_TAB);
-    const shownKeys = new Set<string>(shown.map((area) => area.key));
-    const here = value.filter((key) => shownKeys.has(key));
-    const elsewhere = value.filter((key) => !shownKeys.has(key));
-    return {
-      value: String(index + 1),
-      label: t('areas.tab', { first: first + 1, last: first + shown.length }),
-      mark: here.length > 0 ? t('areas.tabMark', { count: here.length }) : undefined,
-      panel: (
+  const parts = Math.max(1, Math.ceil(all.length / AREAS_PER_PART));
+  const last = part === parts;
+  const shown = all.slice((part - 1) * AREAS_PER_PART, part * AREAS_PER_PART);
+  const shownKeys = new Set<string>(shown.map((area) => area.key));
+  const here = value.filter((key) => shownKeys.has(key));
+  const elsewhere = value.filter((key) => !shownKeys.has(key));
+  return (
+    <StepFrame
+      step="areas"
+      hasPassword={user.has_password}
+      title={title}
+      subtitle={t('areas.subtitle')}
+      subStep={{ current: part, total: parts }}
+      onBack={part > 1 ? () => setPart(part - 1) : undefined}
+      // The choice may be in any part, so only the last one asks for it.
+      valid={areas.isError || !last || (value.length > 0 && value.length <= MAX_AREAS)}
+      saving={update.isPending}
+      failed={update.isError || areas.isError}
+      onContinue={() => {
+        if (areas.isError) {
+          void areas.refetch();
+          return;
+        }
+        if (!last) {
+          setPart(part + 1);
+          return;
+        }
+        update.mutate(
+          { focus_areas: value as OnboardingAnswersUpdate['focus_areas'] },
+          { onSuccess: goNext },
+        );
+      }}
+    >
+      {shown.length > 0 && (
         <CheckboxGroup
+          key={part}
           legend={title}
           legendHidden
           name="focus_areas"
@@ -467,7 +488,7 @@ export function AreasStep({ answers, user }: StepProps) {
           value={here}
           onValueChange={(next) => setValue([...elsewhere, ...next])}
           labels={{
-            // The counter reads the total and the choice of every tab, not only this one.
+            // The counter reads the total and the choice of every part, not only this one.
             counter: () =>
               t('areas.summary', { total: all.length, count: value.length, max: MAX_AREAS }),
             maxReached: t('areas.maxReached'),
@@ -477,38 +498,6 @@ export function AreasStep({ answers, user }: StepProps) {
             label: localizedName(area, i18n.language),
             description: i18n.language.startsWith('en') ? area.description_en : area.description_es,
           }))}
-        />
-      ),
-    };
-  });
-  const allSeen = answeredBefore || tabs.every((tab) => seen.has(tab.value));
-  return (
-    <StepFrame
-      step="areas"
-      hasPassword={user.has_password}
-      title={title}
-      subtitle={t('areas.subtitle')}
-      valid={allSeen && value.length > 0 && value.length <= MAX_AREAS}
-      invalidReason={allSeen ? undefined : t('seeAllTabs')}
-      saving={update.isPending}
-      failed={update.isError || areas.isError}
-      onContinue={() => {
-        if (areas.isError) {
-          void areas.refetch();
-          return;
-        }
-        update.mutate(
-          { focus_areas: value as OnboardingAnswersUpdate['focus_areas'] },
-          { onSuccess: goNext },
-        );
-      }}
-    >
-      {tabs.length > 0 && (
-        <Tabs
-          aria-label={t('areas.tabs')}
-          invalidLabel={t('areas.tabInvalid')}
-          items={tabs}
-          onValueChange={(tab) => setSeen((opened) => new Set(opened).add(tab))}
         />
       )}
     </StepFrame>
@@ -629,8 +618,8 @@ export function CalendarStep({ user, onIncomplete }: StepProps & { onIncomplete:
   const update = useUpdateMe();
   const connect = useConnectGoogleCalendar('today', { redirect: false });
   const [choice, setChoice] = useState<'connect' | 'later' | null>(null);
-  // The step opens on the benefits, so what is left to see is that it is optional.
-  const [allSeen, setAllSeen] = useState(false);
+  // What the calendar gives first, then that it is optional, with its two answers.
+  const [part, setPart] = useState<1 | 2>(1);
   // Completing the onboarding updates the account optimistically, which sends the page to /today
   // and unmounts this step, so the authorization URL is fetched first and the rest is awaited.
   const finish = async (next: 'connect' | 'later') => {
@@ -650,85 +639,72 @@ export function CalendarStep({ user, onIncomplete }: StepProps & { onIncomplete:
       !(isApiError(update.error) && update.error.code === 'onboarding_incomplete'));
   const connecting = connect.isPending || (update.isPending && choice === 'connect');
   const leaving = update.isPending && choice === 'later';
-  const blocked = { disabled: true, disabledReason: t('seeAllTabs') } as const;
   return (
     <StepFrame
       step="calendar"
       hasPassword={user.has_password}
       title={t('step3.title')}
       failed={failed}
-      valid={allSeen}
-      onContinue={() => void finish(choice ?? 'later')}
+      subStep={{ current: part, total: 2 }}
+      onBack={part === 2 ? () => setPart(1) : undefined}
+      onContinue={() => {
+        if (part === 1) setPart(2);
+        else void finish(choice ?? 'later');
+      }}
       actions={
-        <Stack gap={3}>
-          <Button
-            icon={CalendarPlus}
-            fullWidth
-            onClick={() => void finish('connect')}
-            {...(allSeen ? busy(connecting, t('actions.saving')) : blocked)}
-          >
-            {t('step3.connect')}
-          </Button>
-          <Button
-            variant="secondary"
-            icon={ArrowRightIcon}
-            fullWidth
-            onClick={() => void finish('later')}
-            {...(allSeen ? busy(leaving, t('actions.saving')) : blocked)}
-          >
-            {t('step3.later')}
-          </Button>
-        </Stack>
+        part === 1 ? undefined : (
+          <Stack gap={3}>
+            <Button
+              icon={CalendarPlus}
+              fullWidth
+              onClick={() => void finish('connect')}
+              {...busy(connecting, t('actions.saving'))}
+            >
+              {t('step3.connect')}
+            </Button>
+            <Button
+              variant="secondary"
+              icon={ArrowRightIcon}
+              fullWidth
+              onClick={() => void finish('later')}
+              {...busy(leaving, t('actions.saving'))}
+            >
+              {t('step3.later')}
+            </Button>
+          </Stack>
+        )
       }
     >
-      <Tabs
-        aria-label={t('step3.tabs.label')}
-        onValueChange={(tab) => {
-          if (tab === 'optional') setAllSeen(true);
-        }}
-        invalidLabel={t('areas.tabInvalid')}
-        items={[
-          {
-            value: 'benefits',
-            label: t('step3.tabs.benefits'),
-            panel: (
-              <FeatureList
-                items={[
-                  {
-                    icon: CalendarDays,
-                    title: t('step3.point1Title'),
-                    description: t('step3.point1Body'),
-                  },
-                  {
-                    icon: Timer,
-                    title: t('step3.point2Title'),
-                    description: t('step3.point2Body'),
-                  },
-                  {
-                    icon: LineChart,
-                    title: t('step3.point3Title'),
-                    description: t('step3.point3Body'),
-                  },
-                ]}
-              />
-            ),
-          },
-          {
-            value: 'optional',
-            label: t('step3.tabs.optional'),
-            panel: (
-              <Stack gap={4}>
-                <Text as="p" tone="muted">
-                  {t('step3.subtitle')}
-                </Text>
-                <Banner tone="info" title={t('step3.noteTitle')} action={null}>
-                  {t('step3.note')}
-                </Banner>
-              </Stack>
-            ),
-          },
-        ]}
-      />
+      {part === 1 ? (
+        <FeatureList
+          items={[
+            {
+              icon: CalendarDays,
+              title: t('step3.point1Title'),
+              description: t('step3.point1Body'),
+            },
+            {
+              icon: Timer,
+              title: t('step3.point2Title'),
+              description: t('step3.point2Body'),
+            },
+            {
+              icon: LineChart,
+              title: t('step3.point3Title'),
+              description: t('step3.point3Body'),
+            },
+          ]}
+        />
+      ) : (
+        <Stack gap={4}>
+          <Text as="p" tone="muted">
+            {t('step3.subtitle')}
+          </Text>
+          <Banner tone="info" title={t('step3.noteTitle')} action={null}>
+            {t('step3.note')}
+          </Banner>
+        </Stack>
+      )}
     </StepFrame>
   );
 }

@@ -153,7 +153,7 @@ Approved on 28-12-2026:
   fourth quarter belongs to the vision of the year before.
 - The screens are `web/src/features/vision/review-page.tsx` and
   `review-step.tsx`. The objective on screen is in the address (`?objective=`),
-  so Back works; it is a page and not the step dialog, whose tabs hold five.
+  so Back works; it is a page and not the step dialog, made for short forms.
 - "Achieve" shows in the fourth quarter and once the objective reached 100%.
   The fourth quarter offers no "adjust".
 - "Change the objective" saves the decision and opens the form over the review.

@@ -38,9 +38,10 @@ test.describe('authentication and onboarding', () => {
     await page.goto('/register');
     const next = page.getByRole('button', { name: 'Continuar', exact: true });
     const submit = page.getByRole('button', { name: 'Crear cuenta' });
-    // A tab opens only once the ones before it are complete.
+    // Each step waits for its fields, and the steps are never tabs.
     await expect(next).toBeDisabled();
-    await expect(page.getByRole('tab', { name: /^Permisos/ })).toBeDisabled();
+    await expect(page.getByRole('tab')).toHaveCount(0);
+    await expect(page.getByText('Paso 1 de 4: Cuenta')).toBeVisible();
     await page.getByLabel('Nombre', { exact: true }).fill('Ana');
     await next.click();
     await page.getByRole('textbox', { name: 'Correo', exact: true }).fill('ana@example.com');

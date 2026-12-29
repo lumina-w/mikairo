@@ -393,6 +393,13 @@ export type {
   StartableHabitRowState,
   StartableHabitRowStateProps,
 } from '@/components/molecules/startable-habit-row';
+export { StepProgress, stepProgressValue } from '@/components/molecules/step-progress';
+export type {
+  StepProgressBack,
+  StepProgressPart,
+  StepProgressPosition,
+  StepProgressProps,
+} from '@/components/molecules/step-progress';
 export { Stepper } from '@/components/molecules/stepper';
 export type {
   StepperDisabledProps,
