@@ -31,6 +31,24 @@ export default [
   // Astro files: the plugin's flat recommended config
   ...astroPlugin.configs['flat/recommended'],
 
+  // Path standard: source files import through the @/ alias
+  {
+    files: ['src/**/*.{ts,tsx,astro}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^\\.{1,2}/',
+              message: 'Import through the @/ alias (path standard).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // Astro extra rules layered on top
   {
     files: ['**/*.astro'],
