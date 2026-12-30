@@ -13,6 +13,7 @@ from functools import partial
 from typing import Any
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -20,6 +21,7 @@ from core.enums import (
     DEFAULT_HORIZON_DAYS,
     GoalHorizon,
     GoalStatus,
+    HabitStatus,
     LinkType,
     NotificationType,
 )
@@ -163,6 +165,20 @@ def _linked_ids(goals: list[Goal]) -> set[Any]:
     return {*now_linked, *once_linked}
 
 
+def period_habit_ids(goal: Goal) -> list[Any]:
+    """Active habits linked to `goal` now or during its period, not taken since by another
+    goal or checkpoint: what a reschedule carries over and the archive offer lists."""
+    from habits.models import Habit
+
+    return list(
+        Habit.objects.live()
+        .filter(id__in=_linked_ids([goal]), status=HabitStatus.ACTIVE)
+        .filter(Q(goal=goal) | Q(goal=None, checkpoint=None))
+        .order_by("created_at")
+        .values_list("id", flat=True)
+    )
+
+
 @transaction.atomic
 def archive_goal(goal: Goal, habit_ids: list[Any]) -> Goal:
     """Archive an approved goal (with its approved sub-goals) and the chosen habits."""
@@ -219,14 +235,14 @@ def reschedulable(user: Any, goal_id: Any, horizon: str | None) -> Goal:
     return old
 
 
-def finish_reschedule(old: Goal, new: Goal) -> None:
-    """Mark the failed goal, move its pending tasks and the habits still linked to it to
-    the new one, and copy its routine there."""
+def finish_reschedule(old: Goal, new: Goal, move_linked: bool = True) -> None:
+    """Mark the failed goal, move its pending tasks to the new one and copy its routine
+    there. `move_linked` also moves the habits still linked to it (its calendar habits)."""
     from goals.services.goals import check_branch
     from habits.models import Habit
     from habits.services.habits import set_habit_goal
 
-    family = [old, *old.subgoals.live()]
+    family = [old, *old.subgoals.live()] if move_linked else []
     for habit in (
         Habit.objects.live().filter(goal__in=family).select_related("subcategory__category")
     ):

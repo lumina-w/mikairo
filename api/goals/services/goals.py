@@ -438,9 +438,20 @@ def _not_open() -> ApiError:
     return ApiError(422, ErrorCode.GOAL_NOT_OPEN, _("That goal is closed or its period is over."))
 
 
+def _carry_subgoal(user: Any, goal: Goal, data: dict[str, Any], position: int) -> None:
+    """A sub-goal saved with the goal that replaces a failed one; its errors name it."""
+    try:
+        create_goal(user, {**data, "subgoal_of": goal.id})
+    except ApiError as exc:
+        if exc.errors:
+            exc.errors = {f"subgoals.{position}.{k}": v for k, v in exc.errors.items()}
+        raise
+
+
 @transaction.atomic
 def create_goal(user: Any, data: dict[str, Any]) -> Goal:
-    """Flow 13; with `rescheduled_from`, the new goal replaces a failed one (flow 14)."""
+    """Flow 13; with `rescheduled_from`, the new goal replaces a failed one with the
+    `subgoals` it brings (flow 14)."""
     from goals.services.closing import finish_reschedule, reschedulable
 
     today = local_today(user)
@@ -467,10 +478,17 @@ def create_goal(user: Any, data: dict[str, Any]) -> Goal:
     if old is not None and place.get("checkpoint") is None:
         place["checkpoint"] = old.checkpoint
     habits = _habits_to_link(user, data.get("habits") or [])
+    subgoals = data.get("subgoals") or []
+    if subgoals and old is None:
+        errors.add("subgoals", "not_allowed", _("Only a rescheduled goal brings its sub-goals."))
+    carried = [habit for item in subgoals for habit in item.get("habits") or []]
+    named = [h.id for h in habits] + carried
+    if len(set(named)) != len(named):
+        errors.add("habits", "duplicate", _("A habit goes in the goal or in one sub-goal."))
     if data.get("checkpoint") is not None:
         linked = {h.id for h in habits}
         habits += [h for h in _checkpoint_habits(place["checkpoint"]) if h.id not in linked]
-    scope = _scope_habits(None, habits)
+    scope = _scope_habits(None, [*habits, *_habits_to_link(user, carried)])
     is_subgoal = data.get("subgoal_of") is not None
     source = place["subgoal_of"].checkpoint if is_subgoal else place.get("checkpoint")
     values = [
@@ -501,10 +519,12 @@ def create_goal(user: Any, data: dict[str, Any]) -> Goal:
     for habit in habits:
         check_branch(habit.subcategory.category, goal)
         set_habit_goal(habit, goal)
+    for position, item in enumerate(subgoals):
+        _carry_subgoal(user, goal, item, position)
     for order, item in enumerate(values):
         _create_metric(goal, item, order, today)
     if old is not None:
-        finish_reschedule(old, goal)
+        finish_reschedule(old, goal, move_linked=data.get("habits") is None)
     if data.get("checkpoint") is not None:
         from plans.services.owners import Owner
         from plans.services.routines import adopt as adopt_routine

@@ -2639,7 +2639,9 @@ export interface paths {
      *
      *     `checkpoint` names an open quarterly checkpoint of the vision (flow 21): the goal takes its quarter, area and habits (`checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). A month or week under such a goal can be created from 3 or 2 days before it starts, and its habits may be of any area.
      *
-     *     Flow 14, reschedule: `rescheduled_from` names a failed parent goal of the same horizon that was not rescheduled yet (`goal_not_reschedulable`); the new goal takes the current or the next free period as above, never while the horizon is locked. Saving marks the failed goal `rescheduled` with `rescheduled_to` and moves to the new goal the habits still linked to it and its sub-goals (its calendar habits).
+     *     Flow 14, reschedule: `rescheduled_from` names a failed parent goal of the same horizon that was not rescheduled yet (`goal_not_reschedulable`); the new goal takes the current or the next free period as above, never while the horizon is locked. One atomic operation: the goal, its `subgoals` and the moves of their habits are saved together or not at all, and the failed goal becomes `rescheduled` with `rescheduled_to`. Errors of a sub-goal come under `subgoals.<n>.`. With `habits`, only the habits named here or in a sub-goal move, and a calendar habit left out stays on the failed goal until it gets another; without it, every calendar habit still linked to the failed goal and its sub-goals moves to the new goal.
+     *
+     *     Retry-safe: with an `Idempotency-Key` (optional here), a repeated key answers the stored result.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -4516,6 +4518,8 @@ export interface components {
       metrics: components['schemas']['GoalMetric'][];
       /** @description Live habits linked to it. */
       habits: string[];
+      /** @description Active habits linked to it now or during its period, except those that another goal or checkpoint took since. Closing unlinks the free habits, so only this field names them on a closed goal, to carry them to the goal that replaces it or to archive them. */
+      period_habits: string[];
       /** Format: date-time */
       readonly created_at: string;
       /** Format: date-time */
@@ -5616,6 +5620,8 @@ export interface components {
       metrics: components['schemas']['GoalMetric'][];
       /** @description Live habits linked to the goal itself. */
       habits: string[];
+      /** @description Active habits linked to it now or during its period, except those that another goal or checkpoint took since. Closing unlinks the free habits, so only this field names them on a closed goal, to carry them to the goal that replaces it or to archive them. */
+      period_habits: string[];
       subgoals: components['schemas']['Subgoal'][];
       /** Format: date-time */
       readonly created_at: string;
@@ -5678,6 +5684,21 @@ export interface components {
       deadline?: string;
       metrics: components['schemas']['MetricInput'][];
       /** @description Existing habits of the goal's branch to link. */
+      habits?: string[];
+      /** @description The sub-goals carried over, only with `rescheduled_from` (`not_allowed` without it). A habit goes in the goal or in one sub-goal, never in both (`duplicate`). */
+      subgoals?: components['schemas']['RescheduledSubgoal'][];
+    };
+    /** @description A sub-goal of the goal that replaces a failed one, saved with it (flow 14). The deadline defaults to the period's last day. */
+    RescheduledSubgoal: {
+      category: string;
+      title: string;
+      why: string;
+      verification: string;
+      notes?: string | null;
+      /** Format: date */
+      deadline?: string;
+      metrics: components['schemas']['MetricInput'][];
+      /** @description Existing habits of its category to link. */
       habits?: string[];
     };
     GoalUpdate: {
@@ -7355,6 +7376,8 @@ export interface components {
     IfUnmodifiedSince: string;
     /** @description Client-generated key (UUID recommended). The same key and body replay the stored response for 24 hours; the same key with another body answers `422 idempotency_key_reused`. */
     IdempotencyKey: string;
+    /** @description Client-generated key (UUID recommended). With it, the same key and body replay the stored response for 24 hours and the same key with another body answers `422 idempotency_key_reused`; without it nothing is stored. */
+    OptionalIdempotencyKey: string;
     /** @description `es` or `en`. Anonymous requests use it; authenticated ones fall back to it when the account has no locale. */
     AcceptLanguage: string;
     StatsPeriod: components['schemas']['StatsPeriod'];
@@ -16004,6 +16027,9 @@ export interface operations {
            *         "habits": [
            *           "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *         ],
+           *         "period_habits": [
+           *           "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *         ],
            *         "subgoals": [],
            *         "created_at": "2026-11-28T12:00:00Z",
            *         "updated_at": "2026-11-28T12:00:00Z"
@@ -16021,7 +16047,10 @@ export interface operations {
   createGoal: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description Client-generated key (UUID recommended). With it, the same key and body replay the stored response for 24 hours and the same key with another body answers `422 idempotency_key_reused`; without it nothing is stored. */
+        'Idempotency-Key'?: components['parameters']['OptionalIdempotencyKey'];
+      };
       path?: never;
       cookie?: never;
     };
@@ -16108,6 +16137,9 @@ export interface operations {
            *         }
            *       ],
            *       "habits": [
+           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *       ],
+           *       "period_habits": [
            *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *       ],
            *       "subgoals": [],
@@ -16224,6 +16256,9 @@ export interface operations {
            *       "habits": [
            *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *       ],
+           *       "period_habits": [
+           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *       ],
            *       "subgoals": [],
            *       "created_at": "2026-11-28T12:00:00Z",
            *       "updated_at": "2026-11-28T12:00:00Z"
@@ -16338,6 +16373,9 @@ export interface operations {
            *         }
            *       ],
            *       "habits": [
+           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *       ],
+           *       "period_habits": [
            *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *       ],
            *       "subgoals": [],
@@ -16463,6 +16501,9 @@ export interface operations {
            *       "habits": [
            *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *       ],
+           *       "period_habits": [
+           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *       ],
            *       "subgoals": [],
            *       "created_at": "2026-11-28T12:00:00Z",
            *       "updated_at": "2026-11-28T12:00:00Z"
@@ -16555,6 +16596,9 @@ export interface operations {
            *       "habits": [
            *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *       ],
+           *       "period_habits": [
+           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *       ],
            *       "subgoals": [],
            *       "created_at": "2026-11-28T12:00:00Z",
            *       "updated_at": "2026-11-28T12:00:00Z"
@@ -16634,6 +16678,9 @@ export interface operations {
            *         }
            *       ],
            *       "habits": [
+           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *       ],
+           *       "period_habits": [
            *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
            *       ],
            *       "subgoals": [],

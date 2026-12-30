@@ -9,6 +9,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Fixed (acceptance of the MVP)
 
+- 30-12-2026: rescheduling a failed goal saves it with its sub-goals in one
+  request a retry can repeat. The form lists the sub-goals, the approved ones
+  unchecked, lets each be edited, preselects the habits they had and opens on
+  the first free period. The archive offer lists the free habits again.
 - 30-12-2026: weeks follow the history of the week start day (R12): a change
   still to come no longer moves the current week in the header, Calendar,
   Goals, Reports, routines, savings and the report alert, and the short week

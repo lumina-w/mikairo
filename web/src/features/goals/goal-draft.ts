@@ -1,6 +1,12 @@
 import { unitScale } from '@/features/goals/goal-metric-format';
 import type { components } from '@/shared/api/schema.gen';
-import type { GoalCreate, GoalMetric, MetricInput } from '@/features/goals/use-goals';
+import type {
+  Goal,
+  GoalCreate,
+  GoalMetric,
+  MetricInput,
+  Subgoal,
+} from '@/features/goals/use-goals';
 
 type MetricUnit = components['schemas']['MetricUnit'];
 export type Currency = components['schemas']['Currency'];
@@ -104,6 +110,107 @@ export function metricDraftOf(metric: GoalMetric): MetricDraft {
     minimum: text(metric.minimum),
     target: text(metric.target),
   };
+}
+
+/** A sub-goal of the failed goal in the reschedule form: carried over when `included`. */
+export interface CarriedSubgoal {
+  id: string;
+  status: Subgoal['status'];
+  included: boolean;
+  /** Its calendar habits, which cannot stay without a goal: left out, they go to the goal. */
+  calendarHabits: string[];
+  draft: GoalDraft;
+}
+
+export interface RescheduleDraft {
+  draft: GoalDraft;
+  subgoals: CarriedSubgoal[];
+}
+
+/**
+ * What the reschedule form starts from (flow 14, decision 7): the texts, metrics and habits of the
+ * failed goal and of its sub-goals, the approved ones unchecked. Closing unlinked the free habits,
+ * so they come from `period_habits`.
+ */
+export function rescheduleDraft(goal: Goal, deadline: string): RescheduleDraft {
+  const texts = ({ title, why, verification, notes }: Goal | Subgoal) => ({
+    title,
+    why,
+    verification,
+    notes: notes ?? '',
+    deadline,
+    area: goal.area,
+  });
+  const seen = new Set<string>();
+  const once = (habits: readonly string[]) =>
+    habits.filter((habit) => !seen.has(habit) && Boolean(seen.add(habit)));
+  const subgoals = goal.subgoals.map((sub): CarriedSubgoal => {
+    const included = sub.status !== 'approved';
+    return {
+      id: sub.id,
+      status: sub.status,
+      included,
+      calendarHabits: sub.habits,
+      draft: {
+        ...texts(sub),
+        category: sub.category ?? '',
+        metrics: sub.metrics.map(metricDraftOf),
+        habits: included ? once(sub.period_habits) : sub.period_habits,
+      },
+    };
+  });
+  const left = subgoals.filter((sub) => !sub.included).flatMap((sub) => sub.calendarHabits);
+  return settled({
+    draft: {
+      ...texts(goal),
+      category: '',
+      metrics: goal.metrics.map(metricDraftOf),
+      habits: once([...goal.period_habits, ...left]),
+    },
+    subgoals,
+  });
+}
+
+const included = (subgoals: readonly CarriedSubgoal[]) => subgoals.filter((sub) => sub.included);
+
+/** The habits a metric of the goal can follow: its own and those of its sub-goals. */
+export const habitsInReach = ({ draft, subgoals }: RescheduleDraft): string[] => [
+  ...draft.habits,
+  ...included(subgoals).flatMap((sub) => sub.draft.habits),
+];
+
+/** The metrics that followed a habit out of reach ask for another one. */
+export function settled(state: RescheduleDraft): RescheduleDraft {
+  const follow = (draft: GoalDraft, reach: readonly string[]) => ({
+    ...draft,
+    metrics: draft.metrics.map((metric) =>
+      reach.includes(metric.habit) ? metric : { ...metric, habit: '' },
+    ),
+  });
+  return {
+    draft: follow(state.draft, habitsInReach(state)),
+    subgoals: state.subgoals.map((sub) => ({ ...sub, draft: follow(sub.draft, sub.draft.habits) })),
+  };
+}
+
+/** Carries a sub-goal over or leaves it. A habit is always in one place: the goal or a sub-goal. */
+export function includeSubgoal(
+  state: RescheduleDraft,
+  id: string,
+  include: boolean,
+): RescheduleDraft {
+  const sub = state.subgoals.find((item) => item.id === id);
+  if (!sub || sub.included === include) return state;
+  const others = included(state.subgoals).flatMap((item) => item.draft.habits);
+  const own = sub.draft.habits.filter((habit) => !include || !others.includes(habit));
+  const moved = own.filter((habit) => include || sub.calendarHabits.includes(habit));
+  const rest = state.draft.habits.filter((habit) => !moved.includes(habit));
+  return settled({
+    draft: { ...state.draft, habits: include ? rest : [...rest, ...moved] },
+    subgoals: state.subgoals.map((item) =>
+      item.id === id ? { ...item, included: include, draft: { ...item.draft, habits: own } } : item,
+    ),
+  });
 }
 
 const whole = (value: string): number | null =>
@@ -212,16 +319,23 @@ export type GoalPlace =
     }
   | { kind: 'subgoal'; of: string };
 
-export function toGoalCreate(draft: GoalDraft, place: GoalPlace): GoalCreate {
-  const common = {
-    title: draft.title.trim(),
-    why: draft.why.trim(),
-    verification: draft.verification.trim(),
-    notes: draft.notes.trim() || null,
-    deadline: draft.deadline,
-    metrics: draft.metrics.map(toMetricInput),
-    habits: draft.habits,
-  };
+const contentOf = (draft: GoalDraft) => ({
+  title: draft.title.trim(),
+  why: draft.why.trim(),
+  verification: draft.verification.trim(),
+  notes: draft.notes.trim() || null,
+  deadline: draft.deadline,
+  metrics: draft.metrics.map(toMetricInput),
+  habits: draft.habits,
+});
+
+/** The goal to create; a reschedule brings its included `subgoals`, saved with it or not at all. */
+export function toGoalCreate(
+  draft: GoalDraft,
+  place: GoalPlace,
+  subgoals: readonly CarriedSubgoal[] = [],
+): GoalCreate {
+  const common = contentOf(draft);
   return place.kind === 'subgoal'
     ? { ...common, subgoal_of: place.of, category: draft.category }
     : {
@@ -231,13 +345,30 @@ export function toGoalCreate(draft: GoalDraft, place: GoalPlace): GoalCreate {
         area: draft.area as GoalCreate['area'],
         parent: place.parent,
         ...(place.checkpoint ? { checkpoint: place.checkpoint } : {}),
-        ...(place.rescheduledFrom ? { rescheduled_from: place.rescheduledFrom } : {}),
+        ...(place.rescheduledFrom
+          ? {
+              rescheduled_from: place.rescheduledFrom,
+              subgoals: included(subgoals).map((sub) => ({
+                ...contentOf(sub.draft),
+                category: sub.draft.category,
+              })),
+            }
+          : {}),
       };
 }
 
 /** The steps of the goal form, in order; an edit keeps to the goal and its reason (R26). */
 export const GOAL_STEPS = ['period', 'goal', 'reason', 'habits', 'metrics'] as const;
-export type GoalStep = (typeof GOAL_STEPS)[number];
+/** With sub-goals to carry over; its metrics come last, since they can follow their habits. */
+export const RESCHEDULE_STEPS = [
+  'period',
+  'goal',
+  'reason',
+  'habits',
+  'subgoals',
+  'metrics',
+] as const;
+export type GoalStep = (typeof RESCHEDULE_STEPS)[number];
 export const GOAL_EDIT_STEPS = ['goal', 'reason'] as const satisfies readonly GoalStep[];
 
 /** The step that asks for the field of each problem. */
@@ -256,12 +387,14 @@ export function withHabits(
   draft: GoalDraft,
   habits: string[],
   planAvailable: boolean,
+  /** The habits its metrics can follow, when they are more than its own. */
+  reach: readonly string[] = habits,
 ): Pick<GoalDraft, 'habits' | 'metrics'> {
   return {
     habits,
     metrics: draft.metrics.map((metric) => ({
       ...metric,
-      habit: habits.includes(metric.habit) ? metric.habit : '',
+      habit: reach.includes(metric.habit) ? metric.habit : '',
       source: metric.source === 'plan_progress' && !planAvailable ? '' : metric.source,
     })),
   };

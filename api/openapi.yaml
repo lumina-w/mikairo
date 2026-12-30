@@ -8651,6 +8651,8 @@ paths:
                   updated_at: '2026-11-28T12:00:00Z'
                 habits:
                 - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                period_habits:
+                - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                 subgoals: []
                 created_at: '2026-11-28T12:00:00Z'
                 updated_at: '2026-11-28T12:00:00Z'
@@ -8673,11 +8675,15 @@ paths:
 
         `checkpoint` names an open quarterly checkpoint of the vision (flow 21): the goal takes its quarter, area and habits (`checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). A month or week under such a goal can be created from 3 or 2 days before it starts, and its habits may be of any area.
 
-        Flow 14, reschedule: `rescheduled_from` names a failed parent goal of the same horizon that was not rescheduled yet (`goal_not_reschedulable`); the new goal takes the current or the next free period as above, never while the horizon is locked. Saving marks the failed goal `rescheduled` with `rescheduled_to` and moves to the new goal the habits still linked to it and its sub-goals (its calendar habits).
+        Flow 14, reschedule: `rescheduled_from` names a failed parent goal of the same horizon that was not rescheduled yet (`goal_not_reschedulable`); the new goal takes the current or the next free period as above, never while the horizon is locked. One atomic operation: the goal, its `subgoals` and the moves of their habits are saved together or not at all, and the failed goal becomes `rescheduled` with `rescheduled_to`. Errors of a sub-goal come under `subgoals.<n>.`. With `habits`, only the habits named here or in a sub-goal move, and a calendar habit left out stays on the failed goal until it gets another; without it, every calendar habit still linked to the failed goal and its sub-goals moves to the new goal.
+
+        Retry-safe: with an `Idempotency-Key` (optional here), a repeated key answers the stored result.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
         **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/OptionalIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -8738,6 +8744,7 @@ paths:
       - checkpoint_not_open
       - checkpoint_not_plannable
       - sensitive_consent_required
+      - idempotency_key_reused
   /goals/locks:
     get:
       tags:
@@ -11771,6 +11778,16 @@ components:
         maxLength: 64
       description: Client-generated key (UUID recommended). The same key and body replay the stored response for
         24 hours; the same key with another body answers `422 idempotency_key_reused`.
+    OptionalIdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 64
+      description: Client-generated key (UUID recommended). With it, the same key and body replay the stored response for
+        24 hours and the same key with another body answers `422 idempotency_key_reused`; without it nothing is stored.
     AcceptLanguage:
       name: Accept-Language
       in: header
@@ -13529,6 +13546,7 @@ components:
       - closed_at
       - metrics
       - habits
+      - period_habits
       - created_at
       - updated_at
       properties:
@@ -13601,6 +13619,14 @@ components:
             type: string
             format: uuid
           description: Live habits linked to it.
+        period_habits:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Active habits linked to it now or during its period, except those that another goal or checkpoint
+            took since. Closing unlinks the free habits, so only this field names them on a closed goal, to carry them to
+            the goal that replaces it or to archive them.
         created_at:
           type: string
           format: date-time
@@ -16446,6 +16472,7 @@ components:
       - rescheduled_to
       - metrics
       - habits
+      - period_habits
       - subgoals
       - created_at
       - updated_at
@@ -16543,6 +16570,14 @@ components:
             type: string
             format: uuid
           description: Live habits linked to the goal itself.
+        period_habits:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Active habits linked to it now or during its period, except those that another goal or checkpoint
+            took since. Closing unlinks the free habits, so only this field names them on a closed goal, to carry them to
+            the goal that replaces it or to archive them.
         subgoals:
           type: array
           items:
@@ -16731,6 +16766,61 @@ components:
             type: string
             format: uuid
           description: Existing habits of the goal's branch to link.
+        subgoals:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/RescheduledSubgoal'
+          description: The sub-goals carried over, only with `rescheduled_from` (`not_allowed` without it). A habit goes
+            in the goal or in one sub-goal, never in both (`duplicate`).
+      additionalProperties: false
+    RescheduledSubgoal:
+      type: object
+      description: A sub-goal of the goal that replaces a failed one, saved with it (flow 14). The deadline defaults to
+        the period's last day.
+      required:
+      - category
+      - title
+      - why
+      - verification
+      - metrics
+      properties:
+        category:
+          type: string
+          maxLength: 60
+        title:
+          type: string
+          minLength: 3
+          maxLength: 80
+        why:
+          type: string
+          minLength: 1
+          maxLength: 500
+        verification:
+          type: string
+          minLength: 1
+          maxLength: 500
+        notes:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+        deadline:
+          type: string
+          format: date
+        metrics:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/MetricInput'
+        habits:
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            format: uuid
+          description: Existing habits of its category to link.
       additionalProperties: false
     GoalUpdate:
       type: object

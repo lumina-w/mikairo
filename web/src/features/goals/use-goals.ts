@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useRef } from 'react';
 import { api, unwrap } from '@/shared/api/client';
+import { newIdempotencyKey } from '@/shared/api/idempotency';
+import { ApiError } from '@/shared/api/problem';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
 import type { GoalHorizon } from '@/features/goals/goal-periods';
@@ -59,14 +62,23 @@ export function useGoalLocks(enabled = true) {
 
 export function useCreateGoal() {
   const client = useQueryClient();
+  // One key per attempt, as in `useCreateHabit`: a retry after a network failure answers the goal
+  // already created, so a reschedule never saves half of it nor reports the period as taken.
+  const key = useRef(newIdempotencyKey());
   return useMutation({
-    mutationFn: (body: GoalCreate) => unwrap(api.POST('/goals', { body })),
-    onSuccess: () =>
-      Promise.all([
+    mutationFn: (body: GoalCreate) =>
+      unwrap(api.POST('/goals', { params: { header: { 'Idempotency-Key': key.current } }, body })),
+    onSuccess: () => {
+      key.current = newIdempotencyKey();
+      return Promise.all([
         client.invalidateQueries({ queryKey: queryKeys.goals.all }),
         client.invalidateQueries({ queryKey: queryKeys.habits.all }),
         client.invalidateQueries({ queryKey: queryKeys.vision.all }),
-      ]),
+      ]);
+    },
+    onError: (error) => {
+      if (!(error instanceof ApiError) || error.status !== 0) key.current = newIdempotencyKey();
+    },
   });
 }
 

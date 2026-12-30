@@ -113,6 +113,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Fixed (acceptance of the MVP)
 
+- 30-12-2026: `POST /goals` with `rescheduled_from` takes `subgoals` and saves
+  the goal, its sub-goals and the moves of their habits together or not at
+  all, with an optional `Idempotency-Key`. `Goal` and `Subgoal` gain
+  `period_habits`, the habits a goal had before closing unlinked them.
 - 30-12-2026: a calendar that fails no longer stops the sync of the others,
   and one Google refuses (deleted, no longer shared) leaves a notice. The
   window of 60 days ahead moves with a full sync once a day (task

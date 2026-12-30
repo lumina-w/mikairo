@@ -7,11 +7,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormDialogHost } from '@/app/layout/form-dialog-host';
 import { OpenForm } from '@/app/routing/open-form';
 import { GoalDetailPage } from '@/features/goals/goal-detail-page';
-import type { Goal } from '@/features/goals/use-goals';
+import type { Goal, GoalCreate } from '@/features/goals/use-goals';
+import { todayIn } from '@/shared/lib/dates';
 import { example } from '@/mocks/examples';
 import { GoalsPage } from '@/features/goals/goals-page';
 import { http } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
+import type { components } from '@/shared/api/schema.gen';
 import { setupMockServer } from '@/test/msw';
 
 const server = setupMockServer();
@@ -47,6 +49,9 @@ function renderAt(route: string) {
   );
   return { user: userEvent.setup(), router };
 }
+
+const thisMonth = () =>
+  todayIn(example<components['schemas']['User']>('getMe').timezone).slice(0, 7);
 
 beforeEach(() => {
   mockSession.signedIn = true;
@@ -177,6 +182,69 @@ describe('a closed goal (flow 14)', () => {
     await user.click(screen.getByRole('button', { name: 'Reprogramar' }));
     expect(await screen.findByRole('dialog', { name: 'Reprogramar meta' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(`/goals/${failed.id}`);
+  });
+
+  it('reschedules a goal with its sub-goals in one request that a retry repeats', async () => {
+    const sub = { ...failed, category: 'sleep', subgoals: [], habits: [], period_habits: [] };
+    const goal: Goal = {
+      ...failed,
+      habits: [],
+      period_habits: [],
+      subgoals: [
+        // One of its metrics was reached: its numbers no longer keep the order.
+        {
+          ...sub,
+          id: 'missed',
+          title: 'Dormir mejor',
+          metrics: [{ ...sub.metrics[0]!, current_value: 20000 }],
+        },
+        { ...sub, id: 'met', title: 'Comer sano', status: 'approved' },
+      ],
+    };
+    const sent: { key: string | null; body: GoalCreate }[] = [];
+    server.use(
+      http.get('/goals/locks', () => HttpResponse.json([])),
+      http.get('/goals/{id}', () => HttpResponse.json(goal)),
+      // The current period already has a goal, so the form opens on the next one.
+      http.get('/goals', ({ request }) => {
+        const start = new URL(request.url).searchParams.get('period_start') ?? '';
+        return HttpResponse.json(start.slice(0, 7) === thisMonth() ? [base!] : []);
+      }),
+      http.post('/goals', async ({ request }) => {
+        sent.push({
+          key: request.headers.get('Idempotency-Key'),
+          body: await request.json(),
+        });
+        return sent.length === 1 ? HttpResponse.error() : HttpResponse.json(base, { status: 201 });
+      }),
+    );
+    const { user } = renderAt(`/goals/new?rescheduled_from=${failed.id}`);
+    const dialog = await screen.findByRole('dialog', { name: 'Reprogramar meta' });
+    const next = () => within(dialog).getByRole('button', { name: 'Siguiente' });
+    for (let step = 0; step < 4; step += 1) await user.click(next());
+
+    expect(within(dialog).getByRole('checkbox', { name: /Dormir mejor/ })).toBeChecked();
+    expect(within(dialog).getByRole('checkbox', { name: /Comer sano/ })).not.toBeChecked();
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
+    await user.click(within(dialog).getByRole('button', { name: 'Editar Dormir mejor' }));
+    for (let step = 0; step < 4; step += 1) await user.click(next());
+    const start = within(dialog).getByLabelText(/^Inicial/);
+    await user.clear(start);
+    await user.type(start, '9000');
+    await user.click(within(dialog).getByRole('button', { name: 'Listo' }));
+
+    await user.click(next());
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar meta' }));
+    expect(await within(dialog).findByText('No se pudo guardar')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar meta' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toEqual(sent[0]);
+    expect(sent[0]!.key).toBeTruthy();
+    expect(sent[0]!.body.period_start?.slice(0, 7)).not.toBe(thisMonth());
+    expect(sent[0]!.body.subgoals).toMatchObject([
+      { title: 'Dormir mejor', metrics: [{ start_value: 9000 }] },
+    ]);
   });
 
   it('keeps Reschedule blocked while the horizon is locked', async () => {

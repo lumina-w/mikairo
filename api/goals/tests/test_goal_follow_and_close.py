@@ -553,3 +553,167 @@ class TestReschedule:
         assert response.status_code == 409
         assert response.json()["code"] == "goal_creation_locked"
         assert GoalMetric.objects.filter(goal__status="rescheduled").count() == 0
+
+
+class TestRescheduleWithSubgoals:
+    """One operation: the goal, its sub-goals and the moves of their habits (decision 7)."""
+
+    @pytest.fixture
+    def failed(self, auth_client, user, monkeypatch):
+        """A failed goal with a free habit, and a sub-goal with a free and a calendar habit."""
+        user.coin_balance = 100000  # covers the penalties: no lock
+        user.save()
+        old = create(auth_client)
+        free = area_habit(user, unit="minutes", minimum=30, target=60)
+        sub_free = area_habit(user, unit="minutes", minimum=30, target=60)
+        calendar = area_habit(user, unit="minutes", minimum=30, link_type="calendar")
+        auth_client.patch(f"/api/v1/habits/{free.id}", {"goal": old["id"]}, format="json")
+        response = auth_client.post(
+            URL,
+            {
+                "subgoal_of": old["id"],
+                **self.subgoal(sub_free, calendar, metric=self.compliance(sub_free)),
+            },
+            format="json",
+        )
+        assert response.status_code == 201, response.json()
+        at(monkeypatch, date(2026, 12, 4))
+        evaluate_user(user)
+        self.free, self.sub_free, self.calendar = free, sub_free, calendar
+        return get(auth_client, old["id"])
+
+    def compliance(self, habit):
+        return {
+            "title": "Constancia",
+            "kind": "process",
+            "process_source": "habit_compliance",
+            "habit": str(habit.id),
+            "minimum": 90,
+            "target": 100,
+        }
+
+    def subgoal(self, *habits, metric=None, **over):
+        return {
+            "category": habits[0].subcategory.category.key,
+            "title": "Dormir mejor",
+            "why": "Para rendir",
+            "verification": "El registro",
+            "metrics": [metric or outcome()],
+            "habits": [str(h.id) for h in habits],
+            **over,
+        }
+
+    def body(self, old, **over):
+        return {
+            "horizon": "monthly",
+            "period_start": NEXT_MONTH.isoformat(),
+            "area": "health",
+            "title": "Correr una carrera",
+            "why": "Quiero sentirme fuerte",
+            "verification": "El registro",
+            "metrics": [outcome(start_value=1300)],
+            "habits": [],
+            "rescheduled_from": old["id"],
+            **over,
+        }
+
+    def post(self, client, body, key=None):
+        headers = {"HTTP_IDEMPOTENCY_KEY": key} if key else {}
+        return client.post(URL, body, format="json", **headers)
+
+    def test_a_closed_goal_still_names_the_habits_it_had(self, auth_client, user, failed):
+        assert failed["habits"] == []
+        assert failed["period_habits"] == [str(self.free.id)]
+        sub = failed["subgoals"][0]
+        assert sub["habits"] == [str(self.calendar.id)]
+        assert set(sub["period_habits"]) == {str(self.sub_free.id), str(self.calendar.id)}
+        # One taken by another goal, or archived, is no longer offered.
+        other = create(auth_client, horizon="weekly", period_start="2026-11-30")
+        auth_client.patch(f"/api/v1/habits/{self.free.id}", {"goal": other["id"]}, format="json")
+        auth_client.post(f"/api/v1/habits/{self.sub_free.id}/archive")
+        after = get(auth_client, failed["id"])
+        assert after["period_habits"] == []
+        assert after["subgoals"][0]["period_habits"] == [str(self.calendar.id)]
+
+    def test_goal_sub_goals_and_habits_are_saved_together(self, auth_client, failed):
+        response = self.post(
+            auth_client,
+            self.body(
+                failed,
+                habits=[str(self.free.id)],
+                metrics=[outcome(), self.compliance(self.sub_free)],
+                subgoals=[
+                    self.subgoal(
+                        self.sub_free, self.calendar, metric=self.compliance(self.sub_free)
+                    )
+                ],
+            ),
+        )
+        assert response.status_code == 201, response.json()
+        new = response.json()
+        assert new["habits"] == [str(self.free.id)]
+        (sub,) = new["subgoals"]
+        assert set(sub["habits"]) == {str(self.sub_free.id), str(self.calendar.id)}
+        assert sub["metrics"][0]["habit"] == str(self.sub_free.id)
+        old = get(auth_client, failed["id"])
+        assert (old["status"], old["rescheduled_to"]) == ("rescheduled", new["id"])
+
+    @pytest.mark.parametrize(
+        ("over", "status", "field"),
+        [
+            ({"metrics": [outcome(start_value=1600)]}, 400, "subgoals.1.metrics.0.minimum"),
+            ({"title": "Dormir 8 horas"}, 400, "subgoals.1.title"),
+            ({"category": "unknown"}, 422, None),
+        ],
+    )
+    def test_an_invalid_sub_goal_saves_nothing(self, auth_client, failed, over, status, field):
+        good = self.subgoal(self.sub_free)
+        bad = {**self.subgoal(self.calendar), **over}
+        before = Goal.objects.count()
+        response = self.post(
+            auth_client, self.body(failed, habits=[str(self.free.id)], subgoals=[good, bad])
+        )
+        assert response.status_code == status
+        if field:
+            assert list(response.json()["errors"]) == [field]
+        assert Goal.objects.count() == before
+        assert get(auth_client, failed["id"]) == failed
+        self.free.refresh_from_db()
+        assert self.free.goal_id is None
+
+    def test_a_retry_answers_the_goal_it_created(self, auth_client, failed):
+        body = self.body(failed, subgoals=[self.subgoal(self.sub_free)])
+        first = self.post(auth_client, body, key="reschedule-1")
+        again = self.post(auth_client, body, key="reschedule-1")
+        assert (first.status_code, again.status_code) == (201, 201)
+        assert again.json()["id"] == first.json()["id"]
+        assert Goal.objects.filter(period_start=NEXT_MONTH, subgoal_of=None).count() == 1
+        other = self.post(auth_client, {**body, "title": "Otra"}, key="reschedule-1")
+        assert other.json()["code"] == "idempotency_key_reused"
+
+    def test_a_calendar_habit_left_out_waits_on_the_failed_goal(self, auth_client, failed):
+        response = self.post(auth_client, self.body(failed))
+        assert response.json()["habits"] == []
+        self.calendar.refresh_from_db()
+        assert str(self.calendar.goal_id) == failed["subgoals"][0]["id"]
+
+    def test_without_habits_the_calendar_ones_move(self, auth_client, failed):
+        body = self.body(failed)
+        del body["habits"]
+        assert self.post(auth_client, body).json()["habits"] == [str(self.calendar.id)]
+
+    def test_a_habit_goes_in_one_place(self, auth_client, failed):
+        body = self.body(failed, habits=[str(self.free.id)], subgoals=[self.subgoal(self.free)])
+        assert self.post(auth_client, body).json()["errors"]["habits"][0]["code"] == "duplicate"
+
+    def test_only_a_reschedule_brings_sub_goals(self, auth_client, failed):
+        body = self.body(failed, subgoals=[self.subgoal(self.free)])
+        del body["rescheduled_from"]
+        response = self.post(auth_client, body)
+        assert response.json()["errors"]["subgoals"][0]["code"] == "not_allowed"
+
+    def test_another_persons_habit_is_not_found(self, auth_client, other_user, failed):
+        foreign = area_habit(other_user)
+        body = self.body(failed, subgoals=[self.subgoal(foreign)])
+        assert self.post(auth_client, body).status_code == 404
+        assert get(auth_client, failed["id"])["status"] == "failed"

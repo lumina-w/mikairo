@@ -38,13 +38,17 @@ def _request_hash(request: Request) -> str:
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
-def idempotent(scope: str) -> Callable[[Callable[..., Response]], Callable[..., Response]]:
-    """Decorate a view method: require the key, replay stored responses."""
+def idempotent(
+    scope: str, required: bool = True
+) -> Callable[[Callable[..., Response]], Callable[..., Response]]:
+    """Decorate a view method: replay stored responses; without `required`, the key is optional."""
 
     def decorator(method: Callable[..., Response]) -> Callable[..., Response]:
         @wraps(method)
         def wrapper(view: Any, request: Request, *args: Any, **kwargs: Any) -> Response:
             key = request.META.get(HEADER, "").strip()
+            if not key and not required:
+                return method(view, request, *args, **kwargs)
             if not key:
                 raise ApiError(
                     422, ErrorCode.IDEMPOTENCY_KEY_REQUIRED, _("Send an Idempotency-Key header.")

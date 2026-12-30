@@ -5007,6 +5007,7 @@
             }
           ],
           "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
+          "period_habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
           "subgoals": [],
           "created_at": "2026-11-28T12:00:00Z",
           "updated_at": "2026-11-28T12:00:00Z"
@@ -5064,6 +5065,7 @@
           }
         ],
         "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
+        "period_habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
         "subgoals": [],
         "created_at": "2026-11-28T12:00:00Z",
         "updated_at": "2026-11-28T12:00:00Z"
@@ -5134,6 +5136,7 @@
           }
         ],
         "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
+        "period_habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
         "subgoals": [],
         "created_at": "2026-11-28T12:00:00Z",
         "updated_at": "2026-11-28T12:00:00Z"
@@ -5190,6 +5193,7 @@
           }
         ],
         "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
+        "period_habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
         "subgoals": [],
         "created_at": "2026-11-28T12:00:00Z",
         "updated_at": "2026-11-28T12:00:00Z"
@@ -5256,6 +5260,7 @@
           }
         ],
         "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
+        "period_habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
         "subgoals": [],
         "created_at": "2026-11-28T12:00:00Z",
         "updated_at": "2026-11-28T12:00:00Z"
@@ -5312,6 +5317,7 @@
           }
         ],
         "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
+        "period_habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
         "subgoals": [],
         "created_at": "2026-11-28T12:00:00Z",
         "updated_at": "2026-11-28T12:00:00Z"
@@ -5368,6 +5374,7 @@
           }
         ],
         "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
+        "period_habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
         "subgoals": [],
         "created_at": "2026-11-28T12:00:00Z",
         "updated_at": "2026-11-28T12:00:00Z"

@@ -167,7 +167,10 @@
       "goal_limit_reached": "You reached the maximum of five.",
       "goal_creation_locked": "This horizon is locked.",
       "goal_started": "The period started: that change is not possible.",
-      "stale_update": "Someone changed this goal. Reload to see the current version."
+      "stale_update": "Someone changed this goal. Reload to see the current version.",
+      "habit_feeds_metric": "That habit feeds a metric of another goal in progress.",
+      "goal_branch_mismatch": "A habit belongs to another area or category.",
+      "goal_not_reschedulable": "This goal can no longer be rescheduled."
     },
     "fixed": "The period started: horizon, period, area and metrics stay fixed (R26).",
     "rescheduleTitle": "Reschedule goal",
@@ -182,7 +185,8 @@
       "habits": "Habits",
       "metrics": "Metrics",
       "next": "Next",
-      "back": "Back"
+      "back": "Back",
+      "subgoals": "Sub-goals"
     },
     "see": "See it",
     "metricOf": "Metric {{n}} of {{total}}",
@@ -210,7 +214,14 @@
     "lockedBody": "Unlock it for {{price}} coins in the shop.",
     "numberMissing": "Write it.",
     "numbersInvalid": "Write the numbers, whole and 0 or more.",
-    "orderProcess": "It must hold: minimum ≤ target."
+    "orderProcess": "It must hold: minimum ≤ target.",
+    "subgoalsHint": "Choose which sub-goals go to the new goal and edit them if needed. The calendar habits of the ones you leave go to the goal.",
+    "subgoalCarry": "Bring {{goal}} to the new goal",
+    "subgoalEdit": "Edit {{goal}}",
+    "subgoalIncomplete": "Something is missing",
+    "subgoalPending": "Complete the sub-goal {{goal}}.",
+    "subgoalDone": "Done",
+    "subgoalEditTitle": "Edit sub-goal"
   },
   "toClose": "To close",
   "detail": {

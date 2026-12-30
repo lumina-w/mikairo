@@ -167,7 +167,10 @@
       "goal_limit_reached": "Llegaste al máximo de cinco.",
       "goal_creation_locked": "Este horizonte está bloqueado.",
       "goal_started": "El periodo ya empezó: ese cambio no se puede hacer.",
-      "stale_update": "Alguien cambió esta meta. Recarga para ver la versión actual."
+      "stale_update": "Alguien cambió esta meta. Recarga para ver la versión actual.",
+      "habit_feeds_metric": "Ese hábito alimenta una métrica de otra meta en curso.",
+      "goal_branch_mismatch": "Hay un hábito de otra área o categoría.",
+      "goal_not_reschedulable": "Esta meta ya no se puede reprogramar."
     },
     "fixed": "El periodo ya empezó: horizonte, periodo, área y métricas quedan fijos (R26).",
     "rescheduleTitle": "Reprogramar meta",
@@ -182,7 +185,8 @@
       "habits": "Hábitos",
       "metrics": "Métricas",
       "next": "Siguiente",
-      "back": "Atrás"
+      "back": "Atrás",
+      "subgoals": "Submetas"
     },
     "see": "Ver",
     "metricOf": "Métrica {{n}} de {{total}}",
@@ -210,7 +214,14 @@
     "lockedBody": "Desbloquéalo por {{price}} monedas en la tienda.",
     "numberMissing": "Escríbelo.",
     "numbersInvalid": "Escribe los números enteros, de 0 o más.",
-    "orderProcess": "Debe cumplirse: mínimo ≤ objetivo."
+    "orderProcess": "Debe cumplirse: mínimo ≤ objetivo.",
+    "subgoalsHint": "Elige qué submetas pasan a la meta nueva y edítalas si hace falta. Los hábitos de calendario de las que dejes pasan a la meta.",
+    "subgoalCarry": "Llevar {{goal}} a la meta nueva",
+    "subgoalEdit": "Editar {{goal}}",
+    "subgoalIncomplete": "Faltan datos",
+    "subgoalPending": "Completa la submeta {{goal}}.",
+    "subgoalDone": "Listo",
+    "subgoalEditTitle": "Editar submeta"
   },
   "toClose": "Por cerrar",
   "detail": {

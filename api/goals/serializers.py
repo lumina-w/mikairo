@@ -7,6 +7,7 @@ from rest_framework import serializers
 from core.enums import (
     Currency,
     GoalHorizon,
+    GoalStatus,
     LifeAreaKey,
     MetricDirection,
     MetricKind,
@@ -15,6 +16,7 @@ from core.enums import (
 )
 from core.time import local_today
 from goals.models import Goal, GoalMetric, MetricReading
+from goals.services.closing import period_habit_ids
 from goals.services.progress import closing_ends_on, expected_pct, reached_minimum, reached_target
 from habits.serializers import MAX_QUANTITY
 
@@ -114,6 +116,7 @@ class SubgoalSerializer(serializers.ModelSerializer):
     closing_ends_on = serializers.SerializerMethodField()
     metrics = serializers.SerializerMethodField()
     habits = serializers.SerializerMethodField()
+    period_habits = serializers.SerializerMethodField()
 
     class Meta:
         model = Goal
@@ -134,6 +137,7 @@ class SubgoalSerializer(serializers.ModelSerializer):
             "closed_at",
             "metrics",
             "habits",
+            "period_habits",
             "created_at",
             "updated_at",
         ]
@@ -164,6 +168,12 @@ class SubgoalSerializer(serializers.ModelSerializer):
         if rows is None:
             rows = list(obj.habits.filter(deleted_at__isnull=True))
         return [str(h.id) for h in rows]
+
+    @extend_schema_field(serializers.ListField(child=serializers.UUIDField()))
+    def get_period_habits(self, obj: Goal) -> list[str]:
+        if obj.status == GoalStatus.ACTIVE:
+            return self.get_habits(obj)
+        return [str(habit) for habit in period_habit_ids(obj)]
 
 
 class GoalSerializer(SubgoalSerializer):
@@ -197,6 +207,7 @@ class GoalSerializer(SubgoalSerializer):
             "rescheduled_to",
             "metrics",
             "habits",
+            "period_habits",
             "subgoals",
             "created_at",
             "updated_at",
@@ -288,6 +299,19 @@ class MetricUpdateSerializer(serializers.Serializer):
     updated_at = serializers.DateTimeField(required=False, write_only=True)
 
 
+class RescheduledSubgoalSerializer(serializers.Serializer):
+    category = serializers.CharField(max_length=60)
+    title = serializers.CharField(min_length=3, max_length=80)
+    why = serializers.CharField(min_length=1, max_length=500)
+    verification = serializers.CharField(min_length=1, max_length=500)
+    notes = serializers.CharField(
+        max_length=2000, required=False, allow_null=True, allow_blank=True
+    )
+    deadline = serializers.DateField(required=False)
+    metrics = MetricInputSerializer(many=True, min_length=1, max_length=5)  # type: ignore[call-arg]
+    habits = serializers.ListField(child=serializers.UUIDField(), required=False, max_length=50)
+
+
 class GoalCreateSerializer(serializers.Serializer):
     horizon = serializers.ChoiceField(choices=GoalHorizon.choices, required=False, allow_null=True)
     period_start = serializers.DateField(required=False, allow_null=True)
@@ -306,6 +330,7 @@ class GoalCreateSerializer(serializers.Serializer):
     deadline = serializers.DateField(required=False)
     metrics = MetricInputSerializer(many=True, min_length=1, max_length=5)  # type: ignore[call-arg]
     habits = serializers.ListField(child=serializers.UUIDField(), required=False, max_length=50)
+    subgoals = RescheduledSubgoalSerializer(many=True, required=False, max_length=5)  # type: ignore[call-arg]
 
 
 class GoalUpdateSerializer(serializers.Serializer):

@@ -186,6 +186,8 @@ documented per endpoint; there is no free `ordering` parameter.
   scope; the same key and body replay the response, the same key with
   another body answers `422 idempotency_key_reused`, a missing key answers
   `422 idempotency_key_required`.
+- `POST /goals` takes the same header, optional: a reschedule sends it, so its
+  retry answers the goal it created (flow 14).
 
 ## Concurrency
 

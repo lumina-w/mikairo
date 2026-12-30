@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import type { Goal, Subgoal } from '@/features/goals/use-goals';
+import { example } from '@/mocks/examples';
 import {
   goalProblems,
+  habitsInReach,
+  includeSubgoal,
+  rescheduleDraft,
   type GoalDraft,
   type MetricDraft,
   metricDraftOf,
@@ -154,6 +159,89 @@ describe('reschedule (flow 14, decision 7)', () => {
     );
     expect(body).toMatchObject({ rescheduled_from: 'g1', period_start: '2027-01-01' });
     expect(body.metrics[0]).toMatchObject({ start_value: 9000 });
+  });
+});
+
+describe('the sub-goals of a reschedule', () => {
+  const base = example<Goal[]>('listGoals')[0]!;
+  const metric = (habit: string) => ({
+    ...base.metrics[0]!,
+    kind: 'process' as const,
+    process_source: 'habit_compliance' as const,
+    habit,
+  });
+  const sub = (id: string, over: Partial<Subgoal>): Subgoal => ({
+    ...base,
+    id,
+    category: 'sleep',
+    habits: [],
+    period_habits: [],
+    ...over,
+  });
+  const failed: Goal = {
+    ...base,
+    status: 'failed',
+    habits: [],
+    period_habits: ['free'],
+    metrics: [metric('sub-free')],
+    subgoals: [
+      sub('missed', {
+        status: 'failed',
+        habits: ['sub-calendar'],
+        period_habits: ['sub-free', 'sub-calendar'],
+        metrics: [metric('sub-free')],
+      }),
+      sub('met', {
+        status: 'approved',
+        habits: ['met-calendar'],
+        period_habits: ['met-free', 'met-calendar'],
+      }),
+    ],
+  };
+  const start = rescheduleDraft(failed, '2027-01-31');
+
+  it('leaves the approved ones out and preselects the habits each had', () => {
+    expect(start.subgoals.map(({ id, included }) => [id, included])).toEqual([
+      ['missed', true],
+      ['met', false],
+    ]);
+    // The calendar habit of the one left out cannot stay without a goal.
+    expect(start.draft.habits).toEqual(['free', 'met-calendar']);
+    expect(start.subgoals[0]!.draft.habits).toEqual(['sub-free', 'sub-calendar']);
+    expect(start.draft.metrics[0]!.habit).toBe('sub-free');
+    expect(start.subgoals[0]!.draft.deadline).toBe('2027-01-31');
+  });
+
+  it('keeps each habit in one place when a sub-goal goes in or out', () => {
+    const without = includeSubgoal(start, 'missed', false);
+    expect(without.draft.habits).toEqual(['free', 'met-calendar', 'sub-calendar']);
+    // Its free habit is out of reach, so the metric that followed it asks for another.
+    expect(without.draft.metrics[0]!.habit).toBe('');
+    const all = includeSubgoal(includeSubgoal(without, 'missed', true), 'met', true);
+    expect(all.draft.habits).toEqual(['free']);
+    const reach = habitsInReach(all);
+    expect(new Set(reach).size).toBe(reach.length);
+    expect(reach).toHaveLength(5);
+  });
+
+  it('sends the chosen sub-goals with the goal, in one body', () => {
+    const body = toGoalCreate(
+      start.draft,
+      {
+        kind: 'goal',
+        horizon: 'monthly',
+        periodStart: '2027-01-01',
+        parent: null,
+        rescheduledFrom: failed.id,
+      },
+      start.subgoals,
+    );
+    expect(body.subgoals).toHaveLength(1);
+    expect(body.subgoals![0]).toMatchObject({
+      category: 'sleep',
+      habits: ['sub-free', 'sub-calendar'],
+      metrics: [{ habit: 'sub-free' }],
+    });
   });
 });
 

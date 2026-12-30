@@ -1,5 +1,6 @@
 import {
   Button,
+  Checkbox,
   CheckboxGroup,
   FormField,
   IconButton,
@@ -17,6 +18,7 @@ import { List, Pencil, Plus, Trash2 } from 'lucide-react';
 import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  type CarriedSubgoal,
   type GoalDraft,
   type GoalProblem,
   type GoalRules,
@@ -312,6 +314,63 @@ export function HabitsStep({
 
 /** A name in one line of a phone, so five metrics fit; its actions keep the whole name. */
 const shortened = (name: string) => (name.length > 26 ? `${name.slice(0, 25).trimEnd()}…` : name);
+
+/** Of a reschedule: the sub-goals of the failed goal, each carried over or not, and its editor. */
+export function SubgoalsStep({
+  subgoals,
+  incomplete,
+  onInclude,
+  onEdit,
+}: {
+  subgoals: readonly CarriedSubgoal[];
+  incomplete: (subgoal: CarriedSubgoal) => boolean;
+  onInclude: (id: string, include: boolean) => void;
+  onEdit: (id: string) => void;
+}) {
+  const { t } = useTranslation('goals');
+  const wide = useMediaQuery(DESKTOP_QUERY);
+  return (
+    <>
+      <Text tone="muted">{t('form.subgoalsHint')}</Text>
+      <Stack as="ul" gap={1} aria-label={t('form.steps.subgoals')}>
+        {subgoals.map((sub) => {
+          const name = sub.draft.title;
+          return (
+            <ListRow
+              key={sub.id}
+              as="li"
+              title={wide ? name : shortened(name)}
+              description={
+                sub.included && incomplete(sub)
+                  ? t('form.subgoalIncomplete')
+                  : t(`status.${sub.status}`)
+              }
+              control="button"
+              action={
+                <Stack direction="horizontal" gap={1} align="center">
+                  {sub.included ? (
+                    <IconButton
+                      type="button"
+                      variant="ghost"
+                      icon={Pencil}
+                      aria-label={t('form.subgoalEdit', { goal: name })}
+                      onClick={() => onEdit(sub.id)}
+                    />
+                  ) : null}
+                  <Checkbox
+                    aria-label={t('form.subgoalCarry', { goal: name })}
+                    checked={sub.included}
+                    onChange={(event) => onInclude(sub.id, event.target.checked)}
+                  />
+                </Stack>
+              }
+            />
+          );
+        })}
+      </Stack>
+    </>
+  );
+}
 
 /** Step 5: one to five metrics, one open at a time and the others in a list. */
 export function MetricsStep({

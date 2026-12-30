@@ -89,7 +89,7 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 | `POST /goals/{id}/archive` | Archive an approved goal and the habits listed in `habits` |
 | `GET /goals?status=archived` | The archived goals of every period |
 | `POST /goals/{id}/unarchive` | Restore an archived goal; idempotent |
-| `POST /goals` | Gains `rescheduled_from`: the failed goal this one replaces (decision 7) |
+| `POST /goals` | Gains `rescheduled_from`: the failed goal this one replaces, and `subgoals`: the ones it brings, saved with it (decision 7). Takes an optional `Idempotency-Key` |
 | `GET /goals`, `GET /goals/{id}` | Gain `first_day`, `expected_pct`, `closing_ends_on` and, per metric, `reached_minimum` and `reached_target` |
 
 Readings, closing, archiving and rescheduling are online only (R30);
@@ -106,6 +106,7 @@ readings join the sync pull so the device can read them offline.
 | Closing before the deadline has passed | `409 goal_not_due` |
 | Archiving a goal that is not approved, or a listed habit not linked to it | `422 goal_not_approved`, `422 goal_branch_mismatch` |
 | Rescheduling a goal that is not failed, or already rescheduled | `422 goal_not_reschedulable` |
+| Sub-goals without `rescheduled_from`; a habit named twice | `400 validation_error` on `subgoals` or `habits` |
 | No free period for the reschedule, or its horizon locked | `409 goal_period_taken`, `409 goal_creation_locked` (as flow 13) |
 | Unlinking or moving a habit that feeds a process metric once the period started | `409 habit_feeds_metric` (decision 3) |
 
@@ -174,10 +175,16 @@ for each user:
 - Archiving a parent goal also archives its approved sub-goals; the habits
   that may be listed are those linked to them during their period (free
   habits leave at closing, so their horizons tell).
-- Rescheduling moves the habits still linked to the failed goal and its
-  sub-goals (its calendar habits) to the new parent goal; the client creates
-  the new sub-goals after it. "Choose a new goal" is shown for a calendar
-  habit whose goal is no longer `active`.
+- Rescheduling is one atomic operation (owner decision, 30-12-2026): the new
+  goal, its sub-goals and the moves of their habits are saved together or not
+  at all, and a retry with the same `Idempotency-Key` answers the goal already
+  created. The form lists the sub-goals of the failed goal, the approved ones
+  unchecked, and preselects the habits it had, free ones included
+  (`period_habits`), although closing unlinked them. All of it is editable
+  before saving.
+- A calendar habit left out of the new goal stays on the failed one. "Choose
+  a new goal" is shown for a calendar habit whose goal is no longer `active`.
+- `period_habits` also feeds the archive offer of an approved goal.
 
 ## Owner decisions (approved on 18-12-2026)
 

@@ -17,12 +17,18 @@ import {
   goalProblems,
   type GoalStep,
   METRIC_COPY,
+  type CarriedSubgoal,
   type Currency,
-  metricDraftOf,
+  habitsInReach,
+  includeSubgoal,
   metricProblems,
   newMetric,
   ORDER_COPY,
   PROBLEM_STEPS,
+  RESCHEDULE_STEPS,
+  type RescheduleDraft,
+  rescheduleDraft,
+  settled,
   toGoalCreate,
   withHabits,
 } from '@/features/goals/goal-draft';
@@ -33,6 +39,7 @@ import {
   PeriodStep,
   type PlaceOption,
   ReasonStep,
+  SubgoalsStep,
 } from '@/features/goals/goal-form-steps';
 import {
   creatablePeriods,
@@ -43,7 +50,6 @@ import {
 } from '@/features/goals/goal-periods';
 import {
   type Goal,
-  type Subgoal,
   useCreateGoal,
   useGoal,
   useGoalLocks,
@@ -82,6 +88,10 @@ function optionsOf(
   }));
 }
 
+/** The first metric that still lacks something, which opens by itself. */
+const firstUnfinished = (draft: GoalDraft) =>
+  draft.metrics.find((metric) => metricProblems(metric).length > 0)?.key;
+
 function emptyDraft(deadline: string, area = ''): GoalDraft {
   return {
     area,
@@ -110,21 +120,6 @@ function draftOf(goal: Goal): GoalDraft {
   };
 }
 
-/** The failed goal's texts, area, metrics and habits, for the goal that replaces it. */
-function rescheduleDraft(goal: Goal | Subgoal, deadline: string, area: string): GoalDraft {
-  return {
-    area,
-    category: 'category' in goal ? (goal.category ?? '') : '',
-    title: goal.title,
-    why: goal.why,
-    verification: goal.verification,
-    deadline,
-    notes: goal.notes ?? '',
-    metrics: goal.metrics.map(metricDraftOf),
-    habits: 'category' in goal ? [] : goal.habits,
-  };
-}
-
 /** Where the form starts: the goal's place and its first draft, known once the data arrived. */
 interface FormStart {
   source: Goal | undefined;
@@ -137,6 +132,8 @@ interface FormStart {
   horizon: GoalHorizon;
   periodStart: string;
   draft: GoalDraft;
+  /** The sub-goals of the failed goal, in a reschedule. */
+  subgoals: CarriedSubgoal[];
 }
 
 /**
@@ -175,11 +172,21 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
   }, [error, onClose]);
 
   const user = me.data;
+  // The first period that is free, so a reschedule never opens on a taken one (decision 7).
+  const nearest =
+    user && failed.data
+      ? creatablePeriods(failed.data.horizon, todayIn(user.timezone), weekRuleOf(user))[0]
+      : '';
+  const nearestTaken = usePeriodGoals(
+    failed.data?.horizon ?? 'monthly',
+    nearest,
+    online && Boolean(nearest),
+  );
   const waiting =
     tree.isPending ||
     (editId && !editing.data) ||
     ((subgoalOf || parentId) && !above.data) ||
-    (rescheduledFrom && !failed.data) ||
+    (rescheduledFrom && (!failed.data || nearestTaken.isLoading)) ||
     (checkpointId && !objective.data);
   if (waiting || !user) return null;
 
@@ -203,11 +210,16 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
     editGoal?.period_start ??
     checkpoint?.period_start ??
     (subgoalOf ? parent?.period_start : undefined) ??
-    (parentId && requested ? requested : periods.includes(requested) ? requested : periods[0]);
+    (parentId && requested
+      ? requested
+      : periods.includes(requested)
+        ? requested
+        : periods[source && nearestTaken.data?.length ? 1 : 0]);
+  const replacing = source && rescheduleDraft(source, periodEndOf(horizon, periodStart, weekRule));
   const draft = editGoal
     ? draftOf(editGoal)
-    : source
-      ? rescheduleDraft(source, periodEndOf(horizon, periodStart, weekRule), source.area)
+    : replacing
+      ? replacing.draft
       : objective.data && checkpoint
         ? checkpointGoalDraft(objective.data, checkpoint)
         : emptyDraft(periodEndOf(horizon, periodStart, weekRule), parent?.area ?? '');
@@ -225,6 +237,7 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
         horizon,
         periodStart,
         draft,
+        subgoals: replacing?.subgoals ?? [],
         checkpoint:
           objective.data && checkpoint
             ? {
@@ -266,12 +279,23 @@ function GoalForm({
   const { source, editGoal, parent, subgoalOf, parentId, checkpoint } = start;
   const [horizon, setHorizon] = useState<GoalHorizon>(start.horizon);
   const [periodStart, setPeriodStart] = useState(start.periodStart);
-  const [draft, setDraft] = useState<GoalDraft>(start.draft);
-  const steps: readonly GoalStep[] = editGoal ? GOAL_EDIT_STEPS : GOAL_STEPS;
+  const [form, setForm] = useState<RescheduleDraft>(() => ({
+    draft: start.draft,
+    subgoals: start.subgoals,
+  }));
+  const { draft: goalDraft, subgoals } = form;
+  // A sub-goal of a reschedule is edited with the same steps, inside its own step.
+  const [openSubgoal, setOpenSubgoal] = useState<string>();
+  const subgoal = subgoals.find((item) => item.id === openSubgoal);
+  const draft = subgoal?.draft ?? goalDraft;
+  const asSubgoal = Boolean(subgoalOf ?? subgoal);
+  const steps: readonly GoalStep[] = editGoal
+    ? GOAL_EDIT_STEPS
+    : subgoals.length > 0 && !subgoal
+      ? RESCHEDULE_STEPS
+      : GOAL_STEPS;
   const [step, setStep] = useState<GoalStep>(editGoal ? 'goal' : 'period');
-  const [openMetric, setOpenMetric] = useState(
-    () => start.draft.metrics.find((metric) => metricProblems(metric).length > 0)?.key,
-  );
+  const [openMetric, setOpenMetric] = useState(() => firstUnfinished(start.draft));
   const [saveError, setSaveError] = useState<string>();
 
   const place: GoalPlace | null = subgoalOf
@@ -296,20 +320,26 @@ function GoalForm({
   const lock = creatingParent ? locks.data?.find((item) => item.horizon === horizon) : undefined;
 
   const branches = useMemo(() => branchesOf(tree.data ?? []), [tree.data]);
-  const area = draft.area || parent?.area || '';
+  const area = goalDraft.area || parent?.area || '';
+  const anyArea = Boolean(checkpoint ?? source?.checkpoint);
   const habits =
     useLiveQuery(
       async () =>
         (await db.habits.toArray()).filter((habit) => {
           if (habit.status !== 'active') return false;
           // The goal of a checkpoint takes habits of any area (R34).
-          if (checkpoint) return true;
+          if (anyArea) return true;
           const branch = branches.get(habit.subcategory);
           if (!branch || branch.area.key !== area) return false;
-          return !subgoalOf || !draft.category || branch.category.key === draft.category;
+          return !asSubgoal || !draft.category || branch.category.key === draft.category;
         }),
-      [branches, area, subgoalOf, draft.category, checkpoint],
+      [branches, area, asSubgoal, draft.category, anyArea],
     ) ?? [];
+  // A habit goes in the goal or in one of its sub-goals: the others do not offer it.
+  const elsewhere = new Set(habitsInReach(form).filter((habit) => !draft.habits.includes(habit)));
+  const offered = habits.filter((habit) => !elsewhere.has(habit.id));
+  /** What the metrics of the draft being edited can follow. */
+  const reachOf = (chosen: string[]) => (subgoal ? chosen : [...chosen, ...elsewhere]);
   const planWith = (chosen: string[]) =>
     habits.some((habit) => habit.link_type === 'calendar' && chosen.includes(habit.id));
 
@@ -322,15 +352,37 @@ function GoalForm({
   }, [plannedBy]);
   const savingsCurrency = checkpoint?.saves ?? savesAbove;
 
-  const change = (patch: Partial<GoalDraft>) => setDraft((value) => ({ ...value, ...patch }));
+  const change = (patch: Partial<GoalDraft>) =>
+    setForm((value) => {
+      if (!subgoal) return { ...value, draft: { ...value.draft, ...patch } };
+      return settled({
+        ...value,
+        subgoals: value.subgoals.map((item) =>
+          item.id === subgoal.id ? { ...item, draft: { ...item.draft, ...patch } } : item,
+        ),
+      });
+    });
+  /** What changes in every sub-goal with the period or the area of the goal. */
+  const changeSubgoals = (patch: (draft: GoalDraft) => Partial<GoalDraft>) =>
+    setForm((value) => ({
+      ...value,
+      subgoals: value.subgoals.map((item) => ({
+        ...item,
+        draft: { ...item.draft, ...patch(item.draft) },
+      })),
+    }));
   const dirty =
-    JSON.stringify([draft, horizon, periodStart]) !==
-    JSON.stringify([start.draft, start.horizon, start.periodStart]);
+    JSON.stringify([form, horizon, periodStart]) !==
+    JSON.stringify([
+      { draft: start.draft, subgoals: start.subgoals },
+      start.horizon,
+      start.periodStart,
+    ]);
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
 
   const rules = {
-    needsArea: creatingParent && !parentId && !checkpoint,
-    needsCategory: Boolean(subgoalOf),
+    needsArea: creatingParent && !parentId && !checkpoint && !subgoal,
+    needsCategory: asSubgoal,
     firstDay: started && editGoal ? editGoal.deadline : firstDay,
     lastDay,
   };
@@ -343,9 +395,17 @@ function GoalForm({
         ? t('form.takenTitle')
         : undefined;
 
+  const incomplete = (item: CarriedSubgoal) =>
+    goalProblems(item.draft, { needsArea: false, needsCategory: true, firstDay, lastDay }).length >
+      0 || firstUnfinished(item.draft) !== undefined;
+
   /** The first thing a step still needs, in words. */
   const missing = (item: GoalStep): string | undefined => {
     if (item === 'period' && blocked) return blocked;
+    if (item === 'subgoals') {
+      const pending = subgoals.find((value) => value.included && incomplete(value));
+      return pending && t('form.subgoalPending', { goal: pending.draft.title });
+    }
     if (item === 'metrics') {
       const metric = draft.metrics.find((value) => metricProblems(value).length > 0);
       const [problem] = metric ? metricProblems(metric) : [];
@@ -365,7 +425,18 @@ function GoalForm({
   const previous = steps[position - 1];
   const here = missing(step);
   const label = (item: GoalStep) =>
-    t(item === 'period' && subgoalOf ? 'form.steps.category' : `form.steps.${item}`);
+    t(item === 'period' && asSubgoal ? 'form.steps.category' : `form.steps.${item}`);
+  const editSubgoal = (id: string) => {
+    const item = subgoals.find((value) => value.id === id);
+    setOpenSubgoal(id);
+    setOpenMetric(item && firstUnfinished(item.draft));
+    setStep('period');
+  };
+  const leaveSubgoal = () => {
+    setOpenSubgoal(undefined);
+    setOpenMetric(firstUnfinished(goalDraft));
+    setStep('subgoals');
+  };
 
   const save = async () => {
     if (blocked || steps.some((item) => missing(item))) return;
@@ -384,15 +455,7 @@ function GoalForm({
           },
         });
       } else if (place) {
-        const created = await create.mutateAsync(toGoalCreate(draft, place));
-        // The reschedule carries the sub-goals over; the API moves the habits (decision 7).
-        for (const sub of source?.subgoals ?? [])
-          await create.mutateAsync(
-            toGoalCreate(rescheduleDraft(sub, lastDay, draft.area), {
-              kind: 'subgoal',
-              of: created.id,
-            }),
-          );
+        await create.mutateAsync(toGoalCreate(draft, place, subgoals));
       }
       // The toast leads to the goal only when the screen under the form does not show it.
       const screen = new URLSearchParams(search);
@@ -478,8 +541,8 @@ function GoalForm({
     period: () => (
       <PeriodStep
         about={
-          subgoalOf && parent
-            ? t('form.subgoalOf', { goal: parent.title })
+          subgoal || (subgoalOf && parent)
+            ? t('form.subgoalOf', { goal: subgoal ? goalDraft.title : parent?.title })
             : parent
               ? `${t('form.parent', { goal: parent.title })} · ${fixedPeriod}`
               : source
@@ -489,7 +552,7 @@ function GoalForm({
                   : undefined
         }
         horizonFixed={Boolean(parent ?? source ?? checkpoint)}
-        periodFixed={Boolean(parent ?? checkpoint)}
+        periodFixed={Boolean(parent ?? checkpoint ?? subgoal)}
         horizon={horizon}
         periodStart={periodStart}
         today={today}
@@ -497,7 +560,9 @@ function GoalForm({
         onPeriod={(value, from) => {
           setHorizon(value);
           setPeriodStart(from);
-          change({ deadline: periodEndOf(value, from, weekRule) });
+          const deadline = periodEndOf(value, from, weekRule);
+          change({ deadline });
+          changeSubgoals(() => ({ deadline }));
         }}
         notice={notice}
         place={
@@ -506,7 +571,10 @@ function GoalForm({
                 kind: 'area',
                 value: draft.area,
                 options: optionsOf(tree.data ?? [], locale),
-                onChange: (value) => change({ area: value, ...withHabits(draft, [], false) }),
+                onChange: (value) => {
+                  change({ area: value, ...withHabits(draft, [], false) });
+                  changeSubgoals((item) => ({ category: '', ...withHabits(item, [], false) }));
+                },
               }
             : rules.needsCategory
               ? {
@@ -532,18 +600,29 @@ function GoalForm({
     reason: () => <ReasonStep draft={draft} change={change} />,
     habits: () => (
       <HabitsStep
-        habits={habits}
+        habits={offered}
         value={draft.habits}
-        onChange={(chosen) => change(withHabits(draft, chosen, planWith(chosen)))}
+        onChange={(chosen) => {
+          const reach = reachOf(chosen);
+          change(withHabits(draft, chosen, planWith(reach), reach));
+        }}
+      />
+    ),
+    subgoals: () => (
+      <SubgoalsStep
+        subgoals={subgoals}
+        incomplete={incomplete}
+        onInclude={(id, include) => setForm((value) => includeSubgoal(value, id, include))}
+        onEdit={editSubgoal}
       />
     ),
     metrics: () => (
       <MetricsStep
         metrics={draft.metrics}
         onChange={(metrics) => change({ metrics })}
-        habits={habits.filter((habit) => draft.habits.includes(habit.id))}
-        planAvailable={planWith(draft.habits)}
-        tasksAvailable={!subgoalOf}
+        habits={habits.filter((habit) => reachOf(draft.habits).includes(habit.id))}
+        planAvailable={planWith(reachOf(draft.habits))}
+        tasksAvailable={!asSubgoal}
         savingsAvailable={savingsCurrency !== undefined}
         savingsCurrency={savingsCurrency ?? 'cop'}
         openKey={openMetric}
@@ -561,11 +640,13 @@ function GoalForm({
       title={t(
         editGoal
           ? 'form.editTitle'
-          : source
-            ? 'form.rescheduleTitle'
-            : subgoalOf
-              ? 'form.newSubgoal'
-              : 'form.newTitle',
+          : subgoal
+            ? 'form.subgoalEditTitle'
+            : source
+              ? 'form.rescheduleTitle'
+              : subgoalOf
+                ? 'form.newSubgoal'
+                : 'form.newTitle',
       )}
       closeLabel={t('dismiss')}
       onClose={onClose}
@@ -583,7 +664,9 @@ function GoalForm({
       }}
       {...(previous
         ? { back: { label: t('form.steps.back'), onBack: () => setStep(previous) } }
-        : {})}
+        : subgoal
+          ? { back: { label: t('form.steps.subgoals'), onBack: leaveSubgoal } }
+          : {})}
       banner={
         !online && position === 0 ? (
           <Banner tone="info" title={t('title')} dismissLabel={t('dismiss')} action={null}>
@@ -604,6 +687,7 @@ function GoalForm({
         event.preventDefault();
         if (here) return;
         if (next) setStep(next);
+        else if (subgoal) leaveSubgoal();
         else void save();
       }}
       actions={
@@ -617,7 +701,7 @@ function GoalForm({
             icon={Check}
             {...(pending ? busy(pending, t('form.saving')) : blockedBy(blocked ?? here))}
           >
-            {t('form.save')}
+            {t(subgoal ? 'form.subgoalDone' : 'form.save')}
           </Button>
         )
       }

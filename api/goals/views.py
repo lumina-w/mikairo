@@ -9,7 +9,8 @@ from core.concurrency import ensure_not_stale
 from core.consent import requires_sensitive_consent
 from core.enums import GoalHorizon, GoalStatus
 from core.errors import ApiError, ErrorCode
-from core.schema import IF_UNMODIFIED_SINCE
+from core.idempotency import idempotent
+from core.schema import IF_UNMODIFIED_SINCE, OPTIONAL_IDEMPOTENCY_KEY
 from core.time import local_today
 from gamification.models import GoalLock
 from goals.models import Goal, GoalMetric, MetricReading
@@ -95,10 +96,12 @@ class GoalListView(generics.ListAPIView):
     @extend_schema(
         operation_id="createGoal",
         tags=["goals"],
+        parameters=[OPTIONAL_IDEMPOTENCY_KEY],
         request=GoalCreateSerializer,
         responses={201: GoalSerializer},
     )
     @requires_sensitive_consent
+    @idempotent("createGoal", required=False)
     def post(self, request: Request) -> Response:
         serializer = GoalCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

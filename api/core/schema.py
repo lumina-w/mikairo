@@ -13,6 +13,13 @@ IDEMPOTENCY_KEY = OpenApiParameter(
     type=str,
     description="Client-generated key; same key and body replay the stored response for 24 hours.",
 )
+OPTIONAL_IDEMPOTENCY_KEY = OpenApiParameter(
+    name="Idempotency-Key",
+    location=OpenApiParameter.HEADER,
+    required=False,
+    type=str,
+    description="Client-generated key; with it, the same key and body replay the stored response.",
+)
 IF_UNMODIFIED_SINCE = OpenApiParameter(
     name="If-Unmodified-Since",
     location=OpenApiParameter.HEADER,

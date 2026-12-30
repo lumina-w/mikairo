@@ -92,7 +92,14 @@ export function GoalClosing({
   const [error, setError] = useState<string>();
   const offline = online ? undefined : t('detail.offlineReason');
   const date = (value: string) => formatLocalDate(value, locale, longDate);
-  const linked = [...new Set([...goal.habits, ...goal.subgoals.flatMap((sub) => sub.habits)])];
+  // Closing unlinks the free habits, so the offer reads the ones each approved goal had.
+  const linked = [
+    ...new Set(
+      [goal, ...goal.subgoals.filter((sub) => sub.status === 'approved')].flatMap(
+        (item) => item.period_habits,
+      ),
+    ),
+  ];
   const locked = locks.data?.some((lock) => lock.horizon === goal.horizon) ?? false;
 
   const errorBanner = error ? (
