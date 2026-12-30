@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 /** The sections of Today that open and close. */
-export type TodaySectionId = 'blocks' | 'build' | 'quit' | 'savings' | 'tasks';
+export type TodaySectionId = 'blocks' | 'build' | 'measures' | 'quit' | 'savings' | 'tasks';
 
 const OPEN_KEY = 'kairo.todayOpen';
 
@@ -24,6 +24,83 @@ export function useSectionOpen(id: TodaySectionId): [boolean, (open: boolean) =>
       try {
         const others = storedOpen().filter((item) => item !== id);
         localStorage.setItem(OPEN_KEY, JSON.stringify(next ? [...others, id] : others));
+      } catch {
+        /* Storage unavailable: the choice lasts while the page is open. */
+      }
+    },
+  ];
+}
+
+const GROUPS_KEY = 'kairo.todayGroups';
+
+type OpenGroups = Record<string, boolean>;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+function storedGroups(): Record<string, unknown> {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(GROUPS_KEY) ?? '{}');
+    return isRecord(stored) ? stored : {};
+  } catch {
+    return {};
+  }
+}
+
+function storedGroupsOf(id: TodaySectionId): OpenGroups {
+  const stored = storedGroups()[id];
+  return isRecord(stored)
+    ? Object.fromEntries(
+        Object.entries(stored).filter(
+          (entry): entry is [string, boolean] => typeof entry[1] === 'boolean',
+        ),
+      )
+    : {};
+}
+
+/**
+ * The open groups of a section. What the person opened or closed is remembered on this device, by
+ * section and group. Any other group is open when it had something pending as the day loaded: that
+ * is taken once per `day`, so a group never closes while the person ticks its items. A `filter` in
+ * force opens every group, and what is closed under it lasts until the filter changes.
+ */
+export function useOpenGroups(
+  id: TodaySectionId,
+  groups: readonly { complete: boolean; key: string }[],
+  { day, filter }: { day: string; filter: string | undefined },
+): [string[], (keys: readonly string[], open: boolean) => void] {
+  const [remembered, setRemembered] = useState(() => storedGroupsOf(id));
+  const [loaded, setLoaded] = useState<{ day: string; open: OpenGroups }>({ day, open: {} });
+  const [hidden, setHidden] = useState<{ filter: string | undefined; keys: readonly string[] }>({
+    filter,
+    keys: [],
+  });
+
+  const known = loaded.day === day ? loaded.open : {};
+  const fresh = groups.filter(({ key }) => known[key] === undefined);
+  const defaults: OpenGroups = {
+    ...known,
+    ...Object.fromEntries(fresh.map(({ key, complete }) => [key, !complete])),
+  };
+  if (loaded.day !== day || fresh.length > 0) setLoaded({ day, open: defaults });
+  const closed = hidden.filter === filter ? hidden.keys : [];
+
+  return [
+    groups
+      .map(({ key }) => key)
+      .filter((key) =>
+        filter === undefined ? (remembered[key] ?? defaults[key]) : !closed.includes(key),
+      ),
+    (keys, open) => {
+      if (filter !== undefined) {
+        const others = closed.filter((key) => !keys.includes(key));
+        setHidden({ filter, keys: open ? others : [...others, ...keys] });
+        return;
+      }
+      const next = { ...remembered, ...Object.fromEntries(keys.map((key) => [key, open])) };
+      setRemembered(next);
+      try {
+        localStorage.setItem(GROUPS_KEY, JSON.stringify({ ...storedGroups(), [id]: next }));
       } catch {
         /* Storage unavailable: the choice lasts while the page is open. */
       }

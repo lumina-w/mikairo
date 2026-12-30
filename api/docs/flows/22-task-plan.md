@@ -35,8 +35,9 @@ its backlog (flow 15).
    Deleting one keeps its tasks, which move to the top.
 4. **Order.** Tasks and sections are dragged, or moved with "Move up" and
    "Move down" from the keyboard and screen readers.
-5. **Its day.** A dated task shows in Today, in its own group under the
-   habits, with the objective or goal it belongs to. It is ticked there.
+5. **Its day.** A dated task shows in Today, in its own section under
+   the habits, by area and objective or goal, whose name opens its list. It is
+   ticked there and keeps its place.
 6. **Late.** A task not done after its date stays pending, marked "Late", and
    keeps showing in Today until it is done, moved to another day or left
    without a date.
@@ -120,8 +121,8 @@ A tick made offline before the period closed and synced later is accepted.
   opens its list.
 - **Goal detail:** the Plan tab shows for every goal: tasks first, then the
   backlogs of its calendar habits.
-- **Today:** the group "Tasks" under the habits, late ones first. The day's
-  habit counter does not include them.
+- **Today:** the section "Tasks" under the habits, by area and objective or
+  goal, late ones first. The day's habit counter does not include them.
 - **Goal form:** the source "Tasks done" in the metric editor.
 - **States:** empty, all done, late, offline (only ticking), closed (read
   only, with "Move pending tasks").

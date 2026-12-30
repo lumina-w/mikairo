@@ -99,9 +99,5 @@
     "tasks_need_parent_goal": "The tasks of a sub-goal go in its goal.",
     "checkpoint_not_plannable": "This checkpoint is your goal of the quarter: its tasks are there."
   },
-  "todayGroups": {
-    "late": "Late",
-    "due": "For today"
-  },
   "undated": "No date"
 }

@@ -15,19 +15,29 @@ icon: house
 3. **Bloques de hoy**: tus bloques de Google Calendar vinculados a hábitos, con "En curso" o "Empieza en" y el botón para iniciar una [sesión](/es/sessions/start/), que se activa 5 minutos antes. Los bloques en curso van primero.
 4. **Hábitos a implementar**, agrupados por área y categoría (por ejemplo, Salud › Física) en orden alfabético. Toca el área o la categoría para ver todos sus hábitos, no solo los de hoy.
 5. **Hábitos a dejar**, en su propia sección y agrupados igual.
-6. **Tareas** de tu visión y de tus metas: primero las atrasadas y al final las que no tienen fecha.
-7. **Ahorro**: tus planes en curso, el aporte más próximo primero.
-8. **Medidas**: los valores de tu visión que registras a mano. Ni ellas, ni las tareas, ni el ahorro suman al resumen del día: [Planear cada etapa](/es/vision/plans/).
+6. **Tareas** de tu visión y de tus metas: por área y objetivo o meta, primero las atrasadas y al final las que no tienen fecha. El título cuenta las hechas.
+7. **Ahorro**: tus planes en curso, por área y objetivo, el aporte más próximo primero. El título cuenta los que están al día.
+8. **Mediciones de tus objetivos**: los valores que nadie cuenta por ti, como tu peso. Con **Anotar valor** guardas el de hoy, y el título cuenta los que ya tienen valor esta semana. Ni ellas, ni las tareas, ni el ahorro suman al resumen del día: [Planear cada etapa](/es/vision/plans/).
 
-Cada sección muestra lo primero y guarda el resto: 4 bloques o hábitos, 3 tareas o aportes. **Ver más** abre el resto ahí mismo y **Ver menos** lo recoge; la app recuerda en ese dispositivo cómo la dejaste. El título dice cuánto llevas, por ejemplo "Hábitos a implementar · 2 de 7".
+Los hábitos, las tareas, el ahorro y las mediciones van en grupos por área. La flecha de un área la abre y la cierra: cerrada solo oculta sus tarjetas y sigue diciendo cuánto llevas, y un visto indica que está completa. Las que tienen algo pendiente empiezan abiertas y las completas, cerradas. **Colapsar todo** y **Expandir todo** las cambian juntas, y ese dispositivo recuerda cómo las dejaste.
 
-Con **Filtrar** eliges qué hábitos ver en cada sección: de calendario o libres, por área, y pendientes o cumplidos. Con un filtro activo se ven todos los resultados.
+Los bloques muestran los primeros 4. **Ver más** abre el resto ahí mismo y **Ver menos** lo recoge; la app recuerda en ese dispositivo cómo la dejaste. En cada sección de hábitos, **Tarjetas** muestra todas las partes de un hábito y **Lista** pone cada uno en una línea. El título dice cuánto llevas, por ejemplo "Hábitos a implementar · 2 de 7".
 
-En el computador, los bloques, los hábitos, las tareas y el ahorro van en dos columnas. La franja **Esta semana** muestra los siete días con cuánto cumpliste cada uno; toca un día para verlo.
+Con **Filtrar y organizar** eliges qué hábitos ver en cada sección: de calendario o libres, por área, y pendientes o cumplidos, con varios valores a la vez. Cada filtro activo aparece debajo del título, donde lo puedes quitar. Ahí mismo eliges cómo agrupar y ordenar los hábitos, y este dispositivo lo recuerda.
+
+En el computador, los bloques, los hábitos, las tareas, el ahorro y las mediciones van en dos columnas. La franja **Esta semana** muestra los siete días con cuánto cumpliste cada uno; toca un día para verlo.
 
 ## La tarjeta de cada hábito
 
-Cada tarjeta tiene el control para registrar, el título (tócalo para abrir el [detalle](/es/habits/edit-delete/)), la racha con la llama, una barra de progreso con la marca del mínimo y el valor de hoy: "1,2 L · mínimo 1,5 L · objetivo 2 L". Un hábito a dejar muestra su límite. Si está por perderse, dice **En riesgo**: [Hábitos en riesgo](/es/days/at-risk/). Cómo registrar cada tipo: [Registrar un hábito](/es/habits/check-ins/).
+Todas las tarjetas tienen las mismas partes, en el mismo orden:
+
+1. El título y la racha con la llama.
+2. El estado, en palabras.
+3. La barra de progreso con la marca del mínimo y el valor de hoy: "1,2 L · mínimo 1,5 L · objetivo 2 L". Un hábito a dejar muestra su límite.
+4. Los siete días de la semana.
+5. Los botones para registrar.
+
+El círculo junto al título solo muestra el estado: no registra. Al tocar el título se abre el detalle ahí mismo, con el progreso de la semana, los últimos siete días y las reglas; **Ver detalle completo** te lleva a la [página del hábito](/es/habits/edit-delete/). Si está por perderse, dice **En riesgo**: [Hábitos en riesgo](/es/days/at-risk/). Cómo registrar cada tipo: [Registrar un hábito](/es/habits/check-ins/).
 
 ## Los estados
 
@@ -35,13 +45,18 @@ Cada estado tiene su ícono y su texto: nunca depende solo del color.
 
 | Estado                                                         | Qué significa                                                |
 | -------------------------------------------------------------- | ------------------------------------------------------------ |
-| <StatusPill status="pending">Por hacer</StatusPill>            | Todavía no registras nada hoy.                               |
-| <StatusPill status="in-progress">En curso</StatusPill>         | Registraste algo, pero aún no llegas al mínimo.              |
-| <StatusPill status="min-met">Mínimo cumplido</StatusPill>      | Llegaste al mínimo: cuenta para tu racha.                    |
-| <StatusPill status="goal-met">Objetivo cumplido</StatusPill>   | Llegaste también al objetivo.                                |
-| <StatusPill status="missed">No cumplido</StatusPill>           | El periodo cerró sin llegar al mínimo.                       |
-| <StatusPill status="protected">Protegido</StatusPill>          | Un protector de racha cubrió el periodo.                     |
+| <StatusPill status="pending">Falta registrar</StatusPill> | Todavía no registras nada ese día. |
+| <StatusPill status="in-progress">En progreso</StatusPill> | Registraste algo, pero aún no llegas al mínimo. |
+| <StatusPill status="min-met">Mínimo cumplido</StatusPill> | Llegaste al mínimo: cuenta para tu racha. |
+| <StatusPill status="goal-met">Objetivo cumplido</StatusPill> | Llegaste también al objetivo. |
+| <StatusPill status="missed">No lo hiciste</StatusPill> | Registraste que ese día no lo hiciste. |
+| <StatusPill status="goal-met">Día limpio</StatusPill> | Un hábito a dejar: registraste que no hubo nada. Suma en tu día cuando lo registras; si el día termina sin registro, también queda como día limpio. |
+| <StatusPill status="min-met">Dentro del límite</StatusPill> | Un hábito a dejar: hubo algo, sin pasar tu límite. |
+| <StatusPill status="missed">Superaste el límite</StatusPill> | Un hábito a dejar: pasaste tu límite. Si es de sí o no, dice "Tuviste una recaída". |
+| <StatusPill status="protected">Protegido</StatusPill> | Un protector de racha cubrió el día. |
 | <StatusPill status="pending-sync">Sin sincronizar</StatusPill> | El registro está guardado en el dispositivo y falta subirlo. |
+
+Un hábito de calendario sin tiempo todavía dice cómo va su bloque: "Empieza a las 3:00 p. m.", "Ahora", "El bloque terminó" o "Sin bloque este día".
 
 ## Si no tienes hábitos
 

@@ -1,6 +1,7 @@
 {
   "summary": {
     "label": "Tu día",
+    "tasks": "Tareas",
     "pendingOther_one": "{{count}} pendiente",
     "pendingOther_other": "{{count}} pendientes",
     "allDoneOther": "Todo al mínimo ese día."
@@ -12,7 +13,10 @@
     "otherDay": "Solo se puede iniciar el día del bloque.",
     "noHabit": "Este bloque no tiene un hábito vinculado.",
     "now": "Ahora",
-    "titleOther": "Bloques del día"
+    "titleOther": "Bloques del día",
+    "progress_one": "{{done}} de {{count}} terminado",
+    "progress_other": "{{done}} de {{count}} terminados",
+    "noBlock": "Este hábito no tiene un bloque hoy."
   },
   "card": {
     "block": "Hoy {{range}}",
@@ -36,14 +40,27 @@
     "day": {
       "done": "{{day}}: hecho",
       "scheduled": "{{day}}: pendiente",
-      "not-scheduled": "{{day}}: no programado"
+      "not-scheduled": "{{day}}: no programado",
+      "kept": "{{day}}: cumplido",
+      "failed": "{{day}}: no cumplido"
     },
     "times_one": "{{met}} de {{count}} vez",
     "times_other": "{{met}} de {{count}} veces",
     "weekCount": "{{met}} de {{due}} esta semana",
     "stopwatch": "Cronómetro",
     "month": "{{met}} de {{due}} este mes",
-    "blockOther": "{{range}}"
+    "blockOther": "{{range}}",
+    "done": "Lo hice",
+    "notDone": "No lo hice",
+    "clean": "Día limpio",
+    "relapse": "Tuve una recaída",
+    "change": "Cambiar",
+    "clear": "Quitar respuesta",
+    "actionOf": "{{action}}: {{habit}}",
+    "weekDays_one": "{{count}} día esta semana",
+    "weekDays_other": "{{count}} días esta semana",
+    "later": "Podrás registrarlo desde el día anterior.",
+    "changeOf": "{{action}}: {{habit}}, {{status}}"
   },
   "page": {
     "title": "Hoy",
@@ -62,14 +79,6 @@
     "label": "Esta semana",
     "day": "{{day}}: {{met}} de {{due}} cumplidos",
     "dayFree": "{{day}}: nada programado"
-  },
-  "status": {
-    "pending": "Por hacer",
-    "in-progress": "En curso",
-    "min-met": "Mínimo cumplido",
-    "goal-met": "Objetivo cumplido",
-    "missed": "No cumplido",
-    "protected": "Protegido"
   },
   "sheet": {
     "title": "Registrar {{habit}}",
@@ -106,6 +115,15 @@
       "helper": "Opcional, para tu propio registro",
       "placeholder": "Con el almuerzo",
       "counter": "{{length}} de {{max}}"
+    },
+    "shortcuts": {
+      "label": "Atajos",
+      "labelDay": "Atajos para el total del día",
+      "minimum": "Mínimo ({{amount}})",
+      "target": "Objetivo ({{amount}})",
+      "toMinimum": "Completar el mínimo (+{{amount}})",
+      "toTarget": "Completar el objetivo (+{{amount}})",
+      "serving": "+{{amount}}"
     }
   },
   "missedReminders": {
@@ -118,24 +136,94 @@
     "progress": "{{done}} de {{total}}",
     "more_one": "Ver {{count}} más",
     "more_other": "Ver {{count}} más",
-    "less": "Ver menos"
+    "less": "Ver menos",
+    "collapseAll": "Colapsar todo",
+    "expandAll": "Expandir todo",
+    "complete": "Completo"
   },
-  "filters": {
-    "open": "Filtrar",
-    "openCount": "Filtrar ({{count}})",
+  "organize": {
+    "open": "Filtrar y organizar",
+    "openCount": "Filtrar y organizar ({{count}})",
     "openOf": "{{label}}: {{section}}",
-    "title": "Filtrar {{section}}",
+    "title": "Filtrar y organizar {{section}}",
     "apply": "Aplicar",
     "clear": "Quitar filtros",
     "close": "Cerrar",
     "all": "Todos",
+    "active": "Filtros activos",
+    "chip": "{{filter}}: {{value}}",
+    "remove": "Quitar el filtro {{filter}}: {{value}}",
+    "groupBy": "Agrupar por",
+    "sortBy": "Ordenar por",
+    "none": "Sin agrupar",
+    "name": "Nombre"
+  },
+  "filters": {
     "type": "Tipo",
+    "types_one": "{{count}} tipo",
+    "types_other": "{{count}} tipos",
     "calendar": "De calendario",
     "free": "Libre",
     "area": "Área",
+    "allAreas": "Todas",
+    "areas_one": "{{count}} área",
+    "areas_other": "{{count}} áreas",
     "status": "Estado",
+    "statuses_one": "{{count}} estado",
+    "statuses_other": "{{count}} estados",
     "pending": "Pendiente",
     "met": "Cumplido",
-    "empty": "Ningún hábito coincide con estos filtros."
+    "empty": "No se encontraron hábitos con estos filtros.",
+    "areaCategory": "Área y categoría",
+    "frequency": "Frecuencia",
+    "progress": "Avance",
+    "streak": "Racha"
+  },
+  "detail": {
+    "open": "Ver el detalle",
+    "close": "Cerrar",
+    "full": "Ver detalle completo",
+    "path": "Dónde está",
+    "loading": "Cargando el detalle",
+    "failed": "No pudimos cargar esta parte",
+    "status": "Estado",
+    "tabs": {
+      "name": "Partes del detalle",
+      "invalid": "Revisa esta parte",
+      "today": "Hoy",
+      "progress": "Progreso",
+      "history": "Historial",
+      "rules": "Reglas"
+    },
+    "streak": {
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días",
+      "weeks_one": "{{count}} semana",
+      "weeks_other": "{{count}} semanas",
+      "months_one": "{{count}} mes",
+      "months_other": "{{count}} meses"
+    }
+  },
+  "state": {
+    "pending": "Falta registrar",
+    "inProgress": "En progreso",
+    "minimum": "Mínimo cumplido",
+    "target": "Objetivo cumplido",
+    "notDone": "No lo hiciste",
+    "protected": "Protegido",
+    "clean": "Día limpio",
+    "within": "Dentro del límite",
+    "over": "Superaste el límite",
+    "relapse": "Tuviste una recaída",
+    "starts": "Empieza a las {{time}}",
+    "now": "Ahora",
+    "ended": "El bloque terminó",
+    "noBlock": "Sin bloque este día",
+    "later": "Aún no se puede registrar"
+  },
+  "view": {
+    "label": "Ver {{section}} como",
+    "cards": "Tarjetas",
+    "list": "Lista"
   }
 }

@@ -8,6 +8,7 @@ import { localSavings } from '@/features/savings/local-savings';
 import { newPlanDraft, planBody, planProblem } from '@/features/savings/plan-draft';
 import { recordLocally } from '@/features/savings/savings-movements';
 import { SavingsPlanPage } from '@/features/savings/savings-plan-page';
+import { groupTodaySavings, isUpToDate } from '@/features/savings/today-saving-groups';
 import { TodaySavings } from '@/features/savings/today-savings';
 import { formatMoney } from '@/features/savings/savings-text';
 import { withSaved } from '@/features/savings/use-savings';
@@ -169,7 +170,7 @@ describe('savings plans (flow 24)', () => {
         clock={{ today: '2027-01-20', weekRule: 0 }}
       />,
     );
-    const group = screen.getByRole('region', { name: 'Ahorro' });
+    const group = screen.getByRole('region', { name: 'Ahorro · 1 de 2 al día' });
     expect(within(group).getByText(says(/^Guitarra: 200\.000 COP$/))).toBeInTheDocument();
     // Nothing is due in the other one, and it can still take money.
     expect(within(group).getByRole('button', { name: 'Aportar a Estuche' })).toBeInTheDocument();
@@ -177,6 +178,48 @@ describe('savings plans (flow 24)', () => {
     const sheet = await screen.findByRole('dialog', { name: 'Aportar a Guitarra' });
     await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
     await waitFor(async () => expect(await db.savings_movements.count()).toBe(1));
+  });
+
+  it('takes a plan of Today as up to date when it asks for nothing by today', () => {
+    const plan = (amount: number, due_on: string | null) => ({ amount, due_on });
+    expect(isUpToDate(plan(0, '2027-01-15'), '2027-01-20')).toBe(true);
+    expect(isUpToDate(plan(10, '2027-01-21'), '2027-01-20')).toBe(true);
+    expect(isUpToDate(plan(10, '2027-01-20'), '2027-01-20')).toBe(false);
+    expect(isUpToDate(plan(10, null), '2027-01-20')).toBe(true);
+  });
+
+  it('puts the plans of Today by area and objective, the nearest date first', () => {
+    const [line] = example<Schemas['Today']>('getToday').savings;
+    const of = (name: string, area: string, objective: string, due_on: string | null) => ({
+      ...line!,
+      plan: name,
+      name,
+      area,
+      objective,
+      objective_title: objective,
+      due_on,
+    });
+    const areas = groupTodaySavings(
+      [
+        of('Fondo', 'money', 'Ahorrar', null),
+        of('Vuelos', 'leisure', 'Viajar', '2027-02-01'),
+        of('Hotel', 'leisure', 'Viajar', '2027-01-25'),
+        of('Guitarra', 'leisure', 'Tocar', '2027-01-15'),
+      ],
+      { today: '2027-01-20', areaName: (key) => key, locale: 'es' },
+    );
+    expect(areas).toMatchObject([
+      {
+        key: 'leisure',
+        done: 2,
+        total: 3,
+        objectives: [
+          { key: 'Tocar', plans: [{ name: 'Guitarra' }] },
+          { key: 'Viajar', plans: [{ name: 'Hotel' }, { name: 'Vuelos' }] },
+        ],
+      },
+      { key: 'money', done: 1, total: 1 },
+    ]);
   });
 
   it('works out a plan of Today once a movement is recorded', () => {

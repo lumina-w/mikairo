@@ -67,7 +67,9 @@ export type {
 } from '@/components/organisms/edit-field-sheet';
 export { FilterSheet } from '@/components/organisms/filter-sheet';
 export type {
+  FilterSheetChoice,
   FilterSheetFilter,
+  FilterSheetLayout,
   FilterSheetProps,
   FilterSheetValue,
 } from '@/components/organisms/filter-sheet';
@@ -135,6 +137,7 @@ export type {
   LogSheetNumberField,
   LogSheetProps,
   LogSheetSaveProps,
+  LogSheetShortcutField,
 } from '@/components/organisms/log-sheet';
 export { MilestoneDialog } from '@/components/organisms/milestone-dialog';
 export type {

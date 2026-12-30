@@ -22,6 +22,7 @@ const row = (name: RegExp) => (page: Page) =>
 const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Promise<void>][] = [
   ['habit filters', '/habits', press(/^(Filtros|Filters)$/)],
   ['log', '/today', press(/^(Registrar|Log) Drink water/)],
+  ['habit detail', '/today', press(/^Drink water$/)],
   ['saving', '/today', press(/^(Aportar a|Contribute to) Guitar/)],
   ['close goal', GOAL, press(/^(Cerrar ahora|Close now)$/)],
   ['reading', `${GOAL}?tab=metrics`, press(/^(Añadir valor|Add (a )?value)/)],
@@ -92,11 +93,10 @@ for (const lang of ['es', 'en'] as const) {
         await edit.click();
         await fitsInEveryPart(page, `${name}, editing`);
       }
-      // The last tab of a dialog with tabs, such as what is left to sync.
-      const tab = dialogOf(page).last().getByRole('tab').last();
-      if (await tab.count()) {
-        await tab.click();
-        await fitsInEveryPart(page, `${name}, last tab`);
+      const tabs = dialogOf(page).last().getByRole('tab');
+      for (let index = 1; index < (await tabs.count()); index += 1) {
+        await tabs.nth(index).click();
+        await fitsInEveryPart(page, `${name}, tab ${String(index + 1)}`);
       }
     });
 
@@ -109,8 +109,25 @@ for (const lang of ['es', 'en'] as const) {
     await press(/^(Ver|Show) \d+ (más|more)/)(page);
     await expect(cards).toHaveCount(14);
     expect(few).toBeLessThan(14);
-    await press(/^(Filtrar|Filter)/)(page);
-    await fitsInEveryPart(page, 'today filters');
+    await press(/^(Filtrar y organizar|Filter and organize)/)(page);
+    const dialog = dialogOf(page).last();
+    await dialog.waitFor();
+    // Every dropdown shows at once: the filters and how to group and sort.
+    await expect(dialog.getByRole('combobox')).toHaveCount(5);
+    await expect(dialog.getByRole('button', { name: /^(Parte siguiente|Next part)$/ })).toHaveCount(
+      0,
+    );
+    await fits(page, 'today filters');
+    await dialog.getByRole('combobox', { name: /^(Área|Area)$/ }).click();
+    await page.getByRole('option').nth(1).click();
+    await page.getByRole('option').nth(2).click();
+    await fits(page, 'today filters, choosing areas');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: /^(Aplicar|Apply)$/ }).click();
+    await expect(
+      page.getByRole('list', { name: /^(Filtros activos|Active filters)$/ }).getByRole('listitem'),
+    ).toHaveCount(2);
   });
 
   test(`a new savings plan fits ${lang}`, async ({ page }) => {

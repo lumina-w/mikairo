@@ -10,9 +10,9 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A filter sheet holds the filters of a report on a phone, on the Reports screen (`/reports`): build or quit, approved or failed, area, category, subcategory, goal and label. Each filter is a labelled group of chips; the chosen filters form one group, and every section of the report recomputes for it once the person applies them. The choices are a draft: the apply button hands them to the product, the clear button empties every filter, and closing the sheet drops the draft. The product passes every option and every word, and computes the group on the device, offline too.
+A filter sheet holds the filters of a report on a phone, on the Reports screen (`/reports`): build or quit, approved or failed, area, category, subcategory, goal and label. Each filter is a labelled group of chips, or a dropdown that takes several values as on Today (`/today`); the chosen filters form one group, and every section of the report recomputes for it once the person applies them. The choices are a draft: the apply button hands them to the product, the clear button empties every filter, and closing the sheet drops the draft. The product passes every option and every word, and computes the group on the device, offline too.
 
-FilterSheet renders three other components of the library: a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) as its panel, a [ChipGroup](?path=/docs/molecules-chipgroup--docs) per filter and two [Buttons](?path=/docs/atoms-button--docs) in its footer.
+FilterSheet renders other components of the library: a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) as its panel, a [ChipGroup](?path=/docs/molecules-chipgroup--docs) or a [MultiSelectField](?path=/docs/molecules-multiselectfield--docs) per filter, a [SelectField](?path=/docs/molecules-selectfield--docs) per way to organize the results and two [Buttons](?path=/docs/atoms-button--docs) in its footer.
 
 ## When to use
 
@@ -24,15 +24,16 @@ FilterSheet renders three other components of the library: a [BottomSheet](?path
 ## Anatomy
 
 1. **Panel:** a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with `title`, an optional `description` and its close button named `closeLabel`.
-2. **Filters:** a [ChipGroup](?path=/docs/molecules-chipgroup--docs) per filter that has options, labelled by its `label`, with an optional all chip (`allLabel`), the category dots of its options and the `outlined` border; 20 px between filters.
-3. **Clear:** a ghost [Button](?path=/docs/atoms-button--docs) with `clearLabel` that empties every filter.
-4. **Apply:** a primary [Button](?path=/docs/atoms-button--docs) with a check and `applyLabel` that calls `onApply` with the chosen values.
+2. **Filters:** a [ChipGroup](?path=/docs/molecules-chipgroup--docs) per filter that has options, labelled by its `label`, with an optional all chip (`allLabel`), the category dots of its options and the `outlined` border; 20 px between filters. With `layout="dropdowns"`, a [MultiSelectField](?path=/docs/molecules-multiselectfield--docs) each.
+3. **Organize (optional):** a [SelectField](?path=/docs/molecules-selectfield--docs) with one choice per entry of `organize`, such as Group by and Sort by, side by side under the filters.
+4. **Clear:** a ghost [Button](?path=/docs/atoms-button--docs) with `clearLabel` that empties every filter and leaves `organize` as it is.
+5. **Apply:** a primary [Button](?path=/docs/atoms-button--docs) with a check and `applyLabel` that calls `onApply` with the chosen values.
 
 <ThemePreview of={FilterSheetStories.Playground} layout="light" />
 
 ## Variants
 
-The same panel rises as a sheet on a phone or opens as a modal from 768 px.
+The same panel rises as a sheet on a phone or opens as a modal from 768 px, with its filters as chips or as dropdowns.
 
 ### Sheet
 
@@ -74,6 +75,58 @@ From 768 px the same panel is a centred modal with no handle.
       token: '--mk-container-modal',
       utility: 'md:max-w-(--mk-container-modal)',
     },
+  ]}
+/>
+
+### Dropdowns
+
+`layout="dropdowns"` shows each filter as a [MultiSelectField](?path=/docs/molecules-multiselectfield--docs), side by side in one row from 768 px. Every filter takes several values, whatever its `selectionMode`: any of the values of one filter matches, and a result has to match every filter. The modal is up to 640 px wide, so the values fit; the preview shows it at 480 px.
+
+**When to use:** two or three filters, or one with many options, such as every life area.
+
+**When not to use:** a filter that takes one value, or more than three filters; use chips.
+
+<ThemePreview of={FilterSheetStories.Dropdowns} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Panel width', token: '--mk-container-form', value: '640 px' },
+    { part: 'Gap between dropdowns', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Filter', component: 'Molecules/MultiSelectField', value: 'countLabel with several' },
+  ]}
+/>
+
+### Dropdowns on a phone
+
+Below 768 px the dropdowns stack, one per row.
+
+**When to use:** shown by itself on a phone, where three columns do not fit.
+
+**When not to use:** to shorten labels until three columns fit.
+
+<ThemePreview of={FilterSheetStories.DropdownsSheet} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Gap between dropdowns', token: '--mk-space-3', utility: 'gap-3' }]}
+/>
+
+### Filter and organize
+
+`organize` adds a row under the filters with a [SelectField](?path=/docs/molecules-selectfield--docs) per choice, side by side at any width. Each always has one value, the first option at the start, and the clear button leaves it.
+
+**When to use:** a list the person also groups and sorts.
+
+**When not to use:** a list with one order that makes sense.
+
+<ThemePreview of={FilterSheetStories.Organize} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between rows', token: '--mk-space-4', utility: 'gap-4' },
+    { part: 'Choice', component: 'Molecules/SelectField', value: 'one value' },
   ]}
 />
 
@@ -166,7 +219,7 @@ A filter with `disabledReason`, such as a subcategory before a category: its chi
 
 ## Responsive
 
-The [BottomSheet](?path=/docs/organisms-bottomsheet--docs) switches the panel by the screen width; the chips wrap at any width.
+The [BottomSheet](?path=/docs/organisms-bottomsheet--docs) switches the panel by the screen width; the chips wrap at any width, and dropdowns share one row from 768 px.
 
 ### Phone
 
@@ -185,7 +238,7 @@ Below 768 px the panel rises from the bottom edge, the full width, with the hand
 
 ### Tablet
 
-From 768 px the panel turns into a modal up to 480 px wide, centred, without the handle.
+From 768 px the panel turns into a modal up to 480 px wide, or 640 px with dropdowns, centred, without the handle.
 
 **Applies:** container from 768 to 1023 px.
 
@@ -200,7 +253,7 @@ From 768 px the panel turns into a modal up to 480 px wide, centred, without the
 
 ### Desktop
 
-From 1024 px the modal keeps its 480 px.
+From 1024 px the modal keeps its 480 px, or 640 px with dropdowns.
 
 **Applies:** container from 1024 px.
 
@@ -235,14 +288,14 @@ From 1024 px the modal keeps its 480 px.
 
 <PropsTable of={FilterSheetStories} />
 
-`open`, `title`, `closeLabel`, `filters`, `applyLabel`, `clearLabel`, `onApply` and `onClose` are required. Each filter needs an `id`, a `label` and its `options`; the values are a record of string arrays keyed by the filter's `id`, `[]` or missing for a filter with nothing chosen. Give a `single` filter an `allLabel`, since its pressed chip cannot be unpressed by itself.
+`open`, `title`, `closeLabel`, `filters`, `applyLabel`, `clearLabel`, `onApply` and `onClose` are required. Each filter needs an `id`, a `label` and its `options`; the values are a record of string arrays keyed by the filter's `id`, `[]` or missing for a filter with nothing chosen, and hold the value of each `organize` choice under its own `id`. `layout` is `chips` without it; a dropdown shows `allLabel` while nothing is chosen and `countLabel` with several, and leaves out the `icon` of its options. Give a `single` filter an `allLabel`, since its pressed chip cannot be unpressed by itself.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a modal dialog named by its title and described by its description, and each filter is a `group` named by its label.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Every chip and button is reached with Tab and toggled with Space or Enter, and Escape closes the sheet.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a modal dialog named by its title and described by its description, and each filter is a `group` or a `combobox` named by its label.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Every chip and button is reached with Tab and toggled with Space or Enter, and Escape closes the sheet; with a dropdown open, only its list.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus order preserves meaning. The focus starts on the panel, stays inside it and returns to the control that opened it.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each chip is a toggle button with `aria-pressed`, and a disabled filter keeps its chips focusable with `aria-disabled` and its reason in a tooltip.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each chip is a toggle button with `aria-pressed` and each dropdown a `combobox`, and a disabled filter stays focusable with `aria-disabled` and its reason in a tooltip.
 
 <table>
   <thead>
@@ -256,19 +309,22 @@ From 1024 px the modal keeps its 480 px.
       <td>
         <kbd>Tab</kbd>
       </td>
-      <td>Moves through the close button, the chips and the footer buttons, inside the sheet.</td>
+      <td>
+        Moves through the close button, the chips or dropdowns and the footer buttons, inside the
+        sheet.
+      </td>
     </tr>
     <tr>
       <td>
         <kbd>Space</kbd> / <kbd>Enter</kbd>
       </td>
-      <td>Toggles the focused chip, or presses the focused button.</td>
+      <td>Toggles the focused chip, opens the focused dropdown, or presses the focused button.</td>
     </tr>
     <tr>
       <td>
         <kbd>Escape</kbd>
       </td>
-      <td>Closes the sheet and drops the draft.</td>
+      <td>Closes the sheet and drops the draft; with a dropdown open, closes only its list.</td>
     </tr>
   </tbody>
 </table>

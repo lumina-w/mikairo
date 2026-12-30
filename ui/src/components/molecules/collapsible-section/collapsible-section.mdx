@@ -10,11 +10,12 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A collapsible section is one part of a long page: a title, its first items and, when there are more, a button at its end that opens the rest in place, like an accordion. Today uses one for its blocks, each kind of habit, the tasks and the savings, so the page stays short. The items can come in groups, each under a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) used as a heading, and lie in a [Stack](?path=/docs/atoms-stack--docs) of one or two columns, each item as tall as its content. In two columns, groups of one item sit side by side and a longer group takes the whole width. The limit counts items, not groups.
+A collapsible section is one part of a long page: a title, its first items and, when there are more, a button at its end that opens the rest in place, like an accordion. Today uses one for its blocks, so the page stays short. The items can come in groups, each under a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) used as a heading, and lie in a [Stack](?path=/docs/atoms-stack--docs) of one or two columns, each item as tall as its content. In two columns, groups of one item sit side by side and a longer group takes the whole width. The limit counts items, not groups.
 
 ## When to use
 
 - **Several lists on one page:** each shows its most urgent items and the page stays short.
+- **Groups that open and close one by one:** Use a [GroupedSection](?path=/docs/molecules-groupedsection--docs).
 - **Secondary content that starts hidden:** Use a [Disclosure](?path=/docs/molecules-disclosure--docs).
 - **A long list the server pages:** Use [LoadMore](?path=/docs/molecules-loadmore--docs).
 
@@ -23,9 +24,10 @@ A collapsible section is one part of a long page: a title, its first items and, 
 1. **Title:** an `h2` a [Text](?path=/docs/atoms-text--docs) in the `heading-2` style that names the section.
 2. **Progress (optional):** `progress` after the title, in the `body` text style and `fg-muted`.
 3. **Action (optional):** a control of the whole section at the end of the title line, such as Filter.
-4. **Group heading (optional):** the `path` of the group as a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) heading, an `h3`, whose steps link to everything their area or category holds.
-5. **Items:** the `li` elements of the product, in a list named by its group or by the section.
-6. **More button:** a full-width button in `action-text` with a `ChevronDown` [Icon](?path=/docs/atoms-icon--docs); it points up while the section is open.
+4. **Filters (optional):** the filters on now, a static [Chip](?path=/docs/atoms-chip--docs) each with an X [IconButton](?path=/docs/atoms-iconbutton--docs) named by its `removeLabel`, in a list named by `filtersLabel`.
+5. **Group heading (optional):** the `path` of the group as a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) heading, an `h3`, whose steps link to everything their area or category holds.
+6. **Items:** the `li` elements of the product, in a list named by its group or by the section.
+7. **More button:** a full-width button in `action-text` with a `ChevronDown` [Icon](?path=/docs/atoms-icon--docs); it points up while the section is open.
 
 <ThemePreview of={CollapsibleSectionStories.Playground} layout="light" />
 
@@ -55,7 +57,7 @@ Each group has its trail over its items; the limit counts across the groups.
 
 One group without a `path`: a list under the title.
 
-**When to use:** the blocks of the day, or the tasks when none is late.
+**When to use:** the blocks of the day, in time order.
 
 **When not to use:** mixed kinds of items, which read better in groups.
 
@@ -79,6 +81,30 @@ A control at the end of the title line.
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Action', component: 'Atoms/Button', value: 'secondary, sm' }]}
+/>
+
+### With filters
+
+Each filter that is on shows as a chip under the title, with a button that removes it. The focus moves to the next chip, then to the action.
+
+**When to use:** next to an action that filters, so the person sees why items are missing and undoes it in one tap.
+
+**When not to use:** to choose filters; the action opens them.
+
+<ThemePreview of={CollapsibleSectionStories.Filtered} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Filter', component: 'Atoms/Chip', value: 'static, sm' },
+    {
+      part: 'Remove',
+      component: 'Atoms/IconButton',
+      token: '--mk-size-icon-button-sm',
+      value: 'X',
+    },
+    { part: 'Gap between filters', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
 />
 
 ## Sizes
@@ -260,7 +286,7 @@ Two columns with `columns={2}`.
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The section is a region named by its title, and each list is named by its group.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus follows a meaningful order. The button keeps the focus after it opens or closes the section and stays in view.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus follows a meaningful order. The button keeps the focus after it opens or closes the section and stays in view; a removed filter hands it to the next one, or to the action.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The button is at least `control-md` (44 px) high.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button exposes `aria-expanded` and is described by the title, so two sections are told apart.
 
@@ -276,13 +302,13 @@ Two columns with `columns={2}`.
       <td>
         <kbd>Tab</kbd>
       </td>
-      <td>Moves through the action, the items and the more button.</td>
+      <td>Moves through the action, the filters, the items and the more button.</td>
     </tr>
     <tr>
       <td>
         <kbd>Enter</kbd> or <kbd>Space</kbd>
       </td>
-      <td>On the more button, shows or hides the rest.</td>
+      <td>On the more button, shows or hides the rest; on the X of a filter, removes it.</td>
     </tr>
   </tbody>
 </table>

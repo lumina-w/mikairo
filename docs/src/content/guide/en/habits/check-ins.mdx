@@ -10,12 +10,14 @@ Logging a habit is telling the app how much you did. Each log is saved on your d
 
 | Habit                     | How you log it                                                                       |
 | ------------------------- | ------------------------------------------------------------------------------------ |
-| Done / not done           | With one tap on the card.                                                            |
-| Measured in glasses       | Each tap adds one glass.                                                             |
-| With an amount            | **Log**, and write the amount in the habit's unit.                                   |
-| Free, measured in minutes | **Log**, or **Stopwatch** to measure it while you do it.                             |
-| To quit                   | **Log**, and write what you had or did. If there was nothing, you don't have to log. |
-| Calendar                  | With a [focus session](/en/sessions/start/): its time is not written by hand.        |
+| Done / not done | **I did it** or **I did not do it**. Afterwards, **Change** corrects the answer or removes it. |
+| With a serving, such as a glass | **+250 ml** adds one serving. **Log** opens the sheet for another amount. |
+| With an amount | **Log**, and write the amount in the habit's unit, or **I did not do it**. |
+| Free, measured in minutes | **Stopwatch** to measure it while you do it, or **Log**. |
+| To quit | **Clean day** if there was nothing. If there was, **I had a relapse** on a yes or no one, or **Log** and the amount. |
+| Calendar | With a [focus session](/en/sessions/start/), from 5 minutes before its block until it ends: its time is not written by hand. |
+
+**I did not do it** is not the same as not logging: it leaves on record that there was nothing that day. A habit to quit with no logs also counts as met once the day ends.
 
 <Shot title="Today cards with their log controls" screen="Today" />
 
@@ -23,7 +25,7 @@ Logging a habit is telling the app how much you did. Each log is saved on your d
 
 <Fields title="Log">
   <Field name="Amount" tag="required">
-    What you did, in the habit's unit.
+    What you did, in the habit's unit. The shortcuts fill it for you: the minimum, the target or **I did not do it**. If you already logged something and the habit takes several logs, they say what is missing, such as "Complete the minimum (+1000 ml)".
   </Field>
   <Field name="Extra value" tag="optional">
     Only if the habit has an extra unit. It is a reference: it doesn't change whether it is met.

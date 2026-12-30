@@ -88,11 +88,18 @@ export type {
 } from '@/components/molecules/day-picker';
 export { CollapsibleSection } from '@/components/molecules/collapsible-section';
 export type {
+  CollapsibleSectionFilter,
   CollapsibleSectionGroup,
   CollapsibleSectionProps,
 } from '@/components/molecules/collapsible-section';
 export { Disclosure } from '@/components/molecules/disclosure';
 export type { DisclosureHeadingLevel, DisclosureProps } from '@/components/molecules/disclosure';
+export { GroupedSection } from '@/components/molecules/grouped-section';
+export type {
+  GroupedSectionGroup,
+  GroupedSectionProps,
+  GroupedSectionSubgroup,
+} from '@/components/molecules/grouped-section';
 export { EmptyState } from '@/components/molecules/empty-state';
 export type {
   EmptyStateHeadingLevel,
@@ -134,6 +141,11 @@ export type {
 } from '@/components/molecules/goal-pace-row';
 export { HabitCardSkeleton } from '@/components/molecules/habit-card-skeleton';
 export type { HabitCardSkeletonProps } from '@/components/molecules/habit-card-skeleton';
+export { HabitLogRow } from '@/components/molecules/habit-log-row';
+export type {
+  HabitLogRowElement,
+  HabitLogRowProps,
+} from '@/components/molecules/habit-log-row';
 export { HabitResultRow } from '@/components/molecules/habit-result-row';
 export type {
   HabitResultRowElement,
@@ -226,6 +238,12 @@ export type {
 } from '@/components/molecules/metric-row';
 export { MonthDayPicker } from '@/components/molecules/month-day-picker';
 export type { MonthDay, MonthDayPickerProps } from '@/components/molecules/month-day-picker';
+export { MultiSelectField } from '@/components/molecules/multi-select-field';
+export type {
+  MultiSelectFieldDisabledProps,
+  MultiSelectFieldOption,
+  MultiSelectFieldProps,
+} from '@/components/molecules/multi-select-field';
 export { NavItem, NavItemLayoutProvider } from '@/components/molecules/nav-item';
 export type {
   NavItemBadge,

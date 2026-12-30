@@ -206,4 +206,91 @@ describe('FilterSheet', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(opener).toHaveFocus();
   });
+
+  describe('as dropdowns', () => {
+    const field = (name: string) => screen.getByRole('combobox', { name });
+    const option = (name: string) => screen.getByRole('option', { name });
+
+    it('shows a labelled dropdown per filter, one row from 768 px (WCAG 1.3.1)', () => {
+      render(<FilterSheet {...base} layout="dropdowns" />);
+      const row = field('Type').closest('[data-layout=dropdowns]');
+      expect(row).toHaveClass('grid', 'md:grid-flow-col', 'md:auto-cols-fr');
+      expect(row?.children).toHaveLength(3);
+      expect(field('Type')).toHaveTextContent('All');
+      // Without a word for all, the filter's label says what the dropdown chooses.
+      expect(field('Area')).toHaveTextContent('Area');
+      expect(screen.queryByRole('button', { name: 'Build' })).not.toBeInTheDocument();
+    });
+
+    it('takes several values of each filter and applies them (WCAG 2.1.1)', async () => {
+      const user = userEvent.setup();
+      const onApply = vi.fn();
+      const onClose = vi.fn();
+      const counted = filters.map((filter) => ({
+        ...filter,
+        countLabel: (count: number) => `${count} chosen`,
+      }));
+      render(
+        <FilterSheet
+          {...base}
+          layout="dropdowns"
+          filters={counted}
+          onApply={onApply}
+          onClose={onClose}
+        />,
+      );
+      await user.click(field('Type'));
+      await user.click(option('Build'));
+      await user.click(option('Quit'));
+      expect(field('Type')).toHaveTextContent('2 chosen');
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+      await user.click(field('Area'));
+      await user.click(option('Mind'));
+      await user.keyboard('{Escape}');
+      await user.click(screen.getByRole('button', { name: 'Show results' }));
+      expect(onApply).toHaveBeenLastCalledWith({ kind: ['build', 'quit'], area: ['mind'] });
+
+      await user.click(screen.getByRole('button', { name: 'Clear all' }));
+      expect(field('Type')).toHaveTextContent('All');
+    });
+
+    it('keeps a disabled filter focusable and closed, with its reason (WCAG 4.1.2)', () => {
+      render(<FilterSheet {...base} layout="dropdowns" />);
+      expect(field('Subcategory')).toHaveAttribute('aria-disabled', 'true');
+      expect(field('Subcategory')).toHaveAccessibleDescription('Choose a category first');
+    });
+
+    it('organizes with one choice each, which clearing the filters keeps', async () => {
+      const user = userEvent.setup();
+      const onApply = vi.fn();
+      const organize = [
+        {
+          id: 'group',
+          label: 'Group by',
+          options: [
+            { value: 'area', label: 'By area' },
+            { value: 'none', label: 'No groups' },
+          ],
+        },
+      ];
+      render(
+        <FilterSheet
+          {...base}
+          layout="dropdowns"
+          organize={organize}
+          defaultValue={{ kind: ['build'] }}
+          onApply={onApply}
+        />,
+      );
+      expect(field('Group by')).toHaveTextContent('By area');
+      await user.click(field('Group by'));
+      await user.click(option('No groups'));
+      await user.click(screen.getByRole('button', { name: 'Clear all' }));
+      expect(field('Group by')).toHaveTextContent('No groups');
+      await user.click(screen.getByRole('button', { name: 'Show results' }));
+      expect(onApply).toHaveBeenLastCalledWith({ group: ['none'] });
+    });
+  });
 });

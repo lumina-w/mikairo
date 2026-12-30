@@ -76,6 +76,20 @@ export const WithAction: Story = {
   },
 };
 
+export const Filtered: Story = {
+  tags: ['!dev'],
+  args: {
+    ...WithAction.args,
+    filtersLabel: 'Active filters',
+    filters: ['Area: Health', 'Status: To do'].map((label) => ({
+      key: label,
+      label,
+      removeLabel: `Remove the filter ${label}`,
+      onRemove: () => undefined,
+    })),
+  },
+};
+
 export const Empty: Story = {
   tags: ['!dev'],
   args: {

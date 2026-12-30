@@ -29,6 +29,7 @@ import { StatusPill, type StatusPillTone } from '@/components/atoms/status-pill/
 import { StreakFlame, type StreakFlameUnit } from '@/components/atoms/streak-flame/streak-flame';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { type TitleActionProps, TitleButton } from '@/lib/title-button';
 
 /** Where the habit stands today; it sets the control, the pill and the bar. */
 export type HabitCardStatus = StatusControlStatus;
@@ -41,13 +42,15 @@ export interface HabitCardProgress {
   minimum?: number;
   /** The line under the bar, such as "1.2 L · min 1.5 L · target 2 L". */
   summary: string;
+  /** The fill of the bar when it does not follow the status of the day, such as one day of a week. */
+  tone?: ProgressBarTone;
   /** The total so far (`total_value`). */
   value: number;
   /** The progress in words, read as the bar's value, such as "1.2 L of 2 L, minimum 1.5 L". */
   valueText: string;
 }
 
-/** One day of a habit due on some days of the week. */
+/** One day of the week of the habit. */
 export interface HabitCardDay {
   /** The day and its state in words, such as "Monday: done". */
   label: string;
@@ -67,23 +70,28 @@ export interface HabitCardStreak {
   unit?: StreakFlameUnit;
 }
 
-/** The title leads to the habit's detail: an address, a router link, or nothing. */
+/** The title leads to the habit's detail: an address, a router link, a dialog, or nothing. */
 export type HabitCardTitleProps =
+  | (Extract<TitleActionProps, { titleHint: string }> & { href?: never; link?: never })
   | {
       /** The address of the habit's detail, such as "/habits/3f2c…". */
       href?: string;
       link?: never;
+      onTitleClick?: never;
+      titleHint?: never;
     }
   | {
       href?: never;
       /** A router link the title renders as, with its `to` and no content. */
       link: ReactElement;
+      onTitleClick?: never;
+      titleHint?: never;
     };
 
 export type HabitCardProps = HabitCardTitleProps & {
   /**
-   * The ways to log today, passed by the product: a serving Button such as "+250 ml", a Button
-   * that opens the log sheet, or "Start session" for a calendar habit.
+   * The ways to log the day, always Buttons with a visible text and never two of one variant: the
+   * main one first, such as "+250 ml" and "Log", or "Start session" for a calendar habit.
    */
   actions?: ReactNode;
   /** `li` inside a list (`ul`) of habits, `article` elsewhere. */
@@ -96,10 +104,7 @@ export type HabitCardProps = HabitCardTitleProps & {
   className?: string;
   /** The colour of the habit's category, drawn as a dot in the meta line. */
   color: CategoryColor;
-  /**
-   * The name of the status control: the action when it is a button, such as "Mark Meditate done",
-   * or the habit and its status when it is not, such as "Drink water: in progress".
-   */
+  /** The name of the status circle: the habit and its status, such as "Drink water: in progress". */
   controlLabel: string;
   /** The heading level of the title, from its place in the page; 3 by default. */
   headingLevel?: 2 | 3 | 4;
@@ -108,28 +113,21 @@ export type HabitCardProps = HabitCardTitleProps & {
    * the calendar block and the description, joined by the product.
    */
   meta?: string;
-  /** A line under the footer for a missed, protected or complete day, such as "A freeze kept your streak". */
+  /** A last line, such as why the day cannot be logged yet or "A freeze kept your streak". */
   note?: string;
-  /**
-   * Makes the control a button: it logs 1 for a yes or no habit, or opens the log sheet. Left out,
-   * the control only shows the status.
-   */
-  onStatusClick?: () => void;
   /** Says the last logs wait to sync, such as "Not synced"; an info pill. */
   pendingSyncLabel?: string;
-  /** Makes the control a toggle for a yes or no habit: `true` once done today. */
-  pressed?: boolean;
   /** The progress of the open period; Today passes it for every habit, also once complete. */
   progress?: HabitCardProgress;
   /** Where the habit stands today. */
   status: HabitCardStatus;
-  /** The status in words, such as "In progress" or "Minimum met". */
+  /** The status in words, such as "Not logged yet", "Minimum met" or "Starts at 3:00 PM". */
   statusLabel: string;
   /** The current streak; Today passes it for every habit, unlit at 0. */
   streak?: HabitCardStreak;
   /** The name of the habit, such as "Drink water". */
   title: string;
-  /** The days of a habit due on some weekdays, with the count, such as "2 of 3 this week". */
+  /** The seven days of the week, with the count, such as "2 of 3 this week". */
   week?: { days: HabitCardDay[]; summary: string };
 };
 
@@ -148,9 +146,9 @@ const statusStyles: Record<
 const titleLinkClasses = 'rounded-sm text-fg no-underline hover:underline hover:text-fg';
 
 /**
- * One habit on Today: the status control, the title that leads to its detail, the category and
- * block line, the streak, the days of the week for weekday habits, the ways to log today, the
- * progress against the minimum and the target, and the status, sync and risk pills.
+ * One habit on Today, with the same parts in the same order whatever it measures: the title that
+ * leads to its detail with its category line and streak, the status in words, the progress against
+ * the minimum and the target, the days of the week and the ways to log the day.
  */
 export function HabitCard(props: HabitCardProps) {
   const {
@@ -164,9 +162,7 @@ export function HabitCard(props: HabitCardProps) {
     headingLevel = 3,
     meta,
     note,
-    onStatusClick,
     pendingSyncLabel,
-    pressed,
     progress,
     status,
     statusLabel,
@@ -183,6 +179,10 @@ export function HabitCard(props: HabitCardProps) {
     titleContent = isValidElement<{ className?: string }>(child)
       ? cloneElement(child, { className: titleLinkClasses }, title)
       : child;
+  } else if (props.onTitleClick) {
+    titleContent = (
+      <TitleButton title={title} hint={props.titleHint} onClick={props.onTitleClick} />
+    );
   } else if (props.href) {
     titleContent = (
       <a href={props.href} className={titleLinkClasses}>
@@ -195,13 +195,7 @@ export function HabitCard(props: HabitCardProps) {
     <Card as={as} aria-labelledby={titleId} padding="md" className={cn('list-none', className)}>
       <div data-slot="habit-card" data-status={status} className="flex flex-col gap-3">
         <div className="flex items-start gap-3">
-          <StatusControl
-            celebrate={celebrate}
-            label={controlLabel}
-            onClick={onStatusClick ? () => onStatusClick() : undefined}
-            pressed={onStatusClick ? pressed : undefined}
-            status={status}
-          />
+          <StatusControl celebrate={celebrate} label={controlLabel} status={status} />
           <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
             <Text
               as={`h${headingLevel}` as const}
@@ -226,6 +220,37 @@ export function HabitCard(props: HabitCardProps) {
             </span>
           )}
         </div>
+        <div data-part="status" className="flex flex-wrap gap-1">
+          <StatusPill icon={icon} tone={tone}>
+            {statusLabel}
+          </StatusPill>
+          {atRiskLabel && (
+            <StatusPill icon={TriangleAlert} tone="warning">
+              {atRiskLabel}
+            </StatusPill>
+          )}
+          {pendingSyncLabel && (
+            <StatusPill icon={CloudOff} tone="info">
+              {pendingSyncLabel}
+            </StatusPill>
+          )}
+        </div>
+        {progress && (
+          <div className="flex flex-col gap-1">
+            <ProgressBar
+              disabled={status === 'missed' && progress.value === 0}
+              label={title}
+              max={progress.max}
+              minimum={progress.minimum}
+              tone={progress.tone ?? bar}
+              value={progress.value}
+              valueText={progress.valueText}
+            />
+            <Text as="span" variant="caption" tone="muted" className="tabular-nums">
+              {progress.summary}
+            </Text>
+          </div>
+        )}
         {week && (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <ol className="m-0 flex list-none gap-0.75 p-0">
@@ -244,42 +269,11 @@ export function HabitCard(props: HabitCardProps) {
             </Text>
           </div>
         )}
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-        {progress && (
-          <ProgressBar
-            disabled={status === 'missed'}
-            label={title}
-            max={progress.max}
-            minimum={progress.minimum}
-            tone={bar}
-            value={progress.value}
-            valueText={progress.valueText}
-          />
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {progress ? (
-            <Text as="span" variant="caption" tone="muted" className="tabular-nums">
-              {progress.summary}
-            </Text>
-          ) : (
-            <span />
-          )}
-          <div className="flex flex-wrap gap-1">
-            {pendingSyncLabel && (
-              <StatusPill icon={CloudOff} tone="info">
-                {pendingSyncLabel}
-              </StatusPill>
-            )}
-            {atRiskLabel && (
-              <StatusPill icon={TriangleAlert} tone="warning">
-                {atRiskLabel}
-              </StatusPill>
-            )}
-            <StatusPill icon={icon} tone={tone}>
-              {statusLabel}
-            </StatusPill>
+        {actions && (
+          <div data-part="actions" className="flex flex-wrap items-center gap-2">
+            {actions}
           </div>
-        </div>
+        )}
         {note && (
           <Text variant="bodySm" tone="muted">
             {note}

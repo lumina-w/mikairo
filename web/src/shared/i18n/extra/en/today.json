@@ -1,6 +1,7 @@
 {
   "summary": {
     "label": "Your day",
+    "tasks": "Tasks",
     "pendingOther_one": "{{count}} to go",
     "pendingOther_other": "{{count}} to go",
     "allDoneOther": "Everything at its minimum that day."
@@ -12,7 +13,10 @@
     "otherDay": "It can only start on the day of the block.",
     "noHabit": "This block has no linked habit.",
     "now": "Now",
-    "titleOther": "Blocks of the day"
+    "titleOther": "Blocks of the day",
+    "progress_one": "{{done}} of {{count}} ended",
+    "progress_other": "{{done}} of {{count}} ended",
+    "noBlock": "This habit has no block today."
   },
   "card": {
     "block": "Today {{range}}",
@@ -36,14 +40,27 @@
     "day": {
       "done": "{{day}}: done",
       "scheduled": "{{day}}: to do",
-      "not-scheduled": "{{day}}: not scheduled"
+      "not-scheduled": "{{day}}: not scheduled",
+      "kept": "{{day}}: met",
+      "failed": "{{day}}: not met"
     },
     "times_one": "{{met}} of {{count}} time",
     "times_other": "{{met}} of {{count}} times",
     "weekCount": "{{met}} of {{due}} this week",
     "stopwatch": "Stopwatch",
     "month": "{{met}} of {{due}} this month",
-    "blockOther": "{{range}}"
+    "blockOther": "{{range}}",
+    "done": "I did it",
+    "notDone": "I did not do it",
+    "clean": "Clean day",
+    "relapse": "I had a relapse",
+    "change": "Change",
+    "clear": "Remove answer",
+    "actionOf": "{{action}}: {{habit}}",
+    "weekDays_one": "{{count}} day this week",
+    "weekDays_other": "{{count}} days this week",
+    "later": "You can log it from the day before.",
+    "changeOf": "{{action}}: {{habit}}, {{status}}"
   },
   "page": {
     "title": "Today",
@@ -62,14 +79,6 @@
     "label": "This week",
     "day": "{{day}}: {{met}} of {{due}} met",
     "dayFree": "{{day}}: nothing scheduled"
-  },
-  "status": {
-    "pending": "To do",
-    "in-progress": "In progress",
-    "min-met": "Minimum met",
-    "goal-met": "Target met",
-    "missed": "Missed",
-    "protected": "Protected"
   },
   "sheet": {
     "title": "Log {{habit}}",
@@ -106,6 +115,15 @@
       "helper": "Optional, for your own record",
       "placeholder": "With lunch",
       "counter": "{{length}} of {{max}}"
+    },
+    "shortcuts": {
+      "label": "Shortcuts",
+      "labelDay": "Shortcuts for the total of the day",
+      "minimum": "Minimum ({{amount}})",
+      "target": "Target ({{amount}})",
+      "toMinimum": "Complete the minimum (+{{amount}})",
+      "toTarget": "Complete the target (+{{amount}})",
+      "serving": "+{{amount}}"
     }
   },
   "missedReminders": {
@@ -118,24 +136,94 @@
     "progress": "{{done}} of {{total}}",
     "more_one": "Show {{count}} more",
     "more_other": "Show {{count}} more",
-    "less": "Show less"
+    "less": "Show less",
+    "collapseAll": "Collapse all",
+    "expandAll": "Expand all",
+    "complete": "Complete"
   },
-  "filters": {
-    "open": "Filter",
-    "openCount": "Filter ({{count}})",
+  "organize": {
+    "open": "Filter and organize",
+    "openCount": "Filter and organize ({{count}})",
     "openOf": "{{label}}: {{section}}",
-    "title": "Filter {{section}}",
+    "title": "Filter and organize {{section}}",
     "apply": "Apply",
     "clear": "Clear filters",
     "close": "Close",
     "all": "All",
+    "active": "Active filters",
+    "chip": "{{filter}}: {{value}}",
+    "remove": "Remove the filter {{filter}}: {{value}}",
+    "groupBy": "Group by",
+    "sortBy": "Sort by",
+    "none": "No groups",
+    "name": "Name"
+  },
+  "filters": {
     "type": "Type",
+    "types_one": "{{count}} type",
+    "types_other": "{{count}} types",
     "calendar": "Calendar",
     "free": "Free",
     "area": "Area",
+    "allAreas": "All",
+    "areas_one": "{{count}} area",
+    "areas_other": "{{count}} areas",
     "status": "Status",
+    "statuses_one": "{{count}} status",
+    "statuses_other": "{{count}} statuses",
     "pending": "To do",
     "met": "Met",
-    "empty": "No habit matches these filters."
+    "empty": "No habits were found with these filters.",
+    "areaCategory": "Area and category",
+    "frequency": "Frequency",
+    "progress": "Progress",
+    "streak": "Streak"
+  },
+  "detail": {
+    "open": "See the detail",
+    "close": "Close",
+    "full": "See full detail",
+    "path": "Where it is",
+    "loading": "Loading the detail",
+    "failed": "We could not load this part",
+    "status": "Status",
+    "tabs": {
+      "name": "Parts of the detail",
+      "invalid": "Check this part",
+      "today": "Today",
+      "progress": "Progress",
+      "history": "History",
+      "rules": "Rules"
+    },
+    "streak": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "weeks_one": "{{count}} week",
+      "weeks_other": "{{count}} weeks",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months"
+    }
+  },
+  "state": {
+    "pending": "Not logged yet",
+    "inProgress": "In progress",
+    "minimum": "Minimum met",
+    "target": "Target met",
+    "notDone": "You did not do it",
+    "protected": "Protected",
+    "clean": "Clean day",
+    "within": "Within the limit",
+    "over": "Over the limit",
+    "relapse": "You had a relapse",
+    "starts": "Starts at {{time}}",
+    "now": "Now",
+    "ended": "The block ended",
+    "noBlock": "No block this day",
+    "later": "Cannot be logged yet"
+  },
+  "view": {
+    "label": "Show {{section}} as",
+    "cards": "Cards",
+    "list": "List"
   }
 }

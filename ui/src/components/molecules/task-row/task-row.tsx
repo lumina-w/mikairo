@@ -8,6 +8,7 @@ import { StatusPill } from '@/components/atoms/status-pill/status-pill';
 import { Text } from '@/components/atoms/text/text';
 import { Menu, type MenuItem } from '@/components/molecules/menu/menu';
 import { cn } from '@/lib/cn';
+import { type TitleActionProps, TitleButton } from '@/lib/title-button';
 
 export type TaskRowElement = 'div' | 'li';
 
@@ -65,7 +66,8 @@ export type TaskRowEditProps =
     };
 
 export type TaskRowProps = TaskRowActionsProps &
-  TaskRowEditProps & {
+  TaskRowEditProps &
+  TitleActionProps & {
     /** `li` inside a list (`ul`) of tasks, `div` elsewhere. */
     as?: TaskRowElement;
     /**
@@ -98,7 +100,8 @@ export type TaskRowProps = TaskRowActionsProps &
 /**
  * One task of a checkpoint or a goal, something done once: a checkbox named by the title marks it
  * done, and a line under it says its day, whether it is late and what it belongs to. A drag
- * handle moves it and a menu holds its actions. In a closed list the row is read only.
+ * handle moves it and a menu holds its actions. In a closed list the row is read only. With
+ * `onTitleClick` the title is a button that opens the detail, and only the checkbox ticks the task.
  */
 export function TaskRow(props: TaskRowProps) {
   const {
@@ -152,6 +155,8 @@ export function TaskRow(props: TaskRowProps) {
       <Checkbox
         {...blocked}
         id={checkboxId}
+        // A title that is a button cannot label the checkbox, so the checkbox takes its words.
+        aria-label={props.onTitleClick ? title : undefined}
         checked={isDone}
         aria-describedby={hasDetail ? detailId : undefined}
         onChange={(event) => {
@@ -161,16 +166,29 @@ export function TaskRow(props: TaskRowProps) {
         }}
       />
       <span className="flex min-h-tap min-w-0 flex-1 flex-col justify-center gap-1 py-2.5">
-        <label
-          htmlFor={checkboxId}
-          className={cn(
-            'break-words text-style-body transition-control',
-            isDone ? 'text-fg-muted line-through' : 'text-fg',
-            reason ? 'cursor-not-allowed' : 'cursor-pointer',
-          )}
-        >
-          {title}
-        </label>
+        {props.onTitleClick ? (
+          <TitleButton
+            title={title}
+            hint={props.titleHint}
+            hitArea={!belongsTo}
+            onClick={props.onTitleClick}
+            className={cn(
+              'max-w-full self-start text-style-body',
+              isDone ? 'text-fg-muted line-through' : 'text-fg',
+            )}
+          />
+        ) : (
+          <label
+            htmlFor={checkboxId}
+            className={cn(
+              'break-words text-style-body transition-control',
+              isDone ? 'text-fg-muted line-through' : 'text-fg',
+              reason ? 'cursor-not-allowed' : 'cursor-pointer',
+            )}
+          >
+            {title}
+          </label>
+        )}
         {(hasDetail || belongsTo) && (
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             {hasDetail && (

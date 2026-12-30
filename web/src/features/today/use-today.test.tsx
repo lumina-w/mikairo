@@ -9,6 +9,8 @@ import { writeLocal } from '@/shared/offline/outbox';
 import {
   estimateDayState,
   type Today,
+  type TodayHabit,
+  useAnswerDay,
   useLocalLogs,
   useLogActions,
   usePendingHabits,
@@ -140,6 +142,7 @@ describe('useLogActions', () => {
   function todayWith(total: number, periodTotal: number, minimum: number, target: number): Today {
     return {
       date: DATE,
+      summary: { due: 1, met: 0, pending: 1, at_risk: 0 },
       habits: [
         {
           habit: { id: WATER },
@@ -186,6 +189,54 @@ describe('useLogActions', () => {
     expect(item().period).toMatchObject({ total_value: 3, met_minimum: true, met_target: false });
   });
 
+  it.each([
+    [true, 'tap'],
+    [true, 'sheet'],
+    [false, 'sheet'],
+  ])('puts the first amount in the place of a 0 (repeatable %s, by %s)', async (repeatable, by) => {
+    const { Wrapper, client } = wrapper();
+    await seed(pulled('none', 0, '2026-11-16T08:00:00Z'));
+    const cached = todayWith(0, 0, 100, 200);
+    const [habit] = cached.habits;
+    client.setQueryData(queryKeys.views.today(), {
+      ...cached,
+      habits: [
+        {
+          ...habit!,
+          habit: { ...habit!.habit, repeatable, serving: 50 },
+          today: { ...habit!.today, logs_count: 1 },
+        },
+      ],
+    });
+    const { result } = renderHook(() => useLogActions(DATE), { wrapper: Wrapper });
+    const item = () => client.getQueryData<Today>(queryKeys.views.today())!.habits[0]!;
+    await act(() =>
+      by === 'tap'
+        ? result.current.logServing(item())
+        : result.current.saveLog(item(), {
+            value: 50,
+            extraValue: null,
+            moment: null,
+            note: '',
+            localDate: DATE,
+          }),
+    );
+    expect(await db.habit_logs.toArray()).toEqual([
+      expect.objectContaining({ id: 'none', value: 50 }),
+    ]);
+    expect(item().today).toMatchObject({ total_value: 50, logs_count: 1 });
+  });
+
+  it('counts a 0 saved from the sheet as a log', async () => {
+    const { Wrapper, client } = wrapper();
+    client.setQueryData(queryKeys.views.today(), todayWith(0, 0, 100, 200));
+    const { result } = renderHook(() => useLogActions(DATE), { wrapper: Wrapper });
+    const item = () => client.getQueryData<Today>(queryKeys.views.today())!.habits[0]!;
+    const entry = { value: 0, extraValue: null, moment: null, note: '', localDate: DATE };
+    await act(() => result.current.saveLog(item(), entry));
+    expect(item().today).toMatchObject({ total_value: 0, logs_count: 1 });
+  });
+
   it('patches only a cached Today view', async () => {
     const { Wrapper, client } = wrapper();
     const { result } = renderHook(() => useLogActions(DATE), { wrapper: Wrapper });
@@ -193,6 +244,76 @@ describe('useLogActions', () => {
     await act(() => result.current.logQuantity(item, 1));
     expect(client.getQueryData(queryKeys.views.today())).toBeUndefined();
     expect(await db.habit_logs.count()).toBe(1);
+  });
+});
+
+describe('useAnswerDay (R3)', () => {
+  const habit = (patch: Partial<TodayHabit['habit']>, period: Partial<TodayHabit['period']>) =>
+    ({
+      habit: { id: WATER, unit: 'yes_no', kind: 'positive', repeatable: false, ...patch },
+      today: { total_value: 0, logs_count: 0, day_state: 'failed' },
+      period: {
+        horizon: 'day',
+        total_value: 0,
+        minimum: 1,
+        target: 1,
+        due_occurrences: 1,
+        met_occurrences: 0,
+        met_minimum: false,
+        met_target: false,
+        ...period,
+      },
+    }) as unknown as TodayHabit;
+  const setup = (item: TodayHabit) => {
+    const { Wrapper, client } = wrapper();
+    client.setQueryData(queryKeys.views.today(), {
+      date: DATE,
+      summary: { due: 1, met: 0, pending: 1, at_risk: 0 },
+      habits: [item],
+    } as unknown as Today);
+    const { result } = renderHook(() => useAnswerDay(DATE), { wrapper: Wrapper });
+    const current = () => client.getQueryData<Today>(queryKeys.views.today())!.habits[0]!;
+    return {
+      current,
+      answer: (value: number | null) => act(() => result.current(current(), value)),
+    };
+  };
+  const live = async () => (await db.habit_logs.toArray()).filter((log) => !log.is_deleted);
+
+  it('keeps one log a day: a 0 answers, another answer edits it and null takes it back', async () => {
+    const { current, answer } = setup(habit({}, {}));
+    await answer(0);
+    expect(current().today).toMatchObject({ total_value: 0, logs_count: 1, day_state: 'failed' });
+    const [first] = await live();
+    expect(first).toMatchObject({ value: 0, source: 'manual' });
+    await answer(1);
+    expect(current().today).toMatchObject({ total_value: 1, logs_count: 1, day_state: 'target' });
+    expect(current().period.met_minimum).toBe(true);
+    expect(await live()).toEqual([expect.objectContaining({ id: first!.id, value: 1 })]);
+    await answer(null);
+    expect(current().today).toMatchObject({ total_value: 0, logs_count: 0 });
+    expect(await live()).toEqual([]);
+  });
+
+  it('judges a habit to quit by its limit: a relapse breaks the day, a clean one keeps it', async () => {
+    const quit = habit({ kind: 'negative' }, { minimum: 0, target: 0, met_minimum: true });
+    const { current, answer } = setup(quit);
+    await answer(1);
+    expect(current().today.day_state).toBe('failed');
+    expect(current().period.met_minimum).toBe(false);
+    await answer(0);
+    expect(current().today.day_state).toBe('target');
+    expect(current().period.met_minimum).toBe(true);
+  });
+
+  it('moves the count of a week by its days, not by one log', async () => {
+    const { current, answer } = setup(
+      habit({ frequency: 'weekly' }, { horizon: 'week', due_occurrences: 2, met_occurrences: 1 }),
+    );
+    await answer(0);
+    expect(current().period).toMatchObject({ met_occurrences: 1, met_minimum: false });
+    await answer(1);
+    expect(current().period).toMatchObject({ met_occurrences: 2, met_minimum: true });
   });
 });
 

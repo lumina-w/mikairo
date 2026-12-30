@@ -17,8 +17,6 @@
   },
   "card": {
     "log": "Log {{habit}}",
-    "markDone": "Mark {{habit}} as done",
-    "unmark": "Unmark {{habit}}",
     "add": "Add {{amount}}",
     "subtract": "Subtract {{amount}}",
     "startSession": "Start session",

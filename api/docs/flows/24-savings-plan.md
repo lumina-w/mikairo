@@ -142,7 +142,8 @@ and movements join the sync pull; `savings_movement` joins the push.
   total, this period's contribution, ahead or behind and the projected date.
 - **Plan page:** its movements by month, and the actions to contribute, take
   out, edit and delete.
-- **Today:** the group "Savings", with the amount and "Contribute".
+- **Today:** the section "Savings", by area and objective, with the amount,
+  "Contribute" and how many plans are up to date.
 - **States:** no plan, not started, on time, ahead, behind, complete, past its
   deadline, offline (only recording) and closed (read only).
 - **Words:** neutral. Being behind changes the next contribution and nothing

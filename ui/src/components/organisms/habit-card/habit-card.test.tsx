@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { HabitCard } from '@/components/organisms/habit-card';
 
@@ -34,29 +35,40 @@ describe('HabitCard', () => {
     expect(screen.getByRole('link', { name: 'Drink water' })).toHaveAttribute('href', '/habits/2');
   });
 
-  it('shows the status control as an image named by the status without onStatusClick (WCAG 4.1.2)', () => {
+  it('shows the status circle as an image named by the status, never a control (WCAG 4.1.2)', () => {
     render(<HabitCard {...base} />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Drink water: in progress' })).toBeInTheDocument();
   });
 
-  it('makes the control a toggle with its pressed state for a yes or no habit (WCAG 4.1.2)', async () => {
-    const onStatusClick = vi.fn();
-    render(
+  it('keeps one order for every habit: title, status, progress, week and actions (WCAG 1.3.2)', () => {
+    const html = renderToStaticMarkup(
       <HabitCard
         {...base}
-        controlLabel="Mark Meditate done"
-        onStatusClick={onStatusClick}
-        pressed={false}
-        status="pending"
-        statusLabel="To do"
-        title="Meditate"
+        actions={<button type="button">Log</button>}
+        note="Last line"
+        progress={{ max: 2, summary: '1 of 2 cups', value: 1, valueText: '1 of 2' }}
+        week={{ days: [{ label: 'Monday: done', letter: 'M', state: 'done' }], summary: '1 of 7' }}
       />,
     );
-    const control = screen.getByRole('button', { name: 'Mark Meditate done' });
-    expect(control).toHaveAttribute('aria-pressed', 'false');
-    await userEvent.click(control);
-    expect(onStatusClick).toHaveBeenCalledOnce();
+    const order = [
+      '>Drink water<',
+      '>In progress<',
+      '1 of 2 cups',
+      'Monday: done',
+      '>Log<',
+      'Last line',
+    ].map((text) => html.indexOf(text));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it('fills the bar over a limit and lets the product set its tone', () => {
+    const progress = { max: 2, summary: '3 of 2', value: 3, valueText: '3 of a limit of 2' };
+    const { rerender } = render(<HabitCard {...base} status="missed" progress={progress} />);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'action');
+    rerender(<HabitCard {...base} status="goal-met" progress={{ ...progress, tone: 'action' }} />);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'action');
   });
 
   it('reads the progress value in words and writes the status beside its colour (WCAG 1.4.1, 4.1.2)', () => {
@@ -118,10 +130,38 @@ describe('HabitCard', () => {
     expect(screen.getByRole('button', { name: '250 ml' })).toBeInTheDocument();
   });
 
-  it('makes the status control a 44 px target (WCAG 2.5.8)', () => {
-    render(<HabitCard {...base} onStatusClick={() => undefined} />);
-    expect(screen.getByRole('button', { name: 'Drink water: in progress' })).toHaveClass(
-      'size-tap',
+  it('opens a dialog from its title, a button apart from the actions (WCAG 2.1.1, 4.1.2)', async () => {
+    const onTitleClick = vi.fn();
+    const onLog = vi.fn();
+    render(
+      <HabitCard
+        {...base}
+        actions={
+          <button type="button" onClick={onLog}>
+            Log water
+          </button>
+        }
+        onTitleClick={onTitleClick}
+        titleHint="See the detail"
+      />,
+    );
+    const title = screen.getByRole('button', { name: 'Drink water' });
+    expect(title).toHaveAccessibleDescription('See the detail');
+    expect(title).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(screen.getByRole('article', { name: 'Drink water' })).toBeInTheDocument();
+    title.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onTitleClick).toHaveBeenCalledOnce();
+    await userEvent.click(screen.getByRole('button', { name: 'Log water' }));
+    expect(onLog).toHaveBeenCalledOnce();
+    expect(onTitleClick).toHaveBeenCalledOnce();
+  });
+
+  it('gives a title that opens a dialog a 44 px target (WCAG 2.5.8)', () => {
+    render(<HabitCard {...base} onTitleClick={() => undefined} titleHint="See the detail" />);
+    expect(screen.getByRole('button', { name: 'Drink water' })).toHaveClass(
+      'min-h-6',
+      'before:h-tap',
     );
   });
 });

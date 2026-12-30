@@ -9,7 +9,8 @@ import {
   WeekStrip,
   type WeekStripDay,
 } from '@mikairo/ui';
-import { CalendarCheck, Plus, RefreshCw } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Plus, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
@@ -19,12 +20,13 @@ import { useLifeTree } from '@/features/categories/use-life-tree';
 import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
 import { CalendarConnectResult } from '@/features/integrations/calendar-connect-result';
 import { InstallOffer } from '@/features/pwa/install-offer';
+import { dayBreakdown, daySummary, unansweredIn } from '@/features/today/day-progress';
 import { MissedReminders } from '@/features/today/missed-reminders';
 import { TodaySavings } from '@/features/savings/today-savings';
 import { TodayTasks } from '@/features/tasks/today-tasks';
 import { TodayBlocks } from '@/features/today/today-blocks';
 import { type DayOnScreen, TodayHabitCard } from '@/features/today/today-habit-card';
-import { TodayHabits } from '@/features/today/today-habits';
+import { type HabitsView, TodayHabits } from '@/features/today/today-habits';
 import { TodayLogSheet } from '@/features/today/today-log-sheet';
 import {
   type Today,
@@ -35,6 +37,7 @@ import {
 } from '@/features/today/use-today';
 import { TodayMeasures } from '@/features/vision/today-measures';
 import { useWeek } from '@/features/calendar/use-week';
+import { queryKeys } from '@/shared/api/query-keys';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import {
   addDaysLocal,
@@ -45,6 +48,7 @@ import {
   weekRuleOf,
   weekStartDayOn,
 } from '@/shared/lib/dates';
+import { formatPercent } from '@/shared/lib/format';
 
 const longDate = { weekday: 'long', day: 'numeric', month: 'long' } as const;
 const hourMinute = { hour: 'numeric', minute: '2-digit' } as const;
@@ -66,7 +70,7 @@ const capitalized = (text: string, locale: string) =>
   text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 
 /**
- * `/today` (flow 08): the week, the day's summary, its calendar blocks and the habits to log.
+ * `/today` (flow 08): the day's summary, the week, its calendar blocks and the habits to log.
  * `?date=` shows another day of the week in the same page.
  */
 export function TodayPage() {
@@ -80,11 +84,12 @@ export function TodayPage() {
   const asked = params.get('date');
   const other = asked && isLocalDate(asked) && asked !== current ? asked : undefined;
   const today = useToday(other);
+  const client = useQueryClient();
   const tree = useLifeTree();
   const pending = usePendingHabits();
   const week = useWeek(undefined);
   const date = today.data?.date;
-  const { logQuantity, logServing, saveLog } = useLogActions(date);
+  const { logServing, saveLog } = useLogActions(date);
   const [sheetFor, setSheetFor] = useState<TodayHabit | null>(null);
   const header = other
     ? {
@@ -180,18 +185,26 @@ export function TodayPage() {
       .join(' · ');
   };
 
+  // Another day is over only when it is past; today and the days ahead still take an answer.
+  const closed = when === 'past';
+  // The week counts today as the API does, so the answers that are missing come off here too.
+  const currentDay = other ? client.getQueryData<Today>(queryKeys.views.today()) : data;
   const days: WeekStripDay[] = data.week_days.map((day) => {
+    const met =
+      currentDay && day.date === currentDate && currentDay.date === currentDate
+        ? Math.max(day.met - unansweredIn(currentDay, false), 0)
+        : day.met;
     const name = formatLocalDate(day.date, locale, { weekday: 'long', day: 'numeric' });
     return {
       date: day.date,
       due: day.due,
-      met: day.met,
+      met,
       letter: formatLocalDate(day.date, locale, { weekday: 'narrow' }),
       number: formatLocalDate(day.date, locale, { day: 'numeric' }),
       label:
         day.due === 0
           ? t('week.dayFree', { day: name })
-          : t('week.day', { day: name, met: day.met, due: day.due }),
+          : t('week.day', { day: name, met, due: day.due }),
       link: <Link to={day.date === currentDate ? '/today' : `/today?date=${day.date}`} />,
     };
   });
@@ -205,10 +218,7 @@ export function TodayPage() {
   const due = data.habits.filter(onTheDay);
   const build = due.filter((item) => item.habit.kind !== 'negative');
   const quit = due.filter((item) => item.habit.kind === 'negative');
-  const toggle = (item: TodayHabit) =>
-    void logQuantity(item, item.today.total_value > 0 ? -item.today.total_value : 1);
-
-  const card = (item: TodayHabit, headingLevel: 3 | 4) => (
+  const habit = (item: TodayHabit, view: HabitsView, headingLevel: 3 | 4) => (
     <TodayHabitCard
       key={item.habit.id}
       item={item}
@@ -217,15 +227,26 @@ export function TodayPage() {
       when={when}
       week={cells.get(item.habit.id)}
       headingLevel={headingLevel}
+      view={view}
       notSynced={pending.has(item.habit.id)}
-      onToggle={toggle}
       onServing={(next) => void logServing(next)}
       onOpenSheet={setSheetFor}
     />
   );
 
-  const { summary } = data;
   const weekRule = weekRuleOf(me.data);
+  const summary = daySummary(data, closed);
+  const allMet = summary.met >= summary.due;
+  const metShare = summary.due === 0 ? 0 : summary.met / summary.due;
+  // While another day loads, the week says whether it will have a summary, so the strip stays put.
+  const dayDue = loading
+    ? (data.week_days.find((day) => day.date === (other ?? current))?.due ?? summary.due)
+    : summary.due;
+  const groupLabels = {
+    build: t('sections.build'),
+    quit: t('sections.quit'),
+    tasks: t('summary.tasks'),
+  };
   return (
     <MainPage
       {...header}
@@ -252,6 +273,32 @@ export function TodayPage() {
         {other ? null : (
           <MissedReminders habits={data.habits} timeZone={timeZone} onLog={setSheetFor} />
         )}
+        {dayDue === 0 ? null : (
+          // While `loading` the card draws no figure: these are still those of the day before.
+          <SummaryCard
+            loading={loading}
+            title={t('summary.label')}
+            value={t('summary.title', { done: summary.met, total: summary.due })}
+            detail={
+              allMet
+                ? t(other ? 'summary.allDoneOther' : 'summary.allDone')
+                : t(other ? 'summary.pendingOther' : 'summary.pending', {
+                    count: summary.pending,
+                  })
+            }
+            progress={{
+              value: metShare,
+              text: formatPercent(metShare, locale),
+            }}
+            breakdown={dayBreakdown(data, closed).map(({ id, done, total }) => ({
+              id,
+              done,
+              total,
+              label: groupLabels[id],
+              valueText: t('sections.progress', { done, total }),
+            }))}
+          />
+        )}
         <WeekStrip
           label={t('week.label')}
           days={days}
@@ -270,20 +317,6 @@ export function TodayPage() {
                 {t(other ? 'page.nothingDueOther' : 'page.nothingDue')}
               </Text>
             ) : null}
-            {summary.due === 0 ? null : (
-              <SummaryCard
-                icon={CalendarCheck}
-                title={t('summary.label')}
-                value={t('summary.title', { done: summary.met, total: summary.due })}
-                detail={
-                  summary.due > 0 && summary.met >= summary.due
-                    ? t(other ? 'summary.allDoneOther' : 'summary.allDone')
-                    : t(other ? 'summary.pendingOther' : 'summary.pending', {
-                        count: summary.pending,
-                      })
-                }
-              />
-            )}
             <TodayBlocks
               blocks={data.calendar_blocks}
               habits={data.habits}
@@ -296,14 +329,18 @@ export function TodayPage() {
               title={t('sections.build')}
               habits={build}
               branches={branches}
-              card={card}
+              day={data.date}
+              closed={closed}
+              habit={habit}
             />
             <TodayHabits
               id="quit"
               title={t('sections.quit')}
               habits={quit}
               branches={branches}
-              card={card}
+              day={data.date}
+              closed={closed}
+              habit={habit}
             />
             <TodayTasks
               tasks={data.tasks}

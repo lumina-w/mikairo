@@ -68,6 +68,18 @@ export interface LogSheetMomentField {
   options: readonly { label: string; value: LogSheetMoment }[];
 }
 
+/** Amounts the person can pick instead of typing, in the product's language. */
+export interface LogSheetShortcutField {
+  /** The visible label, such as "Shortcuts". */
+  label: string;
+  /**
+   * The amounts, each with a label that says what it is: "Minimum (1500 ml)", or "Up to the
+   * minimum (+1000 ml)" when it adds to what the day has. `value` is in the habit's unit and
+   * unique within the group.
+   */
+  options: readonly { label: string; value: number }[];
+}
+
 /** The texts and calendar of the date field, in the product's language. */
 export interface LogSheetDateField {
   /** The Calendar's labels and week start; its language and today come from the sheet. */
@@ -190,6 +202,11 @@ export type LogSheetProps = LogSheetSaveProps & {
   open: boolean;
   /** Names the action that writes the log, such as "Save". */
   saveLabel: string;
+  /**
+   * Amounts that fill the value with one press, such as the minimum, the target or a 0. They are
+   * of the day the sheet starts on, so they go while another day is chosen.
+   */
+  shortcutField?: LogSheetShortcutField;
   /** What the sheet records, such as "Log Drink water". */
   title: string;
   /** Today as `YYYY-MM-DD` in the person's time zone, the day the sheet starts on by default. */
@@ -199,7 +216,8 @@ export type LogSheetProps = LogSheetSaveProps & {
 };
 
 /**
- * The sheet that logs a habit by hand: the value in the habit's unit, an optional extra value in
+ * The sheet that logs a habit by hand: the value in the habit's unit, typed or picked from optional
+ * shortcuts, an optional extra value in
  * its extra unit, an optional moment of the day, the day, from the habit's first day to tomorrow,
  * and an optional note. Save checks the fields and hands the log to the product, which queues it
  * and updates Today at once, online or not.
@@ -231,6 +249,7 @@ export function LogSheet({
   saveLabel,
   saving,
   savingReason,
+  shortcutField,
   title,
   today,
   valueField,
@@ -340,6 +359,17 @@ export function LogSheet({
           value={value}
           onValueChange={setValue}
         />
+        {shortcutField && date === startDate && (
+          <ChipGroup
+            label={shortcutField.label}
+            options={shortcutField.options.map((option) => ({
+              label: option.label,
+              value: String(option.value),
+            }))}
+            value={value === null ? null : String(value)}
+            onValueChange={(next) => setValue(next === null ? null : Number(next))}
+          />
+        )}
         {extraField && (
           <NumberWithUnit
             label={extraField.label}

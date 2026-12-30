@@ -171,7 +171,7 @@
   },
   "today": {
     "line": "{{name}}: {{amount}}",
-    "detail": "{{objective}} · {{figure}}"
+    "progress": "{{done}} de {{total}} al día"
   },
   "errors": {
     "savings_not_available": "Solo un objetivo que cuenta dinero hacia arriba lleva un plan de ahorro.",

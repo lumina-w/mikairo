@@ -1,7 +1,13 @@
 import { Clock, TrendingUp } from 'lucide-react';
 import { SummaryCard } from '@/components/molecules/summary-card';
 import * as SummaryCardStories from './summary-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
 import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta of={SummaryCardStories} />
@@ -12,13 +18,15 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A summary card sums up one answer the person gave, such as the level they chose in onboarding: an icon for the topic, the topic as a heading, the answer in bold, an optional line that explains it and an optional action to change it. It is static; the action is its only control.
+A summary card sums up one answer the person gave, such as the level they chose in onboarding: an icon for the topic, the topic as a heading, the answer in bold, an optional line that explains it and an optional action to change it. An answer that counts, such as the habits met today, takes a ring in place of the icon and a breakdown by group. It is static; the action is its only control.
 
 It is built from these library components:
 
 - [Card](?path=/docs/atoms-card--docs): the surface, a `section` named by its heading, or a list item.
 - [Icon](?path=/docs/atoms-icon--docs): the decorative glyph of the topic.
-- [Text](?path=/docs/atoms-text--docs): the heading, the answer and the detail.
+- [ProgressRing](?path=/docs/atoms-progressring--docs): the share the answer states, in place of the icon.
+- [ProgressBar](?path=/docs/atoms-progressbar--docs): one bar per group of the breakdown.
+- [Text](?path=/docs/atoms-text--docs): the heading, the answer, the detail and the counts.
 - [Skeleton](?path=/docs/atoms-skeleton--docs): the placeholders of the answer and the detail while they load.
 - [Link](?path=/docs/atoms-link--docs): the action when it leads to another page.
 - [Button](?path=/docs/atoms-button--docs): the action, as a ghost button, when it acts in place.
@@ -26,6 +34,7 @@ It is built from these library components:
 ## When to use
 
 - **A summary of answers before the person confirms them:** such as the end of onboarding.
+- **The day in one card:** how many habits are met and how each group goes, on Today.
 - **One figure on a dashboard that changes often:** Use a stat card.
 - **A choice the person makes now:** Use a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs).
 - **A message about the state of the screen:** Use a [Banner](?path=/docs/molecules-banner--docs).
@@ -33,17 +42,18 @@ It is built from these library components:
 ## Anatomy
 
 1. **Card:** the surface, a `section` named by the heading, or an `li` in a list.
-2. **Icon:** the decorative glyph of the topic, in `fg-muted`.
+2. **Icon or ring:** the decorative glyph of the topic, in `fg-muted`, or the ring of `progress` with its percentage.
 3. **Heading:** what the card sums up, such as Your level, an `h3` by default.
 4. **Value:** the answer, in the `title` text style.
 5. **Detail (optional):** a line that explains the answer, in `fg-muted`.
 6. **Action (optional):** a standalone Link or a ghost Button that changes the answer.
+7. **Breakdown (optional):** a bar per group, with its name and its count.
 
 <ThemePreview of={SummaryCardStories.Playground} layout="light" />
 
 ## Variants
 
-The action a card offers, if any, and the surface it sits on.
+The action a card offers, if any, its progress, and the surface it sits on.
 
 ### With a link
 
@@ -95,6 +105,56 @@ The heading and the answer, with no detail and no action.
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Value', token: '--mk-text-style-title', utility: 'text-style-title' }]}
+/>
+
+### With progress
+
+`progress` draws an 80 px ring in place of the icon, with the percentage at its centre, and `breakdown` a bar per group with its count.
+
+**When to use:** an answer that counts, such as the habits met of those due today.
+
+**When not to use:** an answer that is not a share of a whole; use the icon.
+
+<ThemePreview of={SummaryCardStories.WithProgress} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Ring',
+      component: 'Atoms/ProgressRing',
+      token: '--mk-size-progress-ring-sm',
+      value: 'sm, action',
+    },
+    { part: 'Percentage', token: '--mk-text-style-label', utility: 'text-style-label' },
+    {
+      part: 'Bar',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-size-progress-track-sm',
+      value: 'sm, action',
+    },
+    { part: 'Group and count', token: '--mk-text-style-caption', utility: 'text-style-caption' },
+    { part: 'Gap over the breakdown', token: '--mk-space-4', utility: 'gap-4' },
+    { part: 'Gap between groups', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+### Progress done
+
+At a `value` of 1 the ring takes the `success` tone, and so does the bar of every group that is complete.
+
+**When to use:** set by the card when the whole or a group is done.
+
+**When not to use:** never set by the product; the answer says it in words too.
+
+<ThemePreview of={SummaryCardStories.ProgressDone} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Arc', component: 'Atoms/ProgressRing', token: '--mk-color-success' },
+    { part: 'Bar fill', component: 'Atoms/ProgressBar', token: '--mk-color-success' },
+  ]}
 />
 
 ### Sunken
@@ -183,6 +243,29 @@ The answer is known and shown.
   ]}
 />
 
+### Loading with progress
+
+`loading` with `progress` and `breakdown`: the empty ring keeps its size, the groups keep their names, and no figure shows.
+
+**When to use:** while another day loads in a card that stays in place.
+
+**When not to use:** to keep the figures of the day before in sight.
+
+<ThemePreview of={SummaryCardStories.LoadingProgress} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ring', component: 'Atoms/ProgressRing', token: '--mk-color-track' },
+    {
+      part: 'Count, bar',
+      component: 'Atoms/Skeleton',
+      token: '--mk-color-skeleton',
+      value: 'line',
+    },
+  ]}
+/>
+
 ### Action hover
 
 A pointer is over the link: its underline grows from the left.
@@ -218,11 +301,11 @@ The action has keyboard focus: the focus outline goes around it.
 
 ## Responsive
 
-The card fills its container at every size; the answer and the detail wrap.
+The card fills its container at every size; the answer and the detail wrap. With a breakdown it asks its own width.
 
 ### Phone
 
-Below 768 px the card fills the column and a long answer wraps; the action stays at the end.
+Below 768 px the card fills the column and a long answer wraps; the action stays at the end. A breakdown goes under the summary, one group per line, or in one row from 480 px (`regular`).
 
 **Applies:** container below 768 px.
 
@@ -232,12 +315,16 @@ Below 768 px the card fills the column and a long answer wraps; the action stays
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Text', utility: 'min-w-0 flex-1', value: 'wraps' }]}
+  rows={[
+    { part: 'Text', utility: 'min-w-0 flex-1', value: 'wraps' },
+    { part: 'Breakdown', utility: 'grid-cols-1', value: 'one group per line' },
+    { part: 'Breakdown from 480px', utility: '@regular:grid-flow-col', value: 'one row' },
+  ]}
 />
 
 ### Tablet
 
-From 768 px the cards sit in a grid the product draws; each fills its cell.
+From 768 px the cards sit in a grid the product draws; each fills its cell. A card as wide as the page sets its breakdown beside the summary.
 
 **Applies:** container from 768 to 1023 px.
 
@@ -247,18 +334,23 @@ From 768 px the cards sit in a grid the product draws; each fills its cell.
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Card', utility: 'min-w-0', value: 'width of the cell' }]}
+  rows={[
+    { part: 'Card', utility: 'min-w-0', value: 'width of the cell' },
+    { part: 'Summary and breakdown', utility: '@tablet:flex-row', value: 'side by side' },
+    { part: 'Summary', utility: '@tablet:w-2/5', value: 'two fifths' },
+    { part: 'Gap between them', token: '--mk-space-6', utility: '@tablet:gap-6' },
+  ]}
 />
 
 ### Desktop
 
-From 1024 px nothing changes; the card keeps the width of its cell.
+From 1024 px nothing changes; a card with a breakdown fills the page, one column per group.
 
 **Applies:** container from 1024 px.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={SummaryCardStories.Sunken} />
+<DesktopPreview of={SummaryCardStories.DesktopWithProgress} />
 
 <ComponentTokens
   componentColumn
@@ -280,16 +372,25 @@ From 1024 px nothing changes; the card keeps the width of its cell.
 
 ## Props
 
-<PropsTable of={SummaryCardStories} requiredWhen={{ value: 'When loading is not true' }} />
+<PropsTable
+  of={SummaryCardStories}
+  requiredWhen={{
+    icon: 'When progress is not set',
+    progress: 'When icon is not set',
+    value: 'When loading is not true',
+  }}
+/>
 
-`action` takes a `label` and either `href`, which renders a standalone Link, or `onClick`, which renders a ghost Button. When several cards show the same label, such as Change, pass `ariaLabel` with the full name, starting with the label, such as Change: your level. `headingLevel` follows the outline of the page: `3` under the page's `h2`, `2` when the cards are its sections. While `loading`, `value` may be left out, and a `detail` set to any string, even an empty one, draws its skeleton too.
+`action` takes a `label` and either `href`, which renders a standalone Link, or `onClick`, which renders a ghost Button. When several cards show the same label, such as Change, pass `ariaLabel` with the full name, starting with the label, such as Change: your level. `headingLevel` follows the outline of the page: `3` under the page's `h2`, `2` when the cards are its sections. While `loading`, `value` may be left out, and a `detail` set to any string, even an empty one, draws its skeleton too. `progress` takes the share and its formatted percentage, and must state the same count as `value`; leave a group with nothing in it out of `breakdown`.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The topic is a heading of the level the page needs, and a `section` card is a region named by it.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The topic is a heading of the level the page needs, and a `section` card is a region named by it. The groups of a breakdown are a list.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A complete group says its count in words beside its `success` bar.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px. The breakdown stacks under the summary in a narrow card.
 - [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings and labels describe topic or purpose. The heading names the topic and `ariaLabel` gives a repeated action its full name.
 - [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible label. An action's `ariaLabel` starts with its visible label.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The action is a link or a button with its name, and a loading card is `aria-busy`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The action is a link or a button with its name, and a loading card is `aria-busy`. Each bar of a breakdown is a `progressbar` with its group as name and its count as value; the ring is decorative, since the answer says the same.
 
 <table>
   <thead>
@@ -323,6 +424,7 @@ From 1024 px nothing changes; the card keeps the width of its cell.
 ## Content
 
 - **Action:** a verb and the topic, such as Change level; never Edit alone when several cards show it.
+- **Breakdown:** the name of the group and its count, such as Habits to quit and 2 of 2.
 - **Detail:** one short line that explains the answer, such as Start with one habit.
 - **Heading:** the topic in the person's terms, such as Your level or Your daily time.
 - **Language:** every text comes in through props, translated by the product.

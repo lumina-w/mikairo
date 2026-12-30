@@ -1,10 +1,9 @@
 import { ChevronDown } from 'lucide-react';
-import { type ReactElement, type ReactNode, useId, useState } from 'react';
+import { type ReactElement, type ReactNode, useId, useRef, useState } from 'react';
 import { Icon } from '@/components/atoms/icon/icon';
-import { Stack, type StackColumns, type StackGap } from '@/components/atoms/stack/stack';
-import { Text } from '@/components/atoms/text/text';
+import type { StackColumns, StackGap } from '@/components/atoms/stack/stack';
 import { Breadcrumb, type BreadcrumbStep } from '@/components/molecules/breadcrumb/breadcrumb';
-import { cn } from '@/lib/cn';
+import { type SectionFilter, SectionHeader, SectionLists } from '@/lib/section-parts';
 
 /** Items that go together inside the section. */
 export interface CollapsibleSectionGroup {
@@ -19,6 +18,9 @@ export interface CollapsibleSectionGroup {
   path?: readonly BreadcrumbStep[];
 }
 
+/** A filter that narrows the items now, shown as a chip the person can remove. */
+export type CollapsibleSectionFilter = SectionFilter;
+
 export interface CollapsibleSectionProps {
   /** A control of the whole section beside the title, such as its Filter button. */
   action?: ReactNode;
@@ -30,6 +32,10 @@ export interface CollapsibleSectionProps {
   columns?: StackColumns;
   /** What shows in place of the items when there are none, such as after filtering. */
   empty?: ReactNode;
+  /** The filters that narrow the items now, as removable chips under the title. */
+  filters?: readonly CollapsibleSectionFilter[];
+  /** Names the list of filters, such as "Active filters"; needed with `filters`. */
+  filtersLabel?: string;
   /** The space between two items. */
   gap?: StackGap;
   /** The items in groups; a single group without a `path` is a plain list. */
@@ -66,12 +72,15 @@ function firstItems(groups: readonly CollapsibleSectionGroup[], limit: number) {
 /**
  * A titled section of a long page that shows its first items and keeps the rest behind a button at
  * its end, which opens them in place like an accordion. Its items can come in groups, each under
- * its trail; the limit counts items, not groups. Used by every section of Today.
+ * its trail; the limit counts items, not groups. Used by Today; a
+ * section whose groups open and close is a GroupedSection.
  */
 export function CollapsibleSection({
   action,
   columns = 1,
   empty,
+  filters,
+  filtersLabel,
   gap = 3,
   groups,
   lessLabel,
@@ -91,59 +100,35 @@ export function CollapsibleSection({
   const expanded = open ?? ownOpen;
   const shown = collapsible && !expanded ? firstItems(groups, limit) : groups;
 
+  const sectionRef = useRef<HTMLElement>(null);
+
   return (
-    <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <Text as="h2" id={titleId} variant="heading2">
-          {title}
-          {progress && ' '}
-          {progress && (
-            <Text as="span" variant="body" tone="muted" className="tabular-nums">
-              {`· ${progress}`}
-            </Text>
-          )}
-        </Text>
+    <section
+      ref={sectionRef}
+      tabIndex={-1}
+      aria-labelledby={titleId}
+      className="flex min-w-0 flex-col gap-3"
+    >
+      <SectionHeader title={title} titleId={titleId} progress={progress} filters={filters} filtersLabel={filtersLabel} sectionRef={sectionRef}>
         {action}
-      </div>
+      </SectionHeader>
       <div id={bodyId} className="@container min-w-0">
         {total === 0 && empty}
-        <div
-          className={cn(
-            'grid min-w-0 grid-cols-1 items-start gap-x-3 gap-y-5',
-            columns === 2 && 'lg:grid-cols-2 @tablet:grid-cols-2',
-          )}
-        >
-          {shown
-            .filter((group) => group.items.length > 0)
-            .map((group) => {
-              const headingId = group.path?.length ? `${baseId}-${group.key}` : undefined;
-              return (
-                <div
-                  key={group.key}
-                  data-part="group"
-                  className={cn(
-                    'flex min-w-0 flex-col gap-2',
-                    columns === 2 && group.items.length > 1 && 'lg:col-span-2 @tablet:col-span-2',
-                  )}
-                >
-                  {group.path && headingId && (
-                    <Breadcrumb headingLevel={3} id={headingId} items={group.path} />
-                  )}
-                  <Stack
-                    as="ul"
-                    // In two columns each item keeps its own height, not that of its neighbour.
-                    align={columns === 2 ? 'start' : 'stretch'}
-                    columns={columns}
-                    className={cn(columns === 2 && group.items.length > 1 && 'lg:grid-cols-2')}
-                    gap={gap}
-                    aria-labelledby={headingId ?? titleId}
-                  >
-                    {group.items}
-                  </Stack>
-                </div>
-              );
-            })}
-        </div>
+        <SectionLists
+          columns={columns}
+          gap={gap}
+          lists={shown.map((group) => {
+            const headingId = group.path?.length ? `${baseId}-${group.key}` : undefined;
+            return {
+              key: group.key,
+              items: group.items,
+              labelledBy: headingId ?? titleId,
+              heading: group.path && headingId && (
+                <Breadcrumb headingLevel={3} id={headingId} items={group.path} />
+              ),
+            };
+          })}
+        />
       </div>
       {collapsible && (
         <button

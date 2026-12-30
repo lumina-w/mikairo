@@ -101,6 +101,7 @@ const meta = {
     extraField: { control: false },
     momentField: { control: false },
     noteField: { control: false },
+    shortcutField: { control: false },
     valueField: { control: false },
   },
   decorators: [inColumn],
@@ -127,6 +128,21 @@ export const WithMoments: Story = {
       ],
     },
     defaultMoment: 'afternoon',
+  },
+};
+
+export const WithShortcuts: Story = {
+  tags: ['!dev'],
+  args: {
+    shortcutField: {
+      label: 'Shortcuts',
+      options: [
+        { value: 1500, label: 'Minimum (1500 ml)' },
+        { value: 2000, label: 'Target (2000 ml)' },
+        { value: 0, label: 'I did not do it' },
+      ],
+    },
+    defaultValue: 1500,
   },
 };
 

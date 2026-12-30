@@ -15,6 +15,7 @@ import { Switch } from '@/components/atoms/switch/switch';
 import { Text } from '@/components/atoms/text/text';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { cn } from '@/lib/cn';
+import { type TitleActionProps, TitleButton } from '@/lib/title-button';
 
 export type ListRowControl = 'none' | 'chevron' | 'external' | 'switch' | 'checkbox' | 'button';
 export type ListRowElement = 'div' | 'li';
@@ -65,6 +66,12 @@ export type ListRowEndProps =
       trailing?: ReactNode;
     };
 
+/** A row that is itself the control, or whose title names one, opens nothing from its title. */
+interface ListRowNoTitleAction {
+  onTitleClick?: never;
+  titleHint?: never;
+}
+
 /** The control at the end of the row, which also decides what the row itself is. */
 export type ListRowControlProps =
   | ({
@@ -76,7 +83,8 @@ export type ListRowControlProps =
        * product passes at the end, after an optional `trailing` element.
        */
       control?: 'none';
-    } & ListRowEndProps)
+    } & ListRowEndProps &
+      TitleActionProps)
   | ({
       /** Renders its only child, such as a router's `Link` with its `to`, as the row. */
       asChild?: false;
@@ -84,7 +92,8 @@ export type ListRowControlProps =
       /** The address the row opens. */
       href: string;
       onClick?: never;
-    } & ListRowEndProps)
+    } & ListRowEndProps &
+      ListRowNoTitleAction)
   | ({
       asChild: true;
       /** The router link the row renders as, with its `to` and no content. */
@@ -92,31 +101,34 @@ export type ListRowControlProps =
       control: 'chevron';
       href?: never;
       onClick?: never;
-    } & ListRowEndProps)
+    } & ListRowEndProps &
+      ListRowNoTitleAction)
   | ({
       asChild?: false;
       control: 'chevron';
       href?: never;
       /** Runs when the person activates the row, such as opening a sheet. */
       onClick: (event: MouseEvent<HTMLButtonElement>) => void;
-    } & ListRowEndProps)
-  | {
+    } & ListRowEndProps &
+      ListRowNoTitleAction)
+  | ({
       control: 'external';
       /** Visually hidden text after the title, such as "(opens in a new tab)". */
       externalLabel: string;
       href: string;
       trailing?: never;
       value?: never;
-    }
-  | (ListRowFieldProps & { control: 'switch' | 'checkbox'; trailing?: never; value?: never })
-  | {
+    } & ListRowNoTitleAction)
+  | (ListRowFieldProps &
+      ListRowNoTitleAction & { control: 'switch' | 'checkbox'; trailing?: never; value?: never })
+  | ({
       /** The button at the end of the row, such as a small secondary Button "Sync now". */
       action: ReactElement;
       control: 'button';
       /** An element before the action, such as the CoinAmount of a price. */
       trailing?: ReactNode;
       value?: never;
-    };
+    } & TitleActionProps);
 
 export type ListRowProps = ListRowLeadingProps &
   ListRowControlProps & {
@@ -170,9 +182,15 @@ export function ListRow(props: ListRowProps) {
     </span>
   ) : null;
 
+  // Only a static row or one with a button can open something from its title.
+  const opens = props.onTitleClick ? props : undefined;
   const titleText = (
     <Text as="span" variant="label">
-      {title}
+      {opens ? (
+        <TitleButton title={title} hint={opens.titleHint} onClick={opens.onTitleClick} />
+      ) : (
+        title
+      )}
       {props.control === 'external' && (
         <>
           {' '}

@@ -1,22 +1,19 @@
 import { TaskRow } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useAreaName } from '@/features/categories/use-area-name';
 import { useTaskText } from '@/features/tasks/task-text';
 import type { TodayTask } from '@/features/tasks/task-ticks';
+import { countTasks, groupTodayTasks } from '@/features/tasks/today-task-groups';
 import { useTickTask } from '@/features/tasks/use-tasks';
-import { TodaySection } from '@/features/today/today-section';
+import { TodayGroupedSection } from '@/features/today/today-section';
 import type { LocalDate } from '@/shared/lib/dates';
-
-/** Where the list of a task is: the plan of its goal or its checkpoint. */
-const listOf = (task: TodayTask) =>
-  task.goal
-    ? `/goals/${task.goal}?tab=plan`
-    : `/vision/objectives/${task.objective ?? ''}/checkpoints/${task.checkpoint ?? ''}`;
+import { areaColor } from '@/shared/lib/life-areas';
 
 /**
- * The tasks of the day under the habits (flow 22, steps 5 and 6): the latest first, then by name,
- * the late ones under a heading of their own and those with no date last (flow 27). A task ticked here keeps its place. Each one has
- * the objective or goal it belongs to. The day's counter does not include them.
+ * The tasks of the day under the habits (flow 22, steps 5 and 6), by area, which opens and
+ * closes, and objective or goal, whose name opens its list. A late task and one with no date say so in words. A task ticked here
+ * keeps its place. The day's counter does not include them.
  */
 export function TodayTasks({
   tasks,
@@ -27,56 +24,48 @@ export function TodayTasks({
 }: {
   tasks: readonly TodayTask[];
   undated: readonly TodayTask[];
-  /** The day on screen: a task due before it is late. */
+  /** The day on screen, for a page that shows another one. */
   day: LocalDate;
   today: LocalDate;
   timeZone: string;
 }) {
   const { t, i18n } = useTranslation(['tasks', 'today']);
   const { dateOf } = useTaskText(today, timeZone);
+  const areaName = useAreaName();
   const tick = useTickTask();
   if (tasks.length === 0 && undated.length === 0) return null;
-  // The contract lets a task have no date: it counts as due on the day on screen.
-  const dueOf = (task: TodayTask) => task.due_date ?? day;
-  const sorted = [...tasks].sort(
-    (a, b) => dueOf(a).localeCompare(dueOf(b)) || a.title.localeCompare(b.title, i18n.language),
+  const withoutDate = new Set(undated.map((task) => task.id));
+  const row = (task: TodayTask) => (
+    <TaskRow
+      key={task.id}
+      as="li"
+      title={task.title}
+      done={Boolean(task.done_at)}
+      onDoneChange={(next) => void tick(task, next)}
+      {...(withoutDate.has(task.id) && !task.done_at ? { dateLabel: t('undated') } : dateOf(task))}
+    />
   );
-  const rows = (items: readonly TodayTask[]) =>
-    items.map((task) => (
-      <TaskRow
-        key={task.id}
-        as="li"
-        title={task.title}
-        done={Boolean(task.done_at)}
-        onDoneChange={(next) => void tick(task, next)}
-        belongsTo={<Link to={listOf(task)}>{task.owner_title}</Link>}
-        {...dateOf(task)}
-      />
-    ));
-  const late = sorted.filter((task) => dueOf(task) < day);
-  const dated = sorted.filter((task) => dueOf(task) >= day);
-  // The progress is that of the day: a task with no date counts only when there is nothing else.
-  const counted = tasks.length > 0 ? tasks : undated;
   return (
-    <TodaySection
+    <TodayGroupedSection
       id="tasks"
+      day={day}
       title={t('title')}
-      progress={t('today:sections.progress', {
-        done: counted.filter((task) => task.done_at).length,
-        total: counted.length,
-      })}
+      progress={t('today:sections.progress', countTasks(tasks, undated))}
       gap={1}
-      groups={[
-        { key: 'late', path: [{ label: t('todayGroups.late') }], items: rows(late) },
-        {
-          key: 'due',
-          ...(late.length > 0 || undated.length > 0
-            ? { path: [{ label: t('todayGroups.due') }] }
-            : {}),
-          items: rows(dated),
-        },
-        { key: 'undated', path: [{ label: t('undated') }], items: rows(undated) },
-      ]}
+      groups={groupTodayTasks(tasks, undated, { today, areaName, locale: i18n.language }).map(
+        ({ key, name, done, total, owners }) => ({
+          key,
+          ...(name ? { label: name } : {}),
+          color: areaColor[key] ?? 'slate',
+          done,
+          total,
+          subgroups: owners.map((owner) => ({
+            key: owner.key,
+            heading: { label: owner.title, link: <Link to={owner.to} /> },
+            items: owner.tasks.map(row),
+          })),
+        }),
+      )}
     />
   );
 }

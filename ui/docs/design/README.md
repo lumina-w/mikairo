@@ -126,7 +126,7 @@ The full route table, with the data each screen shows, is in `docs/screens.md`. 
 
 ## Interactions & behavior
 These are summarized here; specs are in the docs.
-- **Logging (Today):** tap the status control for check habits, use the stepper or quick-adds for quantity habits, and toggle segments for multi-log habits. Crossing the minimum gives +2 coins, a toast, and the check and flame animations. Crossing the goal gives +5. Negative habits: "Día limpio" logs a clean day; "Registrar recaída" asks for confirmation, then resets the streak and keeps the best streak.
+- **Logging (Today):** answer check habits with two buttons (the status circle only shows the status, 30-12-2026), use the stepper or quick-adds for quantity habits, and toggle segments for multi-log habits. Crossing the minimum gives +2 coins, a toast, and the check and flame animations. Crossing the goal gives +5. Negative habits: "Día limpio" logs a clean day; "Registrar recaída" asks for confirmation, then resets the streak and keeps the best streak.
 - **Sessions:** only calendar-linked habits can be picked. A live block is suggested, with a "link to block" switch on by default. Setups: 25/5, 50/10 or custom. While running you can pause, resume, skip the break or end. Finishing adds the focused minutes to the habit as a `session` log, gives +10 coins and opens the summary. Manual logs are tagged `manual`.
 - **Weekly report:** becomes available on the last day of the user's week, at 19:00. It shows as a banner in Today, plus a notification if permitted.
 - **Milestones** fire at 7, 14, 30, 90, 180 and 365 days. At 30 consecutive days a habit is consolidated and moves to the Archive; the user can keep logging it or reactivate it.

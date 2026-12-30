@@ -134,3 +134,13 @@ export const InList: Story = {
     </ul>
   ),
 };
+
+export const OpensDetail: Story = {
+  tags: ['!dev'],
+  args: {
+    ...plain,
+    belongsTo: guitar,
+    onTitleClick: () => undefined,
+    titleHint: 'See the detail',
+  },
+};

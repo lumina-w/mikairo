@@ -1,15 +1,24 @@
-import { Button, FilterSheet, type FilterSheetValue, Text } from '@mikairo/ui';
-import { SlidersHorizontal } from 'lucide-react';
-import { type ReactElement, useState } from 'react';
+import { SegmentedControl } from '@mikairo/ui';
+import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { type Branch, nameIn } from '@/features/habits/habit-list/habit-groups';
-import { habitsByCategory } from '@/features/today/today-order';
-import { TodaySection } from '@/features/today/today-section';
+import { countsAsMet } from '@/features/today/day-progress';
+import { type ItemLevel, nestGroups } from '@/features/today/organize/nested-groups';
+import type { OrganizeFilter } from '@/features/today/organize/organize';
+import { useAreaFilter } from '@/features/today/organize/use-area-filter';
+import { useOrganize } from '@/features/today/organize/use-organize';
+import { progressOf } from '@/features/today/today-habit-progress';
+import { TodayGroupedSection } from '@/features/today/today-section';
 import type { TodayHabit } from '@/features/today/use-today';
-import { areaColor } from '@/shared/lib/life-areas';
+import type { LocalDate } from '@/shared/lib/dates';
 
-const FILTERS = ['type', 'area', 'status'] as const;
+/** How a section draws its habits: every part of each one, or a line per habit. */
+export type HabitsView = 'cards' | 'list';
+
+const LINK_TYPES = ['calendar', 'free'] as const;
+const STATUSES = ['pending', 'met'] as const;
+const FREQUENCIES = ['daily', 'weekly', 'biweekly', 'monthly', 'quarterly'] as const;
 
 /** The list of habits of an area, or of one of its categories, of the same kind as the section. */
 const habitsPath = (id: 'build' | 'quit', area: string, category?: string) =>
@@ -19,130 +28,164 @@ const habitsPath = (id: 'build' | 'quit', area: string, category?: string) =>
     ...(category ? { category } : {}),
   })}`;
 
-const statusOf = (item: TodayHabit) => (item.period.met_minimum ? 'met' : 'pending');
-
 /**
- * The habits to build or to quit of the day, by area and category, with filters of their own.
- * Every result of a filter shows, so nothing it found stays behind the button.
+ * The habits to build or to quit of the day, filtered, grouped and sorted on their own: by area and
+ * category, in alphabetical order, until the person chooses otherwise. The groups open and close,
+ * and each section shows cards or a list, remembered on this device.
  */
 export function TodayHabits({
   id,
   title,
   habits,
   branches,
-  card,
+  day,
+  closed,
+  habit,
 }: {
   id: 'build' | 'quit';
   title: string;
   habits: readonly TodayHabit[];
   branches: ReadonlyMap<string, Branch>;
-  /** The card of a habit; under the heading of a category it goes one level down. */
-  card: (item: TodayHabit, headingLevel: 3 | 4) => ReactElement;
+  /** The day on screen, and whether it is over. */
+  day: LocalDate;
+  closed: boolean;
+  /** A habit, as a card or as a line; under the name of a group its heading goes one level down. */
+  habit: (item: TodayHabit, view: HabitsView, headingLevel: ItemLevel) => ReactElement;
 }) {
-  const { t, i18n } = useTranslation('today');
+  const { t, i18n } = useTranslation(['today', 'habitForm']);
   const locale = i18n.language;
-  const [open, setOpen] = useState(false);
-  const [filters, setFilters] = useState<FilterSheetValue>({});
+  const statusOf = (item: TodayHabit) => (countsAsMet(item, closed) ? 'met' : 'pending');
+  const count = (items: readonly TodayHabit[]) => ({
+    done: items.filter((item) => countsAsMet(item, closed)).length,
+    total: items.length,
+  });
+
+  const type: OrganizeFilter<TodayHabit> = {
+    id: 'type',
+    label: t('filters.type'),
+    allLabel: t('organize.all'),
+    countLabel: (count) => t('filters.types', { count }),
+    options: LINK_TYPES.map((value) => ({ value, label: t(`filters.${value}`) })),
+    valueOf: (item) => item.habit.link_type,
+  };
+  const area = useAreaFilter<TodayHabit>((item) => item.habit.area);
+  const status: OrganizeFilter<TodayHabit> = {
+    id: 'status',
+    label: t('filters.status'),
+    allLabel: t('organize.all'),
+    countLabel: (count) => t('filters.statuses', { count }),
+    options: STATUSES.map((value) => ({ value, label: t(`filters.${value}`) })),
+    valueOf: statusOf,
+  };
+  const frequency = {
+    label: t('filters.frequency'),
+    options: FREQUENCIES.map((value) => ({
+      value,
+      label: t(`habitForm:create.frequency.${value}`),
+    })),
+    valueOf: (item: TodayHabit) => item.habit.frequency,
+  };
+  /** One group per option, in the order of the options. */
+  const byOption =
+    ({ options, valueOf }: Pick<OrganizeFilter<TodayHabit>, 'options' | 'valueOf'>) =>
+    (item: TodayHabit) => {
+      const order = options.findIndex(({ value }) => value === valueOf(item));
+      const option = options[order];
+      return option && { levels: [{ key: option.value, label: option.label }] as const, order };
+    };
+  /** How far the bar of the card is, from 0 to 1. */
+  const shareOf = (item: TodayHabit) => {
+    const { value, max } = progressOf(item, t, locale);
+    return Math.min(value / max, 1);
+  };
+
+  const { groups, grouping, view: chosen, setView, section, sheet } = useOrganize({
+    id,
+    title,
+    items: habits,
+    nameOf: (item) => item.habit.title,
+    emptyText: t('filters.empty'),
+    filters: [type, area, status],
+    groupings: [
+      {
+        value: 'area',
+        label: t('filters.areaCategory'),
+        // A habit out of the tree, or while it loads, goes last with no heading.
+        groupOf: (item) => {
+          const branch = branches.get(item.habit.subcategory);
+          return (
+            branch && {
+              levels: [
+                {
+                  key: branch.area.key,
+                  label: nameIn(branch.area, locale),
+                  link: <Link to={habitsPath(id, branch.area.key)} />,
+                },
+                {
+                  key: branch.category.key,
+                  label: nameIn(branch.category, locale),
+                  link: <Link to={habitsPath(id, branch.area.key, branch.category.key)} />,
+                },
+              ],
+            }
+          );
+        },
+      },
+      { value: 'type', label: type.label, groupOf: byOption(type) },
+      { value: 'status', label: status.label, groupOf: byOption(status) },
+      { value: 'frequency', label: frequency.label, groupOf: byOption(frequency) },
+      { value: 'none', label: t('organize.none') },
+    ],
+    sorts: [
+      { value: 'name', label: t('organize.name') },
+      {
+        value: 'progress',
+        label: t('filters.progress'),
+        compare: (a, b) => shareOf(b) - shareOf(a),
+      },
+      {
+        value: 'streak',
+        label: t('filters.streak'),
+        compare: (a, b) => b.streak.current - a.streak.current,
+      },
+    ],
+  });
   if (habits.length === 0) return null;
 
-  const [type, area, status] = FILTERS.map((filter) => filters[filter]?.[0]);
-  const active = [type, area, status].filter(Boolean).length;
-  const shown = habits.filter(
-    (item) =>
-      (!type || item.habit.link_type === type) &&
-      (!area || item.habit.area === area) &&
-      (!status || statusOf(item) === status),
-  );
-  const areas = new Map(
-    [...branches.values()].map((branch) => [
-      branch.area.key as string,
-      nameIn(branch.area, locale),
-    ]),
-  );
-  const present = [...new Set(habits.map((item) => item.habit.area))]
-    .map((key) => ({ value: key, label: areas.get(key) ?? key, color: areaColor[key] ?? 'slate' }))
-    .sort((a, b) => a.label.localeCompare(b.label, locale));
-  const label = active ? t('filters.openCount', { count: active }) : t('filters.open');
+  const view: HabitsView = chosen === 'list' ? 'list' : 'cards';
 
   return (
     <>
-      <TodaySection
+      <TodayGroupedSection
         id={id}
+        day={day}
         title={title}
-        progress={t('sections.progress', {
-          done: habits.filter((item) => statusOf(item) === 'met').length,
-          total: habits.length,
-        })}
-        showAll={active > 0}
-        // One habit has nothing to filter, unless a filter is already on.
-        {...(habits.length > 1 || active > 0
-          ? {
-              action: (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  icon={SlidersHorizontal}
-                  aria-label={t('filters.openOf', { label, section: title })}
-                  onClick={() => setOpen(true)}
-                >
-                  {label}
-                </Button>
-              ),
-            }
-          : {})}
-        empty={
-          <Text as="p" tone="muted">
-            {t('filters.empty')}
-          </Text>
+        progress={t('sections.progress', count(habits))}
+        {...section}
+        action={
+          <>
+            <SegmentedControl
+              size="sm"
+              className="w-auto"
+              aria-label={t('view.label', { section: title })}
+              value={view}
+              onValueChange={setView}
+              options={[
+                { value: 'cards', label: t('view.cards') },
+                { value: 'list', label: t('view.list') },
+              ]}
+            />
+            {section.action}
+          </>
         }
-        groups={habitsByCategory(shown, branches, locale).map(({ key, branch, habits: items }) => ({
-          key,
-          ...(branch
-            ? {
-                path: [
-                  { label: branch.names[0], link: <Link to={habitsPath(id, branch.area)} /> },
-                  { label: branch.names[1], link: <Link to={habitsPath(id, branch.area, key)} /> },
-                ],
-              }
-            : {}),
-          items: items.map((item) => card(item, branch ? 4 : 3)),
-        }))}
+        {...(view === 'list' ? { columns: 1 as const, gap: 1 as const } : {})}
+        groups={nestGroups(groups, {
+          grouping,
+          count,
+          render: (item, headingLevel) => habit(item, view, headingLevel),
+        })}
       />
-      <FilterSheet
-        open={open}
-        title={t('filters.title', { section: title.toLocaleLowerCase(locale) })}
-        applyLabel={t('filters.apply')}
-        clearLabel={t('filters.clear')}
-        closeLabel={t('filters.close')}
-        defaultValue={filters}
-        onClose={() => setOpen(false)}
-        onApply={(value) => {
-          setFilters(value);
-          setOpen(false);
-        }}
-        filters={[
-          {
-            id: 'type',
-            label: t('filters.type'),
-            allLabel: t('filters.all'),
-            options: [
-              { value: 'calendar', label: t('filters.calendar') },
-              { value: 'free', label: t('filters.free') },
-            ],
-          },
-          { id: 'area', label: t('filters.area'), allLabel: t('filters.all'), options: present },
-          {
-            id: 'status',
-            label: t('filters.status'),
-            allLabel: t('filters.all'),
-            options: [
-              { value: 'pending', label: t('filters.pending') },
-              { value: 'met', label: t('filters.met') },
-            ],
-          },
-        ]}
-      />
+      {sheet}
     </>
   );
 }

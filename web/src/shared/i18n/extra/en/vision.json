@@ -228,7 +228,7 @@
     "history": "Recorded values",
     "fromHabit": "This habit counts the progress.",
     "record": "Record a value",
-    "recordIn": "In Today, in the group Measures"
+    "recordIn": "In Today, in Your objectives’ measurements"
   },
   "checkpoint": {
     "title": "Checkpoints of the year",
@@ -431,11 +431,12 @@
     "review_closed": "The time to review that quarter is over."
   },
   "measures": {
-    "title": "Measures",
+    "title": "Your objectives’ measurements",
+    "progress": "{{done}} of {{total}} this week",
     "last": "{{value}} on {{date}} · target {{target}}",
     "none": "No values · target {{target}}",
-    "record": "Record",
-    "recordNamed": "Record: {{title}}",
+    "record": "Enter value",
+    "recordNamed": "Enter value: {{title}}",
     "about": "Your target is {{target}}."
   },
   "follow": {

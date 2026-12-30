@@ -17,8 +17,6 @@
   },
   "card": {
     "log": "Registrar {{habit}}",
-    "markDone": "Marcar {{habit}} como hecho",
-    "unmark": "Desmarcar {{habit}}",
     "add": "Sumar {{amount}}",
     "subtract": "Restar {{amount}}",
     "startSession": "Empezar enfoque",

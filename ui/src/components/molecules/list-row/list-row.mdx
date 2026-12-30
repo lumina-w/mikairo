@@ -34,7 +34,7 @@ A list row is one line of a settings group or a list: the language, a connected 
 ## Anatomy
 
 1. **Leading:** with `icon`, an [Icon](?path=/docs/atoms-icon--docs) on a 36 px `surface-sunken` tile; with `leading`, any other element, such as a [CategoryDot](?path=/docs/atoms-categorydot--docs).
-2. **Title:** the main text, in a [Text](?path=/docs/atoms-text--docs) of the `label` text style.
+2. **Title:** the main text, in a [Text](?path=/docs/atoms-text--docs) of the `label` text style. In a static row or a row with a button it can be a button that opens the detail (`onTitleClick`).
 3. **Description:** an optional second line, in the `caption` text style and `fg-muted`.
 4. **Value or trailing:** an optional short value at the end, in the `body-sm` text style and `fg-muted`, with tabular figures; or, in its place, the `trailing` element the product passes, such as a [CoinAmount](?path=/docs/atoms-coinamount--docs).
 5. **Control:** the chevron, the external mark, the [Switch](?path=/docs/atoms-switch--docs), the [Checkbox](?path=/docs/atoms-checkbox--docs) (at the start) or the `action`.
@@ -157,6 +157,24 @@ One variant per `control`: a static row, a row that navigates inside the app or 
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Action', component: 'Atoms/Button', token: '--mk-size-control-sm', value: 'sm' }]}
+/>
+
+### Title that opens a dialog
+
+`onTitleClick` with `titleHint` on a static row or a row with a button: the title opens the detail over the page, apart from the action.
+
+**When to use:** a row of Today with an action of its own, such as a savings plan and its Contribute button.
+
+**When not to use:** a row that only opens something; use `chevron`, whose whole surface is the target.
+
+<ThemePreview of={ListRowStories.OpensDetail} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title height', token: '--mk-space-6', utility: 'min-h-6' },
+    { part: 'Title hit area', token: '--mk-size-tap', utility: 'before:h-tap' },
+  ]}
 />
 
 ### Trailing
@@ -407,19 +425,19 @@ From 1024 px nothing changes; the row keeps the width of its card.
 
 ## Props
 
-<PropsTable of={ListRowStories} />
+<PropsTable of={ListRowStories} requiredWhen={{ titleHint: 'When onTitleClick is set' }} />
 
-`control` decides what the row is. Without it (`none`) the row is static and may show `value`. `chevron` needs one of `href` (an `a`), `asChild` with a router link as the only child, which gets the classes and the content of the row, or `onClick` (a `button`); it may show `value` before the chevron. `external` needs `href` and `externalLabel`, and opens in a new tab with `rel="noopener noreferrer"`. `switch` and `checkbox` take `checked` with `onCheckedChange` to own the state, or `defaultChecked` to leave it to the row, and `name` inside a form. `button` takes the element to place in `action`. `trailing` takes any element in place of `value` on a static row or a row that navigates, and before the `action` of a button row; `value` and `trailing` are exclusive, and a `switch`, `checkbox` or `external` row takes neither `value` nor `trailing`, all checked by the types. `icon` and `leading` are exclusive: `icon` draws the tile, `leading` places any other element. `as="li"` makes the row a list item for a `ul`, and `divider` draws the line above every row but the first of its container.
+`control` decides what the row is. Without it (`none`) the row is static and may show `value`. `chevron` needs one of `href` (an `a`), `asChild` with a router link as the only child, which gets the classes and the content of the row, or `onClick` (a `button`); it may show `value` before the chevron. `external` needs `href` and `externalLabel`, and opens in a new tab with `rel="noopener noreferrer"`. `switch` and `checkbox` take `checked` with `onCheckedChange` to own the state, or `defaultChecked` to leave it to the row, and `name` inside a form. `button` takes the element to place in `action`. `trailing` takes any element in place of `value` on a static row or a row that navigates, and before the `action` of a button row; `value` and `trailing` are exclusive, and a `switch`, `checkbox` or `external` row takes neither `value` nor `trailing`, all checked by the types. `onTitleClick` needs `titleHint` and only goes on a static row or a `button` row. `icon` and `leading` are exclusive: `icon` draws the tile, `leading` places any other element. `as="li"` makes the row a list item for a `ul`, and `divider` draws the line above every row but the first of its container.
 
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The title names the switch or the checkbox through its label, and the description describes it through `aria-describedby`.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. The title is `fg`, the description and the value `fg-muted`, on `surface` and on `surface-sunken` on hover.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. A row that navigates is one link or button, reached with Tab; a static row passes the focus to its control.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. A row that navigates is one link or button, reached with Tab; a static row passes the focus to its title, when it opens a dialog, and to its control.
 - [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from its text. A link to another site says it opens in a new tab through `externalLabel`.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). The keyboard focus indicator is visible. A row that navigates draws the focus outline inside its edges.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every row is at least 44 px high, and the switch and the checkbox keep their 44 px hit areas.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A row that navigates is named by its text; the switch exposes `aria-checked` and the checkbox `checked`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every row is at least 44 px high, and the switch, the checkbox and a title that opens a dialog keep their 44 px hit areas.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A row that navigates is named by its text; the switch exposes `aria-checked` and the checkbox `checked`. A title that opens a dialog is a button described by `titleHint`.
 
 <table>
   <thead>
@@ -433,13 +451,16 @@ From 1024 px nothing changes; the row keeps the width of its card.
       <td>
         <kbd>Tab</kbd>
       </td>
-      <td>Moves focus to a row that navigates, or to the control of a static row.</td>
+      <td>
+        Moves focus to a row that navigates, or to the title that opens a dialog and the control of
+        a static row.
+      </td>
     </tr>
     <tr>
       <td>
         <kbd>Enter</kbd>
       </td>
-      <td>Follows the link of the row or runs its button.</td>
+      <td>Follows the link of the row, runs its button or opens the dialog of the title.</td>
     </tr>
     <tr>
       <td>

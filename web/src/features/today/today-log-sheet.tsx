@@ -2,6 +2,7 @@ import { LogSheet, type LogSheetLog, type LogSheetNumberField } from '@mikairo/u
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { moneyFactor } from '@/features/onboarding/first-habit';
+import { logShortcuts } from '@/features/today/log-shortcuts';
 import type { LogEntry, TodayHabit } from '@/features/today/use-today';
 import type { components } from '@/shared/api/schema.gen';
 import { addDaysLocal } from '@/shared/lib/dates';
@@ -42,8 +43,8 @@ function numberField(
 
 /**
  * The log sheet of flow 08 for one Today habit: the value in its unit, the extra value and the
- * moment when the habit has them, the day from its first day to tomorrow (R1) and a note. It starts
- * on the day Today shows.
+ * moment when the habit has them, the day from its first day to tomorrow (R1) and a note, with
+ * shortcuts for the levels of the day. It starts on the day Today shows.
  */
 export function TodayLogSheet({
   item,
@@ -60,11 +61,13 @@ export function TodayLogSheet({
   onClose: () => void;
   onSave: (item: TodayHabit, entry: LogEntry) => void;
 }) {
-  const { t, i18n } = useTranslation(['today', 'onboarding', 'habitForm']);
+  const { t, i18n } = useTranslation(['today', 'onboarding', 'habitForm', 'habitDetail']);
   const locale = i18n.language;
   const habit = item?.habit;
   const unit = typedUnit(habit?.unit ?? 'times', habit?.currency ?? null, t);
   const extra = habit?.extra_unit ? typedUnit(habit.extra_unit, habit.currency, t) : null;
+
+  const shortcuts = item ? logShortcuts(item, t, locale) : undefined;
 
   const save = (log: LogSheetLog) => {
     if (!item) return;
@@ -91,6 +94,17 @@ export function TodayLogSheet({
       firstDay={habit?.start_date ?? today}
       lastDay={addDaysLocal(today, 1)}
       valueField={numberField(t, 'value', unit)}
+      {...(shortcuts
+        ? {
+            shortcutField: {
+              label: shortcuts.label,
+              options: shortcuts.options.map((option) => ({
+                label: option.label,
+                value: option.value / unit.factor,
+              })),
+            },
+          }
+        : {})}
       {...(extra ? { extraField: numberField(t, 'extra', extra) } : {})}
       {...(habit?.moments
         ? {

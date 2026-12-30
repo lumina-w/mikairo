@@ -4,14 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useNow } from '@/features/sessions/use-now';
 import type { DayOnScreen } from '@/features/today/today-habit-card';
-import { type BlockStart, blocksInOrder, blockStart } from '@/features/today/today-order';
+import { type BlockStart, blockRuns, blocksInOrder, blockStart } from '@/features/today/today-order';
 import { TodaySection } from '@/features/today/today-section';
 import type { Today } from '@/features/today/use-today';
 import { formatInstant } from '@/shared/lib/dates';
 
 /**
  * The calendar blocks of the day. Every one shows its button to start a session; outside its hour
- * the button is disabled and says why (R15).
+ * the button is disabled and says why (R15). The title counts the ones that ended.
  */
 export function TodayBlocks({
   blocks,
@@ -31,6 +31,8 @@ export function TodayBlocks({
   const navigate = useNavigate();
   const now = useNow(when === 'today' && blocks.length > 0);
   if (blocks.length === 0) return null;
+  const running = (block: Today['calendar_blocks'][number]) => blockRuns(block, now, readAt);
+  const ended = blocks.filter((block) => !running(block) && now >= Date.parse(block.end_at)).length;
 
   const reason = (state: Exclude<BlockStart, 'open'>, start: string) =>
     t(`blocks.${state}`, {
@@ -41,14 +43,16 @@ export function TodayBlocks({
     <TodaySection
       id="blocks"
       title={t(when === 'today' ? 'blocks.title' : 'blocks.titleOther')}
+      progress={t('blocks.progress', { done: ended, count: blocks.length })}
       groups={[
         {
           key: 'blocks',
           items: blocksInOrder(blocks, readAt).map((block) => {
-            const live: CalendarBlockCardLiveProps = block.in_progress
+            const inProgress = running(block);
+            const live: CalendarBlockCardLiveProps = inProgress
               ? { live: true, liveLabel: t('blocks.now') }
               : {};
-            const state = when === 'today' ? blockStart(block, now) : 'otherDay';
+            const state = when === 'today' ? blockStart({ ...block, in_progress: inProgress }, now) : 'otherDay';
             const gate: { disabled: true; disabledReason: string } | { disabled?: false } =
               state === 'open'
                 ? {}

@@ -228,7 +228,7 @@
     "history": "Valores registrados",
     "fromHabit": "Este hábito cuenta el avance.",
     "record": "Registrar un valor",
-    "recordIn": "En Hoy, en el grupo Medidas"
+    "recordIn": "En Hoy, en Mediciones de tus objetivos"
   },
   "checkpoint": {
     "title": "Etapas del año",
@@ -431,11 +431,12 @@
     "review_closed": "Ya pasó el tiempo para revisar ese trimestre."
   },
   "measures": {
-    "title": "Medidas",
+    "title": "Mediciones de tus objetivos",
+    "progress": "{{done}} de {{total}} esta semana",
     "last": "{{value}} el {{date}} · objetivo {{target}}",
     "none": "Sin valores · objetivo {{target}}",
-    "record": "Registrar",
-    "recordNamed": "Registrar: {{title}}",
+    "record": "Anotar valor",
+    "recordNamed": "Anotar valor: {{title}}",
     "about": "Tu objetivo es {{target}}."
   },
   "follow": {

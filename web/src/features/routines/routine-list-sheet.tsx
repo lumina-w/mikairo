@@ -1,6 +1,7 @@
-import { BottomSheet, Button, Stack, TaskRow, type TaskRowEditProps, Text } from '@mikairo/ui';
+import { BottomSheet, Button, Stack, Text } from '@mikairo/ui';
 import { Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { RoutineItems } from '@/features/routines/routine-items';
 
 /**
  * The items of a list on a day (flow 23, step 5). Ticking them never logs the habit, so the sheet
@@ -25,7 +26,6 @@ export function RoutineListSheet({
   onClose: () => void;
 }) {
   const { t } = useTranslation('routines');
-  const edit: TaskRowEditProps = readOnlyReason ? { readOnly: true as const, readOnlyReason } : {};
   const done = items.filter((item) => item.done).length;
   return (
     <BottomSheet
@@ -45,18 +45,12 @@ export function RoutineListSheet({
         : {})}
     >
       <Stack gap={3}>
-        <Stack as="ul" gap={1} aria-label={name}>
-          {items.map((item) => (
-            <TaskRow
-              key={item.id}
-              as="li"
-              title={item.text}
-              done={item.done}
-              onDoneChange={(next) => onTick(item.id, next)}
-              {...edit}
-            />
-          ))}
-        </Stack>
+        <RoutineItems
+          name={name}
+          items={items}
+          readOnlyReason={readOnlyReason}
+          onTick={onTick}
+        />
         <Text variant="bodySm" tone="muted">
           {readOnlyReason ?? t('sheet.apart')}
         </Text>

@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   CollapsibleSection,
@@ -111,5 +112,48 @@ describe('CollapsibleSection', () => {
     );
     expect(screen.getByText('Nothing here')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Filter' })).toBeInTheDocument();
+  });
+
+  describe('with filters', () => {
+    function Filtered({ action = true }: { action?: boolean }) {
+      const [filters, setFilters] = useState(['Area: Health', 'Area: Work', 'Status: Met']);
+      return (
+        <CollapsibleSection
+          {...base}
+          action={action ? <button type="button">Filter</button> : undefined}
+          filtersLabel="Active filters"
+          filters={filters.map((label) => ({
+            key: label,
+            label,
+            removeLabel: `Remove ${label}`,
+            onRemove: () => setFilters((current) => current.filter((item) => item !== label)),
+          }))}
+        />
+      );
+    }
+    const remove = (label: string) => screen.getByRole('button', { name: `Remove ${label}` });
+
+    it('lists them by name and moves the focus on when one is removed (WCAG 2.4.3, 4.1.2)', async () => {
+      const user = userEvent.setup();
+      render(<Filtered />);
+      const list = screen.getByRole('list', { name: 'Active filters' });
+      expect(within(list).getAllByRole('listitem')).toHaveLength(3);
+      await user.click(remove('Area: Health'));
+      expect(within(list).queryByText('Area: Health')).not.toBeInTheDocument();
+      expect(remove('Area: Work')).toHaveFocus();
+      await user.click(remove('Status: Met'));
+      expect(remove('Area: Work')).toHaveFocus();
+      await user.keyboard('{Enter}');
+      expect(screen.queryByRole('list', { name: 'Active filters' })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Filter' })).toHaveFocus();
+    });
+
+    it('takes the focus itself when it has no action left (WCAG 2.4.3)', async () => {
+      const user = userEvent.setup();
+      render(<Filtered action={false} />);
+      for (const label of ['Area: Health', 'Area: Work', 'Status: Met'])
+        await user.click(remove(label));
+      expect(screen.getByRole('region', { name: 'Habits' })).toHaveFocus();
+    });
   });
 });

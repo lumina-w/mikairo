@@ -1,0 +1,435 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as MultiSelectFieldStories from './multi-select-field.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={MultiSelectFieldStories} />
+
+# MultiSelectField
+
+## Overview
+
+**Status:** `beta`
+
+A multi-select field narrows a list by several values at once, such as the areas of the habits on Today. It is a label and a control that says what is chosen and opens a list of options. A choice toggles its option and the list stays open, so the person picks as many as they want in one go. Nothing chosen means all, which is also the first row of the list and clears the choices. It follows the ARIA select-only combobox pattern with a multiselectable listbox: the focus stays on the control, which points at the active option with `aria-activedescendant`.
+
+MultiSelectField is built from library components: the [Label](?path=/docs/atoms-label--docs) above the control, a [Popover](?path=/docs/atoms-popover--docs) for the floating list, an [Option](?path=/docs/atoms-option--docs) for each row, a [CategoryDot](?path=/docs/atoms-categorydot--docs) for the colour of an area, an [Icon](?path=/docs/atoms-icon--docs) for the chevron and a [Tooltip](?path=/docs/atoms-tooltip--docs) that says why a disabled field is disabled. The [FilterSheet](?path=/docs/organisms-filtersheet--docs) puts one per filter in a row with its `dropdowns` layout.
+
+## When to use
+
+- **Several values from a list, where none means all:** the areas, the types or the status of a filter.
+- **One value from a list:** Use a [SelectField](?path=/docs/molecules-selectfield--docs).
+- **A few short options with room to show them:** Use a [ChipGroup](?path=/docs/molecules-chipgroup--docs) with `selectionMode="multiple"`.
+- **Several answers of a form, all visible:** Use a [CheckboxGroup](?path=/docs/molecules-checkboxgroup--docs).
+
+## Anatomy
+
+1. **Label:** a [Label](?path=/docs/atoms-label--docs) that names the control and the list.
+2. **Control:** a `combobox` 44 px high (`control-md`), with the `control` radius and a `border-control` border, that shows `allLabel`, the label of the one choice with its [CategoryDot](?path=/docs/atoms-categorydot--docs), or the text of several.
+3. **Chevron:** a 20 px ChevronDown [Icon](?path=/docs/atoms-icon--docs) in `fg-muted`, turned up while the list is open.
+4. **List:** a [Popover](?path=/docs/atoms-popover--docs) at least as wide as the control, 4 px from it, with a `listbox` of [Option](?path=/docs/atoms-option--docs) rows (`sm`, 44 px), at most 288 px high before it scrolls.
+5. **All row:** the first row, `allLabel`, checked while nothing is chosen; it clears the choices.
+
+<ThemePreview of={MultiSelectFieldStories.Playground} layout="light" />
+
+## Variants
+
+The control reads several choices as a count or as their labels.
+
+### Count
+
+`countLabel` turns two or more choices into a short text of the product, such as "2 areas".
+
+**When to use:** a narrow column, or a list with long labels.
+
+**When not to use:** a wide field with two or three short options.
+
+<ThemePreview of={MultiSelectFieldStories.Several} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text', token: '--mk-text-style-body', value: 'countLabel' }]}
+/>
+
+### Labels
+
+Without `countLabel` the control lists the chosen labels in the order of the options, cut to one line.
+
+**When to use:** a wide field with few, short labels.
+
+**When not to use:** a column of a row of filters, where the second label is cut.
+
+<ThemePreview of={MultiSelectFieldStories.Labels} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text', token: '--mk-text-style-body', utility: 'truncate' }]}
+/>
+
+## Sizes
+
+MultiSelectField has one size.
+
+### Default
+
+The control is 44 px high (`control-md`), as tall as a SelectField, and every option is at least 44 px high.
+
+**When to use:** every multi-select.
+
+**When not to use:** a dense toolbar; use a ChipGroup.
+
+<ThemePreview of={MultiSelectFieldStories.One} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Control', token: '--mk-size-control-md', utility: 'h-control-md' },
+    { part: 'Option', component: 'Atoms/Option', token: '--mk-size-control-md', value: 'size sm' },
+  ]}
+/>
+
+## States
+
+One state per choice, pointer, focus and permission. The border and the chevron change with a `micro` transition and the `standard` easing.
+
+### Nothing chosen
+
+The control reads `allLabel`: nothing is left out.
+
+**When to use:** the start of every filter.
+
+**When not to use:** a value the person has to give; use a SelectField.
+
+<ThemePreview of={MultiSelectFieldStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### One chosen
+
+The label of the choice, with the dot of its colour when it has one.
+
+**When to use:** shown by itself with one choice.
+
+**When not to use:** to show the dot alone; the label always says the area.
+
+<ThemePreview of={MultiSelectFieldStories.One} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Dot', component: 'Atoms/CategoryDot', token: '--mk-size-indicator-dot' }]}
+/>
+
+### Open
+
+The list over the content: the chosen options carry a check mark and the option the keyboard is on the `action-subtle` fill. It stays open while the person chooses.
+
+**When to use:** shown by itself on a click, Enter, Space, an arrow key or a typed letter.
+
+**When not to use:** a preview that should stay closed; an open list floats over what follows it.
+
+<ThemePreview of={MultiSelectFieldStories.Open} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'List', component: 'Atoms/Popover', value: 'as wide as the control or its content' },
+    { part: 'Active option', component: 'Atoms/Option', token: '--mk-color-action-subtle' },
+    { part: 'Check', component: 'Atoms/Option', token: '--mk-color-action-text' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over the control: the border turns `fg-subtle`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** a disabled field; it does not react.
+
+<ThemePreview of={MultiSelectFieldStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Border', token: '--mk-color-fg-subtle', utility: 'hover:border-fg-subtle' }]}
+/>
+
+### Focus
+
+Keyboard focus on the control: a 2 px `action` outline, 2 px away.
+
+**When to use:** shown by itself when the keyboard reaches the control.
+
+**When not to use:** a pointer press; the outline shows for the keyboard only.
+
+<ThemePreview of={MultiSelectFieldStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Outline', token: '--mk-color-action', utility: 'focus-visible:outline-action' },
+    { part: 'Outline width', token: '--mk-border-width-focus' },
+    { part: 'Outline offset', token: '--mk-offset-focus' },
+  ]}
+/>
+
+### Disabled
+
+`disabled`: the control keeps the focus but does not open, with a `surface-sunken` fill, the `disabled` opacity and a tooltip that says why.
+
+**When to use:** a filter that depends on another one.
+
+**When not to use:** a filter that never applies; leave it out.
+
+<ThemePreview of={MultiSelectFieldStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Control', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Control', token: '--mk-opacity-disabled', value: 'aria-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+### Disabled option
+
+An option that cannot be chosen now stays listed; the keys stop on it without choosing it, and its reason shows in its tooltip.
+
+**When to use:** an option the person can unlock later.
+
+**When not to use:** an option with no results; keep it enabled and say that nothing was found.
+
+<ThemePreview of={MultiSelectFieldStories.DisabledOption} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Option label', component: 'Atoms/Option', token: '--mk-color-fg-subtle' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+## Responsive
+
+The field fills the width of its column; its list is never narrower than the control nor wider than the screen.
+
+### Phone
+
+Below 768 px the field fills the column, one under another in a set of filters.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={MultiSelectFieldStories.Several} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Control', utility: 'w-full', value: 'width of the column' }]}
+/>
+
+### Tablet
+
+From 768 px several fields can share one row; a long text is cut to one line and the list grows to its longest option.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={MultiSelectFieldStories.One} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text', utility: 'truncate', value: 'one line' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the list opens below the control, or above it when there is no room.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={MultiSelectFieldStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'List', component: 'Atoms/Popover', value: 'below or above' }]}
+/>
+
+## Shared tokens
+
+The list's panel and its rows keep the tokens of the [Popover](?path=/docs/atoms-popover--docs) and the [Option](?path=/docs/atoms-option--docs).
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Wrapper gap', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Control', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Control fill', token: '--mk-color-surface', utility: 'bg-surface' },
+    {
+      part: 'Control border',
+      token: '--mk-color-border-control',
+      utility: 'border-border-control',
+    },
+    { part: 'Chevron', component: 'Atoms/Icon', token: '--mk-size-icon-md', value: 'ChevronDown' },
+    { part: 'Chevron colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Transition', token: '--mk-motion-duration-micro', utility: 'transition-control' },
+    { part: 'Easing', token: '--mk-motion-easing-standard', utility: 'transition-control' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={MultiSelectFieldStories} />
+
+`label`, `allLabel` and `options` are required. Each option has a `value` and a `label`, and may have a `color`, `disabled` and a `disabledReason`; a disabled option needs its reason. Use `value` with `onValueChange` when the product owns the values, or `defaultValue` when the field does. `defaultOpen` opens the list on mount without moving the focus, for previews.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label names the control and the list, which is a `listbox` with `aria-multiselectable`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A chosen option shows a check mark and a semibold label, and the dot of an area always sits next to its name.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The control and the options, in both themes.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Every key is in the table below.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. The control is one tab stop and keeps the focus while the list is open; Escape closes the list and not the dialog around it.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Keyboard focus is visible. The control shows a 2 px `action` outline.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The control and every option are 44 px high.
+- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided. A visible label always.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The control is a `combobox` with `aria-expanded`, `aria-controls`, `aria-haspopup="listbox"`, `aria-activedescendant` and what is chosen as its text; each option carries `aria-selected`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the control; with the list open, closes it and moves on.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>
+        Opens the list; on an open list, toggles the active option, or clears them all on the first
+        row, and stays open.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↓</kbd> <kbd>↑</kbd>
+      </td>
+      <td>
+        Opens the list on the first choice; on an open list, moves to the next or previous option.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Home</kbd> <kbd>End</kbd>
+      </td>
+      <td>Opens the list on the first or last option; on an open list, moves to it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>PageDown</kbd> <kbd>PageUp</kbd>
+      </td>
+      <td>On an open list, moves ten options down or up.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Any character</kbd>
+      </td>
+      <td>Opens the list and moves to the next option that starts with the typed characters.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the list, keeps the choices and leaves the dialog around it open.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** a noun for what is chosen, in the singular, no final period: Area, Type, Status.
+- **All:** one word that agrees with the label in its language: All, Todas (Área), Todos (Tipo).
+- **Count:** the number and its noun: 2 areas.
+- **Options:** the name of the value, one to three words.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        List every option, also the ones with no results.
+        <PracticeExample>
+          <code>{'options={allAreas}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        List only what is on screen, so the options come and go.
+        <PracticeExample>
+          <code>{'options={areasOfToday}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say in <code>allLabel</code> what nothing chosen means.
+        <PracticeExample>
+          <code>{'<MultiSelectField allLabel="All" …/>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Add an all option of your own.
+        <PracticeExample>
+          <code>{'options={[{ value: "all", label: "All" }, …]}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Count the choices in a narrow column.
+        <PracticeExample>
+          <code>{'countLabel={(count) => `${count} areas`}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Count one choice; its label shows by itself.
+        <PracticeExample>
+          <code>{'"1 area"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a SelectField when only one value is valid.
+        <PracticeExample>
+          <code>{'<SelectField label="Timezone" …/>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Keep only the last value of a multi-select.
+        <PracticeExample>
+          <code>{'onValueChange={(v) => set(v.slice(-1))}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

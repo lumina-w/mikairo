@@ -256,3 +256,21 @@ export const Focus: Story = {
   tags: ['!dev'],
   parameters: { pseudo: { focusVisible: ['a'] } },
 };
+
+export const OpensDetail: Story = {
+  tags: ['!dev'],
+  args: {
+    control: 'button',
+    action: (
+      <Button variant="secondary" size="sm" icon={RefreshCw}>
+        Sync
+      </Button>
+    ),
+    title: 'Google Calendar',
+    description: 'Synced 3 min ago',
+    icon: undefined,
+    value: undefined,
+    onTitleClick: () => undefined,
+    titleHint: 'See the detail',
+  },
+};

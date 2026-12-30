@@ -10,6 +10,7 @@ import {
   pausedSecondsAt,
   type StopwatchRun,
 } from '@/features/stopwatch/stopwatch-time';
+import { withHabit } from '@/features/today/day-progress';
 import { newLog, type Today, withTotal } from '@/features/today/use-today';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
@@ -168,14 +169,9 @@ export function useStopwatchActions() {
       });
       client.setQueriesData<Today>({ queryKey: queryKeys.views.todays() }, (today) =>
         today && today.date === run.local_date
-          ? {
-              ...today,
-              habits: today.habits.map((item) =>
-                item.habit.id === habit.id
-                  ? withTotal(item, item.today.total_value + log.value)
-                  : item,
-              ),
-            }
+          ? withHabit(today, habit.id, (item) =>
+              withTotal(item, item.today.total_value + log.value),
+            )
           : today,
       );
       void closeLocalNotification(STOPWATCH_NOTIFICATION);

@@ -125,3 +125,81 @@ export const DependentFilter: Story = {
     ],
   },
 };
+
+const count = (noun: string) => (total: number) => `${total} ${noun}`;
+
+const todayFilters: FilterSheetFilter[] = [
+  {
+    id: 'type',
+    label: 'Type',
+    allLabel: 'All',
+    countLabel: count('types'),
+    options: [
+      { value: 'calendar', label: 'Calendar' },
+      { value: 'free', label: 'Free' },
+    ],
+  },
+  {
+    id: 'area',
+    label: 'Area',
+    allLabel: 'All',
+    countLabel: count('areas'),
+    options: [
+      { value: 'health', label: 'Health', color: 'teal' },
+      { value: 'mind', label: 'Mind', color: 'violet' },
+      { value: 'work', label: 'Work', color: 'amber' },
+    ],
+  },
+  {
+    id: 'status',
+    label: 'Status',
+    allLabel: 'All',
+    countLabel: count('statuses'),
+    options: [
+      { value: 'pending', label: 'To do' },
+      { value: 'met', label: 'Met' },
+    ],
+  },
+];
+
+export const Dropdowns: Story = {
+  tags: ['!dev'],
+  args: {
+    inline: 'modal',
+    layout: 'dropdowns',
+    description: undefined,
+    filters: todayFilters,
+    defaultValue: { area: ['health', 'work'], status: ['pending'] },
+  },
+};
+
+export const DropdownsSheet: Story = {
+  tags: ['!dev'],
+  args: { ...Dropdowns.args, inline: 'sheet' },
+};
+
+export const Organize: Story = {
+  tags: ['!dev'],
+  args: {
+    ...Dropdowns.args,
+    title: 'Filter and organize',
+    organize: [
+      {
+        id: 'group',
+        label: 'Group by',
+        options: [
+          { value: 'area', label: 'Area' },
+          { value: 'none', label: 'No groups' },
+        ],
+      },
+      {
+        id: 'sort',
+        label: 'Sort by',
+        options: [
+          { value: 'name', label: 'Name' },
+          { value: 'streak', label: 'Streak' },
+        ],
+      },
+    ],
+  },
+};

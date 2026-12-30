@@ -111,7 +111,7 @@ interface HabitCardProps {
 
 | Kind | Body |
 |---|---|
-| `check` | None. Tapping the status control toggles done. |
+| `check` | Two answers, done and not done; the status circle does not log. |
 | `quantity` | Stepper: a 44 px group with border, holding a − button (44 × 42), the value (16/600, min-w 60) and a + button (`text-primary-text`). Then the quick-add chips (44 px high, full radius, `bg-sunken border`). Row is `flex-wrap gap-2`. |
 | `multi` | 3-column grid of 44 px segment buttons. Done segment: `bg-success-soft text-success-text` with a check icon. Pending segment: dashed border `border-border`, `text-ink-2` and a plus icon. `aria-pressed`. |
 | `negative` | The number "12" (30/36 display 700 `text-success-text`) plus "días sin fumar". Below, a row with a primary button "Día limpio" (flex 1, min-w 140, check icon) and a secondary outline button "Registrar recaída" (`text-ink-2`). The relapse button opens `ConfirmDialog`. The danger color appears only in the dialog. |

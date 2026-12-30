@@ -3,8 +3,6 @@ import {
   Button,
   HorizonCard,
   KpiCard,
-  ListRow,
-  ListSection,
   PeriodNavigator,
   type PeriodNavigatorCurrentProps,
   SegmentedControl,
@@ -12,15 +10,21 @@ import {
   Skeleton,
   Stack,
   StreakFlame,
-  TrendLine,
 } from '@mikairo/ui';
-import { Archive, CalendarCheck, Sigma, Trophy } from 'lucide-react';
+import { Archive, Sigma } from 'lucide-react';
 import { useState } from 'react';
 import { BrokenLinkNotice } from '@/features/integrations/broken-link-notice';
 import { useTranslation } from 'react-i18next';
 import { busy } from '@/features/auth/field-copy';
 import { describeError } from '@/shared/api/describe-error';
 import { amountText } from '@/features/habits/habit-detail/habit-amount';
+import { frequencyText } from '@/features/habits/habit-detail/habit-frequency';
+import { HabitRules } from '@/features/habits/habit-detail/habit-rules';
+import {
+  BestStreakKpi,
+  CompletionKpi,
+  HabitTrend,
+} from '@/features/habits/habit-detail/habit-stats';
 import { rowStreak } from '@/features/habits/habit-list/habit-groups';
 import { useHabitStats } from '@/features/habits/use-habit-detail';
 import { type Habit, useArchiveHabit } from '@/features/habits/use-habits';
@@ -49,9 +53,7 @@ export function HabitSummary({
   const [anchor, setAnchor] = useState<string | undefined>(undefined);
   const stats = useHabitStats(habit.id, period, anchor);
   const archive = useArchiveHabit();
-  const amount = (value: number, unit = habit.unit) =>
-    amountText(value, unit, habit.currency, t, locale);
-  const quit = habit.kind === 'negative';
+  const amount = (value: number) => amountText(value, habit.unit, habit.currency, t, locale);
   const streak = rowStreak(habit);
   const pending = habit.scheduled_config;
   const horizon = habit.current_horizon;
@@ -60,15 +62,7 @@ export function HabitSummary({
       start: formatLocalDate(from, locale, shortDate),
       end: formatLocalDate(to, locale, shortDate),
     });
-  const frequency = (config: { frequency: Habit['frequency']; times_per_period: number | null }) =>
-    [
-      t(`habitForm:create.frequency.${config.frequency}`),
-      config.times_per_period
-        ? t('habitForm:create.frequency.timesValue', { count: config.times_per_period })
-        : null,
-    ]
-      .filter(Boolean)
-      .join(' · ');
+  const frequency = (config: Parameters<typeof frequencyText>[0]) => frequencyText(config, t);
 
   const current: PeriodNavigatorCurrentProps = anchor
     ? { currentLabel: t('page.periods.current'), onCurrent: () => setAnchor(undefined) }
@@ -147,49 +141,7 @@ export function HabitSummary({
         />
       ) : null}
 
-      <ListSection title={t('page.rules')}>
-        <ListRow
-          as="li"
-          divider
-          title={quit ? t('habitForm:create.measure.limit') : t('habitForm:create.measure.minimum')}
-          value={amount(habit.minimum)}
-        />
-        <ListRow
-          as="li"
-          divider
-          title={t('habitForm:create.measure.target')}
-          value={amount(habit.target)}
-        />
-        <ListRow
-          as="li"
-          divider
-          title={t('habitForm:create.frequency.label')}
-          value={frequency(habit)}
-        />
-        {habit.extra_unit ? (
-          <ListRow
-            as="li"
-            divider
-            title={t('habitForm:create.measure.extraUnit')}
-            value={t(`onboarding:firstHabit.units.${habit.extra_unit}.name`)}
-          />
-        ) : null}
-        <ListRow
-          as="li"
-          divider
-          title={t('page.link')}
-          value={
-            habit.link_type === 'calendar'
-              ? (habit.calendar_series_detail?.title ?? t('page.calendarLink'))
-              : t('link.free')
-          }
-        />
-        <ListRow
-          as="li"
-          title={t('page.started')}
-          value={formatLocalDate(habit.start_date, locale, longDate)}
-        />
-      </ListSection>
+      <HabitRules habit={habit} />
 
       <Stack gap={4}>
         <SegmentedControl
@@ -220,22 +172,8 @@ export function HabitSummary({
         {data ? (
           <>
             <Stack direction="horizontal" gap={3} wrap>
-              <KpiCard
-                icon={CalendarCheck}
-                iconTone="action"
-                label={t('kpi.completion')}
-                locale={locale}
-                value={data.compliance_rate ?? 0}
-                numberFormat={{ style: 'percent', maximumFractionDigits: 0 }}
-                delta={t('page.met', { met: data.periods_met, due: data.periods_due })}
-              />
-              <KpiCard
-                icon={Trophy}
-                iconTone="reward"
-                label={t('kpi.best')}
-                locale={locale}
-                value={data.best_streak}
-              />
+              <CompletionKpi stats={data} />
+              <BestStreakKpi best={data.best_streak} />
               <KpiCard
                 icon={Sigma}
                 label={t('page.total')}
@@ -244,24 +182,7 @@ export function HabitSummary({
                 delta={amount(data.total_value)}
               />
             </Stack>
-            <TrendLine
-              label={t('page.trend')}
-              tableHeaders={{ period: t('page.trendPeriod'), value: t('page.trendValue') }}
-              labelEvery={Math.max(1, Math.ceil(data.series.length / 8))}
-              points={data.series.map((point) => ({
-                label: formatLocalDate(point.period_start, locale, shortDate),
-                value: point.total_value,
-                open: point.is_open,
-                text: [
-                  amount(point.total_value),
-                  point.extra_value !== null && habit.extra_unit
-                    ? amount(point.extra_value, habit.extra_unit)
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · '),
-              }))}
-            />
+            <HabitTrend habit={habit} stats={data} />
           </>
         ) : (
           <SkeletonRegion label={t('page.loading')}>

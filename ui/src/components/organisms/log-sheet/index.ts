@@ -10,4 +10,5 @@ export {
   type LogSheetNumberField,
   type LogSheetProps,
   type LogSheetSaveProps,
+  type LogSheetShortcutField,
 } from './log-sheet';

@@ -171,7 +171,7 @@
   },
   "today": {
     "line": "{{name}}: {{amount}}",
-    "detail": "{{objective}} · {{figure}}"
+    "progress": "{{done}} of {{total}} up to date"
   },
   "errors": {
     "savings_not_available": "Only an objective that counts money upwards takes a savings plan.",

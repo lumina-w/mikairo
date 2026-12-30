@@ -1,14 +1,4 @@
-import {
-  Banner,
-  Button,
-  ListRow,
-  ListSection,
-  LogRow,
-  PeriodResultRow,
-  type PeriodResultRowFreezeProps,
-  Skeleton,
-  SkeletonRegion,
-} from '@mikairo/ui';
+import { Banner, Button, Skeleton, SkeletonRegion } from '@mikairo/ui';
 import { Shield } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,15 +7,15 @@ import { type ProtectableDay, ProtectDayDialog } from '@/features/gamification/p
 import { shopFailureText } from '@/features/gamification/shop-errors';
 import { isFreezeOffer } from '@/features/gamification/use-gamification';
 import { useWallet } from '@/features/gamification/use-wallet';
-import { amountText } from '@/features/habits/habit-detail/habit-amount';
+import { closedResults } from '@/features/habits/habit-detail/closed-results';
+import { HabitLogs, HabitResults } from '@/features/habits/habit-detail/habit-history-lists';
 import { useHabitHistory, useHabitLogs } from '@/features/habits/use-habit-detail';
 import type { Habit } from '@/features/habits/use-habits';
 import { useOnline } from '@/shared/hooks/use-online';
-import { addDaysLocal, formatInstant, formatLocalDate } from '@/shared/lib/dates';
+import { addDaysLocal, formatInstant } from '@/shared/lib/dates';
 
 const HISTORY_DAYS = 90;
 const LOG_DAYS = 30;
-const shortDate = { day: 'numeric', month: 'short' } as const;
 
 /**
  * The History tab of the habit detail (flow 07): closed results, then the latest logs. A failed
@@ -42,13 +32,7 @@ export function HabitHistory({ habit, today }: { habit: Habit; today: string }) 
   const [failure, setFailure] = useState<unknown>(null);
   const history = useHabitHistory(habit.id, addDaysLocal(today, -HISTORY_DAYS), today);
   const logs = useHabitLogs(habit.id, addDaysLocal(today, -LOG_DAYS), today);
-  const amount = (value: number, unit = habit.unit) =>
-    amountText(value, unit, habit.currency, t, locale);
-  const date = (value: string) => formatLocalDate(value, locale, shortDate);
-
-  const results = (history.data ?? [])
-    .filter((result) => result.is_primary)
-    .sort((a, b) => b.period_start.localeCompare(a.period_start));
+  const results = closedResults(history.data ?? []);
   const protectReason = !online
     ? t('common:onlineOnly')
     : wallet.data?.available_freezes === 0
@@ -85,95 +69,44 @@ export function HabitHistory({ habit, today }: { habit: Habit; today: string }) 
       {history.isPending ? (
         loading
       ) : (
-        <ListSection title={t('page.results')} headingLevel="h2">
-          {results.length === 0 ? (
-            <ListRow as="li" title={t('page.noResults')} />
-          ) : (
-            results.map((result, index) => {
-              const freeze: PeriodResultRowFreezeProps = result.protected_by_freeze
-                ? { protectedByFreeze: true, freezeLabel: t('page.freeze') }
-                : {};
-              const offer = isFreezeOffer(result, now);
-              return (
-                <PeriodResultRow
-                  key={result.id}
-                  as="li"
-                  divider={index < results.length - 1}
-                  locale={locale}
-                  period={
-                    result.period_start === result.period_end
-                      ? date(result.period_start)
-                      : t('page.range', {
-                          start: date(result.period_start),
-                          end: date(result.period_end),
-                        })
-                  }
-                  state={result.state}
-                  stateLabel={t(`page.state.${result.state}`)}
-                  total={amount(result.total_value)}
-                  compliance={t('page.compliance', { value: Math.round(result.compliance_pct) })}
-                  streak={{ count: result.streak_after, label: t('kpi.current') }}
-                  note={
-                    offer
-                      ? t('shop:protectRow.note', {
-                          deadline: deadline(result.freeze_deadline ?? ''),
-                        })
-                      : undefined
-                  }
-                  action={
-                    offer ? (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        icon={Shield}
-                        onClick={() => {
-                          setFailure(null);
-                          setProtecting({
-                            habitId: habit.id,
-                            habitTitle: habit.title,
-                            periodStart: result.period_start,
-                          });
-                        }}
-                        {...(protectReason
-                          ? { disabled: true as const, disabledReason: protectReason }
-                          : { disabled: false as const })}
-                      >
-                        {t('shop:protectRow.button')}
-                      </Button>
-                    ) : undefined
-                  }
-                  {...freeze}
-                />
-              );
-            })
-          )}
-        </ListSection>
+        <HabitResults
+          habit={habit}
+          results={results}
+          extrasOf={(result) =>
+            isFreezeOffer(result, now)
+              ? {
+                  note: t('shop:protectRow.note', {
+                    deadline: deadline(result.freeze_deadline ?? ''),
+                  }),
+                  action: (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      icon={Shield}
+                      onClick={() => {
+                        setFailure(null);
+                        setProtecting({
+                          habitId: habit.id,
+                          habitTitle: habit.title,
+                          periodStart: result.period_start,
+                        });
+                      }}
+                      {...(protectReason
+                        ? { disabled: true as const, disabledReason: protectReason }
+                        : { disabled: false as const })}
+                    >
+                      {t('shop:protectRow.button')}
+                    </Button>
+                  ),
+                }
+              : {}
+          }
+        />
       )}
       {logs.isPending ? (
         loading
       ) : (
-        <ListSection title={t('history.title')} headingLevel="h2">
-          {entries.length === 0 ? (
-            <ListRow as="li" title={t('noHistory')} />
-          ) : (
-            entries.map((log, index) => (
-              <LogRow
-                key={log.id}
-                as="li"
-                divider={index < entries.length - 1}
-                source={log.source}
-                sourceLabel={t(`page.source.${log.source}`)}
-                value={amount(log.value)}
-                when={date(log.local_date)}
-                {...(log.moment ? { moment: t(`habitForm:create.measure.${log.moment}`) } : {})}
-                {...(log.note ? { note: log.note } : {})}
-                {...(log.extra_value !== null && habit.extra_unit
-                  ? { extra: amount(log.extra_value, habit.extra_unit) }
-                  : {})}
-              />
-            ))
-          )}
-        </ListSection>
+        <HabitLogs habit={habit} logs={entries} />
       )}
       <ProtectDayDialog
         day={protecting}

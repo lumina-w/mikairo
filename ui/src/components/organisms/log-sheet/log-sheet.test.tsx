@@ -88,6 +88,45 @@ const dateInput = () => screen.getByLabelText<HTMLInputElement>(/^Day/);
 const noteInput = () => screen.getByRole('textbox', { name: /Note/ });
 
 describe('LogSheet', () => {
+  it('fills the value from a shortcut, which stays typed over, and saves it (WCAG 2.1.1)', async () => {
+    const onSave = vi.fn();
+    render(
+      <LogSheet
+        {...base}
+        onSave={onSave}
+        shortcutField={{
+          label: 'Shortcuts',
+          options: [
+            { value: 1500, label: 'Minimum (1500 ml)' },
+            { value: 0, label: 'I did not do it' },
+          ],
+        }}
+      />,
+    );
+    const minimum = screen.getByRole('button', { name: 'Minimum (1500 ml)' });
+    minimum.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(minimum).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.clear(valueInput());
+    await userEvent.type(valueInput(), '40');
+    expect(minimum).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(screen.getByRole('button', { name: 'I did not do it' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ value: 0 }));
+  });
+
+  it('hides the shortcuts while another day is chosen: they are of the first one', () => {
+    render(
+      <LogSheet
+        {...base}
+        shortcutField={{ label: 'Shortcuts', options: [{ value: 1500, label: 'Minimum' }] }}
+      />,
+    );
+    expect(screen.getByRole('group', { name: 'Shortcuts' })).toBeInTheDocument();
+    fireEvent.change(dateInput(), { target: { value: '2026-12-20' } });
+    expect(screen.queryByRole('group', { name: 'Shortcuts' })).not.toBeInTheDocument();
+  });
+
   it('is a modal dialog named by its title with the value, the day and the note (WCAG 1.3.1)', () => {
     render(<LogSheet {...base} />);
     expect(screen.getByRole('dialog', { name: 'Log Drink water' })).toHaveAttribute(

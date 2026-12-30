@@ -12,11 +12,14 @@ export function TodayRoutine({
   item,
   day,
   upcoming,
+  variant = 'secondary',
 }: {
   item: TodayHabit;
   day: LocalDate;
   /** The day has not come yet: its items show, and none is ticked. */
   upcoming: boolean;
+  /** `ghost` beside a secondary Button: the actions of a card never repeat a variant. */
+  variant?: 'ghost' | 'secondary';
 }) {
   const { t } = useTranslation('routines');
   const mark = useMarkItem();
@@ -28,7 +31,7 @@ export function TodayRoutine({
     <>
       <Button
         type="button"
-        variant="secondary"
+        variant={variant}
         size="sm"
         icon={ListChecks}
         onClick={() => setOpen(true)}

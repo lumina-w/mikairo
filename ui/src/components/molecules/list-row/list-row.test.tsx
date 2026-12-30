@@ -294,4 +294,42 @@ describe('ListRow', () => {
     expect(container.firstElementChild?.tagName).toBe('DIV');
     expect(container.firstElementChild).not.toHaveClass('not-first:border-t');
   });
+
+  it('opens a dialog from its title, apart from its action (WCAG 2.1.1, 2.5.8, 4.1.2)', async () => {
+    const onTitleClick = vi.fn();
+    const onClick = vi.fn();
+    render(
+      <ListRow
+        control="button"
+        title="Guitar"
+        onTitleClick={onTitleClick}
+        titleHint="See the detail"
+        action={
+          <Button variant="secondary" size="sm" icon={RefreshCw} onClick={onClick}>
+            Contribute
+          </Button>
+        }
+      />,
+    );
+    const title = screen.getByRole('button', { name: 'Guitar' });
+    expect(title).toHaveAccessibleDescription('See the detail');
+    expect(title).toHaveClass('before:h-tap');
+    title.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onTitleClick).toHaveBeenCalledOnce();
+    await userEvent.click(screen.getByRole('button', { name: 'Contribute' }));
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onTitleClick).toHaveBeenCalledOnce();
+  });
+
+  it('refuses a title that opens a dialog on a row that is itself a control', () => {
+    const open = { onTitleClick: () => undefined, titleHint: 'See the detail' };
+    const rows = [
+      // @ts-expect-error a row that navigates is already the target.
+      <ListRow key="a" control="chevron" href="#" title="A" {...open} />,
+      // @ts-expect-error the title of a switch row is its label.
+      <ListRow key="b" control="switch" title="B" {...open} />,
+    ];
+    expect(rows).toHaveLength(2);
+  });
 });

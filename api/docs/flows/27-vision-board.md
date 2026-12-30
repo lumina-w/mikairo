@@ -70,13 +70,13 @@ values are recorded.
 | Habits, sessions, routine items | Today, Sessions | Days done, read only |
 | Goals and their metrics | Goals | Progress, read only |
 | Tasks with a date | Today | Done of the total |
-| Tasks without a date | Today, in the last group of its tasks, "No date", only those of open checkpoints | Done of the total |
-| Savings | Today, in a group with every plan that runs, not only the one due | Balance and state |
-| A value by hand, such as a weight | Today, in a group "Measures" | The last value and its date |
+| Tasks without a date | Today, last in the group of its objective or goal, marked "No date", only those of open checkpoints | Done of the total |
+| Savings | Today, in a section with every plan that runs, not only the one due | Balance and state |
+| A value by hand, such as a weight | Today, in the section "Your objectives' measurements" | The last value and its date |
 
-"Measures" lists the active objectives whose value nobody counts. It is
-closed, and opens by itself on the first day of the week while that week has no
-value. The pages of tasks, routine and savings keep their lists to plan and to
+"Your objectives' measurements" lists the active objectives whose value nobody
+counts, by area. It always shows, and its title says how many have a value this
+week (owner, 30-12-2026). The pages of tasks, routine and savings keep their lists to plan and to
 correct a mistake.
 
 ## API
@@ -108,8 +108,8 @@ Rules that change:
 - Moving inside a column and between columns keeps every other card in order.
 - Achieved sets its date, and leaving it takes the date away.
 - The days of a habit match the ones of its own page.
-- A measure recorded offline arrives once; "Measures" opens on the first day of
-  the user's week.
+- A measure recorded offline arrives once; the section counts the ones with a
+  value since the first day of the user's week.
 - No coins, streaks or reports change when a card moves.
 
 ## Web
@@ -141,7 +141,8 @@ Approved on 28-12-2026:
 7. **SMART form** with the five names. The checkpoints go in Time-bound,
    because they need the deadline.
 8. **"What you count on"** is new and optional. It is the only new text.
-9. **Values by hand go to Today,** in "Measures", and leave the objective.
+9. **Values by hand go to Today,** in "Your objectives' measurements",
+   and leave the objective.
 10. **Savings and undated tasks** can also be recorded from Today.
 11. **Checkpoints of an achievement** are still marked in the vision: it is a
     decision, not a record.

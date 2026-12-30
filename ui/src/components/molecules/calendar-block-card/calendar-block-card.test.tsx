@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import { CalendarBlockCard } from '@/components/molecules/calendar-block-card';
 
 const base = {
@@ -24,6 +25,17 @@ describe('CalendarBlockCard', () => {
     expect(container.querySelector('[data-slot="calendar-block-card"]')).toHaveAttribute(
       'data-live',
     );
+  });
+
+  it('draws the border of a block in progress in the colour of its pill, beside its words (WCAG 1.4.1)', () => {
+    const { container, rerender } = render(<CalendarBlockCard {...base} live liveLabel="Now" />);
+    const card = container.firstElementChild;
+    expect(card).toHaveClass('border', 'border-info-text');
+    expect(card).not.toHaveClass('border-border');
+    expect(screen.getByText('Now')).toBeInTheDocument();
+    rerender(<CalendarBlockCard {...base} />);
+    expect(card).toHaveClass('border', 'border-border');
+    expect(card).not.toHaveClass('border-info-text');
   });
 
   it('places the action at the end and renders as a list item in a list (WCAG 1.3.1)', () => {
@@ -51,5 +63,19 @@ describe('CalendarBlockCard', () => {
       '@compact:flex-row',
     );
     expect(screen.getByText('Writing')).toHaveClass('break-words');
+  });
+
+  it('reads the title, the habits and then the time (WCAG 1.3.2)', () => {
+    const { container } = render(<CalendarBlockCard {...base} habits="Deep work" />);
+    expect(container.textContent).toMatch(/^Writing.*Deep work.*8:00/);
+  });
+
+  it('opens the detail from the title, a button named by it (WCAG 2.1.1)', async () => {
+    const onTitleClick = vi.fn();
+    render(<CalendarBlockCard {...base} onTitleClick={onTitleClick} titleHint="See the detail" />);
+    const title = screen.getByRole('button', { name: 'Writing' });
+    expect(title).toHaveAccessibleDescription('See the detail');
+    await userEvent.click(title);
+    expect(onTitleClick).toHaveBeenCalledOnce();
   });
 });

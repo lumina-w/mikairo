@@ -6,6 +6,7 @@ import { withMarks } from '@/features/routines/use-routine';
 import { pendingMovements } from '@/features/savings/savings-movements';
 import { withoutContributed, withSaved } from '@/features/savings/use-savings';
 import { withPendingTicks } from '@/features/tasks/task-ticks';
+import { withHabit } from '@/features/today/day-progress';
 import { pendingReadings, withReading } from '@/features/vision/measure-writes';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
@@ -88,37 +89,46 @@ export function newLog(habit: string, date: string, patch: Partial<HabitLog>): H
 
 /**
  * Today's state after a local log, until the server's evaluation replaces it (R3, ADR 0019). Only
- * a due day of a day-specific form has one. A daily habit is judged against its period, which is
- * the day; a yes or no habit is done with one log. Any other form keeps the server's state.
+ * a due day of a day-specific form has one; its minimum and target are those of one day.
  */
 export function estimateDayState(
   item: TodayHabit,
   total: number,
 ): TodayHabit['today']['day_state'] {
-  const current = item.today.day_state;
-  if (current === null) return null;
-  const yesNo = item.habit.unit === 'yes_no' && item.habit.kind !== 'negative';
-  if (!yesNo && item.period.horizon !== 'day') return current;
-  return dayState(
-    { ...item.habit, minimum: item.period.minimum, target: item.period.target },
-    total,
-  );
+  if (item.today.day_state === null) return null;
+  return levelOf(item, total);
 }
 
+/** The level a total reaches in one day, by the rule of the habit. */
+const levelOf = ({ habit, period }: TodayHabit, total: number) =>
+  dayState({ ...habit, minimum: period.minimum, target: period.target }, total);
+
 /**
- * The period of a yes or no habit to build due over more than a day, after a local log: the day
- * counts as one occurrence, and the period is met with those it needs, not with one log.
+ * What a local log does to the period. A period of one day is met with its day. A longer one is met
+ * with the days it needs, not with one log: the day moves its count when it reaches the minimum or
+ * leaves it. A counted habit to quit keeps the server's answer: its days are not told apart here.
  */
-function countOccurrence(item: TodayHabit, total: number): Partial<TodayHabit['period']> {
+function periodMet(item: TodayHabit, total: number): Partial<TodayHabit['period']> {
   const { habit, period, today } = item;
-  if (habit.unit !== 'yes_no' || habit.kind === 'negative' || period.horizon === 'day') return {};
-  const change = Number(total > 0) - Number(today.total_value > 0);
-  if (change === 0) return { met_minimum: period.met_minimum, met_target: period.met_target };
+  const quit = habit.kind === 'negative';
+  // With no levels there is nothing to judge, but quitting outright has a limit of 0.
+  if (!quit && habit.unit !== 'yes_no' && period.minimum <= 0) return {};
+  const level = levelOf(item, total);
+  if (period.horizon === 'day')
+    return { met_minimum: level !== 'failed', met_target: level === 'target' };
+  if (quit && today.day_state === null) return {};
+  const change = Number(level !== 'failed') - Number(levelOf(item, today.total_value) !== 'failed');
+  if (change === 0) return {};
   const met = Math.min(Math.max(period.met_occurrences + change, 0), period.due_occurrences);
   const done =
     period.due_occurrences > 0 &&
     met >= requiredOccurrences(period.horizon, period.due_occurrences);
-  return { met_occurrences: met, met_minimum: done, met_target: done };
+  return {
+    met_occurrences: met,
+    met_minimum: done,
+    // Only a yes or no habit is at its target whenever it is at its minimum.
+    met_target: done && (habit.unit === 'yes_no' || period.met_target),
+  };
 }
 
 /** Live local logs of the day the write functions edit (removals). */
@@ -163,57 +173,91 @@ export async function writeQuantityLog(
 }
 
 /**
- * Optimistic logging: writes the log locally with a client UUID, queues it in
- * the outbox and patches the cached Today view at once; the next sync replaces
- * the estimate with the server evaluation.
+ * A Today item with a new total for the day, its period and its estimated day state. `logs_count`
+ * tells a day answered with 0 from one with no log, so a write of a 0 has to pass it.
  */
-/** A Today item with a new total for the day, its period and its estimated day state. */
 export function withTotal(
   item: TodayHabit,
   total: number,
   extra: Partial<TodayHabit['today']> = {},
 ): TodayHabit {
-  const minimum = item.period.minimum;
-  const target = item.period.target;
-  const periodTotal = sumDecimal([item.period.total_value - item.today.total_value, total]);
+  const before = item.today;
+  const periodTotal = sumDecimal([item.period.total_value - before.total_value, total]);
   return {
     ...item,
     today: {
-      ...item.today,
-      ...extra,
+      ...before,
       day_state: estimateDayState(item, total),
       total_value: total,
-      logs_count: Math.max(0, item.today.logs_count + (total > item.today.total_value ? 1 : 0)),
+      logs_count:
+        total === 0 ? 0 : Math.max(1, before.logs_count + Number(total > before.total_value)),
+      ...extra,
     },
-    period: {
-      ...item.period,
-      total_value: periodTotal,
-      met_minimum: minimum > 0 ? periodTotal >= minimum : item.period.met_minimum,
-      met_target: target > 0 ? periodTotal >= target : item.period.met_target,
-      ...countOccurrence(item, total),
-    },
+    period: { ...item.period, total_value: periodTotal, ...periodMet(item, total) },
   };
 }
 
-export function useLogActions(date: string | undefined) {
-  const client = useQueryClient();
-  const logs = useLocalLogs(date);
+/** The live logs of a habit on a day, as this device has them. */
+const logsOf = (habitId: string, date: string) =>
+  db.habit_logs
+    .where('[habit+local_date]')
+    .equals([habitId, date])
+    .filter((log) => !log.is_deleted)
+    .toArray();
 
-  const patchToday = useCallback(
+/** Patches a habit of the cached Today views of a day. */
+function usePatchToday(date: string | undefined) {
+  const client = useQueryClient();
+  return useCallback(
     (habitId: string, update: (item: TodayHabit) => TodayHabit) => {
       client.setQueriesData<Today>({ queryKey: queryKeys.views.todays() }, (today) =>
-        today && today.date === date
-          ? {
-              ...today,
-              habits: today.habits.map((item) => (item.habit.id === habitId ? update(item) : item)),
-            }
-          : today,
+        today && today.date === date ? withHabit(today, habitId, update) : today,
       );
     },
     [client, date],
   );
+}
 
-  const setTotal = withTotal;
+/**
+ * Answers the day of a habit with one log: 1 for done or a relapse, 0 for not done or a clean day
+ * (R3), or `null` to take the answer back. The day keeps one log, so changing the answer edits it
+ * (`day_already_logged` otherwise).
+ */
+export function useAnswerDay(date: string) {
+  const patchToday = usePatchToday(date);
+  return useCallback(
+    async (item: TodayHabit, value: number | null) => {
+      const { id } = item.habit;
+      const logs = await logsOf(id, date);
+      const now = new Date().toISOString();
+      if (value === null) {
+        if (logs.length === 0) return;
+        for (const log of logs)
+          await writeLocal('habit_log', 'delete', { id: log.id, updated_at: now });
+      } else {
+        const [log] = logs;
+        await writeLocal(
+          'habit_log',
+          'upsert',
+          log ? { ...log, value, updated_at: now } : newLog(id, date, { value }),
+        );
+      }
+      patchToday(id, (current) =>
+        withTotal(current, value ?? 0, { logs_count: value === null ? 0 : 1 }),
+      );
+    },
+    [date, patchToday],
+  );
+}
+
+/**
+ * Optimistic logging: writes the log locally with a client UUID, queues it in
+ * the outbox and patches the cached Today view at once; the next sync replaces
+ * the estimate with the server evaluation.
+ */
+export function useLogActions(date: string | undefined) {
+  const logs = useLocalLogs(date);
+  const patchToday = usePatchToday(date);
 
   /** Adds (positive delta) or removes (negative delta) quantity; removal edits or deletes the latest local logs. */
   const logQuantity = useCallback(
@@ -221,10 +265,10 @@ export function useLogActions(date: string | undefined) {
       if (!date) return;
       const applied = await writeQuantityLog(item.habit.id, date, delta, logs);
       patchToday(item.habit.id, (current) =>
-        setTotal(current, Math.max(0, sumDecimal([current.today.total_value, applied]))),
+        withTotal(current, Math.max(0, sumDecimal([current.today.total_value, applied]))),
       );
     },
-    [date, logs, patchToday, setTotal],
+    [date, logs, patchToday],
   );
 
   /** One tap of a repeatable habit with a serving: a new log of exactly one serving. */
@@ -232,21 +276,26 @@ export function useLogActions(date: string | undefined) {
     async (item: TodayHabit) => {
       const serving = item.habit.serving;
       if (!date || !serving) return;
+      const fields = { value: serving, source: 'serving' as const };
+      const none = (await logsOf(item.habit.id, date)).find((log) => log.value === 0);
       await writeLocal(
         'habit_log',
         'upsert',
-        newLog(item.habit.id, date, { value: serving, source: 'serving' }),
+        none
+          ? { ...none, ...fields, updated_at: new Date().toISOString() }
+          : newLog(item.habit.id, date, fields),
       );
       patchToday(item.habit.id, (current) =>
-        setTotal(current, sumDecimal([current.today.total_value, serving])),
+        withTotal(current, sumDecimal([current.today.total_value, serving])),
       );
     },
-    [date, patchToday, setTotal],
+    [date, patchToday],
   );
 
   /**
    * Saves the log sheet. A repeatable habit takes a new log; any other habit has one log a day,
-   * so the day's log is edited when there is one (`day_already_logged` otherwise).
+   * so the day's log is edited when there is one (`day_already_logged` otherwise). A log of 0 said
+   * that nothing was done, so the first amount takes its place.
    */
   const saveLog = useCallback(
     async (item: TodayHabit, entry: LogEntry) => {
@@ -257,13 +306,8 @@ export function useLogActions(date: string | undefined) {
         note: entry.note || null,
         source: 'manual' as const,
       };
-      const existing = item.habit.repeatable
-        ? undefined
-        : await db.habit_logs
-            .where('local_date')
-            .equals(entry.localDate)
-            .filter((log) => log.habit === item.habit.id && !log.is_deleted)
-            .first();
+      const logs = await logsOf(item.habit.id, entry.localDate);
+      const existing = item.habit.repeatable ? logs.find((log) => log.value === 0) : logs[0];
       await writeLocal(
         'habit_log',
         'upsert',
@@ -272,14 +316,16 @@ export function useLogActions(date: string | undefined) {
           : newLog(item.habit.id, entry.localDate, fields),
       );
       if (entry.localDate !== date) return;
-      patchToday(item.habit.id, (current) =>
-        setTotal(
-          current,
-          existing ? entry.value : sumDecimal([current.today.total_value, entry.value]),
-        ),
-      );
+      patchToday(item.habit.id, (current) => {
+        const total = item.habit.repeatable
+          ? sumDecimal([current.today.total_value, entry.value])
+          : entry.value;
+        // The log counts also when it is a 0.
+        const count = item.habit.repeatable ? current.today.logs_count + Number(!existing) : 1;
+        return withTotal(current, total, { logs_count: Math.max(1, count) });
+      });
     },
-    [date, patchToday, setTotal],
+    [date, patchToday],
   );
 
   return { logQuantity, logServing, saveLog };

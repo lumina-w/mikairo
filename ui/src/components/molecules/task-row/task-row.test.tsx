@@ -144,4 +144,40 @@ describe('TaskRow', () => {
     );
     expect(screen.getByRole('listitem')).toHaveClass('not-first:border-t');
   });
+
+  it('opens a dialog from its title and ticks only from the checkbox (WCAG 2.1.1, 4.1.2)', async () => {
+    const onTitleClick = vi.fn();
+    const onDoneChange = vi.fn();
+    render(
+      <TaskRow
+        title={title}
+        onDoneChange={onDoneChange}
+        onTitleClick={onTitleClick}
+        titleHint="See the detail"
+      />,
+    );
+    const button = screen.getByRole('button', { name: title });
+    expect(button).toHaveAccessibleDescription('See the detail');
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onTitleClick).toHaveBeenCalledOnce();
+    expect(onDoneChange).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('checkbox', { name: title }));
+    expect(onDoneChange).toHaveBeenCalledWith(true);
+    expect(onTitleClick).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the target of its title off the link under it, 24 px high (WCAG 2.5.8)', () => {
+    render(
+      <TaskRow
+        title={title}
+        belongsTo={<a href="/goals/1">Learn the guitar</a>}
+        onTitleClick={() => undefined}
+        titleHint="See the detail"
+      />,
+    );
+    const button = screen.getByRole('button', { name: title });
+    expect(button).toHaveClass('min-h-6');
+    expect(button).not.toHaveClass('before:h-tap');
+  });
 });

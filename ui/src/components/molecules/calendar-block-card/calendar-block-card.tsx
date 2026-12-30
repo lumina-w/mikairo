@@ -5,8 +5,9 @@ import { CategoryDot } from '@/components/atoms/category-dot/category-dot';
 import { StatusPill } from '@/components/atoms/status-pill/status-pill';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { type TitleActionProps, TitleButton } from '@/lib/title-button';
 
-/** A block in progress says so in a pill; one that is not shows only its time. */
+/** A block in progress says so in a pill and takes its colour on the border; another shows its time. */
 export type CalendarBlockCardLiveProps =
   | {
       /** The block is in progress now (`in_progress`). */
@@ -19,7 +20,8 @@ export type CalendarBlockCardLiveProps =
       liveLabel: string;
     };
 
-export type CalendarBlockCardProps = CalendarBlockCardLiveProps & {
+export type CalendarBlockCardProps = CalendarBlockCardLiveProps &
+  TitleActionProps & {
   /** What the block offers, such as a primary Button "Start session" while it is startable. */
   action?: ReactNode;
   /** `li` inside a list (`ul`) of blocks, `div` elsewhere. */
@@ -50,9 +52,9 @@ export type CalendarBlockCardProps = CalendarBlockCardLiveProps & {
 const defaultTimeFormat: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' };
 
 /**
- * One block of today's calendar linked to habits: its time range, the title of the event with the
- * colour of its calendar, the habits it feeds, a pill while it is in progress and the action the
- * product passes, such as starting a focus session.
+ * One block of today's calendar linked to habits: the title of the event with the colour of its
+ * calendar, the habits it feeds, its time range, a pill and a border of the pill's colour while it
+ * is in progress, and the action the product passes, such as starting a focus session.
  */
 export function CalendarBlockCard(props: CalendarBlockCardProps) {
   const {
@@ -74,7 +76,11 @@ export function CalendarBlockCard(props: CalendarBlockCardProps) {
   );
 
   return (
-    <Card as={as} padding="sm" className={cn('@container list-none', className)}>
+    <Card
+      as={as}
+      padding="sm"
+      className={cn('@container list-none', props.live && 'border-info-text', className)}
+    >
       <div
         data-slot="calendar-block-card"
         data-live={props.live ? '' : undefined}
@@ -82,26 +88,30 @@ export function CalendarBlockCard(props: CalendarBlockCardProps) {
       >
         <div className="flex w-full min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Text as="span" variant="label" className="tabular-nums">
-              {range}
-            </Text>
+            <span className="flex min-w-0 items-center gap-2">
+              {calendarColor && <CategoryDot hex={calendarColor} />}
+              <Text as="span" variant="label" className="min-w-0 break-words">
+                {props.onTitleClick ? (
+                  <TitleButton title={title} hint={props.titleHint} onClick={props.onTitleClick} />
+                ) : (
+                  title
+                )}
+              </Text>
+            </span>
             {props.live && (
               <StatusPill icon={CircleDot} tone="info">
                 {props.liveLabel}
               </StatusPill>
             )}
           </div>
-          <span className="flex min-w-0 items-center gap-2">
-            {calendarColor && <CategoryDot hex={calendarColor} />}
-            <Text as="span" variant="bodySm" className="break-words">
-              {title}
-            </Text>
-          </span>
           {habits && (
-            <Text as="span" variant="caption" tone="muted">
+            <Text as="span" variant="bodySm" tone="muted">
               {habits}
             </Text>
           )}
+          <Text as="span" variant="caption" tone="muted" className="tabular-nums">
+            {range}
+          </Text>
         </div>
         {action && <div className="flex shrink-0">{action}</div>}
       </div>

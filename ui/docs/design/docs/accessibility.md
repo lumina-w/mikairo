@@ -31,7 +31,7 @@
 | Screen | Order |
 |---|---|
 | Shell | header (sync, coins, mini-timer pause) → main → nav (sidebar before main in DOM on desktop; bottom nav after main on mobile) |
-| Today | h1 greeting → report banner → summary → blocks (each row: start button) → "Crear" → each card in visual order (status control → title link → stepper −/+ → quick-adds → segments → clean day / relapse → start session) → next section |
+| Today | h1 greeting → report banner → summary → blocks (each row: start button) → "Crear" → each card in visual order (title → list of the week → answers or stepper −/+ → quick-adds → segments → clean day / relapse → start session) → next section |
 | Week | prev → next → "Ir a esta semana" → table (row headers announced; cells are not focusable individually; each row's counter is read) |
 | Calendar | prev month → next month → day grid (roving tabindex: arrow keys move by day/week, Home/End jump to week start/end, Enter opens detail) → "Ver como lista" → streak strips |
 | Habit form | close → type → title → description → category → new category → link radio → block → unit → min → goal → frequency → days → logs per day → reminders → save |
@@ -47,7 +47,7 @@
 | BottomNav / Sidebar item | `<a aria-current="page">` on the active one; rail items have `aria-label` |
 | SyncIndicator | `<button aria-label="Sincronizado" / "Sin conexión, 2 registros pendientes">` plus a `role="status"` region for changes |
 | CoinCounter | `aria-label="120 monedas"` |
-| Habit status control | `<button aria-label="Registrar Agua">` / `"Marcar Lectura como hecho"` (with `aria-pressed` for check) |
+| Habit status control | `<span role="img" aria-label="Agua: En progreso">`: it only shows the status; the buttons of the card log |
 | Stepper buttons | `aria-label="Sumar 250 ml"` / `"Restar 250 ml"`; the value has `aria-live="polite"` |
 | Segments | `<button aria-pressed>` with a visible label (Mañana / Tarde / Noche) |
 | ProgressBar | `role="progressbar" aria-valuemin aria-valuemax aria-valuenow aria-valuetext` |

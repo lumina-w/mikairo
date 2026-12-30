@@ -1,0 +1,435 @@
+import * as GroupedSectionStories from './grouped-section.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={GroupedSectionStories} />
+
+# GroupedSection
+
+## Overview
+
+**Status:** `beta`
+
+A grouped section is one part of a long page whose items come in groups that open and close, such as the habits, tasks, savings and measurements of Today by life area. Each group keeps its name and its progress in sight, so the page is short and nothing is lost. A group can hold smaller groups, such as categories: closing it hides only the items, never those names.
+
+## When to use
+
+- **A long list with groups the person knows:** areas, days or statuses.
+- **A list with no groups:** Use a [CollapsibleSection](?path=/docs/molecules-collapsiblesection--docs), which shows its first items.
+- **One piece of secondary content:** Use a [Disclosure](?path=/docs/molecules-disclosure--docs).
+
+## Anatomy
+
+1. **Title and progress:** an `h2` a [Text](?path=/docs/atoms-text--docs) in the `heading-2` style, with `progress` after it.
+2. **All button:** a ghost [Button](?path=/docs/atoms-button--docs) that closes every group, or opens them when one is closed; only with two groups or more.
+3. **Action (optional):** the controls of the whole section, such as a view selector and Filter.
+4. **Filters (optional):** the filters on now, a static [Chip](?path=/docs/atoms-chip--docs) each with an X [IconButton](?path=/docs/atoms-iconbutton--docs), in a list named by `filtersLabel`.
+5. **Group line:** an `h3` with the button that opens the group, or with a [Link](?path=/docs/atoms-link--docs) when the group has an address and the chevron is the button, after a [CategoryDot](?path=/docs/atoms-categorydot--docs) when it has a colour; then its progress, a `CircleCheck` [Icon](?path=/docs/atoms-icon--docs) when it is complete and a chevron.
+6. **Subgroup heading (optional):** an `h4` drawn by [Breadcrumb](?path=/docs/molecules-breadcrumb--docs). The only one of a group goes on the group line, a [Link](?path=/docs/atoms-link--docs) beside the button when it has an address.
+7. **Items:** the `li` elements of the product, in a [Stack](?path=/docs/atoms-stack--docs) of one or two columns.
+
+<ThemePreview of={GroupedSectionStories.Playground} layout="light" />
+
+## Variants
+
+With subgroups, without them, or with no groups at all.
+
+### With subgroups
+
+Each group has smaller ones; a group with only one shows it on its line.
+
+**When to use:** items with two levels, such as area and category.
+
+**When not to use:** a second level that repeats the first.
+
+<ThemePreview of={GroupedSectionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Subgroup heading', component: 'Molecules/Breadcrumb', value: 'headingLevel 4' },
+    { part: 'Gap between subgroups', token: '--mk-space-5', utility: 'gap-y-5' },
+  ]}
+/>
+
+### Without subgroups
+
+The items follow the line of their group.
+
+**When to use:** one level, such as the measurements by area.
+
+**When not to use:** items that need a second level to be told apart.
+
+<ThemePreview of={GroupedSectionStories.Flat} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'List', component: 'Atoms/Stack', value: 'columns 2' },
+  ]}
+/>
+
+### Ungrouped
+
+A group without a `label`: its items always show.
+
+**When to use:** when the person chooses not to group.
+
+**When not to use:** a list that never has groups; use CollapsibleSection.
+
+<ThemePreview of={GroupedSectionStories.Ungrouped} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'List', component: 'Atoms/Stack', value: 'columns 2' },
+  ]}
+/>
+
+### With an action
+
+Controls at the end of the title line, after the all button.
+
+**When to use:** to filter the section or change its view.
+
+**When not to use:** to act on one item; the item has its own actions.
+
+<ThemePreview of={GroupedSectionStories.WithAction} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Action', component: 'Atoms/Button', value: 'secondary, sm' },
+  ]}
+/>
+
+### With filters
+
+Each filter that is on shows as a chip under the title, with a button that removes it.
+
+**When to use:** next to an action that filters, so the person sees why items are missing.
+
+**When not to use:** to choose filters; the action opens them.
+
+<ThemePreview of={GroupedSectionStories.Filtered} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Filter', component: 'Atoms/Chip', value: 'static, sm' },
+    { part: 'Remove', component: 'Atoms/IconButton', token: '--mk-size-icon-button-sm', value: 'X' },
+    { part: 'Gap between filters', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+## Sizes
+
+GroupedSection has one size.
+
+### Default
+
+As wide as its column; each group line is at least `control-md` high.
+
+**When to use:** every grouped section of a long page.
+
+**When not to use:** a page with one short list.
+
+<ThemePreview of={GroupedSectionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Group line', token: '--mk-size-control-md', utility: 'min-h-control-md' },
+  ]}
+/>
+
+## States
+
+Open, closed, complete, empty, hovered or focused.
+
+### Open
+
+The items show and the chevron points up.
+
+**When to use:** the default, and while something is left to do.
+
+**When not to use:** to reopen a group the person closed.
+
+<ThemePreview of={GroupedSectionStories.OneOpen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Chevron', component: 'Atoms/Icon', utility: 'rotate-180' },
+  ]}
+/>
+
+### Closed
+
+Only the line shows, with its progress.
+
+**When to use:** after the person closes it, or when it starts complete.
+
+**When not to use:** to close a group while the person works in it.
+
+<ThemePreview of={GroupedSectionStories.Closed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Progress', component: 'Atoms/Text', value: 'bodySm, muted' },
+  ]}
+/>
+
+### Complete
+
+A check follows the progress, named by `completeLabel`.
+
+**When to use:** when nothing is left to do in the group.
+
+**When not to use:** as the only sign; pass `progress` too.
+
+<ThemePreview of={GroupedSectionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Check', component: 'Atoms/Icon', value: 'CircleCheck, success' },
+  ]}
+/>
+
+### Empty
+
+`empty` takes the place of the groups.
+
+**When to use:** when the filters leave nothing.
+
+**When not to use:** a section with nothing to hold; do not render it.
+
+<ThemePreview of={GroupedSectionStories.Empty} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Sentence', component: 'Atoms/Text', value: 'muted' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over a group line: its fill turns `surface-sunken`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={GroupedSectionStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Line, hover', token: '--mk-color-surface-sunken', utility: 'hover:bg-surface-sunken' },
+  ]}
+/>
+
+### Focus
+
+The button of a group has keyboard focus: the shared 2 px `action` outline.
+
+**When to use:** shown by the browser when the button is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={GroupedSectionStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+## Responsive
+
+The items follow the width of the section and of the screen.
+
+### Phone
+
+One column; the controls drop under a long title.
+
+**Applies:** screen below 1024 px and container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={GroupedSectionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title line', utility: 'flex-wrap', value: 'wraps' },
+  ]}
+/>
+
+### Tablet
+
+Two columns when the section has 768 px.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={GroupedSectionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'List', component: 'Atoms/Stack', value: 'columns 2' },
+  ]}
+/>
+
+### Desktop
+
+Two columns with `columns={2}`, beside the side menu too.
+
+**Applies:** screen or container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={GroupedSectionStories.OneOpen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'List', component: 'Atoms/Stack', value: 'columns 2' },
+  ]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Line corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Group name', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Gap between groups', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={GroupedSectionStories} />
+
+- **Open state:** leave it to the section, which starts with every group open, or own it with `openKeys` and `onOpenChange` together. `onOpenChange` gets only the keys that change.
+- **Order:** the product sorts the groups, the subgroups and the items.
+- **Closed groups:** their items stay mounted and hidden, so they keep their state.
+- **Items with a heading:** under an `h4` subgroup, the title of a card goes one level down.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The section is a region named by its title, groups and subgroups are headings, and each list is named by both.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is never the only sign. The dot repeats the name beside it, and a complete group says so in words.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Everything works from the keyboard. Each group and the all button are native buttons.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus follows a meaningful order. The button keeps the focus after it opens or closes its group; a removed filter hands it to the next one, or to the action.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The whole line of a group, `control-md` (44 px) high, is the target.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button exposes `aria-expanded` and is described by the progress; no link sits inside it.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves through the controls, the group lines, their links and the items in sight.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>On a group line, opens or closes it; on the all button, every group.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Group:** the name the person knows: Health, Late, Tomorrow.
+- **Progress:** short, such as 3 of 5.
+- **All button:** Collapse all and Expand all.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Keep the progress in sight.
+        <PracticeExample>
+          <code>{'progress="3 of 5"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Close a group with no hint of what it holds.
+        <PracticeExample>
+          <code>{'label="Health"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep a group open while the person ticks its items.
+        <PracticeExample>
+          <code>{'last tick: still open'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Close it at the last tick.
+        <PracticeExample>
+          <code>{'last tick: closed'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Open every group with results of a filter.
+        <PracticeExample>
+          <code>{'openKeys={every key}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide results the person asked for.
+        <PracticeExample>
+          <code>{'openKeys={remembered}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the second level when it says more.
+        <PracticeExample>
+          <code>{'Education, Self-taught'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Repeat the group as its subgroup.
+        <PracticeExample>
+          <code>{'Education, Education'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

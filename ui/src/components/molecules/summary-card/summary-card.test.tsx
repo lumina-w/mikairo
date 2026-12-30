@@ -91,6 +91,58 @@ describe('SummaryCard', () => {
     expect(screen.queryByRole('link')).toBeNull();
   });
 
+  const day = {
+    title: 'Your day',
+    value: '3 of 5 at their minimum',
+    detail: '2 still to go',
+    progress: { value: 0.6, text: '60%' },
+    breakdown: [
+      { id: 'build', label: 'Habits to build', done: 1, total: 3, valueText: '1 of 3' },
+      { id: 'quit', label: 'Habits to quit', done: 2, total: 2, valueText: '2 of 2' },
+    ],
+  };
+
+  it('draws the progress as a decorative ring in place of the icon', () => {
+    const { container, rerender } = render(<SummaryCard {...day} breakdown={undefined} />);
+    const ring = container.querySelector('[data-size="sm"]');
+    expect(ring).toHaveAttribute('data-tone', 'action');
+    expect(screen.getByText('60%')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('.lucide')).toBeNull();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    rerender(<SummaryCard {...day} breakdown={undefined} progress={{ value: 1, text: '100%' }} />);
+    expect(ring).toHaveAttribute('data-tone', 'success');
+  });
+
+  it('lists the breakdown as bars that say their count in words (WCAG 1.3.1, 1.4.1)', () => {
+    render(<SummaryCard {...day} />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    const build = screen.getByRole('progressbar', { name: 'Habits to build' });
+    const quit = screen.getByRole('progressbar', { name: 'Habits to quit' });
+    expect(build).toHaveAttribute('aria-valuetext', '1 of 3');
+    expect(build).toHaveAttribute('data-tone', 'action');
+    expect(quit).toHaveAttribute('aria-valuetext', '2 of 2');
+    expect(quit).toHaveAttribute('data-tone', 'success');
+    // The visible copy of the words is hidden, so each count is read once.
+    expect(screen.getByText('1 of 3').closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('stacks the breakdown in a narrow card and sets it beside the summary in a wide one (WCAG 1.4.10)', () => {
+    const { container } = render(<SummaryCard {...day} />);
+    expect(screen.getByRole('region', { name: 'Your day' })).toHaveClass('@container');
+    const list = container.querySelector('[data-part="breakdown"]');
+    expect(list).toHaveClass('grid-cols-1', '@regular:grid-flow-col');
+    expect(list?.parentElement).toHaveClass('flex-col', '@tablet:flex-row');
+  });
+
+  it('shows no figure of the ring or the breakdown while loading (WCAG 4.1.2)', () => {
+    const { container } = render(<SummaryCard {...day} loading />);
+    expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
+    expect(container.querySelector('[data-part="arc"]')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Your day' })).not.toHaveTextContent(/\d/);
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.queryByRole('list')).toBeNull();
+  });
+
   it('takes the sunken tone', () => {
     render(<SummaryCard tone="sunken" icon={TrendingUp} title="Your level" value="Beginner" />);
     expect(screen.getByRole('region', { name: 'Your level' })).toHaveAttribute(
