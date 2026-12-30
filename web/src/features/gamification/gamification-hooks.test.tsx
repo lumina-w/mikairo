@@ -11,13 +11,14 @@ import {
 } from '@/features/notifications/use-notifications';
 import type { components } from '@/shared/api/schema.gen';
 import { db, wipeLocalData } from '@/shared/offline/db';
+import { example } from '@/mocks/examples';
 import { gamificationDb } from '@/mocks/handlers/gamification';
 import { setupMockServer } from '@/test/msw';
 import {
-  isFreezeOffer,
   useApplyFreeze,
   useCoinTransactions,
-  useFreezeOffers,
+  useFreezeDay,
+  useProtectedDays,
   usePurchaseFreeze,
 } from '@/features/gamification/use-gamification';
 import {
@@ -40,60 +41,58 @@ function wrapper() {
   );
 }
 
-const period = (patch: Partial<S['PeriodResult']> = {}): S['PeriodResult'] => ({
-  ...structuredClone(gamificationDb.periods[0] as S['PeriodResult']),
-  ...patch,
-});
-
 beforeEach(async () => {
   await wipeLocalData();
 });
 
 describe('streak freeze (R19)', () => {
-  it('offers only failed, unprotected periods inside the window', () => {
-    const now = Date.now();
-    const open = period({ freeze_deadline: new Date(now + 1000).toISOString() });
-    expect(isFreezeOffer(open, now)).toBe(true);
-    expect(isFreezeOffer({ ...open, met_minimum: true }, now)).toBe(false);
-    expect(isFreezeOffer({ ...open, protected_by_freeze: true }, now)).toBe(false);
-    expect(isFreezeOffer({ ...open, freeze_deadline: null }, now)).toBe(false);
-    expect(isFreezeOffer({ ...open, freeze_deadline: new Date(now - 1).toISOString() }, now)).toBe(
-      false,
-    );
-  });
-
-  it('lists local offers with the habit title, buys a freeze and applies it', async () => {
-    const offer = period();
-    await db.period_results.put(offer);
-    await db.habits.put({
-      id: offer.habit,
-      title: 'Deep work',
-    } as S['Habit']);
-    const now = Date.now();
+  it('buys a freeze, protects today with it and reads both answers again', async () => {
     const { result } = renderHook(
       () => ({
         wallet: useWallet(),
-        history: useCoinTransactions(),
-        offers: useFreezeOffers(now),
+        history: useCoinTransactions({ page: 1 }),
+        day: useFreezeDay(),
         buy: usePurchaseFreeze(),
         apply: useApplyFreeze(),
       }),
       { wrapper: wrapper() },
     );
-    await waitFor(() => expect(result.current.offers).toHaveLength(1));
-    expect(result.current.offers?.[0]?.habitTitle).toBe('Deep work');
+    await waitFor(() => expect(result.current.day.data?.habits).toHaveLength(2));
+    const day = result.current.day.data as S['StreakFreezeDay'];
+    const open = day.habits.find((option) => option.can_protect) as S['StreakFreezeOption'];
     await waitFor(() => expect(result.current.wallet.data).toBeDefined());
     gamificationDb.wallet.balance = 250;
     const bought = await result.current.buy.mutateAsync();
     expect(bought.wallet.available_freezes).toBeGreaterThan(0);
-    const applied = await result.current.apply.mutateAsync({
-      habitId: offer.habit,
-      periodStart: offer.period_start,
+    await waitFor(() =>
+      expect(result.current.history.data?.results[0]?.reason).toBe('freeze_purchase'),
+    );
+    await expect(
+      result.current.apply.mutateAsync({ habitId: open.habit, periodStart: '2026-01-01' }),
+    ).rejects.toMatchObject({ code: 'freeze_not_today' });
+    await result.current.apply.mutateAsync({ habitId: open.habit, periodStart: day.date });
+    await waitFor(() =>
+      expect(
+        result.current.day.data?.habits.find((option) => option.habit === open.habit),
+      ).toMatchObject({ can_protect: false, reason: 'period_already_protected' }),
+    );
+  });
+
+  it('lists the latest protected days with the habit title', async () => {
+    const found = example<{ results: S['PeriodResult'][] }>('getHabitHistory').results[0];
+    const row = found as S['PeriodResult'];
+    await db.habits.put({ id: row.habit, title: 'Deep work' } as S['Habit']);
+    await db.period_results.bulkPut([
+      { ...row, id: 'a', period_start: '2026-12-01', protected_by_freeze: true },
+      { ...row, id: 'b', period_start: '2026-12-09', protected_by_freeze: true },
+      { ...row, id: 'c', period_start: '2026-12-10', protected_by_freeze: false },
+    ]);
+    const { result } = renderHook(() => useProtectedDays(5), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current).toHaveLength(2));
+    expect(result.current?.[0]).toMatchObject({
+      habitTitle: 'Deep work',
+      period: { period_start: '2026-12-09' },
     });
-    expect(applied.period.protected_by_freeze).toBe(true);
-    expect((await db.period_results.get(offer.id))?.protected_by_freeze).toBe(true);
-    await waitFor(() => expect(result.current.offers).toHaveLength(0));
-    await waitFor(() => expect(result.current.history.data?.[0]?.reason).toBe('freeze_purchase'));
   });
 
   it('refuses a purchase at the maximum of available freezes without charging', async () => {

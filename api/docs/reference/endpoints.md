@@ -50,7 +50,7 @@ listed here. Unless noted:
 | Method | Path | Auth | Pagination | Purpose | Main error codes |
 |---|---|---|---|---|---|
 | GET | `/health` | none | none | Liveness, no sensitive data | |
-| GET | `/meta/enums` | none | none | Units, frequencies, habit kinds, link types, moments, currencies, milestone thresholds by unit, locales, themes, notification types, limits (habits, own subcategories and labels per user, title, description, note, reminders and sync sizes), gamification settings (freeze price, window and maximum), privacy policy version for signup, the guide and legal page URLs per locale (`links`) and the support mailbox (`support_email`) for the app layout and sign-in screens | |
+| GET | `/meta/enums` | none | none | Units, frequencies, habit kinds, link types, moments, currencies, milestone thresholds by unit, locales, themes, notification types, limits (habits, own subcategories and labels per user, title, description, note, reminders and sync sizes), gamification settings (freeze price and maximum), privacy policy version for signup, the guide and legal page URLs per locale (`links`) and the support mailbox (`support_email`) for the app layout and sign-in screens | |
 
 ## Auth
 
@@ -326,10 +326,11 @@ user, instants from the device.
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET | `/wallet` | none | Balance, available freezes and their maximum, prices, the coin table by frequency and result (`habit_coins`) and `horizon_bonus_coins` | | R18, R19 |
-| GET | `/wallet/transactions` | cursor | Coin transactions (with `horizon` on a horizon bonus) | `invalid_cursor` | R18 |
+| GET | `/wallet` | none | Balance, available freezes and their maximum, prices, the coin table by frequency and result (`habit_coins`), the coins of a goal by horizon (`goal_coins`) and `horizon_bonus_coins` | | R18, R19 |
+| GET | `/wallet/transactions` | page | Coin transactions, newest first (with `horizon` on a horizon bonus); filter `kind`: `habits`, `goals`, `purchases`, `bonuses` | | R18 |
+| GET | `/store/streak-freezes/today` | none | Today, when it closes, and every active habit with whether a freeze can protect it and the reason when not | | R19 |
 | POST | `/store/streak-freezes/purchase` | | Buy a freeze (`Idempotency-Key`), at most `STREAK_FREEZE_MAX_AVAILABLE` (3) available | `insufficient_coins`, `freeze_limit_reached` | R19 |
-| POST | `/habits/{id}/streak-freeze` | | Protect a closed, failed day of an eligible daily habit within 48 h | `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `period_already_protected`, `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken` | R19 |
+| POST | `/habits/{id}/streak-freeze` | | Protect today on a daily habit due and not met yet | `freeze_not_available`, `freeze_not_today`, `freeze_day_not_due`, `period_not_failed`, `period_already_protected`, `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken` | R19 |
 | POST | `/store/goal-locks/{horizon}/repurchase` | | Pay the sum of the open locks of a horizon and lift them all (`Idempotency-Key`); answers the wallet | `insufficient_coins`, `not_found` | R18 |
 
 ## Notifications and milestones

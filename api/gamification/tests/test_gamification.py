@@ -6,7 +6,8 @@ import pytest
 from django.test import override_settings
 
 from core.time import local_today
-from gamification.models import CoinTransaction, FreezeStatus, StreakFreeze
+from gamification.models import CoinReason, CoinTransaction, FreezeStatus, StreakFreeze
+from gamification.selectors.transactions import REASONS_OF
 from gamification.services.coins import purchase_freeze
 from tracking.models import HabitLog, PeriodResult
 from tracking.services.evaluation import evaluate_habit
@@ -29,6 +30,16 @@ def water(user, today):
 def balance(user):
     user.refresh_from_db()
     return user.coin_balance
+
+
+def goal_amounts(goal, subgoal):
+    """R18: a failure deducts twice what the goal pays."""
+    return {
+        "approved": goal,
+        "failed": -2 * goal,
+        "subgoal_approved": subgoal,
+        "subgoal_failed": -2 * subgoal,
+    }
 
 
 class TestCoins:
@@ -71,12 +82,68 @@ class TestCoins:
                 "monthly": {"minimum": 24, "partial": 48, "target": 72, "failed": -48},
                 "quarterly": {"minimum": 72, "partial": 144, "target": 216, "failed": -144},
             },
+            "goal_coins": {
+                "weekly": goal_amounts(20, 6),
+                "monthly": goal_amounts(100, 30),
+                "quarterly": goal_amounts(300, 90),
+            },
             "horizon_bonus_coins": 100,
         }
         page = auth_client.get("/api/v1/wallet/transactions").json()
-        assert set(page) == {"next", "previous", "results"} and len(page["results"]) == 1
+        assert set(page) == {"count", "next", "previous", "results"} and page["count"] == 1
         assert page["results"][0]["reason"] == "habit_target"
         assert page["results"][0]["horizon"] is None
+
+
+class TestHistory:
+    URL = "/api/v1/wallet/transactions"
+
+    @pytest.fixture
+    def rows(self, user, other_user):
+        reasons = [
+            "habit_target",
+            "habit_failed",
+            "goal_approved",
+            "freeze_purchase",
+            "goal_lock_repurchase",
+            "horizon_bonus",
+            "adjustment",
+        ]
+        for owner in (user, other_user):
+            for n, reason in enumerate(reasons):
+                CoinTransaction.objects.create(
+                    user=owner,
+                    amount=n + 1,
+                    reason=reason,
+                    idempotency_key=f"h-{n}",
+                    balance_after=n,
+                )
+
+    def test_pages_count_every_movement_newest_first(self, auth_client, rows):
+        first = auth_client.get(self.URL, {"page_size": 5}).json()
+        second = auth_client.get(self.URL, {"page_size": 5, "page": 2}).json()
+        assert first["count"] == 7 and len(first["results"]) == 5 and len(second["results"]) == 2
+        amounts = [row["amount"] for row in first["results"] + second["results"]]
+        assert amounts == [7, 6, 5, 4, 3, 2, 1]
+
+    @pytest.mark.parametrize(
+        ("kind", "amounts"),
+        [("habits", [2, 1]), ("goals", [3]), ("purchases", [5, 4]), ("bonuses", [7, 6])],
+    )
+    def test_filters_by_kind(self, auth_client, rows, kind, amounts):
+        body = auth_client.get(self.URL, {"kind": kind}).json()
+        assert [row["amount"] for row in body["results"]] == amounts
+
+    def test_every_reason_has_one_kind(self):
+        reasons = [reason for group in REASONS_OF.values() for reason in group]
+        assert sorted(reasons) == sorted(CoinReason.values)
+
+    def test_an_unknown_kind_is_refused(self, auth_client):
+        response = auth_client.get(self.URL, {"kind": "gifts"})
+        assert response.status_code == 400 and response.json()["code"] == "validation_error"
+
+    def test_needs_a_session(self, client):
+        assert client.get(self.URL).status_code == 401
 
 
 class TestPurchase:
@@ -96,61 +163,6 @@ class TestPurchase:
 
     def test_requires_the_idempotency_key(self, auth_client):
         assert auth_client.post(PURCHASE).json()["code"] == "idempotency_key_required"
-
-
-class TestApplyFreeze:
-    def url(self, habit):
-        return f"/api/v1/habits/{habit.id}/streak-freeze"
-
-    def test_protects_a_failed_period_and_keeps_the_streak(self, auth_client, user, water, today):
-        log(water, today - timedelta(days=3), 2000)
-        log(water, today - timedelta(days=1), 2000)
-        evaluate_habit(water)
-        user.coin_balance = 100
-        user.save()
-        purchase_freeze(user, "k-1")
-        failed = today - timedelta(days=2)
-        response = auth_client.post(self.url(water), {"period_start": str(failed)})
-        assert response.status_code == 200, response.json()
-        body = response.json()
-        assert body["period"]["protected_by_freeze"] is True
-        # Flow 19: the frozen day keeps the streak alive but adds no day, and its
-        # failure still deducts.
-        assert body["freeze"]["status"] == "used" and body["current_streak"] == 2
-        assert body["freeze"]["used_on_date"] == str(failed)
-        again = auth_client.post(self.url(water), {"period_start": str(failed)})
-        assert again.status_code == 409 and again.json()["code"] == "period_already_protected"
-        (penalty,) = CoinTransaction.objects.filter(period_start=failed)
-        assert (penalty.reason, penalty.amount) == ("habit_failed", -4)
-
-    def test_error_cases(self, auth_client, user, water, today):
-        log(water, today - timedelta(days=1), 2000)
-        evaluate_habit(water)
-
-        def post(day):
-            return auth_client.post(self.url(water), {"period_start": str(day)})
-
-        assert post(today).json()["code"] == "period_not_closed"
-        assert post(today - timedelta(days=1)).json()["code"] == "period_not_failed"
-        assert post(today - timedelta(days=2)).json()["code"] == "freeze_not_available"
-        StreakFreeze.objects.create(user=user, status=FreezeStatus.AVAILABLE)
-        assert post(today - timedelta(days=4)).json()["code"] == "freeze_window_closed"
-
-    @override_settings(STREAK_FREEZE_WINDOW_HOURS=0)
-    def test_window_follows_the_setting(self, auth_client, user, water, today):
-        evaluate_habit(water)
-        StreakFreeze.objects.create(user=user)
-        response = auth_client.post(
-            self.url(water), {"period_start": str(today - timedelta(days=1))}
-        )
-        assert response.json()["code"] == "freeze_window_closed"
-
-    def test_another_users_habit_answers_404(self, auth_client, other_user, today):
-        theirs = make_habit(other_user, today - timedelta(days=3))
-        response = auth_client.post(
-            self.url(theirs), {"period_start": str(today - timedelta(days=1))}
-        )
-        assert response.status_code == 404
 
 
 def test_frozen_period_earns_nothing(user, water, today):

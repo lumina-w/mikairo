@@ -4,11 +4,25 @@ from core.serializers import HabitCoinsSerializer
 from gamification.models import (
     CoinReason,
     CoinTransaction,
+    FreezeRefusal,
     FreezeSource,
     FreezeStatus,
     StreakFreeze,
+    TransactionKind,
 )
-from tracking.serializers import PeriodResultSerializer
+
+
+class GoalCoinAmountsSerializer(serializers.Serializer):
+    approved = serializers.IntegerField()
+    failed = serializers.IntegerField()
+    subgoal_approved = serializers.IntegerField()
+    subgoal_failed = serializers.IntegerField()
+
+
+class GoalCoinsSerializer(serializers.Serializer):
+    weekly = GoalCoinAmountsSerializer()
+    monthly = GoalCoinAmountsSerializer()
+    quarterly = GoalCoinAmountsSerializer()
 
 
 class WalletSerializer(serializers.Serializer):
@@ -17,6 +31,7 @@ class WalletSerializer(serializers.Serializer):
     streak_freeze_price = serializers.IntegerField()
     streak_freeze_max_available = serializers.IntegerField()
     habit_coins = HabitCoinsSerializer()
+    goal_coins = GoalCoinsSerializer()
     horizon_bonus_coins = serializers.IntegerField(min_value=0)
 
 
@@ -46,6 +61,10 @@ class CoinTransactionSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class TransactionQuerySerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=TransactionKind.choices, required=False)
+
+
 class StreakFreezeSerializer(serializers.ModelSerializer):
     status = serializers.ChoiceField(choices=FreezeStatus.choices)
     source = serializers.ChoiceField(choices=FreezeSource.choices)  # type: ignore[assignment]
@@ -72,11 +91,23 @@ class StreakFreezePurchaseSerializer(serializers.Serializer):
     wallet = WalletSerializer()
 
 
+class FreezeOptionSerializer(serializers.Serializer):
+    habit = serializers.UUIDField(source="habit.id")
+    title = serializers.CharField(source="habit.title")
+    can_protect = serializers.BooleanField()
+    reason = serializers.ChoiceField(choices=FreezeRefusal.choices, allow_null=True)
+
+
+class FreezeDaySerializer(serializers.Serializer):
+    date = serializers.DateField()
+    closes_at = serializers.DateTimeField()
+    habits = FreezeOptionSerializer(source="options", many=True)
+
+
 class StreakFreezeApplySerializer(serializers.Serializer):
     period_start = serializers.DateField()
 
 
 class StreakFreezeAppliedSerializer(serializers.Serializer):
-    period = PeriodResultSerializer()
     freeze = StreakFreezeSerializer()
     current_streak = serializers.IntegerField(min_value=0)

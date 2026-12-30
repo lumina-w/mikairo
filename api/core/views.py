@@ -63,7 +63,6 @@ class EnumsView(APIView):
                 "habit_coins": habit_coins(),
                 "horizon_bonus_coins": settings.STREAK_FREEZE_PRICE,
                 "streak_freeze_price": settings.STREAK_FREEZE_PRICE,
-                "streak_freeze_window_hours": settings.STREAK_FREEZE_WINDOW_HOURS,
                 "streak_freeze_max_available": settings.STREAK_FREEZE_MAX_AVAILABLE,
             },
             "privacy_policy_version": settings.PRIVACY_POLICY_VERSION,

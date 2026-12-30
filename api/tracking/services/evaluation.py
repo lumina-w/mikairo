@@ -30,6 +30,7 @@ from core import registry
 from core.enums import MILESTONE_THRESHOLDS, HabitKind, HorizonResult, MilestoneUnit
 from core.models import lock_change_seq
 from core.time import local_today
+from gamification.models import StreakFreeze
 from habits.models import (
     Habit,
     HabitArchivedRange,
@@ -39,7 +40,6 @@ from habits.models import (
     HabitStreak,
 )
 from habits.schedule import (
-    ALL_DAYS,
     ANY_DAY,
     BIWEEKLY,
     BIWEEKLY_HORIZON,
@@ -255,8 +255,21 @@ class Plan:
 
 
 def takes_freezes(version: HabitConfigVersion) -> bool:
-    """Flow 19 decision 4: a daily habit with every weekday due."""
-    return version.frequency == DAILY and set(version.schedule_days or ALL_DAYS) == set(ALL_DAYS)
+    """Flow 19 decision 8: a daily habit, on the weekdays it is due. A counted form has no
+    due day to protect."""
+    return version.frequency == DAILY
+
+
+def frozen_days(habit: Habit) -> frozenset[date]:
+    """The days a streak freeze protects: the one it was used on, stored or still open, and
+    the results already marked."""
+    marked = PeriodResult.objects.filter(
+        habit=habit, horizon=DAY, protected_by_freeze=True
+    ).values_list("period_start", flat=True)
+    used = StreakFreeze.objects.filter(used_on_habit=habit, used_on_date__isnull=False)
+    return frozenset(
+        marked.order_by().union(used.order_by().values_list("used_on_date", flat=True))
+    )
 
 
 def _allowed(schedule: Schedule, day: date) -> bool:
@@ -325,12 +338,7 @@ def plan_for(
     values = day_values(habit, habit.start_date, max(horizon_end, habit.start_date))
     ranges = ranges if ranges is not None else archived_ranges(habit)
     archived = archived_checker(ranges) if ranges else _never
-    frozen = frozenset(
-        PeriodResult.objects.filter(habit=habit, horizon=DAY, protected_by_freeze=True).values_list(
-            "period_start", flat=True
-        )
-    )
-    return Plan(habit, versions, items, values, anchor, archived, frozen)
+    return Plan(habit, versions, items, values, anchor, archived, frozen_days(habit))
 
 
 def period_progress(
@@ -372,6 +380,9 @@ def _store(
         "met_minimum": outcome.met_minimum,
         "met_target": outcome.met_target,
     }
+    if outcome.horizon == DAY:
+        # A day protected while it was open closes protected; a met day needs no freeze.
+        fields["protected_by_freeze"] = outcome.start in plan.frozen and not outcome.met_minimum
     if stored is None:
         result = PeriodResult(
             user=habit.user,

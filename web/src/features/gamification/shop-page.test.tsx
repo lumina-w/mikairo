@@ -4,7 +4,6 @@ import { HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ShopPage } from '@/features/gamification/shop-page';
 import { example } from '@/mocks/examples';
-import { gamificationDb } from '@/mocks/handlers/gamification';
 import { http, problem } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
 import type { components } from '@/shared/api/schema.gen';
@@ -14,9 +13,9 @@ import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
 
 type S = components['schemas'];
+type GoalRow = Parameters<typeof db.goals.put>[0];
 
 const server = setupMockServer();
-const HOUR = 60 * 60 * 1000;
 
 let wallet: S['Wallet'];
 
@@ -53,23 +52,52 @@ afterEach(() => {
   window.dispatchEvent(new Event('online'));
 });
 
-function renderShop() {
+function renderShop(route = '/shop') {
   return renderUi(
     <>
       <ShopPage />
       <Toaster label="Notificaciones" />
     </>,
-    { route: '/shop' },
+    { route },
   );
 }
 
-/** A failed day of a daily habit inside its 48 h window, synced to the local database. */
-async function seedProtectableDay() {
-  const period = structuredClone(gamificationDb.periods[0] as S['PeriodResult']);
-  period.freeze_deadline = new Date(Date.now() + 20 * HOUR).toISOString();
-  await db.period_results.put(period);
-  await db.habits.put({ id: period.habit, title: 'Leer' } as S['Habit']);
-  return period;
+const READ = '3f2e1d0c-9b8a-4765-8432-10fedcba9876';
+const RUN = '8d7c6b5a-4938-4271-8069-5f4e3d2c1b0a';
+
+/** Today as the server lists it: Leer can be protected and Correr is not due. */
+function serveDay(habits?: S['StreakFreezeOption'][]) {
+  server.use(
+    http.get('/store/streak-freezes/today', () =>
+      HttpResponse.json({
+        date: '2026-12-30',
+        closes_at: '2026-12-31T05:00:00Z',
+        habits: habits ?? [
+          { habit: RUN, title: 'Correr', can_protect: false, reason: 'freeze_day_not_due' },
+          { habit: READ, title: 'Leer', can_protect: true, reason: null },
+        ],
+      }),
+    ),
+  );
+}
+
+/** The history of the server: `rows` in pages of ten, and the queries it was asked. */
+function serveHistory(rows: S['CoinTransaction'][]) {
+  const asked: string[] = [];
+  server.use(
+    http.get('/wallet/transactions', ({ request }) => {
+      const query = new URL(request.url).searchParams;
+      const page = Number(query.get('page'));
+      asked.push(`${query.get('kind') ?? 'all'}:${page}`);
+      return HttpResponse.json({
+        count: rows.length,
+        next: null,
+        previous: null,
+        results: rows.slice((page - 1) * 10, page * 10),
+      });
+    }),
+  );
+  return asked;
 }
 
 describe('the Shop (flow 19)', () => {
@@ -79,56 +107,91 @@ describe('the Shop (flow 19)', () => {
     expect(await screen.findByText('Cargando')).toBeInTheDocument();
   });
 
-  it('shows the balance, the coin table by frequency and an empty activity', async () => {
-    server.use(
-      http.get('/wallet/transactions', () =>
-        HttpResponse.json({ next: null, previous: null, results: [] }),
-      ),
-    );
-    renderShop();
+  it('explains how to earn: habits by frequency, goals by length and the rules', async () => {
+    const { user } = renderShop();
     expect(await screen.findByRole('img', { name: '300 monedas' })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Cómo ganar' }));
     const table = screen.getByRole('table', { name: 'Monedas por frecuencia y resultado' });
     const quarterly = within(table).getByRole('row', { name: /Trimestral/ });
     expect(within(quarterly).getByRole('img', { name: '216 monedas ganadas' })).toBeInTheDocument();
+    const goals = screen.getByRole('region', { name: 'Con tus metas' });
+    expect(within(goals).getByRole('img', { name: '300 monedas ganadas' })).toBeInTheDocument();
     expect(
-      within(quarterly).getByRole('img', { name: '144 monedas descontadas' }),
+      within(goals).getByText('Si falla, descuenta 600. Cada submeta suma 90 o descuenta 180.'),
     ).toBeInTheDocument();
+    expect(screen.getByText('Tu saldo nunca baja de 0')).toBeInTheDocument();
+  });
+
+  it('pages the history and names what moved the coins', async () => {
+    await db.goals.put({ id: 'g1', title: 'Leer 12 libros' } as GoalRow);
+    const rows = Array.from({ length: 12 }, (_, index) => tx(index + 1));
+    rows[0] = tx(1, { reason: 'goal_approved', goal: 'g1', amount: 100 });
+    rows[1] = tx(2, { reason: 'goal_lock_repurchase', amount: -150 });
+    rows[11] = tx(12, { reason: 'horizon_bonus', amount: 100 });
+    const asked = serveHistory(rows);
+    const { user } = renderShop('/shop?tab=history');
+    expect(await screen.findByText('Leer 12 libros')).toBeInTheDocument();
+    expect(screen.getByText('Metas desbloqueadas')).toBeInTheDocument();
+    expect(screen.queryByText(/Bono de horizonte/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
+    expect(await screen.findByText(/Bono de horizonte/)).toBeInTheDocument();
+    expect(asked).toEqual(['all:1', 'all:2']);
+  });
+
+  it('opens the detail of a movement: why, the period and the balance before and after', async () => {
+    await db.habits.put({ id: READ, title: 'Leer' } as S['Habit']);
+    serveHistory([
+      tx(1, { reason: 'habit_failed', habit: READ, amount: -4, period_start: '2026-12-19' }),
+    ]);
+    const { user } = renderShop('/shop?tab=history');
+    await user.click(await screen.findByRole('button', { name: /Leer/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Leer' });
+    expect(dialog).toHaveTextContent('El periodo cerró sin llegar al mínimo.');
+    expect(dialog).toHaveTextContent(/sábado, 19 dic/);
+    expect(dialog).toHaveTextContent(/Saldo antes104/);
+    expect(dialog).toHaveTextContent(/Saldo después100/);
+    expect(within(dialog).getByRole('button', { name: 'Ver el hábito' })).toBeInTheDocument();
+  });
+
+  it('filters the history by kind from the first page', async () => {
+    const asked = serveHistory(Array.from({ length: 12 }, (_, index) => tx(index + 1)));
+    const { user } = renderShop('/shop?tab=history');
+    await user.click(await screen.findByRole('button', { name: 'Página siguiente' }));
+    await user.click(screen.getByRole('combobox', { name: 'Mostrar' }));
+    await user.click(await screen.findByRole('option', { name: 'Compras' }));
+    await waitFor(() => expect(asked.at(-1)).toBe('purchases:1'));
+  });
+
+  it('says when there is no activity', async () => {
+    serveHistory([]);
+    renderShop('/shop?tab=history');
     expect(await screen.findByText('Todavía no hay movimientos.')).toBeInTheDocument();
   });
 
-  it('names every reason of the activity and loads the next cursor page', async () => {
-    const first = [
-      tx(1, { reason: 'freeze_purchase', amount: -100 }),
-      tx(2, { reason: 'goal_lock_repurchase', amount: -150 }),
-    ];
-    const second = [tx(3, { reason: 'horizon_bonus', amount: 100 })];
-    server.use(
-      http.get('/wallet/transactions', ({ request }) => {
-        const cursor = new URL(request.url).searchParams.get('cursor');
-        return HttpResponse.json(
-          cursor === 'page2'
-            ? { next: null, previous: null, results: second }
-            : {
-                next: 'https://app.mikairo.co/api/v1/wallet/transactions?cursor=page2',
-                previous: null,
-                results: first,
-              },
-        );
-      }),
+  it('protects only what applies today and says why the rest does not', async () => {
+    serveDay();
+    renderShop();
+    const run = (await screen.findByText('Correr')).closest('li') as HTMLElement;
+    expect(run).toHaveTextContent('No aplica: hoy no toca');
+    const blocked = within(run).getByRole('button', { name: 'Proteger' });
+    expect(blocked).toHaveAttribute('aria-disabled', 'true');
+    expect(blocked).toHaveAccessibleDescription(
+      'Este hábito no toca hoy. Solo puedes protegerlo en los días que elegiste para hacerlo.',
     );
-    const { user } = renderShop();
-    expect(await screen.findByText('Protector de racha')).toBeInTheDocument();
-    expect(screen.getByText('Hábitos desbloqueados')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '150 monedas descontadas' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Ver más movimientos' }));
-    expect(await screen.findByText('Bono de horizonte de un hábito')).toBeInTheDocument();
+    const read = screen.getByText('Leer').closest('li') as HTMLElement;
+    expect(within(read).getByRole('button', { name: 'Proteger' })).not.toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    // What can be protected goes first.
+    expect(read.compareDocumentPosition(run)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('reads the cached wallet offline and says why each purchase waits', async () => {
     server.use(http.get('/goals/locks', () => HttpResponse.json(example('listGoalLocks'))));
-    await seedProtectableDay();
+    serveDay([{ habit: READ, title: 'Leer', can_protect: true, reason: null }]);
     renderShop();
-    expect(await screen.findByRole('img', { name: '300 monedas' })).toBeInTheDocument();
+    expect(await screen.findByText('Leer')).toBeInTheDocument();
     expect(await screen.findByText('Metas mensuales')).toBeInTheDocument();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     act(() => {
@@ -144,13 +207,11 @@ describe('the Shop (flow 19)', () => {
   });
 
   const freezeErrors: [ErrorCode, string][] = [
-    [
-      'freeze_habit_not_eligible',
-      'Los protectores solo cubren hábitos diarios que tocan todos los días.',
-    ],
-    ['freeze_week_used', 'Ya usaste un protector en este hábito esta semana.'],
-    ['freeze_consecutive_day', 'Un protector no puede cubrir dos días seguidos.'],
-    ['freeze_day_taken', 'Otro hábito ya usó un protector ese día.'],
+    ['freeze_habit_not_eligible', 'Los protectores solo cubren hábitos diarios.'],
+    ['freeze_week_used', 'Ya protegiste un día de este hábito esta semana.'],
+    ['freeze_consecutive_day', 'No se pueden proteger dos seguidos.'],
+    ['freeze_not_today', 'Solo puedes proteger el día de hoy'],
+    ['freeze_day_taken', 'Ya protegiste otro hábito hoy.'],
   ];
 
   it.each(freezeErrors)('says exactly why a day cannot be protected: %s', async (code, text) => {
@@ -159,7 +220,7 @@ describe('the Shop (flow 19)', () => {
         HttpResponse.json(problem(422, code, 'Refused'), { status: 422 }),
       ),
     );
-    await seedProtectableDay();
+    serveDay([{ habit: READ, title: 'Leer', can_protect: true, reason: null }]);
     const { user } = renderShop();
     await user.click(await screen.findByRole('button', { name: 'Proteger' }));
     const dialog = await screen.findByRole('alertdialog');
@@ -222,10 +283,12 @@ describe('freeze purchase failures', () => {
     await user.click(await screen.findByRole('button', { name: 'Comprar' }));
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('No pudimos comprar el protector');
-    const earn = within(alert).getByRole('link', { name: 'Cómo ganar monedas' });
-    const target = earn.getAttribute('href')?.slice(1) ?? '';
-    expect(document.getElementById(target)).toHaveTextContent('Cómo ganar monedas');
     expect(within(alert).queryByRole('button', { name: 'Intentar de nuevo' })).toBeNull();
+    await user.click(within(alert).getByRole('button', { name: 'Cómo ganar monedas' }));
+    expect(screen.getByRole('tab', { name: 'Cómo ganar' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 
   it('buys again from the banner after a server error, then confirms with a toast', async () => {

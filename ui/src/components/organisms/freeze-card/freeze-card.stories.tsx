@@ -7,7 +7,7 @@ import {
 
 const labels: FreezeCardLabels = {
   title: 'Streak freezes',
-  description: 'A freeze protects a failed day of a daily habit, up to 48 hours after it closes.',
+  description: 'A freeze protects today on a daily habit you cannot meet.',
   held: '2 of 3 held',
   price: 'Costs 100 coins',
   buy: 'Buy',

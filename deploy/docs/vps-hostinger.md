@@ -117,7 +117,7 @@ in `api/docs/environment.md`; this is the deployment view.
 | Auth | `SESSION_COOKIE_AGE`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` (sign-in), `GOOGLE_OAUTH_BIRTHDAY_ENABLED` (default `false`), `PRIVACY_POLICY_VERSION` (default `1`) |
 | Calendar | `GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`, `GOOGLE_CALENDAR_REDIRECT_URI`, `CALENDAR_TOKEN_KEYS` (MultiFernet keys, newest first), `CALENDAR_WINDOW_PAST_DAYS` (30), `CALENDAR_WINDOW_FUTURE_DAYS` (60); the sync runs every 15 minutes from the beat schedule |
 | Email | `BREVO_API_KEY`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME`, `SUPPORT_EMAIL` |
-| Gamification | `COINS_PER_MINIMUM`, `COINS_PER_TARGET`, `STREAK_FREEZE_PRICE`, `STREAK_FREEZE_WINDOW_HOURS`, `STREAK_FREEZE_MAX_AVAILABLE` (3), `AT_RISK_ELAPSED_RATIO` |
+| Gamification | `COINS_PER_MINIMUM`, `COINS_PER_TARGET`, `STREAK_FREEZE_PRICE`, `STREAK_FREEZE_MAX_AVAILABLE` (3), `AT_RISK_ELAPSED_RATIO` |
 | Sync and limits | `SYNC_MAX_OPERATIONS` (500, fixed by the contract), `TOMBSTONE_RETENTION_DAYS` (90), rate limit settings |
 | Storage | `EXPORT_STORAGE_PATH`, `EXPORT_LINK_TTL_HOURS` (72) |
 | Images | `API_IMAGE_REPOSITORY` (registry path without tag; the deploy pins the digest) |

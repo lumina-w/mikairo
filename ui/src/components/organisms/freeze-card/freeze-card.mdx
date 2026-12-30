@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A freeze card is the streak freeze section of the shop (flow 19): the freezes the person holds out of the most allowed, the price of one with a Buy button, and the failed days a freeze can still protect, each with a Protect button. The product applies the rules (the price, the three held at most, the 48 hour window, the eligible days) and passes the reason when buying or protecting is not possible; the card only shows it. It is built from these library components:
+A freeze card is the streak freeze section of the shop (flow 19): the freezes the person holds out of the most allowed, the price of one with a Buy button, and the habits of today a freeze can protect, each with a Protect button. The product applies the rules (the price, the three held at most, only today, only habits due today) and passes the reason when buying or protecting is not possible; the card only shows it. It is built from these library components:
 
 - [Card](?path=/docs/atoms-card--docs): the `section` around it, named by its title.
 - [Text](?path=/docs/atoms-text--docs): the title, the description, the held count, the title of the days and the empty message.
@@ -42,7 +42,7 @@ With days to protect, with none and a message, or with none and no list at all.
 
 ### With days to protect
 
-The person has failed days of a daily habit still inside their 48 hour window: one row each, with Protect.
+The person has daily habits due today and not met yet: one row each, with Protect.
 
 **When to use:** whenever the API lists a day a freeze can still protect.
 
@@ -357,8 +357,8 @@ From 1024 px nothing changes; the card keeps the width of its column of the shop
 
 ## Content
 
-- **Days:** the habit as the title and the day with the end of its window as the description, such as Monday 21 · until Wednesday 23, 9:00.
-- **Description:** what a freeze does in one sentence, with the 48 hour window.
+- **Days:** the habit as the title and what happens with it today as the description, such as Not met yet, you can protect it today until midnight.
+- **Description:** what a freeze does in one sentence, and that it covers only today.
 - **Disabled reasons:** what blocks the action and, when it helps, the numbers: Not enough coins: you have 40 of 100; You already hold the most freezes; Needs a connection.
 - **Held:** the count in words, such as 2 of 3 held; it is shown and read.
 - **Language:** every text comes in through `labels` and the days, translated by the product; `locale` formats the price.

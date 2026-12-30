@@ -80,7 +80,6 @@ def test_no_stack_trace_on_server_error(auth_client, monkeypatch):
     [
         "/api/v1/logs?from=2026-12-01&to=2026-12-21",
         "/api/v1/focus/sessions",
-        "/api/v1/wallet/transactions",
         "/api/v1/notifications",
         "/api/v1/reports?horizon=week",
     ],

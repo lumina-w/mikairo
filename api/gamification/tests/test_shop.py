@@ -16,7 +16,6 @@ from gamification.services.coins import result_level
 from goals.services.goals import active_lock
 from habits.models import HabitHorizon
 from tracking.models import PeriodResult
-from tracking.serializers import PeriodResultSerializer
 from tracking.services.evaluation import evaluate_habit
 from tracking.tests.helpers import NOW, days_before, log, make_habit
 
@@ -164,77 +163,6 @@ class TestHorizonBonus:
         evaluate_habit(habit, NOW)
         assert not StreakFreeze.objects.exists()
         assert HabitHorizon.objects.filter(habit=habit, bonus__isnull=False).count() == 0
-
-
-class TestFreezeRules:
-    @pytest.fixture(autouse=True)
-    def _now(self, monkeypatch, settings):
-        monkeypatch.setattr("django.utils.timezone.now", lambda: NOW)
-        settings.STREAK_FREEZE_WINDOW_HOURS = 24 * 30
-
-    @pytest.fixture
-    def habit(self, user):
-        habit = make_habit(user, date(2026, 10, 26), minimum=1500)
-        evaluate_habit(habit, NOW)
-        for _ in range(3):
-            StreakFreeze.objects.create(user=user)
-        return habit
-
-    def protect(self, client, habit, day):
-        return client.post(
-            f"/api/v1/habits/{habit.id}/streak-freeze", {"period_start": day.isoformat()}
-        )
-
-    def code(self, response):
-        return response.json().get("code")
-
-    def test_one_per_week_never_in_a_row(self, auth_client, habit):
-        assert self.protect(auth_client, habit, date(2026, 11, 2)).status_code == 200
-        assert self.code(self.protect(auth_client, habit, date(2026, 11, 4))) == "freeze_week_used"
-        sunday = self.protect(auth_client, habit, date(2026, 11, 1))
-        assert self.code(sunday) == "freeze_consecutive_day"
-        assert self.protect(auth_client, habit, date(2026, 10, 30)).status_code == 200
-
-    def test_one_date_across_habits(self, auth_client, user, habit):
-        other = make_habit(user, date(2026, 10, 26), minimum=1500)
-        evaluate_habit(other, NOW)
-        assert self.protect(auth_client, habit, date(2026, 11, 3)).status_code == 200
-        assert self.code(self.protect(auth_client, other, date(2026, 11, 3))) == "freeze_day_taken"
-
-    @pytest.mark.parametrize(
-        "config",
-        [
-            {"frequency": "weekly", "schedule_days": [1, 2, 3, 4, 5, 6, 7], "times_per_period": 1},
-            {"schedule_days": [1, 3, 5]},
-        ],
-    )
-    def test_only_a_habit_due_every_day(self, auth_client, user, config):
-        habit = make_habit(user, date(2026, 10, 26), minimum=1500, **config)
-        evaluate_habit(habit, NOW)
-        StreakFreeze.objects.create(user=user)
-        failed = PeriodResult.objects.filter(habit=habit, is_primary=True).first()
-        assert PeriodResultSerializer(failed).data["freeze_deadline"] is None
-        response = self.protect(auth_client, habit, failed.period_start)
-        assert self.code(response) == "freeze_habit_not_eligible"
-
-    def test_the_frozen_day_keeps_the_week(self, auth_client, user):
-        habit = make_habit(user, date(2026, 11, 2), minimum=1500)
-        for offset in (0, 1, 3, 4, 5, 6):  # Wednesday 04-11 is missed
-            log(habit, date(2026, 11, 2) + timedelta(days=offset), 1500)
-        evaluate_habit(habit, NOW)
-        week = PeriodResult.objects.get(habit=habit, horizon="week")
-        assert not week.met_minimum
-        StreakFreeze.objects.create(user=user)
-        body = self.protect(auth_client, habit, date(2026, 11, 4)).json()
-        week.refresh_from_db()
-        assert week.met_minimum and not week.is_primary
-        assert body["current_streak"] == 6
-        days = PeriodResult.objects.filter(habit=habit, horizon="day").order_by("period_start")
-        assert [r.streak_after for r in days] == [1, 2, 2, 3, 4, 5, 6]
-
-    def test_only_eligible_days_carry_a_deadline(self, habit):
-        failed = PeriodResult.objects.filter(habit=habit, is_primary=True).first()
-        assert PeriodResultSerializer(failed).data["freeze_deadline"] is not None
 
 
 class TestRepurchase:

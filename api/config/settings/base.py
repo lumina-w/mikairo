@@ -346,6 +346,8 @@ SPECTACULAR_SETTINGS = {
         "FocusSource": "focus.models.FocusSource",
         "FreezeStatus": "gamification.models.FreezeStatus",
         "FreezeSource": "gamification.models.FreezeSource",
+        "FreezeRefusal": "gamification.models.FreezeRefusal",
+        "TransactionKind": "gamification.models.TransactionKind",
         "SurfaceKind": "catalog.models.SurfaceKind",
         "LinkKind": "catalog.models.LinkKind",
         "FeatureStatus": "catalog.models.FeatureStatus",
@@ -514,7 +516,6 @@ COINS_TARGET = env.int("COINS_TARGET", default=6)
 # (ADR 0019 section 6: weekly is three times daily).
 COIN_FREQUENCY_MULTIPLIER = {"daily": 1, "weekly": 3, "biweekly": 6, "monthly": 12, "quarterly": 36}
 STREAK_FREEZE_PRICE = env.int("STREAK_FREEZE_PRICE", default=100)
-STREAK_FREEZE_WINDOW_HOURS = env.int("STREAK_FREEZE_WINDOW_HOURS", default=48)
 STREAK_FREEZE_MAX_AVAILABLE = env.int("STREAK_FREEZE_MAX_AVAILABLE", default=3)
 AT_RISK_ELAPSED_RATIO = env.float("AT_RISK_ELAPSED_RATIO", default=0.7)
 

@@ -63,6 +63,7 @@ flowchart TB
     focus --> integrations
     focus --> goals
     tracking --> focus
+    gamification --> goals
     gamification --> tracking
     notifications --> core
     gamification --> notifications

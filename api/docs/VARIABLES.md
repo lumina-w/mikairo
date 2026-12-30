@@ -63,7 +63,6 @@ approval (09-11-2026).
 | `COINS_PARTIAL` | 4 (daily amount, same multipliers) | Final (flow 19, 19-12-2026) |
 | `COINS_TARGET` | 6 (daily amount, same multipliers); a failure deducts twice `COINS_MINIMUM` | Final (flow 19, 19-12-2026) |
 | `STREAK_FREEZE_PRICE` | 100 | Final (09-11-2026) |
-| `STREAK_FREEZE_WINDOW_HOURS` | 48 | Final (contract 09-11-2026) |
 | `STREAK_FREEZE_MAX_AVAILABLE` | 3 (freezes with status `available` per user) | Final (10-11-2026) |
 | `AT_RISK_ELAPSED_RATIO` | 0.7 | Default proposed in the documentation |
 

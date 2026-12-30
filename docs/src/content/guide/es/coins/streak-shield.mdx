@@ -1,10 +1,10 @@
 ---
 title: 'Protector de racha'
-summary: 'Compra un protector con 100 monedas y salva la racha de un hábito diario, hasta 48 horas después del día que no se cumplió.'
+summary: 'Compra un protector con 100 monedas y salva hoy la racha de un hábito diario que no alcanzas a cumplir.'
 icon: shield
 ---
 
-Un protector de racha salva la racha de un hábito diario cuando un día no se pudo. No se usa solo: siempre decides tú.
+Un protector de racha salva la racha de un hábito diario el día que no alcanzas a cumplirlo. No se usa solo: siempre decides tú.
 
 ## Comprar un protector
 
@@ -21,38 +21,44 @@ Un protector de racha salva la racha de un hábito diario cuando un día no se p
 
 ## Usar un protector
 
-En la Tienda, **Días que puedes proteger** muestra cada día y hasta cuándo tienes. También lo encuentras en el **Historial** del hábito, con **Proteger con un protector**.
+En la Tienda, **Tus hábitos de hoy** muestra todos tus hábitos. Los que puedes proteger van primero, hasta la medianoche. Los demás aparecen desactivados: pasa el cursor o toca **Proteger** para ver por qué no aplican.
 
 <Steps>
-  <Step title="Toca Proteger">Junto al día.</Step>
+  <Step title="Toca Proteger">Junto al hábito.</Step>
   <Step title="Confirma">
-    "Tu racha y tu semana siguen, pero el día sigue sin cumplir y descuenta sus monedas."
+    "Si no cumples el hábito, tu racha y tu semana siguen, pero el día queda sin cumplir y descuenta
+    sus monedas."
   </Step>
   <Step title="Listo">
-    "Día protegido. Tu racha de Lectura sigue en 12." El día queda como **Protegido**.
+    "Día protegido. Tu racha de Lectura sigue en 12." Cuando el día cierra, queda como
+    **Protegido**.
   </Step>
 </Steps>
 
 ## Reglas
 
-- Solo cubre hábitos **diarios** que te tocan **todos los días**.
-- El día ya debe haber cerrado sin cumplirse, y tienes **48 horas** desde el cierre.
-- Uno por hábito y semana, nunca dos días seguidos, y un solo hábito por fecha.
+- **Solo hoy.** Se usa el mismo día, antes de la medianoche de tu zona horaria. No cubre días pasados ni futuros.
+- **Solo si hoy toca.** Si un hábito es lunes, miércoles y viernes, los otros cuatro días no hay nada que proteger.
+- **Solo hábitos diarios.** Un hábito de "3 veces por semana" sin días fijos, quincenal, mensual o trimestral no tiene un día propio que proteger.
+- **Con límites.** Un hábito por día, un día por semana en cada hábito y nunca dos días seguidos en que toca.
+- **No se devuelve.** Si después cumples el hábito, el protector ya se usó.
 - El día protegido mantiene la racha, pero no le suma. Para el horizonte de implementación sigue sin cumplir.
 - Comprar y usar protectores necesita conexión.
 
 ## Mensajes que puedes ver
 
-| Mensaje                                                                 | Qué significa                                         |
-| ----------------------------------------------------------------------- | ----------------------------------------------------- |
-| "No tienes monedas suficientes."                                        | Tu saldo es menor que 100.                            |
-| "No tienes protectores disponibles."                                    | Compra uno antes de usarlo.                           |
-| "Los protectores solo cubren hábitos diarios que tocan todos los días." | El hábito tiene otra frecuencia o días sin programar. |
-| "Ya usaste un protector en este hábito esta semana."                    | Podrás usar otro la próxima semana.                   |
-| "Un protector no puede cubrir dos días seguidos."                       | El día anterior o el siguiente ya está protegido.     |
-| "Otro hábito ya usó un protector ese día."                              | Solo se protege un hábito por fecha.                  |
-| "Ya pasaron las 48 horas para proteger ese periodo."                    | Ese día ya no se puede proteger.                      |
-| "No hay días sin cumplir que puedas proteger."                          | No tienes días dentro de las 48 horas.                |
+| Mensaje                                                       | Qué significa                                                      |
+| ------------------------------------------------------------- | ------------------------------------------------------------------ |
+| "No tienes monedas suficientes."                              | Tu saldo es menor que 100.                                         |
+| "No tienes protectores disponibles."                          | Compra uno antes de usarlo.                                        |
+| "No aplica: hoy no toca"                                      | Hoy no es uno de los días del hábito.                              |
+| "No aplica: no tiene días fijos"                              | El hábito se cumple por semana, quincena, mes o trimestre.         |
+| "Va cumplido hoy"                                             | Ya llegaste al mínimo, o sigues dentro del límite: no lo necesita. |
+| "Protegido hoy"                                               | Ya usaste un protector en este hábito hoy.                         |
+| "Ya tuvo un protector esta semana"                            | Podrás usar otro la próxima semana.                                |
+| "Se protegió el día anterior"                                 | No se pueden proteger dos días seguidos.                           |
+| "Ya protegiste otro hábito hoy"                               | Solo se protege un hábito por día.                                 |
+| "Solo puedes proteger el día de hoy, y ese día ya no es hoy." | Pasó la medianoche mientras tenías la Tienda abierta.              |
 
 ## Siguientes pasos
 

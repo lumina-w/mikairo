@@ -39,7 +39,6 @@ class GamificationSettingsSerializer(serializers.Serializer):
     habit_coins = HabitCoinsSerializer()
     horizon_bonus_coins = serializers.IntegerField(min_value=0)
     streak_freeze_price = serializers.IntegerField()
-    streak_freeze_window_hours = serializers.IntegerField()
     streak_freeze_max_available = serializers.IntegerField()
 
 

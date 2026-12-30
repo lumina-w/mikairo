@@ -41,7 +41,7 @@ export const GAMIFICATION = {
   coinsPerTarget: 6,
   freezePrice: 100,
   freezeMaxAvailable: 3,
-  freezeWindowHours: 48,
+  freezeWindowHours: 24,
 } as const;
 
 /** Date the guide content was last reviewed against the product (ISO). */

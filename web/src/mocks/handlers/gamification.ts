@@ -11,35 +11,36 @@ type S = components['schemas'];
 type Cursor<T> = { next: string | null; previous: string | null; results: T[] };
 type Page<T> = { count: number; next: null; previous: null; results: T[] };
 
-const HOUR = 60 * 60 * 1000;
 const iso = (ms = Date.now()) => new Date(ms).toISOString();
 
-/** A failed, closed period of the second example habit, still inside its 48 h freeze window (R19). */
-function seedPeriod(): S['PeriodResult'] {
-  const base = example<Page<S['PeriodResult']>>('getHabitHistory').results[0];
-  if (!base) throw new Error('No PeriodResult example');
-  const habit = example<Page<S['Habit']>>('listHabits').results[1];
-  const yesterday = addDaysLocal(todayIn('America/Bogota'), -1);
-  return {
-    ...base,
-    id: crypto.randomUUID(),
-    habit: habit?.id ?? base.habit,
-    period_start: yesterday,
-    period_end: yesterday,
-    total_value: 0.5,
-    met_minimum: false,
-    met_target: false,
-    protected_by_freeze: false,
-    streak_after: 0,
-    freeze_deadline: iso(Date.now() + 30 * HOUR),
-  };
+/** The habits of today: one that is not due and one a freeze can protect (R19). */
+function seedFreezeOptions(): S['StreakFreezeOption'][] {
+  const [first, second] = example<Page<S['Habit']>>('listHabits').results;
+  if (!first || !second) throw new Error('No Habit examples');
+  return [
+    { habit: first.id, title: first.title, can_protect: false, reason: 'freeze_day_not_due' },
+    { habit: second.id, title: second.title, can_protect: true, reason: null },
+  ];
 }
+
+const KIND_OF: Record<S['CoinTransaction']['reason'], S['TransactionKind']> = {
+  habit_minimum: 'habits',
+  habit_partial: 'habits',
+  habit_target: 'habits',
+  habit_failed: 'habits',
+  goal_approved: 'goals',
+  goal_failed: 'goals',
+  freeze_purchase: 'purchases',
+  goal_lock_repurchase: 'purchases',
+  horizon_bonus: 'bonuses',
+  adjustment: 'bonuses',
+};
 
 /** In-memory gamification state seeded from the contract examples. */
 export const gamificationDb = {
   wallet: example<S['Wallet']>('getWallet'),
-  transactions: example<Cursor<S['CoinTransaction']>>('listCoinTransactions').results,
-  periods: [seedPeriod()],
+  transactions: example<Page<S['CoinTransaction']>>('listCoinTransactions').results,
+  freezeOptions: seedFreezeOptions(),
   milestones: example<Page<S['Milestone']>>('listMilestones').results.map((m) => ({
     ...m,
     seen_at: mockSeenMilestones.has(m.id) ? m.achieved_at : m.seen_at,
@@ -60,19 +61,26 @@ const cursor = <T>(results: T[]): Cursor<T> => ({ next: null, previous: null, re
 
 export const gamificationHandlers = [
   http.get('/wallet', () => HttpResponse.json(gamificationDb.wallet)),
-  http.get('/wallet/transactions', ({ request }) => {
-    // The cursor is the offset into the newest-first list; opaque to the client, as the API's.
-    const url = new URL(request.url);
-    const limit = Number(url.searchParams.get('limit') ?? 50);
-    const offset = Number(url.searchParams.get('cursor') ?? 0);
-    const all = [...gamificationDb.transactions].reverse();
-    const end = offset + limit;
-    const next = new URL(url);
-    next.searchParams.set('cursor', String(end));
+  http.get('/wallet/transactions', ({ query }) => {
+    const page = Number(query.get('page') ?? 1);
+    const size = Number(query.get('page_size') ?? 50);
+    const kind = query.get('kind');
+    const all = [...gamificationDb.transactions]
+      .reverse()
+      .filter((row) => !kind || KIND_OF[row.reason] === kind);
     return HttpResponse.json({
-      next: end < all.length ? next.toString() : null,
+      count: all.length,
+      next: null,
       previous: null,
-      results: all.slice(offset, end),
+      results: all.slice((page - 1) * size, page * size),
+    });
+  }),
+  http.get('/store/streak-freezes/today', () => {
+    const today = todayIn('America/Bogota');
+    return HttpResponse.json({
+      date: today,
+      closes_at: `${addDaysLocal(today, 1)}T05:00:00Z`,
+      habits: gamificationDb.freezeOptions,
     });
   }),
   http.post('/store/streak-freezes/purchase', () => {
@@ -139,52 +147,32 @@ export const gamificationHandlers = [
     });
     return HttpResponse.json({ ...wallet });
   }),
-  // The habit history adds the seeded failed day to the contract example, so the History tab of
-  // the habit detail offers "Protect with a freeze" in `pnpm run dev:web` too (flow 19).
-  http.get('/habits/{id}/history', ({ params }) => {
-    const base = example<Page<S['PeriodResult']>>('getHabitHistory').results.map((result) => ({
-      ...result,
-      habit: params.id,
-    }));
-    const results = [
-      ...gamificationDb.periods.filter((period) => period.habit === params.id),
-      ...base,
-    ];
-    return HttpResponse.json({ count: results.length, next: null, previous: null, results });
-  }),
   http.post('/habits/{id}/streak-freeze', async ({ params, request }) => {
     const body = await request.json();
-    const period = gamificationDb.periods.find(
-      (p) => p.habit === params.id && p.period_start === body.period_start,
-    );
-    if (!period) return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
-    if (period.protected_by_freeze) {
-      return HttpResponse.json(problem(409, 'period_already_protected', 'Already protected'), {
-        status: 409,
-      });
-    }
+    const option = gamificationDb.freezeOptions.find((item) => item.habit === params.id);
+    if (!option) return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+    if (body.period_start !== todayIn('America/Bogota'))
+      return HttpResponse.json(problem(422, 'freeze_not_today', 'Not today'), { status: 422 });
+    if (option.reason)
+      return HttpResponse.json(problem(422, option.reason, 'Not possible'), { status: 422 });
     if (gamificationDb.wallet.available_freezes === 0) {
       return HttpResponse.json(problem(422, 'freeze_not_available', 'No freeze'), { status: 422 });
     }
     gamificationDb.wallet.available_freezes -= 1;
-    Object.assign(period, {
-      protected_by_freeze: true,
-      freeze_deadline: null,
-      streak_after: period.streak_after + 1,
-      updated_at: iso(),
-    });
+    gamificationDb.freezeOptions = gamificationDb.freezeOptions.map((item) =>
+      item === option ? { ...item, can_protect: false, reason: 'period_already_protected' } : item,
+    );
     return HttpResponse.json({
-      period: { ...period },
       freeze: {
         id: crypto.randomUUID(),
         status: 'used',
         source: 'purchase',
         purchased_at: iso(),
-        used_on_habit: period.habit,
-        used_on_date: period.period_start,
+        used_on_habit: option.habit,
+        used_on_date: body.period_start,
         used_at: iso(),
       },
-      current_streak: period.streak_after,
+      current_streak: 6,
     });
   }),
   http.get('/milestones', ({ query }) => {

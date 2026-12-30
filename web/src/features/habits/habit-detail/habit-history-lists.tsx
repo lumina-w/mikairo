@@ -6,7 +6,6 @@ import {
   PeriodResultRow,
   type PeriodResultRowFreezeProps,
 } from '@mikairo/ui';
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { amountText } from '@/features/habits/habit-detail/habit-amount';
 import type { HabitLog, PeriodResult } from '@/features/habits/use-habit-detail';
@@ -22,13 +21,10 @@ export function HabitResults({
   habit,
   results,
   headingLevel = 'h2',
-  extrasOf,
 }: {
   habit: Measured;
   results: readonly PeriodResult[];
   headingLevel?: ListSectionHeadingLevel;
-  /** A note and an action on a result, such as the freeze that can still protect it. */
-  extrasOf?: (result: PeriodResult) => { note?: string; action?: ReactNode };
 }) {
   const { t, i18n } = useTranslation(['habitDetail', 'onboarding']);
   const locale = i18n.language;
@@ -42,7 +38,6 @@ export function HabitResults({
           const freeze: PeriodResultRowFreezeProps = result.protected_by_freeze
             ? { protectedByFreeze: true, freezeLabel: t('page.freeze') }
             : {};
-          const { note, action } = extrasOf?.(result) ?? {};
           return (
             <PeriodResultRow
               key={result.id}
@@ -62,8 +57,6 @@ export function HabitResults({
               total={amountText(result.total_value, habit.unit, habit.currency, t, locale)}
               compliance={t('page.compliance', { value: Math.round(result.compliance_pct) })}
               streak={{ count: result.streak_after, label: t('kpi.current') }}
-              note={note}
-              action={action}
               {...freeze}
             />
           );

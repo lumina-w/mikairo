@@ -1,32 +1,27 @@
 {
   "earn": {
-    "intro": "Each habit earns when a period of its frequency closes, by its result, and loses coins when it misses the minimum. An approved implementation horizon gives you a shield, or {{coins}} coins when you already hold {{max}}."
+    "habits": "With your habits",
+    "habitsIntro": "Each habit earns when a period of its frequency closes, by its result. Partial is past the minimum without reaching the target. Below the minimum it takes coins.",
+    "goals": "With your goals",
+    "goalLine": "If it fails, it takes {{failed}}. Each sub-goal earns {{subgoal}} or takes {{subgoalFailed}}.",
+    "goalsFooter": "Coins arrive when the goal closes. A monthly or quarterly goal that fails without enough coins locks new goals of that length until you repurchase it in the Shop."
   },
   "history": {
-    "adjustment": "Adjustment",
-    "empty": "No activity yet.",
-    "partialReached": "{{habit}} partial",
-    "failed": "{{habit}} not met",
-    "horizonBonus": "{{habit}} horizon bonus",
-    "lockRepurchase": "Locked habits unlocked",
-    "goalApproved": "Goal approved",
-    "goalFailed": "Goal not met",
-    "someHabit": "a habit"
+    "empty": "No activity yet."
   },
-  "earnTitle": "How to earn coins",
   "errors": {
     "insufficient_coins": "You do not have enough coins.",
     "freeze_not_available": "You have no shields available.",
-    "freeze_window_closed": "The 48 hours to protect that period are over.",
-    "period_already_protected": "That period is already protected.",
-    "period_not_failed": "That period was met.",
-    "period_not_closed": "That period has not closed yet.",
+    "period_already_protected": "You already used a shield on this habit today.",
+    "period_not_failed": "This habit is on track today, so it needs no shield.",
     "freeze_limit_reached": "You already have the most shields you can hold. Use one to buy another.",
-    "freeze_habit_not_eligible": "Shields only cover daily habits that are due every day.",
-    "freeze_week_used": "You already used a shield on this habit this week.",
-    "freeze_consecutive_day": "A shield cannot cover two days in a row.",
-    "freeze_day_taken": "Another habit already used a shield on that day.",
-    "lock_not_found": "That horizon is no longer locked."
+    "freeze_habit_not_eligible": "This habit has no set days: it is met by week, two weeks, month or quarter. Shields only cover daily habits.",
+    "freeze_week_used": "You already protected a day of this habit this week. You can protect another one next week.",
+    "freeze_consecutive_day": "You protected the last day this habit was due. Two in a row cannot be protected.",
+    "freeze_day_taken": "You already protected another habit today. Only one a day can be protected.",
+    "lock_not_found": "That horizon is no longer locked.",
+    "freeze_not_today": "You can only protect today, and that day is no longer today.",
+    "freeze_day_not_due": "This habit is not due today. You can only protect it on the days you chose for it."
   },
   "failure": {
     "buyTitle": "We could not buy the shield",
@@ -39,7 +34,7 @@
   },
   "offline": {
     "title": "Offline",
-    "body": "You see the last saved balance and activity. Buying, protecting a day and repurchasing need a connection.",
+    "body": "You see the last balance and the last pages of the history saved. Buying, protecting a day and repurchasing need a connection.",
     "firstVisit": "The shop needs a connection the first time you open it. Come back when you are online."
   },
   "amount": {
@@ -66,7 +61,7 @@
   },
   "freeze": {
     "title": "Streak shields",
-    "description": "Protects a missed day of a daily habit, up to 48 hours after it closes. One per habit and week.",
+    "description": "Protect today a habit you will not get to, so it keeps its streak.",
     "held": "{{count}} of {{max}}",
     "price_one": "Costs {{count}} coin",
     "price_other": "Costs {{count}} coins",
@@ -76,14 +71,28 @@
     "bought_other": "Shield purchased. You have {{count}}.",
     "maxReached": "You already hold the most shields. Use one to buy another.",
     "noneHeld": "Buy a shield to use it here.",
-    "days": "Days you can protect",
-    "daysEmpty": "There are no missed days you can protect.",
-    "dayLine": "{{day}} · until {{deadline}}",
-    "protect": "Protect"
+    "days": "Your habits today",
+    "daysEmpty": "You have no active habits to protect.",
+    "protect": "Protect",
+    "daysOf": "Your habits today, {{day}}",
+    "daysLoading": "Checking your habits today.",
+    "daysFailed": "We could not check your habits today. Open the shop again in a moment.",
+    "daysOffline": "With a connection you will see which habits you can protect today.",
+    "pages": "Pages of your habits today",
+    "status": {
+      "open": "Not met yet. You can protect it today until midnight",
+      "freeze_day_not_due": "Does not apply: not due today",
+      "period_not_failed": "On track today",
+      "period_already_protected": "Protected today",
+      "freeze_habit_not_eligible": "Does not apply: no set days",
+      "freeze_week_used": "Already had a shield this week",
+      "freeze_consecutive_day": "The day before was protected",
+      "freeze_day_taken": "You already protected another habit today"
+    }
   },
   "protect": {
     "title": "Protect the {{habit}} day?",
-    "body": "You use a shield on {{date}}. Your streak and your week go on, but the day stays missed and still loses its coins.",
+    "body": "You use a shield today, {{date}}. If you miss the habit, your streak and your week go on, but the day stays missed and takes its coins. If you meet it later, the shield is not returned.",
     "confirm": "Protect",
     "cancel": "Cancel",
     "close": "Close",
@@ -110,15 +119,121 @@
     "loading": "Loading the activity",
     "failed": "We could not load the activity.",
     "offline": "The activity shows when you are online.",
-    "more": "Show more activity",
-    "loadingMore": "Loading more activity",
-    "moreFailed": "We could not load more activity. Try again.",
     "shown_one": "{{count}} movement",
-    "shown_other": "{{count}} movements"
+    "shown_other": "{{count}} movements",
+    "line": "{{reason}} · {{day}} · Balance: {{balance}}",
+    "failedBody": "Check your connection and try again. Your coins do not change."
   },
-  "protectRow": {
-    "note": "You can protect it until {{deadline}}",
-    "button": "Protect with a shield"
+  "description": "Earn coins with your habits and goals, and use them to protect your streaks.",
+  "tabs": {
+    "label": "Sections of the shop",
+    "invalid": "has errors",
+    "store": "Shop",
+    "earn": "How to earn",
+    "history": "History"
   },
-  "description": "Earn coins with your habits and use them to protect your streaks."
+  "how": {
+    "title": "How a shield works",
+    "today": {
+      "title": "Only today",
+      "body": "You use it on the same day, before midnight. It never covers past or future days."
+    },
+    "due": {
+      "title": "Only when it is due",
+      "body": "If a habit is due Monday, Wednesday and Friday, there is nothing to protect on the other days."
+    },
+    "limit": {
+      "title": "With limits",
+      "body": "One habit a day, one day a week for each habit, and never two in a row."
+    },
+    "effect": {
+      "title": "Saves the streak, not the coins",
+      "body": "Your streak and your week go on, but the day adds nothing to the streak and still takes its coins."
+    }
+  },
+  "protectedDays": {
+    "title": "Latest protected days",
+    "empty": "No closed day with a shield yet."
+  },
+  "rules": {
+    "title": "Coin rules",
+    "close": {
+      "title": "They arrive when the period closes",
+      "body": "Not when you log. For a daily habit, after midnight."
+    },
+    "floor": {
+      "title": "Your balance never goes below 0",
+      "body": "When a deduction is larger than your balance, only what you have is taken. For habits, the rest is never charged later."
+    },
+    "edit": {
+      "title": "Correcting a day adjusts it",
+      "body": "If you change a closed day and its result changes, the difference is added or taken."
+    },
+    "horizon": {
+      "title": "Horizon bonus",
+      "body": "An approved implementation horizon gives you a shield, or {{coins}} coins when you already hold {{max}}."
+    }
+  },
+  "filter": {
+    "label": "Show",
+    "all": "All activity",
+    "habits": "Habits",
+    "goals": "Goals",
+    "purchases": "Purchases",
+    "bonuses": "Bonuses and adjustments",
+    "empty": "No options.",
+    "none": "No activity of this kind."
+  },
+  "pages": {
+    "label": "Pages of the history",
+    "page": "Page {{page}}",
+    "status": "Page {{page}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "first": "You are on the first page",
+    "last": "You are on the last page"
+  },
+  "subject": {
+    "someHabit": "A deleted habit",
+    "someGoal": "A deleted goal",
+    "freeze_purchase": "Streak shield",
+    "goal_lock_repurchase": "Goals unlocked"
+  },
+  "reason": {
+    "habit_minimum": "Minimum met",
+    "habit_partial": "Partial result",
+    "habit_target": "Target met",
+    "habit_failed": "Missed",
+    "horizon_bonus": "Horizon bonus",
+    "freeze_purchase": "Purchase",
+    "goal_lock_repurchase": "Repurchase",
+    "adjustment": "Adjustment",
+    "goal_approved": "Goal approved",
+    "goal_failed": "Goal not met"
+  },
+  "why": {
+    "habit_minimum": "The period closed with the minimum met, and earns the coins of the habit's frequency.",
+    "habit_partial": "The period closed past the minimum, without reaching the target. It earns twice the minimum.",
+    "habit_target": "The period closed with the target met, the result that earns the most coins.",
+    "habit_failed": "The period closed below the minimum. It takes twice what the minimum earns, and never leaves your balance below 0.",
+    "horizon_bonus": "An implementation horizon was approved. You already held the most shields, so the bonus came in coins.",
+    "freeze_purchase": "You bought a shield to cover a day when you cannot meet a habit.",
+    "goal_lock_repurchase": "You paid the pending penalty of a goal, and can create goals of that length again.",
+    "adjustment": "The result of a closed period changed, such as when you correct a log. This is the difference.",
+    "goal_approved": "The goal closed with every metric at the minimum or more, and earns the coins of its length.",
+    "goal_failed": "The goal closed below the minimum. It takes twice what it would have earned, and never leaves your balance below 0."
+  },
+  "detail": {
+    "title": "Details",
+    "close": "Close",
+    "coins": "Coins",
+    "period": "Start of the period",
+    "recorded": "Recorded",
+    "before": "Balance before",
+    "after": "Balance after",
+    "open": {
+      "habit": "See the habit",
+      "goal": "See the goal"
+    }
+  }
 }

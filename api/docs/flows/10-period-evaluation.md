@@ -70,8 +70,8 @@ adds once met; no open period breaks it. The habit caches the streak of its own 
   partial, target) or deducts them when failed (R18, flow 19); a
   re-evaluation that changes the amount writes one adjustment, never below
   zero. An approved horizon gives its bonus once.
-- A freeze protects a failed day of an eligible daily habit within its
-  window (R19, flow 19); the frozen day counts as met for its week and month,
+- A freeze is applied to today, before the day closes (R19, flow 19). If the
+  day closes unmet it is protected: the frozen day counts as met for its week and month,
   keeps the day streak without adding to it and still deducts its coins.
 
 ## Implementation horizon

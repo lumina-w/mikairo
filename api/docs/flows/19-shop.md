@@ -1,8 +1,8 @@
 # Flow 19. Shop
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
-recommended); API built on 19-12-2026; web built on 23-12-2026 with
-`@mikairo/ui`.
+recommended) and on 30-12-2026 (decisions 8 and 9, built the same day); API
+built on 19-12-2026; web built on 23-12-2026 with `@mikairo/ui`.
 
 How the user earns and spends coins: habit coins by frequency and result,
 the horizon bonus, streak freezes with the rules of ADR 0019 section 6, the
@@ -40,12 +40,13 @@ the lock come from flow 14; period results and horizons from flow 10.
    Goals pay and deduct as flow 14 says.
 2. **Open the Shop** (`/shop`, secondary navigation): balance, how coins are
    earned, the freezes held (x of 3) with "Buy", the locked goal horizons
-   with "Repurchase", and the activity list (decision 7).
+   with "Repurchase", and the activity list (decision 7), in three tabs
+   (decision 9).
 3. **Buy a freeze.** 100 coins, at most three held; online, with an
    `Idempotency-Key`.
-4. **Protect a day.** A failed day of a habit due every day, within 48 hours
-   after it closed, can be protected with a freeze (decision 4). The Shop
-   and the habit detail list the days that can still be protected.
+4. **Protect today.** A daily habit that is due today and not met yet can be
+   protected until local midnight (decision 8). The Shop lists every active
+   habit; one that cannot be protected is disabled and says why.
 5. **Repurchase a horizon.** A monthly or quarterly horizon locked by an
    uncovered goal penalty is unlocked by paying that penalty (decision 6);
    then a goal of that horizon can be created or rescheduled again.
@@ -57,7 +58,7 @@ the lock come from flow 14; period results and horizons from flow 10.
 | A met period pays `COINS_PER_MINIMUM` (5) plus `COINS_PER_TARGET` (5) at the target, whatever the frequency | Amounts by frequency and result; a failed period deducts twice the minimum (decision 1) |
 | Reasons `minimum_met`, `target_met`, `streak_freeze_purchase`, `adjustment`, `goal_approved`, `goal_failed` | `habit_minimum`, `habit_partial`, `habit_target`, `habit_failed`, `horizon_bonus`, `freeze_purchase`, `goal_lock_repurchase`, `adjustment`, `goal_approved`, `goal_failed` (decision 2) |
 | No horizon bonus | A freeze, or coins at three held (decision 3) |
-| A freeze protects any failed primary period of any habit | Only a day of a habit due every day, one per week, never consecutive, one per day across habits (decision 4) |
+| A freeze protects any failed primary period of any habit | Only today, on a daily habit due today, one per week, never two due days in a row, one per day across habits (decisions 4 and 8) |
 | A protected period adds to the streak and earns nothing | It keeps the week and the streak alive, adds no streak day and still deducts its coins (decision 4) |
 | Locks are listed (`GET /goals/locks`) but cannot be lifted | `POST /store/goal-locks/{horizon}/repurchase` (decision 6) |
 | The Shop of the earlier design (balance, shield card, activity) | The Shop of the redesign, with locks (decision 7) |
@@ -101,13 +102,17 @@ notice of flow 18 carries `bonus` (`freeze`, `coins` or null).
 ## Streak freezes
 
 - Price 100 coins, at most three `available` (bought or bonus), as today.
-- **Eligible habit:** daily frequency with all seven weekdays due.
-- **Eligible day:** a closed, failed day of that habit, within 48 hours after
-  it closed (R19 window), with:
+- **Eligible habit:** daily frequency, whatever its weekdays. A habit counted
+  by week ("3 times a week" with no set days), biweekly, monthly or quarterly
+  has no day of its own to protect.
+- **Eligible day:** only today in the user's timezone, until local midnight,
+  when the habit is due and not met yet, with:
   - no other frozen day of the habit in the same week (the user's
     `week_start_day`);
-  - no frozen day of the habit the day before or the day after;
-  - no frozen day of any other habit of the user on that date.
+  - the previous due day of the habit not frozen;
+  - no other habit of the user frozen today.
+- Past days, future days and days the habit is not due can never be protected.
+- The freeze is spent for good, even when the habit is met later that day.
 - **Effect:**
   - the day stays failed and its coins are still deducted (-4);
   - it neither adds to nor breaks the day streak, and it is not counted
@@ -138,36 +143,38 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 
 | Operation | Change |
 |---|---|
-| `GET /wallet` | `coins_per_minimum` and `coins_per_target` give way to `habit_coins` (by frequency: `minimum`, `partial`, `target`, `failed`) and `horizon_bonus_coins` |
-| `GET /wallet/transactions` | New reasons (decision 2); `horizon` (implementation horizon id) on `horizon_bonus` |
+| `GET /wallet` | `coins_per_minimum` and `coins_per_target` give way to `habit_coins` (by frequency: `minimum`, `partial`, `target`, `failed`) and `horizon_bonus_coins`; `goal_coins` by goal horizon (decision 9) |
+| `GET /wallet/transactions` | New reasons (decision 2); `horizon` (implementation horizon id) on `horizon_bonus`; numbered pages with `count` and the filter `kind` (`habits`, `goals`, `purchases`, `bonuses`) (decision 9) |
+| `GET /store/streak-freezes/today` | New (decision 8): today, when it closes, and every active habit with `can_protect` and the `reason` when it cannot |
 | `POST /store/streak-freezes/purchase` | Unchanged (reason `freeze_purchase`) |
-| `POST /habits/{id}/streak-freeze` | Eligibility of decision 4, four new error codes |
+| `POST /habits/{id}/streak-freeze` | Rules of decisions 4 and 8; answers the freeze and the current streak |
 | `POST /store/goal-locks/{horizon}/repurchase` | New (decision 6); answers the wallet |
 | `GET /goals/locks` | Unchanged |
 | `GET /meta/enums` | `gamification` carries `habit_coins` and `horizon_bonus_coins` instead of the two old amounts |
-| `GET /sync/pull` | Period results keep `protected_by_freeze`; freeze offers of the web read it |
+| `GET /sync/pull` | Period results keep `protected_by_freeze`; the latest protected days of the Shop read it |
 
 ### Validation and errors
 
 | Code | When |
 |---|---|
-| `freeze_habit_not_eligible` (422) | The habit is not daily with every weekday due |
+| `freeze_habit_not_eligible` (422) | The habit is not daily |
+| `freeze_not_today` (422) | `period_start` is not today in the user's timezone |
+| `freeze_day_not_due` (422) | The habit is not due today |
 | `freeze_week_used` (422) | The habit already has a frozen day that week |
-| `freeze_consecutive_day` (422) | The day before or after is frozen for that habit |
+| `freeze_consecutive_day` (422) | The previous due day of that habit is frozen |
 | `freeze_day_taken` (422) | Another habit already has a frozen day on that date |
 | `insufficient_coins` (422) | Also on repurchase |
 
-Existing codes stay: `freeze_not_available`, `period_not_closed`,
-`period_not_failed`, `freeze_window_closed`, `period_already_protected`,
-`freeze_limit_reached`.
+Existing codes stay: `freeze_not_available`, `period_not_failed` (today is
+already met), `period_already_protected` and `freeze_limit_reached`.
 
 ### Settings
 
 `COINS_PER_MINIMUM` and `COINS_PER_TARGET` give way to `COINS_MINIMUM` (2),
 `COINS_PARTIAL` (4) and `COINS_TARGET` (6), the daily amounts; the
 frequency multipliers (1, 3, 6, 12, 36) are a constant of the settings. The
-failure is twice the minimum. `STREAK_FREEZE_PRICE`, `STREAK_FREEZE_WINDOW_HOURS`
-and `STREAK_FREEZE_MAX_AVAILABLE` stay.
+failure is twice the minimum. `STREAK_FREEZE_PRICE` and
+`STREAK_FREEZE_MAX_AVAILABLE` stay; the window setting is gone (decision 8).
 
 ### Tests
 
@@ -176,20 +183,26 @@ and `STREAK_FREEZE_MAX_AVAILABLE` stay.
 - The migration of the old reasons keeps every balance.
 - The horizon bonus: a freeze below three, coins at three, once per horizon.
 - Freezes: eligible habit, the week, consecutive days, one per day across
-  habits, the window; the frozen day keeps the week approved, the day
+  habits, only today, only when due; the frozen day keeps the week approved, the day
   streak unchanged and still deducts.
 - Repurchase: pays the sum, lifts every lock of the horizon, allows a new
   goal, refuses without coins, replays with the same key.
 
 ## Web
 
-- **Shop** (`/shop`): balance card, "How to earn" (the coin table from
-  `GET /wallet`), the freeze card (held of three, price, Buy, the days that
-  can still be protected with "Protect"), locked horizons with their price
-  and "Repurchase", and the activity list (cursor) with the new reasons.
-- **Habit detail:** a failed, eligible day shows "Protect with a freeze"
-  while its window is open.
-- Offline: the Shop reads the last wallet and activity from the persisted
+- **Shop** (`/shop`): the balance over three tabs, kept in the address
+  (`?tab=earn`, `?tab=history`).
+  - **Shop:** the freeze card (held of three, price, Buy) with the habits of
+    today, five a page: the ones that can be protected first, the rest
+    disabled with the reason in a tooltip; the locked horizons with their
+    price and "Repurchase"; how a freeze works; the latest protected days.
+  - **How to earn:** the coin table of habits, what a goal and its sub-goals
+    pay or deduct (`goal_coins`), and the rules of the balance.
+  - **History:** the filter by kind, ten movements a page and, for each one,
+    a dialog with what happened, why, the start of the period, when it was
+    recorded, the balance before and after, and the link to the habit or goal.
+- **Habit detail:** offers no freeze; a closed day can no longer be protected.
+- Offline: the Shop reads the last wallet and the last pages read from the persisted
   query cache; buying, protecting and repurchasing need the network and say
   so.
 - Components from `@mikairo/ui`, proposed after this flow is approved:
@@ -220,16 +233,19 @@ and `STREAK_FREEZE_MAX_AVAILABLE` stay.
   (`slot_outcome(frozen=...)`), never at the target; it neither adds to nor
   breaks the day streak and day milestones skip it. Horizons ignore it, and
   its coins stay `habit_failed`.
-- `takes_freezes(version)` (daily with all seven weekdays) gates both the
-  apply call and `freeze_deadline` on the period result.
+- `takes_freezes(version)` is true for the daily frequency.
+  `gamification.services.freezes` holds every rule: `freeze_day` lists the
+  habits of today with their reason, and `apply_freeze` checks the same
+  `refusal` under a lock. An open day has no period result, so the protection
+  lives in `StreakFreeze.used_on_date` until the evaluation closes the day and
+  sets `protected_by_freeze` when it was not met (30-12-2026).
 - `POST /store/goal-locks/{horizon}/repurchase` is idempotent
   (`repurchaseGoalLock`), throttled with the purchase scope, locks the open
   `GoalLock` rows and answers the wallet.
-- The web Shop (23-12-2026, `@mikairo/ui`) shows the coin table of every
+- The web Shop of 23-12-2026 (replaced by the tabs of decision 9) showed the coin table of every
   frequency, the freeze card with the protectable days, the locked horizons
-  with Repurchase and the cursor activity naming every reason, and maps the
-  four freeze errors; the habit detail offers "Protect with a freeze" under
-  a failed day whose window is open.
+  with Repurchase and the cursor activity naming every reason, and mapped the
+  four freeze errors; the offer it had in the habit detail is gone.
 
 ## Owner decisions (approved on 19-12-2026)
 
@@ -245,7 +261,8 @@ and `STREAK_FREEZE_MAX_AVAILABLE` stay.
 3. **Horizon bonus:** one freeze while holding fewer than three, otherwise
    coins equal to the freeze price (100); once per horizon, never taken back.
    The horizon notice says which bonus it gave.
-4. **Freezes as ADR 0019:** daily habits with every weekday due; a closed,
+4. **Freezes as ADR 0019** (the eligible habit and day are replaced by
+   decision 8)**:** daily habits with every weekday due; a closed,
    failed day within 48 hours; one per habit and week, never two
    consecutive days of a habit, one per date across habits. The frozen day
    keeps the week and the streak alive, adds no streak or milestone day,
@@ -257,3 +274,11 @@ and `STREAK_FREEZE_MAX_AVAILABLE` stay.
    horizon lifts them all; no partial payments.
 7. **The Shop screen** of the redesign at `/shop`, with locks and the coin
    table; readable offline from the cache, every purchase online only.
+8. **Only today, only when due** (30-12-2026): a freeze protects the current
+   day of a habit due that day, never tomorrow nor a past day. The 48 hour
+   window is gone, and a daily habit with set weekdays can be protected on
+   them. A habit that does not apply today shows disabled with the reason in
+   a tooltip.
+9. **Three tabs** (30-12-2026): Shop, How to earn and History under the
+   balance. The history has numbered pages of ten, a filter by kind and a
+   detail of each movement, in place of the endless list.

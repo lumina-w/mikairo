@@ -214,8 +214,9 @@ not in approved weeks.
   penalty. Habits, weekly goals and sub-goals never lock.
 - Streak freezes:
   - They cost 100, and a user holds at most three.
-  - A freeze applies only to a habit due every day of the week, on one day
-    per week. Two frozen days are never consecutive, also across weeks.
+  - A freeze applies only to today, on a daily habit due today (owner,
+    30-12-2026; before, a closed day of a habit due every weekday), on one day
+    per week. Two due days in a row are never frozen, also across weeks.
   - Only one freeze can be used per day across all habits.
   - The frozen day keeps the week and the streak alive but adds no streak
     day, and the failure still deducts its coins.

@@ -45,7 +45,6 @@ def test_enums_are_public_and_cacheable(api_client):
         },
         "horizon_bonus_coins": 100,
         "streak_freeze_price": 100,
-        "streak_freeze_window_hours": 48,
         "streak_freeze_max_available": 3,
     }
     assert "category_colors" not in body

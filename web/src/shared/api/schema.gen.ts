@@ -3459,7 +3459,7 @@ export interface paths {
     };
     /**
      * Coin transactions
-     * @description Newest first.
+     * @description Newest first, by page. `kind` keeps one group of reasons: `habits` (`habit_*`), `goals` (`goal_approved`, `goal_failed`), `purchases` (`freeze_purchase`, `goal_lock_repurchase`) or `bonuses` (`horizon_bonus`, `adjustment`).
      *
      *     **Permission:** Authenticated user.
      *
@@ -3528,6 +3528,32 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/store/streak-freezes/today': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * What a freeze can protect today
+     * @description Flow 19 decision 8: every active habit of the user with whether today can be protected and, if not, the first rule that prevents it. A freeze never protects a day before or after today. `closes_at` is the local midnight that closes the day. Holding no freeze is not a `reason`: read `available_freezes` of the wallet.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rules:** R19.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getStreakFreezeDay'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/habits/{id}/streak-freeze': {
     parameters: {
       query?: never;
@@ -3538,8 +3564,8 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Protect a failed day with a freeze
-     * @description Flow 19 (ADR 0019 section 6): only a closed, failed day of a daily habit with every weekday due (`freeze_habit_not_eligible`), within `STREAK_FREEZE_WINDOW_HOURS` after it closed; one per habit and week (`freeze_week_used`), never two days in a row of a habit (`freeze_consecutive_day`) and one per date across habits (`freeze_day_taken`). `period_start` is the day. The day stays failed and still deducts its coins; it keeps the week and the streak alive without adding a streak or milestone day.
+     * Protect today with a freeze
+     * @description Flow 19 decision 8: protects today, in the user's timezone, while the day is open. `period_start` must be today (`freeze_not_today`). The habit is daily (`freeze_habit_not_eligible`), due today (`freeze_day_not_due`) and not met yet (`period_not_failed`); one day per habit and week (`freeze_week_used`), never two due days in a row of a habit (`freeze_consecutive_day`) and one habit per day (`freeze_day_taken`). `GET /store/streak-freezes/today` answers the same checks. When the day closes unmet it stays failed and deducts its coins; it keeps the week and the streak alive without adding a streak or milestone day. The freeze is spent also when the day ends up met.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -3844,6 +3870,23 @@ export interface components {
       | 'goal_approved'
       | 'goal_failed';
     /**
+     * @description A group of coin movements, by reason (flow 19 decision 9).
+     * @enum {string}
+     */
+    TransactionKind: 'habits' | 'goals' | 'purchases' | 'bonuses';
+    /**
+     * @description Why today of a habit cannot be protected (R19); each one is also an error code of `applyStreakFreeze`.
+     * @enum {string}
+     */
+    FreezeRefusal:
+      | 'freeze_habit_not_eligible'
+      | 'freeze_day_not_due'
+      | 'period_already_protected'
+      | 'period_not_failed'
+      | 'freeze_week_used'
+      | 'freeze_consecutive_day'
+      | 'freeze_day_taken';
+    /**
      * @description How a freeze was obtained: bought, or the bonus of an approved implementation horizon (flow 19).
      * @enum {string}
      */
@@ -3990,7 +4033,8 @@ export interface components {
       | 'focus_unit_not_time'
       | 'freeze_limit_reached'
       | 'freeze_not_available'
-      | 'freeze_window_closed'
+      | 'freeze_not_today'
+      | 'freeze_day_not_due'
       | 'freeze_habit_not_eligible'
       | 'freeze_week_used'
       | 'freeze_consecutive_day'
@@ -6152,11 +6196,6 @@ export interface components {
       met_target: boolean;
       protected_by_freeze: boolean;
       streak_after: number;
-      /**
-       * Format: date-time
-       * @description Last instant a streak freeze can be applied; null when not applicable.
-       */
-      freeze_deadline: string | null;
       config: components['schemas']['HabitConfig'];
       /** Format: date-time */
       evaluated_at: string;
@@ -6971,6 +7010,19 @@ export interface components {
       habit: string;
       instance: components['schemas']['CalendarEventInstance'] | null;
     };
+    /** @description Coins of a closed goal by horizon (R18). */
+    GoalCoins: {
+      weekly: components['schemas']['GoalCoinAmounts'];
+      monthly: components['schemas']['GoalCoinAmounts'];
+      quarterly: components['schemas']['GoalCoinAmounts'];
+    };
+    /** @description What a goal and each of its sub-goals pay when approved and deduct when failed. */
+    GoalCoinAmounts: {
+      approved: number;
+      failed: number;
+      subgoal_approved: number;
+      subgoal_failed: number;
+    };
     Wallet: {
       balance: number;
       available_freezes: number;
@@ -6978,6 +7030,7 @@ export interface components {
       /** @description Maximum number of `available` freezes (R19); a purchase at the limit answers `422 freeze_limit_reached`. */
       streak_freeze_max_available: number;
       habit_coins: components['schemas']['HabitCoins'];
+      goal_coins: components['schemas']['GoalCoins'];
       /** @description Coins of an approved implementation horizon when the user already holds the maximum of freezes. */
       horizon_bonus_coins: number;
     };
@@ -7017,7 +7070,7 @@ export interface components {
       used_on_habit: string | null;
       /**
        * Format: date
-       * @description The protected day (flow 19).
+       * @description The protected day (flow 19); set while the day is still open.
        */
       used_on_date: string | null;
       /** Format: date-time */
@@ -7027,12 +7080,29 @@ export interface components {
       freeze: components['schemas']['StreakFreeze'];
       wallet: components['schemas']['Wallet'];
     };
+    StreakFreezeDay: {
+      /**
+       * Format: date
+       * @description Today in the user's timezone.
+       */
+      date: string;
+      /** Format: date-time */
+      closes_at: string;
+      habits: components['schemas']['StreakFreezeOption'][];
+    };
+    StreakFreezeOption: {
+      /** Format: uuid */
+      habit: string;
+      title: string;
+      can_protect: boolean;
+      /** @description Null when it can be protected. */
+      reason: components['schemas']['FreezeRefusal'] | null;
+    };
     StreakFreezeApply: {
       /** Format: date */
       period_start: string;
     };
     StreakFreezeApplied: {
-      period: components['schemas']['PeriodResult'];
       freeze: components['schemas']['StreakFreeze'];
       current_streak: number;
     };
@@ -7467,7 +7537,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken`, `habit_archived`, `month_day_confirmation_required`, `stopwatch_not_allowed`, `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`), `focus_no_block` (with `next_block_start`), `plan_limit_reached` (with `limit`). */
+    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `freeze_not_today`, `freeze_day_not_due`, `period_not_failed`, `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken`, `habit_archived`, `month_day_confirmation_required`, `stopwatch_not_allowed`, `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`), `focus_no_block` (with `next_block_start`), `plan_limit_reached` (with `limit`). */
     Unprocessable: {
       headers: {
         [name: string]: unknown;
@@ -7689,7 +7759,6 @@ export interface operations {
            *         },
            *         "horizon_bonus_coins": 100,
            *         "streak_freeze_price": 100,
-           *         "streak_freeze_window_hours": 48,
            *         "streak_freeze_max_available": 3
            *       },
            *       "privacy_policy_version": "1",
@@ -10351,7 +10420,6 @@ export interface operations {
            *           "met_target": false,
            *           "protected_by_freeze": false,
            *           "streak_after": 6,
-           *           "freeze_deadline": null,
            *           "config": {
            *             "minimum": 2500,
            *             "target": 3000,
@@ -18505,6 +18573,26 @@ export interface operations {
            *           "failed": -144
            *         }
            *       },
+           *       "goal_coins": {
+           *         "weekly": {
+           *           "approved": 20,
+           *           "failed": -40,
+           *           "subgoal_approved": 6,
+           *           "subgoal_failed": -12
+           *         },
+           *         "monthly": {
+           *           "approved": 100,
+           *           "failed": -200,
+           *           "subgoal_approved": 30,
+           *           "subgoal_failed": -60
+           *         },
+           *         "quarterly": {
+           *           "approved": 300,
+           *           "failed": -600,
+           *           "subgoal_approved": 90,
+           *           "subgoal_failed": -180
+           *         }
+           *       },
            *       "horizon_bonus_coins": 100
            *     }
            */
@@ -18518,9 +18606,10 @@ export interface operations {
   listCoinTransactions: {
     parameters: {
       query?: {
-        /** @description Opaque cursor taken from `next` or `previous`. */
-        cursor?: components['parameters']['Cursor'];
-        limit?: components['parameters']['CursorLimit'];
+        /** @description The group of movements to list; every one when absent. */
+        kind?: components['schemas']['TransactionKind'];
+        page?: components['parameters']['Page'];
+        page_size?: components['parameters']['PageSize'];
       };
       header?: never;
       path?: never;
@@ -18528,7 +18617,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Cursor page */
+      /** @description Page */
       200: {
         headers: {
           [name: string]: unknown;
@@ -18536,7 +18625,8 @@ export interface operations {
         content: {
           /**
            * @example {
-           *       "next": "https://app.mikairo.co/api/v1/wallet/transactions?cursor=cD0yMDI2LTExLTA5",
+           *       "count": 1,
+           *       "next": null,
            *       "previous": null,
            *       "results": [
            *         {
@@ -18555,6 +18645,7 @@ export interface operations {
            *     }
            */
           'application/json': {
+            count: number;
             /** Format: uri */
             next: string | null;
             /** Format: uri */
@@ -18565,6 +18656,7 @@ export interface operations {
       };
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -18632,6 +18724,26 @@ export interface operations {
            *             "partial": 144,
            *             "target": 216,
            *             "failed": -144
+           *           }
+           *         },
+           *         "goal_coins": {
+           *           "weekly": {
+           *             "approved": 20,
+           *             "failed": -40,
+           *             "subgoal_approved": 6,
+           *             "subgoal_failed": -12
+           *           },
+           *           "monthly": {
+           *             "approved": 100,
+           *             "failed": -200,
+           *             "subgoal_approved": 30,
+           *             "subgoal_failed": -60
+           *           },
+           *           "quarterly": {
+           *             "approved": 300,
+           *             "failed": -600,
+           *             "subgoal_approved": 90,
+           *             "subgoal_failed": -180
            *           }
            *         },
            *         "horizon_bonus_coins": 100
@@ -18705,6 +18817,26 @@ export interface operations {
            *           "failed": -144
            *         }
            *       },
+           *       "goal_coins": {
+           *         "weekly": {
+           *           "approved": 20,
+           *           "failed": -40,
+           *           "subgoal_approved": 6,
+           *           "subgoal_failed": -12
+           *         },
+           *         "monthly": {
+           *           "approved": 100,
+           *           "failed": -200,
+           *           "subgoal_approved": 30,
+           *           "subgoal_failed": -60
+           *         },
+           *         "quarterly": {
+           *           "approved": 300,
+           *           "failed": -600,
+           *           "subgoal_approved": 90,
+           *           "subgoal_failed": -180
+           *         }
+           *       },
            *       "horizon_bonus_coins": 100
            *     }
            */
@@ -18714,6 +18846,42 @@ export interface operations {
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
       422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getStreakFreezeDay: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Today */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "date": "2026-11-09",
+           *       "closes_at": "2026-11-10T05:00:00Z",
+           *       "habits": [
+           *         {
+           *           "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *           "title": "Drink water",
+           *           "can_protect": true,
+           *           "reason": null
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['StreakFreezeDay'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -18730,7 +18898,7 @@ export interface operations {
       content: {
         /**
          * @example {
-         *       "period_start": "2026-11-08"
+         *       "period_start": "2026-11-09"
          *     }
          */
         'application/json': components['schemas']['StreakFreezeApply'];
@@ -18745,46 +18913,13 @@ export interface operations {
         content: {
           /**
            * @example {
-           *       "period": {
-           *         "id": "ae5a6c7d-8f9b-4cad-9e2f-3a4b5c6d7e8f",
-           *         "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *         "horizon": "day",
-           *         "is_primary": true,
-           *         "period_start": "2026-11-08",
-           *         "period_end": "2026-11-08",
-           *         "state": "failed",
-           *         "total_value": 1600,
-           *         "due_occurrences": 1,
-           *         "met_occurrences": 0,
-           *         "target_occurrences": 0,
-           *         "compliance_pct": 0,
-           *         "met_minimum": false,
-           *         "met_target": false,
-           *         "protected_by_freeze": true,
-           *         "streak_after": 6,
-           *         "freeze_deadline": null,
-           *         "config": {
-           *           "minimum": 2500,
-           *           "target": 3000,
-           *           "serving": 250,
-           *           "frequency": "daily",
-           *           "schedule_days": null,
-           *           "times_per_period": null,
-           *           "monthly_mode": null,
-           *           "nth_week": null,
-           *           "month_days": null,
-           *           "effective_from": "2026-11-01"
-           *         },
-           *         "evaluated_at": "2026-11-09T05:05:10Z",
-           *         "updated_at": "2026-11-09T05:05:10Z"
-           *       },
            *       "freeze": {
            *         "id": "48f40167-8d9f-4647-9c2d-3e4f5a6b7c8d",
            *         "status": "used",
            *         "source": "purchase",
            *         "purchased_at": "2026-11-09T14:30:00Z",
            *         "used_on_habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *         "used_on_date": "2026-11-08",
+           *         "used_on_date": "2026-11-09",
            *         "used_at": "2026-11-09T14:30:00Z"
            *       },
            *       "current_streak": 7

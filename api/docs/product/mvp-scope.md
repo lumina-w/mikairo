@@ -307,9 +307,9 @@ app, and importing them (CSV or `.xlsx`) is a Phase 2 item of
   deducts twice the reward, and the balance never goes below zero.
 - An unpaid penalty of a monthly or quarterly goal locks goals of that
   horizon until repurchased at the penalty price.
-- Streak freezes at 100 coins, at most three held, only for habits due every
-  day: one day per week, never consecutive, one habit per day; they keep the
-  streak but not the coins.
+- Streak freezes at 100 coins, at most three held, only for today on a
+  daily habit due today: one day per week, never two due days in a row, one
+  habit per day; they keep the streak but not the coins.
 
 Acceptance criteria: ADR 0019 section 6; every coin movement is a
 `CoinTransaction`; habit coin amounts and the freeze price live in server

@@ -11,7 +11,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A streak shield, the streak freeze of the coin shop, protects one failed day of a habit so its streak and its week stay alive; the person buys it with coins and holds at most three. Per flow 19 (Shop) and rule R19, the person applies a freeze themselves within 48 hours after a failed day closed, and only on an eligible daily habit: a habit due every day of the week, with at most one frozen day per habit and week, never two consecutive frozen days of a habit and one frozen day per date across habits. The component hardcodes none of these rules: the product applies them and passes the counts.
+A streak shield, the streak freeze of the coin shop, protects today on a daily habit the person cannot meet so its streak and its week stay alive; the person buys it with coins and holds at most three. Per flow 19 (Shop) and rule R19, the person applies a freeze themselves only to today, on a daily habit due today and not met yet, with at most one frozen day per habit and week, never two due days in a row of a habit and one habit per day. The component hardcodes none of these rules: the product applies them and passes the counts.
 
 StreakShieldSlots shows the shields of the person as a row of slots, one per shield they can hold (`max`): a gold slot for each shield owned, a slot with a check mark for each shield used in the period, and a dashed outline for each empty slot. The row is one image named by `label`, such as "1 of 3 shields", so the counts are said in words.
 
@@ -238,7 +238,7 @@ StreakShieldSlots takes no keyboard input: it is not focusable, and a screen rea
 
 - **Label:** the shields held and the most the person can hold, in the product's language: "1 of 3 shields", "2 de 3 protectores". Add the used ones when the row shows them: "1 of 3 shields, 1 used this week".
 - **Next to the row:** the same count in visible words, such as "You have 1 of 3", since a gold slot alone is light on a light surface.
-- **The freeze rule:** when the product explains freezes next to the row, it states the rule of flow 19 and R19, never a looser one: the person applies a freeze within 48 hours after a failed day closed, and only on an eligible daily habit (due every day of the week, one frozen day per habit and week, never two days in a row, one per date across habits). Never say a freeze is spent by itself or covers any habit. The text comes from the product; the component writes none.
+- **The freeze rule:** when the product explains freezes next to the row, it states the rule of flow 19 and R19, never a looser one: the person applies a freeze only to today, on a daily habit due today and not met yet (one frozen day per habit and week, never two due days in a row, one habit per day). Never say a freeze is spent by itself or covers any habit. The text comes from the product; the component writes none.
 
 ## Do and don't
 

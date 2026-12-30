@@ -249,10 +249,7 @@ class TestStatsAndHistory:
         assert starts == sorted(starts, reverse=True)
         days = [r for r in body["results"] if r["horizon"] == "day"]
         assert days[0]["config"]["minimum"] == 1500 and days[0]["is_primary"] is True
-        assert days[0]["state"] == "target" and days[0]["freeze_deadline"] is None
-        failed = [r for r in days if not r["met_minimum"]]
-        assert failed and all(r["freeze_deadline"] for r in failed)
-        assert all(r["freeze_deadline"] is None for r in body["results"] if not r["is_primary"])
+        assert days[0]["state"] == "target" and days[0]["protected_by_freeze"] is False
 
     def test_stats_period_validation(self, auth_client, water):
         assert (

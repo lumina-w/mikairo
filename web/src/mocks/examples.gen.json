@@ -87,7 +87,6 @@
           },
           "horizon_bonus_coins": 100,
           "streak_freeze_price": 100,
-          "streak_freeze_window_hours": 48,
           "streak_freeze_max_available": 3
         },
         "privacy_policy_version": "1",
@@ -1497,7 +1496,6 @@
             "met_target": false,
             "protected_by_freeze": false,
             "streak_after": 6,
-            "freeze_deadline": null,
             "config": {
               "minimum": 2500,
               "target": 3000,
@@ -6166,6 +6164,26 @@
             "failed": -144
           }
         },
+        "goal_coins": {
+          "weekly": {
+            "approved": 20,
+            "failed": -40,
+            "subgoal_approved": 6,
+            "subgoal_failed": -12
+          },
+          "monthly": {
+            "approved": 100,
+            "failed": -200,
+            "subgoal_approved": 30,
+            "subgoal_failed": -60
+          },
+          "quarterly": {
+            "approved": 300,
+            "failed": -600,
+            "subgoal_approved": 90,
+            "subgoal_failed": -180
+          }
+        },
         "horizon_bonus_coins": 100
       }
     }
@@ -6175,7 +6193,8 @@
     "path": "/wallet/transactions",
     "responses": {
       "200": {
-        "next": "https://app.mikairo.co/api/v1/wallet/transactions?cursor=cD0yMDI2LTExLTA5",
+        "count": 1,
+        "next": null,
         "previous": null,
         "results": [
           {
@@ -6245,6 +6264,26 @@
               "failed": -144
             }
           },
+          "goal_coins": {
+            "weekly": {
+              "approved": 20,
+              "failed": -40,
+              "subgoal_approved": 6,
+              "subgoal_failed": -12
+            },
+            "monthly": {
+              "approved": 100,
+              "failed": -200,
+              "subgoal_approved": 30,
+              "subgoal_failed": -60
+            },
+            "quarterly": {
+              "approved": 300,
+              "failed": -600,
+              "subgoal_approved": 90,
+              "subgoal_failed": -180
+            }
+          },
           "horizon_bonus_coins": 100
         }
       }
@@ -6291,7 +6330,45 @@
             "failed": -144
           }
         },
+        "goal_coins": {
+          "weekly": {
+            "approved": 20,
+            "failed": -40,
+            "subgoal_approved": 6,
+            "subgoal_failed": -12
+          },
+          "monthly": {
+            "approved": 100,
+            "failed": -200,
+            "subgoal_approved": 30,
+            "subgoal_failed": -60
+          },
+          "quarterly": {
+            "approved": 300,
+            "failed": -600,
+            "subgoal_approved": 90,
+            "subgoal_failed": -180
+          }
+        },
         "horizon_bonus_coins": 100
+      }
+    }
+  },
+  "getStreakFreezeDay": {
+    "method": "GET",
+    "path": "/store/streak-freezes/today",
+    "responses": {
+      "200": {
+        "date": "2026-11-09",
+        "closes_at": "2026-11-10T05:00:00Z",
+        "habits": [
+          {
+            "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+            "title": "Drink water",
+            "can_protect": true,
+            "reason": null
+          }
+        ]
       }
     }
   },
@@ -6300,46 +6377,13 @@
     "path": "/habits/{id}/streak-freeze",
     "responses": {
       "200": {
-        "period": {
-          "id": "ae5a6c7d-8f9b-4cad-9e2f-3a4b5c6d7e8f",
-          "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-          "horizon": "day",
-          "is_primary": true,
-          "period_start": "2026-11-08",
-          "period_end": "2026-11-08",
-          "state": "failed",
-          "total_value": 1600,
-          "due_occurrences": 1,
-          "met_occurrences": 0,
-          "target_occurrences": 0,
-          "compliance_pct": 0,
-          "met_minimum": false,
-          "met_target": false,
-          "protected_by_freeze": true,
-          "streak_after": 6,
-          "freeze_deadline": null,
-          "config": {
-            "minimum": 2500,
-            "target": 3000,
-            "serving": 250,
-            "frequency": "daily",
-            "schedule_days": null,
-            "times_per_period": null,
-            "monthly_mode": null,
-            "nth_week": null,
-            "month_days": null,
-            "effective_from": "2026-11-01"
-          },
-          "evaluated_at": "2026-11-09T05:05:10Z",
-          "updated_at": "2026-11-09T05:05:10Z"
-        },
         "freeze": {
           "id": "48f40167-8d9f-4647-9c2d-3e4f5a6b7c8d",
           "status": "used",
           "source": "purchase",
           "purchased_at": "2026-11-09T14:30:00Z",
           "used_on_habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-          "used_on_date": "2026-11-08",
+          "used_on_date": "2026-11-09",
           "used_at": "2026-11-09T14:30:00Z"
         },
         "current_streak": 7

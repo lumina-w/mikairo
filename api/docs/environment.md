@@ -152,7 +152,6 @@ each of local, `stg` and `prod`):
 | `COINS_PARTIAL` | C | Daily coins for a partial period (R18), 4 |
 | `COINS_TARGET` | C | Daily coins for a period that closes at the target (R18), 6 |
 | `STREAK_FREEZE_PRICE` | C | Price of a streak freeze (R19), 100 |
-| `STREAK_FREEZE_WINDOW_HOURS` | C | Hours after a period closes to protect it (R19), 48 |
 | `STREAK_FREEZE_MAX_AVAILABLE` | C | Most freezes with status `available` a user can hold (R19), 3; a purchase at the limit answers `422 freeze_limit_reached` |
 | `AT_RISK_ELAPSED_RATIO` | C | Elapsed share of a period after which a habit is at risk, default 0.7 (R10) |
 

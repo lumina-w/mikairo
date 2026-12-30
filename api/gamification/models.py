@@ -28,6 +28,27 @@ class FreezeSource(models.TextChoices):
     BONUS = "bonus", "bonus"  # an approved implementation horizon (flow 19 decision 3)
 
 
+class FreezeRefusal(models.TextChoices):
+    """Why today of a habit cannot be protected (R19); also the error codes."""
+
+    NOT_ELIGIBLE = "freeze_habit_not_eligible", "freeze_habit_not_eligible"
+    NOT_DUE = "freeze_day_not_due", "freeze_day_not_due"
+    ALREADY_PROTECTED = "period_already_protected", "period_already_protected"
+    NOT_FAILED = "period_not_failed", "period_not_failed"
+    WEEK_USED = "freeze_week_used", "freeze_week_used"
+    CONSECUTIVE = "freeze_consecutive_day", "freeze_consecutive_day"
+    DAY_TAKEN = "freeze_day_taken", "freeze_day_taken"
+
+
+class TransactionKind(models.TextChoices):
+    """The groups the coin history filters by; each reason belongs to one."""
+
+    HABITS = "habits", "habits"
+    GOALS = "goals", "goals"
+    PURCHASES = "purchases", "purchases"
+    BONUSES = "bonuses", "bonuses"
+
+
 class StreakFreeze(BaseModel):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="streak_freezes"

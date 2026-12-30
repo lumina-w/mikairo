@@ -4,16 +4,16 @@ import { useTranslation } from 'react-i18next';
 import { useApplyFreeze } from '@/features/gamification/use-gamification';
 import { formatLocalDate } from '@/shared/lib/dates';
 
-/** A failed day a freeze can still protect, as the Shop and the habit detail offer it. */
+/** Today of a habit a freeze can protect, as the Shop offers it. */
 export interface ProtectableDay {
   habitId: string;
   habitTitle: string;
-  /** The day, `period_start` of its period result. */
+  /** Today in the person's timezone; the server refuses any other day. */
   periodStart: string;
 }
 
 /**
- * Confirms protecting a failed day with a freeze (R19, flow 19 decision 4) and applies it. A
+ * Confirms protecting today with a freeze (R19, flow 19 decision 8) and applies it. A
  * freeze is spent for good, so the person confirms first; the refusal goes back to the screen.
  */
 export function ProtectDayDialog({

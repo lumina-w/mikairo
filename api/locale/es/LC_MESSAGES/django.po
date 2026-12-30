@@ -362,10 +362,6 @@ msgstr "Llegaste al máximo de protectores de racha"
 msgid "No streak freeze available"
 msgstr "No tienes protectores de racha disponibles"
 
-#: core/errors.py:132
-msgid "The streak freeze window is closed"
-msgstr "El plazo para proteger la racha terminó"
-
 #: core/errors.py:133
 msgid "This habit cannot take streak freezes"
 msgstr "Este hábito no admite protectores de racha"
@@ -381,10 +377,6 @@ msgstr "Los días protegidos no pueden ser seguidos"
 #: core/errors.py:136
 msgid "That date is already protected"
 msgstr "Esa fecha ya está protegida"
-
-#: core/errors.py:137
-msgid "The period is not closed yet"
-msgstr "El periodo aún no ha cerrado"
 
 #: core/errors.py:138
 msgid "The period was not failed"
@@ -806,39 +798,6 @@ msgstr "Ya tienes el máximo de protectores de racha."
 #: gamification/services/coins.py:176 gamification/services/coins.py:291
 msgid "You do not have enough coins."
 msgstr "No tienes suficientes monedas."
-
-#: gamification/services/coins.py:188
-msgid "This habit already has a protected day that week."
-msgstr "Este hábito ya tiene un día protegido esa semana."
-
-#: gamification/services/coins.py:193
-msgid "Two protected days of a habit cannot be in a row."
-msgstr "Un hábito no puede tener dos días protegidos seguidos."
-
-#: gamification/services/coins.py:197
-msgid "Another habit already has a protected day on that date."
-msgstr "Otro hábito ya tiene un día protegido en esa fecha."
-
-#: gamification/services/coins.py:216
-msgid "That period is not closed yet."
-msgstr "Ese periodo aún no ha cerrado."
-
-#: gamification/services/coins.py:218
-msgid "That period is already protected."
-msgstr "Ese periodo ya está protegido."
-
-#: gamification/services/coins.py:220
-msgid "Only a failed period can be protected."
-msgstr "Solo se puede proteger un periodo incumplido."
-
-#: gamification/services/coins.py:227
-msgid "Only a habit due every day of the week can be protected."
-msgstr ""
-"Solo se puede proteger un hábito que toca todos los días de la semana."
-
-#: gamification/services/coins.py:232
-msgid "The time to protect that period has passed."
-msgstr "Ya pasó el plazo para proteger ese periodo."
 
 #: gamification/services/coins.py:241
 msgid "Buy a streak freeze first."
@@ -1634,3 +1593,43 @@ msgstr "Una de sus métricas lee un plan de ahorro."
 #: goals/services/goals.py:683
 msgid "A sub-goal follows its goal."
 msgstr "Una parte sigue a su meta."
+
+#: core/errors.py:133
+msgid "Only today can be protected"
+msgstr "Solo se puede proteger el día de hoy"
+
+#: core/errors.py:134
+msgid "The habit is not due today"
+msgstr "El hábito no toca hoy"
+
+#: gamification/services/freezes.py:35
+msgid "Only a daily habit with set days can be protected."
+msgstr "Solo se puede proteger un hábito diario con días fijos."
+
+#: gamification/services/freezes.py:36
+msgid "This habit is not due today."
+msgstr "Este hábito no toca hoy."
+
+#: gamification/services/freezes.py:37
+msgid "Today is already protected for this habit."
+msgstr "Este hábito ya está protegido hoy."
+
+#: gamification/services/freezes.py:38
+msgid "Today is already met for this habit."
+msgstr "Este hábito ya está cumplido hoy."
+
+#: gamification/services/freezes.py:39
+msgid "This habit already has a protected day this week."
+msgstr "Este hábito ya tiene un día protegido esta semana."
+
+#: gamification/services/freezes.py:40
+msgid "Two due days in a row of a habit cannot be protected."
+msgstr "No se pueden proteger dos días seguidos en que toca un hábito."
+
+#: gamification/services/freezes.py:41
+msgid "Another habit is already protected today."
+msgstr "Ya protegiste otro hábito hoy."
+
+#: gamification/services/freezes.py:134
+msgid "Only today can be protected."
+msgstr "Solo se puede proteger el día de hoy."

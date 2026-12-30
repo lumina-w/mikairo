@@ -1,10 +1,10 @@
 ---
 title: 'Streak shield'
-summary: 'Buy a shield with 100 coins and save the streak of a daily habit, up to 48 hours after the day you missed.'
+summary: 'Buy a shield with 100 coins and save today the streak of a daily habit you will not get to.'
 icon: shield
 ---
 
-A streak shield saves the streak of a daily habit when a day didn't work out. It is never used by itself: you always decide.
+A streak shield saves the streak of a daily habit on a day you will not get to it. It is never used by itself: you always decide.
 
 ## Buy a shield
 
@@ -21,38 +21,44 @@ A streak shield saves the streak of a daily habit when a day didn't work out. It
 
 ## Use a shield
 
-In the Shop, **Days you can protect** shows each day and how long you have. You also find it in the **History** of the habit, with **Protect with a shield**.
+In the Shop, **Your habits today** shows all your habits. The ones you can protect go first, until midnight. The others are disabled: hover over or tap **Protect** to see why they don't apply.
 
 <Steps>
-  <Step title="Tap Protect">Next to the day.</Step>
+  <Step title="Tap Protect">Next to the habit.</Step>
   <Step title="Confirm">
-    "Your streak and your week go on, but the day stays missed and still loses its coins."
+    "If you miss the habit, your streak and your week go on, but the day stays missed and takes its
+    coins."
   </Step>
   <Step title="Done">
-    "Day protected. Your Reading streak stays at 12." The day shows as **Protected**.
+    "Day protected. Your Reading streak stays at 12." When the day closes, it shows as
+    **Protected**.
   </Step>
 </Steps>
 
 ## Rules
 
-- It only covers **daily** habits that are due **every day**.
-- The day must have closed without being met, and you have **48 hours** from then.
-- One per habit and week, never two days in a row, and a single habit per date.
+- **Only today.** You use it on the same day, before midnight in your time zone. It never covers past or future days.
+- **Only when it is due.** If a habit is due Monday, Wednesday and Friday, there is nothing to protect on the other four days.
+- **Only daily habits.** A habit of "3 times a week" with no set days, biweekly, monthly or quarterly has no day of its own to protect.
+- **With limits.** One habit a day, one day a week for each habit, and never two due days in a row.
+- **It is not returned.** If you meet the habit later, the shield is already used.
 - The protected day keeps the streak but doesn't add to it. For the implementation horizon it stays missed.
 - Buying and using shields needs a connection.
 
 ## Messages you may see
 
-| Message                                                   | What it means                                        |
-| --------------------------------------------------------- | ---------------------------------------------------- |
-| "You do not have enough coins."                           | Your balance is under 100.                           |
-| "You have no shields available."                          | Buy one before using it.                             |
-| "Shields only cover daily habits that are due every day." | The habit has another frequency or unscheduled days. |
-| "You already used a shield on this habit this week."      | You can use another next week.                       |
-| "A shield cannot cover two days in a row."                | The day before or after is already protected.        |
-| "Another habit already used a shield on that day."        | Only one habit per date can be protected.            |
-| "The 48 hours to protect that period are over."           | That day can no longer be protected.                 |
-| "There are no missed days you can protect."               | You have no days inside the 48 hours.                |
+| Message                                                        | What it means                                              |
+| -------------------------------------------------------------- | ---------------------------------------------------------- |
+| "You do not have enough coins."                                | Your balance is under 100.                                 |
+| "You have no shields available."                               | Buy one before using it.                                   |
+| "Does not apply: not due today"                                | Today is not one of the days of the habit.                 |
+| "Does not apply: no set days"                                  | The habit is met by week, two weeks, month or quarter.     |
+| "On track today"                                               | You reached the minimum, or are within the limit: no need. |
+| "Protected today"                                              | You already used a shield on this habit today.             |
+| "Already had a shield this week"                               | You can use another next week.                             |
+| "The day before was protected"                                 | Two days in a row can't be protected.                      |
+| "You already protected another habit today"                    | Only one habit a day can be protected.                     |
+| "You can only protect today, and that day is no longer today." | Midnight passed while the Shop was open.                   |
 
 ## Next steps
 

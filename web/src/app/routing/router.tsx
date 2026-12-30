@@ -147,7 +147,7 @@ export const routes: RouteObject[] = [
                         ...page(
                           () => import('@/features/habits/habit-detail/habit-detail-page'),
                           'HabitDetailPage',
-                          ['habitDetail', 'habitForm', 'categories', 'onboarding', 'shop'],
+                          ['habitDetail', 'habitForm', 'categories', 'onboarding'],
                         ),
                       },
                       {

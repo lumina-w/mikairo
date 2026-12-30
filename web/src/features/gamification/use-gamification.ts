@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { api, unwrap } from '@/shared/api/client';
 import { newIdempotencyKey } from '@/shared/api/idempotency';
@@ -8,40 +8,46 @@ import { db } from '@/shared/offline/db';
 
 export type CoinTransaction = components['schemas']['CoinTransaction'];
 export type GoalHorizon = components['schemas']['GoalHorizon'];
+export type TransactionKind = components['schemas']['TransactionKind'];
+export type FreezeOption = components['schemas']['StreakFreezeOption'];
 type PeriodResult = components['schemas']['PeriodResult'];
 
-const ACTIVITY_PAGE = 50;
+/** The movements of one page of the history. */
+export const HISTORY_PAGE = 10;
 
-/** The opaque cursor of a `next` link of a cursor page, or undefined at the end of the list. */
-export function cursorOf(next: string | null): string | undefined {
-  if (!next) return undefined;
-  return new URL(next, 'http://cursor.invalid').searchParams.get('cursor') ?? undefined;
-}
-
-export interface FreezeOffer {
-  period: PeriodResult;
-  habitTitle: string;
+/**
+ * One page of the coin movements, newest first, of one kind or of all. The pages read persist
+ * with the query cache, so the last ones show offline; `enabled` is the connection.
+ */
+export function useCoinTransactions(options: {
+  enabled?: boolean;
+  kind?: TransactionKind | undefined;
+  page: number;
+}) {
+  const { enabled = true, kind, page } = options;
+  return useQuery({
+    queryKey: queryKeys.wallet.transactionPage(kind ?? 'all', page),
+    queryFn: () =>
+      unwrap(
+        api.GET('/wallet/transactions', {
+          params: { query: { page, page_size: HISTORY_PAGE, ...(kind ? { kind } : {}) } },
+        }),
+      ),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
 }
 
 /**
- * Coin activity, newest first, one cursor page at a time. The pages persist with the query
- * cache, so the Shop reads the last activity offline; `enabled` is the connection.
+ * What a freeze can protect today, habit by habit, with the reason when it cannot (R19). The
+ * server decides; a log changes the answer, so it is always read again.
  */
-export function useCoinTransactions(options: { enabled?: boolean } = {}) {
-  return useInfiniteQuery({
-    queryKey: queryKeys.wallet.transactions(),
-    queryFn: ({ pageParam }) =>
-      unwrap(
-        api.GET('/wallet/transactions', {
-          params: {
-            query: { limit: ACTIVITY_PAGE, ...(pageParam ? { cursor: pageParam } : {}) },
-          },
-        }),
-      ),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (last) => cursorOf(last.next),
-    select: (data) => data.pages.flatMap((page) => page.results),
-    enabled: options.enabled ?? true,
+export function useFreezeDay(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.wallet.freezeDay(),
+    queryFn: () => unwrap(api.GET('/store/streak-freezes/today')),
+    staleTime: 0,
+    enabled,
   });
 }
 
@@ -57,7 +63,7 @@ export function usePurchaseFreeze() {
       ),
     onSuccess: async (result) => {
       client.setQueryData(queryKeys.wallet.detail(), result.wallet);
-      await client.invalidateQueries({ queryKey: queryKeys.wallet.transactions() });
+      await client.invalidateQueries({ queryKey: queryKeys.wallet.all });
     },
   });
 }
@@ -81,18 +87,14 @@ export function useRepurchaseGoalLock() {
     onSuccess: async (wallet) => {
       client.setQueryData(queryKeys.wallet.detail(), wallet);
       await Promise.all([
-        client.invalidateQueries({ queryKey: queryKeys.wallet.transactions() }),
+        client.invalidateQueries({ queryKey: queryKeys.wallet.all }),
         client.invalidateQueries({ queryKey: queryKeys.goals.all }),
       ]);
     },
   });
 }
 
-/**
- * Applies a freeze to a closed, failed period within its window (R19). The
- * server returns the protected period, which replaces the local row; the
- * streak and the views are refetched.
- */
+/** Protects today of a habit with a freeze (R19); the wallet, the streak and the views refetch. */
 export function useApplyFreeze() {
   const client = useQueryClient();
   return useMutation({
@@ -103,8 +105,7 @@ export function useApplyFreeze() {
           body: { period_start: periodStart },
         }),
       ),
-    onSuccess: async (result) => {
-      await db.period_results.put(result.period);
+    onSuccess: async () => {
       await Promise.all([
         client.invalidateQueries({ queryKey: queryKeys.wallet.all }),
         client.invalidateQueries({ queryKey: queryKeys.habits.all }),
@@ -114,27 +115,22 @@ export function useApplyFreeze() {
   });
 }
 
-/** True when the period can still take a freeze: failed, unprotected and inside its window (R19). */
-export function isFreezeOffer(period: PeriodResult, now: number): boolean {
-  return (
-    !period.met_minimum &&
-    !period.protected_by_freeze &&
-    period.freeze_deadline !== null &&
-    Date.parse(period.freeze_deadline) > now
-  );
+export interface ProtectedDay {
+  period: PeriodResult;
+  habitTitle: string;
 }
 
-/** Failed periods that can still be protected, from the synced local results, soonest deadline first. */
-export function useFreezeOffers(now: number): FreezeOffer[] | undefined {
+/** The latest closed days a freeze protected, newest first, from the synced local results. */
+export function useProtectedDays(limit: number): ProtectedDay[] | undefined {
   return useLiveQuery(async () => {
-    const periods = (await db.period_results.toArray()).filter((p) => isFreezeOffer(p, now));
-    const habits = await db.habits.bulkGet(periods.map((p) => p.habit));
-    return periods
-      .map((period, index) => ({ period, habit: habits[index] }))
-      .filter((entry) => entry.habit !== undefined)
-      .map(({ period, habit }) => ({ period, habitTitle: habit?.title ?? '' }))
-      .sort((a, b) =>
-        (a.period.freeze_deadline ?? '').localeCompare(b.period.freeze_deadline ?? ''),
-      );
-  }, [now]);
+    const periods = (await db.period_results.toArray())
+      .filter((period) => period.protected_by_freeze)
+      .sort((a, b) => b.period_start.localeCompare(a.period_start))
+      .slice(0, limit);
+    const habits = await db.habits.bulkGet(periods.map((period) => period.habit));
+    return periods.flatMap((period, index) => {
+      const habit = habits[index];
+      return habit ? [{ period, habitTitle: habit.title }] : [];
+    });
+  }, [limit]);
 }

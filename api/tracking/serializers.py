@@ -1,11 +1,8 @@
-from datetime import date, datetime, timedelta
+from datetime import date
 
-from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from core.enums import Moment
-from core.time import local_midnight
-from habits.schedule import DAY
 from habits.serializers import HabitConfigSerializer, quantity_field
 from tracking.models import (
     STOPWATCH_MAX_MINUTES,
@@ -15,8 +12,6 @@ from tracking.models import (
     StopwatchRun,
     StopwatchStatus,
 )
-
-FREEZE_WINDOW_SETTING = "STREAK_FREEZE_WINDOW_HOURS"
 
 
 class HabitLogSerializer(serializers.ModelSerializer):
@@ -77,7 +72,6 @@ class PeriodResultSerializer(serializers.ModelSerializer):
         max_digits=5, decimal_places=2, coerce_to_string=False, min_value=0, max_value=100
     )
     streak_after = serializers.IntegerField(min_value=0)
-    freeze_deadline = serializers.SerializerMethodField()
     config = HabitConfigSerializer(source="config_version")
 
     class Meta:
@@ -99,30 +93,11 @@ class PeriodResultSerializer(serializers.ModelSerializer):
             "met_target",
             "protected_by_freeze",
             "streak_after",
-            "freeze_deadline",
             "config",
             "evaluated_at",
             "updated_at",
         ]
         read_only_fields = fields
-
-    @extend_schema_field(serializers.DateTimeField(allow_null=True))
-    def get_freeze_deadline(self, obj: PeriodResult) -> datetime | None:
-        """R19: last instant to protect a failed period; null when not applicable."""
-        from django.conf import settings
-
-        from tracking.services.evaluation import takes_freezes
-
-        if (
-            not obj.is_primary
-            or obj.met_minimum
-            or obj.protected_by_freeze
-            or obj.horizon != DAY
-            or not takes_freezes(obj.config_version)
-        ):
-            return None
-        closed_at = local_midnight(obj.habit.user, obj.period_end + timedelta(days=1))
-        return closed_at + timedelta(hours=getattr(settings, FREEZE_WINDOW_SETTING))
 
 
 class FocusMinutesSerializer(serializers.Serializer):

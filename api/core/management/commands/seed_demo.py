@@ -559,7 +559,7 @@ class Command(BaseCommand):
         day = date(2026, 10, 31)
         while day <= self.today:
             if self.evaluates_on(day):
-                steps.append((day, 6, partial(self.protect, day)))
+                steps.append((day, 23.5, partial(self.protect, day)))
             day += timedelta(days=1)
         day = date(2026, 11, 30)
         while day <= self.today:
@@ -865,18 +865,17 @@ class Command(BaseCommand):
         self.call("post", "/store/streak-freezes/purchase")
 
     def protect(self, today: date) -> None:
-        """Use a freeze on the first long streak that broke in the last two days."""
+        """Use a freeze on the first habit that is about to miss today (R19)."""
         wallet = self.call("get", "/wallet")
         if not wallet or wallet["available_freezes"] < 1:
             return
-        for key, back in ((key, back) for key in data.PROTECTED for back in (1, 2)):
-            habit = self.habits[key]
-            before = len(self.failures)
-            missed = str(today - timedelta(days=back))
-            self.call("post", f"/habits/{habit['id']}/streak-freeze", {"period_start": missed})
-            if len(self.failures) == before:
+        options = self.call("get", "/store/streak-freezes/today")["habits"]
+        open_today = {option["habit"] for option in options if option["can_protect"]}
+        for key in data.PROTECTED:
+            habit = self.habits[key]["id"]
+            if habit in open_today:
+                self.call("post", f"/habits/{habit}/streak-freeze", {"period_start": str(today)})
                 return
-            del self.failures[before:]  # that day needed no protection
 
     # --------------------------------------------------------------------- end
 

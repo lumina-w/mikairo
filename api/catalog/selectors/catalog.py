@@ -292,7 +292,8 @@ def get_public_parameters() -> dict[str, Any]:
             "coins_per_minimum": int(settings.COINS_MINIMUM),
             "coins_per_target": int(settings.COINS_TARGET),
             "streak_freeze_price": int(settings.STREAK_FREEZE_PRICE),
-            "streak_freeze_window_hours": int(settings.STREAK_FREEZE_WINDOW_HOURS),
+            # A freeze protects only the current day (R19); the contract keeps the field.
+            "streak_freeze_window_hours": 24,
             "streak_freeze_max_available": int(settings.STREAK_FREEZE_MAX_AVAILABLE),
             "consolidation_periods": int(CONSOLIDATION_PERIODS),
         },

@@ -41,8 +41,8 @@ below, the entry wins. Paths are from the repository root: the rules are in
   period that closes with its minimum and `COINS_PER_TARGET` (5) extra when it
   also closes with its target, granted when the period closes; sessions and
   milestones earn no coins. The freeze costs `STREAK_FREEZE_PRICE` (100) and
-  is applied by the user to a closed, failed period within 48 hours, never
-  automatically. The design's maximum is kept: at most
+  is applied by the user, never automatically, only to today (flow 19,
+  decision 8). The design's maximum is kept: at most
   `STREAK_FREEZE_MAX_AVAILABLE` (3) available freezes
   (`freeze_limit_reached`). The PWA reads every amount from `GET /meta/enums`
   and `GET /wallet` instead of the design numbers.

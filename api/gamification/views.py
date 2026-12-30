@@ -1,23 +1,27 @@
 from typing import Any
 
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.idempotency import idempotent
-from core.pagination import StandardCursorPagination
+from core.pagination import PagePagination
 from core.schema import IDEMPOTENCY_KEY
-from gamification.models import CoinTransaction
+from gamification.models import CoinTransaction, TransactionKind
+from gamification.selectors.transactions import transactions_of
 from gamification.serializers import (
     CoinTransactionSerializer,
+    FreezeDaySerializer,
     StreakFreezeAppliedSerializer,
     StreakFreezeApplySerializer,
     StreakFreezePurchaseSerializer,
+    TransactionQuerySerializer,
     WalletSerializer,
 )
-from gamification.services.coins import apply_freeze, purchase_freeze, repurchase_horizon, wallet
+from gamification.services.coins import purchase_freeze, repurchase_horizon, wallet
+from gamification.services.freezes import apply_freeze, freeze_day
 from tracking.services.logs import habit_of
 
 
@@ -29,20 +33,21 @@ class WalletView(APIView):
         return Response(WalletSerializer(wallet(request.user)).data)
 
 
-class TransactionPagination(StandardCursorPagination):
-    ordering = ("-created_at", "-id")
-
-
 class CoinTransactionListView(generics.ListAPIView):
     serializer_class = CoinTransactionSerializer
     queryset = CoinTransaction.objects.none()  # schema model; get_queryset scopes by user
-    pagination_class = TransactionPagination
+    pagination_class = PagePagination
 
     def get_queryset(self):
-        user: Any = self.request.user
-        return CoinTransaction.objects.filter(user=user)
+        query = TransactionQuerySerializer(data=self.request.query_params)
+        query.is_valid(raise_exception=True)
+        return transactions_of(self.request.user, query.validated_data.get("kind"))
 
-    @extend_schema(operation_id="listCoinTransactions", tags=["gamification"])
+    @extend_schema(
+        operation_id="listCoinTransactions",
+        tags=["gamification"],
+        parameters=[OpenApiParameter("kind", str, enum=TransactionKind.values)],
+    )
     def get(self, request: Request, *args, **kwargs) -> Response:
         return super().get(request, *args, **kwargs)
 
@@ -89,6 +94,17 @@ class RepurchaseLockView(APIView):
         return Response(WalletSerializer(wallet(user)).data)
 
 
+class FreezeDayView(APIView):
+    @extend_schema(
+        operation_id="getStreakFreezeDay",
+        tags=["gamification"],
+        responses={200: FreezeDaySerializer},
+    )
+    def get(self, request: Request) -> Response:
+        """R19: what a freeze can protect today, habit by habit."""
+        return Response(FreezeDaySerializer(freeze_day(request.user)).data)
+
+
 class ApplyFreezeView(APIView):
     @extend_schema(
         operation_id="applyStreakFreeze",
@@ -100,11 +116,7 @@ class ApplyFreezeView(APIView):
         habit = habit_of(request.user, id)
         data = StreakFreezeApplySerializer(data=request.data)
         data.is_valid(raise_exception=True)
-        period, freeze, streak = apply_freeze(
-            request.user, habit, data.validated_data["period_start"]
-        )
+        freeze, streak = apply_freeze(request.user, habit, data.validated_data["period_start"])
         return Response(
-            StreakFreezeAppliedSerializer(
-                {"period": period, "freeze": freeze, "current_streak": streak}
-            ).data
+            StreakFreezeAppliedSerializer({"freeze": freeze, "current_streak": streak}).data
         )

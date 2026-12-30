@@ -112,7 +112,9 @@ export const queryKeys = {
   wallet: {
     all: ['wallet'] as const,
     detail: () => ['wallet', 'detail'] as const,
-    transactions: () => ['wallet', 'transactions'] as const,
+    transactionPage: (kind: string, page: number) =>
+      ['wallet', 'transactions', kind, page] as const,
+    freezeDay: () => ['wallet', 'freeze-day'] as const,
   },
   notifications: {
     all: ['notifications'] as const,
