@@ -212,6 +212,7 @@ export function SavingsPlanPage() {
   return (
     <PageTemplate
       title={plan.name}
+      sectionMenuLabel={t('common:actions.goToSection')}
       documentTitle={t('common:pageTitle', { page: plan.name })}
       description={data.title}
       wrapActions

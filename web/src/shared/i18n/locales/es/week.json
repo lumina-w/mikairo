@@ -6,6 +6,5 @@
   "tableLabel": "Cumplimiento por hábito y día",
   "total": "Total",
   "dayRow": "Día",
-  "quitSection": "Hábitos a dejar",
   "cellAria": "{{habit}}, {{day}} {{date}}: {{status}}"
 }

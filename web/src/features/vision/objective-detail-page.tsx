@@ -262,6 +262,7 @@ export function ObjectiveDetailPage() {
   return (
     <PageTemplate
       title={data.title}
+      sectionMenuLabel={t('common:actions.goToSection')}
       documentTitle={t('common:pageTitle', { page: data.title })}
       description={t('detail.place', {
         area: areaOf(data.area).name,

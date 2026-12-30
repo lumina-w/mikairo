@@ -132,6 +132,7 @@ export function HabitDetailPage() {
   return (
     <PageTemplate
       title={data.title}
+      sectionMenuLabel={t('common:actions.goToSection')}
       {...(data.description ? { description: data.description } : {})}
       actions={<HabitActions habit={data} onError={setFailure} />}
     >

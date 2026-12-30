@@ -94,6 +94,8 @@ export const queryKeys = {
     week: (weekStart?: string) => ['views', 'week', weekStart ?? 'current'] as const,
     month: (year: number, month: number) => ['views', 'month', year, month] as const,
     day: (date: string) => ['views', 'day', date] as const,
+    dayHabit: (date: string, id: string) => ['views', 'day', date, id] as const,
+    trend: (period: string, date: string) => ['views', 'trend', period, date] as const,
   },
   integrations: {
     all: ['integrations'] as const,

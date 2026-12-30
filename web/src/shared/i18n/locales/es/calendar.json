@@ -5,8 +5,6 @@
   "dayAria": "{{date}}: {{percent}} de cumplimiento",
   "day": {
     "summary": "{{done}} de {{total}} con el mínimo · {{percent}}",
-    "habits": "Hábitos",
-    "logs": "Registros y sesiones",
     "blocks": "Bloques del calendario",
     "close": "Cerrar detalle"
   }

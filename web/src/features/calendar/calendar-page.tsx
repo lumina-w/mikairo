@@ -1,15 +1,14 @@
 import {
   Button,
   CalendarGrid,
-  Card,
-  Dialog,
-  PeriodNavigator,
-  type PeriodNavigatorCurrentProps,
-  SplitTemplate,
-  Stack,
-  Tabs,
   type CalendarGridDay,
   heatmapLevel,
+  PeriodNavigator,
+  type PeriodNavigatorCurrentProps,
+  Stack,
+  Tabs,
+  TabsActions,
+  Text,
 } from '@mikairo/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -19,19 +18,38 @@ import { MainPage } from '@/app/layout/main-page';
 import { PageLoader } from '@/app/layout/page-loader';
 import { useMe } from '@/features/account/use-me';
 import { CalendarEmpty } from '@/features/calendar/calendar-empty';
-import { DayDetail } from '@/features/calendar/day-detail';
+import { CalendarHabitDetail, type OpenHabit } from '@/features/calendar/calendar-habit-detail';
+import { DayDialog } from '@/features/calendar/day-detail';
+import {
+  MonthPatterns,
+  PeriodSummary,
+  ReportLink,
+  TrendCharts,
+} from '@/features/calendar/period-insights';
+import { useTrend } from '@/features/calendar/use-trend';
+import {
+  type CalendarMonth,
+  linesOfMonth,
+  monthDays,
+  percentOf,
+  share,
+} from '@/features/calendar/period-model';
+import { type CalendarChoices, useCalendarChoices } from '@/features/calendar/use-calendar-choices';
+import { useCalendarFilters } from '@/features/calendar/use-calendar-filters';
 import { WeekView } from '@/features/calendar/week-view';
-import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import {
   formatLocalDate,
   isLocalDate,
+  type LocalDate,
   todayIn,
+  weekInfo,
   weekRuleOf,
   weekStartDayOn,
 } from '@/shared/lib/dates';
 import { capitalizeFirst, formatPercent } from '@/shared/lib/format';
+import { dayMark } from '@/shared/lib/status-control';
 
 const VIEWS = ['week', 'month'] as const;
 type CalendarView = (typeof VIEWS)[number];
@@ -64,6 +82,7 @@ export function CalendarPage() {
   const { view: rawView, param } = useParams();
   const { t } = useTranslation(['calendar', 'common']);
   const navigate = useNavigate();
+  const choices = useCalendarChoices();
   if (rawView !== undefined && !isView(rawView))
     return (
       <Navigate to={isMonthParam(rawView) ? `/calendar/month/${rawView}` : '/calendar'} replace />
@@ -82,9 +101,9 @@ export function CalendarPage() {
           label: t(`tabs.${item}`),
           panel:
             item !== view ? null : item === 'week' ? (
-              <WeekView isoWeek={param} />
+              <WeekView isoWeek={param} choices={choices} />
             ) : (
-              <MonthView param={param} />
+              <MonthView param={param} choices={choices} />
             ),
         }))}
       />
@@ -92,56 +111,84 @@ export function CalendarPage() {
   );
 }
 
-/** The Month tab (5a, 5c): a roving-tabindex day grid and the day detail (5b) beside it or in a dialog. */
-function MonthView({ param }: { param: string | undefined }) {
-  const { t, i18n } = useTranslation(['calendar', 'common']);
-  const navigate = useNavigate();
+/**
+ * The Month tab (5a to 5c): the summary, the month as a grid of days or a list, and what repeats in
+ * it. With one habit chosen in the filters the grid is the month of that habit. A day opens over it.
+ */
+function MonthView({ param, choices }: { param: string | undefined; choices: CalendarChoices }) {
   const me = useMe();
-  const locale = i18n.language;
   const today = todayIn(me.data?.timezone ?? 'UTC');
   const { month, day } = parseParam(param, today);
   const [year, monthNumber] = month.split('-').map(Number) as [number, number];
-  const weekStartDay = weekStartDayOn(today, weekRuleOf(me.data));
-  const [asList, setAsList] = useState(false);
-  const desktop = useMediaQuery(DESKTOP_QUERY);
   const calendar = useQuery({
     queryKey: queryKeys.views.month(year, monthNumber),
     queryFn: () =>
       unwrap(api.GET('/calendar/month', { params: { query: { year, month: monthNumber } } })),
   });
-
   if (calendar.isPending) return <PageLoader />;
   if (calendar.isError) throw calendar.error;
+  return (
+    <LoadedMonth data={calendar.data} month={month} day={day} today={today} choices={choices} />
+  );
+}
+
+function LoadedMonth({
+  data,
+  month,
+  day,
+  today,
+  choices,
+}: {
+  data: CalendarMonth;
+  month: string;
+  day: LocalDate | null;
+  today: LocalDate;
+  choices: CalendarChoices;
+}) {
+  const { t, i18n } = useTranslation(['calendar', 'common']);
+  const navigate = useNavigate();
+  const me = useMe();
+  const locale = i18n.language;
+  const weekRule = weekRuleOf(me.data);
+  const [asList, setAsList] = useState(false);
+  const [openHabit, setOpenHabit] = useState<OpenHabit | null>(null);
+  const first = `${month}-01`;
+  const thisMonth = today.slice(0, 7);
+  const trend = useTrend('month', first).data;
+  const all = linesOfMonth(data);
+  const filters = useCalendarFilters(all, choices);
+  const { lines } = filters;
+  const empty = data.days.every(({ due }) => due === 0);
+
   const title = capitalizeFirst(
-    new Intl.DateTimeFormat(locale, {
-      month: 'long',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(new Date(Date.UTC(year, monthNumber - 1, 1))),
+    formatLocalDate(first, locale, { month: 'long', year: 'numeric' }),
     locale,
   );
   const goMonth = (next: string) => void navigate(`/calendar/month/${next}`);
   const currentProps: PeriodNavigatorCurrentProps =
-    month === today.slice(0, 7)
+    month === thisMonth
       ? {}
-      : { currentLabel: t('month.current'), onCurrent: () => goMonth(today.slice(0, 7)) };
+      : { currentLabel: t('month.current'), onCurrent: () => goMonth(thisMonth) };
 
-  const empty = calendar.data.days.every((d) => d.due === 0);
-  const byDate = new Map(calendar.data.days.map((d) => [d.date, d]));
-  const days: CalendarGridDay[] = calendar.data.days.map((d) => ({
-    date: d.date,
-    level: d.due > 0 ? heatmapLevel(d.completion_rate) : 0,
-    pct: d.due > 0 ? Math.round((d.completion_rate ?? 0) * 100) : null,
-    ...(d.due > 0 ? { detail: `${d.met}/${d.due}` } : {}),
-  }));
-  const dayTitle = (date: string) =>
-    capitalizeFirst(
-      formatLocalDate(date, locale, { weekday: 'long', day: 'numeric', month: 'long' }),
-      locale,
-    );
+  const byDate = new Map(monthDays(data, lines).map((item) => [item.date, item]));
+  // A day with everything still open has no share yet: it shows its number alone.
+  const days: CalendarGridDay[] = [...byDate.values()].flatMap(({ date, due, counts }) => {
+    const pct = percentOf(counts);
+    if (due > 0 && pct === null) return [];
+    return [
+      {
+        date,
+        level: due > 0 ? heatmapLevel(share(counts)) : 0,
+        pct,
+        ...(due > 0 ? { detail: `${counts.met}/${due}` } : {}),
+      },
+    ];
+  });
+  const only = lines.length === 1 && filters.active ? lines[0] : undefined;
 
   return (
-    <Stack gap={4}>
+    <Stack gap={5}>
+      <TabsActions {...(empty ? {} : { end: filters.button })}>
       <PeriodNavigator
         aria-label={t('month.label')}
         label={title}
@@ -151,66 +198,80 @@ function MonthView({ param }: { param: string | undefined }) {
         onNext={() => goMonth(shiftMonth(month, 1))}
         {...currentProps}
       />
-      {/* The aside holds the day from 1024 px; below it the day opens in the Dialog instead. A
-          desktop window whose page is narrower than 1024 px stacks the aside under the grid. */}
-      <SplitTemplate
-        asideWidth="md"
-        aside={
-          desktop && day ? (
-            <Card
-              as="section"
-              aria-label={formatLocalDate(day, locale, { day: 'numeric', month: 'long' })}
-            >
-              <DayDetail date={day} />
-            </Card>
-          ) : empty && !day ? (
-            <CalendarEmpty period="month" />
-          ) : null
-        }
-      >
-        <CalendarGrid
-          aria-label={title}
-          days={days}
-          month={month}
-          selectedDate={day ?? undefined}
-          today={today}
-          locale={locale}
-          weekStartDay={weekStartDay}
-          view={asList ? 'list' : 'grid'}
-          onSelectDay={(date) => goMonth(date)}
-          dayLabel={({ date }) => {
-            const info = byDate.get(date);
-            return t('dayAria', {
-              date: formatLocalDate(date, locale, { day: 'numeric', month: 'long' }),
-              percent:
-                info?.completion_rate == null ? '-' : formatPercent(info.completion_rate, locale),
+      </TabsActions>
+      {empty ? (
+        <CalendarEmpty period="month" />
+      ) : (
+        <>
+          {filters.chips}
+          {lines.length === 0 ? (
+            <Text as="p" tone="muted">
+              {t('filters.empty')}
+            </Text>
+          ) : null}
+          <PeriodSummary size="month" lines={lines} trend={trend} includes={filters.includes} />
+        </>
+      )}
+      <CalendarGrid
+        aria-label={title}
+        days={days}
+        month={month}
+        selectedDate={day ?? undefined}
+        today={today}
+        locale={locale}
+        weekStartDay={weekStartDayOn(today, weekRule)}
+        view={asList ? 'list' : 'grid'}
+        onSelectDay={goMonth}
+        dayLabel={({ date }) => {
+          const name = formatLocalDate(date, locale, { day: 'numeric', month: 'long' });
+          const own = only?.days.find((item) => item.date === date);
+          if (own)
+            return t('month.habitDay', {
+              date: name,
+              status: t(
+                `common:${dayMark({ date, status: own.status, total_value: 0 }, today).labelKey}`,
+              ),
             });
-          }}
-          labels={{
-            completion: t('list.completion'),
-            date: t('list.date'),
-            unscheduled: t('common:status.notScheduled'),
-          }}
-          legendAction={
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-pressed={asList}
-              onClick={() => setAsList((v) => !v)}
-            >
-              {t('common:actions.viewAsList')}
-            </Button>
-          }
+          const value = share(byDate.get(date)?.counts ?? { met: 0, closed: 0 });
+          return t('dayAria', {
+            date: name,
+            percent: value === null ? '-' : formatPercent(value, locale),
+          });
+        }}
+        labels={{
+          completion: t('list.completion'),
+          date: t('list.date'),
+          unscheduled: t('common:status.notScheduled'),
+        }}
+        legendAction={
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-pressed={asList}
+            onClick={() => setAsList((v) => !v)}
+          >
+            {t('common:actions.viewAsList')}
+          </Button>
+        }
+      />
+      <MonthPatterns lines={lines} />
+      <TrendCharts size="month" trend={trend} includes={filters.includes} today={today} />
+      {month <= thisMonth && !empty ? (
+        <ReportLink size="month" period={month === thisMonth ? 'current' : first} />
+      ) : null}
+      {openHabit ? (
+        <CalendarHabitDetail open={openHabit} today={today} onClose={() => setOpenHabit(null)} />
+      ) : day ? (
+        <DayDialog
+          key={day}
+          date={day}
+          lastDay={weekInfo(today, weekRule).end}
+          filtered={filters.active}
+          includes={filters.includes}
+          onOpenHabit={setOpenHabit}
+          onClose={() => goMonth(month)}
         />
-      </SplitTemplate>
-      <Dialog
-        open={!desktop && Boolean(day)}
-        onClose={() => goMonth(month)}
-        title={day ? dayTitle(day) : ''}
-        closeLabel={t('day.close')}
-      >
-        {day && !desktop ? <DayDetail date={day} embedded /> : null}
-      </Dialog>
+      ) : null}
     </Stack>
   );
 }

@@ -1954,6 +1954,25 @@
             "protected": 0,
             "completion_rate": 0.67
           }
+        ],
+        "habits": [
+          {
+            "habit": {
+              "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "title": "Drink water",
+              "kind": "positive",
+              "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+              "category": "health.physical",
+              "area": "health",
+              "label": null,
+              "unit": "milliliters",
+              "frequency": "daily",
+              "link_type": "free",
+              "status": "active",
+              "calendar_link_broken": false
+            },
+            "statuses": ["minimum"]
+          }
         ]
       }
     }
@@ -2011,6 +2030,115 @@
             "is_all_day": false,
             "status": "confirmed",
             "linked_habits": ["5b4c3d2e-1f0a-4987-a654-32fedcba9876"]
+          }
+        ]
+      }
+    }
+  },
+  "getCalendarDayHabit": {
+    "method": "GET",
+    "path": "/calendar/days/{date}/habits/{id}",
+    "responses": {
+      "200": {
+        "habit": {
+          "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+          "title": "Drink water",
+          "kind": "positive",
+          "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+          "category": "health.physical",
+          "area": "health",
+          "label": null,
+          "unit": "milliliters",
+          "frequency": "daily",
+          "link_type": "free",
+          "status": "active",
+          "calendar_link_broken": false,
+          "currency": null,
+          "extra_unit": null,
+          "repeatable": true,
+          "serving": 250,
+          "moments": null,
+          "start_date": "2026-10-26"
+        },
+        "is_due_today": true,
+        "priority": 10,
+        "period": {
+          "horizon": "day",
+          "period_start": "2026-11-09",
+          "period_end": "2026-11-09",
+          "total_value": 500,
+          "minimum": 1500,
+          "target": 2000,
+          "due_occurrences": 1,
+          "met_occurrences": 0,
+          "met_minimum": false,
+          "met_target": false,
+          "at_risk": false
+        },
+        "today": {
+          "total_value": 500,
+          "logs_count": 1,
+          "day_state": "failed",
+          "focused_minutes": null
+        },
+        "streak": {
+          "current": 6,
+          "best": 12
+        },
+        "calendar_block": null,
+        "routine": null
+      }
+    }
+  },
+  "getCalendarTrend": {
+    "method": "GET",
+    "path": "/calendar/trend",
+    "responses": {
+      "200": {
+        "periods": [
+          {
+            "start": "2026-11-02",
+            "end": "2026-11-08"
+          },
+          {
+            "start": "2026-11-09",
+            "end": "2026-11-15"
+          }
+        ],
+        "comparison": {
+          "start": "2026-11-02",
+          "end": "2026-11-02"
+        },
+        "habits": [
+          {
+            "habit": {
+              "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "title": "Drink water",
+              "kind": "positive",
+              "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+              "category": "health.physical",
+              "area": "health",
+              "label": null,
+              "unit": "milliliters",
+              "frequency": "daily",
+              "link_type": "free",
+              "status": "active",
+              "calendar_link_broken": false
+            },
+            "counts": [
+              {
+                "met": 6,
+                "closed": 7
+              },
+              {
+                "met": 1,
+                "closed": 1
+              }
+            ],
+            "comparison": {
+              "met": 1,
+              "closed": 1
+            }
           }
         ]
       }

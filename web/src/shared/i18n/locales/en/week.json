@@ -6,6 +6,5 @@
   "tableLabel": "Completion by habit and day",
   "total": "Total",
   "dayRow": "Day",
-  "quitSection": "Habits to quit",
   "cellAria": "{{habit}}, {{day}} {{date}}: {{status}}"
 }

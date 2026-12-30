@@ -242,6 +242,7 @@ export function LabelPage() {
   return (
     <PageTemplate
       title={label.name}
+      sectionMenuLabel={t('common:actions.goToSection')}
       description={t('labels.description')}
       actions={
         <NameActions

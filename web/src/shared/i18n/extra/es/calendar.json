@@ -5,12 +5,18 @@
   },
   "day": {
     "ofTarget": "{{total}} de {{target}}",
-    "noHabits": "No hay hábitos programados este día.",
-    "noLogs": "No hay registros ni sesiones este día.",
     "noBlocks": "No hay bloques del calendario este día.",
     "session": "Sesión",
     "minutes_one": "{{count}} min",
-    "minutes_other": "{{count}} min"
+    "minutes_other": "{{count}} min",
+    "category": "Categoría",
+    "allCategories": "Todas las categorías",
+    "sessions": "Sesiones",
+    "logsOnly": "Registros",
+    "noBuild": "No hay hábitos por implementar este día.",
+    "noQuit": "No hay hábitos por dejar este día.",
+    "noOther": "No hay bloques, sesiones ni registros este día.",
+    "failed": "No pudimos cargar el día."
   },
   "tabs": {
     "label": "Vista del calendario",
@@ -20,13 +26,97 @@
   },
   "month": {
     "label": "Mes",
-    "current": "Ir a este mes"
+    "current": "Ir a este mes",
+    "habitDay": "{{date}}: {{status}}"
   },
-  "description": "Cómo te fue cada día, por semana o por mes.",
+  "description": "Cómo te fue cada día y qué se repite, por semana o por mes.",
   "empty": {
     "week": "Sin hábitos esta semana",
     "month": "Sin hábitos este mes",
     "body": "Cuando tengas hábitos programados, verás aquí cómo te fue cada día.",
     "action": "Crear hábito"
+  },
+  "kinds": {
+    "label": "Tipo de hábito",
+    "build": "Implementar",
+    "quit": "Dejar",
+    "other": "Bloques y sesiones"
+  },
+  "organize": {
+    "title": "Filtrar y organizar el calendario",
+    "filterTitle": "Filtrar el calendario",
+    "filter": "Filtrar",
+    "filterCount": "Filtrar ({{count}})"
+  },
+  "filters": {
+    "habit": "Hábito",
+    "allHabits": "Todos",
+    "habits_one": "{{count}} hábito",
+    "habits_other": "{{count}} hábitos",
+    "result": "Resultado",
+    "results_one": "{{count}} resultado",
+    "results_other": "{{count}} resultados",
+    "missed": "Con días fallados",
+    "completion": "Cumplimiento",
+    "empty": "No se encontraron hábitos con estos filtros."
+  },
+  "summary": {
+    "label": "Resumen",
+    "build": "Por implementar",
+    "quit": "Por dejar",
+    "fullDays": "Días completos",
+    "ofDays_one": "de {{count}} día con resultado",
+    "ofDays_other": "de {{count}} días con resultado",
+    "up": "+{{count}} puntos frente al {{period}}",
+    "down": "-{{count}} puntos frente al {{period}}",
+    "same": "Igual que el {{period}}",
+    "none": "Sin comparación con el periodo anterior",
+    "weekBefore": "mismo tramo de la semana anterior",
+    "monthBefore": "mismo tramo del mes anterior"
+  },
+  "table": {
+    "build": "Por implementar",
+    "quit": "Por dejar",
+    "all": "Todos",
+    "habits_one": "{{count}} hábito",
+    "habits_other": "{{count}} hábitos",
+    "openDay": "Ver el día: {{date}}",
+    "noneBuild": "No hay hábitos por implementar esta semana.",
+    "noneQuit": "No hay hábitos por dejar esta semana.",
+    "filtered": "Con filtros"
+  },
+  "example": {
+    "note": "Ejemplo, no son tus datos",
+    "title": "Leer: mínimo 10, objetivo 20 páginas",
+    "pages": "{{count}} páginas",
+    "shield": "Con un escudo",
+    "today": "Hoy",
+    "todayNoLog": "Hoy, sin registro",
+    "toCome": "Por venir"
+  },
+  "trend": {
+    "week": "Últimas 8 semanas",
+    "month": "Últimos 6 meses",
+    "build": "Cumplimiento por implementar",
+    "quit": "Cumplimiento por dejar",
+    "period": "Periodo",
+    "value": "Cumplimiento",
+    "point": "{{percent}}, {{met}} de {{closed}}"
+  },
+  "patterns": {
+    "weekday": "Cumplimiento por día de la semana",
+    "weekdayName": "Día",
+    "area": "Cumplimiento por área",
+    "areaName": "Área",
+    "value": "Cumplimiento"
+  },
+  "report": {
+    "week": "Ver el reporte de la semana",
+    "month": "Ver el reporte del mes",
+    "body": "Resultados, metas y monedas de este periodo."
+  },
+  "habit": {
+    "loading": "Cargando el hábito",
+    "failed": "No pudimos cargar el hábito"
   }
 }

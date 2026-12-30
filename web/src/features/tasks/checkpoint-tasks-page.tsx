@@ -81,6 +81,7 @@ export function CheckpointTasksPage() {
   return (
     <PageTemplate
       title={title}
+      sectionMenuLabel={t('common:actions.goToSection')}
       documentTitle={t('common:pageTitle', { page: title })}
       description={objective.data.title}
       wrapActions

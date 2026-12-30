@@ -1300,6 +1300,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/calendar/days/{date}/habits/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One habit on a day
+     * @description The line `GET /today` gives the habit on `date`, archived habits included, for the detail Calendar opens. A habit that starts later answers `not_found`; `date` goes as far as in `GET /today`.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getCalendarDayHabit'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/calendar/trend': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Due days met in the last weeks or months
+     * @description The last 8 weeks or 6 months up to the one of `date` (today by default), each habit with its due days that have a result and how many it met; protected days count as met. `comparison` is the period before the last one, cut to the same number of days while the last one is open. `date` goes from 2020 to the end of the current period.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getCalendarTrend'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/sync/push': {
     parameters: {
       query?: never;
@@ -6480,6 +6528,34 @@ export interface components {
         protected: number;
         completion_rate: number | null;
       }[];
+      /** @description The status of each habit on each day, so the client filters and groups them. */
+      habits: {
+        habit: components['schemas']['HabitSummary'];
+        /** @description One status per day of the month, in the order of `days`. */
+        statuses: components['schemas']['DayStatus'][];
+      }[];
+    };
+    DateSpan: {
+      /** Format: date */
+      start: string;
+      /** Format: date */
+      end: string;
+    };
+    TrendCounts: {
+      met: number;
+      /** @description Due days with a result; a pending day is not one. */
+      closed: number;
+    };
+    CalendarTrend: {
+      /** @description Oldest first; the last one holds the date asked for. */
+      periods: components['schemas']['DateSpan'][];
+      comparison: components['schemas']['DateSpan'];
+      habits: {
+        habit: components['schemas']['HabitSummary'];
+        /** @description One per period, in the order of `periods`. */
+        counts: components['schemas']['TrendCounts'][];
+        comparison: components['schemas']['TrendCounts'];
+      }[];
     };
     CalendarDay: {
       /** Format: date */
@@ -11222,6 +11298,27 @@ export interface operations {
            *           "protected": 0,
            *           "completion_rate": 0.67
            *         }
+           *       ],
+           *       "habits": [
+           *         {
+           *           "habit": {
+           *             "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "title": "Drink water",
+           *             "kind": "positive",
+           *             "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+           *             "category": "health.physical",
+           *             "area": "health",
+           *             "label": null,
+           *             "unit": "milliliters",
+           *             "frequency": "daily",
+           *             "link_type": "free",
+           *             "status": "active",
+           *             "calendar_link_broken": false
+           *           },
+           *           "statuses": [
+           *             "minimum"
+           *           ]
+           *         }
            *       ]
            *     }
            */
@@ -11307,6 +11404,160 @@ export interface operations {
            *     }
            */
           'application/json': components['schemas']['CalendarDay'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getCalendarDayHabit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        date: string;
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The habit on that day */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": {
+           *         "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *         "title": "Drink water",
+           *         "kind": "positive",
+           *         "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+           *         "category": "health.physical",
+           *         "area": "health",
+           *         "label": null,
+           *         "unit": "milliliters",
+           *         "frequency": "daily",
+           *         "link_type": "free",
+           *         "status": "active",
+           *         "calendar_link_broken": false,
+           *         "currency": null,
+           *         "extra_unit": null,
+           *         "repeatable": true,
+           *         "serving": 250,
+           *         "moments": null,
+           *         "start_date": "2026-10-26"
+           *       },
+           *       "is_due_today": true,
+           *       "priority": 10,
+           *       "period": {
+           *         "horizon": "day",
+           *         "period_start": "2026-11-09",
+           *         "period_end": "2026-11-09",
+           *         "total_value": 500,
+           *         "minimum": 1500,
+           *         "target": 2000,
+           *         "due_occurrences": 1,
+           *         "met_occurrences": 0,
+           *         "met_minimum": false,
+           *         "met_target": false,
+           *         "at_risk": false
+           *       },
+           *       "today": {
+           *         "total_value": 500,
+           *         "logs_count": 1,
+           *         "day_state": "failed",
+           *         "focused_minutes": null
+           *       },
+           *       "streak": {
+           *         "current": 6,
+           *         "best": 12
+           *       },
+           *       "calendar_block": null,
+           *       "routine": null
+           *     }
+           */
+          'application/json': components['schemas']['TodayHabit'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getCalendarTrend: {
+    parameters: {
+      query: {
+        period: 'week' | 'month';
+        date?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Trend */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "periods": [
+           *         {
+           *           "start": "2026-11-02",
+           *           "end": "2026-11-08"
+           *         },
+           *         {
+           *           "start": "2026-11-09",
+           *           "end": "2026-11-15"
+           *         }
+           *       ],
+           *       "comparison": {
+           *         "start": "2026-11-02",
+           *         "end": "2026-11-02"
+           *       },
+           *       "habits": [
+           *         {
+           *           "habit": {
+           *             "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "title": "Drink water",
+           *             "kind": "positive",
+           *             "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+           *             "category": "health.physical",
+           *             "area": "health",
+           *             "label": null,
+           *             "unit": "milliliters",
+           *             "frequency": "daily",
+           *             "link_type": "free",
+           *             "status": "active",
+           *             "calendar_link_broken": false
+           *           },
+           *           "counts": [
+           *             {
+           *               "met": 6,
+           *               "closed": 7
+           *             },
+           *             {
+           *               "met": 1,
+           *               "closed": 1
+           *             }
+           *           ],
+           *           "comparison": {
+           *             "met": 1,
+           *             "closed": 1
+           *           }
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['CalendarTrend'];
         };
       };
       400: components['responses']['BadRequest'];

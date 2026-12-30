@@ -12,6 +12,7 @@ import { SessionsPage } from '@/features/sessions/sessions-page';
 import { SettingsPage } from '@/features/settings/settings-page';
 import { StopwatchPage } from '@/features/stopwatch/stopwatch-page';
 import { TodayPage } from '@/features/today/today-page';
+import { VisionPage } from '@/features/vision/vision-page';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
@@ -51,6 +52,13 @@ const pages: MainPageCase[] = [
     creates: 'Crear meta',
   },
   { path: '/calendar/:view?/:param?', route: '/calendar', Page: CalendarPage, title: 'Calendario' },
+  {
+    path: '/vision',
+    route: '/vision',
+    Page: VisionPage,
+    title: 'Visión',
+    creates: 'Añadir objetivo',
+  },
   { path: '/sessions', route: '/sessions', Page: SessionsPage, title: 'Sesiones' },
   { path: '/stopwatch', route: '/stopwatch', Page: StopwatchPage, title: 'Cronómetro' },
   {
@@ -118,17 +126,37 @@ describe('every main page follows the page rules of PageTemplate', () => {
       open(page);
       const { header } = await headerOf(page.title);
       const button = await within(header).findByRole('button', { name: page.creates });
-      expect(within(header).getAllByRole('button')).toHaveLength(1);
-      expect(button).toHaveClass('bg-action');
+      const buttons = within(header).getAllByRole('button');
+      expect(buttons.filter((each) => each.classList.contains('bg-action'))).toEqual([button]);
+      // The section menu goes before it.
+      expect(buttons.at(-1)).toBe(button);
     },
   );
 
   it.each(pages.filter((page) => !page.creates))(
-    '$title has no button in the title line',
+    '$title has no button that creates in the title line',
     async (page) => {
       open(page);
       const { header } = await headerOf(page.title);
-      expect(within(header).queryByRole('button')).not.toBeInTheDocument();
+      const names = within(header).queryAllByRole('button').map((each) => each.getAttribute('aria-label') ?? each.textContent);
+      expect(names.filter((name) => name !== 'Ir a una sección')).toEqual([]);
+    },
+  );
+
+  it.each(pages.filter((page) => page.title !== 'Hoy'))(
+    '$title lists its sections in the title line when it has two or more',
+    async (page) => {
+      open(page);
+      const { heading, header } = await headerOf(page.title);
+      const content = () =>
+        [...(header.parentElement?.querySelectorAll('h2, h3') ?? [])].filter(
+          (title) => !title.closest('[hidden], [data-state=inactive], [data-size=page]'),
+        );
+      await waitFor(() => {
+        const menu = within(header).queryByRole('button', { name: 'Ir a una sección' });
+        expect(!!menu).toBe(content().length > 1);
+      });
+      expect(heading).toBeInTheDocument();
     },
   );
 });

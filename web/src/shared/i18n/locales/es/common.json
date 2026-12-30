@@ -56,7 +56,8 @@
     "continue": "Continuar",
     "edit": "Editar",
     "viewAsList": "Ver como lista",
-    "reload": "Recargar"
+    "reload": "Recargar",
+    "goToSection": "Ir a una sección"
   },
   "coins": {
     "earned": "+{{count}} monedas",

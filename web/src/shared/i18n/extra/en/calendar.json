@@ -5,12 +5,18 @@
   },
   "day": {
     "ofTarget": "{{total}} of {{target}}",
-    "noHabits": "No habits scheduled on this day.",
-    "noLogs": "No logs or sessions on this day.",
     "noBlocks": "No calendar blocks on this day.",
     "session": "Session",
     "minutes_one": "{{count}} min",
-    "minutes_other": "{{count}} min"
+    "minutes_other": "{{count}} min",
+    "category": "Category",
+    "allCategories": "All categories",
+    "sessions": "Sessions",
+    "logsOnly": "Logs",
+    "noBuild": "No habits to build this day.",
+    "noQuit": "No habits to quit this day.",
+    "noOther": "No blocks, sessions or logs this day.",
+    "failed": "We could not load the day."
   },
   "tabs": {
     "label": "Calendar view",
@@ -20,13 +26,97 @@
   },
   "month": {
     "label": "Month",
-    "current": "Go to this month"
+    "current": "Go to this month",
+    "habitDay": "{{date}}: {{status}}"
   },
-  "description": "How each day went, by week or by month.",
+  "description": "How each day went and what repeats, by week or by month.",
   "empty": {
     "week": "No habits this week",
     "month": "No habits this month",
     "body": "Once you have scheduled habits, you will see here how each day went.",
     "action": "Create habit"
+  },
+  "kinds": {
+    "label": "Kind of habit",
+    "build": "To build",
+    "quit": "To quit",
+    "other": "Blocks and sessions"
+  },
+  "organize": {
+    "title": "Filter and organize the calendar",
+    "filterTitle": "Filter the calendar",
+    "filter": "Filter",
+    "filterCount": "Filter ({{count}})"
+  },
+  "filters": {
+    "habit": "Habit",
+    "allHabits": "All",
+    "habits_one": "{{count}} habit",
+    "habits_other": "{{count}} habits",
+    "result": "Result",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "missed": "With missed days",
+    "completion": "Completion",
+    "empty": "No habits found with these filters."
+  },
+  "summary": {
+    "label": "Summary",
+    "build": "To build",
+    "quit": "To quit",
+    "fullDays": "Full days",
+    "ofDays_one": "of {{count}} day with a result",
+    "ofDays_other": "of {{count}} days with a result",
+    "up": "+{{count}} points vs. the {{period}}",
+    "down": "-{{count}} points vs. the {{period}}",
+    "same": "Same as the {{period}}",
+    "none": "Nothing to compare with in the period before",
+    "weekBefore": "same days of the week before",
+    "monthBefore": "same days of the month before"
+  },
+  "table": {
+    "build": "To build",
+    "quit": "To quit",
+    "all": "All",
+    "habits_one": "{{count}} habit",
+    "habits_other": "{{count}} habits",
+    "openDay": "See the day: {{date}}",
+    "noneBuild": "No habits to build this week.",
+    "noneQuit": "No habits to quit this week.",
+    "filtered": "With filters"
+  },
+  "example": {
+    "note": "Example, not your data",
+    "title": "Read: minimum 10, goal 20 pages",
+    "pages": "{{count}} pages",
+    "shield": "With a shield",
+    "today": "Today",
+    "todayNoLog": "Today, no log",
+    "toCome": "Still to come"
+  },
+  "trend": {
+    "week": "Last 8 weeks",
+    "month": "Last 6 months",
+    "build": "Completion of habits to build",
+    "quit": "Completion of habits to quit",
+    "period": "Period",
+    "value": "Completion",
+    "point": "{{percent}}, {{met}} of {{closed}}"
+  },
+  "patterns": {
+    "weekday": "Completion by weekday",
+    "weekdayName": "Day",
+    "area": "Completion by area",
+    "areaName": "Area",
+    "value": "Completion"
+  },
+  "report": {
+    "week": "See the report of the week",
+    "month": "See the report of the month",
+    "body": "Results, goals and coins of this period."
+  },
+  "habit": {
+    "loading": "Loading the habit",
+    "failed": "We could not load the habit"
   }
 }

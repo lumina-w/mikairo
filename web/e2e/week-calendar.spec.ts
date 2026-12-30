@@ -15,6 +15,24 @@ test.describe('calendar, Week and Month tabs', () => {
     await expect(page).toHaveURL(/\/calendar\/week\/\d{4}-\d{2}-\d{2}$/);
   });
 
+  test('opens a habit and a whole day in place, only to look at', async ({ page }) => {
+    await page.goto('/calendar');
+    const table = page.getByRole('table', { name: 'Cumplimiento por hábito y día' });
+    await table.getByRole('rowheader').getByRole('button', { name: 'Drink water' }).click();
+    const habit = page.getByRole('dialog', { name: 'Drink water' });
+    await expect(habit.getByRole('link', { name: 'Ver detalle completo' })).toBeVisible();
+    await expectAccessible(page);
+    await page.keyboard.press('Escape');
+    await expect(habit).toBeHidden();
+    await table
+      .getByRole('button', { name: /^Ver el día: / })
+      .first()
+      .click();
+    await expect(page.getByRole('dialog').getByRole('tab', { name: 'Implementar' })).toBeVisible();
+    await expectAccessible(page);
+    await expect(page).toHaveURL(/\/calendar$/);
+  });
+
   test('keeps the old week links working', async ({ page }) => {
     await page.goto('/week/2026-11-09');
     await expect(page).toHaveURL(/\/calendar\/week\/2026-11-09$/);
