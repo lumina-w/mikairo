@@ -90,6 +90,13 @@
       "starting": "Write what you have, or 0.",
       "totalLow": "The total must be more than what you already have.",
       "deadline": "Pick a day from today to the date of the objective."
+    },
+    "steps": {
+      "name": "Steps of the savings plan",
+      "progress": "Step {{step}} of {{total}}: {{name}}",
+      "money": "Money",
+      "when": "When",
+      "review": "Summary"
     }
   },
   "preview": {

@@ -19,8 +19,12 @@ test.describe('plan the year (flow 21)', () => {
     await dialog.getByRole('textbox', { name: /^Título/ }).fill('Conocer el mar');
     await dialog.getByRole('combobox', { name: /Área/ }).click();
     await page.getByRole('option', { name: 'Ocio' }).click();
-    await dialog.getByRole('radio', { name: /Experiencia o logro/ }).check({ force: true });
+    // A phone asks the type after the title, and both ask the images before the measure.
+    const type = dialog.getByRole('radio', { name: /Experiencia o logro/ });
+    if (!(await type.isVisible())) await next.click();
+    await type.check({ force: true });
     await expectAccessible(page);
+    await next.click();
     await next.click();
     await dialog.getByRole('textbox', { name: /^Cómo lo verificas/ }).fill('Una foto en la playa');
     await expectAccessible(page);
@@ -29,9 +33,10 @@ test.describe('plan the year (flow 21)', () => {
     await expectAccessible(page);
     await next.click();
     await dialog.getByRole('textbox', { name: /^Por qué importa/ }).fill('Nunca lo he visto');
-    await next.click();
+    for (let part = 1; part < 4; part += 1) await next.click();
     await dialog.getByRole('textbox', { name: 'Primer trimestre' }).fill('Reserva confirmada');
     await expectAccessible(page);
+    if (await next.isVisible()) await next.click();
     await dialog.getByRole('button', { name: 'Guardar objetivo' }).click();
     await expect(dialog).toBeHidden();
     // It starts in the first column, which a phone shows once chosen.

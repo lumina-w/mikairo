@@ -9,6 +9,8 @@ test.describe('savings plans of an objective (flow 24)', () => {
     await page.getByRole('button', { name: 'Crear plan de ahorro' }).click();
     const dialog = page.getByRole('dialog', { name: 'Nuevo plan de ahorro' });
     await dialog.getByRole('textbox', { name: /^Nombre/ }).fill('Guitarra');
+    for (let step = 1; step < 3; step += 1)
+      await dialog.getByRole('button', { name: 'Siguiente' }).click();
     await expect(dialog.getByText(/al mes$/)).toBeVisible();
     await expect(dialog.getByRole('checkbox')).toBeVisible();
     await expectAccessible(page);

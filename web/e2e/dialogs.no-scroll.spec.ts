@@ -1,5 +1,5 @@
 import { expect, test } from '@e2e/fixtures';
-import { start } from '@e2e/no-scroll';
+import { busyToday, start } from '@e2e/no-scroll';
 import type { Page } from '@playwright/test';
 
 /**
@@ -22,15 +22,14 @@ const row = (name: RegExp) => (page: Page) =>
 const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Promise<void>][] = [
   ['habit filters', '/habits', press(/^(Filtros|Filters)$/)],
   ['log', '/today', press(/^(Registrar|Log) Drink water/)],
-  ['saving', '/today', press(/^(Aportar a|Add to) Guitar/)],
+  ['saving', '/today', press(/^(Aportar a|Contribute to) Guitar/)],
   ['close goal', GOAL, press(/^(Cerrar ahora|Close now)$/)],
   ['reading', `${GOAL}?tab=metrics`, press(/^(Añadir valor|Add (a )?value)/)],
-  ['task', `${GOAL}?tab=plan`, press(/^(Añadir con fecha|Add with a date)$/)],
-  ['routine list', `${GOAL}?tab=plan`, press(/^(Añadir lista|Add list)$/)],
+  ['task', `${GOAL}?tab=plan`, press(/^(Añadir con fecha|Add with a day)$/)],
+  ['routine list', `${GOAL}?tab=plan`, press(/^(Añadir lista|Add a list)$/)],
   ['vision', '/vision/edit'],
   ['vision filters', '/vision', press(/^(Filtros|Filters)$/)],
   ['objective', `${GUITAR}/edit`],
-  ['savings plan', GUITAR, press(/^(Crear plan de ahorro|Create savings plan)$/)],
   ['checkpoint', GUITAR, press(/^(Añadir etapa|Add checkpoint)$/)],
   ['profile', '/settings/profile'],
   ['answers', '/settings', row(/^(Mis respuestas|My answers)$/)],
@@ -100,6 +99,33 @@ for (const lang of ['es', 'en'] as const) {
         await fitsInEveryPart(page, `${name}, last tab`);
       }
     });
+
+  test(`a busy Today shows the rest on demand and its filters fit ${lang}`, async ({ page }) => {
+    await start(page, lang, { responses: busyToday });
+    await page.goto('/today');
+    const cards = page.getByRole('main').getByRole('heading', { name: /^Caminar/ });
+    await cards.first().waitFor();
+    const few = await cards.count();
+    await press(/^(Ver|Show) \d+ (más|more)/)(page);
+    await expect(cards).toHaveCount(14);
+    expect(few).toBeLessThan(14);
+    await press(/^(Filtrar|Filter)/)(page);
+    await fitsInEveryPart(page, 'today filters');
+  });
+
+  test(`a new savings plan fits ${lang}`, async ({ page }) => {
+    await start(page, lang);
+    await page.goto(GUITAR);
+    await press(/^(Crear plan de ahorro|Create a savings plan)$/)(page);
+    const submit = dialogOf(page).locator('button[type=submit]');
+    await dialogOf(page).getByRole('textbox').first().fill('Guitarra');
+    for (const step of ['money', 'when', 'summary']) {
+      if (step === 'summary')
+        await dialogOf(page).getByRole('checkbox').waitFor({ state: 'attached' });
+      await fitsInEveryPart(page, `savings plan, ${step}`);
+      if (step !== 'summary') await submit.click();
+    }
+  });
 
   test(`the report filters fit ${lang}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'A desktop shows them on the page');

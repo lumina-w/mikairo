@@ -67,6 +67,10 @@ describe('savings plans (flow 24)', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Nuevo plan de ahorro' });
     expect(within(dialog).getByRole('spinbutton', { name: /^Total/ })).toHaveValue(2_400_000);
     await user.type(within(dialog).getByRole('textbox', { name: /^Nombre/ }), 'Guitarra');
+    await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
+    expect(within(dialog).getByText('Paso 2 de 3: Cuándo')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
+    // What it asks for shows before it can be saved.
     expect(await within(dialog).findByText(says(/al mes$/))).toBeInTheDocument();
     await user.click(
       within(dialog).getByRole('checkbox', { name: 'Usar estos montos en las etapas' }),

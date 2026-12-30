@@ -66,6 +66,25 @@ export const goalHabits = {
   },
 };
 
+const today = examples.getToday.responses['200'];
+const [due] = today.habits;
+
+/** Today with fourteen habits of several areas, more than a section shows at first. */
+export const busyToday = {
+  '/today': {
+    ...today,
+    habits: Array.from({ length: 14 }, (_, index) => ({
+      ...due,
+      habit: {
+        ...due?.habit,
+        id: `00000000-0000-4000-8000-0000000000${String(index + 10)}`,
+        title: `Caminar treinta minutos ${String(index + 1)}`,
+        ...(index % 2 ? {} : { area: 'leisure', subcategory: 'id-leisure.travel.trips' }),
+      },
+    })),
+  },
+};
+
 interface Setup {
   /** Merged over the account of `GET /me`. */
   me?: Record<string, unknown>;

@@ -90,6 +90,13 @@
       "starting": "Escribe lo que tienes, o 0.",
       "totalLow": "El total debe ser mayor que lo que ya tienes.",
       "deadline": "Elige un día desde hoy hasta la fecha del objetivo."
+    },
+    "steps": {
+      "name": "Pasos del plan de ahorro",
+      "progress": "Paso {{step}} de {{total}}: {{name}}",
+      "money": "Dinero",
+      "when": "Cuándo",
+      "review": "Resumen"
     }
   },
   "preview": {
