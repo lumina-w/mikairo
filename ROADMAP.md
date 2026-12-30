@@ -53,7 +53,7 @@ is [4.5](#45-acceptance).
 | 5. Compliance rules | Built | 10 |
 | 6. Archive proposal | Built | 07, 10 |
 | 7. Milestones | Built | 18 |
-| 8. Reports | Built | 17 |
+| 8. Reports | Built; the new page and the yearly report not tested ([2](#2-on-the-branch-before-the-pull-request)) | 17 |
 | 9. Week header | Built | 04 |
 | 10. Google Calendar | Built | 12 |
 | 11. Focus sessions | Built | 15, 16 |
@@ -105,6 +105,21 @@ Where each version is:
 - [ ] `ui`, `web`: finish the new Today page: filters in tasks and savings, and
   the details of blocks, tasks, savings and measurements. What is built was
   pushed without running its tests.
+- [ ] `api`, `web`: **test the new Reports page and the yearly report**
+  (30-12-2026, flow 17 decisions 8 and 9), pushed without tests by owner
+  decision. Only Prettier, Black and the type generation ran:
+  - `web`: types, lint, the unit tests (`features/reports`, `labels`,
+    `notifications`, `i18n`), `e2e/reports.spec.ts`,
+    `e2e/dialogs.no-scroll.spec.ts` and the build.
+  - `api`: the `reports`, `habits` and contract tests, the coverage gate, mypy,
+    ruff, `pnpm run db:check` and migration `reports/0004` over stored reports.
+  - `docs`: `docs_check.py` and the build of the guide.
+  - Look at the page on a computer and a phone. Only a first version of the
+    weekly and quarterly Summary was seen, on a computer: Habits, Areas, Time,
+    the trend, the year and its vision were never seen on screen.
+  - Measure the yearly report of an account with many habits: it carries every
+    day of the year per habit (estimated at 1 MB with 50 habits, before
+    compression).
 - [ ] `ui`, `web`: check the soft transitions and the create habit dialog
   (640 by 548 px), pushed without their tests. `soft-changes.spec.ts` has
   never run and `habit-dialog.no-scroll.spec.ts` is missing on both projects.
