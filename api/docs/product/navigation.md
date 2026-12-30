@@ -37,7 +37,7 @@ between groups instead of the titles, and no group folds.
 | Item | Content | Absorbs |
 |---|---|---|
 | **Today** | Calendar blocks, then the habits due today by area and category (each heading opens all the habits of that branch and kind), quick logging, relapse action, the stopwatch on free Time habits, the days of the current week | |
-| **Vision** | The vision of a year (flow 26) in two views: Board, its cover and its objectives in three columns the user moves (flow 27), and Plan, what each objective has in a quarter | |
+| **Vision** | The vision of a year (flow 26) with its cover and how the year goes (flow 28) over three views: Board, its objectives in three columns the user moves (flow 27); Year, their checkpoints by quarter; and Quarter, what each objective has in one | |
 | **Goals** | Tabs Quarter, which it opens on, Month and Week, each with a period navigator, and Archived. Goals of the period with their sub-goals, metrics and read-only progress against the horizon | |
 | **Habits** | Tabs Active and Archived. Views: list, by area (the tree) and by label | Categories, Archive |
 | **Sessions** | Focus sessions of calendar habits only: start, running timer, the session plan, history of the day | |

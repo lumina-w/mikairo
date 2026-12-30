@@ -64,7 +64,7 @@ is [4.5](#45-acceptance).
 | 16. Internal commercial integration | API built. Production setup missing ([4.3](#43-server)) | |
 | 17. Goals and plans | Built | 13, 14, 15 |
 | 18. Stopwatch | Built | 09 |
-| 19. Vision | Built, except flow 28 ([2](#2-on-the-branch-before-the-pull-request)) | 21, 26, 27, 28 |
+| 19. Vision | Built; the first delivery of flow 28 not tested, the second not built ([2](#2-on-the-branch-before-the-pull-request)) | 21, 26, 27, 28 |
 | 20. Action plans: tasks, routines, savings | Built | 22, 23, 24 |
 | 21. Quarterly review | Built | 25 |
 
@@ -118,10 +118,23 @@ Where each version is:
   - `GoalPaceRow` is orange with more than 10 points of difference even when the
     minimum is reached, where "Atrasada" does not show.
   - The demo account gets several goals in one period.
-- [ ] `api`, `ui`, `web`: the year at a glance in Vision (flow 28, approved
-  30-12-2026, nothing built). First the summary, what needs a decision, the next
-  dates, the areas and the Year view; then the projection, the balance and
-  carrying objectives. The year grid of `ui` is proposed to the owner first.
+- [ ] `ui`, `web`: **test the first delivery of the year at a glance in Vision**
+  (flow 28), pushed without its tests by owner decision (30-12-2026). Its api
+  part ran 366 tests before its commit. Of `YearGrid` and `ObjectiveCard`, their
+  tests, the docs rules and the types passed, but lint found 3 errors in the
+  test of `YearGrid`, fixed and not run again. Never run: types, lint, unit,
+  end-to-end and build of `web`; the coverage gate and the full suite of `api`;
+  `docs_check.py`. Build `ui/dist` first. Then try the page on a phone and a
+  computer, in both themes.
+- [ ] `web`: open objectives, goals and habits from Vision in their summary
+  dialog, with a link to the full detail (owner, 30-12-2026).
+  `ObjectiveSummaryDialog` is written, not tested, and no page uses it yet:
+  connect it to the board, the Year and Quarter views, "Needs a decision" and
+  the other pages that link to an objective. From a checkpoint, open the ones of
+  goals and habits once they are tested. It needs the `DetailDialog` of the
+  Today work, whose path has links.
+- [ ] `api`, `ui`, `web`: second delivery of the year at a glance in Vision
+  (flow 28): the projection, the balance of the year and carrying objectives.
 - [ ] `repo`: with everything on the branch, run the end-to-end tests, the
   coverage gate, the builds and a code review.
 - [ ] **Owner:** try the board of the vision and the dragging of tasks on a

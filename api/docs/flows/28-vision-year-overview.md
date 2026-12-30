@@ -1,6 +1,7 @@
 # Flow 28. The year at a glance
 
-Status: approved by the owner on 30-12-2026. Nothing is built yet.
+Status: approved by the owner on 30-12-2026. The first delivery (steps 1 to 6) is
+built and its `web` part is not tested yet; the second (steps 7 and 8) is not built.
 
 Vision is where the user decides where the year goes and checks whether what
 they do takes them there. It has three jobs: remind them what they want and

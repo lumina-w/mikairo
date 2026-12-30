@@ -38,7 +38,7 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/sessions`, `/sessions/setup`, `/sessions/active`, `/sessions/:id/summary` | Sessions (start, plan, running timer, day history, summary) | Signed in; actions require a calendar connection |
 | `/stopwatch` | Stopwatch (flow 09) | Signed in |
 | `/goals`, `/goals/new`, `/goals/:id`, `/goals/:id/edit` | Goals of the month and the week (flows 13 and 14): list in the tabs Active, Upcoming and History (`?view=next`, `?view=past`; `?area=` and `?category=` start its filters) with the summary dialog of a goal, create, detail with metrics and readings, edit. Create and edit are a dialog over the current screen (`src/app/layout/form-dialog-host.tsx`), kept in the state of the history entry (`useOpenForm`); their address opens it over `/goals` or the goal | Signed in |
-| `/vision` | The vision of a year (`?year=`) with its views Board and Plan (flows 21, 26 and 27); `/goals/vision/*` redirects here | Signed in |
+| `/vision` | The vision of a year (`?year=`) with its views Board, Year and Quarter (flows 21 and 26 to 28); `/goals/vision/*` redirects here | Signed in |
 | `/vision/edit`, `/vision/objectives/new`, `/vision/objectives/:id/edit` | The cover and the SMART form of an objective, in the same kind of dialog | Signed in |
 | `/vision/objectives/:id` | An objective: definition, measure, savings, how it advances, checkpoints and images | Signed in |
 | `/vision/objectives/:id/checkpoints/:checkpointId`, `.../routine` | The tasks and the weekly routine of a checkpoint (flows 22 and 23); a goal shows its own in its Plan tab | Signed in |

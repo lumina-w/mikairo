@@ -676,10 +676,9 @@ to 25). Each rule gets its edge cases in its flow
   do not count.
 - Progress is computed from habits, readings, contributions and tasks. The
   vision never pays or deducts coins.
-- Approved on 30-12-2026, not built yet (flow 28): the progress of the year
-  averages the objectives in progress and achieved; pace counts from the day an
-  objective was started; behind is more than 10 points under it; an achievement
-  without tasks has no pace.
+- The progress of the year averages the objectives in progress and achieved;
+  pace counts from the day an objective was started; behind is more than 10
+  points under it; an achievement without tasks has no pace (flow 28).
 
 ### R33. Checkpoints and the planning window
 
