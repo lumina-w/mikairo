@@ -7,13 +7,5 @@
   "total": "Total",
   "dayRow": "Day",
   "quitSection": "Habits to quit",
-  "cellAria": "{{habit}}, {{day}} {{date}}: {{status}}",
-  "legend": {
-    "min": "Minimum",
-    "goal": "Goal",
-    "missed": "Missed",
-    "protected": "Protected",
-    "pendingToday": "Pending today",
-    "scheduled": "Scheduled"
-  }
+  "cellAria": "{{habit}}, {{day}} {{date}}: {{status}}"
 }

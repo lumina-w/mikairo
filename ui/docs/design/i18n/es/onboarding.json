@@ -1,8 +1,4 @@
 {
-  "stepper": {
-    "step": "Paso {{current}} de {{total}}",
-    "skip": "Saltar"
-  },
   "step1": {
     "title": "Hagamos Mi Kairo tuyo",
     "subtitle": "Tres datos para que tus días y semanas cuadren con tu vida.",
@@ -10,11 +6,9 @@
     "timezone": "Zona horaria",
     "detected": "Detectada",
     "weekStart": "La semana empieza el",
-    "weekStartHelp": "Define tu número de semana, tus contadores semanales y el día del reporte.",
     "monday": "Lunes",
     "sunday": "Domingo",
-    "saturday": "Sábado",
-    "submit": "Continuar"
+    "saturday": "Sábado"
   },
   "step2": {
     "title": "Tu primer hábito",
@@ -37,7 +31,6 @@
     "point3Body": "El dashboard compara las horas del calendario con las que cumpliste.",
     "note": "Sin calendario no hay Sesiones. Tus hábitos libres funcionan igual, y puedes conectarlo cuando quieras desde Ajustes.",
     "connect": "Conectar Google Calendar",
-    "later": "Ahora no, ir a Hoy",
-    "connected": "Calendario conectado."
+    "later": "Ahora no, ir a Hoy"
   }
 }

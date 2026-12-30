@@ -1,16 +1,9 @@
 {
-  "greeting": {
-    "morning": "Good morning, {{name}}",
-    "afternoon": "Good afternoon, {{name}}",
-    "evening": "Good evening, {{name}}"
-  },
   "summary": {
     "title": "{{done}} of {{total}} at their minimum",
     "pending_one": "{{count}} still to go today",
     "pending_other": "{{count}} still to go today",
-    "encourage": "You hit the minimum on {{count}}. That’s what builds the habit.",
-    "allDone": "Everything at its minimum today. That’s how it’s built.",
-    "none": "A small log already counts."
+    "allDone": "Everything at its minimum today. That’s how it’s built."
   },
   "blocks": {
     "title": "Today’s blocks",
@@ -20,10 +13,7 @@
   },
   "sections": {
     "build": "Habits to build",
-    "quit": "Habits to quit",
-    "doneToday": "Done today",
-    "pendingCount_one": "{{count}} to go",
-    "pendingCount_other": "{{count}} to go"
+    "quit": "Habits to quit"
   },
   "card": {
     "log": "Log {{habit}}",
@@ -48,11 +38,6 @@
     "protectedMsg": "Your shield covered this day. Your streak stays at {{count}}.",
     "goalMsg": "Goal reached. +{{coins}} coins."
   },
-  "relapseDialog": {
-    "title": "Log a relapse?",
-    "body": "Your {{count}}-day streak resets. What you achieved isn’t erased: it stays in your history and best streak.",
-    "confirm": "Log relapse"
-  },
   "reportBanner": {
     "title": "Your week {{number}} report is ready",
     "body": "See how each habit went."
@@ -61,12 +46,5 @@
     "title": "No habits yet",
     "body": "Start with a small one. What counts is hitting the minimum every day.",
     "cta": "Create habit"
-  },
-  "miniTimer": {
-    "focus": "Focus · cycle {{cycle}} of {{total}}",
-    "break": "Break · then cycle {{next}}",
-    "pause": "Pause session",
-    "resume": "Resume session",
-    "open": "Open session"
   }
 }

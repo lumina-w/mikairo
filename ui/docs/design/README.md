@@ -56,7 +56,7 @@ assets/
   icons/                  legacy reference artwork and progress-marker graphics. All interface icons use lucide-react.
   pwa/                    icon-192/512 (any), icon-maskable-192/512, apple-touch-icon (180), favicon-32/16 PNG, favicon.svg, SVG sources, manifest.webmanifest, head-snippet.html
 i18n/
-  es/*.json, en/*.json    17 namespaces, one per screen area (react-i18next format, {{var}} interpolation, _one/_other plurals)
+  es/*.json, en/*.json    15 namespaces, one per screen area (react-i18next format, {{var}} interpolation, _one/_other plurals)
   i18n.ts                 ready-to-use init file
 docs/
   components.md           component inventory: name, variants, states, props, behavior

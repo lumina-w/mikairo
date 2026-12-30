@@ -95,9 +95,6 @@ Where each version is:
   `seed_demo.py` and `seed_demo_data.py` in
   `api/core/management/commands/`, `api/core/tests/test_seed_demo.py` and the
   step in [`api/docs/environment.md`](api/docs/environment.md).
-- [ ] `web`: strings of the first design that nothing uses stay in
-  `src/shared/i18n/locales`, a copy of `ui/docs/design/i18n`. Drop them there,
-  then run `i18n:sync`; and delete `extra/*/archive.json` with its namespace.
 
 ## 4. Release of the MVP
 

@@ -1,32 +1,12 @@
 {
   "edit": "Edit habit",
-  "linkedTo": "{{days}} · {{start}}–{{end}}",
   "kpi": {
     "current": "Current streak",
     "best": "Best streak",
-    "completion": "Completion",
-    "next": "Next milestone",
-    "since": "Since {{date}}",
-    "last90": "Last 90 days",
-    "remaining_one": "{{count}} to go",
-    "remaining_other": "{{count}} to go"
-  },
-  "heatmap": {
-    "title": "Last 6 months",
-    "completion": "{{percent}} completion",
-    "less": "Less",
-    "more": "More",
-    "notScheduled": "Not scheduled"
-  },
-  "planned": {
-    "title": "Week {{number}} · planned vs. logged",
-    "split": "{{session}} in session · {{manual}} manual"
+    "completion": "Completion"
   },
   "history": {
-    "title": "History",
-    "session": "Session",
-    "manual": "Manual",
-    "added": "Added {{time}}"
+    "title": "History"
   },
   "actions": {
     "archive": "Archive",
@@ -34,7 +14,6 @@
   },
   "deleteDialog": {
     "title": "Delete {{habit}}?",
-    "body": "This deletes the habit, its {{count}} logs and its streaks. It can’t be undone. If you just want to pause it, archive it: you keep all your history.",
     "confirm": "Delete permanently",
     "archiveInstead": "Archive instead"
   }

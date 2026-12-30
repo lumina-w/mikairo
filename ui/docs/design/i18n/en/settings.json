@@ -6,14 +6,10 @@
     "calendar": "Calendar",
     "notifications": "Notifications",
     "focus": "Focus",
-    "notificationsAndFocus": "Notifications and focus",
-    "privacy": "Privacy",
-    "dataPrivacy": "Data and privacy",
     "app": "App"
   },
   "profile": {
     "password": "Password",
-    "change": "Change",
     "signOut": "Sign out"
   },
   "preferences": {
@@ -45,8 +41,6 @@
     "connect": "Connect Google Calendar"
   },
   "notifications": {
-    "browserPermission": "Notifications",
-    "allowed": "Allowed",
     "askTitle": "Turn on notifications",
     "askBody": "We’ll notify you at reminder times and when a focus cycle ends. Nothing else.",
     "allow": "Allow notifications",
@@ -58,17 +52,13 @@
       "3. Come back here and reload."
     ],
     "reminders": "Reminders",
-    "remindersActive": "{{count}} active",
     "remindersKept": "They’re kept and start working again as soon as you allow notifications.",
     "sessionsAndReport": "Sessions and report",
-    "phaseEnd": "End of focus and break",
-    "weeklyReport": "Weekly report"
+    "phaseEnd": "End of focus and break"
   },
   "focus": {
-    "title": "Focus setups",
     "defaults": "Defaults",
     "custom": "Custom",
-    "default": "Default",
     "new": "New setup",
     "edit": "Edit \"{{name}}\"",
     "name": "Name",
@@ -86,16 +76,7 @@
     "exportHelp": "JSON and CSV with habits, logs and sessions",
     "exportBtn": "Export",
     "policy": "Privacy policy",
-    "deleteAccount": "Delete account",
-    "delete1Title": "Delete your account?",
-    "delete1Body": "You’ll lose all your habits, logs, streaks and coins. You can export your data first.",
-    "delete1Confirm": "Continue",
-    "delete2Title": "Final step",
-    "delete2Body": "This deletes your account, {{habits}} habits, {{logs}} logs and {{coins}} coins. It can’t be undone. Type DELETE to confirm.",
-    "confirmWord": "DELETE",
-    "confirmLabel": "Confirmation",
-    "step": "Step {{current}} of {{total}}",
-    "delete2Confirm": "Delete my account"
+    "deleteAccount": "Delete account"
   },
   "app": {
     "install": "Install Mi Kairo",
