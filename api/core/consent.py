@@ -2,8 +2,9 @@
 
 While the consent is withdrawn the account keeps everything it has, but new
 sensitive data is refused: habits, logs, focus sessions, stopwatch runs, plan
-rows, metric readings, the vision and its action plans. Reading, deleting, the export and the account
-deletion keep working.
+rows, goals and their metrics, metric readings, the vision and its action
+plans. Reading, closing and archiving a goal, deleting, the export and the
+account deletion keep working.
 """
 
 from collections.abc import Callable

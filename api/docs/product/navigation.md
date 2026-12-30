@@ -38,7 +38,7 @@ between groups instead of the titles, and no group folds.
 |---|---|---|
 | **Today** | Calendar blocks, then the habits due today by area and category (each heading opens all the habits of that branch and kind), quick logging, relapse action, the stopwatch on free Time habits, the days of the current week | |
 | **Vision** | The vision of a year (flow 26) in two views: Board, its cover and its objectives in three columns the user moves (flow 27), and Plan, what each objective has in a quarter | |
-| **Goals** | Tabs Quarter, which it opens on, Month and Week, each with a period navigator. Goals of the period with their sub-goals, metrics and read-only progress against the horizon | |
+| **Goals** | Tabs Quarter, which it opens on, Month and Week, each with a period navigator, and Archived. Goals of the period with their sub-goals, metrics and read-only progress against the horizon | |
 | **Habits** | Tabs Active and Archived. Views: list, by area (the tree) and by label | Categories, Archive |
 | **Sessions** | Focus sessions of calendar habits only: start, running timer, the session plan, history of the day | |
 | **Stopwatch** | The running stopwatch, or a picker of free habits that use Time (main or extra unit) | |
@@ -89,8 +89,9 @@ Route `/habits/:id`.
 ## Label page
 
 Route `/labels/:id`: the habits carrying the label, the goals they feed,
-their sessions and compliance (R23). Labels are also a view of Habits and a
-filter of Reports.
+their latest sessions and their compliance in the open week, month or quarter
+(R23), with Rename and Delete. Labels are also a view of Habits, which opens
+this page, and a filter of Reports.
 
 ## Paths to a goal's plan
 

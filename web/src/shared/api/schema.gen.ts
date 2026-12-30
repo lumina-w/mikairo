@@ -2625,7 +2625,7 @@ export interface paths {
     };
     /**
      * List goals
-     * @description Live parent goals with their sub-goals, metrics and linked habit ids (flow 13), their progress against the expected pace and their closing (flow 14). Without filters, the goals of the current week, month and quarter.
+     * @description Live parent goals with their sub-goals, metrics and linked habit ids (flow 13), their progress against the expected pace and their closing (flow 14). Without filters, the goals of the current week, month and quarter; with `status`, those of every period.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -2790,6 +2790,32 @@ export interface paths {
      *     **Rate limit scope:** `user`.
      */
     post: operations['archiveGoal'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/goals/{id}/unarchive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restore an archived goal
+     * @description The goal and its archived sub-goals are approved again. Their result and coins stay, and the habits archived with them stay archived. A goal that is not archived answers unchanged. Online only (R30). Answers the parent goal.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['unarchiveGoal'];
     delete?: never;
     options?: never;
     head?: never;
@@ -15913,6 +15939,8 @@ export interface operations {
         horizon?: components['schemas']['GoalHorizon'];
         /** @description First day of the period (YYYY-MM-DD). */
         period_start?: string;
+        /** @description Goals of every period in that status, the newest period first. */
+        status?: components['schemas']['GoalStatus'];
       };
       header?: never;
       path?: never;
@@ -16539,6 +16567,85 @@ export interface operations {
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
       422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  unarchiveGoal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Restored */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *       "horizon": "monthly",
+           *       "period_start": "2026-12-01",
+           *       "period_end": "2026-12-31",
+           *       "area": "health",
+           *       "parent": null,
+           *       "checkpoint": null,
+           *       "title": "Correr una carrera de diez kilómetros",
+           *       "why": "Quiero sentirme fuerte",
+           *       "verification": "El registro oficial de la carrera",
+           *       "notes": null,
+           *       "first_day": "2026-12-01",
+           *       "deadline": "2026-12-31",
+           *       "closing_ends_on": "2027-01-03",
+           *       "status": "active",
+           *       "progress_pct": 0,
+           *       "expected_pct": 0,
+           *       "savings_plans": 0,
+           *       "coins": null,
+           *       "closed_at": null,
+           *       "rescheduled_to": null,
+           *       "metrics": [
+           *         {
+           *           "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *           "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *           "title": "Kilómetros por semana",
+           *           "kind": "outcome",
+           *           "process_source": null,
+           *           "habit": null,
+           *           "unit": "meters",
+           *           "currency": null,
+           *           "direction": "up",
+           *           "start_value": 5000,
+           *           "minimum": 15000,
+           *           "target": 25000,
+           *           "current_value": 5000,
+           *           "progress_pct": 0,
+           *           "reached_minimum": false,
+           *           "reached_target": false,
+           *           "sort_order": 0,
+           *           "created_at": "2026-11-28T12:00:00Z",
+           *           "updated_at": "2026-11-28T12:00:00Z"
+           *         }
+           *       ],
+           *       "habits": [
+           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *       ],
+           *       "subgoals": [],
+           *       "created_at": "2026-11-28T12:00:00Z",
+           *       "updated_at": "2026-11-28T12:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['Goal'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -17199,6 +17306,8 @@ export interface operations {
         /** @description Inclusive local date. */
         to?: components['parameters']['To'];
         habit?: components['parameters']['HabitFilter'];
+        /** @description Sessions of the habits that carry the label now (R23). */
+        label?: string;
         status?: components['schemas']['FocusStatus'];
         /** @description Opaque cursor taken from `next` or `previous`. */
         cursor?: components['parameters']['Cursor'];

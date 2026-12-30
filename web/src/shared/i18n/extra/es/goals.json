@@ -318,5 +318,15 @@
     "plan": "Plan",
     "plans": "Planes de calendario"
   },
-  "description": "Lo que quieres lograr en el año y en cada trimestre, mes y semana."
+  "description": "Lo que quieres lograr en el año y en cada trimestre, mes y semana.",
+  "archived": {
+    "tab": "Archivadas",
+    "emptyTitle": "Sin metas archivadas",
+    "emptyBody": "Una meta aprobada se archiva desde su pestaña Cierre.",
+    "restore": "Restaurar",
+    "restoreNamed": "Restaurar {{goal}}",
+    "restoring": "Restaurando la meta",
+    "restored": "Meta restaurada",
+    "restoreFailed": "No pudimos restaurar la meta"
+  }
 }

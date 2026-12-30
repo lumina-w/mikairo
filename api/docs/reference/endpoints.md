@@ -246,16 +246,17 @@ closes those whose closing window (3 days after the deadline) ended, with a
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET | `/goals?horizon=&period_start=` | none | Parent goals with sub-goals, metrics and linked habit ids, progress against the expected pace (`expected_pct`) and closing (`closing_ends_on`, `coins`, `rescheduled_to`); without filters, the live goals of the current periods | `validation_error` | R26 |
-| POST | `/goals` | | Create a parent goal (current or next period of its horizon, one per period, optional `parent` one horizon above) or a sub-goal (`subgoal_of`, a category of its area), with 1 to 5 metrics and optional habits; `rescheduled_from` replaces a failed goal and moves its habits | `validation_error`, `goal_period_invalid`, `goal_period_taken`, `goal_creation_locked`, `goal_parent_invalid`, `subgoal_category_invalid`, `goal_limit_reached`, `goal_branch_mismatch`, `goal_not_open`, `goal_not_reschedulable`, `habit_feeds_metric` | R24, R26 |
+| GET | `/goals?horizon=&period_start=&status=` | none | Parent goals with sub-goals, metrics and linked habit ids, progress against the expected pace (`expected_pct`) and closing (`closing_ends_on`, `coins`, `rescheduled_to`); without filters, the live goals of the current periods; with `status`, those of every period, newest first | `validation_error` | R26 |
+| POST | `/goals` | | Create a parent goal (current or next period of its horizon, one per period, optional `parent` one horizon above) or a sub-goal (`subgoal_of`, a category of its area), with 1 to 5 metrics and optional habits; `rescheduled_from` replaces a failed goal and moves its habits | `validation_error`, `goal_period_invalid`, `goal_period_taken`, `goal_creation_locked`, `goal_parent_invalid`, `subgoal_category_invalid`, `goal_limit_reached`, `goal_branch_mismatch`, `goal_not_open`, `goal_not_reschedulable`, `habit_feeds_metric`, `sensitive_consent_required` | R24, R26 |
 | GET | `/goals/locks` | none | Horizons locked by an unpaid penalty and their repurchase price | | |
 | GET | `/goals/{id}` | | One parent goal; a sub-goal id answers its parent | `not_found` | |
-| PATCH | `/goals/{id}` | | Texts while open; the deadline only later once started; a sub-goal's category before start | `validation_error`, `goal_started`, `goal_not_open`, `subgoal_category_invalid`, `goal_branch_mismatch`, `stale_update` | R26 |
+| PATCH | `/goals/{id}` | | Texts while open; the deadline only later once started; a sub-goal's category before start | `validation_error`, `goal_started`, `goal_not_open`, `subgoal_category_invalid`, `goal_branch_mismatch`, `stale_update`, `sensitive_consent_required` | R26 |
 | DELETE | `/goals/{id}` | | Only before the period starts; unlinks its free habits | `goal_started`, `goal_has_calendar_habits` | R26 |
-| POST | `/goals/{id}/metrics` | | Add an outcome or process metric (max 5; plan progress waits for backlogs) | `validation_error`, `goal_limit_reached`, `goal_not_open` | |
+| POST | `/goals/{id}/metrics` | | Add an outcome or process metric (max 5; plan progress waits for backlogs) | `validation_error`, `goal_limit_reached`, `goal_not_open`, `sensitive_consent_required` | |
 | POST | `/goals/{id}/close` | | "Close now" inside the closing window: the goal and its sub-goals close with their own results and coins, a failed monthly or quarterly parent's uncovered penalty locks the horizon, free habits leave and calendar habits stay | `goal_not_due`, `goal_not_open` | R18 |
 | POST | `/goals/{id}/archive` | | Archive an approved goal, its approved sub-goals and the listed habits | `validation_error`, `goal_not_approved`, `goal_branch_mismatch` | |
-| PATCH | `/goal-metrics/{id}` | | Title while open; values, unit and direction before start | `validation_error`, `goal_started`, `goal_not_open`, `subgoal_category_invalid`, `goal_branch_mismatch`, `stale_update` | R26 |
+| POST | `/goals/{id}/unarchive` | | Restore an archived goal and its archived sub-goals as approved; result, coins and archived habits stay | | |
+| PATCH | `/goal-metrics/{id}` | | Title while open; values, unit and direction before start | `validation_error`, `goal_started`, `goal_not_open`, `subgoal_category_invalid`, `goal_branch_mismatch`, `stale_update`, `sensitive_consent_required` | R26 |
 | DELETE | `/goal-metrics/{id}` | | Before start, never the last one | `goal_started`, `goal_metric_required` | R26 |
 | GET | `/goal-metrics/{id}/readings` | none | Readings of a metric, newest day first, the starting value included | `not_found` | |
 | POST | `/goal-metrics/{id}/readings` | | Record a value of an outcome metric, one per day (the same day replaces it, `200`), from the goal's first counted day to its deadline, never after today | `validation_error`, `metric_not_outcome`, `goal_not_open` | |
@@ -292,7 +293,7 @@ Protocol: `api/docs/architecture/offline-sync.md`.
 | POST | `/focus/presets` | | Create | `validation_error` | |
 | PATCH | `/focus/presets/{id}` | | Update | `preset_not_editable` | |
 | DELETE | `/focus/presets/{id}` | | Delete | `preset_not_editable` | |
-| GET | `/focus/sessions?from=&to=&habit=&status=` | cursor | List | `invalid_cursor` | |
+| GET | `/focus/sessions?from=&to=&habit=&label=&status=` | cursor | List | `invalid_cursor` | |
 | POST | `/focus/sessions` | | Start a timed session, attached to the block in progress or starting within 5 minutes (flow 16) | `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_no_block`, `focus_session_running`, `habit_archived` | R15, R16 |
 | PATCH | `/focus/sessions/{id}` | | Close, interrupt or edit; focused time stops at the block's end | `focus_seconds_exceed_duration`, `stale_update` | R16 |
 | DELETE | `/focus/sessions/{id}` | | Tombstone, with its plan rows | `not_found` | |

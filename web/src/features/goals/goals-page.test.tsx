@@ -60,6 +60,28 @@ describe('goals of a period (flow 13)', () => {
     expect(screen.getByRole('button', { name: 'Ir a la tienda' })).toBeInTheDocument();
   });
 
+  it('lists the archived goals and restores one', async () => {
+    const [goal] = example<Goal[]>('listGoals');
+    if (!goal) throw new Error('The contract has no example goal');
+    let status: Goal['status'] = 'archived';
+    server.use(
+      http.get('/goals', ({ request }) => {
+        const wanted = new URL(request.url).searchParams.get('status');
+        return HttpResponse.json(wanted === status ? [{ ...goal, status }] : []);
+      }),
+      http.post('/goals/{id}/unarchive', () => {
+        status = 'approved';
+        return HttpResponse.json({ ...goal, status });
+      }),
+    );
+    const { user, router } = renderAt('/goals');
+    await user.click(await screen.findByRole('tab', { name: 'Archivadas' }));
+    expect(router.state.location.search).toBe('?view=archived');
+    expect(await screen.findByText(goal.title)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: `Restaurar ${goal.title}` }));
+    expect(await screen.findByText('Sin metas archivadas')).toBeInTheDocument();
+  });
+
   it('lists the sub-goals without a React warning', async () => {
     const [goal] = example<Goal[]>('listGoals');
     if (!goal) throw new Error('The contract has no example goal');

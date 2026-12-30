@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from categories.models import Label
 from focus.models import FocusPreset, FocusSession
 from focus.services.sessions import split_by_local_date
 from habits.models import Habit
@@ -295,6 +296,23 @@ class TestMidnight:
         evaluate_habit(habit)
         result = PeriodResult.objects.get(habit=habit, period_start=day_start.date())
         assert result.total_value == 130 and result.met_minimum
+
+
+def test_sessions_are_filtered_by_the_label_of_their_habit(auth_client, linked, user, other_user):
+    habit, series = linked
+    now = datetime.now(UTC)
+    block(user, series, now - timedelta(minutes=10), now + timedelta(hours=1))
+    label = Label.objects.create(user=user, name="Casa", created_locale="es", name_key="casa")
+    theirs = Label.objects.create(
+        user=other_user, name="Casa", created_locale="es", name_key="casa"
+    )
+    session = start(auth_client, habit).json()["session"]["id"]
+    assert auth_client.get(SESSIONS, {"label": str(label.id)}).json()["results"] == []
+    Habit.objects.filter(id=habit.id).update(label=label)
+    found = auth_client.get(SESSIONS, {"label": str(label.id)}).json()["results"]
+    assert [row["id"] for row in found] == [session]
+    assert auth_client.get(SESSIONS, {"label": str(theirs.id)}).json()["results"] == []
+    assert auth_client.get(SESSIONS, {"label": "x"}).status_code == 400
 
 
 def test_session_on_an_archived_habit_is_refused(auth_client, linked):

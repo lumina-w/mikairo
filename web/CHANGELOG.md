@@ -9,6 +9,9 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 30-12-2026: the Archived tab of Goals with Restore, the page of a label
+  (`/labels/:id`), and renaming and deleting labels and "Otro" subcategories
+  from Habits.
 - 28-12-2026: Settings > Security names each device by browser and system.
 - 28-12-2026: the quarterly review (flow 25), `/vision/review/:year/:quarter`:
   how the quarter ended and, one objective at a time, keep, adjust, achieve or

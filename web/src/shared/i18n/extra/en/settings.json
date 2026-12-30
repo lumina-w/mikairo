@@ -93,7 +93,7 @@
     "sensitiveTitle": "Sensitive data",
     "sensitiveHelp": "You authorize storing habits that may reveal your health. Withdrawing it doesn't delete your data.",
     "withdrawTitle": "Withdraw the sensitive data authorization?",
-    "withdrawBody": "Nothing is deleted, but no new habits, logs, sessions or readings are saved until you give it again. You can still export or delete your account.",
+    "withdrawBody": "Nothing is deleted, but no new habits, goals, logs, sessions or readings are saved until you give it again. You can still export or delete your account.",
     "withdrawConfirm": "Withdraw",
     "withdrawn": "You withdrew the sensitive data authorization.",
     "granted": "You authorized the processing of your sensitive data.",

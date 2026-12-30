@@ -8577,7 +8577,7 @@ paths:
       operationId: listGoals
       summary: List goals
       description: |-
-        Live parent goals with their sub-goals, metrics and linked habit ids (flow 13), their progress against the expected pace and their closing (flow 14). Without filters, the goals of the current week, month and quarter.
+        Live parent goals with their sub-goals, metrics and linked habit ids (flow 13), their progress against the expected pace and their closing (flow 14). Without filters, the goals of the current week, month and quarter; with `status`, those of every period.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -8592,6 +8592,11 @@ paths:
         description: First day of the period (YYYY-MM-DD).
         schema:
           type: string
+      - name: status
+        in: query
+        description: Goals of every period in that status, the newest period first.
+        schema:
+          $ref: '#/components/schemas/GoalStatus'
       responses:
         '200':
           description: Goals
@@ -8732,6 +8737,7 @@ paths:
       - habit_feeds_metric
       - checkpoint_not_open
       - checkpoint_not_plannable
+      - sensitive_consent_required
   /goals/locks:
     get:
       tags:
@@ -8845,6 +8851,7 @@ paths:
       - goal_not_open
       - subgoal_category_invalid
       - goal_branch_mismatch
+      - sensitive_consent_required
     delete:
       tags:
       - goals
@@ -8922,6 +8929,7 @@ paths:
       - not_found
       - goal_limit_reached
       - goal_not_open
+      - sensitive_consent_required
   /goals/{id}/close:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -9006,6 +9014,37 @@ paths:
       - not_found
       - goal_not_approved
       - goal_branch_mismatch
+  /goals/{id}/unarchive:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      tags:
+      - goals
+      operationId: unarchiveGoal
+      summary: Restore an archived goal
+      description: |-
+        The goal and its archived sub-goals are approved again. Their result and coins stay, and the habits archived with them stay archived. A goal that is not archived answers unchanged. Online only (R30). Answers the parent goal.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: Restored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+              example: *goal_example
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
   /goal-metrics/{id}:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -9056,6 +9095,7 @@ paths:
       - stale_update
       - goal_started
       - goal_not_open
+      - sensitive_consent_required
     delete:
       tags:
       - goals
@@ -9723,6 +9763,12 @@ paths:
       - $ref: '#/components/parameters/From'
       - $ref: '#/components/parameters/To'
       - $ref: '#/components/parameters/HabitFilter'
+      - name: label
+        in: query
+        description: Sessions of the habits that carry the label now (R23).
+        schema:
+          type: string
+          format: uuid
       - name: status
         in: query
         schema:

@@ -31,6 +31,15 @@ export function usePeriodGoals(horizon: GoalHorizon, periodStart: string, enable
   });
 }
 
+/** The archived goals of every period, the newest first (online only, R30). */
+export function useArchivedGoals(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.goals.archived(),
+    queryFn: () => unwrap(api.GET('/goals', { params: { query: { status: 'archived' } } })),
+    enabled,
+  });
+}
+
 export function useGoal(id: string | undefined) {
   return useQuery({
     queryKey: queryKeys.goals.detail(id ?? ''),
@@ -146,6 +155,16 @@ export function useArchiveGoal() {
   return useMutation({
     mutationFn: ({ id, habits }: { id: string; habits: string[] }) =>
       unwrap(api.POST('/goals/{id}/archive', { params: { path: { id } }, body: { habits } })),
+    onSuccess: (goal) => changed(goal),
+  });
+}
+
+/** Brings an archived goal back as approved; its result, coins and archived habits stay. */
+export function useUnarchiveGoal() {
+  const changed = useGoalChanged();
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(api.POST('/goals/{id}/unarchive', { params: { path: { id } } })),
     onSuccess: (goal) => changed(goal),
   });
 }

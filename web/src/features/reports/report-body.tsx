@@ -3,7 +3,6 @@ import {
   EmptyState,
   Button,
   GoalPaceRow,
-  GroupResultCard,
   HabitResultRow,
   type HabitResultRowProps,
   Heatmap,
@@ -26,6 +25,7 @@ import {
   type ReportFilters,
   type ReportHabit,
 } from '@/features/reports/r29-group';
+import { GroupSummary } from '@/features/reports/group-summary';
 import { branchesOf, goalsOf, heatmapOf } from '@/features/reports/report-view';
 import type { Report } from '@/features/reports/use-reports';
 import type { components } from '@/shared/api/schema.gen';
@@ -130,32 +130,11 @@ export function ReportBody({
           </Stack>
         </Card>
       ) : (
-        <GroupResultCard
-          headingLevel={2}
-          locale={locale}
+        <GroupSummary
+          group={{ ...summary, result: summary.result }}
           title={active ? t('summary.titleFiltered') : t('summary.title')}
-          description={t('summary.description')}
-          result={summary.result}
-          resultLabel={t(`result.${summary.result}`)}
-          complianceLabel={t('summary.compliance')}
-          compliancePct={summary.compliance_pct ?? 0}
-          complianceDetail={t('summary.complianceDetail', {
-            met: summary.met,
-            due: summary.due,
-            required: summary.required,
-          })}
-          averageLabel={t('summary.average')}
-          averagePct={summary.average_pct ?? 0}
-          averageDetail={t('summary.averageDetail')}
-          habitsLabel={t('summary.habits')}
-          habitsApproved={summary.habits_approved}
-          habitsDetail={t('summary.habitsDetail', { count: summary.habits })}
-          coinsLabel={t('summary.coins')}
           coins={active ? summary.coins : payload.coins.earned}
-          freezesLabel={t('summary.freezes')}
           freezesUsed={active ? summary.freezes_used : payload.coins.freezes_used}
-          bestStreakLabel={t('summary.bestStreak')}
-          bestStreak={summary.best_streak}
         />
       )}
 

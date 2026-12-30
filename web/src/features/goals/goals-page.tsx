@@ -19,6 +19,7 @@ import { MainPage } from '@/app/layout/main-page';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { Link as RouterLink, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
+import { ArchivedGoals } from '@/features/goals/archived-goals';
 import {
   childHorizonOf,
   creatablePeriods,
@@ -280,7 +281,8 @@ function HorizonPanel({
 }
 
 /**
- * `/goals`: a tab per horizon, the quarter first, with a period navigator (flow 13); each period
+ * `/goals`: a tab per horizon, the quarter first, and the archived goals (`?view=archived`). A
+ * horizon has a period navigator (flow 13); each period
  * shows its goal with its pace and sub-goals, or the way to create one. Goals need the network
  * (R30).
  */
@@ -293,6 +295,7 @@ export function GoalsPage() {
   const user = me.data;
   const today = todayIn(user?.timezone ?? 'UTC');
   const weekStartDay = (user?.week_start_day ?? 0) as WeekStartDay;
+  const archived = params.get('view') === 'archived';
   const requested = params.get('horizon');
   const horizon: GoalHorizon = isHorizon(requested) ? requested : 'quarterly';
   const asked = params.get('period');
@@ -300,9 +303,9 @@ export function GoalsPage() {
     asked && isLocalDate(asked)
       ? periodStartOf(horizon, asked, weekStartDay)
       : periodStartOf(horizon, today, weekStartDay);
-  const goals = usePeriodGoals(horizon, periodStart, online && Boolean(user));
+  const goals = usePeriodGoals(horizon, periodStart, online && !archived && Boolean(user));
   // The empty period offers the same button, so the title line leaves it out.
-  const offered = online && goals.data?.length === 0;
+  const offered = !archived && online && goals.data?.length === 0;
   // The vision of a year lived here before it was a module (flow 26).
   const year = params.get('year');
   if (year) return <Navigate to={`/vision?year=${encodeURIComponent(year)}`} replace />;
@@ -336,22 +339,32 @@ export function GoalsPage() {
       <Tabs
         aria-label={t('tabs')}
         invalidLabel={t('tabsInvalid')}
-        value={horizon}
-        onValueChange={(value) => go(value as GoalHorizon)}
-        items={HORIZONS.map((item) => ({
-          value: item,
-          label: t(`horizon.${item}`),
-          panel:
-            item === horizon ? (
-              <HorizonPanel
-                horizon={item}
-                periodStart={periodStart}
-                today={today}
-                weekStartDay={weekStartDay}
-                onPeriod={(start) => go(item, start)}
-              />
-            ) : null,
-        }))}
+        value={archived ? 'archived' : horizon}
+        onValueChange={(value) => {
+          if (value === 'archived') setParams({ view: 'archived' }, { replace: true });
+          else go(value as GoalHorizon);
+        }}
+        items={[
+          ...HORIZONS.map((item) => ({
+            value: item,
+            label: t(`horizon.${item}`),
+            panel:
+              item === horizon && !archived ? (
+                <HorizonPanel
+                  horizon={item}
+                  periodStart={periodStart}
+                  today={today}
+                  weekStartDay={weekStartDay}
+                  onPeriod={(start) => go(item, start)}
+                />
+              ) : null,
+          })),
+          {
+            value: 'archived',
+            label: t('archived.tab'),
+            panel: archived ? <ArchivedGoals online={online} /> : null,
+          },
+        ]}
       />
     </MainPage>
   );

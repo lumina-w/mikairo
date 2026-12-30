@@ -42,8 +42,9 @@ restore step at sign-in is built (`/auth/restore`).
    when it is ready (decision 3). The link works for 72 hours.
 3. **Withdraw the sensitive data consent.** A confirmation explains the
    effect; afterwards the app keeps showing everything but takes no new
-   habits, logs, sessions or readings until the consent is given again
-   (decision 4). Export and deletion stay available.
+   habits, goals, logs, sessions or readings until the consent is given
+   again (decision 4). Closing and archiving a goal, export and deletion stay
+   available.
 4. **A new privacy policy.** On the next app open a screen summarizes what
    changed with "Accept" and "Delete account"; the app opens after
    accepting (decision 5).
@@ -79,7 +80,8 @@ restore step at sign-in is built (`/auth/restore`).
 - The switch is `PATCH /me` `sensitive_data_consent`, online only, with a
   confirmation before withdrawing.
 - While withdrawn (decision 4): creating or editing habits, logging,
-  starting or pushing sessions, stopwatch runs, plan rows and readings
+  starting or pushing sessions, stopwatch runs, plan rows, creating or
+  editing goals and their metrics (owner, 30-12-2026) and readings
   answer `422 sensitive_consent_required` (sync push: `rejected` with that
   code, and the device keeps those changes queued instead of dropping
   them). Reading, the export, the calendar disconnect, the account deletion

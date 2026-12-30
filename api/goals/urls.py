@@ -9,6 +9,7 @@ urlpatterns = [
     path("goals/<uuid:id>/metrics", views.GoalMetricListView.as_view(), name="goal-metrics"),
     path("goals/<uuid:id>/close", views.GoalCloseView.as_view(), name="goal-close"),
     path("goals/<uuid:id>/archive", views.GoalArchiveView.as_view(), name="goal-archive"),
+    path("goals/<uuid:id>/unarchive", views.GoalUnarchiveView.as_view(), name="goal-unarchive"),
     path("goal-metrics/<uuid:id>", views.GoalMetricDetailView.as_view(), name="goal-metric-detail"),
     path(
         "goal-metrics/<uuid:id>/readings",

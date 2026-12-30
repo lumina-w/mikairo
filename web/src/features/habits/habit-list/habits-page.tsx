@@ -4,8 +4,6 @@ import {
   FilterSheet,
   type FilterSheetValue,
   HabitCardSkeleton,
-  HabitRow,
-  type HabitRowArchivedProps,
   ListSection,
   LoadMore,
   SearchField,
@@ -18,7 +16,7 @@ import {
 import { Plus, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { type ReactNode, useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { MainPage } from '@/app/layout/main-page';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { useLabels } from '@/features/habits/habit-form/use-habit-form-data';
@@ -27,8 +25,11 @@ import {
   byArea,
   byLabel,
   type HabitGroup,
-  rowStreak,
+  nameIn,
 } from '@/features/habits/habit-list/habit-groups';
+import { HabitLinkRow } from '@/features/habits/habit-list/habit-link-row';
+import { LabelList } from '@/features/habits/habit-list/label-list';
+import { OwnSubcategories } from '@/features/habits/habit-list/own-subcategories';
 import { useHabitList } from '@/features/habits/habit-list/use-habit-list';
 import type { Habit, HabitFilters } from '@/features/habits/use-habits';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
@@ -37,12 +38,6 @@ import { areaColor } from '@/shared/lib/life-areas';
 const VIEWS = ['list', 'area', 'label'] as const;
 type View = (typeof VIEWS)[number];
 const FILTER_IDS = ['kind', 'link_type', 'area', 'category', 'label'] as const;
-
-/** A tree name in the reader's language, the other one when it is missing (own subcategories). */
-function nameIn(item: { name_es: string | null; name_en: string | null }, locale: string): string {
-  const english = locale.startsWith('en');
-  return (english ? item.name_en : item.name_es) ?? item.name_es ?? item.name_en ?? '';
-}
 
 /**
  * `/habits` (flow 07, navigation.md): the habits in tabs Active and Archived, as a list, by area or
@@ -106,36 +101,14 @@ export function HabitsPage() {
       { replace: true },
     );
 
-  const row = (habit: Habit, divider: boolean) => {
-    const branch = branches.get(habit.subcategory);
-    const streak = rowStreak(habit);
-    const archivedProps: HabitRowArchivedProps =
-      habit.status === 'archived' ? { archived: true, archivedLabel: t('habits.archived') } : {};
-    const description = [
-      branch ? nameIn(branch.subcategory, locale) : undefined,
-      t(`habitForm:create.frequency.${habit.frequency}`),
-    ]
-      .filter(Boolean)
-      .join(' · ');
-    return (
-      <HabitRow
-        key={habit.id}
-        as="li"
-        asChild
-        divider={divider}
-        color={(branch && areaColor[branch.area.key]) ?? 'slate'}
-        kind={habit.kind === 'negative' ? 'quit' : 'build'}
-        kindLabel={t(`habits.kind.${habit.kind}`)}
-        title={habit.title}
-        description={description}
-        locale={locale}
-        {...(streak ? { streak: { ...streak, label: t('habits.streak') } } : {})}
-        {...archivedProps}
-      >
-        <Link to={`/habits/${habit.id}`} />
-      </HabitRow>
-    );
-  };
+  const row = (habit: Habit, divider: boolean) => (
+    <HabitLinkRow
+      key={habit.id}
+      habit={habit}
+      branch={branches.get(habit.subcategory)}
+      divider={divider}
+    />
+  );
 
   const section = (group: HabitGroup) => (
     <ListSection
@@ -277,6 +250,8 @@ export function HabitsPage() {
         ]}
       />
       {body}
+      {view === 'area' ? <OwnSubcategories tree={tree.data ?? []} /> : null}
+      {view === 'label' ? <LabelList labels={labels.data ?? []} /> : null}
     </Stack>
   );
 

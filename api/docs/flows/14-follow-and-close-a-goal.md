@@ -58,6 +58,10 @@ of `api/docs/product/navigation.md`.
    next free period of the same horizon, prefilled with the title, texts,
    metrics, sub-goals and habits, all editable before saving (decision 7).
 8. **Linked habits** leave a closed goal as decision 6 says.
+9. **Archived goals.** The Archived tab of Goals lists them, of every period,
+   the newest first. "Restore" there or in the goal's Closing tab brings the
+   goal and its archived sub-goals back as approved: the result and the coins
+   stay, and the habits archived with it stay archived (owner, 30-12-2026).
 
 ## What exists and what changes
 
@@ -83,6 +87,8 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 | `DELETE /metric-readings/{id}` | Remove a reading, never the starting value |
 | `POST /goals/{id}/close` | Close during the closing window (decision 1) |
 | `POST /goals/{id}/archive` | Archive an approved goal and the habits listed in `habits` |
+| `GET /goals?status=archived` | The archived goals of every period |
+| `POST /goals/{id}/unarchive` | Restore an archived goal; idempotent |
 | `POST /goals` | Gains `rescheduled_from`: the failed goal this one replaces (decision 7) |
 | `GET /goals`, `GET /goals/{id}` | Gain `first_day`, `expected_pct`, `closing_ends_on` and, per metric, `reached_minimum` and `reached_target` |
 

@@ -7,7 +7,7 @@ from rest_framework.response import Response
 
 from core.concurrency import ensure_not_stale
 from core.consent import requires_sensitive_consent
-from core.enums import GoalHorizon
+from core.enums import GoalHorizon, GoalStatus
 from core.errors import ApiError, ErrorCode
 from core.schema import IF_UNMODIFIED_SINCE
 from core.time import local_today
@@ -26,7 +26,7 @@ from goals.serializers import (
     MetricUpdateSerializer,
     ReadingInputSerializer,
 )
-from goals.services.closing import archive_goal, close_by_user
+from goals.services.closing import archive_goal, close_by_user, unarchive_goal
 from goals.services.goals import (
     add_metric,
     create_goal,
@@ -43,6 +43,7 @@ from goals.services.readings import delete_reading, metric_for, reading_for, rec
 class GoalFilterSerializer(serializers.Serializer):
     horizon = serializers.ChoiceField(choices=GoalHorizon.choices, required=False)
     period_start = serializers.DateField(required=False)
+    status = serializers.ChoiceField(choices=GoalStatus.choices, required=False)
 
 
 def _goal_out(user: Any, goal: Goal) -> dict:
@@ -67,6 +68,10 @@ class GoalListView(generics.ListAPIView):
             qs = qs.filter(horizon=horizon)
         if start:
             qs = qs.filter(period_start=start)
+        status = params.validated_data.get("status")
+        if status:
+            # A list of every period: the newest goals first.
+            return qs.filter(status=status).order_by("-period_start", "horizon")
         if not horizon and not start:
             today = local_today(user)
             current = [period_bounds(user, h, today)[0] for h in GoalHorizon.values]
@@ -81,6 +86,7 @@ class GoalListView(generics.ListAPIView):
             OpenApiParameter(
                 "period_start", str, description="First day of the period (YYYY-MM-DD)."
             ),
+            OpenApiParameter("status", str, enum=GoalStatus.values),
         ],
     )
     def get(self, request: Request, *args, **kwargs) -> Response:
@@ -92,6 +98,7 @@ class GoalListView(generics.ListAPIView):
         request=GoalCreateSerializer,
         responses={201: GoalSerializer},
     )
+    @requires_sensitive_consent
     def post(self, request: Request) -> Response:
         serializer = GoalCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -116,6 +123,7 @@ class GoalDetailView(generics.GenericAPIView):
         request=GoalUpdateSerializer,
         responses={200: GoalSerializer},
     )
+    @requires_sensitive_consent
     def patch(self, request: Request, id: str) -> Response:
         goal = self._goal(id)
         serializer = GoalUpdateSerializer(data=request.data, partial=True)
@@ -139,6 +147,7 @@ class GoalMetricListView(generics.GenericAPIView):
         request=MetricInputSerializer,
         responses={201: GoalMetricSerializer},
     )
+    @requires_sensitive_consent
     def post(self, request: Request, id: str) -> Response:
         goal = goal_for(request.user, id)
         serializer = MetricInputSerializer(data=request.data)
@@ -173,6 +182,7 @@ class GoalMetricDetailView(generics.GenericAPIView):
         request=MetricUpdateSerializer,
         responses={200: GoalMetricSerializer},
     )
+    @requires_sensitive_consent
     def patch(self, request: Request, id: str) -> Response:
         metric = self._metric(id)
         serializer = MetricUpdateSerializer(data=request.data, partial=True)
@@ -226,6 +236,17 @@ class GoalArchiveView(generics.GenericAPIView):
         serializer = GoalArchiveSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         archive_goal(goal, serializer.validated_data.get("habits") or [])
+        return Response(_goal_out(request.user, goal))
+
+
+class GoalUnarchiveView(generics.GenericAPIView):
+    serializer_class = GoalSerializer
+
+    @extend_schema(
+        operation_id="unarchiveGoal", tags=["goals"], request=None, responses={200: GoalSerializer}
+    )
+    def post(self, request: Request, id: str) -> Response:
+        goal = unarchive_goal(goal_for(request.user, id))
         return Response(_goal_out(request.user, goal))
 
 

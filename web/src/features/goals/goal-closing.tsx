@@ -18,6 +18,7 @@ import { Link as RouterLink, useNavigate } from 'react-router';
 import { busy } from '@/features/auth/field-copy';
 import { useMetricRowProps } from '@/features/goals/goal-metric-format';
 import { inClosingWindow } from '@/features/goals/goal-periods';
+import { RestoreGoalButton } from '@/features/goals/restore-goal-button';
 import {
   type Goal,
   type Subgoal,
@@ -193,7 +194,14 @@ export function GoalClosing({
             : t(approved ? 'detail.approvedBody' : 'detail.failedBody')}
         </Banner>
       ) : null}
-      {goal.status === 'archived' ? <Text>{t('detail.archivedBody')}</Text> : null}
+      {goal.status === 'archived' ? (
+        <Stack gap={3}>
+          <Text>{t('detail.archivedBody')}</Text>
+          <Stack direction="horizontal">
+            <RestoreGoalButton goal={goal} online={online} onError={setError} />
+          </Stack>
+        </Stack>
+      ) : null}
       {goal.status === 'rescheduled' && goal.rescheduled_to ? (
         <Stack gap={2}>
           <Text>{t('detail.rescheduled')}</Text>

@@ -93,7 +93,7 @@
     "sensitiveTitle": "Datos sensibles",
     "sensitiveHelp": "Autorizas guardar hábitos que pueden revelar tu salud. Retirarla no borra tus datos.",
     "withdrawTitle": "¿Retirar la autorización de datos sensibles?",
-    "withdrawBody": "No borramos nada, pero no guardaremos hábitos, registros, sesiones ni lecturas nuevas hasta que la vuelvas a dar. Puedes seguir exportando o eliminar tu cuenta.",
+    "withdrawBody": "No borramos nada, pero no guardaremos hábitos, metas, registros, sesiones ni lecturas nuevas hasta que la vuelvas a dar. Puedes seguir exportando o eliminar tu cuenta.",
     "withdrawConfirm": "Retirar",
     "withdrawn": "Retiraste la autorización de datos sensibles.",
     "granted": "Autorizaste el tratamiento de tus datos sensibles.",

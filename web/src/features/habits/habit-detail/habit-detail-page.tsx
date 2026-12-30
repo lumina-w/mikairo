@@ -125,7 +125,7 @@ export function HabitDetailPage() {
           { label: nameIn(branch.subcategory, locale) },
         ]
       : []),
-    ...(label ? [{ label: label.name, link: <Link to={`/habits?label=${label.id}`} /> }] : []),
+    ...(label ? [{ label: label.name, link: <Link to={`/labels/${label.id}`} /> }] : []),
     { label: data.title, current: true },
   ];
 

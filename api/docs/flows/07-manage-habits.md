@@ -48,6 +48,11 @@ sections 2 to 6 and the model in `api/docs/data-model/erd.md`.
    horizon starts that day when the last one has closed.
 6. **Delete.** Soft delete (R7): the habit disappears from every view; its
    history stays for the export until the account is purged.
+7. **Own names.** The view by area lists the user's "Otro" subcategories
+   (R22) and the view by label the labels (R23), each label opening its page
+   (`/labels/:id`). Both are renamed and deleted there: a subcategory with
+   active habits is refused (`subcategory_in_use`), and deleting a label
+   leaves its habits as they are.
 
 ## API
 

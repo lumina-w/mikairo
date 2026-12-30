@@ -158,6 +158,16 @@ export const routes: RouteObject[] = [
                           ['categories', 'habitForm'],
                         ),
                       },
+                      {
+                        path: '/labels/:id',
+                        ...page(() => import('@/features/labels/label-page'), 'LabelPage', [
+                          'categories',
+                          'habitForm',
+                          'report',
+                          'goals',
+                          'sessions',
+                        ]),
+                      },
                       // Habits absorbs Categories and Archive (navigation.md).
                       {
                         path: '/categories/:id?',

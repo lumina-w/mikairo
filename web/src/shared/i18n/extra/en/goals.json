@@ -318,5 +318,15 @@
     "plan": "Plan",
     "plans": "Calendar plans"
   },
-  "description": "What you want from the year and from each quarter, month and week."
+  "description": "What you want from the year and from each quarter, month and week.",
+  "archived": {
+    "tab": "Archived",
+    "emptyTitle": "No archived goals",
+    "emptyBody": "You archive an approved goal from its Closing tab.",
+    "restore": "Restore",
+    "restoreNamed": "Restore {{goal}}",
+    "restoring": "Restoring the goal",
+    "restored": "Goal restored",
+    "restoreFailed": "We could not restore the goal"
+  }
 }

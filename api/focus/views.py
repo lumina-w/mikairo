@@ -110,6 +110,7 @@ class SessionCursorPagination(StandardCursorPagination):
 
 class SessionFilter(serializers.Serializer):
     habit = serializers.UUIDField(required=False)
+    label = serializers.UUIDField(required=False)  # type: ignore[assignment]
     status = serializers.ChoiceField(choices=FocusStatus.choices, required=False)
 
 
@@ -135,6 +136,8 @@ class FocusSessionListView(generics.ListAPIView):
             )
         if filters.validated_data.get("habit"):
             qs = qs.filter(habit_id=filters.validated_data["habit"])
+        if filters.validated_data.get("label"):
+            qs = qs.filter(habit__label_id=filters.validated_data["label"])
         if filters.validated_data.get("status"):
             qs = qs.filter(status=filters.validated_data["status"])
         return qs
@@ -146,6 +149,7 @@ class FocusSessionListView(generics.ListAPIView):
             OpenApiParameter("from", OpenApiTypes.DATE),
             OpenApiParameter("to", OpenApiTypes.DATE),
             OpenApiParameter("habit", OpenApiTypes.UUID),
+            OpenApiParameter("label", OpenApiTypes.UUID),
             OpenApiParameter("status", str, enum=FocusStatus.values),
         ],
     )

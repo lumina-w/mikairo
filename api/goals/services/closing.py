@@ -189,6 +189,17 @@ def archive_goal(goal: Goal, habit_ids: list[Any]) -> Goal:
     return goal
 
 
+@transaction.atomic
+def unarchive_goal(goal: Goal) -> Goal:
+    """Bring an archived goal and its archived sub-goals back as approved. The result, the
+    coins and the archived habits stay as they are; any other goal is left alone."""
+    for item in [goal, *goal.subgoals.live()]:
+        if item.status == GoalStatus.ARCHIVED:
+            item.status = GoalStatus.APPROVED
+            item.save(update_fields=["status", "updated_at"])
+    return goal
+
+
 def reschedulable(user: Any, goal_id: Any, horizon: str | None) -> Goal:
     """The failed parent goal a new goal replaces (decision 7)."""
     from goals.services.goals import goal_for

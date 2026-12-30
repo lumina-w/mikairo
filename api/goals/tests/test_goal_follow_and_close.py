@@ -407,6 +407,71 @@ class TestArchive:
         statuses = dict(Habit.objects.values_list("id", "status"))
         assert (statuses[kept.id], statuses[archived.id]) == ("active", "archived")
 
+    def _archived(self, client, user, monkeypatch) -> dict:
+        data = create(client)
+        habit = area_habit(user)
+        client.patch(f"/api/v1/habits/{habit.id}", {"goal": data["id"]}, format="json")
+        sub = client.post(
+            URL,
+            {
+                "subgoal_of": data["id"],
+                "category": parent_category(),
+                "title": "Entrenar",
+                "why": "Para llegar",
+                "verification": "El reloj",
+                "metrics": [outcome()],
+            },
+            format="json",
+        )
+        assert sub.status_code == 201, sub.json()
+        for metric in GoalMetric.objects.filter(user=user):
+            record(client, metric.id, TODAY, 1500)
+        at(monkeypatch, date(2026, 12, 1))
+        client.post(f"{URL}/{data['id']}/close")
+        response = client.post(
+            f"{URL}/{data['id']}/archive", {"habits": [str(habit.id)]}, format="json"
+        )
+        assert response.json()["status"] == "archived", response.json()
+        return response.json()
+
+    def test_restores_the_goal_and_its_subgoals_and_nothing_else(
+        self, auth_client, user, monkeypatch
+    ):
+        data = self._archived(auth_client, user, monkeypatch)
+        coins = CoinTransaction.objects.filter(user=user).count()
+        url = f"{URL}/{data['id']}/unarchive"
+        for _again in range(2):  # a retry answers the same
+            response = auth_client.post(url)
+            assert response.status_code == 200, response.json()
+            assert response.json()["status"] == "approved"
+            assert [item["status"] for item in response.json()["subgoals"]] == ["approved"]
+            assert response.json()["coins"] == data["coins"]
+        assert CoinTransaction.objects.filter(user=user).count() == coins
+        assert Habit.objects.get(user=user).status == "archived"
+
+    def test_restoring_leaves_a_goal_that_is_not_archived_alone(self, auth_client):
+        data = create(auth_client)
+        response = auth_client.post(f"{URL}/{data['id']}/unarchive")
+        assert (response.status_code, response.json()["status"]) == (200, "active")
+
+    def test_lists_the_archived_goals_of_every_period(self, auth_client, user, monkeypatch):
+        data = self._archived(auth_client, user, monkeypatch)
+        at(monkeypatch, date(2027, 3, 1))
+        auth_client.force_authenticate(user)  # the session of November has expired
+        assert auth_client.get(URL).json() == []
+        response = auth_client.get(URL, {"status": "archived"})
+        assert [goal["id"] for goal in response.json()] == [data["id"]]
+        assert auth_client.get(URL, {"status": "approved"}).json() == []
+        assert auth_client.get(URL, {"status": "gone"}).status_code == 400
+
+    def test_archived_goals_of_another_user_are_out_of_reach(
+        self, auth_client, other_user, user, monkeypatch
+    ):
+        data = self._archived(auth_client, user, monkeypatch)
+        auth_client.force_authenticate(other_user)
+        assert auth_client.get(URL, {"status": "archived"}).json() == []
+        assert auth_client.post(f"{URL}/{data['id']}/unarchive").status_code == 404
+
 
 class TestReschedule:
     def _failed(self, auth_client, user, monkeypatch, **over):
