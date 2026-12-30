@@ -176,7 +176,7 @@ each of local, `stg` and `prod`):
 
 ### Demo account
 
-`bash scripts/compose.sh exec api python manage.py seed_demo` rebuilds one fictitious account, `demo@example.com`, with four months of use in every module and more than fifty habits, several in one subcategory. Its password is `PASSWORD` in `api/core/management/commands/seed_demo.py`. It runs only with `DEBUG` on, takes several minutes and touches no other account. It stays until the owner says when to remove it (`ROADMAP.md`).
+`bash scripts/compose.sh exec api python manage.py seed_demo` rebuilds one fictitious account, `demo@example.com`, with four months of use in every module and more than fifty habits, several in one subcategory. Its password is `PASSWORD` in `api/core/management/commands/seed_demo.py`. It runs only with `DEBUG` on, takes several minutes and touches no other account. Its free hours, from the day it is built on, are filled with blocks of one habit, so a session can start at any time except during an event without a habit; `seed_demo --open-blocks` only adds those blocks to the existing account, keeping its data. It stays until the owner says when to remove it (`ROADMAP.md`).
 
 ### Local Lúmina OS integration
 

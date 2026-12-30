@@ -33,10 +33,13 @@ reference. Rules: R15, R16, R17, R27 and R30 of
 ## Journey
 
 1. **Open.** Sidebar **Sessions** (`/sessions`), or "Start" on a calendar
-   block in Today. The screen lists the calendar habits whose block is in
-   progress or starts within 5 minutes, then today's history. A habit
-   without a startable block shows when its next block starts; a habit that
-   fails a precondition of R15 shows the reason and how to fix it.
+   block in Today. The screen has three parts (owner, 30-12-2026):
+   **Now**, the calendar habits whose block is in progress or starts within
+   5 minutes (a block that overlaps an earlier one names it and cannot
+   start); **Today**, every block of the day as done, in progress, pending or
+   without a session, with its focused minutes against the planned ones, and
+   the day's sessions; and **Upcoming**, the next block of the other habits. A
+   habit that fails a precondition of R15 shows the reason and how to fix it.
 2. **Prepare.** Choosing a habit opens the session setup: the timer preset
    (25/5, 50/10 or the user's own) and the plan. The plan starts with the
    items left pending by the previous session of that habit, first and
@@ -53,7 +56,9 @@ reference. Rules: R15, R16, R17, R27 and R30 of
    to this plan (R27). A progress line shows items done over items planned.
 5. **Block end.** Counting stops when the block ends (decision 3). The user
    is told a few minutes before; to work longer they extend the event in
-   Google Calendar and sync. At the end the session closes as `completed`.
+   Google Calendar and sync, also from that notice. The running session
+   follows the new end of its block. At the end the session closes as
+   `completed`.
 6. **Close early.** "Finish" closes it as `interrupted` (or `completed` when
    the cycles ended); both keep their focused time (R16).
 7. **Summary.** Focused time, cycles, plan progress (done over planned, or
@@ -107,7 +112,7 @@ plan progress metrics.
 | No block in progress or starting within 5 minutes at `started_at` | `422 focus_no_block` (new), with the next block's start when there is one |
 | The other preconditions of R15 | `422` `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `habit_archived` (unchanged) |
 | Another running session | `409 focus_session_running` (unchanged) |
-| `focused_seconds` beyond `ended_at - started_at` or beyond the block's end | `422 focus_seconds_exceed_duration` |
+| `focused_seconds` beyond `ended_at - started_at` or beyond the block's end | `422 focus_seconds_exceed_duration`; a pushed session beyond the block's end is kept, with the time until that end |
 | `source` sent | Ignored while web clients update, then removed from the contract (decision 1) |
 | A plan item of another habit, a deleted or done backlog item, or a repeated item in one plan | Push item `rejected` with `validation_error` on `item` |
 | More than 20 items in one plan (decision 5) | Push item `rejected` with `plan_limit_reached` (new) |
@@ -149,8 +154,12 @@ rows. Pulled with the session and read by reports (flow 17).
 
 ## Web
 
-- **Sessions** (`/sessions`): startable habits with their block, the next
-  block of the others, the precondition reasons, and today's history.
+- **Sessions** (`/sessions`): Now, Today and Upcoming, from
+  `GET /calendar/events` (today every minute, the next 60 days every 15); the
+  last answer stays on the device, so the blocks show offline.
+- **Block of a running session** (`useFollowBlock`): takes the block's new end
+  when the event changes, and the block itself when it started offline without
+  one; the calendar is read once more before closing at the end.
 - **Session setup:** preset picker and the plan editor (moved items first,
   backlog picker, reorder, remove).
 - **Running session:** the timer with cycles and pause, the plan with
@@ -173,7 +182,8 @@ rows. Pulled with the session and read by reports (flow 17).
 - `focus/services/sessions.py` attaches the startable block
   (`integrations.selectors.calendar.startable_block`) to a new session, from
   `POST /focus/sessions` or a pushed one, and caps `focused_seconds` at that
-  block's end on every close. `source` is optional and ignored; `manual` is
+  block's end on every close: `PATCH` refuses more, a push keeps the session
+  with the time until the end, since the device may not know it. `source` is optional and ignored; `manual` is
   refused, and the column stays for past manual sessions.
 - `focus/services/plans.py` applies pushed `session_plan_item` rows. "After
   the session ended" means a row whose `updated_at` is later than the

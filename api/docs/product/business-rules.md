@@ -400,7 +400,8 @@ Edge cases:
   `0 <= focused_seconds <= ended_at - started_at`, and no further than the
   end of the session's block: the minutes before the block count, the time
   after its end does not (`focus_seconds_exceed_duration` otherwise; flow 16,
-  decision 3). A session longer than 24 hours is rejected
+  decision 3). A session pushed by sync is kept, with the time until the
+  block's end. A session longer than 24 hours is rejected
   (`validation_error`).
 - `status = completed` when the planned cycles finished, `interrupted` when
   the user stopped early: both keep their focused seconds.

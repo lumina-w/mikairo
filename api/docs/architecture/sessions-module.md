@@ -77,7 +77,8 @@ stateDiagram-v2
   minus pauses; breaks never count and skipping a break adds nothing.
 - The server accepts it when `0 <= focused_seconds <= ended_at - started_at`
   and the session lasts at most 24 hours; otherwise
-  `focus_seconds_exceed_duration` or `validation_error`.
+  `focus_seconds_exceed_duration` or `validation_error`. Time after the block's
+  end is refused on `PATCH` and dropped on `/sync/push`.
 - The time of a calendar habit (always measured in minutes) is the sum of
   its sessions (timed, plus older manual rows); `HabitLog`s are refused on such a habit
   (`habit_tracked_by_sessions`).

@@ -40,6 +40,14 @@ def check_preconditions(user: Any, habit: Habit) -> None:
     ensure_open(habit)
 
 
+def _counted_seconds(
+    started: datetime, ended: datetime, instance: CalendarEventInstance | None
+) -> int:
+    """The most a session can count: until it ended or its block did (decision 3)."""
+    limit = min(ended, instance.end_at) if instance is not None else ended
+    return max(int((limit - started).total_seconds()), 0)
+
+
 def _check_times(
     started: datetime,
     ended: datetime | None,
@@ -53,8 +61,7 @@ def _check_times(
         raise field_error("ended_at", "before_start", _("Must be after the start."))
     if ended - started > MAX_DURATION:
         raise field_error("ended_at", "too_long", _("A session lasts at most 24 hours."))
-    limit = min(ended, instance.end_at) if instance is not None else ended
-    if focused > max((limit - started).total_seconds(), 0):
+    if focused > _counted_seconds(started, ended, instance):
         raise ApiError(
             422,
             "focus_seconds_exceed_duration",
@@ -219,7 +226,11 @@ def sync_session(
         instance = _instance_of(user, habit, data["event_instance"])
     else:
         instance = existing.event_instance
-    _check_times(data["started_at"], ended, focused, instance)
+    _check_times(data["started_at"], ended, focused)
+    if ended is not None and instance is not None:
+        # The device may not know the block's end (it started offline, or the event moved):
+        # the time past it does not count, and the rest is kept instead of refused.
+        focused = min(focused, _counted_seconds(data["started_at"], ended, instance))
     preset, config = _config(user, data)
     session = existing or FocusSession(id=data["id"], user=user, habit=habit)
     session.event_instance = instance

@@ -54,6 +54,8 @@ PASSWORD = "Demo-Local-2026"  # noqa: S105  # nosec B105
 TZ = ZoneInfo("America/Bogota")
 START = date(2026, 9, 1)
 UNREAD = 5
+# The shortest free time of a day worth a block.
+SHORTEST_OPEN = timedelta(minutes=15)
 
 
 class Clock:
@@ -68,6 +70,18 @@ class Clock:
 
     def move_to(self, moment: datetime) -> None:
         self.current = max(self.current, moment)
+
+
+def free_spans(
+    opens: datetime, closes: datetime, busy: list[tuple[datetime, datetime]]
+) -> list[tuple[datetime, datetime]]:
+    """The free time between `opens` and `closes` around the busy spans."""
+    spans, cursor = [], opens
+    for start, end in [*sorted(busy), (closes, closes)]:
+        if start - cursor >= SHORTEST_OPEN:
+            spans.append((cursor, start))
+        cursor = max(cursor, end)
+    return spans
 
 
 def picture(name: str, size: tuple[int, int], seed: int) -> SimpleUploadedFile:
@@ -100,11 +114,26 @@ def picture(name: str, size: tuple[int, int], seed: int) -> SimpleUploadedFile:
 class Command(BaseCommand):
     help = "TEMPORARY: rebuild the fictitious demo account with every module in use (local only)."
 
+    def add_arguments(self, parser: Any) -> None:
+        parser.add_argument(
+            "--open-blocks",
+            action="store_true",
+            help="Only fill the free hours of the existing account with blocks; it keeps its data.",
+        )
+
     def handle(self, *args: Any, **options: Any) -> None:
         if not settings.DEBUG:
             raise CommandError("seed_demo only runs with DEBUG on (local development).")
         self.end = timezone.now()
         self.today = self.end.astimezone(TZ).date()
+        if options["open_blocks"]:
+            series = CalendarEventSeries.objects.filter(
+                user__email=EMAIL, external_id="demo-deep_work"
+            ).first()
+            if series is None:
+                raise CommandError("There is no demo account yet: run seed_demo first.")
+            self.stdout.write(f"{self.open_blocks(series)} blocks added.")
+            return
         if self.today <= START + timedelta(days=120) and self.today < date(2026, 12, 20):
             raise CommandError("seed_demo tells a story that ends after 20-12-2026.")
         # Repeatable fictitious data, not security.
@@ -263,20 +292,31 @@ class Command(BaseCommand):
                         end_at=start + timedelta(minutes=minutes),
                     )
                 day += timedelta(days=1)
-        self.open_blocks(user)
+        self.open_blocks(CalendarEventSeries.objects.get(id=self.series["deep_work"]))
 
-    def open_blocks(self, user: Any) -> None:
-        """A long block a day from today on, so a session can be started at almost any hour."""
+    def open_blocks(self, series: CalendarEventSeries) -> int:
+        """Blocks of the store in the hours no event takes, from today on, so a session can be
+        started at any time but during an event without a habit. They never overlap another event.
+        """
+        added = 0
         for offset in range(AHEAD):
             day = self.today + timedelta(days=offset)
-            CalendarEventInstance.objects.create(
-                user=user,
-                series_id=self.series["deep_work"],
-                external_id=f"demo-open-{day}",
-                title="Tarde de trabajo: tienda",
-                start_at=self.moment(day, 10.75),
-                end_at=self.moment(day, 23.75),
+            opens, closes = self.moment(day, 0), self.moment(day + timedelta(days=1), 0)
+            busy = CalendarEventInstance.objects.filter(
+                user_id=series.user_id, start_at__lt=closes, end_at__gt=opens
             )
+            spans = [(event.start_at, event.end_at) for event in busy]
+            for start, end in free_spans(opens, closes, spans):
+                CalendarEventInstance.objects.create(
+                    user_id=series.user_id,
+                    series=series,
+                    external_id=f"demo-open-{start.isoformat()}",
+                    title="Rato libre para la tienda",
+                    start_at=start,
+                    end_at=end,
+                )
+                added += 1
+        return added
 
     # -------------------------------------------------------------- day by day
 

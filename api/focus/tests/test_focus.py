@@ -381,3 +381,35 @@ def test_a_removed_preset_or_block_reaches_devices(auth_client, user, linked):
     pulled = [c["data"] for c in changes if c["entity"] == "focus_session"]
     assert pulled and pulled[-1]["id"] == str(session.id)
     assert pulled[-1]["preset"] is None and pulled[-1]["event_instance"] is None
+
+
+def test_sync_push_keeps_a_session_past_its_block_with_the_time_until_its_end(
+    auth_client, user, linked
+):
+    """Started offline, the device does not know when the block ends."""
+    habit, series = linked
+    started = datetime.now(UTC) - timedelta(hours=1)
+    current = block(user, series, started, started + timedelta(minutes=30))
+    state = {
+        "id": str(uuid.uuid4()),
+        "habit": str(habit.id),
+        "config": CONFIG,
+        "started_at": started.isoformat(),
+        "ended_at": (started + timedelta(minutes=50)).isoformat(),
+        "focused_seconds": 45 * 60,
+        "cycles_completed": 1,
+        "status": "completed",
+        "updated_at": (started + timedelta(minutes=50)).isoformat(),
+    }
+    body = auth_client.post(
+        "/api/v1/sync/push",
+        {
+            "device_id": "d-1",
+            "operations": [{"entity": "focus_session", "op": "upsert", "data": state}],
+        },
+        format="json",
+        HTTP_IDEMPOTENCY_KEY=uuid.uuid4().hex,
+    ).json()
+    assert body["results"][0]["status"] == "applied", body
+    session = FocusSession.objects.get(id=state["id"])
+    assert (session.event_instance_id, session.focused_seconds) == (current.id, 30 * 60)
