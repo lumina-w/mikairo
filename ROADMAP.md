@@ -198,8 +198,8 @@ and every component page follows the documentation standard.
 
 Consumers:
 
-- [ ] `docs` (35 own components) and `page` (60) do not use the library. For
-  each: inventory against the library, propose what is missing, the owner
+- [ ] **After the release of the MVP, before Phase 2** (owner, 30-12-2026):
+  `docs` (35 own components) and `page` (60) do not use the library. For each: inventory against the library, propose what is missing, the owner
   approves, it is built in `ui`, and the copy is deleted. `page` keeps its CSP
   (`style-src 'self'`) and its design.
 - [ ] `ci`: a lint rule in the three consumers that refuses local visual
