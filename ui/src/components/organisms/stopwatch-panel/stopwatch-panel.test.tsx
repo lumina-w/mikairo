@@ -38,6 +38,15 @@ describe('StopwatchPanel', () => {
     expect(timer).not.toHaveAttribute('aria-live', 'polite');
   });
 
+  it('says where the habit belongs, and nothing without it', () => {
+    const { rerender } = render(<StopwatchPanel {...base} />);
+    expect(screen.queryByText('Mind · Learning · Books')).toBeNull();
+    rerender(
+      <StopwatchPanel {...base} category={{ color: 'teal', path: 'Mind · Learning · Books' }} />,
+    );
+    expect(screen.getByText('Mind · Learning · Books')).toBeInTheDocument();
+  });
+
   it('offers only Start before the run', async () => {
     const onStart = vi.fn();
     render(<StopwatchPanel {...base} onStart={onStart} />);

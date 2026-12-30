@@ -1,5 +1,5 @@
 import { expect, test } from '@e2e/fixtures';
-import { busyToday, start } from '@e2e/no-scroll';
+import { busyToday, start, timedToday } from '@e2e/no-scroll';
 import type { Page } from '@playwright/test';
 
 /**
@@ -99,6 +99,19 @@ for (const lang of ['es', 'en'] as const) {
         await fitsInEveryPart(page, `${name}, tab ${String(index + 1)}`);
       }
     });
+
+  test(`the log time dialog fits in both steps ${lang}`, async ({ page }) => {
+    await start(page, lang, { responses: timedToday });
+    await page.goto('/stopwatch');
+    await press(/^(Registrar tiempo|Log time)$/)(page);
+    const dialog = dialogOf(page).last();
+    await dialog.waitFor();
+    await fitsInEveryPart(page, 'log time, habit');
+    await dialog.getByRole('radio').first().click();
+    await dialog.getByRole('button', { name: /^(Siguiente|Next)$/ }).click();
+    await dialog.getByRole('radio', { name: /^(Ya lo hice|Already done)$/ }).click();
+    await fitsInEveryPart(page, 'log time, minutes');
+  });
 
   test(`a busy Today shows the rest on demand and its filters fit ${lang}`, async ({ page }) => {
     await start(page, lang, { responses: busyToday });

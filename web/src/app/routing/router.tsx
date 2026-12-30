@@ -280,7 +280,15 @@ export const routes: RouteObject[] = [
                         ...page(
                           () => import('@/features/stopwatch/stopwatch-page'),
                           'StopwatchPage',
-                          ['stopwatch', 'today', 'onboarding'],
+                          [
+                            'stopwatch',
+                            'today',
+                            'onboarding',
+                            'habitForm',
+                            'habitDetail',
+                            'routines',
+                            'sessions',
+                          ],
                         ),
                       },
                       {

@@ -1,5 +1,5 @@
 import { HabitCard, HabitLogRow } from '@mikairo/ui';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HabitDetailDialog } from '@/features/today/detail/habit-detail-dialog';
 import { TodayHabitActions } from '@/features/today/today-habit-actions';
@@ -31,6 +31,7 @@ export function TodayHabitCard({
   when,
   headingLevel,
   view = 'cards',
+  action,
   notSynced,
   onServing,
   onOpenSheet,
@@ -45,6 +46,8 @@ export function TodayHabitCard({
   when: DayOnScreen;
   headingLevel: 3 | 4;
   view?: 'cards' | 'list';
+  /** Takes the place of the ways to log the day, such as the stopwatch on its own page. */
+  action?: ReactNode;
   notSynced: boolean;
   onServing: (item: TodayHabit) => void;
   onOpenSheet: (item: TodayHabit) => void;
@@ -67,8 +70,12 @@ export function TodayHabitCard({
     statusLabel,
     progress: progressOf(item, t, locale),
     streak: { count: streak, unit, label: t(`card.streak.${unit}`, { count: streak }) },
-    ...(habitDay.actions.length > 0 || routine
-      ? { actions: <TodayHabitActions item={item} day={day} when={when} habitDay={habitDay} /> }
+    ...(action || habitDay.actions.length > 0 || routine
+      ? {
+          actions: action ?? (
+            <TodayHabitActions item={item} day={day} when={when} habitDay={habitDay} />
+          ),
+        }
       : {}),
     ...(period.at_risk ? { atRiskLabel: t('card.atRisk') } : {}),
     ...(notSynced ? { pendingSyncLabel: t('card.notSynced') } : {}),

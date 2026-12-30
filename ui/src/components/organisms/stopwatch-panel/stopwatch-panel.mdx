@@ -24,7 +24,7 @@ StopwatchPanel renders a [Card](?path=/docs/atoms-card--docs), a [Text](?path=/d
 ## Anatomy
 
 1. **Card:** a [Card](?path=/docs/atoms-card--docs) with 24 px padding, its content centred.
-2. **Habit:** a [Text](?path=/docs/atoms-text--docs) `h2` in the `heading-3` style, the name of the habit.
+2. **Habit:** a [Text](?path=/docs/atoms-text--docs) `h2` in the `heading-3` style, the name of the habit, with its category under it when `category` is set: a [CategoryDot](?path=/docs/atoms-categorydot--docs) and its path.
 3. **Time:** a [TimeDisplay](?path=/docs/atoms-timedisplay--docs) at 60 px, a `timer` region named by `elapsedLabel`.
 4. **Paused:** a neutral [StatusPill](?path=/docs/atoms-statuspill--docs) under the time, only while paused.
 5. **Progress:** an optional [ProgressBar](?path=/docs/atoms-progressbar--docs) of the habit today.
@@ -292,7 +292,7 @@ From 1024 px the panel keeps the width of its column; a long name wraps.
   requiredWhen={{ startDisabledReason: 'When startDisabled is true' }}
 />
 
-`status` picks the actions. `elapsed` is the time without the pauses in seconds, and `elapsedLabel` says it in words. `progress` adds the bar of the day. Each action has its label and its handler. `startDisabled` blocks Start with a required `startDisabledReason`.
+`status` picks the actions. `elapsed` is the time without the pauses in seconds, and `elapsedLabel` says it in words. `category` adds the colour of the area and the path of the habit under its name. `progress` adds the bar of the day. Each action has its label and its handler. `startDisabled` blocks Start with a required `startDisabledReason`.
 
 ## Accessibility
 

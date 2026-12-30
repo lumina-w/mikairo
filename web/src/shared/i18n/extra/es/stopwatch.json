@@ -79,5 +79,52 @@
     "phase": "Cronómetro",
     "paused": "En pausa",
     "time": "{{elapsed}} medidos"
+  },
+  "dialog": {
+    "close": "Cerrar",
+    "keepsRunning": "Puedes cerrar esta ventana: el tiempo sigue contando.",
+    "other": "Ya estás midiendo {{running}}. Regístralo o descártalo antes de medir {{habit}}."
+  },
+  "list": {
+    "title": "Hábitos para medir"
+  },
+  "times": {
+    "title": "Tiempos de hoy · {{total}}"
+  },
+  "card": {
+    "pick": "Cronómetro",
+    "view": "Ver cronómetro",
+    "hide": "Ocultar cronómetro",
+    "running": "Ya estás midiendo {{habit}}. Detenlo o descártalo primero."
+  },
+  "register": {
+    "title": "Registrar tiempo",
+    "close": "Cerrar",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "pickFirst": "Elige un hábito para continuar",
+    "steps": {
+      "name": "Pasos del registro",
+      "progress": "Paso {{step}} de {{total}}: {{name}}",
+      "habit": "Hábito",
+      "time": "Tiempo"
+    },
+    "search": {
+      "label": "Buscar un hábito",
+      "placeholder": "Lectura",
+      "clear": "Borrar la búsqueda",
+      "empty": "Ningún hábito coincide con la búsqueda.",
+      "results_one": "{{count}} hábito encontrado",
+      "results_other": "{{count}} hábitos encontrados"
+    },
+    "mode": {
+      "legend": "¿Cómo quieres registrarlo?",
+      "now": "Medir ahora",
+      "nowHelp": "Inicia el cronómetro",
+      "done": "Ya lo hice",
+      "doneHelp": "Escribe los minutos"
+    },
+    "minutesHelper": "Quedan en el día de hoy",
+    "minutesMissing": "Escribe entre 1 y 1440 minutos"
   }
 }

@@ -30,12 +30,15 @@ and R30 of `api/docs/product/business-rules.md`, item 18 of
 
 ## Journey
 
-1. **Pick the habit.** From the Stopwatch tab (a list of the active free
-   habits whose unit or extra unit is `minutes`) or from the habit's card in
-   Today. Calendar habits use focus sessions instead (R16).
+1. **Pick the habit.** From the Stopwatch tab, which shows the active free
+   habits whose unit or extra unit is `minutes` by area and category, as Today
+   does: the button of a card shows the time of that habit over the list, and
+   "Log time" picks the habit in a dialog. Or from the habit's card in
+   Today, which opens the stopwatch in a dialog over Today. Calendar habits use focus sessions instead (R16).
 2. **Start.** The run starts at once. The screen shows the elapsed time, the
-   habit and its progress today. Only one run per user; while one is open
-   the Stopwatch tab opens it.
+   habit with its category and its progress today. Only one run per user; while
+   one is open the Stopwatch tab shows it over the list, and no other habit can
+   start.
 3. **Pause and resume**, as many times as needed. The elapsed time leaves
    out the pauses.
 4. **Stop.** The screen proposes the measured minutes (rounded to the
@@ -49,7 +52,11 @@ and R30 of `api/docs/product/business-rules.md`, item 18 of
    midnight.
 5. **Discard.** A running or paused run can be thrown away; nothing is
    logged.
-6. **Away from the app.** The run keeps counting with the app closed or
+6. **Log minutes already done.** "Log time" also takes minutes without a
+   run: the habit first, then the minutes (1 to 1440), the main value when the
+   minutes are the extra unit, and an optional moment and note. It is a normal
+   manual log of today (flow 08).
+7. **Away from the app.** The run keeps counting with the app closed or
    offline, because the time comes from timestamps. A local notification
    shows that it is running.
 
@@ -113,7 +120,7 @@ extra value = `confirmed_minutes`).
 | Another run open | `409` `stopwatch_already_running` with the open run's `id` |
 | Calendar habit, or no `minutes` unit | `422` `stopwatch_not_allowed` |
 | Archived habit (start or stop) | `422` `habit_archived` |
-| Non-repeatable habit already logged that day (start or stop) | `409` `day_already_logged` |
+| Yes or no habit already logged that day (start or stop) | `409` `day_already_logged` |
 | Stop or pause of a closed run | `409` `stopwatch_closed` |
 | Another user's habit or run | `404` |
 | Sync push item with any of these | `rejected` with the same code |
@@ -133,10 +140,23 @@ idempotent replays, the export section and user scoping.
 
 ### Route
 
-`/stopwatch`, and a start button on free Time habits in Today.
+`/stopwatch`, and a start button on free Time habits in Today, which opens
+`StopwatchDialog` over the page (owner, 30-12-2026). Both draw the same parts,
+from `useStopwatchRun`. Closing the dialog leaves the run going; logging the time
+of its habit closes it. With a run of another habit open, the dialog shows that
+run and says so.
+
+The page shows no time until a habit is picked or a run is open; after saving or
+discarding, the time goes away. Under it: the habits with the cards, the list,
+the filters and the groups of Today (`TodayHabits`, section `timed`), and "Today's
+times", the minutes logged today with their total. `/stopwatch?habit=<id>` opens
+with that habit picked.
 
 ### States
 
+- "Log time" (`RegisterTimeDialog`) has two steps, the habit and the time. Next
+  stays disabled until a habit is picked; a habit that takes no time today shows
+  disabled with the reason. With a run open it only logs minutes already done.
 - The run lives in Dexie with its outbox entries; the elapsed time is
   `now - started_at - paused_seconds` (minus the current pause), redrawn
   each second while visible, never counted with intervals.
@@ -155,14 +175,15 @@ idempotent replays, the export section and user scoping.
 
 Large time display, start, pause, resume and stop buttons, a minutes
 stepper for the confirmation, number field with unit for the main value,
-moment chips, habit picker list, banner. Requested once the owner approves.
+moment chips, habit picker list, step dialog, habit cards and rows, banner. Requested once the owner approves.
 
 ## Owner decisions (approved on 18-12-2026)
 
 1. **Where the run lives.** On the server, synced like focus sessions, so
    another device sees it and the one-run rule holds across devices.
-2. **A non-repeatable habit already logged that day** cannot start a run;
-   the user edits the existing log instead.
+2. **A second run on the same day adds to the first** (changed on
+   30-12-2026: whatever is measured sums its logs). Only a yes or no habit,
+   with one answer a day, cannot start a run once logged.
 3. **A run left open for days** still logs on its start day, with the
    confirmation capped at 1440 minutes (one day).
 4. **Archiving or deleting a habit** discards its open run without a log.

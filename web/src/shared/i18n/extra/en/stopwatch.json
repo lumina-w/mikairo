@@ -79,5 +79,52 @@
     "phase": "Stopwatch",
     "paused": "Paused",
     "time": "{{elapsed}} timed"
+  },
+  "dialog": {
+    "close": "Close",
+    "keepsRunning": "You can close this window: the time keeps counting.",
+    "other": "You are already timing {{running}}. Log it or discard it before timing {{habit}}."
+  },
+  "list": {
+    "title": "Habits to time"
+  },
+  "times": {
+    "title": "Today's times · {{total}}"
+  },
+  "card": {
+    "pick": "Stopwatch",
+    "view": "See stopwatch",
+    "hide": "Hide stopwatch",
+    "running": "You are already timing {{habit}}. Stop or discard it first."
+  },
+  "register": {
+    "title": "Log time",
+    "close": "Close",
+    "next": "Next",
+    "back": "Back",
+    "pickFirst": "Pick a habit to continue",
+    "steps": {
+      "name": "Steps to log time",
+      "progress": "Step {{step}} of {{total}}: {{name}}",
+      "habit": "Habit",
+      "time": "Time"
+    },
+    "search": {
+      "label": "Search habits",
+      "placeholder": "Reading",
+      "clear": "Clear search",
+      "empty": "No habit matches the search.",
+      "results_one": "{{count}} habit found",
+      "results_other": "{{count}} habits found"
+    },
+    "mode": {
+      "legend": "How do you want to log it?",
+      "now": "Time it now",
+      "nowHelp": "Starts the stopwatch",
+      "done": "Already done",
+      "doneHelp": "Enter the minutes"
+    },
+    "minutesHelper": "They go on today",
+    "minutesMissing": "Enter between 1 and 1440 minutes"
   }
 }

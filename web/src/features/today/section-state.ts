@@ -1,7 +1,15 @@
 import { useState } from 'react';
 
 /** The sections of Today that open and close. */
-export type TodaySectionId = 'blocks' | 'build' | 'measures' | 'quit' | 'savings' | 'tasks';
+export type TodaySectionId =
+  | 'blocks'
+  | 'build'
+  | 'measures'
+  | 'quit'
+  | 'savings'
+  | 'tasks'
+  /** The habits of the Stopwatch page, which are organized the same way. */
+  | 'timed';
 
 const OPEN_KEY = 'kairo.todayOpen';
 

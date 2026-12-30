@@ -63,7 +63,7 @@ is [4.5](#45-acceptance).
 | 15. Privacy | Built. Publication and legal review missing ([4.1](#41-privacy-and-legal)) | 05 |
 | 16. Internal commercial integration | API built. Production setup missing ([4.3](#43-server)) | |
 | 17. Goals and plans | Built | 13, 14, 15 |
-| 18. Stopwatch | Built | 09 |
+| 18. Stopwatch | Built; its new page not tested ([2](#2-on-the-branch-before-the-pull-request)) | 09 |
 | 19. Vision | Built; the first delivery of flow 28 not tested, the second not built ([2](#2-on-the-branch-before-the-pull-request)) | 21, 26, 27, 28 |
 | 20. Action plans: tasks, routines, savings | Built | 22, 23, 24 |
 | 21. Quarterly review | Built | 25 |
@@ -157,6 +157,24 @@ Where each version is:
     the subcategory, which the old page forgets.
   - Open `HabitSummaryDialog` from Habits, then from Goals, Vision and the page of
     a label, once it is tested.
+- [ ] `ui`, `web`: **test the new Stopwatch page** (flow 09), pushed without its
+  tests by owner decision (30-12-2026). The code of what the owner approved is
+  written; to call it done:
+  - Run types and lint of `web` again: each found an error in this work, fixed
+    and not run since.
+  - Run the tests of `features/stopwatch` and `features/today`. The only run, on
+    an earlier version, gave 205 passed and 2 failed: one in
+    `habit-detail-dialog.test.tsx` (Today) and one not identified, which may be
+    of the Stopwatch.
+  - Run `stopwatch.spec.ts` and the "log time" cases of
+    `dialogs.no-scroll.spec.ts`, never run, and the build.
+  - Build `ui/dist`, restart the web container and look at the page, never seen
+    in a browser: phone and computer, Cards and List, both themes and languages.
+  - Check it with the rule that every measured free habit adds up its logs
+    (owner, 30-12-2026): a second run on the same day has to be allowed, and
+    decision 2 of flow 09 and the "already has today's log" text have to agree.
+  - It uses parts of the Today work (`TodayTimer`, `removeLog` and the log sheet
+    that edits and deletes): until that is on the branch, `web` does not build.
 - [ ] `repo`: with everything on the branch, run the end-to-end tests, the
   coverage gate, the builds and a code review.
 - [ ] **Owner:** try the board of the vision and the dragging of tasks on a

@@ -1,85 +1,90 @@
 import {
   Button,
-  ChipGroup,
-  ConfirmDialog,
-  FormField,
-  HabitPickerList,
-  NumberWithUnit,
-  Skeleton,
+  HabitCardSkeleton,
+  HabitLogRowAction,
   SkeletonRegion,
   Stack,
-  StopwatchPanel,
-  type StopwatchProgress,
-  StopwatchStopSheet,
   toast,
 } from '@mikairo/ui';
-import { Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowUp, Plus, Timer, X } from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { useSearchParams } from 'react-router';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { MainPage } from '@/app/layout/main-page';
 import { useMe } from '@/features/account/use-me';
+import { useWeek } from '@/features/calendar/use-week';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
-import { showLocalNotification } from '@/features/notifications/local-notifications';
-import { useNow } from '@/features/sessions/use-now';
-import { durationWords } from '@/features/stopwatch/duration-words';
-import { elapsedSeconds, measuredMinutes } from '@/features/stopwatch/stopwatch-time';
+import { RegisterTimeDialog } from '@/features/stopwatch/register-time-dialog';
+import { startBlock } from '@/features/stopwatch/start-block';
+import { withoutProgress } from '@/features/stopwatch/timed-items';
+import { TodayTimes } from '@/features/stopwatch/today-times';
+import { useTimedHabits } from '@/features/stopwatch/use-stopwatch';
+import { useStopwatchRun } from '@/features/stopwatch/use-stopwatch-run';
+import { TodayHabitCard } from '@/features/today/today-habit-card';
+import { type HabitsView, TodayHabits } from '@/features/today/today-habits';
+import { TodayLogSheet } from '@/features/today/today-log-sheet';
+import { TodayTimer } from '@/features/today/today-timer';
 import {
-  STOPWATCH_NOTIFICATION,
-  useLoggedOn,
-  useOpenRun,
-  useStopwatchActions,
-  useTimedHabits,
-} from '@/features/stopwatch/use-stopwatch';
-import { useToday } from '@/features/today/use-today';
-import type { components } from '@/shared/api/schema.gen';
+  type TodayHabit,
+  useLocalLogs,
+  useLogActions,
+  usePendingHabits,
+  useToday,
+} from '@/features/today/use-today';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
-import { formatLocalDate, todayIn } from '@/shared/lib/dates';
-import { db } from '@/shared/offline/db';
-import { areaColor } from '@/shared/lib/life-areas';
-
-type Habit = components['schemas']['Habit'];
-type Moment = components['schemas']['Moment'];
+import { deviceTimeZone, todayIn } from '@/shared/lib/dates';
 
 /**
- * The stopwatch (flow 09): pick a free habit counted in minutes, start, pause and resume, then
- * confirm the minutes as a log on the run's start day. The run lives in Dexie and the outbox,
- * so it keeps its time with the app closed or offline.
+ * The stopwatch (flow 09): the free habits counted in minutes by area and category, as Today shows
+ * them. The time shows only for a picked habit or an open run, over the list. "Log time" picks the
+ * habit in a dialog and times it or logs minutes already done. The run lives in Dexie and the
+ * outbox, so it keeps its time with the app closed or offline.
  */
 export function StopwatchPage() {
-  const { t, i18n } = useTranslation('stopwatch');
+  const { t, i18n } = useTranslation(['stopwatch', 'today', 'onboarding']);
   const locale = i18n.language;
   const openForm = useOpenForm();
   const [params] = useSearchParams();
-  const me = useMe();
   const tree = useLifeTree();
+  const timeZone = useMe().data?.timezone ?? deviceTimeZone();
+  const localToday = todayIn(timeZone);
   const today = useToday();
-  const run = useOpenRun();
+  const week = useWeek(undefined);
+  const pending = usePendingHabits();
+  const logs = useLocalLogs(localToday);
+  const { logServing, removeLog, saveLog } = useLogActions(localToday);
   const habits = useTimedHabits();
-  const actions = useStopwatchActions();
   const [picked, setPicked] = useState<string | undefined>(params.get('habit') ?? undefined);
-  const [discarding, setDiscarding] = useState(false);
-  const [stopping, setStopping] = useState(false);
-  const now = useNow(run?.status === 'running');
+  const [registering, setRegistering] = useState(false);
+  const [sheetFor, setSheetFor] = useState<TodayHabit | null>(null);
+  const timerId = useId();
+  const [asked, setAsked] = useState(0);
+  const clear = () => setPicked(undefined);
+  const {
+    run,
+    habit: timed,
+    start,
+    panel,
+    overlays,
+  } = useStopwatchRun({
+    picked: habits?.find((item) => item.id === picked),
+    onSaved: clear,
+    onDiscarded: clear,
+  });
 
-  const runHabit = useLiveQuery(
-    async () => (run ? await db.habits.get(run.habit) : undefined),
-    [run?.habit],
-  );
-  const timeZone = me.data?.timezone;
-  const localToday = timeZone ? todayIn(timeZone) : undefined;
-  const habit = run ? runHabit : habits?.find((item) => item.id === picked);
-  const logged = useLoggedOn(run ? undefined : habit, localToday);
+  // The time is over the list: a habit picked further down brings the person to its first button.
+  useEffect(() => {
+    if (asked > 0) document.getElementById(timerId)?.querySelector('button')?.focus();
+  }, [asked, timerId]);
+  const goToTimer = () => setAsked((count) => count + 1);
 
-  if (run === undefined || habits === undefined) {
+  if (run === undefined || habits === undefined || today.isLoading) {
     return (
       <MainPage title={t('page.title')} description={t('page.description')}>
         <SkeletonRegion label={t('page.loading')}>
-          <Skeleton />
-          <Skeleton />
+          <HabitCardSkeleton />
+          <HabitCardSkeleton />
         </SkeletonRegion>
       </MainPage>
     );
@@ -105,239 +110,142 @@ export function StopwatchPage() {
   }
 
   const branches = branchesOf(tree.data ?? []);
-  const elapsed = run ? elapsedSeconds(run, now) : 0;
-  const progress = habit ? progressOf(habit, today.data, run?.local_date ?? localToday, t) : null;
-  const startBlock = !habit
-    ? { startDisabled: true as const, startDisabledReason: t('panel.pickFirst') }
-    : localToday && habit.start_date > localToday
-      ? {
-          startDisabled: true as const,
-          startDisabledReason: t('panel.notStarted', {
-            date: formatLocalDate(habit.start_date, locale, { day: 'numeric', month: 'long' }),
-          }),
-        }
-      : logged
-        ? { startDisabled: true as const, startDisabledReason: t('panel.loggedToday') }
-        : {};
+  // A cached Today may be from another day, whose progress is not the one of today.
+  const data = today.data?.date === localToday ? today.data : undefined;
+  const items = habits.map(
+    (habit) =>
+      data?.habits.find((item) => item.habit.id === habit.id) ??
+      withoutProgress(habit, branches.get(habit.subcategory), localToday),
+  );
+  const cells = new Map(
+    data && week.data?.week.start === data.week.start
+      ? week.data.habits.map((row) => [row.habit.id, row.cells] as const)
+      : [],
+  );
+  const blockOf = (habit: Pick<TodayHabit['habit'], 'id' | 'repeatable' | 'start_date'>) =>
+    startBlock(
+      habit,
+      { today: localToday, logged: logs.some((log) => log.habit === habit.id) },
+      t,
+      locale,
+    );
+  const running = run ? t('card.running', { habit: timed?.title ?? '' }) : undefined;
 
-  const start = async () => {
-    if (!habit || !localToday) return;
-    const started = await actions.start(habit, localToday);
-    void showLocalNotification(
-      habit.title,
-      t('notification.body', {
-        time: new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(
-          new Date(started.started_at),
-        ),
-      }),
-      STOPWATCH_NOTIFICATION,
+  const actionOf = ({ habit }: TodayHabit, view: HabitsView) => {
+    const measuring = run?.habit === habit.id;
+    const open = !run && picked === habit.id;
+    const label = t(measuring ? 'card.view' : open ? 'card.hide' : 'card.pick');
+    const reason = measuring || open ? undefined : (running ?? blockOf(habit));
+    const variant = measuring || open ? 'secondary' : 'primary';
+    const button = (
+      <Button
+        type="button"
+        size="sm"
+        variant={variant}
+        fullWidth={view === 'list'}
+        icon={measuring ? ArrowUp : open ? X : Timer}
+        aria-label={t('today:card.actionOf', { action: label, habit: habit.title })}
+        onClick={() => {
+          if (open) {
+            clear();
+            return;
+          }
+          if (!measuring) setPicked(habit.id);
+          goToTimer();
+        }}
+        {...(reason ? { disabled: true as const, disabledReason: reason } : {})}
+      >
+        {label}
+      </Button>
+    );
+    return view === 'list' ? (
+      <HabitLogRowAction column={variant}>{button}</HabitLogRowAction>
+    ) : (
+      button
     );
   };
 
   return (
-    <MainPage title={t('page.title')} description={t('page.description')}>
-      <Stack gap={6}>
-        {run ? null : (
-          <HabitPickerList
-            mode="single"
-            legend={t('picker.legend')}
-            emptyLabel={t('picker.empty')}
-            locale={locale}
-            value={picked ?? ''}
-            onValueChange={setPicked}
-            habits={habits.map((item) => {
-              const branch = branches.get(item.subcategory);
-              return {
-                id: item.id,
-                name: item.title,
-                color: (branch && areaColor[branch.area.key]) ?? 'slate',
-                ...(branch ? { meta: nameIn(branch.subcategory, locale) } : {}),
-              };
-            })}
-          />
-        )}
-        <StopwatchPanel
-          {...startBlock}
-          habit={habit?.title ?? ''}
-          status={run ? (run.status === 'paused' ? 'paused' : 'running') : 'idle'}
-          elapsed={elapsed}
-          elapsedLabel={durationWords(elapsed, t)}
-          locale={locale}
-          {...(progress ? { progress } : {})}
-          startLabel={t('panel.start')}
-          pauseLabel={t('panel.pause')}
-          resumeLabel={t('panel.resume')}
-          stopLabel={t('panel.stop')}
-          discardLabel={t('panel.discard')}
-          pausedLabel={t('panel.paused')}
-          onStart={() => void start()}
-          onPause={() => run && void actions.pause(run)}
-          onResume={() => run && void actions.resume(run)}
-          onStop={() => setStopping(true)}
-          onDiscard={() => setDiscarding(true)}
-        />
-      </Stack>
-      <ConfirmDialog
-        open={discarding}
-        icon={Trash2}
-        tone="destructive"
-        title={t('discardDialog.title')}
-        confirmIcon={Trash2}
-        confirmLabel={t('discardDialog.confirm')}
-        cancelLabel={t('discardDialog.cancel')}
-        closeLabel={t('discardDialog.close')}
-        onCancel={() => setDiscarding(false)}
-        onConfirm={() => {
-          setDiscarding(false);
-          if (run) void actions.discard(run).then(() => toast(t('discarded')));
-        }}
-      >
-        {t('discardDialog.body')}
-      </ConfirmDialog>
-      {run && runHabit && stopping ? (
-        <StopSheet
-          habit={runHabit}
-          elapsed={elapsed}
-          onClose={() => setStopping(false)}
-          onSave={async (input) => {
-            setStopping(false);
-            await actions.stop(run, runHabit, input);
-            toast(t('saved', { count: input.minutes, habit: runHabit.title }));
-          }}
-        />
-      ) : null}
-    </MainPage>
-  );
-}
-
-/** The habit's progress on the run's day, from Today while it is that day; none in money. */
-function progressOf(
-  habit: Habit,
-  today: ReturnType<typeof useToday>['data'],
-  date: string | undefined,
-  t: TFunction<'stopwatch'>,
-): StopwatchProgress | null {
-  if (!today || today.date !== date || habit.unit === 'money') return null;
-  const item = today.habits.find((entry) => entry.habit.id === habit.id);
-  if (!item) return null;
-  const max = Math.max(item.period.target, item.period.minimum, 1);
-  const value = item.today.total_value;
-  return {
-    label: t('progress.label', { habit: habit.title }),
-    max,
-    value: Math.min(value, max),
-    valueText: t('progress.text', {
-      value,
-      max,
-      unit: t(`onboarding:firstHabit.units.${habit.unit}.short`),
-    }),
-  };
-}
-
-interface StopSheetProps {
-  habit: Habit;
-  elapsed: number;
-  onClose: () => void;
-  onSave: (input: {
-    minutes: number;
-    value: number | null;
-    moment: Moment | null;
-    note: string;
-  }) => Promise<void>;
-}
-
-/** Step 4 of flow 09: the measured minutes to confirm, the main value, the moment and a note. */
-/** Mounted on each opening, so it proposes what the run measured until then. */
-function StopSheet({ habit, elapsed, onClose, onSave }: StopSheetProps) {
-  const { t, i18n } = useTranslation('stopwatch');
-  const locale = i18n.language;
-  const measured = measuredMinutes(elapsed);
-  const [minutes, setMinutes] = useState(measured);
-  const [value, setValue] = useState<number | null>(null);
-  const [moment, setMoment] = useState<Moment | null>(null);
-  const [note, setNote] = useState('');
-  const [saving, setSaving] = useState(false);
-  const extraMinutes = habit.unit !== 'minutes';
-
-  const save = async () => {
-    if (extraMinutes && value === null) return;
-    setSaving(true);
-    try {
-      await onSave({ minutes, value: extraMinutes ? value : null, moment, note });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <StopwatchStopSheet
-      open
-      title={t('stopSheet.title')}
-      closeLabel={t('stopSheet.close')}
-      cancelLabel={t('stopSheet.back')}
-      saveLabel={t('stopSheet.save')}
-      measured={t('stopSheet.measured', { count: measured, habit: habit.title })}
-      minutes={minutes}
-      minutesLabel={t('stopSheet.minutes')}
-      minutesLabels={{
-        decrease: t('stopSheet.decrease'),
-        increase: t('stopSheet.increase'),
-        minimumReached: t('stopSheet.minimumReached'),
-        maximumReached: t('stopSheet.maximumReached'),
-      }}
-      minutesValueText={(formatted, count) =>
-        t('stopSheet.minutesText', { value: formatted, count })
+    <MainPage
+      title={t('page.title')}
+      description={t('page.description')}
+      actions={
+        <Button type="button" icon={Plus} onClick={() => setRegistering(true)}>
+          {t('register.title')}
+        </Button>
       }
-      locale={locale}
-      onMinutesChange={setMinutes}
-      onClose={onClose}
-      onSave={() => void save()}
-      {...(saving
-        ? { saving: true as const, savingReason: t('stopSheet.saving') }
-        : { saving: false as const })}
     >
-      {extraMinutes ? (
-        <NumberWithUnit
-          label={t('stopSheet.value')}
-          helper={t('stopSheet.valueHelper')}
-          placeholder={t('stopSheet.valuePlaceholder')}
-          unit={t(`onboarding:firstHabit.units.${habit.unit}.short`)}
-          locale={locale}
-          decimals={0}
-          min={0}
-          required
-          value={value}
-          onValueChange={setValue}
-          errorMessages={{
-            valueMissing: t('stopSheet.valueMissing'),
-            badInput: t('stopSheet.valueMissing'),
-            rangeUnderflow: t('stopSheet.valueMissing'),
-            rangeOverflow: t('stopSheet.valueMissing'),
+      <Stack gap={6}>
+        {run || timed ? <Stack id={timerId}>{panel}</Stack> : null}
+        <TodayHabits
+          id="timed"
+          title={t('list.title')}
+          habits={items}
+          branches={branches}
+          day={localToday}
+          closed={false}
+          habit={(item, view, headingLevel) => {
+            const branch = branches.get(item.habit.subcategory);
+            return (
+              <TodayHabitCard
+                key={item.habit.id}
+                item={item}
+                meta={branch ? nameIn(branch.subcategory, locale) : ''}
+                week={cells.get(item.habit.id)}
+                day={localToday}
+                when="today"
+                headingLevel={headingLevel}
+                view={view}
+                action={actionOf(item, view)}
+                notSynced={pending.has(item.habit.id)}
+                onServing={(next) => void logServing(next)}
+                onOpenSheet={setSheetFor}
+              />
+            );
           }}
         />
-      ) : null}
-      {habit.repeatable && habit.moments?.length ? (
-        <ChipGroup
-          label={t('stopSheet.moment')}
-          value={moment}
-          onValueChange={(next) => setMoment(next as Moment | null)}
-          options={habit.moments.map((item) => ({
-            value: item,
-            label: t(`today:card.segments.${item}`),
-          }))}
+        <TodayTimes habits={habits} logs={logs} branches={branches} timeZone={timeZone} />
+      </Stack>
+      {overlays}
+      {registering ? (
+        <RegisterTimeDialog
+          habits={habits}
+          branches={branches}
+          blockOf={blockOf}
+          running={running}
+          onStart={start}
+          onLog={async (habit, { minutes, value, moment, note }) => {
+            const item = items.find((entry) => entry.habit.id === habit.id);
+            if (!item) return;
+            const main = habit.unit === 'minutes';
+            await saveLog(item, {
+              value: main ? minutes : (value ?? 0),
+              extraValue: main ? null : minutes,
+              moment,
+              note: note.trim(),
+              localDate: localToday,
+            });
+            toast(t('saved', { count: minutes, habit: habit.title }));
+          }}
+          onClose={() => setRegistering(false)}
         />
       ) : null}
-      <FormField
-        type="multiline"
-        label={t('stopSheet.note')}
-        helper={t('stopSheet.noteHelper')}
-        placeholder={t('stopSheet.notePlaceholder')}
-        maxLength={280}
-        counterLabel={(length, max) => t('stopSheet.noteCounter', { length, max })}
-        errorMessages={{ valueMissing: t('stopSheet.required') }}
-        value={note}
-        onChange={(event) => setNote(event.target.value)}
+      <TodayLogSheet
+        item={sheetFor && (items.find(({ habit }) => habit.id === sheetFor.habit.id) ?? sheetFor)}
+        day={localToday}
+        today={localToday}
+        timeZone={timeZone}
+        onClose={() => setSheetFor(null)}
+        onSave={(item, entry, edited) => {
+          setSheetFor(null);
+          void saveLog(item, entry, edited);
+        }}
+        onDelete={(item, log) => {
+          void removeLog(item, log);
+          toast(t('today:sheet.logs.deleted'));
+        }}
       />
-    </StopwatchStopSheet>
+      <TodayTimer />
+    </MainPage>
   );
 }

@@ -1,6 +1,7 @@
 import { Pause, Play, Square } from 'lucide-react';
 import { Button } from '@/components/atoms/button/button';
 import { Card } from '@/components/atoms/card/card';
+import { type CategoryColor, CategoryDot } from '@/components/atoms/category-dot/category-dot';
 import { ProgressBar } from '@/components/atoms/progress-bar/progress-bar';
 import { StatusPill } from '@/components/atoms/status-pill/status-pill';
 import { Text } from '@/components/atoms/text/text';
@@ -32,6 +33,8 @@ export type StopwatchStartProps =
     };
 
 export type StopwatchPanelProps = StopwatchStartProps & {
+  /** Where the habit belongs, under its name: the colour of its area and its path, such as "Mind · Learning · Books". */
+  category?: { color: CategoryColor; path: string };
   /** Names the action that throws the run away without a log, such as "Discard". */
   discardLabel: string;
   /** The elapsed time without the pauses, in seconds, computed by the product from timestamps. */
@@ -75,6 +78,7 @@ export type StopwatchPanelProps = StopwatchStartProps & {
  * share one place, so the focus stays on it when the run changes.
  */
 export function StopwatchPanel({
+  category,
   discardLabel,
   elapsed,
   elapsedLabel,
@@ -103,9 +107,19 @@ export function StopwatchPanel({
 
   return (
     <Card as="section" padding="lg" className="flex flex-col items-center gap-5 text-center">
-      <Text as="h2" variant="heading3" className="max-w-full break-words">
-        {habit}
-      </Text>
+      <div className="flex max-w-full flex-col items-center gap-1">
+        <Text as="h2" variant="heading3" className="max-w-full break-words">
+          {habit}
+        </Text>
+        {category && (
+          <span className="flex max-w-full items-center gap-2">
+            <CategoryDot color={category.color} />
+            <Text as="span" variant="bodySm" tone="muted" className="min-w-0 break-words">
+              {category.path}
+            </Text>
+          </span>
+        )}
+      </div>
       <div className="flex flex-col items-center gap-2" data-status={status}>
         <TimeDisplay timer value={elapsed} label={elapsedLabel} locale={locale} size="lg" />
         {status === 'paused' && (

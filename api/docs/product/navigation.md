@@ -41,7 +41,7 @@ between groups instead of the titles, and no group folds.
 | **Goals** | Tabs Quarter, which it opens on, Month and Week, each with a period navigator, and Archived. Goals of the period with their sub-goals, metrics and read-only progress against the horizon | |
 | **Habits** | Tabs Active and Archived. Views: list, by area (the tree) and by label | Categories, Archive |
 | **Sessions** | Focus sessions of calendar habits only: start, running timer, the session plan, history of the day | |
-| **Stopwatch** | The running stopwatch, or a picker of free habits that use Time (main or extra unit) | |
+| **Stopwatch** | The free habits that use Time (main or extra unit) by area and category, the stopwatch of the one picked or running, "Log time" and the times of today | |
 | **Calendar** | Tabs Week and Month: the week header, each day's compliance per habit, calendar blocks | Week |
 | **Reports** | Tabs Weekly, Monthly and Quarterly, with filters: build or quit, approved or failed, area, category, subcategory, goal and label (R29) | Dashboard |
 

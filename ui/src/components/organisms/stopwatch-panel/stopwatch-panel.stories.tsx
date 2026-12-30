@@ -14,6 +14,7 @@ const meta = {
   tags: ['beta'],
   args: {
     habit: 'Read',
+    category: { color: 'teal', path: 'Mind · Learning · Books' },
     status: 'running',
     elapsed: 725,
     elapsedLabel: '12 minutes 5 seconds',
@@ -31,7 +32,7 @@ const meta = {
     onStop: () => undefined,
     onDiscard: () => undefined,
   },
-  argTypes: { progress: { control: false } },
+  argTypes: { category: { control: false }, progress: { control: false } },
   decorators: [narrow],
 } satisfies Meta<typeof StopwatchPanel>;
 

@@ -20,10 +20,15 @@ const LINK_TYPES = ['calendar', 'free'] as const;
 const STATUSES = ['pending', 'met'] as const;
 const FREQUENCIES = ['daily', 'weekly', 'biweekly', 'monthly', 'quarterly'] as const;
 
+/** `timed` holds the habits of the Stopwatch page, all of them free. */
+type HabitsSection = 'build' | 'quit' | 'timed';
+
 /** The list of habits of an area, or of one of its categories, of the same kind as the section. */
-const habitsPath = (id: 'build' | 'quit', area: string, category?: string) =>
+const habitsPath = (id: HabitsSection, area: string, category?: string) =>
   `/habits?${new URLSearchParams({
-    kind: id === 'build' ? 'positive' : 'negative',
+    ...(id === 'timed'
+      ? { link_type: 'free' }
+      : { kind: id === 'build' ? 'positive' : 'negative' }),
     area,
     ...(category ? { category } : {}),
   })}`;
@@ -42,7 +47,7 @@ export function TodayHabits({
   closed,
   habit,
 }: {
-  id: 'build' | 'quit';
+  id: HabitsSection;
   title: string;
   habits: readonly TodayHabit[];
   branches: ReadonlyMap<string, Branch>;
@@ -77,8 +82,11 @@ export function TodayHabits({
     options: STATUSES.map((value) => ({ value, label: t(`filters.${value}`) })),
     valueOf: statusOf,
   };
-  const frequency = {
+  const frequency: OrganizeFilter<TodayHabit> = {
+    id: 'frequency',
     label: t('filters.frequency'),
+    allLabel: t('organize.all'),
+    countLabel: (count) => t('filters.frequencies', { count }),
     options: FREQUENCIES.map((value) => ({
       value,
       label: t(`habitForm:create.frequency.${value}`),
@@ -105,7 +113,7 @@ export function TodayHabits({
     items: habits,
     nameOf: (item) => item.habit.title,
     emptyText: t('filters.empty'),
-    filters: [type, area, status],
+    filters: id === 'timed' ? [area, status, frequency] : [type, area, status],
     groupings: [
       {
         value: 'area',
@@ -131,7 +139,9 @@ export function TodayHabits({
           );
         },
       },
-      { value: 'type', label: type.label, groupOf: byOption(type) },
+      ...(id === 'timed'
+        ? []
+        : [{ value: 'type', label: type.label, groupOf: byOption(type) }]),
       { value: 'status', label: status.label, groupOf: byOption(status) },
       { value: 'frequency', label: frequency.label, groupOf: byOption(frequency) },
       { value: 'none', label: t('organize.none') },

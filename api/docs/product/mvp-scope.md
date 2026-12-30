@@ -392,6 +392,8 @@ and pending items.
   the extra unit, also started from a habit card in Today. Sessions stay for
   calendar habits.
 - One stopwatch at a time, with pause and resume, computed from timestamps.
+- "Log time" on its page picks an existing habit, which is required, and
+  either starts the stopwatch or logs minutes already done today.
 
 Acceptance criteria: rule R28; it keeps counting offline and with the app
 closed; on stop the user confirms or adjusts the minutes, rounded to the

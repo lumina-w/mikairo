@@ -88,16 +88,31 @@ beforeEach(async () => {
 });
 
 describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
-  it('lists only the free habits counted in minutes and asks for one before starting', async () => {
-    renderStopwatch();
-    const picker = await screen.findByRole('radiogroup', { name: 'Hábito a medir' });
-    expect(within(picker).getByRole('radio', { name: /Leer/ })).toBeInTheDocument();
-    expect(within(picker).getByRole('radio', { name: /Guitarra/ })).toBeInTheDocument();
-    expect(within(picker).queryByRole('radio', { name: /Drink water/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Iniciar' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+  it('lists only the free habits counted in minutes, and no time until one is picked', async () => {
+    const { user, container } = renderStopwatch();
+    const pick = await screen.findByRole('button', { name: 'Cronómetro: Leer' });
+    expect(screen.getByRole('button', { name: 'Cronómetro: Guitarra' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cronómetro: Drink water' })).toBeNull();
+    expect(screen.queryByRole('timer')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Iniciar' })).toBeNull();
+    await expectNoAxeViolations(container);
+
+    await user.click(pick);
+    expect(await screen.findByRole('timer')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Iniciar' })).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: 'Ocultar cronómetro: Leer' }));
+    expect(screen.queryByRole('timer')).toBeNull();
+  });
+
+  it('keeps the list while a run is open and says why no other habit can start', async () => {
+    await openRun();
+    const { user } = renderStopwatch();
+    const other = await screen.findByRole('button', { name: 'Cronómetro: Guitarra' });
+    expect(other).toHaveAttribute('aria-disabled', 'true');
+    await waitFor(() => expect(other).toHaveAccessibleDescription(/^Ya estás midiendo Leer\./));
+    await user.click(screen.getByRole('button', { name: 'Ver cronómetro: Leer' }));
+    expect(screen.getByRole('button', { name: 'Pausar' })).toHaveFocus();
   });
 
   it('waits for the start day of a habit that has not begun, and says which one', async () => {
@@ -167,7 +182,9 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
     });
     expect(await db.outbox.where('entity').equals('habit_log').count()).toBe(0);
     expect(await screen.findByText('Registraste 24 minutos de Leer.')).toBeInTheDocument();
-    expect(await screen.findByRole('radiogroup', { name: 'Hábito a medir' })).toBeInTheDocument();
+    // The time goes away with the run and its log shows in the times of the day.
+    await waitFor(() => expect(screen.queryByRole('timer')).toBeNull());
+    expect(screen.getByRole('heading', { name: /^Tiempos de hoy · 24/ })).toBeInTheDocument();
   });
 
   it('asks for the main value when the minutes are the extra unit', async () => {
@@ -224,6 +241,74 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
         'true',
       ),
     );
+  });
+
+  describe('Log time', () => {
+    const openDialog = async (user: ReturnType<typeof renderStopwatch>['user']) => {
+      await user.click(await screen.findByRole('button', { name: 'Registrar tiempo' }));
+      return screen.findByRole('dialog', { name: 'Registrar tiempo' });
+    };
+
+    it('needs a habit, then starts the stopwatch on it', async () => {
+      const { user } = renderStopwatch();
+      const dialog = await openDialog(user);
+      const next = within(dialog).getByRole('button', { name: 'Siguiente' });
+      expect(next).toHaveAttribute('aria-disabled', 'true');
+      expect(next).toHaveAccessibleDescription('Elige un hábito para continuar');
+      expect(within(dialog).queryByRole('radio', { name: /Drink water/ })).toBeNull();
+
+      await user.click(within(dialog).getByRole('radio', { name: 'Leer' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
+      await user.click(await within(dialog).findByRole('button', { name: 'Iniciar' }));
+      await waitFor(async () =>
+        expect(await runEntries()).toEqual([
+          expect.objectContaining({ habit: read.id, status: 'running' }),
+        ]),
+      );
+      expect(await screen.findByRole('button', { name: 'Pausar' })).toBeInTheDocument();
+    });
+
+    it('logs minutes already done with the main value of the habit', async () => {
+      const { user } = renderStopwatch();
+      const dialog = await openDialog(user);
+      await user.click(within(dialog).getByRole('radio', { name: 'Guitarra' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
+      await user.click(await within(dialog).findByRole('radio', { name: 'Ya lo hice' }));
+      const save = within(dialog).getByRole('button', { name: 'Guardar' });
+      expect(save).toHaveAccessibleDescription('Escribe entre 1 y 1440 minutos');
+      await user.type(within(dialog).getByRole('textbox', { name: /Minutos a registrar/ }), '25');
+      expect(save).toHaveAccessibleDescription('Escribe la cantidad');
+      await user.type(within(dialog).getByRole('textbox', { name: /Cantidad/ }), '3');
+      await user.click(save);
+
+      await waitFor(async () =>
+        expect(await db.habit_logs.toArray()).toEqual([
+          expect.objectContaining({
+            habit: guitar.id,
+            local_date: localToday,
+            value: 3,
+            extra_value: 25,
+            source: 'manual',
+          }),
+        ]),
+      );
+      expect(await db.outbox.where('entity').equals('habit_log').count()).toBe(1);
+      expect(await runEntries()).toEqual([]);
+      expect(await screen.findByText('Registraste 25 minutos de Guitarra.')).toBeInTheDocument();
+    });
+
+    it('only logs minutes already done while a run is open', async () => {
+      await openRun();
+      const { user } = renderStopwatch();
+      const dialog = await openDialog(user);
+      await user.click(within(dialog).getByRole('radio', { name: 'Guitarra' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
+      expect(await within(dialog).findByRole('radio', { name: 'Medir ahora' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      expect(within(dialog).getByRole('radio', { name: 'Ya lo hice' })).toBeChecked();
+    });
   });
 
   it('says so when there is no habit to time', async () => {

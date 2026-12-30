@@ -176,6 +176,8 @@
     "empty": "No habits were found with these filters.",
     "areaCategory": "Area and category",
     "frequency": "Frequency",
+    "frequencies_one": "{{count}} frequency",
+    "frequencies_other": "{{count}} frequencies",
     "progress": "Progress",
     "streak": "Streak"
   },
