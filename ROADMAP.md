@@ -88,9 +88,9 @@ Where each version is:
 - [ ] `ui`, `web`: finish the new Today page: filters in tasks and savings, and
   the details of blocks, tasks, savings and measurements. What is built was
   pushed without running its tests.
-- [ ] `ui`, `web`: the soft transitions and the new create habit dialog are
-  written and not on the branch yet; the mobile end-to-end test of that
-  dialog has not run.
+- [ ] `ui`, `web`: check the soft transitions and the create habit dialog
+  (640 by 548 px), pushed without their tests. `soft-changes.spec.ts` has
+  never run and `habit-dialog.no-scroll.spec.ts` is missing on both projects.
 - [ ] `web`: what the acceptance check of 30-12-2026 found open: a sync does
   not refresh the reports; the Week view does not show an offline log; no
   notice when a session or a block ends, no "See full plan" link and no start
