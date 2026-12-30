@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { SlidersHorizontal } from 'lucide-react';
+import { Button } from '@/components/atoms/button';
 import { Text } from '@/components/atoms/text';
-import { Tabs } from '@/components/molecules/tabs';
+import { PeriodNavigator } from '@/components/molecules/period-navigator';
+import { Tabs, TabsActions } from '@/components/molecules/tabs';
+import { DesktopFrame } from '@/foundations/desktop-frame';
 
 const panel = (text: string) => (
   <Text as="p" variant="body" tone="muted">
@@ -14,15 +18,27 @@ const items = [
   { value: 'permissions', label: 'Permissions', panel: panel('The two consents.') },
 ];
 
-/** A phone-wide column, like a dialog, or a 480 px one with `parameters.wide`. */
+/**
+ * A phone-wide column, like a dialog, a 480 px one with `parameters.wide`, or the shared
+ * 1280 px screen with `parameters.desktop`.
+ */
 const decorators: Meta['decorators'] = [
-  (Story, { parameters }) => (
-    <div
-      className={(parameters as { wide?: boolean }).wide ? 'w-full max-w-120' : 'w-full max-w-80'}
-    >
-      <Story />
-    </div>
-  ),
+  (Story, { parameters }) => {
+    const { desktop, wide } = parameters as { desktop?: boolean; wide?: boolean };
+    if (desktop)
+      return (
+        <DesktopFrame height="auto">
+          <div className="p-8">
+            <Story />
+          </div>
+        </DesktopFrame>
+      );
+    return (
+      <div className={wide ? 'w-full max-w-120' : 'w-full max-w-80'}>
+        <Story />
+      </div>
+    );
+  },
 ];
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
@@ -64,6 +80,43 @@ export const Wide: Story = {
   },
 };
 
+export const WithActions: Story = {
+  tags: ['!dev'],
+  parameters: { desktop: true },
+  args: {
+    'aria-label': 'Calendar view',
+    items: [
+      {
+        value: 'week',
+        label: 'Week',
+        panel: (
+          <>
+            <TabsActions
+              end={
+                <Button variant="secondary" icon={SlidersHorizontal}>
+                  Filter
+                </Button>
+              }
+            >
+              <PeriodNavigator
+                aria-label="Week"
+                label="Week 46"
+                description="Nov 9 to 15"
+                previousLabel="Previous week"
+                nextLabel="Next week"
+                onPrevious={() => undefined}
+                onNext={() => undefined}
+              />
+            </TabsActions>
+            {panel('The habits of the week.')}
+          </>
+        ),
+      },
+      { value: 'month', label: 'Month', panel: panel('The month, day by day.') },
+    ],
+  },
+};
+
 export const Invalid: Story = {
   tags: ['!dev'],
   args: {
@@ -88,6 +141,9 @@ export const Disabled: Story = {
     ),
   },
 };
+
+/** Inside a dialog shown in parts, the tab list stays over each of them. */
+export const KeepInParts: Story = { tags: ['!dev'], args: { keepInParts: true } };
 
 export const Hover: Story = {
   tags: ['!dev'],

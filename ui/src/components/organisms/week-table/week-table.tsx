@@ -1,9 +1,25 @@
-import { cloneElement, isValidElement, type ReactElement, type ReactNode, useId } from 'react';
+import { ChevronDown, Info } from 'lucide-react';
+import {
+  cloneElement,
+  Fragment,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+  useId,
+  useRef,
+  useState,
+} from 'react';
+import { Button } from '@/components/atoms/button';
 import { Card } from '@/components/atoms/card';
 import { CategoryDot, type CategoryColor } from '@/components/atoms/category-dot';
+import { Icon } from '@/components/atoms/icon';
 import { StatusControl, type StatusControlProps } from '@/components/atoms/status-control';
+import { StatusPill } from '@/components/atoms/status-pill';
+import { Text } from '@/components/atoms/text';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden';
+import { Breadcrumb, type BreadcrumbStep } from '@/components/molecules/breadcrumb';
 import { cn } from '@/lib/cn';
+import { type SectionFilter, SectionHeader } from '@/lib/section-parts';
 
 /** A habit to build, listed first, or a habit to quit, listed after the separator. */
 export type WeekTableRowKind = 'build' | 'quit';
@@ -40,10 +56,12 @@ export interface WeekTableRow {
   cells: WeekTableCell[];
   /** The category colour of the habit, shown as a dot before its name. */
   color: CategoryColor;
+  /** A few words under the name, such as the subcategory of the habit. */
+  detail?: string;
   /** Unique among the rows; the React key of the row. */
   id: string;
-  /** Whether the row is a habit to build or a habit to quit. */
-  kind: WeekTableRowKind;
+  /** Whether the row of `rows` is a habit to build (the default) or to quit; `groups` ignore it. */
+  kind?: WeekTableRowKind;
   /**
    * The product's router link to the habit, with its `to` and no content, such as
    * `<Link to="/habits/3f2c…" />`; the name renders inside it. Left out, the name is plain text.
@@ -53,22 +71,65 @@ export interface WeekTableRow {
   met: number;
   /** The title of the habit, the header of its row. */
   name: string;
+  /** Runs when the person presses the name, a button then, such as to open the detail in place. */
+  onSelect?: () => void;
   /** The days of the week the habit is scheduled, the second number of the counter. */
   scheduled: number;
+}
+
+/** The rows that go together inside a group, such as the habits of a category. */
+export interface WeekTableSubgroup {
+  /**
+   * Its name, a link when it has an address; the only one of an open group goes on the group's line.
+   * Without it the rows follow the group's name.
+   */
+  heading?: BreadcrumbStep;
+  /** A key unique within its group. */
+  key: string;
+  /** The habits, in order. */
+  rows: readonly WeekTableRow[];
+}
+
+/** A group of rows that opens and closes, such as a life area, with its own shares in sight. */
+export interface WeekTableGroup {
+  /** The share of its habits met on each day, as in `dayPercents` of the table. */
+  dayPercents: (number | null)[];
+  /** A key unique within the table. */
+  key: string;
+  /** The name of the group; without it the rows always show, with nothing to collapse. */
+  label?: string;
+  /** A router link the name renders in, with its `to` and no content. */
+  link?: ReactElement;
+  /** What it holds, under the name, such as "5 habits". */
+  progress?: string;
+  /** Its rows, in one or more smaller groups. */
+  subgroups: readonly WeekTableSubgroup[];
+  /** The share of the week its habits met, from 0 to 100; `null` with none. */
+  totalPercent: number | null;
+}
+
+/** A second line of shares, for more habits than the ones in the table. */
+export interface WeekTableOverall {
+  /** The share met on each day, as in `dayPercents` of the table. */
+  dayPercents: (number | null)[];
+  /** What the line covers, such as "All habits". */
+  label: string;
+  /** The share of the week met, from 0 to 100; `null` with none. */
+  totalPercent: number | null;
 }
 
 /** Every text of the WeekTable, passed by the product in its language. */
 export interface WeekTableLabels {
   /** Read with each row counter, such as `(5, 7) => "5 of 7 met"`; the visible text is `5/7`. */
   counter: (met: number, scheduled: number) => string;
-  /** The header of the footer row with the share of each day, such as "Day". */
+  /** The header of the footer row with the share of each day: what it covers, such as "To build". */
   day: string;
   /** The header of the habit column, read and not shown, such as "Habit". */
   habit: string;
   /** Shown in the footer for a day with nothing scheduled, such as "n/a". */
   noneScheduled: string;
-  /** The title of the separator above the habits to quit, such as "Habits to quit". */
-  quit: string;
+  /** The title of the separator above the habits to quit of `rows`, such as "Habits to quit". */
+  quit?: string;
   /** The header of the counter column, such as "Total". */
   total: string;
 }
@@ -91,24 +152,74 @@ export interface WeekTableLegend {
   scheduled: string;
 }
 
+/** One day of the example of the legend: what was logged, its mark and what the mark means. */
+export interface WeekTableExampleDay {
+  /** What the mark means, such as "Goal met". */
+  meaning: string;
+  /** The mark of the day; left out for a scheduled day still to come. */
+  status?: StatusControlProps['status'];
+  /** What was logged, such as "20 pages". */
+  value: string;
+  /** The day, such as "Monday" or "Today". */
+  when: string;
+}
+
+/** A week of a habit that does not exist, which explains the marks with numbers. */
+export interface WeekTableExample {
+  /** The days, each with a different mark. */
+  days: readonly WeekTableExampleDay[];
+  /** Says it is not the person's data, such as "Example, not your data". */
+  note: string;
+  /** The habit and its rule, such as "Read: minimum 10, goal 20 pages". */
+  title: string;
+}
+
 export interface WeekTableProps {
+  /** With `title`: the controls of the table beside it, such as Filter. */
+  action?: ReactNode;
   /** Names the table, read and not shown, such as "Completion by habit and day, week 46". */
   caption: string;
   /** Extra classes for layout, such as width or margin; never to restyle the component. */
   className?: string;
+  /** With `groups`: the text of the button that closes every group, such as "Collapse all". */
+  collapseAllLabel?: string;
   /**
    * The share of habits met on each day, from 0 to 100, one per column; `null` for a day with
    * nothing scheduled yet, which shows `labels.noneScheduled`.
    */
   dayPercents: (number | null)[];
+  /** What shows in place of the table when it has no habit, such as after filtering. */
+  empty?: ReactNode;
+  /** Explains the marks with a week of a made-up habit, under the grid; it can replace `legend`. */
+  example?: WeekTableExample;
+  /** With `groups`: the text of the button that opens every group, such as "Expand all". */
+  expandAllLabel?: string;
+  /** With `title`: the filters that narrow the habits now, as removable chips under it. */
+  filters?: readonly SectionFilter[];
+  /** Names the list of filters, such as "Active filters"; needed with `filters`. */
+  filtersLabel?: string;
+  /** The habits in groups that open and close, in order; they take the place of `rows`. */
+  groups?: readonly WeekTableGroup[];
+  /** The accessible name of the button of a day, such as "See Monday, 9 November"; with `onSelectDay`. */
+  dayLabel?: (date: string) => string;
   /** Every text of the WeekTable, passed by the product in its language. */
   labels: WeekTableLabels;
   /** Names each mark of the cells in a list under the grid; left out, no legend shows. */
   legend?: WeekTableLegend;
   /** The language of the day names and the numbers, such as `es` or `en`; the browser's by default. */
   locale?: string;
+  /** Runs with the keys of the groups to open or close; pair it with `openKeys`. */
+  onOpenChange?: (keys: readonly string[], open: boolean) => void;
+  /** Runs with a day as `YYYY-MM-DD` when the person presses its header, a button then. */
+  onSelectDay?: (date: string) => void;
+  /** The keys of the open groups, when the product owns the state; left out, all start open. */
+  openKeys?: readonly string[];
+  /** A second line of shares at the end, for more habits than the ones shown, such as all of them. */
+  overall?: WeekTableOverall;
   /** The habits, in any order: the table lists the habits to build first, then those to quit. */
-  rows: WeekTableRow[];
+  rows?: WeekTableRow[];
+  /** What the table holds, such as "Habits to build"; an `h2` over the card. */
+  title?: string;
   /** Today as `YYYY-MM-DD`; its column header is highlighted. Left out, no column is. */
   today?: string;
   /** The share of the week met, from 0 to 100, in the corner of the footer; `null` with none. */
@@ -177,6 +288,53 @@ function Legend({ legend }: { legend: WeekTableLegend }) {
   );
 }
 
+function Example({ example: { days, note, title } }: { example: WeekTableExample }) {
+  const titleId = useId();
+  return (
+    <div
+      data-part="example"
+      className="mt-3 flex flex-col gap-3 rounded-control border border-dashed border-border-control p-3"
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <StatusPill icon={Info}>{note}</StatusPill>
+        <Text as="p" id={titleId} variant="label">
+          {title}
+        </Text>
+      </div>
+      <ul
+        aria-labelledby={titleId}
+        className="m-0 grid list-none grid-cols-1 gap-x-3 gap-y-2 p-0 @regular:grid-cols-2 @tablet:flex"
+      >
+        {days.map(({ meaning, status, value, when }) => (
+          <li
+            key={when}
+            className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 @tablet:flex @tablet:flex-1 @tablet:flex-col @tablet:gap-1 @tablet:text-center"
+          >
+            {/* The words beside the mark name it, so the mark itself is not read. */}
+            <span aria-hidden="true" className="row-span-2 inline-flex @tablet:order-2">
+              {status ? (
+                <StatusControl label={meaning} size="sm" status={status} />
+              ) : (
+                <span data-scheduled="" className={cn(scheduledRing, 'size-6')} />
+              )}
+            </span>
+            <span className="flex flex-wrap items-baseline gap-x-1.5 @tablet:contents">
+              <span className="text-2xs font-semibold text-fg-muted @tablet:order-1">
+                {when}
+                <VisuallyHidden>:</VisuallyHidden>
+              </span>{' '}
+              <span className="text-xs font-semibold text-fg tabular-nums @tablet:order-3">
+                {value}
+              </span>
+            </span>{' '}
+            <span className="text-xs text-fg-muted @tablet:order-4">{meaning}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Cell({ cell }: { cell: WeekTableCell | undefined }) {
   if (!cell) return null;
   if (cell.type === 'custom') return <>{cell.content}</>;
@@ -203,6 +361,7 @@ function Cell({ cell }: { cell: WeekTableCell | undefined }) {
   );
 }
 
+/** The name of a group, or of its only subgroup, on the line of the group. */
 /**
  * The week grid of the Week tab of Calendar: a real table whose rows are habits, the habits to build first, then a
  * separator and the habits to quit, and whose seven columns are the days of the week. Each cell is
@@ -210,25 +369,57 @@ function Cell({ cell }: { cell: WeekTableCell | undefined }) {
  * or the product's own content; each row starts with the habit name, a link to the habit when the
  * product passes one, and ends with its met/scheduled counter, and the footer gives the share of
  * each day and of the week.
+ * With `groups` the habits come in groups that open and close, such as the life areas: the line of a
+ * group shows its own shares, so a closed group still says how its week goes. With `title` the table
+ * is a section with its name, its controls and its filters over the card.
  * Below 768 px of its own width the table scrolls sideways inside its card, the day names are one
  * letter and the habit names, cut at 96 px, stay in place. From 768 px the whole week fits, the day
  * names are short words and the habit names take up to 240 px; from 1024 px up to 320 px, with more
  * space around each day. The switch follows the table's own column, not the window.
  */
 export function WeekTable({
+  action,
   caption,
   className,
+  collapseAllLabel,
+  dayLabel,
   dayPercents,
+  empty,
+  example,
+  expandAllLabel,
+  filters,
+  filtersLabel,
+  groups,
   labels,
   legend,
   locale,
-  rows,
+  onOpenChange,
+  onSelectDay,
+  openKeys,
+  overall,
+  rows = [],
+  title,
   today,
   totalPercent,
   weekOf,
   weekStartDay = 0,
 }: WeekTableProps) {
   const captionId = useId();
+  const titleId = useId();
+  const sectionRef = useRef<HTMLElement>(null);
+  const [closed, setClosed] = useState<readonly string[]>([]);
+  const isOpen = (key: string) => (openKeys ? openKeys.includes(key) : !closed.includes(key));
+  const change = (keys: readonly string[], open: boolean) => {
+    if (!openKeys)
+      setClosed((before) => [
+        ...before.filter((key) => !keys.includes(key)),
+        ...(open ? [] : keys),
+      ]);
+    onOpenChange?.(keys, open);
+  };
+  const filled = (groups ?? []).filter((group) => group.subgroups.some((sub) => sub.rows.length));
+  const collapsible = filled.filter((group) => group.label).map((group) => group.key);
+  const anyOpen = collapsible.some(isOpen);
   const anchor = parseUtc(weekOf);
   const lead = (new Date(anchor).getUTCDay() + 6 - weekStartDay + 7) % 7;
   const days = Array.from({ length: 7 }, (_, index) => anchor + (index - lead) * DAY_MS);
@@ -238,24 +429,51 @@ export function WeekTable({
   const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
   const showPercent = (value: number | null) =>
     value === null ? labels.noneScheduled : percent.format(value / 100);
-  const build = rows.filter((row) => row.kind === 'build');
-  const quit = rows.filter((row) => row.kind === 'quit');
+  const build = groups ? [] : rows.filter((row) => row.kind !== 'quit');
+  const quit = groups ? [] : rows.filter((row) => row.kind === 'quit');
+
+  // The groups keep the columns still as they open and close; plain rows take the width they need.
+  const nameWidth = groups
+    ? 'w-24 @tablet:w-60 @desktop:w-80'
+    : 'max-w-24 @tablet:max-w-60 @desktop:max-w-80';
 
   const renderRow = (row: WeekTableRow) => (
     <tr key={row.id}>
       <th scope="row" className={cn(stickyCell, 'py-1 pr-2 text-left font-normal')}>
-        <span className="flex max-w-24 items-center gap-2 @tablet:max-w-60 @desktop:max-w-80">
+        <span className={cn('flex items-center gap-2', nameWidth)}>
           <CategoryDot color={row.color} />
-          {row.link && isValidElement<{ className?: string }>(row.link) ? (
-            cloneElement(row.link, { className: cn(nameClasses, nameLinkClasses) }, row.name)
-          ) : (
-            <span className={nameClasses}>{row.name}</span>
-          )}
+          <span className="flex min-w-0 flex-col">
+            {row.link && isValidElement<{ className?: string }>(row.link) ? (
+              cloneElement(row.link, { className: cn(nameClasses, nameLinkClasses) }, row.name)
+            ) : row.onSelect ? (
+              <button
+                type="button"
+                onClick={row.onSelect}
+                // The target reaches 44 px without making the row taller.
+                className={cn(
+                  'relative min-w-0 cursor-pointer text-start text-xs font-medium text-fg @tablet:text-sm',
+                  nameLinkClasses,
+                )}
+              >
+                <span className="block truncate before:absolute before:-inset-y-3 before:inset-x-0 before:content-['']">
+                  {row.name}
+                </span>
+              </button>
+            ) : (
+              <span className={nameClasses}>{row.name}</span>
+            )}
+            {row.detail && (
+              <span className="truncate text-2xs text-fg-muted">
+                <VisuallyHidden>, </VisuallyHidden>
+                {row.detail}
+              </span>
+            )}
+          </span>
         </span>
       </th>
       {days.map((time, index) => (
         <td key={time} className={cn(dayPadding, 'py-1 text-center')}>
-          <span className="inline-flex justify-center">
+          <span className="inline-flex justify-center align-middle">
             <Cell cell={row.cells[index]} />
           </span>
         </td>
@@ -275,8 +493,115 @@ export function WeekTable({
     </tr>
   );
 
-  return (
-    <Card padding="sm" className={cn('w-full min-w-0', className)}>
+  const shareCells = (values: (number | null)[], classes: string, quiet = false) =>
+    days.map((time, index) => {
+      const value = values[index] ?? null;
+      return (
+        <td
+          key={time}
+          className={cn(
+            dayPadding,
+            'text-center text-xs tabular-nums',
+            classes,
+            value === null ? 'text-fg-subtle' : quiet ? 'text-fg-muted' : 'text-fg',
+          )}
+        >
+          {showPercent(value)}
+        </td>
+      );
+    });
+
+  const renderGroup = (group: WeekTableGroup) => {
+    const { key, label, link, progress } = group;
+    const subgroups = group.subgroups.filter((sub) => sub.rows.length > 0);
+    const only = link && subgroups.length === 1 ? subgroups[0]?.heading : undefined;
+    const open = !label || isOpen(key);
+    const chevron = (
+      <Icon
+        icon={ChevronDown}
+        size="md"
+        tone="muted"
+        className={cn('transition-control', open && 'rotate-180')}
+      />
+    );
+    // Its target is the whole cell; the links of the name lie over it.
+    const toggle = {
+      type: 'button',
+      'aria-expanded': open,
+      onClick: () => change([key], !open),
+    } as const;
+    return (
+      <tbody key={key} data-group={key}>
+        {label && (
+          <tr className="border-t border-border">
+            <th scope="rowgroup" className={cn(stickyCell, 'py-1 pr-2 text-left font-normal')}>
+              <span className={cn('flex min-h-tap items-center gap-1', nameWidth)}>
+                <span className="flex min-w-0 grow flex-col">
+                  {link ? (
+                    <Breadcrumb
+                      className="relative z-1 w-fit"
+                      headingLevel={3}
+                      items={[{ label, link }, ...(open && only ? [only] : [])]}
+                    />
+                  ) : (
+                    <h3 className="m-0 flex min-w-0">
+                      <button
+                        {...toggle}
+                        className="min-w-0 cursor-pointer rounded-sm text-start text-xs font-semibold break-words text-fg after:absolute after:inset-0 after:content-[''] @tablet:text-sm"
+                      >
+                        {label}
+                      </button>
+                    </h3>
+                  )}
+                  {progress && (
+                    <span className="text-2xs text-fg-muted tabular-nums">
+                      <VisuallyHidden>, </VisuallyHidden>
+                      {progress}
+                    </span>
+                  )}
+                </span>
+                {link ? (
+                  <button
+                    {...toggle}
+                    aria-label={label}
+                    className="flex flex-none cursor-pointer rounded-sm after:absolute after:inset-0 after:content-['']"
+                  >
+                    {chevron}
+                  </button>
+                ) : (
+                  chevron
+                )}
+              </span>
+            </th>
+            {shareCells(group.dayPercents, 'py-1 font-medium', true)}
+            <td className="py-1 pl-2 text-right text-caption font-semibold text-fg tabular-nums">
+              {showPercent(group.totalPercent)}
+            </td>
+          </tr>
+        )}
+        {open &&
+          subgroups.map((sub) => (
+            <Fragment key={sub.key}>
+              {sub.heading && !only && (
+                <tr>
+                  <th scope="rowgroup" colSpan={9} className="pt-2 pb-1 text-left font-normal">
+                    <Breadcrumb
+                      className="sticky left-0 w-fit"
+                      headingLevel={label ? 4 : 3}
+                      items={[sub.heading]}
+                    />
+                  </th>
+                </tr>
+              )}
+              {sub.rows.map(renderRow)}
+            </Fragment>
+          ))}
+      </tbody>
+    );
+  };
+
+  const card = (
+    <Card padding="sm" className={cn('w-full min-w-0', title ? undefined : className)}>
       <div data-part="frame" className="@container min-w-0">
         <div
           role="region"
@@ -297,18 +622,20 @@ export function WeekTable({
                 </th>
                 {days.map((time) => {
                   const isToday = today === toIso(time);
+                  const fullDay = format({ weekday: 'long', day: 'numeric', month: 'long' }, time);
                   return (
                     <th
                       key={time}
                       scope="col"
                       aria-current={isToday ? 'date' : undefined}
-                      className={cn(dayPadding, 'pb-1 font-normal')}
+                      className={cn(dayPadding, 'pb-1 font-normal', onSelectDay && 'relative')}
                     >
                       <span
                         aria-hidden="true"
                         className={cn(
-                          'flex flex-col items-center gap-0.5 rounded-control py-1',
+                          'flex min-w-tap flex-col items-center gap-0.5 rounded-control py-1',
                           isToday ? 'bg-action-subtle text-action-text' : 'text-fg',
+                          onSelectDay && !isToday && 'hover:bg-surface-sunken',
                         )}
                       >
                         <span
@@ -328,9 +655,16 @@ export function WeekTable({
                           {format({ day: 'numeric' }, time)}
                         </span>
                       </span>
-                      <VisuallyHidden>
-                        {format({ weekday: 'long', day: 'numeric', month: 'long' }, time)}
-                      </VisuallyHidden>
+                      {onSelectDay ? (
+                        <button
+                          type="button"
+                          aria-label={dayLabel?.(toIso(time)) ?? fullDay}
+                          onClick={() => onSelectDay(toIso(time))}
+                          className="absolute inset-0 cursor-pointer rounded-control"
+                        />
+                      ) : (
+                        <VisuallyHidden>{fullDay}</VisuallyHidden>
+                      )}
                     </th>
                   );
                 })}
@@ -342,6 +676,7 @@ export function WeekTable({
                 </th>
               </tr>
             </thead>
+            {filled.map(renderGroup)}
             {build.length > 0 && <tbody>{build.map(renderRow)}</tbody>}
             {quit.length > 0 && (
               <tbody>
@@ -369,32 +704,78 @@ export function WeekTable({
                     'pt-2 pr-2 text-left text-xs font-semibold text-fg-muted',
                   )}
                 >
-                  {labels.day}
+                  <span className={cn('block', groups && nameWidth)}>{labels.day}</span>
                 </th>
-                {days.map((time, index) => {
-                  const value = dayPercents[index] ?? null;
-                  return (
-                    <td
-                      key={time}
-                      className={cn(
-                        dayPadding,
-                        'pt-2 text-center text-xs font-semibold tabular-nums',
-                        value === null ? 'text-fg-subtle' : 'text-fg',
-                      )}
-                    >
-                      {showPercent(value)}
-                    </td>
-                  );
-                })}
+                {shareCells(dayPercents, 'pt-2 font-semibold')}
                 <td className="pt-2 pl-2 text-right text-caption font-bold text-fg tabular-nums">
                   {showPercent(totalPercent)}
                 </td>
               </tr>
+              {overall && (
+                <tr data-part="overall">
+                  <th
+                    scope="row"
+                    className={cn(
+                      stickyCell,
+                      'pt-1 pr-2 text-left text-xs font-normal text-fg-muted',
+                    )}
+                  >
+                    <span className={cn('block', nameWidth)}>{overall.label}</span>
+                  </th>
+                  {shareCells(overall.dayPercents, 'pt-1', true)}
+                  <td className="pt-1 pl-2 text-right text-caption text-fg-muted tabular-nums">
+                    {showPercent(overall.totalPercent)}
+                  </td>
+                </tr>
+              )}
             </tfoot>
           </table>
         </div>
         {legend && <Legend legend={legend} />}
+        {example && <Example example={example} />}
       </div>
     </Card>
+  );
+  const body = empty && filled.length + build.length + quit.length === 0 ? empty : card;
+  if (!title) return body;
+
+  return (
+    <section
+      ref={sectionRef}
+      tabIndex={-1}
+      aria-labelledby={titleId}
+      className={cn('flex min-w-0 flex-col gap-3', className)}
+    >
+      <SectionHeader
+        title={title}
+        titleId={titleId}
+        filters={filters}
+        filtersLabel={filtersLabel}
+        sectionRef={sectionRef}
+      >
+        {(collapsible.length > 1 || action) && (
+          <>
+            {collapsible.length > 1 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-describedby={titleId}
+                onClick={() =>
+                  change(
+                    collapsible.filter((key) => isOpen(key) === anyOpen),
+                    !anyOpen,
+                  )
+                }
+              >
+                {anyOpen ? collapseAllLabel : expandAllLabel}
+              </Button>
+            )}
+            {action}
+          </>
+        )}
+      </SectionHeader>
+      {body}
+    </section>
   );
 }

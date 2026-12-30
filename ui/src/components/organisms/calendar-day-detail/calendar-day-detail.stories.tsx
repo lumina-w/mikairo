@@ -110,6 +110,18 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+/** One tab of a Dialog: only the habits, two by two, under a tab that already names them. */
+export const OnePart: Story = {
+  tags: ['!dev'],
+  args: {
+    columns: 2,
+    showHeading: false,
+    habits: { ...habits, hideTitle: true },
+    logs: undefined,
+    blocks: undefined,
+  },
+};
+
 export const InSheet: Story = {
   tags: ['!dev'],
   args: { showHeading: false },

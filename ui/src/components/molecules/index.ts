@@ -360,6 +360,12 @@ export type {
 } from '@/components/molecules/scale-field';
 export { SearchField } from '@/components/molecules/search-field';
 export type { SearchFieldProps, SearchFieldSize } from '@/components/molecules/search-field';
+export { SectionMenu } from '@/components/molecules/section-menu';
+export type {
+  SectionMenuEntry,
+  SectionMenuItem,
+  SectionMenuProps,
+} from '@/components/molecules/section-menu';
 export { SegmentedControl } from '@/components/molecules/segmented-control';
 export type {
   SegmentedControlNameProps,
@@ -446,8 +452,8 @@ export type {
   SyncIndicatorProps,
   SyncIndicatorState,
 } from '@/components/molecules/sync-indicator';
-export { Tabs } from '@/components/molecules/tabs';
-export type { TabsItem, TabsProps, TabsSize } from '@/components/molecules/tabs';
+export { Tabs, TabsActions } from '@/components/molecules/tabs';
+export type { TabsActionsProps, TabsItem, TabsProps, TabsSize } from '@/components/molecules/tabs';
 export { TaskRow } from '@/components/molecules/task-row';
 export type {
   TaskRowActionsProps,

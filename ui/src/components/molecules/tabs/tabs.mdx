@@ -1,5 +1,5 @@
 import * as TabsStories from './tabs.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { ComponentTokens, DesktopPreview, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
 import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta of={TabsStories} />
@@ -26,7 +26,8 @@ Tabs show one panel of content among two to four, in one place, that the person 
 2. **Tab:** a [Tab](?path=/docs/atoms-tab--docs) for each item, raised once selected.
 3. **Error mark (optional):** on an `invalid` tab, the `CircleAlert` [Icon](?path=/docs/atoms-icon--docs) at `sm` in `danger` after the label, and `invalidLabel` in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text.
 4. **Answer mark (optional):** on a tab with `mark`, the `Check` [Icon](?path=/docs/atoms-icon--docs) at `sm` in `success` after the label, and the text of `mark` in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text.
-5. **Panels:** a `tabpanel` for each item, labelled by its tab, 16 px below the list; only the selected one shows, sliding in from the side of its tab over `motion-duration-sheet`, or only fading in with reduced motion.
+5. **Actions (optional):** the controls of the panel that shows, in the row of the list, or under it below 768 px of its own width.
+6. **Panels:** a `tabpanel` for each item, labelled by its tab, 16 px below the list; only the selected one shows, sliding in from the side of its tab over `motion-duration-sheet`, or only fading in with reduced motion.
 
 <ThemePreview of={TabsStories.Playground} layout="light" />
 
@@ -67,6 +68,36 @@ From 480 px of its own width outside a dialog, such as above a report, the list 
       token: '--mk-container-modal',
       utility: 'not-in-[[role=dialog]]:@regular:w-fit',
     },
+  ]}
+/>
+
+### In every part of a dialog
+
+A [Dialog](?path=/docs/organisms-dialog--docs) that does not fit shows its content in parts. `keepInParts` keeps the tab list over every part, and another tab starts on its first part.
+
+**When to use:** tabs that split the content of a dialog, such as the kinds of a day.
+
+**When not to use:** a page, which has no parts, or a form whose tabs are one field among others.
+
+<ThemePreview of={TabsStories.KeepInParts} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Tab list', value: 'shown in every part' }]} />
+
+### With actions
+
+`TabsActions`, inside a panel, draws the controls of that panel in the row of the list: what moves it, such as a [PeriodNavigator](?path=/docs/molecules-periodnavigator--docs), after the list, and `end` at the far end. They show only while the panel does.
+
+**When to use:** a page whose tabs share a row with the period and the filters, such as Calendar.
+
+**When not to use:** a dialog, or controls that act on one part of the panel; keep those beside it.
+
+<DesktopPreview of={TabsStories.WithActions} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row from 768 px', token: '--mk-space-4', utility: '@tablet:gap-4' },
+    { part: 'Under the list, narrower', token: '--mk-space-3', utility: 'gap-3' },
   ]}
 />
 

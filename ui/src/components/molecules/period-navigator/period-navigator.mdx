@@ -23,14 +23,14 @@ It is built from these library components:
 
 - **Moving through periods of one length:** weeks, months, quarters or years, in order.
 - **A screen that shows one period at a time:** the week view, the goals of a period, the report of a period.
-- **Choosing the length of the period:** Use [Tabs](?path=/docs/molecules-tabs--docs) or a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs), with the navigator under them.
+- **Choosing the length of the period:** Use [Tabs](?path=/docs/molecules-tabs--docs) or a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs), with the navigator beside them (`TabsActions`) or under them.
 - **Picking any date:** Use a [FormField](?path=/docs/molecules-formfield--docs) of type `date` or the [Calendar](?path=/docs/molecules-calendar--docs).
 
 ## Anatomy
 
 1. **Group:** a `group` named by `aria-label`, such as Week, that wraps the current button onto its own line when the row is too narrow.
 2. **Previous button:** an [IconButton](?path=/docs/atoms-iconbutton--docs) `secondary`, 44 px, with `ChevronLeft`, named by `previousLabel`.
-3. **Period:** the `label` in [Text](?path=/docs/atoms-text--docs) `label` at the `semibold` weight, with the optional `description` under it in `caption` and `muted`, centred, at least 132 px wide so the buttons do not move while the label changes. It is a polite live region read as one block.
+3. **Period:** the `label` in [Text](?path=/docs/atoms-text--docs) `label` at the `semibold` weight, with the optional `description` under it in `caption` and `muted`, centred, at least 160 px wide so the buttons do not move while the label changes. It is a polite live region read as one block.
 4. **Next button:** an [IconButton](?path=/docs/atoms-iconbutton--docs) `secondary` with `ChevronRight`, named by `nextLabel`.
 5. **Unread dot (optional):** an 8 px dot (`indicator-dot`) in `action` with a `surface` ring, 4 px out from the top end corner of the previous or next button. Its label describes the button; the dot itself is hidden from assistive technology.
 6. **Current button (optional):** a [Button](?path=/docs/atoms-button--docs) `ghost` at `sm` with `currentLabel`, 8 px after the next button.
@@ -75,7 +75,7 @@ The label alone, such as November 2026 or Q4 2026.
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Period', utility: 'min-w-33', value: 'at least 132 px' }]}
+  rows={[{ part: 'Period', utility: 'min-w-40', value: 'at least 160 px' }]}
 />
 
 ### With the current button

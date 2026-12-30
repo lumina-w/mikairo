@@ -11,6 +11,8 @@ export interface CalendarDayDetailSection<TItem> {
   emptyLabel: string;
   /** A stable key for an item, such as its id. */
   getKey(item: TItem): string;
+  /** Keeps the heading for assistive technology only, such as in a tab that already says it. */
+  hideTitle?: boolean;
   /** The section's items, in the order they show. */
   items: readonly TItem[];
   /** Renders one item: the row or the card the product composes from the library. */
@@ -19,7 +21,7 @@ export interface CalendarDayDetailSection<TItem> {
   title: string;
 }
 
-export interface CalendarDayDetailProps<THabit, TLog, TBlock> {
+export interface CalendarDayDetailProps<THabit, TLog, TBlock, TSession = never> {
   /**
    * The calendar blocks of the day, linked to habits. Leave it out when no calendar is connected,
    * and the section does not show.
@@ -27,14 +29,18 @@ export interface CalendarDayDetailProps<THabit, TLog, TBlock> {
   blocks?: CalendarDayDetailSection<TBlock>;
   /** Extra classes for layout, such as padding in a side panel; never to restyle the component. */
   className?: string;
+  /** `2` lays the items of each section two by two from 480 px of its own width; one by default. */
+  columns?: 1 | 2;
   /** The day, as an ISO calendar date (`YYYY-MM-DD`), the `:date` of `/calendar/:date`. */
   date: string;
   /** The habits scheduled or logged that day, each with its status and value. */
-  habits: CalendarDayDetailSection<THabit>;
+  habits?: CalendarDayDetailSection<THabit>;
   /** The language the date is written in, such as `es` or `en-GB`. */
   locale: string;
-  /** The logs and focus sessions of the day, each with its time, title and source. */
-  logs: CalendarDayDetailSection<TLog>;
+  /** The logs of the day, each with its time, title and source; also its sessions without `sessions`. */
+  logs?: CalendarDayDetailSection<TLog>;
+  /** The focus sessions of the day, when they show apart from the logs. */
+  sessions?: CalendarDayDetailSection<TSession>;
   /**
    * Shows the date as the `h2` heading. Turn it off inside a Dialog or a BottomSheet whose title
    * already says the date, from `formatCalendarDayDate`.
@@ -60,11 +66,23 @@ export function formatCalendarDayDate(date: string, locale: string): string {
   return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 }
 
-function Section<TItem>({ section }: { section: CalendarDayDetailSection<TItem> }) {
+function Section<TItem>({
+  columns,
+  section,
+}: {
+  columns: 1 | 2;
+  section: CalendarDayDetailSection<TItem>;
+}) {
   const headingId = useId();
   return (
     <div data-part="section" className="flex flex-col gap-inline">
-      <Text as="h3" id={headingId} variant="label" tone="muted">
+      <Text
+        as="h3"
+        id={headingId}
+        variant="label"
+        tone="muted"
+        className={cn(section.hideTitle && 'sr-only')}
+      >
         {section.title}
       </Text>
       {section.items.length === 0 ? (
@@ -72,7 +90,13 @@ function Section<TItem>({ section }: { section: CalendarDayDetailSection<TItem> 
           {section.emptyLabel}
         </Text>
       ) : (
-        <ul aria-labelledby={headingId} className="m-0 flex list-none flex-col gap-inline p-0">
+        <ul
+          aria-labelledby={headingId}
+          className={cn(
+            'm-0 list-none gap-inline p-0',
+            columns === 2 ? 'grid grid-cols-1 @regular:grid-cols-2' : 'flex flex-col',
+          )}
+        >
           {section.items.map((item) => (
             <li key={section.getKey(item)} className="flex min-w-0 flex-col">
               {section.renderItem(item)}
@@ -88,21 +112,23 @@ function Section<TItem>({ section }: { section: CalendarDayDetailSection<TItem> 
  * Everything that happened on one day of the calendar: the date and an optional summary, then the
  * day's habits with their status and value, its logs and focus sessions, and its calendar blocks.
  * Each section is an `h3` and a list of items the product renders, with a text of its own when it
- * is empty. It holds no overlay: on a phone the product puts it in a BottomSheet, on a wide screen
- * in the side panel of the calendar.
+ * is empty. A section left out does not show, so each tab of a Dialog can hold a part of the day. It
+ * holds no overlay: the product puts it in a Dialog or a BottomSheet.
  */
-export function CalendarDayDetail<THabit, TLog, TBlock>({
+export function CalendarDayDetail<THabit, TLog, TBlock, TSession = never>({
   blocks,
   className,
+  columns = 1,
   date,
   habits,
   locale,
   logs,
+  sessions,
   showHeading = true,
   summary,
-}: CalendarDayDetailProps<THabit, TLog, TBlock>) {
+}: CalendarDayDetailProps<THabit, TLog, TBlock, TSession>) {
   return (
-    <div className={cn('flex min-w-0 flex-col gap-section', className)}>
+    <div className={cn('@container flex min-w-0 flex-col gap-section', className)}>
       {(showHeading || summary) && (
         <div className="flex flex-col gap-0.5">
           {showHeading && (
@@ -117,9 +143,10 @@ export function CalendarDayDetail<THabit, TLog, TBlock>({
           )}
         </div>
       )}
-      <Section section={habits} />
-      <Section section={logs} />
-      {blocks && <Section section={blocks} />}
+      {habits && <Section columns={columns} section={habits} />}
+      {sessions && <Section columns={columns} section={sessions} />}
+      {logs && <Section columns={columns} section={logs} />}
+      {blocks && <Section columns={columns} section={blocks} />}
     </div>
   );
 }

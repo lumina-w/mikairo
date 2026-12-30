@@ -49,6 +49,17 @@ const mainClasses: Record<AppShellLayout, string> = {
   responsive: 'px-4 pt-2 md:p-6 lg:px-10 lg:pt-8',
 };
 
+// The same space as `mainClasses` and the height of the AppHeader, for the PageTemplate: its sticky
+// title line covers the sides and the top of the content and stops under the AppHeader.
+const pageSpaceClasses: Record<AppShellLayout, string> = {
+  mobile:
+    '[--page-gutter:var(--mk-space-4)] [--page-top:var(--mk-space-2)] [--page-under:var(--spacing-header)]',
+  desktop:
+    '[--page-gutter:var(--mk-space-6)] [--page-top:var(--mk-space-6)] [--page-under:var(--spacing-header-lg)] lg:[--page-gutter:var(--mk-space-10)] lg:[--page-top:var(--mk-space-8)]',
+  responsive:
+    '[--page-gutter:var(--mk-space-4)] [--page-top:var(--mk-space-2)] [--page-under:var(--spacing-header)] md:[--page-gutter:var(--mk-space-6)] md:[--page-top:var(--mk-space-6)] md:[--page-under:var(--spacing-header-lg)] lg:[--page-gutter:var(--mk-space-10)] lg:[--page-top:var(--mk-space-8)]',
+};
+
 // A page that scrolls its own content (`data-scroll="content"`, as SettingsTemplate) keeps the shell
 // as tall as the window from 768 px, so nothing around that content moves.
 const fixedFrameClasses: Record<AppShellLayout, string> = {
@@ -121,6 +132,7 @@ export function AppShell({
             className={cn(
               'mx-auto w-full max-w-(--mk-container-page) flex-1 focus:outline-none',
               mainClasses[layout],
+              pageSpaceClasses[layout],
               fixedMainClasses[layout],
               mainEndClasses[layout][miniTimer ? 1 : 0],
             )}

@@ -57,7 +57,7 @@ Today is underlined, the days so far have their heat and share, and the days to 
 
 Every day has its summary, and the day whose detail is open is ringed.
 
-**When to use:** after the person moves back a month, or while the day detail is open beside the grid.
+**When to use:** after the person moves back a month, or while the detail of a day is open over the grid.
 
 **When not to use:** to show a choice in a form; the ring marks the open detail, not a value.
 
@@ -111,7 +111,7 @@ The grid takes the width it is given; its days keep a minimum size.
 
 ### Default
 
-Square days of at least 44 px with the number and the share centred; from a 768 px column 96 px high, at the top start corner. 4 px between days, 8 px from a 768 px column.
+Square days of at least 44 px with the number and the share centred; from a 768 px column 112 px high, and 128 px from 1024 px, at the top start corner. 4 px between days, 8 px from a 768 px column.
 
 **When to use:** phones, tablets and desktops.
 
@@ -286,7 +286,7 @@ Below 768 px of its column each day is a square of at least 44 px, the number ov
 
 ### Tablet
 
-From a 768 px column each day is 96 px high, its number and share at the top start corner, 8 px apart. The switch follows the grid's own column, not the window, so a narrow grid on a wide screen keeps its squares.
+From a 768 px column each day is 112 px high, its number and share at the top start corner, 8 px apart. The switch follows the grid's own column, not the window, so a narrow grid on a wide screen keeps its squares.
 
 **Applies:** container from 768 to 1023 px.
 
@@ -299,7 +299,7 @@ From a 768 px column each day is 96 px high, its number and share at the top sta
   rows={[
     {
       part: 'Layout switch',
-      utility: '@tablet:aspect-auto @tablet:min-h-24 @tablet:items-start',
+      utility: '@tablet:aspect-auto @tablet:min-h-28 @tablet:items-start',
     },
     {
       part: 'Day number',
@@ -311,7 +311,7 @@ From a 768 px column each day is 96 px high, its number and share at the top sta
 
 ### Desktop
 
-From 1024 px the grid keeps the tablet layout and fills the width beside the day detail.
+From 1024 px each day is 128 px high and the grid fills the width of its page.
 
 **Applies:** container from 1024 px.
 
@@ -369,7 +369,7 @@ Each level has its own text color, `on-heatmap-0` to `on-heatmap-4`, which keeps
 - [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two dimensions. Seven 44 px days fit a 320 px column, so the grid never scrolls sideways.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrows, Home, End, Page Up and Page Down move between days and months, and Enter or Space open a day.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focusable components receive focus in an order that preserves meaning. The grid is one tab stop, on the selected day, else today, else the first day, and after a month change the focus lands on the same day.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Each day is a square of at least 44 by 44 px, and 96 px high from a 768 px column.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Each day is a square of at least 44 by 44 px, and at least 112 px high from a 768 px column.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each day is named by `dayLabel` through visually hidden text, which keeps the visible day number inside the name, today has `aria-current="date"` and the open day's cell `aria-selected="true"`.
 
 <table>

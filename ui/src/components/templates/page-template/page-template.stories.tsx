@@ -72,6 +72,27 @@ export const WithActions: Story = {
   args: { title: 'Goals', actions: newGoal },
 };
 
+export const WithSectionMenu: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Reports',
+    description: 'How each period went.',
+    actions: newGoal,
+    sectionMenuLabel: 'Go to a section',
+    children: ['Summary', 'By area', 'Goals'].map((name) => (
+      <section key={name}>
+        <Text as="h2" variant="heading3">
+          {name}
+        </Text>
+        <Text as="p" variant="body" tone="muted">
+          The content of the section.
+        </Text>
+      </section>
+    )),
+  },
+  parameters: { desktop: true },
+};
+
 export const EmptyPage: Story = {
   tags: ['!dev'],
   args: {
@@ -103,6 +124,32 @@ export const HiddenTitle: Story = { tags: ['!dev'], args: { title: 'Today', hide
 export const HiddenTitleWithActions: Story = {
   tags: ['!dev'],
   args: { title: 'Goals', hideTitle: true, actions: newGoal },
+};
+
+// The scrolled frame shows the title line over the content that passes behind it.
+export const Scrolled: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Goals',
+    actions: newGoal,
+    children: Array.from({ length: 12 }, (_, index) => (
+      <Text key={index} as="p" variant="body" tone="muted">
+        {`Goal ${index + 1}`}
+      </Text>
+    )),
+  },
+  decorators: [
+    (Story) => (
+      <div
+        ref={(frame) => frame?.scrollTo(0, 60)}
+        role="region"
+        aria-label="Scrolled page"
+        className="max-h-50 overflow-y-auto bg-bg"
+      >
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 export const Tablet: Story = {

@@ -1,8 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { Tabs } from '@/components/molecules/tabs';
+import { Tabs, TabsActions } from '@/components/molecules/tabs';
 
 const items = [
   { value: 'account', label: 'Account', panel: <input aria-label="Name" /> },
@@ -35,6 +35,53 @@ describe('Tabs', () => {
       .filter((panel) => panel.dataset.state === 'active');
     expect(active).toHaveLength(1);
     expect(active[0]).toHaveAccessibleName('Password');
+  });
+
+  it('marks its list for every part of a dialog only when asked', () => {
+    const { rerender } = render(<Tabs {...base} />);
+    const wrapper = screen.getByRole('tablist').parentElement?.parentElement;
+    expect(wrapper).not.toHaveAttribute('data-every-part');
+    rerender(<Tabs {...base} keepInParts />);
+    expect(wrapper).toHaveAttribute('data-every-part', 'account');
+  });
+
+  it('draws the controls of the panel that shows beside the list, before the panels (WCAG 2.4.3)', async () => {
+    const user = userEvent.setup();
+    const withActions = [
+      {
+        value: 'week',
+        label: 'Week',
+        panel: (
+          <TabsActions end={<button>Filter</button>}>
+            <button>Next week</button>
+          </TabsActions>
+        ),
+      },
+      {
+        value: 'month',
+        label: 'Month',
+        panel: (
+          <TabsActions>
+            <button>Next month</button>
+          </TabsActions>
+        ),
+      },
+      { value: 'year', label: 'Year', panel: <p>Year</p> },
+    ];
+    const { container } = render(<Tabs {...base} items={withActions} />);
+    const row = container.querySelector<HTMLElement>('[data-part="actions"]')!;
+    const names = () =>
+      within(row)
+        .queryAllByRole('button')
+        .map((button) => button.textContent);
+    expect(names()).toEqual(['Next week', 'Filter']);
+    expect(row.compareDocumentPosition(screen.getAllByRole('tabpanel')[0]!)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    await user.click(screen.getByRole('tab', { name: 'Month' }));
+    expect(names()).toEqual(['Next month']);
+    await user.click(screen.getByRole('tab', { name: 'Year' }));
+    expect(row).toBeEmptyDOMElement();
   });
 
   it('moves with the arrow keys, Home and End, and reports the value (WCAG 2.1.1)', async () => {

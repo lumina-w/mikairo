@@ -165,7 +165,7 @@ export function PeriodNavigator({
         <div
           aria-live="polite"
           aria-atomic="true"
-          className="flex min-w-33 flex-col items-center px-1 text-center"
+          className="flex min-w-40 flex-col items-center px-1 text-center"
         >
           <Text
             as="span"

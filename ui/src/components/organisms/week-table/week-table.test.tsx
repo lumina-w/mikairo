@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   WeekTable,
   type WeekTableCell,
+  type WeekTableGroup,
   type WeekTableProps,
   type WeekTableRow,
 } from '@/components/organisms/week-table';
@@ -183,7 +184,11 @@ describe('WeekTable', () => {
     expect(frame).toContainElement(screen.getByRole('table'));
     const name = within(screen.getByRole('rowheader', { name: /Reading/ })).getByText('Reading');
     expect(name).toHaveClass('text-xs', '@tablet:text-sm');
-    expect(name.parentElement).toHaveClass('max-w-24', '@tablet:max-w-60', '@desktop:max-w-80');
+    expect(name.closest('.items-center')).toHaveClass(
+      'max-w-24',
+      '@tablet:max-w-60',
+      '@desktop:max-w-80',
+    );
     const day = screen.getAllByRole('columnheader')[1]!;
     expect(day).toHaveClass('px-0.5', '@tablet:px-1.5', '@desktop:px-2');
     expect(within(day).getByText('M')).toHaveClass('@tablet:hidden');
@@ -240,6 +245,22 @@ describe('WeekTable', () => {
     expect(screen.getByText('Reading')).toHaveClass('truncate');
   });
 
+  it('opens a habit from its name and a day from its header (WCAG 2.1.1, 4.1.2)', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const onSelectDay = vi.fn();
+    renderTable({
+      rows: [{ ...row('r', 'Reading', 'build'), onSelect }],
+      dayLabel: (date) => `See ${date}`,
+      onSelectDay,
+    });
+    await user.click(screen.getByRole('button', { name: 'Reading' }));
+    expect(onSelect).toHaveBeenCalledOnce();
+    screen.getByRole('button', { name: 'See 2026-11-10' }).focus();
+    await user.keyboard('{Enter}');
+    expect(onSelectDay).toHaveBeenCalledWith('2026-11-10');
+  });
+
   it('lists the legend under the grid as a list of marks (WCAG 1.3.1)', () => {
     const { container } = renderTable({ legend });
     const list = container.querySelector('[data-part="legend"]');
@@ -266,6 +287,144 @@ describe('WeekTable', () => {
       expect(within(item).queryByRole('img')).toBeNull();
     }
     expect(items[6]?.querySelector('[data-scheduled]')).toHaveClass('border-dashed');
+  });
+
+  const group = (key: string, label: string, name: string): WeekTableGroup => ({
+    key,
+    label,
+    link: <RouterLink to={`/habits?area=${key}`} />,
+    progress: '1 habit',
+    dayPercents: [50, null, null, null, null, null, null],
+    totalPercent: 40,
+    subgroups: [
+      {
+        key: 'all',
+        heading: { label: `${label} category`, href: `/habits?category=${key}` },
+        rows: [{ ...row(key, name, 'build'), detail: 'Subcategory' }],
+      },
+    ],
+  });
+  const grouped = {
+    rows: undefined,
+    groups: [group('a', 'Health', 'Reading'), group('b', 'Work', 'Planning')],
+    title: 'Habits to build',
+    collapseAllLabel: 'Collapse all',
+    expandAllLabel: 'Expand all',
+  };
+
+  it('opens and closes each group from the keyboard, its shares always in sight (WCAG 2.1.1, 4.1.2)', async () => {
+    const user = userEvent.setup();
+    renderTable(grouped);
+    expect(screen.getByRole('heading', { level: 2, name: 'Habits to build' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: /^Health/ })).toHaveTextContent(
+      'Health, Health category',
+    );
+    expect(screen.getAllByText('Subcategory')).toHaveLength(2);
+    const toggle = screen.getByRole('button', { name: 'Health' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    toggle.focus();
+    await user.keyboard('{Enter}');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).toHaveFocus();
+    expect(screen.queryByText('Reading')).toBeNull();
+    expect(screen.getByText('Planning')).toBeInTheDocument();
+    const line = toggle.closest('tr') as HTMLElement;
+    expect(within(line).getAllByRole('cell')[0]).toHaveTextContent('50%');
+    expect(within(line).getAllByRole('cell')[7]).toHaveTextContent('40%');
+    expect(within(line).getByRole('link', { name: 'Health' })).toHaveAttribute(
+      'href',
+      '/habits?area=a',
+    );
+  });
+
+  it('closes every group while any is open, opens them once all are closed, and reports the keys', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const { rerender } = renderTable({ ...grouped, openKeys: ['a'], onOpenChange });
+    await user.click(screen.getByRole('button', { name: 'Collapse all' }));
+    expect(onOpenChange).toHaveBeenLastCalledWith(['a'], false);
+    rerender(
+      <WeekTable
+        caption="c"
+        labels={labels}
+        weekOf="2026-11-11"
+        dayPercents={[]}
+        totalPercent={null}
+        {...grouped}
+        openKeys={[]}
+        onOpenChange={onOpenChange}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Expand all' }));
+    expect(onOpenChange).toHaveBeenLastCalledWith(['a', 'b'], true);
+  });
+
+  it('heads each smaller group when there are several', () => {
+    const [first] = grouped.groups;
+    renderTable({
+      ...grouped,
+      groups: [
+        {
+          ...first!,
+          subgroups: [
+            ...first!.subgroups,
+            { key: 'mind', heading: { label: 'Mind', href: '/habits?category=mind' }, rows: [row('m', 'Meditate', 'build')] },
+          ],
+        },
+      ],
+    });
+    expect(screen.getByRole('heading', { level: 4, name: 'Mind' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Collapse all' })).toBeNull();
+  });
+
+  it('shows what replaces it when no habit is left, with the filters still on', () => {
+    renderTable({
+      ...grouped,
+      groups: [],
+      empty: <p>No habits found</p>,
+      filtersLabel: 'Active filters',
+      filters: [
+        {
+          key: 'f',
+          label: 'Area: Home',
+          removeLabel: 'Remove Area: Home',
+          onRemove: () => undefined,
+        },
+      ],
+    });
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.getByText('No habits found')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove Area: Home' })).toBeInTheDocument();
+  });
+
+  it('adds a line with the shares of more habits, under its own name (WCAG 1.3.1)', () => {
+    renderTable({
+      overall: { label: 'All habits', dayPercents: [90], totalPercent: 65 },
+    });
+    const line = screen.getByRole('row', { name: /^All habits/ });
+    expect(within(line).getAllByRole('cell')[0]).toHaveTextContent('90%');
+    expect(within(line).getAllByRole('cell')[7]).toHaveTextContent('65%');
+  });
+
+  it('explains the marks with a week that says it is an example (WCAG 1.4.1)', () => {
+    renderTable({
+      example: {
+        note: 'Example, not your data',
+        title: 'Read: minimum 10, goal 20 pages',
+        days: [
+          { when: 'Monday', value: '20 pages', status: 'goal-met', meaning: 'Goal met' },
+          { when: 'Saturday', value: 'Still to come', meaning: 'Scheduled' },
+        ],
+      },
+    });
+    expect(screen.getByText('Example, not your data')).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Read: minimum 10, goal 20 pages' });
+    expect(
+      within(list)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Monday: 20 pages Goal met', 'Saturday: Still to come Scheduled']);
+    expect(within(list).queryByRole('img')).toBeNull();
   });
 
   it('shows no legend unless the product passes one', () => {

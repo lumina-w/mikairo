@@ -1,6 +1,7 @@
 import * as RadixTabs from '@radix-ui/react-tabs';
 import { Check, CircleAlert } from 'lucide-react';
-import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, type ReactNode, useContext, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from '@/components/atoms/icon/icon';
 import { Tab } from '@/components/atoms/tab/tab';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
@@ -45,6 +46,11 @@ export interface TabsProps {
   invalidLabel: string;
   /** Two to four tabs, each with its panel. */
   items: TabsItem[];
+  /**
+   * In a dialog whose content shows in parts, keeps the tab list in every part, so the person
+   * changes tab from any of them; each tab then starts on its first part.
+   */
+  keepInParts?: boolean;
   /** Called with the value of the tab the person selects. */
   onValueChange?: (value: string) => void;
   /** The height of the tab list: `control-sm` (36 px) or `control-md` (44 px). */
@@ -57,6 +63,32 @@ const sizeClasses: Record<TabsSize, string> = {
   sm: 'h-control-sm',
   md: 'h-control-md',
 };
+
+/** The place beside the tab list, for the panel that shows; null in the others. */
+const ActionsSlot = createContext<HTMLElement | null>(null);
+
+export interface TabsActionsProps {
+  /** What follows the tab list, such as the PeriodNavigator of the panel. */
+  children?: ReactNode;
+  /** What goes at the far end of the row, such as the button of the filters. */
+  end?: ReactNode;
+}
+
+/**
+ * The controls of a panel, drawn in the row of its tab list: used inside a panel, it shows only
+ * while that panel does. Below 768 px of the Tabs they take the line under the list.
+ */
+export function TabsActions({ children, end }: TabsActionsProps) {
+  const slot = useContext(ActionsSlot);
+  if (!slot) return null;
+  return createPortal(
+    <>
+      {children && <div className="min-w-0 grow">{children}</div>}
+      {end && <div className="ms-auto flex-none">{end}</div>}
+    </>,
+    slot,
+  );
+}
 
 /**
  * A named tab list with a panel for each tab, built on the Radix tabs and the Tab atom: one tab
@@ -71,6 +103,7 @@ export function Tabs({
   defaultValue,
   invalidLabel,
   items,
+  keepInParts = false,
   onValueChange,
   size = 'md',
   value,
@@ -80,6 +113,7 @@ export function Tabs({
   const selected = value ?? own;
   const position = items.findIndex((item) => item.value === selected);
   const shown = useRef(position);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
 
   useLayoutEffect(() => {
     const before = shown.current;
@@ -104,7 +138,11 @@ export function Tabs({
     >
       {/* Tabs that do not fit slide sideways here, so they never widen the page. The padding keeps
           the focus outline and the 44 px hit area of a tab from being cut. */}
-      <div className="-m-1 overflow-x-auto p-1 [scrollbar-width:none]">
+      <div
+        data-every-part={keepInParts ? selected : undefined}
+        className="flex min-w-0 flex-col gap-3 @tablet:has-[>[data-part=actions]:not(:empty)]:flex-row @tablet:gap-4"
+      >
+      <div className="-m-1 flex-none overflow-x-auto p-1 [scrollbar-width:none]">
         <RadixTabs.List
           aria-label={ariaLabel}
           className={cn(
@@ -141,6 +179,12 @@ export function Tabs({
           ))}
         </RadixTabs.List>
       </div>
+      <div
+        ref={setSlot}
+        data-part="actions"
+        className="flex min-w-0 grow items-start gap-2 empty:hidden"
+      />
+      </div>
       {items.map((item) => (
         <RadixTabs.Content
           key={item.value}
@@ -148,7 +192,7 @@ export function Tabs({
           forceMount
           className="data-[state=inactive]:hidden"
         >
-          {item.panel}
+          <ActionsSlot value={item.value === selected ? slot : null}>{item.panel}</ActionsSlot>
         </RadixTabs.Content>
       ))}
     </RadixTabs.Root>

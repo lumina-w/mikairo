@@ -1,0 +1,375 @@
+import * as SectionMenuStories from './section-menu.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={SectionMenuStories} />
+
+# SectionMenu
+
+## Overview
+
+**Status:** `beta`
+
+A section menu lets the person jump between the sections of a long page. Closed, it is one [IconButton](?path=/docs/atoms-iconbutton--docs) in the title line of a [PageTemplate](?path=/docs/templates-pagetemplate--docs), which stays in sight while the page scrolls. Open, it is a [Popover](?path=/docs/atoms-popover--docs) over the page with the sections in order, each with its progress, and under a section its groups.
+
+The menu draws the list and says which entry was chosen. The product scrolls to the place, moves the focus to it and says which one is `current`.
+
+## When to use
+
+- **A long page with several titled sections:** the page of the day, with its blocks, habits, tasks and savings.
+- **Panels that replace one another:** Use [Tabs](?path=/docs/molecules-tabs--docs) instead.
+- **Actions on one object:** Use a [Menu](?path=/docs/molecules-menu--docs) instead.
+- **Moving between pages:** Use the [SideNav](?path=/docs/organisms-sidenav--docs) instead.
+
+## Anatomy
+
+1. **Button:** a `secondary` [IconButton](?path=/docs/atoms-iconbutton--docs) with the table of contents icon, named by `label`, to the left of the primary button of the page.
+2. **Panel:** the [Popover](?path=/docs/atoms-popover--docs) panel, 18 rem wide, below the button and lined up with its end edge.
+3. **Section:** a button with the name of the section and, at its end, its progress.
+4. **Group (optional):** a button under its section, indented.
+5. **Current mark:** the `action-subtle` fill and a bar at the start of the entry being read.
+
+<ThemePreview of={SectionMenuStories.Playground} layout="light" />
+
+## Variants
+
+The sections alone, or with the groups inside them.
+
+### With groups
+
+A section lists its groups under it, indented, each with its own progress.
+
+**When to use:** a section long enough to need a way into its parts, such as habits by life area.
+
+**When not to use:** groups the person sees at a glance; list the section alone.
+
+<ThemePreview of={SectionMenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Group indent', token: '--mk-space-6', utility: 'ps-6' },
+    { part: 'Group text', token: '--mk-text-style-body-sm', utility: 'text-style-body-sm' },
+  ]}
+/>
+
+### Sections only
+
+One line per section, with its progress when it has one.
+
+**When to use:** a page whose sections are short or have no groups.
+
+**When not to use:** a page with one section; it needs no menu.
+
+<ThemePreview of={SectionMenuStories.Sections} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Section text', token: '--mk-text-style-label', utility: 'text-style-label' },
+    { part: 'Progress', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
+## Sizes
+
+SectionMenu has one size.
+
+### Default
+
+The button is 44 px, as every icon button. Each entry is at least 36 px high and a long name wraps. When the list is taller than the room on screen, the panel scrolls inside.
+
+**When to use:** every section menu.
+
+**When not to use:** to fit more entries; leave out the groups instead.
+
+<ThemePreview of={SectionMenuStories.Sections} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Button', component: 'Atoms/IconButton', utility: 'size-tap' },
+    { part: 'Entry height', token: '--mk-size-control-sm', utility: 'min-h-control-sm' },
+    { part: 'Panel width', utility: 'w-72', value: '18 rem' },
+    { part: 'Panel padding', token: '--mk-space-1', utility: 'p-1' },
+  ]}
+/>
+
+## States
+
+The panel opens and closes, and each entry reacts to the pointer, the keyboard and the place being read.
+
+### Closed
+
+`aria-expanded="false"`: only the button shows.
+
+**When to use:** the menu as the page shows it.
+
+**When not to use:** to hide navigation the page has nowhere else; the sections stay reachable by scrolling.
+
+<ThemePreview of={SectionMenuStories.Closed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Button', component: 'Atoms/IconButton', value: 'secondary' }]}
+/>
+
+### Open
+
+`aria-expanded="true"`: the panel lies over the page, which keeps its size and its place. Opened by the person, the focus moves to the first entry.
+
+**When to use:** shown by itself when the person opens the menu.
+
+**When not to use:** to open it on its own when the page loads.
+
+<ThemePreview of={SectionMenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Panel', component: 'Atoms/Popover', token: '--mk-color-surface-elevated' },
+    { part: 'Panel shadow', component: 'Atoms/Popover', token: '--mk-shadow-float' },
+  ]}
+/>
+
+### Current
+
+`current`: the entry of the place the person is reading has the `action-subtle` fill, a bar at its start and `aria-current="location"`.
+
+**When to use:** kept up to date by the product while the page scrolls.
+
+**When not to use:** to mark a complete section; its progress says it.
+
+<ThemePreview of={SectionMenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+    { part: 'Text', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Bar', token: '--mk-color-action', utility: 'before:bg-action' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over an entry: its fill turns `surface-sunken`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark the current entry.
+
+<ThemePreview of={SectionMenuStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill', token: '--mk-color-surface-sunken', utility: 'hover:bg-surface-sunken' },
+    { part: 'Fill change', token: '--mk-motion-duration-micro', utility: 'transition-control' },
+  ]}
+/>
+
+### Focus
+
+The keyboard reached an entry: the global focus outline.
+
+**When to use:** shown by itself when the keyboard moves in the panel.
+
+**When not to use:** to draw another ring; the outline is global.
+
+<ThemePreview of={SectionMenuStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focus outline', token: '--mk-color-action', value: '2 px' }]}
+/>
+
+## Responsive
+
+The menu shows at every width, and matters most on a phone, where the page is longest. The button never changes size; the panel keeps its 18 rem while the screen has room for them.
+
+### Phone
+
+Below 768 px the button stays in the title line, before the primary button, and the panel opens over the page, never past the edges of the screen; a long list scrolls inside it.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={SectionMenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Button', component: 'Atoms/IconButton', utility: 'size-tap' },
+    { part: 'Panel', component: 'Atoms/Popover', value: '8 px from the screen edge at least' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the button and the panel are the same.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={SectionMenuStories.Closed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Button', component: 'Atoms/IconButton', value: 'secondary' }]}
+/>
+
+### Desktop
+
+From 1024 px the button and the panel are the same.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={SectionMenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel width', utility: 'w-72', value: '18 rem' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Panel border', component: 'Atoms/Popover', token: '--mk-color-border' },
+    { part: 'Panel corner', component: 'Atoms/Popover', token: '--mk-radius-card' },
+    { part: 'Entry corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Gap in an entry', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SectionMenuStories} />
+
+Each item has a `key`, unique in the whole menu, a `label` and, when it applies, its `progress` and its groups in `items`.
+
+- **Choice:** `onSelect` runs with the key after the panel closes and the focus is back on the button, so the product can move the focus to the place with nothing taking it back.
+- **Open state:** leave it to the menu, or own it with `open` and `onOpenChange` together. `onOpenChange` also tells the product when to follow the scroll to keep `current` right.
+- **Placement:** the PageTemplate builds it from the titles of the page with `sectionMenuLabel`, or takes the page's own in `sectionMenu`; both go before the primary button.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sections are a list, and the groups of a section are a list inside its item.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The current entry has a bar and `aria-current`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The button opens the panel, Tab moves between the entries and Enter or Space chooses one.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus moves in an order that keeps meaning. It moves into the panel on open, to the chosen place after a choice, and back to the button on Escape or a press outside.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The button is 44 px and each entry at least 36 px high.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button and the panel are named by `label`, and the button exposes `aria-expanded`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>On the button, opens the panel on its first entry. On an entry, goes to that place.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>Move to the next or the previous entry.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the panel and returns the focus to the button.</td>
+    </tr>
+  </tbody>
+</table>
+
+A press outside also returns the focus to the button, unless it lands on another control, such as a field, which keeps it.
+
+## Content
+
+- **Label:** what the menu does, such as Go to a section.
+- **Entries:** the same words as the titles on the page, in the same order; only the sections the page shows now.
+- **Progress:** the same figure as beside the title, such as 2 of 7.
+- **Language:** every text comes in through props, translated by the product; the menu adds none.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name each entry as its title on the page.
+        <PracticeExample>
+          <code>{"{ key: 'tasks', label: 'Tasks' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Give the entry other words than the title.
+        <PracticeExample>
+          <code>{"{ key: 'tasks', label: 'To do list' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        List only the sections the page shows.
+        <PracticeExample>
+          <code>{'items={sections.filter(isShown)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        List a section that is not there.
+        <PracticeExample>
+          <code>{'items={everySection}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Move the focus with the scroll.
+        <PracticeExample>
+          <code>{'onSelect={(key) => { scrollTo(key); focus(key); }}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Scroll and leave the focus on the button.
+        <PracticeExample>
+          <code>{'onSelect={(key) => scrollTo(key)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Open a closed group before going to it.
+        <PracticeExample>
+          <code>{'onSelect={(key) => { open(key); goTo(key); }}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Take the person to a closed group.
+        <PracticeExample>
+          <code>{'onSelect={goTo}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

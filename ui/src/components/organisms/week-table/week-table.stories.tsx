@@ -1,12 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { X } from 'lucide-react';
+import { SlidersHorizontal, X } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { fn } from 'storybook/test';
 import type { CategoryColor } from '@/components/atoms/category-dot';
+import { Button } from '@/components/atoms/button';
 import { Icon } from '@/components/atoms/icon';
+import { Text } from '@/components/atoms/text';
 import {
   WeekTable,
   type WeekTableCell,
+  type WeekTableGroup,
   type WeekTableRow,
   type WeekTableRowKind,
 } from '@/components/organisms/week-table';
@@ -141,6 +144,93 @@ const legend = {
   scheduled: 'Scheduled',
 };
 
+const shares = (values: (number | null)[], totalPercent: number | null) => ({
+  dayPercents: weekdays.map((_, index) => values[index] ?? null),
+  totalPercent,
+});
+const areaLink = (area: string) => <RouterLink to={`/habits?area=${area}`} />;
+const [deepWork, water, selfStudy, stretching, workout, reading] = linkedRows;
+
+const groups: WeekTableGroup[] = [
+  {
+    key: 'health',
+    label: 'Health',
+    link: areaLink('health'),
+    progress: '3 habits',
+    ...shares([67], 67),
+    subgroups: [
+      {
+        key: 'exercise',
+        heading: { label: 'Exercise', link: areaLink('health&category=exercise') },
+        rows: [
+          { ...workout!, detail: 'Strength' },
+          { ...stretching!, detail: 'Mobility' },
+        ],
+      },
+      {
+        key: 'food',
+        heading: { label: 'Food', link: areaLink('health&category=food') },
+        rows: [{ ...water!, detail: 'Hydration' }],
+      },
+    ],
+  },
+  {
+    key: 'education',
+    label: 'Education',
+    link: areaLink('education'),
+    progress: '2 habits',
+    ...shares([50], 50),
+    subgroups: [
+      {
+        key: 'study',
+        heading: { label: 'Study', link: areaLink('education&category=study') },
+        rows: [
+          { ...reading!, detail: 'Books' },
+          { ...selfStudy!, detail: 'Courses' },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'work',
+    label: 'Work',
+    link: areaLink('work'),
+    progress: '1 habit',
+    ...shares([0], 0),
+    subgroups: [{ key: 'focus', rows: [deepWork!] }],
+  },
+];
+
+const grouped = {
+  rows: undefined,
+  groups,
+  title: 'Habits to build',
+  action: (
+    <Button size="sm" variant="secondary" icon={SlidersHorizontal}>
+      Filter and organize
+    </Button>
+  ),
+  collapseAllLabel: 'Collapse all',
+  expandAllLabel: 'Expand all',
+  labels: { ...labels, day: 'To build' },
+  overall: { label: 'All habits', ...shares([43], 43) },
+  ...shares([50], 50),
+};
+
+const buildExample = {
+  note: 'Example, not your data',
+  title: 'Read: minimum 10, goal 20 pages',
+  days: [
+    { when: 'Monday', value: '20 pages', status: 'goal-met', meaning: 'Goal met' },
+    { when: 'Tuesday', value: '12 pages', status: 'min-met', meaning: 'Minimum met' },
+    { when: 'Wednesday', value: '5 pages', status: 'missed', meaning: 'Missed' },
+    { when: 'Thursday', value: 'With a shield', status: 'protected', meaning: 'Protected' },
+    { when: 'Today', value: '4 pages', status: 'in-progress', meaning: 'In progress' },
+    { when: 'Today, no log', value: '0 pages', status: 'pending', meaning: 'Pending' },
+    { when: 'Saturday', value: 'Still to come', meaning: 'Scheduled' },
+  ],
+} satisfies ComponentProps<typeof WeekTable>['example'];
+
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
   title: 'Organisms/WeekTable',
@@ -159,6 +249,12 @@ const meta = {
     labels: { control: false },
     rows: { control: false },
     legend: { control: false },
+    groups: { control: false },
+    example: { control: false },
+    overall: { control: false },
+    action: { control: false },
+    empty: { control: false },
+    filters: { control: false },
   },
 } satisfies Meta<typeof WeekTable>;
 
@@ -223,6 +319,42 @@ export const LinkFocus: Story = {
 
 export const WithLegend: Story = { tags: ['!dev'], args: { legend } };
 
+export const WithExample: Story = { tags: ['!dev'], args: { example: buildExample } };
+
+export const Grouped: Story = { tags: ['!dev'], args: grouped };
+
+export const GroupsClosed: Story = { tags: ['!dev'], args: { ...grouped, openKeys: [] } };
+
+export const FilteredEmpty: Story = {
+  tags: ['!dev'],
+  args: {
+    ...grouped,
+    groups: [],
+    filtersLabel: 'Active filters',
+    filters: [
+      { key: 'home', label: 'Area: Home', removeLabel: 'Remove Area: Home', onRemove: fn() },
+    ],
+    empty: (
+      <Text variant="bodySm" tone="muted">
+        No habit matches the filters.
+      </Text>
+    ),
+  },
+};
+
+export const GroupFocus: Story = {
+  tags: ['!dev'],
+  args: grouped,
+  parameters: { pseudo: { focusVisible: ['tbody button[aria-expanded]'] } },
+};
+
+/** On a phone the example is a list, one day per line. */
+export const NarrowGrouped: Story = {
+  tags: ['!dev'],
+  args: { ...grouped, example: buildExample },
+  decorators: Narrow.decorators,
+};
+
 /** The legend wraps on a phone; the grid still scrolls sideways above it. */
 export const NarrowWithLegend: Story = {
   tags: ['!dev'],
@@ -246,7 +378,7 @@ export const Tablet: Story = {
 /** The content column of the shared 1280 px screen: names up to 320 px, more room per day. */
 export const Desktop: Story = {
   tags: ['!dev'],
-  args: { legend, rows: linkedRows },
+  args: { ...grouped, example: buildExample },
   decorators: [
     (Story) => (
       <DesktopFrame height="auto">

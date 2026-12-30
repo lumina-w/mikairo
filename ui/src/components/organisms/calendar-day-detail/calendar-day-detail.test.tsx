@@ -109,6 +109,26 @@ describe('CalendarDayDetail', () => {
     expect(screen.getAllByRole('list')).toHaveLength(2);
   });
 
+  it('shows only the sections it gets, the sessions apart from the logs', () => {
+    render(
+      <CalendarDayDetail
+        date="2026-10-27"
+        locale="en-GB"
+        sessions={{ ...logs, title: 'Sessions' }}
+        logs={{ ...logs, title: 'Logs' }}
+      />,
+    );
+    expect(
+      screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent),
+    ).toEqual(['Sessions', 'Logs']);
+  });
+
+  it('lays the items two by two and hides a repeated title from sight only (WCAG 2.4.6)', () => {
+    render(<CalendarDayDetail {...base} columns={2} habits={{ ...habits, hideTitle: true }} />);
+    expect(screen.getByRole('heading', { name: 'Habits' })).toHaveClass('sr-only');
+    expect(screen.getByRole('list', { name: 'Habits' })).toHaveClass('@regular:grid-cols-2');
+  });
+
   it('shows the empty text of each section that has no items, with no list', () => {
     render(
       <CalendarDayDetail

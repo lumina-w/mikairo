@@ -161,14 +161,15 @@ describe('CalendarGrid', () => {
     expect(onMonthChange).toHaveBeenCalledTimes(4);
   });
 
-  it('keeps each day a square of at least 44 px below 768 px, and 96 px high from there (WCAG 2.5.8)', () => {
+  it('keeps each day a square of at least 44 px below 768 px, and at least 112 px high from there (WCAG 2.5.8)', () => {
     renderGrid();
     const day = screen.getByRole('button', { name: '2026-10-01 100%' });
     expect(day).toHaveClass(
       'min-w-tap',
       'aspect-square',
       '@tablet:aspect-auto',
-      '@tablet:min-h-24',
+      '@tablet:min-h-28',
+      '@desktop:min-h-32',
     );
   });
 

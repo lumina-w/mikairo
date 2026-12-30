@@ -350,8 +350,8 @@ export function CalendarGrid({
                         }}
                         className={cn(
                           // Square below 768 px of the grid's own width, the number over the share in the middle;
-                          // from 768 px a taller day with both at the top start corner.
-                          'flex aspect-square w-full min-w-tap cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control py-1 transition-control @tablet:aspect-auto @tablet:min-h-24 @tablet:items-start @tablet:justify-between @tablet:px-3 @tablet:py-2.5',
+                          // from 768 px a taller day with both at the top start corner, taller again from 1024 px.
+                          'flex aspect-square w-full min-w-tap cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control py-1 transition-control @tablet:aspect-auto @tablet:min-h-28 @desktop:min-h-32 @tablet:items-start @tablet:justify-between @tablet:px-3 @tablet:py-2.5',
                           'focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-offset-(--mk-offset-focus) focus-visible:outline-action focus-visible:outline-solid',
                           summary
                             ? summary.pct === null
@@ -364,7 +364,7 @@ export function CalendarGrid({
                         <span
                           aria-hidden="true"
                           className={cn(
-                            'text-caption font-semibold tabular-nums @tablet:text-md',
+                            'text-caption font-semibold tabular-nums @tablet:text-lg',
                             isToday && 'underline decoration-2 underline-offset-2',
                           )}
                         >
@@ -373,7 +373,7 @@ export function CalendarGrid({
                         {summary && summary.pct !== null && (
                           <span
                             aria-hidden="true"
-                            className="text-2xs leading-none font-medium whitespace-nowrap tabular-nums @tablet:text-xs @tablet:leading-normal"
+                            className="text-2xs leading-none font-medium whitespace-nowrap tabular-nums @tablet:text-sm @tablet:leading-normal"
                           >
                             {percent.format(summary.pct / 100)}
                           </span>
