@@ -118,6 +118,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
   the partial amount from half of all its times, not of 90% of them (R18).
 - 30-12-2026: the value of a checkpoint that has ended no longer blocks a new
   target of its objective.
+- 30-12-2026: reports (R11): a month or quarter lists the goals of the week that
+  began before it and ended in it, a focus session across midnight splits its
+  minutes between its days, and the last closed period gets its report even
+  when the job missed the hour after it closed.
 
 ### Added (internal commercial integration, owner decision of 01-12-2026)
 

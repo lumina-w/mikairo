@@ -12,6 +12,7 @@ from core.time import local_date_of, local_today
 from habits.schedule import WEEK
 from reports.models import Report
 from reports.services.builder import REPORT_HORIZONS, build, period_of
+from tracking.models import PeriodResult
 
 
 def generate(user: Any, horizon: str, start: date, now: datetime | None = None) -> Report | None:
@@ -82,14 +83,18 @@ def rebuild_covering(user_id: Any, first: date, last: date) -> None:
 
 
 def on_user_evaluated(sender: Any, user: Any, now: datetime, **kwargs: Any) -> None:
-    """Right after a period closes (the first evaluation of its next day)."""
-    yesterday = local_today(user, now) - timedelta(days=1)
+    """The report of the last closed period of each horizon, until it exists: a run of the
+    job that was missed right after the period closed is caught up by the next one."""
+    today = local_today(user, now)
     for horizon in REPORT_HORIZONS:
-        start, end = period_of(user, horizon, yesterday)
-        if (
-            yesterday == end
-            and not Report.objects.filter(user=user, horizon=horizon, period_start=start).exists()
-        ):
+        last_day = period_of(user, horizon, today)[0] - timedelta(days=1)
+        start, end = period_of(user, horizon, last_day)
+        if Report.objects.filter(user=user, horizon=horizon, period_start=start).exists():
+            continue
+        # Without results there is no report, so nothing is queued every hour for it.
+        if PeriodResult.objects.filter(
+            user=user, habit__deleted_at__isnull=True, period_end__range=(start, end)
+        ).exists():
             enqueue(user.id, horizon, start)
 
 
@@ -100,8 +105,9 @@ def on_period_evaluated(sender: Any, result: Any, previous: Any = None, **kwargs
 
 
 def on_session_changed(sender: Any, session: Any, **kwargs: Any) -> None:
-    day = local_date_of(session.user, session.started_at)
-    rebuild_covering(session.user_id, day, day)
+    first = local_date_of(session.user, session.started_at)
+    last = local_date_of(session.user, session.ended_at or session.started_at)
+    rebuild_covering(session.user_id, first, last)
 
 
 def on_goal_closed(sender: Any, goal: Any, **kwargs: Any) -> None:

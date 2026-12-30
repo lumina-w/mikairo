@@ -166,8 +166,9 @@ a week of the user (R12), of a calendar month or of a calendar quarter.
 - A habit whose horizon has no result and no day results in the period
   (archived, ended or not started) is left out; only a habit whose
   frequency has neither horizon is listed as `not_evaluated`.
-- `reports/services/reports.py` generates a report when the hourly job
-  finishes a user whose period closed yesterday, and rebuilds every stored
+- `reports/services/reports.py` generates the report of the last closed
+  period of each horizon when the hourly job finishes a user who has none and
+  has results in it, so a missed run is caught up, and rebuilds every stored
   report overlapping a changed primary period result, a changed session
   (`focus.signals.session_changed`) or a goal that closed
   (`goals.signals.goal_closed`). A period with no habit line stores no

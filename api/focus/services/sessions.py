@@ -1,5 +1,6 @@
 """Focus sessions (R15, R16, R17; flow 16)."""
 
+from collections.abc import Iterable
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -269,15 +270,11 @@ def split_by_local_date(user: Any, start: datetime, end: datetime, seconds: int)
     return out
 
 
-def session_values(habit: Habit, start: date, end: date) -> dict[date, int]:
-    """Registered value provider: the habit's daily time from its sessions."""
-    user = habit.user
-    window_start = local_midnight(user, start)
-    window_end = local_midnight(user, end + timedelta(days=1))
+def minutes_by_day(
+    user: Any, sessions: Iterable[FocusSession], start: date, end: date
+) -> dict[date, int]:
+    """Focused minutes of the sessions in each local day of the range (R16)."""
     seconds: dict[date, int] = {}
-    sessions = FocusSession.objects.live().filter(
-        habit=habit, ended_at__isnull=False, started_at__lt=window_end, ended_at__gt=window_start
-    )
     for session in sessions:
         if session.ended_at is None:
             continue
@@ -287,6 +284,24 @@ def session_values(habit: Habit, start: date, end: date) -> dict[date, int]:
             if start <= day <= end:
                 seconds[day] = seconds.get(day, 0) + value
     return {day: value // 60 for day, value in seconds.items()}
+
+
+def sessions_between(user: Any, habits: list[Habit], start: date, end: date) -> list[FocusSession]:
+    """Ended sessions with some time in the local days `start` to `end`."""
+    return list(
+        FocusSession.objects.live().filter(
+            habit__in=habits,
+            ended_at__isnull=False,
+            started_at__lt=local_midnight(user, end + timedelta(days=1)),
+            ended_at__gt=local_midnight(user, start),
+        )
+    )
+
+
+def session_values(habit: Habit, start: date, end: date) -> dict[date, int]:
+    """Registered value provider: the habit's daily time from its sessions."""
+    user = habit.user
+    return minutes_by_day(user, sessions_between(user, [habit], start, end), start, end)
 
 
 def export_sessions(user: Any) -> list[dict[str, Any]]:

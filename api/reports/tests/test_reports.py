@@ -1,9 +1,11 @@
 import uuid
 from datetime import UTC, date, datetime, timedelta
+from unittest.mock import patch
 
 import pytest
 
 from focus.models import BacklogItem, FocusSession, SessionPlanItem
+from focus.signals import session_changed
 from goals.models import Goal
 from notifications.models import Notification
 from reports.models import Report
@@ -225,6 +227,33 @@ class TestContent:
         summary = report.payload["summary"]
         assert summary["focused_minutes"] == 45 and summary["items_moved"] == 1
 
+    def test_r16_a_session_across_midnight_counts_in_both_weeks(self, user, bogota):
+        """23:30 on Sunday to 00:30 on Monday, 60 minutes: 30 in each week, one session."""
+        study = make_habit(bogota, WEEK, unit="minutes", minimum=30)
+        study.link_type = "calendar"
+        study.save()
+        begun = datetime(2026, 11, 9, 4, 30, tzinfo=UTC)
+        session = FocusSession.objects.create(
+            user=user,
+            habit=study,
+            config={},
+            started_at=begun,
+            ended_at=begun + timedelta(hours=1),
+            focused_seconds=3600,
+            status="completed",
+            source="timer",
+            updated_at=begun,
+        )
+        later = datetime(2026, 11, 16, 15, 0, tzinfo=UTC)
+        evaluate_habit(study, later)
+        first = line(generate(user, "week", WEEK, later), study)
+        second = line(generate(user, "week", WEEK + timedelta(days=7), later), study)
+        assert [first["time"]["focused_minutes"], second["time"]["focused_minutes"]] == [30, 30]
+        assert [first["plan"]["sessions"], second["plan"]["sessions"]] == [1, 0]
+        with patch("reports.services.reports.enqueue") as queued:
+            session_changed.send(FocusSession, session=session)
+        assert {call.args[2] for call in queued.call_args_list} == {WEEK, WEEK + timedelta(days=7)}
+
     def test_goals_of_the_period_and_inside_it(self, user, habits):
         water, _quit = habits
 
@@ -245,11 +274,12 @@ class TestContent:
         goal("monthly", date(2026, 11, 1), date(2026, 11, 30), "November")
         goal("weekly", date(2026, 11, 9), date(2026, 11, 15), "Week")
         goal("weekly", date(2026, 11, 30), date(2026, 12, 6), "Spills over")
+        goal("weekly", date(2026, 10, 26), date(2026, 11, 1), "Ends in November")
         goal("monthly", date(2026, 12, 1), date(2026, 12, 31), "December")
         report = generate(user, "month", date(2026, 11, 1), MONTH_CLOSED)
         goals = report.payload["goals"]
-        assert [g["title"] for g in goals] == ["November", "Week"]
-        assert goals[0]["expected_pct"] == 100.0 and goals[0]["status"] == "active"
+        assert [g["title"] for g in goals] == ["Ends in November", "November", "Week"]
+        assert goals[1]["expected_pct"] == 100.0 and goals[1]["status"] == "active"
         weekly = generate(user, "week", WEEK, NOW)
         assert weekly.payload["goals"] == []
 
@@ -263,9 +293,9 @@ class TestGeneration:
         with django_capture_on_commit_callbacks(execute=True) as second:
             evaluate_user(user, NOW)
         assert second == []
-        report = Report.objects.get(user=user)
+        report = Report.objects.get(user=user, horizon="week")
         assert (report.horizon, report.period_start, report.week_number) == ("week", WEEK, 45)
-        notes = Notification.objects.filter(user=user, type="report_ready")
+        notes = Notification.objects.filter(user=user, type="report_ready", payload__horizon="week")
         assert notes.count() == 1
         assert notes.get().payload == {"horizon": "week", "period_start": "2026-11-02"}
 
@@ -274,6 +304,21 @@ class TestGeneration:
             evaluate_user(user, MONTH_CLOSED)
         assert Report.objects.filter(user=user, horizon="month").count() == 1
         assert not Report.objects.filter(user=user, horizon="quarter").exists()
+
+    def test_a_missed_run_is_caught_up_once(self, user, habits, django_capture_on_commit_callbacks):
+        """The job did not run on Monday: the week that closed still gets its report."""
+        wednesday = NOW + timedelta(days=2)
+        with django_capture_on_commit_callbacks(execute=True):
+            evaluate_user(user, wednesday)
+        with django_capture_on_commit_callbacks(execute=True) as again:
+            evaluate_user(user, wednesday + timedelta(hours=1))
+        assert again == []
+        # The first habit began on 30 October, so that month closed without its report too.
+        assert set(Report.objects.values_list("horizon", "period_start")) == {
+            ("week", WEEK),
+            ("month", date(2026, 10, 1)),
+        }
+        assert Notification.objects.filter(type="report_ready").count() == 2
 
     def test_no_report_mid_week_or_without_habits(
         self, user, bogota, django_capture_on_commit_callbacks
@@ -289,14 +334,19 @@ class TestGeneration:
         water, _quit = habits
         with django_capture_on_commit_callbacks(execute=True):
             evaluate_user(user, NOW)
-        first = Report.objects.get(user=user).generated_at
+        first = Report.objects.get(user=user, horizon="week").generated_at
         log(water, WEEK + timedelta(days=6), 500)
         with django_capture_on_commit_callbacks(execute=True):
             evaluate_habit(water, NOW + timedelta(hours=1))
-        report = Report.objects.get(user=user)
+        report = Report.objects.get(user=user, horizon="week")
         assert report.generated_at > first
         assert line(report, water)["met"] == 7
-        assert Notification.objects.filter(user=user, type="report_ready").count() == 1
+        assert (
+            Notification.objects.filter(
+                user=user, type="report_ready", payload__horizon="week"
+            ).count()
+            == 1
+        )
 
     def test_goal_closing_rebuilds_its_report(
         self, user, habits, django_capture_on_commit_callbacks

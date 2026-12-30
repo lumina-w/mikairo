@@ -271,19 +271,21 @@ def planned_minutes(
 
 
 def _sessions(
-    user: Any, habits: list[Habit], start: datetime, end: datetime
+    user: Any, habits: list[Habit], first: date, last: date
 ) -> tuple[dict[Any, dict], dict[Any, dict]]:
-    """Focused against scheduled minutes (R17, R29) and session plans (R27) per calendar habit."""
-    from focus.models import BacklogItem, FocusSession, SessionPlanItem
+    """Focused against scheduled minutes (R17, R29) and session plans (R27) per calendar habit.
+
+    The minutes of a session across midnight split between its days (R16); the session
+    and its plan count once, in the period where it started."""
+    from focus.models import BacklogItem, SessionPlanItem
+    from focus.services.sessions import minutes_by_day, sessions_between
 
     tracked = [h for h in habits if h.is_session_tracked]
     if not tracked:
         return {}, {}
-    sessions = list(
-        FocusSession.objects.live().filter(
-            habit__in=tracked, ended_at__isnull=False, started_at__gte=start, started_at__lt=end
-        )
-    )
+    start, end = local_midnight(user, first), local_midnight(user, last + timedelta(days=1))
+    timed = sessions_between(user, tracked, first, last)
+    sessions = [s for s in timed if s.started_at >= start]
     moved = dict(
         SessionPlanItem.objects.filter(session__in=sessions, is_deleted=False, moved=True)
         .values_list("session__habit_id")
@@ -304,7 +306,11 @@ def _sessions(
     for habit in tracked:
         own = [s for s in sessions if s.habit_id == habit.id]
         time[habit.id] = {
-            "focused_minutes": sum(s.focused_seconds // 60 for s in own),
+            "focused_minutes": sum(
+                minutes_by_day(
+                    user, [s for s in timed if s.habit_id == habit.id], first, last
+                ).values()
+            ),
             "scheduled_minutes": scheduled.get(habit.calendar_series_id, 0),
         }
         plans[habit.id] = {
@@ -419,7 +425,6 @@ def _goals(user: Any, horizon: str, start: date, end: date, today: date) -> list
         deleted_at__isnull=True,
         horizon__in=GOAL_HORIZONS[horizon],
         period_end__range=(start, end),
-        period_start__gte=start,
     ).exclude(status__in=(GoalStatus.ARCHIVED, GoalStatus.RESCHEDULED))
     return [
         {
@@ -522,9 +527,7 @@ def build(
         own, days = _live(habits, horizon, start, end, today)
     else:
         own, days = _stored(user, habits, horizon, start, end)
-    span_start = local_midnight(user, start)
-    span_end = local_midnight(user, end + timedelta(days=1))
-    time, plans = _sessions(user, habits, span_start, span_end)
+    time, plans = _sessions(user, habits, start, end)
     coins, habit_coins, habit_freezes = _coins(user, start, end)
     best = _best_streaks([h.id for h in habits], min(end, today - timedelta(days=1)))
     logs: dict[Any, list[HabitLog]] = defaultdict(list)
