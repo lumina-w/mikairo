@@ -116,6 +116,8 @@ the Lúmina W release standard (`docs/release-standard.md` in
 - 30-12-2026: a monthly habit "X times, any day" takes 1 to 28 times (it
   refused more than 7), a reminder only weekdays 1 to 7, and that month pays
   the partial amount from half of all its times, not of 90% of them (R18).
+- 30-12-2026: the value of a checkpoint that has ended no longer blocks a new
+  target of its objective.
 
 ### Added (internal commercial integration, owner decision of 01-12-2026)
 

@@ -547,6 +547,22 @@ class TestJob:
         )
         assert code(change) == "checkpoint_closed"
 
+    def test_a_closed_checkpoint_does_not_hold_the_target(self, vision, auth_client, clock, user):
+        """Its value is history: it cannot be adjusted, so it never blocks a new target."""
+        checkpoints = [
+            {"span": "quarter", "period_start": "2027-01-01", "expected_value": 30000},
+            {"span": "quarter", "period_start": Q3, "expected_value": 20000},
+        ]
+        data = objective(auth_client, checkpoints=checkpoints)
+        url = f"{API}/objectives/{data['id']}"
+        evaluate_user(user, clock(2027, 4, 1))
+        refused = auth_client.patch(url, {"minimum": 12000, "target": 15000})
+        assert refused.json()["errors"]["target"][0]["code"] == "leaves_checkpoint"
+        lowered = auth_client.patch(url, {"minimum": 20000, "target": 25000})
+        assert lowered.status_code == 200, lowered.json()
+        closed = lowered.json()["checkpoints"][0]
+        assert (closed["state"], closed["expected_value"]) == ("missed", 30000)
+
     def test_missed_and_done(self, vision, auth_client, clock, user):
         first = {"span": "quarter", "period_start": "2027-01-01", "expected_text": "Inscrita"}
         kept = achievement(auth_client, checkpoints=[first], title="Graduarme")

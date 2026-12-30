@@ -10,6 +10,7 @@ from django.utils.translation import gettext_lazy as _
 
 from core.enums import (
     OPEN_OBJECTIVE,
+    CheckpointResult,
     Currency,
     GoalStatus,
     MetricDirection,
@@ -243,7 +244,11 @@ def update_objective(objective: Objective, data: dict[str, Any]) -> Objective:
         for name, value in measure.items():
             setattr(objective, name, value)
         low, high = sorted((objective.start_value or 0, objective.target or 0))
-        outside = live_checkpoints(objective).exclude(expected_value__range=(low, high))
+        outside = (
+            live_checkpoints(objective)
+            .filter(result=CheckpointResult.PENDING, period_end__gte=local_today(user))
+            .exclude(expected_value__range=(low, high))
+        )
         if objective.is_measured and outside.exists():
             errors.add("target", "leaves_checkpoint", _("Adjust the values of its checkpoints."))
     errors.raise_if_any()
