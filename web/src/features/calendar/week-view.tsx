@@ -26,7 +26,8 @@ import {
   todayIn,
   weekInfo,
   weekRangeParts,
-  type WeekStartDay,
+  weekRuleOf,
+  weekStartFor,
 } from '@/shared/lib/dates';
 import { dayCompletion, weekCompletion, type Week } from '@/shared/lib/week-completion';
 import { areaColor } from '@/shared/lib/life-areas';
@@ -49,9 +50,9 @@ export function WeekView({ isoWeek }: { isoWeek: string | undefined }) {
   const week = useWeek(start);
   const [openDay, setOpenDay] = useState<string | null>(null);
   const locale = i18n.language;
-  const weekStartDay = (me.data?.week_start_day ?? 0) as WeekStartDay;
   const today = todayIn(me.data?.timezone ?? 'UTC');
-  const current = weekInfo(today, weekStartDay);
+  const weekRule = weekRuleOf(me.data);
+  const current = weekInfo(today, weekRule);
 
   if (week.isPending) return <PageLoader />;
   if (week.isError) throw week.error;
@@ -101,8 +102,8 @@ export function WeekView({ isoWeek }: { isoWeek: string | undefined }) {
         )}
         previousLabel={t('previous')}
         nextLabel={t('next')}
-        onPrevious={() => go(addDaysLocal(data.week.start, -7))}
-        onNext={() => go(addDaysLocal(data.week.start, 7))}
+        onPrevious={() => go(weekStartFor(addDaysLocal(data.week.start, -1), weekRule))}
+        onNext={() => go(addDaysLocal(data.week.end, 1))}
         {...currentProps}
       />
       {data.report_available ? (

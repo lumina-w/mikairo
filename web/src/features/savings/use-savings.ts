@@ -16,7 +16,7 @@ import { api, unwrap } from '@/shared/api/client';
 import { newIdempotencyKey } from '@/shared/api/idempotency';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
-import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
+import type { LocalDate, WeekRule } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 type Schemas = components['schemas'];
@@ -30,7 +30,7 @@ export type TodaySaving = Schemas['TodaySaving'];
 /** The day and the week start every number of a plan depends on. */
 export interface SavingsClock {
   today: LocalDate;
-  weekStartDay: WeekStartDay;
+  weekRule: WeekRule;
 }
 
 const pathOf = (id: string) => ({ params: { path: { id } } });
@@ -39,7 +39,7 @@ const pathOf = (id: string) => ({ params: { path: { id } } });
 function moved(
   list: SavingsPlanList,
   movement: SavingsMovement,
-  { today, weekStartDay }: SavingsClock,
+  { today, weekRule }: SavingsClock,
   sign: 1 | -1 = 1,
 ): SavingsPlanList {
   const { currency } = list;
@@ -48,7 +48,7 @@ function moved(
     ...list,
     plans: list.plans.map((plan) =>
       plan.id === movement.plan
-        ? withMovement(plan, currency, weekStartDay, movement, today, sign)
+        ? withMovement(plan, currency, weekRule, movement, today, sign)
         : plan,
     ),
   };
@@ -64,7 +64,7 @@ async function withPending(list: SavingsPlanList, clock: SavingsClock): Promise<
  * worked out from what was pulled to this device.
  */
 export function useSavings(id: string, clock: SavingsClock, online: boolean, enabled = true) {
-  const { today, weekStartDay } = clock;
+  const { today, weekRule } = clock;
   const query = useQuery({
     queryKey: queryKeys.savings.plans(id),
     queryFn: async () =>
@@ -72,8 +72,8 @@ export function useSavings(id: string, clock: SavingsClock, online: boolean, ena
     enabled: online && enabled && Boolean(id),
   });
   const local = useLiveQuery(
-    () => (enabled ? localSavings(id, today, weekStartDay) : null),
-    [id, today, weekStartDay, enabled],
+    () => (enabled ? localSavings(id, today, weekRule) : null),
+    [id, today, weekRule, enabled],
   );
   return {
     data: query.data === undefined && !online ? (local ?? undefined) : query.data,
@@ -211,11 +211,11 @@ export function withSaved(
 /** Records or removes a movement here and wherever it is on screen; the next sync does the rest. */
 export function useMovementActions(clock: SavingsClock) {
   const client = useQueryClient();
-  const { today, weekStartDay } = clock;
+  const { today, weekRule } = clock;
   const show = useCallback(
     (movement: SavingsMovement, sign: 1 | -1) => {
       client.setQueriesData<SavingsPlanList>({ queryKey: queryKeys.savings.lists }, (list) =>
-        list ? moved(list, movement, { today, weekStartDay }, sign) : list,
+        list ? moved(list, movement, { today, weekRule }, sign) : list,
       );
       client.setQueryData<SavingsMovement[]>(
         queryKeys.savings.movements(movement.plan),
@@ -226,7 +226,7 @@ export function useMovementActions(clock: SavingsClock) {
             : rows.filter((row) => row.id !== movement.id)),
       );
     },
-    [client, today, weekStartDay],
+    [client, today, weekRule],
   );
   const record = useCallback(
     async (movement: NewMovement) => {

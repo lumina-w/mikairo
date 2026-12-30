@@ -15,7 +15,7 @@ setupMockServer();
 const [weight] = example<components['schemas']['Today']>('getToday').measures;
 const MONDAY = '2026-11-09';
 const group = (today: string) =>
-  renderUi(<TodayMeasures measures={[weight!]} today={today} weekStartDay={0} />);
+  renderUi(<TodayMeasures measures={[weight!]} today={today} weekRule={0} />);
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${MONDAY}T15:00:00Z`) });

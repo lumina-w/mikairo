@@ -1,12 +1,16 @@
 import { screen, within } from '@testing-library/react';
+import { HttpResponse } from 'msw';
 import { Route, Routes, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CalendarPage } from '@/features/calendar/calendar-page';
+import { example } from '@/mocks/examples';
+import { http } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
+import type { components } from '@/shared/api/schema.gen';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
 
-setupMockServer();
+const server = setupMockServer();
 
 beforeEach(() => {
   mockSession.signedIn = true;
@@ -50,6 +54,25 @@ describe('calendar page, Week tab (artboards 4a to 4c)', () => {
       expect.stringMatching(/^\/habits\//),
     );
     expect(screen.getAllByText('Programado').length).toBeGreaterThan(0);
+  });
+
+  it('steps to the short week of a change of start day (R12)', async () => {
+    server.use(
+      http.get('/me', () =>
+        HttpResponse.json({
+          ...example<components['schemas']['User']>('getMe'),
+          week_start_day: 0,
+          week_starts: [
+            { day: 3, effective_on: '2026-10-01' },
+            { day: 0, effective_on: '2026-11-09' },
+          ],
+        }),
+      ),
+    );
+    const { user } = page('/calendar/week/2026-11-09');
+    await user.click(await screen.findByRole('button', { name: 'Semana anterior' }));
+    // Thursday 5 to Sunday 8 November: the week the change cut.
+    expect(screen.getByLabelText('path')).toHaveTextContent('/calendar/week/2026-11-05');
   });
 
   it('explains the seven marks in the legend', async () => {

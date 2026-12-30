@@ -49,7 +49,7 @@ import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
 import { describeError } from '@/shared/api/describe-error';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
-import { formatLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
+import { formatLocalDate, todayIn, weekRuleOf } from '@/shared/lib/dates';
 
 /** The images of the objective, each saved as soon as it is added or taken out. */
 function ObjectiveImages({ objective }: { objective: Objective }) {
@@ -330,7 +330,7 @@ export function ObjectiveDetailPage() {
         <ObjectiveValues
           objective={data}
           today={today}
-          weekStartDay={user.week_start_day as WeekStartDay}
+          weekRule={weekRuleOf(user)}
           online={online}
         />
         <ObjectiveFollow objective={data} online={online} />

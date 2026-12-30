@@ -7,6 +7,15 @@ export type LocalDate = string;
 /** Week start day of the contract: 0 = Monday ... 6 = Sunday (R12). */
 export type WeekStartDay = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
+/** One entry of `User.week_starts` (flow 04, decision 3): weeks start on `day` from `effective_on`. */
+export interface WeekStartEntry {
+  day: number;
+  effective_on: LocalDate;
+}
+
+/** What decides the weeks of an account: its history of start days, or one day for all of them. */
+export type WeekRule = WeekStartDay | readonly WeekStartEntry[];
+
 export interface WeekInfo {
   number: number;
   start: LocalDate;
@@ -56,21 +65,42 @@ export function isoWeekday(date: LocalDate): number {
   return getISODay(toDate(date));
 }
 
-export function weekStartFor(date: LocalDate, weekStartDay: WeekStartDay): LocalDate {
-  const offset = (weekdayIndex(date) - weekStartDay + 7) % 7;
+/** The rule of an account, for every week it has: the start day may change on a date. */
+export function weekRuleOf(
+  user: { week_start_day: number; week_starts?: readonly WeekStartEntry[] } | undefined,
+): WeekRule {
+  if (user?.week_starts?.length) return user.week_starts;
+  return (user?.week_start_day ?? 0) as WeekStartDay;
+}
+
+/** The start day in force on `date`; before the first entry, the one of that entry. */
+export function weekStartDayOn(date: LocalDate, rule: WeekRule): WeekStartDay {
+  if (typeof rule === 'number') return rule;
+  const applied = rule.filter((entry) => entry.effective_on <= date).at(-1) ?? rule[0];
+  return (applied?.day ?? 0) as WeekStartDay;
+}
+
+export function weekStartFor(date: LocalDate, rule: WeekRule): LocalDate {
+  const offset = (weekdayIndex(date) - weekStartDayOn(date, rule) + 7) % 7;
   return addDaysLocal(date, -offset);
 }
 
 /**
- * R12: seven days from `week_start_day`; the number is the ISO week of the
- * fourth day of the user's week.
+ * R12: seven days from the start day in force, numbered by the ISO week of the fourth one. A week
+ * cut by a change of start day (a transition week) ends the day before it, and its last day
+ * numbers it.
  */
-export function weekInfo(date: LocalDate, weekStartDay: WeekStartDay): WeekInfo {
-  const start = weekStartFor(date, weekStartDay);
+export function weekInfo(date: LocalDate, rule: WeekRule): WeekInfo {
+  const start = weekStartFor(date, rule);
+  const full = addDaysLocal(start, 6);
+  const change =
+    typeof rule === 'number' ? undefined : rule.find((entry) => entry.effective_on > date);
+  const cut = change && addDaysLocal(change.effective_on, -1);
+  const end = cut && cut < full ? cut : full;
   return {
-    number: getISOWeek(toDate(addDaysLocal(start, 3))),
+    number: getISOWeek(toDate(end < full ? end : addDaysLocal(start, 3))),
     start,
-    end: addDaysLocal(start, 6),
+    end,
   };
 }
 

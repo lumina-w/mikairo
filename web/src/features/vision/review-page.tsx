@@ -22,7 +22,7 @@ import { useVisionText } from '@/features/vision/vision-format';
 import { describeError } from '@/shared/api/describe-error';
 import { isApiError } from '@/shared/api/problem';
 import { useOnline } from '@/shared/hooks/use-online';
-import { formatLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
+import { formatLocalDate, todayIn, weekRuleOf } from '@/shared/lib/dates';
 
 /** How the quarter ended and each objective with what was decided. */
 function ReviewSummary({ review, onOpen }: { review: Review; onOpen: (id: string) => void }) {
@@ -144,7 +144,7 @@ export function ReviewPage() {
     year,
     quarter,
     today,
-    (me.data?.week_start_day ?? 0) as WeekStartDay,
+    weekRuleOf(me.data),
     online && valid && Boolean(me.data),
   );
   if (!valid) return <Navigate to="/vision" replace />;

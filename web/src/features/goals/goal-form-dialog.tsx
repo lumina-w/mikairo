@@ -58,7 +58,7 @@ import { branchesOf } from '@/features/habits/habit-list/habit-groups';
 import { describeError } from '@/shared/api/describe-error';
 import { isApiError } from '@/shared/api/problem';
 import { useOnline } from '@/shared/hooks/use-online';
-import { isLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
+import { isLocalDate, todayIn, type WeekRule, weekRuleOf } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 /** What to say about the first thing missing. */
@@ -184,7 +184,7 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
   if (waiting || !user) return null;
 
   const today = todayIn(user.timezone);
-  const weekStartDay = user.week_start_day as WeekStartDay;
+  const weekRule = weekRuleOf(user);
   const parent = above.data;
   const editGoal = editing.data;
   const source = failed.data;
@@ -195,10 +195,10 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
     (subgoalOf ? parent?.horizon : undefined) ??
     (isHorizon(asked) ? asked : 'monthly');
   const checkpoint = objective.data?.checkpoints.find((item) => item.id === checkpointId);
-  const periods = creatablePeriods(horizon, today, weekStartDay);
+  const periods = creatablePeriods(horizon, today, weekRule);
   const askedStart = params.get('period_start');
   const requested =
-    askedStart && isLocalDate(askedStart) ? periodStartOf(horizon, askedStart, weekStartDay) : '';
+    askedStart && isLocalDate(askedStart) ? periodStartOf(horizon, askedStart, weekRule) : '';
   const periodStart =
     editGoal?.period_start ??
     checkpoint?.period_start ??
@@ -207,15 +207,15 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
   const draft = editGoal
     ? draftOf(editGoal)
     : source
-      ? rescheduleDraft(source, periodEndOf(horizon, periodStart), source.area)
+      ? rescheduleDraft(source, periodEndOf(horizon, periodStart, weekRule), source.area)
       : objective.data && checkpoint
         ? checkpointGoalDraft(objective.data, checkpoint)
-        : emptyDraft(periodEndOf(horizon, periodStart), parent?.area ?? '');
+        : emptyDraft(periodEndOf(horizon, periodStart, weekRule), parent?.area ?? '');
   return (
     <GoalForm
       {...dialog}
       today={today}
-      weekStartDay={weekStartDay}
+      weekRule={weekRule}
       start={{
         source,
         editGoal,
@@ -241,14 +241,14 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
 
 function GoalForm({
   today,
-  weekStartDay,
+  weekRule,
   start: given,
   onClose,
   onDirtyChange,
   onSaved,
 }: Omit<FormDialogProps, 'id' | 'params'> & {
   today: string;
-  weekStartDay: WeekStartDay;
+  weekRule: WeekRule;
   start: FormStart;
 }) {
   const { t, i18n } = useTranslation('goals');
@@ -287,7 +287,7 @@ function GoalForm({
             parent: parentId,
             ...(checkpoint ? { checkpoint: checkpoint.id } : {}),
           };
-  const lastDay = periodEndOf(horizon, periodStart);
+  const lastDay = periodEndOf(horizon, periodStart, weekRule);
   const firstDay = today > periodStart ? today : periodStart;
   const started = Boolean(editGoal && today >= editGoal.period_start);
   const creatingParent = !editGoal && !subgoalOf;
@@ -400,8 +400,7 @@ function GoalForm({
         editGoal !== undefined ||
         (pathname === '/goals' &&
           screen.get('horizon') === horizon &&
-          (screen.get('period') ?? creatablePeriods(horizon, today, weekStartDay)[0]) ===
-            periodStart);
+          (screen.get('period') ?? creatablePeriods(horizon, today, weekRule)[0]) === periodStart);
       toast(t('form.saved'), {
         tone: 'success',
         ...(shown
@@ -494,11 +493,11 @@ function GoalForm({
         horizon={horizon}
         periodStart={periodStart}
         today={today}
-        weekStartDay={weekStartDay}
+        weekRule={weekRule}
         onPeriod={(value, from) => {
           setHorizon(value);
           setPeriodStart(from);
-          change({ deadline: periodEndOf(value, from) });
+          change({ deadline: periodEndOf(value, from, weekRule) });
         }}
         notice={notice}
         place={

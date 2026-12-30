@@ -2,7 +2,7 @@ import { isOpen } from '@/features/vision/objective-status';
 import { localPlan } from '@/features/vision/local-plan';
 import { localVision } from '@/features/vision/local-vision';
 import type { components } from '@/shared/api/schema.gen';
-import { addDaysLocal, type LocalDate, type WeekStartDay } from '@/shared/lib/dates';
+import { addDaysLocal, type LocalDate, type WeekRule } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 import { quarterEndOf } from '@/features/vision/vision-periods';
 
@@ -16,11 +16,11 @@ export async function localReview(
   year: number,
   quarter: number,
   today: LocalDate,
-  weekStartDay: WeekStartDay,
+  weekRule: WeekRule,
 ): Promise<Schemas['Review'] | null> {
   const [vision, plan] = await Promise.all([
     localVision(year, today),
-    localPlan(year, quarter, today, weekStartDay),
+    localPlan(year, quarter, today, weekRule),
   ]);
   if (!vision || !plan || today <= plan.period_end) return null;
   const [reviews, tasks] = await Promise.all([

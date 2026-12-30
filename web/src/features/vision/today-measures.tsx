@@ -15,7 +15,8 @@ import { queryKeys } from '@/shared/api/query-keys';
 import {
   formatLocalDate,
   type LocalDate,
-  type WeekStartDay,
+  type WeekRule,
+  weekStartDayOn,
   weekStartFor,
 } from '@/shared/lib/dates';
 
@@ -26,18 +27,18 @@ import {
 export function TodayMeasures({
   measures,
   today,
-  weekStartDay,
+  weekRule,
 }: {
   measures: readonly TodayMeasure[];
   today: LocalDate;
-  weekStartDay: WeekStartDay;
+  weekRule: WeekRule;
 }) {
   const { t, i18n } = useTranslation(['vision', 'goals']);
   const { amount } = useVisionText();
   const client = useQueryClient();
   const [recording, setRecording] = useState<TodayMeasure>();
   if (measures.length === 0) return null;
-  const starts = weekStartFor(today, weekStartDay) === today;
+  const starts = weekStartFor(today, weekRule) === today;
   const waiting = measures.some((row) => row.last_date === null || row.last_date < today);
   return (
     <>
@@ -92,7 +93,7 @@ export function TodayMeasures({
           }}
           about={t('measures.about', { target: amount(recording, recording.target) })}
           today={today}
-          weekStartDay={weekStartDay}
+          weekStartDay={weekStartDayOn(today, weekRule)}
           saving={false}
           problem={undefined}
           onClose={() => setRecording(undefined)}

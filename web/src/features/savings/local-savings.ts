@@ -1,14 +1,14 @@
 import { expectedOn, figuresOf } from '@/features/savings/savings-math';
 import type { SavingsPlanList } from '@/features/savings/use-savings';
 import { isOpen } from '@/features/vision/objective-status';
-import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
+import type { LocalDate, WeekRule } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 /** The savings plans pulled to this device, as the API answers them, or `null` when it has none. */
 export async function localSavings(
   id: string,
   today: LocalDate,
-  weekStartDay: WeekStartDay,
+  weekRule: WeekRule,
 ): Promise<SavingsPlanList | null> {
   const objective = await db.objectives.get(id);
   if (!objective?.currency) return null;
@@ -20,7 +20,7 @@ export async function localSavings(
       ...figuresOf(
         row,
         currency,
-        weekStartDay,
+        weekRule,
         await db.savings_movements.where('plan').equals(row.id).toArray(),
         today,
       ),
@@ -44,7 +44,7 @@ export async function localSavings(
           expected_value: row.expected_value,
           proposed_value: limit(
             plans.reduce(
-              (sum, plan) => sum + expectedOn(plan, plan, weekStartDay, row.period_end, today),
+              (sum, plan) => sum + expectedOn(plan, plan, weekRule, row.period_end, today),
               0,
             ),
           ),

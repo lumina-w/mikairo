@@ -35,20 +35,18 @@ import { type Goal, useGoalLocks, usePeriodGoals } from '@/features/goals/use-go
 import { describeError } from '@/shared/api/describe-error';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
-import { formatLocalDate, isLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
+import {
+  formatLocalDate,
+  isLocalDate,
+  todayIn,
+  type WeekRule,
+  weekRuleOf,
+} from '@/shared/lib/dates';
 
 const shortDate = { day: 'numeric', month: 'short' } as const;
 
 /** One goal of the period with its pace, its sub-goals and what can be added under it. */
-function GoalBlock({
-  goal,
-  today,
-  weekStartDay,
-}: {
-  goal: Goal;
-  today: string;
-  weekStartDay: WeekStartDay;
-}) {
+function GoalBlock({ goal, today, weekRule }: { goal: Goal; today: string; weekRule: WeekRule }) {
   const { t, i18n } = useTranslation('goals');
   const openForm = useOpenForm();
   const child = childHorizonOf(goal.horizon);
@@ -73,7 +71,7 @@ function GoalBlock({
     />
   );
   const childStart = child
-    ? [creatablePeriods(child, today, weekStartDay)[0], goal.period_start].sort().at(-1)
+    ? [creatablePeriods(child, today, weekRule)[0], goal.period_start].sort().at(-1)
     : undefined;
   const toClose = goal.status === 'active' && today > goal.deadline;
   return (
@@ -149,13 +147,13 @@ function HorizonPanel({
   horizon,
   periodStart,
   today,
-  weekStartDay,
+  weekRule,
   onPeriod,
 }: {
   horizon: GoalHorizon;
   periodStart: string;
   today: string;
-  weekStartDay: WeekStartDay;
+  weekRule: WeekRule;
   onPeriod: (start: string) => void;
 }) {
   const { t, i18n } = useTranslation('goals');
@@ -164,9 +162,9 @@ function HorizonPanel({
   const online = useOnline();
   const goals = usePeriodGoals(horizon, periodStart, online);
   const locks = useGoalLocks(online);
-  const [current, next] = creatablePeriods(horizon, today, weekStartDay);
+  const [current, next] = creatablePeriods(horizon, today, weekRule);
   const lock = locks.data?.find((item) => item.horizon === horizon);
-  const end = periodEndOf(horizon, periodStart);
+  const end = periodEndOf(horizon, periodStart, weekRule);
   const range = t('period.range', {
     start: formatLocalDate(periodStart, i18n.language, shortDate),
     end: formatLocalDate(end, i18n.language, shortDate),
@@ -234,7 +232,7 @@ function HorizonPanel({
     body = (
       <Stack gap={6}>
         {goals.data.map((goal) => (
-          <GoalBlock key={goal.id} goal={goal} today={today} weekStartDay={weekStartDay} />
+          <GoalBlock key={goal.id} goal={goal} today={today} weekRule={weekRule} />
         ))}
       </Stack>
     );
@@ -246,8 +244,8 @@ function HorizonPanel({
         label={range}
         previousLabel={t('period.previous')}
         nextLabel={t('period.next')}
-        onPrevious={() => onPeriod(shiftPeriod(horizon, periodStart, -1))}
-        onNext={() => onPeriod(shiftPeriod(horizon, periodStart, 1))}
+        onPrevious={() => onPeriod(shiftPeriod(horizon, periodStart, -1, weekRule))}
+        onNext={() => onPeriod(shiftPeriod(horizon, periodStart, 1, weekRule))}
         {...currentProps}
       />
       {!online ? (
@@ -294,15 +292,15 @@ export function GoalsPage() {
   const online = useOnline();
   const user = me.data;
   const today = todayIn(user?.timezone ?? 'UTC');
-  const weekStartDay = (user?.week_start_day ?? 0) as WeekStartDay;
+  const weekRule = weekRuleOf(user);
   const archived = params.get('view') === 'archived';
   const requested = params.get('horizon');
   const horizon: GoalHorizon = isHorizon(requested) ? requested : 'quarterly';
   const asked = params.get('period');
   const periodStart =
     asked && isLocalDate(asked)
-      ? periodStartOf(horizon, asked, weekStartDay)
-      : periodStartOf(horizon, today, weekStartDay);
+      ? periodStartOf(horizon, asked, weekRule)
+      : periodStartOf(horizon, today, weekRule);
   const goals = usePeriodGoals(horizon, periodStart, online && !archived && Boolean(user));
   // The empty period offers the same button, so the title line leaves it out.
   const offered = !archived && online && goals.data?.length === 0;
@@ -354,7 +352,7 @@ export function GoalsPage() {
                   horizon={item}
                   periodStart={periodStart}
                   today={today}
-                  weekStartDay={weekStartDay}
+                  weekRule={weekRule}
                   onPeriod={(start) => go(item, start)}
                 />
               ) : null,

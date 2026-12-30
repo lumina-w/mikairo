@@ -31,7 +31,8 @@ import {
   isoWeekday,
   type LocalDate,
   weekDates,
-  type WeekStartDay,
+  type WeekRule,
+  weekStartDayOn,
 } from '@/shared/lib/dates';
 import { areaColor } from '@/shared/lib/life-areas';
 import { db } from '@/shared/offline/db';
@@ -47,14 +48,14 @@ export function RoutineBoard({
   owner,
   habitIds,
   today,
-  weekStartDay,
+  weekRule,
   online,
 }: {
   owner: TaskOwner;
   /** The habits linked to the goal, its sub-goals or the checkpoint. */
   habitIds: readonly string[];
   today: LocalDate;
-  weekStartDay: WeekStartDay;
+  weekRule: WeekRule;
   online: boolean;
 }) {
   const { t, i18n } = useTranslation('routines');
@@ -63,7 +64,7 @@ export function RoutineBoard({
   const [chosen, setChosen] = useState<View>();
   const [form, setForm] = useState<{ list?: RoutineList; day?: Weekday }>();
   const [opened, setOpened] = useState<{ list: string; date: LocalDate }>();
-  const routine = useRoutine(owner, week, today, weekStartDay, online);
+  const routine = useRoutine(owner, week, today, weekRule, online);
   const copy = useCopyRoutine(owner);
   const mark = useMarkItem();
   const tree = useLifeTree();
@@ -301,7 +302,7 @@ export function RoutineBoard({
           list={form.list}
           day={form.day}
           habits={habits}
-          weekStart={(weekStartDay + 1) as Weekday}
+          weekStart={(weekStartDayOn(today, weekRule) + 1) as Weekday}
           startsOn={startsOn}
           explain={explain}
           onClose={() => setForm(undefined)}

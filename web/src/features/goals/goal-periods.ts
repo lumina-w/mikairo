@@ -1,5 +1,12 @@
 import type { components } from '@/shared/api/schema.gen';
-import { addDaysLocal, type LocalDate, type WeekStartDay, weekStartFor } from '@/shared/lib/dates';
+import {
+  addDaysLocal,
+  type LocalDate,
+  weekdayIndex,
+  weekInfo,
+  type WeekRule,
+  weekStartFor,
+} from '@/shared/lib/dates';
 
 export type GoalHorizon = components['schemas']['GoalHorizon'];
 
@@ -20,27 +27,42 @@ function addMonths(start: LocalDate, months: number): LocalDate {
   return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}-01`;
 }
 
-/** First day of the period of `horizon` that holds `date` (weeks start on `weekStartDay`). */
+/** First day of the period of `horizon` that holds `date` (weeks start on `weekRule`). */
 export function periodStartOf(
   horizon: GoalHorizon,
   date: LocalDate,
-  weekStartDay: WeekStartDay,
+  weekRule: WeekRule,
 ): LocalDate {
-  return horizon === 'weekly'
-    ? weekStartFor(date, weekStartDay)
-    : monthStart(date, MONTHS[horizon]);
+  return horizon === 'weekly' ? weekStartFor(date, weekRule) : monthStart(date, MONTHS[horizon]);
 }
 
-/** First day of the period `steps` periods after (or before, when negative) the one at `start`. */
-export function shiftPeriod(horizon: GoalHorizon, start: LocalDate, steps: number): LocalDate {
-  return horizon === 'weekly'
-    ? addDaysLocal(start, steps * 7)
-    : addMonths(start, steps * MONTHS[horizon]);
+/**
+ * First day of the period `steps` periods after (or before, when negative) the one at `start`. A
+ * week cut by a change of start day is shorter (R12); without the rule every week has seven days.
+ */
+export function shiftPeriod(
+  horizon: GoalHorizon,
+  start: LocalDate,
+  steps: number,
+  weekRule: WeekRule = weekdayIndex(start),
+): LocalDate {
+  if (horizon !== 'weekly') return addMonths(start, steps * MONTHS[horizon]);
+  let current = start;
+  for (let left = Math.abs(steps); left > 0; left -= 1)
+    current =
+      steps > 0
+        ? addDaysLocal(weekInfo(current, weekRule).end, 1)
+        : weekStartFor(addDaysLocal(current, -1), weekRule);
+  return current;
 }
 
 /** Last day of the period that starts at `start`. */
-export function periodEndOf(horizon: GoalHorizon, start: LocalDate): LocalDate {
-  return addDaysLocal(shiftPeriod(horizon, start, 1), -1);
+export function periodEndOf(
+  horizon: GoalHorizon,
+  start: LocalDate,
+  weekRule?: WeekRule,
+): LocalDate {
+  return addDaysLocal(shiftPeriod(horizon, start, 1, weekRule), -1);
 }
 
 /**
@@ -49,10 +71,10 @@ export function periodEndOf(horizon: GoalHorizon, start: LocalDate): LocalDate {
 export function creatablePeriods(
   horizon: GoalHorizon,
   today: LocalDate,
-  weekStartDay: WeekStartDay,
+  weekRule: WeekRule,
 ): [LocalDate, LocalDate] {
-  const current = periodStartOf(horizon, today, weekStartDay);
-  return [current, shiftPeriod(horizon, current, 1)];
+  const current = periodStartOf(horizon, today, weekRule);
+  return [current, shiftPeriod(horizon, current, 1, weekRule)];
 }
 
 /** The horizon one level above, whose goal a goal of `horizon` can hang from. */

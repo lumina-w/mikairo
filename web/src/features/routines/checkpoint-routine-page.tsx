@@ -15,7 +15,7 @@ import { useObjective } from '@/features/vision/use-vision';
 import { useVisionText } from '@/features/vision/vision-format';
 import { describeError } from '@/shared/api/describe-error';
 import { useOnline } from '@/shared/hooks/use-online';
-import { todayIn, type WeekStartDay } from '@/shared/lib/dates';
+import { todayIn, weekRuleOf } from '@/shared/lib/dates';
 
 /**
  * `/vision/objectives/:id/checkpoints/:checkpointId/routine` (flow 23): the typical week of a
@@ -91,7 +91,7 @@ export function CheckpointRoutinePage() {
           owner={{ kind: 'checkpoint', id: checkpoint.id }}
           habitIds={checkpoint.habits}
           today={today}
-          weekStartDay={me.data.week_start_day as WeekStartDay}
+          weekRule={weekRuleOf(me.data)}
           online={online}
         />
       </Stack>

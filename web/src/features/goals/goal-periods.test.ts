@@ -28,6 +28,18 @@ describe('goal periods (flow 13)', () => {
     expect(periodEndOf('weekly', '2026-12-21')).toBe('2026-12-27');
   });
 
+  it('cuts the week in progress when the start day changes (R12)', () => {
+    // Mondays until Saturday 26-12-2026, then weeks start on Sunday.
+    const rule = [
+      { day: 0, effective_on: '2026-11-01' },
+      { day: 6, effective_on: '2026-12-27' },
+    ];
+    expect(creatablePeriods('weekly', '2026-12-23', rule)).toEqual(['2026-12-21', '2026-12-27']);
+    expect(periodEndOf('weekly', '2026-12-21', rule)).toBe('2026-12-26');
+    expect(shiftPeriod('weekly', '2026-12-27', -1, rule)).toBe('2026-12-21');
+    expect(shiftPeriod('weekly', '2026-12-27', 1, rule)).toBe('2027-01-03');
+  });
+
   it('offers the current and the next period only', () => {
     expect(creatablePeriods('monthly', '2026-12-23', 0)).toEqual(['2026-12-01', '2027-01-01']);
     expect(creatablePeriods('weekly', '2026-12-23', 0)).toEqual(['2026-12-21', '2026-12-28']);

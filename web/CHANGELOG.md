@@ -7,6 +7,15 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ## [Unreleased]
 
+### Fixed (acceptance of the MVP)
+
+- 30-12-2026: weeks follow the history of the week start day (R12): a change
+  still to come no longer moves the current week in the header, Calendar,
+  Goals, Reports, routines, savings and the report alert, and the short week
+  it cuts ends on its own day.
+- 30-12-2026: a report shows the focused against the scheduled minutes of
+  each branch, not only of each habit (flow 17).
+
 ### Added
 
 - 30-12-2026: the Archived tab of Goals with Restore, the page of a label

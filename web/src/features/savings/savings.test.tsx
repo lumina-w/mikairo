@@ -166,7 +166,7 @@ describe('savings plans (flow 24)', () => {
     const { user } = renderUi(
       <TodaySavings
         savings={line ? [line, { ...line, plan: 'p2', name: 'Estuche', amount: 0 }] : []}
-        clock={{ today: '2027-01-20', weekStartDay: 0 }}
+        clock={{ today: '2027-01-20', weekRule: 0 }}
       />,
     );
     const group = screen.getByRole('region', { name: 'Ahorro' });

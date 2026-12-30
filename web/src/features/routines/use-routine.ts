@@ -14,7 +14,7 @@ import type { Today } from '@/features/today/use-today';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
-import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
+import type { LocalDate, WeekRule } from '@/shared/lib/dates';
 
 type RoutineCopy = components['schemas']['RoutineCopy'];
 
@@ -33,7 +33,7 @@ export function useRoutine(
   { kind, id }: TaskOwner,
   week: LocalDate,
   today: LocalDate,
-  weekStartDay: WeekStartDay,
+  weekRule: WeekRule,
   online: boolean,
 ) {
   const query = useQuery({
@@ -53,8 +53,8 @@ export function useRoutine(
     placeholderData: (previous) => previous,
   });
   const local = useLiveQuery(
-    () => localRoutine({ kind, id }, week, today, weekStartDay),
-    [kind, id, week, today, weekStartDay],
+    () => localRoutine({ kind, id }, week, today, weekRule),
+    [kind, id, week, today, weekRule],
   );
   return {
     data: query.data === undefined && !online ? (local ?? undefined) : query.data,

@@ -4,12 +4,8 @@ import {
   weekdayIndex,
   weekStartFor,
   type WeekStartDay,
+  type WeekStartEntry,
 } from '@/shared/lib/dates';
-
-export interface WeekStartEntry {
-  day: number;
-  effective_on: LocalDate;
-}
 
 export interface WeekSpan {
   start: LocalDate;

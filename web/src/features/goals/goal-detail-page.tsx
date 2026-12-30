@@ -26,7 +26,7 @@ import { type Goal, useGoal } from '@/features/goals/use-goals';
 import { describeError } from '@/shared/api/describe-error';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
-import { formatLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
+import { formatLocalDate, todayIn, weekRuleOf, weekStartDayOn } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 const TABS = ['summary', 'metrics', 'habits', 'plan', 'closing'] as const;
@@ -166,7 +166,7 @@ export function GoalDetailPage() {
 
   const data = goal.data;
   const today = todayIn(user.timezone);
-  const weekStartDay = user.week_start_day as WeekStartDay;
+  const weekRule = weekRuleOf(user);
   const asked = params.get('tab');
   // A goal in its closing window, or already closed, opens on what matters now: its close.
   const tab: Tab = isTab(asked)
@@ -189,7 +189,7 @@ export function GoalDetailPage() {
       <GoalMetrics
         goal={data}
         today={today}
-        weekStartDay={weekStartDay}
+        weekStartDay={weekStartDayOn(today, weekRule)}
         online={online}
         habitTitles={titles}
       />
@@ -201,7 +201,7 @@ export function GoalDetailPage() {
         habits={calendarHabits}
         today={today}
         timeZone={user.timezone}
-        weekStartDay={weekStartDay}
+        weekRule={weekRule}
         online={online}
       />
     ),

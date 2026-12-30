@@ -24,7 +24,13 @@ import { WeekView } from '@/features/calendar/week-view';
 import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
-import { formatLocalDate, isLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
+import {
+  formatLocalDate,
+  isLocalDate,
+  todayIn,
+  weekRuleOf,
+  weekStartDayOn,
+} from '@/shared/lib/dates';
 import { capitalizeFirst, formatPercent } from '@/shared/lib/format';
 
 const VIEWS = ['week', 'month'] as const;
@@ -95,7 +101,7 @@ function MonthView({ param }: { param: string | undefined }) {
   const today = todayIn(me.data?.timezone ?? 'UTC');
   const { month, day } = parseParam(param, today);
   const [year, monthNumber] = month.split('-').map(Number) as [number, number];
-  const weekStartDay = (me.data?.week_start_day ?? 0) as WeekStartDay;
+  const weekStartDay = weekStartDayOn(today, weekRuleOf(me.data));
   const [asList, setAsList] = useState(false);
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const calendar = useQuery({

@@ -23,7 +23,7 @@ import { VisionFilterBar } from '@/features/vision/vision-filters';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
 import { quarterNumber } from '@/features/vision/vision-periods';
 import { describeError } from '@/shared/api/describe-error';
-import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
+import type { LocalDate, WeekRule } from '@/shared/lib/dates';
 
 /** What needs a look first, then by priority and by deadline (flow 26, decision 8). */
 const byUrgency = (a: PlanEntry, b: PlanEntry) =>
@@ -69,7 +69,7 @@ export function VisionPlanView({
   quarter,
   onQuarter,
   today,
-  weekStartDay,
+  weekRule,
   online,
   filters,
   onFilters,
@@ -78,13 +78,13 @@ export function VisionPlanView({
   quarter: number;
   onQuarter: (quarter: number) => void;
   today: LocalDate;
-  weekStartDay: WeekStartDay;
+  weekRule: WeekRule;
   online: boolean;
   filters: VisionFilters;
   onFilters: (filters: VisionFilters) => void;
 }) {
   const { t } = useTranslation('vision');
-  const plan = useVisionPlan(year, quarter, today, weekStartDay, online);
+  const plan = useVisionPlan(year, quarter, today, weekRule, online);
   const { areaOf } = useVisionAreas();
   const text = useVisionText();
   const groupsOf = useEntryGroups(plan.data?.period_end, today);

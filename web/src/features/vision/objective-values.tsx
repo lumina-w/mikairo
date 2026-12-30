@@ -14,7 +14,7 @@ import {
 } from '@/features/vision/use-vision';
 import { useVisionError } from '@/features/vision/vision-error';
 import { useVisionText } from '@/features/vision/vision-format';
-import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
+import type { LocalDate, WeekRule } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 /**
@@ -25,12 +25,12 @@ import { db } from '@/shared/offline/db';
 export function ObjectiveValues({
   objective,
   today,
-  weekStartDay,
+  weekRule,
   online,
 }: {
   objective: Objective;
   today: LocalDate;
-  weekStartDay: WeekStartDay;
+  weekRule: WeekRule;
   online: boolean;
 }) {
   const { t, i18n } = useTranslation(['vision', 'goals']);
@@ -41,7 +41,7 @@ export function ObjectiveValues({
   // Money that goes up can be saved with a plan, which then gives the value (flow 24).
   const saves = unit === 'money' && objective.direction !== 'down' && !habit;
   const saved = saves && objective.savings_plans > 0;
-  const clock = { today, weekStartDay };
+  const clock = { today, weekRule };
   const savings = useSavings(objective.id, clock, online, saved);
   const readings = useObjectiveReadings(objective.id, online && !habit && !saved && unit !== null);
   const remove = useDeleteObjectiveReading();

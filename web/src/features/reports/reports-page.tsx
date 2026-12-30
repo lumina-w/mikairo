@@ -36,9 +36,9 @@ import {
   formatInstant,
   formatLocalDate,
   todayIn,
-  type WeekStartDay,
+  weekRuleOf,
+  weekStartDayOn,
   weekInfo,
-  weekdayIndex,
   weekRangeParts,
 } from '@/shared/lib/dates';
 import { capitalizeFirst } from '@/shared/lib/format';
@@ -99,8 +99,8 @@ function HorizonReports({
   useMarkRead(report.data, online);
 
   if (!me.data || selected === undefined) return <PageLoader />;
-  const weekStartDay = me.data.week_start_day as WeekStartDay;
   const today = todayIn(me.data.timezone);
+  const weekRule = weekRuleOf(me.data);
   const steps = periodSteps(list.data ?? []);
   const index = steps.findIndex((step) => step.periodStart === selected);
   const older = index === -1 ? [] : steps.slice(0, index);
@@ -108,11 +108,11 @@ function HorizonReports({
   const go = (start: string) => void navigate(`/reports/${horizon}/${start}`);
 
   const startOf = (start: string) =>
-    start === 'current' ? periodStartOf(GOAL_HORIZON[horizon], today, weekStartDay) : start;
+    start === 'current' ? periodStartOf(GOAL_HORIZON[horizon], today, weekRule) : start;
   const labelOf = (start: string) => {
     const first = startOf(start);
     if (horizon === 'week') {
-      const week = weekInfo(first, weekdayIndex(first));
+      const week = weekInfo(first, weekRule);
       return t('period.week', { number: week.number, ...weekRangeParts(first, week.end, locale) });
     }
     if (horizon === 'month')
@@ -283,7 +283,7 @@ function HorizonReports({
         onClearFilters={() => setFilters({})}
         nameOf={nameOf}
         locale={locale}
-        weekStartDay={weekStartDay}
+        weekStartDay={weekStartDayOn(startOf(selected), weekRule)}
       />
     </Stack>
   );

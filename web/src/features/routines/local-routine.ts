@@ -1,7 +1,7 @@
 import type { Routine } from '@/features/routines/routine-week';
 import { periodOf } from '@/features/tasks/local-tasks';
 import type { TaskOwner } from '@/features/tasks/use-tasks';
-import { type LocalDate, weekDates, weekStartFor, type WeekStartDay } from '@/shared/lib/dates';
+import { type LocalDate, weekDates, weekStartFor, type WeekRule } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 /** A week of the routine pulled to this device, as the API answers it, or `null` without its owner. */
@@ -9,11 +9,11 @@ export async function localRoutine(
   owner: TaskOwner,
   week: LocalDate,
   today: LocalDate,
-  weekStartDay: WeekStartDay,
+  weekRule: WeekRule,
 ): Promise<Routine | null> {
   const period = await periodOf(owner, today);
   if (!period) return null;
-  const days = weekDates(weekStartFor(week, weekStartDay));
+  const days = weekDates(weekStartFor(week, weekRule));
   const start = days[0] ?? week;
   const end = days[6] ?? week;
   const versions = (await db.routines.where(owner.kind).equals(owner.id).toArray()).sort((a, b) =>

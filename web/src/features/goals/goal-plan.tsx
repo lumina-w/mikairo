@@ -16,7 +16,7 @@ import { RoutineBoard } from '@/features/routines/routine-board';
 import { GoalTasks } from '@/features/tasks/goal-tasks';
 import { itemsOf, stagesOf } from '@/features/habits/habit-plan/backlog-order';
 import { useBacklog } from '@/features/habits/habit-plan/use-backlog';
-import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
+import type { LocalDate, WeekRule } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 function HabitBacklog({
@@ -104,14 +104,14 @@ export function GoalPlan({
   habits,
   today,
   timeZone,
-  weekStartDay,
+  weekRule,
   online,
 }: {
   goal: Goal;
   habits: { id: string; title: string }[];
   today: LocalDate;
   timeZone: string;
-  weekStartDay: WeekStartDay;
+  weekRule: WeekRule;
   online: boolean;
 }) {
   const { t } = useTranslation(['goals', 'routines']);
@@ -133,7 +133,7 @@ export function GoalPlan({
           owner={{ kind: 'goal', id: goal.id }}
           habitIds={[...goal.habits, ...goal.subgoals.flatMap((sub) => sub.habits)]}
           today={today}
-          weekStartDay={weekStartDay}
+          weekRule={weekRule}
           online={online}
         />
       </Stack>

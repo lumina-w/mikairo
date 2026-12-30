@@ -31,7 +31,7 @@ import { usePeriodRange } from '@/features/goals/use-period-range';
 import { type LinkedHabit, MetricEditor } from '@/features/goals/metric-editor';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
-import type { WeekStartDay } from '@/shared/lib/dates';
+import type { WeekRule } from '@/shared/lib/dates';
 import { formatNumber } from '@/shared/lib/format';
 
 type Change = (patch: Partial<GoalDraft>) => void;
@@ -53,7 +53,7 @@ export function PeriodStep({
   horizon,
   periodStart,
   today,
-  weekStartDay,
+  weekRule,
   onPeriod,
   notice,
   place,
@@ -65,7 +65,7 @@ export function PeriodStep({
   horizon: GoalHorizon;
   periodStart: string;
   today: string;
-  weekStartDay: WeekStartDay;
+  weekRule: WeekRule;
   onPeriod: (horizon: GoalHorizon, start: string) => void;
   /** Why the period cannot be used, which takes the place of the area. */
   notice: ReactNode;
@@ -94,8 +94,7 @@ export function PeriodStep({
             aria-labelledby={`${ids}-horizon`}
             value={horizon}
             onValueChange={(value) => {
-              if (isHorizon(value))
-                onPeriod(value, creatablePeriods(value, today, weekStartDay)[0]);
+              if (isHorizon(value)) onPeriod(value, creatablePeriods(value, today, weekRule)[0]);
             }}
             options={[option('quarterly'), option('monthly'), option('weekly')]}
           />
@@ -108,7 +107,7 @@ export function PeriodStep({
           size="sm"
           value={periodStart}
           onValueChange={(value) => onPeriod(horizon, value)}
-          options={creatablePeriods(horizon, today, weekStartDay).map((start, index) => ({
+          options={creatablePeriods(horizon, today, weekRule).map((start, index) => ({
             value: start,
             label: t(index === 0 ? 'form.periodCurrent' : 'form.periodNext'),
             description: range(horizon, start),

@@ -34,7 +34,7 @@ function renderBoard(online = true, editableHabit = mockDb.habits[0]!.id) {
             owner={owner}
             habitIds={[editableHabit]}
             today={today}
-            weekStartDay={0}
+            weekRule={0}
             online={online}
           />
         }

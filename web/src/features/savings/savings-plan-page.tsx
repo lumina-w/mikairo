@@ -41,7 +41,7 @@ import type { Currency } from '@/features/savings/savings-math';
 import { useObjective } from '@/features/vision/use-vision';
 import { describeError } from '@/shared/api/describe-error';
 import { useOnline } from '@/shared/hooks/use-online';
-import { formatLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
+import { formatLocalDate, todayIn, weekRuleOf } from '@/shared/lib/dates';
 import { capitalizeFirst } from '@/shared/lib/format';
 
 /** The movements of a plan by month, newest first (flow 24, "Plan page"). */
@@ -143,7 +143,7 @@ export function SavingsPlanPage() {
   const online = useOnline();
   const clock: SavingsClock = {
     today: todayIn(me.data?.timezone ?? 'UTC'),
-    weekStartDay: (me.data?.week_start_day ?? 0) as WeekStartDay,
+    weekRule: weekRuleOf(me.data),
   };
   const objective = useObjective(id, clock.today, online);
   const savings = useSavings(id, clock, online, Boolean(me.data));

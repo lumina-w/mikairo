@@ -4,7 +4,7 @@ import { localReview } from '@/features/vision/local-review';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
-import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
+import type { LocalDate, WeekRule } from '@/shared/lib/dates';
 
 type Schemas = components['schemas'];
 export type Review = Schemas['Review'];
@@ -26,7 +26,7 @@ export function useReview(
   year: number,
   quarter: number,
   today: LocalDate,
-  weekStartDay: WeekStartDay,
+  weekRule: WeekRule,
   online: boolean,
 ) {
   const query = useQuery({
@@ -40,8 +40,8 @@ export function useReview(
     enabled: online,
   });
   const local = useLiveQuery(
-    () => localReview(year, quarter, today, weekStartDay),
-    [year, quarter, today, weekStartDay],
+    () => localReview(year, quarter, today, weekRule),
+    [year, quarter, today, weekRule],
   );
   return {
     data: query.data === undefined && !online ? local : query.data,

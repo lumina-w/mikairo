@@ -3,7 +3,7 @@ import {
   addDaysLocal,
   isoWeekday,
   type LocalDate,
-  type WeekStartDay,
+  type WeekRule,
   weekStartFor,
 } from '@/shared/lib/dates';
 
@@ -49,13 +49,13 @@ function monthEnd(day: LocalDate): LocalDate {
   return `${day.slice(0, 8)}${String(last).padStart(2, '0')}`;
 }
 
-function periodFrom(terms: Terms, weekStartDay: WeekStartDay, day: LocalDate): Period {
+function periodFrom(terms: Terms, weekRule: WeekRule, day: LocalDate): Period {
   if (terms.frequency === 'monthly') {
     const end = monthEnd(day);
     const due = `${day.slice(0, 8)}${String(Math.min(terms.day, Number(end.slice(8)))).padStart(2, '0')}`;
     return { start: day, end, due: later(due, day) };
   }
-  const start = weekStartFor(day, weekStartDay);
+  const start = weekStartFor(day, weekRule);
   const due = addDaysLocal(start, (terms.day - isoWeekday(start) + 7) % 7);
   return {
     start: day,
@@ -65,18 +65,18 @@ function periodFrom(terms: Terms, weekStartDay: WeekStartDay, day: LocalDate): P
 }
 
 /** Every period from the first day on, past the deadline too: a projection goes there. */
-function* periods(terms: Terms, weekStartDay: WeekStartDay): Generator<Period> {
+function* periods(terms: Terms, weekRule: WeekRule): Generator<Period> {
   let day = terms.first_day;
   for (;;) {
-    const period = periodFrom(terms, weekStartDay, day);
+    const period = periodFrom(terms, weekRule, day);
     yield period;
     day = addDaysLocal(period.end, 1);
   }
 }
 
-function planned(terms: Terms, weekStartDay: WeekStartDay): Period[] {
+function planned(terms: Terms, weekRule: WeekRule): Period[] {
   const found: Period[] = [];
-  for (const period of periods(terms, weekStartDay)) {
+  for (const period of periods(terms, weekRule)) {
     if (period.start > terms.deadline) break;
     found.push(period);
   }
@@ -84,8 +84,8 @@ function planned(terms: Terms, weekStartDay: WeekStartDay): Period[] {
 }
 
 /** Where a plan is today: its periods, the current one and how many have closed. */
-function placeOf(terms: Terms, weekStartDay: WeekStartDay, today: LocalDate) {
-  const spans = planned(terms, weekStartDay);
+function placeOf(terms: Terms, weekRule: WeekRule, today: LocalDate) {
+  const spans = planned(terms, weekRule);
   const over = today > terms.deadline;
   const index = spans.filter((period) => period.end < today).length;
   return {
@@ -132,12 +132,12 @@ function settle(
 export function figuresOf(
   terms: Terms,
   currency: Currency,
-  weekStartDay: WeekStartDay,
+  weekRule: WeekRule,
   movements: readonly Movement[],
   today: LocalDate,
 ): Figures {
   const unit = ROUND_TO[currency];
-  const place = placeOf(terms, weekStartDay, today);
+  const place = placeOf(terms, weekRule, today);
   const { current } = place;
   const saved = terms.starting_amount + sum(movements.map((row) => row.amount));
   const inPeriod = current
@@ -157,7 +157,7 @@ export function figuresOf(
     periods_left: place.left,
     projected_on: projectedOn(
       terms,
-      weekStartDay,
+      weekRule,
       today,
       figures.missing,
       base - terms.starting_amount,
@@ -170,7 +170,7 @@ export function figuresOf(
 /** When it would be complete at the average of the closed periods, once there are two. */
 function projectedOn(
   terms: Terms,
-  weekStartDay: WeekStartDay,
+  weekRule: WeekRule,
   today: LocalDate,
   missing: number,
   putAside: number,
@@ -180,7 +180,7 @@ function projectedOn(
   if (closed < MIN_CLOSED || missing === 0 || putAside <= 0) return null;
   let needed = Math.ceil((missing * closed) / putAside) + (hasCurrent ? 1 : 0);
   if (needed > MAX_PROJECTED) return null;
-  for (const period of periods(terms, weekStartDay)) {
+  for (const period of periods(terms, weekRule)) {
     if (period.end < today) continue;
     needed -= 1;
     if (needed === 0) return later(period.due, today);
@@ -195,12 +195,12 @@ function projectedOn(
 export function withMovement<P extends SavingsPlan>(
   plan: P,
   currency: Currency,
-  weekStartDay: WeekStartDay,
+  weekRule: WeekRule,
   { amount, local_date }: Movement,
   today: LocalDate,
   sign: 1 | -1 = 1,
 ): P {
-  const place = placeOf(plan, weekStartDay, today);
+  const place = placeOf(plan, weekRule, today);
   const counts = amount > 0 && place.current && local_date >= place.current.start;
   return {
     ...plan,
@@ -216,12 +216,12 @@ export function withMovement<P extends SavingsPlan>(
 export function expectedOn(
   terms: Terms,
   now: Pick<Figures, 'due_on' | 'next_contribution' | 'pending' | 'saved'>,
-  weekStartDay: WeekStartDay,
+  weekRule: WeekRule,
   day: LocalDate,
   today: LocalDate,
 ): number {
   if (now.due_on === null) return now.saved;
-  const due = planned(terms, weekStartDay)
+  const due = planned(terms, weekRule)
     .filter((period) => period.end >= today)
     .map((period) => sooner(period.due, terms.deadline))
     .filter((date) => date <= day).length;

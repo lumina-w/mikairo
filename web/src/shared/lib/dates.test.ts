@@ -7,6 +7,7 @@ import {
   weekDates,
   weekInfo,
   weekRangeParts,
+  weekRuleOf,
   weekStartFor,
   weekdayIndex,
   compareLocalDates,
@@ -15,6 +16,38 @@ import {
   hourIn,
   timeIn,
 } from '@/shared/lib/dates';
+
+describe('R12 a change of week start day', () => {
+  const user = {
+    week_start_day: 6,
+    week_starts: [
+      { day: 0, effective_on: '2026-11-01' },
+      { day: 6, effective_on: '2026-11-15' },
+    ],
+  };
+
+  it('keeps the old day until the change takes effect', () => {
+    const rule = weekRuleOf(user);
+    // The transition week, from Monday 9 to Saturday 14, is numbered by its last day.
+    expect(weekInfo('2026-11-12', rule)).toEqual({
+      number: 46,
+      start: '2026-11-09',
+      end: '2026-11-14',
+    });
+    expect(weekInfo('2026-11-15', rule)).toEqual({
+      number: 47,
+      start: '2026-11-15',
+      end: '2026-11-21',
+    });
+    expect(weekInfo('2026-11-05', rule).start).toBe('2026-11-02');
+    expect(weekInfo('2026-10-20', rule).start).toBe('2026-10-19');
+  });
+
+  it('uses the only day of an account that never changed it', () => {
+    expect(weekRuleOf({ week_start_day: 6, week_starts: [] })).toBe(6);
+    expect(weekRuleOf(undefined)).toBe(0);
+  });
+});
 
 describe('R1 local dates', () => {
   it('uses the account timezone for today, not the device', () => {

@@ -9,9 +9,13 @@ import { setupMockServer } from '@/test/msw';
 import { useAccountPreferences } from '@/app/layout/use-account-preferences';
 import { useRejectedChanges } from '@/app/layout/use-rejected-changes';
 import { CHANGE_REJECTED } from '@/shared/offline/sync-engine';
+import { HttpResponse } from 'msw';
+import { example } from '@/mocks/examples';
+import { http } from '@/mocks/http';
+import type { components } from '@/shared/api/schema.gen';
 import { useWeekLabel } from '@/app/layout/use-week-label';
 
-setupMockServer();
+const server = setupMockServer();
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -38,6 +42,27 @@ describe('layout hooks', () => {
     expect(result.current).toBeNull();
     await waitFor(() =>
       expect(result.current).toEqual({ title: 'Semana 46', range: '9 al 15 nov' }),
+    );
+    vi.useRealTimers();
+  });
+
+  it('keeps the week in progress until a new start day takes effect', async () => {
+    vi.useFakeTimers({ now: new Date('2026-11-12T15:00:00Z'), toFake: ['Date'] });
+    server.use(
+      http.get('/me', () =>
+        HttpResponse.json({
+          ...example<components['schemas']['User']>('getMe'),
+          week_start_day: 6,
+          week_starts: [
+            { day: 0, effective_on: '2026-11-01' },
+            { day: 6, effective_on: '2026-11-15' },
+          ],
+        }),
+      ),
+    );
+    const { result } = renderHook(() => useWeekLabel(), { wrapper });
+    await waitFor(() =>
+      expect(result.current).toEqual({ title: 'Semana 46', range: '9 al 14 nov' }),
     );
     vi.useRealTimers();
   });

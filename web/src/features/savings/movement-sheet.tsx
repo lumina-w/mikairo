@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { moneyScale, useSavingsText } from '@/features/savings/savings-text';
 import type { MovementTarget } from '@/features/savings/movement-target';
 import { type SavingsClock, useMovementActions } from '@/features/savings/use-savings';
-import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
+import { formatLocalDate, type LocalDate, weekStartDayOn } from '@/shared/lib/dates';
 
 /** Records money put aside or taken out (flow 24, steps 4 and 5). It works without a connection. */
 export function MovementSheet({
@@ -65,7 +65,7 @@ export function MovementSheet({
         placeholder: t('form.deadlinePlaceholder'),
         calendar: {
           labels: t('habitForm:create.calendar', { returnObjects: true }) as never,
-          weekStartDay: clock.weekStartDay,
+          weekStartDay: weekStartDayOn(clock.today, clock.weekRule),
         },
         outOfRangeReason: range,
         errorMessages: { valueMissing: range, rangeUnderflow: range, rangeOverflow: range },

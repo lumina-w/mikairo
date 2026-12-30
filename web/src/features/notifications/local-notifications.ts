@@ -7,7 +7,7 @@ import {
   todayIn,
   weekStartFor,
   type LocalDate,
-  type WeekStartDay,
+  type WeekRule,
 } from '@/shared/lib/dates';
 
 type User = components['schemas']['User'];
@@ -38,12 +38,12 @@ export function alertEnabled(
  * week of the user (R12), a calendar month or a calendar quarter. Null when
  * `day` starts none.
  */
-export function closedHorizon(day: LocalDate, weekStartDay: WeekStartDay): ReportHorizon | null {
+export function closedHorizon(day: LocalDate, weekRule: WeekRule): ReportHorizon | null {
   const month = Number(day.slice(5, 7));
   const date = Number(day.slice(8, 10));
   if (date === 1 && (month - 1) % 3 === 0) return 'quarter';
   if (date === 1) return 'month';
-  return weekStartFor(day, weekStartDay) === day ? 'week' : null;
+  return weekStartFor(day, weekRule) === day ? 'week' : null;
 }
 
 /**
@@ -54,24 +54,24 @@ export function closedHorizon(day: LocalDate, weekStartDay: WeekStartDay): Repor
 export function reportAlertDue(
   now: Date,
   timeZone: string,
-  weekStartDay: WeekStartDay,
+  weekRule: WeekRule,
   lastShownDay: LocalDate | undefined,
 ): { day: LocalDate; horizon: ReportHorizon } | null {
   const today = todayIn(timeZone, now);
-  const horizon = closedHorizon(today, weekStartDay);
+  const horizon = closedHorizon(today, weekRule);
   if (!horizon || hourIn(timeZone, now) < REPORT_ALERT_HOUR) return null;
   return lastShownDay === today ? null : { day: today, horizon };
 }
 
 /** The next instant a report alert is due: 09:00 local on the next day that starts a period. */
-export function nextReportAlert(now: Date, timeZone: string, weekStartDay: WeekStartDay): Date {
+export function nextReportAlert(now: Date, timeZone: string, weekRule: WeekRule): Date {
   const today = todayIn(timeZone, now);
   const at = (date: LocalDate) =>
     fromZonedTime(`${date}T${String(REPORT_ALERT_HOUR).padStart(2, '0')}:00:00`, timeZone);
   // A week starts within seven days, so the loop always returns.
   for (let offset = 0; ; offset += 1) {
     const day = addDaysLocal(today, offset);
-    if (closedHorizon(day, weekStartDay) && at(day).getTime() > now.getTime()) return at(day);
+    if (closedHorizon(day, weekRule) && at(day).getTime() > now.getTime()) return at(day);
   }
 }
 

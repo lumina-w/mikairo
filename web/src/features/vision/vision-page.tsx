@@ -30,14 +30,14 @@ import { rememberVisionView, storedVisionView } from '@/features/vision/vision-v
 import { describeError } from '@/shared/api/describe-error';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
-import { type LocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
+import { type LocalDate, todayIn, type WeekRule, weekRuleOf } from '@/shared/lib/dates';
 
 /** What a year has: its two views, or the way to start it. */
 function VisionYear({
   year,
   vision,
   today,
-  weekStartDay,
+  weekRule,
   online,
   onYear,
   view,
@@ -48,7 +48,7 @@ function VisionYear({
   year: number;
   vision: ReturnType<typeof useVision>;
   today: LocalDate;
-  weekStartDay: WeekStartDay;
+  weekRule: WeekRule;
   online: boolean;
   onYear: (year: number) => void;
   view: VisionView;
@@ -98,7 +98,7 @@ function VisionYear({
                   quarter={quarter}
                   onQuarter={onQuarter}
                   today={today}
-                  weekStartDay={weekStartDay}
+                  weekRule={weekRule}
                   online={online}
                   filters={filters}
                   onFilters={setFilters}
@@ -254,7 +254,7 @@ export function VisionPage() {
         year={board.year}
         vision={board.vision}
         today={today}
-        weekStartDay={user.week_start_day as WeekStartDay}
+        weekRule={weekRuleOf(user)}
         online={online}
         onYear={(year) => go({ year })}
         view={view}

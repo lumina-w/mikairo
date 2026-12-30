@@ -42,7 +42,8 @@ import {
   formatLocalDate,
   isLocalDate,
   todayIn,
-  type WeekStartDay,
+  weekRuleOf,
+  weekStartDayOn,
 } from '@/shared/lib/dates';
 
 const longDate = { weekday: 'long', day: 'numeric', month: 'long' } as const;
@@ -224,7 +225,7 @@ export function TodayPage() {
   );
 
   const { summary } = data;
-  const weekStartDay = (me.data?.week_start_day ?? 0) as WeekStartDay;
+  const weekRule = weekRuleOf(me.data);
   return (
     <MainPage
       {...header}
@@ -311,12 +312,8 @@ export function TodayPage() {
               today={currentDate}
               timeZone={timeZone ?? deviceTimeZone()}
             />
-            <TodaySavings savings={data.savings} clock={{ today: currentDate, weekStartDay }} />
-            <TodayMeasures
-              measures={data.measures}
-              today={currentDate}
-              weekStartDay={weekStartDay}
-            />
+            <TodaySavings savings={data.savings} clock={{ today: currentDate, weekRule }} />
+            <TodayMeasures measures={data.measures} today={currentDate} weekRule={weekRule} />
           </>
         )}
       </Stack>
@@ -325,7 +322,7 @@ export function TodayPage() {
           item={sheetFor}
           day={date}
           today={currentDate}
-          weekStartDay={me.data?.week_start_day ?? 0}
+          weekStartDay={weekStartDayOn(currentDate, weekRule)}
           onClose={() => setSheetFor(null)}
           onSave={(item, entry) => {
             setSheetFor(null);

@@ -2,7 +2,7 @@ import { localSavings } from '@/features/savings/local-savings';
 import { localObjectives } from '@/features/vision/local-vision';
 import { countTasks, savingsIn, type VisionPlan } from '@/features/vision/plan-summary';
 import { periodsOf } from '@/features/vision/vision-periods';
-import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
+import type { LocalDate, WeekRule } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 /** The plan of a quarter from the pulled tables, or `null` when this device has no vision. */
@@ -10,7 +10,7 @@ export async function localPlan(
   year: number,
   quarter: number,
   today: LocalDate,
-  weekStartDay: WeekStartDay,
+  weekRule: WeekRule,
 ): Promise<VisionPlan | null> {
   const vision = (await db.visions.toArray()).find((row) => row.year === year);
   const period = periodsOf(year).find(
@@ -52,7 +52,7 @@ export async function localPlan(
           };
         }),
       savings: savingsIn(
-        (await localSavings(objective.id, today, weekStartDay))?.plans ?? [],
+        (await localSavings(objective.id, today, weekRule))?.plans ?? [],
         period.start,
         period.end,
       ),

@@ -8,7 +8,7 @@ import {
   reportAlertDue,
   showLocalNotification,
 } from '@/features/notifications/local-notifications';
-import { addDaysLocal, weekInfo, type LocalDate, type WeekStartDay } from '@/shared/lib/dates';
+import { addDaysLocal, weekInfo, type LocalDate, weekRuleOf } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 /** Device state: the day whose alert this device already showed (so it fires once per device). */
@@ -29,7 +29,7 @@ export function useReportAlert(): void {
   const user = me.data;
   const enabled = alertEnabled(user, 'notify_reports');
   const timeZone = user?.timezone;
-  const weekStartDay = (user?.week_start_day ?? 0) as WeekStartDay;
+  const weekRule = weekRuleOf(user);
 
   useEffect(() => {
     if (!enabled || !timeZone) return;
@@ -39,10 +39,10 @@ export function useReportAlert(): void {
     const check = async () => {
       if (permissionState() !== 'granted') return;
       const shown = (await db.ui_state.get(SHOWN_KEY))?.value as LocalDate | undefined;
-      const due = reportAlertDue(new Date(), timeZone, weekStartDay, shown);
+      const due = reportAlertDue(new Date(), timeZone, weekRule, shown);
       if (!due || cancelled) return;
       await db.ui_state.put({ key: SHOWN_KEY, value: due.day });
-      const number = weekInfo(addDaysLocal(due.day, -7), weekStartDay).number;
+      const number = weekInfo(addDaysLocal(due.day, -7), weekRule).number;
       await showLocalNotification(
         t('alerts.reportTitle'),
         t(`alerts.reportBody.${due.horizon}`, { number }),
@@ -51,7 +51,7 @@ export function useReportAlert(): void {
     };
     const schedule = () => {
       window.clearTimeout(timer);
-      const delay = nextReportAlert(new Date(), timeZone, weekStartDay).getTime() - Date.now();
+      const delay = nextReportAlert(new Date(), timeZone, weekRule).getTime() - Date.now();
       timer = window.setTimeout(
         () => {
           void check().then(schedule);
@@ -70,5 +70,5 @@ export function useReportAlert(): void {
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [enabled, timeZone, weekStartDay, t]);
+  }, [enabled, timeZone, weekRule, t]);
 }
