@@ -24,7 +24,7 @@ StepDialog renders a [Text](?path=/docs/atoms-text--docs) title, a ghost [IconBu
 ## Anatomy
 
 1. **Scrim:** `scrim` over the whole screen; a click on it does nothing, so a half-filled form is never lost.
-2. **Card:** `surface-elevated`, centred, 720 by 600 px; on a phone it is the whole screen.
+2. **Card:** `surface-elevated`, centred, 720 by 580 px; on a phone it is the whole screen.
 3. **Title:** a [Text](?path=/docs/atoms-text--docs) in the `heading-3` style, an `h2`, the dialog's name.
 4. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X, named by `closeLabel`.
 5. **Steps:** a [StepProgress](?path=/docs/molecules-stepprogress--docs), such as Step 2 of 5: Goal over its bar; never tabs, because the steps go in order.
@@ -69,11 +69,11 @@ No `back`: the primary action stays at the end.
 
 ## Sizes
 
-One size, the same on every step, so the card never jumps.
+One size, the same on every step, so the card never jumps. The next step slides in from the end and the previous one from the start, over `motion-duration-sheet`; with reduced motion they only fade in.
 
 ### Card
 
-Up to 720 px wide and 600 px high, less 48 px above and below on a low window.
+Up to 720 px wide and 580 px high, the height of the tallest step of the product, less 48 px above and below on a low window. `compact` makes it 640 px wide and lower, for a form whose tallest step fits in that.
 
 **When to use:** always.
 
@@ -86,6 +86,8 @@ Up to 720 px wide and 600 px high, less 48 px above and below on a low window.
   rows={[
     { part: 'Width', token: '--mk-size-dialog-xl', utility: 'md:max-w-(--mk-size-dialog-xl)' },
     { part: 'Height', token: '--mk-size-step-dialog-height' },
+    { part: 'Width, compact', token: '--mk-size-dialog-lg' },
+    { part: 'Height, compact', token: '--mk-size-step-dialog-height-compact' },
   ]}
 />
 
@@ -146,7 +148,7 @@ The columns read the width of the card; the card itself reads the window.
 
 The card fills the screen. The fields stack and the two footer buttons share the row.
 
-**Applies:** container below 720 px.
+**Applies:** container below 480 px.
 
 **Behaviour:** `reflow`.
 

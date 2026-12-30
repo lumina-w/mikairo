@@ -12,6 +12,7 @@ import {
 import { stretchedActions } from '@/lib/actions';
 import { cn } from '@/lib/cn';
 import { useFitParts } from '@/lib/fit-parts';
+import { SoftChanges, SoftExit, useSoftStep } from '@/lib/soft-changes';
 
 /** Where the person is in the form, such as "Step 2 of 5: Goal". */
 export type StepDialogProgress = StepProgressPosition;
@@ -46,6 +47,8 @@ export interface StepDialogProps {
    * documentation previews, where several dialogs show on one page.
    */
   inline?: boolean;
+  /** A smaller card, 640 px wide and lower, for a form whose tallest step fits in it. */
+  compact?: boolean;
   /** Runs when the person closes it: the X or Escape; the product asks first over unsaved text. */
   onClose: () => void;
   /** Goes on or saves: Enter in a field and the submit action run it. */
@@ -61,6 +64,8 @@ export interface StepDialogProps {
 export type StepDialogFieldColumns = 2 | 3;
 
 export interface StepDialogFieldsProps {
+  /** The element of the row: a `ul` when its children are list items, such as SummaryCards. */
+  as?: 'div' | 'ul';
   /** The fields of the row, each a short one; a long text takes a row of its own. */
   children: ReactNode;
   /** How many fields share the row on a wide card. */
@@ -75,8 +80,8 @@ function blockedProps(reason: string | undefined) {
 }
 
 const wideColumns: Record<StepDialogFieldColumns, string> = {
-  2: '@wide:grid-cols-2',
-  3: '@wide:grid-cols-3',
+  2: '@regular:grid-cols-2',
+  3: '@regular:grid-cols-3',
 };
 const fixedColumns: Record<StepDialogFieldColumns, string> = {
   2: 'grid-cols-2',
@@ -88,20 +93,21 @@ const fixedColumns: Record<StepDialogFieldColumns, string> = {
  * width, and stacked on a phone.
  */
 export function StepDialogFields({
+  as: Element = 'div',
   children,
   columns = 2,
   keepColumns = false,
 }: StepDialogFieldsProps) {
   return (
-    <div
+    <Element
       data-part="fields"
       className={cn(
-        'grid gap-4',
+        'm-0 grid list-none gap-4 p-0',
         keepColumns ? fixedColumns[columns] : cn('grid-cols-1', wideColumns[columns]),
       )}
     >
       {children}
-    </div>
+    </Element>
   );
 }
 
@@ -121,6 +127,7 @@ export function StepDialog({
   children,
   closeDisabledReason,
   closeLabel,
+  compact = false,
   inline = false,
   onClose,
   onSubmit,
@@ -129,12 +136,14 @@ export function StepDialog({
   title,
 }: StepDialogProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const parts = useFitParts(panelRef, progress.label);
   const position = stepProgressValue(progress);
   const shownPosition = useRef(position);
   const titleId = useId();
+  useSoftStep(panelRef, position);
 
   // Next and Back change what is on screen under the focus, so it moves to the new step.
   useEffect(() => {
@@ -183,7 +192,7 @@ export function StepDialog({
         {parts}
         <div
           data-part="footer"
-          className="flex shrink-0 justify-between gap-3 *:flex-1 @wide:*:flex-none"
+          className="flex shrink-0 justify-between gap-3 *:flex-1 @regular:*:flex-none"
         >
           {back ? (
             <div inert={busy || undefined} className="flex flex-col">
@@ -192,7 +201,7 @@ export function StepDialog({
               </Button>
             </div>
           ) : (
-            <span aria-hidden="true" className="hidden @wide:block" />
+            <span aria-hidden="true" className="hidden @regular:block" />
           )}
           <div className={cn('flex flex-col', stretchedActions)}>{actions}</div>
         </div>
@@ -205,7 +214,12 @@ export function StepDialog({
       <div
         role="dialog"
         aria-labelledby={titleId}
-        className="@container h-(--mk-size-step-dialog-height) w-full max-w-(--mk-size-dialog-xl)"
+        className={cn(
+          '@container w-full',
+          compact
+            ? 'h-(--mk-size-step-dialog-height-compact) max-w-(--mk-size-dialog-lg)'
+            : 'h-(--mk-size-step-dialog-height) max-w-(--mk-size-dialog-xl)',
+        )}
       >
         {card}
       </div>
@@ -220,6 +234,7 @@ export function StepDialog({
       }}
     >
       <RadixDialog.Overlay
+        ref={scrimRef}
         data-part="scrim"
         className="fixed inset-0 z-(--mk-z-index-modal) animate-fade-in bg-scrim"
       />
@@ -242,9 +257,16 @@ export function StepDialog({
           if (closeDisabledReason !== undefined) event.preventDefault();
         }}
         onPointerDownOutside={(event) => event.preventDefault()}
-        className="@container fixed inset-0 z-(--mk-z-index-modal) h-dvh w-full animate-dialog-in outline-none md:inset-auto md:top-1/2 md:left-1/2 md:h-[min(var(--mk-size-step-dialog-height),calc(100dvh-2*var(--mk-space-12)))] md:w-[calc(100%-2*var(--mk-space-4))] md:max-w-(--mk-size-dialog-xl) md:-translate-x-1/2 md:-translate-y-1/2"
+        className={cn(
+          '@container fixed inset-0 z-(--mk-z-index-modal) h-dvh w-full animate-dialog-in outline-none md:inset-auto md:top-1/2 md:left-1/2 md:w-[calc(100%-2*var(--mk-space-4))] md:-translate-x-1/2 md:-translate-y-1/2',
+          compact
+            ? 'md:h-[min(var(--mk-size-step-dialog-height-compact),calc(100dvh-2*var(--mk-space-12)))] md:max-w-(--mk-size-dialog-lg)'
+            : 'md:h-[min(var(--mk-size-step-dialog-height),calc(100dvh-2*var(--mk-space-12)))] md:max-w-(--mk-size-dialog-xl)',
+        )}
       >
         {card}
+        <SoftChanges bodyRef={panelRef} />
+        <SoftExit cardRef={contentRef} scrimRef={scrimRef} />
       </RadixDialog.Content>
     </RadixDialog.Root>
   );

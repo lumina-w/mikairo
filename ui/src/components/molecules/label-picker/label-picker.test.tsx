@@ -67,6 +67,17 @@ describe('LabelPicker', () => {
     expect(screen.getByRole('button', { name: 'New label' })).toHaveFocus();
   });
 
+  it('puts Cancel and Add in the row of the field, in place of the chips', async () => {
+    setup();
+    const create = screen.getByRole('button', { name: 'New label' });
+    expect(screen.getByRole('group', { name: 'Label' })).toContainElement(create);
+    await userEvent.click(create);
+    expect(screen.queryByRole('group', { name: 'Label' })).not.toBeInTheDocument();
+    const row = screen.getByRole('textbox').closest('[data-part="control-row"]');
+    expect(row).toContainElement(screen.getByRole('button', { name: 'Cancel' }));
+    expect(row).toContainElement(screen.getByRole('button', { name: 'Add' }));
+  });
+
   it('creates with Enter, keeps the field open when onCreate answers false and closes with Escape (WCAG 2.1.1, 2.4.3)', async () => {
     const onCreate = vi.fn().mockResolvedValue(false);
     const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());

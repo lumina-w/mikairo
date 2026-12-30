@@ -35,8 +35,9 @@ It is built from these library components:
 1. **Label:** a Label pointing at the control with `htmlFor`, with a red asterisk when the field is `required`.
 2. **Control:** an Input of the `type`, or a Textarea for `multiline`, always with a `placeholder`.
 3. **End button (`password`, `date`, `time`):** inside the control, an IconButton: the show-password toggle, or the button that opens the Calendar or the TimeList in a Popover.
-4. **Message:** a FieldMessage with the helper, or the error in its place. Without a helper the line collapses until an error shows.
-5. **Counter (text and multiline; email and password only when asked):** a Text with the length against `maxLength`, such as 15/40, at the end of the message row, and its VisuallyHidden sentence. `email` and `password` show it only when both `counterLabel` and `maxLength` are passed: the length of an address or a password tells the person nothing, so sign in, sign up and the password screens leave it out, and `maxLength` alone still limits the input. `number`, `date` and `time` have none, since their shape already limits them.
+4. **Action (optional):** a Button beside the control, passed as `action`.
+5. **Message:** a FieldMessage with the helper, or the error in its place. Without a helper the line collapses until an error shows.
+6. **Counter (text and multiline; email and password only when asked):** a Text with the length against `maxLength`, such as 15/40, at the end of the message row, and its VisuallyHidden sentence. `email` and `password` show it only when both `counterLabel` and `maxLength` are passed: the length of an address or a password tells the person nothing, so sign in, sign up and the password screens leave it out, and `maxLength` alone still limits the input. `number`, `date` and `time` have none, since their shape already limits them.
 
 <ThemePreview of={FormFieldStories.Playground} layout="light" />
 
@@ -303,6 +304,21 @@ The label says it all, such as the email of a sign-in form: `helper` is left out
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Message line', value: 'collapsed until an error' }]}
+/>
+
+### With action
+
+`action` puts a Button beside the control: the Button keeps its own width and the control takes the rest. In a column too narrow for both, the Button goes under the control.
+
+**When to use:** a value the person adds to a list, such as the time of a reminder.
+
+**When not to use:** the button that sends the whole form; it goes in the form's footer.
+
+<ThemePreview of={FormFieldStories.WithAction} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Gap to the action', token: '--mk-space-3', utility: 'gap-3' }]}
 />
 
 ### Filled

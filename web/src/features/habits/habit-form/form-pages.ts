@@ -57,14 +57,15 @@ export const PROBLEM_PARTS: Partial<Record<DraftProblem, StepPart>> = {
 export function measureFields(draft: HabitDraft, fixed: boolean) {
   const unit = unitOf(draft);
   const free = draft.linkType !== 'calendar';
+  const choosesExtra = draft.subcategory.allowed_units.some((value) => value !== unit);
   return {
     choosesUnit: !fixed && free && draft.subcategory.allowed_units.length > 1,
     choosesCurrency: !fixed && unit === 'money',
     choosesServing: !fixed && free && unit === 'milliliters',
+    choosesExtra,
     hasAmounts: unit !== 'yes_no',
     hasMore:
-      (canRepeat(draft) && (!fixed || draft.repeatable || draft.serving !== null)) ||
-      draft.subcategory.allowed_units.some((value) => value !== unit),
+      (canRepeat(draft) && (!fixed || draft.repeatable || draft.serving !== null)) || choosesExtra,
   };
 }
 
@@ -83,11 +84,9 @@ export function habitPages(
 ): FormPage[] {
   const place: FormPage = { tab: 'place', step: 'place', parts: [] };
   if (!draft) return [place];
-  const pages = (
-    tab: DialogTab,
-    step: FormStep,
-    groups: readonly (readonly (StepPart | false)[])[],
-  ): FormPage[] =>
+  /** The parts that share a page of the wide card; a part that does not apply is false. */
+  type Group = readonly (StepPart | false)[];
+  const pages = (tab: DialogTab, step: FormStep, groups: readonly Group[]): FormPage[] =>
     groups
       .map((group) => group.filter((part) => part !== false))
       .flatMap((group) => (wide ? [group] : group.map((part) => [part])))
@@ -95,41 +94,40 @@ export function habitPages(
       .map((parts) => ({ tab, step, parts }));
   // A checkpoint takes the place of the goal (R34).
   const inCheckpoint = draft.checkpoint !== undefined;
-  const { choosesUnit, choosesCurrency, choosesServing, hasAmounts, hasMore } = measureFields(
-    draft,
-    editing,
-  );
+  const { choosesUnit, choosesCurrency, choosesServing, choosesExtra, hasAmounts, hasMore } =
+    measureFields(draft, editing);
+  const unit: StepPart | false = (choosesUnit || choosesCurrency || choosesServing) && 'unit';
+  const amounts: StepPart | false = hasAmounts && 'amounts';
+  const goal: StepPart | false = draft.linkType === 'calendar' && !inCheckpoint && 'goal';
+  const series: StepPart | false = draft.linkType === 'calendar' && 'series';
+  // The days of a month add a row, so its end goes on another page.
+  const endBeside = draft.frequency !== 'monthly';
+  // A second unit takes the room of the horizon.
+  const horizonBeside = wide && !editing && hasMore && !choosesExtra;
   // The month of days to pick from takes a page of its own on the wide card too.
   const month = draft.frequency === 'monthly' && draft.monthlyMode === 'month_days';
   const times = draft.reminders.length;
+  // The goal sits where the free habit has its own, and the series take a page.
+  const link: Group[] = editing ? [[series], [goal]] : [['kind', goal], [series]];
+  // The choice of unit and the serving are two rows, which leave no room for the amounts.
+  const measure: Group[] = choosesUnit && choosesServing ? [[unit], [amounts]] : [[unit, amounts]];
   return [
     ...(editing ? [] : [place]),
-    ...pages('name', 'name', [['name'], ['label']]),
+    ...pages('name', 'name', [['name', 'label']]),
     // A habit keeps its kind of link, but a calendar one can move to another series or goal (R26).
-    ...(freeOnly
-      ? []
-      : pages('name', 'link', [
-          [!editing && 'kind'],
-          [draft.linkType === 'calendar' && 'series'],
-          [draft.linkType === 'calendar' && !inCheckpoint && 'goal'],
-        ])),
+    ...(freeOnly ? [] : pages('name', 'link', link)),
     ...(editing ? [{ tab: 'name', step: 'fixed', parts: [] } as const] : []),
     ...pages('frequency', 'frequency', [
-      ['frequency', draft.frequency !== 'quarterly' && !month && 'days'],
+      ['frequency', draft.frequency !== 'quarterly' && !month && 'days', endBeside && 'end'],
       [month && 'days'],
-      ['end'],
+      [!endBeside && 'end'],
     ]),
-    ...pages('measure', 'measure', [
-      [(choosesUnit || choosesCurrency || choosesServing) && 'unit'],
-      [hasAmounts && 'amounts'],
-      [hasMore && 'more'],
-    ]),
-    { tab: 'measure', step: 'horizon', parts: [] },
+    ...pages('measure', 'measure', [...measure, [hasMore && 'more', horizonBeside && 'horizon']]),
+    ...(horizonBeside ? [] : [{ tab: 'measure', step: 'horizon', parts: [] } as const]),
     ...pages('reminders', 'reminders', [
       ['reminders', times > 0 && times <= TIMES_BESIDE && 'times'],
       [times > TIMES_BESIDE && 'times'],
-      [!editing && 'habit'],
-      [!editing && 'plan'],
+      [!editing && 'habit', !editing && 'plan'],
     ]),
   ];
 }
@@ -153,7 +151,8 @@ export interface PagePlace {
 export function pageIndexOf(pages: readonly FormPage[], place: PagePlace): number {
   const exact = pages.findIndex(
     ({ step, parts }) =>
-      step === place.step && (place.part === undefined || parts.includes(place.part)),
+      (step === place.step && (place.part === undefined || parts.includes(place.part))) ||
+      (place.step === 'horizon' && parts.includes('horizon')),
   );
   return Math.max(0, exact >= 0 ? exact : pages.findIndex(({ step }) => step === place.step));
 }

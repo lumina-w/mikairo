@@ -79,6 +79,7 @@ export type StepPart =
   | 'unit'
   | 'amounts'
   | 'more'
+  | 'horizon'
   | 'reminders'
   | 'times'
   | 'habit'

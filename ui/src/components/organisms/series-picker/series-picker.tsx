@@ -152,7 +152,13 @@ export function SeriesPicker({
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
         aria-required={required || undefined}
-        className={cn(frame, 'flex flex-col divide-y divide-border')}
+        className={cn(
+          frame,
+          pages?.columns === 2
+            ? // Each row draws its line; the frame clips the ones along its edge.
+              'grid grid-cols-1 *:-mb-px *:border-b *:border-border @regular:grid-cols-2 @regular:*:odd:border-e'
+            : 'flex flex-col divide-y divide-border',
+        )}
       >
         {shown.map((item) => (
           <SeriesRow key={item.value} {...item} />

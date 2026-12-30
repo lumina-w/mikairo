@@ -65,6 +65,21 @@ export const TwoColumns: Story = {
   args: { columns: 2 },
   parameters: { wide: true },
 };
+export const ThreeColumns: Story = {
+  tags: ['!dev'],
+  args: {
+    columns: 3,
+    size: 'sm',
+    legend: 'Horizon',
+    defaultValue: '30',
+    options: [
+      { value: '7', label: '7 days' },
+      { value: '30', label: '30 days' },
+      { value: '90', label: '90 days' },
+    ],
+  },
+  parameters: { wide: true },
+};
 export const Small: Story = { tags: ['!dev'], args: { size: 'sm', defaultValue: 'quit' } };
 export const LegendHidden: Story = { tags: ['!dev'], args: { legendHidden: true } };
 export const Hover: Story = {

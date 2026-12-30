@@ -151,7 +151,8 @@ describe('SeriesPicker', () => {
       firstPageReason: 'This is the first part',
       lastPageReason: 'This is the last part',
     };
-    render(<SeriesPicker {...base} pages={{ ...pages, size: 3 }} />);
+    render(<SeriesPicker {...base} pages={{ ...pages, size: 4, columns: 2 }} />);
     expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.getByRole('radiogroup')).toHaveClass('@regular:grid-cols-2');
   });
 });

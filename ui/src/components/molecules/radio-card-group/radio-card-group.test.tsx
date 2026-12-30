@@ -133,6 +133,11 @@ describe('RadioCardGroup', () => {
     expect(card?.className).toContain('has-[:focus-visible]:outline-action');
   });
 
+  it('lays three short answers in one row', () => {
+    render(<RadioCardGroup legend="What do you want to do?" options={options} columns={3} />);
+    expect(screen.getByRole('radiogroup').className).toContain('@regular:grid-cols-3');
+  });
+
   it('shows the radio dot on the chosen card, so the choice is not told by colour alone (WCAG 1.4.1)', () => {
     render(
       <RadioCardGroup legend="What do you want to do?" options={options} defaultValue="quit" />,

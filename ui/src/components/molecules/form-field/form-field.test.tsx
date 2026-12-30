@@ -474,6 +474,14 @@ describe('FormField', () => {
     },
   );
 
+  it('puts an action beside the control, before the message', () => {
+    render(<FormField {...text} action={<button type="button">Add</button>} />);
+    const row = screen.getByRole('button', { name: 'Add' }).parentElement!;
+    expect(row).toContainElement(screen.getByRole('textbox', { name: 'Habit name' }));
+    expect(row).not.toContainElement(screen.getByText('A short name'));
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription(/A short name/);
+  });
+
   it('follows a value the product owns', () => {
     render(<FormField {...text} value="Walk" onChange={() => undefined} />);
     expect(screen.getByText('4/40')).toBeInTheDocument();

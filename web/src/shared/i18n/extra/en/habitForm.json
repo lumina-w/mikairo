@@ -241,6 +241,7 @@
     },
     "horizon": {
       "label": "Horizon",
+      "together": "This step has two answers: how many days it lasts and when it starts.",
       "days_one": "{{count}} day",
       "days_other": "{{count}} days",
       "start": "Starting when?",

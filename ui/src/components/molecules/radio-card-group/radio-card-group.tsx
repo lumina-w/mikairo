@@ -10,7 +10,7 @@ import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidd
 import { FieldMessage } from '@/components/molecules/field-message/field-message';
 import { cn } from '@/lib/cn';
 
-export type RadioCardGroupColumns = 1 | 2;
+export type RadioCardGroupColumns = 1 | 2 | 3;
 export type RadioCardGroupSize = 'md' | 'sm';
 
 /** One answer: a card with its radio, its title and an optional description and icon. */
@@ -43,7 +43,7 @@ export type RadioCardGroupDisabledProps =
 export type RadioCardGroupProps = RadioCardGroupDisabledProps & {
   /** Extra classes for layout, such as width or margin; never to restyle the component. */
   className?: string;
-  /** `2` lays the cards in two columns from the `md` breakpoint; one column below it. */
+  /** `2` or `3` lays the cards in columns once the group is 480 px wide; one column below it. */
   columns?: RadioCardGroupColumns;
   /** The value chosen at first when the group owns its state. */
   defaultValue?: string;
@@ -112,7 +112,7 @@ export function RadioCardGroup({
           </Text>
         )}
       </legend>
-      {/* The options read the group's own width, so two columns never squeeze into a sheet. */}
+      {/* The options read the group's own width, so the columns never squeeze into a sheet. */}
       <div className="@container">
         <RadioGroup.Root
           name={name}
@@ -126,7 +126,11 @@ export function RadioCardGroup({
           aria-describedby={describedBy || undefined}
           aria-invalid={error ? true : undefined}
           aria-required={required || undefined}
-          className={cn('grid gap-3', columns === 2 && '@regular:grid-cols-2')}
+          className={cn(
+            'grid gap-3',
+            columns === 2 && '@regular:grid-cols-2',
+            columns === 3 && '@regular:grid-cols-3',
+          )}
         >
           {options.map((option, index) => {
             const radioId = `${baseId}-${index}`;

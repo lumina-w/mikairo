@@ -46,10 +46,16 @@ async function pickWater(page: Page): Promise<void> {
   await submit(page).click();
 }
 
+/** On the wide card a page is never split in parts: its height is the one of the tallest page. */
+async function whole(page: Page, step: string): Promise<void> {
+  if (test.info().project.name !== 'mobile') await expect.soft(nextPart(page), step).toHaveCount(0);
+}
+
 /** Every page from here to the last one. */
 async function walk(page: Page, from: string): Promise<void> {
   for (let index = 1; index < 20; index += 1) {
     await fits(page, `${from}, page ${String(index)}`);
+    await whole(page, `${from}, page ${String(index)}`);
     if (await submit(page).locator('.lucide-check').count()) return;
     await submit(page).click();
   }
@@ -95,15 +101,35 @@ for (const lang of ['es', 'en'] as const) {
     await walk(page, 'new');
   });
 
+  test(`the reminder and its button share a row on the card ${lang}`, async ({ page }, info) => {
+    test.skip(info.project.name === 'mobile', 'A phone has no room for both');
+    await start(page, lang);
+    await page.goto('/habits/new');
+    await pickWater(page);
+    await dialogOf(page).getByRole('textbox').first().fill('Tomar agua');
+    const time = dialogOf(page).locator('input[type=time]');
+    while (!(await time.isVisible())) await submit(page).click();
+    const add = dialogOf(page).getByRole('button', {
+      name: /^(Agregar recordatorio|Add reminder)$/,
+    });
+    const [field, button] = [await time.boundingBox(), await add.boundingBox()];
+    expect(button?.x).toBeGreaterThan((field?.x ?? 0) + (field?.width ?? 0));
+    expect(Math.abs((button?.y ?? 0) - (field?.y ?? 0))).toBeLessThanOrEqual(2);
+    expect(field?.width).toBeGreaterThan(button?.width ?? 0);
+  });
+
   test(`every frequency fits ${lang}`, async ({ page }) => {
     await start(page, lang);
     await page.goto('/habits/new');
     await pickWater(page);
     await dialogOf(page).getByRole('textbox').first().fill('Tomar agua');
-    for (let index = 0; index < 3; index += 1) await submit(page).click();
-    const back = dialogOf(page).locator('button:has(.lucide-chevron-left)');
+    // The wide card has fewer pages than the phone before the frequency.
+    const weekly = dialogOf(page).getByRole('button', { name: /^(Semanal|Weekly)$/ });
+    while (!(await weekly.isVisible())) await submit(page).click();
+    const back = dialogOf(page).getByRole('button', { name: /^(Atrás|Back)$/ });
     const pageAndNext = async (name: string) => {
       await fits(page, name);
+      await whole(page, name);
       await submit(page).click();
       await fits(page, `${name}, next`);
       await back.click();

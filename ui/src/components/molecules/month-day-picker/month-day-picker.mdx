@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A month day picker chooses days of the month in a grid of 31 round buttons, seven to a row, such as the days a monthly habit is due on in the create a habit form. Each day is a native button with `aria-pressed`, named by its number; the grid is a `group` named by `label`, shown above it in a [Text](?path=/docs/atoms-text--docs) or kept for screen readers in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text. The numbers are written in `locale`, and the value is always the days 1 to 31 in order, as the API sends `month_days`. A `hint` and an `error` show under the grid in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs).
+A month day picker chooses days of the month in a calendar page of 31 cells, seven to a row and without weekdays, since it is no month in particular, such as the days a monthly habit is due on in the create a habit form. Each day is a native button with `aria-pressed`, named by its number; the grid is a `group` named by `label`, shown above it in a [Text](?path=/docs/atoms-text--docs) or kept for screen readers in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text. The numbers are written in `locale`, and the value is always the days 1 to 31 in order, as the API sends `month_days`. A `hint` and an `error` show under the grid in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs).
 
 ## When to use
 
@@ -21,8 +21,8 @@ A month day picker chooses days of the month in a grid of 31 round buttons, seve
 ## Anatomy
 
 1. **Label:** `label` in the `label` text style, 8 px above the grid; with `labelHidden` it stays only as the name of the group.
-2. **Group:** a `group` labelled by the label and described by the hint and the error, seven columns and five rows, the days 4 px apart.
-3. **Day:** a native button, a circle 44 px across (`control-md`), its number in 13 px (`font-size-caption`) at the semibold weight with tabular figures. Pressed, it fills with `action` and the number turns `on-action`; not pressed, it has a 1 px `border-control` line on `surface`.
+2. **Group:** a `group` labelled by the label and described by the hint and the error, seven columns and five rows inside a `card` radius frame, with a 1 px `border` line between the days.
+3. **Day:** a native button, a cell 44 px high (`control-md`), its number in 14 px (`font-size-sm`) with tabular figures. Pressed, it fills with `action` and the number turns `on-action`, semibold.
 4. **Hint (optional):** a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) in the helper tone, 8 px under the grid.
 5. **Error (optional):** a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) in the error tone, 8 px under the grid or the hint.
 
@@ -83,7 +83,7 @@ MonthDayPicker has one size.
 
 ### Default
 
-Seven columns of circles 44 px across, 4 px apart, 332 px in all, the width of a DayPicker. In a narrower column the circles shrink together and stay round: at a 320 px screen with 16 px margins each circle is about 37 px, above the 24 by 24 px minimum target.
+Seven equal columns across the whole column, 44 px high. At a 320 px screen with 16 px margins each cell is about 41 px wide, above the 24 by 24 px minimum target.
 
 **When to use:** every monthly habit, from a 320 px phone.
 
@@ -97,10 +97,9 @@ Seven columns of circles 44 px across, 4 px apart, 332 px in all, the width of a
     {
       part: 'Day',
       token: '--mk-size-control-md',
-      utility: 'max-w-(--mk-size-control-md) aspect-square',
+      utility: 'h-control-md',
     },
-    { part: 'Day gap', token: '--mk-space-1', utility: 'gap-1' },
-    { part: 'Grid', utility: 'grid-cols-[repeat(7,…)]', value: 'seven columns' },
+    { part: 'Grid', utility: 'grid-cols-7', value: 'seven columns' },
   ]}
 />
 
@@ -110,7 +109,7 @@ Each day is pressed or not, reacts to the pointer and the keyboard; the grid can
 
 ### Rest
 
-Pressed days filled with `action`, the others outlined.
+Pressed days filled with `action`, the others on `surface`.
 
 **When to use:** the picker as the form shows it.
 
@@ -123,7 +122,7 @@ Pressed days filled with `action`, the others outlined.
   rows={[
     { part: 'Pressed day', token: '--mk-color-action', utility: 'bg-action' },
     { part: 'Pressed number', token: '--mk-color-on-action', utility: 'text-on-action' },
-    { part: 'Day line', token: '--mk-color-border-control', utility: 'border-border-control' },
+    { part: 'Day line', token: '--mk-color-border', utility: 'border-border' },
   ]}
 />
 
@@ -161,7 +160,7 @@ A pointer is over a day that is not pressed: the `surface-sunken` fill.
 
 ### Focus
 
-A day has keyboard focus: the shared focus outline around its circle.
+A day has keyboard focus: the shared focus outline inside its cell, in `on-action` over a pressed day.
 
 **When to use:** shown by itself when the keyboard reaches a day.
 
@@ -174,7 +173,6 @@ A day has keyboard focus: the shared focus outline around its circle.
   rows={[
     { part: 'Focus outline', token: '--mk-color-action', utility: 'focus-visible:outline-action' },
     { part: 'Outline width', token: '--mk-border-width-focus' },
-    { part: 'Outline offset', token: '--mk-offset-focus' },
   ]}
 />
 
@@ -217,11 +215,11 @@ A day has keyboard focus: the shared focus outline around its circle.
 
 ## Responsive
 
-The grid keeps seven columns at every size; the circles shrink in a narrow column.
+The grid keeps seven columns at every size and fills its column.
 
 ### Phone
 
-Below 768 px, in a column narrower than 332 px, the circles shrink together and stay round.
+Below 768 px the cells are close to square.
 
 **Applies:** container below 768 px.
 
@@ -231,12 +229,12 @@ Below 768 px, in a column narrower than 332 px, the circles shrink together and 
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Grid', utility: 'max-w-full', value: 'circles shrink, stay round' }]}
+  rows={[{ part: 'Grid', utility: 'grid-cols-7', value: 'width of the column' }]}
 />
 
 ### Tablet
 
-From 768 px the grid keeps its 332 px and the circles their 44 px.
+From 768 px the cells get wider and keep their 44 px of height.
 
 **Applies:** container from 768 to 1023 px.
 
@@ -244,7 +242,10 @@ From 768 px the grid keeps its 332 px and the circles their 44 px.
 
 <ThemePreview of={MonthDayPickerStories.LateDay} />
 
-<ComponentTokens componentColumn rows={[{ part: 'Grid', utility: 'w-fit', value: '332 px' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Grid', utility: 'grid-cols-7', value: 'width of the column' }]}
+/>
 
 ### Desktop
 
@@ -266,10 +267,10 @@ From 1024 px nothing changes.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Day shape', token: '--mk-radius-full', utility: 'rounded-full' },
+    { part: 'Frame', token: '--mk-radius-card', utility: 'rounded-card' },
     { part: 'Day', token: '--mk-color-surface', utility: 'bg-surface' },
-    { part: 'Number', token: '--mk-font-size-caption', utility: 'text-caption tabular-nums' },
-    { part: 'Number weight', token: '--mk-font-weight-semibold' },
+    { part: 'Number', token: '--mk-font-size-sm', utility: 'text-sm tabular-nums' },
+    { part: 'Number weight, pressed', token: '--mk-font-weight-semibold' },
     { part: 'Number colour', token: '--mk-color-fg', utility: 'text-fg' },
     { part: 'Gap under the label', token: '--mk-space-2', utility: 'gap-2' },
   ]}
@@ -284,10 +285,10 @@ MonthDayPicker works controlled, with `value` and `onValueChange`, or uncontroll
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The days are a `group` labelled by `label` and described by `hint` and `error`, also with `labelHidden`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The boundary of a control has at least 3:1 contrast. A day that is not pressed is outlined in `border-control`, so its circle stays visible.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). What identifies a control and its state has at least 3:1 contrast. Each day is identified by its number, and a pressed one by its `action` fill.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Every day is a native button in the tab order, pressed with Enter or Space.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Any keyboard operable interface has a visible focus indicator. Each day shows the shared focus outline, as the Focus state shows.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Each day is 44 px across and about 37 px at the narrowest phone.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Each day is 44 px high and at least 41 px wide at the narrowest phone.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each day is named by its number and says whether it is chosen with `aria-pressed`.
 - [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The error has `role="alert"`.
 

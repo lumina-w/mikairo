@@ -173,9 +173,27 @@ describe('TreePicker', () => {
       if (!area) throw new Error('The tree of the test has no areas');
       const areas = Array.from({ length: 5 }, (_, index) => ({ ...area, key: String(index) }));
       const { rerender } = render(<TreePicker {...base} areas={areas} pages={pages} />);
-      expect(screen.getByRole('list')).toHaveClass('@wide:grid-cols-2');
+      expect(screen.getByRole('list')).toHaveClass('@regular:grid-cols-2');
       rerender(<TreePicker {...base} areas={areas.slice(0, 4)} pages={pages} />);
-      expect(screen.getByRole('list')).not.toHaveClass('@wide:grid-cols-2');
+      expect(screen.getByRole('list')).not.toHaveClass('@regular:grid-cols-2');
+    });
+
+    it('puts the rows in two columns and Other beside the heading', () => {
+      const wide = { ...pages, size: 4, columns: 2 as const };
+      const { rerender } = render(
+        <TreePicker
+          {...base}
+          pages={wide}
+          defaultPath={{ area: 'health', category: 'movement' }}
+        />,
+      );
+      expect(screen.getByRole('radiogroup')).toHaveClass('@regular:grid-cols-2');
+      const heading = screen.getByRole('heading', { name: 'Movement' });
+      expect(heading.parentElement?.parentElement).toContainElement(
+        screen.getByRole('button', { name: 'Other' }),
+      );
+      rerender(<TreePicker {...base} key="area" pages={wide} defaultPath={{ area: 'health' }} />);
+      expect(screen.getByRole('list')).toHaveClass('@regular:grid-cols-2');
     });
 
     it('leaves the search field to the areas and moves the focus when a search is cleared', async () => {

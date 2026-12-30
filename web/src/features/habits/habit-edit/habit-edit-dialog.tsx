@@ -365,6 +365,7 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
     ),
     link: () => (
       <LinkStep
+        wide={wide}
         draft={draft}
         update={(patch) => {
           setLinkError(undefined);

@@ -132,6 +132,16 @@ describe('StepDialog', () => {
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
   });
 
+  it('makes the card smaller when it is compact', () => {
+    const { rerender } = render(<StepDialog {...base} inline />);
+    expect(screen.getByRole('dialog')).toHaveClass('h-(--mk-size-step-dialog-height)');
+    rerender(<StepDialog {...base} inline compact />);
+    expect(screen.getByRole('dialog')).toHaveClass(
+      'h-(--mk-size-step-dialog-height-compact)',
+      'max-w-(--mk-size-dialog-lg)',
+    );
+  });
+
   it('blocks closing and the fields while it saves', async () => {
     const onClose = vi.fn();
     const { user } = await openDialog({ onClose, busy: true, closeDisabledReason: 'Saving' });
@@ -161,8 +171,8 @@ describe('StepDialog', () => {
 
 describe('StepDialogFields', () => {
   it.each([
-    [2, false, '@wide:grid-cols-2'],
-    [3, false, '@wide:grid-cols-3'],
+    [2, false, '@regular:grid-cols-2'],
+    [3, false, '@regular:grid-cols-3'],
     [2, true, 'grid-cols-2'],
     [3, true, 'grid-cols-3'],
   ] as const)('lays %s columns, kept on a phone: %s', (columns, keepColumns, name) => {
@@ -172,5 +182,14 @@ describe('StepDialogFields', () => {
       </StepDialogFields>,
     );
     expect(container.firstElementChild).toHaveClass(name);
+  });
+
+  it('is a list when its children are list items (WCAG 1.3.1)', () => {
+    render(
+      <StepDialogFields as="ul">
+        <li>Minimum</li>
+      </StepDialogFields>,
+    );
+    expect(screen.getByRole('list')).toContainElement(screen.getByRole('listitem'));
   });
 });

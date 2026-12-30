@@ -16,6 +16,7 @@ import { SearchField } from '@/components/molecules/search-field/search-field';
 import { SkeletonRegion } from '@/components/molecules/skeleton-region/skeleton-region';
 import { cn } from '@/lib/cn';
 import type { PartsWords } from '@/lib/parts-words';
+import { useSoftStep } from '@/lib/soft-changes';
 
 /** Whether the habits of a subcategory build something (positive) or quit something (negative). */
 export type TreePickerPolarity = 'build' | 'quit';
@@ -69,7 +70,12 @@ export interface TreePickerPath {
 
 /** Splits the subcategories in parts, so a long category fits a page that must not scroll. */
 export interface TreePickerPages extends PartsWords {
-  /** The rows of each part; search results, one line taller, show one less. */
+  /**
+   * Puts the rows in two columns from 480 px, for a `size` that would be too tall in one; the
+   * categories of an area follow it.
+   */
+  columns?: 1 | 2;
+  /** The rows of each part; search results, one line taller, show one line less. */
   size: number;
 }
 
@@ -233,6 +239,10 @@ export function searchTree(
 
 const frame = 'm-0 list-none overflow-hidden rounded-card border border-border bg-surface p-0';
 
+/** Two columns of rows. Each row draws its line, and the frame clips the ones along its edge. */
+const twoColumns =
+  'grid grid-cols-1 *:-mb-px *:border-b *:border-border @regular:grid-cols-2 @regular:*:odd:border-e';
+
 /**
  * Places a habit in the life area tree in three steps: a list of areas, the categories of the
  * open area, then the subcategories of the open category as a radio group, factory ones first,
@@ -286,11 +296,14 @@ export function TreePicker({
   });
   const { path } = nav;
   const listRef = useRef<HTMLUListElement>(null);
+  const levelRef = useRef<HTMLDivElement>(null);
+  useSoftStep(levelRef, path.category ? 2 : path.area ? 1 : 0);
   const [query, setQuery] = useState(defaultQuery);
   const searching = searchLabel !== undefined && query.trim() !== '';
   const matches = searching ? searchTree(areas, query, locale) : [];
 
   const area = areas.find((item) => item.key === path.area);
+  const areasBeside = pages !== undefined && areas.length > AREAS_IN_ONE_COLUMN;
   const category = area?.categories.find((item) => item.key === path.category);
   const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
@@ -322,6 +335,7 @@ export function TreePicker({
     eyebrow: string | undefined,
     onBack: () => void,
     backLabel: string,
+    action?: ReactNode,
   ) => (
     <div className="flex items-start gap-1">
       <IconButton
@@ -331,7 +345,7 @@ export function TreePicker({
         onClick={onBack}
         className="-ms-3 shrink-0"
       />
-      <div className="flex min-h-tap min-w-0 flex-col justify-center">
+      <div className="flex min-h-tap min-w-0 grow flex-col justify-center">
         {eyebrow && (
           <Text as="span" variant="caption" tone="muted">
             {eyebrow}
@@ -347,6 +361,7 @@ export function TreePicker({
           {title}
         </Text>
       </div>
+      {action && <div className="flex min-h-tap shrink-0 items-center">{action}</div>}
     </div>
   );
 
@@ -380,7 +395,7 @@ export function TreePicker({
           // A new search starts on its first part.
           key={query}
           rows={matches}
-          pages={pages && { ...pages, size: Math.max(1, pages.size - 1) }}
+          pages={pages && { ...pages, size: Math.max(1, pages.size - (pages.columns ?? 1)) }}
           labels={labels}
           value={current}
           onValueChange={(next) => {
@@ -405,6 +420,17 @@ export function TreePicker({
     const blocked: ButtonDisabledProps = otherDisabled
       ? { disabled: true, disabledReason: otherDisabledReason }
       : {};
+    const otherButton = (
+      <Button
+        {...blocked}
+        variant="soft"
+        size="sm"
+        icon={Plus}
+        onClick={() => onOther(category.key)}
+      >
+        {labels.other}
+      </Button>
+    );
     body = (
       <>
         {heading(
@@ -416,6 +442,8 @@ export function TreePicker({
               area.categories.findIndex((item) => item.key === category.key),
             ),
           labels.backToCategories,
+          // Beside the heading it leaves its row to the subcategories.
+          pages && otherButton,
         )}
         {ordered.length > 0 && (
           <SubcategoryRows
@@ -430,17 +458,7 @@ export function TreePicker({
             invalid={Boolean(error)}
           />
         )}
-        <div>
-          <Button
-            {...blocked}
-            variant="secondary"
-            size="sm"
-            icon={Plus}
-            onClick={() => onOther(category.key)}
-          >
-            {labels.other}
-          </Button>
-        </div>
+        {!pages && <div>{otherButton}</div>}
       </>
     );
   } else if (area) {
@@ -456,12 +474,16 @@ export function TreePicker({
             ),
           labels.backToAreas,
         )}
-        <ul ref={listRef} aria-labelledby={headingId} className={frame}>
+        <ul
+          ref={listRef}
+          aria-labelledby={headingId}
+          className={cn(frame, pages?.columns === 2 && twoColumns)}
+        >
           {area.categories.map((item) => (
             <ListRow
               key={item.key}
               as="li"
-              divider
+              divider={pages?.columns !== 2}
               control="chevron"
               title={item.name}
               value={chosen?.category.key === item.key ? chosen.subcategory.name : undefined}
@@ -473,19 +495,12 @@ export function TreePicker({
     );
   } else {
     body = (
-      <ul
-        ref={listRef}
-        aria-labelledby={legendId}
-        className={cn(
-          frame,
-          pages && areas.length > AREAS_IN_ONE_COLUMN && '@wide:grid @wide:grid-cols-2',
-        )}
-      >
+      <ul ref={listRef} aria-labelledby={legendId} className={cn(frame, areasBeside && twoColumns)}>
         {areas.map((item) => (
           <ListRow
             key={item.key}
             as="li"
-            divider
+            divider={!areasBeside}
             control="chevron"
             title={item.name}
             description={item.description}
@@ -527,7 +542,9 @@ export function TreePicker({
             }
           />
         )}
-      {body}
+      <div ref={levelRef} data-part="level" className="flex min-w-0 flex-col gap-3">
+        {body}
+      </div>
       {hint && (
         <FieldMessage id={hintId} tone="helper">
           {hint}
@@ -570,14 +587,20 @@ function SubcategoryRows({
   });
   // The rows can get fewer, such as once a subcategory of the person is gone.
   const shownPage = Math.min(page, Math.max(1, count));
+  const rowsRef = useRef<HTMLDivElement>(null);
+  useSoftStep(rowsRef, shownPage);
   const shown = pages ? rows.slice((shownPage - 1) * pages.size, shownPage * pages.size) : rows;
   return (
     <>
       <RadioGroup.Root
+        ref={rowsRef}
         value={shown.some((row) => row.subcategory.id === value) ? value : ''}
         onValueChange={onValueChange}
         aria-invalid={invalid || undefined}
-        className={cn(frame, 'flex flex-col divide-y divide-border')}
+        className={cn(
+          frame,
+          pages?.columns === 2 ? twoColumns : 'flex flex-col divide-y divide-border',
+        )}
         {...names}
       >
         {shown.map(({ area, category, subcategory }) => (
@@ -645,7 +668,7 @@ function SubcategoryRow({
             {place}
           </Text>
         )}
-        <Text as="span" variant="label">
+        <Text as="span" variant="label" className="wrap-anywhere">
           {subcategory.name}
         </Text>
       </Label>

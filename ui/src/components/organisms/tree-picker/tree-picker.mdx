@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A tree picker places a habit in the life area tree, in step 1 of the create a habit form. It is a fieldset named by its legend, shown in a [Text](?path=/docs/atoms-text--docs) or kept for screen readers in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text, that shows one level at a time. The areas and the categories are [ListRow](?path=/docs/molecules-listrow--docs) buttons with a chevron; the subcategories of the open category are a radio group of rows, each a [Radio](?path=/docs/atoms-radio--docs) named by a [Label](?path=/docs/atoms-label--docs) and a [StatusPill](?path=/docs/atoms-statuspill--docs) with its polarity, factory ones first, then the person's own. A secondary [Button](?path=/docs/atoms-button--docs) "Other" after them asks the product to create a subcategory. Each inner level names itself in a heading with an [IconButton](?path=/docs/atoms-iconbutton--docs) that goes back. While `GET /life-areas/tree` loads it draws four [Skeleton](?path=/docs/atoms-skeleton--docs) rows in a [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs), which says `labels.loading`, or the legend, once. A hint and an error show under it in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs). With `searchLabel`, a [SearchField](?path=/docs/molecules-searchfield--docs) under the legend finds subcategories in the whole tree by name and by keyword, ignoring case and accents. With `pages`, the subcategories go in parts with a [Pagination](?path=/docs/molecules-pagination--docs) under them, for a page that must not scroll.
+A tree picker places a habit in the life area tree, in step 1 of the create a habit form. It is a fieldset named by its legend, shown in a [Text](?path=/docs/atoms-text--docs) or kept for screen readers in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text, that shows one level at a time. The areas and the categories are [ListRow](?path=/docs/molecules-listrow--docs) buttons with a chevron; the subcategories of the open category are a radio group of rows, each a [Radio](?path=/docs/atoms-radio--docs) named by a [Label](?path=/docs/atoms-label--docs) and a [StatusPill](?path=/docs/atoms-statuspill--docs) with its polarity, factory ones first, then the person's own. A soft [Button](?path=/docs/atoms-button--docs) "Other" after them asks the product to create a subcategory. Each inner level names itself in a heading with an [IconButton](?path=/docs/atoms-iconbutton--docs) that goes back. While `GET /life-areas/tree` loads it draws four [Skeleton](?path=/docs/atoms-skeleton--docs) rows in a [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs), which says `labels.loading`, or the legend, once. A hint and an error show under it in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs). With `searchLabel`, a [SearchField](?path=/docs/molecules-searchfield--docs) under the legend finds subcategories in the whole tree by name and by keyword, ignoring case and accents. With `pages`, the subcategories go in parts with a [Pagination](?path=/docs/molecules-pagination--docs) under them, for a page that must not scroll.
 
 ## When to use
 
@@ -26,7 +26,7 @@ A tree picker places a habit in the life area tree, in step 1 of the create a ha
 3. **Heading:** the open area or category in the `heading3` text style, at level `headingLevel`; a category also shows its area above it in the `caption` style.
 4. **List:** the areas or the categories as ListRow buttons in a `surface` box with a 1 px `border` line and the `card` radius. A row that holds the chosen subcategory shows its name as the row value.
 5. **Subcategories:** a radio group in the same box, each row a radio, its name and a StatusPill: `build` in the success tone with a rising trend icon, `quit` in the warning tone with a falling one.
-6. **Other:** a small secondary Button with a plus icon, under the subcategories.
+6. **Other:** a small soft Button with a plus icon, under the subcategories; with `pages`, at the end of the heading row.
 7. **Hint and error (optional):** FieldMessages in the helper and the error tones, under the picker.
 8. **Search (optional):** a SearchField under the legend, with the count of matches under it. While it holds text, the matches replace the level: a radio group named by the legend, each row with its area and category in the `caption` style above its name.
 9. **Parts (optional):** with `pages`, a Pagination under the subcategories that says which part of the list shows.
@@ -95,7 +95,7 @@ The subcategories of the open category as radios, then Other. It opens here when
       token: '--mk-color-warning-subtle',
       value: 'warning, TrendingDown',
     },
-    { part: 'Other', component: 'Atoms/Button', value: 'secondary, sm, Plus' },
+    { part: 'Other', component: 'Atoms/Button', value: 'soft, sm, Plus' },
   ]}
 />
 
@@ -124,13 +124,15 @@ The SearchField finds subcategories in every area and category at once: by name,
 
 ### In parts
 
-`pages`: the subcategories split in parts of `size` rows that share one choice. It opens at the part of the chosen one, and a search shows one row less per part. The search field shows on the areas alone and leaves its room to the rows inside them; more than four areas take two columns in a wide container; a category that fits one part shows no Pagination.
+`pages`: the subcategories split in parts of `size` rows that share one choice. It opens at the part of the chosen one, and a search shows one line of rows less per part. `columns: 2` puts the categories and the subcategories in two columns from 480 px, for a larger `size`. Other sits at the end of the heading row. The search field shows on the areas alone and leaves its room to the rows inside them; more than four areas take two columns from 480 px; a category that fits one part shows no Pagination.
 
 **When to use:** in a step that must fit a phone without scroll, such as the first habit of the onboarding.
 
 **When not to use:** on a page that scrolls; one list is faster to read.
 
 <ThemePreview of={TreePickerStories.InParts} />
+
+<ThemePreview of={TreePickerStories.InColumns} layout="rows" />
 
 <ComponentTokens
   componentColumn

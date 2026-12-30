@@ -101,7 +101,7 @@ export type LabelPickerProps = LabelPickerCreateProps & {
 
 /**
  * Chooses one of the person's labels, or none, in a ChipGroup, and creates a new one in a name
- * field opened by the New label button. When the name is taken it offers the existing label.
+ * field that takes the place of the chips, opened by the New label button after them. When the name is taken it offers the existing label.
  */
 export function LabelPicker({
   addLabel,
@@ -213,18 +213,19 @@ export function LabelPicker({
 
   return (
     <div className={cn('flex flex-col gap-3', className)}>
-      <ChipGroup
-        allLabel={noneLabel}
-        label={label}
-        labelHidden={labelHidden}
-        onValueChange={choose}
-        options={labels.map((item) => ({ label: item.name, value: item.id }))}
-        size="md"
-        value={selected}
-      />
       {open ? (
-        <div data-slot="create" className="flex flex-col gap-3">
+        <>
           <FormField
+            action={
+              <div data-part="create-actions" className="flex gap-2">
+                <Button variant="ghost" onClick={() => toggle(false)}>
+                  {cancelLabel}
+                </Button>
+                <Button variant="soft" icon={Plus} onClick={() => void submit()} {...busy}>
+                  {addLabel}
+                </Button>
+              </div>
+            }
             counterLabel={nameField.counterLabel}
             error={empty ? nameField.errorMessages.valueMissing : createError}
             errorMessages={nameField.errorMessages}
@@ -241,7 +242,7 @@ export function LabelPicker({
           />
           {existing && (
             <Button
-              variant="secondary"
+              variant="soft"
               size="sm"
               icon={Plus}
               className="self-start"
@@ -253,27 +254,29 @@ export function LabelPicker({
               {existing.actionLabel}
             </Button>
           )}
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => toggle(false)}>
-              {cancelLabel}
-            </Button>
-            <Button icon={Plus} onClick={() => void submit()} {...busy}>
-              {addLabel}
-            </Button>
-          </div>
-        </div>
+        </>
       ) : (
-        <Button
-          ref={createRef}
-          variant="secondary"
-          size="sm"
-          icon={Plus}
-          className="self-start"
-          onClick={() => toggle(true)}
-          {...blocked}
-        >
-          {createLabel}
-        </Button>
+        <ChipGroup
+          action={
+            <Button
+              ref={createRef}
+              variant="soft"
+              size="sm"
+              icon={Plus}
+              onClick={() => toggle(true)}
+              {...blocked}
+            >
+              {createLabel}
+            </Button>
+          }
+          allLabel={noneLabel}
+          label={label}
+          labelHidden={labelHidden}
+          onValueChange={choose}
+          options={labels.map((item) => ({ label: item.name, value: item.id }))}
+          size="md"
+          value={selected}
+        />
       )}
     </div>
   );

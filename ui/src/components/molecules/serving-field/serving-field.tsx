@@ -94,8 +94,9 @@ export function ServingField({
   const blocked = disabled ? { disabled: true as const, disabledReason: disabledReason ?? '' } : {};
 
   return (
-    <div className={cn('flex flex-col gap-3', className)}>
-      <div className="flex flex-col gap-1">
+    <div className={cn('grid grid-cols-1 gap-3 @regular:grid-cols-2 @regular:gap-4', className)}>
+      {/* Alone, the switch takes the whole row. */}
+      <div className={cn('flex flex-col gap-1', !on && '@regular:col-span-2')}>
         <Switch
           {...blocked}
           label={label}

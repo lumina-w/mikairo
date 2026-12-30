@@ -66,15 +66,27 @@ export function HabitFormDialog({ params, onClose, onSaved }: FormDialogProps) {
         });
         onSaved();
       }}
-      frame={({ title, hint, tabs, onBack, banner, action, busy, onSubmit, children }) => (
+      frame={({
+        title,
+        namesItself,
+        hint,
+        tabs,
+        onBack,
+        banner,
+        action,
+        busy,
+        onSubmit,
+        children,
+      }) => (
         <HabitDialogFrame
           title={t('create.pageTitle')}
-          pageTitle={tabs.open === 'place' ? undefined : title}
+          pageTitle={tabs.open === 'place' || namesItself ? undefined : title}
           hint={hint}
           tabs={tabs}
           onBack={onBack}
           onClose={onClose}
           busy={busy}
+          compact
           banner={banner}
           actions={action}
           onSubmit={onSubmit}

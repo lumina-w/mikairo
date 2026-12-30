@@ -16,7 +16,7 @@ A button starts an action in the current view: it saves, sends, confirms or dele
 
 ## When to use
 
-- **Confirming a form or a dialog:** one `primary` button for the main action, `secondary` or `ghost` for the others.
+- **Confirming a form or a dialog:** one `primary` button for the main action, `secondary` or `ghost` for the others, and `soft` for an action inside its content.
 - **Destructive actions:** `danger` when the action deletes data and cannot be undone, `dangerGhost` for the same action in a quiet place.
 - **Groups of buttons:** the primary button sits at the right end; from right to left come the primary, the secondary and then the rest, by emphasis.
 - **Moving to another page:** Use [Link](?path=/docs/atoms-link--docs) instead.
@@ -75,6 +75,31 @@ A surface fill with a control border, one step below the primary.
     { part: 'Container border', token: '--mk-color-border-control' },
     { part: 'Label', token: '--mk-color-fg' },
     { part: 'Icon', component: 'Atoms/Icon', token: '--mk-color-fg', utility: 'text-fg' },
+  ]}
+/>
+
+### Soft
+
+The subtle action fill with action text, no border until the pointer is over it.
+
+**When to use:** an action inside the content of a form or a step, such as add a reminder or create a label, while the footer holds the primary and the secondary button.
+
+**When not to use:** moving through or confirming the form; that is the footer's `primary` and `secondary`.
+
+<ThemePreview of={ButtonStories.Soft} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Container fill', token: '--mk-color-action-subtle' },
+    { part: 'Container border, hover', token: '--mk-color-action' },
+    { part: 'Label', token: '--mk-color-action-text' },
+    {
+      part: 'Icon',
+      component: 'Atoms/Icon',
+      token: '--mk-color-action-text',
+      utility: 'text-action-text',
+    },
   ]}
 />
 
@@ -392,7 +417,7 @@ From 1024 px nothing changes from Tablet: the button keeps the width of its labe
   }}
 />
 
-`icon` is required on `primary`, `secondary` and `danger` and not accepted on the other variants, and a disabled or loading button requires `disabledReason` or `loadingReason`, the text of its [Tooltip](?path=/docs/atoms-tooltip--docs); the types enforce all three. `disabled` sets `aria-disabled`, not the native attribute, so the button keeps its focus and its name. Every attribute of the native `button` passes through; `type` defaults to `button`, and `className` styles the button, not the tooltip wrapper.
+`icon` is required on `primary`, `secondary`, `soft` and `danger` and not accepted on the other variants, and a disabled or loading button requires `disabledReason` or `loadingReason`, the text of its [Tooltip](?path=/docs/atoms-tooltip--docs); the types enforce all three. `disabled` sets `aria-disabled`, not the native attribute, so the button keeps its focus and its name. Every attribute of the native `button` passes through; `type` defaults to `button`, and `className` styles the button, not the tooltip wrapper.
 
 ## Accessibility
 

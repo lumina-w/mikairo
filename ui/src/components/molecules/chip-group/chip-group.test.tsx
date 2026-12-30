@@ -245,6 +245,11 @@ describe('ChipGroup', () => {
     expect(work.querySelector('[data-color]')).toBeNull();
   });
 
+  it('puts its action after the last chip', () => {
+    render(<ChipGroup {...base} action={<button type="button">New</button>} />);
+    expect(screen.getAllByRole('button').at(-1)).toHaveTextContent('New');
+  });
+
   it('requires a label, the options and a message with the maximum', () => {
     // Only the types are checked: the elements are created, never rendered.
     // @ts-expect-error The label is required.

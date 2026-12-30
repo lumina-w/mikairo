@@ -46,15 +46,56 @@ describe('the pages of the habit dialog', () => {
   it('joins the short parts on a wide card', () => {
     expect(names(habitPages(draft({ reminders: ['07:00'] }), { wide: true }))).toEqual([
       'place',
-      'name name',
-      'name label',
+      'name name label',
       'link kind',
-      'frequency frequency days',
-      'frequency end',
+      'frequency frequency days end',
       'horizon',
       'reminders reminders times',
-      'reminders habit',
-      'reminders plan',
+      'reminders habit plan',
+    ]);
+  });
+
+  it('leaves the end of a monthly habit on a page of its own', () => {
+    const pages = (patch: Partial<HabitDraft>) =>
+      names(habitPages(draft({ frequency: 'monthly', ...patch }), { wide: true })).filter((name) =>
+        name.startsWith('frequency'),
+      );
+    expect(pages({ monthlyMode: 'weekdays' })).toEqual([
+      'frequency frequency days',
+      'frequency end',
+    ]);
+    expect(pages({ monthlyMode: 'month_days' })).toEqual([
+      'frequency frequency',
+      'frequency days',
+      'frequency end',
+    ]);
+  });
+
+  it('asks the goal of a calendar habit with its kind, and the series after it', () => {
+    const link = names(habitPages(draft({ linkType: 'calendar' }), { wide: true })).filter((name) =>
+      name.startsWith('link'),
+    );
+    expect(link).toEqual(['link kind goal', 'link series']);
+  });
+
+  it('puts the amounts with the unit and the horizon with the rest of the measure', () => {
+    const milliliters = {
+      ...draft({ unit: 'milliliters' }),
+      subcategory: { ...water, allowed_units: ['milliliters'] },
+    } as HabitDraft;
+    const measure = (value: HabitDraft, editing = false) =>
+      habitPages(value, { wide: true, editing }).filter(({ tab }) => tab === 'measure');
+    const pages = measure(milliliters);
+    expect(names(pages)).toEqual(['measure unit amounts', 'measure more horizon']);
+    expect(pageIndexOf(pages, { step: 'horizon' })).toBe(1);
+    expect(names(measure(milliliters, true))).toContain('horizon');
+    // Two units take the room of the amounts and of the horizon.
+    const both = { ...water, allowed_units: ['milliliters', 'minutes'] } as Subcategory;
+    expect(names(measure({ ...milliliters, subcategory: both }))).toEqual([
+      'measure unit',
+      'measure amounts',
+      'measure more',
+      'horizon',
     ]);
   });
 

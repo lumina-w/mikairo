@@ -6,18 +6,22 @@ import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 import { cn } from '@/lib/cn';
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dangerGhost' | 'toast';
+export type ButtonVariant =
+  'primary' | 'secondary' | 'soft' | 'ghost' | 'danger' | 'dangerGhost' | 'toast';
 
 /** Filled and outlined buttons always lead with an icon; the ghost variants never carry one. */
 export type ButtonIconProps =
   | {
       /**
        * The Lucide icon before the label, drawn by Icon at `sm`; required on `primary`,
-       * `secondary` and `danger`, not accepted on `ghost`, `dangerGhost` and `toast`.
+       * `secondary`, `soft` and `danger`, not accepted on `ghost`, `dangerGhost` and `toast`.
        */
       icon: LucideIcon;
-      /** `primary` for the main action, `secondary` for the others, `danger` to destroy. */
-      variant?: 'primary' | 'secondary' | 'danger';
+      /**
+       * `primary` for the main action, `secondary` for the others, `soft` for an action inside the
+       * content of a form or a step, `danger` to destroy.
+       */
+      variant?: 'primary' | 'secondary' | 'soft' | 'danger';
     }
   | {
       icon?: never;
@@ -88,6 +92,7 @@ const variantClasses: Record<ButtonVariant, string> = {
     'bg-action text-on-action not-data-inactive:hover:bg-action-hover not-data-inactive:active:bg-action-hover',
   secondary:
     'border border-border-control bg-surface text-fg not-data-inactive:hover:bg-surface-sunken not-data-inactive:active:bg-surface-sunken',
+  soft: 'border border-transparent bg-action-subtle text-action-text not-data-inactive:hover:border-action not-data-inactive:active:border-action',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

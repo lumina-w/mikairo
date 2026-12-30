@@ -12,7 +12,7 @@ describe('MonthDayPicker', () => {
     expect(html.match(/aria-pressed/g)).toHaveLength(31);
     render(<MonthDayPicker label="Days of the month" />);
     const group = screen.getByRole('group', { name: 'Days of the month' });
-    expect(group).toHaveClass('grid-cols-[repeat(7,minmax(0,var(--mk-size-control-md)))]');
+    expect(group).toHaveClass('grid-cols-7');
     expect(screen.getAllByRole('button')).toHaveLength(31);
   });
 
@@ -78,30 +78,20 @@ describe('MonthDayPicker', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Pick at least one day');
   });
 
-  it('draws circles up to 44 px, filled when pressed and outlined when not (WCAG 2.5.8)', () => {
+  it('draws the days as the cells of a calendar, 44 px high, filled when pressed (WCAG 2.5.8)', () => {
     render(<MonthDayPicker label="Days" locale="en" defaultValue={[1]} />);
-    expect(screen.getByRole('button', { name: '1' })).toHaveClass(
-      'max-w-(--mk-size-control-md)',
-      'rounded-full',
-      'bg-action',
-    );
-    expect(screen.getByRole('button', { name: '2' })).toHaveClass(
-      'border-border-control',
-      'bg-surface',
-    );
+    const pressed = screen.getByRole('button', { name: '1' });
+    expect(pressed).toHaveClass('h-control-md', 'bg-action', 'text-on-action');
+    expect(pressed).not.toHaveClass('rounded-full');
+    expect(screen.getByRole('button', { name: '2' })).not.toHaveClass('bg-action');
   });
 
-  it('outlines a day that is not pressed at 3:1 at least, in light and dark (WCAG 1.4.11)', () => {
+  it('fills a pressed day at 3:1 and writes every number at 4.5:1, in light and dark (WCAG 1.4.3, 1.4.11)', () => {
     for (const mode of ['light', 'dark'] as const) {
       const color = tokens.color[mode];
-      expect(
-        contrastRatio(color['border-control'], color.surface),
-        `border-control on surface in ${mode}`,
-      ).toBeGreaterThanOrEqual(3);
-      expect(
-        contrastRatio(color.action, color.surface),
-        `action on surface in ${mode}`,
-      ).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(color.action, color.surface), mode).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(color.fg, color.surface), mode).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(color['on-action'], color.action), mode).toBeGreaterThanOrEqual(4.5);
     }
   });
 

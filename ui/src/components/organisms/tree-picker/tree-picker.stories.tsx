@@ -169,6 +169,14 @@ export const InParts: Story = {
   },
 };
 
+export const InColumns: Story = {
+  tags: ['!dev'],
+  args: {
+    ...InParts.args,
+    pages: InParts.args?.pages && { ...InParts.args.pages, columns: 2, size: 4 },
+  },
+};
+
 export const NoMatches: Story = {
   tags: ['!dev'],
   args: { defaultQuery: 'piano' },

@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { useId, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { CategoryDot, type CategoryColor } from '@/components/atoms/category-dot/category-dot';
 import { Chip, type ChipDisabledProps, type ChipSize } from '@/components/atoms/chip/chip';
 import { Text } from '@/components/atoms/text/text';
@@ -82,6 +82,8 @@ export type ChipGroupDisabledProps =
 
 export type ChipGroupProps = (ChipGroupSingleProps | ChipGroupMultipleProps) &
   ChipGroupDisabledProps & {
+    /** A small Button after the last chip, such as "New label"; it wraps with the chips. */
+    action?: ReactNode;
     /**
      * The label of a first chip that clears the selection, such as "All"; it is pressed while no
      * other chip is. Without it there is no all chip.
@@ -111,6 +113,7 @@ const toList = (value: string | string[] | null | undefined) =>
  */
 export function ChipGroup(props: ChipGroupProps) {
   const {
+    action,
     allLabel,
     className,
     disabled = false,
@@ -170,7 +173,7 @@ export function ChipGroup(props: ChipGroupProps) {
         role="group"
         aria-labelledby={labelId}
         aria-describedby={atMax ? messageId : undefined}
-        className="flex flex-wrap gap-2"
+        className="flex flex-wrap items-center gap-2"
       >
         {allLabel !== undefined && (
           <Chip
@@ -201,6 +204,7 @@ export function ChipGroup(props: ChipGroupProps) {
             </Chip>
           );
         })}
+        {action}
       </div>
       {max !== undefined && (
         <div aria-live="polite" data-part="max-message">

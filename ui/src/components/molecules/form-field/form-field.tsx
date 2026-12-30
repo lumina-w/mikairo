@@ -270,6 +270,11 @@ export type FormFieldTypeProps =
 export type FormFieldProps = FormFieldTypeProps &
   InputDisabledProps &
   InputReadOnlyProps & {
+    /**
+     * A Button beside the control that uses its value, such as "Add reminder". It keeps its own
+     * width and the control takes the rest; in a narrow column it goes under the control.
+     */
+    action?: ReactNode;
     /** The browser's autofill hint, such as `email`, `name` or `new-password`. */
     autoComplete?: string;
     /** Extra classes for the wrapper, such as its width in a grid. */
@@ -329,6 +334,7 @@ function failure(element: Control): FormFieldValidity | undefined {
  * the form, never while they type the first time; after that it is checked on every change.
  */
 export function FormField({
+  action,
   calendar,
   className,
   clock,
@@ -570,7 +576,14 @@ export function FormField({
       <Label htmlFor={controlId} disabled={disabled} required={required}>
         {label}
       </Label>
-      {field}
+      {action ? (
+        <div data-part="control-row" className="flex flex-wrap items-start gap-3">
+          <div className="min-w-0 flex-[1_1_calc(var(--mk-size-field-narrow)/2)]">{field}</div>
+          {action}
+        </div>
+      ) : (
+        field
+      )}
       {(shownMessage !== undefined || counted) && (
         <div className="flex items-start gap-2">
           {shownMessage !== undefined && (

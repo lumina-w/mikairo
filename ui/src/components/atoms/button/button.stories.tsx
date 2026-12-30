@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Save, Send, Trash2 } from 'lucide-react';
+import { Plus, Save, Send, Trash2 } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
@@ -19,6 +19,10 @@ export const Playground: Story = {};
 export const Secondary: Story = {
   tags: ['!dev'],
   args: { variant: 'secondary', icon: Send, children: 'Send link' },
+};
+export const Soft: Story = {
+  tags: ['!dev'],
+  args: { variant: 'soft', icon: Plus, children: 'Add reminder' },
 };
 export const Ghost: Story = {
   tags: ['!dev'],

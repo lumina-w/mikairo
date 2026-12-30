@@ -241,6 +241,7 @@
     },
     "horizon": {
       "label": "Horizonte",
+      "together": "Este paso tiene dos respuestas: cuántos días dura y desde cuándo empieza.",
       "days_one": "{{count}} día",
       "days_other": "{{count}} días",
       "start": "¿Desde cuándo?",

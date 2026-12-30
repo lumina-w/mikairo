@@ -36,19 +36,21 @@ export interface MonthDayPickerProps {
 
 const days: readonly MonthDay[] = Array.from({ length: 31 }, (_, index) => index + 1);
 
-// 44 px circles that shrink together, keeping their shape, when the column is narrower.
-const circle =
-  'inline-flex aspect-square w-full max-w-(--mk-size-control-md) min-w-0 cursor-pointer items-center justify-center justify-self-center rounded-full border text-caption font-(weight:--mk-font-weight-semibold) tabular-nums transition-control focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-offset-(--mk-offset-focus) focus-visible:outline-action focus-visible:outline-solid';
+// Each day draws the lines after it, and the frame clips the ones along its edge. The outline goes
+// inside the cell, so the frame does not cut it.
+const cell =
+  '-mb-px inline-flex h-control-md min-w-0 cursor-pointer items-center justify-center border-e border-b border-border text-sm tabular-nums transition-control nth-[7n]:border-e-0 focus-visible:outline-(length:--mk-border-width-focus) focus-visible:-outline-offset-(--mk-border-width-focus) focus-visible:outline-solid';
 
-const circleState = (pressed: boolean) =>
+const cellState = (pressed: boolean) =>
   pressed
-    ? 'border-transparent bg-action text-on-action hover:bg-action-hover'
-    : 'border-border-control bg-surface text-fg hover:bg-surface-sunken';
+    ? 'bg-action font-(weight:--mk-font-weight-semibold) text-on-action hover:bg-action-hover focus-visible:outline-on-action'
+    : 'text-fg hover:bg-surface-sunken focus-visible:outline-action';
 
 /**
- * A labelled grid of the 31 days of a month, seven to a row, such as the days a monthly habit is
- * due on. It is a `group` of toggle buttons with `aria-pressed`, each in the tab order and named
- * by its number. It reports the pressed days in order.
+ * The 31 days of a month as a calendar page, seven to a row, without the weekdays of any given
+ * month, such as the days a monthly habit is due on. It is a `group` of toggle buttons with
+ * `aria-pressed`, each in the tab order and named by its number. It reports the pressed days in
+ * order.
  */
 export function MonthDayPicker({
   className,
@@ -92,7 +94,7 @@ export function MonthDayPicker({
         role="group"
         aria-labelledby={labelId}
         aria-describedby={describedBy}
-        className="grid w-fit max-w-full grid-cols-[repeat(7,minmax(0,var(--mk-size-control-md)))] gap-1"
+        className="grid grid-cols-7 overflow-hidden rounded-card border border-border bg-surface"
       >
         {days.map((day) => {
           const pressed = selected.includes(day);
@@ -103,7 +105,7 @@ export function MonthDayPicker({
               aria-pressed={pressed}
               data-value={day}
               onClick={() => press(day)}
-              className={cn(circle, circleState(pressed))}
+              className={cn(cell, cellState(pressed))}
             >
               {format.format(day)}
             </button>

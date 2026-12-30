@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Plus } from 'lucide-react';
+import { Button } from '@/components/atoms/button';
 import { FormField } from '@/components/molecules/form-field';
 
 const counterLabel = (length: number, maxLength: number) => `${length} of ${maxLength} characters`;
@@ -166,6 +168,25 @@ export const ReadOnly: Story = {
     defaultValue: 'ana@example.com',
     readOnly: true,
     readOnlyReason: 'Your email comes from your Google account',
+  },
+};
+
+export const WithAction: Story = {
+  name: 'With action',
+  tags: ['!dev'],
+  args: {
+    type: 'time',
+    clock,
+    label: 'Reminder',
+    helper: 'When to remind you on the days it is due',
+    placeholder: '08:00',
+    maxLength: undefined,
+    counterLabel: undefined,
+    action: (
+      <Button variant="secondary" icon={Plus}>
+        Add reminder
+      </Button>
+    ),
   },
 };
 

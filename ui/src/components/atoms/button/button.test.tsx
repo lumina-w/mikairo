@@ -96,6 +96,17 @@ describe('Button', () => {
     expect(button.className).toContain('cursor-pointer');
   });
 
+  it('fills the soft variant with the subtle action color and leads it with its icon', () => {
+    render(
+      <Button variant="soft" icon={Mail}>
+        Add email
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Add email' });
+    expect(button).toHaveClass('bg-action-subtle', 'text-action-text');
+    expect(button.querySelector('svg')).toBeInTheDocument();
+  });
+
   it('never shows an icon on the ghost variants', () => {
     render(
       <>
@@ -122,6 +133,7 @@ describe('Button', () => {
       ['on-action', 'action'],
       ['fg', 'surface'],
       ['action-text', 'surface'],
+      ['action-text', 'action-subtle'],
       ['action-text', 'bg'],
       ['on-danger', 'danger-strong'],
       ['danger-text', 'surface'],

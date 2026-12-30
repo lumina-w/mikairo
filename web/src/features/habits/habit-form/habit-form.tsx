@@ -3,6 +3,7 @@ import {
   Button,
   ConfirmDialog,
   Stack,
+  StepDialogFields,
   SummaryCard,
   Text,
   toast,
@@ -109,6 +110,8 @@ export interface HabitFormTabs {
 /** What the form hands its frame: the dialog of `/habits/new` or the onboarding's StepFrame. */
 export interface HabitFormFrame {
   title: string;
+  /** Whether the parts on screen already say what the title does, so a frame can leave it out. */
+  namesItself: boolean;
   subtitle: string;
   /** The page on screen among all of them, from 1. */
   page: number;
@@ -118,7 +121,7 @@ export interface HabitFormFrame {
   banner: ReactNode;
   action: ReactNode;
   busy: boolean;
-  /** What the amounts of the measure mean, on the page that asks them. */
+  /** A sentence on what the page asks: the amounts of the measure, or the two answers of the horizon. */
   hint: string | undefined;
   tabs: HabitFormTabs;
   /** Runs Next, or Create on the last step. */
@@ -261,6 +264,9 @@ export function HabitForm({
     part: openPart?.step === current ? openPart.part : undefined,
   });
   const page = pages[pageIndex];
+  // The page can belong to another question: the wide card puts the horizon with the measure.
+  const asked: Step = page && page.step !== 'fixed' ? page.step : current;
+  const withHorizon = page?.parts.includes('horizon') ?? false;
   const goTo = (target: Step, part?: StepPart) => {
     setStep(STEPS.indexOf(target));
     setOpenPart(part && { step: target, part });
@@ -687,18 +693,21 @@ export function HabitForm({
   return (
     <>
       {frame({
-        title: t(`create.steps.${current}.title`),
+        title: t(`create.steps.${asked}.title`),
+        namesItself: withHorizon || (page?.parts.includes('series') ?? false),
         subtitle:
-          draft && current === 'measure'
+          draft && asked === 'measure'
             ? measureRule(draft, t, locale)
-            : t(`create.steps.${current}.subtitle`),
+            : t(`create.steps.${asked}.subtitle`),
         page: pageIndex + 1,
         pages: pages.length,
         onBack: pageIndex > 0 ? () => goToPage(pageIndex - 1) : undefined,
         hint:
-          draft && current === 'measure' && page?.parts.includes('amounts')
+          draft && asked === 'measure' && page?.parts.includes('amounts')
             ? measureRule(draft, t, locale)
-            : undefined,
+            : draft && asked === 'horizon' && !checkpoint && !chosenGoal
+              ? t('create.horizon.together')
+              : undefined,
         tabs: {
           open,
           items: DIALOG_TABS.map((value, index) => ({
@@ -716,8 +725,9 @@ export function HabitForm({
         onSubmit: next,
         children: (
           <>
-            {current === 'place' ? (
+            {asked === 'place' ? (
               <PlaceStep
+                wide={wide}
                 areas={areas}
                 loading={tree.isPending}
                 subcategoryId={draft?.subcategory.id}
@@ -733,7 +743,7 @@ export function HabitForm({
                 polarityReasons={polarityReasons}
               />
             ) : null}
-            {draft && current === 'name' ? (
+            {draft && asked === 'name' ? (
               <NameStep
                 draft={draft}
                 update={update}
@@ -746,8 +756,9 @@ export function HabitForm({
                 }
               />
             ) : null}
-            {draft && current === 'link' ? (
+            {draft && asked === 'link' ? (
               <LinkStep
+                wide={wide}
                 only={only}
                 draft={draft}
                 update={(patch) => {
@@ -766,7 +777,7 @@ export function HabitForm({
                 linkError={linkError}
               />
             ) : null}
-            {draft && current === 'frequency' ? (
+            {draft && asked === 'frequency' ? (
               <FrequencyStep
                 draft={draft}
                 update={update}
@@ -776,10 +787,15 @@ export function HabitForm({
                 only={only}
               />
             ) : null}
-            {draft && current === 'measure' ? (
+            {draft && asked === 'measure' ? (
               <MeasureStep draft={draft} update={update} show={shows} only={only} />
             ) : null}
-            {draft && current === 'horizon' ? (
+            {withHorizon ? (
+              <Text as="h3" variant="label">
+                {t('create.steps.horizon.title')}
+              </Text>
+            ) : null}
+            {draft && (withHorizon || asked === 'horizon') ? (
               <HorizonStep
                 draft={draft}
                 update={update}
@@ -788,7 +804,7 @@ export function HabitForm({
                 checkpoint={Boolean(checkpoint)}
               />
             ) : null}
-            {draft && summary && current === 'reminders' ? (
+            {draft && summary && asked === 'reminders' ? (
               <StepParts
                 only={only}
                 parts={[
@@ -805,14 +821,15 @@ export function HabitForm({
                   {
                     part: 'habit',
                     content: (
-                      <Stack as="ul" gap={2}>
+                      <StepDialogFields as="ul">
                         {summary.habit}
-                      </Stack>
+                        {only?.includes('plan') ? summary.plan : null}
+                      </StepDialogFields>
                     ),
                   },
                   {
                     part: 'plan',
-                    content: (
+                    content: !only?.includes('habit') && (
                       <Stack as="ul" gap={2}>
                         {summary.plan}
                       </Stack>

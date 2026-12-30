@@ -13,6 +13,7 @@ import {
   SeriesPicker,
   ServingField,
   Stack,
+  StepDialogFields,
   Stepper,
   Switch,
   Text,
@@ -72,8 +73,11 @@ type Polarity = Subcategory['polarity'];
 const DEFAULT_SERVING = 250;
 /** Subcategories per part: with their polarity they fit 360x640 four at a time. */
 const SUBCATEGORIES_PER_PART = 4;
+/** And eight in the two columns of the wide card. */
+const SUBCATEGORIES_PER_WIDE_PART = 8;
 /** How many series fit at once: each one takes three lines. */
 const SERIES_PER_PART = 2;
+const SERIES_PER_WIDE_PART = 4;
 
 export interface StepProps {
   draft: HabitDraft;
@@ -123,7 +127,10 @@ export function PlaceStep({
   other,
   otherReason,
   polarityReasons = {},
+  wide = false,
 }: {
+  /** Whether the form is on the wide card, where the lists take two columns. */
+  wide?: boolean;
   areas: TreePickerArea[];
   loading: boolean;
   subcategoryId: string | undefined;
@@ -170,6 +177,7 @@ export function PlaceStep({
           legend={t('create.other.polarity')}
           hint={t('create.other.polarityHint')}
           size="sm"
+          columns={2}
           value={polarity}
           onValueChange={(value) => setPolarity(value === 'quit' ? 'quit' : 'build')}
           options={[
@@ -190,7 +198,7 @@ export function PlaceStep({
         <Stack direction="horizontal" gap={3} wrap>
           <Button
             type="button"
-            variant="secondary"
+            variant="soft"
             icon={Plus}
             {...busy(other.creating, t('create.other.creating'))}
             onClick={() => {
@@ -228,7 +236,12 @@ export function PlaceStep({
         value={subcategoryId}
         onValueChange={onPick}
         error={refusal}
-        pages={{ size: SUBCATEGORIES_PER_PART, ...parts }}
+        pages={{
+          ...(wide
+            ? { size: SUBCATEGORIES_PER_WIDE_PART, columns: 2 as const }
+            : { size: SUBCATEGORIES_PER_PART }),
+          ...parts,
+        }}
         locale={i18n.language}
         searchLabel={t('onboarding:firstHabit.search.label')}
         searchPlaceholder={t('onboarding:firstHabit.search.placeholder')}
@@ -326,7 +339,7 @@ export function NameStep({
   const { t } = useTranslation('habitForm');
   const quit = draft.subcategory.polarity === 'quit';
   const fields = (
-    <>
+    <StepDialogFields>
       <FormField
         label={t('onboarding:firstHabit.name')}
         helper={t('onboarding:firstHabit.nameHelper')}
@@ -366,7 +379,7 @@ export function NameStep({
         value={draft.description}
         onChange={(event) => update({ description: event.target.value })}
       />
-    </>
+    </StepDialogFields>
   );
   return (
     <StepParts
@@ -399,7 +412,10 @@ export function LinkStep({
   colors,
   timeZone,
   linkError,
+  wide = false,
 }: StepProps & {
+  /** Whether the form is on the wide card, where the series take two columns. */
+  wide?: boolean;
   /** Why a calendar habit is not possible here, or undefined. */
   calendarReason: string | undefined;
   goals: readonly Goal[];
@@ -470,6 +486,7 @@ export function LinkStep({
       <RadioCardGroup
         legend={t('create.link.legend')}
         legendHidden
+        columns={2}
         value={draft.linkType}
         onValueChange={(value) =>
           update(
@@ -505,7 +522,10 @@ export function LinkStep({
   );
   const event = calendar && (
     <SeriesPicker
-      pages={{ size: SERIES_PER_PART, ...parts }}
+      pages={{
+        ...(wide ? { size: SERIES_PER_WIDE_PART, columns: 2 as const } : { size: SERIES_PER_PART }),
+        ...parts,
+      }}
       legend={t('create.link.series')}
       hint={t('create.link.seriesHint')}
       required
@@ -565,8 +585,8 @@ export function LinkStep({
       only={only}
       parts={[
         { part: 'kind', content: kind },
-        { part: 'series', content: event },
         { part: 'goal', content: calendarGoal },
+        { part: 'series', content: event },
       ]}
     />
   );
@@ -607,6 +627,13 @@ export function FrequencyStep({
       ...(monthlyMode === 'nth_weekday' ? { days: draft.days.slice(0, 1) } : {}),
     });
   };
+  // On the wide card the days sit beside the number of times or the kind of month.
+  const beside = only !== undefined && only.includes('frequency') && only.includes('days');
+  const note = (text: string) => (
+    <Text as="p" variant="bodySm" tone="muted">
+      {text}
+    </Text>
+  );
   const monthTimes = isAnyDay(draft) ? (
     <Labeled id={`${ids}-month-times`} label={t('create.frequency.monthTimes')}>
       <Stepper
@@ -623,11 +650,84 @@ export function FrequencyStep({
           maximumReached: t('create.frequency.monthTimesMaximum'),
         }}
       />
-      <Text as="p" variant="bodySm" tone="muted">
-        {t('create.frequency.monthProrated')}
-      </Text>
+      {beside ? null : note(t('create.frequency.monthProrated'))}
     </Labeled>
   ) : null;
+  const weekTimes =
+    draft.frequency === 'weekly' ? (
+      <Labeled id={`${ids}-times`} label={t('create.frequency.times')}>
+        <Stepper
+          aria-labelledby={`${ids}-times`}
+          min={1}
+          max={Math.max(1, draft.days.length)}
+          value={Math.max(1, Math.min(draft.timesPerPeriod, draft.days.length))}
+          onValueChange={(timesPerPeriod) => update({ timesPerPeriod })}
+          valueText={(_, value) => t('create.frequency.timesValue', { count: value })}
+          labels={{
+            decrease: t('create.frequency.timesDecrease'),
+            increase: t('create.frequency.timesIncrease'),
+            minimumReached: t('create.frequency.timesMinimum'),
+            maximumReached: t('create.frequency.timesMaximum'),
+          }}
+        />
+        {beside ? null : note(t('create.frequency.prorated'))}
+      </Labeled>
+    ) : null;
+  const monthMode =
+    draft.frequency !== 'monthly' ? null : only ? (
+      // Four cards do not fit the step without scrolling, so it chooses as the end does.
+      <SelectField
+        label={t('create.frequency.monthlyMode')}
+        placeholder={t('create.frequency.monthlyMode')}
+        labels={{ empty: t('create.measure.unitEmpty') }}
+        value={draft.monthlyMode}
+        onValueChange={setMode}
+        options={modes}
+      />
+    ) : (
+      <RadioCardGroup
+        legend={t('create.frequency.monthlyMode')}
+        size="sm"
+        value={draft.monthlyMode}
+        onValueChange={setMode}
+        options={modes}
+      />
+    );
+  const nthWeek =
+    needed === 'one' ? (
+      <ChipGroup
+        label={t('create.frequency.nthWeek')}
+        value={String(draft.nthWeek)}
+        onValueChange={(value) => value && update({ nthWeek: Number(value) })}
+        options={[1, 2, 3, 4, 5].map((value) => ({
+          value: String(value),
+          label: t(`create.frequency.nth.${value}`),
+        }))}
+      />
+    ) : null;
+  const weekdays =
+    needed === 'many' ? (
+      <DayPicker
+        label={t('create.frequency.days')}
+        locale={locale}
+        weekStart={weekStart}
+        value={draft.days}
+        onValueChange={setDays}
+        error={
+          show('days') || draft.days.length === 0 ? t('create.frequency.daysRequired') : undefined
+        }
+      />
+    ) : needed === 'one' ? (
+      <DayPicker
+        label={t('create.frequency.day')}
+        selectionMode="single"
+        locale={locale}
+        weekStart={weekStart}
+        value={draft.days[0] ?? null}
+        onValueChange={(day: IsoWeekday) => update({ days: [day] })}
+        error={show('nthDay') ? t('create.frequency.dayRequired') : undefined}
+      />
+    ) : null;
   const frequency = (
     <>
       <ChipGroup
@@ -641,91 +741,37 @@ export function FrequencyStep({
         }}
         options={FREQUENCIES.map((value) => ({ value, label: t(`create.frequency.${value}`) }))}
       />
-      {draft.frequency === 'weekly' ? (
-        <Labeled id={`${ids}-times`} label={t('create.frequency.times')}>
-          <Stepper
-            aria-labelledby={`${ids}-times`}
-            min={1}
-            max={Math.max(1, draft.days.length)}
-            value={Math.max(1, Math.min(draft.timesPerPeriod, draft.days.length))}
-            onValueChange={(timesPerPeriod) => update({ timesPerPeriod })}
-            valueText={(_, value) => t('create.frequency.timesValue', { count: value })}
-            labels={{
-              decrease: t('create.frequency.timesDecrease'),
-              increase: t('create.frequency.timesIncrease'),
-              minimumReached: t('create.frequency.timesMinimum'),
-              maximumReached: t('create.frequency.timesMaximum'),
-            }}
-          />
-          <Text as="p" variant="bodySm" tone="muted">
-            {t('create.frequency.prorated')}
-          </Text>
-        </Labeled>
-      ) : null}
-      {draft.frequency !== 'monthly' ? null : only ? (
-        // Four cards do not fit the step without scrolling, so it chooses as the end does.
-        <SelectField
-          label={t('create.frequency.monthlyMode')}
-          placeholder={t('create.frequency.monthlyMode')}
-          labels={{ empty: t('create.measure.unitEmpty') }}
-          value={draft.monthlyMode}
-          onValueChange={setMode}
-          options={modes}
-        />
+      {beside ? (
+        <>
+          {weekTimes || monthMode ? (
+            <StepDialogFields>
+              {weekTimes}
+              {monthMode}
+              {monthTimes}
+              {weekdays}
+            </StepDialogFields>
+          ) : (
+            weekdays
+          )}
+          {weekTimes ? note(t('create.frequency.prorated')) : null}
+          {monthTimes ? note(t('create.frequency.monthProrated')) : null}
+          {nthWeek}
+        </>
       ) : (
-        <RadioCardGroup
-          legend={t('create.frequency.monthlyMode')}
-          size="sm"
-          value={draft.monthlyMode}
-          onValueChange={setMode}
-          options={modes}
-        />
+        <>
+          {weekTimes}
+          {monthMode}
+          {only ? null : monthTimes}
+        </>
       )}
-      {only ? null : monthTimes}
-      {draft.frequency === 'quarterly' ? (
-        <Text as="p" variant="bodySm" tone="muted">
-          {t('create.frequency.quarterlyHint')}
-        </Text>
-      ) : null}
+      {draft.frequency === 'quarterly' ? note(t('create.frequency.quarterlyHint')) : null}
     </>
   );
-  const days = (
+  const days = beside ? null : (
     <>
       {only ? monthTimes : null}
-      {needed === 'many' ? (
-        <DayPicker
-          label={t('create.frequency.days')}
-          locale={locale}
-          weekStart={weekStart}
-          value={draft.days}
-          onValueChange={setDays}
-          error={
-            show('days') || draft.days.length === 0 ? t('create.frequency.daysRequired') : undefined
-          }
-        />
-      ) : null}
-      {needed === 'one' ? (
-        <>
-          <ChipGroup
-            label={t('create.frequency.nthWeek')}
-            value={String(draft.nthWeek)}
-            onValueChange={(value) => value && update({ nthWeek: Number(value) })}
-            options={[1, 2, 3, 4, 5].map((value) => ({
-              value: String(value),
-              label: t(`create.frequency.nth.${value}`),
-            }))}
-          />
-          <DayPicker
-            label={t('create.frequency.day')}
-            selectionMode="single"
-            locale={locale}
-            weekStart={weekStart}
-            value={draft.days[0] ?? null}
-            onValueChange={(day: IsoWeekday) => update({ days: [day] })}
-            error={show('nthDay') ? t('create.frequency.dayRequired') : undefined}
-          />
-        </>
-      ) : null}
+      {nthWeek}
+      {weekdays}
       {draft.frequency === 'monthly' && draft.monthlyMode === 'month_days' ? (
         <MonthDayPicker
           label={t('create.frequency.monthDays')}
@@ -745,7 +791,7 @@ export function FrequencyStep({
     { value: 'once', label: t('create.frequency.endOnce') },
   ];
   const end = (
-    <>
+    <StepDialogFields>
       {only ? (
         <SelectField
           label={t('create.frequency.end')}
@@ -774,7 +820,8 @@ export function FrequencyStep({
             today,
           }}
           label={t('create.frequency.endDate')}
-          helper={t('create.frequency.endDateHelper')}
+          // Beside the days the row has no room for it, and the calendar only offers later dates.
+          helper={beside ? undefined : t('create.frequency.endDateHelper')}
           placeholder={t('create.frequency.endDatePlaceholder')}
           min={today}
           outOfRangeReason={t('create.frequency.endDateOutOfRange')}
@@ -809,7 +856,7 @@ export function FrequencyStep({
           />
         </Labeled>
       ) : null}
-    </>
+    </StepDialogFields>
   );
   return (
     <StepParts
@@ -931,37 +978,41 @@ export function MeasureStep({
   );
   const unitFields = (choosesUnit || choosesCurrency || choosesServing) && (
     <>
-      {choosesUnit ? (
-        <SelectField
-          label={t('create.measure.unit')}
-          placeholder={t('create.measure.unitPlaceholder')}
-          labels={{ empty: t('create.measure.unitEmpty') }}
-          value={draft.unit}
-          onValueChange={(value) =>
-            update(withSuggestion(draft, draft.subcategory, value as MeasureUnit))
-          }
-          options={draft.subcategory.allowed_units.map((value) => ({
-            value,
-            label: unitName(value),
-          }))}
-        />
-      ) : null}
-      {choosesCurrency ? (
-        <Labeled id={`${ids}-currency`} label={t('create.measure.currency')}>
-          <SegmentedControl
-            aria-labelledby={`${ids}-currency`}
-            value={draft.currency}
-            onValueChange={(value) =>
-              update(
-                withSuggestion(draft, draft.subcategory, unit, value === 'usd' ? 'usd' : 'cop'),
-              )
-            }
-            options={[
-              { value: 'cop', label: 'COP' },
-              { value: 'usd', label: 'USD' },
-            ]}
-          />
-        </Labeled>
+      {choosesUnit || choosesCurrency ? (
+        <StepDialogFields>
+          {choosesUnit ? (
+            <SelectField
+              label={t('create.measure.unit')}
+              placeholder={t('create.measure.unitPlaceholder')}
+              labels={{ empty: t('create.measure.unitEmpty') }}
+              value={draft.unit}
+              onValueChange={(value) =>
+                update(withSuggestion(draft, draft.subcategory, value as MeasureUnit))
+              }
+              options={draft.subcategory.allowed_units.map((value) => ({
+                value,
+                label: unitName(value),
+              }))}
+            />
+          ) : null}
+          {choosesCurrency ? (
+            <Labeled id={`${ids}-currency`} label={t('create.measure.currency')}>
+              <SegmentedControl
+                aria-labelledby={`${ids}-currency`}
+                value={draft.currency}
+                onValueChange={(value) =>
+                  update(
+                    withSuggestion(draft, draft.subcategory, unit, value === 'usd' ? 'usd' : 'cop'),
+                  )
+                }
+                options={[
+                  { value: 'cop', label: 'COP' },
+                  { value: 'usd', label: 'USD' },
+                ]}
+              />
+            </Labeled>
+          ) : null}
+        </StepDialogFields>
       ) : null}
       {choosesServing ? (
         <ServingField
@@ -985,17 +1036,29 @@ export function MeasureStep({
   const weekly = draft.frequency === 'weekly';
   const amounts = hasAmounts && (
     <>
-      {amount({
-        label: weekly
-          ? t(quit ? 'create.measure.limitEach' : 'create.measure.minimumEach')
-          : t(quit ? 'create.measure.limit' : 'create.measure.minimum'),
-        helper: t(quit ? 'create.measure.limitHelper' : 'create.measure.minimumHelper'),
-        error: show('minimum')
-          ? t(quit ? 'create.measure.limitInvalid' : 'create.measure.minimumInvalid')
-          : errors.minimum,
-        value: draft.minimum,
-        onValueChange: (minimum) => update({ minimum }),
-      })}
+      <StepDialogFields>
+        {amount({
+          label: weekly
+            ? t(quit ? 'create.measure.limitEach' : 'create.measure.minimumEach')
+            : t(quit ? 'create.measure.limit' : 'create.measure.minimum'),
+          helper: t(quit ? 'create.measure.limitHelper' : 'create.measure.minimumHelper'),
+          error: show('minimum')
+            ? t(quit ? 'create.measure.limitInvalid' : 'create.measure.minimumInvalid')
+            : errors.minimum,
+          value: draft.minimum,
+          onValueChange: (minimum) => update({ minimum }),
+        })}
+        {amount({
+          label: t(weekly ? 'create.measure.targetEach' : 'create.measure.target'),
+          helper: t(quit ? 'create.measure.targetHelperQuit' : 'create.measure.targetHelper'),
+          error: show('target')
+            ? t(quit ? 'create.measure.targetInvalidQuit' : 'create.measure.targetInvalid')
+            : errors.target,
+          value: draft.sameAsMinimum ? draft.minimum : draft.target,
+          onValueChange: (target) => update({ target }),
+          disabled: draft.sameAsMinimum,
+        })}
+      </StepDialogFields>
       <CheckboxField
         checked={draft.sameAsMinimum}
         onChange={(event) =>
@@ -1007,20 +1070,10 @@ export function MeasureStep({
       >
         {t(quit ? 'create.measure.sameAsLimit' : 'create.measure.sameAsMinimum')}
       </CheckboxField>
-      {amount({
-        label: t(weekly ? 'create.measure.targetEach' : 'create.measure.target'),
-        helper: t(quit ? 'create.measure.targetHelperQuit' : 'create.measure.targetHelper'),
-        error: show('target')
-          ? t(quit ? 'create.measure.targetInvalidQuit' : 'create.measure.targetInvalid')
-          : errors.target,
-        value: draft.sameAsMinimum ? draft.minimum : draft.target,
-        onValueChange: (target) => update({ target }),
-        disabled: draft.sameAsMinimum,
-      })}
     </>
   );
   const more = hasMore && (
-    <>
+    <StepDialogFields>
       {!fixed && canRepeat(draft) ? (
         <Switch
           label={t('create.measure.repeatable')}
@@ -1053,7 +1106,7 @@ export function MeasureStep({
           ]}
         />
       ) : null}
-    </>
+    </StepDialogFields>
   );
   return (
     <StepParts
@@ -1096,6 +1149,7 @@ export function HorizonStep({
       <RadioCardGroup
         legend={t('create.horizon.label')}
         size="sm"
+        columns={3}
         value={String(draft.horizon)}
         onValueChange={(value) => update({ horizon: Number(value) as Horizon })}
         options={[7, 30, 90].map((count) => ({
@@ -1107,6 +1161,7 @@ export function HorizonStep({
         <RadioCardGroup
           legend={t('create.horizon.start')}
           size="sm"
+          columns={2}
           value={draft.start}
           onValueChange={(value) =>
             update({ start: value === 'next_month' ? 'next_month' : 'today' })
@@ -1159,21 +1214,21 @@ export function RemindersField({
         error={taken ? t('create.reminders.duplicate') : undefined}
         value={time}
         onChange={(event) => setTime(event.target.value)}
+        action={
+          <Button
+            type="button"
+            variant="soft"
+            icon={Plus}
+            {...blockedBy(reason)}
+            onClick={() => {
+              update({ reminders: [...draft.reminders, time].sort() });
+              setTime('');
+            }}
+          >
+            {t('create.reminders.add')}
+          </Button>
+        }
       />
-      <Stack direction="horizontal">
-        <Button
-          type="button"
-          variant="secondary"
-          icon={Plus}
-          {...blockedBy(reason)}
-          onClick={() => {
-            update({ reminders: [...draft.reminders, time].sort() });
-            setTime('');
-          }}
-        >
-          {t('create.reminders.add')}
-        </Button>
-      </Stack>
       {!split && draft.reminders.length > 0 ? (
         <ReminderTimes draft={draft} update={update} />
       ) : null}

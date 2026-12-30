@@ -45,7 +45,7 @@ It is built from these library components:
 
 ## Variants
 
-Cards with a line that explains each answer, plain cards, or two columns of them.
+Cards with a line that explains each answer, plain cards, or two or three columns of them.
 
 ### With descriptions
 
@@ -91,15 +91,30 @@ Each card holds only its radio and its title.
 
 `columns={2}` lays the cards in two columns once the group itself is 480 px wide or more, and in one column below that. It reads its own width, not the window's, so in a sheet or a narrow column it stays one column.
 
-**When to use:** four or more short answers on a wide screen.
+**When to use:** short answers in an even number, on a wide screen.
 
-**When not to use:** three answers or fewer, or long descriptions; one column reads better.
+**When not to use:** long descriptions; one column reads better.
 
 <ThemePreview of={RadioCardGroupStories.TwoColumns} layout="rows" />
 
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Columns', token: '--mk-container-modal', utility: '@regular:grid-cols-2' }]}
+/>
+
+### Three columns
+
+`columns={3}` follows the same rule with three cards per row.
+
+**When to use:** three answers of one or two words, such as 7, 30 and 90 days, in a dialog that must stay short.
+
+**When not to use:** a title that would wrap; use one or two columns.
+
+<ThemePreview of={RadioCardGroupStories.ThreeColumns} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Columns', token: '--mk-container-modal', utility: '@regular:grid-cols-3' }]}
 />
 
 ## Sizes
