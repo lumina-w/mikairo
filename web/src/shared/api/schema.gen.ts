@@ -2649,7 +2649,7 @@ export interface paths {
     };
     /**
      * List goals
-     * @description Live parent goals with their sub-goals, metrics and linked habit ids (flow 13), their progress against the expected pace and their closing (flow 14). Without filters, the goals of the current week, month and quarter; with `status`, those of every period.
+     * @description Live parent goals with their sub-goals, metrics and linked habit ids (flow 13), their progress against the expected pace and their closing (flow 14). Without filters, the goals of the current week, month and quarter; with `status`, those of every period. A quarter is a quarterly objective of the vision for the user (R34).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -2659,7 +2659,7 @@ export interface paths {
     put?: never;
     /**
      * Create a goal or a sub-goal
-     * @description Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); one per horizon and period (`goal_period_taken` with `existing_id`), refused while the horizon is locked (`goal_creation_locked` with `price`). A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
+     * @description Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); up to 3 per horizon and period (`goal_limit_reached` with `limit`), refused while the horizon is locked (`goal_creation_locked` with `price`). A `category` of its area is optional. A month or a week may be for an open `objective` of the vision (R34), which sets its area (`objective_not_active`, `outside_period`), its checkpoint of that quarter and, for a month, the quarterly goal it became as `parent`; under a goal with an objective it takes that one. A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
      *
      *     `checkpoint` names an open quarterly checkpoint of the vision (flow 21): the goal takes its quarter, area and habits (`checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). A month or week under such a goal can be created from 3 or 2 days before it starts, and its habits may be of any area.
      *
@@ -2735,7 +2735,7 @@ export interface paths {
     head?: never;
     /**
      * Edit a goal or a sub-goal
-     * @description R26: title, why, verification and notes always, while the goal is open (`goal_not_open` once closed). The deadline stays inside the period and from today on, and once the period started it only moves later (`only_later`). A sub-goal changes its category only before the period starts (`goal_started`) and while no habit of the old category is linked (`goal_branch_mismatch`). Answers the parent goal.
+     * @description R26: title, why, verification and notes always, while the goal is open (`goal_not_open` once closed). The deadline stays inside the period and from today on, and once the period started it only moves later (`only_later`). A month or a week changes its `objective` or leaves it with null: the area, the checkpoint and the parent follow it, and so do its sub-goals and the open weeks under it (`goal_branch_mismatch` when other goals hang from it and the area would change, or when it would leave habits of other areas). A goal changes its category at any time, or leaves it with null. A sub-goal changes its category only before the period starts (`goal_started`) and while no habit of the old category is linked (`goal_branch_mismatch`). Answers the parent goal.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -4006,7 +4006,6 @@ export interface components {
       | 'goal_not_reschedulable'
       | 'goal_parent_invalid'
       | 'goal_period_invalid'
-      | 'goal_period_taken'
       | 'goal_started'
       | 'habit_archived'
       | 'habit_feeds_metric'
@@ -4025,7 +4024,6 @@ export interface components {
       | 'onboarding_incomplete'
       | 'payload_too_large'
       | 'period_already_protected'
-      | 'period_not_closed'
       | 'period_not_failed'
       | 'permission_denied'
       | 'plan_limit_reached'
@@ -4144,7 +4142,6 @@ export interface components {
         /** @description Coins of an approved implementation horizon when the user already holds the maximum of freezes. */
         horizon_bonus_coins: number;
         streak_freeze_price: number;
-        streak_freeze_window_hours: number;
         /** @description Maximum number of `available` freezes a user can hold (`STREAK_FREEZE_MAX_AVAILABLE`, R19). */
         streak_freeze_max_available: number;
       };
@@ -4240,6 +4237,11 @@ export interface components {
        * @default true
        */
       notify_reports: boolean;
+      /**
+       * Format: uuid
+       * @description The preset every session starts with (flow 16), built in or the user's own; null means the built-in 50/10. Deleting that preset sets it back to null.
+       */
+      default_focus_preset: string | null;
       /** Format: date-time */
       readonly created_at: string;
       /** Format: date-time */
@@ -4266,6 +4268,11 @@ export interface components {
       onboarding_completed?: boolean;
       notify_focus_phase_end?: boolean;
       notify_reports?: boolean;
+      /**
+       * Format: uuid
+       * @description A built-in preset or one of the user's own; null for the built-in 50/10.
+       */
+      default_focus_preset?: string | null;
       /** Format: date-time */
       updated_at?: string;
     };
@@ -5686,6 +5693,8 @@ export interface components {
       period_end: string;
       /** @description Key of a life area. */
       area: string;
+      /** @description Key of a category of its area, optional. */
+      category: string | null;
       /**
        * Format: uuid
        * @description The goal one horizon above it hangs from.
@@ -7370,7 +7379,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running` (carries `existing_id`), `stopwatch_closed`, `calendar_series_taken` (carries `existing_id`). */
+    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running` (carries `existing_id`), `stopwatch_closed`, `calendar_series_taken` (carries `existing_id`), `calendar_series_overlaps` (carries `existing_id`). */
     Conflict: {
       headers: {
         [name: string]: unknown;
@@ -11675,7 +11684,9 @@ export interface operations {
            *           },
            *           "linked_habits": [
            *             "5b4c3d2e-1f0a-4987-a654-32fedcba9876"
-           *           ]
+           *           ],
+           *           "held_by": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+           *           "overlaps_with": null
            *         }
            *       ]
            *     }
@@ -16176,8 +16187,8 @@ export interface operations {
         horizon?: components['schemas']['GoalHorizon'];
         /** @description First day of the period (YYYY-MM-DD). */
         period_start?: string;
-        /** @description Goals of every period in that status, the newest period first. */
-        status?: components['schemas']['GoalStatus'];
+        /** @description Goals of every period in any of those statuses, the newest period first. */
+        status?: components['schemas']['GoalStatus'][];
       };
       header?: never;
       path?: never;
@@ -16199,8 +16210,11 @@ export interface operations {
            *         "period_start": "2026-12-01",
            *         "period_end": "2026-12-31",
            *         "area": "health",
+           *         "category": null,
            *         "parent": null,
+           *         "parent_title": null,
            *         "checkpoint": null,
+           *         "objective": null,
            *         "title": "Correr una carrera de diez kilómetros",
            *         "why": "Quiero sentirme fuerte",
            *         "verification": "El registro oficial de la carrera",
@@ -16211,7 +16225,6 @@ export interface operations {
            *         "status": "active",
            *         "progress_pct": 0,
            *         "expected_pct": 0,
-           *         "savings_plans": 0,
            *         "coins": null,
            *         "closed_at": null,
            *         "rescheduled_to": null,
@@ -16311,8 +16324,11 @@ export interface operations {
            *       "period_start": "2026-12-01",
            *       "period_end": "2026-12-31",
            *       "area": "health",
+           *       "category": null,
            *       "parent": null,
+           *       "parent_title": null,
            *       "checkpoint": null,
+           *       "objective": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -16323,7 +16339,6 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
-           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
@@ -16428,8 +16443,11 @@ export interface operations {
            *       "period_start": "2026-12-01",
            *       "period_end": "2026-12-31",
            *       "area": "health",
+           *       "category": null,
            *       "parent": null,
+           *       "parent_title": null,
            *       "checkpoint": null,
+           *       "objective": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -16440,7 +16458,6 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
-           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
@@ -16547,8 +16564,11 @@ export interface operations {
            *       "period_start": "2026-12-01",
            *       "period_end": "2026-12-31",
            *       "area": "health",
+           *       "category": null,
            *       "parent": null,
+           *       "parent_title": null,
            *       "checkpoint": null,
+           *       "objective": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -16559,7 +16579,6 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
-           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
@@ -16673,8 +16692,11 @@ export interface operations {
            *       "period_start": "2026-12-01",
            *       "period_end": "2026-12-31",
            *       "area": "health",
+           *       "category": null,
            *       "parent": null,
+           *       "parent_title": null,
            *       "checkpoint": null,
+           *       "objective": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -16685,7 +16707,6 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
-           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
@@ -16768,8 +16789,11 @@ export interface operations {
            *       "period_start": "2026-12-01",
            *       "period_end": "2026-12-31",
            *       "area": "health",
+           *       "category": null,
            *       "parent": null,
+           *       "parent_title": null,
            *       "checkpoint": null,
+           *       "objective": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -16780,7 +16804,6 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
-           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
@@ -16852,8 +16875,11 @@ export interface operations {
            *       "period_start": "2026-12-01",
            *       "period_end": "2026-12-31",
            *       "area": "health",
+           *       "category": null,
            *       "parent": null,
+           *       "parent_title": null,
            *       "checkpoint": null,
+           *       "objective": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -16864,7 +16890,6 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
-           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
