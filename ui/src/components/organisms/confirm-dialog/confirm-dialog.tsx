@@ -6,6 +6,7 @@ import { Icon } from '@/components/atoms/icon/icon';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { SoftExit } from '@/lib/soft-changes';
 
 export type ConfirmDialogTone = 'default' | 'destructive';
 
@@ -84,6 +85,8 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const destructive = tone === 'destructive';
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const scrimRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -201,8 +204,12 @@ export function ConfirmDialog({
         if (!next && !loading) onCancel();
       }}
     >
-      <RadixAlertDialog.Overlay className="fixed inset-0 z-(--mk-z-index-modal) animate-fade-in bg-scrim" />
+      <RadixAlertDialog.Overlay
+        ref={scrimRef}
+        className="fixed inset-0 z-(--mk-z-index-modal) animate-fade-in bg-scrim"
+      />
       <RadixAlertDialog.Content
+        ref={contentRef}
         data-tone={tone}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
@@ -224,6 +231,7 @@ export function ConfirmDialog({
         )}
       >
         {content}
+        <SoftExit cardRef={contentRef} scrimRef={scrimRef} />
       </RadixAlertDialog.Content>
     </RadixAlertDialog.Root>
   );

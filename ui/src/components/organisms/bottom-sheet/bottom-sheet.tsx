@@ -5,6 +5,7 @@ import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
 import { useFitParts } from '@/lib/fit-parts';
+import { SoftChanges, SoftExit } from '@/lib/soft-changes';
 import { useKeyboardScroll } from '@/lib/use-keyboard-scroll';
 
 /** How far down, in px, the handle has to be dragged before the sheet closes on release. */
@@ -61,6 +62,7 @@ export function BottomSheet({
   title,
 }: BottomSheetProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const scrimRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const dragStart = useRef<number | null>(null);
   const [dragY, setDragY] = useState(0);
@@ -186,6 +188,7 @@ export function BottomSheet({
       }}
     >
       <RadixDialog.Overlay
+        ref={scrimRef}
         data-part="scrim"
         className="fixed inset-0 z-(--mk-z-index-sheet) animate-fade-in bg-scrim"
       />
@@ -215,6 +218,8 @@ export function BottomSheet({
         )}
       >
         {content}
+        <SoftChanges bodyRef={bodyRef} cardRef={contentRef} />
+        <SoftExit cardRef={contentRef} scrimRef={scrimRef} />
       </RadixDialog.Content>
     </RadixDialog.Root>
   );

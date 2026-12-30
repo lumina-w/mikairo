@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { Pagination } from '@/components/molecules/pagination/pagination';
 import { PartsContext } from '@/lib/parts-words';
+import { atFinalHeight, enter } from '@/lib/soft-changes';
 
 /** One row of the content: what sits side by side goes together. */
 interface Row {
@@ -89,7 +90,7 @@ export function useFitParts(ref: RefObject<HTMLElement | null>, step?: string): 
   const shownStep = useRef(step);
   const mistakes = useRef<ReadonlySet<Element> | null>(null);
 
-  const layout = useCallback(() => {
+  const measure = useCallback(() => {
     const body = ref.current;
     if (!body || !enabled) return;
     const pager = body.parentElement?.querySelector<HTMLElement>(':scope > [data-part=parts]');
@@ -97,6 +98,7 @@ export function useFitParts(ref: RefObject<HTMLElement | null>, step?: string): 
     // Other content, such as a detail that turns into its form, starts on its first part.
     if (content.current !== body.firstElementChild || shownStep.current !== step)
       pageRef.current = 1;
+    const before = pageRef.current;
     content.current = body.firstElementChild;
     shownStep.current = step;
     // Everything shows for a moment, before the browser paints, to measure it.
@@ -155,7 +157,13 @@ export function useFitParts(ref: RefObject<HTMLElement | null>, step?: string): 
     pageRef.current = next;
     setCount(parts.length);
     setPage(next);
+    // The Pagination sets the page before it asks for the layout, so it slides on its own.
+    if (next !== before) enter(body, next > before ? 1 : -1);
   }, [enabled, ref, step]);
+
+  const layout = useCallback(() => {
+    atFinalHeight(ref.current?.parentElement ?? null, measure);
+  }, [measure, ref]);
 
   useLayoutEffect(layout);
 
@@ -196,6 +204,7 @@ export function useFitParts(ref: RefObject<HTMLElement | null>, step?: string): 
           pageRef.current = next;
           moved.current = true;
           layout();
+          enter(ref.current, next > page ? 1 : -1);
         }}
         pageLabel={words.pageLabel}
         previousLabel={words.previousLabel}

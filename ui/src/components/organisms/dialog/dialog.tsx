@@ -1,11 +1,12 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { type LucideIcon, X } from 'lucide-react';
-import { type ReactNode, useId, useRef } from 'react';
+import { type ReactNode, type RefObject, useId, useRef } from 'react';
 import { Button } from '@/components/atoms/button/button';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
 import { useFitParts } from '@/lib/fit-parts';
+import { SoftChanges, SoftExit } from '@/lib/soft-changes';
 import { useKeyboardScroll } from '@/lib/use-keyboard-scroll';
 
 export type DialogHeadingLevel = 'h1' | 'h2' | 'h3';
@@ -121,7 +122,13 @@ function ActionButton({ action, blocked }: { action: DialogAction; blocked: stri
 }
 
 /** The content, which takes the focus itself when it scrolls with nothing focusable inside. */
-function DialogBody({ children }: { children: ReactNode }) {
+function DialogBody({
+  cardRef,
+  children,
+}: {
+  cardRef: RefObject<HTMLDivElement | null>;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const parts = useFitParts(ref);
   const scrollable = useKeyboardScroll(ref);
@@ -137,6 +144,7 @@ function DialogBody({ children }: { children: ReactNode }) {
         {children}
       </div>
       {parts}
+      <SoftChanges bodyRef={ref} cardRef={cardRef} />
     </>
   );
 }
@@ -163,6 +171,7 @@ export function Dialog({
   title,
 }: DialogProps) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const scrimRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -226,7 +235,7 @@ export function Dialog({
         {lead &&
           (inline ? lead : <RadixDialog.Description asChild>{lead}</RadixDialog.Description>)}
       </div>
-      <DialogBody>{children}</DialogBody>
+      <DialogBody cardRef={contentRef}>{children}</DialogBody>
       {footer}
     </>
   );
@@ -253,6 +262,7 @@ export function Dialog({
       }}
     >
       <RadixDialog.Overlay
+        ref={scrimRef}
         data-part="scrim"
         className="fixed inset-0 z-(--mk-z-index-modal) animate-fade-in bg-scrim"
       />
@@ -283,6 +293,7 @@ export function Dialog({
         )}
       >
         {content}
+        <SoftExit cardRef={contentRef} scrimRef={scrimRef} />
       </RadixDialog.Content>
     </RadixDialog.Root>
   );

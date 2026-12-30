@@ -1,10 +1,11 @@
 import * as RadixTabs from '@radix-ui/react-tabs';
 import { Check, CircleAlert } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/atoms/icon/icon';
 import { Tab } from '@/components/atoms/tab/tab';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { cn } from '@/lib/cn';
+import { enter } from '@/lib/soft-changes';
 
 export type TabsSize = 'sm' | 'md';
 
@@ -62,7 +63,7 @@ const sizeClasses: Record<TabsSize, string> = {
  * stop, the arrow keys move the selection and its panel shows at once. Every panel stays mounted
  * and only the selected one is shown, so an edit form split across tabs keeps its values and its
  * validation. A tab whose panel holds an error shows an alert icon and says so in text; one whose
- * panel holds an answer shows a check the same way.
+ * panel holds an answer shows a check the same way. The panel slides in from the side of its tab.
  */
 export function Tabs({
   'aria-label': ariaLabel,
@@ -74,12 +75,32 @@ export function Tabs({
   size = 'md',
   value,
 }: TabsProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [own, setOwn] = useState(defaultValue ?? items[0]?.value);
+  const selected = value ?? own;
+  const position = items.findIndex((item) => item.value === selected);
+  const shown = useRef(position);
+
+  useLayoutEffect(() => {
+    const before = shown.current;
+    if (before === position) return;
+    shown.current = position;
+    enter(
+      rootRef.current?.querySelector<HTMLElement>(':scope > [role=tabpanel][data-state=active]') ??
+        null,
+      position > before ? 1 : -1,
+    );
+  }, [position]);
+
   return (
     <RadixTabs.Root
       className={cn('@container flex flex-col gap-4', className)}
-      value={value}
-      defaultValue={value === undefined ? (defaultValue ?? items[0]?.value) : undefined}
-      onValueChange={onValueChange}
+      ref={rootRef}
+      value={selected}
+      onValueChange={(next) => {
+        setOwn(next);
+        onValueChange?.(next);
+      }}
     >
       {/* Tabs that do not fit slide sideways here, so they never widen the page. The padding keeps
           the focus outline and the 44 px hit area of a tab from being cut. */}
