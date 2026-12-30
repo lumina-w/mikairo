@@ -872,6 +872,14 @@ msgstr "Elige solo hábitos vinculados a esta meta."
 msgid "Only a failed goal is rescheduled, once, in its own horizon."
 msgstr "Solo una meta fallida se reprograma, una vez, en su mismo horizonte."
 
+#: goals/services/goals.py
+msgid "Only a rescheduled goal brings its sub-goals."
+msgstr "Solo una meta reprogramada trae sus submetas."
+
+#: goals/services/goals.py
+msgid "A habit goes in the goal or in one sub-goal."
+msgstr "Un hábito va en la meta o en una sola submeta."
+
 #: goals/services/goals.py:55
 msgid "The goal's period has started: this can no longer change."
 msgstr "El período de la meta ya empezó: esto ya no puede cambiar."

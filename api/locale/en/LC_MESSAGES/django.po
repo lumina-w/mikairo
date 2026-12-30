@@ -864,6 +864,14 @@ msgstr "Choose only habits linked to this goal."
 msgid "Only a failed goal is rescheduled, once, in its own horizon."
 msgstr "Only a failed goal is rescheduled, once, in its own horizon."
 
+#: goals/services/goals.py
+msgid "Only a rescheduled goal brings its sub-goals."
+msgstr "Only a rescheduled goal brings its sub-goals."
+
+#: goals/services/goals.py
+msgid "A habit goes in the goal or in one sub-goal."
+msgstr "A habit goes in the goal or in one sub-goal."
+
 #: goals/services/goals.py:55
 msgid "The goal's period has started: this can no longer change."
 msgstr "The goal's period has started: this can no longer change."
