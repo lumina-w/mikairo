@@ -37,7 +37,6 @@ class ErrorCode:
     CALENDAR_SERIES_TAKEN = "calendar_series_taken"
     HABIT_TRACKED_BY_SESSIONS = "habit_tracked_by_sessions"
     GOAL_PERIOD_INVALID = "goal_period_invalid"
-    GOAL_PERIOD_TAKEN = "goal_period_taken"
     GOAL_CREATION_LOCKED = "goal_creation_locked"
     GOAL_PARENT_INVALID = "goal_parent_invalid"
     SUBGOAL_CATEGORY_INVALID = "subgoal_category_invalid"
@@ -147,7 +146,6 @@ TITLES: dict[str, Any] = {
     ErrorCode.CALENDAR_SERIES_TAKEN: _("Calendar series already linked"),
     ErrorCode.HABIT_TRACKED_BY_SESSIONS: _("This habit is tracked by focus sessions"),
     ErrorCode.GOAL_PERIOD_INVALID: _("Goal period not available"),
-    ErrorCode.GOAL_PERIOD_TAKEN: _("That period already has a goal"),
     ErrorCode.GOAL_CREATION_LOCKED: _("Goal horizon locked"),
     ErrorCode.GOAL_PARENT_INVALID: _("Invalid parent goal"),
     ErrorCode.SUBGOAL_CATEGORY_INVALID: _("Category outside the goal's area"),

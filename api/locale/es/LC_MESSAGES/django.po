@@ -434,10 +434,6 @@ msgstr "Este hábito se mide con sesiones de enfoque"
 msgid "Goal period not available"
 msgstr "Período de meta no disponible"
 
-#: core/errors.py:150
-msgid "That period already has a goal"
-msgstr "Ese período ya tiene una meta"
-
 #: core/errors.py:151
 msgid "Goal horizon locked"
 msgstr "Horizonte de metas bloqueado"
@@ -1606,3 +1602,35 @@ msgstr ""
 #: vision/services/visions.py:408
 msgid "The savings plans give this objective its value."
 msgstr "Los planes de ahorro le dan su valor a este objetivo."
+
+#: goals/services/goals.py:333
+msgid "The goal above sets the objective."
+msgstr "La meta de arriba define el objetivo."
+
+#: goals/services/goals.py:349
+msgid "The objective sets the area."
+msgstr "El objetivo define el área."
+
+#: goals/services/goals.py:398 goals/services/goals.py:620
+msgid "A quarter comes from its checkpoint."
+msgstr "Un objetivo trimestral sale de su etapa."
+
+#: goals/services/goals.py:405
+msgid "That objective is of another period."
+msgstr "Ese objetivo es de otro periodo."
+
+#: goals/services/goals.py:632
+msgid "Choose an objective of its area: other goals hang from this one."
+msgstr "Elige un objetivo de su área: otras metas cuelgan de esta."
+
+#: goals/services/goals.py:638
+msgid "Unlink its habits of other areas first."
+msgstr "Primero desvincula sus hábitos de otras áreas."
+
+#: goals/services/goals.py:643
+msgid "One of its metrics reads a savings plan."
+msgstr "Una de sus métricas lee un plan de ahorro."
+
+#: goals/services/goals.py:683
+msgid "A sub-goal follows its goal."
+msgstr "Una parte sigue a su meta."

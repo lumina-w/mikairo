@@ -121,7 +121,7 @@ Every write of this flow is online (R30), and is refused with
 | Two checkpoints of an objective for the same period, or one after the deadline | `409 checkpoint_period_taken`, `422 checkpoint_period_invalid` |
 | Creating a goal or habit, or linking one, before the window | `422 checkpoint_not_open` with `opens_on` |
 | Same, on a half-year, a closed checkpoint or one that already has its goal | `422 checkpoint_not_plannable` |
-| The quarter already has a parent goal | `409 goal_period_taken`, as today |
+| The quarter already has 3 parent goals | `422 goal_limit_reached` (R34) |
 | `goal` and `checkpoint` on the same habit | `400 validation_error` on `checkpoint` |
 | Changing or deleting a checkpoint that has ended | `409 checkpoint_closed` |
 | Editing or recording a value on an objective that is not active | `422 objective_not_active` |
@@ -144,7 +144,7 @@ Every write of this flow is online (R30), and is refused with
 - The limit of five, freed by achieving, dropping and deleting.
 - A habit of another area counts for the checkpoint and is reported in its
   own area.
-- One parent goal per quarter with several open checkpoints; only it pays.
+- Up to 3 parent goals per quarter with several open checkpoints; only they pay.
 - Progress up, down and by habit total; closing twice changes nothing.
 - Images: owner only (another user gets 404), no metadata left, export and
   purge.

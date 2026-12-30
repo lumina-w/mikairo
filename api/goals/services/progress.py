@@ -174,10 +174,10 @@ def _savings_total(goal: Goal) -> int:
     decision 9). A sub-goal reads the ones of its goal."""
     from plans.services.savings import saved_between
 
-    checkpoint = (goal.subgoal_of or goal).checkpoint
-    if checkpoint is None:
+    objective = (goal.subgoal_of or goal).objective
+    if objective is None:
         return 0
-    return saved_between(checkpoint.objective, goal.first_day, goal.deadline)
+    return saved_between(objective, goal.first_day, goal.deadline)
 
 
 def metric_value(metric: GoalMetric) -> int | None:

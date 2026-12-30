@@ -107,7 +107,7 @@ readings join the sync pull so the device can read them offline.
 | Archiving a goal that is not approved, or a listed habit not linked to it | `422 goal_not_approved`, `422 goal_branch_mismatch` |
 | Rescheduling a goal that is not failed, or already rescheduled | `422 goal_not_reschedulable` |
 | Sub-goals without `rescheduled_from`; a habit named twice | `400 validation_error` on `subgoals` or `habits` |
-| No free period for the reschedule, or its horizon locked | `409 goal_period_taken`, `409 goal_creation_locked` (as flow 13) |
+| No free period for the reschedule, or its horizon locked | `422 goal_limit_reached`, `409 goal_creation_locked` (as flow 13) |
 | Unlinking or moving a habit that feeds a process metric once the period started | `409 habit_feeds_metric` (decision 3) |
 
 ### Closing (evaluation job)

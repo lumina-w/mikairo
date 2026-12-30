@@ -28,7 +28,7 @@ names match `api/docs/data-model/erd.md`. A rename happens everywhere in one cha
 | **Limit** (ADR 0019) | The minimum of a negative habit: the most the user allows in a period. Exceeding it is a relapse. |
 | **Serving** (ADR 0019) | The whole amount a repeatable habit adds per tap (a 250 ml glass). |
 | **Horizon** (ADR 0019) | The span a habit or goal is evaluated on: week, biweekly, month or quarter; a habit without a goal gets 30 days by default. |
-| **Goal** (ADR 0019) | A SMART objective of a weekly, monthly or quarterly horizon, at most one parent goal per period, with metrics, notes and a plan. |
+| **Goal** (ADR 0019) | A SMART objective of a weekly, monthly or quarterly horizon, at most three parent goals per period, with metrics, notes and a plan. The quarterly one is called a quarterly objective in the app (R34). |
 | **Sub-goal** (ADR 0019) | A goal inside a parent goal, in one category of the parent's area, with its own metrics. |
 | **Metric** (ADR 0019) | A measure of a goal with a minimum and a target: an outcome metric entered by the user or a process metric computed from habits and the plan. |
 | **Backlog** (ADR 0020) | The list of work items of a calendar habit, optionally grouped into stages. Replaces the goal plan of ADR 0019 (R27). |

@@ -106,12 +106,36 @@ class TestCreate:
         sunday = date(2026, 11, 15)
         assert create(auth_client, horizon="weekly", period_start=str(sunday)).status_code == 201
 
-    def test_one_parent_goal_per_period(self, auth_client):
-        first = create(auth_client).json()
+    def test_three_goals_per_period(self, auth_client):
+        for _ in range(3):
+            assert create(auth_client).status_code == 201
         response = create(auth_client, title="Otra meta distinta")
-        assert response.status_code == 409
-        assert response.json()["code"] == "goal_period_taken"
-        assert response.json()["existing_id"] == first["id"]
+        assert response.status_code == 422
+        assert response.json()["code"] == "goal_limit_reached"
+        assert response.json()["limit"] == 3
+        assert create(auth_client, period_start=str(NEXT_MONTH)).status_code == 201
+
+    def test_an_optional_category_of_its_area(self, auth_client):
+        category = LifeCategory.objects.filter(area__key="health").first()
+        other = LifeCategory.objects.exclude(area__key="health").first()
+        goal = create(auth_client, category=category.key).json()
+        assert goal["category"] == category.key
+        response = create(auth_client, category=other.key)
+        assert response.json()["code"] == "subgoal_category_invalid"
+        url = f"{URL}/{goal['id']}"
+        patched = auth_client.patch(url, {"category": None}, format="json")
+        assert patched.status_code == 200 and patched.json()["category"] is None
+        patched = auth_client.patch(url, {"category": other.key}, format="json")
+        assert patched.json()["code"] == "subgoal_category_invalid"
+
+    def test_lists_several_statuses(self, auth_client):
+        first, second = create(auth_client).json(), create(auth_client).json()
+        Goal.objects.filter(id=first["id"]).update(status="failed")
+        Goal.objects.filter(id=second["id"]).update(status="archived")
+        create(auth_client)
+        found = auth_client.get(f"{URL}?status=failed&status=archived").json()
+        assert {g["id"] for g in found} == {first["id"], second["id"]}
+        assert auth_client.get(f"{URL}?status=nope").status_code == 400
 
     def test_a_locked_horizon_refuses_new_goals(self, auth_client, user):
         old = Goal.objects.create(

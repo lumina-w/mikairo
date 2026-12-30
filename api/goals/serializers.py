@@ -176,10 +176,19 @@ class SubgoalSerializer(serializers.ModelSerializer):
         return [str(habit) for habit in period_habit_ids(obj)]
 
 
+class GoalRefSerializer(serializers.Serializer):
+    """An objective or a goal named in another one."""
+
+    id = serializers.UUIDField()
+    title = serializers.CharField()
+
+
 class GoalSerializer(SubgoalSerializer):
     area = serializers.SerializerMethodField()
     parent = serializers.UUIDField(source="parent_id", allow_null=True)  # type: ignore[assignment]
+    parent_title = serializers.SerializerMethodField()
     checkpoint = serializers.UUIDField(source="checkpoint_id", allow_null=True)
+    objective = serializers.SerializerMethodField()
     rescheduled_to = serializers.UUIDField(source="rescheduled_to_id", allow_null=True)
     subgoals = serializers.SerializerMethodField()
 
@@ -190,8 +199,11 @@ class GoalSerializer(SubgoalSerializer):
             "period_start",
             "period_end",
             "area",
+            "category",
             "parent",
+            "parent_title",
             "checkpoint",
+            "objective",
             "title",
             "why",
             "verification",
@@ -216,6 +228,16 @@ class GoalSerializer(SubgoalSerializer):
 
     def get_area(self, obj: Goal) -> str:
         return str(obj.area.key)
+
+    def get_parent_title(self, obj: Goal) -> str | None:
+        return obj.parent.title if obj.parent is not None else None
+
+    @extend_schema_field(GoalRefSerializer(allow_null=True))
+    def get_objective(self, obj: Goal) -> dict | None:
+        found = obj.objective
+        if found is None or found.deleted_at is not None:
+            return None
+        return dict(GoalRefSerializer(found).data)
 
     @extend_schema_field(SubgoalSerializer(many=True))
     def get_subgoals(self, obj: Goal) -> list[dict]:
@@ -319,6 +341,7 @@ class GoalCreateSerializer(serializers.Serializer):
     parent = serializers.UUIDField(required=False, allow_null=True)  # type: ignore[assignment]
     subgoal_of = serializers.UUIDField(required=False, allow_null=True)
     checkpoint = serializers.UUIDField(required=False, allow_null=True)
+    objective = serializers.UUIDField(required=False, allow_null=True)
     rescheduled_from = serializers.UUIDField(required=False, allow_null=True)
     category = serializers.CharField(max_length=60, required=False, allow_null=True)
     title = serializers.CharField(min_length=3, max_length=80)
@@ -341,7 +364,8 @@ class GoalUpdateSerializer(serializers.Serializer):
         max_length=2000, required=False, allow_null=True, allow_blank=True
     )
     deadline = serializers.DateField(required=False)
-    category = serializers.CharField(max_length=60, required=False)
+    category = serializers.CharField(max_length=60, required=False, allow_null=True)
+    objective = serializers.UUIDField(required=False, allow_null=True)
     updated_at = serializers.DateTimeField(required=False, write_only=True)
 
 

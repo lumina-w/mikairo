@@ -465,11 +465,15 @@ class TestGoalOfTheQuarter:
         assert auth_client.delete(f"{API}/goals/{goal}").status_code == 204
         assert str(Habit.objects.get(id=habit).checkpoint_id) == opened
 
-    def test_one_parent_goal_per_quarter(self, opened, auth_client, clock):
-        second = objective(auth_client, area="health")["checkpoints"][0]["id"]
-        assert auth_client.post(f"{API}/goals", goal_body(opened)).status_code == 201
-        assert code(auth_client.post(f"{API}/goals", goal_body(second))) == "goal_period_taken"
-        assert new_habit(auth_client, checkpoint=second).status_code == 201
+    def test_three_quarterly_goals_pay(self, opened, auth_client, clock):
+        rows = [opened] + [
+            objective(auth_client, area=area)["checkpoints"][0]["id"]
+            for area in ("health", "home", "money")
+        ]
+        for checkpoint in rows[:3]:
+            assert auth_client.post(f"{API}/goals", goal_body(checkpoint)).status_code == 201
+        assert code(auth_client.post(f"{API}/goals", goal_body(rows[3]))) == "goal_limit_reached"
+        assert new_habit(auth_client, checkpoint=rows[3]).status_code == 201
 
     def test_a_different_area_or_period_is_refused(self, opened, auth_client):
         data = goal_body(opened, area="health", period_start="2027-04-01")

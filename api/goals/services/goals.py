@@ -7,7 +7,7 @@ decisions of `/docs/flows/13-create-a-goal.md`.
 from datetime import date, timedelta
 from typing import Any
 
-from django.db import IntegrityError, transaction
+from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -22,11 +22,13 @@ from core.enums import (
     ProcessSource,
 )
 from core.errors import ApiError, ErrorCode
+from core.models import lock_change_seq
 from core.time import local_today
 from goals.models import Goal, GoalMetric, MetricReading
 from habits.schedule import MONTH, QUARTER, WEEK, horizon_bounds
 from habits.services.rules import Errors
 
+MAX_GOALS_PER_PERIOD = 3
 MAX_METRICS = 5
 MAX_SUBGOALS = 5
 MAX_PERCENT = 100
@@ -93,8 +95,8 @@ def active_lock(user: Any, horizon: str) -> Any:
 
 def check_branch(category: Any, goal: Goal) -> None:
     """A habit of `category` feeds a goal of its area, or a sub-goal of that
-    category (decision 4). A goal that comes from the vision takes any area (R34)."""
-    if goal.checkpoint_id is not None:
+    category (decision 4). A goal for an objective of the vision takes any area (R34)."""
+    if goal.objective_id is not None:
         return
     ok = category.id == goal.category_id if goal.is_subgoal else category.area_id == goal.area_id
     if not ok:
@@ -142,7 +144,7 @@ def _metric_values(
     errors: Errors,
     prefix: str,
     is_subgoal: bool = False,
-    checkpoint: Any = None,
+    objective: Any = None,
 ) -> dict[str, Any]:
     """The stored fields of one metric, validated (flow 13, step 5)."""
 
@@ -202,11 +204,11 @@ def _metric_values(
             add("habit", "not_linked", _("Choose a habit linked to this goal."))
             return out
         out["habit"] = habit
-    if source == ProcessSource.SAVINGS_TOTAL and not _saves(checkpoint):
+    if source == ProcessSource.SAVINGS_TOTAL and not _saves(objective):
         add("process_source", "no_savings_plan", _("Its objective needs a savings plan first."))
         return out
     if source == ProcessSource.SAVINGS_TOTAL:
-        out["unit"], out["currency"] = MetricUnit.MONEY, checkpoint.objective.currency
+        out["unit"], out["currency"] = MetricUnit.MONEY, objective.currency
     elif source == ProcessSource.HABIT_TOTAL:
         out["unit"], out["currency"] = out["habit"].unit, out["habit"].currency
     else:
@@ -218,15 +220,15 @@ def _metric_values(
     return out
 
 
-def _saves(checkpoint: Any) -> bool:
+def _saves(objective: Any) -> bool:
     from plans.services.savings import plans_of
 
-    return checkpoint is not None and plans_of(checkpoint.objective).exists()
+    return objective is not None and plans_of(objective).exists()
 
 
 def _savings_source(goal: Goal) -> Any:
-    """The checkpoint a goal comes from; a sub-goal reads the one of its goal."""
-    return (goal.subgoal_of or goal).checkpoint
+    """The objective a goal is for; a sub-goal reads the one of its goal."""
+    return (goal.subgoal_of or goal).objective
 
 
 def _scope_habits(goal: Goal | None, linked: list[Any]) -> dict[Any, Any]:
@@ -287,13 +289,14 @@ def _resolve_parent_goal(
     from categories.models import LifeArea
 
     checkpoint = _checkpoint_of(user, data, errors)
+    objective = checkpoint.objective if checkpoint is not None else None
     horizon: str = data.get("horizon") or ""
     period_start = data.get("period_start")
     if not horizon:
         errors.add("horizon", "required", _("This field is required."))
     if period_start is None:
         errors.add("period_start", "required", _("This field is required."))
-    if data.get("area") is None and data.get("parent") is None:
+    if not any(data.get(name) for name in ("area", "parent", "objective")):
         errors.add("area", "required", _("This field is required."))
     errors.raise_if_any()
     if period_start not in open_periods(user, horizon, today):
@@ -324,6 +327,10 @@ def _resolve_parent_goal(
             and parent.period_start <= period_start <= parent.period_end
             and (area is None or area.id == parent.area_id)
         )
+        if valid and parent.objective_id is not None:
+            objective = parent.objective
+            if data.get("objective") not in (None, parent.objective_id):
+                errors.add("objective", "not_allowed", _("The goal above sets the objective."))
         if valid and parent.checkpoint_id is not None:
             checkpoint = parent.checkpoint
             _check_window(horizon, period_start, today, data)
@@ -334,22 +341,94 @@ def _resolve_parent_goal(
                 _("A goal hangs from a goal of its area one horizon above, in the same period."),
             )
         area = parent.area
-    existing = (
-        Goal.objects.live()
-        .filter(user=user, horizon=horizon, period_start=period_start, subgoal_of__isnull=True)
-        .first()
-    )
-    if existing is not None:
-        raise _period_taken(existing)
     period_end = period_bounds(user, horizon, period_start)[1]
+    if objective is None and data.get("objective") is not None:
+        objective = _objective_of(user, data["objective"], horizon, period_start, errors)
+        if parent is not None or (area is not None and area.id != objective.area_id):
+            name = "area" if parent is None else "objective"
+            errors.add(name, "not_allowed", _("The objective sets the area."))
+        errors.raise_if_any()
+        area = objective.area
+        checkpoint, parent = _quarter_of(objective, horizon, period_start)
+        _check_window(horizon, period_start, today, data)
+    errors.raise_if_any()
+    category = _category_of(area, data["category"]) if data.get("category") else None
+    _check_room(user, horizon, period_start)
     return {
         "horizon": horizon,
         "period_start": period_start,
         "period_end": period_end,
         "area": area,
+        "category": category,
         "parent": parent,
         "checkpoint": checkpoint,
+        "objective": objective,
     }
+
+
+def _check_room(user: Any, horizon: str, period_start: date) -> None:
+    """Up to three goals per period of each horizon; the change_seq lock that
+    `create_goal` holds serializes the count."""
+    taken = Goal.objects.live().filter(
+        user=user, horizon=horizon, period_start=period_start, subgoal_of__isnull=True
+    )
+    if taken.count() >= MAX_GOALS_PER_PERIOD:
+        raise _limit(MAX_GOALS_PER_PERIOD)
+
+
+def _category_of(area: Any, key: str) -> Any:
+    from categories.models import LifeCategory
+
+    category = LifeCategory.objects.filter(key=key).first()
+    if category is None or category.area_id != area.id:
+        raise ApiError(
+            422, ErrorCode.SUBGOAL_CATEGORY_INVALID, _("Choose a category of the goal's area.")
+        )
+    return category
+
+
+def _objective_of(
+    user: Any, objective_id: Any, horizon: str, period_start: date, errors: Errors
+) -> Any:
+    """The open objective a month or a week is for. A quarter comes from its checkpoint."""
+    from vision.services.visions import objective_for, start_objective
+
+    objective = objective_for(user, objective_id)
+    if horizon == GoalHorizon.QUARTERLY:
+        errors.add("objective", "not_allowed", _("A quarter comes from its checkpoint."))
+    elif not objective.is_open:
+        raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
+    elif (
+        period_start > objective.deadline
+        or period_bounds(user, horizon, period_start)[1].year < objective.vision.year
+    ):
+        errors.add("objective", "outside_period", _("That objective is of another period."))
+    errors.raise_if_any()
+    start_objective(objective)
+    return objective
+
+
+def _quarter_of(objective: Any, horizon: str, period_start: date) -> tuple[Any, Any]:
+    """The checkpoint of the objective in the quarter of the period, and the quarterly
+    goal it became as the parent of a month."""
+    from core.enums import CheckpointResult, CheckpointSpan
+    from vision.services.checkpoints import goal_of, live_checkpoints
+
+    checkpoint = (
+        live_checkpoints(objective)
+        .filter(
+            span=CheckpointSpan.QUARTER,
+            result=CheckpointResult.PENDING,
+            period_start__lte=period_start,
+            period_end__gte=period_start,
+        )
+        .first()
+    )
+    if checkpoint is None or horizon != GoalHorizon.MONTHLY:
+        return checkpoint, None
+    quarter = goal_of(checkpoint)
+    open_quarter = quarter is not None and quarter.status == GoalStatus.ACTIVE
+    return checkpoint, quarter if open_quarter else None
 
 
 def _checkpoint_of(user: Any, data: dict[str, Any], errors: Errors) -> Any:
@@ -366,6 +445,7 @@ def _checkpoint_of(user: Any, data: dict[str, Any], errors: Errors) -> Any:
         "horizon": GoalHorizon.QUARTERLY,
         "period_start": checkpoint.period_start,
         "area": checkpoint.objective.area.key,
+        "objective": checkpoint.objective_id,
         "parent": None,
     }
     for name, value in fixed.items():
@@ -376,7 +456,7 @@ def _checkpoint_of(user: Any, data: dict[str, Any], errors: Errors) -> Any:
 
 
 def _check_window(horizon: str, period_start: date, today: date, data: dict[str, Any]) -> None:
-    """A month or week under a goal of the vision opens days before it starts (R33);
+    """A month or week for an objective of the vision opens days before it starts (R33);
     a rescheduled goal takes the next free period like any other."""
     from vision.services.checkpoints import not_open
     from vision.services.periods import opens_on
@@ -385,18 +465,7 @@ def _check_window(horizon: str, period_start: date, today: date, data: dict[str,
         raise not_open(horizon, period_start)
 
 
-def _period_taken(existing: Goal) -> ApiError:
-    return ApiError(
-        409,
-        ErrorCode.GOAL_PERIOD_TAKEN,
-        _("This period already has a goal of that horizon."),
-        extra={"existing_id": str(existing.id)},
-    )
-
-
 def _resolve_subgoal(user: Any, data: dict[str, Any], today: date) -> dict[str, Any]:
-    from categories.models import LifeCategory
-
     owner = goal_for(user, data["subgoal_of"])
     if owner.is_subgoal or owner.status != GoalStatus.ACTIVE or owner.period_end < today:
         raise ApiError(
@@ -404,17 +473,7 @@ def _resolve_subgoal(user: Any, data: dict[str, Any], today: date) -> dict[str, 
             ErrorCode.GOAL_PARENT_INVALID,
             _("Sub-goals live inside an open goal, one level deep."),
         )
-    category = (
-        LifeCategory.objects.filter(key=data.get("category")).first()
-        if data.get("category")
-        else None
-    )
-    if category is None or category.area_id != owner.area_id:
-        raise ApiError(
-            422,
-            ErrorCode.SUBGOAL_CATEGORY_INVALID,
-            _("Choose a category of the goal's area."),
-        )
+    category = _category_of(owner.area, data.get("category") or "")
     if owner.subgoals.live().count() >= MAX_SUBGOALS:
         raise _limit(MAX_SUBGOALS)
     return {
@@ -425,6 +484,7 @@ def _resolve_subgoal(user: Any, data: dict[str, Any], today: date) -> dict[str, 
         "category": category,
         "subgoal_of": owner,
         "checkpoint": owner.checkpoint,
+        "objective": owner.objective,
     }
 
 
@@ -454,6 +514,7 @@ def create_goal(user: Any, data: dict[str, Any]) -> Goal:
     `subgoals` it brings (flow 14)."""
     from goals.services.closing import finish_reschedule, reschedulable
 
+    lock_change_seq()  # before any row lock (ADR 0013); it also serializes the room check
     today = local_today(user)
     errors = Errors()
     old = None
@@ -475,8 +536,14 @@ def create_goal(user: Any, data: dict[str, Any]) -> Goal:
     metrics = data.get("metrics") or []
     if not 1 <= len(metrics) <= MAX_METRICS:
         errors.add("metrics", "length", _("Add 1 to 5 metrics."))
-    if old is not None and place.get("checkpoint") is None:
-        place["checkpoint"] = old.checkpoint
+    if (
+        old is not None
+        and old.objective is not None
+        and old.objective.area_id == place["area"].id
+        and place.get("objective") is None
+        and "objective" not in data
+    ):
+        place["checkpoint"], place["objective"] = old.checkpoint, old.objective
     habits = _habits_to_link(user, data.get("habits") or [])
     subgoals = data.get("subgoals") or []
     if subgoals and old is None:
@@ -490,30 +557,20 @@ def create_goal(user: Any, data: dict[str, Any]) -> Goal:
         habits += [h for h in _checkpoint_habits(place["checkpoint"]) if h.id not in linked]
     scope = _scope_habits(None, [*habits, *_habits_to_link(user, carried)])
     is_subgoal = data.get("subgoal_of") is not None
-    source = place["subgoal_of"].checkpoint if is_subgoal else place.get("checkpoint")
+    source = place.get("objective")
     values = [
         _metric_values(m, scope, errors, f"metrics.{i}.", is_subgoal, source)
         for i, m in enumerate(metrics)
     ]
     errors.raise_if_any()
 
-    try:
-        with transaction.atomic():
-            goal = Goal.objects.create(
-                user=user,
-                deadline=deadline,
-                first_day=max(place["period_start"], today),
-                **place,
-                **text,
-            )
-    except IntegrityError as exc:  # a concurrent create took the period
-        existing = Goal.objects.live().get(
-            user=user,
-            horizon=place["horizon"],
-            period_start=place["period_start"],
-            subgoal_of__isnull=True,
-        )
-        raise _period_taken(existing) from exc
+    goal = Goal.objects.create(
+        user=user,
+        deadline=deadline,
+        first_day=max(place["period_start"], today),
+        **place,
+        **text,
+    )
     from habits.services.habits import set_habit_goal
 
     for habit in habits:
@@ -538,11 +595,76 @@ def create_goal(user: Any, data: dict[str, Any]) -> Goal:
     return refresh_goal(goal)
 
 
+def _move_to_category(goal: Goal, key: str | None, today: date) -> None:
+    """A goal takes any category of its area, or none; a sub-goal only before the period."""
+    if key == (goal.category.key if goal.category else None):
+        return
+    category = _category_of(goal.area, key) if key else None
+    if goal.is_subgoal:
+        if _started(goal, today):
+            raise _started_error()
+        others = goal.habits.filter(deleted_at__isnull=True)
+        if others.exclude(subcategory__category=category).exists():
+            raise ApiError(
+                422,
+                ErrorCode.GOAL_BRANCH_MISMATCH,
+                _("Unlink the habits of the old category first."),
+            )
+    goal.category = category
+
+
+def _move_to_objective(goal: Goal, objective_id: Any, errors: Errors) -> None:
+    """Link an open month or week to an objective, to another one or to none (R34). Its
+    sub-goals and the open weeks under it follow it."""
+    if goal.horizon == GoalHorizon.QUARTERLY:
+        errors.add("objective", "not_allowed", _("A quarter comes from its checkpoint."))
+        errors.raise_if_any()
+    objective, checkpoint, parent = None, None, None
+    if objective_id is not None:
+        objective = _objective_of(goal.user, objective_id, goal.horizon, goal.period_start, errors)
+        checkpoint, parent = _quarter_of(objective, goal.horizon, goal.period_start)
+    elif goal.parent is not None and goal.parent.objective_id is None:
+        parent = goal.parent
+    area = objective.area if objective is not None else goal.area
+    subgoals = list(goal.subgoals.live())
+    children = goal.children.live()
+    if area.id != goal.area_id and (subgoals or children.exists()):
+        raise _branch_error(_("Choose an objective of its area: other goals hang from this one."))
+    weeks = list(children.filter(status=GoalStatus.ACTIVE))
+    family = [goal, *subgoals, *weeks]
+    for week in weeks:
+        family += week.subgoals.live()
+    if objective is None and _outside_area(family, area):
+        raise _branch_error(_("Unlink its habits of other areas first."))
+    savings = GoalMetric.objects.filter(
+        goal__in=family, process_source=ProcessSource.SAVINGS_TOTAL, deleted_at__isnull=True
+    )
+    if savings.exists() and not _saves(objective):
+        errors.add("objective", "no_savings_plan", _("One of its metrics reads a savings plan."))
+        errors.raise_if_any()
+    if area.id != goal.area_id:
+        goal.area, goal.category = area, None
+    goal.parent = parent
+    for item in family:
+        item.objective, item.checkpoint = objective, checkpoint
+        item.save()
+
+
+def _outside_area(goals: list[Goal], area: Any) -> bool:
+    from habits.models import Habit
+
+    linked = Habit.objects.live().filter(goal__in=goals)
+    return linked.exclude(subcategory__category__area=area).exists()
+
+
+def _branch_error(message: Any) -> ApiError:
+    return ApiError(422, ErrorCode.GOAL_BRANCH_MISMATCH, message)
+
+
 @transaction.atomic
 def update_goal(goal: Goal, data: dict[str, Any]) -> Goal:
     """R26: texts always; the deadline only later once the period started."""
-    from categories.models import LifeCategory
-
+    lock_change_seq()  # before the row locks of the objective (ADR 0013)
     today = local_today(goal.user)
     if goal.status != GoalStatus.ACTIVE:
         raise _not_open()
@@ -557,28 +679,15 @@ def update_goal(goal: Goal, data: dict[str, Any]) -> Goal:
                 "only_later",
                 _("Once the period started, the deadline only moves later."),
             )
-    if data.get("category") is not None and not goal.is_subgoal:
-        errors.add("category", "not_allowed", _("Only sub-goals have a category."))
+    if "objective" in data and goal.is_subgoal:
+        errors.add("objective", "not_allowed", _("A sub-goal follows its goal."))
+    if "category" in data and data["category"] is None and goal.is_subgoal:
+        errors.add("category", "required", _("This field is required."))
     errors.raise_if_any()
-    if "category" in data and goal.is_subgoal and data["category"] != goal.category.key:  # type: ignore[union-attr]
-        if _started(goal, today):
-            raise _started_error()
-        category = LifeCategory.objects.filter(key=data["category"]).first()
-        if category is None or category.area_id != goal.area_id:
-            raise ApiError(
-                422, ErrorCode.SUBGOAL_CATEGORY_INVALID, _("Choose a category of the goal's area.")
-            )
-        if (
-            goal.habits.filter(deleted_at__isnull=True)
-            .exclude(subcategory__category=category)
-            .exists()
-        ):
-            raise ApiError(
-                422,
-                ErrorCode.GOAL_BRANCH_MISMATCH,
-                _("Unlink the habits of the old category first."),
-            )
-        goal.category = category
+    if "objective" in data and data["objective"] != goal.objective_id:
+        _move_to_objective(goal, data["objective"], errors)
+    if "category" in data:
+        _move_to_category(goal, data["category"], today)
     for name, value in text.items():
         setattr(goal, name, value)
     if "deadline" in data:

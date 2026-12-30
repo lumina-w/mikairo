@@ -26,6 +26,6 @@ def goals_for(user: Any) -> QuerySet[Goal]:
     return (
         Goal.objects.live()
         .filter(user=user, subgoal_of__isnull=True)
-        .select_related("area", "user")
+        .select_related("area", "category", "user", "objective", "parent")
         .prefetch_related(metrics, habits, subgoals)
     )

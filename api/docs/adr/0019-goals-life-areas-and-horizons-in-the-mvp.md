@@ -249,7 +249,8 @@ not in approved weeks.
 
 - **Horizons:** weekly, monthly (calendar month) and quarterly (calendar
   quarter).
-  - At most one parent goal per period of each horizon.
+  - At most three parent goals per period of each horizon (one until
+    30-12-2026).
   - The deadline falls inside the period and defaults to its last day.
 - **Hierarchy:** a weekly goal may be a child of a monthly one, and a monthly
   one of a quarterly one. A child shares its parent's area. Independent

@@ -97,7 +97,8 @@ without a plan of execution.
 
 ### 4. Checkpoints and goals
 
-- The limit of one parent goal per period stays (ADR 0019 section 8).
+- The limit of parent goals per period stays (ADR 0019 section 8), three since
+  30-12-2026.
 - An open quarterly checkpoint works by itself, with its own plans and
   habits. The user may turn **one** of them into the parent goal of the
   quarter: only that one pays or deducts goal coins. The monthly and weekly

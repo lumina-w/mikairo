@@ -48,6 +48,14 @@ class Goal(BaseModel, ChangeSeqModel):
     category = models.ForeignKey(
         "categories.LifeCategory", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
     )
+    # The objective of the year it is for (R34); with a checkpoint, always the checkpoint's.
+    objective = models.ForeignKey(
+        "vision.Objective",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="goals",
+    )
     # The checkpoint of the vision it comes from (R34), inherited by the goals under it.
     checkpoint = models.ForeignKey(
         "vision.Checkpoint", null=True, blank=True, on_delete=models.SET_NULL, related_name="goals"
@@ -71,15 +79,6 @@ class Goal(BaseModel, ChangeSeqModel):
     class Meta:
         ordering = ["period_start", "sort_order", "created_at"]
         indexes = [models.Index(fields=["user", "horizon", "period_start"])]
-        constraints = [
-            models.UniqueConstraint(
-                "user",
-                "horizon",
-                "period_start",
-                condition=models.Q(subgoal_of__isnull=True, deleted_at__isnull=True),
-                name="uniq_live_goal_per_period",
-            ),
-        ]
 
     def __str__(self) -> str:
         return self.title

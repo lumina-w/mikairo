@@ -4285,6 +4285,8 @@ paths:
                     end_at: '2026-11-11T16:00:00Z'
                   linked_habits:
                   - 5b4c3d2e-1f0a-4987-a654-32fedcba9876
+                  held_by: 5b4c3d2e-1f0a-4987-a654-32fedcba9876
+                  overlaps_with: null
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -8674,7 +8676,7 @@ paths:
       operationId: listGoals
       summary: List goals
       description: |-
-        Live parent goals with their sub-goals, metrics and linked habit ids (flow 13), their progress against the expected pace and their closing (flow 14). Without filters, the goals of the current week, month and quarter; with `status`, those of every period.
+        Live parent goals with their sub-goals, metrics and linked habit ids (flow 13), their progress against the expected pace and their closing (flow 14). Without filters, the goals of the current week, month and quarter; with `status`, those of every period. A quarter is a quarterly objective of the vision for the user (R34).
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -8691,9 +8693,11 @@ paths:
           type: string
       - name: status
         in: query
-        description: Goals of every period in that status, the newest period first.
+        description: Goals of every period in any of those statuses, the newest period first.
         schema:
-          $ref: '#/components/schemas/GoalStatus'
+          type: array
+          items:
+            $ref: '#/components/schemas/GoalStatus'
       responses:
         '200':
           description: Goals
@@ -8710,8 +8714,11 @@ paths:
                 period_start: '2026-12-01'
                 period_end: '2026-12-31'
                 area: health
+                category: null
                 parent: null
+                parent_title: null
                 checkpoint: null
+                objective: null
                 title: Correr una carrera de diez kilómetros
                 why: Quiero sentirme fuerte
                 verification: El registro oficial de la carrera
@@ -8722,7 +8729,6 @@ paths:
                 status: active
                 progress_pct: 0
                 expected_pct: 0
-                savings_plans: 0
                 coins: null
                 closed_at: null
                 rescheduled_to: null
@@ -8768,7 +8774,7 @@ paths:
       operationId: createGoal
       summary: Create a goal or a sub-goal
       description: |-
-        Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); one per horizon and period (`goal_period_taken` with `existing_id`), refused while the horizon is locked (`goal_creation_locked` with `price`). A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
+        Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); up to 3 per horizon and period (`goal_limit_reached` with `limit`), refused while the horizon is locked (`goal_creation_locked` with `price`). A `category` of its area is optional. A month or a week may be for an open `objective` of the vision (R34), which sets its area (`objective_not_active`, `outside_period`), its checkpoint of that quarter and, for a month, the quarterly goal it became as `parent`; under a goal with an objective it takes that one. A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
 
         `checkpoint` names an open quarterly checkpoint of the vision (flow 21): the goal takes its quarter, area and habits (`checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). A month or week under such a goal can be created from 3 or 2 days before it starts, and its habits may be of any area.
 
@@ -8829,7 +8835,6 @@ paths:
       - validation_error
       - not_found
       - goal_period_invalid
-      - goal_period_taken
       - goal_creation_locked
       - goal_parent_invalid
       - subgoal_category_invalid
@@ -8840,6 +8845,7 @@ paths:
       - habit_feeds_metric
       - checkpoint_not_open
       - checkpoint_not_plannable
+      - objective_not_active
       - sensitive_consent_required
       - idempotency_key_reused
   /goals/locks:
@@ -8910,7 +8916,7 @@ paths:
       operationId: updateGoal
       summary: Edit a goal or a sub-goal
       description: |-
-        R26: title, why, verification and notes always, while the goal is open (`goal_not_open` once closed). The deadline stays inside the period and from today on, and once the period started it only moves later (`only_later`). A sub-goal changes its category only before the period starts (`goal_started`) and while no habit of the old category is linked (`goal_branch_mismatch`). Answers the parent goal.
+        R26: title, why, verification and notes always, while the goal is open (`goal_not_open` once closed). The deadline stays inside the period and from today on, and once the period started it only moves later (`only_later`). A month or a week changes its `objective` or leaves it with null: the area, the checkpoint and the parent follow it, and so do its sub-goals and the open weeks under it (`goal_branch_mismatch` when other goals hang from it and the area would change, or when it would leave habits of other areas). A goal changes its category at any time, or leaves it with null. A sub-goal changes its category only before the period starts (`goal_started`) and while no habit of the old category is linked (`goal_branch_mismatch`). Answers the parent goal.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -11992,7 +11998,8 @@ components:
         `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`,
         `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`,
         `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running`
-        (carries `existing_id`), `stopwatch_closed`, `calendar_series_taken` (carries `existing_id`).'
+        (carries `existing_id`), `stopwatch_closed`, `calendar_series_taken` (carries `existing_id`),
+        `calendar_series_overlaps` (carries `existing_id`).'
       content:
         application/problem+json:
           schema:
@@ -12454,7 +12461,6 @@ components:
       - goal_not_reschedulable
       - goal_parent_invalid
       - goal_period_invalid
-      - goal_period_taken
       - goal_started
       - habit_archived
       - habit_feeds_metric
@@ -12473,7 +12479,6 @@ components:
       - onboarding_incomplete
       - payload_too_large
       - period_already_protected
-      - period_not_closed
       - period_not_failed
       - permission_denied
       - plan_limit_reached
@@ -12681,7 +12686,6 @@ components:
           - habit_coins
           - horizon_bonus_coins
           - streak_freeze_price
-          - streak_freeze_window_hours
           - streak_freeze_max_available
           properties:
             habit_coins:
@@ -12691,8 +12695,6 @@ components:
               minimum: 0
               description: Coins of an approved implementation horizon when the user already holds the maximum of freezes.
             streak_freeze_price:
-              type: integer
-            streak_freeze_window_hours:
               type: integer
             streak_freeze_max_available:
               type: integer
@@ -12810,6 +12812,7 @@ components:
       - onboarding_completed_at
       - notify_focus_phase_end
       - notify_reports
+      - default_focus_preset
       - created_at
       - updated_at
       properties:
@@ -12919,6 +12922,13 @@ components:
           description: Device alert when a weekly, monthly or quarterly report is ready, at 09:00 local time on
             the first day of the next period (R11). A synced preference only; the PWA fires the alert locally (no
             server push in the MVP).
+        default_focus_preset:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The preset every session starts with (flow 16), built in or the user's own; null means the
+            built-in 50/10. Deleting that preset sets it back to null.
         created_at:
           type: string
           format: date-time
@@ -12970,6 +12980,12 @@ components:
           type: boolean
         notify_reports:
           type: boolean
+        default_focus_preset:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: A built-in preset or one of the user's own; null for the built-in 50/10.
         updated_at:
           type: string
           format: date-time
@@ -16777,8 +16793,11 @@ components:
       - period_start
       - period_end
       - area
+      - category
       - parent
+      - parent_title
       - checkpoint
+      - objective
       - title
       - why
       - verification
@@ -16814,6 +16833,11 @@ components:
         area:
           type: string
           description: Key of a life area.
+        category:
+          type:
+          - string
+          - 'null'
+          description: Key of a category of its area, optional.
         parent:
           type:
           - string

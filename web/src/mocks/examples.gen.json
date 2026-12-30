@@ -2213,7 +2213,9 @@
               "start_at": "2026-11-11T14:00:00Z",
               "end_at": "2026-11-11T16:00:00Z"
             },
-            "linked_habits": ["5b4c3d2e-1f0a-4987-a654-32fedcba9876"]
+            "linked_habits": ["5b4c3d2e-1f0a-4987-a654-32fedcba9876"],
+            "held_by": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+            "overlaps_with": null
           }
         ]
       }
@@ -2293,6 +2295,7 @@
             "sort_order": 0,
             "achieved_on": null,
             "drop_note": null,
+            "started_on": "2027-01-01",
             "images": [
               {
                 "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -2302,6 +2305,7 @@
             "created_at": "2026-12-28T12:00:00Z",
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
+            "pace": "on_pace",
             "savings_plans": 0,
             "checkpoints": [
               {
@@ -2371,6 +2375,7 @@
             "sort_order": 0,
             "achieved_on": null,
             "drop_note": null,
+            "started_on": "2027-01-01",
             "images": [
               {
                 "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -2380,6 +2385,7 @@
             "created_at": "2026-12-28T12:00:00Z",
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
+            "pace": "on_pace",
             "savings_plans": 0,
             "checkpoints": [
               {
@@ -2443,6 +2449,7 @@
             "sort_order": 0,
             "achieved_on": null,
             "drop_note": null,
+            "started_on": "2027-01-01",
             "images": [
               {
                 "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -2452,6 +2459,7 @@
             "created_at": "2026-12-28T12:00:00Z",
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
+            "pace": "on_pace",
             "savings_plans": 0,
             "checkpoints": [
               {
@@ -2521,6 +2529,7 @@
             "sort_order": 0,
             "achieved_on": null,
             "drop_note": null,
+            "started_on": "2027-01-01",
             "images": [
               {
                 "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -2530,6 +2539,7 @@
             "created_at": "2026-12-28T12:00:00Z",
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
+            "pace": "on_pace",
             "savings_plans": 0,
             "checkpoints": [
               {
@@ -2599,6 +2609,7 @@
             "sort_order": 0,
             "achieved_on": null,
             "drop_note": null,
+            "started_on": "2027-01-01",
             "images": [
               {
                 "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -2608,6 +2619,7 @@
             "created_at": "2026-12-28T12:00:00Z",
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
+            "pace": "on_pace",
             "savings_plans": 0,
             "checkpoints": [
               {
@@ -2632,6 +2644,59 @@
                 "routine_lists": 0
               }
             ]
+          }
+        ]
+      }
+    }
+  },
+  "getVisionOverview": {
+    "method": "GET",
+    "path": "/visions/{year}/overview",
+    "responses": {
+      "200": {
+        "year": 2027,
+        "progress_pct": 25,
+        "expected_pct": 41.1,
+        "counts": {
+          "on_pace": 0,
+          "behind": 1,
+          "planned": 1,
+          "achieved": 0
+        },
+        "attention": [
+          {
+            "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+            "title": "Comprar una guitarra",
+            "area": "leisure",
+            "reason": "behind",
+            "since": null,
+            "progress_pct": 25,
+            "expected_pct": 41.1,
+            "quarter": null
+          }
+        ],
+        "upcoming": [
+          {
+            "date": "2027-06-30",
+            "events": [
+              {
+                "kind": "checkpoints_close",
+                "count": 2,
+                "quarter": 2,
+                "title": null
+              }
+            ]
+          }
+        ],
+        "areas": [
+          {
+            "area": "leisure",
+            "active": 1,
+            "planned": 1,
+            "achieved": 0,
+            "progress_pct": 25,
+            "expected_pct": 41.1,
+            "pace": "behind"
           }
         ]
       }
@@ -2791,6 +2856,7 @@
         "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
+        "started_on": "2027-01-01",
         "images": [
           {
             "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -2800,6 +2866,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "pace": "on_pace",
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -2858,6 +2925,7 @@
         "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
+        "started_on": "2027-01-01",
         "images": [
           {
             "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -2867,6 +2935,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "pace": "on_pace",
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -2925,6 +2994,7 @@
         "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
+        "started_on": "2027-01-01",
         "images": [
           {
             "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -2934,6 +3004,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "pace": "on_pace",
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -3006,6 +3077,7 @@
             "sort_order": 0,
             "achieved_on": null,
             "drop_note": null,
+            "started_on": "2027-01-01",
             "images": [
               {
                 "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -3015,6 +3087,7 @@
             "created_at": "2026-12-28T12:00:00Z",
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
+            "pace": "on_pace",
             "savings_plans": 0,
             "checkpoints": [
               {
@@ -3119,6 +3192,7 @@
         "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
+        "started_on": "2027-01-01",
         "images": [
           {
             "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -3128,6 +3202,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "pace": "on_pace",
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -3186,6 +3261,7 @@
         "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
+        "started_on": "2027-01-01",
         "images": [
           {
             "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -3195,6 +3271,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "pace": "on_pace",
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -3253,6 +3330,7 @@
         "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
+        "started_on": "2027-01-01",
         "images": [
           {
             "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -3262,6 +3340,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "pace": "on_pace",
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -3605,6 +3684,7 @@
         "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
+        "started_on": "2027-01-01",
         "images": [
           {
             "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -3614,6 +3694,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "pace": "on_pace",
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -3682,6 +3763,7 @@
         "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
+        "started_on": "2027-01-01",
         "images": [
           {
             "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -3691,6 +3773,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "pace": "on_pace",
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -3749,6 +3832,7 @@
         "sort_order": 0,
         "achieved_on": null,
         "drop_note": null,
+        "started_on": "2027-01-01",
         "images": [
           {
             "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -3758,6 +3842,7 @@
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
+        "pace": "on_pace",
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -4967,8 +5052,11 @@
           "period_start": "2026-12-01",
           "period_end": "2026-12-31",
           "area": "health",
+          "category": null,
           "parent": null,
+          "parent_title": null,
           "checkpoint": null,
+          "objective": null,
           "title": "Correr una carrera de diez kilómetros",
           "why": "Quiero sentirme fuerte",
           "verification": "El registro oficial de la carrera",
@@ -4979,7 +5067,6 @@
           "status": "active",
           "progress_pct": 0,
           "expected_pct": 0,
-          "savings_plans": 0,
           "coins": null,
           "closed_at": null,
           "rescheduled_to": null,
@@ -5025,8 +5112,11 @@
         "period_start": "2026-12-01",
         "period_end": "2026-12-31",
         "area": "health",
+        "category": null,
         "parent": null,
+        "parent_title": null,
         "checkpoint": null,
+        "objective": null,
         "title": "Correr una carrera de diez kilómetros",
         "why": "Quiero sentirme fuerte",
         "verification": "El registro oficial de la carrera",
@@ -5037,7 +5127,6 @@
         "status": "active",
         "progress_pct": 0,
         "expected_pct": 0,
-        "savings_plans": 0,
         "coins": null,
         "closed_at": null,
         "rescheduled_to": null,
@@ -5096,8 +5185,11 @@
         "period_start": "2026-12-01",
         "period_end": "2026-12-31",
         "area": "health",
+        "category": null,
         "parent": null,
+        "parent_title": null,
         "checkpoint": null,
+        "objective": null,
         "title": "Correr una carrera de diez kilómetros",
         "why": "Quiero sentirme fuerte",
         "verification": "El registro oficial de la carrera",
@@ -5108,7 +5200,6 @@
         "status": "active",
         "progress_pct": 0,
         "expected_pct": 0,
-        "savings_plans": 0,
         "coins": null,
         "closed_at": null,
         "rescheduled_to": null,
@@ -5153,8 +5244,11 @@
         "period_start": "2026-12-01",
         "period_end": "2026-12-31",
         "area": "health",
+        "category": null,
         "parent": null,
+        "parent_title": null,
         "checkpoint": null,
+        "objective": null,
         "title": "Correr una carrera de diez kilómetros",
         "why": "Quiero sentirme fuerte",
         "verification": "El registro oficial de la carrera",
@@ -5165,7 +5259,6 @@
         "status": "active",
         "progress_pct": 0,
         "expected_pct": 0,
-        "savings_plans": 0,
         "coins": null,
         "closed_at": null,
         "rescheduled_to": null,
@@ -5220,8 +5313,11 @@
         "period_start": "2026-12-01",
         "period_end": "2026-12-31",
         "area": "health",
+        "category": null,
         "parent": null,
+        "parent_title": null,
         "checkpoint": null,
+        "objective": null,
         "title": "Correr una carrera de diez kilómetros",
         "why": "Quiero sentirme fuerte",
         "verification": "El registro oficial de la carrera",
@@ -5232,7 +5328,6 @@
         "status": "active",
         "progress_pct": 0,
         "expected_pct": 0,
-        "savings_plans": 0,
         "coins": null,
         "closed_at": null,
         "rescheduled_to": null,
@@ -5277,8 +5372,11 @@
         "period_start": "2026-12-01",
         "period_end": "2026-12-31",
         "area": "health",
+        "category": null,
         "parent": null,
+        "parent_title": null,
         "checkpoint": null,
+        "objective": null,
         "title": "Correr una carrera de diez kilómetros",
         "why": "Quiero sentirme fuerte",
         "verification": "El registro oficial de la carrera",
@@ -5289,7 +5387,6 @@
         "status": "active",
         "progress_pct": 0,
         "expected_pct": 0,
-        "savings_plans": 0,
         "coins": null,
         "closed_at": null,
         "rescheduled_to": null,
@@ -5334,8 +5431,11 @@
         "period_start": "2026-12-01",
         "period_end": "2026-12-31",
         "area": "health",
+        "category": null,
         "parent": null,
+        "parent_title": null,
         "checkpoint": null,
+        "objective": null,
         "title": "Correr una carrera de diez kilómetros",
         "why": "Quiero sentirme fuerte",
         "verification": "El registro oficial de la carrera",
@@ -5346,7 +5446,6 @@
         "status": "active",
         "progress_pct": 0,
         "expected_pct": 0,
-        "savings_plans": 0,
         "coins": null,
         "closed_at": null,
         "rescheduled_to": null,

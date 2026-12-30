@@ -44,7 +44,9 @@ from goals.services.readings import delete_reading, metric_for, reading_for, rec
 class GoalFilterSerializer(serializers.Serializer):
     horizon = serializers.ChoiceField(choices=GoalHorizon.choices, required=False)
     period_start = serializers.DateField(required=False)
-    status = serializers.ChoiceField(choices=GoalStatus.choices, required=False)
+    status = serializers.ListField(
+        child=serializers.ChoiceField(choices=GoalStatus.choices), required=False
+    )
 
 
 def _goal_out(user: Any, goal: Goal) -> dict:
@@ -72,7 +74,7 @@ class GoalListView(generics.ListAPIView):
         status = params.validated_data.get("status")
         if status:
             # A list of every period: the newest goals first.
-            return qs.filter(status=status).order_by("-period_start", "horizon")
+            return qs.filter(status__in=status).order_by("-period_start", "horizon")
         if not horizon and not start:
             today = local_today(user)
             current = [period_bounds(user, h, today)[0] for h in GoalHorizon.values]
@@ -87,7 +89,7 @@ class GoalListView(generics.ListAPIView):
             OpenApiParameter(
                 "period_start", str, description="First day of the period (YYYY-MM-DD)."
             ),
-            OpenApiParameter("status", str, enum=GoalStatus.values),
+            OpenApiParameter("status", str, many=True, enum=GoalStatus.values),
         ],
     )
     def get(self, request: Request, *args, **kwargs) -> Response:

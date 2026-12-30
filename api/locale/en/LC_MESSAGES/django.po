@@ -428,10 +428,6 @@ msgstr "This habit is tracked by focus sessions"
 msgid "Goal period not available"
 msgstr "Goal period not available"
 
-#: core/errors.py:150
-msgid "That period already has a goal"
-msgstr "That period already has a goal"
-
 #: core/errors.py:151
 msgid "Goal horizon locked"
 msgstr "Goal horizon locked"
@@ -1596,3 +1592,35 @@ msgstr ""
 #: vision/services/visions.py:408
 msgid "The savings plans give this objective its value."
 msgstr "The savings plans give this objective its value."
+
+#: goals/services/goals.py:333
+msgid "The goal above sets the objective."
+msgstr ""
+
+#: goals/services/goals.py:349
+msgid "The objective sets the area."
+msgstr ""
+
+#: goals/services/goals.py:398 goals/services/goals.py:620
+msgid "A quarter comes from its checkpoint."
+msgstr ""
+
+#: goals/services/goals.py:405
+msgid "That objective is of another period."
+msgstr ""
+
+#: goals/services/goals.py:632
+msgid "Choose an objective of its area: other goals hang from this one."
+msgstr ""
+
+#: goals/services/goals.py:638
+msgid "Unlink its habits of other areas first."
+msgstr ""
+
+#: goals/services/goals.py:643
+msgid "One of its metrics reads a savings plan."
+msgstr ""
+
+#: goals/services/goals.py:683
+msgid "A sub-goal follows its goal."
+msgstr ""

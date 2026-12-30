@@ -1656,6 +1656,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/visions/{year}/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The year of a vision at a glance
+     * @description Flow 28 (`api/docs/flows/28-vision-year-overview.md`). How the year goes against its expected pace, what needs a decision, the next three dates and the eight areas. Objectives to start and dropped ones do not count in the progress. It only reads.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getVisionOverview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/visions/{year}/plan': {
     parameters: {
       query?: never;
@@ -2625,7 +2649,7 @@ export interface paths {
     };
     /**
      * List goals
-     * @description Live parent goals with their sub-goals, metrics and linked habit ids (flow 13), their progress against the expected pace and their closing (flow 14). Without filters, the goals of the current week, month and quarter; with `status`, those of every period.
+     * @description Live parent goals with their sub-goals, metrics and linked habit ids (flow 13), their progress against the expected pace and their closing (flow 14). Without filters, the goals of the current week, month and quarter; with `status`, those of every period. A quarter is a quarterly objective of the vision for the user (R34).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -2635,7 +2659,7 @@ export interface paths {
     put?: never;
     /**
      * Create a goal or a sub-goal
-     * @description Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); one per horizon and period (`goal_period_taken` with `existing_id`), refused while the horizon is locked (`goal_creation_locked` with `price`). A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
+     * @description Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); up to 3 per horizon and period (`goal_limit_reached` with `limit`), refused while the horizon is locked (`goal_creation_locked` with `price`). A `category` of its area is optional. A month or a week may be for an open `objective` of the vision (R34), which sets its area (`objective_not_active`, `outside_period`), its checkpoint of that quarter and, for a month, the quarterly goal it became as `parent`; under a goal with an objective it takes that one. A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
      *
      *     `checkpoint` names an open quarterly checkpoint of the vision (flow 21): the goal takes its quarter, area and habits (`checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). A month or week under such a goal can be created from 3 or 2 days before it starts, and its habits may be of any area.
      *
@@ -2711,7 +2735,7 @@ export interface paths {
     head?: never;
     /**
      * Edit a goal or a sub-goal
-     * @description R26: title, why, verification and notes always, while the goal is open (`goal_not_open` once closed). The deadline stays inside the period and from today on, and once the period started it only moves later (`only_later`). A sub-goal changes its category only before the period starts (`goal_started`) and while no habit of the old category is linked (`goal_branch_mismatch`). Answers the parent goal.
+     * @description R26: title, why, verification and notes always, while the goal is open (`goal_not_open` once closed). The deadline stays inside the period and from today on, and once the period started it only moves later (`only_later`). A month or a week changes its `objective` or leaves it with null: the area, the checkpoint and the parent follow it, and so do its sub-goals and the open weeks under it (`goal_branch_mismatch` when other goals hang from it and the area would change, or when it would leave habits of other areas). A goal changes its category at any time, or leaves it with null. A sub-goal changes its category only before the period starts (`goal_started`) and while no habit of the old category is linked (`goal_branch_mismatch`). Answers the parent goal.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -3982,7 +4006,6 @@ export interface components {
       | 'goal_not_reschedulable'
       | 'goal_parent_invalid'
       | 'goal_period_invalid'
-      | 'goal_period_taken'
       | 'goal_started'
       | 'habit_archived'
       | 'habit_feeds_metric'
@@ -4001,7 +4024,6 @@ export interface components {
       | 'onboarding_incomplete'
       | 'payload_too_large'
       | 'period_already_protected'
-      | 'period_not_closed'
       | 'period_not_failed'
       | 'permission_denied'
       | 'plan_limit_reached'
@@ -4120,7 +4142,6 @@ export interface components {
         /** @description Coins of an approved implementation horizon when the user already holds the maximum of freezes. */
         horizon_bonus_coins: number;
         streak_freeze_price: number;
-        streak_freeze_window_hours: number;
         /** @description Maximum number of `available` freezes a user can hold (`STREAK_FREEZE_MAX_AVAILABLE`, R19). */
         streak_freeze_max_available: number;
       };
@@ -4216,6 +4237,11 @@ export interface components {
        * @default true
        */
       notify_reports: boolean;
+      /**
+       * Format: uuid
+       * @description The preset every session starts with (flow 16), built in or the user's own; null means the built-in 50/10. Deleting that preset sets it back to null.
+       */
+      default_focus_preset: string | null;
       /** Format: date-time */
       readonly created_at: string;
       /** Format: date-time */
@@ -4242,6 +4268,11 @@ export interface components {
       onboarding_completed?: boolean;
       notify_focus_phase_end?: boolean;
       notify_reports?: boolean;
+      /**
+       * Format: uuid
+       * @description A built-in preset or one of the user's own; null for the built-in 50/10.
+       */
+      default_focus_preset?: string | null;
       /** Format: date-time */
       updated_at?: string;
     };
@@ -4605,6 +4636,11 @@ export interface components {
        * @description First counted day.
        */
       readonly first_day: string;
+      /**
+       * Format: date
+       * @description The day it went to In progress; its pace counts from it (flow 28).
+       */
+      readonly started_on: string | null;
       /** Format: date */
       readonly deadline: string;
       readonly priority: components['schemas']['ObjectivePriority'];
@@ -4641,9 +4677,12 @@ export interface components {
       savings_plans: number;
       /**
        * Format: double
-       * @description The share of its days already gone (today not included).
+       * @description The share gone of the days from its start to its deadline (today not included); 0 to start
+       *     or for an achievement without tasks, and 100 once achieved.
        */
       readonly expected_pct: number;
+      /** @description Null unless it is in progress and has a measure or tasks. */
+      readonly pace: components['schemas']['ObjectivePace'] | null;
       readonly checkpoints: components['schemas']['Checkpoint'][];
     };
     ObjectiveAchieve: {
@@ -4839,10 +4878,83 @@ export interface components {
       readonly updated_at: string;
       /**
        * Format: double
-       * @description Average of its objectives, without the dropped ones.
+       * @description Average of the objectives in progress and achieved (flow 28).
        */
       readonly progress_pct: number;
       readonly objectives: components['schemas']['Objective'][];
+    };
+    /**
+     * @description Behind is more than 10 points under the expected pace (flow 28).
+     * @enum {string}
+     */
+    ObjectivePace: 'on_pace' | 'behind';
+    OverviewCounts: {
+      /** @description In progress and not behind, the ones without a pace included. */
+      on_pace: number;
+      behind: number;
+      planned: number;
+      achieved: number;
+    };
+    /**
+     * @description Why an objective asks for a decision; the first that applies, in this order.
+     * @enum {string}
+     */
+    AttentionReason: 'deadline_passed' | 'checkpoint_missed' | 'behind' | 'quiet';
+    VisionAttention: {
+      /** Format: uuid */
+      objective: string;
+      title: string;
+      area: components['schemas']['LifeAreaKey'];
+      reason: components['schemas']['AttentionReason'];
+      /**
+       * Format: date
+       * @description The deadline, the end of the missed quarter or the last record; null when behind.
+       */
+      since: string | null;
+      progress_pct: number;
+      expected_pct: number;
+      /** @description The quarter whose review decides about it, only for `checkpoint_missed`. */
+      quarter: number | null;
+    };
+    /**
+     * @description What a date of the year holds; `quarter_opens` is a planning window (R33).
+     * @enum {string}
+     */
+    UpcomingKind: 'checkpoints_close' | 'quarter_opens' | 'deadline';
+    VisionUpcomingEvent: {
+      kind: components['schemas']['UpcomingKind'];
+      count: number;
+      /** @description Null for a deadline. */
+      quarter: number | null;
+      /** @description The objective, when there is only one. */
+      title: string | null;
+    };
+    VisionUpcoming: {
+      /** Format: date */
+      date: string;
+      events: components['schemas']['VisionUpcomingEvent'][];
+    };
+    VisionOverviewArea: {
+      area: components['schemas']['LifeAreaKey'];
+      active: number;
+      planned: number;
+      achieved: number;
+      /** @description Null when nothing of the area has started, as the next two. */
+      progress_pct: number | null;
+      expected_pct: number | null;
+      pace: components['schemas']['ObjectivePace'] | null;
+    };
+    /** @description The year at a glance (flow 28). */
+    VisionOverview: {
+      year: number;
+      progress_pct: number;
+      expected_pct: number;
+      counts: components['schemas']['OverviewCounts'];
+      /** @description In order; empty for a year that is not the current one. */
+      attention: components['schemas']['VisionAttention'][];
+      upcoming: components['schemas']['VisionUpcoming'][];
+      /** @description The eight areas, in the order of the life tree. */
+      areas: components['schemas']['VisionOverviewArea'][];
     };
     PlanObjective: {
       /** Format: uuid */
@@ -5046,6 +5158,11 @@ export interface components {
        * @description First counted day.
        */
       readonly first_day: string;
+      /**
+       * Format: date
+       * @description The day it went to In progress; its pace counts from it (flow 28).
+       */
+      readonly started_on: string | null;
       /** Format: date */
       readonly deadline: string;
       readonly priority: components['schemas']['ObjectivePriority'];
@@ -5576,6 +5693,8 @@ export interface components {
       period_end: string;
       /** @description Key of a life area. */
       area: string;
+      /** @description Key of a category of its area, optional. */
+      category: string | null;
       /**
        * Format: uuid
        * @description The goal one horizon above it hangs from.
@@ -7260,7 +7379,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running` (carries `existing_id`), `stopwatch_closed`, `calendar_series_taken` (carries `existing_id`). */
+    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running` (carries `existing_id`), `stopwatch_closed`, `calendar_series_taken` (carries `existing_id`), `calendar_series_overlaps` (carries `existing_id`). */
     Conflict: {
       headers: {
         [name: string]: unknown;
@@ -11565,7 +11684,9 @@ export interface operations {
            *           },
            *           "linked_habits": [
            *             "5b4c3d2e-1f0a-4987-a654-32fedcba9876"
-           *           ]
+           *           ],
+           *           "held_by": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+           *           "overlaps_with": null
            *         }
            *       ]
            *     }
@@ -11718,6 +11839,7 @@ export interface operations {
            *           "sort_order": 0,
            *           "achieved_on": null,
            *           "drop_note": null,
+           *           "started_on": "2027-01-01",
            *           "images": [
            *             {
            *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -11727,6 +11849,7 @@ export interface operations {
            *           "created_at": "2026-12-28T12:00:00Z",
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
+           *           "pace": "on_pace",
            *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
@@ -11828,6 +11951,7 @@ export interface operations {
            *           "sort_order": 0,
            *           "achieved_on": null,
            *           "drop_note": null,
+           *           "started_on": "2027-01-01",
            *           "images": [
            *             {
            *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -11837,6 +11961,7 @@ export interface operations {
            *           "created_at": "2026-12-28T12:00:00Z",
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
+           *           "pace": "on_pace",
            *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
@@ -11913,6 +12038,7 @@ export interface operations {
            *           "sort_order": 0,
            *           "achieved_on": null,
            *           "drop_note": null,
+           *           "started_on": "2027-01-01",
            *           "images": [
            *             {
            *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -11922,6 +12048,7 @@ export interface operations {
            *           "created_at": "2026-12-28T12:00:00Z",
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
+           *           "pace": "on_pace",
            *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
@@ -12019,6 +12146,7 @@ export interface operations {
            *           "sort_order": 0,
            *           "achieved_on": null,
            *           "drop_note": null,
+           *           "started_on": "2027-01-01",
            *           "images": [
            *             {
            *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -12028,6 +12156,7 @@ export interface operations {
            *           "created_at": "2026-12-28T12:00:00Z",
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
+           *           "pace": "on_pace",
            *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
@@ -12124,6 +12253,7 @@ export interface operations {
            *           "sort_order": 0,
            *           "achieved_on": null,
            *           "drop_note": null,
+           *           "started_on": "2027-01-01",
            *           "images": [
            *             {
            *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -12133,6 +12263,7 @@ export interface operations {
            *           "created_at": "2026-12-28T12:00:00Z",
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
+           *           "pace": "on_pace",
            *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
@@ -12164,6 +12295,80 @@ export interface operations {
            *     }
            */
           'application/json': components['schemas']['Vision'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getVisionOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        year: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The year at a glance */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "year": 2027,
+           *       "progress_pct": 25,
+           *       "expected_pct": 41.1,
+           *       "counts": {
+           *         "on_pace": 0,
+           *         "behind": 1,
+           *         "planned": 1,
+           *         "achieved": 0
+           *       },
+           *       "attention": [
+           *         {
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "title": "Comprar una guitarra",
+           *           "area": "leisure",
+           *           "reason": "behind",
+           *           "since": null,
+           *           "progress_pct": 25,
+           *           "expected_pct": 41.1,
+           *           "quarter": null
+           *         }
+           *       ],
+           *       "upcoming": [
+           *         {
+           *           "date": "2027-06-30",
+           *           "events": [
+           *             {
+           *               "kind": "checkpoints_close",
+           *               "count": 2,
+           *               "quarter": 2,
+           *               "title": null
+           *             }
+           *           ]
+           *         }
+           *       ],
+           *       "areas": [
+           *         {
+           *           "area": "leisure",
+           *           "active": 1,
+           *           "planned": 1,
+           *           "achieved": 0,
+           *           "progress_pct": 25,
+           *           "expected_pct": 41.1,
+           *           "pace": "behind"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['VisionOverview'];
         };
       };
       401: components['responses']['Unauthorized'];
@@ -12410,6 +12615,7 @@ export interface operations {
            *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
+           *       "started_on": "2027-01-01",
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -12419,6 +12625,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "pace": "on_pace",
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -12503,6 +12710,7 @@ export interface operations {
            *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
+           *       "started_on": "2027-01-01",
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -12512,6 +12720,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "pace": "on_pace",
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -12629,6 +12838,7 @@ export interface operations {
            *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
+           *       "started_on": "2027-01-01",
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -12638,6 +12848,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "pace": "on_pace",
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -12741,6 +12952,7 @@ export interface operations {
            *           "sort_order": 0,
            *           "achieved_on": null,
            *           "drop_note": null,
+           *           "started_on": "2027-01-01",
            *           "images": [
            *             {
            *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -12750,6 +12962,7 @@ export interface operations {
            *           "created_at": "2026-12-28T12:00:00Z",
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
+           *           "pace": "on_pace",
            *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
@@ -12909,6 +13122,7 @@ export interface operations {
            *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
+           *       "started_on": "2027-01-01",
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -12918,6 +13132,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "pace": "on_pace",
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -13010,6 +13225,7 @@ export interface operations {
            *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
+           *       "started_on": "2027-01-01",
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -13019,6 +13235,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "pace": "on_pace",
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -13102,6 +13319,7 @@ export interface operations {
            *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
+           *       "started_on": "2027-01-01",
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -13111,6 +13329,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "pace": "on_pace",
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -13722,6 +13941,7 @@ export interface operations {
            *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
+           *       "started_on": "2027-01-01",
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -13731,6 +13951,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "pace": "on_pace",
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -13875,6 +14096,7 @@ export interface operations {
            *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
+           *       "started_on": "2027-01-01",
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -13884,6 +14106,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "pace": "on_pace",
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -14001,6 +14224,7 @@ export interface operations {
            *       "sort_order": 0,
            *       "achieved_on": null,
            *       "drop_note": null,
+           *       "started_on": "2027-01-01",
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
@@ -14010,6 +14234,7 @@ export interface operations {
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
+           *       "pace": "on_pace",
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -15962,8 +16187,8 @@ export interface operations {
         horizon?: components['schemas']['GoalHorizon'];
         /** @description First day of the period (YYYY-MM-DD). */
         period_start?: string;
-        /** @description Goals of every period in that status, the newest period first. */
-        status?: components['schemas']['GoalStatus'];
+        /** @description Goals of every period in any of those statuses, the newest period first. */
+        status?: components['schemas']['GoalStatus'][];
       };
       header?: never;
       path?: never;
@@ -15985,8 +16210,11 @@ export interface operations {
            *         "period_start": "2026-12-01",
            *         "period_end": "2026-12-31",
            *         "area": "health",
+           *         "category": null,
            *         "parent": null,
+           *         "parent_title": null,
            *         "checkpoint": null,
+           *         "objective": null,
            *         "title": "Correr una carrera de diez kilómetros",
            *         "why": "Quiero sentirme fuerte",
            *         "verification": "El registro oficial de la carrera",
@@ -15997,7 +16225,6 @@ export interface operations {
            *         "status": "active",
            *         "progress_pct": 0,
            *         "expected_pct": 0,
-           *         "savings_plans": 0,
            *         "coins": null,
            *         "closed_at": null,
            *         "rescheduled_to": null,
@@ -16097,8 +16324,11 @@ export interface operations {
            *       "period_start": "2026-12-01",
            *       "period_end": "2026-12-31",
            *       "area": "health",
+           *       "category": null,
            *       "parent": null,
+           *       "parent_title": null,
            *       "checkpoint": null,
+           *       "objective": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -16109,7 +16339,6 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
-           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
@@ -16214,8 +16443,11 @@ export interface operations {
            *       "period_start": "2026-12-01",
            *       "period_end": "2026-12-31",
            *       "area": "health",
+           *       "category": null,
            *       "parent": null,
+           *       "parent_title": null,
            *       "checkpoint": null,
+           *       "objective": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -16226,7 +16458,6 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
-           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
@@ -16333,8 +16564,11 @@ export interface operations {
            *       "period_start": "2026-12-01",
            *       "period_end": "2026-12-31",
            *       "area": "health",
+           *       "category": null,
            *       "parent": null,
+           *       "parent_title": null,
            *       "checkpoint": null,
+           *       "objective": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -16345,7 +16579,6 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
-           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
@@ -16459,8 +16692,11 @@ export interface operations {
            *       "period_start": "2026-12-01",
            *       "period_end": "2026-12-31",
            *       "area": "health",
+           *       "category": null,
            *       "parent": null,
+           *       "parent_title": null,
            *       "checkpoint": null,
+           *       "objective": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -16471,7 +16707,6 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
-           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
@@ -16554,8 +16789,11 @@ export interface operations {
            *       "period_start": "2026-12-01",
            *       "period_end": "2026-12-31",
            *       "area": "health",
+           *       "category": null,
            *       "parent": null,
+           *       "parent_title": null,
            *       "checkpoint": null,
+           *       "objective": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -16566,7 +16804,6 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
-           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,
@@ -16638,8 +16875,11 @@ export interface operations {
            *       "period_start": "2026-12-01",
            *       "period_end": "2026-12-31",
            *       "area": "health",
+           *       "category": null,
            *       "parent": null,
+           *       "parent_title": null,
            *       "checkpoint": null,
+           *       "objective": null,
            *       "title": "Correr una carrera de diez kilómetros",
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
@@ -16650,7 +16890,6 @@ export interface operations {
            *       "status": "active",
            *       "progress_pct": 0,
            *       "expected_pct": 0,
-           *       "savings_plans": 0,
            *       "coins": null,
            *       "closed_at": null,
            *       "rescheduled_to": null,

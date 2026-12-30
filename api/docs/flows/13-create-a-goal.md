@@ -34,8 +34,8 @@ Goals screen of `api/docs/product/navigation.md`.
    "Add a sub-goal"), or from the habit form when a calendar habit needs a
    goal and none fits (flow 06).
 2. **Horizon and period.** Weekly, monthly or quarterly, and the period:
-   the current one or the next one (decision 1). A period that already has
-   a parent goal of that horizon shows it and offers to open it instead.
+   the current one or the next one (decision 1). A period takes up to 3
+   parent goals of that horizon (decision 8).
    A monthly or quarterly horizon that is locked by an unpaid penalty
    (ADR 0019 section 6) shows the lock and its repurchase price, with a
    link to the Shop (flow 19); the form does not open.
@@ -63,7 +63,7 @@ Goals screen of `api/docs/product/navigation.md`.
 6. **Sub-goals** (optional, decision 2). Each one is a category of the
    goal's area, a title, its own metrics and the same why, verification and
    deadline rules. A sub-goal belongs to its parent's period and counts
-   inside the parent's "one per period".
+   inside the parent's place in the limit of its period.
 7. **Habits** (optional). The user links existing habits of the same branch
    (decision 4) or creates one from here (flow 06, with the goal already
    chosen). A calendar habit needs a goal, so this is where a user with
@@ -100,10 +100,10 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 
 | Operation | Purpose |
 |---|---|
-| `GET /goals?horizon=&period_start=` | Parent goals with their sub-goals, metrics and linked habit ids, not paginated. Without filters, the live goals of the current periods |
+| `GET /goals?horizon=&period_start=&status=` | Parent goals with their sub-goals, metrics and linked habit ids, not paginated. Without filters, the live goals of the current periods; with `status` (repeatable), those of every period |
 | `POST /goals` | Create a parent goal (`horizon`, `period_start`, `area`, optional `parent`) or a sub-goal (`subgoal_of` and `category`; it takes the parent's horizon, period and area), with its metrics and optional `habits` in the same body |
 | `GET /goals/{id}` | One parent goal with sub-goals, metrics and linked habits. The id of a sub-goal answers its parent |
-| `PATCH /goals/{id}` | Edit under R26: texts, the deadline and a sub-goal's category. Horizon, period and area are fixed at creation. Uses `If-Unmodified-Since` with the goal's `updated_at`, like habits |
+| `PATCH /goals/{id}` | Edit under R26: texts, the deadline, the category and, in a month or a week, the objective, which brings its area. Horizon and period are fixed at creation. Uses `If-Unmodified-Since` with the goal's `updated_at`, like habits |
 | `DELETE /goals/{id}` | Only before the period starts (decision 3) |
 | `POST /goals/{id}/metrics` | Add a metric |
 | `PATCH /goal-metrics/{id}`, `DELETE /goal-metrics/{id}` | Edit or remove, under R26. A metric's title is always editable |
@@ -118,12 +118,14 @@ them offline.
 
 | Case | Answer |
 |---|---|
-| Missing or out-of-range fields: `horizon`, `period_start` or `area` of a parent goal, title length, empty why or verification, a deadline outside the period, a category on a parent goal | `400 validation_error` on the field |
+| Missing or out-of-range fields: `horizon`, `period_start` or `area` of a parent goal, title length, empty why or verification, a deadline outside the period | `400 validation_error` on the field |
 | Period not current or next, or `period_start` not the first day of a week (by `week_start_day`), month or quarter | `422 goal_period_invalid` |
-| A parent goal already exists for that horizon and period | `409 goal_period_taken` with `existing_id` |
+| A fourth parent goal in that horizon and period | `422 goal_limit_reached` with `limit` |
+| The objective is achieved or dropped | `422 objective_not_active` |
+| An objective in a quarterly goal, or of another period | `400 validation_error` on `objective` |
 | Horizon locked by an unpaid penalty | `409 goal_creation_locked` with `price` |
 | `parent` not one horizon above, not a parent goal, another area, or a period that does not hold this one (decision 5); `subgoal_of` a sub-goal, or a closed or past goal | `422 goal_parent_invalid` |
-| Sub-goal category outside the parent's area, or a sub-goal of a sub-goal | `422 subgoal_category_invalid` |
+| Category outside the goal's area, or a sub-goal of a sub-goal | `422 subgoal_category_invalid` |
 | A sixth metric or sub-goal | `422 goal_limit_reached` with `limit` (decision 2) |
 | No metric, or more than 5, in the create body | `400 validation_error` on `metrics` |
 | Removing the last metric | `409 goal_metric_required` |
@@ -138,8 +140,10 @@ them offline.
 
 ### Tests
 
-- One parent goal per horizon and period; sub-goals do not count against
-  it; a deleted goal frees its period.
+- Up to 3 parent goals per horizon and period; sub-goals do not count against
+  it; a deleted goal frees its place.
+- A goal for an objective: its area, checkpoint and goal above, and what
+  follows when it changes (`goals/tests/test_goal_objective.py`).
 - Current and next period accepted, past and later periods refused, for the
   three horizons and both week start days.
 - A locked monthly horizon refuses monthly goals and accepts weekly ones.
@@ -174,7 +178,7 @@ them offline.
 
 | State | What the user sees |
 |---|---|
-| Period taken | The existing goal and "Open it" |
+| Period full | Why no more goals fit in it |
 | Horizon locked | The lock, its price and a link to the Shop |
 | Offline | The form is disabled and says it needs the connection (R30) |
 | No habit of the branch | The habits step offers to create one |
@@ -213,3 +217,8 @@ session once this flow is approved.
    its first reading. Progress is measured from it: (current − start) /
    (target − start), capped at 100%. Without it, a goal of "reach 2,000
    followers" starting at 1,200 would open at 60%.
+8. **Three per period (30-12-2026).** Each period of a horizon takes up to 3
+   parent goals instead of one, and each pays and deducts its full coins. A
+   goal may have a category of its area and be for an objective of the vision;
+   both can change while it is open. Names: a quarter is a quarterly objective,
+   of Vision; Goals keeps months and weeks (R34).

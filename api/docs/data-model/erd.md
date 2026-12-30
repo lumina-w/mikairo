@@ -139,6 +139,7 @@ erDiagram
     Objective ||--o{ Checkpoint : "split into"
     Objective ||--o{ ObjectiveReading : records
     Checkpoint |o--o{ Goal : "becomes"
+    Objective |o--o{ Goal : "is for"
     Checkpoint |o--o{ Task : "done with"
     Goal |o--o{ Task : "done with"
     TaskStage |o--o{ Task : groups
@@ -590,7 +591,7 @@ Flows 13 and 14 (`goals` app). Online only (R30); `Goal`, `GoalMetric` and
 | `parent_id` | FK Goal, nullable, SET_NULL | A parent goal one horizon above whose period holds this one, same area (a week belongs to the month it starts in) |
 | `subgoal_of_id` | FK Goal, nullable, CASCADE | Set on sub-goals: same horizon, period and area as their parent, one level deep, at most 5 |
 | `area_id` | FK LifeArea, PROTECT | |
-| `category_id` | FK LifeCategory, nullable, PROTECT | Sub-goals only, inside the area; two may share one |
+| `category_id` | FK LifeCategory, nullable, PROTECT | Inside the area; required in a sub-goal, optional in a parent goal; several goals may share one |
 | `title` | string, 3 to 80 | No digits (R24) |
 | `why`, `verification` | string, 1 to 500 | |
 | `notes` | string, max 2000, nullable | |
@@ -603,8 +604,8 @@ Flows 13 and 14 (`goals` app). Online only (R30); `Goal`, `GoalMetric` and
 | `deleted_at` | datetime, nullable | Soft delete, only before the period starts |
 | `change_seq` | bigint | |
 
-At most one live parent goal (`subgoal_of_id` null) per
-`(user_id, horizon, period_start)` (`uniq_live_goal_per_period`).
+At most three live parent goals (`subgoal_of_id` null) per
+`(user_id, horizon, period_start)`; the service checks it (R34).
 
 ### GoalMetric
 
@@ -685,7 +686,9 @@ a WebP of at most 300 KB. In the database, so backups and the purge cover it.
 | `deleted_at` | timestamp | Soft delete |
 
 `Goal.checkpoint_id` and `Habit.checkpoint_id` (nullable, SET_NULL) point here;
-a habit has a goal or a checkpoint, never both.
+a habit has a goal or a checkpoint, never both. `Goal.objective_id` (nullable,
+SET_NULL) is the objective it is for: the one of its checkpoint, or alone in a
+month or a week whose objective has no checkpoint that quarter (R34).
 
 ## Action plans
 
