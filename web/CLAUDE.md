@@ -85,7 +85,8 @@ truth.
   panels opened in any order: a goal's detail, reports, settings.
 - **One page frame.** Every page the navigation opens uses `MainPage`
   (`src/app/layout/main-page.tsx`), which follows the rules in the PageTemplate
-  docs page of `ui`; a new one is added to `main-pages.test.tsx`.
+  docs page of `ui`; a new one is added to `main-pages.test.tsx`. Its title line is sticky, so nothing
+  else in a page sticks to the top of the window.
 - **Summary first, page behind it.** A habit, a goal or an objective opens in its
   summary dialog from every page, its main page included, and the dialog links to
   its full page; forms and short actions are always dialogs (owner, 30-12-2026). The rules are in

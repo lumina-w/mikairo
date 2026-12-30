@@ -34,7 +34,7 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/verify-email`, `/auth/google` | Email verification and the Google sign-in return | Public |
 | `/welcome/:step?` | The twelve onboarding steps of flow 03 | Signed in; a user with `onboarding_completed_at = null` is sent to the first incomplete step (`src/features/onboarding/steps.ts`), and a later step opened by URL goes back there |
 | `/today` | Today (flows 08 and 10), or another day of the week with `?date=`: the day's habits, logging sheet, missed reminders summary | Signed in |
-| `/calendar/:view?/:param?` | Calendar with the tabs Week (`/calendar`, `/calendar/week/:isoWeek`: per-day compliance, link to the week's report) and Month (`/calendar/month/:month-or-date`: monthly compliance and the day detail); an old `/calendar/:month-or-date` opens the Month tab | Signed in |
+| `/calendar/:view?/:param?` | Calendar with the tabs Week (`/calendar`, `/calendar/week/:isoWeek`: summary, one table per kind and the last 8 weeks) and Month (`/calendar/month/:month-or-date`: summary, day grid, patterns and the last 6 months), with the same filters in both; days and habits open in read-only dialogs, and the day of the Month tab is in the address; an old `/calendar/:month-or-date` opens the Month tab | Signed in |
 | `/week/:isoWeek?` | Redirects to `/calendar/week/:isoWeek?` (Calendar absorbed Week) | Signed in |
 | `/sessions`, `/sessions/setup`, `/sessions/active`, `/sessions/:id/summary` | Sessions (start, plan, running timer, day history, summary) | Signed in; actions require a calendar connection |
 | `/stopwatch` | Stopwatch (flow 09) | Signed in |

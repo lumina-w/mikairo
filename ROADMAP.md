@@ -57,7 +57,7 @@ is [4.5](#45-acceptance).
 | 9. Week header | Built | 04 |
 | 10. Google Calendar | Built | 12 |
 | 11. Focus sessions | Built | 15, 16 |
-| 12. Views | Built | all |
+| 12. Views | Built; the new Calendar page not tested ([2](#2-on-the-branch-before-the-pull-request)) | all |
 | 13. CSV import | Left the MVP on 18-12-2026 | |
 | 14. Coins and streak freeze | Built | 19 |
 | 15. Privacy | Built. Publication and legal review missing ([4.1](#41-privacy-and-legal)) | 05 |
@@ -120,6 +120,29 @@ Where each version is:
   - Measure the yearly report of an account with many habits: it carries every
     day of the year per habit (estimated at 1 MB with 50 habits, before
     compression).
+- [ ] `ui`, `web`, `api`: **test the new Calendar page and the title line of every
+  page** (30-12-2026), pushed without tests by owner decision. Calendar has the
+  summary, one table per kind, the filters, the trend of 8 weeks or 6 months,
+  and days and habits in read-only dialogs. To finish it:
+  - Never run on this version: the types, lint, unit tests and build of `ui`
+    (`Tabs` with `TabsActions`, `PeriodNavigator`, `WeekTable`, `SectionMenu`,
+    `PageTemplate`), those of `web`, and `week-calendar.spec.ts`. Prettier did
+    not run on `ui` or `web` either. An earlier version passed 1,314 tests of
+    `ui` and 171 of `api` (tracking and contract); of `web` 1,007 passed and 11
+    failed, none of the ones seen in Calendar.
+  - Never run on `api`: the full suite and the coverage gate with
+    `GET /calendar/trend` and `GET /calendar/days/{date}/habits/{id}`, and
+    `docs_check.py`.
+  - It opens the habit dialog of the Today work in read-only mode: until that is
+    on the branch, `web` does not pass its types.
+  - Never seen on screen: the tabs, the period and the filters in one row
+    (computer, tablet and phone), the month and "Bloques y sesiones" on a phone,
+    the 6-month trend, and the sticky title line outside Calendar.
+  - `PeriodNavigator` keeps 160 px for the period, 132 before: look at the other
+    pages that use it, and at the dialogs with tabs.
+  - The section menu shows on every page with two or more sections. List the
+    pages with fewer, and the owner decides what they show, since the menu was
+    asked for on all of them.
 - [ ] `ui`, `web`: check the soft transitions and the create habit dialog
   (640 by 548 px), pushed without their tests. `soft-changes.spec.ts` has
   never run and `habit-dialog.no-scroll.spec.ts` is missing on both projects.
@@ -230,6 +253,8 @@ Where each version is:
 
 ## 3. After the merge into dev
 
+- [ ] `api`, `ui`, `web`: the important dates in Calendar, such as the deadline
+  of a goal and its checkpoints (owner, 30-12-2026: later).
 - [ ] `api`, `web`: past days of the calendar show the amount without its
   target, because `GET /calendar` does not give the target of that date. It is
   a contract change (owner, 29-12-2026).
