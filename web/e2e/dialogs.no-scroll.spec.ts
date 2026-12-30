@@ -1,0 +1,147 @@
+import { expect, test } from '@e2e/fixtures';
+import { start } from '@e2e/no-scroll';
+import type { Page } from '@playwright/test';
+
+/**
+ * No dialog or sheet scrolls, in both languages: 360x640 in the mobile project and 1280x720 in the
+ * desktop one. What does not fit goes in parts, and each one is checked. The habit and goal forms
+ * have specs of their own.
+ */
+
+const GUITAR = '/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6';
+const GOAL = '/goals/7e6d5c4b-3a29-4180-9f6e-5d4c3b2a1908';
+
+const dialogOf = (page: Page) => page.locator('[role=dialog]:visible, [role=alertdialog]:visible');
+const press = (name: RegExp) => (page: Page) =>
+  page.getByRole('main').getByRole('button', { name }).first().click();
+/** A row of Settings, a link or a button. */
+const row = (name: RegExp) => (page: Page) =>
+  page.getByRole('main').getByText(name).filter({ visible: true }).last().click();
+
+/** Each dialog by its address and, when it has none, what opens it. */
+const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Promise<void>][] = [
+  ['habit filters', '/habits', press(/^(Filtros|Filters)$/)],
+  ['log', '/today', press(/^(Registrar|Log) Drink water/)],
+  ['saving', '/today', press(/^(Aportar a|Add to) Guitar/)],
+  ['close goal', GOAL, press(/^(Cerrar ahora|Close now)$/)],
+  ['reading', `${GOAL}?tab=metrics`, press(/^(Añadir valor|Add (a )?value)/)],
+  ['task', `${GOAL}?tab=plan`, press(/^(Añadir con fecha|Add with a date)$/)],
+  ['routine list', `${GOAL}?tab=plan`, press(/^(Añadir lista|Add list)$/)],
+  ['vision', '/vision/edit'],
+  ['vision filters', '/vision', press(/^(Filtros|Filters)$/)],
+  ['objective', `${GUITAR}/edit`],
+  ['savings plan', GUITAR, press(/^(Crear plan de ahorro|Create savings plan)$/)],
+  ['checkpoint', GUITAR, press(/^(Añadir etapa|Add checkpoint)$/)],
+  ['profile', '/settings/profile'],
+  ['answers', '/settings', row(/^(Mis respuestas|My answers)$/)],
+  ['preferences', '/settings', row(/^(Preferencias|Preferences)$/)],
+  ['app', '/settings/app'],
+  ['password', '/settings/security', press(/^(Cambiar contraseña|Change password)$/)],
+  ['delete account', '/settings/security?delete=1'],
+  ['notifications', '/notifications'],
+];
+
+async function fits(page: Page, screen: string): Promise<void> {
+  await page.evaluate(() => document.fonts.ready);
+  // Past the opening animation and any late layout.
+  await page.waitForTimeout(300);
+  const past = await dialogOf(page)
+    .last()
+    .evaluate((dialog) =>
+      Math.max(
+        dialog.getBoundingClientRect().bottom - window.innerHeight,
+        ...[dialog, ...dialog.querySelectorAll('*')]
+          .filter((item) => /auto|scroll/.test(getComputedStyle(item).overflowY))
+          .map((item) =>
+            Math.max(item.scrollHeight - item.clientHeight, item.scrollWidth - item.clientWidth),
+          ),
+      ),
+    );
+  expect.soft(past, screen).toBeLessThanOrEqual(1);
+}
+
+/** Checks the dialog in each of its parts. */
+async function fitsInEveryPart(page: Page, screen: string): Promise<void> {
+  const next = dialogOf(page)
+    .last()
+    .getByRole('button', { name: /^(Parte siguiente|Next part)$/ });
+  for (let part = 1; part < 12; part += 1) {
+    await fits(page, `${screen}, part ${String(part)}`);
+    if ((await next.count()) === 0 || (await next.getAttribute('aria-disabled')) === 'true') return;
+    await next.click();
+  }
+}
+
+test.beforeEach(async ({ page }, info) => {
+  await page.setViewportSize(
+    info.project.name === 'mobile' ? { width: 360, height: 640 } : { width: 1280, height: 720 },
+  );
+});
+
+for (const lang of ['es', 'en'] as const) {
+  for (const [name, path, open] of DIALOGS)
+    test(`the ${name} dialog fits ${lang}`, async ({ page }) => {
+      await start(page, lang);
+      await page.goto(path);
+      await open?.(page);
+      await dialogOf(page).last().waitFor();
+      await fitsInEveryPart(page, name);
+      const edit = dialogOf(page)
+        .last()
+        .getByRole('button', { name: /^(Editar|Edit)$/ });
+      if (await edit.count()) {
+        await edit.click();
+        await fitsInEveryPart(page, `${name}, editing`);
+      }
+      // The last tab of a dialog with tabs, such as what is left to sync.
+      const tab = dialogOf(page).last().getByRole('tab').last();
+      if (await tab.count()) {
+        await tab.click();
+        await fitsInEveryPart(page, `${name}, last tab`);
+      }
+    });
+
+  test(`the report filters fit ${lang}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'A desktop shows them on the page');
+    await start(page, lang);
+    await page.goto('/reports');
+    await press(/^(Filtros|Filters)$/)(page);
+    await fitsInEveryPart(page, 'report filters');
+  });
+
+  for (const [type, label] of [
+    ['material', /^Material/],
+    ['measurable', /^(Medible|Measurable)/],
+    ['achievement', /^(Experiencia o logro|Experience or achievement)/],
+  ] as const)
+    test(`a new ${type} objective fits ${lang}`, async ({ page }) => {
+      await start(page, lang);
+      await page.goto('/vision/objectives/new?year=2027');
+      const dialog = dialogOf(page);
+      const submit = dialog.locator('button[type=submit]');
+      await dialog.getByRole('textbox').first().fill('Viajar a la costa');
+      await dialog.getByRole('combobox').first().click();
+      await page.getByRole('option').last().click();
+      const choice = dialog.getByRole('radio', { name: label });
+      for (let index = 1; index < 15; index += 1) {
+        if (await choice.isVisible()) await choice.click();
+        const units = dialog.getByRole('combobox');
+        const numbers = await dialog.getByRole('spinbutton').all();
+        for (const [position, field] of numbers.entries())
+          if ((await field.inputValue()) === '')
+            await field.fill(numbers.length === 1 ? '5' : String(position + 1));
+        for (const field of await dialog.getByRole('textbox').all())
+          if ((await field.inputValue()) === '' && (await field.isEditable()))
+            await field.fill('Mar');
+        if ((await submit.getAttribute('aria-disabled')) === 'true' && (await units.count())) {
+          await units.first().click();
+          await page.getByRole('option').first().click();
+        }
+        await fits(page, `${type}, page ${String(index)}`);
+        if (await submit.locator('.lucide-check').count()) return;
+        await expect(submit).not.toHaveAttribute('aria-disabled', 'true');
+        await submit.click();
+      }
+      throw new Error('The form has no last page');
+    });
+}

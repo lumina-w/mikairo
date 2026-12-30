@@ -49,14 +49,21 @@ const useCounter = () => {
   return (count: number, max: number) => t('counter', { count, max });
 };
 
+/** The parts of the first step (title and area, type, model and images) and of the last one. */
+export type FormPart =
+  'what' | 'type' | 'extras' | 'deadline' | 'halves' | 'firstQuarters' | 'lastQuarters';
+
 /** What exactly the person wants: its title, area and type, the model of something bought, images. */
 export function SpecificStep({
   draft,
   change,
   problems,
   editing,
+  only,
   children,
 }: StepProps & {
+  /** What is on screen: a phone asks a few things at a time. */
+  only: readonly FormPart[];
   problems: readonly ObjectiveProblem[];
   editing: boolean;
   /** The images, while it is created; later they are in its page. */
@@ -67,30 +74,32 @@ export function SpecificStep({
   const counterLabel = useCounter();
   return (
     <>
-      <StepDialogFields>
-        <FormField
-          label={t('form.title')}
-          placeholder={t('form.titlePlaceholder')}
-          helper={t('form.titleHelper')}
-          required
-          maxLength={80}
-          counterLabel={counterLabel}
-          errorMessages={{ valueMissing: t('form.titleShort') }}
-          error={problems.includes('titleDigits') ? t('form.titleDigits') : undefined}
-          value={draft.title}
-          onChange={(event) => change({ title: event.target.value })}
-        />
-        <SelectField
-          label={t('form.area')}
-          placeholder={t('form.areaPlaceholder')}
-          labels={{ empty: t('form.areaEmpty') }}
-          required
-          value={draft.area || undefined}
-          onValueChange={(area) => change({ area })}
-          options={areas.map(({ key, name }) => ({ value: key, label: name }))}
-        />
-      </StepDialogFields>
-      {editing ? (
+      {only.includes('what') ? (
+        <StepDialogFields>
+          <FormField
+            label={t('form.title')}
+            placeholder={t('form.titlePlaceholder')}
+            helper={t('form.titleHelper')}
+            required
+            maxLength={80}
+            counterLabel={counterLabel}
+            errorMessages={{ valueMissing: t('form.titleShort') }}
+            error={problems.includes('titleDigits') ? t('form.titleDigits') : undefined}
+            value={draft.title}
+            onChange={(event) => change({ title: event.target.value })}
+          />
+          <SelectField
+            label={t('form.area')}
+            placeholder={t('form.areaPlaceholder')}
+            labels={{ empty: t('form.areaEmpty') }}
+            required
+            value={draft.area || undefined}
+            onValueChange={(area) => change({ area })}
+            options={areas.map(({ key, name }) => ({ value: key, label: name }))}
+          />
+        </StepDialogFields>
+      ) : null}
+      {!only.includes('type') ? null : editing ? (
         <Text tone="muted">
           {t('form.typeFixed', { type: draft.type ? t(`type.${draft.type}`) : '' })}
         </Text>
@@ -118,7 +127,7 @@ export function SpecificStep({
           }))}
         />
       )}
-      {draft.type === 'material' ? (
+      {only.includes('extras') && draft.type === 'material' ? (
         <StepDialogFields>
           <FormField
             label={t('form.itemModel')}
@@ -132,7 +141,7 @@ export function SpecificStep({
           />
         </StepDialogFields>
       ) : null}
-      {children}
+      {only.includes('extras') ? children : null}
     </>
   );
 }
@@ -309,43 +318,51 @@ export function TimeboundStep({
   draft,
   change,
   rules,
-  editing,
-}: StepProps & { rules: ObjectiveRules; editing: boolean }) {
+  only,
+}: StepProps & { rules: ObjectiveRules; only: readonly FormPart[] }) {
   const { t, i18n } = useTranslation(['vision', 'habitForm']);
   const firstDay = rules.today > `${rules.year}-01-01` ? rules.today : `${rules.year}-01-01`;
   return (
     <>
-      <StepDialogFields>
-        <FormField
-          type="date"
-          calendar={{
-            labels: t('habitForm:create.calendar', { returnObjects: true }) as never,
-            locale: i18n.language,
-            today: rules.today,
-          }}
-          label={t('form.deadline')}
-          helper={t('form.deadlineHelper')}
-          placeholder={t('form.deadlinePlaceholder')}
-          min={firstDay}
-          max={`${rules.year}-12-31`}
-          outOfRangeReason={t('form.deadlineInvalid')}
-          required
-          errorMessages={{
-            valueMissing: t('form.deadlineInvalid'),
-            rangeUnderflow: t('form.deadlineInvalid'),
-            rangeOverflow: t('form.deadlineInvalid'),
-          }}
-          value={draft.deadline}
-          onChange={(event) => change({ deadline: event.target.value })}
-        />
-      </StepDialogFields>
-      {editing ? null : <CheckpointFields draft={draft} change={change} rules={rules} />}
+      {only.includes('deadline') ? (
+        <StepDialogFields>
+          <FormField
+            type="date"
+            calendar={{
+              labels: t('habitForm:create.calendar', { returnObjects: true }) as never,
+              locale: i18n.language,
+              today: rules.today,
+            }}
+            label={t('form.deadline')}
+            helper={t('form.deadlineHelper')}
+            placeholder={t('form.deadlinePlaceholder')}
+            min={firstDay}
+            max={`${rules.year}-12-31`}
+            outOfRangeReason={t('form.deadlineInvalid')}
+            required
+            errorMessages={{
+              valueMissing: t('form.deadlineInvalid'),
+              rangeUnderflow: t('form.deadlineInvalid'),
+              rangeOverflow: t('form.deadlineInvalid'),
+            }}
+            value={draft.deadline}
+            onChange={(event) => change({ deadline: event.target.value })}
+          />
+        </StepDialogFields>
+      ) : (
+        <CheckpointFields draft={draft} change={change} rules={rules} only={only} />
+      )}
     </>
   );
 }
 
 /** Optional: what each half-year and quarter should have reached. */
-function CheckpointFields({ draft, change, rules }: StepProps & { rules: ObjectiveRules }) {
+function CheckpointFields({
+  draft,
+  change,
+  rules,
+  only,
+}: StepProps & { rules: ObjectiveRules; only: readonly FormPart[] }) {
   const { t } = useTranslation('vision');
   const { amount, periodName } = useVisionText();
   const achievement = draft.type === 'achievement';
@@ -353,7 +370,12 @@ function CheckpointFields({ draft, change, rules }: StepProps & { rules: Objecti
   const expected = expectedOf(draft, rules);
   const stored = draftUnit(draft);
   // The half-years in the first row and the quarters under them.
-  const periods = periodsFor(draft, rules).sort((a, b) => a.span.localeCompare(b.span));
+  const periods = periodsFor(draft, rules)
+    .filter(({ number, span }) => {
+      if (span !== 'quarter') return only.includes('halves');
+      return only.includes(number <= 2 ? 'firstQuarters' : 'lastQuarters');
+    })
+    .sort((a, b) => a.span.localeCompare(b.span));
   const write = (key: string, value: string) => change({ expected: { ...expected, [key]: value } });
   return (
     <>

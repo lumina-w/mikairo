@@ -23,8 +23,8 @@ import {
 } from '@mikairo/ui';
 import { CalendarDays, Leaf, Plus, Repeat, Sprout } from 'lucide-react';
 import { Fragment, type ReactNode, useId, useState } from 'react';
-import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import { usePartsWords } from '@/shared/i18n/use-parts-words';
 import { busy } from '@/features/auth/field-copy';
 import { measureFields } from '@/features/habits/habit-form/form-pages';
 import {
@@ -71,22 +71,9 @@ type Polarity = Subcategory['polarity'];
 /** A glass, the serving when the subcategory suggests none. */
 const DEFAULT_SERVING = 250;
 /** Subcategories per part: with their polarity they fit 360x640 four at a time. */
+const SUBCATEGORIES_PER_PART = 4;
 /** How many series fit at once: each one takes three lines. */
 const SERIES_PER_PART = 2;
-
-/** The words of a list split in parts. */
-const partsOf = (t: TFunction<'habitForm'>, size: number) => ({
-  size,
-  name: t('create.parts.name'),
-  status: (part: number, parts: number) => t('create.dialog.part', { part, parts }),
-  pageLabel: (part: number) => t('create.parts.page', { part }),
-  previousLabel: t('create.parts.previous'),
-  nextLabel: t('create.parts.next'),
-  firstPageReason: t('create.parts.first'),
-  lastPageReason: t('create.parts.last'),
-});
-
-const SUBCATEGORIES_PER_PART = 4;
 
 export interface StepProps {
   draft: HabitDraft;
@@ -153,6 +140,7 @@ export function PlaceStep({
   polarityReasons?: Partial<Record<Polarity, string>>;
 }) {
   const { t, i18n } = useTranslation('habitForm');
+  const parts = usePartsWords();
   const [otherCategory, setOtherCategory] = useState<string>();
   const [otherName, setOtherName] = useState('');
   const [polarity, setPolarity] = useState<Polarity>(polarityReasons.build ? 'quit' : 'build');
@@ -240,7 +228,7 @@ export function PlaceStep({
         value={subcategoryId}
         onValueChange={onPick}
         error={refusal}
-        pages={partsOf(t, SUBCATEGORIES_PER_PART)}
+        pages={{ size: SUBCATEGORIES_PER_PART, ...parts }}
         locale={i18n.language}
         searchLabel={t('onboarding:firstHabit.search.label')}
         searchPlaceholder={t('onboarding:firstHabit.search.placeholder')}
@@ -428,6 +416,7 @@ export function LinkStep({
   linkError: LinkError | undefined;
 }) {
   const { t, i18n } = useTranslation('habitForm');
+  const parts = usePartsWords();
   const calendar = draft.linkType === 'calendar';
   // A checkpoint takes the place of the goal (R34).
   const inCheckpoint = draft.checkpoint !== undefined;
@@ -516,7 +505,7 @@ export function LinkStep({
   );
   const event = calendar && (
     <SeriesPicker
-      pages={partsOf(t, SERIES_PER_PART)}
+      pages={{ size: SERIES_PER_PART, ...parts }}
       legend={t('create.link.series')}
       hint={t('create.link.seriesHint')}
       required

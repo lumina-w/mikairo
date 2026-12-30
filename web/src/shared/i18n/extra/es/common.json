@@ -213,5 +213,14 @@
   },
   "account": {
     "menu": "Cuenta de {{name}}"
+  },
+  "parts": {
+    "name": "Partes",
+    "page": "Parte {{part}}",
+    "previous": "Parte anterior",
+    "next": "Parte siguiente",
+    "first": "Ya estás en la primera parte",
+    "last": "Ya estás en la última parte",
+    "status": "Parte {{part}} de {{parts}}"
   }
 }

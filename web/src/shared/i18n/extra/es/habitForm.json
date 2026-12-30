@@ -329,14 +329,6 @@
       "previousYear": "Año anterior",
       "previousYears": "Años anteriores"
     },
-    "parts": {
-      "name": "Partes de la lista",
-      "page": "Parte {{part}}",
-      "previous": "Parte anterior",
-      "next": "Parte siguiente",
-      "first": "Ya estás en la primera parte",
-      "last": "Ya estás en la última parte"
-    },
     "consentAsk": "¿Autorizas el uso de tus datos sensibles?",
     "consentConfirm": "Autorizar",
     "consentCancel": "Ahora no",

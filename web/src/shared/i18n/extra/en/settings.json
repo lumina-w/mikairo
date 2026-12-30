@@ -393,13 +393,7 @@
     "profileTitle": "Edit profile",
     "profileSaved": "Profile saved.",
     "preferencesTitle": "Edit preferences",
-    "answersEdit": "Edit my answers",
-    "answerTabs": {
-      "goal": "Goal",
-      "areas": "Areas",
-      "level": "Level",
-      "routine": "Routine"
-    }
+    "answersEdit": "Edit my answers"
   },
   "photo": {
     "pageHelp": "Your photo, name, email and birth date.",

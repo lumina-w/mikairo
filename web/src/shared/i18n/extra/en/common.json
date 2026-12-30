@@ -219,5 +219,14 @@
   },
   "account": {
     "menu": "Account of {{name}}"
+  },
+  "parts": {
+    "name": "Parts",
+    "page": "Part {{part}}",
+    "previous": "Previous part",
+    "next": "Next part",
+    "first": "You are on the first part",
+    "last": "You are on the last part",
+    "status": "Part {{part}} of {{parts}}"
   }
 }

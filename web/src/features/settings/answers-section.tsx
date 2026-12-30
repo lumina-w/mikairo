@@ -6,7 +6,6 @@ import {
   RadioCardGroup,
   ScaleField,
   Stack,
-  Tabs,
 } from '@mikairo/ui';
 import { Gauge, Lightbulb, Target, Timer } from 'lucide-react';
 import { useState } from 'react';
@@ -26,17 +25,15 @@ import { describeError } from '@/shared/api/describe-error';
 type AnswerField = ChoiceField | 'focus_areas' | 'experience_level';
 type Draft = Pick<OnboardingAnswers, AnswerField>;
 
-/** The six answers in the four tabs of the form, so none scrolls on a computer. */
-const tabs = [
-  { key: 'goal', fields: ['intent'] },
-  { key: 'areas', fields: ['focus_areas'] },
-  { key: 'level', fields: ['experience_level', 'main_obstacle'] },
-  { key: 'routine', fields: ['daily_minutes', 'current_tracking'] },
-] as const satisfies readonly { key: string; fields: readonly AnswerField[] }[];
-
-type TabKey = (typeof tabs)[number]['key'];
-
-const fields: readonly AnswerField[] = tabs.flatMap((tab) => tab.fields);
+/** The six answers, in the order the onboarding asks them. */
+const fields = [
+  'intent',
+  'focus_areas',
+  'experience_level',
+  'main_obstacle',
+  'daily_minutes',
+  'current_tracking',
+] as const satisfies readonly AnswerField[];
 
 const draftOf = (answers: OnboardingAnswers): Draft => ({
   intent: answers.intent,
@@ -62,7 +59,6 @@ function Answers({ answers, onClose }: { answers: OnboardingAnswers; onClose: ()
   const update = useUpdateAnswers();
   const areas = useLifeAreas();
   const [draft, setDraft] = useState(() => draftOf(answers));
-  const [tab, setTab] = useState<TabKey>('goal');
   const [noAreas, setNoAreas] = useState(false);
   const saved = draftOf(answers);
   const changes = Object.fromEntries(
@@ -224,32 +220,18 @@ function Answers({ answers, onClose }: { answers: OnboardingAnswers; onClose: ()
         saving: update.isPending,
         onReset: () => {
           setDraft(draftOf(answers));
-          setTab('goal');
           setNoAreas(false);
           update.reset();
         },
         onSave: (done) => {
           if (changes.focus_areas && draft.focus_areas?.length === 0) {
             setNoAreas(true);
-            setTab('areas');
             return;
           }
           update.mutate(changes, { onSuccess: done });
         },
-        children: (
-          <Tabs
-            aria-label={t('page.answersTitle')}
-            invalidLabel={t('onboarding:areas.tabInvalid')}
-            value={tab}
-            onValueChange={(next) => setTab(next as TabKey)}
-            items={tabs.map((item) => ({
-              value: item.key,
-              label: t(`edit.answerTabs.${item.key}`),
-              invalid: item.key === 'areas' && noAreas,
-              panel: <Stack gap={5}>{item.fields.map(control)}</Stack>,
-            }))}
-          />
-        ),
+        // The dialog shows them in parts when they do not fit.
+        children: <Stack gap={5}>{fields.map(control)}</Stack>,
       }}
     />
   );

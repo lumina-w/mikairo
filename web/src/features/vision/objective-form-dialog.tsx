@@ -7,6 +7,7 @@ import type { FormDialogProps } from '@/app/layout/form-dialog-host';
 import { useMe } from '@/features/account/use-me';
 import { busy } from '@/features/auth/field-copy';
 import { METRIC_COPY, metricProblems, ORDER_COPY } from '@/features/goals/goal-draft';
+import { WIDE_DIALOG } from '@/features/habits/habit-form/habit-dialog-frame';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import {
   MAX_IMAGES,
@@ -18,6 +19,7 @@ import {
   type ObjectiveDraft,
   objectiveDraftOf,
   OBJECTIVE_STEPS,
+  type ObjectiveProblem,
   objectiveProblems,
   type ObjectiveStep,
   PROBLEM_STEPS,
@@ -29,6 +31,7 @@ import {
   AchievableStep,
   MeasurableStep,
   RelevantStep,
+  type FormPart,
   SpecificStep,
   TimeboundStep,
 } from '@/features/vision/objective-form-steps';
@@ -42,9 +45,19 @@ import {
   type Vision,
 } from '@/features/vision/use-vision';
 import { useVisionError } from '@/features/vision/vision-error';
+import { useMediaQuery } from '@/shared/hooks/use-media-query';
 import { useOnline } from '@/shared/hooks/use-online';
 import { type LocalDate, todayIn } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
+
+/** The part that holds the field of a problem, in the steps with parts. */
+const PROBLEM_PARTS: Partial<Record<ObjectiveProblem, FormPart>> = {
+  area: 'what',
+  titleShort: 'what',
+  titleDigits: 'what',
+  type: 'type',
+  deadline: 'deadline',
+};
 
 /**
  * The form of `/vision/objectives/new?year=` and `/vision/objectives/:id/edit`
@@ -87,7 +100,7 @@ function ObjectiveForm({
   vision: Vision | null;
   objective: Objective | undefined;
 }) {
-  const { t } = useTranslation(['vision', 'goals']);
+  const { t } = useTranslation(['vision', 'goals', 'common']);
   const explain = useVisionError();
   const create = useCreateObjective();
   const update = useUpdateObjective();
@@ -98,7 +111,11 @@ function ObjectiveForm({
     given ? objectiveDraftOf(given) : newObjective(year),
   );
   const [draft, setDraft] = useState(start);
-  const [step, setStep] = useState<ObjectiveStep>('specific');
+  const [{ step, part }, setPlace] = useState<{ step: ObjectiveStep; part: number }>({
+    step: 'specific',
+    part: 0,
+  });
+  const wide = useMediaQuery(WIDE_DIALOG);
   const habits =
     useLiveQuery(
       async () => (await db.habits.toArray()).filter((habit) => habit.status === 'active'),
@@ -124,9 +141,12 @@ function ObjectiveForm({
         : undefined;
 
   /** The first thing a step still needs, in words. */
-  const missing = (item: ObjectiveStep): string | undefined => {
+  const missing = (
+    item: ObjectiveStep,
+    counts: (problem: ObjectiveProblem) => boolean = () => true,
+  ): string | undefined => {
     if (item === 'specific' && blocked) return blocked;
-    const problem = problems.find((value) => PROBLEM_STEPS[value] === item);
+    const problem = problems.find((value) => PROBLEM_STEPS[value] === item && counts(value));
     if (!problem) return undefined;
     if (problem !== 'measure' && problem !== 'target') return t(`form.problems.${problem}`);
     const measure = measureOf(draft);
@@ -141,10 +161,41 @@ function ObjectiveForm({
         : t(`goals:${ORDER_COPY[measure.direction]}`);
     return t(`goals:${METRIC_COPY[first]}`);
   };
+  // A phone asks the first step in parts, so nothing scrolls; the wide card joins the short ones.
+  const extras = draft.type === 'material' || !objective;
+  const partsOf = (item: ObjectiveStep): readonly (readonly FormPart[])[] =>
+    item === 'specific'
+      ? [
+          ...(wide || objective
+            ? [['what', 'type'] as const]
+            : [['what'] as const, ['type'] as const]),
+          ...(extras ? [['extras'] as const] : []),
+        ]
+      : item === 'timebound' && !objective
+        ? // The long answers of an achievement take more parts than numbers.
+          draft.type === 'achievement'
+          ? [
+              ['deadline'],
+              ['halves'],
+              ...(wide
+                ? [['firstQuarters', 'lastQuarters'] as const]
+                : [['firstQuarters'] as const, ['lastQuarters'] as const]),
+            ]
+          : [['deadline'], ['halves', 'firstQuarters', 'lastQuarters']]
+        : [['deadline']];
+  const parts = partsOf(step);
+  const only = parts[part] ?? [];
   const position = steps.indexOf(step);
   const next = steps[position + 1];
   const previous = steps[position - 1];
-  const here = missing(step);
+  // A part before the last one asks only for what it holds, and the last one for the whole step.
+  const asked = (problem: ObjectiveProblem) =>
+    part === parts.length - 1 || !PROBLEM_PARTS[problem] || only.includes(PROBLEM_PARTS[problem]);
+  const here = missing(step, asked);
+  const goBack = () => {
+    if (part > 0) setPlace({ step, part: part - 1 });
+    else if (previous) setPlace({ step: previous, part: partsOf(previous).length - 1 });
+  };
   const pending = create.isPending || update.isPending;
   const failure = create.error ?? update.error;
 
@@ -195,14 +246,14 @@ function ObjectiveForm({
   const common = { draft, change };
   const fields: Record<ObjectiveStep, () => ReactNode> = {
     specific: () => (
-      <SpecificStep {...common} problems={problems} editing={Boolean(objective)}>
+      <SpecificStep {...common} only={only} problems={problems} editing={Boolean(objective)}>
         {pictures}
       </SpecificStep>
     ),
     measurable: () => <MeasurableStep {...common} habits={habits} />,
     achievable: () => <AchievableStep {...common} rules={rules} />,
     relevant: () => <RelevantStep {...common} />,
-    timebound: () => <TimeboundStep {...common} rules={rules} editing={Boolean(objective)} />,
+    timebound: () => <TimeboundStep {...common} only={only} rules={rules} />,
   };
 
   return (
@@ -215,16 +266,21 @@ function ObjectiveForm({
       busy={pending}
       progress={{
         name: t('form.steps.name'),
-        label: t('form.steps.progress', {
-          step: position + 1,
-          total: steps.length,
-          name: t(`form.steps.${step}`),
-        }),
+        label: [
+          t('form.steps.progress', {
+            step: position + 1,
+            total: steps.length,
+            name: t(`form.steps.${step}`),
+          }),
+          ...(parts.length > 1
+            ? [t('common:parts.status', { part: part + 1, parts: parts.length })]
+            : []),
+        ].join(' · '),
         step: position + 1,
         total: steps.length,
       }}
-      {...(previous
-        ? { back: { label: t('goals:form.steps.back'), onBack: () => setStep(previous) } }
+      {...(previous || part > 0
+        ? { back: { label: t('goals:form.steps.back'), onBack: goBack } }
         : {})}
       banner={
         failure && !pending ? (
@@ -236,11 +292,12 @@ function ObjectiveForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (here) return;
-        if (next) setStep(next);
+        if (part < parts.length - 1) setPlace({ step, part: part + 1 });
+        else if (next) setPlace({ step: next, part: 0 });
         else save();
       }}
       actions={
-        next ? (
+        next || part < parts.length - 1 ? (
           <Button type="submit" icon={ArrowRight} {...blockedBy(here)}>
             {t('goals:form.steps.next')}
           </Button>

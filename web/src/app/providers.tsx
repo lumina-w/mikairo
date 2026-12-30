@@ -1,3 +1,4 @@
+import { PartsProvider } from '@mikairo/ui';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import type { QueryClient } from '@tanstack/react-query';
 import { useEffect, type ReactNode } from 'react';
@@ -12,11 +13,13 @@ import {
   queryPersister,
   shouldPersistQuery,
 } from '@/shared/offline/query-persister';
+import { usePartsWords } from '@/shared/i18n/use-parts-words';
 import { shellAlert } from '@/app/layout/shell-alert';
 
 /** Server state (persisted to IndexedDB for offline starts) and the global error policy. */
 export function Providers({ client, children }: { client: QueryClient; children: ReactNode }) {
   const { t } = useTranslation('common');
+  const parts = usePartsWords();
 
   useEffect(() => {
     setGlobalErrorHandler((error) => {
@@ -59,7 +62,7 @@ export function Providers({ client, children }: { client: QueryClient; children:
       // A restored account may be one the server signed out since: check it again at once.
       onSuccess={() => client.invalidateQueries({ queryKey: queryKeys.me.detail() })}
     >
-      {children}
+      <PartsProvider words={parts}>{children}</PartsProvider>
     </PersistQueryClientProvider>
   );
 }

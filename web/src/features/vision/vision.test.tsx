@@ -139,7 +139,11 @@ describe('the board of the vision (flow 21)', () => {
     await write(/^Título/, 'Viajar a la costa');
     await user.click(within(dialog).getByRole('combobox', { name: /Área/ }));
     await user.click(await screen.findByRole('option', { name: 'Ocio' }));
+    await next();
     await user.click(within(dialog).getByRole('radio', { name: /Material/ }));
+    // A phone asks the model and the images after the type.
+    await next();
+    expect(within(dialog).getByText('Paso 1 de 5: Específico · Parte 3 de 3')).toBeInTheDocument();
     await next();
     expect(within(dialog).getByText('¿Cómo lo mides?')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('radio', { name: 'USD' }));
@@ -151,6 +155,8 @@ describe('the board of the vision (flow 21)', () => {
     await write(/^Con qué cuentas/, 'Mis primas');
     await next();
     await write(/^Por qué importa/, 'Quiero ver el mar');
+    await next();
+    // The deadline first, and then what each period should have reached.
     await next();
     expect(within(dialog).getByRole('spinbutton', { name: 'Cuarto trimestre' })).toHaveValue(1000);
     await user.clear(within(dialog).getByRole('spinbutton', { name: 'Primer semestre' }));
@@ -181,7 +187,6 @@ describe('the board of the vision (flow 21)', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Nuevo objetivo' });
     await user.click(within(dialog).getByRole('combobox', { name: /Área/ }));
     await user.click(await screen.findByRole('option', { name: 'Ocio' }));
-    await user.click(within(dialog).getByRole('radio', { name: /Material/ }));
     expect(within(dialog).getByRole('button', { name: 'Siguiente' })).toHaveAccessibleDescription(
       /ya tiene cinco objetivos/,
     );
