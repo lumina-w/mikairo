@@ -64,7 +64,7 @@ is [4.5](#45-acceptance).
 | 16. Internal commercial integration | API built. Production setup missing ([4.3](#43-server)) | |
 | 17. Goals and plans | Built | 13, 14, 15 |
 | 18. Stopwatch | Built | 09 |
-| 19. Vision | Built | 21, 26, 27 |
+| 19. Vision | Built, except flow 28 ([2](#2-on-the-branch-before-the-pull-request)) | 21, 26, 27, 28 |
 | 20. Action plans: tasks, routines, savings | Built | 22, 23, 24 |
 | 21. Quarterly review | Built | 25 |
 
@@ -95,6 +95,10 @@ Where each version is:
   not refresh the reports; the Week view does not show an offline log; no
   notice when a session or a block ends, no "See full plan" link and no start
   of a session offline; no breadcrumb in the detail of a goal.
+- [ ] `api`, `ui`, `web`: the year at a glance in Vision (flow 28, approved
+  30-12-2026, nothing built). First the summary, what needs a decision, the next
+  dates, the areas and the Year view; then the projection, the balance and
+  carrying objectives. The year grid of `ui` is proposed to the owner first.
 - [ ] `repo`: with everything on the branch, run the end-to-end tests, the
   coverage gate, the builds and a code review.
 - [ ] **Owner:** try the board of the vision and the dragging of tasks on a
@@ -313,7 +317,6 @@ Starts only when the MVP is accepted. Listed, not designed, not estimated.
 - OKroot, read-only: water, meals and calories (ADR 0021).
 - Detailed routines: sets, repetitions, weights and nutrition values (ADR
   0021).
-- Carrying an objective of the vision to the next year (flow 25).
 - Import of habits from a CSV or `.xlsx` file.
 
 ## 9. Phase 3 and later

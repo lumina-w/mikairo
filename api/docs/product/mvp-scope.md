@@ -400,6 +400,10 @@ nearest minute (at least 1) and logged on the day it started.
   most five active per area.
 - Half-year and quarter checkpoints for the whole year, with a planning window
   before each period.
+- The year at a glance (flow 28, added on 30-12-2026): a summary against the
+  expected pace, what needs a decision, the next dates, the areas and a view of
+  the four quarters; then a projection, the balance of the year and carrying an
+  objective to the next one.
 
 Acceptance criteria: ADR 0021 sections 1 to 4, rules R32 to R34; every
 checkpoint of the year can be written on the first day; nothing can be created

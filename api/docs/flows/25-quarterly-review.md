@@ -135,8 +135,8 @@ Approved on 28-12-2026:
    flow 22. The routine offers its copy where flow 23 already does.
 8. **Dropping** does not close its active goal, as today.
 9. **The fourth quarter** offers achieve, drop or leave as it is, since there is
-   no later checkpoint. Carrying an objective to the next year stays in
-   Phase 2.
+   no later checkpoint. Carrying an objective to the next year is in
+   [flow 28](28-vision-year-overview.md) (30-12-2026).
 10. **One notice** the first day and the banner while it is open. No more
     reminders.
 11. **Online.** Offline it can be read.

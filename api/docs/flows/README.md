@@ -1,6 +1,6 @@
 # User flows
 
-Last updated: 28-12-2026
+Last updated: 30-12-2026
 
 One file per user flow, each with the functional definition of its API and
 web parts: what the user does, in which order, which data is required or
@@ -42,6 +42,7 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 25 | Quarterly review | [25-quarterly-review.md](25-quarterly-review.md) | Done |
 | 26 | Vision as its own module (built before 25) | [26-vision-module.md](26-vision-module.md) | Done |
 | 27 | The vision as a board and a compass | [27-vision-board.md](27-vision-board.md) | Done |
+| 28 | The year at a glance | [28-vision-year-overview.md](28-vision-year-overview.md) | Approved |
 
 Statuses: Not written, Proposal (written, waiting for the owner), Approved,
 Contract (in `api/openapi.yaml`), API done, Web done.

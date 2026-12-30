@@ -1,0 +1,244 @@
+# Flow 28. The year at a glance
+
+Status: approved by the owner on 30-12-2026. Nothing is built yet.
+
+Vision is where the user decides where the year goes and checks whether what
+they do takes them there. It has three jobs: remind them what they want and
+why, tell them the truth about the direction, and help them decide. Flows 21 to
+27 built the first and most of the third. This flow adds the second: today no
+view answers "how is my year going, and what needs a decision?".
+
+## Contents
+
+<!-- toc -->
+- [What belongs in Vision](#what-belongs-in-vision)
+- [Journey](#journey)
+- [Rules](#rules)
+  - [Progress and pace of the year](#progress-and-pace-of-the-year)
+  - [What needs a decision](#what-needs-a-decision)
+  - [The year view](#the-year-view)
+  - [Projection](#projection)
+  - [Closing the year and carrying objectives](#closing-the-year-and-carrying-objectives)
+- [What exists and what changes](#what-exists-and-what-changes)
+- [API](#api)
+  - [Tests](#tests)
+- [Web](#web)
+- [Owner decisions](#owner-decisions)
+<!-- tocstop -->
+
+## What belongs in Vision
+
+Something enters the page only if it can change a decision about the year.
+
+| Page | Question | What the user does |
+|---|---|---|
+| Today | What do I do today? | Records |
+| Calendar | How do my week and month go? | Looks |
+| Goals | What did I commit to in this period? | Commits |
+| Reports | What happened in the period? | Analyzes |
+| **Vision** | What do I want from this year, why, and am I going there? | Decides |
+
+Late tasks, the habits of the day, streaks, coins and weekly charts stay out.
+Late tasks still show in the plan of the quarter (flow 26).
+
+## Journey
+
+First delivery, steps 1 to 6; second delivery, steps 7 and 8.
+
+1. **Open.** The cover comes first, in every view: image, phrase, days left and
+   the progress of the year against the expected pace.
+2. **Summary.** One line in words: "4 on pace, 2 behind, 3 to start, 1
+   achieved". Each part filters the board.
+3. **Needs a decision.** Up to three objectives, each with its reason and a link
+   to where it is decided. "See all" opens the board with them. With none, the
+   section does not show.
+4. **Coming up.** The next three dates of the year: checkpoints that close,
+   quarters that open for planning and deadlines. What falls on one day is one
+   line, such as "31 March: 4 checkpoints close".
+5. **Areas.** The eight areas, each with its objectives in progress, to start
+   and achieved, and its progress against the pace. One without objectives says
+   so, without judging, and offers to add one. Opening an area filters the
+   board.
+6. **Views.** Board, **Year** (new) and Quarter (the Plan of flow 26, renamed).
+   Year has one row per objective, grouped by area, with a cell per quarter:
+
+   | Cell | Meaning |
+   |---|---|
+   | Reached or missed | The checkpoint closed |
+   | In progress | Its quarter is open |
+   | Pending | Its quarter has not opened |
+   | Empty | No checkpoint in that quarter |
+
+   The heading of each quarter counts its checkpoints, which shows a year loaded
+   into one quarter, and opens the Quarter view. A row opens its objective.
+7. **Projection.** The page of a measured objective says where it leads: "At
+   this pace, by 15 October", or "At this pace, 71 kg by the deadline".
+8. **Close the year.** From 1 December a banner opens the balance of the year:
+   what was achieved, with images and dates, what was dropped and why, the
+   checkpoints reached, the areas, and a text for what the user learned. At the
+   end, each objective still open can be carried to the next year.
+
+## Rules
+
+### Progress and pace of the year
+
+- Progress is the average of the objectives in progress and achieved. Those to
+  start and dropped do not count, so writing down a wish never lowers it. With
+  none in progress or achieved, the cover says that nothing has started.
+- The expected pace is the average over the same objectives; an achieved one
+  expects 100 %.
+- The quarterly review (flow 25) uses the same two figures.
+- Pace counts from the day an objective was started, not from the day it was
+  written. Today one written in January and started in July would be born 50 %
+  behind.
+- An objective is **behind** when it is more than 10 points under its pace. The
+  card, the summary and the areas use this one answer, given by the API.
+- An achievement without tasks has no pace: it is never behind, and only its
+  checkpoints speak for it.
+
+### What needs a decision
+
+One reason per objective, the first that applies. Only objectives in progress.
+
+| Order | Reason | When | Leads to |
+|---|---|---|---|
+| 1 | Its deadline passed | The day after it | The objective: achieve, change the date or drop |
+| 2 | It missed its checkpoint | While the review of that quarter is open and the objective has no decision in it | The review, at that objective |
+| 3 | It is behind | As defined above | The objective |
+| 4 | Nothing recorded for four weeks | Since the last record, or since it started | The objective |
+
+- A record is a log of its habits, a value, a contribution or a done task.
+- Inside a reason: priority first, then the widest gap or the longest silence.
+- It leaves the list when its cause ends. There is no "hide" and no notice.
+
+### The year view
+
+- A half-year checkpoint shows in its last quarter, marked as half-year. If that
+  quarter has its own, the cell shows the quarter's and the row says there is
+  also one of the half-year.
+- It keeps the filters of area, type and status. Past years can be read.
+
+### Projection
+
+- It needs a measured objective in progress, four weeks since it started and two
+  values on different days. It uses the average change per day since it started.
+- Without change, or going the other way, it says there is no estimate yet.
+- Savings plans keep their own projected date (flow 24).
+
+### Closing the year and carrying objectives
+
+- The balance can be written from 1 December to 31 March and read afterwards.
+  Until 31 December its figures still move. The review of the fourth quarter
+  stays as it is and links to it.
+- Carrying copies the area, type, title, reason, verification, model, "what you
+  count on", priority, measure and images to a new objective, to start, in the
+  next year. Its starting value is the current one; the user confirms the target
+  and the deadline.
+- Checkpoints, habits, goals, tasks, routines and savings plans are not copied,
+  and the screen says so. Habits keep going on their own.
+- The original keeps its status and history, and says where it went. An
+  objective is carried once; an achieved or dropped one is not.
+- The limit of five per area applies in the next year.
+- No coins, streaks or reports change.
+
+## What exists and what changes
+
+| Today | After this flow |
+|---|---|
+| The cover shows only in Board | Above the views |
+| The progress of the year counts the ones to start as 0 % and has no pace | It counts what started, against its pace |
+| A card is behind by a single point, worked out by the component | More than 10 points, given by the API |
+| What is behind in pace is only a colour in the board; Plan puts first only late tasks and savings | "Needs a decision", with the reason |
+| The area is a label and a filter | It also has its own summary |
+| Board and Plan | Board, Year and Quarter |
+| Only savings plans project a date | Every measured objective |
+| Carrying an objective to the next year is in Phase 2 | It is here |
+
+It is in item 19 of the MVP scope, in R32 and R38, and in section 2 of
+`ROADMAP.md`. `navigation.md` changes when the views are built.
+
+## API
+
+| Operation | Change | Delivery |
+|---|---|---|
+| `GET /visions/{year}/overview` | New: `progress_pct`, `expected_pct`, `counts`, `attention` (all, in order), `upcoming` (three) and `areas` (eight) | 1 |
+| `GET /visions/{year}` | Each objective gains `pace` (`on_pace`, `behind` or null) and `started_on` | 1 |
+| `GET /objectives/{id}/progress` | Gains `projection` (`date`, `value` or null) | 2 |
+| `GET /visions/{year}/balance` | New: the balance of the year | 2 |
+| `PUT /visions/{year}/balance` | New: `{learned}`, up to 1,000 characters | 2 |
+| `POST /objectives/{id}/carry` | New: `{target, deadline}`; answers the new objective | 2 |
+
+The Year view needs no operation: `GET /visions/{year}` already answers every
+checkpoint.
+
+New columns in `vision`:
+
+| Column | Use | Delivery |
+|---|---|---|
+| `Objective.started_on` | First day in progress. Existing ones in progress or achieved take `first_day`. Going back to "To start" clears it | 1 |
+| `Vision.learned` | The text of the balance; it joins the export and the deletion | 2 |
+| `Objective.carried_from` | The objective it comes from | 2 |
+
+| Case | Answer |
+|---|---|
+| No vision for that year | `404 not_found` |
+| Another user's objective | `404 not_found` |
+| Writing the balance or carrying outside its dates | `409 balance_closed` |
+| Carrying one that is achieved or dropped | `422 objective_not_active` |
+| Carrying it twice | `409 objective_already_carried` |
+| The area is full in the next year | `422 objective_limit_reached` |
+| No vision for the next year | It is created, without phrase or cover |
+
+### Tests
+
+- Progress and pace: with ones to start, dropped, achieved, and nothing started.
+- Behind at 10 and at 11 points; an achievement with and without tasks; one
+  started in July.
+- Each reason, its order, and that it goes away when its cause ends.
+- Dates and the four weeks in the user's timezone.
+- The number of queries does not grow with the objectives.
+- Several events on one day are one line.
+- Projection up, down, without change and with too few values.
+- Carrying: what is copied, what is not, twice, and with the area full.
+- Every route refuses anonymous callers; another user's data never appears.
+
+## Web
+
+- **Routes:** `/vision?view=board|year|plan`; `plan` keeps its address and
+  changes its name. `/vision/:year/balance` in the second delivery.
+- **Order on a phone:** cover, summary, needs a decision, coming up, areas
+  (closed at first), views. From a tablet on, "Needs a decision" and "Coming up"
+  go side by side.
+- **Year on a phone:** the title over its four cells, and areas that open and
+  close, so 40 objectives stay readable.
+- **States:** no vision and no objectives (only the cover and the way to start),
+  nothing started, past year (no decisions or dates to come), next year (only
+  counts, dates and areas), and offline (the last answer read, without actions).
+- **Words:** neutral. Behind is a fact to decide on, not a fault. Every cell and
+  state has text, never only a colour.
+- **Components:** the cover, the tabs, list rows and sections, status pills and
+  progress bars exist. Two changes in `@mikairo/ui`, each proposed to the owner
+  before it is built:
+  - new: a **year grid**, with rows by area and four cells;
+  - `ObjectiveCard` takes `behind` from outside instead of working it out.
+
+## Owner decisions
+
+Approved on 30-12-2026:
+
+1. **Purpose:** Vision is where the year is decided, not recorded.
+2. **What enters:** only what can change a decision about the year. Late tasks
+   stay in Today.
+3. **The page** has a summary, what needs a decision, what is coming, the areas
+   and a Year view.
+4. **Objectives to start do not count** in the progress of the year.
+5. **Carrying an objective to the next year** leaves Phase 2.
+6. **Two deliveries:** the year at a glance first; projection and closing after.
+7. **Behind** means more than 10 points under the pace.
+8. **Quiet** means four weeks without a record.
+9. **Pace counts from the day it was started,** which adds `started_on`.
+10. **Plan is renamed Quarter,** next to Year.
+11. **Quarter keeps one quarter at a time** (flow 26, decision 4). Year does not
+    replace it: it has no tasks, routines or savings.
+12. **The balance opens on 1 December,** because the next year is planned then.
+13. **Carrying copies the definition, not the plans.**

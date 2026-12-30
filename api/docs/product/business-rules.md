@@ -664,6 +664,10 @@ to 25). Each rule gets its edge cases in its flow
   do not count.
 - Progress is computed from habits, readings, contributions and tasks. The
   vision never pays or deducts coins.
+- Approved on 30-12-2026, not built yet (flow 28): the progress of the year
+  averages the objectives in progress and achieved; pace counts from the day an
+  objective was started; behind is more than 10 points under it; an achievement
+  without tasks has no pace.
 
 ### R33. Checkpoints and the planning window
 
@@ -771,6 +775,9 @@ for 200,000 a month. If the first month has nothing, the next ones ask for
   can move to a later checkpoint (R35).
 - Closed checkpoints keep their values and result. The review is optional and
   changes no coins, streaks or reports. One notice when it opens.
+- Approved on 30-12-2026, not built yet (flow 28): the balance of the year is
+  written from 1 December to 31 March. An open objective can be carried once to
+  the next year: its definition and images, never its plans.
 
 Example: the first quarter expected 600,000 of 2,400,000 COP and got 400,000.
 Spreading it leaves 1,067,000, 1,733,000 and 2,400,000.
