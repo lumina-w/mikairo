@@ -5,6 +5,7 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 import pytest
+import requests
 from allauth.socialaccount.models import SocialAccount
 
 from core import crypto
@@ -17,9 +18,11 @@ from integrations.models import (
     CalendarEventSeries,
     CalendarSource,
 )
-from integrations.providers.google import SCOPES, ProviderError, SyncResult, TokenSet
+from integrations.providers.google import SCOPES, ProviderError, SyncResult, TokenSet, _raise_for
 from integrations.services.sync import sync_connection
 from integrations.signals import calendar_link_broken, calendar_sync_error
+from integrations.tasks import renew_calendar_windows
+from notifications.models import Notification
 from tracking.tests.helpers import TODAY, make_habit, subcategory
 
 pytestmark = pytest.mark.django_db
@@ -33,6 +36,7 @@ class FakeProvider:
     revoked: list = []
     fail: str | None = None
     calendars: list = []
+    broken: dict = {}
 
     def authorization_url(self, state, challenge, login_hint=""):
         from integrations.providers.google import GoogleCalendarProvider
@@ -57,6 +61,8 @@ class FakeProvider:
         return list(self.calendars)
 
     def sync_events(self, token, calendar_id, sync_token, start, end):
+        if calendar_id in self.broken:
+            raise self.broken[calendar_id]
         if self.expired and sync_token:
             FakeProvider.expired = False
             return SyncResult(full_resync_required=True)
@@ -90,7 +96,7 @@ def event(eid, series=None, start=None, hours=2, status="confirmed", title="Focu
 def fake(monkeypatch):
     FakeProvider.events, FakeProvider.full_events, FakeProvider.expired = [], None, False
     FakeProvider.scopes, FakeProvider.revoked, FakeProvider.fail = list(SCOPES), [], None
-    FakeProvider.calendars = list(CALENDARS)
+    FakeProvider.calendars, FakeProvider.broken = list(CALENDARS), {}
     monkeypatch.setattr("integrations.services.oauth.get_provider", lambda *a: FakeProvider())
     monkeypatch.setattr("integrations.services.sync.get_provider", lambda *a: FakeProvider())
     monkeypatch.setattr("django.db.transaction.on_commit", lambda func, **kw: func())
@@ -264,10 +270,110 @@ class TestSync:
             ["invalid_grant"],
         )
 
+    def test_a_failing_calendar_does_not_stop_the_others(self, auth_client, user, fake):
+        """Ana's calendar answers 404: Work still syncs and the user is told once."""
+        connect(auth_client)
+        CalendarSource.objects.update(included=True)
+        connection = CalendarConnection.objects.get(user=user)
+        fake.events = [event("i1", series="s1")]
+        fake.broken = {"ana@example.com": ProviderError("provider_error", 404)}
+        assert sync_connection(connection) is False
+        assert sync_connection(connection) is False
+        assert CalendarEventInstance.objects.get().series.source.external_id == "work@group"
+        connection.refresh_from_db()
+        assert (connection.status, connection.last_error) == ("active", "calendar_unavailable")
+        notice = Notification.objects.get(user=user, type="calendar_sync_error")
+        assert notice.payload == {"error_code": "calendar_unavailable"}
+        fake.broken = {}
+        assert sync_connection(connection)
+        connection.refresh_from_db()
+        assert connection.last_error == ""
+
+    def test_a_temporary_failure_is_retried_after_the_others(self, auth_client, user, fake):
+        connect(auth_client)
+        CalendarSource.objects.update(included=True)
+        connection = CalendarConnection.objects.get(user=user)
+        fake.events = [event("i1", series="s1")]
+        fake.broken = {"ana@example.com": ProviderError("provider_error", 503)}
+        with pytest.raises(ProviderError):
+            sync_connection(connection)
+        assert CalendarEventInstance.objects.get().series.source.external_id == "work@group"
+        connection.refresh_from_db()
+        assert (connection.status, connection.last_error) == ("active", "provider_error")
+        assert not Notification.objects.filter(type="calendar_sync_error").exists()
+
+    def test_no_calendar_left_stops_the_connection(self, auth_client, user, fake):
+        connect(auth_client)
+        connection = CalendarConnection.objects.get(user=user)
+        fake.broken = {"ana@example.com": ProviderError("provider_error", 403)}
+        assert sync_connection(connection) is False
+        connection.refresh_from_db()
+        assert (connection.status, connection.last_error) == ("error", "calendar_unavailable")
+        assert Notification.objects.filter(type="calendar_sync_error").count() == 1
+
+    def test_the_window_moves_with_a_daily_full_sync(self, auth_client, user, fake):
+        """A sync token never takes a new window: without it, the series of a linked habit
+        would run out of events 60 days after connecting."""
+        fake.events = [event("old", series="s1"), event("removed", series="s2")]
+        connect(auth_client)
+        series = CalendarEventSeries.objects.get(external_id="s1")
+        fake.events = []
+        fake.full_events = [
+            event("old", series="s1"),
+            event("new", series="s1", start=datetime.now(UTC) + timedelta(days=59)),
+        ]
+        assert renew_calendar_windows() == 1
+        assert sync_connection(CalendarConnection.objects.get(user=user))
+        assert set(CalendarEventInstance.objects.values_list("series_id", "external_id")) == {
+            (series.id, "old"),
+            (series.id, "new"),
+        }
+        assert not CalendarEventSeries.objects.filter(external_id="s2").exists()
+
+    def test_a_failed_full_sync_keeps_the_events(self, auth_client, user, fake, monkeypatch):
+        fake.events = [event("i1", series="s1")]
+        connect(auth_client)
+        calls = []
+
+        def expired_then_down(self, token, calendar_id, sync_token, start, end):
+            calls.append(sync_token)
+            if sync_token:
+                return SyncResult(full_resync_required=True)
+            raise ProviderError("provider_error", 503)
+
+        monkeypatch.setattr(FakeProvider, "sync_events", expired_then_down)
+        with pytest.raises(ProviderError):
+            sync_connection(CalendarConnection.objects.get(user=user))
+        assert calls[-1] == "" and CalendarEventInstance.objects.count() == 1
+
     def test_events_outside_the_window_are_not_cached(self, auth_client, user, fake):
         fake.events = [event("far", start=datetime.now(UTC) + timedelta(days=90))]
         connect(auth_client)
         assert not CalendarEventInstance.objects.exists()
+
+
+class TestProviderErrors:
+    @pytest.mark.parametrize(
+        ("status", "reason", "code"),
+        [
+            (403, "rateLimitExceeded", "rate_limited"),
+            (403, "userRateLimitExceeded", "rate_limited"),
+            (403, "quotaExceeded", "rate_limited"),
+            (429, "tooManyRequests", "rate_limited"),
+            (403, "privateCalendar", "provider_error"),
+            (404, "notFound", "provider_error"),
+            (503, "backendError", "provider_error"),
+            (410, "fullSyncRequired", "sync_token_expired"),
+            (401, "authError", "invalid_grant"),
+        ],
+    )
+    def test_google_answers_become_stable_codes(self, status, reason, code):
+        response = requests.Response()
+        response.status_code = status
+        response._content = f'{{"error": {{"errors": [{{"reason": "{reason}"}}]}}}}'.encode()
+        with pytest.raises(ProviderError) as error:
+            _raise_for(response)
+        assert (error.value.code, error.value.status) == (code, status)
 
 
 class TestSourcesSeriesEvents:

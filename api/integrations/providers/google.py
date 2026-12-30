@@ -52,7 +52,10 @@ def _raise_for(response: requests.Response) -> None:
         raise ProviderError("invalid_grant", 401)
     if response.status_code == 400 and "invalid_grant" in response.text:
         raise ProviderError("invalid_grant", 400)
-    if response.status_code in (403, 429) and "ate" in response.text.lower():
+    text = response.text.lower()
+    if response.status_code == 429 or (
+        response.status_code == 403 and ("ratelimit" in text or "quota" in text)
+    ):
         raise ProviderError("rate_limited", response.status_code)
     if response.status_code >= 400:
         raise ProviderError("provider_error", response.status_code)

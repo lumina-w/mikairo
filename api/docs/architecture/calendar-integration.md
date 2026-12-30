@@ -1,6 +1,6 @@
 # Calendar integration
 
-Last updated: 18-12-2026
+Last updated: 30-12-2026
 
 Read-only Google Calendar integration for the MVP, built on a connector
 interface so Microsoft Calendar and Google Fit can be added in Phase 2 without
@@ -166,12 +166,23 @@ sequenceDiagram
 - A linked series no longer returned gets `is_active = false` and breaks its
   habits' links with a `calendar_link_broken` notification (R14); a series
   that comes back clears the flag.
-- On `410 Gone` (expired sync token), drop the source's instances and run a
-  full sync again; series keep their ids, so links survive.
+- On `410 Gone` (expired sync token), run a full sync again; the cached
+  instances are replaced only once it succeeds, and series keep their ids, so
+  links survive.
+- Google takes no `timeMin` nor `timeMax` with a sync token and does not say
+  whether an incremental sync brings the instances that enter the window as
+  days pass. So `renew_calendar_windows` clears the sync tokens once a day and
+  the next sync is a full one: it moves the window and drops the cached
+  instances Google no longer returns. Series keep their ids and links.
 - Inactive series no habit links to are deleted after each sync.
-- Retries with exponential backoff on `403 rateLimitExceeded`, `429` and
-  `5xx`; a permanent failure sets `status = error` with a stable
-  `last_error` and a `calendar_sync_error` notification.
+- Each source syncs on its own: one that fails never stops the others.
+- Retries with exponential backoff on `403` for rate limit or quota, `429`,
+  `5xx` and network failures, after the other sources synced; `last_error`
+  keeps the code, with no notification.
+- A source Google refuses (another `4xx`: deleted or no longer shared) sets
+  `last_error = calendar_unavailable` and one `calendar_sync_error`
+  notification. The connection stays `active` while another included source
+  syncs, and becomes `error` when none is left.
 
 ## Event cache
 

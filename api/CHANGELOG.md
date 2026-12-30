@@ -113,6 +113,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Fixed (acceptance of the MVP)
 
+- 30-12-2026: a calendar that fails no longer stops the sync of the others,
+  and one Google refuses (deleted, no longer shared) leaves a notice. The
+  window of 60 days ahead moves with a full sync once a day (task
+  `renew_calendar_windows`), and a failed full sync keeps the cached events.
 - 30-12-2026: a monthly habit "X times, any day" takes 1 to 28 times (it
   refused more than 7), a reminder only weekdays 1 to 7, and that month pays
   the partial amount from half of all its times, not of 90% of them (R18).

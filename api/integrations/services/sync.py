@@ -4,6 +4,7 @@ import logging
 from datetime import datetime, timedelta
 from typing import Any
 
+import requests
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
@@ -26,6 +27,7 @@ from integrations.services.oauth import access_token
 from integrations.signals import calendar_sync_error
 
 logger = logging.getLogger(__name__)
+UNAVAILABLE = "calendar_unavailable"
 
 
 def window(now: datetime | None = None) -> tuple[datetime, datetime]:
@@ -94,7 +96,12 @@ def apply_events(
                 ),
             },
         )
-    CalendarEventInstance.objects.filter(series__source=source).filter(end_at__lt=start).delete()
+    cached = CalendarEventInstance.objects.filter(series__source=source)
+    cached.filter(end_at__lt=start).delete()
+    if full:
+        # A full sync brings the whole window: what it no longer brings was removed. Series
+        # keep their ids, so linked habits survive it (flow 12).
+        cached.exclude(external_id__in=[event["id"] for event in events]).delete()
     return touched
 
 
@@ -127,9 +134,6 @@ def sync_source(source: CalendarSource, token: str, now: datetime) -> None:
     result = provider.sync_events(token, source.external_id, source.sync_token, start, end)
     full = not source.sync_token
     if result.full_resync_required:
-        # Series keep their ids, so linked habits survive the resync (flow 12).
-        CalendarEventInstance.objects.filter(series__source=source).delete()
-        source.sync_token = ""  # nosec B105 - clears the sync cursor
         result = provider.sync_events(token, source.external_id, "", start, end)
         full = True
     with transaction.atomic():
@@ -139,24 +143,67 @@ def sync_source(source: CalendarSource, token: str, now: datetime) -> None:
         source.save(update_fields=["sync_token", "updated_at"])
 
 
+def _is_permanent(exc: ProviderError) -> bool:
+    """The calendar itself is refused (deleted, or no longer shared): a retry changes nothing."""
+    return exc.code == "provider_error" and exc.status is not None and 400 <= exc.status < 500
+
+
+def _sync_sources(
+    sources: list[CalendarSource], token: str, now: datetime
+) -> tuple[list[CalendarSource], ProviderError | None]:
+    """Sync every source even when one fails; the refused ones and the first temporary failure."""
+    refused: list[CalendarSource] = []
+    temporary: ProviderError | None = None
+    for source in sources:
+        try:
+            sync_source(source, token, now)
+        except requests.RequestException:
+            temporary = temporary or ProviderError("provider_error")
+        except ProviderError as exc:
+            if exc.code == "invalid_grant":  # the whole connection lost its access
+                raise
+            logger.warning(
+                "calendar_source_sync_failed", extra={"code": exc.code, "status": exc.status}
+            )
+            if _is_permanent(exc):
+                refused.append(source)
+            else:
+                temporary = temporary or exc
+    return refused, temporary
+
+
+def _fail(connection: CalendarConnection, code: str, *, stop: bool, tell: bool) -> None:
+    """Keep the stable error code; `stop` waits for a new consent, `tell` notifies once."""
+    known = connection.last_error == code
+    connection.last_error = code
+    if stop:
+        connection.status = CalendarStatus.ERROR
+    connection.save(update_fields=["last_error", "status", "updated_at"])
+    if tell and (stop or not known):
+        calendar_sync_error.send(CalendarConnection, connection=connection, code=code)
+
+
 def sync_connection(connection: CalendarConnection, now: datetime | None = None) -> bool:
     now = now or timezone.now()
     if connection.status != CalendarStatus.ACTIVE:
         return False
+    sources = list(connection.sources.filter(included=True))
     try:
-        token = access_token(connection)
-        for source in connection.sources.filter(included=True):
-            sync_source(source, token, now)
+        refused, temporary = _sync_sources(sources, access_token(connection), now)
     except ProviderError as exc:
         logger.warning("calendar_sync_failed", extra={"code": exc.code})
-        connection.last_error = exc.code
-        if exc.code == "invalid_grant":
-            connection.status = CalendarStatus.ERROR
-        connection.save(update_fields=["last_error", "status", "updated_at"])
-        if exc.code in ("invalid_grant",):
-            calendar_sync_error.send(CalendarConnection, connection=connection, code=exc.code)
+        revoked = exc.code == "invalid_grant"
+        _fail(connection, exc.code, stop=revoked, tell=revoked)
         if exc.code in ("rate_limited", "provider_error"):
             raise
+        return False
+    if refused:
+        _fail(connection, UNAVAILABLE, stop=len(refused) == len(sources), tell=True)
+    elif temporary:
+        _fail(connection, temporary.code, stop=False, tell=False)
+    if temporary:
+        raise temporary
+    if refused:
         return False
     connection.last_synced_at = now
     connection.last_error = ""

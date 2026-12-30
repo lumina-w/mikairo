@@ -2,7 +2,7 @@ import logging
 
 from celery import shared_task
 
-from integrations.models import CalendarConnection, CalendarStatus
+from integrations.models import CalendarConnection, CalendarSource, CalendarStatus
 from integrations.providers.google import ProviderError
 from integrations.services.oauth import rotate_tokens
 from integrations.services.sync import sync_connection
@@ -26,6 +26,19 @@ def sync_calendar_connection(connection_id: str) -> bool:
     if connection is None:
         return False
     return sync_connection(connection)
+
+
+@shared_task
+def renew_calendar_windows() -> int:
+    """Once a day: the next sync of every included calendar is a full one.
+
+    Google takes no `timeMin` nor `timeMax` with a sync token, so only a full sync moves
+    the window (calendar-integration.md, "Incremental sync")."""
+    return (
+        CalendarSource.objects.filter(included=True, connection__status=CalendarStatus.ACTIVE)
+        .exclude(sync_token="")  # nosec B106 - an empty sync cursor, not a secret
+        .update(sync_token="")  # nosec B106
+    )
 
 
 @shared_task

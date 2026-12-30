@@ -402,6 +402,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "integrations.tasks.enqueue_calendar_syncs",
         "schedule": crontab(minute="*/15"),
     },
+    "renew-calendar-windows": {
+        "task": "integrations.tasks.renew_calendar_windows",
+        "schedule": crontab(hour=7, minute=10),  # 02:10 in Colombia, before the 07:15 sync
+    },
     "purge-tombstones": {
         "task": "tracking.tasks.purge_tombstones",
         "schedule": crontab(hour=4, minute=0),
