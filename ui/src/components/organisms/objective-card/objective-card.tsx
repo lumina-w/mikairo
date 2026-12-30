@@ -34,6 +34,8 @@ export interface ObjectiveCardProps {
   area: ObjectiveCardArea;
   /** `li` inside a list (`ul`) of objectives, `div` elsewhere. */
   as?: ObjectiveCardElement;
+  /** Whether it is under its pace while active, as the API's `pace` says; it warns on the bar. */
+  behind?: boolean;
   /** Extra classes for layout, such as a margin; never to restyle the component. */
   className?: string;
   /** The deadline in words, such as "By December", at the start of its last line. */
@@ -101,6 +103,7 @@ export function ObjectiveCard({
   action,
   area,
   as = 'div',
+  behind: underPace = false,
   className,
   deadline,
   expected,
@@ -116,7 +119,7 @@ export function ObjectiveCard({
   title,
 }: ObjectiveCardProps) {
   const [failed, setFailed] = useState<string>();
-  const behind = status === 'active' && progress < expected;
+  const behind = status === 'active' && underPace;
   const ended = status === 'achieved' || status === 'dropped';
   return (
     <Card

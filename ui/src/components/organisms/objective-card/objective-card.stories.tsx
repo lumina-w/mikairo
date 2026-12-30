@@ -62,7 +62,7 @@ export const Low: Story = {
 
 export const Behind: Story = {
   tags: ['!dev'],
-  args: { progress: 10, expected: 40, progressText: '10%, expected 40%' },
+  args: { behind: true, progress: 10, expected: 40, progressText: '10%, expected 40%' },
 };
 
 export const Planned: Story = {

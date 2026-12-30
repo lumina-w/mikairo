@@ -286,3 +286,13 @@ export type {
   WeekTableStatusCell,
   WeekTableUnscheduledCell,
 } from '@/components/organisms/week-table';
+export { YearGrid } from '@/components/organisms/year-grid';
+export type {
+  YearGridArea,
+  YearGridCell,
+  YearGridLabels,
+  YearGridProps,
+  YearGridQuarter,
+  YearGridRow,
+  YearGridState,
+} from '@/components/organisms/year-grid';

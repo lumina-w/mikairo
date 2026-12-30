@@ -50,11 +50,24 @@ describe('ObjectiveCard', () => {
 
   it('marks the pace of an active objective and warns behind it, the figures in words (WCAG 1.4.1)', () => {
     const { container } = render(
-      <ObjectiveCard {...trip} progress={10} expected={40} progressText="10%, expected 40%" />,
+      <ObjectiveCard
+        {...trip}
+        behind
+        progress={10}
+        expected={40}
+        progressText="10%, expected 40%"
+      />,
     );
     expect(container.querySelector('[data-part="pace"]')).toHaveStyle({ left: '40%' });
     expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'warning');
     expect(screen.getByText('10%, expected 40%')).toBeInTheDocument();
+  });
+
+  it('leaves being behind to the product, and only while active', () => {
+    const { rerender } = render(<ObjectiveCard {...trip} progress={10} expected={15} />);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'action');
+    rerender(<ObjectiveCard {...trip} behind status="achieved" />);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'success');
   });
 
   it('shows the colour and the icon of the area without an image', () => {
