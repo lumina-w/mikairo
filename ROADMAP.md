@@ -85,10 +85,9 @@ Where each version is:
   with its sub-goals is built and waits for them.
 - [ ] `api`, `web`: the due days of a calendar habit follow the events of its
   series (approved 30-12-2026).
-- [ ] `ui`, `web`: finish the new Today page: grouped areas and Cards or List
-  in the habit sections, collapsing that keeps the headings, filters in tasks
-  and savings, the details of blocks, tasks, savings and measurements, and the
-  title, description and hour order of the block card.
+- [ ] `ui`, `web`: finish the new Today page: filters in tasks and savings, and
+  the details of blocks, tasks, savings and measurements. What is built was
+  pushed without running its tests.
 - [ ] `ui`, `web`: the soft transitions and the new create habit dialog are
   written and not on the branch yet; the mobile end-to-end test of that
   dialog has not run.
@@ -224,7 +223,7 @@ Where each version is:
 ## 6. Component library
 
 `web` builds every screen with `@mikairo/ui` and keeps no component of its
-own. The library has 40 atoms, 80 molecules, 39 organisms and 10 templates,
+own. The library has 40 atoms, 83 molecules, 39 organisms and 10 templates,
 and every component page follows the documentation standard.
 
 Consumers:

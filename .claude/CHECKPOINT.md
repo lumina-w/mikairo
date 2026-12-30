@@ -1,12 +1,14 @@
 State as of 30-12-2026, 12:25 COT: all the work is on `feature/app-improvements`, the only branch (the owner wants no other), without a PR; nothing of it is in `dev`, `stg` or `main`. New on 30-12-2026: archived goals with restore, the page of a label, renaming and deleting labels and "Otro" subcategories, "Empezar enfoque" in place of "Iniciar sesión" for a focus session, the two narrow Google Calendar scopes, 1 to 28 times a month, reports over the whole period, focus time per branch, the history of the week start day, each calendar syncing on its own, and rescheduling a goal with its sub-goals.
 
-In progress, outside the branch: the Today page (worktree `today-card-filters`, commit "wip today", 10 web tests failing in its last run), the soft transitions of dialogs and the new create habit dialog (both uncommitted in the main checkout).
+The new Today page is on the branch too (areas that open and close, Cards or List, filter and organize for habits, the detail dialog of a habit): NOTHING of it was tested before the push. Before its last changes 10 web tests failed (today-page 6, today-section 1, use-today 1, habit-detail-dialog 2). Build `ui/dist` before checking it.
+
+In progress, outside the branch: the soft transitions of dialogs and the new create habit dialog, both uncommitted in the main checkout.
 
 Steps never use tabs, and no dialog scrolls: `PartsProvider` of `ui` splits every Dialog, BottomSheet and StepDialog that does not fit in parts, and `web/e2e/dialogs.no-scroll.spec.ts` checks them at 360x640 and 1280x720 in es and en. A calendar habit can change its series and its goal in the edit form and never becomes free (R6 wins over the old text of R14); the notice of a broken link shows in the habit.
 
 Checks on 30-12-2026: web 733 tests with types and lint, and 683 api tests (goals, focus, integrations, accounts, categories, core, catalog), both before the commits of the acceptance work. NOT verified: the owner asked to push first and test afterwards, so the api tests of goals, plans, contract and calendar sync have not run on the last commits, nor have the full suites, coverage, end-to-end tests, builds or CI on the whole branch. If goals are red, start at `TestRescheduleWithSubgoals`.
 
-Next: run those checks, bring in the three pieces in progress, then the due days of a calendar habit. The owner tries the board on a tablet and with a screen reader, and asks for the PR into `dev`. Everything open is in `ROADMAP.md`, sections 2 to 5.
+Next: run those checks, bring in the two pieces in progress, then the due days of a calendar habit. The owner tries the board on a tablet and with a screen reader, and asks for the PR into `dev`. Everything open is in `ROADMAP.md`, sections 2 to 5.
 
 Before deploying the new scopes, declare both on the Google consent screen (`ROADMAP.md`, 4.2). The local stack is stopped; its data stays in the volume named below.
 
