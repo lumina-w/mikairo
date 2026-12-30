@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { summaryPartOf } from '@/features/vision/filter-matches';
+import type { Vision } from '@/features/vision/use-vision';
+import { paceOf, yearExpected, yearProgress } from '@/features/vision/vision-pace';
+import { example } from '@/mocks/examples';
+
+const guitar = example<Vision>('getVision').objectives[0]!;
+const row = {
+  ...guitar,
+  started_on: '2027-01-01',
+  deadline: '2027-12-31',
+  status: 'active' as const,
+};
+
+describe('the pace of an objective (R32, flow 28)', () => {
+  it('is behind only when more than 10 points under', () => {
+    // 73 of 365 days gone: 20 % expected.
+    expect(paceOf({ ...row, progress_pct: 10 }, false, '2027-03-15')).toEqual({
+      expected_pct: 20,
+      pace: 'on_pace',
+    });
+    expect(paceOf({ ...row, progress_pct: 9.99 }, false, '2027-03-15').pace).toBe('behind');
+  });
+
+  it('counts from the day it was started', () => {
+    const later = { ...row, started_on: '2027-07-01', progress_pct: 0 };
+    expect(paceOf(later, false, '2027-07-01')).toEqual({ expected_pct: 0, pace: 'on_pace' });
+  });
+
+  it('has no pace while planned, once achieved, or for an achievement without tasks', () => {
+    const at = '2027-06-01';
+    expect(paceOf({ ...row, status: 'planned' }, true, at)).toEqual({
+      expected_pct: 0,
+      pace: null,
+    });
+    expect(paceOf({ ...row, status: 'achieved' }, true, at)).toEqual({
+      expected_pct: 100,
+      pace: null,
+    });
+    expect(paceOf({ ...row, type: 'achievement' }, false, at).pace).toBeNull();
+    expect(paceOf({ ...row, type: 'achievement', progress_pct: 0 }, true, at).pace).toBe('behind');
+  });
+});
+
+describe('the year', () => {
+  it('averages only what is in progress or achieved', () => {
+    const rows = [
+      { status: 'active' as const, progress_pct: 20, expected_pct: 40 },
+      { status: 'achieved' as const, progress_pct: 100, expected_pct: 100 },
+      { status: 'planned' as const, progress_pct: 0, expected_pct: 0 },
+      { status: 'dropped' as const, progress_pct: 80, expected_pct: 90 },
+    ];
+    expect(yearProgress(rows)).toBe(60);
+    expect(yearExpected(rows)).toBe(70);
+  });
+
+  it('has no pace when nothing has started', () => {
+    expect(yearProgress([])).toBe(0);
+    expect(yearExpected([{ status: 'planned', expected_pct: 0 }])).toBeNull();
+  });
+});
+
+it('knows which part of the summary the board shows', () => {
+  expect(summaryPartOf({ pace: ['behind'], board: ['active'] })).toBe('behind');
+  expect(summaryPartOf({ board: ['planned'], area: [] })).toBe('planned');
+  expect(summaryPartOf({ board: ['planned'], area: ['health'] })).toBeUndefined();
+});

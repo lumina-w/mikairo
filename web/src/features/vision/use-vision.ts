@@ -11,6 +11,7 @@ import type { LocalDate } from '@/shared/lib/dates';
 
 type Schemas = components['schemas'];
 export type Vision = Schemas['Vision'];
+export type VisionOverview = Schemas['VisionOverview'];
 export type Objective = Schemas['Objective'];
 export type ObjectiveCreate = Schemas['ObjectiveCreate'];
 export type ObjectiveUpdate = Schemas['ObjectiveUpdate'];
@@ -52,6 +53,15 @@ export function useVision(year: number, today: LocalDate, online: boolean) {
     error: query.error,
     refetch: query.refetch,
   };
+}
+
+/** The year at a glance (flow 28); without a connection, the last answer read. */
+export function useVisionOverview(year: number, enabled: boolean) {
+  return useQuery({
+    queryKey: queryKeys.vision.overview(year),
+    queryFn: () => unwrap(api.GET('/visions/{year}/overview', { params: { path: { year } } })),
+    enabled,
+  });
 }
 
 /** One objective, read as `useVision` reads the year. */

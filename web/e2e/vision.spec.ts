@@ -83,9 +83,19 @@ test.describe('plan the year (flow 21)', () => {
     await expectAccessible(page);
   });
 
+  test('sees the year by quarters and opens one (flow 28)', async ({ page }) => {
+    await page.goto('/vision?year=2027');
+    await page.getByRole('tab', { name: 'Año' }).click();
+    const table = page.getByRole('table');
+    await expect(table.getByRole('link', { name: 'Comprar una guitarra' })).toBeVisible();
+    await expectAccessible(page);
+    await table.getByRole('link', { name: /1 etapa/ }).click();
+    await expect(page).toHaveURL(/view=plan&quarter=1/);
+  });
+
   test('sees the plans of a quarter together and opens one', async ({ page }) => {
     await page.goto('/vision?year=2027');
-    await page.getByRole('tab', { name: 'Plan' }).click();
+    await page.getByRole('tab', { name: 'Trimestre' }).click();
     await expect(page).toHaveURL(/view=plan&quarter=1/);
     const list = page.getByRole('list', { name: 'Planes del trimestre' });
     await expect(list.getByRole('heading', { name: 'Comprar una guitarra' })).toBeVisible();

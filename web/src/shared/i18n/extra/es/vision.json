@@ -43,7 +43,9 @@
     "daysLeft_one": "Queda {{count}} día",
     "daysLeft_other": "Quedan {{count}} días",
     "progressLabel": "Avance del año",
-    "progress": "{{progress}} del año logrado"
+    "progress": "{{progress}} del año logrado",
+    "pace": "{{progress}} de avance, {{expected}} esperado a hoy",
+    "nothingStarted": "Aún no has empezado ningún objetivo"
   },
   "board": {
     "add": "Añadir objetivo",
@@ -77,6 +79,10 @@
     "status": "Estado",
     "area": "Área",
     "type": "Tipo",
+    "pace": "Ritmo",
+    "onPace": "Al ritmo",
+    "behind": "Por debajo del ritmo",
+    "attention": "Decisiones",
     "quarter": "Trimestre con etapa",
     "plans": "Con plan",
     "plansTasks": "Con tareas",
@@ -210,6 +216,12 @@
       "timebound": "¿Para cuándo lo quieres?"
     }
   },
+  "summary": {
+    "title": "Resumen del objetivo",
+    "tab": "Resumen",
+    "checkpoints": "Etapas",
+    "expected": "Al final: {{value}}"
+  },
   "detail": {
     "failed": "No pudimos cargar el objetivo.",
     "back": "Volver a la visión",
@@ -301,7 +313,8 @@
   "views": {
     "label": "Vistas de la visión",
     "board": "Tablero",
-    "plan": "Plan",
+    "year": "Año",
+    "plan": "Trimestre",
     "invalid": "Tiene errores"
   },
   "plan": {
@@ -447,5 +460,71 @@
     "habitNew": "Aún sin periodos terminados",
     "streak": "racha de {{streak}}",
     "last": "Último registro"
+  },
+  "overview": {
+    "failed": "No pudimos cargar el resumen del año.",
+    "summary": "Cómo va el año",
+    "count": {
+      "on_pace_one": "{{count}} al ritmo",
+      "on_pace_other": "{{count}} al ritmo",
+      "behind_one": "{{count}} por debajo del ritmo",
+      "behind_other": "{{count}} por debajo del ritmo",
+      "planned_one": "{{count}} por empezar",
+      "planned_other": "{{count}} por empezar",
+      "achieved_one": "{{count}} logrado",
+      "achieved_other": "{{count}} logrados"
+    },
+    "decisions": "Necesita una decisión",
+    "seeAll_one": "Ver {{count}}",
+    "seeAll_other": "Ver los {{count}}",
+    "reason": {
+      "deadline_passed": "Su fecha límite fue el {{date}}",
+      "checkpoint_missed": "Etapa no lograda: {{period}}",
+      "behind": "{{progress}} de avance, {{expected}} esperado",
+      "quiet": "Sin registros desde el {{date}}"
+    },
+    "upcoming": "Lo que viene",
+    "event": {
+      "checkpoints_close_one": "Cierra {{count}} etapa",
+      "checkpoints_close_other": "Cierran {{count}} etapas",
+      "quarter_opens_one": "{{period}}: ya podrás planear {{count}} etapa",
+      "quarter_opens_other": "{{period}}: ya podrás planear {{count}} etapas",
+      "deadline_one": "{{count}} fecha límite",
+      "deadline_other": "{{count}} fechas límite"
+    },
+    "eventOf": {
+      "checkpoints_close": "Cierra la etapa de {{title}}",
+      "deadline": "Fecha límite de {{title}}"
+    },
+    "areas": "Áreas",
+    "emptyArea": "Sin objetivos este año",
+    "emptyAreaAdd": "Sin objetivos este año. Añade uno si quieres.",
+    "behind": "Bajo el ritmo",
+    "areaCount": {
+      "active_one": "{{count}} en curso",
+      "active_other": "{{count}} en curso",
+      "planned_one": "{{count}} por empezar",
+      "planned_other": "{{count}} por empezar",
+      "achieved_one": "{{count}} logrado",
+      "achieved_other": "{{count}} logrados"
+    }
+  },
+  "yearGrid": {
+    "caption": "Etapas de los objetivos de {{year}} por trimestre",
+    "short": "T{{quarter}}",
+    "count_one": "{{count}} etapa",
+    "count_other": "{{count}} etapas",
+    "cell": "{{title}}, {{period}}: {{state}}",
+    "empty": "Sin etapa",
+    "halfYear": "Semestre",
+    "alsoHalfYear": "También tiene una etapa de semestre",
+    "legend": "Qué significa cada marca",
+    "objective": "Objetivo",
+    "state": {
+      "locked": "Pendiente",
+      "open": "En curso",
+      "reached": "Lograda",
+      "missed": "No lograda"
+    }
   }
 }

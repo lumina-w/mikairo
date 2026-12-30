@@ -1,6 +1,7 @@
 import { isOpen } from '@/features/vision/objective-status';
 import { localPlan } from '@/features/vision/local-plan';
 import { localVision } from '@/features/vision/local-vision';
+import { yearExpected } from '@/features/vision/vision-pace';
 import type { components } from '@/shared/api/schema.gen';
 import { addDaysLocal, type LocalDate, type WeekRule } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
@@ -59,7 +60,6 @@ export async function localReview(
   const results = objectives.flatMap((item) => item.checkpoints.map(({ result }) => result));
   const missed = (item: Schemas['ReviewItem']) =>
     item.checkpoints.some(({ result }) => result === 'missed');
-  const running = objectives.filter(({ objective }) => objective.status !== 'dropped');
   return {
     year,
     quarter,
@@ -70,9 +70,7 @@ export async function localReview(
     reached: results.filter((result) => result === 'reached').length,
     missed: results.filter((result) => result === 'missed').length,
     progress_pct: vision.progress_pct,
-    expected_pct: running.length
-      ? running.reduce((sum, item) => sum + item.expected_pct, 0) / running.length
-      : 0,
+    expected_pct: yearExpected(vision.objectives) ?? 0,
     objectives: objectives.sort((a, b) => Number(missed(b)) - Number(missed(a))),
   };
 }

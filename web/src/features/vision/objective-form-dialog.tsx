@@ -60,7 +60,7 @@ const PROBLEM_PARTS: Partial<Record<ObjectiveProblem, FormPart>> = {
 };
 
 /**
- * The form of `/vision/objectives/new?year=` and `/vision/objectives/:id/edit`
+ * The form of `/vision/objectives/new?year=&area=` and `/vision/objectives/:id/edit`
  * (flow 27, step 3): what it is, how it is measured, where it starts, why it matters and by when, the
  * five questions of SMART. A step opens once the earlier ones are complete. Online only (R30).
  */
@@ -77,6 +77,7 @@ export function ObjectiveFormDialog({ id, params, ...dialog }: FormDialogProps) 
       {...dialog}
       today={today}
       year={year}
+      area={params.get('area') ?? ''}
       online={online}
       vision={vision.data}
       objective={editing.data}
@@ -87,6 +88,7 @@ export function ObjectiveFormDialog({ id, params, ...dialog }: FormDialogProps) 
 function ObjectiveForm({
   today,
   year,
+  area,
   online,
   vision,
   objective: given,
@@ -96,6 +98,8 @@ function ObjectiveForm({
 }: Omit<FormDialogProps, 'id' | 'params'> & {
   today: LocalDate;
   year: number;
+  /** The area a new one starts with, when it is added from its area. */
+  area: string;
   online: boolean;
   vision: Vision | null;
   objective: Objective | undefined;
@@ -108,7 +112,7 @@ function ObjectiveForm({
   // A refetch while the form is open never replaces what it started from.
   const [objective] = useState(given);
   const [start] = useState<ObjectiveDraft>(() =>
-    given ? objectiveDraftOf(given) : newObjective(year),
+    given ? objectiveDraftOf(given) : { ...newObjective(year), area },
   );
   const [draft, setDraft] = useState(start);
   const [{ step, part }, setPlace] = useState<{ step: ObjectiveStep; part: number }>({

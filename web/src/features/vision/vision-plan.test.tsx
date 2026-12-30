@@ -154,7 +154,7 @@ describe('the plan of a quarter (flow 26)', () => {
       'aria-selected',
       'true',
     );
-    await user.click(screen.getByRole('tab', { name: 'Plan' }));
+    await user.click(screen.getByRole('tab', { name: 'Trimestre' }));
     expect(await screen.findByRole('button', { name: 'Trimestre anterior' })).toHaveAttribute(
       'aria-disabled',
       'true',

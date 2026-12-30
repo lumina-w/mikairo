@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   changedFilters,
-  OWN_FILTERS,
+  otherFilters,
   type VisionFilters,
   type VisionView,
 } from '@/features/vision/filter-matches';
@@ -31,28 +31,49 @@ export function VisionFilterBar({
   const { areas } = useVisionAreas();
   const text = useVisionText();
   const [open, setOpen] = useState(false);
-  const others = OWN_FILTERS[view === 'board' ? 'plan' : 'board'];
+  const others = otherFilters(view);
   const chosen = changedFilters(filters, view);
   const own =
     view === 'board'
-      ? {
-          id: 'quarter',
-          label: t('filters.quarter'),
-          allLabel: t('filters.all'),
-          options: periodsOf(year)
-            .filter(({ span }) => span === 'quarter')
-            .map((period) => ({ value: period.key, label: text.periodName(period) })),
-        }
-      : {
-          id: 'plans',
-          label: t('filters.plans'),
-          allLabel: t('filters.all'),
-          options: [
-            { value: 'tasks', label: t('filters.plansTasks') },
-            { value: 'routine', label: t('filters.plansRoutine') },
-            { value: 'savings', label: t('filters.plansSavings') },
-          ],
-        };
+      ? [
+          {
+            id: 'pace',
+            label: t('filters.pace'),
+            allLabel: t('filters.all'),
+            options: [
+              { value: 'on_pace', label: t('filters.onPace') },
+              { value: 'behind', label: t('filters.behind') },
+            ],
+          },
+          {
+            id: 'attention',
+            label: t('filters.attention'),
+            allLabel: t('filters.all'),
+            options: [{ value: 'pending', label: t('overview.decisions') }],
+          },
+          {
+            id: 'quarter',
+            label: t('filters.quarter'),
+            allLabel: t('filters.all'),
+            options: periodsOf(year)
+              .filter(({ span }) => span === 'quarter')
+              .map((period) => ({ value: period.key, label: text.periodName(period) })),
+          },
+        ]
+      : view === 'plan'
+        ? [
+            {
+              id: 'plans',
+              label: t('filters.plans'),
+              allLabel: t('filters.all'),
+              options: [
+                { value: 'tasks', label: t('filters.plansTasks') },
+                { value: 'routine', label: t('filters.plansRoutine') },
+                { value: 'savings', label: t('filters.plansSavings') },
+              ],
+            },
+          ]
+        : [];
   return (
     <>
       <Stack direction="horizontal" justify="between" align="center" gap={3} wrap>
@@ -81,7 +102,7 @@ export function VisionFilterBar({
         }}
         filters={[
           {
-            id: view === 'board' ? 'board' : 'status',
+            id: view === 'plan' ? 'status' : 'board',
             label: t('filters.status'),
             allLabel: t('filters.all'),
             options: STATUSES.map((value) => ({ value, label: t(`status.${value}`) })),
@@ -98,7 +119,7 @@ export function VisionFilterBar({
             allLabel: t('filters.all'),
             options: OBJECTIVE_TYPES.map((value) => ({ value, label: t(`type.${value}`) })),
           },
-          own,
+          ...own,
         ]}
       />
     </>

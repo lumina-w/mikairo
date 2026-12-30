@@ -43,7 +43,9 @@
     "daysLeft_one": "{{count}} day left",
     "daysLeft_other": "{{count}} days left",
     "progressLabel": "Progress of the year",
-    "progress": "{{progress}} of the year achieved"
+    "progress": "{{progress}} of the year achieved",
+    "pace": "{{progress}} done, {{expected}} expected by today",
+    "nothingStarted": "You have not started any objective yet"
   },
   "board": {
     "add": "Add objective",
@@ -77,6 +79,10 @@
     "status": "Status",
     "area": "Area",
     "type": "Type",
+    "pace": "Pace",
+    "onPace": "On pace",
+    "behind": "Behind pace",
+    "attention": "Decisions",
     "quarter": "Quarter with a checkpoint",
     "plans": "With a plan",
     "plansTasks": "With tasks",
@@ -210,6 +216,12 @@
       "timebound": "When do you want it?"
     }
   },
+  "summary": {
+    "title": "Summary of the objective",
+    "tab": "Summary",
+    "checkpoints": "Checkpoints",
+    "expected": "By the end: {{value}}"
+  },
   "detail": {
     "failed": "We could not load the objective.",
     "back": "Back to the vision",
@@ -301,7 +313,8 @@
   "views": {
     "label": "Views of the vision",
     "board": "Board",
-    "plan": "Plan",
+    "year": "Year",
+    "plan": "Quarter",
     "invalid": "Has errors"
   },
   "plan": {
@@ -447,5 +460,71 @@
     "habitNew": "No finished periods yet",
     "streak": "streak of {{streak}}",
     "last": "Last record"
+  },
+  "overview": {
+    "failed": "We could not load the summary of the year.",
+    "summary": "How the year is going",
+    "count": {
+      "on_pace_one": "{{count}} on pace",
+      "on_pace_other": "{{count}} on pace",
+      "behind_one": "{{count}} behind pace",
+      "behind_other": "{{count}} behind pace",
+      "planned_one": "{{count}} to start",
+      "planned_other": "{{count}} to start",
+      "achieved_one": "{{count}} achieved",
+      "achieved_other": "{{count}} achieved"
+    },
+    "decisions": "Needs a decision",
+    "seeAll_one": "See {{count}}",
+    "seeAll_other": "See all {{count}}",
+    "reason": {
+      "deadline_passed": "Its deadline was {{date}}",
+      "checkpoint_missed": "Checkpoint not reached: {{period}}",
+      "behind": "{{progress}} done, {{expected}} expected",
+      "quiet": "Nothing recorded since {{date}}"
+    },
+    "upcoming": "Coming up",
+    "event": {
+      "checkpoints_close_one": "{{count}} checkpoint closes",
+      "checkpoints_close_other": "{{count}} checkpoints close",
+      "quarter_opens_one": "{{period}}: {{count}} checkpoint opens for planning",
+      "quarter_opens_other": "{{period}}: {{count}} checkpoints open for planning",
+      "deadline_one": "{{count}} deadline",
+      "deadline_other": "{{count}} deadlines"
+    },
+    "eventOf": {
+      "checkpoints_close": "The checkpoint of {{title}} closes",
+      "deadline": "Deadline of {{title}}"
+    },
+    "areas": "Areas",
+    "emptyArea": "No objectives this year",
+    "emptyAreaAdd": "No objectives this year. Add one if you like.",
+    "behind": "Behind pace",
+    "areaCount": {
+      "active_one": "{{count}} in progress",
+      "active_other": "{{count}} in progress",
+      "planned_one": "{{count}} to start",
+      "planned_other": "{{count}} to start",
+      "achieved_one": "{{count}} achieved",
+      "achieved_other": "{{count}} achieved"
+    }
+  },
+  "yearGrid": {
+    "caption": "Checkpoints of the objectives of {{year}} by quarter",
+    "short": "Q{{quarter}}",
+    "count_one": "{{count}} checkpoint",
+    "count_other": "{{count}} checkpoints",
+    "cell": "{{title}}, {{period}}: {{state}}",
+    "empty": "No checkpoint",
+    "halfYear": "Half-year",
+    "alsoHalfYear": "Also has a half-year checkpoint",
+    "legend": "What each mark means",
+    "objective": "Objective",
+    "state": {
+      "locked": "Pending",
+      "open": "In progress",
+      "reached": "Reached",
+      "missed": "Not reached"
+    }
   }
 }

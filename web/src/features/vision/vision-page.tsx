@@ -10,29 +10,33 @@ import {
   Tabs,
 } from '@mikairo/ui';
 import { Plus, RefreshCw } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { MainPage } from '@/app/layout/main-page';
 import { useMe } from '@/features/account/use-me';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { ReviewBanner } from '@/features/vision/review-banner';
-import { useVision } from '@/features/vision/use-vision';
+import { useVision, useVisionOverview } from '@/features/vision/use-vision';
 import { VisionBoard } from '@/features/vision/vision-board';
 import {
   DEFAULT_FILTERS,
+  isVisionView,
   type VisionFilters,
   type VisionView,
 } from '@/features/vision/filter-matches';
+import { YearCover, YearOverview } from '@/features/vision/vision-overview';
 import { VisionPlanView } from '@/features/vision/vision-plan';
 import { quarterNumber } from '@/features/vision/vision-periods';
+import { VisionYearView } from '@/features/vision/vision-year';
 import { rememberVisionView, storedVisionView } from '@/features/vision/vision-view';
 import { describeError } from '@/shared/api/describe-error';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
+import { useReducedMotion } from '@/shared/hooks/use-reduced-motion';
 import { type LocalDate, todayIn, type WeekRule, weekRuleOf } from '@/shared/lib/dates';
 
-/** What a year has: its two views, or the way to start it. */
+/** What a year has: how it goes and its three views, or the way to start it. */
 function VisionYear({
   year,
   vision,
@@ -42,6 +46,7 @@ function VisionYear({
   onYear,
   view,
   onView,
+  onBoard,
   quarter,
   onQuarter,
 }: {
@@ -53,60 +58,159 @@ function VisionYear({
   onYear: (year: number) => void;
   view: VisionView;
   onView: (view: VisionView) => void;
+  /** Shows the board without making it the view this device opens. */
+  onBoard: () => void;
   quarter: number;
   onQuarter: (quarter: number) => void;
 }) {
-  const [filters, setFilters] = useState<VisionFilters>(DEFAULT_FILTERS);
+  const [params] = useSearchParams();
+  // A life area of another page opens the board on its objectives.
+  const [filters, setFilters] = useState<VisionFilters>(() => {
+    const area = params.getAll('area');
+    return area.length > 0 ? { ...DEFAULT_FILTERS, area } : DEFAULT_FILTERS;
+  });
   const { t } = useTranslation('vision');
   const openForm = useOpenForm();
+  const reducedMotion = useReducedMotion();
+  const views = useRef<HTMLDivElement>(null);
+  const overview = useVisionOverview(year, online && Boolean(vision.data?.objectives.length));
   const current = Number(today.slice(0, 4));
+  const attention = new Set(overview.data?.attention.map(({ objective }) => objective));
+  // What needs a decision belongs to one year; the other filters stay.
+  const goToYear = (next: number) => {
+    setFilters((value) => ({ ...value, attention: [] }));
+    onYear(next);
+  };
+  const showOnBoard = (next: VisionFilters) => {
+    setFilters(next);
+    onBoard();
+    // The board may be far below what was pressed, so it comes into view with the focus.
+    views.current?.focus({ preventScroll: true });
+    views.current?.scrollIntoView({
+      block: 'start',
+      behavior: reducedMotion ? 'instant' : 'smooth',
+    });
+  };
   const plannable = year === current || year === current + 1;
   const backToCurrent: PeriodNavigatorCurrentProps =
-    year === current ? {} : { currentLabel: t('year.current'), onCurrent: () => onYear(current) };
+    year === current ? {} : { currentLabel: t('year.current'), onCurrent: () => goToYear(current) };
 
   let body;
-  if (vision.data)
+  const cover = vision.data ? (
+    <YearCover vision={vision.data} today={today} editable={plannable} online={online} />
+  ) : null;
+  if (vision.data?.objectives.length === 0)
     body = (
-      <Tabs
-        aria-label={t('views.label')}
-        invalidLabel={t('views.invalid')}
-        value={view}
-        onValueChange={(value) => onView(value === 'plan' ? 'plan' : 'board')}
-        items={[
-          {
-            value: 'board',
-            label: t('views.board'),
-            panel:
-              view === 'board' ? (
-                <VisionBoard
-                  vision={vision.data}
-                  today={today}
-                  editable={plannable}
-                  online={online}
-                  filters={filters}
-                  onFilters={setFilters}
-                />
-              ) : null,
-          },
-          {
-            value: 'plan',
-            label: t('views.plan'),
-            panel:
-              view === 'plan' ? (
-                <VisionPlanView
-                  year={year}
-                  quarter={quarter}
-                  onQuarter={onQuarter}
-                  today={today}
-                  weekRule={weekRule}
-                  online={online}
-                  filters={filters}
-                  onFilters={setFilters}
-                />
-              ) : null,
-          },
-        ]}
-      />
+      <>
+        {cover}
+        <EmptyState
+          illustration="empty-dashboard"
+          title={t('board.emptyTitle')}
+          action={
+            plannable ? (
+              <Button
+                type="button"
+                icon={Plus}
+                {...blockedBy(online ? undefined : t('offlineReason'))}
+                onClick={() => openForm(`/vision/objectives/new?year=${year}`)}
+              >
+                {t('board.add')}
+              </Button>
+            ) : null
+          }
+        >
+          {t('board.emptyBody')}
+        </EmptyState>
+      </>
+    );
+  else if (vision.data)
+    body = (
+      <>
+        {cover}
+        {overview.data ? (
+          <YearOverview
+            overview={overview.data}
+            filters={view === 'board' ? filters : DEFAULT_FILTERS}
+            editable={plannable}
+            online={online}
+            onFilter={showOnBoard}
+          />
+        ) : overview.error && online ? (
+          <Banner
+            tone="error"
+            title={t('overview.failed')}
+            dismissLabel={t('dismiss')}
+            action={
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                icon={RefreshCw}
+                onClick={() => void overview.refetch()}
+              >
+                {t('retry')}
+              </Button>
+            }
+          >
+            {describeError(overview.error)}
+          </Banner>
+        ) : null}
+        <div ref={views} tabIndex={-1}>
+          <Tabs
+            aria-label={t('views.label')}
+            invalidLabel={t('views.invalid')}
+            value={view}
+            onValueChange={(value) => onView(isVisionView(value) ? value : 'board')}
+            items={[
+              {
+                value: 'board',
+                label: t('views.board'),
+                panel:
+                  view === 'board' ? (
+                    <VisionBoard
+                      vision={vision.data}
+                      attention={attention}
+                      editable={plannable}
+                      online={online}
+                      filters={filters}
+                      onFilters={setFilters}
+                    />
+                  ) : null,
+              },
+              {
+                value: 'year',
+                label: t('views.year'),
+                panel:
+                  view === 'year' ? (
+                    <VisionYearView
+                      vision={vision.data}
+                      today={today}
+                      filters={filters}
+                      onFilters={setFilters}
+                    />
+                  ) : null,
+              },
+              {
+                value: 'plan',
+                label: t('views.plan'),
+                panel:
+                  view === 'plan' ? (
+                    <VisionPlanView
+                      year={year}
+                      quarter={quarter}
+                      onQuarter={onQuarter}
+                      today={today}
+                      weekRule={weekRule}
+                      online={online}
+                      filters={filters}
+                      onFilters={setFilters}
+                    />
+                  ) : null,
+              },
+            ]}
+          />
+        </div>
+      </>
     );
   else if (vision.data === null)
     body = (
@@ -162,8 +266,8 @@ function VisionYear({
         label={String(year)}
         previousLabel={t('year.previous')}
         nextLabel={t('year.next')}
-        onPrevious={() => onYear(year - 1)}
-        onNext={() => onYear(year + 1)}
+        onPrevious={() => goToYear(year - 1)}
+        onNext={() => goToYear(year + 1)}
         {...(year > current ? { nextDisabledReason: t('year.tooFar') } : {})}
         {...backToCurrent}
       />
@@ -200,9 +304,9 @@ function quarterOf(asked: string | null, year: number, today: LocalDate): number
 }
 
 /**
- * `/vision` (flows 21 and 26): the vision of a year as a board, with its cover and its objectives,
- * or as the plan of a quarter. A vision is planned for the current year or the next one (R32); it
- * opens offline, read only.
+ * `/vision` (flows 21, 26 and 28): the cover of a year and how it goes, over its three views: the
+ * board of its objectives, the year by quarters and the plan of one quarter. A vision is planned for
+ * the current year or the next one (R32); it opens offline, read only.
  */
 export function VisionPage() {
   const { t } = useTranslation(['vision', 'common']);
@@ -214,7 +318,7 @@ export function VisionPage() {
   const today = todayIn(user?.timezone ?? 'UTC');
   const board = useVisionYear(params.get('year'), today, online && Boolean(user));
   const asked = params.get('view');
-  const view: VisionView = asked === 'plan' || asked === 'board' ? asked : storedVisionView();
+  const view: VisionView = isVisionView(asked) ? asked : storedVisionView();
   const quarter = quarterOf(params.get('quarter'), board.year, today);
   if (!user)
     return (
@@ -262,6 +366,7 @@ export function VisionPage() {
           rememberVisionView(next);
           go({ view: next });
         }}
+        onBoard={() => go({ view: 'board' })}
         quarter={quarter}
         onQuarter={(next) => go({ quarter: next })}
       />

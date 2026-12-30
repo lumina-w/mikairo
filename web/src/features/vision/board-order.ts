@@ -24,7 +24,9 @@ export function placeObjective(
   column.splice(at < 0 ? column.length : at, 0, {
     ...moved,
     status,
-    ...(status === 'planned' ? { expected_pct: 0 } : {}),
+    ...(status === 'planned' ? { expected_pct: 0, started_on: null } : {}),
+    // The server gives the pace of its new column.
+    ...(status === moved.status ? {} : { pace: null }),
   });
   const placed = new Map(column.map((item, index) => [item.id, { ...item, sort_order: index }]));
   return objectives.map((item) => placed.get(item.id) ?? item);

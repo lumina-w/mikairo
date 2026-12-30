@@ -63,6 +63,7 @@ export function VisionColumns({
         {...(figure ? { figure } : {})}
         progress={objective.progress_pct}
         expected={objective.expected_pct}
+        behind={objective.pace === 'behind'}
         progressText={text.pace(objective)}
         status={objective.status}
         statusLabel={t(`status.${objective.status}`)}
@@ -101,7 +102,11 @@ export function VisionColumns({
         aria-label={t('board.list')}
         columns={columns}
         // What is going on comes first on a phone, when there is something.
-        defaultColumn={objectives.some(({ status }) => status === 'active') ? 'active' : 'planned'}
+        defaultColumn={
+          (['active', 'planned', 'achieved'] as const).find((column) =>
+            objectives.some(({ status }) => status === column),
+          ) ?? 'planned'
+        }
         labels={{
           move: (name) => t('board.move', { name }),
           moveTo: (column) => t('board.moveTo', { column }),

@@ -1,6 +1,6 @@
 import type { components } from '@/shared/api/schema.gen';
-import { shareOf } from '@/features/vision/vision-periods';
-import { addDaysLocal, type LocalDate } from '@/shared/lib/dates';
+import { paceOf, yearProgress } from '@/features/vision/vision-pace';
+import type { LocalDate } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 type Schemas = components['schemas'];
@@ -16,15 +16,19 @@ export async function localObjectives(today: LocalDate): Promise<Schemas['Object
     db.routines.toArray(),
     db.savings_plans.toArray(),
   ]);
+  /** Whether it has tasks, of its checkpoints or of the goals that come from them. */
+  const hasTasks = (id: string) => {
+    const own = new Set(checkpoints.filter((row) => row.objective === id).map((row) => row.id));
+    const goalsOf = new Set(
+      goals.filter((goal) => goal.checkpoint && own.has(goal.checkpoint)).map((goal) => goal.id),
+    );
+    return tasks.some((task) =>
+      task.goal ? goalsOf.has(task.goal) : own.has(task.checkpoint ?? ''),
+    );
+  };
   return objectives.map((objective) => ({
     ...objective,
-    // Nothing is expected of an objective that has not started (flow 27).
-    expected_pct:
-      objective.status === 'planned'
-        ? 0
-        : Math.round(
-            shareOf(objective.first_day, objective.deadline, addDaysLocal(today, -1)) * 10_000,
-          ) / 100,
+    ...paceOf(objective, hasTasks(objective.id), today),
     savings_plans: plans.filter((plan) => plan.objective === objective.id).length,
     checkpoints: checkpoints
       .filter((checkpoint) => checkpoint.objective === objective.id)
@@ -61,11 +65,9 @@ export async function localVision(
   const objectives = (await localObjectives(today))
     .filter((row) => row.vision === vision.id)
     .sort((a, b) => a.sort_order - b.sort_order);
-  const counted = objectives.filter((row) => row.status !== 'dropped');
-  const total = counted.reduce((sum, row) => sum + row.progress_pct, 0);
   return {
     ...vision,
-    progress_pct: counted.length ? Math.round((total / counted.length) * 100) / 100 : 0,
+    progress_pct: yearProgress(objectives),
     objectives,
   };
 }

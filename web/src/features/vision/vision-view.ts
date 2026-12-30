@@ -1,11 +1,12 @@
-import type { VisionView } from '@/features/vision/filter-matches';
+import { isVisionView, type VisionView } from '@/features/vision/filter-matches';
 
 const VIEW_KEY = 'kairo.visionView';
 
 /** The view the vision was last seen in on this device; the board until one is chosen. */
 export function storedVisionView(): VisionView {
   try {
-    return localStorage.getItem(VIEW_KEY) === 'plan' ? 'plan' : 'board';
+    const stored = localStorage.getItem(VIEW_KEY);
+    return isVisionView(stored) ? stored : 'board';
   } catch {
     return 'board';
   }

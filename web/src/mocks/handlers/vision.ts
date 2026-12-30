@@ -2,10 +2,12 @@ import { HttpResponse } from 'msw';
 import { placeObjective } from '@/features/vision/board-order';
 import { isOpen } from '@/features/vision/objective-status';
 import { countTasks, savingsIn } from '@/features/vision/plan-summary';
+import { paceBetween, paceOf, yearExpected, yearProgress } from '@/features/vision/vision-pace';
 import { periodsOf, quarterEndOf, quarterNumber } from '@/features/vision/vision-periods';
 import { example } from '@/mocks/examples';
 import { mockDb } from '@/mocks/handlers/habits';
 import { http, problem } from '@/mocks/http';
+import { LIFE_AREAS } from '@/mocks/life-areas';
 import {
   dropMockReading,
   objectiveReadings,
@@ -46,14 +48,8 @@ resetMockVision();
 
 /** What the API computes on every read: the state of each checkpoint and the average. */
 function shown(vision: Vision): Vision {
-  const counted = vision.objectives.filter((item) => item.status !== 'dropped');
-  return {
-    ...vision,
-    progress_pct: counted.length
-      ? counted.reduce((sum, item) => sum + item.progress_pct, 0) / counted.length
-      : 0,
-    objectives: vision.objectives.map(objectiveShown),
-  };
+  const objectives = vision.objectives.map(objectiveShown);
+  return { ...vision, progress_pct: yearProgress(objectives), objectives };
 }
 
 /** How a checkpoint that ended closes, which the API does with a job. */
@@ -71,8 +67,11 @@ const closedNow = (objective: Objective, checkpoint: Checkpoint) => ({
 });
 
 function objectiveShown(objective: Objective): Objective {
+  const now = measured(objective);
+  const hasTasks = objective.checkpoints.some((row) => mockCountsOf(row.id).tasks_count > 0);
   return {
-    ...measured(objective),
+    ...now,
+    ...paceOf(now, hasTasks, today()),
     savings_plans: savingsPlans.get(objective.id)?.length ?? 0,
     checkpoints: [...objective.checkpoints]
       .sort(
@@ -137,6 +136,63 @@ function mockPlanOf(vision: Vision, quarter: number): Schemas['VisionPlan'] {
   };
 }
 
+/** The year at a glance (flow 28), with the reasons and dates the mocked data can tell. */
+function mockOverviewOf({ objectives, progress_pct, year }: Vision): Schemas['VisionOverview'] {
+  const count = (rows: Objective[], status: Objective['status']) =>
+    rows.filter((row) => row.status === status).length;
+  const active = objectives.filter(({ status }) => status === 'active');
+  const behind = active.filter(({ pace }) => pace === 'behind');
+  const next = objectives.filter((row) => isOpen(row.status) && row.deadline >= today());
+  const days = [...new Set(next.map(({ deadline }) => deadline))].sort().slice(0, 3);
+  return {
+    year,
+    progress_pct,
+    expected_pct: yearExpected(objectives) ?? 0,
+    counts: {
+      on_pace: active.length - behind.length,
+      behind: behind.length,
+      planned: count(objectives, 'planned'),
+      achieved: count(objectives, 'achieved'),
+    },
+    attention: today().startsWith(String(year))
+      ? active
+          .filter((row) => row.deadline < today() || behind.includes(row))
+          .map((row) => {
+            const late = row.deadline < today();
+            return {
+              objective: row.id,
+              title: row.title,
+              area: row.area,
+              reason: late ? ('deadline_passed' as const) : ('behind' as const),
+              since: late ? row.deadline : null,
+              progress_pct: row.progress_pct,
+              expected_pct: row.expected_pct,
+              quarter: null,
+            };
+          })
+      : [],
+    upcoming: days.map((date) => {
+      const titles = next.filter(({ deadline }) => deadline === date).map(({ title }) => title);
+      const title = titles.length === 1 ? (titles[0] ?? null) : null;
+      return { date, events: [{ kind: 'deadline', count: titles.length, quarter: null, title }] };
+    }),
+    areas: LIFE_AREAS.map(({ key: area }) => {
+      const rows = objectives.filter((row) => row.area === area);
+      const expected = yearExpected(rows);
+      const progress = expected === null ? null : yearProgress(rows);
+      return {
+        area,
+        active: count(rows, 'active'),
+        planned: count(rows, 'planned'),
+        achieved: count(rows, 'achieved'),
+        progress_pct: progress,
+        expected_pct: expected,
+        pace: expected === null || progress === null ? null : paceBetween(progress, expected),
+      };
+    }),
+  };
+}
+
 /** What the API answers for the review of a closed quarter (flow 25). */
 function mockReviewOf(vision: Vision, quarter: number): Schemas['Review'] {
   const plan = mockPlanOf(vision, quarter);
@@ -189,7 +245,7 @@ function mockReviewOf(vision: Vision, quarter: number): Schemas['Review'] {
     reached: results.filter((result) => result === 'reached').length,
     missed: results.filter((result) => result === 'missed').length,
     progress_pct: vision.progress_pct,
-    expected_pct: objectives[0]?.expected_pct ?? 0,
+    expected_pct: yearExpected(vision.objectives) ?? 0,
     objectives,
   };
 }
@@ -335,6 +391,10 @@ export const visionHandlers = [
     const vision = visions.get(Number(params.year));
     return vision ? HttpResponse.json(shown(vision)) : missing();
   }),
+  http.get('/visions/{year}/overview', ({ params }) => {
+    const vision = visions.get(Number(params.year));
+    return vision ? HttpResponse.json(mockOverviewOf(shown(vision))) : missing();
+  }),
   http.get('/visions/{year}/plan', ({ params, request }) => {
     const vision = visions.get(Number(params.year));
     const quarter = Number(new URL(request.url).searchParams.get('quarter'));
@@ -431,6 +491,8 @@ export const visionHandlers = [
       current_value: body.start_value ?? null,
       progress_pct: 0,
       expected_pct: 0,
+      pace: null,
+      started_on: null,
       savings_plans: 0,
       status: 'planned',
       sort_order: vision.objectives.length,
@@ -469,7 +531,11 @@ export const visionHandlers = [
     const { status, before } = await request.json();
     const objectives = placeObjective(vision.objectives, params.id, status, before).map((item) =>
       item.id === params.id
-        ? { ...item, achieved_on: status === 'achieved' ? today() : null }
+        ? {
+            ...item,
+            achieved_on: status === 'achieved' ? today() : null,
+            started_on: status === 'planned' ? null : (item.started_on ?? today()),
+          }
         : item,
     );
     visions.set(vision.year, { ...vision, objectives });
