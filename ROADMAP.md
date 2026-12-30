@@ -207,6 +207,20 @@ Where each version is:
     decision 2 of flow 09 and the "already has today's log" text have to agree.
   - It uses parts of the Today work (`TodayTimer`, `removeLog` and the log sheet
     that edits and deletes): until that is on the branch, `web` does not build.
+- [ ] `web`, `api`, `docs`, `ui`: **test the new Shop** (flow 19, decisions 8 and
+  9, 30-12-2026), pushed without its tests by owner decision. The code and its
+  docs are complete; to close it:
+  - `web`: run its types, lint, unit tests and build. Two tests were fixed and
+    not run again: the detail of a movement in `shop-page.test.tsx` and the
+    disabled "Proteger" in `e2e/gamification.spec.ts`, which never ran on a
+    phone size.
+  - `web`: add the movement detail and the protect dialog to `DIALOGS` in
+    `e2e/dialogs.no-scroll.spec.ts` and run it.
+  - `api`: run the vision, plans, categories and integrations tests, the
+    contract test on the branch as pushed and the coverage gate.
+  - `docs`, `ui`: run their checks, builds and `docs_check.py`; the shield pages
+    of the guide and `FreezeCard` and `StreakShieldSlots` of `ui` changed.
+  - **Owner:** try the three tabs with real data, on a computer and a phone.
 - [ ] `repo`: with everything on the branch, run the end-to-end tests, the
   coverage gate, the builds and a code review.
 - [ ] **Owner:** try the board of the vision and the dragging of tasks on a
