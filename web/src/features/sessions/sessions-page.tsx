@@ -7,10 +7,25 @@ import {
   ListRow,
   ListSection,
   SessionRow,
+  Skeleton,
+  SkeletonRegion,
   Stack,
+  StatusPill,
+  type StatusPillTone,
   Text,
 } from '@mikairo/ui';
-import { CalendarPlus, Play, Plus } from 'lucide-react';
+import {
+  CalendarClock,
+  CalendarPlus,
+  CircleCheck,
+  CircleDot,
+  CircleMinus,
+  type LucideIcon,
+  Pencil,
+  Play,
+  Plus,
+  RefreshCw,
+} from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate } from 'react-router';
@@ -19,31 +34,42 @@ import { PageLoader } from '@/app/layout/page-loader';
 import { useMe } from '@/features/account/use-me';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import type { Habit } from '@/features/habits/use-habits';
+import { BrokenLinkNotice } from '@/features/integrations/broken-link-notice';
 import {
   useCalendarIntegration,
   useConnectGoogleCalendar,
 } from '@/features/integrations/use-calendar';
+import {
+  blockProgress,
+  blocksOf,
+  type BlockState,
+  nextBlock,
+  type SessionBlock,
+  type StartableBlock,
+  startableBlock,
+} from '@/features/sessions/session-blocks';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { useNow } from '@/features/sessions/use-now';
-import { useStartableBlocks } from '@/features/sessions/use-startable-block';
+import {
+  DAYS_AHEAD,
+  useDayEvents,
+  useUpcomingEvents,
+} from '@/features/sessions/use-session-blocks';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant, todayIn } from '@/shared/lib/dates';
-import type { components } from '@/shared/api/schema.gen';
 import { db } from '@/shared/offline/db';
 
-type Block = components['schemas']['CalendarEventInstance'];
-
-/** R15 preconditions the client can check; the server answers the same codes. */
-function unavailableReason(habit: Habit): 'unitNotTime' | 'linkBroken' | null {
-  if (habit.calendar_link_broken) return 'linkBroken';
-  if (habit.unit !== 'minutes') return 'unitNotTime';
-  return null;
-}
+const stateMarks: Record<BlockState, { icon: LucideIcon; tone: StatusPillTone }> = {
+  done: { icon: CircleCheck, tone: 'success' },
+  live: { icon: CircleDot, tone: 'info' },
+  missed: { icon: CircleMinus, tone: 'neutral' },
+  pending: { icon: CalendarClock, tone: 'neutral' },
+};
 
 /**
- * `/sessions` (flow 16): the calendar habits whose block is in progress or starts within 5
- * minutes, the others with why they cannot start, and today's sessions.
+ * `/sessions` (flow 16): what can start now, every block of today with its minutes focused
+ * against the planned ones, its sessions, and the next block of the other habits.
  */
 export function SessionsPage() {
   const { t, i18n } = useTranslation(['sessions', 'common']);
@@ -63,16 +89,21 @@ export function SessionsPage() {
     [],
   );
   const habits = stored ?? [];
-  const sessions = useLiveQuery(() => db.focus_sessions.toArray(), []) ?? [];
-  const blocks = useStartableBlocks(
-    habits.map((habit) => habit.id),
-    connected && online,
+  // Also the archived ones: a session of today keeps the name of its habit.
+  const titles = useLiveQuery(
+    async () => new Map((await db.habits.toArray()).map((habit) => [habit.id, habit.title])),
+    [],
   );
-  // A block that starts within 5 minutes turns live while the page is open.
-  const now = useNow(connected && online);
+  const titleOf = (id: string) => titles?.get(id) ?? '';
+  const sessions = useLiveQuery(() => db.focus_sessions.toArray(), []) ?? [];
+  // The blocks turn live, and end, while the page is open.
+  const now = useNow(habits.length > 0);
   const locale = i18n.language;
   const timeZone = me.data?.timezone ?? 'UTC';
   const today = todayIn(timeZone);
+  const readable = connected && online && me.data !== undefined;
+  const day = useDayEvents(today, { enabled: readable });
+  const upcoming = useUpcomingEvents(today, readable);
 
   if (integration.isPending && online) return <PageLoader />;
 
@@ -101,27 +132,56 @@ export function SessionsPage() {
   }
 
   const prepare = (habit: Habit) => void navigate(`/sessions/setup?habit=${habit.id}`);
-  const startButton = (habit: Habit) => (
+  const startButton = (habit: Habit, reason?: string) => (
     <Button
       type="button"
       icon={Play}
-      {...(active ? blockedBy(t('reasons.running')) : {})}
+      {...blockedBy(active ? t('reasons.running') : reason)}
       onClick={() => prepare(habit)}
     >
       {t('list.prepare')}
     </Button>
   );
 
-  const startable: { habit: Habit; block: Block }[] = [];
-  const others: { habit: Habit; reason: string }[] = [];
-  habits.forEach((habit, index) => {
-    const unavailable = unavailableReason(habit);
-    const block = blocks[index]?.data?.instance ?? null;
-    if (unavailable) others.push({ habit, reason: t(`reasons.${unavailable}`) });
-    else if (!online) others.push({ habit, reason: t('list.offlineStart') });
-    else if (block) startable.push({ habit, block });
-    else others.push({ habit, reason: t('list.noBlock') });
-  });
+  // R15 preconditions the client can check; the server answers the same codes.
+  const broken = habits.filter((habit) => habit.calendar_link_broken);
+  const linked = habits.filter((habit) => !habit.calendar_link_broken);
+  const usable = linked.filter((habit) => habit.unit === 'minutes');
+  const unmeasured = linked.filter((habit) => habit.unit !== 'minutes');
+  const ids = usable.map((habit) => habit.id);
+  const failed = online && ((day.isError && !day.data) || (upcoming.isError && !upcoming.data));
+  const loading = online && !failed && (!day.data || !upcoming.data);
+  const known = day.data !== undefined && !loading;
+  const todayBlocks = blocksOf(day.data ?? [], ids, now);
+  const allBlocks = [...todayBlocks, ...blocksOf(upcoming.data ?? [], ids, now)];
+
+  const startable: { habit: Habit; found: StartableBlock }[] = [];
+  const others: { habit: Habit; next: SessionBlock | undefined }[] = [];
+  for (const habit of usable) {
+    const found = startableBlock(habit.id, todayBlocks, now);
+    if (found) startable.push({ habit, found });
+    else others.push({ habit, next: nextBlock(habit.id, allBlocks, now) });
+  }
+  const startOf = (block?: SessionBlock) =>
+    block ? Date.parse(block.start_at) : Number.MAX_SAFE_INTEGER;
+  others.sort((a, b) => startOf(a.next) - startOf(b.next));
+
+  const nextLine = (next: SessionBlock | undefined) => {
+    if (next)
+      return t('list.next', {
+        when: formatInstant(next.start_at, timeZone, locale, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          hour: 'numeric',
+          minute: '2-digit',
+        }),
+      });
+    // Offline, without the calendar on the device, the server finds the block on the sync.
+    if (!known) return t('list.offlineStart');
+    return upcoming.data ? t('list.noNext', { count: DAYS_AHEAD }) : t('list.nextUnknown');
+  };
+  const hours = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone });
 
   const todaySessions = sessions
     .filter(
@@ -151,8 +211,6 @@ export function SessionsPage() {
         }}
       />
     );
-  const titleOf = (id: string) => habits.find((habit) => habit.id === id)?.title ?? '';
-
   return (
     <MainPage title={t('title')} description={t('subtitle')}>
       <Stack gap={6}>
@@ -176,72 +234,110 @@ export function SessionsPage() {
             {t('list.runningBody', { habit: active.habitTitle })}
           </Banner>
         ) : null}
-        <Stack as="section" gap={3} aria-labelledby="sessions-now">
-          <Text as="h2" variant="heading3" id="sessions-now">
-            {t('list.now')}
-          </Text>
-          {habits.length === 0 ? (
-            <Text tone="muted">{t('noHabits')}</Text>
-          ) : startable.length === 0 ? (
-            <Text tone="muted">{t('list.nothingNow')}</Text>
-          ) : (
-            <Stack as="ul" gap={3}>
-              {startable.map(({ habit, block }) => {
-                const live: CalendarBlockCardLiveProps =
-                  Date.parse(block.start_at) <= now
+        {broken.map((habit) => (
+          <BrokenLinkNotice key={habit.id} habitId={habit.id} habitTitle={habit.title} />
+        ))}
+        {failed ? (
+          <Banner
+            tone="error"
+            title={t('list.failedTitle')}
+            dismissLabel={t('list.dismiss')}
+            action={
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                icon={RefreshCw}
+                onClick={() => void Promise.all([day.refetch(), upcoming.refetch()])}
+              >
+                {t('list.retry')}
+              </Button>
+            }
+          >
+            {t('list.failed')}
+          </Banner>
+        ) : null}
+        {loading ? (
+          <SkeletonRegion label={t('list.loading')}>
+            <Skeleton />
+            <Skeleton />
+            <Skeleton />
+          </SkeletonRegion>
+        ) : null}
+        {known ? (
+          <Stack as="section" gap={3} aria-labelledby="sessions-now">
+            <Text as="h2" variant="heading3" id="sessions-now">
+              {t('list.now')}
+            </Text>
+            {startable.length === 0 ? (
+              <Text tone="muted">{t('list.nothingNow')}</Text>
+            ) : (
+              <Stack as="ul" gap={3}>
+                {startable.map(({ habit, found: { block, clash } }) => {
+                  const live: CalendarBlockCardLiveProps = block.in_progress
                     ? { live: true, liveLabel: t('list.live') }
                     : {};
-                return (
-                  <CalendarBlockCard
-                    key={habit.id}
-                    as="li"
-                    title={block.title}
-                    start={block.start_at}
-                    end={block.end_at}
-                    habits={habit.title}
-                    locale={locale}
-                    timeZone={timeZone}
-                    {...live}
-                    action={startButton(habit)}
-                  />
-                );
-              })}
-            </Stack>
-          )}
-        </Stack>
-        {others.length ? (
-          <ListSection title={t('list.others')}>
-            {others.map(({ habit, reason }, index) =>
-              online || unavailableReason(habit) ? (
-                <ListRow
-                  key={habit.id}
-                  as="li"
-                  divider={index > 0}
-                  title={habit.title}
-                  description={reason}
-                />
-              ) : (
-                <ListRow
-                  key={habit.id}
-                  as="li"
-                  divider={index > 0}
-                  title={habit.title}
-                  description={reason}
-                  control="button"
-                  action={startButton(habit)}
-                />
-              ),
+                  const reason = clash ? t('setup.clash', { title: clash }) : undefined;
+                  return (
+                    <CalendarBlockCard
+                      key={habit.id}
+                      as="li"
+                      title={block.title}
+                      start={block.start_at}
+                      end={block.end_at}
+                      habits={habit.title}
+                      locale={locale}
+                      timeZone={timeZone}
+                      notice={reason}
+                      {...live}
+                      action={startButton(habit, reason)}
+                    />
+                  );
+                })}
+              </Stack>
             )}
-          </ListSection>
+          </Stack>
         ) : null}
         <Stack as="section" gap={3} aria-labelledby="sessions-today">
           <Text as="h2" variant="heading3" id="sessions-today">
             {t('history.today')}
           </Text>
+          {known && todayBlocks.length === 0 ? <Text tone="muted">{t('blocks.none')}</Text> : null}
+          {known && todayBlocks.length > 0 ? (
+            <ListSection headingLevel="h3" title={t('blocks.title')}>
+              {todayBlocks.map((block, index) => {
+                const { state, focused, planned } = blockProgress(block, sessions, now);
+                const { icon, tone } = stateMarks[state];
+                return (
+                  <ListRow
+                    key={block.instance}
+                    as="li"
+                    divider={index > 0}
+                    title={block.title}
+                    description={[
+                      ...block.habits.map(titleOf),
+                      hours.formatRange(new Date(block.start_at), new Date(block.end_at)),
+                      state === 'pending'
+                        ? t('blocks.planned', { count: planned })
+                        : t('blocks.focused', { focused, planned }),
+                    ].join(' · ')}
+                    trailing={
+                      <StatusPill icon={icon} tone={tone}>
+                        {t(`blocks.state.${state}`)}
+                      </StatusPill>
+                    }
+                  />
+                );
+              })}
+            </ListSection>
+          ) : null}
+          <Text as="h3" variant="label" id="sessions-done">
+            {t('blocks.sessions')}
+          </Text>
           {todaySessions.length === 0 ? (
             <EmptyState
               size="card"
-              headingLevel={3}
+              headingLevel={4}
               illustration="empty-sessions"
               title={t('history.empty.title')}
               action={null}
@@ -249,7 +345,7 @@ export function SessionsPage() {
               {t('history.empty.body')}
             </EmptyState>
           ) : (
-            <Stack as="ul" gap={1} aria-label={t('history.today')}>
+            <Stack as="ul" gap={1} aria-labelledby="sessions-done">
               {todaySessions.map((session, index) => (
                 <SessionRow
                   key={session.id}
@@ -280,6 +376,49 @@ export function SessionsPage() {
             </Stack>
           )}
         </Stack>
+        {others.length > 0 && !loading && !failed ? (
+          <ListSection title={t('list.others')}>
+            {others.map(({ habit, next }, index) => {
+              const row = {
+                as: 'li' as const,
+                divider: index > 0,
+                title: habit.title,
+                description: nextLine(next),
+              };
+              return known ? (
+                <ListRow key={habit.id} {...row} />
+              ) : (
+                <ListRow key={habit.id} {...row} control="button" action={startButton(habit)} />
+              );
+            })}
+          </ListSection>
+        ) : null}
+        {unmeasured.length > 0 ? (
+          <ListSection title={t('list.unavailable')}>
+            {unmeasured.map((habit, index) => (
+              <ListRow
+                key={habit.id}
+                as="li"
+                divider={index > 0}
+                title={habit.title}
+                description={t('reasons.unitNotTime')}
+                control="button"
+                action={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    icon={Pencil}
+                    {...blockedBy(online ? undefined : t('common:onlineOnly'))}
+                    onClick={() => openForm(`/habits/${habit.id}/edit`)}
+                  >
+                    {t('list.editHabit')}
+                  </Button>
+                }
+              />
+            ))}
+          </ListSection>
+        ) : null}
       </Stack>
     </MainPage>
   );

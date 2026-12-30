@@ -71,6 +71,8 @@ interface SessionStore {
   pause: () => Promise<void>;
   resume: () => Promise<void>;
   skipBreak: () => Promise<void>;
+  /** Moves the end of its block: the event changed in the calendar, or its block is now known. */
+  followBlock: (eventInstance: string, blockEnd: number) => Promise<void>;
   /**
    * Closes the session: `completed` when the planned cycles are done or its block ended,
    * `interrupted` otherwise (R16), with the time counted until the block's end at most.
@@ -138,6 +140,13 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     const next = { ...active, skips: [...active.skips, state.activeMs] };
     await persist(next);
     set({ active: next });
+  },
+  followBlock: async (eventInstance, blockEnd) => {
+    const active = get().active;
+    if (!active) return;
+    const next = { ...active, eventInstance, blockEnd };
+    set({ active: next });
+    await persist(next);
   },
   end: async () => {
     const active = get().active;

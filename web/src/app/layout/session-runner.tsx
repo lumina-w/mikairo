@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { alertEnabled, showLocalNotification } from '@/features/notifications/local-notifications';
 import { useSessionStore } from '@/features/sessions/session-store';
+import { useFollowBlock } from '@/features/sessions/use-follow-block';
 import { useRunningSession } from '@/features/sessions/use-running-session';
 import { useMiniTimerShown } from '@/app/layout/use-mini-timer-shown';
 import { MiniTimer, toast } from '@mikairo/ui';
@@ -22,6 +23,7 @@ export function SessionRunner() {
   const restored = useSessionStore((store) => store.restored);
   const end = useSessionStore((store) => store.end);
   const { state, habitTitle, blockEnded } = useRunningSession();
+  const endChecked = useFollowBlock();
   const lastPhase = useRef<string | null>(null);
   const me = useMe();
   const phaseAlerts = alertEnabled(me.data, 'notify_focus_phase_end');
@@ -31,16 +33,17 @@ export function SessionRunner() {
   }, [restored, restore]);
 
   // Counting stops at the block's end (flow 16, decision 3); a session whose block ended while
-  // the app was closed closes on the next open, with the time counted until then.
+  // the app was closed closes on the next open, with the time counted until then. The calendar is
+  // read once more before, since the person may have made the block longer.
   useEffect(() => {
-    if (!blockEnded) return;
+    if (!blockEnded || !endChecked) return;
     void end().then((result) => {
       if (!result) return;
       toast(t('blockClosed', { habit: habitTitle }), { tone: 'info' });
       if (location.pathname === '/sessions/active')
         void navigate(`/sessions/${result.id}/summary`, { replace: true });
     });
-  }, [blockEnded, end, habitTitle, location.pathname, navigate, t]);
+  }, [blockEnded, endChecked, end, habitTitle, location.pathname, navigate, t]);
 
   useEffect(() => {
     if (!state) {

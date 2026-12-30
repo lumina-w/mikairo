@@ -1,7 +1,6 @@
 {
   "reasons": {
     "unitNotTime": "Measure the habit in minutes or hours to use Sessions.",
-    "linkBroken": "The calendar block no longer exists.",
     "running": "A session is already running."
   },
   "noHabits": "You have no habits linked to the calendar yet. Link one from the habit form.",
@@ -25,14 +24,24 @@
     "now": "Now",
     "nothingNow": "No habit has a block in progress or starting in the next 5 minutes.",
     "live": "In progress",
-    "others": "Later",
+    "others": "Upcoming",
     "status": {
       "completed": "Completed",
       "in_progress": "In progress",
       "interrupted": "Interrupted"
     },
     "planPercent": "Plan at {{percent}}%",
-    "noPlan": "No plan"
+    "noPlan": "No plan",
+    "next": "Next block: {{when}}",
+    "noNext_one": "No blocks in the next day.",
+    "noNext_other": "No blocks in the next {{count}} days.",
+    "nextUnknown": "Its next block could not be read.",
+    "unavailable": "Not available",
+    "editHabit": "Edit habit",
+    "loading": "Reading your calendar",
+    "failedTitle": "We could not read your blocks",
+    "failed": "Check your connection and try again.",
+    "retry": "Try again"
   },
   "setup": {
     "title": "Prepare session",
@@ -59,7 +68,9 @@
     "planCount_other": "{{count}} items of {{limit}}",
     "planEmpty": "No plan: pick what you will do in this block, or start without one.",
     "start": "Start session",
-    "starting": "Starting the session…"
+    "starting": "Starting the session…",
+    "checking": "Looking for your block…",
+    "clash": "This block overlaps \"{{title}}\", which starts first. Move one in your calendar to start this session."
   },
   "plan": {
     "moved": "From the previous session",
@@ -85,14 +96,17 @@
   "run": {
     "documentTitle": "Session in progress",
     "blockEndingTitle": "The block is about to end",
-    "blockEnding_one": "{{minutes}} minute left. If you need more, extend the block in your calendar.",
-    "blockEnding_other": "{{minutes}} minutes left. If you need more, extend the block in your calendar.",
+    "blockEnding_one": "{{minutes}} minute left. If you need more, extend the block in your calendar and sync.",
+    "blockEnding_other": "{{minutes}} minutes left. If you need more, extend the block in your calendar and sync.",
     "remaining": "{{time}} left",
     "finish": "Finish session",
     "planProgress": "Plan progress",
     "planDone": "{{done}} of {{planned}} done",
     "planDoneText": "{{done}} of {{planned}} done",
-    "noPlan": "This session has no plan. Add items from the backlog if you like."
+    "noPlan": "This session has no plan. Add items from the backlog if you like.",
+    "syncCalendar": "Sync calendar",
+    "syncing": "Syncing…",
+    "syncQueued": "Syncing your calendar. The change can take a minute."
   },
   "summary": {
     "status": {
@@ -110,5 +124,19 @@
     "noteSaved": "Note saved."
   },
   "noHabitsTitle": "No calendar habits yet",
-  "noHabitsAction": "Create habit"
+  "noHabitsAction": "Create habit",
+  "blocks": {
+    "title": "Blocks",
+    "sessions": "Sessions done",
+    "none": "Your habits have no blocks today.",
+    "planned_one": "{{count}} min planned",
+    "planned_other": "{{count}} min planned",
+    "focused": "{{focused}} of {{planned}} min",
+    "state": {
+      "done": "Done",
+      "live": "In progress",
+      "missed": "No session",
+      "pending": "Pending"
+    }
+  }
 }

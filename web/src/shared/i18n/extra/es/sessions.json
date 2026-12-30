@@ -1,7 +1,6 @@
 {
   "reasons": {
     "unitNotTime": "Mide el hábito en minutos u horas para usar Sesiones.",
-    "linkBroken": "El bloque del calendario ya no existe.",
     "running": "Ya hay una sesión en curso."
   },
   "noHabits": "Aún no tienes hábitos vinculados al calendario. Vincula uno desde el formulario del hábito.",
@@ -25,14 +24,24 @@
     "now": "Ahora",
     "nothingNow": "Ningún hábito tiene un bloque en curso ni que empiece en los próximos 5 minutos.",
     "live": "En curso",
-    "others": "Más tarde",
+    "others": "Próximos",
     "status": {
       "completed": "Completada",
       "in_progress": "En curso",
       "interrupted": "Interrumpida"
     },
     "planPercent": "Plan al {{percent}} %",
-    "noPlan": "Sin plan"
+    "noPlan": "Sin plan",
+    "next": "Próximo bloque: {{when}}",
+    "noNext_one": "Sin bloques en el próximo día.",
+    "noNext_other": "Sin bloques en los próximos {{count}} días.",
+    "nextUnknown": "No se pudo leer su próximo bloque.",
+    "unavailable": "No disponibles",
+    "editHabit": "Editar hábito",
+    "loading": "Leyendo tu calendario",
+    "failedTitle": "No pudimos leer tus bloques",
+    "failed": "Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar"
   },
   "setup": {
     "title": "Preparar sesión",
@@ -59,7 +68,9 @@
     "planCount_other": "{{count}} elementos de {{limit}}",
     "planEmpty": "Sin plan: elige qué harás en este bloque o empieza sin él.",
     "start": "Empezar enfoque",
-    "starting": "Empezando el enfoque…"
+    "starting": "Empezando el enfoque…",
+    "checking": "Buscando tu bloque…",
+    "clash": "Este bloque se cruza con \"{{title}}\", que empieza antes. Mueve uno en tu calendario para empezar esta sesión."
   },
   "plan": {
     "moved": "Viene de la sesión anterior",
@@ -85,14 +96,17 @@
   "run": {
     "documentTitle": "Sesión en curso",
     "blockEndingTitle": "El bloque está por terminar",
-    "blockEnding_one": "Queda {{minutes}} minuto. Si necesitas más, alarga el bloque en tu calendario.",
-    "blockEnding_other": "Quedan {{minutes}} minutos. Si necesitas más, alarga el bloque en tu calendario.",
+    "blockEnding_one": "Queda {{minutes}} minuto. Si necesitas más, alarga el bloque en tu calendario y sincroniza.",
+    "blockEnding_other": "Quedan {{minutes}} minutos. Si necesitas más, alarga el bloque en tu calendario y sincroniza.",
     "remaining": "Quedan {{time}}",
     "finish": "Terminar sesión",
     "planProgress": "Avance del plan",
     "planDone": "{{done}} de {{planned}} hechos",
     "planDoneText": "{{done}} de {{planned}} hechos",
-    "noPlan": "Esta sesión no tiene plan. Añade elementos del backlog si quieres."
+    "noPlan": "Esta sesión no tiene plan. Añade elementos del backlog si quieres.",
+    "syncCalendar": "Sincronizar calendario",
+    "syncing": "Sincronizando…",
+    "syncQueued": "Sincronizando tu calendario. El cambio puede tardar un minuto."
   },
   "summary": {
     "status": {
@@ -110,5 +124,19 @@
     "noteSaved": "Nota guardada."
   },
   "noHabitsTitle": "Aún no tienes hábitos de calendario",
-  "noHabitsAction": "Crear hábito"
+  "noHabitsAction": "Crear hábito",
+  "blocks": {
+    "title": "Bloques",
+    "sessions": "Sesiones hechas",
+    "none": "Hoy no tienes bloques de tus hábitos.",
+    "planned_one": "{{count}} min planeado",
+    "planned_other": "{{count}} min planeados",
+    "focused": "{{focused}} de {{planned}} min",
+    "state": {
+      "done": "Hecho",
+      "live": "En curso",
+      "missed": "Sin sesión",
+      "pending": "Pendiente"
+    }
+  }
 }

@@ -9,6 +9,27 @@ const MINUTE = 60_000;
  * linked calendar habit, from 10 minutes ago to 50 minutes from now, so a session can start.
  */
 export const focusHandlers = [
+  // Today, one block after another with the first in progress; after today, one a habit tomorrow.
+  http.get('/calendar/events', ({ query }) => {
+    const later = query.get('from') !== query.get('to');
+    const base = Date.now() + (later ? 24 * 60 * MINUTE : 0);
+    const linked = mockDb.habits.filter(
+      (item) =>
+        item.link_type === 'calendar' && item.status === 'active' && !item.calendar_link_broken,
+    );
+    return HttpResponse.json(
+      linked.map((habit, index) => ({
+        id: `block-${habit.id}${later ? '-next' : ''}`,
+        series: habit.calendar_series ?? `series-${habit.id}`,
+        title: habit.calendar_series_detail?.title ?? 'Bloque de enfoque',
+        start_at: new Date(base + (index * 60 - 10) * MINUTE).toISOString(),
+        end_at: new Date(base + (index * 60 + 50) * MINUTE).toISOString(),
+        is_all_day: false,
+        status: 'confirmed' as const,
+        linked_habits: [habit.id],
+      })),
+    );
+  }),
   http.get('/focus/current-block', ({ query }) => {
     const habitId = query.get('habit') ?? '';
     const habit = mockDb.habits.find((item) => item.id === habitId);
