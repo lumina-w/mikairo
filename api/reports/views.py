@@ -27,7 +27,7 @@ class ReportCursorPagination(StandardCursorPagination):
 
 def _horizon(horizon: str) -> str:
     if horizon not in ReportHorizon.values:
-        raise field_error("horizon", "invalid_choice", _("Choose week, month or quarter."))
+        raise field_error("horizon", "invalid_choice", _("Choose week, month, quarter or year."))
     return horizon
 
 

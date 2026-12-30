@@ -276,8 +276,8 @@ and the "keep logging" switch are gone.
 
 ### R11. Reports
 
-- One report per closed week of the user (R12), calendar month and calendar
-  quarter (flow 17). The job builds it right after the period closes (local
+- One report per closed week of the user (R12), calendar month, calendar
+  quarter and calendar year (flow 17). The job builds it right after the period closes (local
   midnight after its last day), once its period results exist, and a
   `report_ready` notification (`horizon`, `period_start`) announces it.
   A later change of a period result, a session or a goal closing inside the
@@ -286,7 +286,9 @@ and the "keep logging" switch are gone.
 - Each habit counts with its result of the report's horizon; without one (a
   monthly habit in a week) with its day results inside the period, pooled
   with the R29 rule; a habit with neither (a quarterly habit in a week or a
-  month) is listed as `not_evaluated` and stays out of every group.
+  month) is listed as `not_evaluated` and stays out of every group. No habit is
+  evaluated on a year: a yearly line adds the habit's four quarters, each one as
+  its quarterly report counts it, and takes its result with the R29 rule.
 - `payload` keeps one line per habit (result, due, met and at-target
   occurrences, compliance, total and average per due occurrence, day states,
   best streak up to the period's end, coins and freezes, focused against
@@ -294,13 +296,14 @@ and the "keep logging" switch are gone.
   with its trend and the pace of Time and Distance), the R29 summary of all
   habits, the groups of build, quit and every branch, goal and label, the
   heatmap of the period's days (levels 0 to 4), the goals of the period and
-  of shorter horizons ending in it, the coins (net, freeze purchases
-  excluded) and the weeks and months it breaks into (a week belongs to the
-  month of its fourth day).
+  of shorter horizons ending in it (a year leaves out the weekly ones), the
+  coins (net, freeze purchases excluded) and the weeks, months and quarters it
+  breaks into (a week belongs to the month of its fourth day; a year lists its
+  quarters and months).
 - The open period is served as a live preview built on request and never
   stored. Filters are pooled on the device from the habit lines.
 - When `User.notify_reports` is on, the PWA also fires a local device alert
-  at 09:00 local time on the first day of the new week, month or quarter
+  at 09:00 local time on the first day of the new week, month, quarter or year
   (the report exists by then). Never emailed or exported as PDF in the MVP.
 
 ### R12. Week header and week start day

@@ -20,16 +20,18 @@ from core.enums import GoalHorizon, GoalStatus, MeasureUnit
 from core.periods import numbering_day, week_number
 from core.time import local_midnight, local_today
 from habits.models import Habit, HabitArchivedRange, HabitConfigVersion
-from habits.schedule import DAY, HORIZONS, MONTH, QUARTER, WEEK, horizon_bounds
+from habits.schedule import DAY, HORIZONS, MONTH, QUARTER, WEEK, YEAR, horizon_bounds
 from tracking import scoring
 from tracking.models import HabitLog, PeriodResult
 
-REPORT_HORIZONS = (WEEK, MONTH, QUARTER)
+REPORT_HORIZONS = (WEEK, MONTH, QUARTER, YEAR)
 NOT_EVALUATED = "not_evaluated"
 GOAL_HORIZONS = {
     WEEK: (GoalHorizon.WEEKLY,),
     MONTH: (GoalHorizon.WEEKLY, GoalHorizon.MONTHLY),
     QUARTER: (GoalHorizon.WEEKLY, GoalHorizon.MONTHLY, GoalHorizon.QUARTERLY),
+    # Up to three goals a week would bury the ones that tell a year.
+    YEAR: (GoalHorizon.MONTHLY, GoalHorizon.QUARTERLY),
 }
 PACE_UNITS = {MeasureUnit.MINUTES, MeasureUnit.METERS}
 CENT = Decimal("0.01")
@@ -69,19 +71,31 @@ def weeks_of(user: Any, start: date, end: date) -> list[tuple[date, date]]:
     return out
 
 
+def periods_in(user: Any, horizon: str, start: date, end: date) -> list[tuple[date, date]]:
+    """The calendar months or quarters of a quarter or a year."""
+    out = []
+    cursor = start
+    while cursor <= end:
+        first, last = horizon_bounds(horizon, cursor, user.weeks)
+        out.append((first, last))
+        cursor = last + timedelta(days=1)
+    return out
+
+
 def breakdown(user: Any, horizon: str, start: date, end: date) -> dict[str, list[dict]]:
-    weeks = [
-        {"period_start": s, "period_end": e, "week_number": week_number(s, e)}
-        for s, e in (weeks_of(user, start, end) if horizon != WEEK else [])
-    ]
-    months = []
-    if horizon == QUARTER:
-        cursor = start
-        while cursor <= end:
-            first, last = horizon_bounds(MONTH, cursor, user.weeks)
-            months.append({"period_start": first, "period_end": last})
-            cursor = last + timedelta(days=1)
-    return {"weeks": weeks, "months": months}
+    def links(inner: str) -> list[dict]:
+        return [
+            {"period_start": s, "period_end": e} for s, e in periods_in(user, inner, start, end)
+        ]
+
+    weeks = weeks_of(user, start, end) if horizon in (MONTH, QUARTER) else []
+    return {
+        "weeks": [
+            {"period_start": s, "period_end": e, "week_number": week_number(s, e)} for s, e in weeks
+        ],
+        "months": links(MONTH) if horizon in (QUARTER, YEAR) else [],
+        "quarters": links(QUARTER) if horizon == YEAR else [],
+    }
 
 
 def _pct(part: int, whole: int) -> float | None:
@@ -244,6 +258,42 @@ def _live(
     return own, days
 
 
+def _year(
+    user: Any, habits: list[Habit], start: date, end: date, today: date, live: bool
+) -> tuple[dict[Any, Result], dict[Any, list[Result]]]:
+    """No habit is evaluated on a year: it pools its quarters (R29), each one as its
+    quarterly report counts it, with the result of the quarter or else its days."""
+    parts: dict[Any, list[Result]] = defaultdict(list)
+    days: dict[Any, list[Result]] = defaultdict(list)
+    for first, last in periods_in(user, QUARTER, start, end):
+        if live and first > today:
+            break
+        if live and last >= today:
+            own, inside = _live(habits, QUARTER, first, last, today)
+        else:
+            own, inside = _stored(user, habits, QUARTER, first, last)
+        for habit in habits:
+            days[habit.id] += inside.get(habit.id, [])
+            parts[habit.id] += [own[habit.id]] if habit.id in own else inside.get(habit.id, [])
+    pooled: dict[Any, Result] = {}
+    for habit_id, results in parts.items():
+        due = sum(r.due for r in results)
+        met = sum(r.met for r in results)
+        at_target = sum(r.at_target for r in results)
+        state = pooled_state(due, met, at_target)
+        if state is not None:
+            pooled[habit_id] = Result(
+                start,
+                state,
+                due,
+                met,
+                at_target,
+                sum(r.total for r in results),
+                any(r.protected for r in results),
+            )
+    return pooled, days
+
+
 def _best_streaks(habit_ids: list[Any], end: date) -> dict[Any, int]:
     rows = (
         PeriodResult.objects.filter(habit_id__in=habit_ids, is_primary=True, period_end__lte=end)
@@ -340,12 +390,15 @@ def _extra(
             for d in (start + timedelta(days=i) for i in range(7))
         ]
     else:
+        spans = (
+            periods_in(user, MONTH, start, end) if horizon == YEAR else weeks_of(user, start, end)
+        )
         trend = [
             {
                 "period_start": s,
                 "value": sum(v for d, v in by_day.items() if max(s, start) <= d <= min(e, end)),
             }
-            for s, e in weeks_of(user, start, end)
+            for s, e in spans
         ]
     pace = None
     if {habit.unit, habit.extra_unit} == PACE_UNITS:
@@ -523,7 +576,9 @@ def build(
         for h in habits
         if versions[h.id] and not _archived_through(ranges[h.id], max(start, h.start_date), end)
     ]
-    if live:
+    if horizon == YEAR:
+        own, days = _year(user, habits, start, end, today, live)
+    elif live:
         own, days = _live(habits, horizon, start, end, today)
     else:
         own, days = _stored(user, habits, horizon, start, end)
@@ -537,7 +592,8 @@ def build(
         logs[log.habit_id].append(log)
     lines = []
     for habit in habits:
-        evaluable = bool(_horizons(versions[habit.id]) & {horizon, DAY})
+        own_horizon = QUARTER if horizon == YEAR else horizon
+        evaluable = bool(_horizons(versions[habit.id]) & {own_horizon, DAY})
         line = _line(habit, own.get(habit.id), days.get(habit.id, []))
         if line["result"] == NOT_EVALUATED and evaluable:
             continue  # nothing was due: archived, ended or not started in the period

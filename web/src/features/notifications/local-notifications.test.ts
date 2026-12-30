@@ -36,6 +36,9 @@ describe('device alerts (design decision 9)', () => {
     expect(reportAlertDue(new Date('2026-11-16T20:00:00Z'), ZONE, 0, '2026-11-16')).toBeNull();
     // Tuesday 17-11 starts nothing; Tuesday 01-12 starts a month.
     expect(reportAlertDue(new Date('2026-11-17T15:00:00Z'), ZONE, 0, undefined)).toBeNull();
+    expect(reportAlertDue(new Date('2027-01-01T15:00:00Z'), ZONE, 0, undefined)?.horizon).toBe(
+      'year',
+    );
     expect(reportAlertDue(new Date('2026-12-01T15:00:00Z'), ZONE, 0, undefined)?.horizon).toBe(
       'month',
     );

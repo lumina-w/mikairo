@@ -18,8 +18,8 @@ const MAX_DELAY_MS = 2 ** 31 - 1;
 
 /**
  * Local report alert (design decision 9, flow 17 decision 7): at 09:00 local
- * time on the first day of a new week, month or quarter, when `notify_reports`
- * is on and the browser allows notifications. It is checked when the app opens
+ * time on the first day of a new week, month, quarter or year, when
+ * `notify_reports` is on and the browser allows notifications. It is checked when the app opens
  * or becomes visible and at the computed instant while it stays open (no
  * server push in the MVP, so a closed app shows nothing).
  */

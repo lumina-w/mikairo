@@ -891,6 +891,6 @@ class Command(BaseCommand):
         )
         for milestone in list(unseen.order_by("-achieved_at", "-id"))[1:]:
             self.call("post", f"/milestones/{milestone.id}/seen")
-        for horizon in ("week", "month", "quarter"):
+        for horizon in ("week", "month", "quarter", "year"):
             for report in self.call("get", f"/reports?horizon={horizon}")["results"][1:]:
                 self.call("post", f"/reports/{horizon}/{report['period_start']}/read")

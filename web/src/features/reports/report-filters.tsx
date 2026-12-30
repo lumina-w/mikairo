@@ -1,10 +1,9 @@
 import {
   Button,
-  ChipGroup,
-  type ChipGroupOption,
   FilterSheet,
-  type FilterSheetFilter,
   type FilterSheetValue,
+  MultiSelectField,
+  type MultiSelectFieldOption,
   Stack,
 } from '@mikairo/ui';
 import { SlidersHorizontal } from 'lucide-react';
@@ -15,11 +14,12 @@ import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
 
 export interface ReportFilterChoice {
   key: FilterKey;
-  options: ChipGroupOption[];
+  options: Pick<MultiSelectFieldOption, 'color' | 'label' | 'value'>[];
 }
 
 interface ReportFiltersBarProps {
-  choices: readonly ReportFilterChoice[];
+  /** The filters to show for some chosen values: a category only shows once it has an area. */
+  choicesOf: (value: ReportFilters) => ReportFilterChoice[];
   value: ReportFilters;
   onChange: (value: ReportFilters) => void;
 }
@@ -30,76 +30,79 @@ function toFilters(value: FilterSheetValue): ReportFilters {
   );
 }
 
-/** Filter chips on a desktop, a filter sheet behind one button on a phone or tablet (flow 17). */
-export function ReportFiltersBar({ choices, value, onChange }: ReportFiltersBarProps) {
+/** One dropdown per filter: in a row on a desktop, in a sheet behind one button elsewhere (flow 17). */
+export function ReportFiltersBar({ choicesOf, value, onChange }: ReportFiltersBarProps) {
   const { t } = useTranslation('report');
   const desktop = useMediaQuery(DESKTOP_QUERY);
-  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<ReportFilters | null>(null);
   const count = FILTER_KEYS.reduce((total, key) => total + (value[key]?.length ?? 0), 0);
   const clear =
     count > 0 ? (
-      <Button type="button" variant="ghost" size="sm" onClick={() => onChange({})}>
+      <Button type="button" variant="ghost" onClick={() => onChange({})}>
         {t('filters.clear')}
       </Button>
     ) : null;
+  const textsOf = (key: FilterKey) => ({
+    label: t(`filters.${key}`),
+    allLabel: t(key === 'polarity' || key === 'result' ? 'filters.all' : 'filters.allFeminine'),
+    countLabel: (chosen: number) => t('filters.chosen', { count: chosen }),
+  });
 
   if (desktop)
     return (
-      <Stack gap={3} aria-label={t('filters.title')} role="group">
-        {choices.map(({ key, options }) => (
-          <ChipGroup
+      <Stack
+        direction="horizontal"
+        gap={3}
+        wrap
+        align="end"
+        role="group"
+        aria-label={t('filters.title')}
+      >
+        {choicesOf(value).map(({ key, options }) => (
+          <MultiSelectField
             key={key}
-            label={t(`filters.${key}`)}
+            {...textsOf(key)}
             options={options}
-            selectionMode="multiple"
-            outlined
-            size="sm"
-            value={[...(value[key] ?? [])]}
+            value={value[key] ?? []}
             onValueChange={(next) => onChange({ ...value, [key]: next })}
           />
         ))}
-        {clear ? (
-          <Stack direction="horizontal" gap={2}>
-            {clear}
-          </Stack>
-        ) : null}
+        {clear}
       </Stack>
     );
 
-  const filters: FilterSheetFilter[] = choices.map(({ key, options }) => ({
-    id: key,
-    label: t(`filters.${key}`),
-    options,
-    selectionMode: 'multiple',
-    outlined: true,
-  }));
+  const chosen = draft ?? value;
   return (
     <Stack direction="horizontal" gap={2} wrap align="center">
       <Button
         type="button"
         variant="secondary"
-        size="sm"
         icon={SlidersHorizontal}
-        onClick={() => setOpen(true)}
+        onClick={() => setDraft(value)}
       >
         {count > 0 ? t('filters.open', { count }) : t('filters.open')}
       </Button>
       {clear}
       <FilterSheet
-        key={open ? 'open' : 'closed'}
-        open={open}
+        open={draft !== null}
+        layout="dropdowns"
         title={t('filters.title')}
         description={t('filters.description')}
-        filters={filters}
-        defaultValue={value}
+        filters={choicesOf(chosen).map(({ key, options }) => ({
+          id: key,
+          ...textsOf(key),
+          options,
+        }))}
+        value={chosen}
+        onValueChange={(next) => setDraft(toFilters(next))}
         applyLabel={t('filters.apply')}
         clearLabel={t('filters.clear')}
         closeLabel={t('filters.close')}
         onApply={(next) => {
           onChange(toFilters(next));
-          setOpen(false);
+          setDraft(null);
         }}
-        onClose={() => setOpen(false)}
+        onClose={() => setDraft(null)}
       />
     </Stack>
   );

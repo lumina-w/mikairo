@@ -191,8 +191,8 @@ threshold and streak, in both languages, and shown on the next app open.
 
 ## 8. Reports
 
-- Weekly, monthly and quarterly reports, generated in-app when each period
-  closes, for every habit and every branch of the tree whatever its horizon.
+- Weekly, monthly, quarterly and yearly reports, generated in-app when each
+  period closes, for every habit and every branch of the tree whatever its horizon.
 - Compliance per habit and per branch, heatmap, planned versus focused time,
   focus per habit and branch, each goal against its expected pace, plan items
   done and moved. The monthly report breaks down weeks and days, the

@@ -1,7 +1,8 @@
 import { HttpResponse } from 'msw';
 import { groupOf, pooledState, type ReportHabit } from '@/features/reports/r29-group';
 import { heatLevel } from '@/features/reports/report-view';
-import { periodEndOf, periodStartOf, shiftPeriod } from '@/features/goals/goal-periods';
+import { reportEndOf, reportStartOf, shiftReport } from '@/features/reports/report-periods';
+import { isReportHorizon as isHorizon } from '@/features/reports/use-reports';
 import type { components } from '@/shared/api/schema.gen';
 import { addDaysLocal, todayIn, weekInfo } from '@/shared/lib/dates';
 import { example } from '@/mocks/examples';
@@ -11,9 +12,8 @@ type S = components['schemas'];
 type Horizon = S['ReportHorizon'];
 
 const ZONE = 'America/Bogota';
-const GOAL_HORIZON = { week: 'weekly', month: 'monthly', quarter: 'quarterly' } as const;
 /** How many closed periods each horizon lists (Monday weeks in the mocks). */
-const HISTORY: Record<Horizon, number> = { week: 8, month: 4, quarter: 2 };
+const HISTORY: Record<Horizon, number> = { week: 8, month: 4, quarter: 2, year: 1 };
 const read = new Map<string, string>();
 
 const tree = example<S['LifeAreaTree'][]>('getLifeAreaTree');
@@ -21,12 +21,8 @@ const SUBCATEGORY = tree[0]?.categories[0]?.subcategories[0]?.id ?? '';
 const GOAL = example<S['Goal'][]>('listGoals')[0];
 const LABEL = example<{ results: S['Label'][] }>('listLabels').results[0]?.id ?? null;
 
-function isHorizon(value: unknown): value is Horizon {
-  return value === 'week' || value === 'month' || value === 'quarter';
-}
-
-const startOf = (horizon: Horizon, date: string) => periodStartOf(GOAL_HORIZON[horizon], date, 0);
-const endOf = (horizon: Horizon, start: string) => periodEndOf(GOAL_HORIZON[horizon], start);
+const startOf = (horizon: Horizon, date: string) => reportStartOf(horizon, date, 0);
+const endOf = reportEndOf;
 const currentStart = (horizon: Horizon) => startOf(horizon, todayIn(ZONE));
 
 function datesOf(start: string, end: string): string[] {
@@ -47,6 +43,13 @@ function weeksOf(start: string, end: string): S['ReportWeekLink'][] {
         week_number: weekInfo(week, 0).number,
       });
   }
+  return out;
+}
+
+function periodsIn(horizon: Horizon, start: string, end: string): S['ReportMonthLink'][] {
+  const out: S['ReportMonthLink'][] = [];
+  for (let first = start; first <= end; first = shiftReport(horizon, first, 1))
+    out.push({ period_start: first, period_end: endOf(horizon, first) });
   return out;
 }
 
@@ -152,7 +155,7 @@ function linesOf(horizon: Horizon, start: string, end: string): ReportHabit[] {
     10,
   );
   const lines = [water, work, run, smoke];
-  if (horizon !== 'quarter')
+  if (horizon === 'week' || horizon === 'month')
     lines.push({
       ...habitBase,
       habit: 'mock-quarterly',
@@ -229,14 +232,9 @@ function reportOf(horizon: Horizon, start: string): S['Report'] {
       goals,
       coins: { earned: summary.coins, freezes_used: 0 },
       breakdown: {
-        weeks: horizon === 'week' ? [] : weeksOf(start, end),
-        months:
-          horizon === 'quarter'
-            ? [0, 1, 2].map((step) => {
-                const month = shiftPeriod('monthly', start, step);
-                return { period_start: month, period_end: endOf('month', month) };
-              })
-            : [],
+        weeks: horizon === 'month' || horizon === 'quarter' ? weeksOf(start, end) : [],
+        months: horizon === 'quarter' || horizon === 'year' ? periodsIn('month', start, end) : [],
+        quarters: horizon === 'year' ? periodsIn('quarter', start, end) : [],
       },
     },
     generated_at: `${addDaysLocal(end, 1)}T06:00:00Z`,
@@ -266,7 +264,7 @@ export const reportHandlers = [
       });
     const current = currentStart(horizon);
     const results = Array.from({ length: HISTORY[horizon] }, (_, index) => {
-      const start = shiftPeriod(GOAL_HORIZON[horizon], current, -(index + 1));
+      const start = shiftReport(horizon, current, -(index + 1));
       seedRead(horizon, start, index);
       const report = reportOf(horizon, start);
       return {

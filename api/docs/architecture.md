@@ -51,7 +51,7 @@ mikairo/               # the monorepo; web/, ui/, page/ and docs/ are the other 
     focus/             # FocusPreset, FocusSession, BacklogStage, BacklogItem, SessionPlanItem; preconditions (R15), midnight split (R16)
     gamification/      # CoinTransaction, StreakFreeze, GoalLock; coins per period (R18), freezes (R19)
     notifications/     # Notification; milestone, lost streak, goal, horizon, vision, calendar and report notices
-    reports/           # Report (R11, R29): weekly, monthly and quarterly reports and the live preview
+    reports/           # Report (R11, R29): weekly, monthly, quarterly and yearly reports and the live preview
     commercial/        # Internal commercial API for Lúmina OS (/internal/commercial/v1/)
     catalog/           # Public product catalog (/api/v1/public/*) and internal Lúmina OS management (/internal/catalog/v1/)
     locale/            # es, en (.po and compiled .mo)
@@ -78,7 +78,7 @@ Every MVP app is built.
 | `integrations` | `CalendarConnection`, `CalendarSource`, `CalendarEventSeries`, `CalendarEventInstance` | R14, R17 | Built |
 | `gamification` | `CoinTransaction`, `StreakFreeze`, `GoalLock` | R18, R19 | Built |
 | `notifications` | `Notification` | | Built |
-| `reports` | `Report` (week, month, quarter), builder and live preview | R11, R17, R29 | Built |
+| `reports` | `Report` (week, month, quarter, year), builder and live preview | R11, R17, R29 | Built |
 | `commercial` | `CommercialEvent`, `CommercialTombstone`, `ActivityDaily`, `InternalAccessLog`; account lifecycle outbox from `User` signals, daily activity counts and the internal API `/internal/commercial/v1/` for Lúmina OS (plans from the catalog, one per paid interval; subscriptions and payments empty until Mikairo charges, `selectors/billing.py`), which serves account-level data only for accounts that accepted the policy version naming the purpose (`selectors/consent.py`) (contract in `contract/internal-commercial/`) | ADR 0015 | Built, off by default |
 | `catalog` | `ProductProfile`, `ProductTechnicalProfile` (status and technical map, `/internal/catalog/v1/technical`, ADR 0017), `CatalogFeature`, `CatalogPlan`, `CatalogPlanPrice`, `CatalogPlanFeature`, `CatalogFaq`, `CatalogIdempotencyRecord`, `CatalogChangeLog`; public read API `/api/v1/public/*` (ETag, bilingual) and internal Lúmina OS management `/internal/catalog/v1/` with debounced deploy-hook webhooks (`contract/catalog/v1/`) | ADR 0016, 0017 | Built (internal write off by default) |
 
@@ -148,7 +148,7 @@ flowchart LR
 - Reports are built by the Celery task
   `reports.tasks.generate_report(user_id, horizon, period_start)`, queued
   after the transaction commits: by the hourly job when the user's week,
-  month or quarter closes, and again when a period result, a session
+  month, quarter or year closes, and again when a period result, a session
   (`focus.signals.session_changed`) or a goal closing
   (`goals.signals.goal_closed`) changes a reported period.
 - Other modules subscribe to `tracking.signals` (`period_evaluated`,

@@ -6,6 +6,7 @@ from habits.schedule import (
     MONTH,
     QUARTER,
     WEEK,
+    YEAR,
     Schedule,
     Slot,
     biweekly_start,
@@ -164,6 +165,7 @@ def test_slot_on_and_matches():
         (WEEK, (date(2026, 12, 7), date(2026, 12, 13))),
         (MONTH, (date(2026, 12, 1), date(2026, 12, 31))),
         (QUARTER, (date(2026, 10, 1), date(2026, 12, 31))),
+        (YEAR, (date(2026, 1, 1), date(2026, 12, 31))),
     ],
 )
 def test_horizon_bounds(horizon, expected):

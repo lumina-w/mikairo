@@ -1342,8 +1342,8 @@ msgid "Choose pending tasks of the same objective."
 msgstr "Choose pending tasks of the same objective."
 
 #: reports/views.py:30
-msgid "Choose week, month or quarter."
-msgstr "Choose week, month or quarter."
+msgid "Choose week, month, quarter or year."
+msgstr "Choose week, month, quarter or year."
 
 #: reports/views.py:39
 msgid "That day does not start a period of this horizon."

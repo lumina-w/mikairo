@@ -225,7 +225,8 @@
     "reportReady": {
       "week": "Tu reporte semanal está listo",
       "month": "Tu reporte mensual está listo",
-      "quarter": "Tu reporte trimestral está listo"
+      "quarter": "Tu reporte trimestral está listo",
+      "year": "Tu reporte anual está listo"
     },
     "milestoneBy": {
       "weeks": "Nuevo hito: {{count}} semanas",

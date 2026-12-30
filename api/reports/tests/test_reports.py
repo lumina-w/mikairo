@@ -150,6 +150,56 @@ class TestContent:
         months = quarter.payload["breakdown"]["months"]
         assert [m["period_start"] for m in months] == ["2026-10-01", "2026-11-01", "2026-12-01"]
 
+    def test_a_year_pools_its_quarters(self, user, bogota):
+        """Decision 8: a year adds its quarters, each one as its own report counts it."""
+        closed = datetime(2027, 1, 1, 15, 0, tzinfo=UTC)
+        start = date(2026, 9, 28)
+        water = make_habit(bogota, start, minimum=1500, target=2000)
+        weekly = make_habit(bogota, start, frequency="weekly", times_per_period=1)
+        for n in range(20):
+            log(water, start + timedelta(days=n), 2000)
+        evaluate_habit(water, closed)
+        evaluate_habit(weekly, closed)
+        quarters = [
+            generate(user, "quarter", first, closed)
+            for first in (date(2026, 7, 1), date(2026, 10, 1))
+        ]
+        year = generate(user, "year", date(2026, 1, 1), closed)
+        assert (year.period_end, year.week_number) == (date(2026, 12, 31), None)
+        for habit in (water, weekly):
+            parts = [
+                part
+                for quarter in quarters
+                for part in quarter.payload["habits"]
+                if part["habit"] == str(habit.id)
+            ]
+            for field in ("due", "met", "at_target", "total_value"):
+                assert line(year, habit)[field] == sum(part[field] for part in parts)
+        # 3 days of September and the 92 of the last quarter.
+        assert (line(year, water)["due"], line(year, water)["met"]) == (95, 20)
+        assert line(year, water)["result"] == "failed" and len(line(year, water)["days"]) == 95
+        assert len(year.payload["heatmap"]) == 365
+        links = year.payload["breakdown"]
+        assert links["weeks"] == [] and len(links["months"]) == 12
+        assert [q["period_start"] for q in links["quarters"]] == [
+            "2026-01-01",
+            "2026-04-01",
+            "2026-07-01",
+            "2026-10-01",
+        ]
+
+    def test_the_open_year_adds_the_open_quarter_to_the_closed_ones(self, user, bogota):
+        start = date(2026, 9, 28)
+        water = make_habit(bogota, start, minimum=1500, target=2000)
+        for n in range(5):
+            log(water, start + timedelta(days=n), 2000)
+        evaluate_habit(water, NOW)
+        year = preview(user, "year", NOW)
+        open_quarter = preview(user, "quarter", NOW)
+        assert line(year, water)["met"] == 5
+        assert line(year, water)["due"] == line(open_quarter, water)["due"] + 3
+        assert not Report.objects.filter(horizon="year").exists()
+
     def test_time_plans_and_extra_unit(self, user, bogota):
         from integrations.models import (
             CalendarConnection,
@@ -304,6 +354,18 @@ class TestGeneration:
             evaluate_user(user, MONTH_CLOSED)
         assert Report.objects.filter(user=user, horizon="month").count() == 1
         assert not Report.objects.filter(user=user, horizon="quarter").exists()
+
+    def test_a_year_closes_with_its_report_and_one_notice(
+        self, user, habits, django_capture_on_commit_callbacks
+    ):
+        closed = datetime(2027, 1, 1, 15, 0, tzinfo=UTC)
+        for _run in range(2):
+            with django_capture_on_commit_callbacks(execute=True):
+                evaluate_user(user, closed)
+        report = Report.objects.get(user=user, horizon="year")
+        assert report.period_start == date(2026, 1, 1)
+        notes = Notification.objects.filter(user=user, type="report_ready", payload__horizon="year")
+        assert notes.get().payload == {"horizon": "year", "period_start": "2026-01-01"}
 
     def test_a_missed_run_is_caught_up_once(self, user, habits, django_capture_on_commit_callbacks):
         """The job did not run on Monday: the week that closed still gets its report."""

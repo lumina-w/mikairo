@@ -6552,7 +6552,8 @@
           },
           "breakdown": {
             "weeks": [],
-            "months": []
+            "months": [],
+            "quarters": []
           }
         },
         "generated_at": "2026-11-11T15:00:00Z",
@@ -6672,7 +6673,8 @@
           },
           "breakdown": {
             "weeks": [],
-            "months": []
+            "months": [],
+            "quarters": []
           }
         },
         "generated_at": "2026-11-09T05:15:00Z",
@@ -6792,7 +6794,8 @@
           },
           "breakdown": {
             "weeks": [],
-            "months": []
+            "months": [],
+            "quarters": []
           }
         },
         "generated_at": "2026-11-09T05:15:00Z",

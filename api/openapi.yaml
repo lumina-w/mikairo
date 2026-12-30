@@ -61,7 +61,7 @@ tags:
 - name: notifications
   description: Notifications and milestones
 - name: reports
-  description: Weekly, monthly and quarterly reports
+  description: Weekly, monthly, quarterly and yearly reports
 paths:
   /health:
     get:
@@ -11277,7 +11277,7 @@ paths:
       - reports
       operationId: getCurrentReport
       summary: Live report of the open period
-      description: 'The open week, month or quarter, built on request with the same rules and never stored (decision
+      description: 'The open week, month, quarter or year, built on request with the same rules and never stored (decision
         4). Day results reach yesterday; the horizon result counts the days still ahead as not met.
 
 
@@ -11396,6 +11396,7 @@ paths:
                   breakdown:
                     weeks: []
                     months: []
+                    quarters: []
                 generated_at: '2026-11-11T15:00:00Z'
                 read_at: null
         '400':
@@ -11435,7 +11436,7 @@ paths:
         schema:
           type: string
           format: date
-        description: First day of a week of the user (R12), of a calendar month or of a calendar quarter.
+        description: First day of a week of the user (R12) or of a calendar month, quarter or year.
       responses:
         '200':
           description: Report
@@ -11538,6 +11539,7 @@ paths:
                   breakdown:
                     weeks: []
                     months: []
+                    quarters: []
                 generated_at: '2026-11-09T05:15:00Z'
                 read_at: null
         '400':
@@ -11580,7 +11582,7 @@ paths:
         schema:
           type: string
           format: date
-        description: First day of a week of the user (R12), of a calendar month or of a calendar quarter.
+        description: First day of a week of the user (R12) or of a calendar month, quarter or year.
       responses:
         '200':
           description: Read
@@ -11683,6 +11685,7 @@ paths:
                   breakdown:
                     weeks: []
                     months: []
+                    quarters: []
                 generated_at: '2026-11-09T05:15:00Z'
                 read_at: '2026-11-09T14:00:00Z'
         '400':
@@ -20272,6 +20275,7 @@ components:
       - week
       - month
       - quarter
+      - year
     ReportResult:
       type: string
       enum:
@@ -20569,8 +20573,8 @@ components:
             - horizon
             - days
           - type: 'null'
-          description: '`horizon`: the result of the report''s horizon; `days`: the day results inside the period (decision
-            2).'
+          description: '`horizon`: the result of the report''s horizon, for a year its quarters pooled (decision 8);
+            `days`: the day results inside the period (decision 2).'
         result:
           $ref: '#/components/schemas/ReportHabitResult'
         due:
@@ -20731,7 +20735,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ReportTrendPoint'
-          description: Per day of a week; per week of a month or quarter.
+          description: Per day of a week, per week of a month or quarter, per month of a year.
         pace_min_per_km:
           type:
           - number
@@ -20856,22 +20860,41 @@ components:
           type: string
           format: date
       additionalProperties: false
+    ReportQuarterLink:
+      type: object
+      required:
+      - period_start
+      - period_end
+      properties:
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+      additionalProperties: false
     ReportBreakdown:
       type: object
       required:
       - weeks
       - months
+      - quarters
       properties:
         weeks:
           type: array
           items:
             $ref: '#/components/schemas/ReportWeekLink'
-          description: Weeks whose fourth day falls in the period (decision 5); empty in a weekly report.
+          description: Weeks whose fourth day falls in the period (decision 5); empty in a weekly or yearly report.
         months:
           type: array
           items:
             $ref: '#/components/schemas/ReportMonthLink'
-          description: Months of a quarter; empty otherwise.
+          description: Months of a quarter or a year; empty otherwise.
+        quarters:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportQuarterLink'
+          description: Quarters of a year; empty otherwise.
       additionalProperties: false
     ReportPayload:
       type: object
@@ -20903,7 +20926,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ReportGoal'
-          description: Goals of the period and of shorter horizons ending in it (decision 6).
+          description: Goals of the period and of shorter horizons ending in it (decision 6); a year leaves out the weekly ones.
         coins:
           $ref: '#/components/schemas/ReportCoins'
         breakdown:

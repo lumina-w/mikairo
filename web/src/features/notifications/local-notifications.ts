@@ -20,7 +20,7 @@ type User = components['schemas']['User'];
 export type AlertPreference = 'notify_focus_phase_end' | 'notify_reports';
 
 /** Report horizons (R11), shortest first. */
-export type ReportHorizon = 'week' | 'month' | 'quarter';
+export type ReportHorizon = 'week' | 'month' | 'quarter' | 'year';
 
 /** Local hour of the report alert, on the first day of the new period (R11 builds the report at midnight). */
 export const REPORT_ALERT_HOUR = 9;
@@ -35,12 +35,13 @@ export function alertEnabled(
 
 /**
  * The longest horizon whose period closed yesterday, so `day` starts a new
- * week of the user (R12), a calendar month or a calendar quarter. Null when
- * `day` starts none.
+ * week of the user (R12) or a calendar month, quarter or year. Null when `day`
+ * starts none.
  */
 export function closedHorizon(day: LocalDate, weekRule: WeekRule): ReportHorizon | null {
   const month = Number(day.slice(5, 7));
   const date = Number(day.slice(8, 10));
+  if (date === 1 && month === 1) return 'year';
   if (date === 1 && (month - 1) % 3 === 0) return 'quarter';
   if (date === 1) return 'month';
   return weekStartFor(day, weekRule) === day ? 'week' : null;

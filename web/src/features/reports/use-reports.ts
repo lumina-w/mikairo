@@ -8,10 +8,10 @@ export type ReportHorizon = components['schemas']['ReportHorizon'];
 export type Report = components['schemas']['Report'];
 export type ReportListItem = components['schemas']['ReportListItem'];
 
-export const REPORT_HORIZONS: readonly ReportHorizon[] = ['week', 'month', 'quarter'];
+export const REPORT_HORIZONS: readonly ReportHorizon[] = ['week', 'month', 'quarter', 'year'];
 
 export function isReportHorizon(value: unknown): value is ReportHorizon {
-  return value === 'week' || value === 'month' || value === 'quarter';
+  return REPORT_HORIZONS.some((horizon) => horizon === value);
 }
 
 /** The stored reports of a horizon, newest first (decision 1); the first page covers years of weeks. */

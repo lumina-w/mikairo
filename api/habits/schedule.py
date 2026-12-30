@@ -38,6 +38,7 @@ SHORT_MONTH_DAY = 28  # month days above it need the "last day" confirmation
 
 # Horizons of the evaluation (PeriodResult.horizon).
 DAY, WEEK, MONTH, QUARTER = "day", "week", "month", "quarter"
+YEAR = "year"  # only a report covers it: no habit is evaluated on a year
 BIWEEKLY_HORIZON = "biweekly"
 
 # The horizons each frequency is evaluated on, its own first (the primary one,
@@ -149,6 +150,8 @@ def horizon_bounds(
         return month_bounds(day)
     if horizon == QUARTER:
         return quarter_bounds(day)
+    if horizon == YEAR:
+        return date(day.year, 1, 1), date(day.year, 12, 31)
     raise ValueError(f"unknown horizon {horizon!r}")
 
 

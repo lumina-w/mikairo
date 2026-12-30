@@ -346,7 +346,7 @@ user, instants from the device.
 
 | Method | Path | Pagination | Purpose | Rules |
 |---|---|---|---|---|
-| GET | `/reports?horizon=` | cursor | Closed reports of `week`, `month` or `quarter`, newest first, with the R29 summary of all habits (`validation_error` without a horizon, `invalid_cursor` for a malformed cursor) | R11, R29 |
+| GET | `/reports?horizon=` | cursor | Closed reports of `week`, `month`, `quarter` or `year`, newest first, with the R29 summary of all habits (`validation_error` without a horizon, `invalid_cursor` for a malformed cursor) | R11, R29 |
 | GET | `/reports/{horizon}/current` | | Live report of the open period, built on request and never stored (`in_progress: true`, `id: null`) | R11, R29 |
 | GET | `/reports/{horizon}/{period_start}` | | One report: habit lines, groups, heatmap, goals, coins and breakdown; `validation_error` when `period_start` does not start a period of the horizon, `not_found` when there is no report | R11, R29 |
 | POST | `/reports/{horizon}/{period_start}/read` | | Mark read (idempotent) | R11 |

@@ -229,7 +229,7 @@ Custom user model from the first migration (`accounts.User`, email login).
 | `google_profile_fields` | array of string | `display_name`, `birth_date`: what Google gave when the account was created. The onboarding shows them read only; changing one removes it. Included in the export |
 | `onboarding_completed_at` | datetime, nullable | Set by `PATCH /me` with `onboarding_completed: true` (first value kept), cleared with `false`; the migration that adds it sets it to `created_at` on existing accounts. Included in the export |
 | `notify_focus_phase_end` | boolean | Default `true`. Synced preference of the local alert at the end of a focus phase; the PWA fires it. Included in the export |
-| `notify_reports` | boolean | Default `true`. Synced preference of the local report alert (09:00 local on the first day of the new week, month or quarter, R11; was `notify_weekly_report` until flow 17). Included in the export |
+| `notify_reports` | boolean | Default `true`. Synced preference of the local report alert (09:00 local on the first day of the new week, month, quarter or year, R11; was `notify_weekly_report` until flow 17). Included in the export |
 | `last_period_evaluation_at` | datetime, nullable | Bookkeeping of the hourly evaluation job |
 | `deleted_at` | datetime, nullable | Set by `DELETE /me` (with `is_active = false`); until `purge_after` a sign-in with valid credentials offers to cancel the deletion (`/auth/restore`), which clears it |
 | `purge_after` | datetime, nullable | `deleted_at + ACCOUNT_DELETION_GRACE_DAYS`; the purge job deletes everything after it; cleared when the deletion is cancelled |
@@ -974,9 +974,9 @@ the devices as a sync tombstone.
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id` | | |
-| `horizon` | enum `week`, `month`, `quarter` | |
-| `period_start`, `period_end` | date | A week of the user's `week_start_day` (R12), a calendar month or a calendar quarter |
-| `week_number` | integer, nullable | R12; null for months and quarters |
+| `horizon` | enum `week`, `month`, `quarter`, `year` | |
+| `period_start`, `period_end` | date | A week of the user's `week_start_day` (R12) or a calendar month, quarter or year |
+| `week_number` | integer, nullable | R12; null for every other horizon |
 | `payload` | json | Habit lines, R29 summary and groups, heatmap, goals, coins and breakdown, schema `ReportPayload` in `api/openapi.yaml` (R11, flow 17) |
 | `generated_at` | datetime | |
 | `read_at` | datetime, nullable | |

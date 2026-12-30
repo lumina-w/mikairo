@@ -104,7 +104,7 @@ upserts by the client-generated id, returns the server state, and the PWA reconc
 `evaluate_user_periods` for each user whose local midnight passed. The worker closes the finished
 period of each habit, grants coins, applies streak freezes, creates
 milestones, closes the goals and the checkpoints of the vision that ended and,
-after the last day of a week, month or quarter, generates its report.
+after the last day of a week, month, quarter or year, generates its report.
 
 **Calendar sync.** Every 15 minutes the worker calls Google with the stored
 `syncToken` per included calendar, updates the series and instances cache, flags habits

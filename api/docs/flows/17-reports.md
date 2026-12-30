@@ -1,10 +1,10 @@
 # Flow 17. Reports
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
-recommended); API built on 19-12-2026. The Reports screen is
+recommended) and on 30-12-2026 (decisions 8 and 9); API built on 19-12-2026. The Reports screen is
 built on `@mikairo/ui` by 24-12-2026 (`web/src/features/reports/`).
 
-Reports tell the user how a week, a month or a quarter went: habits, branches
+Reports tell the user how a week, a month, a quarter or a year went: habits, branches
 of the tree, goals, focus time and session plans, with any filter of the
 tree evaluated as a group. Reports replace the Dashboard. Rules: R11, R17,
 R25, R27 and R29 of `api/docs/product/business-rules.md`, ADR 0019 (reports
@@ -25,14 +25,14 @@ of `api/docs/product/navigation.md`. Period results come from flow 10.
   - [Tests](#tests)
 - [Web](#web)
 - [How it is built (19-12-2026)](#how-it-is-built-19-12-2026)
-- [Owner decisions (approved on 19-12-2026)](#owner-decisions-approved-on-19-12-2026)
+- [Owner decisions](#owner-decisions)
 <!-- tocstop -->
 
 ## Journey
 
-1. **Open.** Sidebar **Reports** (`/reports`), tabs **Weekly**, **Monthly**
-   and **Quarterly**, each with a period navigator ("Week 46 · Nov 9 to 15",
-   "November 2026", "Q4 2026"). It opens on the latest closed period; the
+1. **Open.** Sidebar **Reports** (`/reports`), tabs **Weekly**, **Monthly**,
+   **Quarterly** and **Yearly**, each with a period navigator ("Week 46 · Nov 9
+   to 15", "November 2026", "Q4 2026", "2026"). It opens on the latest closed period; the
    current period is a live preview marked "In progress" (decision 4).
 2. **Notified.** When a period closes, the job builds its report and a
    `report_ready` notification announces it (decision 7); with the device
@@ -48,8 +48,8 @@ of `api/docs/product/navigation.md`. Period results come from flow 10.
 5. **Sections.** Habits, branches of the tree, heatmap, time, goals, plans
    and the extra unit (see [Report content](#report-content)).
 6. **Breakdown.** A monthly report breaks down into its weeks and days, a
-   quarterly one into its months, weeks and days (decision 5); choosing a
-   week or a month opens that report.
+   quarterly one into its months, weeks and days (decision 5), a yearly one
+   into its quarters, months and days; choosing one opens its report.
 7. **Read.** Opening a report marks it read; the unread ones carry a dot in
    the navigator.
 
@@ -80,7 +80,7 @@ from the habits it selects.
 | Time | Per calendar habit and per group: focused minutes against the scheduled minutes of its series (R17, R29) |
 | Goals | The goals of the period and of the shorter horizons inside it (decision 6), with their status, progress and expected pace at the period's end |
 | Plans | Per calendar habit: sessions, items planned, done and moved in its sessions, and backlog items done in the period (R27) |
-| Extra unit | Per habit with an extra unit: its total and its average per log, per day of a week and per week of a month or quarter; the pace (minutes per kilometer) when the pair is Time and Distance, over the logs that carry both (R25) |
+| Extra unit | Per habit with an extra unit: its total and its average per log, per day of a week, per week of a month or quarter and per month of a year; the pace (minutes per kilometer) when the pair is Time and Distance, over the logs that carry both (R25) |
 | Coins | Coins earned in the period (net, freezes excluded, as R11), freezes used |
 
 Group rule (R29): approved when the met occurrences reach 90% of the due
@@ -101,8 +101,8 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 | `GET /reports/{horizon}/current` | The open period, built on request and never stored (decision 4) |
 | `POST /reports/{horizon}/{period_start}/read` | Mark read (idempotent) |
 
-`horizon` is `week`, `month` or `quarter`; `period_start` is the first day of
-a week of the user (R12), of a calendar month or of a calendar quarter.
+`horizon` is `week`, `month`, `quarter` or `year`; `period_start` is the first
+day of a week of the user (R12) or of a calendar month, quarter or year.
 
 ### Generation
 
@@ -141,8 +141,22 @@ a week of the user (R12), of a calendar month or of a calendar quarter.
 ## Web
 
 - **Reports** (`/reports/:horizon?/:periodStart?`): tabs, period navigator
-  with unread dots, the "In progress" preview, filters (chips with a sheet
-  on mobile), summary, sections, and the breakdown links.
+  with unread dots, the "In progress" preview and the filters: one dropdown
+  each, in a row on a desktop and in a sheet on a phone; the category shows
+  once an area is chosen and the subcategory once a category is.
+- The report shows one part at a time, kept in the address (`?section=`):
+  **Summary** (group result, days, goals and the breakdown links), **Habits**
+  (by area and category in groups that open and close, and the extra unit),
+  **Areas** (compliance of each area with its branches) and **Time** (focused
+  against scheduled, and session plans). Every part recomputes for the filters.
+- The Summary of a closed report compares its compliance with the report before
+  it, in points and with the same filters, and draws the compliance of the last
+  12 closed reports (decision 9). The trend reads the summaries of
+  `GET /reports`, which cover every habit, so it shows without filters only.
+- The Summary of a year adds the vision of that year, read from
+  `GET /visions/{year}/overview` (flow 28) and shown without filters: its
+  progress against the pace, the achieved objectives and the areas. It is not
+  part of the stored report, so it always tells the vision as it is.
 - A pure module mirrors R29 (`r29-group.ts`) and pools the habit lines of
   the payload for any filter, tested with shared fixtures; the server's
   stored groups are used as they are when no filter is set.
@@ -177,7 +191,7 @@ a week of the user (R12), of a calendar month or of a calendar quarter.
   `payload.coins` count every coin of the period (goals included, freeze
   purchases excluded, never below zero).
 - `GET /reports/{horizon}/current` answers `id: null` and
-  `in_progress: true`. A path horizon other than week, month or quarter
+  `in_progress: true`. A path horizon other than week, month, quarter or year
   answers `400`, so the old `/reports/weekly/{date}` answers `400` while
   `/reports/weekly` and `/dashboard/*` answer `404`.
 - The migrations drop `WeeklyReport` and the `weekly_report` notices and
@@ -189,7 +203,7 @@ a week of the user (R12), of a calendar month or of a calendar quarter.
   notices and the local alert follow `report_ready` and `notify_reports`,
   and opened reports stay in the persisted query cache for offline reading.
 
-## Owner decisions (approved on 19-12-2026)
+## Owner decisions
 
 1. **One `Report` table** for the three horizons replaces `WeeklyReport`,
    as the redesign says. The weekly reports stored before (test accounts)
@@ -216,3 +230,11 @@ a week of the user (R12), of a calendar month or of a calendar quarter.
    replaces `weekly_report`; `notify_weekly_report` becomes `notify_reports`
    and covers the device alert of the three horizons. R11 is rewritten as
    the rule of the three reports.
+8. **Yearly report** (30-12-2026), part of the MVP. No habit is evaluated on a
+   year, so each habit adds its four quarters, each one as its quarterly report
+   counts it (its result, or its days when it has none), and the R29 rule gives
+   the result. It lists the goals of its months and quarters; up to three a week
+   would bury them.
+9. **Comparison and trend** (30-12-2026): a closed report says how much its
+   compliance changed since the one before it. The open period does not: its
+   days ahead count as not met, so it would always look worse.

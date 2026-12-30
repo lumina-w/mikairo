@@ -1,12 +1,13 @@
 {
   "title": "Reportes",
-  "description": "Cómo te fue en la semana, el mes o el trimestre.",
+  "description": "Cómo te fue en la semana, el mes, el trimestre o el año.",
   "tabs": {
     "label": "Horizonte del reporte",
     "invalid": "Con errores",
     "week": "Semanal",
     "month": "Mensual",
-    "quarter": "Trimestral"
+    "quarter": "Trimestral",
+    "year": "Anual"
   },
   "period": {
     "week": "Semana {{number}} · {{start}} al {{end}}",
@@ -23,6 +24,13 @@
     "unreadNewer": "Hay reportes más recientes sin leer",
     "inProgress": "En curso: se actualiza cada día hasta el cierre.",
     "generated": "Generado el {{date}}."
+  },
+  "sections": {
+    "label": "Parte del reporte",
+    "summary": "Resumen",
+    "habits": "Hábitos",
+    "areas": "Áreas",
+    "time": "Tiempo"
   },
   "filters": {
     "title": "Filtros",
@@ -44,7 +52,10 @@
     "category": "Categoría",
     "subcategory": "Subcategoría",
     "goal": "Meta",
-    "label": "Etiqueta"
+    "label": "Etiqueta",
+    "allFeminine": "Todas",
+    "chosen_one": "{{count}} opción",
+    "chosen_other": "{{count}} opciones"
   },
   "summary": {
     "title": "Resumen",
@@ -63,6 +74,27 @@
     "nothingDueTitle": "Nada programado",
     "nothingDue": "Este periodo no tuvo ocurrencias programadas para evaluar."
   },
+  "progress": {
+    "title": "Evolución",
+    "up_one": "{{count}} punto más que el periodo anterior ({{period}}).",
+    "up_other": "{{count}} puntos más que el periodo anterior ({{period}}).",
+    "down_one": "{{count}} punto menos que el periodo anterior ({{period}}).",
+    "down_other": "{{count}} puntos menos que el periodo anterior ({{period}}).",
+    "same": "Igual que el periodo anterior ({{period}}).",
+    "trend": "Cumplimiento de los últimos periodos"
+  },
+  "vision": {
+    "title": "Visión {{year}}",
+    "pace": "{{progress}} de avance, {{expected}} esperado",
+    "achieved_one": "{{count}} logrado",
+    "achieved_other": "{{count}} logrados",
+    "started_one": "{{count}} en marcha",
+    "started_other": "{{count}} en marcha",
+    "planned_one": "{{count}} por empezar",
+    "planned_other": "{{count}} por empezar",
+    "areas": "Avance de la visión {{year}} por área",
+    "open": "Abrir la visión"
+  },
   "result": {
     "approved": "Aprobado",
     "approved_target": "Aprobado en objetivo",
@@ -79,11 +111,18 @@
     "bestStreak": "Mejor racha",
     "compliance": "{{percent}} de cumplimiento",
     "freeze": "Cubierto con protector",
-    "notEvaluated": "Su frecuencia es más larga que este reporte."
+    "notEvaluated": "Su frecuencia es más larga que este reporte.",
+    "approved_one": "{{approved}} de {{count}} aprobado",
+    "approved_other": "{{approved}} de {{count}} aprobados",
+    "expandAll": "Abrir todas",
+    "collapseAll": "Cerrar todas",
+    "allApproved": "Todos aprobados"
   },
   "branches": {
-    "title": "Ramas del árbol",
-    "total": "{{met}} de {{due}}"
+    "title": "Cumplimiento por área",
+    "label": "Cumplimiento de {{area}} y sus ramas",
+    "row": "{{branch}} · {{met}} de {{due}}",
+    "emptyTitle": "Sin áreas para evaluar"
   },
   "heatmap": {
     "title": "Días",
@@ -103,7 +142,11 @@
     "name": "Hábito",
     "branchesLabel": "Minutos de enfoque frente a los programados, por rama",
     "branch": "Rama",
-    "value": "{{focused}} de {{scheduled}}"
+    "value": "{{focused}} de {{scheduled}}",
+    "byHabit": "Por hábito",
+    "byBranch": "Por área",
+    "emptyTitle": "Sin tiempo de enfoque",
+    "empty": "Aquí ves el tiempo y los planes de tus hábitos de calendario. Este periodo no tiene."
   },
   "goals": {
     "title": "Metas",
@@ -121,7 +164,10 @@
       "weekly": "Semanal",
       "monthly": "Mensual",
       "quarterly": "Trimestral"
-    }
+    },
+    "more_one": "Ver {{count}} meta más",
+    "more_other": "Ver {{count}} metas más",
+    "less": "Ver menos"
   },
   "plans": {
     "title": "Planes de sesión",
@@ -146,7 +192,9 @@
     "weeks": "Semanas del periodo",
     "months": "Meses del trimestre",
     "week": "Semana {{number}}",
-    "range": "{{start}} al {{end}}"
+    "range": "{{start}} al {{end}}",
+    "quarters": "Trimestres del año",
+    "monthsOfYear": "Meses del año"
   },
   "state": {
     "retry": "Reintentar",

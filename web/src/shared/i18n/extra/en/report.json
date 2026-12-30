@@ -1,12 +1,13 @@
 {
   "title": "Reports",
-  "description": "How your week, month or quarter went.",
+  "description": "How your week, month, quarter or year went.",
   "tabs": {
     "label": "Report horizon",
     "invalid": "Has errors",
     "week": "Weekly",
     "month": "Monthly",
-    "quarter": "Quarterly"
+    "quarter": "Quarterly",
+    "year": "Yearly"
   },
   "period": {
     "week": "Week {{number}} · {{start}} to {{end}}",
@@ -23,6 +24,13 @@
     "unreadNewer": "There are unread newer reports",
     "inProgress": "In progress: it updates every day until it closes.",
     "generated": "Generated on {{date}}."
+  },
+  "sections": {
+    "label": "Part of the report",
+    "summary": "Summary",
+    "habits": "Habits",
+    "areas": "Areas",
+    "time": "Time"
   },
   "filters": {
     "title": "Filters",
@@ -44,7 +52,10 @@
     "category": "Category",
     "subcategory": "Subcategory",
     "goal": "Goal",
-    "label": "Label"
+    "label": "Label",
+    "allFeminine": "All",
+    "chosen_one": "{{count}} option",
+    "chosen_other": "{{count}} options"
   },
   "summary": {
     "title": "Summary",
@@ -63,6 +74,27 @@
     "nothingDueTitle": "Nothing due",
     "nothingDue": "This period had no due occurrences to evaluate."
   },
+  "progress": {
+    "title": "Progress",
+    "up_one": "{{count}} point more than the previous period ({{period}}).",
+    "up_other": "{{count}} points more than the previous period ({{period}}).",
+    "down_one": "{{count}} point less than the previous period ({{period}}).",
+    "down_other": "{{count}} points less than the previous period ({{period}}).",
+    "same": "Same as the previous period ({{period}}).",
+    "trend": "Compliance of the last periods"
+  },
+  "vision": {
+    "title": "Vision {{year}}",
+    "pace": "{{progress}} progress, {{expected}} expected",
+    "achieved_one": "{{count}} achieved",
+    "achieved_other": "{{count}} achieved",
+    "started_one": "{{count}} in progress",
+    "started_other": "{{count}} in progress",
+    "planned_one": "{{count}} to start",
+    "planned_other": "{{count}} to start",
+    "areas": "Progress of the {{year}} vision by area",
+    "open": "Open the vision"
+  },
   "result": {
     "approved": "Approved",
     "approved_target": "Approved at target",
@@ -79,11 +111,18 @@
     "bestStreak": "Best streak",
     "compliance": "{{percent}} compliance",
     "freeze": "Covered by a shield",
-    "notEvaluated": "Its frequency is longer than this report."
+    "notEvaluated": "Its frequency is longer than this report.",
+    "approved_one": "{{approved}} of {{count}} approved",
+    "approved_other": "{{approved}} of {{count}} approved",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "allApproved": "All approved"
   },
   "branches": {
-    "title": "Tree branches",
-    "total": "{{met}} of {{due}}"
+    "title": "Compliance by area",
+    "label": "Compliance of {{area}} and its branches",
+    "row": "{{branch}} · {{met}} of {{due}}",
+    "emptyTitle": "No areas to evaluate"
   },
   "heatmap": {
     "title": "Days",
@@ -103,7 +142,11 @@
     "name": "Habit",
     "branchesLabel": "Focused minutes against the scheduled ones, by branch",
     "branch": "Branch",
-    "value": "{{focused}} of {{scheduled}}"
+    "value": "{{focused}} of {{scheduled}}",
+    "byHabit": "By habit",
+    "byBranch": "By area",
+    "emptyTitle": "No focus time",
+    "empty": "The time and the plans of your calendar habits show here. This period has none."
   },
   "goals": {
     "title": "Goals",
@@ -121,7 +164,10 @@
       "weekly": "Weekly",
       "monthly": "Monthly",
       "quarterly": "Quarterly"
-    }
+    },
+    "more_one": "Show {{count}} more goal",
+    "more_other": "Show {{count}} more goals",
+    "less": "Show less"
   },
   "plans": {
     "title": "Session plans",
@@ -146,7 +192,9 @@
     "weeks": "Weeks of the period",
     "months": "Months of the quarter",
     "week": "Week {{number}}",
-    "range": "{{start}} to {{end}}"
+    "range": "{{start}} to {{end}}",
+    "quarters": "Quarters of the year",
+    "monthsOfYear": "Months of the year"
   },
   "state": {
     "retry": "Retry",

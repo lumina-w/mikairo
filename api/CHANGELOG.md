@@ -9,6 +9,9 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 30-12-2026: yearly reports (R11, flow 17 decision 8): `year` in
+  `ReportHorizon`, `breakdown.quarters` in every report (`reports` migration
+  `0004`) and a `report_ready` notice when the year closes.
 - 30-12-2026: archived goals: `GET /goals?status=` over every period and
   `POST /goals/{id}/unarchive`. `GET /focus/sessions` filters by `label`.
 - 28-12-2026: change the account email (`/me/email-change` and its

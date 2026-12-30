@@ -1,4 +1,4 @@
-"""Reports of closed weeks, months and quarters (R11, flow 17)."""
+"""Reports of closed weeks, months, quarters and years (R11, flow 17)."""
 
 from datetime import date, datetime, timedelta
 from functools import partial

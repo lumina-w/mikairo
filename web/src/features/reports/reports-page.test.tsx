@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReportsPage } from '@/features/reports/reports-page';
 import { mockSession } from '@/mocks/state';
 import { setupMockServer } from '@/test/msw';
@@ -24,16 +25,80 @@ function renderReports(route: string) {
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
+  return router;
 }
 
 describe('reports (flow 17)', () => {
   it('shows the focused against the scheduled minutes per habit and per branch', async () => {
-    renderReports('/reports/week/current');
+    renderReports('/reports/week/current?section=time');
     const time = (await screen.findByRole('heading', { name: 'Tiempo' })).closest('section')!;
     const byBranch = within(time).getByRole('table', {
       name: 'Minutos de enfoque frente a los programados, por rama',
     });
     expect(within(byBranch).getAllByRole('row').length).toBeGreaterThan(1);
     expect(within(byBranch).getByRole('columnheader', { name: 'Rama' })).toBeInTheDocument();
+  });
+
+  it('shows one part of the report at a time and keeps it in the address', async () => {
+    const user = userEvent.setup();
+    const router = renderReports('/reports/week/current');
+    await screen.findByRole('heading', { name: 'Resumen' });
+    expect(screen.queryByText('Tomar agua')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Hábitos' }));
+    expect(await screen.findByText('Tomar agua')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Resumen' })).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe('?section=habits');
+  });
+
+  it('filters with one dropdown each, the category only after its area', async () => {
+    const media = vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: true,
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    );
+    const user = userEvent.setup();
+    renderReports('/reports/week/current?section=habits');
+    const filters = within(await screen.findByRole('group', { name: 'Filtros' }));
+    expect(filters.queryByRole('combobox', { name: 'Categoría' })).not.toBeInTheDocument();
+    await user.click(filters.getByRole('combobox', { name: 'Área' }));
+    const [, area] = await screen.findAllByRole('option');
+    await user.click(area!);
+    await user.keyboard('{Escape}');
+    expect(filters.getByRole('combobox', { name: 'Categoría' })).toBeInTheDocument();
+
+    await user.click(filters.getByRole('combobox', { name: 'Tipo' }));
+    await user.click(await screen.findByRole('option', { name: 'A dejar' }));
+    expect(screen.getByText('No fumar')).toBeInTheDocument();
+    expect(screen.queryByText('Tomar agua')).not.toBeInTheDocument();
+    media.mockRestore();
+  });
+
+  it('compares a closed report with the one before and draws the trend', async () => {
+    renderReports('/reports/week');
+    const progress = within(await screen.findByRole('region', { name: 'Evolución' }));
+    expect(progress.getByText(/que el periodo anterior \(Semana \d+/)).toBeInTheDocument();
+    expect(
+      progress.getByRole('table', { name: 'Cumplimiento de los últimos periodos' }),
+    ).toBeInTheDocument();
+  });
+
+  it('does not compare the open period, whose days ahead count as not met', async () => {
+    renderReports('/reports/week/current');
+    const progress = within(await screen.findByRole('region', { name: 'Evolución' }));
+    expect(progress.queryByText(/que el periodo anterior/)).not.toBeInTheDocument();
+  });
+
+  it('tells a year with its vision, quarters and months', async () => {
+    renderReports('/reports/year/current');
+    expect(await screen.findByRole('region', { name: /^Visión \d{4}$/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^T1 / })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/reports\/quarter\/\d{4}-01-01$/),
+    );
+    expect(screen.getByText('Meses del año')).toBeInTheDocument();
   });
 });

@@ -3657,7 +3657,7 @@ export interface paths {
     };
     /**
      * Live report of the open period
-     * @description The open week, month or quarter, built on request with the same rules and never stored (decision 4). Day results reach yesterday; the horizon result counts the days still ahead as not met.
+     * @description The open week, month, quarter or year, built on request with the same rules and never stored (decision 4). Day results reach yesterday; the horizon result counts the days still ahead as not met.
      *
      *     **Permission:** Authenticated user.
      *
@@ -7037,7 +7037,7 @@ export interface components {
       current_streak: number;
     };
     /** @enum {string} */
-    ReportHorizon: 'week' | 'month' | 'quarter';
+    ReportHorizon: 'week' | 'month' | 'quarter' | 'year';
     /** @enum {string} */
     ReportResult: 'approved_target' | 'approved' | 'failed';
     /**
@@ -7123,7 +7123,7 @@ export interface components {
       goal: string | null;
       /** Format: uuid */
       label: string | null;
-      /** @description `horizon`: the result of the report's horizon; `days`: the day results inside the period (decision 2). */
+      /** @description `horizon`: the result of the report's horizon, for a year its quarters pooled (decision 8); `days`: the day results inside the period (decision 2). */
       source: ('horizon' | 'days') | null;
       result: components['schemas']['ReportHabitResult'];
       due: number;
@@ -7176,7 +7176,7 @@ export interface components {
       logs: number;
       average_per_log: number | null;
       average_per_day: number;
-      /** @description Per day of a week; per week of a month or quarter. */
+      /** @description Per day of a week, per week of a month or quarter, per month of a year. */
       trend: components['schemas']['ReportTrendPoint'][];
       /** @description Minutes per kilometer when the pair is Time and Distance, over the logs that carry both. */
       pace_min_per_km: number | null;
@@ -7223,11 +7223,19 @@ export interface components {
       /** Format: date */
       period_end: string;
     };
+    ReportQuarterLink: {
+      /** Format: date */
+      period_start: string;
+      /** Format: date */
+      period_end: string;
+    };
     ReportBreakdown: {
-      /** @description Weeks whose fourth day falls in the period (decision 5); empty in a weekly report. */
+      /** @description Weeks whose fourth day falls in the period (decision 5); empty in a weekly or yearly report. */
       weeks: components['schemas']['ReportWeekLink'][];
-      /** @description Months of a quarter; empty otherwise. */
+      /** @description Months of a quarter or a year; empty otherwise. */
       months: components['schemas']['ReportMonthLink'][];
+      /** @description Quarters of a year; empty otherwise. */
+      quarters: components['schemas']['ReportQuarterLink'][];
     };
     ReportPayload: {
       summary: components['schemas']['GroupResult'];
@@ -7235,7 +7243,7 @@ export interface components {
       /** @description Build, quit, every area, category and subcategory in tree order, every goal and label. */
       groups: components['schemas']['ReportGroup'][];
       heatmap: components['schemas']['ReportHeatmapDay'][];
-      /** @description Goals of the period and of shorter horizons ending in it (decision 6). */
+      /** @description Goals of the period and of shorter horizons ending in it (decision 6); a year leaves out the weekly ones. */
       goals: components['schemas']['ReportGoal'][];
       coins: components['schemas']['ReportCoins'];
       breakdown: components['schemas']['ReportBreakdown'];
@@ -19112,7 +19120,8 @@ export interface operations {
            *         },
            *         "breakdown": {
            *           "weeks": [],
-           *           "months": []
+           *           "months": [],
+           *           "quarters": []
            *         }
            *       },
            *       "generated_at": "2026-11-11T15:00:00Z",
@@ -19133,7 +19142,7 @@ export interface operations {
       header?: never;
       path: {
         horizon: components['schemas']['ReportHorizon'];
-        /** @description First day of a week of the user (R12), of a calendar month or of a calendar quarter. */
+        /** @description First day of a week of the user (R12) or of a calendar month, quarter or year. */
         period_start: string;
       };
       cookie?: never;
@@ -19255,7 +19264,8 @@ export interface operations {
            *         },
            *         "breakdown": {
            *           "weeks": [],
-           *           "months": []
+           *           "months": [],
+           *           "quarters": []
            *         }
            *       },
            *       "generated_at": "2026-11-09T05:15:00Z",
@@ -19277,7 +19287,7 @@ export interface operations {
       header?: never;
       path: {
         horizon: components['schemas']['ReportHorizon'];
-        /** @description First day of a week of the user (R12), of a calendar month or of a calendar quarter. */
+        /** @description First day of a week of the user (R12) or of a calendar month, quarter or year. */
         period_start: string;
       };
       cookie?: never;
@@ -19399,7 +19409,8 @@ export interface operations {
            *         },
            *         "breakdown": {
            *           "weeks": [],
-           *           "months": []
+           *           "months": [],
+           *           "quarters": []
            *         }
            *       },
            *       "generated_at": "2026-11-09T05:15:00Z",

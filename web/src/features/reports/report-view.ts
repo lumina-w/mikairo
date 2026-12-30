@@ -85,6 +85,104 @@ export function valuesOf(
   return [...new Set(habits.flatMap((line) => (line[key] === null ? [] : [line[key]])))];
 }
 
+const VALUE_KEYS = ['area', 'category', 'subcategory', 'goal', 'label'] as const;
+type ValueKey = (typeof VALUE_KEYS)[number];
+
+/**
+ * What each filter offers over the habit lines: the categories are those of the chosen areas and
+ * the subcategories those of the chosen categories, so neither is offered before its parent.
+ */
+export function offeredValues(
+  habits: readonly ReportHabit[],
+  filters: ReportFilters,
+): Record<ValueKey, string[]> {
+  const under = (parent: 'area' | 'category', key: ValueKey) =>
+    valuesOf(
+      habits.filter((line) => filters[parent]?.includes(line[parent])),
+      key,
+    );
+  return {
+    area: valuesOf(habits, 'area'),
+    category: under('area', 'category'),
+    subcategory: under('category', 'subcategory'),
+    goal: valuesOf(habits, 'goal'),
+    label: valuesOf(habits, 'label'),
+  };
+}
+
+/** The filters without the values the report does not offer, such as a goal of another period. */
+export function offeredFilters(
+  habits: readonly ReportHabit[],
+  filters: ReportFilters,
+): ReportFilters {
+  // From the area down: a category left out takes its subcategories with it.
+  return VALUE_KEYS.reduce<ReportFilters>((kept, key) => {
+    if (!kept[key]) return kept;
+    const offered = offeredValues(habits, kept)[key];
+    return { ...kept, [key]: kept[key].filter((value) => offered.includes(value)) };
+  }, filters);
+}
+
+export interface HabitArea {
+  area: string;
+  habits: ReportHabit[];
+  categories: { category: string; habits: ReportHabit[] }[];
+}
+
+/** The habit lines by area and category, in the server's tree order. */
+export function habitAreas(
+  groups: readonly ReportGroup[],
+  habits: readonly ReportHabit[],
+): HabitArea[] {
+  const inOrder = (kind: 'area' | 'category', lines: readonly ReportHabit[]) => {
+    const order = groups.flatMap((group) => (group.kind === kind ? [group.key] : []));
+    const place = (key: string) => (order.includes(key) ? order.indexOf(key) : order.length);
+    return valuesOf(lines, kind).sort((a, b) => place(a) - place(b));
+  };
+  return inOrder('area', habits).map((area) => {
+    const lines = habits.filter((line) => line.area === area);
+    return {
+      area,
+      habits: lines,
+      categories: inOrder('category', lines).map((category) => ({
+        category,
+        habits: lines.filter((line) => line.category === category),
+      })),
+    };
+  });
+}
+
+/** The branches in one list per area, each area followed by its categories and subcategories. */
+export function branchesByArea(branches: readonly Branch[]): Branch[][] {
+  return branches.reduce<Branch[][]>((areas, branch) => {
+    const last = areas.at(-1);
+    if (branch.kind === 'area' || !last) areas.push([branch]);
+    else last.push(branch);
+    return areas;
+  }, []);
+}
+
+/** The closed reports up to `last` that evaluated something, oldest first, at most `limit`. */
+export function closedUpTo(
+  reports: readonly ReportListItem[],
+  last: string | null,
+  limit: number,
+): { start: string; compliance: number }[] {
+  return reports
+    .flatMap(({ period_start: start, summary }) =>
+      summary.compliance_pct !== null && (last === null || start <= last)
+        ? [{ start, compliance: summary.compliance_pct }]
+        : [],
+    )
+    .sort((a, b) => a.start.localeCompare(b.start))
+    .slice(-limit);
+}
+
+/** The change between two percentages in the whole points the person reads. */
+export function pointsBetween(before: number, after: number): number {
+  return Math.round(after) - Math.round(before);
+}
+
 export interface PeriodStep {
   /** `current` for the live preview of the open period. */
   periodStart: string;

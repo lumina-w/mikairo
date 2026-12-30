@@ -156,9 +156,15 @@ class ReportMonthLinkSerializer(serializers.Serializer):
     period_end = serializers.DateField()
 
 
+class ReportQuarterLinkSerializer(serializers.Serializer):
+    period_start = serializers.DateField()
+    period_end = serializers.DateField()
+
+
 class ReportBreakdownSerializer(serializers.Serializer):
     weeks = ReportWeekLinkSerializer(many=True)
     months = ReportMonthLinkSerializer(many=True)
+    quarters = ReportQuarterLinkSerializer(many=True)
 
 
 class ReportPayloadSerializer(serializers.Serializer):

@@ -46,7 +46,7 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/vision/objectives/:id/savings/:planId` | A savings plan and its movements (flow 24) | Signed in |
 | `/vision/review/:year/:quarter` | The review of a quarter (flow 25) | Signed in |
 | `/notifications` | Notifications over Today (flow 18): the bell opens the same dialog over any page, in the history state (`FormDialogHost`) | Signed in |
-| `/reports/:horizon?/:periodStart?` | Weekly, monthly and quarterly reports (flow 17, replaces the Dashboard) | Signed in |
+| `/reports/:horizon?/:periodStart?` | Weekly, monthly, quarterly and yearly reports (flow 17, replaces the Dashboard), one part at a time in `?section=` (`habits`, `areas`, `time`; the summary without it) | Signed in |
 | `/habits` | Habits (flow 07): tabs Active and Archived, views list, by area and by label, title search and filters, kept in the address | Signed in |
 | `/archive`, `/categories/:id?` | Redirect to `/habits` (archived tab, by-area view): Habits absorbs them (navigation.md) | Signed in |
 | `/habits/new` | Create a habit (flow 06): opens `/habits` with the form in a dialog of five tabs (`StepDialog`); from any other screen the dialog opens over it. Draft kept on the device | Signed in |

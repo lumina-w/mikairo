@@ -225,7 +225,8 @@
     "reportReady": {
       "week": "Your weekly report is ready",
       "month": "Your monthly report is ready",
-      "quarter": "Your quarterly report is ready"
+      "quarter": "Your quarterly report is ready",
+      "year": "Your yearly report is ready"
     },
     "milestoneBy": {
       "weeks": "New milestone: {{count}} weeks",

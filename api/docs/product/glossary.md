@@ -77,7 +77,7 @@ names match `api/docs/data-model/erd.md`. A rename happens everywhere in one cha
 | **Calendar block** | One cached occurrence of a series. Entity `CalendarEventInstance`. |
 | **Broken link** | A linked habit whose series disappeared (`calendar_link_broken`); history is kept. |
 | **Week header** | Week number and date range from the user's week start day. Example: "Week 46 · Nov 9 to 15". |
-| **Report** | An in-app summary of a closed week, month or quarter, with the R29 group results; the open period is a live preview. Entity `Report` (R11, flow 17). |
+| **Report** | An in-app summary of a closed week, month, quarter or year, with the R29 group results; the open period is a live preview. Entity `Report` (R11, flow 17). |
 | **Outbox** | The client queue of offline operations (logs, sessions, stopwatch runs, session plan items, metric readings, ticked tasks, routine marks, savings movements), replayed through `/sync/push`. |
 | **Last-write-wins** | The sync conflict rule: the version with the latest `updated_at` is kept. |
 | **Today view** | The main screen: active habits due today in priority order, with quick check-in and the days of the current week (`GET /today`). Archived habits never appear. |

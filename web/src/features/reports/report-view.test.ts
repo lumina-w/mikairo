@@ -2,11 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { example } from '@/mocks/examples';
 import type { ReportHabit } from '@/features/reports/r29-group';
 import {
+  branchesByArea,
   branchesOf,
+  closedUpTo,
   goalsOf,
+  habitAreas,
   heatLevel,
   heatmapOf,
+  offeredFilters,
+  offeredValues,
   periodSteps,
+  pointsBetween,
   valuesOf,
 } from '@/features/reports/report-view';
 import type { components } from '@/shared/api/schema.gen';
@@ -96,5 +102,77 @@ describe('report view', () => {
       { periodStart: '2026-11-09', unread: true },
       { periodStart: 'current', unread: false },
     ]);
+  });
+
+  it('offers the categories of the chosen areas and drops what the report does not have', () => {
+    const lines = [
+      line({ area: 'health', category: 'health.sleep', subcategory: 's1', goal: null }),
+      line({ area: 'work', category: 'work.focus', subcategory: 's2', goal: 'g' }),
+    ];
+    expect(offeredValues(lines, {}).category).toEqual([]);
+    expect(offeredValues(lines, { area: ['work'] }).category).toEqual(['work.focus']);
+    expect(
+      offeredFilters(lines, {
+        polarity: ['build'],
+        area: ['health'],
+        category: ['work.focus'],
+        subcategory: ['s2'],
+        goal: ['other'],
+      }),
+    ).toEqual({
+      polarity: ['build'],
+      area: ['health'],
+      category: [],
+      subcategory: [],
+      goal: [],
+    });
+  });
+
+  it('groups habits by area and category and branches by area, in tree order', () => {
+    const group = report.payload.groups[0]!;
+    const groups = [
+      { ...group, kind: 'area' as const, key: 'health' },
+      { ...group, kind: 'category' as const, key: 'health.sleep' },
+      { ...group, kind: 'area' as const, key: 'work' },
+    ];
+    const work = line({ habit: 'w', area: 'work', category: 'work.focus' });
+    const sleep = line({ habit: 's', area: 'health', category: 'health.sleep' });
+    expect(habitAreas(groups, [work, sleep])).toEqual([
+      {
+        area: 'health',
+        habits: [sleep],
+        categories: [{ category: 'health.sleep', habits: [sleep] }],
+      },
+      { area: 'work', habits: [work], categories: [{ category: 'work.focus', habits: [work] }] },
+    ]);
+    expect(
+      branchesByArea(branchesOf(groups, [], {})).map((area) => area.map(({ key }) => key)),
+    ).toEqual([['health', 'health.sleep'], ['work']]);
+  });
+
+  it('draws the last closed reports up to the open one, without those that had nothing due', () => {
+    const [item] = example<{ results: components['schemas']['ReportListItem'][] }>(
+      'listReports',
+    ).results;
+    const at = (period_start: string, compliance_pct: number | null) => ({
+      ...item!,
+      period_start,
+      summary: { ...item!.summary, compliance_pct },
+    });
+    const reports = [
+      at('2026-11-23', 90),
+      at('2026-11-16', null),
+      at('2026-11-09', 70),
+      at('2026-11-02', 60),
+    ];
+    expect(closedUpTo(reports, null, 2)).toEqual([
+      { start: '2026-11-09', compliance: 70 },
+      { start: '2026-11-23', compliance: 90 },
+    ]);
+    expect(closedUpTo(reports, '2026-11-16', 12).map(({ start }) => start)).toEqual([
+      '2026-11-02',
+      '2026-11-09',
+    ]);
+    expect(pointsBetween(82.6, 90.2)).toBe(7);
   });
 });
