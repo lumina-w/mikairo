@@ -21,7 +21,6 @@ from core.enums import (
     DEFAULT_HORIZON_DAYS,
     GoalHorizon,
     GoalStatus,
-    HabitStatus,
     LinkType,
     NotificationType,
 )
@@ -168,7 +167,7 @@ def _linked_ids(goals: list[Goal]) -> set[Any]:
 def period_habit_ids(goal: Goal) -> list[Any]:
     """Active habits linked to `goal` now or during its period, not taken since by another
     goal or checkpoint: what a reschedule carries over and the archive offer lists."""
-    from habits.models import Habit
+    from habits.models import Habit, HabitStatus
 
     return list(
         Habit.objects.live()
