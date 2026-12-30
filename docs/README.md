@@ -15,6 +15,16 @@ Run the guide site from the repository root with
 How to work on it, its commands and its writing rules: `CLAUDE.md`, "Guide
 site".
 
+## Contents
+
+<!-- toc -->
+- [What Mi Kairo is](#what-mi-kairo-is)
+- [Map of this component](#map-of-this-component)
+- [Stack](#stack)
+- [Configuration](#configuration)
+- [Conventions](#conventions)
+<!-- tocstop -->
+
 ## What Mi Kairo is
 
 A progressive web app (mobile and desktop) to create, track and measure
@@ -43,6 +53,21 @@ habit, category and minimum by hand. There is no default data.
 Astro (static, MDX), pnpm workspace of the repository, Vitest, Playwright,
 Vercel (Root Directory `docs`), built by `.github/workflows/sites.yml` and
 uploaded prebuilt.
+
+## Configuration
+
+Public values, read at build time from the root `.env.local` locally and from
+the GitHub Environment `production` in `sites.yml`. Defaults:
+`src/utils/constants.ts`.
+
+| Variable | Purpose |
+|---|---|
+| `PUBLIC_APP_NAME` | Product name shown in the guide |
+| `PUBLIC_SITE_URL` | URL of the landing the guide links to |
+| `PUBLIC_APP_URL` | URL of the PWA the guide links to |
+| `PUBLIC_SUPPORT_EMAIL` | Support mailbox |
+| `PUBLIC_CONTACT_WHATSAPP` | WhatsApp number of the contact links, digits only |
+| `CATALOG_API_URL` | Public catalog API read during the build |
 
 ## Conventions
 

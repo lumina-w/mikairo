@@ -7,6 +7,16 @@ broker and result backend; Celery Beat holds the schedule
 (`django-celery-beat`, database scheduler). Every task is idempotent and safe
 to re-run.
 
+## Contents
+
+<!-- toc -->
+- [Schedule](#schedule)
+- [Local midnight](#local-midnight)
+- [Idempotency and retries](#idempotency-and-retries)
+- [Observability](#observability)
+- [Not in the MVP](#not-in-the-mvp)
+<!-- tocstop -->
+
 ## Schedule
 
 | Task | Frequency | Owner app | What it does | Rules |

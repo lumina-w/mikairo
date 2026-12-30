@@ -3,6 +3,15 @@
 - Status: Accepted
 - Date: 09-11-2026
 
+## Contents
+
+<!-- toc -->
+- [Context](#context)
+- [Decision](#decision)
+- [Consequences](#consequences)
+- [Alternatives considered](#alternatives-considered)
+<!-- tocstop -->
+
 ## Context
 
 A single developer builds Mikairo next to other products. The idea list

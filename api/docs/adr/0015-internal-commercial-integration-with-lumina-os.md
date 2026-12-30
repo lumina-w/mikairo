@@ -3,6 +3,16 @@
 - Status: Accepted (owner decision, 01-12-2026); amended 02-12-2026 (see "Amendment")
 - Date: 01-12-2026
 
+## Contents
+
+<!-- toc -->
+- [Context](#context)
+- [Decision](#decision)
+- [Consequences](#consequences)
+- [Alternatives considered](#alternatives-considered)
+- [Amendment (02-12-2026, owner decision)](#amendment-02-12-2026-owner-decision)
+<!-- tocstop -->
+
 ## Context
 
 Lúmina W centralizes the commercial and operational facts of its products

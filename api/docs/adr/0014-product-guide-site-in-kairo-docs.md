@@ -4,6 +4,15 @@
   the domain is `mikairo.co`)
 - Date: 10-11-2026
 
+## Contents
+
+<!-- toc -->
+- [Context](#context)
+- [Decision](#decision)
+- [Consequences](#consequences)
+- [Alternatives considered](#alternatives-considered)
+<!-- tocstop -->
+
 ## Context
 
 End users of Mikairo need a guide to the product: what it is, how to create an

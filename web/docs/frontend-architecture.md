@@ -10,6 +10,18 @@ application containers compose `@mikairo/ui` components only, without native
 HTML elements or inline styling; the frontend lint configuration enforces this
 boundary.
 
+## Contents
+
+<!-- toc -->
+- [Routes](#routes)
+- [State management](#state-management)
+- [Offline layer and outbox](#offline-layer-and-outbox)
+- [Service worker and caching](#service-worker-and-caching)
+- [Security on the client](#security-on-the-client)
+- [Internationalization](#internationalization)
+- [Charts](#charts)
+<!-- tocstop -->
+
 ## Routes
 
 Paths are localized in the UI copy but the route strings are stable English

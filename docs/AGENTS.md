@@ -8,6 +8,16 @@ folder holds the same component rules for Claude Code with its specific
 sections; if the two ever differ, `CLAUDE.md` wins and this file is fixed in
 the same change.
 
+## Contents
+
+<!-- toc -->
+- [Scope of this component](#scope-of-this-component)
+- [Before any change](#before-any-change)
+- [Rules](#rules)
+- [When to ask instead of assuming](#when-to-ask-instead-of-assuming)
+- [Done criteria](#done-criteria)
+<!-- tocstop -->
+
 ## Scope of this component
 
 The product guide for end users of Mi Kairo (Lúmina W): a static Astro site in

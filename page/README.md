@@ -11,6 +11,15 @@ in [`CLAUDE.md`](CLAUDE.md); the dev server
 (`pnpm --filter page run dev`, from the repository root) is at
 `http://page.mikairo.localhost:4321`.
 
+## Contents
+
+<!-- toc -->
+- [Role within Mi Kairo](#role-within-mi-kairo)
+- [Stack](#stack)
+- [Documentation](#documentation)
+- [Working here](#working-here)
+<!-- tocstop -->
+
 ## Role within Mi Kairo
 
 - Explains the product, answers objections (offline, calendar, privacy) and

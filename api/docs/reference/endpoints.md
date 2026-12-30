@@ -20,6 +20,31 @@ listed here. Unless noted:
 - **Pagination**: `page` = page number (`page`, `page_size`, max 100);
   `cursor` = cursor (`cursor`, `limit`, max 200); `none` = unpaginated.
 
+## Contents
+
+<!-- toc -->
+- [Meta](#meta)
+- [Auth](#auth)
+- [Account](#account)
+- [Categories](#categories)
+- [Habits](#habits)
+- [Logs](#logs)
+- [Aggregated views](#aggregated-views)
+- [Vision](#vision)
+- [Tasks](#tasks)
+- [Routines](#routines)
+- [Savings plans](#savings-plans)
+- [Goals](#goals)
+- [Sync](#sync)
+- [Calendar integration](#calendar-integration)
+- [Focus](#focus)
+- [Stopwatch](#stopwatch)
+- [Gamification](#gamification)
+- [Notifications and milestones](#notifications-and-milestones)
+- [Reports](#reports)
+- [Rate limit scopes](#rate-limit-scopes)
+<!-- tocstop -->
+
 ## Meta
 
 | Method | Path | Auth | Pagination | Purpose | Main error codes |

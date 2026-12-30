@@ -2,6 +2,17 @@
 
 Last updated: 10-11-2026
 
+## Contents
+
+<!-- toc -->
+- [Metadata](#metadata)
+- [Structured data (JSON-LD)](#structured-data-json-ld)
+- [Crawling](#crawling)
+- [Keywords and positioning](#keywords-and-positioning)
+- [Performance and quality targets](#performance-and-quality-targets)
+- [Analytics](#analytics)
+<!-- tocstop -->
+
 ## Metadata
 
 - One `<title>` and meta description per page and locale, from the typed

@@ -1,5 +1,15 @@
 # Accessibility spec (WCAG 2.2 AA)
 
+## Contents
+
+<!-- toc -->
+- [Contrast](#contrast)
+- [Focus](#focus)
+- [Tab order (per screen)](#tab-order-per-screen)
+- [ARIA & semantics](#aria--semantics)
+- [Targets, zoom, language](#targets-zoom-language)
+<!-- tocstop -->
+
 ## Contrast
 - **Text:** body text ≥ 4.5:1 and large text (≥ 18.66 px bold or ≥ 24 px) ≥ 3:1, in both themes. Icons and focus rings ≥ 3:1.
 - **Accent base colors** (`ember`, `gold`, `success`, `warning` in light mode) **fail at small text sizes.** Use them only for fills, icons and large numerals. Small text uses the `*-text` tokens.

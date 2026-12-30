@@ -11,6 +11,24 @@ and every change here updates it in the same PR. Deployment view:
 Legend: **S** secret, **C** configuration (not secret), **R** required in
 production.
 
+## Contents
+
+<!-- toc -->
+- [Django](#django)
+- [Database and cache](#database-and-cache)
+- [Authentication and Google sign-in](#authentication-and-google-sign-in)
+- [Calendar integration](#calendar-integration)
+- [Email (Brevo)](#email-brevo)
+- [Provider setup](#provider-setup)
+- [Gamification parameters](#gamification-parameters)
+- [Security and audit](#security-and-audit)
+  - [Demo account](#demo-account)
+  - [Local Lúmina OS integration](#local-lúmina-os-integration)
+- [Sync, exports and limits](#sync-exports-and-limits)
+- [Deployment, proxy and backups](#deployment-proxy-and-backups)
+- [Never in this list](#never-in-this-list)
+<!-- tocstop -->
+
 ## Django
 
 | Variable | Kind | Description |

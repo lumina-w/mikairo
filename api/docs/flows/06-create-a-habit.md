@@ -16,11 +16,26 @@ of their branch (flow 13).
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [API](#api)
+  - [Operations](#operations)
+  - [Data of `POST /habits`](#data-of-post-habits)
+  - [Other resources](#other-resources)
+  - [Answers and errors](#answers-and-errors)
+  - [Tests](#tests)
 - [Web](#web)
+  - [Route](#route)
+  - [States](#states)
+  - [Components from `@mikairo/ui`](#components-from-mikairoui)
+  - [Tests](#tests-1)
 - [Changes from today](#changes-from-today)
 - [Revision of 19-12-2026](#revision-of-19-12-2026)
+  - [What later flows already changed](#what-later-flows-already-changed)
+  - [Gaps found](#gaps-found)
+  - [Owner decisions (approved on 20-12-2026)](#owner-decisions-approved-on-20-12-2026)
+  - [How it is built (20-12-2026)](#how-it-is-built-20-12-2026)
+<!-- tocstop -->
 
 ## Journey
 

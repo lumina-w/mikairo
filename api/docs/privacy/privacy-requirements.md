@@ -9,6 +9,20 @@ without re-architecture. This document lists requirements, not legal advice.
 The published texts are standard templates adapted to this inventory, not
 product-specific legal drafting (decided on 09-11-2026).
 
+## Contents
+
+<!-- toc -->
+- [Roles](#roles)
+- [Data inventory](#data-inventory)
+- [Rights and how the product serves them](#rights-and-how-the-product-serves-them)
+- [Consent flow](#consent-flow)
+- [Account deletion and its cancellation](#account-deletion-and-its-cancellation)
+- [Security measures (summary)](#security-measures-summary)
+- [International transfers](#international-transfers)
+- [Policy documents (in the landing, both languages: `page/src/content/`)](#policy-documents-in-the-landing-both-languages-pagesrccontent)
+- [Registration with the national database (RNBD)](#registration-with-the-national-database-rnbd)
+<!-- tocstop -->
+
 ## Roles
 
 - **Data controller** ("responsable del tratamiento"): `COMPANY_NAME`

@@ -10,6 +10,19 @@ comes from the `APP_NAME` setting.
 and every operation of the contract is served. What is still open:
 [`ROADMAP.md`](../ROADMAP.md).
 
+## Contents
+
+<!-- toc -->
+- [Stack](#stack)
+- [Layers](#layers)
+- [Apps](#apps)
+- [Quick start](#quick-start)
+- [Commands](#commands)
+- [Contract and reference](#contract-and-reference)
+- [Security](#security)
+- [Documentation](#documentation)
+<!-- tocstop -->
+
 ## Stack
 
 Python 3.15, Django 5.2, Django REST Framework, django-allauth (headless),

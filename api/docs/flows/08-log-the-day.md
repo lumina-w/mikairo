@@ -14,10 +14,20 @@ protocol in `api/docs/architecture/offline-sync.md`.
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [API](#api)
+  - [Operations](#operations)
+  - [Data of `POST /logs`](#data-of-post-logs)
+  - [Answers and errors](#answers-and-errors)
+  - [Tests](#tests)
 - [Web](#web)
-- [Owner decisions](#owner-decisions-approved-on-18-12-2026)
+  - [Route](#route)
+  - [States](#states)
+  - [Sections (owner, 28-12-2026)](#sections-owner-28-12-2026)
+  - [Components from `@mikairo/ui`](#components-from-mikairoui)
+- [Owner decisions (approved on 18-12-2026)](#owner-decisions-approved-on-18-12-2026)
+<!-- tocstop -->
 
 ## Journey
 

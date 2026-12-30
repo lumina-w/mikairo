@@ -7,6 +7,14 @@
 | `lg` | 1024 | — |
 | `xl` | 1440 | 1440 × 900 desktop |
 
+## Contents
+
+<!-- toc -->
+- [Shell](#shell)
+- [Per screen](#per-screen)
+- [Fluid rules](#fluid-rules)
+<!-- tocstop -->
+
 ## Shell
 | | < md | md – < lg | ≥ lg |
 |---|---|---|---|

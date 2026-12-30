@@ -6,6 +6,16 @@ Client side of the sync protocol in
 `api/docs/architecture/offline-sync.md` (rule R13), which is canonical.
 Code: `src/shared/offline/`.
 
+## Contents
+
+<!-- toc -->
+- [Dexie schema (version 13, `db.ts`)](#dexie-schema-version-13-dbts)
+- [Writing (`outbox.ts`)](#writing-outboxts)
+- [Sync engine (`sync-engine.ts`)](#sync-engine-sync-enginets)
+- [Online writes](#online-writes)
+- [Account switch, logout and expiry](#account-switch-logout-and-expiry)
+<!-- tocstop -->
+
 ## Dexie schema (version 13, `db.ts`)
 
 | Table | Key | Content |

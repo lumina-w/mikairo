@@ -3,6 +3,15 @@
 - Status: Accepted (owner decision, 10-11-2026)
 - Date: 10-11-2026
 
+## Contents
+
+<!-- toc -->
+- [Context](#context)
+- [Decision](#decision)
+- [Consequences](#consequences)
+- [Alternatives considered](#alternatives-considered)
+<!-- tocstop -->
+
 ## Context
 
 `GET /sync/pull` returns the rows whose `change_seq` is greater than the

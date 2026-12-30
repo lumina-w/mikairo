@@ -9,11 +9,21 @@ suggested values approved on 18-12-2026.
 
 ## Contents
 
+<!-- toc -->
 - [Structure](#structure)
 - [Units](#units)
 - [Areas](#areas)
+  - [1. Salud (Health, `health`)](#1-salud-health-health)
+  - [2. Relaciones (Relationships, `relationships`)](#2-relaciones-relationships-relationships)
+  - [3. Trabajo (Work, `work`)](#3-trabajo-work-work)
+  - [4. Educación (Education, `education`)](#4-educación-education-education)
+  - [5. Dinero (Money, `money`)](#5-dinero-money-money)
+  - [6. Propósito (Purpose, `purpose`)](#6-propósito-purpose-purpose)
+  - [7. Ocio (Leisure, `leisure`)](#7-ocio-leisure-leisure)
+  - [8. Hogar (Home, `home`)](#8-hogar-home-home)
 - [Suggested values](#suggested-values)
 - [Still to write](#still-to-write)
+<!-- tocstop -->
 
 ## Structure
 

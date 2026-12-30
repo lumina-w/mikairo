@@ -1,5 +1,22 @@
 # Handoff: Mi Kairo PWA, MVP frontend
 
+## Contents
+
+<!-- toc -->
+- [Overview](#overview)
+- [About the design files](#about-the-design-files)
+- [Fidelity](#fidelity)
+- [Package contents](#package-contents)
+- [Suggested stack and setup](#suggested-stack-and-setup)
+- [Key decisions (read before building)](#key-decisions-read-before-building)
+- [Design tokens (summary — full list in `tokens/`)](#design-tokens-summary--full-list-in-tokens)
+- [Screens](#screens)
+- [Interactions & behavior](#interactions--behavior)
+- [State management](#state-management)
+- [Assets](#assets)
+- [Translations](#translations)
+<!-- tocstop -->
+
 ## Overview
 Mi Kairo (working name, by Lúmina W) is a PWA for building, tracking and measuring habits. Its principle is **"minimum consistency, real progress"**: what counts is hitting a habit's *minimum* every period, not perfection.
 

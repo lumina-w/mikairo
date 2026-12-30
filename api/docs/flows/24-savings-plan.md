@@ -13,13 +13,17 @@ never moves money and never advises where to keep it. Rules: R36 of
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [How the contribution is computed](#how-the-contribution-is-computed)
 - [What exists and what changes](#what-exists-and-what-changes)
 - [API](#api)
+  - [Validation and errors](#validation-and-errors)
+  - [Tests](#tests)
 - [Web](#web)
 - [Owner decisions](#owner-decisions)
-- [How it is built](#how-it-is-built-28-12-2026)
+- [How it is built (28-12-2026)](#how-it-is-built-28-12-2026)
+<!-- tocstop -->
 
 ## Journey
 

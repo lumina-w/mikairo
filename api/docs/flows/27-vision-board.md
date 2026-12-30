@@ -11,13 +11,16 @@ values are recorded.
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [What exists and what changes](#what-exists-and-what-changes)
 - [Where each thing is recorded](#where-each-thing-is-recorded)
 - [API](#api)
+  - [Tests](#tests)
 - [Web](#web)
 - [Owner decisions](#owner-decisions)
 - [How it is built](#how-it-is-built)
+<!-- tocstop -->
 
 ## Journey
 

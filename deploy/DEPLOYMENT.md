@@ -9,6 +9,29 @@ The plan and its decisions are in
 this file is the operator view of what `deploy/` implements. No hostname, IP
 or account identifier appears here on purpose.
 
+## Contents
+
+<!-- toc -->
+- [Layout](#layout)
+- [Rules](#rules)
+- [First setup of an environment](#first-setup-of-an-environment)
+- [Changing a value of an environment](#changing-a-value-of-an-environment)
+- [Deploy](#deploy)
+- [Backups](#backups)
+  - [PostgreSQL major upgrades](#postgresql-major-upgrades)
+- [Restore](#restore)
+- [Staging on the shared VPS](#staging-on-the-shared-vps)
+- [Behind a shared edge proxy](#behind-a-shared-edge-proxy)
+  - [Private network to Lúmina OS (production only)](#private-network-to-lúmina-os-production-only)
+- [Behind Cloudflare](#behind-cloudflare)
+- [Daily status](#daily-status)
+- [Certificates](#certificates)
+- [Testing the scripts](#testing-the-scripts)
+- [CD workflows](#cd-workflows)
+  - [Deploy runner](#deploy-runner)
+- [Not covered yet](#not-covered-yet)
+<!-- tocstop -->
+
 ## Layout
 
 ```

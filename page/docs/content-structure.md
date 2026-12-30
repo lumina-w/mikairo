@@ -17,6 +17,14 @@ The landing has two conversion paths:
 No concrete prices appear. The design mentions an early access and a special
 launch price for the waitlist, and the FAQ says plans are being defined.
 
+## Contents
+
+<!-- toc -->
+- [Home page](#home-page)
+- [Legal pages](#legal-pages)
+- [Content rules](#content-rules)
+<!-- tocstop -->
+
 ## Home page
 
 | # | Section | Anchor (es / en) | Content | Primary action |

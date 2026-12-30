@@ -3,6 +3,15 @@
 - Status: Accepted
 - Date: 09-11-2026
 
+## Contents
+
+<!-- toc -->
+- [Context](#context)
+- [Decision](#decision)
+- [Consequences](#consequences)
+- [Alternatives considered](#alternatives-considered)
+<!-- tocstop -->
+
 ## Context
 
 The PWA and the API share an origin. Habit data is sensitive. A token stored

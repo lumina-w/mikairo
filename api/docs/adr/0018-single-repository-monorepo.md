@@ -6,6 +6,14 @@
   part of ADR 0012 and ADR 0014 that places the contract and the guide in
   `mikairo-docs`.
 
+## Contents
+
+<!-- toc -->
+- [Context](#context)
+- [Decision](#decision)
+- [Consequences](#consequences)
+<!-- tocstop -->
+
 ## Context
 
 Mikairo lived in five repositories (`mikairo-back`, `mikairo-front`,

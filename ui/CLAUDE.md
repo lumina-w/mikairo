@@ -6,6 +6,19 @@ system package of the Mi Kairo monorepo by Lúmina W. Repository-wide rules
 `CLAUDE.md` and `AGENTS.md` and are not repeated here; the root file wins
 where they overlap. Paths below are relative to `ui/`.
 
+## Contents
+
+<!-- toc -->
+- [Status](#status)
+- [Read before acting](#read-before-acting)
+- [Scope](#scope)
+- [Rules](#rules)
+- [Docs pages](#docs-pages)
+- [Stories](#stories)
+- [Commands](#commands)
+- [Done criteria](#done-criteria)
+<!-- tocstop -->
+
 ## Status
 
 Build phase. The library holds the tokens, brand files, fonts and the

@@ -3,6 +3,15 @@
 - Status: Accepted
 - Date: 09-11-2026
 
+## Contents
+
+<!-- toc -->
+- [Context](#context)
+- [Decision](#decision)
+- [Consequences](#consequences)
+- [Alternatives considered](#alternatives-considered)
+<!-- tocstop -->
+
 ## Context
 
 Several behaviors happen on a schedule or asynchronously: calendar sync every

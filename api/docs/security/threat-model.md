@@ -6,6 +6,24 @@ STRIDE analysis of Mikairo's MVP architecture (`api/docs/architecture/overview.m
 Each threat lists the mitigation and whether it is required for the MVP.
 Requirements referenced as `SR-n` are in `security-requirements.md`.
 
+## Contents
+
+<!-- toc -->
+- [Assets](#assets)
+- [Trust boundaries](#trust-boundaries)
+- [STRIDE by component](#stride-by-component)
+  - [Authentication and sessions](#authentication-and-sessions)
+  - [Authorization and data isolation](#authorization-and-data-isolation)
+  - [Profile photo and vision images](#profile-photo-and-vision-images)
+  - [Offline sync](#offline-sync)
+  - [Calendar integration](#calendar-integration)
+  - [Health-adjacent and sensitive habit data](#health-adjacent-and-sensitive-habit-data)
+  - [Internal commercial API (Lúmina OS)](#internal-commercial-api-lúmina-os)
+  - [Infrastructure and operations](#infrastructure-and-operations)
+- [Accepted risks (MVP)](#accepted-risks-mvp)
+- [Review cadence](#review-cadence)
+<!-- tocstop -->
+
 ## Assets
 
 | Asset | Sensitivity | Why |

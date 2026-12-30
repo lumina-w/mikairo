@@ -11,6 +11,7 @@ are designed in `ui/docs/design` before they are built.
 
 ## Contents
 
+<!-- toc -->
 - [Sidebar](#sidebar)
 - [Mobile](#mobile)
 - [Goal detail](#goal-detail)
@@ -19,6 +20,7 @@ are designed in `ui/docs/design` before they are built.
 - [Paths to a goal's plan](#paths-to-a-goals-plan)
 - [Creating a habit](#creating-a-habit)
 - [Settings and profile](#settings-and-profile)
+<!-- tocstop -->
 
 ## Sidebar
 

@@ -9,10 +9,23 @@ Changing the password while signed in is flow 04.
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [API](#api)
+  - [Operations](#operations)
+  - [Data](#data)
+  - [Answers and errors](#answers-and-errors)
+  - [Security](#security)
+  - [Tests](#tests)
 - [Web](#web)
+  - [Routes](#routes)
+  - [Fields, in order](#fields-in-order)
+  - [States](#states)
+  - [Accessibility and language](#accessibility-and-language)
+  - [Components from `@mikairo/ui`](#components-from-mikairoui)
+  - [Tests](#tests-1)
 - [Changes from today](#changes-from-today)
+<!-- tocstop -->
 
 ## Journey
 

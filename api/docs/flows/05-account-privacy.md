@@ -15,6 +15,7 @@ restore step at sign-in is built (`/auth/restore`).
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [What exists and what changes](#what-exists-and-what-changes)
 - [Export](#export)
@@ -22,9 +23,14 @@ restore step at sign-in is built (`/auth/restore`).
 - [Privacy policy renewal](#privacy-policy-renewal)
 - [Account deletion and restore](#account-deletion-and-restore)
 - [API](#api)
+  - [Operations](#operations)
+  - [Data](#data)
+  - [Errors](#errors)
+  - [Tests](#tests)
 - [Web](#web)
-- [How it is built](#how-it-is-built-19-12-2026)
-- [Owner decisions](#owner-decisions-approved-on-19-12-2026)
+- [How it is built (19-12-2026)](#how-it-is-built-19-12-2026)
+- [Owner decisions (approved on 19-12-2026)](#owner-decisions-approved-on-19-12-2026)
+<!-- tocstop -->
 
 ## Journey
 

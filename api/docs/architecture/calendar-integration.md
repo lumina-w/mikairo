@@ -6,6 +6,21 @@ Read-only Google Calendar integration for the MVP, built on a connector
 interface so Microsoft Calendar and Google Fit can be added in Phase 2 without
 touching the core. Implements MVP item 10 and rule R14.
 
+## Contents
+
+<!-- toc -->
+- [Goals and limits](#goals-and-limits)
+- [Connector interface](#connector-interface)
+- [OAuth 2.0 flow (Google)](#oauth-20-flow-google)
+- [Token storage](#token-storage)
+- [Calendar selection](#calendar-selection)
+- [Incremental sync](#incremental-sync)
+- [Event cache](#event-cache)
+- [Linking habits to series](#linking-habits-to-series)
+- [Disconnect](#disconnect)
+- [Phase 2 readiness (documented, not built)](#phase-2-readiness-documented-not-built)
+<!-- tocstop -->
+
 ## Goals and limits
 
 - Read the user's selected calendars to offer blocks that habits can link to

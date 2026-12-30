@@ -13,13 +13,17 @@ once is flow 22, savings are flow 24.
 
 ## Contents
 
+<!-- toc -->
 - [Journey: the routine](#journey-the-routine)
 - [Journey: X times a month](#journey-x-times-a-month)
 - [What exists and what changes](#what-exists-and-what-changes)
 - [API](#api)
+  - [Validation and errors](#validation-and-errors)
+  - [Tests](#tests)
 - [Web](#web)
 - [Owner decisions](#owner-decisions)
-- [How it is built](#how-it-is-built-28-12-2026)
+- [How it is built (28-12-2026)](#how-it-is-built-28-12-2026)
+<!-- tocstop -->
 
 ## Journey: the routine
 

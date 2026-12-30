@@ -15,6 +15,7 @@ in `api/docs/architecture/offline-sync.md` and, on the web side,
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [What exists and what changes](#what-exists-and-what-changes)
 - [Install](#install)
@@ -24,10 +25,14 @@ in `api/docs/architecture/offline-sync.md` and, on the web side,
 - [Sync status and report](#sync-status-and-report)
 - [Local data](#local-data)
 - [API](#api)
+  - [Operations](#operations)
+  - [Pushed metric readings](#pushed-metric-readings)
+  - [Tests](#tests)
 - [Web](#web)
-- [How it is built](#how-it-is-built-19-12-2026)
-- [Owner decisions](#owner-decisions-approved-on-19-12-2026)
+- [How it is built (19-12-2026)](#how-it-is-built-19-12-2026)
+- [Owner decisions (approved on 19-12-2026)](#owner-decisions-approved-on-19-12-2026)
 - [Owner decisions (23-12-2026)](#owner-decisions-23-12-2026)
+<!-- tocstop -->
 
 ## Journey
 

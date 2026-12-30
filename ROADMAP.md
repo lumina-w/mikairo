@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 29-12-2026
+Last updated: 30-12-2026
 
 The only roadmap of the repository. It joins the six that existed until
 29-12-2026 (repository, product, `web`, `ui`, `page` and the guide), and every
@@ -78,8 +78,8 @@ Where each version is:
 
 ## 2. On the branch, before the pull request
 
-- [ ] `ci`: neither CI nor the Docker images have run on this branch; CI runs
-  with the pull request.
+- [ ] `ci`: CI has not run on this branch; it runs with the pull request. The
+  production images of `api` and `web` build (30-12-2026).
 - [ ] **Owner:** try the board of the vision and the dragging of tasks on a
   touch tablet and with a screen reader. They were only tested in Chrome, with
   a mouse and an emulated finger.
@@ -172,19 +172,17 @@ Where each version is:
 
 ## 5. Repository and CI
 
-- [ ] `ci`: accepted exception for Pillow (owner, 28-12-2026), not
-  implemented: ignore only CVE-2026-137940 until Pillow publishes a fix, since
-  13.0.0 is the newest. The profile photo is not exposed. It needs an ignore
-  input in `shared-security-audit-python.yml` of engineering-standards, then
-  `security.yml` and the `audit` script of `api`. Security was green in CI on
-  28-12-2026 and the local audit reports it since 29-12-2026, so the next run
-  may turn red and hold the promotion to `stg`.
+- [ ] `ci`: accepted exception for Pillow (owner, 28-12-2026): ignore only
+  CVE-2026-137940 until Pillow publishes a fix. The `audit` script of `api`
+  has it. For `security.yml` the input `pip-audit-ignore-vulns` is written on
+  the branch `feature/pip-audit-ignore-vulns` of engineering-standards; it
+  needs its pull request and release, then
+  `pip-audit-ignore-vulns: CVE-2026-137940` here. Until then the next run may
+  turn red and hold the promotion to `stg`. Remove both with the fixed version.
 - [ ] `repo`: 12 pull requests are open: the release one (261) and 11 of
   Renovate, 7 of them major updates that wait for the owner (`mypy` 2 needs
   `django-stubs` 6; `@storybook-astro/framework` is abandoned).
 - [ ] `ci`: require `audit / pnpm-audit` on `dev` (`rules/flow.json`).
-- [ ] `ci`: `docs_repo: mikairo-docs` of `claude.yml` and `qa.yml` names an
-  archived repository.
 - [ ] `ci`: the development agent (`claude.yml`) failed in its last two runs
   (28-12-2026).
 - [ ] `repo`: the description and the website of the GitHub repository still
@@ -249,29 +247,28 @@ Gaps of the audit of 07-12-2026 against engineering-standards v1.14.1 that are
 still true, normally closed through issue 93. They hold for the whole
 repository.
 
-- [ ] Agent text: `CLAUDE.md` imports neither `AGENTS.md` nor
-  `.agents/agent-standard.md`; the `AGENTS.md` of `web` does not name the
-  standard; neither file follows its template.
+- [ ] Agent text: the `AGENTS.md` of `web` does not name the standard; neither
+  `AGENTS.md` nor `CLAUDE.md` follows its template.
 - [ ] Enforcement: no `guard_*` hooks in `.claude/settings.json`; no installer
-  in `.devcontainer`; `CODEOWNERS` is not the template.
-- [ ] Paths: no ESLint rule against relative imports in `web` and `page`, and
-  no `shared-no-parent-paths.yml`.
+  in `.devcontainer`.
+- [ ] Paths: 117 lines still have a parent-relative path (68 of them the
+  `package.json` scripts), so `shared-no-parent-paths.yml` is not called.
+  `web` and `page` refuse relative imports in `src`.
 - [ ] Pull requests: `dev-standards-ref: v0.6.0` in `commit-lint.yml` and
   `pr-title.yml`; `validate-pr-base.yml` does not listen to
-  `auto_merge_enabled`.
+  `auto_merge_enabled`. The three are shared files: they change in
+  engineering-standards and are copied to every repository.
 - [ ] CI: the `web` jobs do not call `shared-ci-vite-react.yml`; the
   `deploy / scripts` job and the two agents install on the runner instead of
   using a dev image. Adopt or record the
   exception.
-- [ ] Security: gitleaks runs only on pull requests; no DAST
+- [ ] Security: no DAST
   (`shared-dast-zap.yml`) on staging nor on the sites.
 - [ ] API reference: the contract is written by hand, contract first. Record
   the exception.
 - [ ] Documents: `README.md`, `SECURITY.md`, `CONTRIBUTING.md` and `LICENSE` do
-  not follow the templates; no `docs/runbooks`; tables of contents missing; no
-  `shared-docs-check.yml`.
-- [ ] The `PUBLIC_*` variables of the guide are described only in
-  `.env.example`.
+  not follow the templates; no `docs/runbooks`. Require `docs-check` on `dev`
+  once it has run.
 
 ## 8. Phase 2
 

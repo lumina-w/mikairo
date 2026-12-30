@@ -16,12 +16,19 @@ reference. Rules: R15, R16, R17, R27 and R30 of
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [What exists and what changes](#what-exists-and-what-changes)
 - [API](#api)
+  - [Operations](#operations)
+  - [Validation and errors](#validation-and-errors)
+  - [Moved items (decision 4)](#moved-items-decision-4)
+  - [Session caches](#session-caches)
+  - [Tests](#tests)
 - [Web](#web)
-- [How it is built](#how-it-is-built-19-12-2026)
-- [Owner decisions](#owner-decisions-approved-on-19-12-2026)
+- [How it is built (19-12-2026)](#how-it-is-built-19-12-2026)
+- [Owner decisions (approved on 19-12-2026)](#owner-decisions-approved-on-19-12-2026)
+<!-- tocstop -->
 
 ## Journey
 

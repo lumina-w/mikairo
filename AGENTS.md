@@ -4,6 +4,17 @@ Rules for any coding agent that edits the Mikairo monorepo. `CLAUDE.md` holds th
 rules for Claude Code; if the two ever differ, `CLAUDE.md` wins and this file
 is fixed in the same change.
 
+## Contents
+
+<!-- toc -->
+- [Mandatory standard](#mandatory-standard)
+- [Scope](#scope)
+- [Before any change](#before-any-change)
+- [Task workflow](#task-workflow)
+- [Rules](#rules)
+- [When to ask instead of assuming](#when-to-ask-instead-of-assuming)
+<!-- tocstop -->
+
 ## Mandatory standard
 
 Before any change, read `.agents/agent-standard.md` and follow it. It is the

@@ -8,6 +8,25 @@
   the MVP as goals and plans. It changes rules R2 to R6, R8, R11 and R15 to
   R20 of `/docs/product/business-rules.md`.
 
+## Contents
+
+<!-- toc -->
+- [Context](#context)
+- [Decision](#decision)
+  - [1. Life areas](#1-life-areas)
+  - [2. Habits](#2-habits)
+  - [3. Frequency](#3-frequency)
+  - [4. Evaluation](#4-evaluation)
+  - [5. Habit horizon](#5-habit-horizon)
+  - [6. Coins and streak freezes](#6-coins-and-streak-freezes)
+  - [7. Calendar habits and sessions](#7-calendar-habits-and-sessions)
+  - [8. Goals](#8-goals)
+  - [9. Plans](#9-plans)
+  - [10. Reports](#10-reports)
+- [Consequences](#consequences)
+- [Alternatives considered](#alternatives-considered)
+<!-- tocstop -->
+
 ## Context
 
 The MVP tracked habits, each in an optional, flat, user-created category,

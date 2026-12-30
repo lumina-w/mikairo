@@ -2,6 +2,18 @@
 
 The `ui/` component of the Mi Kairo monorepo: the product design system package `@mikairo/ui`. It is the source of truth for Mi Kairo's design tokens, brand assets, fonts and reusable React components. Repository-wide rules (agent standard, git flow, commits, CI, CD, release, deploy) live in the root `CLAUDE.md` and `AGENTS.md`; the rules of this component, including the Docs page standard, are in `CLAUDE.md` here.
 
+## Contents
+
+<!-- toc -->
+- [Scope](#scope)
+- [Consuming the package](#consuming-the-package)
+- [Tokens](#tokens)
+- [Fonts, brand and icons](#fonts-brand-and-icons)
+- [Development](#development)
+- [Tests](#tests)
+- [References](#references)
+<!-- tocstop -->
+
 ## Scope
 
 - Tokens come from `src/tokens/tokens.json`; brand masters and generated files live in `src/brands/`, and other assets and fonts in `src/assets/`.

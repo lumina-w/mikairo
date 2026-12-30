@@ -4,6 +4,16 @@ characters, no em dash. PRs into dev are merged with a merge commit whose
 message carries the title. Example: feat(api): add habit log upsert by client id
 -->
 
+## Contents
+
+<!-- toc -->
+- [What](#what)
+- [Why](#why)
+- [Test plan](#test-plan)
+- [Not verified](#not-verified)
+- [Checklist](#checklist)
+<!-- tocstop -->
+
 ## What
 
 <!-- One paragraph: what this changes, in plain terms. -->

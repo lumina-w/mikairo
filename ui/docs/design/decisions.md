@@ -9,6 +9,26 @@ handoff files themselves are not edited: when they disagree with an entry
 below, the entry wins. Paths are from the repository root: the rules are in
 `api/docs/product/business-rules.md`, the contract in `api/openapi.yaml`.
 
+## Contents
+
+<!-- toc -->
+- [1. Coins and the streak freeze](#1-coins-and-the-streak-freeze)
+- [2. Onboarding completion](#2-onboarding-completion)
+- [3. Category colors](#3-category-colors)
+- [4. Check-in segments and quick adds](#4-check-in-segments-and-quick-adds)
+- [5. Weekly report: best streak and share of days](#5-weekly-report-best-streak-and-share-of-days)
+- [6. Today week strip](#6-today-week-strip)
+- [7. Events this week per calendar](#7-events-this-week-per-calendar)
+- [8. Account deletion confirmation](#8-account-deletion-confirmation)
+- [9. Device alerts](#9-device-alerts)
+- [10. Archived habits and "keep logging"](#10-archived-habits-and-keep-logging)
+- [11. Password requirements](#11-password-requirements)
+- [12. Calendar disconnect help](#12-calendar-disconnect-help)
+- [13. Sensitive data consent in Settings](#13-sensitive-data-consent-in-settings)
+- [14. Cancelling an account deletion at sign-in](#14-cancelling-an-account-deletion-at-sign-in)
+- [15. The design system library](#15-the-design-system-library)
+<!-- tocstop -->
+
 ## 1. Coins and the streak freeze
 
 - **Design:** `docs/screens.md` ("Coins"): "+2 when the minimum is reached",

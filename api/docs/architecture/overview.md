@@ -7,6 +7,16 @@ is a Django REST API with background workers; the frontend is an offline-first
 React PWA; the landing is a static Astro site. Decisions and their reasons are
 in `api/docs/adr`.
 
+## Contents
+
+<!-- toc -->
+- [System context (C4 level 1)](#system-context-c4-level-1)
+- [Containers (C4 level 2)](#containers-c4-level-2)
+- [Key properties](#key-properties)
+- [Components and boundaries](#components-and-boundaries)
+- [Request flow examples](#request-flow-examples)
+<!-- tocstop -->
+
 ## System context (C4 level 1)
 
 ```mermaid

@@ -10,10 +10,27 @@ in is flow 03 (onboarding). Password recovery is flow 02.
 
 ## Contents
 
+<!-- toc -->
 - [Journeys](#journeys)
+  - [A. Sign up with email](#a-sign-up-with-email)
+  - [B. Sign in with email](#b-sign-in-with-email)
+  - [C. Google](#c-google)
+  - [D. Sign out](#d-sign-out)
 - [API](#api)
+  - [Operations](#operations)
+  - [Data](#data)
+  - [Answers and errors](#answers-and-errors)
+  - [Security](#security)
+  - [Tests](#tests)
 - [Web](#web)
+  - [Routes](#routes)
+  - [Fields, in order](#fields-in-order)
+  - [States](#states)
+  - [Accessibility and language](#accessibility-and-language)
+  - [Components from `@mikairo/ui`](#components-from-mikairoui)
+  - [Tests](#tests-1)
 - [Changes from today](#changes-from-today)
+<!-- tocstop -->
 
 ## Journeys
 

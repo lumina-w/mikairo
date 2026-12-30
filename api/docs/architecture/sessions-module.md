@@ -6,6 +6,17 @@ The pomodoro-style focus session module (`focus` app). Implements MVP item 11
 and rules R15, R16 and R17 of `api/docs/product/business-rules.md`. Endpoints:
 `/focus/*` in `api/openapi.yaml`.
 
+## Contents
+
+<!-- toc -->
+- [Preconditions (R15)](#preconditions-r15)
+- [Presets](#presets)
+- [Lifecycle](#lifecycle)
+- [Focus time (R16)](#focus-time-r16)
+- [Notifications](#notifications)
+- [Report contributions (R17, R29)](#report-contributions-r17-r29)
+<!-- tocstop -->
+
 ## Preconditions (R15)
 
 - An active `CalendarConnection` for the user.

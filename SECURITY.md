@@ -1,5 +1,13 @@
 # Security policy
 
+## Contents
+
+<!-- toc -->
+- [Reporting a vulnerability](#reporting-a-vulnerability)
+- [Scope of this repository](#scope-of-this-repository)
+- [Principles](#principles)
+<!-- tocstop -->
+
 ## Reporting a vulnerability
 
 If you find a vulnerability in Mikairo, **do not open a public issue**.

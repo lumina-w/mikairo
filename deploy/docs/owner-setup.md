@@ -12,6 +12,19 @@ Status on 29-12-2026: steps 1, 2 and 3 are done, and both environments of step
 5 are deployed; what is left of each step is in `ROADMAP.md`, "Release of the
 MVP".
 
+## Contents
+
+<!-- toc -->
+- [1. GitHub: secrets](#1-github-secrets)
+- [2. GitHub: branch protection](#2-github-branch-protection)
+- [3. GitHub: environments of `mikairo`](#3-github-environments-of-mikairo)
+- [4. Cloudflare (`DNS_PROVIDER`)](#4-cloudflare-dns_provider)
+- [5. VPS (Hostinger)](#5-vps-hostinger)
+- [6. External uptime monitor](#6-external-uptime-monitor)
+- [7. Open value](#7-open-value)
+- [After the setup](#after-the-setup)
+<!-- tocstop -->
+
 ## 1. GitHub: secrets
 
 In `lumina-w/mikairo` (Settings, Secrets and variables, Actions) or inherited

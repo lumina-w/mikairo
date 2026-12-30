@@ -12,11 +12,17 @@ R34 of `api/docs/product/business-rules.md`, item 19 of
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [What exists and what changes](#what-exists-and-what-changes)
 - [API](#api)
+  - [Validation and errors](#validation-and-errors)
+  - [Jobs and notices](#jobs-and-notices)
+  - [Tests](#tests)
 - [Web](#web)
 - [Owner decisions](#owner-decisions)
+- [How it is built (28-12-2026)](#how-it-is-built-28-12-2026)
+<!-- tocstop -->
 
 ## Journey
 

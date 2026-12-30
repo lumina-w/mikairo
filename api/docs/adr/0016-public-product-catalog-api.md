@@ -4,6 +4,20 @@
 - Date: 02-12-2026
 - Scope: `mikairo-back` (reference pattern for other Lúmina W products such as TerraCore and okroot)
 
+## Contents
+
+<!-- toc -->
+- [Context](#context)
+- [Decision](#decision)
+  - [1. Architecture and boundaries](#1-architecture-and-boundaries)
+  - [2. Resource design](#2-resource-design)
+  - [3. Bilingual strategy (`es` and `en`)](#3-bilingual-strategy-es-and-en)
+  - [4. Key data modeling rules](#4-key-data-modeling-rules)
+  - [5. Consumer integration pattern (Vercel / Astro)](#5-consumer-integration-pattern-vercel--astro)
+- [Consequences](#consequences)
+- [Alternatives considered](#alternatives-considered)
+<!-- tocstop -->
+
 ## Context
 
 Mikairo has four repositories: the Django backend (`mikairo-back`), the React

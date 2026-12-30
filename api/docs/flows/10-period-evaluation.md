@@ -12,6 +12,7 @@ to 5. Code: `tracking/services/evaluation.py`, `tracking/scoring.py`,
 
 ## Contents
 
+<!-- toc -->
 - [Horizons](#horizons)
 - [Day and period states](#day-and-period-states)
 - [Streaks](#streaks)
@@ -21,7 +22,8 @@ to 5. Code: `tracking/services/evaluation.py`, `tracking/scoring.py`,
 - [Milestones](#milestones)
 - [When it runs](#when-it-runs)
 - [Tests](#tests)
-- [Owner decisions](#owner-decisions-approved-on-18-12-2026)
+- [Owner decisions (approved on 18-12-2026)](#owner-decisions-approved-on-18-12-2026)
+<!-- tocstop -->
 
 ## Horizons
 

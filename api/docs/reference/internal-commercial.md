@@ -18,6 +18,20 @@ This namespace is separate from the public API of `conventions.md` and
 authentication, CSRF, `Idempotency-Key`, user scoping) apply to it, and none
 of its paths appear in `openapi.yaml`.
 
+## Contents
+
+<!-- toc -->
+- [Base URL and switch](#base-url-and-switch)
+- [Capabilities](#capabilities)
+- [Account mapping](#account-mapping)
+  - [Paging and incremental sync](#paging-and-incremental-sync)
+- [Events](#events)
+- [Activity](#activity)
+- [Security](#security)
+- [Operations](#operations)
+- [Configuration (names only)](#configuration-names-only)
+<!-- tocstop -->
+
 ## Base URL and switch
 
 - Production only: `http://mikairo-production-nginx:8081/internal/commercial/v1/`

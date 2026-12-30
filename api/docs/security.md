@@ -7,6 +7,15 @@ that the backend implements, written as rules for whoever writes the code,
 and how each one is met today. Threats are in
 `api/docs/security/threat-model.md`.
 
+## Contents
+
+<!-- toc -->
+- [Critical rules](#critical-rules)
+- [How each requirement of the brief is met](#how-each-requirement-of-the-brief-is-met)
+- [LW-STD-IPI conformance tests (section 17)](#lw-std-ipi-conformance-tests-section-17)
+- [Tests every endpoint needs](#tests-every-endpoint-needs)
+<!-- tocstop -->
+
 ## Critical rules
 
 1. **User scoping (SR-1).** Every queryset of user data starts from

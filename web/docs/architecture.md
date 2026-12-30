@@ -7,6 +7,20 @@ Repository view of the PWA architecture. The canonical document is
 layers, offline layer, service worker, caching); when the two disagree,
 the canonical document wins and this file is fixed.
 
+## Contents
+
+<!-- toc -->
+- [Folder layout](#folder-layout)
+- [Routes](#routes)
+- [Startup](#startup)
+- [State layers](#state-layers)
+- [API client](#api-client)
+- [Build variables](#build-variables)
+- [Conventions](#conventions)
+- [Security controls](#security-controls)
+- [Not built here in the MVP](#not-built-here-in-the-mvp)
+<!-- tocstop -->
+
 ## Folder layout
 
 ```

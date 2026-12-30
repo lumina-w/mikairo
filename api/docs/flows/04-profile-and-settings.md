@@ -20,16 +20,24 @@ app, install and sync (flow 20), and export, consent and account deletion
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [What exists and what changes](#what-exists-and-what-changes)
 - [Profile](#profile)
+  - [Changing the email](#changing-the-email)
 - [Preferences](#preferences)
 - [Changing the week start day](#changing-the-week-start-day)
+  - [Weekly requirements in a short week (decision 4)](#weekly-requirements-in-a-short-week-decision-4)
 - [Signed-in devices](#signed-in-devices)
 - [API](#api)
+  - [Operations](#operations)
+  - [Data](#data)
+  - [Validation and errors](#validation-and-errors)
+  - [Tests](#tests)
 - [Web](#web)
-- [How it is built](#how-it-is-built-19-12-2026)
-- [Owner decisions](#owner-decisions-approved-on-19-12-2026)
+- [How it is built (19-12-2026)](#how-it-is-built-19-12-2026)
+- [Owner decisions (approved on 19-12-2026)](#owner-decisions-approved-on-19-12-2026)
+<!-- tocstop -->
 
 ## Journey
 

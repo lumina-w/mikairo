@@ -11,6 +11,20 @@ responsibilities), `api/docs/architecture/overview.md`,
 This file adds the repository layout and the coding conventions; when the two
 disagree, the canonical documents win and this file is fixed.
 
+## Contents
+
+<!-- toc -->
+- [Repository layout](#repository-layout)
+- [Apps](#apps)
+- [Layers](#layers)
+- [Shared building blocks (`core`)](#shared-building-blocks-core)
+- [Evaluation engine (`tracking/services/evaluation.py`)](#evaluation-engine-trackingservicesevaluationpy)
+- [Archived habits (`habits.HabitArchivedRange`, ADR 0019 section 5)](#archived-habits-habitshabitarchivedrange-adr-0019-section-5)
+- [Read models of the views (`tracking/selectors/views.py`)](#read-models-of-the-views-trackingselectorsviewspy)
+- [Conventions](#conventions)
+- [What is not built here in the MVP](#what-is-not-built-here-in-the-mvp)
+<!-- tocstop -->
+
 ## Repository layout
 
 ```

@@ -3,6 +3,15 @@
 - Status: Accepted (owner approval, 09-11-2026)
 - Date: 09-11-2026
 
+## Contents
+
+<!-- toc -->
+- [Context](#context)
+- [Decision](#decision)
+- [Consequences](#consequences)
+- [Alternatives considered](#alternatives-considered)
+<!-- tocstop -->
+
 ## Context
 
 The build phase of `mikairo-back` starts from a brief that fixes the stack, the

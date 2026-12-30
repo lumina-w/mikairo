@@ -7,6 +7,21 @@ Each requirement has an identifier `SR-n` referenced by the threat model and,
 later, by tests and the definition of done. Repository-specific rules are
 summarized in `api/docs/security.md` and `web/docs/architecture.md`.
 
+## Contents
+
+<!-- toc -->
+- [Identity and sessions](#identity-and-sessions)
+- [Browser security](#browser-security)
+- [Integrations](#integrations)
+- [Auditing](#auditing)
+- [Data protection](#data-protection)
+- [Input validation and output](#input-validation-and-output)
+- [Supply chain and CI](#supply-chain-and-ci)
+- [Infrastructure](#infrastructure)
+- [Internal commercial API](#internal-commercial-api)
+- [Verification](#verification)
+<!-- tocstop -->
+
 ## Identity and sessions
 
 - **SR-1 User scoping.** Every query of user data starts from the

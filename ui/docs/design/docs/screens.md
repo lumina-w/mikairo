@@ -7,6 +7,15 @@
 
 i18n namespace per screen is in brackets. Reference ids (e.g. `1b`) point to the artboards in `design-references/`.
 
+## Contents
+
+<!-- toc -->
+- [Data model (client)](#data-model-client)
+- [Offline & sync](#offline--sync)
+- [Routes](#routes)
+- [Form validation (habit)](#form-validation-habit)
+<!-- tocstop -->
+
 ## Data model (client)
 
 ```ts

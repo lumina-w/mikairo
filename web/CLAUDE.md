@@ -8,6 +8,18 @@ flow, commits, CI, CD, release, deploy) live in the root `CLAUDE.md` and
 form. Paths below are relative to `web/` unless they start with another
 component folder.
 
+## Contents
+
+<!-- toc -->
+- [Status](#status)
+- [Read before acting](#read-before-acting)
+- [Scope](#scope)
+- [Rules](#rules)
+- [Commands](#commands)
+- [Working here](#working-here)
+- [Done criteria](#done-criteria)
+<!-- tocstop -->
+
 ## Status
 
 Build phase (opened 09-11-2026). The visual design handoff is in

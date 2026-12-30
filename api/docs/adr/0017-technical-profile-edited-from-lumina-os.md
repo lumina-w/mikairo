@@ -4,6 +4,14 @@
 - Date: 04-12-2026
 - Scope: `mikairo-back` (reference pattern for other Lúmina W products)
 
+## Contents
+
+<!-- toc -->
+- [Context](#context)
+- [Decision](#decision)
+- [Consequences](#consequences)
+<!-- tocstop -->
+
 ## Context
 
 Lúmina OS shows each product's full picture: commercial status, where every

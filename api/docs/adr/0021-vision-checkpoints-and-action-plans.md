@@ -8,6 +8,25 @@
   where this ADR says nothing. Adds rules R32 to R38 to
   `/docs/product/business-rules.md`.
 
+## Contents
+
+<!-- toc -->
+- [Context](#context)
+- [Decision](#decision)
+  - [1. Vision](#1-vision)
+  - [2. Checkpoints](#2-checkpoints)
+  - [3. Planning window](#3-planning-window)
+  - [4. Checkpoints and goals](#4-checkpoints-and-goals)
+  - [5. Action plans](#5-action-plans)
+  - [6. Flexible monthly frequency](#6-flexible-monthly-frequency)
+  - [7. Quarterly review](#7-quarterly-review)
+  - [8. OKroot](#8-okroot)
+  - [9. Scope and order](#9-scope-and-order)
+- [Consequences](#consequences)
+- [Details settled with the owner (28-12-2026)](#details-settled-with-the-owner-28-12-2026)
+- [Alternatives considered](#alternatives-considered)
+<!-- tocstop -->
+
 ## Context
 
 The longest horizon of the product is the quarter, and a goal is created only

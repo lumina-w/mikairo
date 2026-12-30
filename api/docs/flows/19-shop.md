@@ -14,6 +14,7 @@ the lock come from flow 14; period results and horizons from flow 10.
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [What exists and what changes](#what-exists-and-what-changes)
 - [Habit coins](#habit-coins)
@@ -21,9 +22,14 @@ the lock come from flow 14; period results and horizons from flow 10.
 - [Streak freezes](#streak-freezes)
 - [Goal lock repurchase](#goal-lock-repurchase)
 - [API](#api)
+  - [Operations](#operations)
+  - [Validation and errors](#validation-and-errors)
+  - [Settings](#settings)
+  - [Tests](#tests)
 - [Web](#web)
-- [How it is built](#how-it-is-built-19-12-2026)
-- [Owner decisions](#owner-decisions-approved-on-19-12-2026)
+- [How it is built (19-12-2026)](#how-it-is-built-19-12-2026)
+- [Owner decisions (approved on 19-12-2026)](#owner-decisions-approved-on-19-12-2026)
+<!-- tocstop -->
 
 ## Journey
 

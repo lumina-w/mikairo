@@ -13,11 +13,19 @@ Goals screen of `api/docs/product/navigation.md`.
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [What exists and what changes](#what-exists-and-what-changes)
 - [API](#api)
+  - [Operations](#operations)
+  - [Validation and errors](#validation-and-errors)
+  - [Tests](#tests)
 - [Web](#web)
-- [Owner decisions](#owner-decisions-approved-on-18-12-2026)
+  - [Routes](#routes)
+  - [States](#states)
+  - [Components from `@mikairo/ui`](#components-from-mikairoui)
+- [Owner decisions (approved on 18-12-2026)](#owner-decisions-approved-on-18-12-2026)
+<!-- tocstop -->
 
 ## Journey
 

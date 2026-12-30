@@ -6,6 +6,19 @@ Manifest, service worker, caching, notifications and platform limitations of
 the Mi Kairo PWA. Canonical context: `web/docs/frontend-architecture.md`
 and `api/docs/architecture/sessions-module.md`.
 
+## Contents
+
+<!-- toc -->
+- [Manifest](#manifest)
+- [Service worker](#service-worker)
+- [Storage](#storage)
+- [Notifications](#notifications)
+- [Platform limitations](#platform-limitations)
+  - [iOS and iPadOS](#ios-and-ipados)
+  - [Android and desktop](#android-and-desktop)
+- [Installability checks](#installability-checks)
+<!-- tocstop -->
+
 ## Manifest
 
 - `name` and `short_name` from `VITE_APP_NAME` at build time (the product name

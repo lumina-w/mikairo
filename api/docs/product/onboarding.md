@@ -8,6 +8,7 @@ check, `GET /life-areas`); the web steps are built on `@mikairo/ui` by
 
 ## Contents
 
+<!-- toc -->
 - [Onboarding before the redesign](#onboarding-before-the-redesign)
 - [Goal](#goal)
 - [Decisions taken](#decisions-taken)
@@ -19,6 +20,7 @@ check, `GET /life-areas`); the web steps are built on `@mikairo/ui` by
 - [Changes by layer](#changes-by-layer)
 - [Verification](#verification)
 - [Still to write](#still-to-write)
+<!-- tocstop -->
 
 ## Onboarding before the redesign
 

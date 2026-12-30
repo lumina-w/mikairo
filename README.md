@@ -12,6 +12,16 @@ PWA builds every MVP flow (01 to 27) against it, with every screen made of
 `@mikairo/ui` components. What is still open, of the whole repository:
 [`ROADMAP.md`](ROADMAP.md).
 
+## Contents
+
+<!-- toc -->
+- [Layout](#layout)
+- [Quick start](#quick-start)
+- [Contract](#contract)
+- [Documentation](#documentation)
+- [Working here](#working-here)
+<!-- tocstop -->
+
 ## Layout
 
 | Folder | What | Stack |

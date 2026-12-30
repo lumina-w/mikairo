@@ -8,6 +8,28 @@
   Navigation: `/docs/product/navigation.md`. Tree content:
   `/docs/product/life-area-tree.md`.
 
+## Contents
+
+<!-- toc -->
+- [Context](#context)
+- [Decision](#decision)
+  - [1. The tree](#1-the-tree)
+  - [2. "Otro": the user's own subcategory](#2-otro-the-users-own-subcategory)
+  - [3. Labels (level 4)](#3-labels-level-4)
+  - [4. Names in two languages and name keys](#4-names-in-two-languages-and-name-keys)
+  - [5. Habit and goal titles](#5-habit-and-goal-titles)
+  - [6. Units](#6-units)
+  - [7. Editing habits and goals](#7-editing-habits-and-goals)
+  - [8. Session plans (amends ADR 0019 sections 7 and 9)](#8-session-plans-amends-adr-0019-sections-7-and-9)
+  - [9. Stopwatch for free habits](#9-stopwatch-for-free-habits)
+  - [10. Group evaluation](#10-group-evaluation)
+  - [11. Streak milestones by frequency (amends R9)](#11-streak-milestones-by-frequency-amends-r9)
+  - [12. Offline and reminders](#12-offline-and-reminders)
+  - [13. Navigation](#13-navigation)
+- [Consequences](#consequences)
+- [Alternatives considered](#alternatives-considered)
+<!-- tocstop -->
+
 ## Context
 
 ADR 0019 brought goals, a fixed life-area tree and plans into the MVP, but

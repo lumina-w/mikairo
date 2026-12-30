@@ -8,6 +8,18 @@ git flow, commits, CI, CD, release, deploy) live in the root `CLAUDE.md` and
 form. Paths below are relative to `page/` unless they start with another
 component folder.
 
+## Contents
+
+<!-- toc -->
+- [Status](#status)
+- [Read before acting](#read-before-acting)
+- [Scope](#scope)
+- [Rules](#rules)
+- [Commands](#commands)
+- [Working here](#working-here)
+- [Done criteria](#done-criteria)
+<!-- tocstop -->
+
 ## Status
 
 Build phase. The landing is built from the owner's design (home, privacy,

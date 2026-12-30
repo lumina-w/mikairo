@@ -6,6 +6,17 @@ repositories: the git flow, commit format and PR rules come from
 `lumina-w/engineering-standards` (the dev and QA agents come from
 `lumina-w/agents`). Full text of the flow: `.claude/shared-git-flow.md`.
 
+## Contents
+
+<!-- toc -->
+- [Branches](#branches)
+- [Commits](#commits)
+- [Pull requests](#pull-requests)
+- [Review checklist](#review-checklist)
+- [Definition of done](#definition-of-done)
+- [Repository setup](#repository-setup)
+<!-- tocstop -->
+
 ## Branches
 
 - Flow `dev -> stg -> main`. Every task starts from an up-to-date `dev` on a

@@ -16,6 +16,33 @@ follow ADR 0020 (owner decisions, 18-12-2026); the ADRs win where a rule
 still says otherwise. Items 19 to 21 follow ADR 0021 (owner decisions,
 28-12-2026), which closes the scope: new ideas go to Phase 2.
 
+## Contents
+
+<!-- toc -->
+- [1. Accounts](#1-accounts)
+- [2. Life areas](#2-life-areas)
+- [3. Habits](#3-habits)
+- [4. Offline logging](#4-offline-logging)
+- [5. Compliance rules](#5-compliance-rules)
+- [6. Archive proposal](#6-archive-proposal)
+- [7. Milestones](#7-milestones)
+- [8. Reports](#8-reports)
+- [9. Week header](#9-week-header)
+- [10. Calendar integration](#10-calendar-integration)
+- [11. Sessions module (pomodoro)](#11-sessions-module-pomodoro)
+- [12. Views (functional description only, no visual design)](#12-views-functional-description-only-no-visual-design)
+- [13. CSV import of habits (removed)](#13-csv-import-of-habits-removed)
+- [14. Gamification](#14-gamification)
+- [15. Privacy](#15-privacy)
+- [16. Internal commercial integration (operational)](#16-internal-commercial-integration-operational)
+- [17. Goals and plans](#17-goals-and-plans)
+- [18. Stopwatch](#18-stopwatch)
+- [19. Vision](#19-vision)
+- [20. Action plans](#20-action-plans)
+- [21. Quarterly review](#21-quarterly-review)
+- [Out of the MVP](#out-of-the-mvp)
+<!-- tocstop -->
+
 ## 1. Accounts
 
 - Registration and login with email and password, with email verification and

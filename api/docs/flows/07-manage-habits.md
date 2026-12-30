@@ -11,10 +11,18 @@ sections 2 to 6 and the model in `api/docs/data-model/erd.md`.
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [API](#api)
+  - [Operations](#operations)
+  - [Answers and errors](#answers-and-errors)
+  - [Tests](#tests)
 - [Web](#web)
-- [Owner decisions](#owner-decisions-approved-on-18-12-2026)
+  - [Routes](#routes)
+  - [States](#states)
+  - [Components from `@mikairo/ui`](#components-from-mikairoui)
+- [Owner decisions (approved on 18-12-2026)](#owner-decisions-approved-on-18-12-2026)
+<!-- tocstop -->
 
 ## Journey
 

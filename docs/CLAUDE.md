@@ -8,6 +8,22 @@ where they overlap. `AGENTS.md` in this folder carries the same component
 rules for any other agent. Paths below are relative to `docs/` unless they
 start with another component folder.
 
+## Contents
+
+<!-- toc -->
+- [What this component is](#what-this-component-is)
+- [Read before acting](#read-before-acting)
+- [Rules](#rules)
+- [Commands](#commands)
+- [Done criteria](#done-criteria)
+- [Guide site](#guide-site)
+  - [Architecture](#architecture)
+  - [Design system](#design-system)
+  - [The product name](#the-product-name)
+  - [Writing the guide](#writing-the-guide)
+- [Working here](#working-here)
+<!-- tocstop -->
+
 ## What this component is
 
 - The product guide for end users: a static Astro site in Spanish and English

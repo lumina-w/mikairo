@@ -6,6 +6,19 @@ decision changes one line here and nothing else.
 
 Last updated: 21-12-2026
 
+## Contents
+
+<!-- toc -->
+- [Product and company](#product-and-company)
+- [Domains and contact](#domains-and-contact)
+- [Infrastructure](#infrastructure)
+- [Gamification parameters](#gamification-parameters)
+- [Legal and consent](#legal-and-consent)
+- [Repository](#repository)
+- [One place for the product name in code](#one-place-for-the-product-name-in-code)
+- [Open values](#open-values)
+<!-- tocstop -->
+
 ## Product and company
 
 | Variable | Value | Status | Notes |

@@ -7,6 +7,15 @@ App names are final; the per-component view (layout, tooling) is in
 `api/docs/architecture.md`. Decision record:
 `api/docs/adr/0012-contract-first-backend-baseline.md`.
 
+## Contents
+
+<!-- toc -->
+- [Layering](#layering)
+- [Apps](#apps)
+- [Cross-cutting decisions](#cross-cutting-decisions)
+- [What is deliberately not an app in the MVP](#what-is-deliberately-not-an-app-in-the-mvp)
+<!-- tocstop -->
+
 ## Layering
 
 Each app follows the same layout:

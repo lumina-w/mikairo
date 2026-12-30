@@ -12,10 +12,21 @@ and R30 of `api/docs/product/business-rules.md`, item 18 of
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [API](#api)
+  - [Model](#model)
+  - [Operations](#operations)
+  - [Data of `POST /stopwatch-runs`](#data-of-post-stopwatch-runs)
+  - [Data of `POST /stopwatch-runs/{id}/stop`](#data-of-post-stopwatch-runsidstop)
+  - [Answers and errors](#answers-and-errors)
+  - [Tests](#tests)
 - [Web](#web)
-- [Owner decisions](#owner-decisions-approved-on-18-12-2026)
+  - [Route](#route)
+  - [States](#states)
+  - [Components from `@mikairo/ui`](#components-from-mikairoui)
+- [Owner decisions (approved on 18-12-2026)](#owner-decisions-approved-on-18-12-2026)
+<!-- tocstop -->
 
 ## Journey
 

@@ -5,6 +5,17 @@ Last updated: 10-11-2026
 The landing reuses the stack and structure of the TerraCore landing
 (`terracore-page`), adapted to Mi Kairo and built from the owner's design.
 
+## Contents
+
+<!-- toc -->
+- [Stack](#stack)
+- [Layout](#layout)
+- [Data and calls](#data-and-calls)
+- [Environment variables](#environment-variables)
+- [Security](#security)
+- [Constraints](#constraints)
+<!-- tocstop -->
+
 ## Stack
 
 | Piece           | Choice                                                                                                                                          | Notes                                                                                                                                                                                                                                                      |

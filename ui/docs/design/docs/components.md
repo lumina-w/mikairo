@@ -10,6 +10,34 @@ Conventions:
 
 ---
 
+## Contents
+
+<!-- toc -->
+- [Layout / shell](#layout--shell)
+  - [`AppShell`](#appshell)
+  - [`Header`](#header)
+  - [`BottomNav` (mobile)](#bottomnav-mobile)
+  - [`Sidebar` / `SideRail` (≥ 768)](#sidebar--siderail--768)
+- [Habit](#habit)
+  - [`HabitCard`](#habitcard)
+  - [`ProgressBar`](#progressbar)
+  - [`StatusPill`](#statuspill)
+  - [`StreakFlame`](#streakflame)
+  - [`PeriodCounter`](#periodcounter)
+- [Gamification](#gamification)
+  - [`CoinCounter`](#coincounter)
+  - [`StreakShield`](#streakshield)
+- [Data viz](#data-viz)
+- [Focus timer](#focus-timer)
+  - [`FocusTimer`](#focustimer)
+  - [`MiniTimer`](#minitimer)
+- [Inputs](#inputs)
+- [Feedback](#feedback)
+- [Buttons](#buttons)
+- [Brand](#brand)
+  - [`Logo` / `Isotype`](#logo--isotype)
+<!-- tocstop -->
+
 ## Layout / shell
 
 ### `AppShell`

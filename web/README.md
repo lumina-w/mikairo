@@ -11,6 +11,16 @@ generated from the contract and against the API: every flow, 01 to 27,
 built on `@mikairo/ui` only ([`ROADMAP.md`](../ROADMAP.md)). The visual design handoff lives in
 `ui/docs/design/`; the API contract is `api/openapi.yaml`.
 
+## Contents
+
+<!-- toc -->
+- [Getting started](#getting-started)
+- [Role within Mi Kairo](#role-within-mi-kairo)
+- [Stack](#stack)
+- [Documentation](#documentation)
+- [Working here](#working-here)
+<!-- tocstop -->
+
 ## Getting started
 
 From the repository root:

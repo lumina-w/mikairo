@@ -6,6 +6,14 @@ Applies to every change in the Mikairo monorepo (ADR 0018). An MVP item in
 `api/docs/product/mvp-scope.md` is done when all of its acceptance criteria meet
 this definition.
 
+## Contents
+
+<!-- toc -->
+- [For every change](#for-every-change)
+- [For application code (build phase)](#for-application-code-build-phase)
+- [For a release (MVP)](#for-a-release-mvp)
+<!-- tocstop -->
+
 ## For every change
 
 - [ ] Scope: inside the MVP, or only `ROADMAP.md` changed.

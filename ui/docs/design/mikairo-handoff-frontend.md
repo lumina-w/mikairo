@@ -2,6 +2,19 @@
 
 Fuente visual: `mikairo-direccion-visual.dc.html` (guía), `mikairo-componentes.dc.html` (librería) y las pantallas `mikairo-*.dc.html`. Todo valor de este documento sale de ahí.
 
+## Contents
+
+<!-- toc -->
+- [1. Tokens → variables CSS](#1-tokens--variables-css)
+- [2. Tailwind (`tailwind.config.ts`)](#2-tailwind-tailwindconfigts)
+- [3. Breakpoints y layout](#3-breakpoints-y-layout)
+- [4. Componentes (nombres y variantes)](#4-componentes-nombres-y-variantes)
+- [5. Movimiento](#5-movimiento)
+- [6. Offline y sincronización](#6-offline-y-sincronización)
+- [7. i18n](#7-i18n)
+- [8. Accesibilidad](#8-accesibilidad)
+<!-- tocstop -->
+
 ## 1. Tokens → variables CSS
 
 Se definen en `:root` (claro) y en `[data-theme="dark"]`. Para "según el sistema": sin atributo, con `@media (prefers-color-scheme: dark)` aplicando los valores oscuros.

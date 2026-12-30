@@ -12,10 +12,23 @@ Rules: `api/docs/product/mvp-scope.md` §1, R31 in
 
 ## Contents
 
+<!-- toc -->
 - [Journey](#journey)
 - [API](#api)
+  - [Operations](#operations)
+  - [Data](#data)
+  - [Answers and errors](#answers-and-errors)
+  - [Security and privacy](#security-and-privacy)
+  - [Tests](#tests)
 - [Web](#web)
+  - [Routes](#routes)
+  - [Fields, in order](#fields-in-order)
+  - [States](#states)
+  - [Accessibility and language](#accessibility-and-language)
+  - [Components from `@mikairo/ui`](#components-from-mikairoui)
+  - [Tests](#tests-1)
 - [Changes from today](#changes-from-today)
+<!-- tocstop -->
 
 ## Journey
 

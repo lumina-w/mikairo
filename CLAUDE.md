@@ -6,6 +6,24 @@ Guidance for Claude Code when working in the Mikairo monorepo by Lúmina W
 never contradict each other. This file wins over `~/.claude/CLAUDE.md` where
 they overlap.
 
+@AGENTS.md
+@.agents/agent-standard.md
+
+## Contents
+
+<!-- toc -->
+- [Layout](#layout)
+- [Status](#status)
+- [Read before acting](#read-before-acting)
+- [Scope](#scope)
+- [Rules](#rules)
+- [Commands](#commands)
+- [Working here](#working-here)
+- [Done criteria](#done-criteria)
+- [Git](#git)
+  - [Shared git flow](#shared-git-flow)
+<!-- tocstop -->
+
 ## Layout
 
 One repository, one pnpm workspace (Node 24, pnpm 11, Turborepo, lefthook):
@@ -168,7 +186,9 @@ script descriptions, Turborepo, `pnpm audit`), `deploy / scripts` (shellcheck,
 `main` no component job runs (its tree already passed on its PR into `dev`):
 `gate` waits only on `changes` and `gitleaks`. `security-node.yml` audits the pnpm
 lockfile (`audit / pnpm-audit`, blocking at high). `security.yml` audits `api/uv.lock` and
-runs bandit (blocking, also weekly); `codeql.yml` analyzes Python and
+runs bandit (blocking, also weekly), and scans every push to `dev`, `stg` and
+`main` with gitleaks; `docs-check.yml` checks the tables of contents, links
+and variables of the Markdown files; `codeql.yml` analyzes Python and
 JavaScript. CD (`cd.yml`, push to `stg` or `main`): builds, scans and pushes
 `ghcr.io/lumina-w/mikairo-api` and `mikairo-web` by digest, then one job on
 the `mikairo-vps` runner deploys both (`mikairo-deploy back` and `front`),

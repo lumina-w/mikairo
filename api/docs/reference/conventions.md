@@ -11,6 +11,24 @@ generated schema differs from the contract; `web` generates its types from
 it. A change to an endpoint changes `api/openapi.yaml` and `endpoints.md`
 first.
 
+## Contents
+
+<!-- toc -->
+- [Base URL and versioning](#base-url-and-versioning)
+- [Authentication](#authentication)
+- [Content types and formats](#content-types-and-formats)
+- [Resources and naming](#resources-and-naming)
+- [Pagination](#pagination)
+- [Filtering](#filtering)
+- [Errors (RFC 9457)](#errors-rfc-9457)
+- [Rate limiting](#rate-limiting)
+- [Idempotency](#idempotency)
+- [Concurrency](#concurrency)
+- [Localization](#localization)
+- [Security headers and CORS](#security-headers-and-cors)
+- [Health and metadata](#health-and-metadata)
+<!-- tocstop -->
+
 ## Base URL and versioning
 
 - All endpoints live under `/api/v1/` on the app origin (same origin as the

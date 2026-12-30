@@ -17,6 +17,17 @@ A change to an endpoint edits `api/openapi.yaml` first, in the pull request
 that implements it; `web` regenerates its types from it (`pnpm run
 web:types`) and CI fails when they are stale.
 
+## Contents
+
+<!-- toc -->
+- [Contract test](#contract-test)
+- [Served reference (Lúmina W developers only)](#served-reference-lúmina-w-developers-only)
+- [Rules for this repository](#rules-for-this-repository)
+- [Cancelling an account deletion](#cancelling-an-account-deletion)
+- [Design gaps of 10-11-2026](#design-gaps-of-10-11-2026)
+- [Sync specifics](#sync-specifics)
+<!-- tocstop -->
+
 ## Contract test
 
 `api/core/tests/test_contract.py` generates the schema with

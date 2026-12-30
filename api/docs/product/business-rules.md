@@ -20,6 +20,62 @@ reference: a test that covers a rule carries its id in its name
 serializers. Field names are the ones of `api/docs/data-model/erd.md`. All
 computations happen in the user's timezone unless a rule says otherwise.
 
+## Contents
+
+<!-- toc -->
+- [Time and periods](#time-and-periods)
+  - [R1. The user's timezone defines "today"](#r1-the-users-timezone-defines-today)
+  - [R2. Period boundaries](#r2-period-boundaries)
+- [Compliance](#compliance)
+  - [R3. Positive habit: minimum and target](#r3-positive-habit-minimum-and-target)
+  - [R4. Negative habit: limit and target](#r4-negative-habit-limit-and-target)
+  - [R5. Streaks](#r5-streaks)
+  - [R6. Habit edited mid-period](#r6-habit-edited-mid-period)
+  - [R7. Habit deletion versus archive](#r7-habit-deletion-versus-archive)
+- [Archive and milestones](#archive-and-milestones)
+  - [R8. Archive freezes a habit](#r8-archive-freezes-a-habit)
+  - [R9. Milestones by frequency](#r9-milestones-by-frequency)
+- [Reports and week](#reports-and-week)
+  - [R10. Habits at risk](#r10-habits-at-risk)
+  - [R11. Reports](#r11-reports)
+  - [R12. Week header and week start day](#r12-week-header-and-week-start-day)
+- [Offline and sync](#offline-and-sync)
+  - [R13. Idempotent logs and sessions](#r13-idempotent-logs-and-sessions)
+  - [R14. Calendar series removed](#r14-calendar-series-removed)
+- [Sessions](#sessions)
+  - [R15. Session preconditions](#r15-session-preconditions)
+  - [R16. Only real focus time counts](#r16-only-real-focus-time-counts)
+  - [R17. Planned versus focused time](#r17-planned-versus-focused-time)
+- [Gamification](#gamification)
+  - [R18. Coins](#r18-coins)
+  - [R19. Streak freeze](#r19-streak-freeze)
+- [Import](#import)
+  - [R20. CSV import (removed)](#r20-csv-import-removed)
+- [Life-area tree, labels and units](#life-area-tree-labels-and-units)
+  - [R21. The tree](#r21-the-tree)
+  - [R22. "Otro" subcategories](#r22-otro-subcategories)
+  - [R23. Labels](#r23-labels)
+  - [R24. Names, keys and titles](#r24-names-keys-and-titles)
+  - [R25. Units and the extra unit](#r25-units-and-the-extra-unit)
+  - [R26. Editing habits and goals](#r26-editing-habits-and-goals)
+- [Session plans and the stopwatch](#session-plans-and-the-stopwatch)
+  - [R27. Backlog and session plans](#r27-backlog-and-session-plans)
+  - [R28. Stopwatch](#r28-stopwatch)
+- [Groups and offline scope](#groups-and-offline-scope)
+  - [R29. Group evaluation](#r29-group-evaluation)
+  - [R30. What works offline](#r30-what-works-offline)
+- [Accounts](#accounts)
+  - [R31. Minimum age](#r31-minimum-age)
+- [Vision and action plans](#vision-and-action-plans)
+  - [R32. Vision and objectives](#r32-vision-and-objectives)
+  - [R33. Checkpoints and the planning window](#r33-checkpoints-and-the-planning-window)
+  - [R34. A checkpoint as the main goal](#r34-a-checkpoint-as-the-main-goal)
+  - [R35. Tasks](#r35-tasks)
+  - [R36. Savings plan](#r36-savings-plan)
+  - [R37. Routine](#r37-routine)
+  - [R38. Quarterly review](#r38-quarterly-review)
+<!-- tocstop -->
+
 ## Time and periods
 
 ### R1. The user's timezone defines "today"

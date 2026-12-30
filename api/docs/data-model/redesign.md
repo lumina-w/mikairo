@@ -22,17 +22,47 @@ deletes. One convention changes: **quantities are integers in a base unit**
 
 ## Contents
 
+<!-- toc -->
 - [Summary of changes](#summary-of-changes)
 - [Diagram](#diagram)
 - [Tree](#tree)
+  - [LifeArea, LifeCategory](#lifearea-lifecategory)
+  - [Subcategory](#subcategory)
+  - [UnitSuggestion](#unitsuggestion)
+  - [Label](#label)
+  - [Unit codes](#unit-codes)
 - [Accounts](#accounts)
+  - [User (changed)](#user-changed)
+  - [OnboardingAnswers (new)](#onboardinganswers-new)
 - [Habits](#habits)
+  - [Habit (changed)](#habit-changed)
+  - [HabitConfigVersion (changed)](#habitconfigversion-changed)
+  - [HabitHorizon (new)](#habithorizon-new)
+  - [HabitStreak (new)](#habitstreak-new)
+  - [ScheduleMove (new)](#schedulemove-new)
+  - [Reminder](#reminder)
 - [Logs and evaluation](#logs-and-evaluation)
+  - [HabitLog (changed)](#habitlog-changed)
+  - [PeriodResult (changed)](#periodresult-changed)
+  - [Milestone (changed)](#milestone-changed)
 - [Goals](#goals)
+  - [Goal (new)](#goal-new)
+  - [GoalMetric (new)](#goalmetric-new)
+  - [MetricReading (new)](#metricreading-new)
+  - [GoalLock (new)](#goallock-new)
 - [Backlog, sessions and stopwatch](#backlog-sessions-and-stopwatch)
+  - [BacklogStage, BacklogItem (new)](#backlogstage-backlogitem-new)
+  - [FocusSession (changed)](#focussession-changed)
+  - [SessionPlanItem (new)](#sessionplanitem-new)
+  - [StopwatchRun (new)](#stopwatchrun-new)
 - [Gamification, notifications and reports](#gamification-notifications-and-reports)
+  - [CoinTransaction (changed)](#cointransaction-changed)
+  - [StreakFreeze (changed)](#streakfreeze-changed)
+  - [Notification (changed)](#notification-changed)
+  - [Report (new, replaces WeeklyReport)](#report-new-replaces-weeklyreport)
 - [Apps](#apps)
 - [Indexes](#indexes)
+<!-- tocstop -->
 
 ## Summary of changes
 

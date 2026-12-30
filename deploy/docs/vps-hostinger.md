@@ -9,6 +9,21 @@ landing deploys separately on Vercel (`page/docs/architecture.md`).
 Nothing here is provisioned yet; no hostnames, IPs or account identifiers
 appear in this document on purpose.
 
+## Contents
+
+<!-- toc -->
+- [Topology](#topology)
+- [Reverse proxy and TLS](#reverse-proxy-and-tls)
+- [Images and deployment](#images-and-deployment)
+- [Environment variables](#environment-variables)
+- [Backups](#backups)
+- [Restore](#restore)
+- [Updates](#updates)
+- [Monitoring (MVP level)](#monitoring-mvp-level)
+- [Staging](#staging)
+- [Open items](#open-items)
+<!-- tocstop -->
+
 ## Topology
 
 ```mermaid

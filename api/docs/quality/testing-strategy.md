@@ -6,6 +6,17 @@ What is tested, where, and what gates a merge. Business rules are referenced
 by their identifiers (`api/docs/product/business-rules.md`), security requirements
 by `SR-n` (`api/docs/security/security-requirements.md`).
 
+## Contents
+
+<!-- toc -->
+- [Principles](#principles)
+- [Backend (`api`)](#backend-api)
+- [Frontend (`web`)](#frontend-web)
+- [Landing (`page`)](#landing-page)
+- [Manual checks before a release](#manual-checks-before-a-release)
+- [CI wiring](#ci-wiring)
+<!-- tocstop -->
+
 ## Principles
 
 - Every business rule has at least one automated test named after it

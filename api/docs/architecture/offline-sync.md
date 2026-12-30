@@ -7,6 +7,19 @@ intermittent connectivity. Implements rule R13 of
 `api/docs/product/business-rules.md`. Endpoint shapes: `api/openapi.yaml`
 (`pushSync`, `pullSync`).
 
+## Contents
+
+<!-- toc -->
+- [Principles](#principles)
+- [What syncs how](#what-syncs-how)
+- [Endpoints](#endpoints)
+- [Push algorithm (server)](#push-algorithm-server)
+- [Pull and reconciliation (client)](#pull-and-reconciliation-client)
+- [Triggers](#triggers)
+- [Edge cases](#edge-cases)
+- [Security](#security)
+<!-- tocstop -->
+
 ## Principles
 
 1. **Logs and sessions are always writable on the device.** Check-ins and

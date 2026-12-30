@@ -2,6 +2,18 @@
 
 Last updated: 29-12-2026
 
+## Contents
+
+<!-- toc -->
+- [Vision](#vision)
+- [Problem](#problem)
+- [Target user](#target-user)
+- [Value proposition](#value-proposition)
+- [What Mikairo is not (in the MVP)](#what-mikairo-is-not-in-the-mvp)
+- [How the pieces fit](#how-the-pieces-fit)
+- [Success criteria for the MVP](#success-criteria-for-the-mvp)
+<!-- tocstop -->
+
 ## Vision
 
 Mikairo helps a person build the
