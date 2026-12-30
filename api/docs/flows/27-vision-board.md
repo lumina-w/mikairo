@@ -28,7 +28,8 @@ values are recorded.
 2. **Move.** The user drags a card to another column or to another place in its
    column. Each card also has a "Move to" menu, which is the way on a phone and
    with a keyboard. Dropping it on Achieved asks to confirm.
-3. **Define.** The form of an objective has five steps, named after SMART:
+3. **Define.** The form of an objective has five steps, named after SMART (a
+   step that does not fit the screen goes in parts, never in tabs):
 
    | Step | Question | Fields |
    |---|---|---|

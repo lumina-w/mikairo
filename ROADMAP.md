@@ -78,12 +78,6 @@ Where each version is:
 
 ## 2. On the branch, before the pull request
 
-- [ ] `web`: no dialog scrolls (owner, 28-12-2026). The goal and habit dialogs
-  are done; the settings, logs, filters, focus and vision ones are left.
-  Accepted exceptions: the on-screen keyboard, enlarged text and long
-  dropdowns. Each with its test at 360x640 and 1280x720, in `es` and `en`.
-- [ ] `web`: see the filter sheet of Today on a phone, and a section with more
-  items than its limit.
 - [ ] `ci`: neither CI nor the Docker images have run on this branch; CI runs
   with the pull request.
 - [ ] **Owner:** try the board of the vision and the dragging of tasks on a
@@ -149,9 +143,6 @@ Where each version is:
   `catalog_base_url` in Lúmina W OS, and join the production proxy to
   `luminaw-os-mikairo`. The commercial API also needs its Cloudflare Access
   rule.
-- [ ] `deploy`: gunicorn logs `Control server error: Read-only file system`
-  when the API starts, because the container is read-only. Requests are served.
-  Move the control socket to `/tmp` or turn it off.
 - [ ] `deploy`: rename the server folders
   `/opt/mikairo/<environment>/mikairo-back` together with
   `deploy/runner/mikairo-deploy`, or record that they keep the old name.
