@@ -25,6 +25,7 @@ export const namespaces = [
   'calendar',
   'habitForm',
   'habitDetail',
+  'habitList',
   'sessions',
   'report',
   'milestones',

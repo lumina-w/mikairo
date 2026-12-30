@@ -1,0 +1,88 @@
+{
+  "sections": {
+    "review": "Por revisar",
+    "build": "Construir",
+    "quit": "Dejar",
+    "own": "Etiquetas y subcategorías propias",
+    "count_one": "{{count}} hábito",
+    "count_other": "{{count}} hábitos"
+  },
+  "review": {
+    "brokenLink": "Calendario desvinculado",
+    "goalClosed": "Meta cerrada",
+    "checkpointClosed": "Etapa de la visión cerrada",
+    "archiveOffer": "Horizonte cumplido: puedes archivarlo"
+  },
+  "none": {
+    "goal": "Sin meta",
+    "objective": "Sin objetivo",
+    "label": "Sin etiqueta"
+  },
+  "filters": {
+    "goal": {
+      "label": "Meta",
+      "all": "Todas",
+      "count_one": "{{count}} meta",
+      "count_other": "{{count}} metas"
+    },
+    "objective": {
+      "label": "Objetivo de la visión",
+      "all": "Todos",
+      "count_one": "{{count}} objetivo",
+      "count_other": "{{count}} objetivos"
+    },
+    "category": {
+      "label": "Categoría",
+      "all": "Todas",
+      "count_one": "{{count}} categoría",
+      "count_other": "{{count}} categorías"
+    },
+    "subcategory": {
+      "label": "Subcategoría",
+      "all": "Todas",
+      "count_one": "{{count}} subcategoría",
+      "count_other": "{{count}} subcategorías"
+    },
+    "type": {
+      "label": "Tipo",
+      "all": "Todos",
+      "count_one": "{{count}} tipo",
+      "count_other": "{{count}} tipos",
+      "calendar": "De calendario",
+      "free": "Libre"
+    },
+    "frequency": {
+      "label": "Frecuencia",
+      "all": "Todas",
+      "count_one": "{{count}} frecuencia",
+      "count_other": "{{count}} frecuencias"
+    },
+    "label": {
+      "label": "Etiqueta",
+      "all": "Todas",
+      "count_one": "{{count}} etiqueta",
+      "count_other": "{{count}} etiquetas"
+    }
+  },
+  "group": {
+    "area": "Área y categoría",
+    "none": "Sin agrupar"
+  },
+  "sort": {
+    "name": "Nombre",
+    "streak": "Racha",
+    "horizon": "Fin del horizonte",
+    "newest": "Más reciente"
+  },
+  "card": {
+    "minimum": "Mínimo {{amount}}",
+    "limit": "Máximo {{amount}}",
+    "target": "Objetivo {{amount}}",
+    "ideal": "Ideal {{amount}}",
+    "horizon": "Horizonte hasta el {{date}}",
+    "pending": "Cambia el {{date}}"
+  },
+  "summary": {
+    "title": "Hábito"
+  }
+}

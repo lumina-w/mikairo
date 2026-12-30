@@ -1,0 +1,88 @@
+{
+  "sections": {
+    "review": "To review",
+    "build": "Build",
+    "quit": "Quit",
+    "own": "Your labels and subcategories",
+    "count_one": "{{count}} habit",
+    "count_other": "{{count}} habits"
+  },
+  "review": {
+    "brokenLink": "Calendar unlinked",
+    "goalClosed": "Goal closed",
+    "checkpointClosed": "Checkpoint closed",
+    "archiveOffer": "Horizon approved: you can archive it"
+  },
+  "none": {
+    "goal": "No goal",
+    "objective": "No objective",
+    "label": "No label"
+  },
+  "filters": {
+    "goal": {
+      "label": "Goal",
+      "all": "All",
+      "count_one": "{{count}} goal",
+      "count_other": "{{count}} goals"
+    },
+    "objective": {
+      "label": "Vision objective",
+      "all": "All",
+      "count_one": "{{count}} objective",
+      "count_other": "{{count}} objectives"
+    },
+    "category": {
+      "label": "Category",
+      "all": "All",
+      "count_one": "{{count}} category",
+      "count_other": "{{count}} categories"
+    },
+    "subcategory": {
+      "label": "Subcategory",
+      "all": "All",
+      "count_one": "{{count}} subcategory",
+      "count_other": "{{count}} subcategories"
+    },
+    "type": {
+      "label": "Type",
+      "all": "All",
+      "count_one": "{{count}} type",
+      "count_other": "{{count}} types",
+      "calendar": "Calendar",
+      "free": "Free"
+    },
+    "frequency": {
+      "label": "Frequency",
+      "all": "All",
+      "count_one": "{{count}} frequency",
+      "count_other": "{{count}} frequencies"
+    },
+    "label": {
+      "label": "Label",
+      "all": "All",
+      "count_one": "{{count}} label",
+      "count_other": "{{count}} labels"
+    }
+  },
+  "group": {
+    "area": "Area and category",
+    "none": "No groups"
+  },
+  "sort": {
+    "name": "Name",
+    "streak": "Streak",
+    "horizon": "End of the horizon",
+    "newest": "Newest"
+  },
+  "card": {
+    "minimum": "Minimum {{amount}}",
+    "limit": "Limit {{amount}}",
+    "target": "Target {{amount}}",
+    "ideal": "Ideal {{amount}}",
+    "horizon": "Horizon until {{date}}",
+    "pending": "Changes on {{date}}"
+  },
+  "summary": {
+    "title": "Habit"
+  }
+}
