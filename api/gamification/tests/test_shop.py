@@ -70,6 +70,29 @@ class TestCoinsByFrequency:
         assert balance(user) == coins
         assert week.coins == coins
 
+    @pytest.mark.parametrize(
+        ("at_target", "level", "coins"), [(5, "minimum", 24), (6, "partial", 48)]
+    )
+    def test_r18_a_month_of_any_day_needs_half_of_every_time(self, user, at_target, level, coins):
+        """It asks for all its times (flow 23, decision 11), so half of 11 is 6, not half of 10."""
+        habit = make_habit(
+            user,
+            date(2026, 10, 1),
+            unit="minutes",
+            minimum=20,
+            target=30,
+            frequency="monthly",
+            monthly_mode="any_day",
+            times_per_period=11,
+        )
+        for day in range(1, 12):
+            log(habit, date(2026, 10, day), 30 if day <= at_target else 20)
+        evaluate_habit(habit, NOW)
+        month = PeriodResult.objects.get(
+            habit=habit, horizon="month", period_start=date(2026, 10, 1)
+        )
+        assert (result_level(month), month.coins) == (level, coins)
+
     def test_a_failed_week_deducts_twice_the_minimum(self, user):
         user.coin_balance = 50
         user.save()

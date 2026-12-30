@@ -73,6 +73,15 @@ from tracking.signals import (
 
 NINETY_HORIZONS = (MONTH, QUARTER)
 
+
+def rule_of(horizon: str, version: HabitConfigVersion) -> str:
+    """How many due occurrences a period needs (R3): 90% in a month and a quarter, every one
+    in a shorter period and in a month asked for X days (flow 23, decision 11)."""
+    if horizon == MONTH and version.monthly_mode == ANY_DAY:
+        return scoring.EVERY
+    return scoring.NINETY_PERCENT if horizon in NINETY_HORIZONS else scoring.EVERY
+
+
 ArchivedRange = tuple[date, date | None]
 
 
@@ -215,10 +224,7 @@ class Plan:
             )
             for i in items
         ]
-        # A month asked for X days needs them all, as a week does (flow 23, decision 11).
-        whole = horizon == MONTH and version.monthly_mode == ANY_DAY
-        rule = scoring.NINETY_PERCENT if horizon in NINETY_HORIZONS and not whole else scoring.EVERY
-        result = scoring.period_outcome(slot_outcomes, rule)
+        result = scoring.period_outcome(slot_outcomes, rule_of(horizon, version))
         if result is None:
             return None
         return Outcome(

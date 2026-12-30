@@ -29,8 +29,8 @@ from habits.schedule import DAY, WEEK, horizon_bounds
 from tracking import scoring
 from tracking.models import PeriodResult
 from tracking.services.evaluation import (
-    NINETY_HORIZONS,
     evaluate_habit,
+    rule_of,
     takes_freezes,
     version_on,
     versions_of,
@@ -92,8 +92,9 @@ def result_level(result: PeriodResult) -> str:
         return state
     if state == scoring.APPROVED_TARGET:
         return TARGET
-    rule = scoring.NINETY_PERCENT if result.horizon in NINETY_HORIZONS else scoring.EVERY
-    needed = scoring.required_for(rule, result.due_occurrences)
+    needed = scoring.required_for(
+        rule_of(result.horizon, result.config_version), result.due_occurrences
+    )
     return PARTIAL if 2 * result.target_occurrences >= needed else MINIMUM
 
 

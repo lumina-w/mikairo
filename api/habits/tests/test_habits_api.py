@@ -478,7 +478,49 @@ class TestListArchiveDelete:
         assert theirs.deleted_at is None and theirs.status == "active"
 
 
+class TestMonthlyTimes:
+    """R3, flow 23 decision 11: X times a month on any day, 1 to 28, only to build."""
+
+    def month(self, times, **over):
+        return {
+            "frequency": "monthly",
+            "monthly_mode": "any_day",
+            "times_per_period": times,
+            **over,
+        }
+
+    @pytest.mark.parametrize("times", [1, 8, 28])
+    def test_up_to_28_times(self, auth_client, times):
+        response = create(auth_client, **self.month(times))
+        assert response.status_code == 201, response.json()
+        assert response.json()["times_per_period"] == times
+
+    @pytest.mark.parametrize("times", [0, 29, None])
+    def test_outside_the_range_is_refused(self, auth_client, times):
+        response = create(auth_client, **self.month(times))
+        assert response.status_code == 400
+        assert "times_per_period" in response.json()["errors"]
+
+    def test_not_for_a_habit_to_quit(self, auth_client):
+        response = create(auth_client, sugar(**self.month(4)))
+        assert response.status_code == 400
+        assert response.json()["errors"]["monthly_mode"][0]["code"] == "not_allowed"
+
+    def test_an_edit_takes_them_too(self, auth_client):
+        habit = create(auth_client, **self.month(4)).json()
+        response = auth_client.patch(f"{URL}/{habit['id']}", self.month(12), format="json")
+        assert response.status_code == 200, response.json()
+
+
 class TestReminders:
+    def test_the_days_are_weekdays(self, auth_client):
+        habit = create(auth_client, reminders=[]).json()
+        response = auth_client.post(
+            f"{URL}/{habit['id']}/reminders", {"local_time": "21:30", "days": [8]}
+        )
+        assert response.status_code == 400
+        assert "days.0" in response.json()["errors"]
+
     def test_crud(self, auth_client):
         habit = create(auth_client, reminders=[]).json()
         created = auth_client.post(

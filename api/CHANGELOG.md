@@ -111,6 +111,12 @@ the Lúmina W release standard (`docs/release-standard.md` in
   (dev-standards `v0.7.3`): a method other than `GET` or `HEAD` answers `405`
   with code `method_not_allowed` instead of `invalid_parameter`.
 
+### Fixed (acceptance of the MVP)
+
+- 30-12-2026: a monthly habit "X times, any day" takes 1 to 28 times (it
+  refused more than 7), a reminder only weekdays 1 to 7, and that month pays
+  the partial amount from half of all its times, not of 90% of them (R18).
+
 ### Added (internal commercial integration, owner decision of 01-12-2026)
 
 - 02-12-2026: internal API `/internal/commercial/v1/` for Lúmina OS (`meta`,

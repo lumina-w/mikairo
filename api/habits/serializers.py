@@ -29,7 +29,7 @@ TIME_PATTERN = r"^([01][0-9]|2[0-3]):[0-5][0-9]$"
 
 
 class IsoWeekdaysField(serializers.ListField):
-    child = serializers.IntegerField(min_value=1, max_value=28)
+    child = serializers.IntegerField(min_value=1, max_value=7)
 
     def __init__(self, **kwargs: Any) -> None:
         kwargs.setdefault("min_length", 1)
@@ -292,7 +292,7 @@ class _EditableFields(serializers.Serializer):
     frequency = serializers.ChoiceField(choices=Frequency.choices, required=False)
     schedule_days = IsoWeekdaysField(allow_null=True, required=False)
     times_per_period = serializers.IntegerField(
-        allow_null=True, required=False, min_value=1, max_value=7
+        allow_null=True, required=False, min_value=1, max_value=28
     )
     monthly_mode = serializers.ChoiceField(
         choices=MonthlyMode.choices, allow_null=True, required=False
