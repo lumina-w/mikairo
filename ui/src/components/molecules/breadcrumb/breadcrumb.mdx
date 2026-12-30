@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A breadcrumb says where a page sits: the trail of steps that lead to it. The habit detail shows the branch of the tree, area › category › subcategory, plus the label when the habit has one; the goal detail shows the horizon and the period, then the parent goal of a sub-goal. It is a navigation landmark named by `label` around an ordered list. Each step is a muted [Link](?path=/docs/atoms-link--docs), the last one an action Link in green, or a [Text](?path=/docs/atoms-text--docs) when it has no address, with a chevron [Icon](?path=/docs/atoms-icon--docs) between steps.
+A breadcrumb says where a page sits: the trail of steps that lead to it. The habit detail shows the branch of the tree, area › category › subcategory, plus the label when the habit has one; the goal detail shows the horizon and the period, then the parent goal of a sub-goal. It is a navigation landmark named by `label` around an ordered list. Every step is a [Link](?path=/docs/atoms-link--docs), muted but the last one, an action Link in green, with a chevron [Icon](?path=/docs/atoms-icon--docs) between steps.
 
 ## When to use
 
@@ -70,38 +70,9 @@ The last step names the page itself, as an action link marked `aria-current="pag
   rows={[{ part: 'Current step', component: 'Atoms/Link', value: 'aria-current page' }]}
 />
 
-### Plain step
-
-A step with neither `href` nor `link` is a [Text](?path=/docs/atoms-text--docs): `fg-muted`, or `fg` in medium weight when it is the current page.
-
-**When to use:** a step that has no page of its own, such as the year of a goal.
-
-**When not to use:** a step that has a page; pass its `href` or `link`.
-
-<ThemePreview of={BreadcrumbStories.PlainStep} />
-
-<ComponentTokens
-  componentColumn
-  rows={[
-    {
-      part: 'Plain step',
-      component: 'Atoms/Text',
-      token: '--mk-color-fg-muted',
-      utility: 'text-fg-muted',
-    },
-    {
-      part: 'Plain current step',
-      component: 'Atoms/Text',
-      token: '--mk-color-fg',
-      utility: 'text-fg',
-    },
-    { part: 'Plain current weight', token: '--mk-font-weight-medium' },
-  ]}
-/>
-
 ### Group heading
 
-`headingLevel` makes the trail the heading of a group of a list: no landmark, and each step a link when it has an address, to everything that area or category holds. The last step is an action link in medium weight; a last step with no address is plain text in `fg`.
+`headingLevel` makes the trail the heading of a group of a list: no landmark, and each step a link to everything that area or category holds. The last step is an action link in medium weight. The heading is a [Text](?path=/docs/atoms-text--docs).
 
 **When to use:** to group a list by its branch, such as the habits of Today by area and category.
 
@@ -112,10 +83,9 @@ A step with neither `href` nor `link` is a [Text](?path=/docs/atoms-text--docs):
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Plain step', component: 'Atoms/Text', value: 'bodySm, muted' },
+    { part: 'Heading', component: 'Atoms/Text', value: 'bodySm, muted' },
     { part: 'Step link', component: 'Atoms/Link', value: 'muted' },
     { part: 'Last step link', component: 'Atoms/Link', value: 'action' },
-    { part: 'Plain last step', token: '--mk-color-fg', utility: 'text-fg' },
     { part: 'Last step weight', token: '--mk-font-weight-medium' },
   ]}
 />
@@ -277,7 +247,7 @@ From 1024 px nothing changes; the trail keeps the width of its steps over the pa
 
 <PropsTable of={BreadcrumbStories} />
 
-Each item takes `label` and either `href`, a `link` (a router link with its `to` and no content, which receives the words), or neither for plain text; the last step is an action link, and `current` marks the page itself. With no items the breadcrumb renders nothing.
+Each item takes `label` and either `href` or a `link` (a router link with its `to` and no content, which receives the words); one of the two is required, so no step is plain text. The last step is an action link, and `current` marks the page itself. With no items the breadcrumb renders nothing.
 
 ## Accessibility
 

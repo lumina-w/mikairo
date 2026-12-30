@@ -9,6 +9,7 @@ from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from core import registry
 from core.enums import (
     DEFAULT_HORIZON_DAYS,
     HABITS_MAX,
@@ -173,6 +174,12 @@ def _check_one_link(data: dict[str, Any], errors: Errors) -> None:
         errors.add("checkpoint", "not_allowed", _("Link a goal or a checkpoint, not both."))
 
 
+def sums_logs(unit: str, link_type: str) -> bool:
+    """R3: whatever is measured sums its logs of the day; a yes or no has one answer and a
+    calendar habit sums its sessions."""
+    return link_type == LinkType.FREE and unit != MeasureUnit.YES_NO
+
+
 def _start_date(user: Any, start: str) -> date:
     today = local_today(user)
     if start == "next_month":
@@ -289,16 +296,14 @@ def create_habit(user: Any, data: dict[str, Any]) -> Habit:
 
     link_type = data.get("link_type", LinkType.FREE)
     unit = data["unit"]
-    repeatable = bool(data.get("repeatable", False))
+    repeatable = sums_logs(unit, link_type)
     if unit not in subcategory.allowed_units:
         errors.add("unit", "unit_not_allowed", _("This unit is not used by the subcategory."))
     if link_type == LinkType.CALENDAR:
+        if kind == HabitKind.NEGATIVE:
+            errors.add("link_type", "not_allowed", _("Only for habits to build."))
         if unit != MeasureUnit.MINUTES:
             errors.add("unit", "calendar_requires_minutes", _("Calendar habits count minutes."))
-        if repeatable:
-            errors.add("repeatable", "not_allowed", _("Calendar habits are not repeatable."))
-    if repeatable and unit == MeasureUnit.YES_NO:
-        errors.add("repeatable", "not_allowed", _("Yes or no habits are not repeatable."))
     currency = data.get("currency")
     if unit == MeasureUnit.MONEY:
         currency = currency or DEFAULT_CURRENCY
@@ -586,10 +591,12 @@ def unarchive_habit(habit: Habit) -> Habit:
         habit.status = HabitStatus.ACTIVE
         habit.archived_at = None
         fields = ["status", "archived_at", "updated_at"]
-        if habit.calendar_series_id is not None and series_holder(
-            habit.user, habit.calendar_series_id, habit.id
+        series = habit.calendar_series_id
+        if series is not None and (
+            series_holder(habit.user, series, habit.id)
+            or registry.calendar_overlap(habit.user, series, habit.id)
         ):
-            # Another habit took the series meanwhile: back flagged, to relink (flow 12).
+            # Another habit took the series or its time meanwhile: back flagged, to relink (flow 12).
             habit.calendar_series_id = None
             habit.calendar_link_broken = True
             fields += ["calendar_series_id", "calendar_link_broken"]

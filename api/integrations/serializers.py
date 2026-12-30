@@ -83,6 +83,7 @@ class CalendarSeriesSerializer(serializers.ModelSerializer):
     next_instance = serializers.SerializerMethodField()
     linked_habits = serializers.SerializerMethodField()
     held_by = serializers.SerializerMethodField()
+    overlaps_with = serializers.SerializerMethodField()
 
     class Meta:
         model = CalendarEventSeries
@@ -97,6 +98,7 @@ class CalendarSeriesSerializer(serializers.ModelSerializer):
             "next_instance",
             "linked_habits",
             "held_by",
+            "overlaps_with",
         ]
         read_only_fields = fields
 
@@ -119,6 +121,11 @@ class CalendarSeriesSerializer(serializers.ModelSerializer):
     def get_held_by(self, obj: CalendarEventSeries) -> str | None:
         holder = self.context.get("holders", {}).get(obj.id)
         return str(holder) if holder else None
+
+    @extend_schema_field(serializers.UUIDField(allow_null=True))
+    def get_overlaps_with(self, obj: CalendarEventSeries) -> str | None:
+        habit = self.context.get("overlaps", {}).get(obj.id)
+        return str(habit) if habit else None
 
 
 class CalendarEventInstanceSerializer(serializers.ModelSerializer):

@@ -19,7 +19,7 @@ const base: GroupedSectionProps = {
       progress: '0 of 3',
       subgroups: [
         { key: 'food', heading: { label: 'Food', href: '#food' }, items: items('One', 'Two') },
-        { key: 'body', heading: { label: 'Body' }, items: items('Three') },
+        { key: 'body', heading: { label: 'Body', href: '#body' }, items: items('Three') },
       ],
     },
     {
@@ -59,8 +59,12 @@ describe('GroupedSection', () => {
   it('says how far a closed group is, in words and not by the check alone (WCAG 1.4.1)', () => {
     render(<GroupedSection {...base} openKeys={[]} />);
     expect(button('Health')).toHaveAccessibleDescription('0 of 3');
-    expect(button('Education')).toHaveAccessibleDescription('1 of 1 All done');
-    expect(screen.getAllByRole('img', { name: 'All done' })).toHaveLength(1);
+    // The matcher leaves the names of images out of a description, so its element is read instead.
+    const status = document.getElementById(button('Education').getAttribute('aria-describedby')!)!;
+    expect(status).toHaveTextContent('1 of 1');
+    expect(screen.getAllByRole('img', { name: 'All done' })).toEqual([
+      within(status).getByRole('img', { name: 'All done' }),
+    ]);
   });
 
   it('names the section, its groups and every list, with their levels (WCAG 1.3.1)', () => {
@@ -72,13 +76,32 @@ describe('GroupedSection', () => {
     expect(within(region).getByRole('list', { name: 'Education Self-taught' })).toBeInTheDocument();
   });
 
-  it('puts the only subgroup on the line of its group, its link outside the button and in reach while closed', () => {
-    render(<GroupedSection {...base} openKeys={[]} />);
-    const heading = screen.getByRole('heading', { level: 3, name: 'Education Self-taught' });
+  it('puts the only subgroup on the line of its open group, its link outside the button', () => {
+    const [health, education] = base.groups;
+    const linked = [health!, { ...education!, href: '#education' }];
+    const { rerender } = render(
+      <GroupedSection {...base} groups={linked} openKeys={['education']} />,
+    );
+    const heading = screen.getByRole('heading', { level: 3, name: 'Education, Self-taught' });
+    expect(within(heading).getAllByRole('link')).toHaveLength(2);
     const link = within(heading).getByRole('link', { name: 'Self-taught' });
     expect(link).toHaveAttribute('href', '#self');
     expect(link.closest('button')).toBeNull();
+    expect(button('Education')).toHaveAttribute('aria-expanded', 'true');
     expect(screen.queryByRole('heading', { level: 4 })).toBeNull();
+    // A group with no address is no trail: its subgroup keeps a heading of its own.
+    rerender(<GroupedSection {...base} openKeys={['education']} />);
+    expect(screen.getByRole('heading', { level: 3, name: 'Education' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 4, name: 'Self-taught' })).toBeInTheDocument();
+  });
+
+  it('leaves only the name and the progress of a closed group (WCAG 1.3.1)', () => {
+    render(<GroupedSection {...base} openKeys={[]} />);
+    expect(shown()).toEqual([]);
+    expect(screen.getByRole('heading', { level: 3, name: 'Health' })).toBeVisible();
+    expect(screen.getByRole('heading', { level: 3, name: 'Education' })).toBeVisible();
+    expect(screen.queryByRole('heading', { level: 4 })).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
   });
 
   it('gives the button of a group the whole line, 44 px high (WCAG 2.5.8)', () => {
@@ -86,14 +109,6 @@ describe('GroupedSection', () => {
     const health = button('Health');
     expect(health).toHaveClass('after:absolute', 'after:inset-0');
     expect(health.closest('.relative')).toHaveClass('min-h-control-md');
-  });
-
-  it('hides only the items of a closed group: the names of its subgroups stay (WCAG 1.3.1)', () => {
-    render(<GroupedSection {...base} openKeys={['education']} />);
-    expect(shown()).toEqual(['Four']);
-    expect(screen.getByRole('heading', { level: 4, name: 'Food' })).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Food' })).toHaveAttribute('href', '#food');
-    expect(screen.getByRole('heading', { level: 4, name: 'Body' })).toBeVisible();
   });
 
   it('keeps the name of a group a link and opens it with its chevron (WCAG 2.1.1, 4.1.2)', async () => {
@@ -113,11 +128,12 @@ describe('GroupedSection', () => {
     const user = userEvent.setup();
     render(<GroupedSection {...base} />);
     await user.click(button('Education'));
-    expect(button('Expand all')).toHaveAccessibleDescription('Habits · 1 of 4');
-    await user.click(button('Expand all'));
-    expect(shown()).toHaveLength(4);
+    // One group is still open, so the button closes what is left.
+    expect(button('Collapse all')).toHaveAccessibleDescription('Habits · 1 of 4');
     await user.click(button('Collapse all'));
     expect(shown()).toEqual([]);
+    await user.click(button('Expand all'));
+    expect(shown()).toHaveLength(4);
   });
 
   it('leaves the state to the product with `openKeys`, telling only what changes', async () => {
@@ -125,9 +141,17 @@ describe('GroupedSection', () => {
     render(<GroupedSection {...base} openKeys={['health']} onOpenChange={onOpenChange} />);
     await userEvent.click(button('Health'));
     expect(onOpenChange).toHaveBeenLastCalledWith(['health'], false);
-    await userEvent.click(button('Expand all'));
-    expect(onOpenChange).toHaveBeenLastCalledWith(['education'], true);
+    await userEvent.click(button('Collapse all'));
+    expect(onOpenChange).toHaveBeenLastCalledWith(['health'], false);
     expect(shown()).toEqual(['One', 'Two', 'Three']);
+  });
+
+  it('is a place a menu of the page can go to, and so is each group', () => {
+    const { container } = render(<GroupedSection {...base} id="habits" />);
+    const section = container.querySelector<HTMLElement>('#habits')!;
+    section.focus();
+    expect(section).toHaveFocus();
+    expect(section.querySelector('[data-group="health"]')).toContainElement(button('Health'));
   });
 
   it('has no button for all the groups with only one', () => {

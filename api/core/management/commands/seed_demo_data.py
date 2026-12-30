@@ -36,7 +36,7 @@ CALENDARS = [
     ("Tienda", "#b5657a", True),
     ("Cumpleaños", "#c98d52", False),
 ]
-# key: calendar, title, ISO weekdays, start hour, minutes
+# key: calendar, title, ISO weekdays, start hour, minutes. Two blocks never overlap.
 SERIES: dict[str, tuple[str, str, tuple[int, ...], float, int]] = {
     "deep_work": ("Tienda", "Trabajo profundo: tienda", (1, 2, 3, 4, 5), 9, 90),
     "english": ("Personal", "Clase de inglés", (2, 4), 18, 60),
@@ -46,7 +46,7 @@ SERIES: dict[str, tuple[str, str, tuple[int, ...], float, int]] = {
     "content": ("Tienda", "Crear contenido de la tienda", (1, 3), 15, 60),
     "ceramics_class": ("Personal", "Taller de cerámica", (2, 6), 7, 75),
     "finances": ("Personal", "Hora de las finanzas", (2, 5), 16, 45),
-    "planning": ("Tienda", "Planear la semana", (1, 2), 8, 40),
+    "planning": ("Tienda", "Planear la semana", (1, 2), 8.25, 40),
 }
 
 Due = Callable[[date], bool]
@@ -84,7 +84,6 @@ HABITS: dict[str, dict[str, Any]] = {
             "minimum": 1500,
             "target": 2000,
             "frequency": "daily",
-            "repeatable": True,
             "serving": 250,
             "moments": ["morning", "afternoon", "evening"],
             "reminders": [{"local_time": "10:00"}, {"local_time": "15:30"}],

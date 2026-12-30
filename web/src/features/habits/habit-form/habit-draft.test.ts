@@ -128,7 +128,7 @@ describe('the body of POST /habits', () => {
     ).toBe(true);
   });
 
-  it('turns glasses into whole millilitres and makes the habit repeatable', () => {
+  it('turns glasses into whole millilitres', () => {
     const body = toHabitCreate(
       draft({ unit: 'milliliters', serving: 250, minimum: 8, target: 12, moments: ['morning'] }),
     );
@@ -137,7 +137,6 @@ describe('the body of POST /habits', () => {
       serving: 250,
       minimum: 2000,
       target: 3000,
-      repeatable: true,
       moments: ['morning'],
     });
   });
@@ -150,7 +149,7 @@ describe('the body of POST /habits', () => {
       ),
     ).toMatchObject({ currency: 'usd', minimum: 1000, target: 1250 });
     const times = toHabitCreate(draft({ unit: 'times', serving: 250, minimum: 2, target: 3 }));
-    expect(times).toMatchObject({ repeatable: false, minimum: 2, target: 3 });
+    expect(times).toMatchObject({ minimum: 2, target: 3 });
     expect(times).not.toHaveProperty('serving');
   });
 
@@ -161,16 +160,15 @@ describe('the body of POST /habits', () => {
     });
   });
 
-  it('sends a calendar habit in minutes with its series and goal, never repeatable', () => {
+  it('sends a calendar habit in minutes with its series and goal', () => {
     const body = toHabitCreate(
-      draft({ linkType: 'calendar', series: 's1', goal: 'g1', repeatable: true, unit: 'times' }),
+      draft({ linkType: 'calendar', series: 's1', goal: 'g1', unit: 'times' }),
     );
     expect(body).toMatchObject({
       link_type: 'calendar',
       calendar_series: 's1',
       goal: 'g1',
       unit: 'minutes',
-      repeatable: false,
     });
   });
 

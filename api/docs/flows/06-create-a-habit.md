@@ -70,16 +70,17 @@ of their branch (flow 13).
    day by 60 and 90, and the week by the days that reached 60 (ADR 0019
    section 4). The form says that rule in one sentence with the person's own
    numbers, and on a weekly habit it names the fields "minimum each time"
-   and "target each time" ("limit each time" to quit). A yes or no habit
+   and "target each time" ("maximum each time" and "ideal each time" to quit). A yes or no habit
    asks for neither.
    - The unit, from the subcategory's list, its default first. Money asks
      for the currency, prefilled with `cop`, the API default, until the
      account currency (`User.default_currency`, redesign) exists.
    - Minimum and target, prefilled with the suggested values of the
-     subcategory and unit; a quit habit calls the minimum "limit". "Minimum
+     subcategory and unit; a quit habit calls the minimum "maximum" and
+     the target "ideal" (owner, 30-12-2026). "Minimum
      equals target" disables the target and copies the minimum.
-   - Repeatable or not. A repeatable habit takes several logs a day, summed,
-     an optional serving (each tap adds one; minimum and target become whole
+   - Whatever is measured takes several logs a day, summed, without asking for
+     it (owner, 30-12-2026), with an optional serving (each tap adds one; minimum and target become whole
      servings) and optional moments of the day. "Measure in glasses" is the
      serving of a volume habit, prefilled with the subcategory's suggested
      serving (250 ml for Hidratación).
@@ -119,17 +120,16 @@ for COP); `yes_no` is 0 or 1.
 | `label` | No | A live label of the user |
 | `title` | Yes | 3 to 60 characters after trimming, no digits (`title_has_digits`), unique by name key among the user's habits of the subcategory, deleted ones aside (`habit_title_taken`) |
 | `description` | No | Up to 280 characters |
-| `link_type` | Yes | `free` or `calendar` |
+| `link_type` | Yes | `free` or `calendar`; a habit to quit is always `free` (`not_allowed`; owner, 30-12-2026) |
 | `goal` | Calendar | An open goal of the habit's branch (`goal_branch_mismatch`, `goal_not_open`); required for calendar habits, optional for free ones |
 | `calendar_series` | Calendar | As today; refused for free habits |
 | `unit` | Yes | In the subcategory's `allowed_units` (`unit_not_allowed`); `minutes` for calendar habits |
 | `currency` | Money | `cop` or `usd`; refused for other units; defaults to `cop` (the account currency is not built yet) |
 | `extra_unit` | No | In `allowed_units`, different from `unit` |
-| `minimum` | Yes | Positive habit: > 0. Negative habit (the limit): >= 0. `yes_no`: 1 for positive, 0 or 1 for negative |
+| `minimum` | Yes | Positive habit: > 0. Negative habit (the limit): >= 0. `yes_no`: 1 for positive, 0 for negative |
 | `target` | Yes | Positive: >= `minimum`. Negative: 0 to `minimum` |
-| `repeatable` | No | Default false. Not for `yes_no` or calendar habits |
-| `serving` | No | Repeatable only, > 0; `minimum` and `target` are multiples of it |
-| `moments` | No | Repeatable only: 1 to 3 of `morning`, `afternoon`, `evening` |
+| `serving` | No | Measured free habits only, > 0; `minimum` and `target` are multiples of it |
+| `moments` | No | Measured free habits only: 1 to 3 of `morning`, `afternoon`, `evening` |
 | `frequency` | Yes | `daily`, `weekly`, `biweekly`, `monthly`, `quarterly`. Calendar habits take one too, like today; due days from the series events arrive with goals (flow 13) |
 | `schedule_days` | Depends | ISO weekdays 1 to 7. Daily (default all), weekly and biweekly: required. Monthly `weekdays`: required. Monthly `nth_weekday`: exactly one |
 | `times_per_period` | Weekly | 1 to the number of `schedule_days` |
@@ -178,7 +178,7 @@ The habit's `kind` comes from the subcategory: build is `positive`, quit is
 | Subcategory or label name taken | `409` `subcategory_name_taken` or `label_name_taken` |
 | Deleting a subcategory in use | `409` `subcategory_in_use` |
 | Month day above 28 not confirmed | `422` `month_day_confirmation_required` |
-| Calendar without connection or with a held or foreign series | `422` `calendar_connection_required`, `calendar_series_invalid` or `409` `calendar_series_taken` |
+| Calendar without connection or with a held or foreign series | `422` `calendar_connection_required`, `calendar_series_invalid` or `409` `calendar_series_taken`, `calendar_series_overlaps` |
 | Calendar habit without a goal | `400` `validation_error`, field code `required` on `goal` |
 | Goal of another branch, closed or over | `422` `goal_branch_mismatch` or `goal_not_open` |
 | Sensitive data consent withdrawn | `422` `sensitive_consent_required` (flow 05) |

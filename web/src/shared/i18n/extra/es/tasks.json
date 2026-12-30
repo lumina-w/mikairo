@@ -99,5 +99,13 @@
     "tasks_need_parent_goal": "Las tareas de una submeta van en su meta.",
     "checkpoint_not_plannable": "Esta etapa ya es tu meta del trimestre: sus tareas están allí."
   },
-  "undated": "Sin fecha"
+  "undated": "Sin fecha",
+  "detail": {
+    "status": "Estado",
+    "pending": "Pendiente",
+    "markDone": "Marcar como hecha",
+    "undo": "Marcar como pendiente",
+    "goal": "Ver la meta",
+    "checkpoint": "Ver la etapa"
+  }
 }

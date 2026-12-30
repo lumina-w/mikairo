@@ -147,14 +147,14 @@ describe('Notifications dialog (flow 18, decision 9)', { timeout: 20_000 }, () =
       ),
     );
     const { user } = show();
-    await user.click(within(await list()).getByRole('button', { name: /Podrías bajar tu límite/ }));
-    const detail = await screen.findByRole('dialog', { name: 'Podrías bajar tu límite' });
+    await user.click(within(await list()).getByRole('button', { name: /Podrías bajar tu máximo/ }));
+    const detail = await screen.findByRole('dialog', { name: 'Podrías bajar tu máximo' });
     expect((await db.notifications.get('n-limit'))?.read_at).toBeNull();
     await user.click(within(detail).getByRole('button', { name: 'Ahora no' }));
     await waitFor(async () =>
       expect((await db.notifications.get('n-limit'))?.read_at).not.toBeNull(),
     );
-    expect(screen.queryByRole('dialog', { name: 'Podrías bajar tu límite' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Podrías bajar tu máximo' })).toBeNull();
   });
 
   it('marks every notice read', async () => {

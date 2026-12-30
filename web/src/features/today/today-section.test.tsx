@@ -28,9 +28,7 @@ const section = (props: Props = {}) => (
   />
 );
 const open = () =>
-  screen
-    .getAllByRole('button', { expanded: true })
-    .map((button) => button.textContent);
+  screen.getAllByRole('button', { expanded: true }).map((button) => button.textContent);
 const press = (name: string) => screen.getByRole('button', { name });
 const stored = (): unknown => JSON.parse(localStorage.getItem('kairo.todayGroups') ?? '{}');
 
@@ -40,7 +38,8 @@ describe('the groups of a section of Today', () => {
   it('start open with something pending and closed when complete', () => {
     renderUi(section());
     expect(open()).toEqual(['Salud']);
-    expect(press('Ocio')).toHaveAccessibleDescription('2 de 2 Completo');
+    expect(press('Ocio')).toHaveAccessibleDescription(/^2 de 2/);
+    expect(screen.getAllByRole('img', { name: 'Completo' })).toHaveLength(1);
   });
 
   it('never close by themselves while the person ticks their items', () => {
@@ -71,10 +70,24 @@ describe('the groups of a section of Today', () => {
 
   it('open and close together with one button', async () => {
     const { user } = renderUi(section());
-    await user.click(press('Expandir todo'));
-    expect(open()).toEqual(['Salud', 'Ocio']);
+    // Salud is open and Ocio, complete, is closed: the button closes what is open.
     await user.click(press('Colapsar todo'));
     expect(screen.queryAllByRole('button', { expanded: true })).toEqual([]);
+    await user.click(press('Expandir todo'));
+    expect(open()).toEqual(['Salud', 'Ocio']);
+  });
+
+  it('start closed every day when they are daily, however the person left them', async () => {
+    const daily = { ...area('Completados hoy', 2, 2), daily: true };
+    const groups = [area('Salud', 1, 3), daily];
+    const { user, rerender, unmount } = renderUi(section({ groups }));
+    expect(open()).toEqual(['Salud']);
+    await user.click(press('Completados hoy'));
+    expect(open()).toEqual(['Salud', 'Completados hoy']);
+    expect(stored()).toEqual({});
+    rerender(section({ groups, day: '2026-11-08' }));
+    expect(open()).toEqual(['Salud']);
+    unmount();
   });
 
   it('are all open under a filter, without changing what is remembered', async () => {

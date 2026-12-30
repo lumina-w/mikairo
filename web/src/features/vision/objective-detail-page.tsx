@@ -110,12 +110,17 @@ function ObjectiveClosing({ objective, online }: { objective: Objective; online:
   const open = isOpen(objective.status);
   return (
     <>
-      <Stack direction="horizontal" gap={2} wrap>
+      <Stack direction="horizontal" gap={2} wrap justify="end">
+        <Button
+          type="button"
+          variant="dangerGhost"
+          {...offline}
+          onClick={() => setAsking('delete')}
+        >
+          {t('delete')}
+        </Button>
         {open ? (
           <>
-            <Button type="button" icon={Trophy} {...offline} onClick={() => setAsking('achieve')}>
-              {t('closing.achieve')}
-            </Button>
             <Button
               type="button"
               variant="secondary"
@@ -124,6 +129,9 @@ function ObjectiveClosing({ objective, online }: { objective: Objective; online:
               onClick={() => setAsking('drop')}
             >
               {t('closing.drop')}
+            </Button>
+            <Button type="button" icon={Trophy} {...offline} onClick={() => setAsking('achieve')}>
+              {t('closing.achieve')}
             </Button>
           </>
         ) : (
@@ -137,14 +145,6 @@ function ObjectiveClosing({ objective, online }: { objective: Objective; online:
             {t('closing.reopen')}
           </Button>
         )}
-        <Button
-          type="button"
-          variant="dangerGhost"
-          {...offline}
-          onClick={() => setAsking('delete')}
-        >
-          {t('delete')}
-        </Button>
       </Stack>
       <AchieveDialog
         open={asking === 'achieve'}

@@ -321,6 +321,15 @@
       "progressText": "{{done}} of {{total}} items done",
       "items": "Pending in {{name}}",
       "readOnly": "Edited in the habit",
+      "pages": {
+        "name": "Pages of the plan of {{habit}}",
+        "page": "Page {{page}}",
+        "previous": "Previous page",
+        "next": "Next page",
+        "first": "You are on the first page",
+        "last": "You are on the last page",
+        "status": "Page {{page}} of {{pages}}"
+      },
       "moved_one": "{{count}} item moved from one session to the next",
       "moved_other": "{{count}} items moved from one session to the next"
     },

@@ -363,15 +363,17 @@ export function HabitForm({
     });
   };
 
-  const calendarReason = !connected
-    ? t('create.link.noConnection')
-    : draft && !draft.subcategory.allowed_units.includes('minutes')
-      ? t('create.link.noTime')
-      : openGoals.length === 0 && !checkpoint
-        ? t('create.link.noGoal')
-        : undefined;
-
   const quit = draft?.subcategory.polarity === 'quit';
+  const calendarReason = quit
+    ? t('create.link.noQuit')
+    : !connected
+      ? t('create.link.noConnection')
+      : draft && !draft.subcategory.allowed_units.includes('minutes')
+        ? t('create.link.noTime')
+        : openGoals.length === 0 && !checkpoint
+          ? t('create.link.noGoal')
+          : undefined;
+
   const problemText = (problem: DraftProblem) =>
     problem === 'endCount'
       ? t(PROBLEM_COPY.endCount, { min: END_COUNT_MIN, max: END_COUNT_MAX })
@@ -429,6 +431,7 @@ export function HabitForm({
             'calendar_connection_required',
             'calendar_series_invalid',
             'calendar_series_taken',
+            'calendar_series_overlaps',
             'goal_branch_mismatch',
             'goal_not_open',
           ].includes(error.code) ||
@@ -628,8 +631,8 @@ export function HabitForm({
               title={measureTitle}
               value={
                 unitOf(draft) === 'yes_no'
-                  ? t('create.summary.yesNo')
-                  : `${t('create.summary.measureValue', {
+                  ? t(quit ? 'create.summary.yesNoQuit' : 'create.summary.yesNo')
+                  : `${t(quit ? 'create.summary.measureValueQuit' : 'create.summary.measureValue', {
                       minimum: draft.minimum ?? 0,
                       target: draft.sameAsMinimum ? (draft.minimum ?? 0) : (draft.target ?? 0),
                     })} ${draft.serving !== null ? t('onboarding:firstHabit.serving.glasses') : unitName}`

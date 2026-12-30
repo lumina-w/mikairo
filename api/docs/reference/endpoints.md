@@ -93,7 +93,7 @@ sign in, so the email changes through `/me/email-change`.
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
 | GET | `/me` | none | Current user, with the week start history (`week_starts`), the accepted privacy policy (`privacy_policy_version`, `privacy_policy_current`), the email waiting for its confirmation (`pending_email`) and the photo address (`photo_url`), both null when there is none | | |
-| PATCH | `/me` | none | Name, locale, timezone, week start day (from the first such day on or after today, flow 04), theme, sensitive data consent, birth date, onboarding completion (`onboarding_completed`, refused while a step is missing), device alert preferences (`notify_focus_phase_end`, `notify_reports`) | `validation_error`, `stale_update`, `age_below_minimum`, `onboarding_incomplete` | R1, R12, R31 |
+| PATCH | `/me` | none | Name, locale, timezone, week start day (from the first such day on or after today, flow 04), theme, sensitive data consent, birth date, onboarding completion (`onboarding_completed`, refused while a step is missing), device alert preferences (`notify_focus_phase_end`, `notify_reports`), default focus preset (`default_focus_preset`, flow 16) | `validation_error`, `stale_update`, `age_below_minimum`, `onboarding_incomplete` | R1, R12, R31 |
 | GET | `/me/onboarding-answers` | none | The six onboarding answers, null until answered | | |
 | PATCH | `/me/onboarding-answers` | none | Save answers, one or more per call (flow 03) | `validation_error` | |
 | DELETE | `/me` | none | Delete the account: recent reauthentication (the password, or a Google sign-in for an account without one) plus `confirm_email`; purge after the grace period; throttled by `account_delete` (3 per hour, `DELETE` only) | `reauthentication_required`, `confirmation_mismatch` | |
@@ -297,7 +297,7 @@ Protocol: `api/docs/architecture/offline-sync.md`.
 | PATCH | `/focus/presets/{id}` | | Update | `preset_not_editable` | |
 | DELETE | `/focus/presets/{id}` | | Delete | `preset_not_editable` | |
 | GET | `/focus/sessions?from=&to=&habit=&label=&status=` | cursor | List | `invalid_cursor` | |
-| POST | `/focus/sessions` | | Start a timed session, attached to the block in progress or starting within 5 minutes (flow 16) | `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_no_block`, `focus_session_running`, `habit_archived` | R15, R16 |
+| POST | `/focus/sessions` | | Start a timed session, attached to the block in progress or starting within 5 minutes (flow 16) | `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_no_block`, `focus_block_overlaps`, `focus_session_running`, `habit_archived` | R15, R16 |
 | PATCH | `/focus/sessions/{id}` | | Close, interrupt or edit; focused time stops at the block's end | `focus_seconds_exceed_duration`, `stale_update` | R16 |
 | DELETE | `/focus/sessions/{id}` | | Tombstone, with its plan rows | `not_found` | |
 | GET | `/focus/sessions/{id}/plan` | none | The session's plan rows, in order (rows are written through `/sync/push`) | `not_found` | R27 |

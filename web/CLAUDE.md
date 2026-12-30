@@ -78,6 +78,10 @@ truth.
 - **One button per variant.** A section (a card, a banner, a form footer) never
   shows two buttons of the same variant (owner, 28-12-2026): the main action is
   `primary`, the next `secondary`, the third `ghost`; deleting is `dangerGhost`.
+- **Buttons run right to left.** In a row the `primary` is at the far right, the
+  secondary to its left, then `ghost` or `dangerGhost`, the group aligned to the end
+  (`justify="end"`); the DOM order is ghost, secondary, primary, never reversed
+  with CSS; stacked full-width buttons keep the primary on top (owner, 30-12-2026).
 - **Steps are never tabs.** Anything done in order (sign up, onboarding, creating
   or editing in a dialog) shows its steps with `StepProgress`, alone or inside
   `StepDialog` and `OnboardingTemplate`, and its button stays disabled, with the
@@ -87,6 +91,9 @@ truth.
   (`src/app/layout/main-page.tsx`), which follows the rules in the PageTemplate
   docs page of `ui`; a new one is added to `main-pages.test.tsx`. Its title line is sticky, so nothing
   else in a page sticks to the top of the window.
+- **Today is closed** (owner, 30-12-2026): no agent edits `src/features/today/`
+  or its texts, or changes how that page renders. If a change needs to touch
+  it, stop and ask the owner first, saying what would change and why.
 - **Summary first, page behind it.** A habit, a goal or an objective opens in its
   summary dialog from every page, its main page included, and the dialog links to
   its full page; forms and short actions are always dialogs (owner, 30-12-2026). The rules are in

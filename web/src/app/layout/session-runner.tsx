@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
@@ -17,6 +18,7 @@ import { MiniTimer, toast } from '@mikairo/ui';
  */
 export function SessionRunner() {
   const { t } = useTranslation('sessions');
+  const client = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
   const restore = useSessionStore((store) => store.restore);
@@ -31,6 +33,19 @@ export function SessionRunner() {
   useEffect(() => {
     if (!restored) void restore();
   }, [restored, restore]);
+
+  // However it ends, and on whatever screen, its time reaches the cached Today at once.
+  useEffect(
+    () =>
+      useSessionStore.subscribe((store, before) => {
+        const ended = store.active ? undefined : before.active?.id;
+        if (ended)
+          void import('@/features/today/session-in-today').then((today) =>
+            today.addSessionToToday(client, ended),
+          );
+      }),
+    [client],
+  );
 
   // Counting stops at the block's end (flow 16, decision 3); a session whose block ended while
   // the app was closed closes on the next open, with the time counted until then. The calendar is

@@ -2,12 +2,19 @@
 
 from typing import Any
 
+from django.db.models import OuterRef, Subquery
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from core.errors import ApiError, ErrorCode
 from core.models import update_with_change_seq
-from integrations.models import CalendarConnection, CalendarEventSeries, CalendarStatus
+from integrations.models import (
+    CalendarConnection,
+    CalendarEventInstance,
+    CalendarEventSeries,
+    CalendarStatus,
+    EventStatus,
+)
 from integrations.signals import calendar_link_broken
 
 
@@ -89,3 +96,50 @@ def active_holders(series_ids: list[Any]) -> dict[Any, Any]:
         )
         .values_list("calendar_series_id", "id")
     )
+
+
+def overlapping_holders(user: Any, series_ids: list[Any], exclude: Any = None) -> dict[Any, Any]:
+    """The active habit whose blocks share time with each series (R14), from now on.
+
+    All-day events are not blocks, and two blocks that only touch do not overlap."""
+    from core.enums import LinkType
+    from habits.models import Habit, HabitStatus
+
+    holders = dict(
+        Habit.objects.live()
+        .filter(user=user, status=HabitStatus.ACTIVE, link_type=LinkType.CALENDAR)
+        .exclude(calendar_series_id=None)
+        .exclude(id=exclude)
+        .values_list("calendar_series_id", "id")
+    )
+    if not holders:
+        return {}
+    blocks = CalendarEventInstance.objects.filter(
+        user=user, is_all_day=False, end_at__gt=timezone.now(), series__source__included=True
+    ).exclude(status=EventStatus.CANCELLED)
+    other = (
+        blocks.filter(
+            series_id__in=list(holders),
+            start_at__lt=OuterRef("end_at"),
+            end_at__gt=OuterRef("start_at"),
+        )
+        .exclude(series_id=OuterRef("series_id"))
+        .order_by("start_at", "id")
+        .values("series_id")[:1]
+    )
+    pairs = (
+        blocks.filter(series_id__in=series_ids)
+        .annotate(other=Subquery(other))
+        .exclude(other=None)
+        .order_by("start_at", "id")
+        .values_list("series_id", "other")
+    )
+    found: dict[Any, Any] = {}
+    for series_id, other_id in pairs:
+        found.setdefault(series_id, holders[other_id])
+    return found
+
+
+def overlapping_habit(user: Any, series_id: Any, exclude: Any = None) -> Any:
+    """Registered in core.registry: the habit in the way when another one is linked."""
+    return overlapping_holders(user, [series_id], exclude).get(series_id)

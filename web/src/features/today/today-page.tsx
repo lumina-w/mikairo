@@ -8,6 +8,7 @@ import {
   Text,
   WeekStrip,
   type WeekStripDay,
+  toast,
 } from '@mikairo/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { Plus, RefreshCw } from 'lucide-react';
@@ -26,8 +27,11 @@ import { TodaySavings } from '@/features/savings/today-savings';
 import { TodayTasks } from '@/features/tasks/today-tasks';
 import { TodayBlocks } from '@/features/today/today-blocks';
 import { type DayOnScreen, TodayHabitCard } from '@/features/today/today-habit-card';
+import { canGoAside, useHabitsAside } from '@/features/today/habits-aside';
 import { type HabitsView, TodayHabits } from '@/features/today/today-habits';
 import { TodayLogSheet } from '@/features/today/today-log-sheet';
+import { TodayTimer } from '@/features/today/today-timer';
+import { TodaySectionMenu, TodaySections } from '@/features/today/today-section-menu';
 import {
   type Today,
   type TodayHabit,
@@ -40,13 +44,11 @@ import { useWeek } from '@/features/calendar/use-week';
 import { queryKeys } from '@/shared/api/query-keys';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import {
-  addDaysLocal,
   deviceTimeZone,
   formatLocalDate,
   isLocalDate,
   todayIn,
   weekRuleOf,
-  weekStartDayOn,
 } from '@/shared/lib/dates';
 import { formatPercent } from '@/shared/lib/format';
 
@@ -66,6 +68,10 @@ const onTheDay = ({ is_due_today: due, today, calendar_block: block, routine }: 
   block !== null ||
   routine !== null;
 
+/** How a day stands against the current one; the day before stays as it was while another loads. */
+const dayOnScreen = (date: string, current: string, loading: boolean): DayOnScreen =>
+  date === current || loading ? 'today' : date < current ? 'past' : 'later';
+
 const capitalized = (text: string, locale: string) =>
   text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 
@@ -74,6 +80,14 @@ const capitalized = (text: string, locale: string) =>
  * `?date=` shows another day of the week in the same page.
  */
 export function TodayPage() {
+  return (
+    <TodaySections>
+      <TodayView />
+    </TodaySections>
+  );
+}
+
+function TodayView() {
   const { t, i18n } = useTranslation(['today', 'habitForm', 'onboarding', 'habitDetail']);
   const locale = i18n.language;
   const openForm = useOpenForm();
@@ -89,7 +103,9 @@ export function TodayPage() {
   const pending = usePendingHabits();
   const week = useWeek(undefined);
   const date = today.data?.date;
-  const { logServing, saveLog } = useLogActions(date);
+  const { logServing, removeLog, saveLog } = useLogActions(date);
+  const when: DayOnScreen = dayOnScreen(date ?? current, current, today.isPlaceholderData);
+  const { isAside, setAside } = useHabitsAside(date ?? current, when);
   const [sheetFor, setSheetFor] = useState<TodayHabit | null>(null);
   const header = other
     ? {
@@ -154,13 +170,6 @@ export function TodayPage() {
   const loading = today.isPlaceholderData;
   // The cached view may be from before midnight: it is still the day it says.
   const currentDate = other ? current : data.date;
-  const when: DayOnScreen = !other
-    ? 'today'
-    : other < current
-      ? 'past'
-      : other === addDaysLocal(current, 1)
-        ? 'tomorrow'
-        : 'later';
   const branches = branchesOf(tree.data ?? []);
   const blockTime = (start: string, end: string) =>
     new Intl.DateTimeFormat(locale, { ...hourMinute, timeZone }).formatRange(
@@ -177,7 +186,7 @@ export function TodayPage() {
         ? t(other ? 'card.blockOther' : 'card.block', {
             range: blockTime(block.start_at, block.end_at),
           })
-        : t(`habitForm:create.frequency.${item.habit.frequency}`),
+        : undefined,
       // How far the month is, for every monthly habit (flow 23, step 2).
       horizon === 'month' && due > 0 ? t('card.month', { met, due }) : undefined,
     ]
@@ -185,7 +194,7 @@ export function TodayPage() {
       .join(' · ');
   };
 
-  // Another day is over only when it is past; today and the days ahead still take an answer.
+  // The summary of a past day is final; today and the days ahead may still change.
   const closed = when === 'past';
   // The week counts today as the API does, so the answers that are missing come off here too.
   const currentDay = other ? client.getQueryData<Today>(queryKeys.views.today()) : data;
@@ -229,6 +238,9 @@ export function TodayPage() {
       headingLevel={headingLevel}
       view={view}
       notSynced={pending.has(item.habit.id)}
+      {...(canGoAside(item, when)
+        ? { aside: { on: isAside(item), set: (on: boolean) => setAside(item.habit.id, on) } }
+        : {})}
       onServing={(next) => void logServing(next)}
       onOpenSheet={setSheetFor}
     />
@@ -250,6 +262,7 @@ export function TodayPage() {
   return (
     <MainPage
       {...header}
+      sectionMenu={<TodaySectionMenu />}
       actions={create}
       {...(!other &&
       data.habits.length === 0 &&
@@ -331,6 +344,7 @@ export function TodayPage() {
               branches={branches}
               day={data.date}
               closed={closed}
+              isAside={isAside}
               habit={habit}
             />
             <TodayHabits
@@ -340,6 +354,7 @@ export function TodayPage() {
               branches={branches}
               day={data.date}
               closed={closed}
+              isAside={isAside}
               habit={habit}
             />
             <TodayTasks
@@ -349,24 +364,41 @@ export function TodayPage() {
               today={currentDate}
               timeZone={timeZone ?? deviceTimeZone()}
             />
-            <TodaySavings savings={data.savings} clock={{ today: currentDate, weekRule }} />
-            <TodayMeasures measures={data.measures} today={currentDate} weekRule={weekRule} />
+            <TodaySavings
+              savings={data.savings}
+              clock={{ today: currentDate, weekRule }}
+              when={when}
+            />
+            <TodayMeasures
+              measures={data.measures}
+              today={currentDate}
+              weekRule={weekRule}
+              when={when}
+            />
           </>
         )}
       </Stack>
       {date ? (
         <TodayLogSheet
-          item={sheetFor}
+          item={
+            sheetFor &&
+            (data.habits.find(({ habit }) => habit.id === sheetFor.habit.id) ?? sheetFor)
+          }
           day={date}
           today={currentDate}
-          weekStartDay={weekStartDayOn(currentDate, weekRule)}
+          timeZone={timeZone ?? deviceTimeZone()}
           onClose={() => setSheetFor(null)}
-          onSave={(item, entry) => {
+          onSave={(item, entry, edited) => {
             setSheetFor(null);
-            void saveLog(item, entry);
+            void saveLog(item, entry, edited);
+          }}
+          onDelete={(item, log) => {
+            void removeLog(item, log);
+            toast(t('sheet.logs.deleted'));
           }}
         />
       ) : null}
+      <TodayTimer />
     </MainPage>
   );
 }

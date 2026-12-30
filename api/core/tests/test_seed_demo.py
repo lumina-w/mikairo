@@ -1,6 +1,7 @@
 """TEMPORARY, with the `seed_demo` command: it never runs outside local development."""
 
 from datetime import UTC, datetime
+from itertools import pairwise
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -8,6 +9,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 
 from core.management.commands.seed_demo import free_spans
+from core.management.commands.seed_demo_data import SERIES
 
 
 @pytest.mark.django_db
@@ -16,6 +18,17 @@ def test_seed_demo_refuses_without_debug(settings):
     with pytest.raises(CommandError, match="DEBUG"):
         call_command("seed_demo")
     assert not get_user_model().objects.exists()
+
+
+@pytest.mark.parametrize("weekday", range(1, 8))
+def test_demo_blocks_never_overlap(weekday):
+    blocks = sorted(
+        (hour * 60, hour * 60 + minutes, title)
+        for _calendar, title, weekdays, hour, minutes in SERIES.values()
+        if weekday in weekdays
+    )
+    for (_start, end, title), (start, _end, following) in pairwise(blocks):
+        assert end <= start, f"{title} overlaps {following}"
 
 
 def test_open_blocks_fill_only_the_free_hours():

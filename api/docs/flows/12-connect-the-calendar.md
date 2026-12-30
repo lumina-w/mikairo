@@ -118,7 +118,8 @@ reads a target from the request.
 | No active connection | `422` `calendar_connection_required` |
 | Series of an excluded calendar, inactive or of another user | `422` `calendar_series_invalid` |
 | Series held by another active habit | `409` `calendar_series_taken` with `existing_id` (new code) |
-| Unarchiving a habit whose series another active habit now holds | Unarchived with `calendar_link_broken = true`, to relink |
+| Series with a block at the time of a block of another active habit | `409` `calendar_series_overlaps` with `existing_id`; `overlaps_with` in the series list |
+| Unarchiving a habit whose series, or its time, another active habit now holds | Unarchived with `calendar_link_broken = true`, to relink |
 
 A partial unique index on `Habit (calendar_series_id)` where the habit is
 active, not deleted and `link_type = calendar` backs the rule.
@@ -155,8 +156,9 @@ with a taken series; user scoping of every new path.
   disconnect).
 - The habit form keeps its draft in Dexie while the user goes to Google and
   back (`return_to = habit_form`).
-- The series picker shows each series' next event and disables the ones
-  with `held_by`, naming the habit.
+- The series picker shows each series' next event, disables the ones
+  with `held_by`, naming the habit, and leaves out the ones with
+  `overlaps_with`, saying how many.
 - Everything here needs the network; offline, the screen says so and the
   buttons are disabled.
 

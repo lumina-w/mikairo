@@ -142,7 +142,6 @@ describe('category and habit hooks', () => {
       unit: 'milliliters',
       minimum: 1500,
       target: 2000,
-      repeatable: true,
       month_days_confirmed: false,
       recurrence_end: 'never',
       start: 'today',

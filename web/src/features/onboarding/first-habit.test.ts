@@ -38,7 +38,7 @@ describe('first habit rules (flow 06)', () => {
   it('prefills the suggestion of the unit and fixed values for yes or no', () => {
     expect(suggestedValues(water, 'milliliters', 'cop')).toEqual({ minimum: 2000, target: 3000 });
     expect(suggestedValues(water, 'times', 'cop')).toEqual({ minimum: null, target: null });
-    expect(suggestedValues(sugar, 'yes_no', 'cop')).toEqual({ minimum: 1, target: 0 });
+    expect(suggestedValues(sugar, 'yes_no', 'cop')).toEqual({ minimum: 0, target: 0 });
   });
 
   it('suggests the serving of a volume habit and counts the suggestion in glasses', () => {

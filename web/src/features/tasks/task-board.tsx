@@ -166,6 +166,8 @@ export function TaskBoard({
     if (!editable && tasks.length === 0) return null;
     const open = !folded.has(stage.id);
     const listId = drag.listId(stage.id);
+    // It stays in the page while it is folded, so the heading can fold it softly.
+    const panelId = `${listId}-panel`;
     const rename: StageHeadingRenameProps =
       renaming === stage.id
         ? {
@@ -226,7 +228,7 @@ export function TaskBoard({
           locale={locale}
           count={tasks.length}
           countLabel={(n) => t('stage.pending', { count: tasks.length, n })}
-          controls={listId}
+          controls={panelId}
           expanded={open}
           onExpandedChange={(next) =>
             setFolded((current) => {
@@ -241,13 +243,13 @@ export function TaskBoard({
           {...edit}
           {...rename}
         />
-        {open
-          ? (rows(tasks, t('stage.tasks', { stage: stage.title }), listId) ?? (
-              <Text tone="subtle" id={listId}>
-                {t('stage.empty')}
-              </Text>
-            ))
-          : null}
+        <Stack id={panelId} hidden={!open}>
+          {rows(tasks, t('stage.tasks', { stage: stage.title }), listId) ?? (
+            <Text tone="subtle" id={listId}>
+              {t('stage.empty')}
+            </Text>
+          )}
+        </Stack>
       </Stack>
     );
   };

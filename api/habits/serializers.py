@@ -317,7 +317,6 @@ class HabitCreateSerializer(_EditableFields):
     currency = serializers.ChoiceField(choices=Currency.choices, allow_null=True, required=False)
     minimum = quantity_field()
     target = quantity_field()
-    repeatable = serializers.BooleanField(required=False, default=False)
     serving = quantity_field(allow_null=True, required=False, min_value=1)
     frequency = serializers.ChoiceField(choices=Frequency.choices)
     start = serializers.ChoiceField(choices=["today", "next_month"], required=False)

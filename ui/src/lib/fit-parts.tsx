@@ -24,6 +24,8 @@ interface Row {
 /** What never splits: a control, a picture, a table, or a group of controls side by side. */
 const WHOLE = 'a, button, input, textarea, select, label, table, img, svg, canvas, video, p';
 const OFF = 'data-off-part';
+/** Shows in every part, such as the tabs of the content; another value starts on the first part. */
+const EVERY = 'data-every-part';
 
 const isHeading = (element: HTMLElement) =>
   element.matches('h1, h2, h3, h4, h5, h6, legend') ||
@@ -47,11 +49,24 @@ function rowsOf(box: Element, limit: number): Row[] {
   }
   return rows.flatMap((row) => {
     const [only, ...others] = row.elements;
-    if (!only || others.length > 0 || row.bottom - row.top <= limit || only.matches(WHOLE))
+    const fixed = only?.querySelector(`[${EVERY}]`);
+    if (
+      !only ||
+      others.length > 0 ||
+      (row.bottom - row.top <= limit && !fixed) ||
+      only.matches(WHOLE)
+    )
       return [row];
     const inside = rowsOf(only, limit);
     return inside.length > 0 ? inside : [row];
   });
+}
+
+/** What an element takes in every part: its height and the gap of its box. */
+function spaceOf(element: HTMLElement): number {
+  const { height } = element.getBoundingClientRect();
+  const gap = element.parentElement && getComputedStyle(element.parentElement).rowGap;
+  return height + (Number.parseFloat(gap ?? '') || 0);
 }
 
 /** Groups the rows in parts no taller than the limit; a row taller than it takes one alone. */
@@ -88,6 +103,7 @@ export function useFitParts(ref: RefObject<HTMLElement | null>, step?: string): 
   const moved = useRef(false);
   const content = useRef<Element | null>(null);
   const shownStep = useRef(step);
+  const shownFixed = useRef<string | null>(null);
   const mistakes = useRef<ReadonlySet<Element> | null>(null);
 
   const measure = useCallback(() => {
@@ -96,11 +112,18 @@ export function useFitParts(ref: RefObject<HTMLElement | null>, step?: string): 
     const pager = body.parentElement?.querySelector<HTMLElement>(':scope > [data-part=parts]');
     const show = (element: Element) => element.removeAttribute(OFF);
     // Other content, such as a detail that turns into its form, starts on its first part.
-    if (content.current !== body.firstElementChild || shownStep.current !== step)
+    const fixed = body.querySelector<HTMLElement>(`[${EVERY}]`);
+    const fixedValue = fixed?.getAttribute(EVERY) ?? null;
+    if (
+      content.current !== body.firstElementChild ||
+      shownStep.current !== step ||
+      shownFixed.current !== fixedValue
+    )
       pageRef.current = 1;
     const before = pageRef.current;
     content.current = body.firstElementChild;
     shownStep.current = step;
+    shownFixed.current = fixedValue;
     // Everything shows for a moment, before the browser paints, to measure it.
     body.querySelectorAll(`[${OFF}]`).forEach(show);
     body.style.minHeight = '';
@@ -121,8 +144,16 @@ export function useFitParts(ref: RefObject<HTMLElement | null>, step?: string): 
     const padding = Number.parseFloat(paddingBlockStart) + Number.parseFloat(paddingBlockEnd);
     // An animation can scale the card while it opens.
     const scale = body.offsetHeight ? body.getBoundingClientRect().height / body.offsetHeight : 1;
-    const rows = rowsOf(body, (limit - padding) * scale);
-    const parts = partsOf(rows, (limit - padding) * scale);
+    const every = fixed ? spaceOf(fixed) : 0;
+    const room = (limit - padding) * scale - every;
+    const below = fixed?.getBoundingClientRect().bottom ?? Infinity;
+    const rows = rowsOf(body, room)
+      .filter((row) => !fixed || !row.elements.includes(fixed))
+      // What is under it moves up by its height, so its place counts once in every part.
+      .map((row) =>
+        row.top >= below - 1 ? { ...row, bottom: row.bottom - every, top: row.top - every } : row,
+      );
+    const parts = partsOf(rows, room);
     if (pager) pager.style.display = '';
     const holds = (element: Element | null | undefined) =>
       element && body.contains(element)
@@ -147,7 +178,12 @@ export function useFitParts(ref: RefObject<HTMLElement | null>, step?: string): 
     for (const row of rows)
       for (const element of row.elements) {
         let box = element.parentElement;
-        while (box && box !== body && ![...shown].some((item) => box?.contains(item))) {
+        while (
+          box &&
+          box !== body &&
+          !box.contains(fixed) &&
+          ![...shown].some((item) => box?.contains(item))
+        ) {
           box.setAttribute(OFF, '');
           box = box.parentElement;
         }
@@ -181,7 +217,7 @@ export function useFitParts(ref: RefObject<HTMLElement | null>, step?: string): 
       layout();
     });
     changes.observe(body, {
-      attributeFilter: ['aria-invalid'],
+      attributeFilter: ['aria-invalid', EVERY],
       attributes: true,
       childList: true,
       subtree: true,

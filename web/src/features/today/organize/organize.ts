@@ -35,10 +35,11 @@ export interface OrganizeGrouping<Item> {
    * The heading an item goes under, from the outer level to the inner one, such as area and then
    * category; nothing for an item without a group, which goes last with no heading.
    */
-  groupOf?: (
-    item: Item,
-  ) =>
-    | { levels: readonly [OrganizeLevel, ...OrganizeLevel[]]; /** Lower goes first. */ order?: number }
+  groupOf?: (item: Item) =>
+    | {
+        levels: readonly [OrganizeLevel, ...OrganizeLevel[]];
+        /** Lower goes first. */ order?: number;
+      }
     | undefined;
 }
 
@@ -117,7 +118,7 @@ export function groupItems<Item>(
   return [
     ...[...groups.values()]
       .sort((a, b) => a.order - b.order || byName(a.levels, b.levels))
-      .map(({ order: _order, ...group }) => group),
+      .map(({ key, levels, items }) => ({ key, levels, items })),
     ...(rest.length > 0 ? [{ key: 'other', levels: [], items: rest }] : []),
   ];
 }

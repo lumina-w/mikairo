@@ -10,7 +10,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A log sheet logs a habit by hand, from "Log" on a [HabitCard](?path=/docs/organisms-habitcard--docs) (flow 08): the value in the habit's unit, with optional shortcuts, an optional extra value in its extra unit, an optional moment of the day, the day and an optional note. The day starts on today and goes from the habit's first day to tomorrow. Save checks the fields and hands the log to the product, which adds the `id`, `source` (`manual`) and the timestamps, queues it for `POST /logs` and updates Today at once, online or not.
+A log sheet logs a habit by hand, from "Log" on a [HabitCard](?path=/docs/organisms-habitcard--docs) (flow 08): the value in the habit's unit, with optional shortcuts, an optional extra value in its extra unit, an optional moment of the day, the day and an optional note. The day starts on today; without `dateField` the sheet asks for none and logs the day it starts on. Save checks the fields and hands the log to the product, which adds the `id`, `source` (`manual`) and the timestamps, queues it for `POST /logs` and updates Today at once, online or not.
 
 LogSheet renders five other components of the library: a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) as its shell, one or two [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs) fields for the value and the extra value, a [ChipGroup](?path=/docs/molecules-chipgroup--docs) for the shortcuts and another for the moment, two [FormFields](?path=/docs/molecules-formfield--docs) for the day, with the library's [Calendar](?path=/docs/molecules-calendar--docs), and the note, and two [Buttons](?path=/docs/atoms-button--docs), Cancel and Save. The product may pass a [Banner](?path=/docs/molecules-banner--docs) over the fields.
 
@@ -27,12 +27,13 @@ LogSheet renders five other components of the library: a [BottomSheet](?path=/do
 1. **Shell:** a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with its title, close X and optional `description`, such as the habit's minimum and target.
 2. **Banner:** an optional `banner` over the fields, such as a [Banner](?path=/docs/molecules-banner--docs) for `day_already_logged`, `habit_archived` or `habit_tracked_by_sessions`.
 3. **Value:** a required [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs) from 0 (up to `valueField.max` when there is one) with the habit's unit at its end, and `valueField.decimals` for a unit such as kilometres.
-4. **Shortcuts (optional):** a ChipGroup whose chips fill the value, such as the minimum, the target or a 0, only with `shortcutField` and only while the day is the one the sheet starts on.
-5. **Extra value (optional):** a second NumberWithUnit with the extra unit, not required, only with `extraField`.
-6. **Moment (optional):** a single [ChipGroup](?path=/docs/molecules-chipgroup--docs) of the habit's moments, its first chip (`noneLabel`) pressed while none is, only with `momentField`.
-7. **Day:** a required `date` [FormField](?path=/docs/molecules-formfield--docs) limited from `firstDay` to `lastDay`, which opens the library's [Calendar](?path=/docs/molecules-calendar--docs) in `locale`; every day out of that range is faded and gives `dateField.outOfRangeReason` in its tooltip.
-8. **Note:** an optional multiline [FormField](?path=/docs/molecules-formfield--docs) of two rows, up to 280 characters, with its counter.
-9. **Actions:** a ghost Cancel [Button](?path=/docs/atoms-button--docs) and a primary Save Button with a check icon, in the sheet's footer, so they stay in view.
+4. **Logs of the day and result (optional):** `logged` sits over the value, such as a [ListSection](?path=/docs/molecules-listsection--docs) of [LogRow](?path=/docs/molecules-logrow--docs); `resultText` says under the value how the day ends with it, only while the day is the one the sheet starts on.
+5. **Shortcuts (optional):** a ChipGroup whose chips fill the value, such as the minimum, the target or a 0, only with `shortcutField` and only while the day is the one the sheet starts on.
+6. **Extra value (optional):** a second NumberWithUnit with the extra unit, not required, only with `extraField`.
+7. **Moment (optional):** a single [ChipGroup](?path=/docs/molecules-chipgroup--docs) of the habit's moments, its first chip (`noneLabel`) pressed while none is, only with `momentField`.
+8. **Day (optional):** a required `date` [FormField](?path=/docs/molecules-formfield--docs) limited from `firstDay` to `lastDay`, which opens the library's [Calendar](?path=/docs/molecules-calendar--docs) in `locale`; every day out of that range is faded and gives `dateField.outOfRangeReason` in its tooltip.
+9. **Note:** an optional multiline [FormField](?path=/docs/molecules-formfield--docs) of two rows, up to 280 characters, with its counter.
+10. **Actions:** a ghost Cancel [Button](?path=/docs/atoms-button--docs) and a primary Save Button with a check icon, in the sheet's footer, so they stay in view.
 
 <ThemePreview of={LogSheetStories.Playground} layout="light" />
 
@@ -71,6 +72,24 @@ The value, the day and the note: a habit with one unit and no moments.
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Shortcuts', component: 'Molecules/ChipGroup', value: 'single, fills the value' }]}
+/>
+
+### With the logs of the day
+
+`logged` shows what the day already has over the value, and `resultText` says how it ends with the value typed. Editing one of those logs passes its `logId` and its values as defaults, and leaves `logged` out.
+
+**When to use:** a habit that sums its logs, once the day has one.
+
+**When not to use:** a yes or no habit, whose day has one answer.
+
+<ThemePreview of={LogSheetStories.WithLogs} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Logs', component: 'Molecules/LogRow', value: 'in a ListSection, with a Menu each' },
+    { part: 'Result', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'bodySm' },
+  ]}
 />
 
 ### With moments
@@ -324,7 +343,7 @@ From 1024 px the modal keeps its 480 px; the page behind it does not change it.
 
 <PropsTable of={LogSheetStories} />
 
-`open`, `title`, `closeLabel`, `cancelLabel`, `saveLabel`, `locale`, `firstDay`, `lastDay`, `today`, `valueField`, `dateField`, `noteField`, `onClose` and `onSave` are required. `extraField`, `momentField` and `shortcutField` add their fields. `dateField.outOfRangeReason` is required: the Calendar always has a range, and each day out of it says why. `saveDisabled` needs `saveDisabledReason`, and `saving` needs `savingReason`. `inline` renders the card in place for documentation previews only. `LOG_NOTE_MAX_LENGTH` (280) is exported with the component. `onSave` returns the numbers as typed; the product turns them into the unit's base, such as kilometres into metres (R25).
+`open`, `title`, `closeLabel`, `cancelLabel`, `saveLabel`, `locale`, `today`, `valueField`, `noteField`, `onClose` and `onSave` are required. `extraField`, `momentField`, `shortcutField` and `dateField` add their fields; `logged` and `resultText` show the day; `firstDay` and `lastDay` limit the day. `dateField.outOfRangeReason` is required: the Calendar always has a range, and each day out of it says why. `saveDisabled` needs `saveDisabledReason`, and `saving` needs `savingReason`. `inline` renders the card in place for documentation previews only. `LOG_NOTE_MAX_LENGTH` (280) is exported with the component. `onSave` returns the numbers as typed; the product turns them into the unit's base, such as kilometres into metres (R25).
 
 ## Accessibility
 
@@ -346,9 +365,7 @@ From 1024 px the modal keeps its 480 px; the page behind it does not change it.
       <td>
         <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
       </td>
-      <td>
-        Moves between the X, the fields, the chips and the actions, cycling inside the sheet.
-      </td>
+      <td>Moves between the X, the fields, the chips and the actions, cycling inside the sheet.</td>
     </tr>
     <tr>
       <td>
@@ -388,7 +405,7 @@ It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www
 - **Description:** the minimum and the target, in one sentence (Minimum 1.5 L, target 2 L).
 - **Helpers:** what each field expects (How much you drank; The day the log counts for).
 - **Moments:** the habit's own words, with a first chip for none (Any time, Morning, Afternoon, Evening).
-- **Errors:** what to do, not what went wrong (Pick a day from Nov 2 to tomorrow).
+- **Errors:** what to do, not what went wrong (Pick a day from Nov 2 to today).
 - **Actions:** Cancel and Save.
 - **Language:** every label comes in through props, translated by the product.
 
@@ -418,11 +435,9 @@ It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www
     </tr>
     <tr>
       <td>
-        Pass today and tomorrow in the person's time zone.
+        Pass today in the person's time zone.
         <PracticeExample>
-          <code>
-            {'<LogSheet today={today} lastDay={addDays(today, 1)} firstDay={habit.start} />'}
-          </code>
+          <code>{'<LogSheet today={today} lastDay={today} firstDay={habit.start} />'}</code>
         </PracticeExample>
       </td>
       <td>

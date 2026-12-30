@@ -138,6 +138,12 @@ class TodayHabitSummarySerializer(HabitSummarySerializer):
     serving = quantity_field(allow_null=True, min_value=1)
     moments = MomentsField(allow_null=True)
     start_date = serializers.DateField(help_text="First day the habit accepts logs (R1).")
+    times_per_period = serializers.IntegerField(
+        allow_null=True,
+        min_value=1,
+        max_value=28,
+        help_text="The times of a weekly or monthly habit, for its frequency in words.",
+    )
 
 
 class PeriodProgressSerializer(serializers.Serializer):

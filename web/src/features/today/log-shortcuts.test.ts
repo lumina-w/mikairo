@@ -55,8 +55,8 @@ describe('logShortcuts', () => {
     expect(pairs({ unit: 'minutes', serving: 10 }, 2000)).toEqual([['serving', 10]]);
   });
 
-  it('offers a clean day for a habit to quit, and the two answers of a yes or no habit', () => {
-    expect(pairs({ kind: 'negative' }, 0)).toEqual([['clean', 0]]);
+  it('offers nothing for a habit to quit, and the two answers of a yes or no habit', () => {
+    expect(pairs({ kind: 'negative' }, 0)).toEqual([['none', 0]]);
     expect(pairs({ unit: 'yes_no', repeatable: false }, 0)).toEqual([
       ['done', 1],
       ['notDone', 0],

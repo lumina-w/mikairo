@@ -99,5 +99,13 @@
     "tasks_need_parent_goal": "The tasks of a sub-goal go in its goal.",
     "checkpoint_not_plannable": "This checkpoint is your goal of the quarter: its tasks are there."
   },
-  "undated": "No date"
+  "undated": "No date",
+  "detail": {
+    "status": "Status",
+    "pending": "To do",
+    "markDone": "Mark as done",
+    "undo": "Mark as not done",
+    "goal": "See the goal",
+    "checkpoint": "See the checkpoint"
+  }
 }

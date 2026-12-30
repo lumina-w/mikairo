@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Tabs } from '@/components/molecules/tabs';
 import { Dialog } from '@/components/organisms/dialog/dialog';
 import { partsOf } from '@/lib/fit-parts';
 import { PartsProvider, type PartsWords } from '@/lib/parts-words';
@@ -107,6 +108,40 @@ describe('a dialog split in parts', () => {
     expect([isOff('Name'), isOff('Total'), isOff('Day')]).toEqual([false, true, true]);
     await user.click(screen.getByRole('button', { name: 'Next part' }));
     expect([isOff('Name'), isOff('Total'), isOff('Day')]).toEqual([true, false, true]);
+  });
+
+  it('keeps the tabs in every part and starts another tab on its first part', async () => {
+    const user = userEvent.setup();
+    const list = (name: string) => (
+      <ul>
+        {[1, 2, 3].map((item) => (
+          <li key={item} data-height="100">
+            <input aria-label={`${name} ${String(item)}`} />
+          </li>
+        ))}
+      </ul>
+    );
+    render(
+      <PartsProvider words={words}>
+        <Dialog open title="Day" closeLabel="Close" onClose={() => undefined}>
+          <Tabs
+            aria-label="Kinds"
+            invalidLabel="has errors"
+            keepInParts
+            items={[
+              { value: 'a', label: 'Build', panel: list('Build') },
+              { value: 'b', label: 'Quit', panel: list('Quit') },
+            ]}
+          />
+        </Dialog>
+      </PartsProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Next part' }));
+    expect([isOff('Build 1'), isOff('Build 2')]).toEqual([true, false]);
+    expect(screen.getByRole('tablist').closest('[data-off-part]')).toBeNull();
+    await user.click(screen.getByRole('tab', { name: 'Quit' }));
+    await act(async () => Promise.resolve());
+    expect(screen.getByText(/^Part 1 of/)).toBeInTheDocument();
   });
 
   it('goes to the part of a mistake that a save finds', async () => {

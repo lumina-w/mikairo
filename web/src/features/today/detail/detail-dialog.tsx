@@ -2,6 +2,7 @@ import {
   BottomSheet,
   Breadcrumb,
   Button,
+  type ButtonDisabledProps,
   Link,
   Skeleton,
   SkeletonRegion,
@@ -34,30 +35,42 @@ export interface DetailAction {
 
 /**
  * The detail of a card of Today, over the page (flow 08): where the thing sits, its content in tabs
- * and its main action. Only the link to the full detail leaves Today, so the path is plain text.
- * Render it while it is open; it goes in the body, out of the list the card is in.
+ * and its main action. The steps of the path and the link to the full detail leave Today, and close
+ * it at once: the page they open can take a moment to load. Render it while it is open; it goes in the body, out of the list the card is in.
  */
 export function DetailDialog({
   title,
   path,
   tabs,
   action,
+  secondary,
   detailTo,
+  detailLabel,
+  defaultTab,
   onClose,
 }: {
   title: string;
   /** From the widest place to the narrowest, such as area, category and subcategory. */
-  path: readonly string[];
+  path: readonly { label: string; to: string }[];
   tabs: readonly DetailTab[];
   /** Left out when nothing can be done on the day on screen. */
   action?: DetailAction | undefined;
+  /** A second action, to the left of the main one. */
+  secondary?: DetailAction | undefined;
   detailTo: string;
+  /** The words of the link to `detailTo`; "See full detail" by default. */
+  detailLabel?: string;
+  /** The tab it opens on; the first one by default. */
+  defaultTab?: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation('today');
-  const [chosen, setChosen] = useState<string>();
+  const [chosen, setChosen] = useState(defaultTab);
   const shown = tabs.filter((tab) => !tab.empty);
   const selected = shown.find((tab) => tab.value === chosen) ?? shown[0];
+  const blocked: ButtonDisabledProps = action?.disabledReason
+    ? { disabled: true, disabledReason: action.disabledReason }
+    : {};
   const run = (next: DetailAction) => {
     flushSync(onClose);
     // The closed detail gives the focus back in a task of its own; what opens next takes it after.
@@ -71,18 +84,23 @@ export function DetailDialog({
       onClose={onClose}
       footer={
         <>
-          <Link asChild variant="standalone" className="justify-center">
-            <RouterLink to={detailTo}>{t('detail.full')}</RouterLink>
+          <Link asChild variant="standalone">
+            <RouterLink to={detailTo} onClick={onClose}>
+              {detailLabel ?? t('detail.full')}
+            </RouterLink>
           </Link>
-          {action ? (
+          {secondary ? (
             <Button
               type="button"
-              icon={action.icon}
-              onClick={() => run(action)}
-              {...(action.disabledReason
-                ? { disabled: true as const, disabledReason: action.disabledReason }
-                : {})}
+              variant="secondary"
+              icon={secondary.icon}
+              onClick={() => run(secondary)}
             >
+              {secondary.label}
+            </Button>
+          ) : null}
+          {action ? (
+            <Button type="button" icon={action.icon} onClick={() => run(action)} {...blocked}>
               {action.label}
             </Button>
           ) : null}
@@ -91,13 +109,20 @@ export function DetailDialog({
     >
       <Stack gap={3}>
         {path.length > 0 ? (
-          <Breadcrumb label={t('detail.path')} items={path.map((label) => ({ label }))} />
+          <Breadcrumb
+            label={t('detail.path')}
+            items={path.map(({ label, to }) => ({
+              label,
+              link: <RouterLink to={to} onClick={onClose} />,
+            }))}
+          />
         ) : null}
         {shown.length > 1 && selected ? (
           <Tabs
             aria-label={t('detail.tabs.name')}
             invalidLabel={t('detail.tabs.invalid')}
             size="sm"
+            keepInParts
             value={selected.value}
             onValueChange={setChosen}
             items={shown.map(({ value, label, panel }) => ({ value, label, panel }))}

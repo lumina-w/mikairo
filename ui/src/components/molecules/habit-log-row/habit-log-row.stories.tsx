@@ -1,7 +1,8 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
-import { Check, Pencil, Play, Plus, X } from 'lucide-react';
+import { Check, CircleCheck, Pencil, Play, Plus, Repeat, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
-import { HabitLogRow } from '@/components/molecules/habit-log-row';
+import { HabitLogRow, HabitLogRowAction } from '@/components/molecules/habit-log-row';
+import { ListRow } from '@/components/molecules/list-row';
 import { DesktopFrame } from '@/foundations/desktop-frame';
 
 /** A phone-wide column, or the 1280 px screen when the story asks for the desktop. */
@@ -20,29 +21,39 @@ const inColumn: Decorator = (Story, { parameters }) =>
 
 const answer = (
   <>
-    <Button icon={Check} size="sm">
-      I did it
-    </Button>
-    <Button icon={X} size="sm" variant="secondary">
-      I didn&apos;t
-    </Button>
+    <HabitLogRowAction column="secondary">
+      <Button fullWidth icon={X} size="sm" variant="secondary">
+        I didn&apos;t
+      </Button>
+    </HabitLogRowAction>
+    <HabitLogRowAction column="primary">
+      <Button fullWidth icon={Check} size="sm">
+        I did it
+      </Button>
+    </HabitLogRowAction>
   </>
 );
 
 const change = (
-  <Button size="sm" variant="ghost">
-    Change
-  </Button>
+  <HabitLogRowAction column="secondary">
+    <Button fullWidth icon={RotateCcw} size="sm" variant="secondary">
+      Change
+    </Button>
+  </HabitLogRowAction>
 );
 
 const amount = (
   <>
-    <Button icon={Plus} size="sm">
-      5 pages
-    </Button>
-    <Button icon={Pencil} size="sm" variant="secondary">
-      Log
-    </Button>
+    <HabitLogRowAction column="secondary">
+      <Button fullWidth icon={Pencil} size="sm" variant="secondary">
+        Log
+      </Button>
+    </HabitLogRowAction>
+    <HabitLogRowAction column="primary">
+      <Button fullWidth icon={Plus} size="sm">
+        5 pages
+      </Button>
+    </HabitLogRowAction>
   </>
 );
 
@@ -54,6 +65,7 @@ const meta = {
   args: {
     actions: amount,
     color: 'indigo',
+    kind: { label: 'Several times a day', icon: Repeat, frequency: 'Daily' },
     onTitleClick: () => undefined,
     progress: { summary: '12 of 20 pages' },
     status: 'in-progress',
@@ -76,6 +88,7 @@ export const YesOrNo: Story = {
   args: {
     actions: answer,
     color: 'violet',
+    kind: { label: 'Yes or no', icon: CircleCheck, frequency: 'Daily' },
     progress: undefined,
     status: 'pending',
     statusLabel: 'To log',
@@ -107,6 +120,21 @@ export const Session: Story = {
     status: 'pending',
     statusLabel: 'Starts at 3:00 pm',
     title: 'Deep work',
+  },
+};
+
+export const KindInfo: Story = {
+  tags: ['!dev'],
+  args: {
+    kind: {
+      label: 'Several times a day',
+      icon: Repeat,
+      frequency: 'Daily',
+      info: {
+        label: 'How Read is measured',
+        content: <ListRow title="20 pages or more" description="Target met" />,
+      },
+    },
   },
 };
 
@@ -182,7 +210,10 @@ const list = () => (
       divider
       actions={amount}
       color="indigo"
-      progress={{ summary: '12 of 20 pages' }}
+      progress={{
+        summary: '12 pages · minimum 10 · target 20',
+        parts: ['12 pages', 'minimum 10', 'target 20'],
+      }}
       status="in-progress"
       statusLabel="In progress"
       streak={{ count: 5, label: '5 day streak' }}
@@ -205,7 +236,7 @@ const list = () => (
       divider
       actions={change}
       color="blue"
-      progress={{ summary: '2 of 2 L' }}
+      progress={{ summary: '2 L · minimum 1 · target 2', parts: ['2 L', 'minimum 1', 'target 2'] }}
       status="goal-met"
       statusLabel="Target met"
       streak={{ count: 3, label: '3 day streak' }}

@@ -52,7 +52,8 @@ def update_profile(user: Any, data: dict[str, Any]) -> Any:
     sets or clears `onboarding_completed_at`, and the first completion needs
     every onboarding step (flow 03); `birth_date` follows R31 in the
     timezone of this same payload. The two `notify_*` flags are preferences
-    of the alerts the PWA fires on the device.
+    of the alerts the PWA fires on the device. `default_focus_preset` is the
+    preset every session starts with (flow 16).
     """
     fields = [
         "display_name",
@@ -74,6 +75,10 @@ def update_profile(user: Any, data: dict[str, Any]) -> Any:
         if user.birth_date != data["birth_date"]:
             user.birth_date = data["birth_date"]
             changed.append("birth_date")
+    if "default_focus_preset" in data and set_default_focus_preset(
+        user, data["default_focus_preset"]
+    ):
+        changed.append("default_focus_preset")
     if "sensitive_data_consent" in data and set_sensitive_consent(
         user, bool(data["sensitive_data_consent"])
     ):
@@ -95,6 +100,19 @@ def update_profile(user: Any, data: dict[str, Any]) -> Any:
     if changed:
         user.save(update_fields=[*changed, "updated_at"])
     return user
+
+
+def set_default_focus_preset(user: Any, preset_id: Any) -> bool:
+    """A built-in preset or one of the user's own; None goes back to the
+    built-in 50/10. Returns whether it changed."""
+    from focus.services.presets import find_preset
+
+    if preset_id == user.default_focus_preset_id:
+        return False
+    user.default_focus_preset = (
+        None if preset_id is None else find_preset(user, preset_id, field="default_focus_preset")
+    )
+    return True
 
 
 def change_week_start(user: Any, day: int) -> bool:

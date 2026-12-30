@@ -47,7 +47,7 @@ describe('habitView: the status in words', () => {
   });
 
   it.each([
-    ['nothing logged', 0, 0, 'pending', 'pending'],
+    ['nothing logged', 0, 0, 'pending', 'noLog'],
     ['a log of 0', 0, 1, 'goal-met', 'clean'],
     ['its target', 1500, 1, 'goal-met', 'within'],
     ['its limit', 2000, 1, 'min-met', 'within'],
@@ -59,6 +59,7 @@ describe('habitView: the status in words', () => {
 
   it('calls the 1 of a yes or no habit to quit a relapse', () => {
     const quit = habit({ kind: 'negative', unit: 'yes_no' }, 1);
+    quit.period = { ...quit.period, minimum: 0, target: 0 };
     expect(habitView(quit, at())).toMatchObject({ status: 'missed', state: 'relapse' });
   });
 
@@ -69,7 +70,7 @@ describe('habitView: the status in words', () => {
     expect(habitView(item, at({ when: 'past' })).state).toBe('protected');
     expect(habitView(item, at()).state).toBe('pending');
     item.period = { ...item.period, horizon: 'week' };
-    expect(habitView(item, at({ when: 'past' })).state).toBe('pending');
+    expect(habitView(item, at({ when: 'past' })).state).toBe('unlogged');
   });
 });
 
@@ -80,12 +81,15 @@ describe('habitView: the ways to log', () => {
     ['yes or no', yesNo, 0, 0, ['done', 'notDone']],
     ['yes or no, done', yesNo, 1, 1, ['change']],
     ['yes or no, not done', yesNo, 0, 1, ['change']],
-    ['yes or no to quit', { ...yesNo, ...quit }, 0, 0, ['clean', 'relapse']],
+    ['yes or no to quit', { ...yesNo, ...quit }, 0, 0, ['noRelapse', 'relapse']],
     ['yes or no to quit, clean', { ...yesNo, ...quit }, 0, 1, ['change']],
     ['amount', { repeatable: false }, 0, 0, ['log', 'notDone']],
     ['amount with a log of 0', { repeatable: false }, 0, 1, ['log']],
     ['amount with some', { repeatable: false }, 500, 1, ['log']],
-    ['amount to quit', quit, 0, 0, ['log', 'clean']],
+    ['amount to quit', quit, 0, 0, ['logUse', 'clean']],
+    ['time to quit', { ...quit, unit: 'minutes' }, 0, 0, ['logUse', 'clean']],
+    ['serving to quit', { ...quit, serving: 250 }, 0, 0, ['logUse', 'clean']],
+    ['amount to quit, logged', quit, 500, 1, ['logUse']],
     ['serving', { serving: 250 }, 0, 0, ['serving', 'log']],
     ['serving at the target', { serving: 250 }, 2000, 8, ['serving', 'log']],
     ['time', { unit: 'minutes' }, 0, 0, ['stopwatch', 'log']],
@@ -95,17 +99,25 @@ describe('habitView: the ways to log', () => {
     expect(habitView(habit(patch, total, logs), at()).actions).toEqual(actions);
   });
 
-  it.each(['past', 'tomorrow'] as const)('logs a %s day, without the stopwatch', (when) => {
-    expect(habitView(habit({}), at({ when })).actions).toEqual(['log', 'notDone']);
-    expect(habitView(habit({ unit: 'minutes' }), at({ when })).actions).toEqual(['log', 'notDone']);
+  it('shows the same actions on a past day, closed (R1)', () => {
+    const when = 'past';
+    expect(habitView(habit({}), at({ when }))).toMatchObject({
+      actions: ['log', 'notDone'],
+      closed: 'past',
+    });
+    expect(habitView(habit({ unit: 'minutes' }), at({ when }))).toMatchObject({
+      actions: ['stopwatch', 'log'],
+      closed: 'past',
+    });
+    expect(habitView(habit({}), at()).closed).toBeUndefined();
   });
 
-  it('logs nothing after tomorrow and says why (R1)', () => {
+  it('shows them closed before their day too (R1)', () => {
     expect(habitView(habit({}), at({ when: 'later' }))).toEqual({
       status: 'pending',
       state: 'later',
-      actions: [],
-      note: 'later',
+      actions: ['log', 'notDone'],
+      closed: 'later',
     });
   });
 });
@@ -170,12 +182,21 @@ describe('habitView: a calendar habit and its block (R15)', () => {
     expect(view).toMatchObject({ status: 'min-met', state: 'minimum' });
   });
 
-  it('starts nothing on another day, and says so for one to come', () => {
-    expect(habitView(habit(calendar), at({ when: 'past' })).actions).toEqual([]);
-    expect(habitView(habit(calendar), at({ when: 'past' })).note).toBeUndefined();
-    expect(habitView(habit(calendar), at({ when: 'tomorrow' }))).toMatchObject({
-      actions: [],
-      note: 'otherDay',
-    });
+  it.each(['past', 'later'] as const)('starts nothing on a %s day', (when) => {
+    const view = habitView(habit(calendar), at({ when, blocks: [block(-10, 60)] }));
+    expect(view).toMatchObject({ actions: ['session'], closed: when });
+    expect(view.start).toBeUndefined();
+  });
+
+  it('waits when an earlier block of another habit shares its time', () => {
+    const own = { ...block(-5, 60), series: 'own' };
+    const other = { ...block(-20, 30), series: 'other', title: 'Yoga', habits: ['other'] };
+    const view = habitView(habit(calendar), at({ blocks: [own, other] }));
+    expect(view).toMatchObject({ start: 'clash', clash: 'Yoga', actions: ['session'] });
+    const first = habitView(
+      habit(calendar),
+      at({ blocks: [{ ...own, ...block(-30, 60), series: 'own' }, other] }),
+    );
+    expect(first.start).toBe('open');
   });
 });

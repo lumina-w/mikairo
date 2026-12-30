@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TodayTask } from '@/features/tasks/task-ticks';
 import { countTasks, groupTodayTasks } from '@/features/tasks/today-task-groups';
@@ -6,7 +6,7 @@ import { TodayTasks } from '@/features/tasks/today-tasks';
 import { example } from '@/mocks/examples';
 import { mockSession } from '@/mocks/state';
 import type { components } from '@/shared/api/schema.gen';
-import { wipeLocalData } from '@/shared/offline/db';
+import { db, wipeLocalData } from '@/shared/offline/db';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
 
@@ -59,16 +59,18 @@ describe('the order of the tasks of Today', () => {
   it('moves nothing when a task is done', () => {
     const rows = [task('Antes', { due_date: '2026-11-02' }), goal('Hoy', { area: 'health' })];
     const keys = (tasks: TodayTask[]) => group(tasks).map((area) => area.key);
-    expect(keys(rows.map((row) => ({ ...row, late: false, done_at: '2026-11-09T12:00:00Z' })))).toEqual(
-      keys(rows),
-    );
+    expect(
+      keys(rows.map((row) => ({ ...row, late: false, done_at: '2026-11-09T12:00:00Z' }))),
+    ).toEqual(keys(rows));
   });
 
   it('links the list of the goal or the checkpoint, and the objective for several checkpoints', () => {
     const [ofGoal] = group([goal('Hoy')]);
     expect(ofGoal?.owners[0]?.to).toBe('/goals/g1?tab=plan');
     const objective = `/vision/objectives/${base!.objective}`;
-    expect(group([task('A')])[0]?.owners[0]?.to).toBe(`${objective}/checkpoints/${base!.checkpoint}`);
+    expect(group([task('A')])[0]?.owners[0]?.to).toBe(
+      `${objective}/checkpoints/${base!.checkpoint}`,
+    );
     expect(group([task('A'), task('B', { checkpoint: 'c2' })])[0]?.owners[0]?.to).toBe(objective);
   });
 
@@ -88,7 +90,13 @@ describe('the tasks of Today (flow 22)', () => {
   });
   const show = (tasks: TodayTask[], undated: TodayTask[] = []) =>
     renderUi(
-      <TodayTasks tasks={tasks} undated={undated} day={TODAY} today={TODAY} timeZone="America/Bogota" />,
+      <TodayTasks
+        tasks={tasks}
+        undated={undated}
+        day={TODAY}
+        today={TODAY}
+        timeZone="America/Bogota"
+      />,
     );
 
   it('names each area, how far it is and the owner of its tasks, whose link is outside the button', async () => {
@@ -109,6 +117,68 @@ describe('the tasks of Today (flow 22)', () => {
     const row = (name: string) => screen.getByRole('checkbox', { name }).closest('li')!;
     expect(within(row('Ayer')).getByText('Atrasada')).toBeInTheDocument();
     expect(within(row('Algún día')).getByText('Sin fecha')).toBeInTheDocument();
+  });
+
+  const open = async (item: TodayTask) => {
+    const { user } = show([item]);
+    // Until the area has its name, its rows are drawn again.
+    const area = await screen.findByRole('button', { name: item.goal ? 'Salud' : 'Ocio' });
+    // A complete area starts closed.
+    if (area.getAttribute('aria-expanded') === 'false') await user.click(area);
+    const title = screen.getByRole('button', { name: item.title });
+    await user.click(title);
+    return { user, title, dialog: await screen.findByRole('dialog', { name: item.title }) };
+  };
+
+  it('opens the detail of a task from its title, which does not tick it', async () => {
+    const { title, dialog } = await open(task('Ayer', { due_date: '2026-11-08', late: true }));
+    expect(title).toHaveAccessibleDescription('Ver el detalle');
+    expect(within(dialog).getByText('8 de noviembre de 2026')).toBeInTheDocument();
+    expect(within(dialog).getByText('Atrasada')).toBeInTheDocument();
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('links the checkpoint of the task and its objective', async () => {
+    const objective = `/vision/objectives/${base!.objective}`;
+    const { dialog } = await open(task('Cotizar'));
+    expect(within(dialog).getByRole('link', { name: 'Ver la etapa' })).toHaveAttribute(
+      'href',
+      `${objective}/checkpoints/${base!.checkpoint}`,
+    );
+    const path = within(dialog).getByRole('navigation', { name: 'Dónde está' });
+    await waitFor(() =>
+      expect(
+        within(path)
+          .getAllByRole('link')
+          .map((link) => link.getAttribute('href')),
+      ).toEqual(['/vision', objective, `${objective}/checkpoints/${base!.checkpoint}`]),
+    );
+  });
+
+  it('links the goal of a task of a goal', async () => {
+    const { dialog } = await open(goal('Correr', { area: 'health' }));
+    expect(within(dialog).getByRole('link', { name: 'Ver la meta' })).toHaveAttribute(
+      'href',
+      '/goals/g1?tab=plan',
+    );
+  });
+
+  it('marks the task as done from its detail, which closes and gives the focus back', async () => {
+    const { user, title, dialog } = await open(task('Cotizar'));
+    await user.click(within(dialog).getByRole('button', { name: 'Marcar como hecha' }));
+    await waitFor(async () =>
+      expect(await db.outbox.toArray()).toMatchObject([{ entity: 'task', data: { done: true } }]),
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(title).toHaveFocus();
+  });
+
+  it('marks a done task as not done', async () => {
+    const { user, dialog } = await open(task('Cotizar', { done_at: '2026-11-09T12:00:00Z' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Marcar como pendiente' }));
+    await waitFor(async () =>
+      expect(await db.outbox.toArray()).toMatchObject([{ data: { done: false } }]),
+    );
   });
 
   it('renders nothing without tasks', () => {

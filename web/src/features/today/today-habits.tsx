@@ -1,4 +1,4 @@
-import { SegmentedControl } from '@mikairo/ui';
+import { SegmentedControl, Stack } from '@mikairo/ui';
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -10,15 +10,23 @@ import { useAreaFilter } from '@/features/today/organize/use-area-filter';
 import { useOrganize } from '@/features/today/organize/use-organize';
 import { progressOf } from '@/features/today/today-habit-progress';
 import { TodayGroupedSection } from '@/features/today/today-section';
+import { useFocusAfterMove } from '@/features/today/use-focus-after-move';
 import type { TodayHabit } from '@/features/today/use-today';
+import { useMediaQuery } from '@/shared/hooks/use-media-query';
 import type { LocalDate } from '@/shared/lib/dates';
 
 /** How a section draws its habits: every part of each one, or a line per habit. */
 export type HabitsView = 'cards' | 'list';
 
+/** The columns of the list fit from 1280 px, beside the navigation. */
+const LIST_QUERY = '(min-width: 80rem)';
+
 const LINK_TYPES = ['calendar', 'free'] as const;
 const STATUSES = ['pending', 'met'] as const;
 const FREQUENCIES = ['daily', 'weekly', 'biweekly', 'monthly', 'quarterly'] as const;
+
+/** The key of the group of the habits put aside for the day. */
+const ASIDE_GROUP = 'aside';
 
 /** `timed` holds the habits of the Stopwatch page, all of them free. */
 type HabitsSection = 'build' | 'quit' | 'timed';
@@ -45,6 +53,7 @@ export function TodayHabits({
   branches,
   day,
   closed,
+  isAside,
   habit,
 }: {
   id: HabitsSection;
@@ -54,6 +63,8 @@ export function TodayHabits({
   /** The day on screen, and whether it is over. */
   day: LocalDate;
   closed: boolean;
+  /** Whether a habit goes to "Completed today", the closed group at the end (flow 08). */
+  isAside?: (item: TodayHabit) => boolean;
   /** A habit, as a card or as a line; under the name of a group its heading goes one level down. */
   habit: (item: TodayHabit, view: HabitsView, headingLevel: ItemLevel) => ReactElement;
 }) {
@@ -107,7 +118,15 @@ export function TodayHabits({
     return Math.min(value / max, 1);
   };
 
-  const { groups, grouping, view: chosen, setView, section, sheet } = useOrganize({
+  const desktop = useMediaQuery(LIST_QUERY);
+  const {
+    groups,
+    grouping,
+    view: chosen,
+    setView,
+    section,
+    sheet,
+  } = useOrganize({
     id,
     title,
     items: habits,
@@ -139,9 +158,7 @@ export function TodayHabits({
           );
         },
       },
-      ...(id === 'timed'
-        ? []
-        : [{ value: 'type', label: type.label, groupOf: byOption(type) }]),
+      ...(id === 'timed' ? [] : [{ value: 'type', label: type.label, groupOf: byOption(type) }]),
       { value: 'status', label: status.label, groupOf: byOption(status) },
       { value: 'frequency', label: frequency.label, groupOf: byOption(frequency) },
       { value: 'none', label: t('organize.none') },
@@ -160,9 +177,22 @@ export function TodayHabits({
       },
     ],
   });
+  const aside = isAside ? groups.flatMap(({ items }) => items.filter(isAside)) : [];
+  useFocusAfterMove(
+    id,
+    ASIDE_GROUP,
+    aside.map((item) => item.habit.id),
+  );
   if (habits.length === 0) return null;
 
-  const view: HabitsView = chosen === 'list' ? 'list' : 'cards';
+  // The list lines up in columns; narrower screens keep the cards (owner, 30-12-2026).
+  const view: HabitsView = desktop && chosen === 'list' ? 'list' : 'cards';
+
+  const inPlace = isAside
+    ? groups
+        .map((group) => ({ ...group, items: group.items.filter((item) => !isAside(item)) }))
+        .filter((group) => group.items.length > 0)
+    : groups;
 
   return (
     <>
@@ -174,26 +204,43 @@ export function TodayHabits({
         {...section}
         action={
           <>
-            <SegmentedControl
-              size="sm"
-              className="w-auto"
-              aria-label={t('view.label', { section: title })}
-              value={view}
-              onValueChange={setView}
-              options={[
-                { value: 'cards', label: t('view.cards') },
-                { value: 'list', label: t('view.list') },
-              ]}
-            />
+            {desktop ? (
+              <Stack>
+                <SegmentedControl
+                  size="sm"
+                  aria-label={t('view.label', { section: title })}
+                  value={view}
+                  onValueChange={setView}
+                  options={[
+                    { value: 'cards', label: t('view.cards') },
+                    { value: 'list', label: t('view.list') },
+                  ]}
+                />
+              </Stack>
+            ) : null}
             {section.action}
           </>
         }
         {...(view === 'list' ? { columns: 1 as const, gap: 1 as const } : {})}
-        groups={nestGroups(groups, {
-          grouping,
-          count,
-          render: (item, headingLevel) => habit(item, view, headingLevel),
-        })}
+        groups={[
+          ...nestGroups(inPlace, {
+            grouping,
+            count,
+            render: (item, headingLevel) => habit(item, view, headingLevel),
+          }),
+          ...(aside.length > 0
+            ? [
+                {
+                  key: ASIDE_GROUP,
+                  label: t('aside.group'),
+                  daily: true,
+                  ...count(aside),
+                  progress: String(aside.length),
+                  subgroups: [{ key: 'all', items: aside.map((item) => habit(item, view, 4)) }],
+                },
+              ]
+            : []),
+        ]}
       />
       {sheet}
     </>

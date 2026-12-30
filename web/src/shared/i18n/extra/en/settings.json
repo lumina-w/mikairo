@@ -82,7 +82,12 @@
     "deleting": "Deleting the setup",
     "offlineTitle": "Offline",
     "nameRequired": "Give the setup a name.",
-    "noneYet": "You have no setups of your own yet."
+    "noneYet": "You have no setups of your own yet.",
+    "default": "Default timer",
+    "defaultHelp": "Every session starts with it. You can change it for one session without touching this setting.",
+    "defaultSaved": "Your sessions will start with {{name}}.",
+    "defaultFailed": "The timer was not saved",
+    "defaultSaving": "Saving the timer"
   },
   "privacy": {
     "exportPending": "We are preparing your archive. It can take a few minutes; we will tell you when it is ready.",
@@ -212,7 +217,7 @@
       "report_ready": "Your report is ready",
       "calendar_sync_error": "We could not sync your calendar",
       "calendar_link_broken": "A linked block no longer exists",
-      "limit_proposal": "You could lower your limit",
+      "limit_proposal": "You could lower your maximum",
       "checkpoint_window_open": "You can plan your next quarter now",
       "review_open": "The quarter ended: review how your vision is going",
       "checkpoint_unplanned": "Your quarter starts tomorrow and has checkpoints with no plan",
@@ -240,12 +245,12 @@
       "goal": "Deleted goal"
     },
     "proposal": {
-      "title": "Lower the limit of {{habit}}",
-      "description": "Your approved week shows you can do with less. The new limit counts from the next period.",
+      "title": "Lower the maximum of {{habit}}",
+      "description": "Your approved week shows you can do with less. The new maximum counts from the next period.",
       "period": "Week of {{date}}",
-      "current": "Current limit",
+      "current": "Current maximum",
       "proposed": "Proposed",
-      "accept": "Lower the limit",
+      "accept": "Lower the maximum",
       "dismiss": "Not now"
     },
     "page": {
@@ -304,14 +309,14 @@
     "about": {
       "milestone": "Your streak with {{habit}} reached {{length}}.",
       "streakLost": "You had {{length}} with {{habit}} and the last period closed below the minimum. If a log is missing, add it and the streak comes back.",
-      "streakLostQuit": "You had {{length}} with {{habit}} and went over the limit in the last period. A new streak starts today.",
+      "streakLostQuit": "You had {{length}} with {{habit}} and went over the maximum in the last period. A new streak starts today.",
       "report": "It sums up how your habits, sessions and goals went in that period.",
       "goalApproved": "{{goal}} reached its deadline and you met what you set out to do.",
       "goalFailed": "{{goal}} reached its deadline below the minimum.",
       "goalProgress": "{{goal}} is at {{progress}} and {{expected}} was expected by now. You can still catch up.",
       "horizonApproved": "You completed the implementation time of {{habit}}. You can archive it or keep measuring it.",
       "horizonFailed": "The implementation time of {{habit}} ended below 90% compliance.",
-      "limitProposal": "Your approved week with {{habit}} showed you can do with less: we proposed lowering the limit from {{current}} to {{proposed}}.",
+      "limitProposal": "Your approved week with {{habit}} showed you can do with less: we proposed lowering the maximum from {{current}} to {{proposed}}.",
       "calendarSync": "We could not read your calendar. Check the connection so your blocks stay up to date.",
       "calendarLink": "The calendar event of {{habit}} no longer exists. Without it we cannot measure its sessions.",
       "exportReady": "You can download the copy of your data now.",

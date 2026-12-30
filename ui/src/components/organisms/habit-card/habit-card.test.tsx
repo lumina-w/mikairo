@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Check } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -28,6 +29,24 @@ describe('HabitCard', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Drink water' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Drink water' })).toHaveAttribute('href', '/habits/1');
     expect(screen.getByText('Health · Daily')).toBeInTheDocument();
+  });
+
+  it('explains how the habit is measured from a button beside its kind', async () => {
+    const user = userEvent.setup();
+    const info = { label: 'How Read is measured', content: '20 pages or more' };
+    render(<HabitCard {...base} kind={{ label: 'Amount', info }} />);
+    await user.click(screen.getByRole('button', { name: 'How Read is measured' }));
+    expect(await screen.findByText('20 pages or more')).toBeInTheDocument();
+  });
+
+  it('says in words what kind of habit it is and how often it is due (WCAG 1.4.1)', () => {
+    const kind = { label: 'Yes or no', icon: Check, frequency: '3 times a week' };
+    const { rerender } = render(<HabitCard {...base} kind={kind} />);
+    expect(screen.getByText('Yes or no')).toBeVisible();
+    expect(screen.getByText('3 times a week')).toBeVisible();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    rerender(<HabitCard {...base} />);
+    expect(screen.queryByText('Yes or no')).toBeNull();
   });
 
   it('renders the title as the router link it is given', () => {

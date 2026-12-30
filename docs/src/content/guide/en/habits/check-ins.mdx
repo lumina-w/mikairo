@@ -1,6 +1,6 @@
 ---
 title: 'Log a habit'
-summary: 'Log from Today with one tap or by writing the amount, also for a past day and offline.'
+summary: 'Log from Today with one tap or by writing the amount, also offline.'
 icon: check-check
 ---
 
@@ -14,7 +14,7 @@ Logging a habit is telling the app how much you did. Each log is saved on your d
 | With a serving, such as a glass | **+250 ml** adds one serving. **Log** opens the sheet for another amount. |
 | With an amount | **Log**, and write the amount in the habit's unit, or **I did not do it**. |
 | Free, measured in minutes | **Stopwatch** to measure it while you do it, or **Log**. |
-| To quit | **Clean day** if there was nothing. If there was, **I had a relapse** on a yes or no one, or **Log** and the amount. |
+| To quit | **I did not relapse** or **I relapsed** on a yes or no one. On an amount, **None today** if there was nothing, or **Log use** and the amount. |
 | Calendar | With a [focus session](/en/sessions/start/), from 5 minutes before its block until it ends: its time is not written by hand. |
 
 **I did not do it** is not the same as not logging: it leaves on record that there was nothing that day. A habit to quit with no logs also counts as met once the day ends.
@@ -33,9 +33,6 @@ Logging a habit is telling the app how much you did. Each log is saved on your d
   <Field name="Moment of the day" tag="optional">
     Morning, Afternoon or Evening, if the habit uses moments.
   </Field>
-  <Field name="Day" tag="required">
-    The day the log counts for: from the start of the habit to tomorrow.
-  </Field>
   <Field name="Note" tag="optional">
     For your own record, for example "With lunch".
   </Field>
@@ -43,9 +40,9 @@ Logging a habit is telling the app how much you did. Each log is saved on your d
 
 If the habit takes **Several logs a day**, each log adds to the others of that day.
 
-## A past day
+## Only today
 
-Choose another **Day** in the sheet. The app works out that day and the following ones again, and adjusts your streak and your coins if the result changes.
+Each habit is logged on its own day, from midnight to midnight. If you open another day of the week you see everything as it ended or as it comes, but the buttons are disabled: hover over one and it says that the day is over or has not come yet.
 
 ## Offline
 

@@ -227,6 +227,32 @@ describe('useLogActions', () => {
     expect(item().today).toMatchObject({ total_value: 50, logs_count: 1 });
   });
 
+  it('edits and deletes one log of the day, and the total follows (R3)', async () => {
+    const { Wrapper, client } = wrapper();
+    client.setQueryData(queryKeys.views.today(), todayWith(0, 0, 10, 20));
+    const { result } = renderHook(() => useLogActions(DATE), { wrapper: Wrapper });
+    const item = () => {
+      const [habit] = client.getQueryData<Today>(queryKeys.views.today())!.habits;
+      return { ...habit!, habit: { ...habit!.habit, repeatable: true } };
+    };
+    const entry = (value: number) => ({
+      value,
+      extraValue: null,
+      moment: null,
+      note: '',
+      localDate: DATE,
+    });
+    await act(() => result.current.saveLog(item(), entry(10)));
+    await act(() => result.current.saveLog(item(), entry(8)));
+    expect(item().today).toMatchObject({ total_value: 18, logs_count: 2 });
+    const night = (await db.habit_logs.toArray()).find(({ value }) => value === 8)!;
+    await act(() => result.current.saveLog(item(), entry(10), night));
+    expect(item().today).toMatchObject({ total_value: 20, logs_count: 2 });
+    expect(await db.habit_logs.get(night.id)).toMatchObject({ value: 10 });
+    await act(() => result.current.removeLog(item(), night));
+    expect(item().today).toMatchObject({ total_value: 10, logs_count: 1 });
+  });
+
   it('counts a 0 saved from the sheet as a log', async () => {
     const { Wrapper, client } = wrapper();
     client.setQueryData(queryKeys.views.today(), todayWith(0, 0, 100, 200));
@@ -270,7 +296,7 @@ describe('useAnswerDay (R3)', () => {
       date: DATE,
       summary: { due: 1, met: 0, pending: 1, at_risk: 0 },
       habits: [item],
-    } as unknown as Today);
+    });
     const { result } = renderHook(() => useAnswerDay(DATE), { wrapper: Wrapper });
     const current = () => client.getQueryData<Today>(queryKeys.views.today())!.habits[0]!;
     return {

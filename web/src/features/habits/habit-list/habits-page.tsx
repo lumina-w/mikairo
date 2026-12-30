@@ -37,7 +37,7 @@ import { areaColor } from '@/shared/lib/life-areas';
 
 const VIEWS = ['list', 'area', 'label'] as const;
 type View = (typeof VIEWS)[number];
-const FILTER_IDS = ['kind', 'link_type', 'area', 'category', 'label'] as const;
+const FILTER_IDS = ['kind', 'link_type', 'area', 'category', 'subcategory', 'label'] as const;
 
 /**
  * `/habits` (flow 07, navigation.md): the habits in tabs Active and Archived, as a list, by area or
@@ -64,6 +64,7 @@ export function HabitsPage() {
   const linkType = first('link_type');
   const area = first('area');
   const category = first('category');
+  const subcategory = first('subcategory');
   const label = first('label');
   const filters: HabitFilters = {
     status: tab,
@@ -71,6 +72,7 @@ export function HabitsPage() {
     ...(linkType === 'free' || linkType === 'calendar' ? { link_type: linkType } : {}),
     ...(area ? { area: area as NonNullable<HabitFilters['area']> } : {}),
     ...(category ? { category } : {}),
+    ...(subcategory ? { subcategory } : {}),
     ...(label ? { label } : {}),
     ...(deferredSearch ? { search: deferredSearch } : {}),
   };
@@ -83,9 +85,11 @@ export function HabitsPage() {
     area ? item.key === area : item.categories.some((child) => child.key === category),
   );
   const categoryTree = areaTree?.categories.find((item) => item.key === category);
+  const subcategoryTree = categoryTree?.subcategories.find((item) => item.id === subcategory);
   const listTitle =
-    [areaTree, categoryTree].flatMap((item) => (item ? [nameIn(item, locale)] : [])).join(' · ') ||
-    t('habits.listTitle');
+    [areaTree, categoryTree, subcategoryTree]
+      .flatMap((item) => (item ? [nameIn(item, locale)] : []))
+      .join(' · ') || t('habits.listTitle');
 
   const branches = useMemo(() => branchesOf(tree.data ?? []), [tree.data]);
 
@@ -291,6 +295,8 @@ export function HabitsPage() {
           const next = Object.fromEntries(FILTER_IDS.map((id) => [id, value[id]?.[0] ?? null]));
           // A category belongs to one area: choosing another area leaves it out.
           if (next.area !== (area ?? null)) next.category = null;
+          // And a subcategory to one category.
+          if (next.category !== (category ?? null)) next.subcategory = null;
           change(next);
           setFiltersOpen(false);
         }}
@@ -335,6 +341,20 @@ export function HabitsPage() {
                   allLabel: t('habits.filters.all'),
                   options: areaTree.categories.map((item) => ({
                     value: item.key,
+                    label: nameIn(item, locale),
+                  })),
+                },
+              ]
+            : []),
+          ...(categoryTree
+            ? [
+                {
+                  id: 'subcategory',
+                  label: t('habits.filters.subcategory'),
+                  selectionMode: 'single' as const,
+                  allLabel: t('habits.filters.all'),
+                  options: categoryTree.subcategories.map((item) => ({
+                    value: item.id,
                     label: nameIn(item, locale),
                   })),
                 },

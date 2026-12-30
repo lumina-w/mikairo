@@ -15,7 +15,6 @@ import {
   Stack,
   StepDialogFields,
   Stepper,
-  Switch,
   Text,
   TimeChip,
   TreePicker,
@@ -195,7 +194,17 @@ export function PlaceStep({
             },
           ]}
         />
-        <Stack direction="horizontal" gap={3} wrap>
+        <Stack direction="horizontal" gap={2} wrap justify="end">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              setOtherCategory(undefined);
+              other.onReset();
+            }}
+          >
+            {t('create.other.cancel')}
+          </Button>
           <Button
             type="button"
             variant="soft"
@@ -210,16 +219,6 @@ export function PlaceStep({
             }}
           >
             {t('create.other.save')}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => {
-              setOtherCategory(undefined);
-              other.onReset();
-            }}
-          >
-            {t('create.other.cancel')}
           </Button>
         </Stack>
       </Stack>
@@ -491,7 +490,7 @@ export function LinkStep({
         onValueChange={(value) =>
           update(
             value === 'calendar'
-              ? { linkType: 'calendar', goal: null, repeatable: false, serving: null }
+              ? { linkType: 'calendar', goal: null, serving: null }
               : { linkType: 'free', series: null },
           )
         }
@@ -520,6 +519,9 @@ export function LinkStep({
         : null}
     </>
   );
+  // The blocks of two habits never share time (R14): what clashes is not offered, only counted.
+  const offered = series.filter((item) => !item.overlaps_with || item.id === draft.series);
+  const clashing = series.length - offered.length;
   const event = calendar && (
     <SeriesPicker
       pages={{
@@ -527,7 +529,10 @@ export function LinkStep({
         ...parts,
       }}
       legend={t('create.link.series')}
-      hint={t('create.link.seriesHint')}
+      hint={[
+        t('create.link.seriesHint'),
+        ...(clashing > 0 ? [t('create.link.seriesClash', { count: clashing })] : []),
+      ].join(' ')}
       required
       loading={seriesLoading}
       loadingLabel={t('create.link.seriesLoading')}
@@ -539,7 +544,7 @@ export function LinkStep({
         description: t('create.link.seriesEmpty'),
         action: null,
       }}
-      series={series.map((item) => ({
+      series={offered.map((item) => ({
         value: item.id,
         title: item.title,
         calendarName: item.source_name,
@@ -871,7 +876,7 @@ export function FrequencyStep({
 }
 
 /**
- * `fixed`: editing a habit (flow 07), so unit, currency, serving and repeatable stay out (R26).
+ * `fixed`: editing a habit (flow 07), so unit, currency and serving stay out (R26).
  * `errors`: what the server refused on the minimum or the target, such as a raised limit.
  */
 export function MeasureStep({
@@ -963,7 +968,6 @@ export function MeasureStep({
         serving: next,
         minimum: toGlasses(draft.minimum),
         target: toGlasses(draft.target),
-        repeatable: true,
       });
     } else if (serving !== null && next === null) {
       const toMl = (count: number | null) => (count === null ? null : count * serving);
@@ -971,7 +975,7 @@ export function MeasureStep({
     } else update({ serving: next });
   };
   const otherUnits = draft.subcategory.allowed_units.filter((value) => value !== unit);
-  const repeats = canRepeat(draft) && (draft.repeatable || draft.serving !== null);
+  const repeats = canRepeat(draft);
   const { choosesUnit, choosesCurrency, choosesServing, hasAmounts, hasMore } = measureFields(
     draft,
     fixed,
@@ -1049,7 +1053,9 @@ export function MeasureStep({
           onValueChange: (minimum) => update({ minimum }),
         })}
         {amount({
-          label: t(weekly ? 'create.measure.targetEach' : 'create.measure.target'),
+          label: weekly
+            ? t(quit ? 'create.measure.idealEach' : 'create.measure.targetEach')
+            : t(quit ? 'create.measure.ideal' : 'create.measure.target'),
           helper: t(quit ? 'create.measure.targetHelperQuit' : 'create.measure.targetHelper'),
           error: show('target')
             ? t(quit ? 'create.measure.targetInvalidQuit' : 'create.measure.targetInvalid')
@@ -1074,15 +1080,6 @@ export function MeasureStep({
   );
   const more = hasMore && (
     <StepDialogFields>
-      {!fixed && canRepeat(draft) ? (
-        <Switch
-          label={t('create.measure.repeatable')}
-          checked={draft.repeatable || draft.serving !== null}
-          onCheckedChange={(repeatable) =>
-            update(repeatable ? { repeatable } : { repeatable, serving: null, moments: [] })
-          }
-        />
-      ) : null}
       {repeats ? (
         <ChipGroup
           label={t('create.measure.moments')}

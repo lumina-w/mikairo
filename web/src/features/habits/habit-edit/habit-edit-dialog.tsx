@@ -253,6 +253,7 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
           'calendar_connection_required',
           'calendar_series_invalid',
           'calendar_series_taken',
+          'calendar_series_overlaps',
           'goal_branch_mismatch',
           'goal_not_open',
         ].includes(error.code) ||
@@ -382,7 +383,11 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
         // Its own series is not taken for it.
         series={(series.data ?? [])
           .filter((item) => item.is_active)
-          .map((item) => (item.held_by === id ? { ...item, held_by: null } : item))}
+          .map((item) => ({
+            ...item,
+            held_by: item.held_by === id ? null : item.held_by,
+            overlaps_with: item.overlaps_with === id ? null : item.overlaps_with,
+          }))}
         holders={holders}
         colors={new Map((sources.data ?? []).map((source) => [source.name, source.color]))}
         timeZone={user?.timezone ?? 'UTC'}
@@ -431,11 +436,6 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
             value={amountText(base.serving, base.unit, base.currency, t, locale)}
           />
         ) : null}
-        <ListRow
-          as="li"
-          title={t('create.measure.repeatable')}
-          value={base.repeatable ? t('edit.yes') : t('edit.no')}
-        />
       </ListSection>
     ),
     frequency: () => (
@@ -479,6 +479,21 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
           ? `${t('edit.rulesTitle')}. ${measureRule(draft, t, locale)}`
           : undefined;
   const shown = page.step === 'place' ? 'name' : page.step;
+  const next =
+    index < pages.length - 1 ? (
+      <Button type="button" variant="ghost" onClick={() => goToPage(index + 1)}>
+        {t('create.next')}
+      </Button>
+    ) : null;
+  const saveButton = (
+    <Button
+      type="submit"
+      icon={Check}
+      {...(saving ? busy(true, t('create.saving')) : blockedBy(blockedReason))}
+    >
+      {t('edit.save')}
+    </Button>
+  );
 
   return (
     <>
@@ -500,18 +515,9 @@ export function HabitEditDialog({ id = '', onClose, onDirtyChange, onSaved }: Fo
         onSubmit={() => void save()}
         actions={
           <Stack direction={wide ? 'horizontal' : 'vertical'} gap={2}>
-            {index < pages.length - 1 ? (
-              <Button type="button" variant="ghost" onClick={() => goToPage(index + 1)}>
-                {t('create.next')}
-              </Button>
-            ) : null}
-            <Button
-              type="submit"
-              icon={Check}
-              {...(saving ? busy(true, t('create.saving')) : blockedBy(blockedReason))}
-            >
-              {t('edit.save')}
-            </Button>
+            {wide ? null : saveButton}
+            {next}
+            {wide ? saveButton : null}
           </Stack>
         }
       >

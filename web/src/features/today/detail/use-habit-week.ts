@@ -8,6 +8,8 @@ import { db } from '@/shared/offline/db';
 
 /** The history of the detail in Today: this many days, the one on screen included. */
 const HISTORY_DAYS = 7;
+/** The results and the logs it lists, together: the full detail has the rest (owner, 30-12-2026). */
+const HISTORY_ITEMS = 7;
 
 /**
  * What the detail of a habit reads on a day of Today: its rules, the figures of that week and its
@@ -29,8 +31,9 @@ export function useHabitWeek(id: string, day: LocalDate, isToday: boolean) {
     }),
     [id, from, day],
   );
-  const results = closedResults(history.data ?? []);
+  const results = closedResults(history.data ?? []).slice(0, HISTORY_ITEMS);
   const entries = mergeLogs(logs.data ?? [], local?.logs ?? []);
+  const shownEntries = entries.slice(0, HISTORY_ITEMS - results.length);
   return {
     habit: {
       data: habit.data ?? local?.habit,
@@ -44,7 +47,8 @@ export function useHabitWeek(id: string, day: LocalDate, isToday: boolean) {
     },
     history: {
       results: history.data ? results : undefined,
-      logs: logs.data || entries.length > 0 ? entries : undefined,
+      logs: logs.data || entries.length > 0 ? shownEntries : undefined,
+      hasLogs: entries.length > 0,
       loading: history.isPending || logs.isPending || local === undefined,
       error: (history.data ? null : history.error) ?? (logs.data ? null : logs.error),
       refetch: () => {

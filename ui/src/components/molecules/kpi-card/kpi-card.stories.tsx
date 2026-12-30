@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Coins, Flame, Target, Timer, TriangleAlert } from 'lucide-react';
+import { Stack } from '@/components/atoms/stack';
 import { KpiCard } from '@/components/molecules/kpi-card';
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
@@ -104,5 +105,17 @@ export const DashboardRow: Story = {
       <KpiCard {...args} />
       <KpiCard {...args} {...CoinsEarned.args} className="col-span-2" />
     </div>
+  ),
+};
+
+/** Two cards of a dialog, half the width each. */
+export const EqualShares: Story = {
+  tags: ['!dev'],
+  parameters: { row: true },
+  render: (args) => (
+    <Stack direction="horizontal" gap={3}>
+      <KpiCard {...args} {...Improvement.args} fill />
+      <KpiCard {...args} {...Streak.args} fill />
+    </Stack>
   ),
 };

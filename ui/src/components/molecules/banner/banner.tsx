@@ -39,7 +39,8 @@ export type BannerProps = Omit<ComponentProps<'div'>, 'children' | 'ref' | 'role
     /**
      * The follow-up with visible text: a small secondary or ghost Button when it acts on the page,
      * such as "Try again", a standalone Link when it goes somewhere, such as "See report", or a
-     * Fragment of several Buttons, laid out in a row that wraps. `null` when there is nothing to
+     * Fragment of several Buttons, the main one last, laid out in a row that wraps. Buttons sit at
+     * the end of the banner. `null` when there is nothing to
      * do: the banner is then as high as its text.
      */
     action: ReactNode;
@@ -136,7 +137,11 @@ export function Banner({
         </Text>
         {/* A button is a filled box, so it sits further from the text than a link does. */}
         {hasAction && (
-          <div className={cn('flex flex-wrap gap-inline', !isLink && 'mt-2')}>{action}</div>
+          <div
+            className={cn('flex flex-wrap gap-inline', !isLink && 'mt-2 justify-end self-stretch')}
+          >
+            {action}
+          </div>
         )}
       </div>
       {dismissLabel !== undefined && (

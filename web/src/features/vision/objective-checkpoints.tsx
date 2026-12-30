@@ -143,7 +143,37 @@ export function ObjectiveCheckpoints({
     // An achievement leads with its mark, so the ways to plan it wait in a menu.
     const marked = objective.type === 'achievement' && open;
     return (
-      <Stack direction="horizontal" gap={2} wrap>
+      <Stack direction="horizontal" gap={2} wrap justify="end">
+        {marked && plan.length > 0 ? (
+          <Menu
+            label={t('checkpoint.moreNamed', { period: name })}
+            items={plan}
+            trigger={
+              <IconButton
+                type="button"
+                variant="ghost"
+                icon={Ellipsis}
+                aria-label={t('checkpoint.moreNamed', { period: name })}
+              />
+            }
+          />
+        ) : null}
+        <IconButton
+          type="button"
+          variant="ghost"
+          icon={Trash2}
+          aria-label={t('checkpoint.deleteNamed', { period: name })}
+          {...offline}
+          onClick={() => setDeleting(checkpoint)}
+        />
+        <IconButton
+          type="button"
+          variant="ghost"
+          icon={Pencil}
+          aria-label={t('checkpoint.editNamed', { period: name })}
+          {...offline}
+          onClick={() => setEditing({ checkpoint })}
+        />
         {marked
           ? null
           : plan.map(({ value, label, icon, onSelect }, index) => (
@@ -174,36 +204,6 @@ export function ObjectiveCheckpoints({
           >
             {checkpoint.done ? t('checkpoint.undo') : t('checkpoint.markDone')}
           </Button>
-        ) : null}
-        <IconButton
-          type="button"
-          variant="ghost"
-          icon={Pencil}
-          aria-label={t('checkpoint.editNamed', { period: name })}
-          {...offline}
-          onClick={() => setEditing({ checkpoint })}
-        />
-        <IconButton
-          type="button"
-          variant="ghost"
-          icon={Trash2}
-          aria-label={t('checkpoint.deleteNamed', { period: name })}
-          {...offline}
-          onClick={() => setDeleting(checkpoint)}
-        />
-        {marked && plan.length > 0 ? (
-          <Menu
-            label={t('checkpoint.moreNamed', { period: name })}
-            items={plan}
-            trigger={
-              <IconButton
-                type="button"
-                variant="ghost"
-                icon={Ellipsis}
-                aria-label={t('checkpoint.moreNamed', { period: name })}
-              />
-            }
-          />
         ) : null}
       </Stack>
     );

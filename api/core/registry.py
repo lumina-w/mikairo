@@ -71,6 +71,22 @@ def calendar_link_validator() -> Callable[[Any, Any], None] | None:
     return _calendar_link_validator
 
 
+# Other active habits whose calendar blocks share time with a series, provided by
+# `integrations`: func(user, series_id, exclude_habit_id) -> habit id or None (R14).
+_calendar_overlap_finder: Callable[[Any, Any, Any], Any] | None = None
+
+
+def register_calendar_overlap_finder(func: Callable[[Any, Any, Any], Any]) -> None:
+    global _calendar_overlap_finder
+    _calendar_overlap_finder = func
+
+
+def calendar_overlap(user: Any, series_id: Any, exclude: Any = None) -> Any:
+    if _calendar_overlap_finder is None:
+        return None
+    return _calendar_overlap_finder(user, series_id, exclude)
+
+
 # Daily values of session-tracked habits, provided by `focus` (module 6):
 # func(habit, start, end) -> {date: Decimal in the habit unit}.
 _session_value_provider: Callable[[Any, Any, Any], dict] | None = None

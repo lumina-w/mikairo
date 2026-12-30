@@ -18,7 +18,6 @@ const body: HabitCreate = {
   minimum: 1500,
   target: 2000,
   frequency: 'daily',
-  repeatable: false,
   month_days_confirmed: false,
   recurrence_end: 'never',
   start: 'today',

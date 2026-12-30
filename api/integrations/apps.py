@@ -13,10 +13,11 @@ class IntegrationsConfig(AppConfig):
             export_event_series,
             export_events,
         )
-        from integrations.services.links import validate_calendar_link
+        from integrations.services.links import overlapping_habit, validate_calendar_link
         from integrations.services.oauth import end_connection_on_deletion, revoke_for_user
 
         registry.register_calendar_link_validator(validate_calendar_link)
+        registry.register_calendar_overlap_finder(overlapping_habit)
         registry.register_deletion_hook(end_connection_on_deletion)
         registry.register_purger(revoke_for_user)
         registry.register_exporter("calendar_connections", export_connections)

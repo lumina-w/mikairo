@@ -1,12 +1,14 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { StrictMode, useState } from 'react';
+import { StrictMode, useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CollapsibleSection } from '@/components/molecules/collapsible-section/collapsible-section';
+import { Disclosure } from '@/components/molecules/disclosure/disclosure';
 import { Tabs } from '@/components/molecules/tabs/tabs';
 import { Dialog } from '@/components/organisms/dialog/dialog';
 import { StepDialog } from '@/components/organisms/step-dialog/step-dialog';
 import { TreePicker } from '@/components/organisms/tree-picker/tree-picker';
-import { enter } from '@/lib/soft-changes';
+import { enter, useSoftHeight } from '@/lib/soft-changes';
 
 interface Played {
   element: Element;
@@ -76,6 +78,38 @@ describe('enter', () => {
     enter(document.body, 1);
     expect(played).toHaveLength(1);
     expect(played[0]?.frames).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+  });
+});
+
+describe('useSoftHeight', () => {
+  function List({ items }: { items: string[] }) {
+    const ref = useRef<HTMLDivElement>(null);
+    useSoftHeight(ref, items.join());
+    return <div ref={ref}>{items.length}</div>;
+  }
+
+  it('moves to the new height only when its content changes', () => {
+    let height = 200;
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => height);
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private readonly tell: () => void) {}
+        observe() {
+          this.tell();
+        }
+        disconnect() {}
+      },
+    );
+    const { rerender } = render(<List items={['a', 'b']} />);
+    rerender(<List items={['a', 'b']} />);
+    expect(played).toHaveLength(0);
+    height = 100;
+    rerender(<List items={['a']} />);
+    vi.unstubAllGlobals();
+    expect(played.map(({ frames }) => frames.map((frame) => frame.height))).toEqual([
+      ['200px', '100px'],
+    ]);
   });
 });
 
@@ -220,5 +254,67 @@ describe('Dialog', () => {
     expect(pictures[1]?.querySelector('input')?.value).toBe('12');
     await act(async () => endAll.forEach((end) => end()));
     expect(document.querySelector('[data-leaving]')).toBeNull();
+  });
+});
+
+describe('what unfolds in place', () => {
+  const folds = () => played.filter(({ id }) => id === 'soft-fold');
+
+  it('unfolds a region and keeps it until it has folded back', async () => {
+    const user = userEvent.setup();
+    render(<Disclosure label="Done">Two tasks</Disclosure>);
+    const button = screen.getByRole('button', { name: 'Done' });
+    const region = screen.getByText('Two tasks');
+    expect(region).not.toBeVisible();
+    await user.click(button);
+    expect(region).toBeVisible();
+    expect(folds()).toHaveLength(1);
+    expect(folds()[0]?.frames[0]).toMatchObject({ height: '0px', opacity: 0 });
+
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(folds()).toHaveLength(2);
+    // It is still on screen, out of reach, until it ends.
+    expect(region).toBeVisible();
+    expect(region.inert).toBe(true);
+    await act(async () => endAll.forEach((end) => end()));
+    expect(region).not.toBeVisible();
+    expect(region.inert).toBe(false);
+  });
+
+  it('opens and closes at once under reduced motion', async () => {
+    motion('0ms');
+    const user = userEvent.setup();
+    render(<Disclosure label="Done">Two tasks</Disclosure>);
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByText('Two tasks')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByText('Two tasks')).not.toBeVisible();
+    expect(folds()).toEqual([]);
+  });
+
+  it('draws the rest of a section until it has shrunk', async () => {
+    const scrolled = vi.fn();
+    Element.prototype.scrollIntoView = scrolled;
+    const user = userEvent.setup();
+    const items = ['One', 'Two', 'Three'].map((name) => <li key={name}>{name}</li>);
+    render(
+      <CollapsibleSection
+        title="Tasks"
+        limit={1}
+        groups={[{ key: 'all', items }]}
+        moreLabel={(count) => `${String(count)} more`}
+        lessLabel="Less"
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: '2 more' }));
+    expect(screen.getByText('Three')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Less' }));
+    expect(screen.getByText('Three')).toBeInTheDocument();
+    expect(scrolled).not.toHaveBeenCalled();
+    await act(async () => endAll.forEach((end) => end()));
+    expect(screen.queryByText('Three')).toBeNull();
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('One')).toBeInTheDocument();
   });
 });

@@ -12,10 +12,16 @@ from core.enums import MeasureUnit
 from core.errors import ApiError, field_error
 from core.time import local_date_of, local_midnight
 from focus.models import FocusPreset, FocusSession, FocusSource, FocusStatus
+from focus.services.presets import find_preset
 from focus.signals import session_changed
 from habits.models import Habit
 from integrations.models import CalendarEventInstance
-from integrations.selectors.calendar import START_LEAD, next_block, startable_block
+from integrations.selectors.calendar import (
+    START_LEAD,
+    block_in_the_way,
+    next_block,
+    startable_block,
+)
 from integrations.services.links import active_connection
 from tracking.services.evaluation import evaluate_habit
 from tracking.services.logs import clamp_updated_at, ensure_open, habit_of, not_found
@@ -83,17 +89,30 @@ def _instance_of(user: Any, habit: Habit, instance_id: Any) -> CalendarEventInst
     return instance
 
 
+def _free(user: Any, block: CalendarEventInstance) -> CalendarEventInstance:
+    """R15: of two blocks that share time, only the first one takes a session."""
+    other = block_in_the_way(user, block)
+    if other is None:
+        return block
+    raise ApiError(
+        422,
+        "focus_block_overlaps",
+        _("This block shares its time with another habit's block. Move one in your calendar."),
+        extra={"overlaps_with": other.title or other.series.title},
+    )
+
+
 def _block(user: Any, habit: Habit, started: datetime, instance_id: Any) -> CalendarEventInstance:
     """The block a new session belongs to: in progress at its start or starting
     within 5 minutes (decision 2); the one the client names must be such a block."""
     if instance_id is not None:
         instance = _instance_of(user, habit, instance_id)
         if instance is not None and instance.start_at - START_LEAD <= started < instance.end_at:
-            return instance
+            return _free(user, instance)
     else:
         found = startable_block(user, habit.calendar_series_id, started)
         if found is not None:
-            return found
+            return _free(user, found)
     upcoming = next_block(user, habit.calendar_series_id, started)
     raise ApiError(
         422,
@@ -113,11 +132,7 @@ def _refuse_manual(data: dict[str, Any]) -> None:
 def _config(user: Any, data: dict[str, Any]) -> tuple[FocusPreset | None, dict]:
     preset = None
     if data.get("preset"):
-        preset = FocusPreset.objects.filter(id=data["preset"]).filter(user__in=[user]).first() or (
-            FocusPreset.objects.filter(id=data["preset"], user__isnull=True).first()
-        )
-        if preset is None:
-            raise field_error("preset", "does_not_exist", _("Unknown preset."))
+        preset = find_preset(user, data["preset"], field="preset")
     config = data.get("config") or (preset.config() if preset else None)
     if config is None:
         raise field_error("config", "required", _("Send a preset or a configuration."))

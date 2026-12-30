@@ -25,7 +25,7 @@ names match `api/docs/data-model/erd.md`. A rename happens everywhere in one cha
 | **Label** (ADR 0020) | Level 4: a free name of up to 30 characters (a project or a person), created once and reused under any subcategory, at most one per habit, with no units (R23). |
 | **Name key** (ADR 0020) | The normalized form that decides uniqueness of labels, "Otro" subcategories and habit titles: lowercase, accents stripped except ñ, single spaces. Labels and "Otro" subcategories refuse digits and special characters; a habit title's key ignores punctuation and its digits are refused (R24). |
 | **Polarity** (ADR 0019) | Build or quit, fixed per subcategory; it sets the kind of the habits under it. |
-| **Limit** (ADR 0019) | The minimum of a negative habit: the most the user allows in a period. Exceeding it is a relapse. |
+| **Limit** (ADR 0019) | The minimum of a negative habit: the most the user allows on a due day; the app calls it "maximum". Exceeding it is a relapse. |
 | **Serving** (ADR 0019) | The whole amount a repeatable habit adds per tap (a 250 ml glass). |
 | **Horizon** (ADR 0019) | The span a habit or goal is evaluated on: week, biweekly, month or quarter; a habit without a goal gets 30 days by default. |
 | **Goal** (ADR 0019) | A SMART objective of a weekly, monthly or quarterly horizon, at most three parent goals per period, with metrics, notes and a plan. The quarterly one is called a quarterly objective in the app (R34). |
@@ -61,7 +61,7 @@ names match `api/docs/data-model/erd.md`. A rename happens everywhere in one cha
 | **Period result** | The server's evaluation of a closed period: total, met minimum, met target, protected by a freeze. Entity `PeriodResult`. |
 | **Config version** | The rule fields of a habit in force from a date; edits apply from the next period. Entity `HabitConfigVersion`. |
 | **Streak** | Consecutive due periods met or protected by a streak freeze, counted in the habit's frequency unit. |
-| **Relapse** | A logged day on a negative habit meaning the user did what they want to quit. Breaks the streak. |
+| **Relapse** | A day of a negative habit over its limit; for a yes or no habit, any day the user answers "I relapsed". Breaks the streak. |
 | **Clean day** | A day on which a negative habit had no relapse. |
 | **Streak freeze** | A protector bought with coins and applied by the user to today, until local midnight, on a daily habit due today and not met yet, at most one per habit and week, never two due days in a row, one habit per day: the streak continues. Entity `StreakFreeze`. Price: `STREAK_FREEZE_PRICE`; at most `STREAK_FREEZE_MAX_AVAILABLE` (3) available at a time. |
 | **Coins** | The gamification currency. Earned or deducted when a period closes, by frequency and result (`COINS_MINIMUM`, `COINS_PARTIAL`, `COINS_TARGET`, R18), plus goal coins and the horizon bonus; spent on streak freezes and goal lock repurchases. Every movement is a `CoinTransaction`. |
@@ -70,7 +70,7 @@ names match `api/docs/data-model/erd.md`. A rename happens everywhere in one cha
 | **Milestone** | An in-app congratulation once per threshold and per streak. Entity `Milestone`. With ADR 0020 the thresholds depend on the frequency: 7 to 365 days, 4 to 52 weeks, or 3 to 12 months (R9). |
 | **Notification** | An in-app message: milestone, report ready, calendar sync error, calendar link broken, goal closed, goal progress, habit horizon closed, limit proposal, export ready. Entity `Notification`. |
 | **Session** (focus session) | A pomodoro-style block of work on a linked habit, always `timer` since flow 16 (`manual` only on older rows); only focused seconds count. Entity `FocusSession`. |
-| **Focus preset** | A saved session configuration: the read-only defaults 25/5 and 50/10 plus custom ones. Entity `FocusPreset`. |
+| **Focus preset** | A saved session configuration: the read-only built-in 25/5 and 50/10 plus custom ones. Entity `FocusPreset`. The one chosen in Settings (`User.default_focus_preset`) configures every session. |
 | **Calendar connection** | The user's read-only authorization for Google Calendar, with encrypted tokens. Entity `CalendarConnection`. |
 | **Calendar source** | One calendar of the connected account, included or not. Entity `CalendarSource`. |
 | **Calendar series** | A recurring event, or a single event, a habit can link to. Entity `CalendarEventSeries`. |

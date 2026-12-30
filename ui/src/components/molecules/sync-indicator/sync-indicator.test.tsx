@@ -309,7 +309,10 @@ describe('SyncIndicator', () => {
       />,
     );
     await user.click(screen.getByRole('button', { name: 'Sync error' }));
-    await user.click(screen.getByRole('button', { name: 'Review' }));
+    const review = screen.getByRole('button', { name: 'Review' });
+    const retry = screen.getByRole('button', { name: 'Retry' });
+    expect(review.compareDocumentPosition(retry)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await user.click(review);
     expect(onReview).toHaveBeenCalledOnce();
   });
 

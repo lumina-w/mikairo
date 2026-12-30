@@ -131,6 +131,8 @@ describe('InlineTextField', () => {
     const save = screen.getByRole('button', { name: 'Save' });
     const cancelButton = screen.getByRole('button', { name: 'Cancel' });
     for (const button of [save, cancelButton]) expect(button.className).toContain('size-tap');
+    // The main action is at the far right.
+    expect(screen.getAllByRole('button')).toEqual([cancelButton, save]);
     await user.clear(screen.getByRole('textbox', { name: 'Rename Buy shoes' }));
     await user.click(save);
     expect(onSubmit).not.toHaveBeenCalled();

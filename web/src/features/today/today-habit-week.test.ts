@@ -14,7 +14,7 @@ const t = ((key: string, values: Record<string, unknown>) =>
 const cells = (...days: [DayCell['status'], number?][]) =>
   days.map(
     ([status, total = 0], index) =>
-      ({ date: `2026-11-0${index + 2}`, status, total_value: total, logs_count: 1 }) as DayCell,
+      ({ date: `2026-11-0${index + 2}`, status, total_value: total, logs_count: 1 }),
   );
 const TODAY = '2026-11-08';
 const words = (item: TodayHabit, row: DayCell[], status: 'goal-met' | 'missed' | 'pending') =>

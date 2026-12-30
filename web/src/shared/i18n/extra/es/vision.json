@@ -450,7 +450,15 @@
     "none": "Sin valores · objetivo {{target}}",
     "record": "Anotar valor",
     "recordNamed": "Anotar valor: {{title}}",
-    "about": "Tu objetivo es {{target}}."
+    "about": "Tu objetivo es {{target}}.",
+    "detail": {
+      "objective": "Ver el objetivo",
+      "source": "Es un objetivo de tu Visión con un número que solo tú puedes anotar, como tu peso.",
+      "enteredOn": "Anotado el {{date}}",
+      "starting": "Es el valor de partida: aún no has anotado ninguno.",
+      "empty": "Todavía no has anotado valores. El primero aparecerá aquí.",
+      "partial": "Sin conexión solo ves los valores que anotaste en este dispositivo."
+    }
   },
   "follow": {
     "title": "Cómo avanza",

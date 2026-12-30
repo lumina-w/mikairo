@@ -20,6 +20,9 @@ export function InstallOffer() {
           title={t('pwa.install.title', { appName: env.appName })}
           action={
             <>
+              <Button type="button" variant="ghost" size="sm" onClick={() => void offer.notNow()}>
+                {t('pwa.install.later')}
+              </Button>
               <Button
                 type="button"
                 variant="secondary"
@@ -28,9 +31,6 @@ export function InstallOffer() {
                 onClick={() => void offer.install()}
               >
                 {t('pwa.install.action')}
-              </Button>
-              <Button type="button" variant="ghost" size="sm" onClick={() => void offer.notNow()}>
-                {t('pwa.install.later')}
               </Button>
             </>
           }

@@ -102,9 +102,34 @@ Where each version is:
     longer while the session runs, a start offline and a broken link.
 - [ ] `api`, `web`: the due days of a calendar habit follow the events of its
   series (approved 30-12-2026).
-- [ ] `ui`, `web`: finish the new Today page: filters in tasks and savings, and
-  the details of blocks, tasks, savings and measurements. What is built was
-  pushed without running its tests.
+- [ ] `web`, `ui`, `api`: **test the new Today page**, complete in code and
+  pushed without tests by owner decision (30-12-2026). It goes first: Today,
+  then Calendar, then the rest. Nobody edits `features/today` without asking the
+  owner. To call it done:
+  - `api`: run the habits, tracking, contract and `seed_demo` tests, never run
+    since every measured habit sums its logs of the day (R3, migrations
+    `habits/0013` and `0014`); then the coverage gate, mypy and the full suite.
+    Before that rule, accounts and focus passed (295), tracking and habits (261)
+    and integrations and categories (86). Black and ruff are clean.
+  - `ui`: the last full run gave 1,123 passed and 1 failed (`WeekTable`), before
+    the last changes. Run it all again with the types, lint and docs checks.
+  - `web`: types, lint, unit tests and build against an up to date `ui/dist`.
+    The last full run, while files changed, gave 28 failed of 1,053. Known:
+    `habit-detail-dialog.test.tsx` finds "Escribir" twice in the block dialog,
+    and "records a contribution to any plan that runs from Today" fails in
+    savings, cause unknown.
+  - End to end: `dialogs.no-scroll.spec.ts` with the stopwatch, the session and
+    the task and measurement details, `soft-changes.spec.ts` and the offline
+    cold start. `docs_check.py` and the builds of `docs` and `page`.
+  - Never seen on screen, on a computer or a phone: "Completados hoy" and
+    "Ocultar por hoy", "Expandir todo" and "Colapsar todo", the savings dialog,
+    "Registros de hoy" with edit and delete, the section menu, a past day (read
+    only), the links of the breadcrumbs and 50/10 as the default timer. At
+    360 px the plan of a block showed "Parte 1 de 3" without its list.
+  - Known and not fixed: a habit to quit with a counted frequency may leave
+    Today; a frozen day of a habit to quit shows as over its maximum; the stop
+    sheet of the stopwatch does not say how much the day already has.
+  - Filters in tasks and savings are not built.
 - [ ] `api`, `web`: **test the new Reports page and the yearly report**
   (30-12-2026, flow 17 decisions 8 and 9), pushed without tests by owner
   decision. Only Prettier, Black and the type generation ran:

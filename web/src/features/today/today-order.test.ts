@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blocksInOrder, blockStart } from '@/features/today/today-order';
+import { blockInTheWay, blocksInOrder, blockStart } from '@/features/today/today-order';
 import type { Today } from '@/features/today/use-today';
 
 const block = (title: string, from: string, to: string, in_progress = false) =>
@@ -43,6 +43,19 @@ describe('blockStart', () => {
     expect(blockStart(linked, at('13:59'))).toBe('open');
     expect(blockStart(linked, at('14:00'))).toBe('ended');
     expect(blockStart({ ...linked, in_progress: true }, at('10:00'))).toBe('open');
+  });
+
+  it('gives two blocks that share their time to the one that starts first (R15)', () => {
+    const later = { ...block('late', '13:30', '14:30'), habits: ['other'] };
+    const both = [later, linked];
+    expect(blockInTheWay(later, both)?.title).toBe('noon');
+    expect(blockInTheWay(linked, both)).toBeUndefined();
+    expect(blockStart(later, at('13:30'), both)).toBe('clash');
+    expect(blockStart(linked, at('13:30'), both)).toBe('open');
+    // Once it is over it says so, and a block that only touches or has no habit is not in the way.
+    expect(blockStart(later, at('14:30'), both)).toBe('ended');
+    expect(blockInTheWay({ ...later, start_at: linked.end_at }, both)).toBeUndefined();
+    expect(blockInTheWay(later, [later, { ...linked, habits: [] }])).toBeUndefined();
   });
 
   it('never opens a block with no habit', () => {

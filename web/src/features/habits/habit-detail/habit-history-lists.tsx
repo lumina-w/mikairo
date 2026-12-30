@@ -14,7 +14,7 @@ import { formatLocalDate } from '@/shared/lib/dates';
 
 const shortDate = { day: 'numeric', month: 'short' } as const;
 
-type Measured = Pick<Habit, 'currency' | 'extra_unit' | 'unit'>;
+type Measured = Pick<Habit, 'currency' | 'extra_unit' | 'kind' | 'unit'>;
 
 /** The closed results of a habit. */
 export function HabitResults({
@@ -53,7 +53,9 @@ export function HabitResults({
                     })
               }
               state={result.state}
-              stateLabel={t(`page.state.${result.state}`)}
+              stateLabel={t(
+                `page.${habit.kind === 'negative' ? 'stateQuit' : 'state'}.${result.state}`,
+              )}
               total={amountText(result.total_value, habit.unit, habit.currency, t, locale)}
               compliance={t('page.compliance', { value: Math.round(result.compliance_pct) })}
               streak={{ count: result.streak_after, label: t('kpi.current') }}

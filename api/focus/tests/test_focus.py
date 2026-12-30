@@ -153,6 +153,39 @@ class TestSessions:
         after = start(auth_client, habit, started_at=(now + timedelta(hours=5)).isoformat())
         assert (after.json()["code"], after.json()["next_block_start"]) == ("focus_no_block", None)
 
+    def test_r15_only_the_first_of_two_overlapping_blocks_starts(self, auth_client, user, linked):
+        habit, series = linked
+        now = datetime.now(UTC)
+        other_series = CalendarEventSeries.objects.create(
+            user=user, source=series.source, external_id="other", title="Yoga"
+        )
+        other = make_habit(
+            user,
+            now.date(),
+            title="Yoga at home",
+            unit="minutes",
+            minimum=30,
+        )
+        Habit.objects.filter(id=other.id).update(
+            link_type="calendar", calendar_series_id=other_series.id
+        )
+        first = block(user, series, now - timedelta(minutes=20), now + timedelta(minutes=30))
+        second = block(
+            user, other_series, now - timedelta(minutes=5), now + timedelta(hours=1), "k"
+        )
+        for extra in ({}, {"event_instance": str(second.id)}):
+            refused = start(auth_client, other, **extra)
+            assert refused.status_code == 422
+            assert refused.json()["code"] == "focus_block_overlaps"
+            assert refused.json()["overlaps_with"] == series.title
+        found = auth_client.get("/api/v1/focus/current-block", {"habit": str(other.id)}).json()
+        assert (found["instance"], found["overlaps_with"]) == (None, series.title)
+        assert start(auth_client, habit).json()["session"]["event_instance"] == str(first.id)
+        FocusSession.objects.all().delete()
+        # Once one is moved, or its habit is archived, the other is free.
+        Habit.objects.filter(id=habit.id).update(status="archived")
+        assert start(auth_client, other).status_code == 201
+
     def test_manual_sessions_are_refused(self, auth_client, user, linked):
         habit, series = linked
         now = datetime.now(UTC)

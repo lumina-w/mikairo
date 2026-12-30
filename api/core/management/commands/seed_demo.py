@@ -398,7 +398,7 @@ class Command(BaseCommand):
         else:
             return []
         value = value // step * step
-        if not body.get("repeatable"):
+        if not body.get("serving"):
             return [(hour, value)] if value else []
         serving = body["serving"]
         count = value // serving
@@ -423,7 +423,7 @@ class Command(BaseCommand):
                 "habit": habit["id"],
                 "local_date": str(day),
                 "value": value,
-                "source": "serving" if spec["body"].get("repeatable") else "manual",
+                "source": "serving" if spec["body"].get("serving") else "manual",
                 "client_created_at": stamp,
                 "updated_at": stamp,
             }

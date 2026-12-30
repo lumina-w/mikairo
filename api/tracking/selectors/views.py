@@ -54,6 +54,7 @@ def today_summary_of(habit: Habit) -> dict[str, Any]:
         "serving": habit.serving,
         "moments": habit.moments,
         "start_date": habit.start_date,
+        "times_per_period": habit.times_per_period,
     }
 
 
@@ -138,13 +139,16 @@ def day_status(data: HabitDays, day: date, today: date) -> str:
         return "not_due"
     if day > today:
         return "pending"
+    quitting = habit.kind == HabitKind.NEGATIVE
+    if day == today and quitting and not data.logs.get(day):
+        return "pending"  # no log counts as 0 only once the day closes (R4)
     state = scoring.day_state(
         habit.kind, item.version.minimum, item.version.target, data.values.get(day, 0)
     )
     if state != scoring.FAILED:
         return state
-    if day == today:
-        return "pending"
+    if day == today and not quitting:
+        return "pending"  # it can still be met; a habit over its limit cannot
     return "protected" if data.protected_on(day) else scoring.FAILED
 
 

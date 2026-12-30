@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A grouped section is one part of a long page whose items come in groups that open and close, such as the habits, tasks, savings and measurements of Today by life area. Each group keeps its name and its progress in sight, so the page is short and nothing is lost. A group can hold smaller groups, such as categories: closing it hides only the items, never those names.
+A grouped section is one part of a long page whose items come in groups that open and close, such as the habits, tasks, savings and measurements of Today by life area. Each group keeps its name and its progress in sight, so the page is short and nothing is lost. A group can hold smaller groups, such as categories: closing it hides them too, so only its line stays. A group unfolds and folds back over `motion-duration-sheet`, and at once under reduced motion. The section takes its new height the same way when an item joins it, leaves it or changes group.
 
 ## When to use
 
@@ -24,8 +24,8 @@ A grouped section is one part of a long page whose items come in groups that ope
 2. **All button:** a ghost [Button](?path=/docs/atoms-button--docs) that closes every group, or opens them when one is closed; only with two groups or more.
 3. **Action (optional):** the controls of the whole section, such as a view selector and Filter.
 4. **Filters (optional):** the filters on now, a static [Chip](?path=/docs/atoms-chip--docs) each with an X [IconButton](?path=/docs/atoms-iconbutton--docs), in a list named by `filtersLabel`.
-5. **Group line:** an `h3` with the button that opens the group, or with a [Link](?path=/docs/atoms-link--docs) when the group has an address and the chevron is the button, after a [CategoryDot](?path=/docs/atoms-categorydot--docs) when it has a colour; then its progress, a `CircleCheck` [Icon](?path=/docs/atoms-icon--docs) when it is complete and a chevron.
-6. **Subgroup heading (optional):** an `h4` drawn by [Breadcrumb](?path=/docs/molecules-breadcrumb--docs). The only one of a group goes on the group line, a [Link](?path=/docs/atoms-link--docs) beside the button when it has an address.
+5. **Group line:** an `h3` with the button that opens the group, or a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) when the group has an address and the chevron is the button, after a [CategoryDot](?path=/docs/atoms-categorydot--docs) when it has a colour; then its progress, a `CircleCheck` [Icon](?path=/docs/atoms-icon--docs) when it is complete and a chevron.
+6. **Subgroup heading (optional):** an `h4` drawn by [Breadcrumb](?path=/docs/molecules-breadcrumb--docs). The only one of an open group with an address is the second step of the Breadcrumb of its line.
 7. **Items:** the `li` elements of the product, in a [Stack](?path=/docs/atoms-stack--docs) of one or two columns.
 
 <ThemePreview of={GroupedSectionStories.Playground} layout="light" />
@@ -64,9 +64,7 @@ The items follow the line of their group.
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'List', component: 'Atoms/Stack', value: 'columns 2' },
-  ]}
+  rows={[{ part: 'List', component: 'Atoms/Stack', value: 'columns 2' }]}
 />
 
 ### Ungrouped
@@ -81,9 +79,7 @@ A group without a `label`: its items always show.
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'List', component: 'Atoms/Stack', value: 'columns 2' },
-  ]}
+  rows={[{ part: 'List', component: 'Atoms/Stack', value: 'columns 2' }]}
 />
 
 ### With an action
@@ -98,9 +94,7 @@ Controls at the end of the title line, after the all button.
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Action', component: 'Atoms/Button', value: 'secondary, sm' },
-  ]}
+  rows={[{ part: 'Action', component: 'Atoms/Button', value: 'secondary, sm' }]}
 />
 
 ### With filters
@@ -117,7 +111,12 @@ Each filter that is on shows as a chip under the title, with a button that remov
   componentColumn
   rows={[
     { part: 'Filter', component: 'Atoms/Chip', value: 'static, sm' },
-    { part: 'Remove', component: 'Atoms/IconButton', token: '--mk-size-icon-button-sm', value: 'X' },
+    {
+      part: 'Remove',
+      component: 'Atoms/IconButton',
+      token: '--mk-size-icon-button-sm',
+      value: 'X',
+    },
     { part: 'Gap between filters', token: '--mk-space-2', utility: 'gap-2' },
   ]}
 />
@@ -138,9 +137,7 @@ As wide as its column; each group line is at least `control-md` high.
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Group line', token: '--mk-size-control-md', utility: 'min-h-control-md' },
-  ]}
+  rows={[{ part: 'Group line', token: '--mk-size-control-md', utility: 'min-h-control-md' }]}
 />
 
 ## States
@@ -159,14 +156,12 @@ The items show and the chevron points up.
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Chevron', component: 'Atoms/Icon', utility: 'rotate-180' },
-  ]}
+  rows={[{ part: 'Chevron', component: 'Atoms/Icon', utility: 'rotate-180' }]}
 />
 
 ### Closed
 
-Only the line shows, with its progress.
+Only the line shows, with its name and progress; the names of its subgroups close with it.
 
 **When to use:** after the person closes it, or when it starts complete.
 
@@ -176,9 +171,7 @@ Only the line shows, with its progress.
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Progress', component: 'Atoms/Text', value: 'bodySm, muted' },
-  ]}
+  rows={[{ part: 'Progress', component: 'Atoms/Text', value: 'bodySm, muted' }]}
 />
 
 ### Complete
@@ -193,9 +186,7 @@ A check follows the progress, named by `completeLabel`.
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Check', component: 'Atoms/Icon', value: 'CircleCheck, success' },
-  ]}
+  rows={[{ part: 'Check', component: 'Atoms/Icon', value: 'CircleCheck, success' }]}
 />
 
 ### Empty
@@ -210,9 +201,7 @@ A check follows the progress, named by `completeLabel`.
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Sentence', component: 'Atoms/Text', value: 'muted' },
-  ]}
+  rows={[{ part: 'Sentence', component: 'Atoms/Text', value: 'muted' }]}
 />
 
 ### Hover
@@ -267,9 +256,7 @@ One column; the controls drop under a long title.
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Title line', utility: 'flex-wrap', value: 'wraps' },
-  ]}
+  rows={[{ part: 'Title line', utility: 'flex-wrap', value: 'wraps' }]}
 />
 
 ### Tablet
@@ -284,9 +271,7 @@ Two columns when the section has 768 px.
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'List', component: 'Atoms/Stack', value: 'columns 2' },
-  ]}
+  rows={[{ part: 'List', component: 'Atoms/Stack', value: 'columns 2' }]}
 />
 
 ### Desktop
@@ -301,9 +286,7 @@ Two columns with `columns={2}`, beside the side menu too.
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'List', component: 'Atoms/Stack', value: 'columns 2' },
-  ]}
+  rows={[{ part: 'List', component: 'Atoms/Stack', value: 'columns 2' }]}
 />
 
 ## Shared tokens
@@ -322,6 +305,7 @@ Two columns with `columns={2}`, beside the side menu too.
 <PropsTable of={GroupedSectionStories} />
 
 - **Open state:** leave it to the section, which starts with every group open, or own it with `openKeys` and `onOpenChange` together. `onOpenChange` gets only the keys that change.
+- **Place:** `id` lets a [SectionMenu](?path=/docs/molecules-sectionmenu--docs) scroll to the section, or to a group by its `data-group`. The section can take the focus.
 - **Order:** the product sorts the groups, the subgroups and the items.
 - **Closed groups:** their items stay mounted and hidden, so they keep their state.
 - **Items with a heading:** under an `h4` subgroup, the title of a card goes one level down.
@@ -362,7 +346,7 @@ Two columns with `columns={2}`, beside the side menu too.
 
 - **Group:** the name the person knows: Health, Late, Tomorrow.
 - **Progress:** short, such as 3 of 5.
-- **All button:** Collapse all and Expand all.
+- **All button:** Collapse all while any group is open, and Expand all once every one is closed.
 - **Language:** every text comes in through props, translated by the product.
 
 ## Do and don't

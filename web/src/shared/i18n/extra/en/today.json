@@ -1,4 +1,8 @@
 {
+  "otherDay": {
+    "past": "You can no longer log it: that day is over. Open today to log it.",
+    "later": "You cannot log it yet: that day has not come. Open today to log it."
+  },
   "summary": {
     "label": "Your day",
     "tasks": "Tasks",
@@ -10,13 +14,32 @@
     "startOf": "Start session: {{title}}",
     "soon": "You can start it at {{time}}, from 5 minutes before.",
     "ended": "This block is already over.",
-    "otherDay": "It can only start on the day of the block.",
+    "later": "You cannot start it yet: the block is on another day.",
+    "past": "You can no longer start it: that day is over.",
+    "clash": "It overlaps with “{{title}}”, which starts first. Move one of the two in your calendar.",
     "noHabit": "This block has no linked habit.",
     "now": "Now",
     "titleOther": "Blocks of the day",
     "progress_one": "{{done}} of {{count}} ended",
     "progress_other": "{{done}} of {{count}} ended",
     "noBlock": "This habit has no block today."
+  },
+  "kind": {
+    "yesNo": "Yes or no",
+    "amount": "Amount",
+    "severalTimes": "Several times a day",
+    "time": "Time",
+    "calendar": "With calendar",
+    "timesAWeek_one": "{{count}} time a week",
+    "timesAWeek_other": "{{count}} times a week",
+    "timesAMonth_one": "{{count}} time a month",
+    "timesAMonth_other": "{{count}} times a month"
+  },
+  "short": {
+    "noLog": "No log",
+    "logUse": "Log use",
+    "session": "Start",
+    "viewSession": "See session"
   },
   "card": {
     "block": "Today {{range}}",
@@ -35,8 +58,8 @@
     "notSynced": "Not synced",
     "progress": "{{total}} · minimum {{minimum}} · target {{target}}",
     "progressText": "{{total}} of {{target}}, minimum {{minimum}}",
-    "progressQuit": "{{total}} · limit {{limit}}",
-    "progressQuitText": "{{total}} of a {{limit}} limit",
+    "progressQuit": "{{total}} · maximum {{limit}} · ideal {{target}}",
+    "progressQuitText": "{{total}} of a {{limit}} maximum, ideal {{target}}",
     "day": {
       "done": "{{day}}: done",
       "scheduled": "{{day}}: to do",
@@ -52,15 +75,24 @@
     "blockOther": "{{range}}",
     "done": "I did it",
     "notDone": "I did not do it",
-    "clean": "Clean day",
-    "relapse": "I had a relapse",
+    "clean": "None today",
+    "relapse": "I relapsed",
     "change": "Change",
     "clear": "Remove answer",
     "actionOf": "{{action}}: {{habit}}",
     "weekDays_one": "{{count}} day this week",
     "weekDays_other": "{{count}} days this week",
-    "later": "You can log it from the day before.",
-    "changeOf": "{{action}}: {{habit}}, {{status}}"
+    "later": "You cannot log it yet: that day has not come.",
+    "changeOf": "{{action}}: {{habit}}, {{status}}",
+    "logUse": "Log use",
+    "progressQuit_same": "{{total}} · maximum {{limit}}",
+    "progressQuitText_same": "{{total}} of a {{limit}} maximum",
+    "clean_otherDay": "None that day",
+    "noRelapse": "I did not relapse",
+    "relapses_one": "{{count}} relapse",
+    "relapses_other": "{{count}} relapses",
+    "past": "You can no longer log it: that day is over. Each habit is logged on its own day, before midnight.",
+    "measure": "How {{habit}} is measured"
   },
   "page": {
     "title": "Today",
@@ -104,12 +136,6 @@
       "label": "Moment of the day",
       "none": "Any time"
     },
-    "date": {
-      "label": "Day",
-      "helper": "The day this log counts for",
-      "placeholder": "mm/dd/yyyy",
-      "invalid": "Pick a day from the habit's start to tomorrow"
-    },
     "note": {
       "label": "Note",
       "helper": "Optional, for your own record",
@@ -123,7 +149,28 @@
       "target": "Target ({{amount}})",
       "toMinimum": "Complete the minimum (+{{amount}})",
       "toTarget": "Complete the target (+{{amount}})",
-      "serving": "+{{amount}}"
+      "serving": "+{{amount}}",
+      "none": "None"
+    },
+    "titleQuit": "Log use: {{habit}}",
+    "valueQuit": {
+      "label": "Amount",
+      "helper": "How much it was, in the habit's unit",
+      "placeholder": "250"
+    },
+    "dayToday": "Counts for today, {{date}}",
+    "dayOther": "Counts for {{date}}",
+    "logs": {
+      "title": "Logged today: {{total}}",
+      "actions": "Options for the log of {{when}}",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleted": "Log deleted.",
+      "pages": "Pages of today's logs",
+      "result": "With this one: {{total}}",
+      "resultEdit": "The day would end at {{total}}",
+      "editing": "Edit log: {{habit}}",
+      "editingAt": "The one of {{when}}. The total of the day is worked out again."
     }
   },
   "missedReminders": {
@@ -132,6 +179,13 @@
     "log": "Log now",
     "dismiss": "Dismiss"
   },
+  "aside": {
+    "group": "Completed today",
+    "hide": "Hide for today",
+    "hideShort": "Hide",
+    "show": "Show again",
+    "showShort": "Show"
+  },
   "sections": {
     "progress": "{{done}} of {{total}}",
     "more_one": "Show {{count}} more",
@@ -139,7 +193,8 @@
     "less": "Show less",
     "collapseAll": "Collapse all",
     "expandAll": "Expand all",
-    "complete": "Complete"
+    "complete": "Complete",
+    "menu": "Go to a section"
   },
   "organize": {
     "open": "Filter and organize",
@@ -185,11 +240,20 @@
     "open": "See the detail",
     "close": "Close",
     "full": "See full detail",
+    "weekEmpty": "Nothing is logged this week yet. The chart shows up with the first log.",
+    "weekAtZero": "What is logged this week adds up to 0. The chart shows up when there is more.",
     "path": "Where it is",
     "loading": "Loading the detail",
     "failed": "We could not load this part",
+    "hour": "Time",
+    "openPlan": "Open the plan",
+    "openCalendar": "See in the calendar",
+    "planEmpty": "{{habit}} has no plan yet. Open it to add what you will do, in stages if you like.",
     "status": "Status",
     "tabs": {
+      "block": "Block",
+      "plan": "Plan",
+      "planOf": "Plan: {{habit}}",
       "name": "Parts of the detail",
       "invalid": "Check this part",
       "today": "Today",
@@ -208,24 +272,77 @@
   },
   "state": {
     "pending": "Not logged yet",
+    "unlogged": "No log",
     "inProgress": "In progress",
     "minimum": "Minimum met",
     "target": "Target met",
     "notDone": "You did not do it",
     "protected": "Protected",
-    "clean": "Clean day",
-    "within": "Within the limit",
-    "over": "Over the limit",
-    "relapse": "You had a relapse",
+    "clean": "None today",
+    "within": "Within the maximum",
+    "over": "Over the maximum",
+    "relapse": "You relapsed",
     "starts": "Starts at {{time}}",
     "now": "Now",
     "ended": "The block ended",
     "noBlock": "No block this day",
-    "later": "Cannot be logged yet"
+    "later": "Cannot be logged yet",
+    "clean_otherDay": "None that day",
+    "noLog": "No log: counts as 0",
+    "noLogYesNo": "No log: counts as no relapse",
+    "noRelapse": "You did not relapse"
   },
   "view": {
     "label": "Show {{section}} as",
     "cards": "Cards",
     "list": "List"
+  },
+  "measure": {
+    "title": "How the day is measured",
+    "days": "Days",
+    "schedule": "Today's time",
+    "reminders": "Reminders",
+    "monthDays": "Days {{days}} of the month",
+    "offline": "Connect to see how it is measured.",
+    "when": {
+      "done": "You did it",
+      "notDone": "You did not do it",
+      "noRelapse": "You did not relapse",
+      "relapse": "You relapsed",
+      "nothing": "Nothing in the day",
+      "upTo": "Up to {{amount}}",
+      "between": "More than {{from}} and up to {{to}}",
+      "moreThan": "More than {{amount}}",
+      "from": "{{amount}} or more",
+      "fromBelow": "From {{from}}, short of {{to}}",
+      "lessThan": "Less than {{amount}}"
+    },
+    "result": {
+      "target": "Target met",
+      "minimum": "Minimum met",
+      "limit": "Met, within the limit",
+      "failed": "Not met"
+    },
+    "noLog": {
+      "build": "A day that closes with no log counts as not met.",
+      "build_calendar": "The time of your sessions in the calendar block counts.",
+      "quit": "If the day closes with no log, it counts as 0: target met."
+    },
+    "period": {
+      "times_weekly_one": "The week is met with {{count}} day at the minimum.",
+      "times_weekly_other": "The week is met with {{count}} days at the minimum.",
+      "times_monthly_one": "The month is met with {{count}} day at the minimum.",
+      "times_monthly_other": "The month is met with {{count}} days at the minimum.",
+      "times_one": "The period is met with {{count}} day at the minimum.",
+      "times_other": "The period is met with {{count}} days at the minimum.",
+      "all": "The period is met when you meet every day it is due.",
+      "most": "The period is met with 90% of the days it is due.",
+      "timesQuit_weekly_one": "The week is met with {{count}} day within the limit.",
+      "timesQuit_weekly_other": "The week is met with {{count}} days within the limit.",
+      "timesQuit_monthly_one": "The month is met with {{count}} day within the limit.",
+      "timesQuit_monthly_other": "The month is met with {{count}} days within the limit.",
+      "timesQuit_one": "The period is met with {{count}} day within the limit.",
+      "timesQuit_other": "The period is met with {{count}} days within the limit."
+    }
   }
 }

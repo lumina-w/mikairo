@@ -4,6 +4,10 @@ import { useState } from 'react';
 export type TodaySectionId =
   | 'blocks'
   | 'build'
+  /** The goals of a tab of Goals, organized the same way. */
+  | 'goals'
+  | 'goalsDue'
+  | 'goalsQuarter'
   | 'measures'
   | 'quit'
   | 'savings'
@@ -70,11 +74,12 @@ function storedGroupsOf(id: TodaySectionId): OpenGroups {
  * The open groups of a section. What the person opened or closed is remembered on this device, by
  * section and group. Any other group is open when it had something pending as the day loaded: that
  * is taken once per `day`, so a group never closes while the person ticks its items. A `filter` in
- * force opens every group, and what is closed under it lasts until the filter changes.
+ * force opens every group, and what is closed under it lasts until the filter changes. A `daily`
+ * group starts closed every day: what the person does with it lasts for the day on screen.
  */
 export function useOpenGroups(
   id: TodaySectionId,
-  groups: readonly { complete: boolean; key: string }[],
+  groups: readonly { complete: boolean; daily?: boolean | undefined; key: string }[],
   { day, filter }: { day: string; filter: string | undefined },
 ): [string[], (keys: readonly string[], open: boolean) => void] {
   const [remembered, setRemembered] = useState(() => storedGroupsOf(id));
@@ -88,7 +93,7 @@ export function useOpenGroups(
   const fresh = groups.filter(({ key }) => known[key] === undefined);
   const defaults: OpenGroups = {
     ...known,
-    ...Object.fromEntries(fresh.map(({ key, complete }) => [key, !complete])),
+    ...Object.fromEntries(fresh.map(({ key, complete, daily }) => [key, !complete && !daily])),
   };
   if (loaded.day !== day || fresh.length > 0) setLoaded({ day, open: defaults });
   const closed = hidden.filter === filter ? hidden.keys : [];
@@ -105,7 +110,16 @@ export function useOpenGroups(
         setHidden({ filter, keys: open ? others : [...others, ...keys] });
         return;
       }
-      const next = { ...remembered, ...Object.fromEntries(keys.map((key) => [key, open])) };
+      const daily = groups.filter((group) => group.daily).map(({ key }) => key);
+      const today = keys.filter((key) => daily.includes(key));
+      if (today.length > 0)
+        setLoaded({
+          day,
+          open: { ...defaults, ...Object.fromEntries(today.map((key) => [key, open])) },
+        });
+      const lasting = keys.filter((key) => !daily.includes(key));
+      if (lasting.length === 0) return;
+      const next = { ...remembered, ...Object.fromEntries(lasting.map((key) => [key, open])) };
       setRemembered(next);
       try {
         localStorage.setItem(GROUPS_KEY, JSON.stringify({ ...storedGroups(), [id]: next }));

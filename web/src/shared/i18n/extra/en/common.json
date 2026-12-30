@@ -47,6 +47,7 @@
     "waitingSession": "It will update when your focus session ends."
   },
   "onlineOnly": "Needs an internet connection.",
+  "blockOverlap": "Overlaps with {{titles}}",
   "alerts": {
     "reportTitle": "Your report is ready",
     "reportBody": {

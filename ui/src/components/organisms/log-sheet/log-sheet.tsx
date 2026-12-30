@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import { type FormEvent, type KeyboardEvent, type ReactNode, useId, useState } from 'react';
 import { Button } from '@/components/atoms/button/button';
+import { Text } from '@/components/atoms/text/text';
 import { ChipGroup } from '@/components/molecules/chip-group/chip-group';
 import {
   FormField,
@@ -84,14 +85,14 @@ export interface LogSheetShortcutField {
 export interface LogSheetDateField {
   /** The Calendar's labels and week start; its language and today come from the sheet. */
   calendar: Pick<FormFieldCalendar, 'labels' | 'weekStartDay'>;
-  /** The message for each way the day can fail, such as "Pick a day from Dec 1 to tomorrow". */
+  /** The message for each way the day can fail, such as "Pick a day from Dec 1 to today". */
   errorMessages: Partial<Record<FormFieldValidity, string>>;
   /** What the day means, such as "The day the log counts for". */
   helper: string;
   /** The visible label, such as "Day". */
   label: string;
   /**
-   * Why a faded day of the Calendar cannot be chosen, such as "Pick a day from Dec 1 to tomorrow", shown in its
+   * Why a faded day of the Calendar cannot be chosen, such as "Pick a day from Dec 1 to today", shown in its
    * tooltip.
    */
   outOfRangeReason: string;
@@ -161,8 +162,11 @@ export type LogSheetProps = LogSheetSaveProps & {
   cancelLabel: string;
   /** The accessible name of the close button, such as "Close". */
   closeLabel: string;
-  /** The texts and calendar of the date field. */
-  dateField: LogSheetDateField;
+  /**
+   * The texts and calendar of the date field; without it the sheet asks for no day and logs the one
+   * it starts on.
+   */
+  dateField?: LogSheetDateField;
   /** The day the sheet starts on; today by default. */
   defaultDate?: string;
   /** The extra value the sheet starts with, such as when editing a log. */
@@ -179,12 +183,19 @@ export type LogSheetProps = LogSheetSaveProps & {
   errors?: LogSheetErrors;
   /** The texts of the extra value, for a habit with an extra unit; no field without it. */
   extraField?: LogSheetNumberField;
-  /** The habit's first day, as `YYYY-MM-DD`: the earliest day allowed. */
-  firstDay: string;
+  /** The habit's first day, as `YYYY-MM-DD`: the earliest day of the date field. */
+  firstDay?: string;
   /** Renders the sheet in place for documentation previews only; see BottomSheet. */
   inline?: BottomSheetInline;
-  /** The latest day allowed, as `YYYY-MM-DD`: tomorrow, for a day that starts early elsewhere. */
-  lastDay: string;
+  /** The latest day of the date field, as `YYYY-MM-DD`, such as today. */
+  lastDay?: string;
+  /**
+   * What the day already has, under the title, such as a ListSection of LogRow with its actions;
+   * leave it out while one of those logs is edited.
+   */
+  logged?: ReactNode;
+  /** The log being edited; the fields start again from their defaults when it changes. */
+  logId?: string;
   /** The BCP 47 locale of the numbers, the calendar and the dates, such as `es-CO`. */
   locale: string;
   /** The moments of the day, for a habit that has them (`moments`); no field without it. */
@@ -207,6 +218,11 @@ export type LogSheetProps = LogSheetSaveProps & {
    * of the day the sheet starts on, so they go while another day is chosen.
    */
   shortcutField?: LogSheetShortcutField;
+  /**
+   * How the day ends with the value typed, such as "With this one: 20 min", said under the value;
+   * nothing while it is empty.
+   */
+  resultText?: (value: number) => string;
   /** What the sheet records, such as "Log Drink water". */
   title: string;
   /** Today as `YYYY-MM-DD` in the person's time zone, the day the sheet starts on by default. */
@@ -218,8 +234,8 @@ export type LogSheetProps = LogSheetSaveProps & {
 /**
  * The sheet that logs a habit by hand: the value in the habit's unit, typed or picked from optional
  * shortcuts, an optional extra value in
- * its extra unit, an optional moment of the day, the day, from the habit's first day to tomorrow,
- * and an optional note. Save checks the fields and hands the log to the product, which queues it
+ * its extra unit, an optional moment of the day, the day when it can be chosen, and an optional
+ * note. Save checks the fields and hands the log to the product, which queues it
  * and updates Today at once, online or not.
  */
 export function LogSheet({
@@ -239,11 +255,14 @@ export function LogSheet({
   inline,
   lastDay,
   locale,
+  logged,
+  logId,
   momentField,
   noteField,
   onClose,
   onSave,
   open,
+  resultText,
   saveDisabled,
   saveDisabledReason,
   saveLabel,
@@ -262,10 +281,10 @@ export function LogSheet({
   const [moment, setMoment] = useState<LogSheetMoment | null>(defaultMoment ?? null);
   const [date, setDate] = useState(startDate);
   const [note, setNote] = useState(defaultNote);
-  // Each time the sheet opens, it starts again from its defaults.
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
+  // Each time the sheet opens, or takes another log, it starts again from its defaults.
+  const [was, setWas] = useState({ open, logId });
+  if (open !== was.open || logId !== was.logId) {
+    setWas({ open, logId });
     if (open) {
       setValue(defaultValue ?? null);
       setExtraValue(defaultExtraValue ?? null);
@@ -344,6 +363,7 @@ export function LogSheet({
         className="flex flex-col gap-4 pb-1"
       >
         {banner}
+        {logged}
         <NumberWithUnit
           label={valueField.label}
           helper={valueField.helper}
@@ -359,6 +379,11 @@ export function LogSheet({
           value={value}
           onValueChange={setValue}
         />
+        {resultText && date === startDate && (
+          <Text as="p" role="status" variant="bodySm" tone="muted">
+            {value === null ? '' : resultText(value)}
+          </Text>
+        )}
         {shortcutField && date === startDate && (
           <ChipGroup
             label={shortcutField.label}
@@ -395,21 +420,23 @@ export function LogSheet({
             onValueChange={(next) => setMoment(next as LogSheetMoment | null)}
           />
         )}
-        <FormField
-          type="date"
-          label={dateField.label}
-          helper={dateField.helper}
-          placeholder={dateField.placeholder}
-          errorMessages={dateField.errorMessages}
-          error={errors?.date}
-          calendar={{ ...dateField.calendar, locale, today }}
-          min={firstDay}
-          max={lastDay}
-          outOfRangeReason={dateField.outOfRangeReason}
-          required
-          value={date}
-          onChange={(event) => setDate(event.currentTarget.value)}
-        />
+        {dateField && (
+          <FormField
+            type="date"
+            label={dateField.label}
+            helper={dateField.helper}
+            placeholder={dateField.placeholder}
+            errorMessages={dateField.errorMessages}
+            error={errors?.date}
+            calendar={{ ...dateField.calendar, locale, today }}
+            min={firstDay}
+            max={lastDay}
+            outOfRangeReason={dateField.outOfRangeReason}
+            required
+            value={date}
+            onChange={(event) => setDate(event.currentTarget.value)}
+          />
+        )}
         <FormField
           type="multiline"
           label={noteField.label}

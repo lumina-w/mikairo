@@ -36,6 +36,7 @@
       "calendar": "Calendar",
       "area": "Area",
       "category": "Category",
+      "subcategory": "Subcategory",
       "label": "Label"
     },
     "kind": {

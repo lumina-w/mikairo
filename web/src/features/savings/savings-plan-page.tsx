@@ -24,12 +24,7 @@ import { MovementSheet } from '@/features/savings/movement-sheet';
 import { contributionTo, type MovementTarget } from '@/features/savings/movement-target';
 import { PlanDialog } from '@/features/savings/plan-dialog';
 import type { SavingsMovement } from '@/features/savings/savings-movements';
-import {
-  moneyScale,
-  progressOf,
-  useSavingsText,
-  weekdayName,
-} from '@/features/savings/savings-text';
+import { progressOf, useMovementRow, useSavingsText } from '@/features/savings/savings-text';
 import {
   type SavingsClock,
   useDeletePlan,
@@ -61,6 +56,7 @@ function Movements({
   const { t, i18n } = useTranslation('savings');
   const locale = i18n.language;
   const { explain } = useSavingsText(currency);
+  const movementRow = useMovementRow(currency);
   const { data, waiting } = useMovements(plan, online);
   const { remove } = useMovementActions(clock);
   if (!data) return null;
@@ -87,26 +83,7 @@ function Movements({
         </Text>
         <Stack as="ul" gap={1} aria-label={name}>
           {rows.map((row, index) => {
-            const note = [
-              row.amount < 0 ? t('movements.taken') : '',
-              row.note ?? '',
-              waiting.has(row.id) ? t('movements.waiting') : '',
-            ]
-              .filter(Boolean)
-              .join(' · ');
-            const common = {
-              as: 'li' as const,
-              divider: index > 0,
-              date: row.local_date,
-              locale,
-              value: row.amount / moneyScale(currency),
-              numberFormat: {
-                style: 'currency',
-                currency: currency.toUpperCase(),
-                maximumFractionDigits: moneyScale(currency) > 1 ? 2 : 0,
-              } as const,
-              ...(note ? { note } : {}),
-            };
+            const common = movementRow(row, { index, waiting: waiting.has(row.id) });
             // One that never left this device can be removed without a connection.
             const blocked = online || waiting.has(row.id) ? undefined : t('offlineReason');
             return editable ? (
@@ -136,7 +113,7 @@ function Movements({
  * and what can be done with it. Recording a contribution works offline; the rest needs a connection.
  */
 export function SavingsPlanPage() {
-  const { t, i18n } = useTranslation(['savings', 'common']);
+  const { t } = useTranslation(['savings', 'common']);
   const { id = '', planId = '' } = useParams();
   const navigate = useNavigate();
   const me = useMe();
@@ -201,10 +178,7 @@ export function SavingsPlanPage() {
     { title: t('facts.deadline'), value: text.longDay(plan.deadline) },
     {
       title: t('facts.frequency'),
-      value:
-        plan.frequency === 'monthly'
-          ? t('facts.monthly', { day: plan.day })
-          : t(`facts.${plan.frequency}`, { day: weekdayName(plan.day, i18n.language) }),
+      value: text.schedule(plan),
     },
     { title: t('facts.starting'), value: text.money(plan.starting_amount) },
   ];
@@ -217,7 +191,7 @@ export function SavingsPlanPage() {
       description={data.title}
       wrapActions
       actions={
-        <Stack direction="horizontal" gap={2} wrap>
+        <Stack direction="horizontal" gap={2} wrap justify="end">
           <Button type="button" variant="ghost" onClick={() => void navigate(back)}>
             {t('page.back')}
           </Button>
@@ -253,14 +227,7 @@ export function SavingsPlanPage() {
           {text.contribution(plan) ? <Text>{text.contribution(plan)}</Text> : null}
           {complete && editable ? <Text tone="muted">{t('page.complete')}</Text> : null}
           {running ? (
-            <Stack direction="horizontal" gap={2} wrap>
-              <Button
-                type="button"
-                icon={Plus}
-                onClick={() => setTarget(contributionTo(plan, data))}
-              >
-                {t('contribute')}
-              </Button>
+            <Stack direction="horizontal" gap={2} wrap justify="end">
               {plan.saved > 0 ? (
                 <Button
                   type="button"
@@ -277,6 +244,13 @@ export function SavingsPlanPage() {
                   {t('takeOut')}
                 </Button>
               ) : null}
+              <Button
+                type="button"
+                icon={Plus}
+                onClick={() => setTarget(contributionTo(plan, data))}
+              >
+                {t('contribute')}
+              </Button>
             </Stack>
           ) : null}
         </Stack>
@@ -298,7 +272,7 @@ export function SavingsPlanPage() {
           ))}
         </ListSection>
         {editable ? (
-          <Stack direction="horizontal">
+          <Stack direction="horizontal" justify="end">
             <Button
               type="button"
               variant="dangerGhost"

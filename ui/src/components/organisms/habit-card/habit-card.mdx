@@ -13,6 +13,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 A habit card is one habit on Today, from the `habits` of `GET /today`. A [Card](?path=/docs/atoms-card--docs) article holds:
 
 - **Header:** the title as a heading in [Text](?path=/docs/atoms-text--docs) that leads to the habit's detail, a meta line after a [CategoryDot](?path=/docs/atoms-categorydot--docs), and the [StreakFlame](?path=/docs/atoms-streakflame--docs). A [StatusControl](?path=/docs/atoms-statuscontrol--docs) beside it draws the status; it never logs.
+- **Kind:** a static [Chip](?path=/docs/atoms-chip--docs) with how the habit is measured, and how often it is due.
 - **Status:** [StatusPill](?path=/docs/atoms-statuspill--docs)s with the status in words, a risk and a sync wait.
 - **Progress:** a [ProgressBar](?path=/docs/atoms-progressbar--docs) against the minimum and the target, or the limit, with its line in words.
 - **Week:** the seven [DayDot](?path=/docs/atoms-daydot--docs)s of the week, with the count.
@@ -29,13 +30,14 @@ Every habit has the same parts in the same order, whatever it measures. Logging 
 ## Anatomy
 
 1. **Title:** a heading at `headingLevel` that names the card and leads to the detail: a link, or a button that opens it in a dialog (`onTitleClick`). The 44 px status circle before it is a display.
-2. **Meta line (optional):** the category dot, then the category, the block and the description.
+2. **Meta line (optional):** the category dot, then the category and the block.
 3. **Streak (optional):** the flame at the end of the header.
-4. **Status:** the status in words, then at risk and not synced.
-5. **Progress (optional):** the bar, its tone from the status or `progress.tone`, and the line in words.
-6. **Week (optional):** the dots of the seven days and the count.
-7. **Actions (optional):** the main way to log, then the second one, with no variant repeated.
-8. **Note (optional):** a last line, such as why the day takes no logs.
+4. **Kind (optional):** how it is measured, in a chip, and how often it is due.
+5. **Status:** the status in words, then at risk and not synced.
+6. **Progress (optional):** the bar, its tone from the status or `progress.tone`, and the line in words.
+7. **Week (optional):** the dots of the seven days and the count.
+8. **Actions (optional):** the main way to log, then the second one, with no variant repeated.
+9. **Note (optional):** a last line, such as why the day takes no logs.
 
 <ThemePreview of={HabitCardStories.Playground} layout="light" />
 
@@ -399,7 +401,12 @@ From 1024 px the grid keeps two columns inside the 1200 px page; the card keeps 
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Meta line and note', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Kind', component: 'Atoms/Chip', value: 'static, sm' },
+    {
+      part: 'Meta line, frequency and note',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
     { part: 'Title', token: '--mk-color-fg', utility: 'text-fg' },
     { part: 'Streak', component: 'Atoms/StreakFlame' },
   ]}
@@ -416,7 +423,7 @@ The product works out `status` from `today.day_state` and `period`: `min-met` an
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. The card is an `article` named by its title heading, at the level its place in the page needs.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The status, the sync wait and the risk are words in their pills.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The kind, the status, the sync wait and the risk are words.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Enter and Space open the dialog of the title.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The hit area of a title that opens a dialog is 44 px; the actions keep the size of their Button.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The circle is an image named by the habit and its status; the bar reads its value in words. A title that opens a dialog is a button named by the title, described by `titleHint` and marked with `aria-haspopup`.
@@ -439,16 +446,15 @@ The product works out `status` from `today.day_state` and `period`: `min-met` an
       <td>
         <kbd>Enter</kbd> <kbd>Space</kbd>
       </td>
-      <td>
-        On an action, runs it. On a title that opens a dialog, opens it.
-      </td>
+      <td>On an action, runs it. On a title that opens a dialog, opens it.</td>
     </tr>
   </tbody>
 </table>
 
 ## Content
 
-- **Meta line:** the category, then the block or the frequency: Health · Daily; Work · Today 8:00 to 12:00.
+- **Kind:** the way it is measured in one to four words, then the frequency: Yes or no, 3 times a week; Several times a day, Daily.
+- **Meta line:** the category, then the block when it has one: Health; Work · Today 8:00 to 12:00.
 - **Progress line:** the total, the minimum and the target with their unit: 1.2 L · min 1.5 L · target 2 L.
 - **Status:** what happened that day, in a few words: Not logged yet, In progress, Minimum met, Target met, You did not do it, Clean day, Starts at 3:00 PM.
 - **Actions:** what the press records, in words: I did it, I did not do it, Log, +250 ml.

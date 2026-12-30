@@ -9,7 +9,7 @@ async function record(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const played: string[] = [];
     Object.assign(window, { played });
-    const animate = Element.prototype.animate;
+    const animate = Reflect.get(Element.prototype, 'animate') as Element['animate'];
     Element.prototype.animate = function (frames, options) {
       const [first] = frames as Keyframe[];
       const id = typeof options === 'object' ? (options.id ?? '') : '';

@@ -187,13 +187,13 @@ export function InlineTextField(props: InlineTextFieldProps) {
       {props.mode === 'rename' ? (
         <div className="flex items-center gap-1">
           <div className="min-w-0 flex-1">{input}</div>
+          <IconButton {...disabledProps} icon={X} aria-label={props.cancelLabel} onClick={cancel} />
           <IconButton
             {...disabledProps}
             icon={Check}
             aria-label={props.saveLabel}
             onClick={submit}
           />
-          <IconButton {...disabledProps} icon={X} aria-label={props.cancelLabel} onClick={cancel} />
         </div>
       ) : (
         input

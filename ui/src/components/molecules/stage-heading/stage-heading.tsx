@@ -7,6 +7,7 @@ import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidd
 import { InlineTextField } from '@/components/molecules/inline-text-field/inline-text-field';
 import { Menu, type MenuItem } from '@/components/molecules/menu/menu';
 import { cn } from '@/lib/cn';
+import { useSoftFold } from '@/lib/soft-changes';
 
 export type StageHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
@@ -145,6 +146,11 @@ export function StageHeading(props: StageHeadingProps) {
   const Heading = `h${level}` as const;
   const reason = props.disabled ? props.disabledReason : undefined;
   const blocked = reason ? { disabled: true as const, disabledReason: reason } : {};
+  // The items stay in the page while they are folded, in the element `controls` names.
+  useSoftFold(
+    () => (props.controls ? document.getElementById(props.controls) : null),
+    props.controls ? props.expanded : undefined,
+  );
 
   if (props.renaming) {
     const field = props.renameField;
@@ -217,7 +223,7 @@ export function StageHeading(props: StageHeadingProps) {
               icon={ChevronRight}
               size="md"
               tone="muted"
-              className="shrink-0 group-aria-expanded:rotate-90"
+              className="shrink-0 transition-control group-aria-expanded:rotate-90"
             />
             {content}
           </button>

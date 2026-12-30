@@ -46,11 +46,11 @@ export const WithActions: Story = {
   tags: ['!dev'],
   args: {
     actions: (
-      <div className="flex flex-wrap gap-2">
-        <Button icon={Plus}>Add objective</Button>
+      <div className="flex flex-wrap justify-end gap-2">
         <Button icon={Pencil} variant="secondary">
           Edit cover
         </Button>
+        <Button icon={Plus}>Add objective</Button>
       </div>
     ),
   },

@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A collapsible section is one part of a long page: a title, its first items and, when there are more, a button at its end that opens the rest in place, like an accordion. Today uses one for its blocks, so the page stays short. The items can come in groups, each under a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) used as a heading, and lie in a [Stack](?path=/docs/atoms-stack--docs) of one or two columns, each item as tall as its content. In two columns, groups of one item sit side by side and a longer group takes the whole width. The limit counts items, not groups.
+A collapsible section is one part of a long page: a title, its first items and, when there are more, a button at its end that opens the rest in place, like an accordion. Today uses one for its blocks, so the page stays short. The items can come in groups, each under a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) used as a heading, and lie in a [Stack](?path=/docs/atoms-stack--docs) of one or two columns, each item as tall as its content. In two columns, groups of one item sit side by side and a longer group takes the whole width. The limit counts items, not groups. The rest unfolds and folds back over `motion-duration-sheet`, and at once under reduced motion.
 
 ## When to use
 
@@ -281,6 +281,7 @@ Two columns with `columns={2}`.
 
 - **Items:** each one is an `li` with its `key`; the section slices them, so the hidden ones are not mounted.
 - **Open state:** leave it to the section, or own it with `open` and `onOpenChange` together, such as to remember it on the device.
+- **Place:** `id` lets a [SectionMenu](?path=/docs/molecules-sectionmenu--docs) scroll to the section. The section can take the focus.
 - **Order:** the product sorts the items; the ones that must be seen go first.
 
 ## Accessibility

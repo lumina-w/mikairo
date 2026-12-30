@@ -11,12 +11,14 @@
   "edit": "Edit list",
   "add": "Add a list",
   "counter": "{{length}} of {{max}} characters",
-  "today": "{{name}}, {{done}} of {{total}}",
+  "today": "Routine: {{done}} of {{total}}",
+  "todayName": "Routine: {{done}} of {{total}}, {{name}}",
   "offline": "Connect to change the routine",
   "offlineBody": "Offline you can tick the items of your routine. Connect to change it.",
   "closed": "This routine is closed: its period is over, its objective is not active or it cannot be planned yet.",
   "weekOver": "That week is over.",
-  "future": "You can tick it when the day comes.",
+  "markedInToday": "You tick it in Today.",
+  "later": "You can tick it when the day comes.",
   "lastWeek": "This period has no more weeks: the routine no longer changes.",
   "noHabits": "Link a habit first: each list goes with one.",
   "page": {
@@ -94,5 +96,6 @@
     "routine_needs_parent_goal": "The routine of a sub-goal goes in its goal.",
     "checkpoint_not_open": "This checkpoint cannot be planned yet.",
     "checkpoint_not_plannable": "This checkpoint takes no routine: if it is your goal, it is there."
-  }
+  },
+  "past": "You can no longer tick it: that day is over."
 }

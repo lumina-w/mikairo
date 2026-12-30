@@ -121,6 +121,7 @@ erDiagram
     User ||--o{ HabitLog : owns
     User ||--o| CalendarConnection : has
     User ||--o{ FocusPreset : owns
+    User }o--o| FocusPreset : defaults_to
     User ||--o{ FocusSession : owns
     User ||--o{ StopwatchRun : owns
     User ||--o{ Milestone : receives
@@ -230,6 +231,7 @@ Custom user model from the first migration (`accounts.User`, email login).
 | `onboarding_completed_at` | datetime, nullable | Set by `PATCH /me` with `onboarding_completed: true` (first value kept), cleared with `false`; the migration that adds it sets it to `created_at` on existing accounts. Included in the export |
 | `notify_focus_phase_end` | boolean | Default `true`. Synced preference of the local alert at the end of a focus phase; the PWA fires it. Included in the export |
 | `notify_reports` | boolean | Default `true`. Synced preference of the local report alert (09:00 local on the first day of the new week, month, quarter or year, R11; was `notify_weekly_report` until flow 17). Included in the export |
+| `default_focus_preset_id` | FK FocusPreset, nullable | The preset every session starts with (flow 16): a built-in one or the user's own. Null means the built-in 50/10; deleting the preset sets it to null. Included in the export |
 | `last_period_evaluation_at` | datetime, nullable | Bookkeeping of the hourly evaluation job |
 | `deleted_at` | datetime, nullable | Set by `DELETE /me` (with `is_active = false`); until `purge_after` a sign-in with valid credentials offers to cancel the deletion (`/auth/restore`), which clears it |
 | `purge_after` | datetime, nullable | `deleted_at + ACCOUNT_DELETION_GRACE_DAYS`; the purge job deletes everything after it; cleared when the deletion is cancelled |
@@ -412,7 +414,7 @@ section 2).
 | `extra_unit` | unit code, nullable | Another allowed unit, informational, never evaluated (R25) |
 | `minimum` | bigint | Positive: > 0. Negative: the limit, >= 0 |
 | `target` | bigint | Positive: >= `minimum`. Negative: `0..minimum` |
-| `repeatable` | boolean | Several logs a day, summed; otherwise one live log a day |
+| `repeatable` | boolean | Worked out on create: true on a free habit that is not `yes_no`, whose logs of the day are summed; otherwise one live log a day |
 | `serving` | bigint, nullable | Repeatable only; minimum and target are whole servings |
 | `moments` | array of `morning`, `afternoon`, `evening`, nullable | Labels and reminders only |
 | `frequency` | enum `daily`, `weekly`, `biweekly`, `monthly`, `quarterly` | ADR 0019 section 3 |

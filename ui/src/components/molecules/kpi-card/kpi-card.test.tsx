@@ -185,4 +185,12 @@ describe('KpiCard', () => {
     // @ts-expect-error The value is a number, never formatted text.
     expect(<KpiCard {...required} value="78%" />).toBeTruthy();
   });
+
+  it('takes an equal share of a row only when asked', () => {
+    const card = (fill: boolean) =>
+      render(<KpiCard fill={fill} icon={Flame} label="Streak" locale="en" value={3} />).container
+        .firstElementChild;
+    expect(card(true)).toHaveClass('flex-1');
+    expect(card(false)).not.toHaveClass('flex-1');
+  });
 });

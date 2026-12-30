@@ -262,7 +262,7 @@ describe('Banner', () => {
     expect(name).not.toMatch(/triangle/);
   });
 
-  it('lays several actions in a row that wraps, each reachable by Tab (WCAG 1.4.10, 2.1.1)', async () => {
+  it('lays several actions in a row that wraps, the main one last at the end, each reachable by Tab (WCAG 1.4.10, 2.1.1)', async () => {
     const user = userEvent.setup();
     render(
       <Banner
@@ -271,11 +271,11 @@ describe('Banner', () => {
         title="The block of Reading no longer exists"
         action={
           <>
-            <Button size="sm" icon={CalendarSync}>
-              Link to another series
-            </Button>
             <Button variant="secondary" size="sm" icon={Archive}>
               Archive
+            </Button>
+            <Button size="sm" icon={CalendarSync}>
+              Link to another series
             </Button>
           </>
         }
@@ -284,10 +284,10 @@ describe('Banner', () => {
       </Banner>,
     );
     const relink = screen.getByRole('button', { name: 'Link to another series' });
-    expect(relink.parentElement).toHaveClass('flex', 'flex-wrap', 'gap-inline');
-    await user.tab();
-    expect(relink).toHaveFocus();
+    expect(relink.parentElement).toHaveClass('flex', 'flex-wrap', 'gap-inline', 'justify-end');
     await user.tab();
     expect(screen.getByRole('button', { name: 'Archive' })).toHaveFocus();
+    await user.tab();
+    expect(relink).toHaveFocus();
   });
 });

@@ -20,6 +20,11 @@ export interface KpiCardProps {
    */
   deltaTone?: KpiCardDeltaTone;
   /**
+   * Takes an equal share of a horizontal Stack, so the cards of a row are as wide as each other.
+   * Without it the card is as wide as its content there.
+   */
+  fill?: boolean;
+  /**
    * The Lucide icon of the indicator, drawn before the label and imported from `lucide-react` by
    * the product, such as `Target` or `Flame`. It is decorative, since the label names the
    * indicator.
@@ -72,6 +77,7 @@ export function KpiCard({
   className,
   delta,
   deltaTone = 'neutral',
+  fill = false,
   icon: Glyph,
   iconTone,
   label,
@@ -86,6 +92,7 @@ export function KpiCard({
       data-variant={variant}
       className={cn(
         'flex min-w-0 flex-col gap-1 rounded-card border px-4 py-3.5 text-fg',
+        fill && 'flex-1',
         surface,
         className,
       )}

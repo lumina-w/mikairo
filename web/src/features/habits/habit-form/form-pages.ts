@@ -64,8 +64,7 @@ export function measureFields(draft: HabitDraft, fixed: boolean) {
     choosesServing: !fixed && free && unit === 'milliliters',
     choosesExtra,
     hasAmounts: unit !== 'yes_no',
-    hasMore:
-      (canRepeat(draft) && (!fixed || draft.repeatable || draft.serving !== null)) || choosesExtra,
+    hasMore: canRepeat(draft) || choosesExtra,
   };
 }
 

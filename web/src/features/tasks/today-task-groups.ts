@@ -1,5 +1,6 @@
 import type { AreaName } from '@/features/categories/use-area-name';
 import type { TodayTask } from '@/features/tasks/task-ticks';
+import { visionAreaPath } from '@/features/vision/vision-area-path';
 import type { LocalDate } from '@/shared/lib/dates';
 
 /** The tasks of Today of one goal or one objective. */
@@ -16,6 +17,8 @@ export interface TodayTaskArea {
   key: string;
   /** The name of the area, when the tree is known. */
   name: string | undefined;
+  /** Everything of the area: its objectives, or its goals when only goals have tasks. */
+  to: string;
   done: number;
   total: number;
   owners: TodayTaskOwner[];
@@ -37,7 +40,7 @@ export function countTasks(dated: readonly TodayTask[], undated: readonly TodayT
 }
 
 /** The plan of the goal or the checkpoint; the objective when several of its checkpoints have tasks. */
-function listOf(tasks: readonly TodayTask[]): string {
+export function taskListPath(tasks: readonly TodayTask[]): string {
   const [first] = tasks;
   if (first?.goal) return `/goals/${first.goal}?tab=plan`;
   const objective = `/vision/objectives/${first?.objective ?? ''}`;
@@ -93,6 +96,7 @@ export function groupTodayTasks(
   ).map(({ key, name, rows: ofArea }) => ({
     key,
     name,
+    to: ofArea.every((row) => row.task.goal) ? `/goals?area=${key}` : visionAreaPath(key),
     ...countTasks(
       ofArea.filter((row) => row.due !== undefined).map((row) => row.task),
       ofArea.filter((row) => row.due === undefined).map((row) => row.task),
@@ -103,7 +107,7 @@ export function groupTodayTasks(
       ),
     ).map(({ key: owner, name: title = '', rows: ofOwner }) => {
       const list = ofOwner.map((row) => row.task);
-      return { key: owner, title, to: listOf(list), tasks: list };
+      return { key: owner, title, to: taskListPath(list), tasks: list };
     }),
   }));
 }

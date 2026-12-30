@@ -22,7 +22,7 @@ describe('PhotoField', () => {
     expect(screen.queryByRole('button', { name: 'Remove photo' })).not.toBeInTheDocument();
   });
 
-  it('chooses and removes from the keyboard (WCAG 2.1.1)', async () => {
+  it('removes and then chooses from the keyboard (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onChoose = vi.fn();
     const onRemove = vi.fn();
@@ -32,10 +32,11 @@ describe('PhotoField', () => {
     expect(container.querySelector('img')).toHaveAttribute('src', '/me.jpg');
     await user.tab();
     await user.keyboard('{Enter}');
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(onChoose).not.toHaveBeenCalled();
     await user.tab();
     await user.keyboard('{Enter}');
     expect(onChoose).toHaveBeenCalledTimes(1);
-    expect(onRemove).toHaveBeenCalledTimes(1);
   });
 
   it('says what is wrong with the file in place of the help (WCAG 3.3.1)', () => {

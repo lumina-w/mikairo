@@ -1,5 +1,6 @@
 """Flow 12: reconnecting, excluding and linking keep calendar habits linked."""
 
+from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
@@ -15,6 +16,10 @@ from integrations.tests.test_calendar import CALENDARS, connect, event
 from tracking.tests.helpers import TODAY, make_habit, subcategory
 
 pytestmark = pytest.mark.django_db
+
+
+def now():
+    return datetime.now(UTC)
 
 
 def link(user, series):
@@ -213,7 +218,10 @@ class TestHeldSeries:
         assert listing["held_by"] == first.json()["id"]
 
     def test_relinking_to_a_held_series_is_refused(self, auth_client, user, fake):
-        fake.events = [event("i1", series="s1"), event("i2", series="s2")]
+        fake.events = [
+            event("i1", series="s1"),
+            event("i2", series="s2", start=now() + timedelta(days=1)),
+        ]
         connect(auth_client)
         s1 = CalendarEventSeries.objects.get(external_id="s1")
         s2 = CalendarEventSeries.objects.get(external_id="s2")
@@ -270,3 +278,66 @@ class TestHeldSeries:
         auth_client.post(f"/api/v1/habits/{first['id']}/unarchive")
         habit = Habit.objects.get(id=first["id"])
         assert habit.calendar_series_id == series.id and not habit.calendar_link_broken
+
+
+class TestOverlappingSeries:
+    """R14: the calendar blocks of two active habits never share time."""
+
+    def two(self, client, fake, first, second):
+        fake.events = [event("i1", series="s1", **first), event("i2", series="s2", **second)]
+        connect(client)
+        return [CalendarEventSeries.objects.get(external_id=s) for s in ("s1", "s2")]
+
+    def create(self, client, series, title="Deep work"):
+        return client.post(
+            "/api/v1/habits", habit_payload(series, title), HTTP_IDEMPOTENCY_KEY=str(uuid4())
+        )
+
+    def test_a_series_at_the_time_of_another_habit_is_refused(self, auth_client, fake):
+        start = now() + timedelta(days=1)
+        s1, s2 = self.two(
+            auth_client, fake, {"start": start}, {"start": start + timedelta(hours=1)}
+        )
+        first = self.create(auth_client, s1).json()
+        response = self.create(auth_client, s2, "Read papers")
+        assert response.status_code == 409
+        assert response.json()["code"] == "calendar_series_overlaps"
+        assert response.json()["existing_id"] == first["id"]
+        listing = auth_client.get("/api/v1/calendar/series").json()["results"]
+        assert {row["id"]: row["overlaps_with"] for row in listing} == {
+            str(s1.id): None,
+            str(s2.id): first["id"],
+        }
+
+    def test_blocks_that_only_touch_are_allowed(self, auth_client, fake):
+        start = now() + timedelta(days=1)
+        s1, s2 = self.two(
+            auth_client, fake, {"start": start}, {"start": start + timedelta(hours=2)}
+        )
+        assert self.create(auth_client, s1).status_code == 201
+        assert self.create(auth_client, s2, "Read papers").status_code == 201
+
+    def test_relinking_ignores_the_blocks_it_leaves(self, auth_client, fake):
+        start = now() + timedelta(days=1)
+        s1, s2 = self.two(auth_client, fake, {"start": start}, {"start": start})
+        habit = self.create(auth_client, s1).json()
+        response = auth_client.patch(
+            f"/api/v1/habits/{habit['id']}", {"calendar_series": str(s2.id)}, format="json"
+        )
+        assert response.status_code == 200
+
+    def test_past_blocks_and_archived_habits_leave_the_time_free(self, auth_client, fake):
+        start = now() + timedelta(days=1)
+        s1, s2 = self.two(auth_client, fake, {"start": start}, {"start": start})
+        first = self.create(auth_client, s1).json()
+        assert auth_client.post(f"/api/v1/habits/{first['id']}/archive").status_code == 200
+        assert self.create(auth_client, s2, "Read papers").status_code == 201
+        back = auth_client.post(f"/api/v1/habits/{first['id']}/unarchive").json()
+        assert back["calendar_link_broken"] and back["calendar_series"] is None
+
+    def test_another_user_never_takes_the_time(self, auth_client, other_user, fake):
+        start = now() + timedelta(days=1)
+        s1, s2 = self.two(auth_client, fake, {"start": start}, {"start": start})
+        habit = link(other_user, s1)
+        Habit.objects.filter(id=habit.id).update(status="active")
+        assert self.create(auth_client, s2).status_code == 201

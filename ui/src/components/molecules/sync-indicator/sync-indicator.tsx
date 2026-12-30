@@ -272,15 +272,15 @@ export function SyncIndicator({
               </Text>
             )}
             {(canRetry || canReview) && (
-              <div className="flex flex-wrap items-center gap-inline">
-                {canRetry && (
-                  <Button variant="secondary" size="sm" icon={RefreshCw} onClick={onRetry}>
-                    {retryLabel}
-                  </Button>
-                )}
+              <div className="flex flex-wrap items-center justify-end gap-inline">
                 {canReview && (
                   <Button variant="ghost" size="sm" onClick={onReview}>
                     {reviewLabel}
+                  </Button>
+                )}
+                {canRetry && (
+                  <Button variant="secondary" size="sm" icon={RefreshCw} onClick={onRetry}>
+                    {retryLabel}
                   </Button>
                 )}
               </div>

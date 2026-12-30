@@ -69,8 +69,11 @@
     "planEmpty": "No plan: pick what you will do in this block, or start without one.",
     "start": "Start session",
     "starting": "Starting the session…",
-    "checking": "Looking for your block…",
-    "clash": "This block overlaps \"{{title}}\", which starts first. Move one in your calendar to start this session."
+    "timerIs": "Timer: {{name}}",
+    "changeTimer": "Change",
+    "clashTitle": "Overlapping blocks",
+    "clash": "This block overlaps \"{{title}}\", which starts first. Move one in your calendar to start this session.",
+    "checking": "Looking for your block…"
   },
   "plan": {
     "moved": "From the previous session",
@@ -125,6 +128,26 @@
   },
   "noHabitsTitle": "No calendar habits yet",
   "noHabitsAction": "Create habit",
+  "dialog": {
+    "title": "Focus session",
+    "close": "Close",
+    "loading": "Loading the session",
+    "steps": "Session steps",
+    "progress": "Step {{step}} of {{total}}: {{name}}",
+    "names": {
+      "habit": "Habit",
+      "prepare": "Prepare",
+      "focus": "Focus",
+      "summary": "Summary"
+    },
+    "whichHabit": "Which habit does this block count for?",
+    "pickHabit": "Pick a habit to continue.",
+    "next": "Next",
+    "back": "Back",
+    "keepsRunning": "You can close this window: the session keeps running.",
+    "stay": "Stay on Today",
+    "done": "Done"
+  },
   "blocks": {
     "title": "Blocks",
     "sessions": "Sessions done",

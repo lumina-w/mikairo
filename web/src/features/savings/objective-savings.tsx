@@ -115,8 +115,7 @@ export function ObjectiveSavings({
         </Stack>
       )}
       {active ? (
-        <Stack direction="horizontal" gap={2} wrap>
-          {add}
+        <Stack direction="horizontal" gap={2} wrap justify="end">
           {waiting.length > 0 ? (
             <Button
               type="button"
@@ -127,6 +126,7 @@ export function ObjectiveSavings({
               {t('checkpoints.update')}
             </Button>
           ) : null}
+          {add}
         </Stack>
       ) : null}
     </Stack>
@@ -136,7 +136,9 @@ export function ObjectiveSavings({
       <Text variant="bodySm" tone="muted">
         {t('intro')}
       </Text>
-      <Stack direction="horizontal">{add}</Stack>
+      <Stack direction="horizontal" justify="end">
+        {add}
+      </Stack>
     </Stack>
   ) : null;
 

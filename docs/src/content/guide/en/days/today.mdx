@@ -12,20 +12,26 @@ icon: house
 
 1. **The reminders you missed**, if alerts are on and the app was closed at the time of a reminder for a habit you have not logged yet: "While you were away: 2 reminders today". **Log now** opens the log of the first one and **Dismiss** hides it for today.
 2. **The day summary**: "3 of 5 at their minimum" and "2 still to go today". If you met everything: "Everything at its minimum today. That's how it's built."
-3. **Today's blocks**: your Google Calendar blocks linked to habits, with "In progress" or "Starts in" and the button to start a [session](/en/sessions/start/), which turns on 5 minutes before. Blocks in progress come first.
+3. **Today's blocks**: your Google Calendar blocks linked to habits, with "In progress" or "Starts in" and the button to start a [session](/en/sessions/start/), which turns on 5 minutes before. Blocks in progress come first. Select the title of a block to see its time, how its habit is going and its plan: how much is done and the steps left, by stage, 5 to a page.
 4. **Habits to build**, grouped by area and category (for example, Health › Physical) in alphabetical order. Select the area or the category to see all its habits, not only today's.
 5. **Habits to quit**, in their own section and grouped the same way.
-6. **Tasks** of your vision and your goals: by area and objective or goal, the late ones first and the ones without a date last. The title counts the done ones.
-7. **Savings**: your running plans, by area and objective, the nearest contribution first. The title counts the ones that are up to date.
-8. **Your objectives’ measurements**: the values nobody counts for you, such as your weight. **Enter value** saves today's, and the title counts the ones that already have a value this week. They, the tasks and the savings do not add to the day summary: [Plan each checkpoint](/en/vision/plans/).
+6. **Tasks** of your vision and your goals: by area and objective or goal, the late ones first and the ones without a date last. The title counts the done ones. Tap a task to see its day and the goal or checkpoint it belongs to, and mark it right there.
+7. **Savings**: your running plans, by area and objective, the nearest contribution first. The title counts the ones that are up to date. Tap one to see how it goes and its latest movements.
+8. **Your objectives’ measurements**: objectives of your [Vision](/en/vision/board/) with a number only you can enter, such as your weight. **Enter value** saves today's, and the title counts the ones that already have a value this week. Tap one to see its target, its deadline and the values you entered. They, the tasks and the savings do not add to the day summary: [Plan each checkpoint](/en/vision/plans/).
 
-Habits, tasks, savings and measurements come in groups by area. The arrow of an area opens and closes it: closed, it hides only its cards and still says how far you are, and a check means it is complete. Areas with something to do start open and complete ones start closed. **Collapse all** and **Expand all** change them together, and that device remembers how you left them.
+Habits, tasks, savings and measurements come in groups by area. The arrow of an area opens and closes it: closed, it hides only its cards and still says how far you are, and a check means it is complete. Areas with something to do start open and complete ones start closed. **Collapse all** closes them together and, once all are closed, **Expand all** opens them. That device remembers how you left them.
+
+The logs of a habit on the same day add up: 10 minutes in the morning and 10 at night are 20. When you log again you see the ones you have, with their hour, and you can edit or delete them.
+
+When you reach the target, the habit goes to **Completed today**, a closed group at the end of its section, so you only see what is left. If you reached the minimum and you are done for today, choose **Hide for today** on its card or in its detail; the same works for a habit to quit once its day is logged and met. To bring it back, open the group and choose **Show again**. It still counts in your day and your streak, and tomorrow it is back in its place. What you choose by hand is kept only on that device.
 
 Blocks show their first 4. **Show more** opens the rest in place and **Show less** puts it away; the app remembers on that device how you left it. In each section of habits, **Cards** shows every part of a habit and **List** puts each one on a line. The title says how far you are, for example "Habits to build · 2 of 7".
 
 With **Filter and organize** you choose which habits each section shows: calendar or free, by area, and to do or met, with several values at once. Each filter that is on shows under the title, where you can remove it. In the same place you choose how to group and sort the habits, and this device remembers it.
 
-On a computer, the blocks, habits, tasks, savings and measurements go in two columns. The **This week** strip shows the seven days with how much you met on each; tap a day to see it.
+The **Go to a section** button, to the left of **Create habit**, lists the sections of the page and takes you to the one you choose, on a phone and on a computer.
+
+On a computer, the blocks, habits, tasks, savings and measurements go in two columns. The **This week** strip shows the seven days with how much you met on each; tap a day to see it. Habits, blocks, savings and measurements are only logged on today; tasks can be ticked on any day.
 
 ## Each habit's card
 
@@ -33,7 +39,7 @@ Every card has the same parts, in the same order:
 
 1. The title and the streak with the flame.
 2. The status, in words.
-3. The progress bar with the minimum mark and today's value: "1.2 L · minimum 1.5 L · target 2 L". A habit to quit shows its limit.
+3. The progress bar with the minimum mark and today's value: "1.2 L · minimum 1.5 L · target 2 L". A habit to quit shows its maximum.
 4. The seven days of the week.
 5. The buttons to log.
 
@@ -50,9 +56,9 @@ Each status has its icon and its text: it never depends on color alone.
 | <StatusPill status="min-met">Minimum met</StatusPill> | You reached the minimum: it counts for your streak. |
 | <StatusPill status="goal-met">Target met</StatusPill> | You also reached the target. |
 | <StatusPill status="missed">You did not do it</StatusPill> | You logged that you did not do it that day. |
-| <StatusPill status="goal-met">Clean day</StatusPill> | A habit to quit: you logged that there was nothing. It counts in your day once you log it; if the day ends with no log, it is a clean day too. |
-| <StatusPill status="min-met">Within the limit</StatusPill> | A habit to quit: there was something, within your limit. |
-| <StatusPill status="missed">Over the limit</StatusPill> | A habit to quit: you went over your limit. A yes or no one says "You had a relapse". |
+| <StatusPill status="goal-met">None today</StatusPill> | A habit to quit: you logged that there was nothing. It counts in your day once you log it; if the day ends with no log, it is a clean day too. |
+| <StatusPill status="min-met">Within the maximum</StatusPill> | A habit to quit: there was something, within your maximum. |
+| <StatusPill status="missed">Over the maximum</StatusPill> | A habit to quit: you went over your maximum. A yes or no one says "You relapsed". |
 | <StatusPill status="protected">Protected</StatusPill> | A streak shield covered the day. |
 | <StatusPill status="pending-sync">Not synced</StatusPill> | The log is saved on the device and still has to upload. |
 

@@ -33,7 +33,8 @@ reference. Rules: R15, R16, R17, R27 and R30 of
 ## Journey
 
 1. **Open.** Sidebar **Sessions** (`/sessions`), or "Start" on a calendar
-   block in Today. The screen has three parts (owner, 30-12-2026):
+   block or a calendar habit in Today, which opens the same steps in a dialog
+   over Today (owner, 30-12-2026). The screen has three parts (owner, 30-12-2026):
    **Now**, the calendar habits whose block is in progress or starts within
    5 minutes (a block that overlaps an earlier one names it and cannot
    start); **Today**, every block of the day as done, in progress, pending or
@@ -41,7 +42,9 @@ reference. Rules: R15, R16, R17, R27 and R30 of
    the day's sessions; and **Upcoming**, the next block of the other habits. A
    habit that fails a precondition of R15 shows the reason and how to fix it.
 2. **Prepare.** Choosing a habit opens the session setup: the timer preset
-   (25/5, 50/10 or the user's own) and the plan. The plan starts with the
+   (25/5, 50/10 or the user's own) and the plan. The preset is already the
+   user's default one, chosen in Settings › Focus (50/10 until then), and can be
+   changed for this session. The plan starts with the
    items left pending by the previous session of that habit, first and
    marked **moved** (decision 4). The user adds items from the habit's
    pending backlog, removes them or reorders them. An empty plan is valid.
@@ -110,6 +113,7 @@ plan progress metrics.
 | Case | Answer |
 |---|---|
 | No block in progress or starting within 5 minutes at `started_at` | `422 focus_no_block` (new), with the next block's start when there is one |
+| The block shares time with an earlier block of another active habit | `422 focus_block_overlaps`, with the title of the other block; the client disables the start and says why |
 | The other preconditions of R15 | `422` `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `habit_archived` (unchanged) |
 | Another running session | `409 focus_session_running` (unchanged) |
 | `focused_seconds` beyond `ended_at - started_at` or beyond the block's end | `422 focus_seconds_exceed_duration`; a pushed session beyond the block's end is kept, with the time until that end |
@@ -166,6 +170,14 @@ rows. Pulled with the session and read by reports (flow 17).
   checkboxes, add from the backlog, "new item" (online only), plan progress,
   the block-end warning and "Finish".
 - **Summary:** time, cycles, plan progress, pending items, note.
+- **Dialog over Today** (`SessionDialog`): prepare, focus and summary as steps
+  of one StepDialog, with a first step that asks for the habit when a block has
+  several. It draws the same parts as the screens above (`useSessionSetup`,
+  `useActiveSession`, `useSessionSummary`). Closing it leaves the session
+  running; it opens again on the step the session is at. A session of another
+  habit that is already running shows in its place.
+- The time of a session that ends reaches the cached Today at once, also
+  offline (`session-in-today.ts`); the server's answer replaces it.
 - **Habit Plan tab** (flow 15): past session plans; **goal Plan tab**: done
   and moved counts.
 - States: offline (new items disabled with the reason, R30), no startable

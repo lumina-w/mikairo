@@ -321,6 +321,15 @@
       "progressText": "{{done}} de {{total}} elementos hechos",
       "items": "Pendientes de {{name}}",
       "readOnly": "Se edita en el hábito",
+      "pages": {
+        "name": "Páginas del plan de {{habit}}",
+        "page": "Página {{page}}",
+        "previous": "Página anterior",
+        "next": "Página siguiente",
+        "first": "Ya estás en la primera página",
+        "last": "Ya estás en la última página",
+        "status": "Página {{page}} de {{pages}}"
+      },
       "moved_one": "{{count}} elemento pasó de una sesión a la siguiente",
       "moved_other": "{{count}} elementos pasaron de una sesión a la siguiente"
     },

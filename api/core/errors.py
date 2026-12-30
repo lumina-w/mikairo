@@ -35,6 +35,7 @@ class ErrorCode:
     CALENDAR_CONNECTION_REQUIRED = "calendar_connection_required"
     CALENDAR_SERIES_INVALID = "calendar_series_invalid"
     CALENDAR_SERIES_TAKEN = "calendar_series_taken"
+    CALENDAR_SERIES_OVERLAPS = "calendar_series_overlaps"
     HABIT_TRACKED_BY_SESSIONS = "habit_tracked_by_sessions"
     GOAL_PERIOD_INVALID = "goal_period_invalid"
     GOAL_CREATION_LOCKED = "goal_creation_locked"
@@ -122,6 +123,7 @@ TITLES: dict[str, Any] = {
     "focus_calendar_link_broken": _("Calendar link broken"),
     "focus_session_running": _("A session is already running"),
     "focus_seconds_exceed_duration": _("Focused time exceeds the duration"),
+    "focus_block_overlaps": _("The block shares its time with another one"),
     "focus_no_block": _("No calendar block to start"),
     "plan_limit_reached": _("Session plan limit reached"),
     "preset_not_editable": _("Default presets are read-only"),
@@ -144,6 +146,7 @@ TITLES: dict[str, Any] = {
     ErrorCode.CALENDAR_CONNECTION_REQUIRED: _("Calendar connection required"),
     ErrorCode.CALENDAR_SERIES_INVALID: _("Invalid calendar series"),
     ErrorCode.CALENDAR_SERIES_TAKEN: _("Calendar series already linked"),
+    ErrorCode.CALENDAR_SERIES_OVERLAPS: _("Calendar series at the same time"),
     ErrorCode.HABIT_TRACKED_BY_SESSIONS: _("This habit is tracked by focus sessions"),
     ErrorCode.GOAL_PERIOD_INVALID: _("Goal period not available"),
     ErrorCode.GOAL_CREATION_LOCKED: _("Goal horizon locked"),

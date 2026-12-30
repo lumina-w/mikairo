@@ -2,7 +2,13 @@ import type { HabitCardStatus } from '@mikairo/ui';
 import { isTimed } from '@/features/stopwatch/stopwatch-time';
 import { isLogged } from '@/features/today/day-progress';
 import type { DayOnScreen } from '@/features/today/today-habit-progress';
-import { type BlockStart, blockRuns, blocksInOrder, blockStart } from '@/features/today/today-order';
+import {
+  type BlockStart,
+  blockInTheWay,
+  blockRuns,
+  blocksInOrder,
+  blockStart,
+} from '@/features/today/today-order';
 import type { Today, TodayHabit } from '@/features/today/use-today';
 import { dayState } from '@/shared/rules/r3-r4-evaluation';
 
@@ -15,6 +21,9 @@ export type HabitDayState =
   | 'inProgress'
   | 'later'
   | 'minimum'
+  | 'noLog'
+  | 'noLogYesNo'
+  | 'noRelapse'
   | 'noBlock'
   | 'notDone'
   | 'now'
@@ -24,6 +33,7 @@ export type HabitDayState =
   | 'relapse'
   | 'starts'
   | 'target'
+  | 'unlogged'
   | 'within';
 
 /** A way to log the day, or to change its answer. */
@@ -32,6 +42,8 @@ export type HabitAction =
   | 'clean'
   | 'done'
   | 'log'
+  | 'logUse'
+  | 'noRelapse'
   | 'notDone'
   | 'relapse'
   | 'serving'
@@ -42,14 +54,16 @@ export type HabitAction =
 export interface HabitView {
   status: HabitCardStatus;
   state: HabitDayState;
-  /** In order of importance, the main one first; none on a day that takes no logs. */
+  /** In order of importance, the main one first. */
   actions: readonly HabitAction[];
-  /** Why there are no actions, when the day has not come. */
-  note?: 'later' | 'otherDay';
+  /** Why no action works: only today takes logs and sessions (R1). */
+  closed?: Exclude<DayOnScreen, 'today'>;
   /** The block of a calendar habit that day: the one running, the next one or the last one. */
   block?: CalendarBlock;
   /** Whether its session can start now, or why not; only with the action `session`. */
   start?: BlockStart | 'noBlock';
+  /** The title of the block that keeps its session from starting (R15). */
+  clash?: string;
 }
 
 export interface HabitMoment {
@@ -69,9 +83,9 @@ function resultOf(item: TodayHabit, when: DayOnScreen): Pick<HabitView, 'state' 
   const total = today.total_value;
   const level = dayState({ ...habit, minimum: period.minimum, target: period.target }, total);
   if (habit.kind === 'negative') {
-    if (!isLogged(item)) return { status: 'pending', state: 'pending' };
-    if (total === 0) return { status: 'goal-met', state: 'clean' };
     const yesNo = habit.unit === 'yes_no';
+    if (!isLogged(item)) return { status: 'pending', state: yesNo ? 'noLogYesNo' : 'noLog' };
+    if (total === 0) return { status: 'goal-met', state: yesNo ? 'noRelapse' : 'clean' };
     if (level === 'failed') return { status: 'missed', state: yesNo ? 'relapse' : 'over' };
     return { status: level === 'target' ? 'goal-met' : 'min-met', state: 'within' };
   }
@@ -90,7 +104,7 @@ function resultOf(item: TodayHabit, when: DayOnScreen): Pick<HabitView, 'state' 
     return { status: 'protected', state: 'protected' };
   return isLogged(item)
     ? { status: 'missed', state: 'notDone' }
-    : { status: 'pending', state: 'pending' };
+    : { status: 'pending', state: when === 'past' ? 'unlogged' : 'pending' };
 }
 
 function calendarView(item: TodayHabit, moment: HabitMoment): HabitView {
@@ -99,7 +113,8 @@ function calendarView(item: TodayHabit, moment: HabitMoment): HabitView {
   const current = own.map((block) => ({ ...block, in_progress: blockRuns(block, now, readAt) }));
   const next = blocksInOrder(current, now);
   // Of the blocks already over, the last one.
-  const block = next.find((entry) => entry.in_progress || Date.parse(entry.end_at) > now) ?? next.at(-1);
+  const block =
+    next.find((entry) => entry.in_progress || Date.parse(entry.end_at) > now) ?? next.at(-1);
   const open = block && (block.in_progress || Date.parse(block.end_at) > now);
   const state: HabitDayState = running
     ? 'now'
@@ -111,33 +126,35 @@ function calendarView(item: TodayHabit, moment: HabitMoment): HabitView {
           ? 'now'
           : 'starts';
   const result = resultOf(item, when);
+  const clash = block && blockInTheWay(block, moment.blocks)?.title;
   return {
     ...(item.today.total_value > 0 || result.state === 'protected'
       ? result
       : { status: running ? ('in-progress' as const) : ('pending' as const), state }),
-    actions: when !== 'today' ? [] : running ? ['viewSession'] : ['session'],
-    ...(when === 'tomorrow' || when === 'later' ? { note: 'otherDay' as const } : {}),
+    actions: when === 'today' && running ? ['viewSession'] : ['session'],
+    ...(when === 'today' ? {} : { closed: when }),
     ...(block ? { block } : {}),
+    ...(clash ? { clash } : {}),
     ...(when === 'today' && !running
-      ? { start: block ? blockStart(block, now) : ('noBlock' as const) }
+      ? { start: block ? blockStart(block, now, moment.blocks) : ('noBlock' as const) }
       : {}),
   };
 }
 
-/** The ways to log a day that takes logs, from the unit, the serving and what is already logged. */
-function loggingOf(item: TodayHabit, when: DayOnScreen): HabitAction[] {
+/** The ways to log a day, from the unit, the serving and what is already logged. */
+function loggingOf(item: TodayHabit): HabitAction[] {
   const { habit } = item;
   const quit = habit.kind === 'negative';
-  const none = quit ? 'clean' : 'notDone';
   if (habit.unit === 'yes_no') {
     if (isLogged(item)) return ['change'];
-    return quit ? ['clean', 'relapse'] : ['done', 'notDone'];
+    return quit ? ['noRelapse', 'relapse'] : ['done', 'notDone'];
   }
+  // A habit to quit always offers its day with nothing (owner, 30-12-2026).
+  if (quit) return isLogged(item) ? ['logUse'] : ['logUse', 'clean'];
   // A habit of one log a day refuses the stopwatch once it has one (`day_already_logged`).
-  if (when === 'today' && isTimed(habit) && (habit.repeatable || !isLogged(item)))
-    return ['stopwatch', 'log'];
+  if (isTimed(habit) && (habit.repeatable || !isLogged(item))) return ['stopwatch', 'log'];
   if (habit.repeatable && habit.serving) return ['serving', 'log'];
-  return isLogged(item) ? ['log'] : ['log', none];
+  return isLogged(item) ? ['log'] : ['log', 'notDone'];
 }
 
 /**
@@ -148,12 +165,12 @@ function loggingOf(item: TodayHabit, when: DayOnScreen): HabitAction[] {
 export function habitView(item: TodayHabit, moment: HabitMoment): HabitView {
   if (item.habit.link_type === 'calendar') return calendarView(item, moment);
   const result = resultOf(item, moment.when);
-  // Nothing is logged after tomorrow (R1).
-  if (moment.when === 'later')
-    return {
-      ...(result.state === 'pending' ? { status: 'pending', state: 'later' } : result),
-      actions: [],
-      note: 'later',
-    };
-  return { ...result, actions: loggingOf(item, moment.when) };
+  const actions = loggingOf(item);
+  if (moment.when === 'today') return { ...result, actions };
+  const early = moment.when === 'later' && result.status === 'pending';
+  return {
+    ...(early ? { status: 'pending', state: 'later' } : result),
+    actions,
+    closed: moment.when,
+  };
 }

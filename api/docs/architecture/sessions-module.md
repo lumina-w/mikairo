@@ -37,7 +37,10 @@ and rules R15, R16 and R17 of `api/docs/product/business-rules.md`. Endpoints:
 `long_break_minutes` (optional, taken after the last cycle). Two global
 read-only defaults (`user = null`) exist from a data migration: "25/5" (25, 5,
 4 cycles) and "50/10" (50, 10, 2 cycles). Editing or deleting them answers
-`403 preset_not_editable`. Custom presets are unlimited. A session stores a
+`403 preset_not_editable`. Custom presets are unlimited. One of them, built in
+or the user's own, is the user's default (`User.default_focus_preset`, chosen
+in Settings through `PATCH /me`): every session starts configured with it, and
+null means the built-in 50/10. A session stores a
 copy of the configuration it used (`config`), so changing a preset never
 changes history.
 

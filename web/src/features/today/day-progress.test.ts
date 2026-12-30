@@ -49,7 +49,9 @@ describe('dayBreakdown', () => {
 
   it('leaves out the habits that are not due, as the summary does, and the empty groups', () => {
     const habits = [line({ state: 'target' }), line({ due: false, metPeriod: true })];
-    expect(dayBreakdown({ habits, tasks: [] }, false)).toEqual([{ id: 'build', done: 1, total: 1 }]);
+    expect(dayBreakdown({ habits, tasks: [] }, false)).toEqual([
+      { id: 'build', done: 1, total: 1 },
+    ]);
   });
 });
 

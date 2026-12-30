@@ -45,17 +45,6 @@ export const CurrentPage: Story = {
   },
 };
 
-export const PlainStep: Story = {
-  tags: ['!dev'],
-  args: {
-    label: 'Goal',
-    items: [
-      { label: 'Year', href: '#goals-year' },
-      { label: '2027', current: true },
-    ],
-  },
-};
-
 export const LinkHover: Story = {
   tags: ['!dev'],
   parameters: { pseudo: { hover: ['a[href="#category-movement"]'] } },

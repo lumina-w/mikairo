@@ -270,6 +270,8 @@ export function HabitPlan({
     const items = itemsOf(data, stage.id).filter((item) => !item.done_at);
     const open = !folded.has(stage.id);
     const listId = drag.listId(stage.id);
+    // It stays in the page while it is folded, so the heading can fold it softly.
+    const panelId = `${listId}-panel`;
     const renaming = editing?.kind === 'stage' && editing.id === stage.id;
     const rename: StageHeadingRenameProps = renaming
       ? {
@@ -313,7 +315,7 @@ export function HabitPlan({
           locale={locale}
           count={items.length}
           countLabel={(n) => t('plan.pendingCount', { count: items.length, n })}
-          controls={listId}
+          controls={panelId}
           expanded={open}
           onExpandedChange={(next) =>
             setFolded((current) => {
@@ -328,13 +330,13 @@ export function HabitPlan({
           {...edit}
           {...rename}
         />
-        {open
-          ? (list(items, t('plan.stageItems', { stage: stage.title }), listId) ?? (
-              <Text tone="subtle" id={listId}>
-                {t('plan.stageEmpty')}
-              </Text>
-            ))
-          : null}
+        <Stack id={panelId} hidden={!open}>
+          {list(items, t('plan.stageItems', { stage: stage.title }), listId) ?? (
+            <Text tone="subtle" id={listId}>
+              {t('plan.stageEmpty')}
+            </Text>
+          )}
+        </Stack>
       </Stack>
     );
   };

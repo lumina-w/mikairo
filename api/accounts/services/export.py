@@ -56,6 +56,7 @@ def export_profile(user: Any) -> list[dict[str, Any]]:
             "onboarding_completed_at": user.onboarding_completed_at,
             "notify_focus_phase_end": user.notify_focus_phase_end,
             "notify_reports": user.notify_reports,
+            "default_focus_preset_id": user.default_focus_preset_id,
             "created_at": user.created_at,
         }
     ]

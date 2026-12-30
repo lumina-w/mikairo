@@ -1,7 +1,8 @@
 import { ChevronDown } from 'lucide-react';
-import { type ReactNode, useId, useState } from 'react';
+import { type ReactNode, useId, useRef, useState } from 'react';
 import { Icon } from '@/components/atoms/icon/icon';
 import { cn } from '@/lib/cn';
+import { useSoftFold } from '@/lib/soft-changes';
 
 export type DisclosureHeadingLevel = 2 | 3 | 4 | 5 | 6;
 
@@ -54,6 +55,8 @@ export function Disclosure({
   const regionId = `${baseId}-region`;
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
   const expanded = open ?? ownOpen;
+  const regionRef = useRef<HTMLDivElement>(null);
+  useSoftFold(() => regionRef.current, expanded);
   const shownCount =
     count === undefined || !Number.isFinite(count)
       ? undefined
@@ -93,11 +96,12 @@ export function Disclosure({
     <div className={cn('flex flex-col', className)}>
       {Heading ? <Heading className="m-0">{button}</Heading> : button}
       <div
+        ref={regionRef}
         id={regionId}
         role="region"
         aria-labelledby={buttonId}
         hidden={!expanded}
-        className={cn('pt-2', expanded && 'animate-fade-in')}
+        className="pt-2"
       >
         {children}
       </div>

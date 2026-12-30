@@ -4,11 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
 import { RoutineItems } from '@/features/routines/routine-items';
 import { useMarkItem } from '@/features/routines/use-routine';
-import {
-  type DayOnScreen,
-  progressOf,
-  STREAK_UNITS,
-} from '@/features/today/today-habit-progress';
+import { type DayOnScreen, progressOf, STREAK_UNITS } from '@/features/today/today-habit-progress';
 import type { HabitDay } from '@/features/today/use-habit-day';
 import type { TodayHabit } from '@/features/today/use-today';
 import { deviceTimeZone, type LocalDate } from '@/shared/lib/dates';
@@ -27,12 +23,15 @@ export function HabitDayPanel({
   item,
   day,
   when,
-  habitDay: { view, status, statusLabel, note },
+  habitDay: { view, status, statusLabel },
+  readOnly = false,
 }: {
   item: TodayHabit;
   day: LocalDate;
   when: DayOnScreen;
   habitDay: HabitDay;
+  /** Its list shows and is ticked in Today. */
+  readOnly?: boolean;
 }) {
   const { t, i18n } = useTranslation(['today', 'habitDetail', 'onboarding']);
   const locale = i18n.language;
@@ -58,7 +57,7 @@ export function HabitDayPanel({
           icon={CircleCheck}
           title={t('detail.status')}
           value={statusLabel}
-          {...(note ? { description: note } : item.period.at_risk ? { description: t('card.atRisk') } : {})}
+          {...(item.period.at_risk && !view.closed ? { description: t('card.atRisk') } : {})}
         />
         <ListRow
           as="li"
@@ -82,11 +81,7 @@ export function HabitDayPanel({
         ) : null}
       </Stack>
       {item.routine ? (
-        <HabitDayList
-          routine={item.routine}
-          day={day}
-          upcoming={when === 'tomorrow' || when === 'later'}
-        />
+        <HabitDayList routine={item.routine} day={day} when={when} readOnly={readOnly} />
       ) : null}
     </Stack>
   );
@@ -96,12 +91,14 @@ export function HabitDayPanel({
 function HabitDayList({
   routine,
   day,
-  upcoming,
+  when,
+  readOnly,
 }: {
   routine: NonNullable<TodayHabit['routine']>;
   day: LocalDate;
-  /** The day has not come yet: its items show, and none is ticked. */
-  upcoming: boolean;
+  /** On a day other than today its items show, and none is ticked (R1). */
+  when: DayOnScreen;
+  readOnly: boolean;
 }) {
   const { t } = useTranslation('routines');
   const mark = useMarkItem();
@@ -117,7 +114,7 @@ function HabitDayList({
       <RoutineItems
         name={routine.name}
         items={routine.items}
-        readOnlyReason={upcoming ? t('future') : undefined}
+        readOnlyReason={readOnly ? t('markedInToday') : when === 'today' ? undefined : t(when)}
         onTick={(row, next) =>
           void mark({ routine: routine.routine, item: row, local_date: day }, next)
         }

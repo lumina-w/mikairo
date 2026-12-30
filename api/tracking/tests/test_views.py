@@ -67,10 +67,13 @@ def test_today_carries_what_the_log_sheet_needs(auth_client, user, today):
     )
     line = auth_client.get("/api/v1/today").json()["habits"][0]["habit"]
     assert line["id"] == str(habit.id)
-    assert {k: line[k] for k in ("repeatable", "serving", "moments", "extra_unit")} == {
+    assert {
+        k: line[k] for k in ("repeatable", "serving", "moments", "extra_unit", "times_per_period")
+    } == {
         "repeatable": True,
         "serving": 250,
         "moments": ["morning", "evening"],
+        "times_per_period": None,
         "extra_unit": "times",
     }
     assert line["currency"] is None
@@ -113,6 +116,21 @@ def test_at_risk_after_most_of_the_period(user, water, today):
     early = local_midnight(user, today) + timedelta(hours=8)
     assert today_view(user, today, late)["summary"]["at_risk"] == 1
     assert today_view(user, today, early)["summary"]["at_risk"] == 0
+
+
+def test_a_habit_to_quit_waits_for_its_log_today(user, today):
+    """R4: no log counts as 0 once the day closes; today it is still pending."""
+    habit = make_habit(user, today - timedelta(days=2), kind="negative", minimum=2, target=0)
+
+    def status(day):
+        return day_status(load([habit], today - timedelta(days=2), today)[habit.id], day, today)
+
+    assert status(today - timedelta(days=1)) == "target"
+    assert status(today) == "pending"
+    log(habit, today, 0)
+    assert status(today) == "target"
+    log(habit, today, 3)
+    assert status(today) == "failed"
 
 
 def test_day_statuses(user, water, today):

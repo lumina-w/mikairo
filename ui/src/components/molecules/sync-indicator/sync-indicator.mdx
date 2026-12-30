@@ -32,7 +32,7 @@ A sync indicator tells, in the header, whether the logs made on this device have
 1. **Button:** 44 px high and at least 44 px wide, with no fill until hover, in the colour of the state; named by `label` when the label is not shown. It is not drawn in the `synced` state with no record waiting, unless `showWhenSynced`.
 2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at `icon-md`: cloud with a check (synced), arrows that spin (syncing), cloud with an up arrow (pending), cloud crossed out (offline) or a circle with an alert (error).
 3. **Label, offline word or count:** with `showLabel`, the `label` next to the icon; without it, in the `pending` state, the number of records waiting. The `offline` state always shows `offlineLabel` and, when records wait, their number.
-4. **Panel:** a [Popover](?path=/docs/atoms-popover--docs) with the title, the description, the records waiting as [ListRow](?path=/docs/molecules-listrow--docs) items or the empty text, then the actions: the Retry [Button](?path=/docs/atoms-button--docs) in the `pending` and `error` states, and the Review Button in the `pending`, `offline` and `error` states when the product passes `onReview`.
+4. **Panel:** a [Popover](?path=/docs/atoms-popover--docs) with the title, the description, the records waiting as [ListRow](?path=/docs/molecules-listrow--docs) items or the empty text, then the actions at its end: the Review [Button](?path=/docs/atoms-button--docs) in the `pending`, `offline` and `error` states when the product passes `onReview`, and the Retry Button last (far right) in the `pending` and `error` states.
 
 <ThemePreview of={SyncIndicatorStories.Playground} layout="light" />
 

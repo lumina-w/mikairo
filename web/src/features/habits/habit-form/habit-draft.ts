@@ -57,7 +57,6 @@ export interface HabitDraft {
   target: number | null;
   /** "Minimum equals target": the target follows the minimum. */
   sameAsMinimum: boolean;
-  repeatable: boolean;
   moments: readonly Moment[];
   extraUnit: MeasureUnit | null;
   frequency: Frequency;
@@ -91,7 +90,6 @@ export function newDraft(subcategory: Subcategory, currency: Currency): HabitDra
     minimum: null,
     target: null,
     sameAsMinimum: false,
-    repeatable: false,
     moments: [],
     extraUnit: null,
     frequency: 'daily',
@@ -207,7 +205,7 @@ export function toHabitCreate(draft: HabitDraft, monthDaysConfirmed = false): Ha
   const calendar = draft.linkType === 'calendar';
   const serving = unit === 'milliliters' ? draft.serving : null;
   const factor = serving ?? moneyFactor(unit, draft.currency);
-  const repeatable = canRepeat(draft) && (draft.repeatable || serving !== null);
+  const sums = canRepeat(draft);
   const minimum = Math.round((draft.minimum ?? 0) * factor);
   const target = draft.sameAsMinimum ? minimum : Math.round((draft.target ?? 0) * factor);
   const needed = daysNeeded(draft);
@@ -230,9 +228,8 @@ export function toHabitCreate(draft: HabitDraft, monthDaysConfirmed = false): Ha
     ...(draft.extraUnit && draft.extraUnit !== unit ? { extra_unit: draft.extraUnit } : {}),
     minimum,
     target,
-    repeatable,
-    ...(repeatable && serving !== null ? { serving } : {}),
-    ...(repeatable && draft.moments.length > 0 ? { moments: [...draft.moments] } : {}),
+    ...(sums && serving !== null ? { serving } : {}),
+    ...(sums && draft.moments.length > 0 ? { moments: [...draft.moments] } : {}),
     frequency: draft.frequency,
     ...(needed !== 'none' ? { schedule_days: sorted(draft.days) } : {}),
     ...(draft.frequency === 'weekly'
@@ -289,7 +286,6 @@ export function draftFromHabit(
     minimum: typed(habit.minimum),
     target: typed(habit.target),
     sameAsMinimum: habit.minimum === habit.target,
-    repeatable: habit.repeatable,
     moments: habit.moments ?? [],
     extraUnit: habit.extra_unit,
     frequency: habit.frequency,

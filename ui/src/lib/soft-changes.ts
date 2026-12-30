@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /** Where the new content comes from: 1 goes on, -1 goes back, 0 only fades. */
 export type SoftDirection = -1 | 0 | 1;
@@ -50,6 +50,128 @@ export function useSoftStep(ref: RefObject<HTMLElement | null>, position: number
     shown.current = position;
     enter(ref.current, position > before ? 1 : -1);
   }, [position, ref]);
+}
+
+const FOLD = 'soft-fold';
+
+/** Plays the height of a box from one value to another, clipped, with its padding when it closes. */
+function fold(box: HTMLElement, from: number, to: number): Animation | undefined {
+  const { duration, easing, moves } = motionOf(box);
+  if (!moves) return undefined;
+  const { paddingBlockEnd, paddingBlockStart } = getComputedStyle(box);
+  const at = (height: number): Keyframe => ({
+    height: `${String(height)}px`,
+    opacity: height === 0 ? 0 : 1,
+    overflow: 'clip',
+    paddingBlockEnd: height === 0 ? 0 : paddingBlockEnd,
+    paddingBlockStart: height === 0 ? 0 : paddingBlockStart,
+  });
+  return box.animate([at(from), at(to)], { duration, easing, id: FOLD });
+}
+
+/** Where a box is on its way, or `rest` when it is still; what was playing on it stops. */
+function heightNow(box: HTMLElement, rest: number): number {
+  const playing = running(box, FOLD);
+  const height = playing.length > 0 ? box.offsetHeight : rest;
+  for (const item of playing) item.cancel();
+  return height;
+}
+
+/**
+ * Opens and closes a panel that stays mounted with the `hidden` attribute: it unfolds to its height
+ * and folds back before it goes. The attribute keeps its meaning at once for the code around it;
+ * while the panel folds it is inert, so nobody reaches what is leaving.
+ */
+export function useSoftFold(panel: () => HTMLElement | null, open: boolean | undefined): void {
+  const last = useRef(open);
+  useLayoutEffect(() => {
+    if (last.current === open) return;
+    last.current = open;
+    const box = panel();
+    if (!box || !canAnimate(box)) return;
+    box.hidden = false;
+    box.inert = false;
+    const from = heightNow(box, open ? 0 : box.offsetHeight);
+    const folding = fold(box, from, open ? box.offsetHeight : 0);
+    if (open) return;
+    if (!folding) {
+      box.hidden = true;
+      return;
+    }
+    box.inert = true;
+    folding.finished.then(
+      () => {
+        box.hidden = true;
+        box.inert = false;
+      },
+      // Opened again half way.
+      () => undefined,
+    );
+  });
+}
+
+/**
+ * Plays the height of a box when `content` changes, such as an item that leaves a list for another
+ * one, instead of a jump. What opens and closes inside it plays on its own.
+ */
+export function useSoftHeight(boxRef: RefObject<HTMLElement | null>, content: string): void {
+  const height = useRef(0);
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box || !canAnimate(box) || typeof ResizeObserver !== 'function') return;
+    const sizes = new ResizeObserver(() => (height.current = box.offsetHeight));
+    sizes.observe(box);
+    return () => sizes.disconnect();
+  }, [boxRef]);
+  const played = useRef(content);
+  useLayoutEffect(() => {
+    if (played.current === content) return;
+    played.current = content;
+    const box = boxRef.current;
+    if (!box || !canAnimate(box) || height.current === 0) return;
+    const from = height.current;
+    heightNow(box, 0);
+    if (from !== box.offsetHeight) fold(box, from, box.offsetHeight);
+  }, [boxRef, content]);
+}
+
+/**
+ * Grows a box when more items join it and shrinks it before they leave. Returns whether the box
+ * still has to draw everything: `full`, and also while it shrinks. `keep` is how many of its items,
+ * each matched by `itemSelector`, stay.
+ */
+export function useSoftItems(
+  boxRef: RefObject<HTMLElement | null>,
+  full: boolean,
+  { itemSelector, keep }: { itemSelector: string; keep: number },
+): boolean {
+  const [last, setLast] = useState(full);
+  const [leaving, setLeaving] = useState(false);
+  if (last !== full) {
+    setLast(full);
+    setLeaving(!full && typeof Element.prototype.animate === 'function');
+  }
+  const played = useRef(full);
+  useLayoutEffect(() => {
+    if (played.current === full) return;
+    played.current = full;
+    const box = boxRef.current;
+    if (!box || !canAnimate(box)) return;
+    const top = box.getBoundingClientRect().top;
+    const kept = Math.max(
+      0,
+      ...[...box.querySelectorAll(itemSelector)]
+        .slice(0, keep)
+        .map((item) => item.getBoundingClientRect().bottom - top),
+    );
+    const from = heightNow(box, full ? kept : box.offsetHeight);
+    const folding = fold(box, from, full ? box.offsetHeight : kept);
+    if (full) return;
+    const end = () => setLeaving(false);
+    if (folding) folding.finished.then(end, () => undefined);
+    else end();
+  }, [boxRef, full, itemSelector, keep]);
+  return full || leaving;
 }
 
 /** Runs `measure` with the card at the height it is going to, not the one it is passing through. */

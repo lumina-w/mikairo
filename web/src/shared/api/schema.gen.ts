@@ -487,7 +487,7 @@ export interface paths {
     head?: never;
     /**
      * Update profile and preferences
-     * @description Changing `timezone` applies from the current day (R1). A new `week_start_day` applies from the first such day on or after today: the week in progress ends the day before (a transition week, its weekly requirements prorated) and earlier weeks keep their boundaries; a change still pending is replaced (R12, flow 04). `week_start_day` answers the latest value and `week_starts` the history. `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. Completing is refused with `onboarding_incomplete` while the birth date, a password, any onboarding answer or a habit is missing; the problem lists them in `missing` (`birth_date`, `password`, `answers`, `habit`). An account already onboarded is never checked again. `birth_date` must give an age of at least 18 on today's date in the user's timezone (R31); a younger date answers `age_below_minimum` and is not stored. `notify_focus_phase_end` and `notify_reports` are synced preferences of the alerts the PWA fires locally on the device.
+     * @description Changing `timezone` applies from the current day (R1). A new `week_start_day` applies from the first such day on or after today: the week in progress ends the day before (a transition week, its weekly requirements prorated) and earlier weeks keep their boundaries; a change still pending is replaced (R12, flow 04). `week_start_day` answers the latest value and `week_starts` the history. `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. Completing is refused with `onboarding_incomplete` while the birth date, a password, any onboarding answer or a habit is missing; the problem lists them in `missing` (`birth_date`, `password`, `answers`, `habit`). An account already onboarded is never checked again. `birth_date` must give an age of at least 18 on today's date in the user's timezone (R31); a younger date answers `age_below_minimum` and is not stored. `notify_focus_phase_end` and `notify_reports` are synced preferences of the alerts the PWA fires locally on the device. `default_focus_preset` is the preset every session starts with (flow 16): a built-in one or the user's own; `null` goes back to the built-in 50/10, and any other id answers `validation_error` with `does_not_exist`.
      *
      *     **Permission:** Authenticated user.
      *
@@ -3205,7 +3205,7 @@ export interface paths {
     put?: never;
     /**
      * Start a session
-     * @description Flow 16 (`api/docs/flows/16-focus-session.md`). Idempotent by the client `id` (replay answers `200`). Only from 5 minutes before a block of the habit's series until it ends; the session is attached to that block (`event_instance`). Without such a block: `422 focus_no_block` with `next_block_start` (the next block's start, or null). Manual sessions no longer exist (`source` `manual` answers `validation_error`). `suggested_event_instance` is always null since flow 16. A new session for an archived habit answers `422 habit_archived`.
+     * @description Flow 16 (`api/docs/flows/16-focus-session.md`). Idempotent by the client `id` (replay answers `200`). Only from 5 minutes before a block of the habit's series until it ends; the session is attached to that block (`event_instance`). Without such a block: `422 focus_no_block` with `next_block_start` (the next block's start, or null). A block that shares time with an earlier block of another active habit: `422 focus_block_overlaps` with `overlaps_with` (its title). Manual sessions no longer exist (`source` `manual` answers `validation_error`). `suggested_event_instance` is always null since flow 16. A new session for an archived habit answers `422 habit_archived`.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -3287,7 +3287,7 @@ export interface paths {
     };
     /**
      * The startable block of a habit
-     * @description The block of the habit's series in progress now or starting within 5 minutes (flow 16, decision 2), else null.
+     * @description The block of the habit's series in progress now or starting within 5 minutes (flow 16, decision 2), else null. Null too when it shares time with an earlier block of another active habit, whose title is `overlaps_with` (R15).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -4067,11 +4067,13 @@ export interface components {
       | 'calendar_already_connected'
       | 'calendar_connection_required'
       | 'calendar_series_invalid'
+      | 'calendar_series_overlaps'
       | 'calendar_series_taken'
       | 'confirmation_mismatch'
       | 'day_already_logged'
       | 'email_change_unavailable'
       | 'export_expired'
+      | 'focus_block_overlaps'
       | 'focus_calendar_link_broken'
       | 'focus_calendar_not_connected'
       | 'focus_habit_not_linked'
@@ -4331,6 +4333,11 @@ export interface components {
        * @default true
        */
       notify_reports: boolean;
+      /**
+       * Format: uuid
+       * @description The preset every session starts with (flow 16), built in or the user's own; null means the built-in 50/10. Deleting that preset sets it back to null.
+       */
+      default_focus_preset: string | null;
       /** Format: date-time */
       readonly created_at: string;
       /** Format: date-time */
@@ -4357,6 +4364,11 @@ export interface components {
       onboarding_completed?: boolean;
       notify_focus_phase_end?: boolean;
       notify_reports?: boolean;
+      /**
+       * Format: uuid
+       * @description A built-in preset or one of the user's own; null for the built-in 50/10.
+       */
+      default_focus_preset?: string | null;
       /** Format: date-time */
       updated_at?: string;
     };
@@ -6086,7 +6098,7 @@ export interface components {
       /** Format: date-time */
       readonly updated_at: string;
     };
-    /** @description Flow 06 (`api/docs/flows/06-create-a-habit.md`). Positive habit: minimum > 0 and target >= minimum. Habit to quit: the minimum is the limit (>= 0) and 0 <= target <= limit. `yes_no` takes 1 (0 or 1 for a limit). A serving makes minimum and target whole multiples of it. */
+    /** @description Flow 06 (`api/docs/flows/06-create-a-habit.md`). Positive habit: minimum > 0 and target >= minimum. Habit to quit: the minimum is the limit (>= 0) and 0 <= target <= limit. `yes_no` takes 1 (0 to quit), and only a habit to build is `calendar`. A serving makes minimum and target whole multiples of it. */
     HabitCreate: {
       /**
        * Format: uuid
@@ -6118,8 +6130,6 @@ export interface components {
       extra_unit?: components['schemas']['MeasureUnit'] | null;
       minimum: number;
       target: number;
-      /** @default false */
-      repeatable: boolean;
       serving?: number | null;
       moments?: components['schemas']['Moment'][] | null;
       frequency: components['schemas']['Frequency'];
@@ -6310,7 +6320,7 @@ export interface components {
       /** Format: date-time */
       updated_at: string;
     };
-    /** @description Flow 08. A habit that is not repeatable takes one live log a day (`day_already_logged`); a repeatable one sums its logs. `serving` logs add exactly the serving. */
+    /** @description Flow 08. Whatever is measured (`repeatable`) sums its logs of the day; a yes or no habit takes one live log a day (`day_already_logged`). `serving` logs add exactly the serving. */
     HabitLogCreate: {
       /**
        * Format: uuid
@@ -6390,6 +6400,8 @@ export interface components {
       repeatable: boolean;
       serving: number | null;
       moments: components['schemas']['Moment'][] | null;
+      /** @description The times of a weekly or monthly habit, for its frequency in words. */
+      times_per_period: number | null;
       /**
        * Format: date
        * @description First day the habit accepts logs (R1).
@@ -6804,6 +6816,11 @@ export interface components {
        * @description The active habit linked to this series; no other active habit can link it (flow 12).
        */
       held_by: string | null;
+      /**
+       * Format: uuid
+       * @description Another active habit whose calendar blocks share time with this series from now on; it cannot be linked (R14).
+       */
+      overlaps_with: string | null;
     };
     CalendarConnect: {
       /**
@@ -7085,6 +7102,8 @@ export interface components {
       /** Format: uuid */
       habit: string;
       instance: components['schemas']['CalendarEventInstance'] | null;
+      /** @description Title of the earlier block that shares its time, when there is one. */
+      overlaps_with: string | null;
     };
     /** @description Coins of a closed goal by horizon (R18). */
     GoalCoins: {
@@ -7545,7 +7564,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running` (carries `existing_id`), `stopwatch_closed`, `calendar_series_taken` (carries `existing_id`). */
+    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running` (carries `existing_id`), `stopwatch_closed`, `calendar_series_taken` (carries `existing_id`), `calendar_series_overlaps` (carries `existing_id`). */
     Conflict: {
       headers: {
         [name: string]: unknown;
@@ -7613,7 +7632,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `freeze_not_today`, `freeze_day_not_due`, `period_not_failed`, `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken`, `habit_archived`, `month_day_confirmation_required`, `stopwatch_not_allowed`, `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`), `focus_no_block` (with `next_block_start`), `plan_limit_reached` (with `limit`). */
+    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `freeze_not_today`, `freeze_day_not_due`, `period_not_failed`, `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken`, `habit_archived`, `month_day_confirmation_required`, `stopwatch_not_allowed`, `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`), `focus_no_block` (with `next_block_start`), `focus_block_overlaps` (with `overlaps_with`), `plan_limit_reached` (with `limit`). */
     Unprocessable: {
       headers: {
         [name: string]: unknown;
@@ -8359,6 +8378,7 @@ export interface operations {
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_reports": true,
+           *       "default_focus_preset": null,
            *       "created_at": "2026-11-01T12:00:00Z",
            *       "updated_at": "2026-11-10T09:00:00Z"
            *     }
@@ -8428,6 +8448,7 @@ export interface operations {
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_reports": true,
+           *       "default_focus_preset": null,
            *       "created_at": "2026-11-01T12:00:00Z",
            *       "updated_at": "2026-11-09T14:30:00Z"
            *     }
@@ -8528,6 +8549,7 @@ export interface operations {
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_reports": true,
+           *       "default_focus_preset": null,
            *       "created_at": "2026-11-01T12:00:00Z",
            *       "updated_at": "2026-11-09T14:30:00Z"
            *     }
@@ -8673,6 +8695,7 @@ export interface operations {
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_reports": true,
+           *       "default_focus_preset": null,
            *       "created_at": "2026-11-01T12:00:00Z",
            *       "updated_at": "2026-11-09T14:30:00Z"
            *     }
@@ -8731,6 +8754,7 @@ export interface operations {
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_reports": true,
+           *       "default_focus_preset": null,
            *       "created_at": "2026-11-01T12:00:00Z",
            *       "updated_at": "2026-11-09T14:30:00Z"
            *     }
@@ -8780,6 +8804,7 @@ export interface operations {
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_reports": true,
+           *       "default_focus_preset": null,
            *       "created_at": "2026-11-01T12:00:00Z",
            *       "updated_at": "2026-11-09T14:30:00Z"
            *     }
@@ -8837,6 +8862,7 @@ export interface operations {
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_reports": true,
+           *       "default_focus_preset": null,
            *       "created_at": "2026-11-01T12:00:00Z",
            *       "updated_at": "2026-11-09T14:30:00Z"
            *     }
@@ -8914,6 +8940,7 @@ export interface operations {
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_reports": true,
+           *       "default_focus_preset": null,
            *       "created_at": "2026-11-01T12:00:00Z",
            *       "updated_at": "2026-11-09T14:30:00Z"
            *     }
@@ -8964,6 +8991,7 @@ export interface operations {
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_reports": true,
+           *       "default_focus_preset": null,
            *       "created_at": "2026-11-01T12:00:00Z",
            *       "updated_at": "2026-11-09T14:30:00Z"
            *     }
@@ -9873,7 +9901,6 @@ export interface operations {
          *       "unit": "milliliters",
          *       "minimum": 2000,
          *       "target": 3000,
-         *       "repeatable": true,
          *       "serving": 250,
          *       "frequency": "daily",
          *       "start": "today",
@@ -11041,7 +11068,8 @@ export interface operations {
            *             "repeatable": true,
            *             "serving": 250,
            *             "moments": null,
-           *             "start_date": "2026-10-26"
+           *             "start_date": "2026-10-26",
+           *             "times_per_period": null
            *           },
            *           "is_due_today": true,
            *           "priority": 10,
@@ -11061,7 +11089,7 @@ export interface operations {
            *           "today": {
            *             "total_value": 500,
            *             "logs_count": 1,
-           *             "day_state": "partial",
+           *             "day_state": "failed",
            *             "focused_minutes": null
            *           },
            *           "streak": {
@@ -11449,7 +11477,8 @@ export interface operations {
            *         "repeatable": true,
            *         "serving": 250,
            *         "moments": null,
-           *         "start_date": "2026-10-26"
+           *         "start_date": "2026-10-26",
+           *         "times_per_period": null
            *       },
            *       "is_due_today": true,
            *       "priority": 10,
@@ -12023,7 +12052,9 @@ export interface operations {
            *           },
            *           "linked_habits": [
            *             "5b4c3d2e-1f0a-4987-a654-32fedcba9876"
-           *           ]
+           *           ],
+           *           "held_by": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+           *           "overlaps_with": null
            *         }
            *       ]
            *     }
@@ -18275,7 +18306,8 @@ export interface operations {
            *         "linked_habits": [
            *           "5b4c3d2e-1f0a-4987-a654-32fedcba9876"
            *         ]
-           *       }
+           *       },
+           *       "overlaps_with": null
            *     }
            */
           'application/json': components['schemas']['CurrentBlock'];

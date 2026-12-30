@@ -1,9 +1,10 @@
 import { ChevronDown } from 'lucide-react';
-import { type ReactElement, type ReactNode, useId, useRef, useState } from 'react';
+import { type ReactElement, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '@/components/atoms/icon/icon';
 import type { StackColumns, StackGap } from '@/components/atoms/stack/stack';
 import { Breadcrumb, type BreadcrumbStep } from '@/components/molecules/breadcrumb/breadcrumb';
 import { type SectionFilter, SectionHeader, SectionLists } from '@/lib/section-parts';
+import { useSoftItems } from '@/lib/soft-changes';
 
 /** Items that go together inside the section. */
 export interface CollapsibleSectionGroup {
@@ -40,6 +41,8 @@ export interface CollapsibleSectionProps {
   gap?: StackGap;
   /** The items in groups; a single group without a `path` is a plain list. */
   groups: readonly CollapsibleSectionGroup[];
+  /** The id of the section, for a menu of the page that scrolls to it and moves the focus to it. */
+  id?: string;
   /** The text of the button that hides the rest again, such as "Show less". */
   lessLabel: string;
   /**
@@ -83,6 +86,7 @@ export function CollapsibleSection({
   filtersLabel,
   gap = 3,
   groups,
+  id,
   lessLabel,
   limit,
   moreLabel,
@@ -98,21 +102,42 @@ export function CollapsibleSection({
   const total = groups.reduce((sum, group) => sum + group.items.length, 0);
   const collapsible = limit !== undefined && total > limit;
   const expanded = open ?? ownOpen;
-  const shown = collapsible && !expanded ? firstItems(groups, limit) : groups;
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const everything = useSoftItems(bodyRef, !collapsible || expanded, {
+    itemSelector: '[data-part=group] > ul > li',
+    keep: limit ?? total,
+  });
+  const shown = everything || limit === undefined ? groups : firstItems(groups, limit);
 
   const sectionRef = useRef<HTMLElement>(null);
+  const closing = useRef<HTMLButtonElement | null>(null);
+  // Hiding the rest shortens the page above the button, which keeps the focus: it comes back into
+  // view once the rest is gone.
+  useEffect(() => {
+    if (everything) return;
+    closing.current?.scrollIntoView({ block: 'nearest' });
+    closing.current = null;
+  }, [everything]);
 
   return (
     <section
       ref={sectionRef}
+      id={id}
       tabIndex={-1}
       aria-labelledby={titleId}
       className="flex min-w-0 flex-col gap-3"
     >
-      <SectionHeader title={title} titleId={titleId} progress={progress} filters={filters} filtersLabel={filtersLabel} sectionRef={sectionRef}>
+      <SectionHeader
+        title={title}
+        titleId={titleId}
+        progress={progress}
+        filters={filters}
+        filtersLabel={filtersLabel}
+        sectionRef={sectionRef}
+      >
         {action}
       </SectionHeader>
-      <div id={bodyId} className="@container min-w-0">
+      <div ref={bodyRef} id={bodyId} className="@container min-w-0">
         {total === 0 && empty}
         <SectionLists
           columns={columns}
@@ -138,11 +163,9 @@ export function CollapsibleSection({
           aria-describedby={titleId}
           className="group flex min-h-control-md w-full cursor-pointer items-center justify-center gap-2 rounded-control px-2 text-style-label text-action-text transition-control hover:bg-surface-sunken"
           onClick={(event) => {
-            const button = event.currentTarget;
+            closing.current = expanded ? event.currentTarget : null;
             if (open === undefined) setOwnOpen(!expanded);
             onOpenChange?.(!expanded);
-            // Hiding the rest shortens the page above the button, which keeps the focus.
-            if (expanded) requestAnimationFrame(() => button.scrollIntoView({ block: 'nearest' }));
           }}
         >
           {expanded ? lessLabel : moreLabel(total - limit)}

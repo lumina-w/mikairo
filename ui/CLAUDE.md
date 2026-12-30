@@ -74,6 +74,10 @@ the library itself win where they disagree.
   `src/foundations/blocks.tsx` (the import list and the IconCatalog);
   `tests/foundations.test.ts` checks it. Primary and secondary Buttons carry
   an icon; ghost Buttons never do.
+- **Buttons run right to left.** In a row the `primary` is at the far right, the
+  secondary to its left, then `ghost` or `dangerGhost`, the group aligned to the end
+  (`justify-end`); the DOM order is ghost, secondary, primary, never reversed
+  with CSS; stacked full-width buttons keep the primary on top (owner, 30-12-2026).
 - **Loading** is the still blocks of SkeletonRegion with the bar after 400 ms;
   PageLoading is the only whole-layout loader.
 - **Router links** come from the product: a `link` element rendered with

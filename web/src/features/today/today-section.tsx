@@ -6,7 +6,11 @@ import {
   type GroupedSectionProps,
 } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
+import { sectionElementId, useShownSection } from '@/features/today/section-registry';
 import { type TodaySectionId, useOpenGroups, useSectionOpen } from '@/features/today/section-state';
+
+/** The sections whose groups the menu of the page lists too. */
+const GROUPS_IN_MENU: readonly TodaySectionId[] = ['build', 'goals', 'quit'];
 
 /** How many items a section always shows: four cards. */
 const LIMIT = 4;
@@ -26,9 +30,11 @@ export function TodaySection({
 }) {
   const { t } = useTranslation('today');
   const [open, setOpen] = useSectionOpen(id);
+  useShownSection({ id, label: section.title, progress: section.progress });
   return (
     <CollapsibleSection
       {...section}
+      id={sectionElementId(id)}
       {...(showAll ? {} : { limit: LIMIT })}
       columns={2}
       open={open}
@@ -47,6 +53,10 @@ export type TodayGroup = Omit<GroupedSectionGroup, 'complete' | 'progress'> & {
   /** How many of its items are done, also while it is closed. */
   done: number;
   total: number;
+  /** What it says instead of "2 of 5", when nothing in it is ticked off. */
+  progress?: string;
+  /** Starts closed every day, instead of the way the person left it. */
+  daily?: boolean;
 };
 
 /**
@@ -73,22 +83,40 @@ export function TodayGroupedSection({
   showAll?: boolean;
 }) {
   const { t } = useTranslation('today');
-  const items: GroupedSectionGroup[] = groups.map(({ done, total, ...group }) => ({
-    ...group,
-    complete: done >= total,
-    progress: t('sections.progress', { done, total }),
-  }));
+  const items: GroupedSectionGroup[] = groups.map(
+    ({ done, total, progress, daily: _daily, ...group }) => ({
+      ...group,
+      complete: done >= total,
+      progress: progress ?? t('sections.progress', { done, total }),
+    }),
+  );
   const [openKeys, setOpen] = useOpenGroups(
     id,
-    groups.map(({ key, done, total }) => ({ key, complete: done >= total })),
+    groups.map(({ key, done, total, daily }) => ({ key, complete: done >= total, daily })),
     {
       day,
       filter: showAll ? (section.filters ?? []).map((filter) => filter.key).join(' ') : undefined,
     },
   );
+  useShownSection({
+    id,
+    label: section.title,
+    progress: section.progress,
+    groups: GROUPS_IN_MENU.includes(id)
+      ? items.flatMap(({ key, label, progress, subgroups }) =>
+          label && subgroups.some((subgroup) => subgroup.items.length > 0)
+            ? [{ key, label, progress }]
+            : [],
+        )
+      : [],
+    openGroup: (key) => {
+      if (!openKeys.includes(key)) setOpen([key], true);
+    },
+  });
   return (
     <GroupedSection
       {...section}
+      id={sectionElementId(id)}
       columns={columns}
       groups={items}
       openKeys={openKeys}

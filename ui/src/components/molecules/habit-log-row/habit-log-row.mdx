@@ -18,7 +18,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 A habit log row is one habit on Today as a line of a list, the compact version of the [HabitCard](?path=/docs/organisms-habitcard--docs): the colour of its category, the title that opens its detail, where it stands in words, its progress, its streak and the buttons that answer it. It takes the data of the card, so a page can offer both views.
 
-It is built from a [CategoryDot](?path=/docs/atoms-categorydot--docs), [Text](?path=/docs/atoms-text--docs) for the title and the progress, a [StatusPill](?path=/docs/atoms-statuspill--docs) for the status and each warning, and a [StreakFlame](?path=/docs/atoms-streakflame--docs). The product passes each [Button](?path=/docs/atoms-button--docs) of `actions`.
+It is built from a [CategoryDot](?path=/docs/atoms-categorydot--docs), [Text](?path=/docs/atoms-text--docs) for the title and the progress, a static [Chip](?path=/docs/atoms-chip--docs) for its kind with an [IconButton](?path=/docs/atoms-iconbutton--docs) that opens its explanation in a [Popover](?path=/docs/atoms-popover--docs), a [StatusPill](?path=/docs/atoms-statuspill--docs) for the status and each warning, and a [StreakFlame](?path=/docs/atoms-streakflame--docs). The product passes each [Button](?path=/docs/atoms-button--docs) of `actions`, inside a `HabitLogRowAction` that names its column.
 
 ## When to use
 
@@ -31,11 +31,12 @@ It is built from a [CategoryDot](?path=/docs/atoms-categorydot--docs), [Text](?p
 
 1. **Category dot:** a [CategoryDot](?path=/docs/atoms-categorydot--docs) in the colour of the category; decorative.
 2. **Title:** the habit's name in the `label` style: a button that opens the detail (`onTitleClick`), a link (`href` or `link`) or plain text.
-3. **Status:** a [StatusPill](?path=/docs/atoms-statuspill--docs) with the icon of `status` and `statusLabel`, always visible; it never logs.
-4. **Warnings (optional):** over the limit in danger, at risk in warning, not synced in info, each a [StatusPill](?path=/docs/atoms-statuspill--docs).
-5. **Progress (optional):** `progress.summary` in the `caption` style and `fg-muted`.
-6. **Streak (optional):** a [StreakFlame](?path=/docs/atoms-streakflame--docs), unlit at 0.
-7. **Actions (optional):** one or two small [Button](?path=/docs/atoms-button--docs)s, the primary first.
+3. **Kind (optional):** a [Chip](?path=/docs/atoms-chip--docs) with how it is measured, an info button (`kind.info`) that explains it and how often it is due.
+4. **Status:** a [StatusPill](?path=/docs/atoms-statuspill--docs) with the icon of `status` and `statusLabel`, always visible; it never logs.
+5. **Warnings (optional):** over the limit in danger, at risk in warning, not synced in info, each a [StatusPill](?path=/docs/atoms-statuspill--docs).
+6. **Progress (optional):** `progress.summary` in the `caption` style and `fg-muted`; from the wide container on, each of `progress.parts` has a column of its own.
+7. **Streak (optional):** a [StreakFlame](?path=/docs/atoms-streakflame--docs), unlit at 0.
+8. **Actions (optional):** one to three small [Button](?path=/docs/atoms-button--docs)s, the primary last, at the right. Each sits in a `HabitLogRowAction`: from the wide container on every variant keeps its column, and a row without it leaves the column empty.
 
 <ThemePreview of={HabitLogRowStories.Playground} layout="light" />
 
@@ -73,14 +74,12 @@ Two buttons answer whether the person did it.
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Gap between actions', token: '--mk-space-2', utility: 'gap-2' },
-  ]}
+  rows={[{ part: 'Gap between actions', token: '--mk-space-2', utility: 'gap-2' }]}
 />
 
 ### Answered
 
-One ghost button changes the answer.
+One secondary button changes the answer.
 
 **When to use:** the habit is answered or complete.
 
@@ -90,9 +89,7 @@ One ghost button changes the answer.
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Action', component: 'Atoms/Button', value: 'ghost, sm' },
-  ]}
+  rows={[{ part: 'Action', component: 'Atoms/Button', value: 'secondary, sm' }]}
 />
 
 ### Session
@@ -107,8 +104,24 @@ The status says when the block starts and one button starts it.
 
 <ComponentTokens
   componentColumn
+  rows={[{ part: 'Action', component: 'Atoms/Button', value: 'primary, sm' }]}
+/>
+
+### Explained kind
+
+An info button beside the chip says when the day is met, in a Popover.
+
+**When to use:** the minimum and the target of the habit are not obvious from its progress.
+
+**When not to use:** the explanation repeats the chip.
+
+<ThemePreview of={HabitLogRowStories.KindInfo} />
+
+<ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Action', component: 'Atoms/Button', value: 'primary, sm' },
+    { part: 'Info button', component: 'Atoms/IconButton', value: 'ghost, md' },
+    { part: 'Panel', component: 'Atoms/Popover', utility: 'w-80', value: '320px' },
   ]}
 />
 
@@ -188,7 +201,12 @@ A circle in the neutral tone.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Status', component: 'Atoms/StatusPill', token: '--mk-color-surface-sunken', value: 'neutral, Circle' },
+    {
+      part: 'Status',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-surface-sunken',
+      value: 'neutral, Circle',
+    },
   ]}
 />
 
@@ -205,7 +223,12 @@ A clock in the info tone.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Status', component: 'Atoms/StatusPill', token: '--mk-color-info-subtle', value: 'info, Clock' },
+    {
+      part: 'Status',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-subtle',
+      value: 'info, Clock',
+    },
   ]}
 />
 
@@ -222,7 +245,12 @@ A check in the success tone.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Status', component: 'Atoms/StatusPill', token: '--mk-color-success-subtle', value: 'success, Check' },
+    {
+      part: 'Status',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, Check',
+    },
   ]}
 />
 
@@ -239,7 +267,12 @@ A double check in the gold tone.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Status', component: 'Atoms/StatusPill', token: '--mk-color-reward-subtle', value: 'gold, CheckCheck' },
+    {
+      part: 'Status',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-reward-subtle',
+      value: 'gold, CheckCheck',
+    },
   ]}
 />
 
@@ -256,7 +289,12 @@ A double check in the gold tone.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Warning', component: 'Atoms/StatusPill', token: '--mk-color-warning-subtle', value: 'warning, TriangleAlert' },
+    {
+      part: 'Warning',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning, TriangleAlert',
+    },
   ]}
 />
 
@@ -273,7 +311,12 @@ A double check in the gold tone.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Warning', component: 'Atoms/StatusPill', token: '--mk-color-danger-subtle', value: 'danger, CircleAlert' },
+    {
+      part: 'Warning',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-danger-subtle',
+      value: 'danger, CircleAlert',
+    },
   ]}
 />
 
@@ -290,7 +333,12 @@ A double check in the gold tone.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Warning', component: 'Atoms/StatusPill', token: '--mk-color-info-subtle', value: 'info, CloudOff' },
+    {
+      part: 'Warning',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-subtle',
+      value: 'info, CloudOff',
+    },
   ]}
 />
 
@@ -306,9 +354,7 @@ The button the product passes is disabled and says why in its tooltip; the row i
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Button opacity', component: 'Atoms/Button', token: '--mk-opacity-disabled' },
-  ]}
+  rows={[{ part: 'Button opacity', component: 'Atoms/Button', token: '--mk-opacity-disabled' }]}
 />
 
 ## Responsive
@@ -335,7 +381,7 @@ Title and streak first, then the status and the progress, then the buttons.
 
 ### Tablet
 
-One line: title, status, progress, streak and buttons. The title keeps at least a fifth of the room.
+One line with the same columns in every row: title, status, progress, streak and buttons. A missing part leaves its column empty, so the rows of a list line up.
 
 **Applies:** container from 768 to 1023 px.
 
@@ -346,14 +392,14 @@ One line: title, status, progress, streak and buttons. The title keeps at least 
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Line', utility: '@wide:flex', value: 'one line from 720px' },
-    { part: 'Title', utility: '@wide:min-w-1/5', value: 'at least a fifth' },
+    { part: 'Line', utility: 'grid', value: 'five columns from 720px' },
+    { part: 'Gap', token: '--mk-space-3', utility: '@wide:gap-x-3' },
   ]}
 />
 
 ### Desktop
 
-Nothing changes; the title takes the room left.
+Nothing changes; every column grows with the container.
 
 **Applies:** container from 1024 px.
 
@@ -363,9 +409,7 @@ Nothing changes; the title takes the room left.
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Title', utility: '@wide:flex-1', value: 'the room left' },
-  ]}
+  rows={[{ part: 'Columns', utility: 'minmax(0,8fr)', value: 'share the width' }]}
 />
 
 ## Shared tokens
@@ -373,8 +417,18 @@ Nothing changes; the title takes the room left.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Title', component: 'Atoms/Text', token: '--mk-text-style-label', utility: 'text-style-label' },
-    { part: 'Progress', component: 'Atoms/Text', token: '--mk-text-style-caption', utility: 'text-style-caption' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    {
+      part: 'Progress',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
     { part: 'Category dot', component: 'Atoms/CategoryDot', token: '--mk-size-indicator-dot' },
     { part: 'Status height', component: 'Atoms/StatusPill', token: '--mk-size-status-pill' },
     { part: 'Streak', component: 'Atoms/StreakFlame', token: '--mk-color-streak-text' },
@@ -385,7 +439,7 @@ Nothing changes; the title takes the room left.
 
 <PropsTable of={HabitLogRowStories} requiredWhen={{ titleHint: 'When onTitleClick is set' }} />
 
-`status`, `statusLabel`, `streak`, `atRiskLabel`, `pendingSyncLabel` and the props of the title mean the same as on the [HabitCard](?path=/docs/organisms-habitcard--docs). `progress` takes that of the card and shows its `summary`, so pass a short one. The week, the note and the line of the category stay on the card. `href`, `link` and `onTitleClick` are exclusive.
+`status`, `statusLabel`, `streak`, `atRiskLabel`, `pendingSyncLabel` and the props of the title mean the same as on the [HabitCard](?path=/docs/organisms-habitcard--docs). `progress` takes that of the card and shows its `summary`, or its `parts` in columns, so pass a short one. The week, the note and the line of the category stay on the card. `href`, `link` and `onTitleClick` are exclusive.
 
 ## Accessibility
 
@@ -460,15 +514,15 @@ Nothing changes; the title takes the room left.
     </tr>
     <tr>
       <td>
-        Pass two small buttons at most.
+        Give each button the column of its variant.
         <PracticeExample>
-          <code>{'actions={[serving, log]}'}</code>
+          <code>{'<HabitLogRowAction column="primary">'}</code>
         </PracticeExample>
       </td>
       <td>
-        Bring every button of the card.
+        Repeat a variant in one row.
         <PracticeExample>
-          <code>{'actions={[stopwatch, serving, log, change]}'}</code>
+          <code>{'<HabitLogRowAction column="primary"> twice'}</code>
         </PracticeExample>
       </td>
     </tr>

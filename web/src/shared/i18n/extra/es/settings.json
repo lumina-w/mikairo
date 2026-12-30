@@ -82,7 +82,12 @@
     "deleting": "Eliminando la configuración",
     "offlineTitle": "Sin conexión",
     "nameRequired": "Ponle un nombre a la configuración.",
-    "noneYet": "Aún no tienes configuraciones propias."
+    "noneYet": "Aún no tienes configuraciones propias.",
+    "default": "Temporizador por defecto",
+    "defaultHelp": "Todas las sesiones empiezan con él. Puedes cambiarlo en una sesión sin tocar este ajuste.",
+    "defaultSaved": "Tus sesiones empezarán con {{name}}.",
+    "defaultFailed": "No se guardó el temporizador",
+    "defaultSaving": "Guardando el temporizador"
   },
   "privacy": {
     "exportPending": "Estamos preparando tu archivo. Puede tardar unos minutos; te avisamos cuando esté listo.",
@@ -212,7 +217,7 @@
       "report_ready": "Tu reporte está listo",
       "calendar_sync_error": "No pudimos sincronizar tu calendario",
       "calendar_link_broken": "Un bloque vinculado ya no existe",
-      "limit_proposal": "Podrías bajar tu límite",
+      "limit_proposal": "Podrías bajar tu máximo",
       "checkpoint_window_open": "Ya puedes planear tu próximo trimestre",
       "review_open": "Terminó el trimestre: revisa cómo va tu visión",
       "checkpoint_unplanned": "Tu trimestre empieza mañana y tiene etapas sin plan",
@@ -240,12 +245,12 @@
       "goal": "Meta eliminada"
     },
     "proposal": {
-      "title": "Baja el límite de {{habit}}",
-      "description": "Tu semana aprobada muestra que puedes con menos. El nuevo límite cuenta desde el próximo periodo.",
+      "title": "Baja el máximo de {{habit}}",
+      "description": "Tu semana aprobada muestra que puedes con menos. El nuevo máximo cuenta desde el próximo periodo.",
       "period": "Semana del {{date}}",
-      "current": "Límite actual",
+      "current": "Máximo actual",
       "proposed": "Propuesto",
-      "accept": "Bajar el límite",
+      "accept": "Bajar el máximo",
       "dismiss": "Ahora no"
     },
     "page": {
@@ -304,14 +309,14 @@
     "about": {
       "milestone": "Tu racha con {{habit}} llegó a {{length}}.",
       "streakLost": "Llevabas {{length}} con {{habit}} y el último periodo cerró sin llegar al mínimo. Si te faltó un registro, agrégalo y la racha vuelve.",
-      "streakLostQuit": "Llevabas {{length}} con {{habit}} y en el último periodo pasaste el límite. Hoy empieza una racha nueva.",
+      "streakLostQuit": "Llevabas {{length}} con {{habit}} y en el último periodo pasaste el máximo. Hoy empieza una racha nueva.",
       "report": "Resume cómo te fue con tus hábitos, sesiones y metas en ese periodo.",
       "goalApproved": "{{goal}} terminó su plazo y cumpliste lo que te propusiste.",
       "goalFailed": "{{goal}} terminó su plazo sin llegar al mínimo.",
       "goalProgress": "{{goal}} va en {{progress}} y a esta altura se esperaba {{expected}}. Todavía puedes recuperar el ritmo.",
       "horizonApproved": "Completaste el tiempo de implementación de {{habit}}. Puedes archivarlo o seguir midiéndolo.",
       "horizonFailed": "El tiempo de implementación de {{habit}} terminó sin llegar al 90 % de cumplimiento.",
-      "limitProposal": "Tu semana aprobada con {{habit}} mostró que puedes con menos: propusimos bajar el límite de {{current}} a {{proposed}}.",
+      "limitProposal": "Tu semana aprobada con {{habit}} mostró que puedes con menos: propusimos bajar el máximo de {{current}} a {{proposed}}.",
       "calendarSync": "No pudimos leer tu calendario. Revisa la conexión para que tus bloques sigan al día.",
       "calendarLink": "El evento de calendario de {{habit}} ya no existe. Sin él no podemos medir sus sesiones.",
       "exportReady": "Ya puedes descargar la copia de tus datos.",

@@ -178,8 +178,8 @@ describe('create a habit (flow 06)', { timeout: 20000 }, () => {
     const { user: actor } = renderForm({ wide: true });
     await open(actor);
     await nameWater(actor);
-    await next(actor, 3);
-    expect(screen.getByText('Paso 3 de 5: Frecuencia · Parte 1 de 2')).toBeInTheDocument();
+    await next(actor, 2);
+    expect(screen.getByText('Paso 3 de 5: Frecuencia')).toBeInTheDocument();
     expect(screen.getByText('Días')).toBeInTheDocument();
   });
 
@@ -187,7 +187,7 @@ describe('create a habit (flow 06)', { timeout: 20000 }, () => {
     const { user: actor } = renderForm({ wide: true });
     await open(actor);
     await nameWater(actor);
-    await next(actor, 2);
+    await next(actor);
     const calendar = await screen.findByRole('radio', { name: /De calendario/ });
     expect(calendar).toHaveAttribute('aria-disabled', 'true');
   });
@@ -196,7 +196,7 @@ describe('create a habit (flow 06)', { timeout: 20000 }, () => {
     const { user: actor } = renderForm({ wide: true });
     await open(actor);
     await nameWater(actor);
-    await next(actor, 3);
+    await next(actor, 2);
     await actor.click(screen.getByRole('button', { name: 'Mensual' }));
     await actor.click(screen.getByRole('combobox', { name: /días del mes/ }));
     await actor.click(await screen.findByRole('option', { name: 'Días del mes' }));
@@ -263,7 +263,6 @@ describe('create a habit (flow 06)', { timeout: 20000 }, () => {
     const { user: actor } = renderForm({ wide: true });
     await open(actor);
     await nameWater(actor);
-    await next(actor);
     await actor.click(await screen.findByRole('button', { name: 'Crear etiqueta' }));
     await actor.type(screen.getByLabelText('Nombre de la etiqueta', { exact: false }), 'Mañana');
     await actor.click(screen.getByRole('button', { name: 'Crear' }));
@@ -290,14 +289,14 @@ describe('create a habit (flow 06)', { timeout: 20000 }, () => {
     const { user: actor } = renderForm({ wide: true });
     await open(actor);
     await nameWater(actor);
-    await next(actor, 3);
+    await next(actor, 2);
     await actor.click(screen.getByRole('button', { name: 'Semanal' }));
     const times = screen.getByText('Veces por semana');
     expect(
       times.compareDocumentPosition(screen.getByText('Días')) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     await actor.click(screen.getByRole('button', { name: 'Una vez más' }));
-    await next(actor, 3);
+    await next(actor, 2);
     expect(
       await screen.findByText(/^4 veces por semana\. Cada vez, con .+ es tu objetivo\.$/),
     ).toBeInTheDocument();

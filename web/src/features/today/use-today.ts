@@ -18,7 +18,7 @@ import { dayState, requiredOccurrences } from '@/shared/rules/r3-r4-evaluation';
 
 export type Today = components['schemas']['Today'];
 export type TodayHabit = components['schemas']['TodayHabit'];
-type HabitLog = components['schemas']['HabitLog'];
+export type HabitLog = components['schemas']['HabitLog'];
 
 /**
  * Today in one call (aggregated view), or another day of its week. Persisted, so it opens offline
@@ -189,8 +189,14 @@ export function withTotal(
       ...before,
       day_state: estimateDayState(item, total),
       total_value: total,
+      // The first amount takes the place of a log of 0.
       logs_count:
-        total === 0 ? 0 : Math.max(1, before.logs_count + Number(total > before.total_value)),
+        total === 0
+          ? 0
+          : Math.max(
+              1,
+              before.logs_count + Number(before.total_value !== 0 && total > before.total_value),
+            ),
       ...extra,
     },
     period: { ...item.period, total_value: periodTotal, ...periodMet(item, total) },
@@ -198,7 +204,7 @@ export function withTotal(
 }
 
 /** The live logs of a habit on a day, as this device has them. */
-const logsOf = (habitId: string, date: string) =>
+export const logsOf = (habitId: string, date: string) =>
   db.habit_logs
     .where('[habit+local_date]')
     .equals([habitId, date])
@@ -295,10 +301,11 @@ export function useLogActions(date: string | undefined) {
   /**
    * Saves the log sheet. A repeatable habit takes a new log; any other habit has one log a day,
    * so the day's log is edited when there is one (`day_already_logged` otherwise). A log of 0 said
-   * that nothing was done, so the first amount takes its place.
+   * that nothing was done, so the first amount takes its place. With `edited`, that log changes
+   * and the day's total follows.
    */
   const saveLog = useCallback(
-    async (item: TodayHabit, entry: LogEntry) => {
+    async (item: TodayHabit, entry: LogEntry, edited?: HabitLog) => {
       const fields = {
         value: entry.value,
         extra_value: entry.extraValue,
@@ -306,6 +313,25 @@ export function useLogActions(date: string | undefined) {
         note: entry.note || null,
         source: 'manual' as const,
       };
+      if (edited) {
+        // A stopwatch log stays one; a serving with another amount no longer is.
+        const source = edited.source === 'stopwatch' ? edited.source : fields.source;
+        await writeLocal('habit_log', 'upsert', {
+          ...edited,
+          ...fields,
+          source,
+          updated_at: new Date().toISOString(),
+        });
+        if (edited.local_date !== date) return;
+        patchToday(item.habit.id, (current) =>
+          withTotal(
+            current,
+            Math.max(0, sumDecimal([current.today.total_value, entry.value, -edited.value])),
+            { logs_count: current.today.logs_count },
+          ),
+        );
+        return;
+      }
       const logs = await logsOf(item.habit.id, entry.localDate);
       const existing = item.habit.repeatable ? logs.find((log) => log.value === 0) : logs[0];
       await writeLocal(
@@ -328,7 +354,24 @@ export function useLogActions(date: string | undefined) {
     [date, patchToday],
   );
 
-  return { logQuantity, logServing, saveLog };
+  /** Takes one log out of the day; the rest of them stay (R3). */
+  const removeLog = useCallback(
+    async (item: TodayHabit, log: HabitLog) => {
+      await writeLocal('habit_log', 'delete', {
+        id: log.id,
+        updated_at: new Date().toISOString(),
+      });
+      if (log.local_date !== date) return;
+      patchToday(item.habit.id, (current) =>
+        withTotal(current, Math.max(0, sumDecimal([current.today.total_value, -log.value])), {
+          logs_count: Math.max(0, current.today.logs_count - 1),
+        }),
+      );
+    },
+    [date, patchToday],
+  );
+
+  return { logQuantity, logServing, removeLog, saveLog };
 }
 
 /** A log as the sheet hands it, already in the habit's base unit. */

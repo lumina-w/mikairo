@@ -585,6 +585,7 @@ export const categoryHabitHandlers = [
       description: body.description ?? null,
       calendar_series: body.calendar_series ?? null,
       calendar_series_detail: null,
+      repeatable: body.link_type === 'free' && body.unit !== 'yes_no',
       reminders_count: body.reminders?.length ?? 0,
       sort_order: mockDb.habits.length,
       created_at: now(),

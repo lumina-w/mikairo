@@ -199,7 +199,15 @@ export function SettingsSync() {
                     ) : null}
                   </Stack>
                 </Stack>
-                <Stack direction="horizontal" gap={2} wrap>
+                <Stack direction="horizontal" gap={2} wrap justify="end">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => void dismiss(rejection)}
+                  >
+                    {t('sync.dismiss')}
+                  </Button>
                   {rejection.status === 'conflict' ? (
                     <Button
                       type="button"
@@ -211,14 +219,6 @@ export function SettingsSync() {
                       {t('sync.keepMine')}
                     </Button>
                   ) : null}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => void dismiss(rejection)}
-                  >
-                    {t('sync.dismiss')}
-                  </Button>
                 </Stack>
               </Stack>
             </Card>

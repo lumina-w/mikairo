@@ -77,15 +77,15 @@ export function PhotoField({
       </Text>
       <div className="flex items-center gap-4">
         <Avatar name={name} src={photo} size="lg" />
-        <div className="flex min-w-0 flex-wrap gap-2">
-          <Button variant="secondary" size="sm" icon={Camera} onClick={onChoose} {...choosing}>
-            {chooseLabel}
-          </Button>
+        <div className="flex min-w-0 flex-1 flex-wrap justify-end gap-2">
           {onRemove && (
             <Button variant="ghost" size="sm" onClick={onRemove} {...waiting}>
               {removeLabel}
             </Button>
           )}
+          <Button variant="secondary" size="sm" icon={Camera} onClick={onChoose} {...choosing}>
+            {chooseLabel}
+          </Button>
         </div>
       </div>
       {message && (

@@ -34,7 +34,7 @@ export const focusHandlers = [
     const habitId = query.get('habit') ?? '';
     const habit = mockDb.habits.find((item) => item.id === habitId);
     if (!habit || habit.link_type !== 'calendar' || habit.calendar_link_broken)
-      return HttpResponse.json({ habit: habitId, instance: null });
+      return HttpResponse.json({ habit: habitId, instance: null, overlaps_with: null });
     const now = Date.now();
     return HttpResponse.json({
       habit: habitId,
@@ -48,6 +48,7 @@ export const focusHandlers = [
         status: 'confirmed' as const,
         linked_habits: [habitId],
       },
+      overlaps_with: null,
     });
   }),
 ];

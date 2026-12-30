@@ -30,14 +30,6 @@ export function BrokenLinkNotice({ habitId, habitTitle }: { habitId: string; hab
       action={
         <>
           <Button
-            size="sm"
-            icon={Link2}
-            {...offline}
-            onClick={() => openForm(`/habits/${habitId}/edit`)}
-          >
-            {t('broken.relink')}
-          </Button>
-          <Button
             variant="secondary"
             size="sm"
             icon={Archive}
@@ -46,6 +38,14 @@ export function BrokenLinkNotice({ habitId, habitTitle }: { habitId: string; hab
             onClick={() => void archive.mutateAsync({ id: habitId, archive: true })}
           >
             {t('broken.archive')}
+          </Button>
+          <Button
+            size="sm"
+            icon={Link2}
+            {...offline}
+            onClick={() => openForm(`/habits/${habitId}/edit`)}
+          >
+            {t('broken.relink')}
           </Button>
         </>
       }

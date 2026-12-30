@@ -39,6 +39,7 @@ class UserSerializer(serializers.ModelSerializer):
     privacy_policy_current = serializers.SerializerMethodField()
     pending_email = serializers.SerializerMethodField()
     photo_url = serializers.SerializerMethodField()
+    default_focus_preset = serializers.UUIDField(source="default_focus_preset_id", allow_null=True)
 
     class Meta:
         model = User
@@ -63,6 +64,7 @@ class UserSerializer(serializers.ModelSerializer):
             "onboarding_completed_at",
             "notify_focus_phase_end",
             "notify_reports",
+            "default_focus_preset",
             "created_at",
             "updated_at",
         ]
@@ -128,6 +130,7 @@ class UserUpdateSerializer(serializers.Serializer):
     onboarding_completed = serializers.BooleanField(required=False)
     notify_focus_phase_end = serializers.BooleanField(required=False)
     notify_reports = serializers.BooleanField(required=False)
+    default_focus_preset = serializers.UUIDField(required=False, allow_null=True)
     updated_at = serializers.DateTimeField(required=False, write_only=True)
 
 

@@ -46,7 +46,7 @@ export function logShortcuts(
   // The card of a timed habit gives its place to the stopwatch.
   if (habit.repeatable && habit.serving && isTimed(habit))
     add(t('sheet.shortcuts.serving', { amount: amount(habit.serving) }), habit.serving);
-  if (total === 0) add(t(quit ? 'card.clean' : 'card.notDone'), 0);
+  if (total === 0) add(t(quit ? 'sheet.shortcuts.none' : 'card.notDone'), 0);
   return options.length > 0
     ? { label: t(adds ? 'sheet.shortcuts.label' : 'sheet.shortcuts.labelDay'), options }
     : undefined;

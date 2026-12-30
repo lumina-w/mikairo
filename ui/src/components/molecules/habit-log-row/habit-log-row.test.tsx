@@ -4,7 +4,7 @@ import { Check } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from '@/components/atoms/button';
-import { HabitLogRow } from '@/components/molecules/habit-log-row';
+import { HabitLogRow, HabitLogRowAction } from '@/components/molecules/habit-log-row';
 import type { HabitCardProgress } from '@/components/organisms/habit-card';
 
 const base = {
@@ -116,6 +116,29 @@ describe('HabitLogRow', () => {
     }
   });
 
+  it('explains how the habit is measured from a button beside its kind (WCAG 4.1.2)', async () => {
+    const user = userEvent.setup();
+    const info = { label: 'How Read is measured', content: '20 pages or more' };
+    render(<HabitLogRow {...base} kind={{ label: 'Amount', frequency: 'Daily', info }} />);
+    expect(screen.queryByText('20 pages or more')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'How Read is measured' }));
+    expect(await screen.findByText('20 pages or more')).toBeInTheDocument();
+  });
+
+  it('keeps each button in the column of its variant', () => {
+    render(
+      <HabitLogRow
+        {...base}
+        actions={
+          <HabitLogRowAction column="primary">
+            <button type="button">Log</button>
+          </HabitLogRowAction>
+        }
+      />,
+    );
+    expect(screen.getByText('Log').parentElement).toHaveClass('@wide:col-start-3');
+  });
+
   it('gives the title a 44 px target (WCAG 2.5.8)', () => {
     render(<HabitLogRow {...base} {...opens} />);
     expect(screen.getByRole('button', { name: 'Read' })).toHaveClass('min-h-6', 'before:h-tap');
@@ -124,7 +147,10 @@ describe('HabitLogRow', () => {
   it('stacks in lines until its container is wide (WCAG 1.4.10)', () => {
     const { container } = render(<HabitLogRow {...base} className="mt-2" />);
     expect(container.firstElementChild).toHaveClass('@container', 'mt-2');
-    expect(container.querySelector('[data-part="layout"]')).toHaveClass('grid', '@wide:flex');
+    expect(container.querySelector('[data-part="layout"]')).toHaveClass(
+      'grid',
+      'grid-cols-[minmax(0,1fr)_auto]',
+    );
   });
 
   it('is an item of a list with a divider (WCAG 1.3.1)', () => {

@@ -396,7 +396,6 @@ describe('onboarding page', () => {
       link_type: 'free',
       unit: 'milliliters',
       serving: 250,
-      repeatable: true,
       minimum: 2000,
       target: 3000,
       frequency: 'daily',

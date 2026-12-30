@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react';
 import type { OrganizedGroup } from '@/features/today/organize/organize';
 import type { TodayGroup } from '@/features/today/today-section';
-import { areaColor } from '@/shared/lib/life-areas';
 
 /** Where a heading sits: under the name of a group it goes one level down. */
 export type ItemLevel = 3 | 4;
@@ -22,7 +21,7 @@ export function nestGroups<Item>(
     /** The `value` of the grouping in force; only `area` has colours. */
     grouping: string;
     /** How far the items of a group are. */
-    count: (items: readonly Item[]) => { done: number; total: number };
+    count: (items: readonly Item[]) => Pick<TodayGroup, 'done' | 'progress' | 'total'>;
     render: (item: Item, headingLevel: ItemLevel) => ReactElement;
   },
 ): TodayGroup[] {
@@ -38,7 +37,6 @@ export function nestGroups<Item>(
       // An area whose name is not known yet shows its items with no name.
       ...(outer?.label ? { label: outer.label } : {}),
       ...(outer?.label && outer.link ? { link: outer.link } : {}),
-      ...(grouping === 'area' && outer ? { color: areaColor[key] ?? 'slate' } : {}),
       ...count(inside.flatMap(({ items }) => items)),
       subgroups: inside.map((group) => {
         const inner = group.levels[1];
@@ -52,9 +50,7 @@ export function nestGroups<Item>(
                 },
               }
             : {}),
-          items: group.items.map((item) =>
-            render(item, outer?.label || inner ? 4 : 3),
-          ),
+          items: group.items.map((item) => render(item, outer?.label || inner ? 4 : 3)),
         };
       }),
     };

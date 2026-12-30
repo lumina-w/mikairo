@@ -69,8 +69,11 @@
     "planEmpty": "Sin plan: elige qué harás en este bloque o empieza sin él.",
     "start": "Empezar enfoque",
     "starting": "Empezando el enfoque…",
-    "checking": "Buscando tu bloque…",
-    "clash": "Este bloque se cruza con \"{{title}}\", que empieza antes. Mueve uno en tu calendario para empezar esta sesión."
+    "timerIs": "Temporizador: {{name}}",
+    "changeTimer": "Cambiar",
+    "clashTitle": "Bloques cruzados",
+    "clash": "Este bloque se cruza con \"{{title}}\", que empieza antes. Mueve uno en tu calendario para empezar esta sesión.",
+    "checking": "Buscando tu bloque…"
   },
   "plan": {
     "moved": "Viene de la sesión anterior",
@@ -125,6 +128,26 @@
   },
   "noHabitsTitle": "Aún no tienes hábitos de calendario",
   "noHabitsAction": "Crear hábito",
+  "dialog": {
+    "title": "Sesión de enfoque",
+    "close": "Cerrar",
+    "loading": "Cargando la sesión",
+    "steps": "Pasos de la sesión",
+    "progress": "Paso {{step}} de {{total}}: {{name}}",
+    "names": {
+      "habit": "Hábito",
+      "prepare": "Preparar",
+      "focus": "Enfoque",
+      "summary": "Resumen"
+    },
+    "whichHabit": "¿A qué hábito suma este bloque?",
+    "pickHabit": "Elige un hábito para seguir.",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "keepsRunning": "Puedes cerrar esta ventana: la sesión sigue en marcha.",
+    "stay": "Seguir en Hoy",
+    "done": "Listo"
+  },
   "blocks": {
     "title": "Bloques",
     "sessions": "Sesiones hechas",

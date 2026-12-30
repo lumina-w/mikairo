@@ -1,9 +1,20 @@
 from typing import Any
 
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
-from core.errors import ApiError
+from core.errors import ApiError, field_error
 from focus.models import FocusPreset
+
+
+def find_preset(user: Any, preset_id: Any, *, field: str) -> FocusPreset:
+    """A built-in preset or one of the user's own; `field` carries the error."""
+    preset = (
+        FocusPreset.objects.filter(id=preset_id).filter(Q(user=user) | Q(user__isnull=True)).first()
+    )
+    if preset is None:
+        raise field_error(field, "does_not_exist", _("Unknown preset."))
+    return preset
 
 
 def editable(preset: FocusPreset) -> FocusPreset:

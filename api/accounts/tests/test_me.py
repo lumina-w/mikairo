@@ -36,6 +36,7 @@ USER_FIELDS = {
     "onboarding_completed_at",
     "notify_focus_phase_end",
     "notify_reports",
+    "default_focus_preset",
     "created_at",
     "updated_at",
 }

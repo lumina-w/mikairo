@@ -220,6 +220,8 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 - **Preferences:** language, theme, timezone with the device check, and the
   week start, which shows the transition week and the first new week before
   saving.
+- **Settings › Focus:** the preset every session starts with, saved in
+  `default_focus_preset`, and the user's own presets (flow 16).
 - **Settings › Security:** the password, the sessions with "Sign out" each,
   and the account deletion last (flow 05).
 - Earlier addresses redirect: `/settings/account` and `/settings/sessions` to

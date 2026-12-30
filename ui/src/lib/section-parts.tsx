@@ -119,13 +119,10 @@ export interface SectionList {
  * side and a longer one takes the whole width.
  */
 export function SectionLists({
-  closed = false,
   columns,
   gap,
   lists,
 }: {
-  /** Hides the items and leaves the headings. */
-  closed?: boolean;
   columns: StackColumns;
   gap: StackGap;
   lists: readonly SectionList[];
@@ -156,7 +153,6 @@ export function SectionLists({
               columns={columns}
               className={cn(columns === 2 && list.items.length > 1 && 'lg:grid-cols-2')}
               gap={gap}
-              hidden={closed}
               aria-labelledby={list.labelledBy}
             >
               {list.items}

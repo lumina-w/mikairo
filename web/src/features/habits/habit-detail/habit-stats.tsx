@@ -9,10 +9,11 @@ import { formatLocalDate } from '@/shared/lib/dates';
 const shortDate = { day: 'numeric', month: 'short' } as const;
 
 /** The share of the periods of the range that were met. */
-export function CompletionKpi({ stats }: { stats: HabitStats }) {
+export function CompletionKpi({ stats, fill = false }: { stats: HabitStats; fill?: boolean }) {
   const { t, i18n } = useTranslation('habitDetail');
   return (
     <KpiCard
+      fill={fill}
       icon={CalendarCheck}
       iconTone="action"
       label={t('kpi.completion')}
@@ -25,10 +26,11 @@ export function CompletionKpi({ stats }: { stats: HabitStats }) {
 }
 
 /** The longest streak the habit has had. */
-export function BestStreakKpi({ best }: { best: number }) {
+export function BestStreakKpi({ best, fill = false }: { best: number; fill?: boolean }) {
   const { t, i18n } = useTranslation('habitDetail');
   return (
     <KpiCard
+      fill={fill}
       icon={Trophy}
       iconTone="reward"
       label={t('kpi.best')}

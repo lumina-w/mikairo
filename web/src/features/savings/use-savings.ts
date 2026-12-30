@@ -107,6 +107,7 @@ export function useMovements(plan: string, online: boolean) {
   return {
     data: query.data === undefined && !online ? local : query.data,
     error: query.error,
+    refetch: query.refetch,
     /** The ones that have not reached the server. */
     waiting: waiting ?? new Set<string>(),
   };

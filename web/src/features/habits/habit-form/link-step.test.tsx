@@ -24,6 +24,13 @@ const taken: CalendarSeries = {
   next_instance: null,
   held_by: deepWork,
 };
+const clash: CalendarSeries = {
+  ...focus,
+  id: '8d2e3f4a-5b6c-4d7e-9f8a-0b1c2d3e4f5a',
+  title: 'Gym class',
+  held_by: null,
+  overlaps_with: deepWork,
+};
 
 function renderStep() {
   return renderUi(
@@ -33,7 +40,7 @@ function renderStep() {
       show={() => false}
       calendarReason={undefined}
       goals={[]}
-      series={[{ ...focus, held_by: null }, taken]}
+      series={[{ ...focus, held_by: null }, taken, clash]}
       seriesLoading={false}
       holders={new Map([[deepWork, 'Deep work']])}
       colors={new Map([['Work', '#3f51b5']])}
@@ -50,6 +57,13 @@ describe('the series picker of the habit form (flow 12)', () => {
     expect(free).not.toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByText(/Cada semana: lun, mié, vie/)).toBeInTheDocument();
     expect(screen.getByText(/^Próxima: /)).toBeInTheDocument();
+  });
+
+  it('leaves out a series at the time of another habit and says so (R14)', async () => {
+    renderStep();
+    await screen.findByRole('radio', { name: 'Focus block' });
+    expect(screen.queryByRole('radio', { name: 'Gym class' })).toBeNull();
+    expect(screen.getByText(/1 evento no aparece porque se cruza/)).toBeInTheDocument();
   });
 
   it('keeps a series another habit holds blocked and names that habit', async () => {

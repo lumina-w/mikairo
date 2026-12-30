@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormDialogHost } from '@/app/layout/form-dialog-host';
 import { OpenForm } from '@/app/routing/open-form';
 import type { Habit, HabitUpdate } from '@/features/habits/use-habits';
@@ -81,6 +81,29 @@ describe('the habit edit (flow 07)', { timeout: 20000 }, () => {
     ]);
   });
 
+  it.each([
+    { room: 'stacked, on top', wide: false, order: ['Guardar cambios', 'Siguiente'] },
+    { room: 'in a row, at the far right', wide: true, order: ['Siguiente', 'Guardar cambios'] },
+  ])('puts the save $room', async ({ wide, order }) => {
+    const media = vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: wide,
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    );
+    renderEdit();
+    await titleField();
+    expect(
+      screen
+        .getAllByRole('button', { name: /^(Guardar cambios|Siguiente)$/ })
+        .map((button) => button.textContent),
+    ).toEqual(order);
+    media.mockRestore();
+  });
+
   it('lists what does not change and asks before losing what was written', async () => {
     const { user } = renderEdit();
     await user.type(await titleField(), 's');
@@ -129,7 +152,7 @@ describe('the habit edit (flow 07)', { timeout: 20000 }, () => {
     await user.type(title, 's');
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
     expect(
-      await screen.findByText('En un hábito para dejar, el límite no puede subir.'),
+      await screen.findByText('En un hábito para dejar, el máximo no puede subir.'),
     ).toBeInTheDocument();
   });
 

@@ -90,6 +90,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     onboarding_completed_at = models.DateTimeField(null=True, blank=True)
     notify_focus_phase_end = models.BooleanField(default=True)
     notify_reports = models.BooleanField(default=True)
+    # The preset every session starts with (flow 16); null is the built-in 50/10.
+    default_focus_preset = models.ForeignKey(
+        "focus.FocusPreset", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     deleted_at = models.DateTimeField(null=True, blank=True)
     purge_after = models.DateTimeField(null=True, blank=True, db_index=True)
     # Set while a `ProfilePhoto` exists, so reading the user never loads the image.

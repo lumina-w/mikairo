@@ -52,7 +52,8 @@
     "yesNo_other": "Hecho {{count}} veces",
     "pending": {
       "title": "La regla cambia el {{date}}",
-      "body": "Desde ese periodo: mínimo {{minimum}}, objetivo {{target}}, {{frequency}}."
+      "body": "Desde ese periodo: mínimo {{minimum}}, objetivo {{target}}, {{frequency}}.",
+      "bodyQuit": "Desde ese periodo: máximo {{minimum}}, ideal {{target}}, {{frequency}}."
     },
     "horizon": {
       "title": "Horizonte de implementación",
@@ -106,7 +107,15 @@
       "serving": "Porción",
       "stopwatch": "Cronómetro"
     },
-    "actionFailed": "No pudimos guardar el cambio"
+    "actionFailed": "No pudimos guardar el cambio",
+    "stateQuit": {
+      "failed": "No cumplido",
+      "minimum": "En el máximo",
+      "partial": "Dentro del máximo",
+      "target": "Ideal",
+      "approved": "Aprobado",
+      "approved_target": "Aprobado en ideal"
+    }
   },
   "plan": {
     "tab": "Plan",

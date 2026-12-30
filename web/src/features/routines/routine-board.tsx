@@ -146,7 +146,7 @@ export function RoutineBoard({
       : !thisWeek
         ? t('weekOver')
         : date > today
-          ? t('future')
+          ? t('later')
           : undefined;
   const nothing = !data.current && !data.waiting;
   const back: PeriodNavigatorCurrentProps = thisWeek

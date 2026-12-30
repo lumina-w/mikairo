@@ -16,7 +16,7 @@ export function useAreaFilter<Item>(areaOf: (item: Item) => string): OrganizeFil
     countLabel: (count) => t('filters.areas', { count }),
     options: (tree.data ?? [])
       .map((area) => ({
-        value: area.key as string,
+        value: area.key,
         label: nameIn(area, locale),
         color: areaColor[area.key] ?? 'slate',
       }))

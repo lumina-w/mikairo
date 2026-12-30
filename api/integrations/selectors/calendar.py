@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from typing import Any
 
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.utils import timezone
 
 from core.time import local_midnight, local_today
@@ -82,6 +82,42 @@ def startable_block(user: Any, series_id: Any, at: datetime) -> CalendarEventIns
         _blocks(user, series_id)
         .filter(start_at__lte=at + START_LEAD, end_at__gt=at)
         .order_by("start_at")
+        .first()
+    )
+
+
+def block_in_the_way(user: Any, block: CalendarEventInstance) -> CalendarEventInstance | None:
+    """R15: the earlier block of another active habit that shares time with this one.
+
+    Linking refuses clashes (R14), but an event can move in the calendar afterwards. The block
+    that starts first keeps its session; the id decides between two that start together."""
+    from core.enums import LinkType
+    from habits.models import Habit, HabitStatus
+
+    series = (
+        Habit.objects.live()
+        .filter(
+            user=user,
+            status=HabitStatus.ACTIVE,
+            link_type=LinkType.CALENDAR,
+            calendar_link_broken=False,
+        )
+        .exclude(calendar_series_id=None)
+        .exclude(calendar_series_id=block.series_id)
+        .values("calendar_series_id")
+    )
+    return (
+        CalendarEventInstance.objects.filter(
+            Q(start_at__lt=block.start_at) | Q(start_at=block.start_at, id__lt=block.id),
+            user=user,
+            series_id__in=series,
+            is_all_day=False,
+            series__source__included=True,
+            end_at__gt=block.start_at,
+        )
+        .exclude(status=EventStatus.CANCELLED)
+        .select_related("series")
+        .order_by("start_at", "id")
         .first()
     )
 

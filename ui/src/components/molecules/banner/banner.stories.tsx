@@ -146,11 +146,11 @@ export const SeveralActions: Story = {
     ...brokenLink,
     action: (
       <>
-        <Button size="sm" icon={CalendarSync}>
-          Link to another series
-        </Button>
         <Button variant="secondary" size="sm" icon={Archive}>
           Archive
+        </Button>
+        <Button size="sm" icon={CalendarSync}>
+          Link to another series
         </Button>
       </>
     ),
@@ -163,6 +163,9 @@ export const SeveralActionsBusy: Story = {
     ...brokenLink,
     action: (
       <>
+        <Button variant="secondary" size="sm" icon={Archive} loading loadingReason="Archiving">
+          Archive
+        </Button>
         <Button
           size="sm"
           icon={CalendarSync}
@@ -170,9 +173,6 @@ export const SeveralActionsBusy: Story = {
           disabledReason="Wait until the habit is archived"
         >
           Link to another series
-        </Button>
-        <Button variant="secondary" size="sm" icon={Archive} loading loadingReason="Archiving">
-          Archive
         </Button>
       </>
     ),

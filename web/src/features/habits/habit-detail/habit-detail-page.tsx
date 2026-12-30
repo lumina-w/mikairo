@@ -122,11 +122,18 @@ export function HabitDetailPage() {
             label: nameIn(branch.category, locale),
             link: <Link to={`/habits?area=${branch.area.key}&category=${branch.category.key}`} />,
           },
-          { label: nameIn(branch.subcategory, locale) },
+          {
+            label: nameIn(branch.subcategory, locale),
+            link: (
+              <Link
+                to={`/habits?area=${branch.area.key}&category=${branch.category.key}&subcategory=${data.subcategory}`}
+              />
+            ),
+          },
         ]
       : []),
     ...(label ? [{ label: label.name, link: <Link to={`/labels/${label.id}`} /> }] : []),
-    { label: data.title, current: true },
+    { label: data.title, link: <Link to={`/habits/${data.id}`} />, current: true },
   ];
 
   return (

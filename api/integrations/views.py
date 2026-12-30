@@ -31,7 +31,7 @@ from integrations.serializers import (
     ConnectSerializer,
     SyncQueuedSerializer,
 )
-from integrations.services.links import active_holders, linked_habit_ids
+from integrations.services.links import active_holders, linked_habit_ids, overlapping_holders
 from integrations.services.oauth import complete_callback, disconnect, start_connect
 from integrations.services.sync import set_source_included
 from tracking.serializers import DateRangeSerializer
@@ -182,6 +182,7 @@ class CalendarSeriesListView(generics.ListAPIView):
         ids = list(self.get_queryset().values_list("id", flat=True))
         context["links"] = linked_habit_ids(ids)
         context["holders"] = active_holders(ids)
+        context["overlaps"] = overlapping_holders(self.request.user, ids)
         return context
 
     @extend_schema(

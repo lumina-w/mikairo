@@ -202,6 +202,10 @@ storage to the implementation:
   `Today.week_days` (the seven days of the current week, same counts); the
   rate only counts closed days, protected days count as met.
 - `/today` lists active habits only: archived habits never appear.
+  `/calendar/days/{date}/habits/{id}` gives the same line for one habit,
+  archived or not.
+- `trend_view` counts the due days met per habit over the last weeks or
+  months with the same `day_status`, so its shares match those of the days.
 
 ## Conventions
 

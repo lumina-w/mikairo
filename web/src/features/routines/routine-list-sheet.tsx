@@ -45,12 +45,7 @@ export function RoutineListSheet({
         : {})}
     >
       <Stack gap={3}>
-        <RoutineItems
-          name={name}
-          items={items}
-          readOnlyReason={readOnlyReason}
-          onTick={onTick}
-        />
+        <RoutineItems name={name} items={items} readOnlyReason={readOnlyReason} onTick={onTick} />
         <Text variant="bodySm" tone="muted">
           {readOnlyReason ?? t('sheet.apart')}
         </Text>

@@ -181,7 +181,7 @@ No `dismissLabel` and no `onDismiss`: the banner has no X and stays until the pr
 
 ### Several actions
 
-A Fragment of Buttons in `action`: they sit in a row that wraps, 8 px apart, the main one first, as the choices of a broken calendar link (link to another series, archive).
+A Fragment of Buttons in `action`: they sit in a row that wraps, 8 px apart, at the end of the banner, the main one last (far right), as the choices of a broken calendar link (archive, link to another series).
 
 **When to use:** the person must choose between a few ways out, all on this page.
 
@@ -192,7 +192,11 @@ A Fragment of Buttons in `action`: they sit in a row that wraps, 8 px apart, the
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Actions row', token: '--mk-gap-inline', utility: 'flex flex-wrap gap-inline' },
+    {
+      part: 'Actions row',
+      token: '--mk-gap-inline',
+      utility: 'flex flex-wrap justify-end gap-inline',
+    },
     { part: 'Actions', component: 'Atoms/Button', token: '--mk-size-control-sm', value: 'sm' },
   ]}
 />
@@ -270,7 +274,7 @@ When it mounts, the banner fades in over `motion-duration-micro`; under reduced 
 
 ### With a button
 
-The follow-up does something on the page, such as trying again, so `action` is a small secondary or ghost Button, 12 px under the body. The Button keeps its own states (hover, focus, disabled, loading).
+The follow-up does something on the page, such as trying again, so `action` is a small secondary or ghost Button, 12 px under the body, at the end of the banner. The Button keeps its own states (hover, focus, disabled, loading).
 
 **When to use:** a follow-up that acts on the page: retry, reconnect.
 
@@ -439,7 +443,7 @@ From 1024 px nothing changes: the banner keeps 400 px, the width of a form colum
 
 <PropsTable of={BannerStories} />
 
-Every banner has a `title`, a body (`children`) and an `action`, which is `null` when there is nothing to do. `dismissLabel` and `onDismiss` go together: with `dismissLabel` the banner has a close button and `onDismiss` is optional; without both it has none (`onDismiss` alone is a type error). `icon` replaces the tone's glyph. `action` takes elements with visible text: a Button with `variant="secondary"` and an `icon`, or `variant="ghost"`, both at `size="sm"`, when it acts on the page; a Link with `variant="standalone"` when it goes somewhere; several Buttons in a Fragment when the person must choose, laid out in a row that wraps. The banner checks whether `action` is a Link element to pick its spacing, so pass the Link itself, not a wrapper around it. The close button is an IconButton with an X; `dismissLabel` is its accessible name. `tone` sets the icon, the surface and the role (`alert` for `error`, `status` for the rest). A dismissed banner removes itself and keeps that state while it stays mounted; when the close button had the focus, the banner hands it to the next control of the page (the previous one at the end of the page) before it goes, so `onDismiss` only removes it from the product's state. `onDismiss` is read when the fade ends, so a new callback passed during the fade does not restart it. Banner spreads the remaining attributes of a `div` on its root, except `role`, which the tone sets.
+Every banner has a `title`, a body (`children`) and an `action`, which is `null` when there is nothing to do. `dismissLabel` and `onDismiss` go together: with `dismissLabel` the banner has a close button and `onDismiss` is optional; without both it has none (`onDismiss` alone is a type error). `icon` replaces the tone's glyph. `action` takes elements with visible text: a Button with `variant="secondary"` and an `icon`, or `variant="ghost"`, both at `size="sm"`, when it acts on the page; a Link with `variant="standalone"` when it goes somewhere; several Buttons in a Fragment when the person must choose, the main one last, laid out in a row that wraps. The banner checks whether `action` is a Link element to pick its spacing, so pass the Link itself, not a wrapper around it. The close button is an IconButton with an X; `dismissLabel` is its accessible name. `tone` sets the icon, the surface and the role (`alert` for `error`, `status` for the rest). A dismissed banner removes itself and keeps that state while it stays mounted; when the close button had the focus, the banner hands it to the next control of the page (the previous one at the end of the page) before it goes, so `onDismiss` only removes it from the product's state. `onDismiss` is read when the fade ends, so a new callback passed during the fade does not restart it. Banner spreads the remaining attributes of a `div` on its root, except `role`, which the tone sets.
 
 ## Accessibility
 
@@ -481,7 +485,7 @@ Every banner has a `title`, a body (`children`) and an `action`, which is `null`
 
 ## Content
 
-- **Action:** one verb that solves the problem (Try again, Reconnect); several only when the person must choose, such as Link to another series, Archive.
+- **Action:** one verb that solves the problem (Try again, Reconnect); several only when the person must choose, such as Archive, Link to another series.
 - **Body:** what happened and what to do, in one or two sentences.
 - **Close:** `dismissLabel` names the X, such as Dismiss; leave it out for a state that lasts.
 - **Language:** the title, the body, the action and `dismissLabel` come in through props, translated by the product.

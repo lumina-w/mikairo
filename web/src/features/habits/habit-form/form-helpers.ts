@@ -29,7 +29,17 @@ export function withSuggestion(
 ): Partial<HabitDraft> {
   const serving = suggestedServing(subcategory, unit);
   const { minimum, target } = suggestedValues(subcategory, unit, currency, serving);
-  return { unit, currency, serving, minimum, target, sameAsMinimum: false, extraUnit: null };
+  return {
+    unit,
+    currency,
+    serving,
+    minimum,
+    target,
+    sameAsMinimum: false,
+    extraUnit: null,
+    // A habit to quit is never of calendar (R4).
+    ...(subcategory.polarity === 'quit' ? { linkType: 'free' as const, series: null } : {}),
+  };
 }
 
 /**
@@ -38,17 +48,18 @@ export function withSuggestion(
  */
 export function measureRule(draft: HabitDraft, t: TFunction, locale: string): string {
   const quit = draft.subcategory.polarity === 'quit';
+  const context = quit ? 'quit' : undefined;
   const unit = unitOf(draft);
   const weekly = draft.frequency === 'weekly';
   const count = draft.timesPerPeriod;
   if (unit === 'yes_no')
     return weekly
-      ? t('habitForm:create.measure.rule.weeklyYesNo', { count })
-      : t('habitForm:create.measure.rule.yesNo');
-  if (!weekly) return t('habitForm:create.measure.rule.day');
+      ? t('habitForm:create.measure.rule.weeklyYesNo', { count, context })
+      : t('habitForm:create.measure.rule.yesNo', { context });
+  if (!weekly) return t('habitForm:create.measure.rule.day', { context });
   const target = draft.sameAsMinimum ? draft.minimum : draft.target;
   if (draft.minimum === null || target === null)
-    return t('habitForm:create.measure.rule.weekly', { count });
+    return t('habitForm:create.measure.rule.weekly', { count, context });
   const amount = (value: number) =>
     unit === 'milliliters' && draft.serving !== null
       ? `${formatNumber(value, locale)} ${t('onboarding:firstHabit.serving.glasses')}`

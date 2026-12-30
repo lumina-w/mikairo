@@ -450,7 +450,15 @@
     "none": "No values · target {{target}}",
     "record": "Enter value",
     "recordNamed": "Enter value: {{title}}",
-    "about": "Your target is {{target}}."
+    "about": "Your target is {{target}}.",
+    "detail": {
+      "objective": "See the objective",
+      "source": "It is an objective of your Vision with a number only you can enter, such as your weight.",
+      "enteredOn": "Entered on {{date}}",
+      "starting": "It is the starting value: you have not entered any yet.",
+      "empty": "You have not entered any values yet. The first one will show up here.",
+      "partial": "Without a connection you only see the values you entered on this device."
+    }
   },
   "follow": {
     "title": "How it is going",

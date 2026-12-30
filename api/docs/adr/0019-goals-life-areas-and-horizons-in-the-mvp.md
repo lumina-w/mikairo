@@ -91,7 +91,8 @@ more:
   meters, pages, kilocalories and money. Time is shown as hours and minutes
   (1 h 30 min), and seconds are never shown. Money is COP or USD, chosen on
   each habit, with the account default from Settings.
-- **Repeatable** habits (set by the user):
+- **Repeatable** habits (set by the user until 30-12-2026; since then every
+  free habit that is measured, by owner decision):
   - The habit is logged several times a day, and the day's logs are summed.
   - With a serving (a 250 ml glass), the minimum and the target are set in
     whole servings, and each tap adds one serving. An "other amount" log
@@ -99,7 +100,7 @@ more:
   - Without a serving (steps), each log is a free amount.
   - Optional moments of the day (morning, afternoon, evening) are labels and
     reminders only and never change the evaluation.
-- **Non-repeatable** habits take one log a day.
+- **Non-repeatable** habits (yes or no) take one log a day.
 
 ### 3. Frequency
 

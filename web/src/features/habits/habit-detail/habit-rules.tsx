@@ -17,8 +17,7 @@ export function HabitRules({
   brief?: boolean;
 }) {
   const { t, i18n } = useTranslation(['habitDetail', 'habitForm', 'onboarding']);
-  const amount = (value: number) =>
-    amountText(value, habit.unit, habit.currency, t, i18n.language);
+  const amount = (value: number) => amountText(value, habit.unit, habit.currency, t, i18n.language);
   return (
     <ListSection title={t('page.rules')} headingLevel={brief ? 'h3' : 'h2'}>
       <ListRow
@@ -30,7 +29,7 @@ export function HabitRules({
       <ListRow
         as="li"
         divider
-        title={t('habitForm:create.measure.target')}
+        title={t(`habitForm:create.measure.${habit.kind === 'negative' ? 'ideal' : 'target'}`)}
         value={amount(habit.target)}
       />
       <ListRow

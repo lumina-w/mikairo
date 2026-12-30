@@ -118,6 +118,8 @@
       "goalRequired": "Choose a goal.",
       "goalPeriod": "From {{start}} to {{end}}",
       "seriesNext": "Next: {{when}}",
+      "seriesClash_one": "{{count}} event is left out because it shares time with the one of another habit.",
+      "seriesClash_other": "{{count}} events are left out because they share time with those of other habits.",
       "seriesHeld": "The habit {{habit}} uses it",
       "seriesHeldOther": "another habit",
       "recurrence": {
@@ -130,7 +132,8 @@
         "YEARLY_one": "Every year",
         "YEARLY_other": "Every {{count}} years",
         "on": "{{every}}: {{days}}"
-      }
+      },
+      "noQuit": "A habit to quit is logged by hand: it does not follow a calendar."
     },
     "frequency": {
       "label": "Frequency",
@@ -200,21 +203,19 @@
       "currency": "Currency",
       "minimum": "Minimum",
       "minimumHelper": "With this the day counts as met.",
-      "limit": "Limit",
+      "limit": "Maximum",
       "limitHelper": "The most you allow yourself in a day.",
       "target": "Target",
       "targetHelper": "What you would like to reach.",
-      "targetHelperQuit": "What you would like not to exceed; equal to or below the limit.",
+      "targetHelperQuit": "What you would like not to exceed; equal to or below the maximum.",
       "sameAsMinimum": "The target equals the minimum",
-      "sameAsLimit": "The target equals the limit",
+      "sameAsLimit": "The ideal equals the maximum",
       "minimumInvalid": "Write a number above zero.",
       "limitInvalid": "Write a number of zero or more.",
       "targetInvalid": "It must be equal to or above the minimum.",
-      "targetInvalidQuit": "It must be between zero and the limit.",
+      "targetInvalidQuit": "It must be between zero and the maximum.",
       "number": "Write a valid number.",
       "numberPlaceholder": "0",
-      "repeatable": "Several logs a day",
-      "repeatableHelper": "Each log adds to the day.",
       "moments": "Moments of the day",
       "morning": "Morning",
       "afternoon": "Afternoon",
@@ -224,7 +225,7 @@
       "extraUnitHelper": "Optional, informational only.",
       "extraUnitNone": "No extra unit",
       "minimumEach": "Minimum each time",
-      "limitEach": "Limit each time",
+      "limitEach": "Maximum each time",
       "targetEach": "Target each time",
       "rule": {
         "day": "The minimum and the target apply to each due day.",
@@ -235,9 +236,17 @@
         "weeklyYesNo_other": "{{count}} times a week you mark whether you did it.",
         "weeklyBuild_one": "{{count}} time a week: {{minimum}} counts as met and {{target}} is your target.",
         "weeklyBuild_other": "{{count}} times a week. Each time, {{minimum}} counts as met and {{target}} is your target.",
-        "weeklyQuit_one": "{{count}} time a week: a limit of {{minimum}} and a target of {{target}}.",
-        "weeklyQuit_other": "{{count}} times a week. Each time, a limit of {{minimum}} and a target of {{target}}."
-      }
+        "weeklyQuit_one": "{{count}} time a week: maximum {{minimum}} and ideal {{target}}.",
+        "weeklyQuit_other": "{{count}} times a week. Each time, maximum {{minimum}} and ideal {{target}}.",
+        "day_quit": "The maximum and the ideal apply to each due day.",
+        "yesNo_quit": "On each due day you mark whether you relapsed. A relapse is a day not met.",
+        "weekly_quit_one": "{{count}} time a week. The maximum and the ideal apply to each time.",
+        "weekly_quit_other": "{{count}} times a week. The maximum and the ideal apply to each time.",
+        "weeklyYesNo_quit_one": "{{count}} time a week you mark whether you relapsed. A relapse is a day not met.",
+        "weeklyYesNo_quit_other": "{{count}} times a week you mark whether you relapsed. A relapse is a day not met."
+      },
+      "ideal": "Ideal",
+      "idealEach": "Ideal each time"
     },
     "horizon": {
       "label": "Horizon",
@@ -273,7 +282,9 @@
       "editLabel": "Edit {{part}}",
       "measureValue": "{{minimum}} to {{target}}",
       "yesNo": "Done or not done",
-      "measureEach": "Each time"
+      "measureEach": "Each time",
+      "yesNoQuit": "Relapsed or not",
+      "measureValueQuit": "Maximum {{minimum}}, ideal {{target}}"
     },
     "errors": {
       "title": "Write 3 to 60 characters.",
@@ -328,9 +339,9 @@
     "no": "No",
     "rulesTitle": "Frequency, minimum and target change from the next period",
     "rules": "Until then the current rule holds. Lowering the minimum or the target waits for the next horizon.",
-    "rulesQuit": "Until then the current rule holds. A habit to quit never raises its limit or its target.",
-    "limitCannotIncrease": "A habit to quit cannot raise its limit.",
-    "targetCannotIncrease": "A habit to quit cannot raise its target.",
+    "rulesQuit": "Until then the current rule holds. A habit to quit never raises its maximum or its ideal.",
+    "limitCannotIncrease": "A habit to quit cannot raise its maximum.",
+    "targetCannotIncrease": "A habit to quit cannot raise its ideal.",
     "requiresRepeatable": "Moments of the day only apply when the habit takes several logs a day.",
     "monthDayConfirm": "Got it, save",
     "parts": {

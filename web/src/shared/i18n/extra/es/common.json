@@ -47,6 +47,7 @@
     "waitingSession": "Se actualizará al terminar tu sesión de enfoque."
   },
   "onlineOnly": "Necesita conexión a internet.",
+  "blockOverlap": "Se cruza con {{titles}}",
   "alerts": {
     "reportTitle": "Tu reporte está listo",
     "reportBody": {

@@ -169,8 +169,8 @@ export const landing: LandingContent = {
       habit: 'Dejar de fumar',
       category: 'Bienestar',
       cleanDays: 'días limpios',
-      cleanDay: 'Día limpio',
-      relapse: 'Registrar recaída',
+      cleanDay: 'No recaí',
+      relapse: 'Recaí',
     },
     offline: {
       title: 'Funciona sin internet',

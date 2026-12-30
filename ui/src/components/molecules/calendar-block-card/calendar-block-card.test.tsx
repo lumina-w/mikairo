@@ -70,6 +70,23 @@ describe('CalendarBlockCard', () => {
     expect(container.textContent).toMatch(/^Writing.*Deep work.*8:00/);
   });
 
+  it('says its notice in words after the time, beside a decorative icon, and keeps the action (WCAG 1.4.1)', () => {
+    const { container, rerender } = render(
+      <CalendarBlockCard
+        {...base}
+        notice="Overlaps with Team meeting"
+        action={<button type="button">Start session</button>}
+      />,
+    );
+    const notice = container.querySelector('[data-part="notice"]');
+    expect(notice).toHaveTextContent('Overlaps with Team meeting');
+    expect(notice?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.textContent).toMatch(/^Writing.*8:00.*Overlaps with Team meeting/);
+    expect(screen.getByRole('button', { name: 'Start session' })).toBeEnabled();
+    rerender(<CalendarBlockCard {...base} />);
+    expect(container.querySelector('[data-part="notice"]')).toBeNull();
+  });
+
   it('opens the detail from the title, a button named by it (WCAG 2.1.1)', async () => {
     const onTitleClick = vi.fn();
     render(<CalendarBlockCard {...base} onTitleClick={onTitleClick} titleHint="See the detail" />);

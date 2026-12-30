@@ -34,6 +34,8 @@ export interface OrganizeOptions<Item> {
   nameOf: (item: Item) => string;
   /** What shows when the filters leave nothing. */
   emptyText: string;
+  /** The filters that are on when the page opens, such as the ones of its address. */
+  initial?: ChosenValues;
 }
 
 export interface Organized<Item> {
@@ -66,11 +68,12 @@ export function useOrganize<Item>({
   sorts,
   nameOf,
   emptyText,
+  initial = {},
 }: OrganizeOptions<Item>): Organized<Item> {
   const { t, i18n } = useTranslation('today');
   const locale = i18n.language;
   const [open, setOpen] = useState(false);
-  const [values, setValues] = useState<ChosenValues>({});
+  const [values, setValues] = useState(initial);
   const [preferences, setPreferences] = useOrganizePreferences(id);
   const grouping = groupings.find(({ value }) => value === preferences.group) ?? groupings[0];
   const sort = sorts.find(({ value }) => value === preferences.sort) ?? sorts[0];
@@ -151,8 +154,11 @@ export function useOrganize<Item>({
         applyLabel={t('organize.apply')}
         clearLabel={t('organize.clear')}
         closeLabel={t('organize.close')}
-        filters={filters.map(({ valueOf: _valueOf, options, ...filter }) => ({
-          ...filter,
+        filters={filters.map(({ id, label, allLabel, countLabel, options }) => ({
+          id,
+          label,
+          allLabel,
+          countLabel,
           options: [...options],
         }))}
         organize={[

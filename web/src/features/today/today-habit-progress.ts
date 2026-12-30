@@ -2,10 +2,9 @@ import type { HabitCardProgress } from '@mikairo/ui';
 import type { TFunction } from 'i18next';
 import { amountText } from '@/features/habits/habit-detail/habit-amount';
 import type { TodayHabit } from '@/features/today/use-today';
-import { formatNumber } from '@/shared/lib/format';
 
 /** How the day on screen stands against the current one. */
-export type DayOnScreen = 'past' | 'today' | 'tomorrow' | 'later';
+export type DayOnScreen = 'past' | 'today' | 'later';
 
 /** What the streak of a period counts. */
 export const STREAK_UNITS = {
@@ -18,7 +17,7 @@ export const STREAK_UNITS = {
 
 /**
  * The bar of the day against its minimum and its target, which are those of one day in every form
- * (R3); a habit to quit fills it up to its limit, and a yes or no habit to build counts the times
+ * (R3); a habit to quit fills it up to its maximum, or says its relapses, and a yes or no habit to build counts the times
  * done of the times due in its period, so its bar follows the period.
  */
 export function progressOf(item: TodayHabit, t: TFunction, locale: string): HabitCardProgress {
@@ -27,16 +26,8 @@ export function progressOf(item: TodayHabit, t: TFunction, locale: string): Habi
   const amount = (value: number) => amountText(value, habit.unit, habit.currency, t, locale);
   if (habit.unit === 'yes_no') {
     if (habit.kind === 'negative') {
-      const count = {
-        total: formatNumber(total, locale),
-        limit: formatNumber(period.minimum, locale),
-      };
-      return {
-        value: total,
-        max: Math.max(period.minimum, 1),
-        summary: t('card.progressQuit', count),
-        valueText: t('card.progressQuitText', count),
-      };
+      const relapses = t('card.relapses', { count: total });
+      return { value: total, max: 1, summary: relapses, valueText: relapses };
     }
     const daily = period.horizon === 'day';
     const due = daily ? 1 : Math.max(period.due_occurrences, 1);
@@ -51,17 +42,18 @@ export function progressOf(item: TodayHabit, t: TFunction, locale: string): Habi
     };
   }
   if (habit.kind === 'negative') {
+    const count = {
+      total: amount(total),
+      limit: amount(period.minimum),
+      target: amount(period.target),
+      // With both at the same amount, the ideal says nothing new.
+      context: period.target === period.minimum ? 'same' : undefined,
+    };
     return {
       value: total,
       max: Math.max(period.minimum, 1),
-      summary: t('card.progressQuit', {
-        total: amount(total),
-        limit: amount(period.minimum),
-      }),
-      valueText: t('card.progressQuitText', {
-        total: amount(total),
-        limit: amount(period.minimum),
-      }),
+      summary: t('card.progressQuit', count),
+      valueText: t('card.progressQuitText', count),
     };
   }
   const max = Math.max(period.target, period.minimum, 1);

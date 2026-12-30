@@ -180,6 +180,47 @@ describe('savings plans (flow 24)', () => {
     await waitFor(async () => expect(await db.savings_movements.count()).toBe(1));
   });
 
+  it('opens the detail of a plan from its title, with its movements, and contributes', async () => {
+    savingsPlans.set(guitar.id, [{ ...plan }]);
+    await recordLocally({ plan: plan.id, amount: 50_000, local_date: '2027-01-16', note: '' });
+    const [line] = example<Schemas['Today']>('getToday').savings;
+    const { user } = renderUi(
+      <TodaySavings
+        savings={line ? [{ ...line, plan: plan.id, objective: guitar.id }] : []}
+        clock={{ today: '2027-01-20', weekRule: 0 }}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: /^Guitarra: / }));
+    const dialog = await screen.findByRole('dialog', { name: 'Guitarra' });
+    expect(await within(dialog).findByText('31 de diciembre de 2027')).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: 'Ver detalle completo' })).toHaveAttribute(
+      'href',
+      `${detail}/savings/${plan.id}`,
+    );
+    await user.click(within(dialog).getByRole('tab', { name: 'Movimientos' }));
+    expect(await within(dialog).findByText(/Sin sincronizar/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Aportar' }));
+    expect(await screen.findByRole('dialog', { name: 'Aportar a Guitarra' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['past', /^Ya no se puede registrar/],
+    ['later', /^Todavía no se puede registrar/],
+  ] as const)('takes no money on a %s day and says why (R1)', async (when, reason) => {
+    const { user } = renderUi(
+      <TodaySavings
+        savings={example<Schemas['Today']>('getToday').savings}
+        clock={{ today: '2027-01-20', weekRule: 0 }}
+        when={when}
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Aportar a Guitarra' });
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAccessibleDescription(reason);
+    await user.click(button);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('takes a plan of Today as up to date when it asks for nothing by today', () => {
     const plan = (amount: number, due_on: string | null) => ({ amount, due_on });
     expect(isUpToDate(plan(0, '2027-01-15'), '2027-01-20')).toBe(true);
@@ -190,7 +231,12 @@ describe('savings plans (flow 24)', () => {
 
   it('puts the plans of Today by area and objective, the nearest date first', () => {
     const [line] = example<Schemas['Today']>('getToday').savings;
-    const of = (name: string, area: string, objective: string, due_on: string | null) => ({
+    const of = (
+      name: string,
+      area: Schemas['LifeAreaKey'],
+      objective: string,
+      due_on: string | null,
+    ) => ({
       ...line!,
       plan: name,
       name,

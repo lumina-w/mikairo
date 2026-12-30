@@ -11,12 +11,14 @@
   "edit": "Editar lista",
   "add": "Añadir lista",
   "counter": "{{length}} de {{max}} caracteres",
-  "today": "{{name}}, {{done}} de {{total}}",
+  "today": "Rutina: {{done}} de {{total}}",
+  "todayName": "Rutina: {{done}} de {{total}}, {{name}}",
   "offline": "Conéctate para cambiar la rutina",
   "offlineBody": "Sin conexión puedes marcar los elementos de tu rutina. Para cambiarla, conéctate.",
   "closed": "Esta rutina está cerrada: su periodo terminó, su objetivo no está activo o aún no se puede planear.",
   "weekOver": "Esa semana ya terminó.",
-  "future": "Podrás marcarla cuando llegue el día.",
+  "markedInToday": "Se marca en Hoy.",
+  "later": "Podrás marcarla cuando llegue el día.",
   "lastWeek": "A este periodo no le quedan más semanas: la rutina ya no cambia.",
   "noHabits": "Vincula primero un hábito: cada lista va con uno.",
   "page": {
@@ -94,5 +96,6 @@
     "routine_needs_parent_goal": "La rutina de una submeta va en su meta.",
     "checkpoint_not_open": "Esta etapa aún no abre su planeación.",
     "checkpoint_not_plannable": "Esta etapa no admite una rutina: si ya es tu meta, está allí."
-  }
+  },
+  "past": "Ya no se puede marcar: ese día ya pasó."
 }

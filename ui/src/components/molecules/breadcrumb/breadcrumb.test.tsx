@@ -77,34 +77,21 @@ describe('Breadcrumb', () => {
     expect(link).toHaveAttribute('data-router');
   });
 
-  it('writes a step with no address as plain text, still marked as the current page', () => {
-    render(
-      <Breadcrumb
-        label="Goal"
-        items={[
-          { label: 'Year', href: '#year' },
-          { label: '2027', current: true },
-        ]}
-      />,
-    );
-    expect(screen.getAllByRole('link')).toHaveLength(1);
-    expect(screen.getByText('2027')).toHaveAttribute('aria-current', 'page');
+  it('makes every step a link, the current page too (WCAG 2.4.4)', () => {
+    const items = [
+      { label: 'Year', href: '#year' },
+      { label: '2027', href: '#2027', current: true },
+    ];
+    const { unmount } = render(<Breadcrumb label="Goal" items={items} />);
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+    unmount();
+    render(<Breadcrumb headingLevel={3} items={items} />);
+    expect(screen.getAllByRole('link')).toHaveLength(2);
   });
 
   it('renders nothing without steps', () => {
     const { container } = render(<Breadcrumb label="Trail" items={[]} />);
     expect(container).toBeEmptyDOMElement();
-  });
-
-  it('is the heading of a group, with no landmark, in plain text without addresses (WCAG 1.3.1)', () => {
-    render(
-      <Breadcrumb headingLevel={3} items={[{ label: 'Health' }, { label: 'Physical health' }]} />,
-    );
-    expect(
-      screen.getByRole('heading', { level: 3, name: 'Health, Physical health' }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('navigation')).toBeNull();
-    expect(screen.queryByRole('link')).toBeNull();
   });
 
   it('links the steps of a group heading and keeps its name (WCAG 2.4.4)', () => {

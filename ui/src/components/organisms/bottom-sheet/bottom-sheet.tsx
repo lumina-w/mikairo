@@ -152,7 +152,7 @@ export function BottomSheet({
       {/* The actions share the row in equal widths; labels too long for one row wrap instead of
           spilling past the sheet, the last action (the main one) on top. */}
       {footer && (
-        <div data-part="footer" className="flex flex-wrap-reverse gap-3 *:min-w-fit *:flex-[1_1_0]">
+        <div data-part="footer" className="flex flex-wrap-reverse gap-3 *:min-w-fit *:flex-[1_1_0] *:justify-center">
           {footer}
         </div>
       )}

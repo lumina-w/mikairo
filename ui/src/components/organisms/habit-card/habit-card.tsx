@@ -29,6 +29,7 @@ import { StatusPill, type StatusPillTone } from '@/components/atoms/status-pill/
 import { StreakFlame, type StreakFlameUnit } from '@/components/atoms/streak-flame/streak-flame';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { type HabitCardKind, HabitKindLine } from '@/lib/habit-kind';
 import { type TitleActionProps, TitleButton } from '@/lib/title-button';
 
 /** Where the habit stands today; it sets the control, the pill and the bar. */
@@ -40,6 +41,8 @@ export interface HabitCardProgress {
   max: number;
   /** The minimum of the period (`minimum`), marked on the bar when below the target. */
   minimum?: number;
+  /** The pieces of `summary`, such as "1.2 L", "min 1.5 L" and "target 2 L", which a list lines up. */
+  parts?: readonly string[];
   /** The line under the bar, such as "1.2 L · min 1.5 L · target 2 L". */
   summary: string;
   /** The fill of the bar when it does not follow the status of the day, such as one day of a week. */
@@ -88,10 +91,12 @@ export type HabitCardTitleProps =
       titleHint?: never;
     };
 
+export type { HabitCardKind };
+
 export type HabitCardProps = HabitCardTitleProps & {
   /**
    * The ways to log the day, always Buttons with a visible text and never two of one variant: the
-   * main one first, such as "+250 ml" and "Log", or "Start session" for a calendar habit.
+   * main one last, at the right, such as "Log" and "+250 ml", or "Start session" for a calendar habit.
    */
   actions?: ReactNode;
   /** `li` inside a list (`ul`) of habits, `article` elsewhere. */
@@ -108,6 +113,11 @@ export type HabitCardProps = HabitCardTitleProps & {
   controlLabel: string;
   /** The heading level of the title, from its place in the page; 3 by default. */
   headingLevel?: 2 | 3 | 4;
+  /**
+   * What sort of habit it is, under the title: a chip that says how it is measured, such as "Yes or
+   * no" or "Time", and how often it is due, such as "3 times a week".
+   */
+  kind?: HabitCardKind;
   /**
    * The meta line after the category dot, such as "Health · Today 8:00 to 12:00": the category,
    * the calendar block and the description, joined by the product.
@@ -160,6 +170,7 @@ export function HabitCard(props: HabitCardProps) {
     color,
     controlLabel,
     headingLevel = 3,
+    kind,
     meta,
     note,
     pendingSyncLabel,
@@ -220,6 +231,7 @@ export function HabitCard(props: HabitCardProps) {
             </span>
           )}
         </div>
+        {kind && <HabitKindLine kind={kind} />}
         <div data-part="status" className="flex flex-wrap gap-1">
           <StatusPill icon={icon} tone={tone}>
             {statusLabel}
@@ -270,7 +282,7 @@ export function HabitCard(props: HabitCardProps) {
           </div>
         )}
         {actions && (
-          <div data-part="actions" className="flex flex-wrap items-center gap-2">
+          <div data-part="actions" className="flex flex-wrap items-center justify-end gap-2">
             {actions}
           </div>
         )}

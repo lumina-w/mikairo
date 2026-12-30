@@ -79,7 +79,7 @@ export function suggestedValues(
         ? Math.max(1, Math.round(value / factor))
         : value / factor;
   if (unit === 'yes_no') {
-    return subcategory.polarity === 'build' ? { minimum: 1, target: 1 } : { minimum: 1, target: 0 };
+    return subcategory.polarity === 'build' ? { minimum: 1, target: 1 } : { minimum: 0, target: 0 };
   }
   return { minimum: toTyped(suggestion?.minimum), target: toTyped(suggestion?.target) };
 }

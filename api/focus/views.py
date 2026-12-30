@@ -43,7 +43,7 @@ from focus.services.sessions import (
     delete_session,
     update_session,
 )
-from integrations.selectors.calendar import startable_block
+from integrations.selectors.calendar import block_in_the_way, startable_block
 from tracking.serializers import DateRangeSerializer
 from tracking.services.logs import habit_of
 
@@ -236,7 +236,13 @@ class CurrentBlockView(APIView):
         if habit.link_type != "calendar":
             check_preconditions(request.user, habit)
         instance = startable_block(request.user, habit.calendar_series_id, timezone.now())
-        return Response(CurrentBlockSerializer({"habit": habit.id, "instance": instance}).data)
+        other = block_in_the_way(request.user, instance) if instance is not None else None
+        body = {
+            "habit": habit.id,
+            "instance": instance if other is None else None,
+            "overlaps_with": (other.title or other.series.title) if other is not None else None,
+        }
+        return Response(CurrentBlockSerializer(body).data)
 
 
 def _backlog_response(body: dict[str, Any], status: int = 200) -> Response:

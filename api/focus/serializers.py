@@ -135,6 +135,7 @@ class FocusSessionStartedSerializer(serializers.Serializer):
 class CurrentBlockSerializer(serializers.Serializer):
     habit = serializers.UUIDField()
     instance = CalendarEventInstanceSerializer(allow_null=True)
+    overlaps_with = serializers.CharField(allow_null=True)
 
 
 class FocusSessionSyncSerializer(serializers.Serializer):

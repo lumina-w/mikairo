@@ -263,7 +263,7 @@ export function LabelPage() {
           items={[
             { label: t('habits.title'), link: <Link to="/habits" /> },
             { label: t('labels.title'), link: <Link to="/habits?view=label" /> },
-            { label: label.name, current: true },
+            { label: label.name, link: <Link to={`/labels/${label.id}`} />, current: true },
           ]}
         />
         <LabelContent label={label} />

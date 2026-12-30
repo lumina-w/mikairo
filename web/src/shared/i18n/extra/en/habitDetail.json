@@ -52,7 +52,8 @@
     "yesNo_other": "Done {{count}} times",
     "pending": {
       "title": "The rule changes on {{date}}",
-      "body": "From that period: minimum {{minimum}}, target {{target}}, {{frequency}}."
+      "body": "From that period: minimum {{minimum}}, target {{target}}, {{frequency}}.",
+      "bodyQuit": "From that period: maximum {{minimum}}, ideal {{target}}, {{frequency}}."
     },
     "horizon": {
       "title": "Implementation horizon",
@@ -106,7 +107,15 @@
       "serving": "Serving",
       "stopwatch": "Stopwatch"
     },
-    "actionFailed": "We could not save the change"
+    "actionFailed": "We could not save the change",
+    "stateQuit": {
+      "failed": "Not met",
+      "minimum": "At the maximum",
+      "partial": "Within the maximum",
+      "target": "Ideal",
+      "approved": "Approved",
+      "approved_target": "Approved at the ideal"
+    }
   },
   "plan": {
     "tab": "Plan",

@@ -1,6 +1,11 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import { Ellipsis, Pencil, Trash2 } from 'lucide-react';
 import { Link } from '@/components/atoms/link';
 import { Banner } from '@/components/molecules/banner';
+import { ListSection } from '@/components/molecules/list-section';
+import { LogRow } from '@/components/molecules/log-row';
+import { Menu } from '@/components/molecules/menu';
+import { IconButton } from '@/components/atoms/icon-button';
 import { LogSheet, type LogSheetNumberField } from '@/components/organisms/log-sheet';
 
 // The frame takes the width it is given, up to the card plus its padding, so a narrow screen
@@ -51,7 +56,7 @@ const meta = {
     saveLabel: 'Save',
     locale: 'en-US',
     firstDay: '2026-11-02',
-    lastDay: '2026-12-22',
+    lastDay: '2026-12-21',
     today: '2026-12-21',
     onClose: () => undefined,
     onSave: () => undefined,
@@ -66,12 +71,12 @@ const meta = {
       label: 'Day',
       helper: 'The day the log counts for.',
       placeholder: 'mm/dd/yyyy',
-      outOfRangeReason: 'Pick a day from Nov 2 to tomorrow.',
+      outOfRangeReason: 'Pick a day from Nov 2 to today.',
       errorMessages: {
         valueMissing: 'Pick a day.',
         badInput: 'Pick a day.',
-        rangeUnderflow: 'Pick a day from Nov 2 to tomorrow.',
-        rangeOverflow: 'Pick a day from Nov 2 to tomorrow.',
+        rangeUnderflow: 'Pick a day from Nov 2 to today.',
+        rangeOverflow: 'Pick a day from Nov 2 to today.',
       },
       calendar: {
         labels: {
@@ -99,6 +104,7 @@ const meta = {
     dateField: { control: false },
     errors: { control: false },
     extraField: { control: false },
+    logged: { control: false },
     momentField: { control: false },
     noteField: { control: false },
     shortcutField: { control: false },
@@ -143,6 +149,48 @@ export const WithShortcuts: Story = {
       ],
     },
     defaultValue: 1500,
+  },
+};
+
+const logActions = (when: string) => (
+  <Menu
+    label={`Actions for the log of ${when}`}
+    items={[
+      { value: 'edit', label: 'Edit', icon: Pencil, onSelect: () => undefined },
+      {
+        value: 'delete',
+        label: 'Delete',
+        icon: Trash2,
+        tone: 'danger',
+        onSelect: () => undefined,
+      },
+    ]}
+    trigger={
+      <IconButton variant="ghost" icon={Ellipsis} aria-label={`Actions for the log of ${when}`} />
+    }
+  />
+);
+
+export const WithLogs: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Log Play guitar',
+    description: 'Minimum 10 min, target 20 min.',
+    valueField: { ...time, helper: 'How long you played.' },
+    defaultValue: 10,
+    logged: (
+      <ListSection title="Logged today · 10 min" headingLevel="h3">
+        <LogRow
+          as="li"
+          source="stopwatch"
+          sourceLabel="Stopwatch"
+          value="10 min"
+          when="7:40"
+          action={logActions('7:40')}
+        />
+      </ListSection>
+    ),
+    resultText: (value) => `With this one: ${10 + value} min`,
   },
 };
 

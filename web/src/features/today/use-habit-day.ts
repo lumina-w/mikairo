@@ -13,12 +13,12 @@ import {
 } from 'lucide-react';
 import { useCallback, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { amountText } from '@/features/habits/habit-detail/habit-amount';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { useNow } from '@/features/sessions/use-now';
 import type { DayOnScreen } from '@/features/today/today-habit-progress';
+import { useTimerDialog } from '@/features/today/timer-dialog';
 import { type HabitAction, type HabitView, habitView } from '@/features/today/today-habit-view';
 import { type Today, type TodayHabit, useAnswerDay } from '@/features/today/use-today';
 import { queryKeys } from '@/shared/api/query-keys';
@@ -29,6 +29,8 @@ const ICONS: Record<HabitAction, LucideIcon> = {
   clean: Check,
   done: Check,
   log: PencilLine,
+  logUse: PencilLine,
+  noRelapse: Check,
   notDone: X,
   relapse: X,
   serving: Plus,
@@ -38,7 +40,7 @@ const ICONS: Record<HabitAction, LucideIcon> = {
 };
 
 /** What each answer of a day logs. */
-const ANSWERS = { clean: 0, done: 1, notDone: 0, relapse: 1 } as const;
+const ANSWERS = { clean: 0, done: 1, noRelapse: 0, notDone: 0, relapse: 1 } as const;
 
 const isAnswer = (id: HabitAction): id is keyof typeof ANSWERS => id in ANSWERS;
 
@@ -47,6 +49,8 @@ export interface HabitDayAction {
   id: HabitAction;
   /** The visible text. */
   label: string;
+  /** The visible text in a column of the list, which has less room. */
+  shortLabel: string;
   /** The accessible name, which adds the habit. */
   name: string;
   icon: LucideIcon;
@@ -59,8 +63,8 @@ export interface HabitDay {
   status: HabitCardStatus;
   /** The status in words. */
   statusLabel: string;
-  /** Why the day takes no logs. */
-  note?: string | undefined;
+  /** The status in a column of the list, without what follows from it. */
+  shortStatusLabel: string;
   actions: readonly HabitDayAction[];
   /** The answers of a yes or no habit, to choose again after `change`. */
   answers: readonly HabitDayAction[];
@@ -102,7 +106,7 @@ export function useHabitDay({
 }): HabitDay {
   const { t, i18n } = useTranslation(['today', 'habitDetail', 'onboarding']);
   const locale = i18n.language;
-  const navigate = useNavigate();
+  const showTimer = useTimerDialog((store) => store.show);
   const timeZone = useMe().data?.timezone ?? deviceTimeZone();
   const { habit } = item;
   const calendar = habit.link_type === 'calendar';
@@ -118,7 +122,9 @@ export function useHabitDay({
   const time = view.block
     ? formatInstant(view.block.start_at, timeZone, locale, { hour: 'numeric', minute: '2-digit' })
     : '';
-  const statusLabel = t(`state.${view.state}`, { time });
+  // The words for nothing name the day on screen.
+  const context = when === 'today' ? undefined : 'otherDay';
+  const statusLabel = t(`state.${view.state}`, { time, context });
 
   const labelOf = (id: HabitAction) => {
     switch (id) {
@@ -131,7 +137,7 @@ export function useHabitDay({
       case 'session':
         return t('card.startSession');
       default:
-        return t(`card.${id}`);
+        return t(`card.${id}`, { context });
     }
   };
   const nameOf = (id: HabitAction) => {
@@ -147,33 +153,36 @@ export function useHabitDay({
   };
   const select = (id: HabitAction) => {
     if (isAnswer(id)) void answer(item, ANSWERS[id]);
-    else if (id === 'log') onOpenSheet(item);
+    else if (id === 'log' || id === 'logUse') onOpenSheet(item);
     else if (id === 'serving') onServing(item);
-    else if (id === 'stopwatch') void navigate(`/stopwatch?habit=${habit.id}`);
-    else if (id === 'session') void navigate('/sessions');
-    else if (id === 'viewSession') void navigate('/sessions/active');
+    else if (id === 'stopwatch') showTimer({ kind: 'stopwatch', habit });
+    else if (id === 'session' || id === 'viewSession')
+      showTimer({ kind: 'session', habits: [habit] });
   };
   const wire = (id: HabitAction): HabitDayAction => ({
     id,
     label: labelOf(id),
+    shortLabel:
+      id === 'session' || id === 'logUse' || id === 'viewSession' ? t(`short.${id}`) : labelOf(id),
     name: nameOf(id),
     icon: ICONS[id],
     onSelect: () => select(id),
-    ...(id === 'session' && view.start && view.start !== 'open'
-      ? { disabledReason: t(`blocks.${view.start}`, { time }) }
-      : {}),
+    ...(view.closed
+      ? { disabledReason: t(`${calendar ? 'blocks' : 'card'}.${view.closed}`) }
+      : id === 'session' && view.start && view.start !== 'open'
+        ? { disabledReason: t(`blocks.${view.start}`, { time, title: view.clash }) }
+        : {}),
   });
 
   return {
     view,
     status: view.status,
     statusLabel,
-    ...(view.note
-      ? { note: view.note === 'later' ? t('card.later') : t('blocks.otherDay') }
-      : {}),
+    shortStatusLabel:
+      view.state === 'noLog' || view.state === 'noLogYesNo' ? t('short.noLog') : statusLabel,
     actions: view.actions.map(wire),
     answers: (habit.kind === 'negative'
-      ? (['clean', 'relapse'] as const)
+      ? (['noRelapse', 'relapse'] as const)
       : (['done', 'notDone'] as const)
     ).map(wire),
     clear: () => void answer(item, null),

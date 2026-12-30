@@ -18,7 +18,7 @@ class Suggestion(NamedTuple):
 U = MeasureUnit
 DEFAULT_SUGGESTIONS: dict[tuple[str, str], Suggestion] = {
     (U.YES_NO, Polarity.BUILD): Suggestion(1, 1),
-    (U.YES_NO, Polarity.QUIT): Suggestion(1, 0),
+    (U.YES_NO, Polarity.QUIT): Suggestion(0, 0),
     (U.TIMES, Polarity.BUILD): Suggestion(1, 3),
     (U.TIMES, Polarity.QUIT): Suggestion(3, 0),
     (U.MINUTES, Polarity.BUILD): Suggestion(15, 30),

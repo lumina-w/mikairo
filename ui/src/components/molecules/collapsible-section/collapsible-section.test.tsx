@@ -13,12 +13,18 @@ const base: CollapsibleSectionProps = {
   groups: [
     {
       key: 'a',
-      path: [{ label: 'Health' }, { label: 'Food' }],
+      path: [
+        { label: 'Health', href: '#health' },
+        { label: 'Food', href: '#food' },
+      ],
       items: items('One', 'Two', 'Three'),
     },
     {
       key: 'b',
-      path: [{ label: 'Health' }, { label: 'Body' }],
+      path: [
+        { label: 'Health', href: '#health' },
+        { label: 'Body', href: '#body' },
+      ],
       items: items('Four', 'Five', 'Six'),
     },
   ],
@@ -57,9 +63,30 @@ describe('CollapsibleSection', () => {
 
   it('pairs the groups of one item in two columns and gives a longer one the whole width', () => {
     const groups = [
-      { key: 'a', path: [{ label: 'Health' }, { label: 'Food' }], items: items('One') },
-      { key: 'b', path: [{ label: 'Health' }, { label: 'Body' }], items: items('Two') },
-      { key: 'c', path: [{ label: 'Home' }, { label: 'Order' }], items: items('Three', 'Four') },
+      {
+        key: 'a',
+        path: [
+          { label: 'Health', href: '#health' },
+          { label: 'Food', href: '#food' },
+        ],
+        items: items('One'),
+      },
+      {
+        key: 'b',
+        path: [
+          { label: 'Health', href: '#health' },
+          { label: 'Body', href: '#body' },
+        ],
+        items: items('Two'),
+      },
+      {
+        key: 'c',
+        path: [
+          { label: 'Home', href: '#home' },
+          { label: 'Order', href: '#order' },
+        ],
+        items: items('Three', 'Four'),
+      },
     ];
     render(<CollapsibleSection {...base} columns={2} groups={groups} />);
     const wide = [...document.querySelectorAll('[data-part="group"]')].map((group) =>
@@ -155,5 +182,13 @@ describe('CollapsibleSection', () => {
         await user.click(remove(label));
       expect(screen.getByRole('region', { name: 'Habits' })).toHaveFocus();
     });
+  });
+
+  it('is a place a menu of the page can go to', () => {
+    render(<CollapsibleSection {...base} id="habits" />);
+    const section = screen.getByRole('region', { name: 'Habits' });
+    expect(section).toHaveAttribute('id', 'habits');
+    section.focus();
+    expect(section).toHaveFocus();
   });
 });

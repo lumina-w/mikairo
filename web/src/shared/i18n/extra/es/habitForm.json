@@ -118,6 +118,8 @@
       "goalRequired": "Elige una meta.",
       "goalPeriod": "Del {{start}} al {{end}}",
       "seriesNext": "Próxima: {{when}}",
+      "seriesClash_one": "{{count}} evento no aparece porque se cruza con el de otro hábito.",
+      "seriesClash_other": "{{count}} eventos no aparecen porque se cruzan con los de otros hábitos.",
       "seriesHeld": "La usa el hábito {{habit}}",
       "seriesHeldOther": "otro hábito",
       "recurrence": {
@@ -130,7 +132,8 @@
         "YEARLY_one": "Cada año",
         "YEARLY_other": "Cada {{count}} años",
         "on": "{{every}}: {{days}}"
-      }
+      },
+      "noQuit": "Un hábito para dejar se registra a mano: no sigue un calendario."
     },
     "frequency": {
       "label": "Frecuencia",
@@ -200,21 +203,19 @@
       "currency": "Moneda",
       "minimum": "Mínimo",
       "minimumHelper": "Con esto el día cuenta como cumplido.",
-      "limit": "Límite",
+      "limit": "Máximo",
       "limitHelper": "Lo máximo que te permites en un día.",
       "target": "Objetivo",
       "targetHelper": "Lo que te gustaría lograr.",
-      "targetHelperQuit": "Lo que te gustaría no pasar; igual o menor que el límite.",
+      "targetHelperQuit": "Lo que te gustaría no pasar; igual o menor que el máximo.",
       "sameAsMinimum": "El objetivo es igual al mínimo",
-      "sameAsLimit": "El objetivo es igual al límite",
+      "sameAsLimit": "El ideal es igual al máximo",
       "minimumInvalid": "Escribe un número mayor que cero.",
       "limitInvalid": "Escribe un número igual o mayor que cero.",
       "targetInvalid": "Debe ser igual o mayor que el mínimo.",
-      "targetInvalidQuit": "Debe estar entre cero y el límite.",
+      "targetInvalidQuit": "Debe estar entre cero y el máximo.",
       "number": "Escribe un número válido.",
       "numberPlaceholder": "0",
-      "repeatable": "Varios registros al día",
-      "repeatableHelper": "Cada registro se suma al del día.",
       "moments": "Momentos del día",
       "morning": "Mañana",
       "afternoon": "Tarde",
@@ -224,7 +225,7 @@
       "extraUnitHelper": "Opcional, solo informativa.",
       "extraUnitNone": "Sin unidad extra",
       "minimumEach": "Mínimo cada vez",
-      "limitEach": "Límite cada vez",
+      "limitEach": "Máximo cada vez",
       "targetEach": "Objetivo cada vez",
       "rule": {
         "day": "El mínimo y el objetivo valen para cada día que te toca.",
@@ -235,9 +236,17 @@
         "weeklyYesNo_other": "{{count}} veces por semana marcas si lo lograste.",
         "weeklyBuild_one": "{{count}} vez por semana: con {{minimum}} cumples y {{target}} es tu objetivo.",
         "weeklyBuild_other": "{{count}} veces por semana. Cada vez, con {{minimum}} cumples y {{target}} es tu objetivo.",
-        "weeklyQuit_one": "{{count}} vez por semana: límite de {{minimum}} y objetivo de {{target}}.",
-        "weeklyQuit_other": "{{count}} veces por semana. Cada vez, límite de {{minimum}} y objetivo de {{target}}."
-      }
+        "weeklyQuit_one": "{{count}} vez por semana: máximo {{minimum}} e ideal {{target}}.",
+        "weeklyQuit_other": "{{count}} veces por semana. Cada vez, máximo {{minimum}} e ideal {{target}}.",
+        "day_quit": "El máximo y el ideal valen para cada día que te toca.",
+        "yesNo_quit": "Cada día que te toca marcas si recaíste. Una recaída es un día no cumplido.",
+        "weekly_quit_one": "{{count}} vez por semana. El máximo y el ideal valen para cada vez.",
+        "weekly_quit_other": "{{count}} veces por semana. El máximo y el ideal valen para cada vez.",
+        "weeklyYesNo_quit_one": "{{count}} vez por semana marcas si recaíste. Una recaída es un día no cumplido.",
+        "weeklyYesNo_quit_other": "{{count}} veces por semana marcas si recaíste. Una recaída es un día no cumplido."
+      },
+      "ideal": "Ideal",
+      "idealEach": "Ideal cada vez"
     },
     "horizon": {
       "label": "Horizonte",
@@ -273,7 +282,9 @@
       "editLabel": "Editar {{part}}",
       "measureValue": "{{minimum}} a {{target}}",
       "yesNo": "Hecho o no hecho",
-      "measureEach": "Cada vez"
+      "measureEach": "Cada vez",
+      "yesNoQuit": "Recaí o no recaí",
+      "measureValueQuit": "Máximo {{minimum}}, ideal {{target}}"
     },
     "errors": {
       "title": "Escribe entre 3 y 60 caracteres.",
@@ -328,9 +339,9 @@
     "no": "No",
     "rulesTitle": "Frecuencia, mínimo y objetivo cambian desde el próximo periodo",
     "rules": "Hasta entonces sigue la regla actual. Bajar el mínimo o el objetivo espera al próximo horizonte.",
-    "rulesQuit": "Hasta entonces sigue la regla actual. En un hábito para dejar, el límite y el objetivo nunca suben.",
-    "limitCannotIncrease": "En un hábito para dejar, el límite no puede subir.",
-    "targetCannotIncrease": "En un hábito para dejar, el objetivo no puede subir.",
+    "rulesQuit": "Hasta entonces sigue la regla actual. En un hábito para dejar, el máximo y el ideal nunca suben.",
+    "limitCannotIncrease": "En un hábito para dejar, el máximo no puede subir.",
+    "targetCannotIncrease": "En un hábito para dejar, el ideal no puede subir.",
     "requiresRepeatable": "Los momentos del día solo aplican si el hábito admite varios registros al día.",
     "monthDayConfirm": "Entendido, guardar",
     "parts": {

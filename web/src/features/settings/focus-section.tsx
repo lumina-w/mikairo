@@ -6,6 +6,7 @@ import {
   Label,
   ListRow,
   ListSection,
+  RadioCardGroup,
   Stack,
   Stepper,
   Text,
@@ -15,9 +16,11 @@ import { Plus } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import { useUpdateMe } from '@/features/account/use-me';
+import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import {
+  useDefaultPreset,
   useDeletePreset,
-  useFocusPresets,
   useSavePreset,
   type FocusPreset,
 } from '@/features/sessions/use-presets';
@@ -207,14 +210,59 @@ function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: ()
   );
 }
 
-/** Settings › Focus (15e): the person's own setups, then the default ones, only to read. */
+/** The setup every session starts with (flow 16): any of the built-in ones or the person's own. */
+function DefaultPreset() {
+  const { t } = useTranslation(['settings', 'common']);
+  const online = useOnline();
+  const { presets, preset } = useDefaultPreset();
+  const update = useUpdateMe();
+  const blocked = !online
+    ? t('common:onlineOnly')
+    : update.isPending
+      ? t('focus.defaultSaving')
+      : undefined;
+  if (presets.length === 0) return null;
+  return (
+    <Stack gap={3}>
+      {update.isError ? (
+        <Banner tone="error" title={t('focus.defaultFailed')} action={null}>
+          {describeError(update.error)}
+        </Banner>
+      ) : null}
+      <RadioCardGroup
+        legend={t('focus.default')}
+        hint={t('focus.defaultHelp')}
+        columns={2}
+        value={preset?.id ?? ''}
+        onValueChange={(id) =>
+          update.mutate(
+            { default_focus_preset: id },
+            {
+              onSuccess: () =>
+                toast(
+                  t('focus.defaultSaved', { name: presets.find((item) => item.id === id)?.name }),
+                ),
+            },
+          )
+        }
+        options={presets.map((item) => ({
+          value: item.id,
+          label: item.name,
+          description: summary(item, t),
+        }))}
+        {...blockedBy(blocked)}
+      />
+    </Stack>
+  );
+}
+
+/** Settings › Focus (15e): the setup sessions start with, then the person's own, to edit. */
 export function FocusTab() {
   const { t } = useTranslation(['settings', 'common']);
   const online = useOnline();
-  const presets = useFocusPresets();
+  const { presets } = useDefaultPreset();
   const [editing, setEditing] = useState<FocusPreset | 'new' | null>(null);
-  const defaults = (presets.data ?? []).filter((preset) => preset.is_default);
-  const custom = (presets.data ?? []).filter((preset) => !preset.is_default);
+  const custom = presets.filter((preset) => !preset.is_default);
   const offline: ButtonDisabledProps = online
     ? {}
     : { disabled: true, disabledReason: t('common:onlineOnly') };
@@ -239,6 +287,7 @@ export function FocusTab() {
           {t('common:onlineOnly')}
         </Banner>
       ) : null}
+      <DefaultPreset />
       <ListSection headingLevel="h3" title={t('focus.custom')}>
         {custom.length === 0 ? <ListRow as="li" title={t('focus.noneYet')} /> : null}
         {custom.map((preset) =>
@@ -262,17 +311,6 @@ export function FocusTab() {
             />
           ),
         )}
-      </ListSection>
-      <ListSection headingLevel="h3" title={t('focus.defaults')}>
-        {defaults.map((preset) => (
-          <ListRow
-            key={preset.id}
-            as="li"
-            divider
-            title={preset.name}
-            description={summary(preset, t)}
-          />
-        ))}
       </ListSection>
       {editing ? (
         <PresetForm preset={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />

@@ -13,9 +13,11 @@ from habits.models import (
     HabitArchivedRange,
     HabitConfigVersion,
     HabitHorizon,
+    HabitKind,
     Reminder,
 )
 from habits.services.habits import apply_due_configs
+from tracking.tests.helpers import subcategory
 
 pytestmark = pytest.mark.django_db
 URL = "/api/v1/habits"
@@ -155,9 +157,7 @@ class TestCreate:
             (water(unit="minutes"), "unit", "unit_not_allowed"),
             (water(title="Water 2"), "title", "title_has_digits"),
             (water(title="ab"), "title", "min_length"),
-            (water(serving=250), "serving", "requires_repeatable"),
-            (water(repeatable=True, serving=400), "minimum", "not_serving_multiple"),
-            (water(moments=["morning"]), "moments", "requires_repeatable"),
+            (water(serving=400), "minimum", "not_serving_multiple"),
             (water(currency="usd"), "currency", "not_allowed"),
             (water(frequency="weekly"), "schedule_days", "required"),
             (
@@ -180,7 +180,7 @@ class TestCreate:
         errors = response.json()["errors"]
         assert code in [e["code"] for e in errors.get(field, [])], errors
 
-    def test_yes_no_habits_count_one_and_are_not_repeatable(self, auth_client):
+    def test_yes_no_habits_count_one_and_take_one_log(self, auth_client):
         base = water(
             subcategory=sub("health.physical.flexibility"),
             title="Stretch",
@@ -188,9 +188,40 @@ class TestCreate:
             minimum=1,
             target=1,
         )
-        assert create(auth_client, base).status_code == 201
-        refused = create(auth_client, {**base, "title": "Stretch again", "repeatable": True})
-        assert "repeatable" in refused.json()["errors"]
+        made = create(auth_client, base)
+        assert made.status_code == 201 and made.json()["repeatable"] is False
+        for field, value in (("serving", 1), ("moments", ["morning"])):
+            refused = create(auth_client, {**base, "title": "Stretch again", field: value})
+            assert refused.json()["errors"][field][0]["code"] == "requires_repeatable"
+
+    def test_whatever_is_measured_sums_its_logs(self, auth_client):
+        """R3: nobody has to ask for it."""
+        assert create(auth_client, water()).json()["repeatable"] is True
+
+    def test_yes_no_habits_to_quit_have_a_limit_of_zero(self, auth_client):
+        """R4: one relapse is over the limit, so it can never be 1."""
+        own = subcategory(HabitKind.NEGATIVE)
+        own.allowed_units = ["yes_no", "minutes"]
+        own.save()
+        base = water(subcategory=str(own.id), title="No smoking", unit="yes_no", target=0)
+        refused = create(auth_client, {**base, "minimum": 1})
+        assert refused.json()["errors"]["minimum"][0]["code"] == "yes_no_value"
+        assert create(auth_client, {**base, "minimum": 0}).status_code == 201
+
+    def test_habits_to_quit_are_never_of_calendar(self, auth_client):
+        own = subcategory(HabitKind.NEGATIVE)
+        own.allowed_units = ["minutes"]
+        own.save()
+        payload = water(
+            subcategory=str(own.id),
+            title="Less phone",
+            link_type="calendar",
+            unit="minutes",
+            minimum=30,
+            target=10,
+        )
+        refused = create(auth_client, payload)
+        assert refused.json()["errors"]["link_type"][0]["code"] == "not_allowed"
 
     def test_short_month_days_need_a_confirmation(self, auth_client):
         payload = water(frequency="monthly", monthly_mode="month_days", month_days=[31])

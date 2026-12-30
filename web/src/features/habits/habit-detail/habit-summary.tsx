@@ -81,7 +81,7 @@ export function HabitSummary({
           dismissLabel={t('page.dismiss')}
           action={null}
         >
-          {t('page.pending.body', {
+          {t(habit.kind === 'negative' ? 'page.pending.bodyQuit' : 'page.pending.body', {
             minimum: amount(pending.minimum),
             target: amount(pending.target),
             frequency: frequency(pending),

@@ -58,6 +58,11 @@ export const Upcoming: Story = {
   },
 };
 
+export const WithNotice: Story = {
+  tags: ['!dev'],
+  args: { notice: 'Overlaps with Team meeting' },
+};
+
 export const InList: Story = {
   tags: ['!dev'],
   render: (args) => (

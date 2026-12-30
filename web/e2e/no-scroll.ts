@@ -85,6 +85,89 @@ export const busyToday = {
   },
 };
 
+const timed = (id: string, title: string, link_type: string, block: object | null) => ({
+  ...due,
+  habit: { ...due?.habit, id, title, link_type, unit: 'minutes', serving: null },
+  calendar_block: block,
+  today: { ...due?.today, total_value: 0, logs_count: 0, day_state: 'failed' },
+});
+const READ = '00000000-0000-4000-8000-000000000101';
+const WRITE = '00000000-0000-4000-8000-000000000102';
+const hour = (offset: number) => new Date(Date.now() + offset * 3_600_000).toISOString();
+const running = { id: 'block-1', start_at: hour(-0.5), end_at: hour(2) };
+
+/** Today with a habit for the stopwatch and one whose block is on, for a focus session. */
+export const timedToday = {
+  '/today': {
+    ...today,
+    // The day of the person: another one takes no time.
+    date: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date()),
+    habits: [
+      timed(READ, 'Leer', 'free', null),
+      timed(WRITE, 'Escribir', 'calendar', {
+        ...today.calendar_blocks[0],
+        instance: running.id,
+        start_at: running.start_at,
+        end_at: running.end_at,
+        in_progress: true,
+        habits: [WRITE],
+      }),
+    ],
+    calendar_blocks: [
+      {
+        ...today.calendar_blocks[0],
+        instance: running.id,
+        start_at: running.start_at,
+        end_at: running.end_at,
+        in_progress: true,
+        habits: [WRITE],
+      },
+    ],
+  },
+  [`/habits/${WRITE}/backlog`]: {
+    habit: WRITE,
+    stages: [],
+    items: Array.from({ length: 6 }, (_, index) => ({
+      ...examples.getHabitBacklog.responses['200'].items[0],
+      id: `00000000-0000-4000-8000-00000000020${String(index)}`,
+      habit: WRITE,
+      stage: null,
+      title: `Escribir el capítulo ${String(index + 1)} del libro`,
+      position: index,
+    })),
+  },
+  '/focus/current-block': {
+    habit: WRITE,
+    instance: {
+      ...running,
+      series: 'd18d9fa0-1c2e-4fd0-8b5c-6d7e8f9a0b1c',
+      title: 'Escribir',
+      is_all_day: false,
+      status: 'confirmed',
+      linked_habits: [WRITE],
+    },
+  },
+  '/sync/pull': {
+    changes: [
+      { id: READ, title: 'Leer', link_type: 'free' },
+      { id: WRITE, title: 'Escribir', link_type: 'calendar' },
+    ].map((habit, index) => ({
+      entity: 'habit',
+      id: habit.id,
+      op: 'upsert',
+      change_seq: index + 1,
+      data: {
+        ...examples.listHabits.responses['200'].results[0],
+        ...habit,
+        unit: 'minutes',
+        serving: null,
+      },
+    })),
+    next_cursor: 'end',
+    has_more: false,
+  },
+};
+
 interface Setup {
   /** Merged over the account of `GET /me`. */
   me?: Record<string, unknown>;

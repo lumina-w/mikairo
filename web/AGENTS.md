@@ -58,6 +58,8 @@ of `web/docs/`.
    files (`pnpm --filter web run api:check` fails when they are stale).
 9. Commands run from the repository root as
    `pnpm --filter web run <script>`; the list is in `CLAUDE.md`.
+10. Today is closed (owner, 30-12-2026): never edit `src/features/today/` or its
+   texts, or change how that page renders, without asking the owner first.
 
 ## When to ask instead of assuming
 

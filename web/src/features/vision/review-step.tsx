@@ -253,7 +253,13 @@ export function ReviewStep({
           {explain(decide.error)}
         </Banner>
       ) : null}
-      <Stack direction="horizontal" gap={2} wrap>
+      <Stack direction="horizontal" gap={2} wrap justify="end">
+        <Button type="button" variant="ghost" onClick={onBack}>
+          {t('review.summary')}
+        </Button>
+        <Button type="button" variant="secondary" icon={SkipForward} onClick={onSkip}>
+          {t(saved ? 'review.next' : 'review.skip')}
+        </Button>
         <Button
           type="button"
           icon={decision === 'adjust' && how === 'edit' ? Pencil : CircleCheck}
@@ -263,12 +269,6 @@ export function ReviewStep({
           onClick={save}
         >
           {t('review.save')}
-        </Button>
-        <Button type="button" variant="secondary" icon={SkipForward} onClick={onSkip}>
-          {t(saved ? 'review.next' : 'review.skip')}
-        </Button>
-        <Button type="button" variant="ghost" onClick={onBack}>
-          {t('review.summary')}
         </Button>
       </Stack>
       {moving ? (

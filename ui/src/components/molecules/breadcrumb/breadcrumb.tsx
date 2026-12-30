@@ -5,11 +5,11 @@ import { Link } from '@/components/atoms/link/link';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
 
-/** One step: a link with `href` or a router link, or plain text when neither is set. */
+/** One step, always a link: with `href` or with a router link (owner, 30-12-2026). */
 export type BreadcrumbStep =
   | {
       /** The address the step opens. */
-      href?: string;
+      href: string;
       /** The words of the step, passed by the product in its language. */
       label: string;
       link?: never;
@@ -41,7 +41,7 @@ export interface BreadcrumbTrailProps extends BreadcrumbBaseProps {
   label: string;
 }
 
-/** What a group of a list holds: a heading whose steps can be links, with no landmark. */
+/** What a group of a list holds: a heading whose steps are links, with no landmark. */
 export interface BreadcrumbHeadingProps extends BreadcrumbBaseProps {
   /** Makes the trail the heading of a group, at this level, such as the habits of a category. */
   headingLevel: 2 | 3 | 4;
@@ -54,7 +54,7 @@ export interface BreadcrumbHeadingProps extends BreadcrumbBaseProps {
 
 export type BreadcrumbProps = BreadcrumbHeadingProps | BreadcrumbTrailProps;
 
-/** The words of a step, as its link when it has an address. */
+/** A step, as the link it always is. */
 function StepLink({
   current,
   item,
@@ -70,13 +70,11 @@ function StepLink({
         {cloneElement(item.link, undefined, item.label)}
       </Link>
     );
-  if (item.href)
-    return (
-      <Link href={item.href} tone={tone} aria-current={current} className="text-style-body-sm">
-        {item.label}
-      </Link>
-    );
-  return item.label;
+  return (
+    <Link href={item.href} tone={tone} aria-current={current} className="text-style-body-sm">
+      {item.label}
+    </Link>
+  );
 }
 
 function BreadcrumbHeading({ className, headingLevel, id, items }: BreadcrumbHeadingProps) {
@@ -112,11 +110,11 @@ function BreadcrumbHeading({ className, headingLevel, id, items }: BreadcrumbHea
 
 /**
  * Where a page sits: a navigation landmark with the trail of steps that lead to it, such as the
- * area, the category and the subcategory of a habit. Steps are muted links separated by a
- * chevron, and the last one is an action link; a step with no address is plain text, and the
+ * area, the category and the subcategory of a habit. Every step is a link: muted ones separated by
+ * a chevron and an action one at the end; the
  * current page is marked for assistive technology. The trail wraps on narrow screens rather than hiding steps.
  * With `headingLevel` the trail is instead the heading of a group of a list, with no landmark; its
- * steps can be links too, to everything the area or the category holds.
+ * steps link to everything the area or the category holds.
  */
 export function Breadcrumb(props: BreadcrumbProps) {
   if (props.items.length === 0) return null;
@@ -133,19 +131,7 @@ export function Breadcrumb(props: BreadcrumbProps) {
               {index > 0 && (
                 <Icon icon={ChevronRight} size="xs" tone="subtle" className="rtl:-scale-x-100" />
               )}
-              {item.link || item.href ? (
-                <StepLink item={item} tone={tone} current={current} />
-              ) : (
-                <Text
-                  as="span"
-                  variant="bodySm"
-                  tone={item.current ? 'default' : 'muted'}
-                  aria-current={item.current ? 'page' : undefined}
-                  className={cn(item.current && 'font-(weight:--mk-font-weight-medium)')}
-                >
-                  {item.label}
-                </Text>
-              )}
+              <StepLink item={item} tone={tone} current={current} />
             </li>
           );
         })}

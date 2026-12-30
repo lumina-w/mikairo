@@ -1,4 +1,8 @@
 {
+  "otherDay": {
+    "past": "Ya no se puede registrar: ese día ya pasó. Abre el día de hoy para registrarlo.",
+    "later": "Todavía no se puede registrar: ese día aún no llega. Abre el día de hoy para registrarlo."
+  },
   "summary": {
     "label": "Tu día",
     "tasks": "Tareas",
@@ -10,13 +14,32 @@
     "startOf": "Empezar enfoque: {{title}}",
     "soon": "Podrás iniciarla a las {{time}}, desde 5 minutos antes.",
     "ended": "Este bloque ya terminó.",
-    "otherDay": "Solo se puede iniciar el día del bloque.",
+    "later": "Todavía no se puede empezar: el bloque es de otro día.",
+    "past": "Ya no se puede empezar: ese día ya pasó.",
+    "clash": "Se cruza con «{{title}}», que empieza primero. Cambia la hora de uno de los dos en tu calendario.",
     "noHabit": "Este bloque no tiene un hábito vinculado.",
     "now": "Ahora",
     "titleOther": "Bloques del día",
     "progress_one": "{{done}} de {{count}} terminado",
     "progress_other": "{{done}} de {{count}} terminados",
     "noBlock": "Este hábito no tiene un bloque hoy."
+  },
+  "kind": {
+    "yesNo": "Sí o no",
+    "amount": "Cantidad",
+    "severalTimes": "Varias veces al día",
+    "time": "Tiempo",
+    "calendar": "Con calendario",
+    "timesAWeek_one": "{{count}} vez por semana",
+    "timesAWeek_other": "{{count}} veces por semana",
+    "timesAMonth_one": "{{count}} vez al mes",
+    "timesAMonth_other": "{{count}} veces al mes"
+  },
+  "short": {
+    "noLog": "Sin registro",
+    "logUse": "Consumo",
+    "session": "Empezar",
+    "viewSession": "Ver sesión"
   },
   "card": {
     "block": "Hoy {{range}}",
@@ -35,8 +58,8 @@
     "notSynced": "Sin sincronizar",
     "progress": "{{total}} · mínimo {{minimum}} · objetivo {{target}}",
     "progressText": "{{total}} de {{target}}, mínimo {{minimum}}",
-    "progressQuit": "{{total}} · límite {{limit}}",
-    "progressQuitText": "{{total}} de un límite de {{limit}}",
+    "progressQuit": "{{total}} · máximo {{limit}} · ideal {{target}}",
+    "progressQuitText": "{{total}} de un máximo de {{limit}}, ideal {{target}}",
     "day": {
       "done": "{{day}}: hecho",
       "scheduled": "{{day}}: pendiente",
@@ -52,15 +75,24 @@
     "blockOther": "{{range}}",
     "done": "Lo hice",
     "notDone": "No lo hice",
-    "clean": "Día limpio",
-    "relapse": "Tuve una recaída",
+    "clean": "Nada hoy",
+    "relapse": "Recaí",
     "change": "Cambiar",
     "clear": "Quitar respuesta",
     "actionOf": "{{action}}: {{habit}}",
     "weekDays_one": "{{count}} día esta semana",
     "weekDays_other": "{{count}} días esta semana",
-    "later": "Podrás registrarlo desde el día anterior.",
-    "changeOf": "{{action}}: {{habit}}, {{status}}"
+    "later": "Todavía no se puede registrar: ese día aún no llega.",
+    "changeOf": "{{action}}: {{habit}}, {{status}}",
+    "logUse": "Registrar consumo",
+    "progressQuit_same": "{{total}} · máximo {{limit}}",
+    "progressQuitText_same": "{{total}} de un máximo de {{limit}}",
+    "clean_otherDay": "Nada ese día",
+    "noRelapse": "No recaí",
+    "relapses_one": "{{count}} recaída",
+    "relapses_other": "{{count}} recaídas",
+    "past": "Ya no se puede registrar: ese día ya pasó. Cada hábito se registra en su día, antes de la medianoche.",
+    "measure": "Cómo se mide {{habit}}"
   },
   "page": {
     "title": "Hoy",
@@ -104,12 +136,6 @@
       "label": "Momento del día",
       "none": "Cualquiera"
     },
-    "date": {
-      "label": "Día",
-      "helper": "El día al que cuenta este registro",
-      "placeholder": "dd/mm/aaaa",
-      "invalid": "Elige un día desde el inicio del hábito hasta mañana"
-    },
     "note": {
       "label": "Nota",
       "helper": "Opcional, para tu propio registro",
@@ -123,7 +149,28 @@
       "target": "Objetivo ({{amount}})",
       "toMinimum": "Completar el mínimo (+{{amount}})",
       "toTarget": "Completar el objetivo (+{{amount}})",
-      "serving": "+{{amount}}"
+      "serving": "+{{amount}}",
+      "none": "Nada"
+    },
+    "titleQuit": "Registrar consumo: {{habit}}",
+    "valueQuit": {
+      "label": "Cantidad",
+      "helper": "Cuánto fue, en la unidad del hábito",
+      "placeholder": "250"
+    },
+    "dayToday": "Cuenta para hoy, {{date}}",
+    "dayOther": "Cuenta para el {{date}}",
+    "logs": {
+      "title": "Registros de hoy: {{total}}",
+      "actions": "Opciones del registro de {{when}}",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "deleted": "Registro eliminado.",
+      "pages": "Páginas de los registros de hoy",
+      "result": "Con este: {{total}}",
+      "resultEdit": "El día quedaría en {{total}}",
+      "editing": "Editar registro: {{habit}}",
+      "editingAt": "El de las {{when}}. El total del día se recalcula."
     }
   },
   "missedReminders": {
@@ -132,6 +179,13 @@
     "log": "Registrar ahora",
     "dismiss": "Descartar"
   },
+  "aside": {
+    "group": "Completados hoy",
+    "hide": "Ocultar por hoy",
+    "hideShort": "Ocultar",
+    "show": "Volver a mostrar",
+    "showShort": "Mostrar"
+  },
   "sections": {
     "progress": "{{done}} de {{total}}",
     "more_one": "Ver {{count}} más",
@@ -139,7 +193,8 @@
     "less": "Ver menos",
     "collapseAll": "Colapsar todo",
     "expandAll": "Expandir todo",
-    "complete": "Completo"
+    "complete": "Completo",
+    "menu": "Ir a una sección"
   },
   "organize": {
     "open": "Filtrar y organizar",
@@ -185,11 +240,20 @@
     "open": "Ver el detalle",
     "close": "Cerrar",
     "full": "Ver detalle completo",
+    "weekEmpty": "Todavía no hay registros esta semana. La gráfica aparece con el primero.",
+    "weekAtZero": "Lo registrado esta semana suma 0. La gráfica aparece cuando haya más.",
     "path": "Dónde está",
     "loading": "Cargando el detalle",
     "failed": "No pudimos cargar esta parte",
+    "hour": "Hora",
+    "openPlan": "Abrir el plan",
+    "openCalendar": "Ver en el calendario",
+    "planEmpty": "{{habit}} todavía no tiene un plan. Ábrelo para agregar lo que vas a hacer, por etapas si quieres.",
     "status": "Estado",
     "tabs": {
+      "block": "Bloque",
+      "plan": "Plan",
+      "planOf": "Plan: {{habit}}",
       "name": "Partes del detalle",
       "invalid": "Revisa esta parte",
       "today": "Hoy",
@@ -208,24 +272,77 @@
   },
   "state": {
     "pending": "Falta registrar",
+    "unlogged": "Sin registro",
     "inProgress": "En progreso",
     "minimum": "Mínimo cumplido",
     "target": "Objetivo cumplido",
     "notDone": "No lo hiciste",
     "protected": "Protegido",
-    "clean": "Día limpio",
-    "within": "Dentro del límite",
-    "over": "Superaste el límite",
-    "relapse": "Tuviste una recaída",
+    "clean": "Nada hoy",
+    "within": "Dentro del máximo",
+    "over": "Superaste el máximo",
+    "relapse": "Recaíste",
     "starts": "Empieza a las {{time}}",
     "now": "Ahora",
     "ended": "El bloque terminó",
     "noBlock": "Sin bloque este día",
-    "later": "Aún no se puede registrar"
+    "later": "Aún no se puede registrar",
+    "clean_otherDay": "Nada ese día",
+    "noLog": "Sin registro: cuenta como 0",
+    "noLogYesNo": "Sin registro: cuenta como que no recaíste",
+    "noRelapse": "No recaíste"
   },
   "view": {
     "label": "Ver {{section}} como",
     "cards": "Tarjetas",
     "list": "Lista"
+  },
+  "measure": {
+    "title": "Cómo se mide el día",
+    "days": "Días",
+    "schedule": "Horario de hoy",
+    "reminders": "Recordatorios",
+    "monthDays": "Los días {{days}} del mes",
+    "offline": "Conéctate para ver cómo se mide.",
+    "when": {
+      "done": "Sí lo hiciste",
+      "notDone": "No lo hiciste",
+      "noRelapse": "No recaíste",
+      "relapse": "Recaíste",
+      "nothing": "Nada en el día",
+      "upTo": "Hasta {{amount}}",
+      "between": "Más de {{from}} y hasta {{to}}",
+      "moreThan": "Más de {{amount}}",
+      "from": "{{amount}} o más",
+      "fromBelow": "Desde {{from}}, sin llegar a {{to}}",
+      "lessThan": "Menos de {{amount}}"
+    },
+    "result": {
+      "target": "Objetivo cumplido",
+      "minimum": "Mínimo cumplido",
+      "limit": "Cumplido, dentro del máximo",
+      "failed": "No cumplido"
+    },
+    "noLog": {
+      "build": "Un día que cierra sin registro queda como no cumplido.",
+      "build_calendar": "Cuenta el tiempo de tus sesiones en el bloque del calendario.",
+      "quit": "Si cierras el día sin registrar, cuenta como 0: objetivo cumplido."
+    },
+    "period": {
+      "times_weekly_one": "La semana se cumple con {{count}} día que llegue al mínimo.",
+      "times_weekly_other": "La semana se cumple con {{count}} días que lleguen al mínimo.",
+      "times_monthly_one": "El mes se cumple con {{count}} día que llegue al mínimo.",
+      "times_monthly_other": "El mes se cumple con {{count}} días que lleguen al mínimo.",
+      "times_one": "El periodo se cumple con {{count}} día que llegue al mínimo.",
+      "times_other": "El periodo se cumple con {{count}} días que lleguen al mínimo.",
+      "all": "El periodo se cumple si cumples todos los días que tocan.",
+      "most": "El periodo se cumple con el 90 % de los días que tocan.",
+      "timesQuit_weekly_one": "La semana se cumple con {{count}} día dentro del máximo.",
+      "timesQuit_weekly_other": "La semana se cumple con {{count}} días dentro del máximo.",
+      "timesQuit_monthly_one": "El mes se cumple con {{count}} día dentro del máximo.",
+      "timesQuit_monthly_other": "El mes se cumple con {{count}} días dentro del máximo.",
+      "timesQuit_one": "El periodo se cumple con {{count}} día dentro del máximo.",
+      "timesQuit_other": "El periodo se cumple con {{count}} días dentro del máximo."
+    }
   }
 }

@@ -11,7 +11,10 @@ const group = (path: string[], ...items: string[]): OrganizedGroup<string> => ({
 const nest = (groups: OrganizedGroup<string>[], grouping = 'area') =>
   nestGroups(groups, {
     grouping,
-    count: (items) => ({ done: items.filter((item) => item === 'done').length, total: items.length }),
+    count: (items) => ({
+      done: items.filter((item) => item === 'done').length,
+      total: items.length,
+    }),
     render: (item, level) => createElement(`h${level}`, { key: item }, item),
   });
 
@@ -27,12 +30,12 @@ describe('nestGroups', () => {
       ['area/home', 'HOME', 0, 1],
     ]);
     expect(result[0]?.subgroups.map(({ heading }) => heading?.label)).toEqual(['FOOD', 'BODY']);
-    expect(result[0]?.color).toBeDefined();
+    // The dot is for the habits, never for the path of the group.
+    expect(result[0]).not.toHaveProperty('color');
   });
 
-  it('has colours only by area, and one list inside a group with one level', () => {
+  it('has one list inside a group with one level', () => {
     const [late] = nest([group(['late'], 'a')], 'status');
-    expect(late).not.toHaveProperty('color');
     expect(late).toMatchObject({ key: 'status/late', subgroups: [{ key: 'all' }] });
     expect(late?.subgroups[0]).not.toHaveProperty('heading');
   });

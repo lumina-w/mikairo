@@ -41,11 +41,14 @@ protocol in `api/docs/architecture/offline-sync.md`.
    warning (owner, 29-12-2026). Archived habits never appear.
 2. **Log.** By unit:
    - Yes or no: two answers, "I did it" (1) and "I did not do it" (0); to quit,
-     "Clean day" (0) and "I had a relapse" (1). The day keeps one log, so
+     "I did not relapse" (0) and "I relapsed" (1). The day keeps one log, so
      "Change" edits it or takes it back.
    - A quantity: type it, or tap a serving when the habit has one.
-   - A repeatable habit takes several logs a day, summed, each with an
-     optional moment; otherwise the day takes one log, edited afterwards.
+   - Whatever is measured sums its logs of the day, by hand or with the
+     stopwatch, each with an optional moment (R3; owner, 30-12-2026). Once the
+     day has one, the sheet shows "Logged today" with their total, each log
+     with its hour, the latest first and three to a page, to edit or delete, and
+     says how the day ends with the value typed.
    - An optional extra value in the extra unit, informational (R25).
    - An optional note.
    - A log of 0 says that nothing was done, or a clean day (R3), which is not
@@ -53,11 +56,14 @@ protocol in `api/docs/architecture/offline-sync.md`.
      amount logged after it takes its place.
 3. **Calendar habits** are not logged: their time comes from focus sessions
    (R16).
-4. **Other days.** A log can go on any day from the habit's start to
-   tomorrow (R1). Editing or deleting a log re-evaluates the closed periods
-   it touches (R5). A day of the week strip shows Today as of that day, in
-   the same page: its blocks, habits, tasks and lists. Days after tomorrow
-   are only shown; nothing is logged on them.
+4. **Other days.** Only today takes logs, from midnight to midnight in the
+   user's timezone (R1); the sheet asks for no day and starts on the moment it
+   is now (owner, 30-12-2026). A day of the week strip shows Today as of that
+   day, in the same page: its blocks, habits, tasks and lists. The buttons of
+   its habits, blocks, routine, savings and measurements stay in place,
+   disabled, and a tooltip says that the day is over or has not come. Its tasks
+   can still be ticked: a late task is done on another day. A log written offline keeps its day and
+   re-evaluates the periods it touches when it syncs (R5).
 5. **Offline.** Logs are written on the device and pushed later (R13).
 
 ## API
@@ -81,7 +87,7 @@ All paths are under `/api/v1/`, session authentication, scope `user`
 |---|---|---|
 | `id` | Yes | Client UUID |
 | `habit` | Yes | An active habit of the user |
-| `local_date` | Yes | From the habit's start to tomorrow |
+| `local_date` | Yes | From the habit's start to today; the server takes one day more for a clock ahead (R1) |
 | `value` | Yes | Base unit, >= 0; 0 or 1 for yes or no |
 | `source` | Yes | `manual`, `serving` (exactly one serving), `stopwatch` |
 | `extra_value` | No | Only when the habit has an extra unit |
@@ -95,7 +101,7 @@ All paths are under `/api/v1/`, session authentication, scope `user`
 |---|---|
 | Created | `201`; a replay `200` |
 | A field rule above | `400` `validation_error` on the field |
-| Second log of a day on a habit that is not repeatable | `409` `day_already_logged` |
+| Second log of a day on a yes or no habit | `409` `day_already_logged` |
 | Calendar habit | `422` `habit_tracked_by_sessions` |
 | Archived habit (new or edited log) | `422` `habit_archived` |
 | Another user's habit or log | `404` |
@@ -125,36 +131,49 @@ pull of logs.
 
 Every habit has the same card, with the same parts in the same order:
 
-1. Title, which opens the detail, how often, and streak.
-2. Status in words. The circle beside the title only draws it: it never logs.
-3. Bar of the day against its minimum and target, or its limit. A yes or no
+1. Title, which opens the detail, and streak.
+2. Kind (owner, 30-12-2026), a chip and how often, such as "3 times a week":
+   "Yes or no"; "Amount", one log a day; "Several times a day", logs that add
+   up; "Time", in minutes; or "With calendar", in focus sessions. A habit to
+   quit has the same ones. The button beside it explains what each amount of
+   the day means and how the week or the month is met; the list has both too.
+3. Status in words. The circle beside the title only draws it: it never logs.
+4. Bar of the day against its minimum and target, or its limit. A yes or no
    habit to build of several days counts the times done of its period.
-4. The seven days of the week, from `GET /week`; they are left out without it.
-5. Buttons, always with a text and never two of a variant.
+5. The seven days of the week, from `GET /week`; they are left out without it.
+6. Buttons, always with a text and never two of a variant.
 
 | Habit | Buttons |
 |---|---|
 | Yes or no, to build | "I did it", "I did not do it" |
-| Yes or no, to quit | "Clean day", "I had a relapse" |
+| Yes or no, to quit | "I did not relapse", "I relapsed" |
 | Yes or no, answered | "Change", which brings both answers back and "Remove answer" |
-| Amount | "Log", and "I did not do it" ("Clean day" to quit) until something is logged |
+| Amount, to build | "Log", and "I did not do it" until something is logged |
+| Amount, to quit | "Log use", and "None today" ("None that day" on another day) until something is logged |
 | Amount with a serving | "+250 ml", "Log" |
 | Time | "Stopwatch" (only today), "Log" |
 | Calendar | "Start session", or "View active session" while one of the habit runs |
 
 | Status | When |
 |---|---|
-| Not logged yet | The day has no log, also for a habit to quit |
+| Not logged yet, or No log on a day that is over | The day of a habit to build has no log |
+| No log: counts as 0, No log: counts as no relapse | The day of a habit to quit has no log |
 | In progress, Minimum met, Target met | A habit to build with an amount |
 | You did not do it | A habit to build with a log of 0 |
-| Clean day, Within the limit, Over the limit, You had a relapse | A habit to quit |
+| None today, Within the maximum, Over the maximum | A habit to quit with an amount |
+| You did not relapse, You relapsed | A yes or no habit to quit |
 | Protected | A past day that a freeze covered |
 | Starts at, Now, The block ended, No block this day | A calendar habit with no minutes yet |
-| Cannot be logged yet | A day after tomorrow, which has no buttons and says why |
+| Cannot be logged yet | A day that has not come, which has no buttons and says why |
 
 - A calendar habit follows its block: the session starts from 5 minutes before
   it to its end (R15), and the disabled button says why. Only today starts
   sessions and the stopwatch.
+- The stopwatch and the session open in a dialog over Today and never leave the
+  page (owner, 30-12-2026), also from the detail and from a block. Closing the
+  dialog stops nothing: the time goes on and the same button opens it again.
+  The dialog asks for no day or hour: what it records is of today, now. Flows 09
+  and 16 describe each one.
 - The log sheet has shortcuts for the day it opens on: the minimum, the target
   and "I did not do it", as the total of the day. A habit of several logs that
   already has some gets what is missing, as "Complete the minimum (+1000 ml)".
@@ -165,19 +184,37 @@ Every habit has the same card, with the same parts in the same order:
 ### The detail in Today (owner, 30-12-2026)
 
 The title of a habit opens its detail over Today, with its area, category and
-subcategory as text. Only "See full detail" leaves Today.
+subcategory in a breadcrumb: the ones with a page of their own are links, as is
+"See full detail".
 
 | Tab | Shows |
 |---|---|
 | Today, or the day on screen | Bar, status, streak, block and list of the day |
+| Plan | Calendar habits only: how much is done and the items to do by stage, five to a page, read-only (flow 15; owner, 30-12-2026); how to start one when it has none |
 | Progress | Chart of the week, share of the days met, best streak |
 | History | Results and logs of the seven days up to the day on screen; left out when empty |
 | Rules | The rules of the habit |
 
+- History keeps at most seven lines, results first, and is as tall as they are;
+  the rest is in the full detail (owner, 30-12-2026).
 - Its button is the main one of the card. The detail closes before the log
   sheet opens, so they never stack.
-- Nothing scrolls: what does not fit goes in parts.
+- Nothing scrolls: what does not fit goes in parts, and the tabs stay in every
+  part.
 - Without a connection it shows the rules and the logs of the device.
+
+The titles of a block, a task, a measurement and a savings plan open theirs in the same dialog
+(owner, 30-12-2026). Each one links to its place, and its button closes it first:
+
+| Detail | Shows | Button | Link |
+|---|---|---|---|
+| Block | Its hour, the blocks it overlaps and how its habits go; in another tab, the plan of each habit | Start session, closed for the same reasons as on the card | The plan of the habit, or the calendar when it has several |
+| Task | Its day and its status, under its goal, or its objective and checkpoint | Mark as done, or as not done | The goal or the checkpoint |
+| Measurement | What it is, value, target and deadline; in another tab, every value entered | Enter value | The objective |
+| Savings plan | What is saved of the total, what the period asks for, how it goes, how often and its deadline; in another tab, its last seven movements | Contribute | The page of the plan |
+
+Without a connection a measurement shows the last values read or, if there are
+none, only those entered on the device, and says so.
 
 ### Sections (owner, 28-12-2026)
 
@@ -189,6 +226,8 @@ subcategory as text. Only "See full detail" leaves Today.
 | Savings | All, in open areas | By area, then objective: nearest date, then name |
 | Measurements of the objectives | All, in open areas | By area, then name |
 
+- A section menu to the left of the main button of the title line, at every
+  width, goes to any section on the page (owner, 30-12-2026).
 - Areas open and close (owner, 30-12-2026); categories, objectives and goals
   do not. Closing an area hides only its cards or rows: its colour, its name,
   its progress, such as "3 of 5", and the names of its categories or
@@ -203,7 +242,23 @@ subcategory as text. Only "See full detail" leaves Today.
   What the person opens or closes is remembered on the device, per section and
   area. With a filter on, every area with results is open and what is
   remembered stays as it was.
-- With two areas or more, "Collapse all" or "Expand all" changes them together.
+- "Completed today" (owner, 30-12-2026): a group at the end of each section of
+  habits, only on the current day, that starts closed every day and says how
+  many it holds. A habit to build goes there on its own when it reaches its
+  target; one at its minimum, or one to quit whose day is logged and met, goes
+  with "Hide for today", on its card and in its detail (only in its detail when
+  its list of the day takes that button). "Show again" brings it back, and so does
+  a correction that leaves it below its minimum. It still counts in the title,
+  the summary and the streak. What is chosen by hand is kept on the device until
+  the day changes.
+- With two areas or more, one button changes them together: "Collapse all"
+  while any is open, "Expand all" once every one is closed (owner, 30-12-2026).
+- The title, the date and the main button stay under the header while the page
+  scrolls, on every page (owner, 30-12-2026).
+- At every width, a button to the left of the main one opens a menu over the page with
+  the sections that show, their figures and, under the habits, their groups
+  (owner, 30-12-2026). Choosing one opens it when closed, scrolls to it and
+  moves the focus to it; the section being read is marked.
 - The number in the title and in each area:
 
   | Section | Counts |
@@ -223,8 +278,8 @@ subcategory as text. Only "See full detail" leaves Today.
   `summary.met` over `summary.due`, and a bar for the habits to build, those to
   quit and the tasks. The habits are the due ones (`is_due_today`), so they add
   up to the summary; the tasks stay out of the ring (owner, 30-12-2026).
-- A habit to quit with no answer says "Not logged yet" and does not count as
-  met while its day is open: it counts once "Clean day" is logged, or with an
+- A habit to quit with no answer says that no log counts as 0, and does not count as
+  met while its day is open: it counts once "None today" is logged, or with an
   amount within its limit (owner, 30-12-2026). The API already takes it as
   clean, so the page takes it off the ring, the bar, the counter of the section
   and the ring of today in the week strip. Once the day closes with no answer it

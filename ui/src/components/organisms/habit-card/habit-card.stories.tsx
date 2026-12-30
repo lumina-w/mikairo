@@ -1,5 +1,15 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
-import { Check, Pencil, Play, Plus, RotateCcw, X } from 'lucide-react';
+import {
+  CalendarClock,
+  Check,
+  CircleCheck,
+  Pencil,
+  Play,
+  Plus,
+  Repeat,
+  RotateCcw,
+  X,
+} from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { Button } from '@/components/atoms/button';
 import { HabitCard } from '@/components/organisms/habit-card';
@@ -42,7 +52,8 @@ const meta = {
     color: 'blue',
     controlLabel: 'Drink water: in progress',
     href: '#habit',
-    meta: 'Health · Daily',
+    kind: { label: 'Several times a day', icon: Repeat, frequency: 'Daily' },
+    meta: 'Health · Water',
     progress: {
       max: 2000,
       minimum: 1500,
@@ -80,7 +91,8 @@ export const YesOrNo: Story = {
     ),
     color: 'violet',
     controlLabel: 'Meditate: not logged yet',
-    meta: 'Mind · Daily',
+    kind: { label: 'Yes or no', icon: CircleCheck, frequency: 'Daily' },
+    meta: 'Mind · Calm',
     progress: { max: 1, summary: '0 of 1 time', value: 0, valueText: '0 of 1 time' },
     status: 'pending',
     statusLabel: 'Not logged yet',
@@ -112,7 +124,8 @@ export const Quit: Story = {
     actions: change,
     color: 'rose',
     controlLabel: 'No smoking: clean day',
-    meta: 'Health · Daily',
+    kind: { label: 'Yes or no', icon: CircleCheck, frequency: 'Daily' },
+    meta: 'Health · Body',
     progress: { max: 1, summary: '0 · limit 0', value: 0, valueText: '0 of a limit of 0' },
     status: 'goal-met',
     statusLabel: 'Clean day',
@@ -181,7 +194,8 @@ export const Weekdays: Story = {
     atRiskLabel: 'At risk this week',
     color: 'green',
     controlLabel: 'Run: not logged yet',
-    meta: 'Fitness · Mon, Wed, Fri',
+    kind: { label: 'Yes or no', icon: CircleCheck, frequency: '3 times a week' },
+    meta: 'Fitness · Body',
     progress: {
       max: 3,
       minimum: 3,
@@ -223,6 +237,7 @@ export const CalendarHabit: Story = {
     ),
     color: 'indigo',
     controlLabel: 'Deep work: starts at 3:00 PM',
+    kind: { label: 'With calendar', icon: CalendarClock, frequency: 'Daily' },
     meta: 'Work · Today 3:00 to 5:00 PM',
     progress: {
       max: 120,

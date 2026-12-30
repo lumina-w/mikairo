@@ -163,8 +163,8 @@ export const landing: LandingContent = {
       habit: 'Quit smoking',
       category: 'Wellbeing',
       cleanDays: 'clean days',
-      cleanDay: 'Clean day',
-      relapse: 'Log a relapse',
+      cleanDay: 'I did not relapse',
+      relapse: 'I relapsed',
     },
     offline: {
       title: 'Works offline',

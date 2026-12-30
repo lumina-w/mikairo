@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { Currency, SavingsPlan } from '@/features/savings/savings-math';
+import type { SavingsMovement } from '@/features/savings/savings-movements';
 import { describeError } from '@/shared/api/describe-error';
 import { isApiError } from '@/shared/api/problem';
 import { addDaysLocal, formatLocalDate, type LocalDate } from '@/shared/lib/dates';
@@ -62,11 +63,43 @@ export function useSavingsText(currency: Currency) {
         ? t(`ask.done.${frequency}`, { amount: money(next) })
         : t(`ask.doneLast.${frequency}`);
     },
+    /** How often the plan asks for money, and on which day. */
+    schedule: ({ frequency, day: on }: SavingsPlan) =>
+      frequency === 'monthly'
+        ? t('facts.monthly', { day: on })
+        : t(`facts.${frequency}`, { day: weekdayName(on, locale) }),
     projection: (plan: SavingsPlan): string | undefined =>
       plan.projected_on ? t('projection', { day: longDay(plan.projected_on) }) : undefined,
     explain: (error: unknown): string => {
       const known = isApiError(error) ? t(`errors.${error.code}`, { defaultValue: '' }) : '';
       return known || describeError(error);
     },
+  };
+}
+
+/** What the row of a movement shows, in the page of its plan and in its detail of Today. */
+export function useMovementRow(currency: Currency) {
+  const { t, i18n } = useTranslation('savings');
+  return (row: SavingsMovement, { index, waiting }: { index: number; waiting: boolean }) => {
+    const note = [
+      row.amount < 0 ? t('movements.taken') : '',
+      row.note ?? '',
+      waiting ? t('movements.waiting') : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    return {
+      as: 'li' as const,
+      divider: index > 0,
+      date: row.local_date,
+      locale: i18n.language,
+      value: row.amount / moneyScale(currency),
+      numberFormat: {
+        style: 'currency',
+        currency: currency.toUpperCase(),
+        maximumFractionDigits: moneyScale(currency) > 1 ? 2 : 0,
+      } as const,
+      ...(note ? { note } : {}),
+    };
   };
 }

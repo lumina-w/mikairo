@@ -22,7 +22,7 @@ const base: LogSheetProps = {
   saveLabel: 'Save',
   locale: 'en-US',
   firstDay: '2026-11-02',
-  lastDay: '2026-12-22',
+  lastDay: '2026-12-21',
   today: '2026-12-21',
   onClose: () => undefined,
   onSave: () => undefined,
@@ -37,11 +37,11 @@ const base: LogSheetProps = {
     label: 'Day',
     helper: 'The day the log counts for',
     placeholder: 'mm/dd/yyyy',
-    outOfRangeReason: 'Pick a day from Nov 2 to tomorrow',
+    outOfRangeReason: 'Pick a day from Nov 2 to today',
     errorMessages: {
       valueMissing: 'Pick a day',
-      rangeUnderflow: 'Pick a day from Nov 2 to tomorrow',
-      rangeOverflow: 'Pick a day from Nov 2 to tomorrow',
+      rangeUnderflow: 'Pick a day from Nov 2 to today',
+      rangeOverflow: 'Pick a day from Nov 2 to today',
     },
     calendar: {
       labels: {
@@ -140,11 +140,11 @@ describe('LogSheet', () => {
     expect(screen.queryByRole('textbox', { name: /Time/ })).not.toBeInTheDocument();
   });
 
-  it('starts on today and limits the day from the habit start to tomorrow', () => {
+  it('starts on today and limits the day from the habit start to today', () => {
     render(<LogSheet {...base} />);
     expect(dateInput()).toHaveValue('2026-12-21');
     expect(dateInput()).toHaveAttribute('min', '2026-11-02');
-    expect(dateInput()).toHaveAttribute('max', '2026-12-22');
+    expect(dateInput()).toHaveAttribute('max', '2026-12-21');
   });
 
   it('saves the value, the day and the trimmed note, with no moment and no extra value', async () => {
@@ -162,6 +162,40 @@ describe('LogSheet', () => {
       note: 'With lunch',
       value: 500,
     });
+  });
+
+  it('shows the logs of the day and how it ends with the value typed', async () => {
+    const user = userEvent.setup();
+    render(
+      <LogSheet
+        {...base}
+        logged={<p>10 min at 7:40</p>}
+        resultText={(value) => `Then ${10 + value}`}
+      />,
+    );
+    expect(screen.getByText('10 min at 7:40')).toBeInTheDocument();
+    expect(screen.queryByText(/^Then/)).toBeNull();
+    await user.type(valueInput(), '10');
+    expect(screen.getByRole('status')).toHaveTextContent('Then 20');
+  });
+
+  it('starts again from the log it is given to edit', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<LogSheet {...base} />);
+    await user.type(valueInput(), '500');
+    rerender(<LogSheet {...base} logId="log" defaultValue={250} defaultNote="At lunch" />);
+    expect(valueInput()).toHaveValue('250');
+    expect(screen.getByDisplayValue('At lunch')).toBeInTheDocument();
+  });
+
+  it('asks for no day without its field and logs the one it starts on', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    render(<LogSheet {...base} dateField={undefined} defaultDate="2026-12-20" onSave={onSave} />);
+    expect(screen.queryByLabelText(/^Day/)).toBeNull();
+    await user.type(valueInput(), '500');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ localDate: '2026-12-20' }));
   });
 
   it('saves the moment and the extra value when the habit has them (WCAG 1.3.1, 4.1.2)', async () => {
@@ -230,7 +264,7 @@ describe('LogSheet', () => {
     await user.type(valueInput(), '250');
     fireEvent.change(dateInput(), { target: { value: '2026-12-23' } });
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    expect(dateInput()).toHaveAccessibleDescription('Pick a day from Nov 2 to tomorrow');
+    expect(dateInput()).toHaveAccessibleDescription('Pick a day from Nov 2 to today');
     expect(onSave).not.toHaveBeenCalled();
   });
 
@@ -321,6 +355,6 @@ describe('LogSheet', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Choose a date' }));
     expect(
       screen.getByRole('button', { name: 'Wednesday, December 23, 2026' }),
-    ).toHaveAccessibleDescription('Pick a day from Nov 2 to tomorrow');
+    ).toHaveAccessibleDescription('Pick a day from Nov 2 to today');
   });
 });

@@ -83,9 +83,12 @@ computations happen in the user's timezone unless a rule says otherwise.
 - Every date boundary is computed in the user's IANA timezone
   (`User.timezone`), never in the server's or the browser's timezone.
 - A `HabitLog` stores the `local_date` (`YYYY-MM-DD`) it belongs to, chosen on
-  the device with the account timezone. The server accepts `local_date` up to
-  one day after the user's current local date (devices ahead of midnight) and
-  any past date from the habit's start date (`start_date`).
+  the device with the account timezone. The app logs only today,
+  from midnight to midnight (owner, 30-12-2026): another day shows everything
+  disabled with its reason. The server accepts any date from the habit's start
+  date (`start_date`) to one day after the user's current local date, so that a
+  log made offline still syncs after its day and a device clock ahead of
+  midnight loses none.
 
 Edge cases:
 
@@ -125,8 +128,10 @@ Edge cases:
 Rewritten on 18-12-2026 with the habit core (ADR 0019 sections 3 and 4).
 
 - **Quantities** are integers in the unit's base unit (minutes, milliliters,
-  grams, steps, times; `yes_no` is 1 or 0). A repeatable habit sums several
-  logs a day and may have a `serving`: each tap adds one, and `minimum` and
+  grams, steps, times; `yes_no` is 1 or 0). A free habit that is measured always
+  sums the logs of its day (`repeatable`, worked out by the server; owner,
+  30-12-2026): 10 minutes in the morning and 10 at night are 20. It may have a
+  `serving`: each tap adds one, and `minimum` and
   `target` are whole servings. A calendar habit's day value is its focused
   minutes (R16).
 - **Day state**: below the minimum `failed`, at the minimum `minimum`,
@@ -142,7 +147,9 @@ Rewritten on 18-12-2026 with the habit core (ADR 0019 sections 3 and 4).
   own, pays coins, takes freezes and drives milestones.
 - Day status shown by the views (`DayStatus`): `failed`, `minimum`,
   `partial` or `target` for the due days of day-specific forms; `pending`
-  for today until it reaches a state, and for later days; `not_due`;
+  for today until it reaches a state, and for later days (a habit to quit is
+  `pending` today until its first log, and `failed` as soon as it goes over
+  its limit); `not_due`;
   `protected` (R19); `logged` or `empty` for the days of counted forms
   (weekly X times, quarterly).
 
@@ -157,7 +164,8 @@ Edge cases:
 - **A log with value 0** is allowed (an explicit "nothing today") and never
   meets.
 - **Negative values** are rejected (`validation_error`).
-- **A non-repeatable habit** takes one log a day (`day_already_logged`).
+- **A yes or no habit** takes one log a day (`day_already_logged`); its answer
+  is edited.
 
 ### R4. Negative habit: limit and target
 
@@ -165,7 +173,10 @@ Rewritten on 18-12-2026 with the habit core (ADR 0019 section 3).
 
 - A habit to quit has a limit (`minimum`) and a target at or under it, in the
   same units as a positive habit; quitting outright is a limit and target of
-  0.
+  0. A yes or no habit to quit always has both at 0, so one relapse fails its
+  day (owner, 30-12-2026).
+- It is never a calendar habit: a focus session is time to reach, not to
+  avoid (owner, 30-12-2026).
 - **Day state**: above the limit `failed`, at the limit `minimum`, between
   the two `partial`, at or under the target `target`. A due day with no log
   counts as 0, so it closes at the target (owner decision, 18-12-2026).
@@ -365,6 +376,11 @@ Edge cases:
   calendar keeps its linked series (inactive, without events), and
   reconnecting the same Google account keeps every series, so both come back
   without relinking (flow 12).
+- The calendar blocks of two active habits never share time. Linking a habit to
+  a series with a block, from now on, at the time of a block of another active
+  habit answers `409 calendar_series_overlaps` with `existing_id`, and the
+  picker does not offer it. Blocks that only touch and all-day events do not
+  count. A habit unarchived into a clash comes back unlinked and flagged.
 - One series holds one active calendar habit at most
   (`409 calendar_series_taken`); unarchiving a habit whose series another
   active habit took comes back unlinked and flagged.
@@ -382,6 +398,11 @@ Edge cases:
 - A block of the habit's series in progress at the start, or starting
   within 5 minutes; the session is attached to it. Otherwise `422
   focus_no_block` with the next block's start (flow 16, decision 2).
+- Of two blocks of different active habits that share time, only the one that
+  starts first takes a session; the other answers `422 focus_block_overlaps`
+  with `overlaps_with` until one is moved. R14 refuses the clash when linking,
+  so it only happens when an event moves in the calendar afterwards. Both stay
+  visible, each with a notice (owner, 30-12-2026).
 - At most one `in_progress` session per user (`409 focus_session_running`).
 - Validated on the client too (start disabled with the reason).
 

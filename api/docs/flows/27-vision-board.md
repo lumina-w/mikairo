@@ -172,6 +172,8 @@ Approved on 28-12-2026:
 - **Measures:** `web/src/features/vision/measure-writes.ts` writes them to the
   Dexie table `objective_readings` and the outbox (`objective_reading`). The API
   never sends that table back: Today and the objective bring the value.
+  The title of a measurement in Today opens its detail, which says that it is an
+  objective of the Vision and lists its values (flow 08).
 - **A mistaken value** can still be deleted from the objective, online, as the
   page of a savings plan lets a movement be deleted. A second value on the same
   day replaces the first.

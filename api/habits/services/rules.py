@@ -93,9 +93,10 @@ def validate_measure(
     elif target > minimum:
         errors.add("target", "target_above_limit", _("Must be less than or equal to the limit."))
     if unit == MeasureUnit.YES_NO:
-        top = 1
+        # One relapse is over the limit of a habit to quit (R4).
+        expected = 1 if kind == HabitKind.POSITIVE else 0
         for name, value in (("minimum", minimum), ("target", target)):
-            if value > top or (kind == HabitKind.POSITIVE and value != top):
+            if value != expected:
                 errors.add(name, "yes_no_value", _("Yes or no habits count 1 a day."))
     if serving is not None:
         if not repeatable:
@@ -229,3 +230,11 @@ def validate_link(
     holder = series_holder(user, series, exclude)
     if holder is not None:
         raise series_taken(holder)
+    clash = registry.calendar_overlap(user, series, exclude)
+    if clash is not None:
+        raise ApiError(
+            409,
+            ErrorCode.CALENDAR_SERIES_OVERLAPS,
+            _("That event shares time with the one of another active habit."),
+            extra={"existing_id": str(clash)},
+        )

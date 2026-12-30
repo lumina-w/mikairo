@@ -23,6 +23,8 @@ const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Prom
   ['habit filters', '/habits', press(/^(Filtros|Filters)$/)],
   ['log', '/today', press(/^(Registrar|Log) Drink water/)],
   ['habit detail', '/today', press(/^Drink water$/)],
+  ['task detail', '/today', press(/^Pedir tres cotizaciones$/)],
+  ['measure detail', '/today', press(/^Ganar masa muscular$/)],
   ['saving', '/today', press(/^(Aportar a|Contribute to) Guitar/)],
   ['close goal', GOAL, press(/^(Cerrar ahora|Close now)$/)],
   ['reading', `${GOAL}?tab=metrics`, press(/^(Añadir valor|Add (a )?value)/)],
@@ -100,6 +102,23 @@ for (const lang of ['es', 'en'] as const) {
       }
     });
 
+  test(`the stopwatch over Today fits and stays on the page ${lang}`, async ({ page }) => {
+    await start(page, lang, { responses: timedToday });
+    await page.goto('/today');
+    await press(/^(Cronómetro|Stopwatch): Leer$/)(page);
+    const dialog = dialogOf(page).last();
+    await dialog.getByRole('button', { name: /^(Iniciar|Start)$/ }).click();
+    await dialog.getByRole('button', { name: /^(Pausar|Pause)$/ }).waitFor();
+    await fitsInEveryPart(page, 'stopwatch');
+    await dialog.getByRole('button', { name: /^(Detener|Stop).*/ }).click();
+    const save = dialogOf(page).getByRole('button', { name: /^(Guardar|Save|Registrar|Log).*/ });
+    await save.waitFor();
+    await fitsInEveryPart(page, 'stopwatch, log');
+    await save.click();
+    await expect(dialogOf(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/today$/);
+  });
+
   test(`the log time dialog fits in both steps ${lang}`, async ({ page }) => {
     await start(page, lang, { responses: timedToday });
     await page.goto('/stopwatch');
@@ -111,6 +130,39 @@ for (const lang of ['es', 'en'] as const) {
     await dialog.getByRole('button', { name: /^(Siguiente|Next)$/ }).click();
     await dialog.getByRole('radio', { name: /^(Ya lo hice|Already done)$/ }).click();
     await fitsInEveryPart(page, 'log time, minutes');
+  });
+
+  test(`a focus session over Today fits in every step ${lang}`, async ({ page }) => {
+    await start(page, lang, { responses: timedToday });
+    await page.goto('/today');
+    await press(/^(Empezar enfoque|Start session|Start focus): Escribir$/)(page);
+    const dialog = dialogOf(page).last();
+    const begin = dialog.locator('button[type=submit]');
+    await dialog.getByRole('button', { name: /^(Cambiar|Change)$/ }).waitFor();
+    // A plan makes every step longer.
+    await dialog.getByRole('button', { name: /^(Añadir del backlog|Add from backlog)$/ }).click();
+    const sheet = page.getByRole('dialog', { name: /^(Añadir del backlog|Add from backlog)$/ });
+    await sheet.getByRole('checkbox').nth(1).check();
+    await sheet.getByRole('checkbox').first().check();
+    await sheet.getByRole('button', { name: /^(Añadir 2|Add 2) / }).click();
+    await expect(sheet).toHaveCount(0);
+    await fitsInEveryPart(page, 'session, prepare');
+    await begin.click();
+    await dialog.getByRole('timer').waitFor();
+    // The timer and its buttons stay together, in the first part.
+    await expect(dialog.getByRole('button', { name: /^(Pausar|Pause)$/ })).toBeVisible();
+    await fitsInEveryPart(page, 'session, focus');
+    await dialog.getByRole('button', { name: /^(Cerrar|Close)$/ }).click();
+    await press(/^(Ver sesión en curso|View .*session): Escribir$/)(page);
+    await dialog.getByRole('button', { name: /^(Terminar sesión|End session|Finish.*)$/ }).click();
+    await dialog
+      .getByText(/^(Sesión interrumpida|Session interrupted|Interrupted session)$/)
+      .first()
+      .waitFor();
+    await fitsInEveryPart(page, 'session, summary');
+    await begin.click();
+    await expect(dialogOf(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/\/today$/);
   });
 
   test(`a busy Today shows the rest on demand and its filters fit ${lang}`, async ({ page }) => {

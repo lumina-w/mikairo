@@ -10,13 +10,20 @@ interface Dated {
   due_date: string | null;
 }
 
+/** The date props of a `TaskRow`. */
+interface TaskDate {
+  dateLabel?: string;
+  dateTime?: string;
+  lateLabel?: string;
+}
+
 /** The words every view of a task shares: its day, whether it is late and why a write failed. */
 export function useTaskText(today: LocalDate, timeZone: string) {
   const { t, i18n } = useTranslation('tasks');
   const locale = i18n.language;
   return {
-    /** The date props of a `TaskRow`. A closed list has no late tasks: nothing is due there. */
-    dateOf: (task: Dated, open = true) => {
+    /** The day of a task. A closed list has no late tasks: nothing is due there. */
+    dateOf: (task: Dated, open = true): TaskDate => {
       if (task.done_at)
         return {
           dateLabel: t('row.doneOn', {

@@ -1,6 +1,6 @@
 ---
 title: 'Registrar un hábito'
-summary: 'Registra desde Hoy con un toque o escribiendo la cantidad, también para un día pasado y sin conexión.'
+summary: 'Registra desde Hoy con un toque o escribiendo la cantidad, también sin conexión.'
 icon: check-check
 ---
 
@@ -14,7 +14,7 @@ Registrar un hábito es decirle a la app cuánto hiciste. Cada registro se guard
 | Con una porción, como un vaso | **+250 ml** suma una porción. **Registrar** abre la hoja para otra cantidad. |
 | Con cantidad | **Registrar** y escribe la cantidad en la unidad del hábito, o **No lo hice**. |
 | Libre, medido en minutos | **Cronómetro** para medirlo mientras lo haces, o **Registrar**. |
-| A dejar | **Día limpio** si no hubo nada. Si hubo, **Tuve una recaída** en uno de sí o no, o **Registrar** y la cantidad. |
+| A dejar | **No recaí** o **Recaí** en uno de sí o no. En uno de cantidad, **Nada hoy** si no hubo nada, o **Registrar consumo** y la cantidad. |
 | De calendario | Con una [sesión de enfoque](/es/sessions/start/), desde 5 minutos antes de su bloque hasta que termina: su tiempo no se escribe a mano. |
 
 **No lo hice** no es lo mismo que no registrar: deja escrito que ese día no hubo nada. Un hábito a dejar sin registros también cuenta como cumplido cuando el día termina.
@@ -33,9 +33,6 @@ Registrar un hábito es decirle a la app cuánto hiciste. Cada registro se guard
   <Field name="Momento del día" tag="optional">
     Mañana, Tarde o Noche, si el hábito usa momentos.
   </Field>
-  <Field name="Día" tag="required">
-    El día al que cuenta el registro: desde el inicio del hábito hasta mañana.
-  </Field>
   <Field name="Nota" tag="optional">
     Para tu propio registro, por ejemplo "Con el almuerzo".
   </Field>
@@ -43,9 +40,9 @@ Registrar un hábito es decirle a la app cuánto hiciste. Cada registro se guard
 
 Si el hábito acepta **Varios registros al día**, cada registro se suma a los demás de ese día.
 
-## Un día pasado
+## Solo el día de hoy
 
-Elige otro **Día** en la hoja. La app recalcula ese día y los siguientes, y ajusta tu racha y tus monedas si el resultado cambia.
+Cada hábito se registra en su día, de medianoche a medianoche. Si abres otro día de la semana ves todo como quedó o como viene, pero los botones están desactivados: al pasar por encima te dicen que ese día ya pasó o que aún no llega.
 
 ## Sin conexión
 
