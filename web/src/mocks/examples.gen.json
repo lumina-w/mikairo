@@ -2112,7 +2112,10 @@
           "provider": "google",
           "account_email": "ana@example.com",
           "status": "active",
-          "scopes": ["https://www.googleapis.com/auth/calendar.readonly"],
+          "scopes": [
+            "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+            "https://www.googleapis.com/auth/calendar.events.readonly"
+          ],
           "last_synced_at": "2026-11-09T14:15:00Z",
           "last_error": null,
           "included_sources": 2,
@@ -2127,7 +2130,7 @@
     "path": "/integrations/google-calendar/connect",
     "responses": {
       "200": {
-        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth?client_id=...&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcalendar.readonly&state=...&code_challenge=...&code_challenge_method=S256"
+        "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth?client_id=...&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcalendar.calendarlist.readonly+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcalendar.events.readonly&state=...&code_challenge=...&code_challenge_method=S256"
       }
     }
   },

@@ -66,7 +66,7 @@
     "errors": {
       "invalid_state": "La conexión tardó demasiado o se abrió en otra pestaña. Vuelve a intentarlo desde aquí.",
       "access_denied": "No diste permiso para leer tu calendario. Puedes intentarlo cuando quieras.",
-      "invalid_scope": "Necesitamos solo el permiso de lectura del calendario. Vuelve a intentarlo y acéptalo.",
+      "invalid_scope": "Necesitamos permiso para leer tus calendarios y sus eventos. Vuelve a intentarlo y acepta los dos.",
       "invalid_grant": "Google no aceptó la autorización. Vuelve a intentarlo.",
       "rate_limited": "Google está recibiendo demasiadas solicitudes. Espera un momento y vuelve a intentarlo.",
       "provider_error": "Google no respondió bien. Vuelve a intentarlo en unos minutos.",

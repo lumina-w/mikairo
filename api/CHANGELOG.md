@@ -68,6 +68,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 - 21-12-2026: the habit stats `period` parameter schema is `StatsPeriod`
   (was `DashboardPeriod`); `email_not_verified` and `export_not_ready` leave
+- 30-12-2026: the calendar connection asks for
+  `calendar.calendarlist.readonly` and `calendar.events.readonly` instead of
+  `calendar.readonly`. Declare both on the Google consent screen before
+  deploying; connections already made keep working.
   the error catalog (never raised). `GoalLock.horizon` takes the goal
   horizon choices (`gamification` migration `0005`).
 - 21-12-2026: the product display name is Mi Kairo; the catalog seed copy

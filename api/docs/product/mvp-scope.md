@@ -226,7 +226,7 @@ Acceptance criteria: rule R12; localized dates (es, en).
   added in Phase 2 without changing the core.
 
 Acceptance criteria: `api/docs/architecture/calendar-integration.md`; minimal scopes
-(`calendar.readonly` plus `openid email` when used for sign-in); a `410 Gone`
+(`calendar.calendarlist.readonly` and `calendar.events.readonly` plus `openid email` when used for sign-in); a `410 Gone`
 from Google triggers a full resync; disconnecting revokes the token and deletes
 the cached events; rule R14 for orphaned blocks.
 

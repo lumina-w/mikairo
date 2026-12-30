@@ -39,7 +39,8 @@ and how each one is met today. Threats are in
 6. **OAuth (SR-10).** PKCE, signed single-use `state`, exact redirect URI,
    minimal scopes (`openid email profile` for sign-in, plus
    `user.birthday.read` with `GOOGLE_OAUTH_BIRTHDAY_ENABLED`;
-   `calendar.readonly` for the calendar module). The sign-in token reads the
+   `calendar.calendarlist.readonly` and `calendar.events.readonly`
+   for the calendar module). The sign-in token reads the
    birth date once, in the callback, and is dropped.
 7. **Tokens at rest (SR-11).** `MultiFernet` with `CALENDAR_TOKEN_KEYS`
    (newest first) and a rotation helper; tokens never serialized, logged or

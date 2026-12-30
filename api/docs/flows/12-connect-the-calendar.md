@@ -37,9 +37,10 @@ redesign).
    "calendar" without a connection (flow 06). The screen explains the three
    value points (link habits to blocks, focus sessions, planned against
    logged) and that access is read-only.
-2. **Google consent.** Only `calendar.readonly`. A user who signs in with
-   Google gets that account preselected (`login_hint`). Cancelling or
-   refusing the scope comes back with an error message and nothing stored.
+2. **Google consent.** Only the read-only scopes of the calendar list and
+   of the events, and both must be accepted. A user who signs in with Google
+   gets that account preselected (`login_hint`). Cancelling or
+   refusing a scope comes back with an error message and nothing stored.
 3. **Back in the app**, on the screen the user started from, with
    "Calendario conectado". The first sync runs in the background; the
    primary calendar starts included, the others excluded.

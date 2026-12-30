@@ -1385,7 +1385,7 @@ export interface paths {
     put?: never;
     /**
      * Start the Google Calendar OAuth flow
-     * @description Returns the authorization URL with scope `calendar.readonly`, `access_type=offline`, a signed single-use `state` bound to the session (10 min) and PKCE (S256). When the user signs in with Google, `login_hint` carries that Google account's email, so Google preselects it and only asks for the calendar scope.
+     * @description Returns the authorization URL with the scopes `calendar.calendarlist.readonly` and `calendar.events.readonly`, `access_type=offline`, a signed single-use `state` bound to the session (10 min) and PKCE (S256). When the user signs in with Google, `login_hint` carries that Google account's email, so Google preselects it and only asks for the calendar scope.
      *
      *     `return_to` picks the screen the callback goes back to (`settings`, `today` or `habit_form`, flow 12); it is stored with the state. Allowed while a previous connection is `error` or `revoked`.
      *
@@ -11248,7 +11248,8 @@ export interface operations {
            *         "account_email": "ana@example.com",
            *         "status": "active",
            *         "scopes": [
-           *           "https://www.googleapis.com/auth/calendar.readonly"
+           *           "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+           *           "https://www.googleapis.com/auth/calendar.events.readonly"
            *         ],
            *         "last_synced_at": "2026-11-09T14:15:00Z",
            *         "last_error": null,
@@ -11291,7 +11292,7 @@ export interface operations {
         content: {
           /**
            * @example {
-           *       "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth?client_id=...&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcalendar.readonly&state=...&code_challenge=...&code_challenge_method=S256"
+           *       "authorization_url": "https://accounts.google.com/o/oauth2/v2/auth?client_id=...&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcalendar.calendarlist.readonly+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcalendar.events.readonly&state=...&code_challenge=...&code_challenge_method=S256"
            *     }
            */
           'application/json': components['schemas']['AuthorizationUrl'];

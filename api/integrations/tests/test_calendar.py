@@ -17,7 +17,7 @@ from integrations.models import (
     CalendarEventSeries,
     CalendarSource,
 )
-from integrations.providers.google import SCOPE, ProviderError, SyncResult, TokenSet
+from integrations.providers.google import SCOPES, ProviderError, SyncResult, TokenSet
 from integrations.services.sync import sync_connection
 from integrations.signals import calendar_link_broken, calendar_sync_error
 from tracking.tests.helpers import TODAY, make_habit, subcategory
@@ -29,7 +29,7 @@ class FakeProvider:
     events: list = []
     full_events: list | None = None
     expired = False
-    scopes = [SCOPE]
+    scopes = list(SCOPES)
     revoked: list = []
     fail: str | None = None
     calendars: list = []
@@ -48,7 +48,7 @@ class FakeProvider:
     def refresh(self, token):
         if self.fail:
             raise ProviderError(self.fail)
-        return TokenSet("access-2", "", datetime.now(UTC) + timedelta(hours=1), [SCOPE])
+        return TokenSet("access-2", "", datetime.now(UTC) + timedelta(hours=1), list(SCOPES))
 
     def revoke(self, token):
         FakeProvider.revoked.append(token)
@@ -89,7 +89,7 @@ def event(eid, series=None, start=None, hours=2, status="confirmed", title="Focu
 @pytest.fixture(autouse=True)
 def fake(monkeypatch):
     FakeProvider.events, FakeProvider.full_events, FakeProvider.expired = [], None, False
-    FakeProvider.scopes, FakeProvider.revoked, FakeProvider.fail = [SCOPE], [], None
+    FakeProvider.scopes, FakeProvider.revoked, FakeProvider.fail = list(SCOPES), [], None
     FakeProvider.calendars = list(CALENDARS)
     monkeypatch.setattr("integrations.services.oauth.get_provider", lambda *a: FakeProvider())
     monkeypatch.setattr("integrations.services.sync.get_provider", lambda *a: FakeProvider())
@@ -113,7 +113,7 @@ class TestOAuth:
             "authorization_url"
         ]
         query = parse_qs(urlsplit(url).query)
-        assert query["scope"] == [SCOPE]
+        assert query["scope"] == [" ".join(SCOPES)]
         assert query["code_challenge_method"] == ["S256"] and query["code_challenge"][0]
         assert query["access_type"] == ["offline"] and query["state"][0]
         assert "login_hint" not in query
@@ -165,7 +165,14 @@ class TestOAuth:
             "/api/v1/integrations/google-calendar/callback", {"code": "c", "state": "x"}
         )
         assert "code=invalid_state" in bad["Location"]
-        fake.scopes = [SCOPE, "https://www.googleapis.com/auth/calendar"]
+        fake.scopes = [*SCOPES, "https://www.googleapis.com/auth/calendar"]
+        refused = connect(auth_client)
+        assert "code=invalid_scope" in refused["Location"] and fake.revoked
+        assert not CalendarConnection.objects.exists()
+
+    @pytest.mark.parametrize("granted", SCOPES)
+    def test_a_partial_consent_is_refused(self, auth_client, fake, granted):
+        fake.scopes = [granted]
         refused = connect(auth_client)
         assert "code=invalid_scope" in refused["Location"] and fake.revoked
         assert not CalendarConnection.objects.exists()

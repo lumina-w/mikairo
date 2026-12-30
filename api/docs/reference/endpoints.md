@@ -275,7 +275,7 @@ Protocol: `api/docs/architecture/offline-sync.md`.
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
 | GET | `/integrations/calendar` | none | Connection status (no tokens) | | |
-| POST | `/integrations/google-calendar/connect` | | Authorization URL (`calendar.readonly`, state, PKCE); optional `return_to` (`settings`, `today`, `habit_form`); allowed while the connection is `error` or `revoked` | `calendar_already_connected` | |
+| POST | `/integrations/google-calendar/connect` | | Authorization URL (`calendar.calendarlist.readonly` and `calendar.events.readonly`, state, PKCE); optional `return_to` (`settings`, `today`, `habit_form`); allowed while the connection is `error` or `revoked` | `calendar_already_connected` | |
 | GET | `/integrations/google-calendar/callback` | | OAuth callback, redirects to the `return_to` screen; the same Google account keeps calendars, choices and links, another one replaces the connection and breaks the old links | | R14 |
 | DELETE | `/integrations/google-calendar` | | Disconnect, revoke, delete the cache, break links | `not_found` | R14 |
 | GET | `/integrations/calendar/sources` | page | Calendars of the account, with linked habits and events this week | `not_found` | |

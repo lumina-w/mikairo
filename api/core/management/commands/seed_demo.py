@@ -42,6 +42,7 @@ from integrations.models import (
     CalendarEventSeries,
     CalendarSource,
 )
+from integrations.providers.google import SCOPES
 from tracking.models import Milestone, PeriodResult
 from tracking.services.evaluation import evaluate_habit, evaluate_user
 
@@ -221,7 +222,7 @@ class Command(BaseCommand):
             account_email=EMAIL,
             access_token="",  # nosec B106
             token_expires_at=self.moment(date(2036, 1, 1), 0),
-            scopes=["https://www.googleapis.com/auth/calendar.readonly"],
+            scopes=list(SCOPES),
             last_synced_at=self.end,
         )
         sources = {

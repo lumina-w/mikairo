@@ -1,4 +1,4 @@
-"""Google Calendar, read-only (scope calendar.readonly), OAuth 2.0 with PKCE."""
+"""Google Calendar, read-only (calendar list and events), OAuth 2.0 with PKCE."""
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -15,7 +15,11 @@ TOKEN_URL = (
 )
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
 API = "https://www.googleapis.com/calendar/v3"
-SCOPE = "https://www.googleapis.com/auth/calendar.readonly"
+# The narrowest pair that covers calendarList.list and events.list.
+SCOPES = (
+    "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+    "https://www.googleapis.com/auth/calendar.events.readonly",
+)
 TIMEOUT = 15
 
 
@@ -67,7 +71,7 @@ class GoogleCalendarProvider:
             "client_id": self.client_id,
             "redirect_uri": self.redirect_uri,
             "response_type": "code",
-            "scope": SCOPE,
+            "scope": " ".join(SCOPES),
             "access_type": "offline",
             "prompt": "consent",
             "include_granted_scopes": "false",

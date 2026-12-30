@@ -77,7 +77,7 @@ summarized in `api/docs/security.md` and `web/docs/architecture.md`.
 
 - **SR-10 OAuth.** Authorization code flow with PKCE, signed single-use
   `state` bound to the session, exact redirect URI, minimal scopes
-  (`calendar.readonly`; `openid email profile` for sign-in, plus
+  (`calendar.calendarlist.readonly` and `calendar.events.readonly`; `openid email profile` for sign-in, plus
   `user.birthday.read` to check the minimum age while
   `GOOGLE_OAUTH_BIRTHDAY_ENABLED` is on), scopes verified after exchange. The
   sign-in token is used once, in the callback, and never stored.

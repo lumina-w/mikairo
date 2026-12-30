@@ -84,7 +84,7 @@ redirect URI of the OAuth client.
 
 | Variable | Kind | Description |
 |---|---|---|
-| `GOOGLE_CALENDAR_CLIENT_ID` | C, R | OAuth client for the calendar connection (`calendar.readonly`) |
+| `GOOGLE_CALENDAR_CLIENT_ID` | C, R | OAuth client for the calendar connection (read-only) |
 | `GOOGLE_CALENDAR_CLIENT_SECRET` | S, R | Its secret |
 | `GOOGLE_CALENDAR_REDIRECT_URI` | C, R | Exact callback URI registered with Google |
 | `CALENDAR_TOKEN_KEYS` | S, R | Fernet keys for OAuth tokens at rest, comma separated, newest first (MultiFernet, SR-11); never stored in the database or backups |
@@ -134,15 +134,15 @@ each of local, `stg` and `prod`):
   `<APP_URL>/api/v1/integrations/google-calendar/callback`. Authorized
   JavaScript origins stay empty: the browser never calls Google's library.
 - The Google Calendar API is enabled and the consent screen declares
-  `calendar.readonly`. The consent screen, its test users and its publishing
-  status belong to the project, so the three environments share them.
+  `calendar.calendarlist.readonly` and `calendar.events.readonly`. The consent
+  screen and its publishing status belong to the project, so the three
+  environments share them.
 - The birth date of a new account needs the People API and the scope
   `user.birthday.read` on the consent screen, then
   `GOOGLE_OAUTH_BIRTHDAY_ENABLED=true` in that environment.
-- While the status is `Testing`, access is limited to the listed test users
-  and a calendar connection expires after 7 days. Opening production to the
-  public needs `In production` and Google's verification, because
-  `calendar.readonly` is a sensitive scope.
+- The status is `In production`. Until Google verifies the sensitive scopes,
+  people see its unverified app warning and at most 100 can connect a
+  calendar, counted over the life of the project.
 
 ## Gamification parameters
 

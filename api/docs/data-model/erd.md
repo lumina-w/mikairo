@@ -764,7 +764,7 @@ Erased on deletion, with a tombstone. Pulled and pushed by sync.
 | `account_email` | string | Personal data |
 | `access_token`, `refresh_token` | text | Encrypted with `MultiFernet` (`CALENDAR_TOKEN_KEYS`), never serialized or logged |
 | `token_expires_at` | datetime, nullable | |
-| `scopes` | array of string | Must be exactly `calendar.readonly` |
+| `scopes` | array of string | Must be exactly `calendar.calendarlist.readonly` and `calendar.events.readonly` |
 | `status` | enum `active`, `revoked`, `error` | `error` covers `invalid_grant` (reauthorization needed) |
 | `last_synced_at` | datetime, nullable | |
 | `last_error` | string, empty when none | Stable code (`invalid_grant`, `rate_limited`, ...), never provider text |

@@ -21,7 +21,8 @@ security review bar (Google's restricted scopes) and the support cost.
 ## Decision
 
 Google Calendar is the only provider in the MVP, with the
-`calendar.readonly` scope, OAuth 2.0 with PKCE, tokens encrypted at rest,
+read-only scopes `calendar.calendarlist.readonly` and `calendar.events.readonly`
+(the single `calendar.readonly` until 30-12-2026), OAuth 2.0 with PKCE, tokens encrypted at rest,
 incremental sync with `syncToken` every 15 minutes plus a manual button, and
 user-selected calendars. The core only knows a `CalendarProvider` interface
 so Microsoft Calendar and Google Fit can be added in Phase 2 as new modules.

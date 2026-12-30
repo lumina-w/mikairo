@@ -20,7 +20,7 @@ from core.errors import ApiError, ErrorCode
 from core.models import AuditAction
 from integrations.models import CalendarConnection, CalendarSource, CalendarStatus
 from integrations.providers import get_provider
-from integrations.providers.google import SCOPE, ProviderError
+from integrations.providers.google import SCOPES, ProviderError
 from integrations.services.links import break_links
 
 logger = logging.getLogger(__name__)
@@ -83,7 +83,8 @@ def complete_callback(
     provider = get_provider()
     try:
         tokens = provider.exchange_code(code, verifier)
-        if SCOPE not in tokens.scopes or any("calendar" in s and s != SCOPE for s in tokens.scopes):
+        # The person can leave one unchecked; a wider calendar scope is refused too.
+        if {s for s in tokens.scopes if "/auth/calendar" in s} != set(SCOPES):
             provider.revoke(tokens.access_token)
             return "invalid_scope", return_to
         calendars = provider.list_calendars(tokens.access_token)

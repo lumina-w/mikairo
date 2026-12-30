@@ -596,11 +596,11 @@ INITIAL_FAQS: list[dict[str, Any]] = [
         },
         "answer": {
             "es": (
-                "Solo acceso de lectura a tu calendario (calendar.readonly). "
+                "Solo acceso de lectura a tu calendario. "
                 "Nunca modificamos ni eliminamos tus eventos y puedes desconectarlo cuando quieras."
             ),
             "en": (
-                "Read-only access to your calendar (calendar.readonly). "
+                "Read-only access to your calendar. "
                 "We never modify or delete your events and you can disconnect anytime."
             ),
         },

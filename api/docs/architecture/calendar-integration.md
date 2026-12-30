@@ -80,7 +80,7 @@ sequenceDiagram
     PWA->>API: POST /api/v1/integrations/google-calendar/connect
     API->>API: create state (signed, single use, bound to the session, 10 min), PKCE verifier
     API-->>PWA: authorization_url
-    PWA->>Google: redirect, user consents (calendar.readonly)
+    PWA->>Google: redirect, user consents (calendar list and events, read-only)
     Google-->>PWA: redirect to callback with code + state
     PWA->>API: GET /api/v1/integrations/google-calendar/callback?code&state
     API->>Google: exchange code (+ PKCE verifier)
@@ -101,7 +101,12 @@ sequenceDiagram
   choice, series and habit link stays. Another account revokes and replaces
   the old connection and breaks its links first.
 
-- Scopes: `https://www.googleapis.com/auth/calendar.readonly` only. When
+- Scopes: only `https://www.googleapis.com/auth/calendar.calendarlist.readonly` (for
+  `calendarList.list`) and
+  `https://www.googleapis.com/auth/calendar.events.readonly` (for
+  `events.list`), the narrowest pair that covers both calls. The two must be
+  granted, and nothing wider. A connection made with the former
+  `calendar.readonly` keeps working until the user reconnects. When
   Google is also the sign-in provider, sign-in uses `openid email profile`
   through django-allauth as a separate consent; the two are not merged so a
   user who signs in with email can still connect a Google calendar. A user
