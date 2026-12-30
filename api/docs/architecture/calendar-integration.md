@@ -12,6 +12,7 @@ touching the core. Implements MVP item 10 and rule R14.
 - [Goals and limits](#goals-and-limits)
 - [Connector interface](#connector-interface)
 - [OAuth 2.0 flow (Google)](#oauth-20-flow-google)
+- [Justification for Google](#justification-for-google)
 - [Token storage](#token-storage)
 - [Calendar selection](#calendar-selection)
 - [Incremental sync](#incremental-sync)
@@ -118,6 +119,24 @@ sequenceDiagram
 - The redirect URI is a fixed path under `APP_DOMAIN`, registered in the
   Google Cloud project (`deploy/docs/vps-hostinger.md`, environment
   variables).
+
+## Justification for Google
+
+The text for the verification of the sensitive scopes (Google allows 1000
+characters). A change in the scopes, the window or the stored fields changes
+it too.
+
+```text
+Mi Kairo is a habit tracker. Users can link a habit to a recurring event in their Google Calendar and compare planned time with time actually done.
+
+calendar.calendarlist.readonly: after connecting, we list the user's calendars (name and color) so they choose which ones to use. Only the primary calendar is selected by default.
+
+calendar.events.readonly: we read events of the selected calendars, from 30 days back to 60 days ahead, to show today's blocks, link a habit to an event series and start a focus session during its block. We store only title, start, end, status and recurrence, never description, guests, location or attachments.
+
+Narrower scopes do not work: free/busy has no titles or series, and owned or public event scopes exclude calendars shared with the user. We never create, edit or delete events.
+
+Tokens are encrypted. Data is not sold, used for ads or used to train AI. Disconnecting deletes the events and revokes access.
+```
 
 ## Token storage
 

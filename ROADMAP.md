@@ -72,7 +72,7 @@ Where each version is:
 
 | Branch | Has | Date |
 |---|---|---|
-| `feature/app-improvements` | Everything in the table | 29-12-2026 |
+| `feature/app-improvements` | Everything in the table | 30-12-2026 |
 | `dev` and `stg` (deployed to staging) | Items 1 to 18, without the work of the branch | 28-12-2026 |
 | `main` (deployed to production) | The release of 25-12-2026, 1.0.0 of every component | 25-12-2026 |
 
@@ -80,6 +80,24 @@ Where each version is:
 
 - [ ] `ci`: CI has not run on this branch; it runs with the pull request. The
   production images of `api` and `web` build (30-12-2026).
+- [ ] `api`: the tests of the last commits of 30-12-2026 (goals, plans,
+  contract, calendar sync) were not run before the push; rescheduling a goal
+  with its sub-goals is built and waits for them.
+- [ ] `api`, `web`: the due days of a calendar habit follow the events of its
+  series (approved 30-12-2026).
+- [ ] `ui`, `web`: finish the new Today page: grouped areas and Cards or List
+  in the habit sections, collapsing that keeps the headings, filters in tasks
+  and savings, the details of blocks, tasks, savings and measurements, and the
+  title, description and hour order of the block card.
+- [ ] `ui`, `web`: the soft transitions and the new create habit dialog are
+  written and not on the branch yet; the mobile end-to-end test of that
+  dialog has not run.
+- [ ] `web`: what the acceptance check of 30-12-2026 found open: a sync does
+  not refresh the reports; the Week view does not show an offline log; no
+  notice when a session or a block ends, no "See full plan" link and no start
+  of a session offline; no breadcrumb in the detail of a goal.
+- [ ] `repo`: with everything on the branch, run the end-to-end tests, the
+  coverage gate, the builds and a code review.
 - [ ] **Owner:** try the board of the vision and the dragging of tasks on a
   touch tablet and with a screen reader. They were only tested in Chrome, with
   a mouse and an emulated finger.
@@ -122,8 +140,13 @@ Where each version is:
      the domain and refused the home page as "behind a login page", although
      it answers `200` without a session. If the new release gets the same
      answer, request the additional review.
-  3. Request the verification of `calendar.readonly`: the justification and
-     the demo video are missing.
+  3. Declare `calendar.calendarlist.readonly` and `calendar.events.readonly`
+     on the consent screen **before** the version that asks for them is
+     deployed, and remove `calendar.readonly` once that version is in
+     production.
+  4. Request the verification of both scopes. The text is in
+     [`calendar-integration.md`](api/docs/architecture/calendar-integration.md#justification-for-google);
+     the demo video is missing.
 - [ ] **Owner:** birth date from Google at sign up. The code is built and off.
   Enable the People API, add `user.birthday.read` to the client of each
   environment and confirm whether it needs verification; name it first in the
@@ -170,7 +193,9 @@ Where each version is:
 
 - [ ] Check items 1 to 21 against their acceptance criteria and
   [`definition-of-done.md`](api/docs/quality/definition-of-done.md), and run
-  the manual checks of `testing-strategy.md` on staging.
+  the manual checks of `testing-strategy.md` on staging. About 80 criteria
+  have no test. Only staging can show what an incremental Google sync returns
+  outside the window and the real bodies of its 403 and 404 answers.
 - [ ] Mark the mitigations of the threat model as verified for the MVP.
 - [ ] `ci`: Lighthouse for `web` and `page` (performance and installability).
 - [ ] Production deployment of the complete MVP and its release.
