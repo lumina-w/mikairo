@@ -101,6 +101,8 @@
     "focused": "Enfoque",
     "scheduled": "Programado",
     "name": "Hábito",
+    "branchesLabel": "Minutos de enfoque frente a los programados, por rama",
+    "branch": "Rama",
     "value": "{{focused}} de {{scheduled}}"
   },
   "goals": {

@@ -112,6 +112,9 @@ export function ReportBody({
   const branches = branchesOf(payload.groups, view.habits, filters).filter(
     (branch) => branch.result !== null,
   );
+  const branchesWithTime = branches.filter(
+    (branch) => branch.scheduled_minutes + branch.focused_minutes > 0,
+  );
   const heatmap = heatmapOf(payload.heatmap, view.habits, filters);
   const goals = goalsOf(payload.goals, filters);
   const { weeks, months } = payload.breakdown;
@@ -198,6 +201,20 @@ export function ReportBody({
               label: line.title,
               focusedMinutes: time.focused_minutes,
               scheduledMinutes: time.scheduled_minutes,
+            }))}
+          />
+          <PlannedVsLogged
+            label={t('time.branchesLabel')}
+            locale={locale}
+            nameHeader={t('time.branch')}
+            focusedLabel={t('time.focused')}
+            scheduledLabel={t('time.scheduled')}
+            valueText={(focused, scheduled) => t('time.value', { focused, scheduled })}
+            items={branchesWithTime.map((branch) => ({
+              id: `${branch.kind}:${branch.key}`,
+              label: nameOf(branch.kind, branch.key),
+              focusedMinutes: branch.focused_minutes,
+              scheduledMinutes: branch.scheduled_minutes,
             }))}
           />
         </Section>

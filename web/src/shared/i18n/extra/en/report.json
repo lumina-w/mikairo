@@ -101,6 +101,8 @@
     "focused": "Focused",
     "scheduled": "Scheduled",
     "name": "Habit",
+    "branchesLabel": "Focused minutes against the scheduled ones, by branch",
+    "branch": "Branch",
     "value": "{{focused}} of {{scheduled}}"
   },
   "goals": {
