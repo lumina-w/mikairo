@@ -29,3 +29,16 @@ jobs:
       bandit-path: api
       bandit-exclude: '*/tests/*,*/migrations/*,*/.venv/*,*/venv/*,*/conftest.py'
       bandit-blocking: true
+
+  # Secrets on every push to an integration branch; ci.yml scans the pull
+  # requests, inside `gate`.
+  gitleaks:
+    if: github.event_name == 'push'
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v4.3.11
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      runner-label: ubuntu-latest
+    secrets:
+      GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}

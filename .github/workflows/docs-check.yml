@@ -1,0 +1,20 @@
+name: Docs check
+
+# Thin caller. Logic in lumina-w/engineering-standards (shared-docs-check.yml):
+# tables of contents, links, environment variables, documented commands and
+# the README data. The excluded files are copies of canonical ones, which are
+# only changed at their source, and the checkpoint.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  docs-check:
+    uses: lumina-w/engineering-standards/.github/workflows/shared-docs-check.yml@v4.3.11
+    with:
+      runner-label: ubuntu-latest
+      exclude: '^(\.agents/|\.claude/)'
+      enforce: true

@@ -7,3 +7,5 @@ pnpm-lock.yaml
 src/styles/tokens.css
 .agents/
 docs/
+# The generated tables of contents (docs_toc.py) are not in the style of Prettier.
+*.md

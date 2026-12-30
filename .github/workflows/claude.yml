@@ -30,7 +30,7 @@ jobs:
     with:
       # Docker jobs (PostgreSQL and Redis for the checks) need the image runner.
       runner-label: ubuntu-latest
-      docs_repo: mikairo-docs
+      docs_path: api/docs
       toolchain: python
       python_version: "3.15"
       # api/uv.lock is the only lockfile (container dependencies standard): export

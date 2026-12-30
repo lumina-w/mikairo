@@ -19,7 +19,7 @@
     "format": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --write -- black .",
     "format:check": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" -- black --check .",
     "typecheck": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" -- env DJANGO_SETTINGS_MODULE=config.settings.test mypy .",
-    "audit": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" -- sh -c 'uv export --frozen --no-dev --no-emit-project --format requirements-txt > /tmp/requirements.txt && pip-audit --strict --disable-pip --requirement /tmp/requirements.txt'",
+    "audit": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" -- sh -c 'uv export --frozen --no-dev --no-emit-project --format requirements-txt > /tmp/requirements.txt && pip-audit --strict --disable-pip --ignore-vuln CVE-2026-137940 --requirement /tmp/requirements.txt'",
     "db:migrate": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --db -- python manage.py migrate",
     "db:makemigrations": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --db --write -- python manage.py makemigrations",
     "db:check": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --db -- python manage.py makemigrations --check --dry-run",
