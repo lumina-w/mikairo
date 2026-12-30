@@ -18,6 +18,8 @@ Web depends on it with `"@mikairo/ui": "workspace:*"` and imports components fro
 import { Button } from '@mikairo/ui';
 ```
 
+Web also wraps the app in `PartsProvider` with its words, so every Dialog and BottomSheet that does not fit shows its content in parts instead of scrolling (`src/lib/fit-parts.tsx`).
+
 Page and docs take only the brand files during their builds. The entry points (`styles.css`, `tokens.css`, `theme.css`, `base.css`, `fonts.css`, `assets`, `brands/*`, `icons/*`, `illustrations/*`), the Tailwind setup and the Astro islands are described in Storybook's Installation guide. React and React DOM 19 are peer dependencies; `lucide-react`, `tailwind-merge` and the Radix primitives (alert dialog, dialog, popover, radio group, slot, switch, tabs, tooltip) are dependencies.
 
 ## Tokens

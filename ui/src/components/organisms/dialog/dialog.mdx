@@ -29,7 +29,7 @@ Dialog renders three other components of the library: a [Text](?path=/docs/atoms
 3. **Title:** a [Text](?path=/docs/atoms-text--docs) in the `heading-3` style, an `h2` by default, the dialog's name.
 4. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X at the end of the title row, named by `closeLabel`.
 5. **Description:** an optional [Text](?path=/docs/atoms-text--docs) paragraph in the `body-sm` style in `fg-muted`, the dialog's description.
-6. **Content:** what the product passes; it scrolls when the card reaches its height limit.
+6. **Content:** what the product passes; when it is taller than the card can get, with the words of a `PartsProvider` over the app, it shows in parts with a [Pagination](?path=/docs/molecules-pagination--docs) under them, and without them it scrolls.
 7. **Footer:** up to three [Buttons](?path=/docs/atoms-button--docs) under the content, which does not scroll.
 
 <ThemePreview of={DialogStories.Playground} layout="light" />
@@ -87,7 +87,7 @@ No `actions`: the content acts on its own or is only read, and the X closes the 
 
 ## Sizes
 
-`size` caps the width of the card; below the cap it is as wide as the screen less 16 px on each side. Its height follows its content, up to the screen less 48 px above and below; past that the content scrolls.
+`size` caps the width of the card; below the cap it is as wide as the screen less 16 px on each side. Its height follows its content, up to the screen less 48 px above and below; past that the content goes in parts, or scrolls without a `PartsProvider`.
 
 ### Small
 

@@ -5,6 +5,7 @@ import { Button } from '@/components/atoms/button/button';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { useFitParts } from '@/lib/fit-parts';
 import { useKeyboardScroll } from '@/lib/use-keyboard-scroll';
 
 export type DialogHeadingLevel = 'h1' | 'h2' | 'h3';
@@ -51,7 +52,7 @@ export interface DialogProps {
    * the right; three stack with the main action on top. Without them the X closes the dialog.
    */
   actions?: DialogActions;
-  /** The content: a short form, a list of choices or a detail. It scrolls when it is too tall. */
+  /** The content: a short form, a list of choices or a detail. Too tall, it shows in parts under a PartsProvider, or scrolls. */
   children: ReactNode;
   /**
    * Blocks closing with this reason while it is set: the X and every action are disabled and show
@@ -122,17 +123,21 @@ function ActionButton({ action, blocked }: { action: DialogAction; blocked: stri
 /** The content, which takes the focus itself when it scrolls with nothing focusable inside. */
 function DialogBody({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const parts = useFitParts(ref);
   const scrollable = useKeyboardScroll(ref);
   return (
-    <div
-      ref={ref}
-      data-part="body"
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={scrollable ? 0 : undefined}
-      className="-mx-6 min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-brand px-6 focus-visible:outline-(length:--mk-border-width-focus) focus-visible:-outline-offset-(--mk-border-width-focus) focus-visible:outline-action focus-visible:outline-solid"
-    >
-      {children}
-    </div>
+    <>
+      <div
+        ref={ref}
+        data-part="body"
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={scrollable ? 0 : undefined}
+        className="-mx-6 min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-brand px-6 focus-visible:outline-(length:--mk-border-width-focus) focus-visible:-outline-offset-(--mk-border-width-focus) focus-visible:outline-action focus-visible:outline-solid"
+      >
+        {children}
+      </div>
+      {parts}
+    </>
   );
 }
 

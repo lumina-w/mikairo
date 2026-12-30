@@ -91,3 +91,8 @@ input[data-own-picker]::-webkit-calendar-picker-indicator {
     clip-path: inset(0 40px 0 0);
   }
 }
+
+/* The rows of the other parts of a dialog split in parts (lib/fit-parts.tsx). */
+[data-off-part] {
+  display: none !important;
+}

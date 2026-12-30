@@ -141,7 +141,7 @@ export function SectionDialog({
       {...(inline === undefined ? {} : { inline })}
       {...(actions === undefined ? {} : { actions })}
     >
-      <div data-mode={editing ? 'edit' : 'view'} className="flex flex-col gap-4">
+      <div key={mode} data-mode={editing ? 'edit' : 'view'} className="flex flex-col gap-4">
         {banner}
         {editing ? (
           <form id={formId} noValidate onSubmit={submit} className="flex flex-col gap-4">

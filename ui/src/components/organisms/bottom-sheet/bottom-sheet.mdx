@@ -29,7 +29,7 @@ BottomSheet renders two other components of the library: a [Text](?path=/docs/at
 4. **Title:** a [Text](?path=/docs/atoms-text--docs) `h2` in the `heading-3` style, the dialog's name.
 5. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X at the end of the title row, named by `closeLabel`.
 6. **Description:** an optional [Text](?path=/docs/atoms-text--docs) paragraph in the `body-sm` style in `fg-muted`, the dialog's description.
-7. **Content:** what the product passes; it scrolls when the card reaches its height limit.
+7. **Content:** what the product passes; when it is taller than the card can get, with the words of a `PartsProvider` over the app, it shows in parts with a [Pagination](?path=/docs/molecules-pagination--docs) under them, and without them it scrolls.
 8. **Footer:** optional actions in a row of equal widths under the content, which does not scroll.
 
 <ThemePreview of={BottomSheetStories.Playground} layout="light" />
@@ -75,7 +75,7 @@ No `footer`: the content acts on its own, and the X closes the sheet.
 
 ## Sizes
 
-BottomSheet takes its layout from the screen; its height follows its content up to a limit, past which the content scrolls.
+BottomSheet takes its layout from the screen; its height follows its content up to a limit, past which the content goes in parts, or scrolls without a `PartsProvider`.
 
 ### Sheet
 

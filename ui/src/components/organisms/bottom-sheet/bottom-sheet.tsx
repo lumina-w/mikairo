@@ -4,6 +4,7 @@ import { type PointerEvent, type ReactNode, useId, useRef, useState } from 'reac
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { useFitParts } from '@/lib/fit-parts';
 import { useKeyboardScroll } from '@/lib/use-keyboard-scroll';
 
 /** How far down, in px, the handle has to be dragged before the sheet closes on release. */
@@ -113,6 +114,7 @@ export function BottomSheet({
   // A body that scrolls with nothing focusable inside takes the focus itself, so a keyboard can
   // scroll it; a body with a field or a button keeps the first focus on that control.
   const bodyRef = useRef<HTMLDivElement>(null);
+  const parts = useFitParts(bodyRef);
   const scrollable = useKeyboardScroll(bodyRef);
 
   const content = (
@@ -144,6 +146,7 @@ export function BottomSheet({
       >
         {children}
       </div>
+      {parts}
       {/* The actions share the row in equal widths; labels too long for one row wrap instead of
           spilling past the sheet, the last action (the main one) on top. */}
       {footer && (

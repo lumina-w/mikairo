@@ -15,6 +15,7 @@ import { Pagination } from '@/components/molecules/pagination/pagination';
 import { SearchField } from '@/components/molecules/search-field/search-field';
 import { SkeletonRegion } from '@/components/molecules/skeleton-region/skeleton-region';
 import { cn } from '@/lib/cn';
+import type { PartsWords } from '@/lib/fit-parts';
 
 /** Whether the habits of a subcategory build something (positive) or quit something (negative). */
 export type TreePickerPolarity = 'build' | 'quit';
@@ -67,23 +68,9 @@ export interface TreePickerPath {
 }
 
 /** Splits the subcategories in parts, so a long category fits a page that must not scroll. */
-export interface TreePickerPages {
-  /** Why the previous button is disabled on the first part, such as "This is the first part". */
-  firstPageReason: string;
-  /** Why the next button is disabled on the last part, such as "This is the last part". */
-  lastPageReason: string;
-  /** Names the parts, such as "Parts of the list". */
-  name: string;
-  /** Names the next button, such as "Next part". */
-  nextLabel: string;
-  /** Names the button of a part from its number, such as "Part 2". */
-  pageLabel: (page: number) => string;
-  /** Names the previous button, such as "Previous part". */
-  previousLabel: string;
+export interface TreePickerPages extends PartsWords {
   /** The rows of each part; search results, one line taller, show one less. */
   size: number;
-  /** Where the person is, such as "Part 1 of 2"; announced when it changes. */
-  status: (page: number, count: number) => string;
 }
 
 /** With `pages`, more areas than these take two columns in a wide container. */
