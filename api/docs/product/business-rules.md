@@ -469,15 +469,17 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
   purchase with the same `Idempotency-Key` still returns the original
   response.
 - Applied by the user (`POST /habits/{id}/streak-freeze` with
-  `period_start`) to a **closed, failed** day of a daily habit with every
-  weekday due, within `STREAK_FREEZE_WINDOW_HOURS` (48) after it closed (ADR
-  0019 section 6). At most one frozen day per habit and week (the user's
-  week start), never two consecutive days of a habit, and one frozen day per
-  date across habits. The period gets `protected_by_freeze = true`, the
-  freeze becomes `used` with `used_on_date`, and the streaks and milestones
-  are recomputed.
-- Errors: `freeze_not_available`, `period_not_closed`, `period_not_failed`,
-  `freeze_window_closed`, `period_already_protected`,
+  `period_start`) to **today**, until local midnight, on a daily habit that is
+  due today and not met yet (owner decision, 30-12-2026, flow 19 decision 8).
+  Never a past day, a future day or a day the habit is not due. At most one
+  frozen day per habit and week (the user's week start), never two due days in
+  a row of a habit, and one habit per day. `GET /store/streak-freezes/today`
+  lists every active habit with the reason when it cannot be protected.
+- The freeze becomes `used` with `used_on_date` at once and is not returned
+  when the habit is met later. If the day closes unmet, its period gets
+  `protected_by_freeze = true`.
+- Errors: `freeze_not_available`, `freeze_not_today`, `freeze_day_not_due`,
+  `period_not_failed` (already met), `period_already_protected`,
   `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`,
   `freeze_day_taken`; on purchase, `insufficient_coins` and
   `freeze_limit_reached`.
