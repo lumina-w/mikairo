@@ -7,6 +7,7 @@ from rest_framework import serializers
 from core.enums import (
     CHECKPOINT_STATES,
     OPEN_OBJECTIVE,
+    AttentionReason,
     CheckpointResult,
     CheckpointSpan,
     Currency,
@@ -15,12 +16,14 @@ from core.enums import (
     LifeAreaKey,
     MetricDirection,
     MetricUnit,
+    ObjectivePace,
     ObjectivePriority,
     ObjectiveStatus,
     ObjectiveType,
     ReviewDecision,
     ReviewMissing,
     SavingsState,
+    UpcomingKind,
 )
 from core.time import local_today
 from habits.serializers import MAX_QUANTITY
@@ -36,7 +39,7 @@ from vision.selectors.following import RECORD_KINDS
 from vision.selectors.visions import cover_id
 from vision.services.checkpoints import state_of
 from vision.services.periods import opens_on
-from vision.services.progress import expected_pct, vision_progress
+from vision.services.progress import expected_pct, pace_of, vision_progress
 
 
 def _value(**kwargs: Any) -> serializers.IntegerField:
@@ -158,6 +161,7 @@ class ObjectiveSyncSerializer(serializers.ModelSerializer):
             "item_model",
             "resources",
             "first_day",
+            "started_on",
             "deadline",
             "priority",
             "unit",
@@ -190,6 +194,7 @@ class ObjectiveSyncSerializer(serializers.ModelSerializer):
 
 class ObjectiveSerializer(ObjectiveSyncSerializer):
     expected_pct = serializers.SerializerMethodField()
+    pace = serializers.SerializerMethodField()
     savings_plans = serializers.IntegerField(source="savings_count", min_value=0)
     checkpoints = serializers.SerializerMethodField()
 
@@ -197,6 +202,7 @@ class ObjectiveSerializer(ObjectiveSyncSerializer):
         fields = [
             *ObjectiveSyncSerializer.Meta.fields,
             "expected_pct",
+            "pace",
             "savings_plans",
             "checkpoints",
         ]
@@ -205,6 +211,10 @@ class ObjectiveSerializer(ObjectiveSyncSerializer):
     @extend_schema_field(_pct())
     def get_expected_pct(self, obj: Objective) -> Any:
         return expected_pct(obj, local_today(obj.user))
+
+    @extend_schema_field(serializers.ChoiceField(choices=ObjectivePace.choices, allow_null=True))
+    def get_pace(self, obj: Objective) -> str | None:
+        return pace_of(obj, local_today(obj.user))
 
     @extend_schema_field(CheckpointSerializer(many=True))
     def get_checkpoints(self, obj: Objective) -> list[dict]:
@@ -251,6 +261,63 @@ class ObjectiveReadingSerializer(serializers.ModelSerializer):
         model = ObjectiveReading
         fields = ["id", "objective", "local_date", "value", "note", "created_at", "updated_at"]
         read_only_fields = fields
+
+
+# ----------------------------------------------------------- the year at a glance
+
+
+class OverviewCountsSerializer(serializers.Serializer):
+    on_pace = serializers.IntegerField(min_value=0)
+    behind = serializers.IntegerField(min_value=0)
+    planned = serializers.IntegerField(min_value=0)
+    achieved = serializers.IntegerField(min_value=0)
+
+
+class AttentionSerializer(serializers.Serializer):
+    objective = serializers.UUIDField()
+    title = serializers.CharField()
+    area = serializers.ChoiceField(choices=LifeAreaKey.choices)
+    reason = serializers.ChoiceField(choices=AttentionReason.choices)
+    since = serializers.DateField(allow_null=True)
+    progress_pct = _pct()
+    expected_pct = _pct()
+    quarter = serializers.IntegerField(min_value=1, max_value=4, allow_null=True)
+
+
+class UpcomingEventSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=UpcomingKind.choices)
+    count = serializers.IntegerField(min_value=1)
+    quarter = serializers.IntegerField(min_value=1, max_value=4, allow_null=True)
+    title = serializers.CharField(allow_null=True)
+
+
+class UpcomingSerializer(serializers.Serializer):
+    date = serializers.DateField()
+    events = UpcomingEventSerializer(many=True)
+
+
+class OverviewAreaSerializer(serializers.Serializer):
+    area = serializers.ChoiceField(choices=LifeAreaKey.choices)
+    active = serializers.IntegerField(min_value=0)
+    planned = serializers.IntegerField(min_value=0)
+    achieved = serializers.IntegerField(min_value=0)
+    progress_pct = serializers.DecimalField(
+        max_digits=5, decimal_places=2, coerce_to_string=False, allow_null=True
+    )
+    expected_pct = serializers.DecimalField(
+        max_digits=5, decimal_places=2, coerce_to_string=False, allow_null=True
+    )
+    pace = serializers.ChoiceField(choices=ObjectivePace.choices, allow_null=True)
+
+
+class VisionOverviewSerializer(serializers.Serializer):
+    year = serializers.IntegerField()
+    progress_pct = _pct()
+    expected_pct = _pct()
+    counts = OverviewCountsSerializer()
+    attention = AttentionSerializer(many=True)
+    upcoming = UpcomingSerializer(many=True)
+    areas = OverviewAreaSerializer(many=True)
 
 
 # --------------------------------------------------------------------- the plan

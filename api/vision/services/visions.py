@@ -294,6 +294,10 @@ def _set_status(objective: Objective, status: str, **values: Any) -> Objective:
     if objective.status != status:
         objective.sort_order = _last_place(objective.vision, status)
     objective.status = status
+    if status == ObjectiveStatus.PLANNED:
+        objective.started_on = None
+    elif status != ObjectiveStatus.DROPPED and objective.started_on is None:
+        objective.started_on = max(local_today(objective.user), objective.first_day)
     objective.achieved_on = values.get("achieved_on")
     objective.drop_note = values.get("drop_note")
     objective.save()

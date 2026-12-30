@@ -656,6 +656,7 @@ One per user and `year` (unique), with an optional `phrase` (160).
 | `type` | enum `material`, `physical`, `measurable`, `achievement` | Never changes |
 | `title`, `why`, `verification`, `item_model`, `resources` | text | Title without digits (R24) |
 | `first_day`, `deadline` | date | First counted day and a day of the year |
+| `started_on` | date, nullable | The day it went to In progress, null while `planned`; its pace counts from it (flow 28) |
 | `priority` | enum `high`, `normal`, `low` | |
 | `unit`, `currency`, `direction`, `start_value`, `minimum`, `target` | | The measure, all null for an achievement |
 | `habit_id` | FK Habit, nullable, SET_NULL | Its total is the value |

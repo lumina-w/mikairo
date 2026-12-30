@@ -33,6 +33,7 @@ urlpatterns = [
     ),
     path("visions/<int:year>", views.VisionView.as_view(), name="vision"),
     path("visions/<int:year>/cover", views.VisionCoverView.as_view(), name="vision-cover"),
+    path("visions/<int:year>/overview", views.VisionOverviewView.as_view(), name="vision-overview"),
     path("visions/<int:year>/plan", views.VisionPlanView.as_view(), name="vision-plan"),
     path(
         "visions/<int:year>/objectives", views.ObjectiveListView.as_view(), name="vision-objectives"

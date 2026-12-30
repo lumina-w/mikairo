@@ -152,6 +152,30 @@ class ObjectiveStatus(models.TextChoices):
     DROPPED = "dropped", "dropped"
 
 
+class ObjectivePace(models.TextChoices):
+    """How an objective in progress goes against its expected pace (flow 28)."""
+
+    ON_PACE = "on_pace", "on_pace"
+    BEHIND = "behind", "behind"
+
+
+class AttentionReason(models.TextChoices):
+    """Why an objective asks for a decision, in the order they apply (flow 28)."""
+
+    DEADLINE_PASSED = "deadline_passed", "deadline_passed"
+    CHECKPOINT_MISSED = "checkpoint_missed", "checkpoint_missed"
+    BEHIND = "behind", "behind"
+    QUIET = "quiet", "quiet"
+
+
+class UpcomingKind(models.TextChoices):
+    """What a coming date of the year holds (flow 28)."""
+
+    CHECKPOINTS_CLOSE = "checkpoints_close", "checkpoints_close"
+    QUARTER_OPENS = "quarter_opens", "quarter_opens"
+    DEADLINE = "deadline", "deadline"
+
+
 # To start and in progress (flow 27): both take plans and values.
 OPEN_OBJECTIVE = (ObjectiveStatus.PLANNED, ObjectiveStatus.ACTIVE)
 

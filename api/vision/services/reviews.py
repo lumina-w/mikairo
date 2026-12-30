@@ -19,7 +19,6 @@ from core.enums import (
     CheckpointSpan,
     GoalHorizon,
     MetricUnit,
-    ObjectiveStatus,
     ReviewDecision,
     ReviewMissing,
 )
@@ -32,7 +31,7 @@ from plans.savings import ROUND_TO
 from vision.models import Checkpoint, Objective, ObjectiveReview, Vision
 from vision.services.checkpoints import add_checkpoint, close_due_checkpoints
 from vision.services.periods import quarter_before, quarter_bounds, quarter_of
-from vision.services.progress import expected_pct, reached, vision_progress
+from vision.services.progress import expected_pct, reached, vision_expected, vision_progress
 
 TEXT_MAX = 280
 # The notice waits for the job at most these days: a review half gone is not news.
@@ -304,7 +303,6 @@ def review_of(vision: Vision, quarter: int) -> dict[str, Any]:
     ]
     items.sort(key=lambda item: not item["missed"])
     closed = [row["checkpoint"] for item in items for row in item["checkpoints"]]
-    running = [o for o in objectives if o.status != ObjectiveStatus.DROPPED]
     return {
         "year": vision.year,
         "quarter": quarter,
@@ -315,9 +313,7 @@ def review_of(vision: Vision, quarter: int) -> dict[str, Any]:
         "reached": sum(c.result == CheckpointResult.REACHED for c in closed),
         "missed": sum(c.result == CheckpointResult.MISSED for c in closed),
         "progress_pct": vision_progress(objectives),
-        "expected_pct": (
-            sum(expected_pct(o, today) for o in running) / len(running) if running else 0
-        ),
+        "expected_pct": vision_expected(objectives, today),
         "objectives": items,
     }
 

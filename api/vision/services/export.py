@@ -32,6 +32,7 @@ def export_objectives(user: Any) -> list[dict[str, Any]]:
         "item_model",
         "resources",
         "first_day",
+        "started_on",
         "deadline",
         "priority",
         "unit",

@@ -122,6 +122,8 @@ class TestStart:
         url = f"{API}/objectives/{item['id']}"
         assert auth_client.get(url).json()["expected_pct"] == 0
         move(auth_client, item["id"], "active")
+        assert auth_client.get(url).json()["expected_pct"] == 0  # its pace counts from today
+        clock(2027, 6, 1)
         assert auth_client.get(url).json()["expected_pct"] > 0
 
     def test_its_first_habit_starts_it(self, vision, auth_client):

@@ -172,6 +172,7 @@ deletion answers `sensitive_consent_required` while that consent is withdrawn.
 | GET | `/visions/{year}` | none | The vision with its objectives, checkpoints, goals and habit ids | `not_found` | R32 |
 | PUT | `/visions/{year}` | | Create it (`201`) or edit its phrase | `validation_error`, `vision_year_invalid` | R32 |
 | PUT, DELETE | `/visions/{year}/cover` | | Set (multipart `image`) or remove the cover | `validation_error`, `payload_too_large` | |
+| GET | `/visions/{year}/overview` | none | The year at a glance: progress against the pace, what needs a decision, the next three dates and the areas (flow 28) | `not_found` | R32 |
 | GET | `/visions/{year}/plan?quarter=` | none | Each objective with its checkpoints of the quarter and what each has: goal, tasks, routine and savings (flow 26) | `not_found`, `validation_error` | R33 |
 | GET | `/vision-reviews/current` | | The quarterly review that can be done now and how far it is, or null (flow 25) | | R38 |
 | GET | `/visions/{year}/reviews/{quarter}` | none | The review of a closed quarter | `not_found`, `review_not_open` | R38 |

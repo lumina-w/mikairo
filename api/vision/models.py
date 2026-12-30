@@ -55,6 +55,8 @@ class Objective(BaseModel, ChangeSeqModel):
     # "What you count on" of the Achievable step (flow 27).
     resources = models.CharField(max_length=500, null=True, blank=True)
     first_day = models.DateField()
+    # The day it went to In progress; the pace counts from it (flow 28).
+    started_on = models.DateField(null=True, blank=True)
     deadline = models.DateField()
     priority = models.CharField(
         max_length=8, choices=ObjectivePriority.choices, default=ObjectivePriority.NORMAL

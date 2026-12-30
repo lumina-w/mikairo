@@ -15,6 +15,7 @@ from core.images import CONTENT_TYPE
 from core.schema import IDEMPOTENCY_KEY, IF_UNMODIFIED_SINCE
 from vision.models import Objective, Vision
 from vision.selectors.following import objective_progress_detail
+from vision.selectors.overview import vision_overview
 from vision.selectors.plan import vision_plan
 from vision.selectors.visions import objectives_of
 from vision.serializers import (
@@ -34,6 +35,7 @@ from vision.serializers import (
     ReviewSerializer,
     VisionImageUploadSerializer,
     VisionInputSerializer,
+    VisionOverviewSerializer,
     VisionPlanQuerySerializer,
     VisionPlanSerializer,
     VisionSerializer,
@@ -104,6 +106,17 @@ class VisionView(APIView):
     def put(self, request: Request, year: int) -> Response:
         vision, created = save_vision(request.user, year, _valid(VisionInputSerializer, request))
         return Response(_vision_out(request.user, vision), status=201 if created else 200)
+
+
+class VisionOverviewView(APIView):
+    @extend_schema(
+        operation_id="getVisionOverview",
+        tags=["vision"],
+        responses={200: VisionOverviewSerializer},
+    )
+    def get(self, request: Request, year: int) -> Response:
+        overview = vision_overview(vision_for(request.user, year))
+        return Response(VisionOverviewSerializer(overview).data)
 
 
 class VisionPlanView(APIView):

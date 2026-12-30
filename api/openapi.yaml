@@ -4435,12 +4435,14 @@ paths:
                   sort_order: 0
                   achieved_on: null
                   drop_note: null
+                  started_on: '2027-01-01'
                   images:
                   - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                     url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   created_at: '2026-12-28T12:00:00Z'
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
+                  pace: on_pace
                   savings_plans: 0
                   checkpoints:
                   - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -4538,12 +4540,14 @@ paths:
                   sort_order: 0
                   achieved_on: null
                   drop_note: null
+                  started_on: '2027-01-01'
                   images:
                   - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                     url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   created_at: '2026-12-28T12:00:00Z'
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
+                  pace: on_pace
                   savings_plans: 0
                   checkpoints:
                   - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -4607,12 +4611,14 @@ paths:
                   sort_order: 0
                   achieved_on: null
                   drop_note: null
+                  started_on: '2027-01-01'
                   images:
                   - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                     url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   created_at: '2026-12-28T12:00:00Z'
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
+                  pace: on_pace
                   savings_plans: 0
                   checkpoints:
                   - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -4714,12 +4720,14 @@ paths:
                   sort_order: 0
                   achieved_on: null
                   drop_note: null
+                  started_on: '2027-01-01'
                   images:
                   - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                     url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   created_at: '2026-12-28T12:00:00Z'
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
+                  pace: on_pace
                   savings_plans: 0
                   checkpoints:
                   - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -4822,12 +4830,14 @@ paths:
                   sort_order: 0
                   achieved_on: null
                   drop_note: null
+                  started_on: '2027-01-01'
                   images:
                   - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                     url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   created_at: '2026-12-28T12:00:00Z'
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
+                  pace: on_pace
                   savings_plans: 0
                   checkpoints:
                   - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -4850,6 +4860,73 @@ paths:
                     tasks_count: 3
                     tasks_done: 1
                     routine_lists: 0
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+  /visions/{year}/overview:
+    get:
+      tags:
+      - vision
+      operationId: getVisionOverview
+      summary: The year of a vision at a glance
+      description: |-
+        Flow 28 (`api/docs/flows/28-vision-year-overview.md`). How the year goes against its expected pace, what needs a decision, the next three dates and the eight areas. Objectives to start and dropped ones do not count in the progress. It only reads.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - name: year
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: The year at a glance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisionOverview'
+              example:
+                year: 2027
+                progress_pct: 25
+                expected_pct: 41.1
+                counts:
+                  on_pace: 0
+                  behind: 1
+                  planned: 1
+                  achieved: 0
+                attention:
+                - objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  title: Comprar una guitarra
+                  area: leisure
+                  reason: behind
+                  since: null
+                  progress_pct: 25
+                  expected_pct: 41.1
+                  quarter: null
+                upcoming:
+                - date: '2027-06-30'
+                  events:
+                  - kind: checkpoints_close
+                    count: 2
+                    quarter: 2
+                    title: null
+                areas:
+                - area: leisure
+                  active: 1
+                  planned: 1
+                  achieved: 0
+                  progress_pct: 25
+                  expected_pct: 41.1
+                  pace: behind
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -5105,12 +5182,14 @@ paths:
                 sort_order: 0
                 achieved_on: null
                 drop_note: null
+                started_on: '2027-01-01'
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
+                pace: on_pace
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -5204,12 +5283,14 @@ paths:
                 sort_order: 0
                 achieved_on: null
                 drop_note: null
+                started_on: '2027-01-01'
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
+                pace: on_pace
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -5296,12 +5377,14 @@ paths:
                 sort_order: 0
                 achieved_on: null
                 drop_note: null
+                started_on: '2027-01-01'
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
+                pace: on_pace
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -5438,12 +5521,14 @@ paths:
                   sort_order: 0
                   achieved_on: null
                   drop_note: null
+                  started_on: '2027-01-01'
                   images:
                   - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                     url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   created_at: '2026-12-28T12:00:00Z'
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
+                  pace: on_pace
                   savings_plans: 0
                   checkpoints:
                   - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -5594,12 +5679,14 @@ paths:
                 sort_order: 0
                 achieved_on: null
                 drop_note: null
+                started_on: '2027-01-01'
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
+                pace: on_pace
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -5692,12 +5779,14 @@ paths:
                 sort_order: 0
                 achieved_on: null
                 drop_note: null
+                started_on: '2027-01-01'
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
+                pace: on_pace
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -5783,12 +5872,14 @@ paths:
                 sort_order: 0
                 achieved_on: null
                 drop_note: null
+                started_on: '2027-01-01'
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
+                pace: on_pace
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -6412,12 +6503,14 @@ paths:
                 sort_order: 0
                 achieved_on: null
                 drop_note: null
+                started_on: '2027-01-01'
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
+                pace: on_pace
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -6576,12 +6669,14 @@ paths:
                 sort_order: 0
                 achieved_on: null
                 drop_note: null
+                started_on: '2027-01-01'
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
+                pace: on_pace
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -6679,12 +6774,14 @@ paths:
                 sort_order: 0
                 achieved_on: null
                 drop_note: null
+                started_on: '2027-01-01'
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
+                pace: on_pace
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -13823,11 +13920,13 @@ components:
       - images
       - item_model
       - minimum
+      - pace
       - priority
       - progress_pct
       - resources
       - sort_order
       - start_value
+      - started_on
       - status
       - target
       - title
@@ -13885,6 +13984,13 @@ components:
           format: date
           readOnly: true
           description: First counted day.
+        started_on:
+          type:
+          - string
+          - 'null'
+          format: date
+          readOnly: true
+          description: The day it went to In progress; its pace counts from it (flow 28).
         deadline:
           type: string
           format: date
@@ -13989,7 +14095,15 @@ components:
           exclusiveMaximum: 1000
           exclusiveMinimum: -1000
           readOnly: true
-          description: The share of its days already gone (today not included).
+          description: |-
+            The share gone of the days from its start to its deadline (today not included); 0 to start
+            or for an achievement without tasks, and 100 once achieved.
+        pace:
+          oneOf:
+          - $ref: '#/components/schemas/ObjectivePace'
+          - type: 'null'
+          readOnly: true
+          description: Null unless it is in progress and has a measure or tasks.
         checkpoints:
           type: array
           items:
@@ -14528,12 +14642,212 @@ components:
           exclusiveMaximum: 1000
           exclusiveMinimum: -1000
           readOnly: true
-          description: Average of its objectives, without the dropped ones.
+          description: Average of the objectives in progress and achieved (flow 28).
         objectives:
           type: array
           items:
             $ref: '#/components/schemas/Objective'
           readOnly: true
+    ObjectivePace:
+      type: string
+      description: Behind is more than 10 points under the expected pace (flow 28).
+      enum:
+      - on_pace
+      - behind
+    OverviewCounts:
+      type: object
+      required:
+      - on_pace
+      - behind
+      - planned
+      - achieved
+      properties:
+        on_pace:
+          type: integer
+          minimum: 0
+          description: In progress and not behind, the ones without a pace included.
+        behind:
+          type: integer
+          minimum: 0
+        planned:
+          type: integer
+          minimum: 0
+        achieved:
+          type: integer
+          minimum: 0
+    AttentionReason:
+      type: string
+      description: Why an objective asks for a decision; the first that applies, in this order.
+      enum:
+      - deadline_passed
+      - checkpoint_missed
+      - behind
+      - quiet
+    VisionAttention:
+      type: object
+      required:
+      - objective
+      - title
+      - area
+      - reason
+      - since
+      - progress_pct
+      - expected_pct
+      - quarter
+      properties:
+        objective:
+          type: string
+          format: uuid
+        title:
+          type: string
+        area:
+          $ref: '#/components/schemas/LifeAreaKey'
+        reason:
+          $ref: '#/components/schemas/AttentionReason'
+        since:
+          type:
+          - string
+          - 'null'
+          format: date
+          description: The deadline, the end of the missed quarter or the last record; null when behind.
+        progress_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+        expected_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+        quarter:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 4
+          description: The quarter whose review decides about it, only for `checkpoint_missed`.
+    UpcomingKind:
+      type: string
+      description: What a date of the year holds; `quarter_opens` is a planning window (R33).
+      enum:
+      - checkpoints_close
+      - quarter_opens
+      - deadline
+    VisionUpcomingEvent:
+      type: object
+      required:
+      - kind
+      - count
+      - quarter
+      - title
+      properties:
+        kind:
+          $ref: '#/components/schemas/UpcomingKind'
+        count:
+          type: integer
+          minimum: 1
+        quarter:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 4
+          description: Null for a deadline.
+        title:
+          type:
+          - string
+          - 'null'
+          description: The objective, when there is only one.
+    VisionUpcoming:
+      type: object
+      required:
+      - date
+      - events
+      properties:
+        date:
+          type: string
+          format: date
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/VisionUpcomingEvent'
+    VisionOverviewArea:
+      type: object
+      required:
+      - area
+      - active
+      - planned
+      - achieved
+      - progress_pct
+      - expected_pct
+      - pace
+      properties:
+        area:
+          $ref: '#/components/schemas/LifeAreaKey'
+        active:
+          type: integer
+          minimum: 0
+        planned:
+          type: integer
+          minimum: 0
+        achieved:
+          type: integer
+          minimum: 0
+        progress_pct:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 100
+          description: Null when nothing of the area has started, as the next two.
+        expected_pct:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 100
+        pace:
+          oneOf:
+          - $ref: '#/components/schemas/ObjectivePace'
+          - type: 'null'
+    VisionOverview:
+      type: object
+      description: The year at a glance (flow 28).
+      required:
+      - year
+      - progress_pct
+      - expected_pct
+      - counts
+      - attention
+      - upcoming
+      - areas
+      properties:
+        year:
+          type: integer
+        progress_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+        expected_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+        counts:
+          $ref: '#/components/schemas/OverviewCounts'
+        attention:
+          type: array
+          description: In order; empty for a year that is not the current one.
+          items:
+            $ref: '#/components/schemas/VisionAttention'
+        upcoming:
+          type: array
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/VisionUpcoming'
+        areas:
+          type: array
+          description: The eight areas, in the order of the life tree.
+          items:
+            $ref: '#/components/schemas/VisionOverviewArea'
     PlanObjective:
       type: object
       required:
@@ -15087,6 +15401,7 @@ components:
       - resources
       - sort_order
       - start_value
+      - started_on
       - status
       - target
       - title
@@ -15144,6 +15459,13 @@ components:
           format: date
           readOnly: true
           description: First counted day.
+        started_on:
+          type:
+          - string
+          - 'null'
+          format: date
+          readOnly: true
+          description: The day it went to In progress; its pace counts from it (flow 28).
         deadline:
           type: string
           format: date
