@@ -62,14 +62,16 @@ for (const lang of ['es', 'en'] as const) {
     await page.goto('/goals/new?horizon=monthly');
     await dialogOf(page).locator('button:has(.lucide-shopping-bag)').waitFor();
     await fits(page, 'period, locked');
-    await dialogOf(page).getByRole('radio').nth(2).click();
-    await dialogOf(page).getByRole('combobox').waitFor();
+    await dialogOf(page).getByRole('radio').nth(0).click();
     await fits(page, 'period');
     if (info.project.name === 'desktop') {
       const box = await dialogOf(page).boundingBox();
       expect(box?.width).toBeLessThanOrEqual(720);
     }
-    await choose(page, 0, 0);
+    await submit(page);
+    await dialogOf(page).getByRole('combobox').first().waitFor();
+    await fits(page, 'place');
+    await choose(page, 1, 0);
     await submit(page);
 
     const title = dialogOf(page).locator('input:not([type=date])').first();
@@ -119,18 +121,18 @@ for (const lang of ['es', 'en'] as const) {
     await fits(page, 'habits, back');
   });
 
-  test(`a taken period fits ${lang}`, async ({ page }) => {
+  test(`a full period fits ${lang}`, async ({ page }) => {
     const [goal] = examples.listGoals.responses['200'];
     await start(page, lang, {
       responses: {
         ...goalHabits,
         '/goals/locks': [],
-        '/goals': [{ ...goal, title: long.slice(0, 80) }],
+        '/goals': ['a', 'b', 'c'].map((id) => ({ ...goal, id })),
       },
     });
     await page.goto('/goals/new?horizon=monthly');
     await dialogOf(page).locator('button:has(.lucide-folder-open)').waitFor();
-    await fits(page, 'period, taken');
+    await fits(page, 'period, full');
   });
 
   test(`a goal in edition and a sub-goal fit ${lang}`, async ({ page }) => {
@@ -140,6 +142,8 @@ for (const lang of ['es', 'en'] as const) {
     await dialogOf(page).locator('textarea').waitFor();
     await fits(page, 'edit, goal');
     await fillGoal(page);
+    await submit(page);
+    await fits(page, 'edit, place');
     await page.goto(`/goals/new?subgoal_of_id=${id}`);
     await dialogOf(page).getByRole('combobox').waitFor();
     await fits(page, 'sub-goal, category');

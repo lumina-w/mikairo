@@ -2,8 +2,12 @@ import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('follow and close a goal (flow 14)', () => {
   test('records a value on an outcome metric', async ({ page }) => {
-    await page.goto('/goals?horizon=monthly');
-    await page.getByRole('link', { name: 'Abrir Correr una carrera de diez kilómetros' }).click();
+    await page.goto('/goals');
+    await page.getByRole('button', { name: 'Correr una carrera de diez kilómetros' }).click();
+    const summary = page.getByRole('dialog', { name: 'Correr una carrera de diez kilómetros' });
+    await expect(summary).toBeVisible();
+    await expectAccessible(page);
+    await summary.getByRole('link', { name: 'Ver detalle completo' }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: 'Correr una carrera de diez kilómetros' }),
     ).toBeVisible();
@@ -30,10 +34,10 @@ test.describe('follow and close a goal (flow 14)', () => {
   });
 
   test('closes a goal in its window and archives it with a habit', async ({ page }) => {
-    await page.goto('/goals?horizon=weekly');
-    await page.getByRole('button', { name: 'Periodo anterior' }).click();
-    await expect(page.getByText('Por cerrar')).toBeVisible();
-    await page.getByRole('link', { name: 'Abrir Beber agua todos los días' }).click();
+    await page.goto('/goals');
+    const due = page.getByRole('region', { name: /^Por cerrar/ });
+    await expect(due.getByText('Beber agua todos los días')).toBeVisible();
+    await due.getByRole('button', { name: 'Cerrar meta' }).click();
 
     await expect(page.getByText('Registra tus valores finales')).toBeVisible();
     await expectAccessible(page);

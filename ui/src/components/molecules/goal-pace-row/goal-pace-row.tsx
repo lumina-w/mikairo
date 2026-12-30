@@ -63,11 +63,17 @@ const statusStyles: Record<GoalPaceRowStatus, { icon: LucideIcon; tone: StatusPi
 
 const clamp = (value: number) => Math.min(Math.max(value, 0), 100);
 
+/** The points under the expected pace from which an active goal counts as behind. */
+const BEHIND_POINTS = 10;
+
+const isBehind = (status: GoalPaceRowStatus, progress: number, expected: number) =>
+  status === 'active' && expected - progress > BEHIND_POINTS;
+
 /** The bar's colour: an active goal behind its pace fills in `warning`, a closed one in its result. */
 function toneOf(status: GoalPaceRowStatus, progress: number, expected: number): ProgressBarTone {
   if (status === 'approved') return 'success';
   if (status === 'failed') return 'warning';
-  if (status === 'active' && progress < expected) return 'warning';
+  if (isBehind(status, progress, expected)) return 'warning';
   return 'action';
 }
 
@@ -95,7 +101,7 @@ export function GoalPaceRow({
   const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
   const progressPercent = percent.format(clamp(progress) / 100);
   const expectedPercent = percent.format(clamp(expected) / 100);
-  const behind = status === 'active' && progress < expected;
+  const behind = isBehind(status, progress, expected);
   const facts = [
     { label: labels.progress, value: progressPercent },
     { label: labels.expected, value: expectedPercent },

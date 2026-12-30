@@ -24,6 +24,7 @@ const followers: MetricDraft = {
   target: '2000',
 };
 const draft: GoalDraft = {
+  objective: '',
   area: 'work',
   category: '',
   title: 'Lanzar la tienda en línea',
@@ -105,6 +106,20 @@ describe('goal fields (flow 13, step 4)', () => {
       area: 'work',
       notes: null,
     });
+    expect(goal).toMatchObject({ category: null, objective: null });
+    expect(
+      toGoalCreate(
+        { ...draft, objective: 'o1', category: 'career' },
+        { kind: 'goal', horizon: 'weekly', periodStart: '2026-12-28', parent: null },
+      ),
+    ).toMatchObject({ category: 'career', objective: 'o1' });
+    // The checkpoint of a quarter, or the goal it replaces, brings its objective.
+    expect(
+      toGoalCreate(
+        { ...draft, objective: 'o1' },
+        { kind: 'goal', horizon: 'quarterly', periodStart: '2026-10-01', parent: null },
+      ),
+    ).not.toHaveProperty('objective');
     expect(goal.metrics[0]).toMatchObject({
       kind: 'outcome',
       start_value: 1200,

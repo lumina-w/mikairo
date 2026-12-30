@@ -18,6 +18,7 @@ export function checkpointGoalDraft(objective: Objective, checkpoint: Checkpoint
   // Its savings plans already say what is saved: the goal reads what the period still needs.
   const saving = objective.savings_plans > 0 && expected !== null && expected > current;
   return {
+    objective: objective.id,
     area: objective.area,
     category: '',
     title: objective.title,

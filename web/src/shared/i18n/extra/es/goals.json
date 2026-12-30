@@ -5,25 +5,20 @@
   "failed": "No pudimos cargar las metas.",
   "retry": "Reintentar",
   "dismiss": "Cerrar",
-  "tabs": "Horizontes de las metas",
-  "tabsInvalid": "Revisa este horizonte",
+  "tabs": "Vistas de las metas",
+  "tabsInvalid": "Revisa esta vista",
   "horizon": {
     "quarterly": "Trimestre",
     "monthly": "Mes",
     "weekly": "Semana"
   },
   "horizonGoal": {
-    "quarterly": "Meta trimestral",
+    "quarterly": "Objetivo trimestral",
     "monthly": "Meta mensual",
     "weekly": "Meta semanal"
   },
   "period": {
-    "label": "Periodo",
-    "range": "{{start}} al {{end}}",
-    "previous": "Periodo anterior",
-    "next": "Periodo siguiente",
-    "current": "Ir al periodo actual",
-    "tooFar": "Solo puedes planear el periodo actual y el siguiente."
+    "range": "{{start}} al {{end}}"
   },
   "status": {
     "active": "Activa",
@@ -37,33 +32,29 @@
     "expected": "Esperado",
     "text": "{{progress}} de avance, {{expected}} esperado"
   },
-  "empty": {
-    "title": "Sin meta en este periodo",
-    "body": "Una meta por periodo y horizonte, con métricas que digan cuándo la cumpliste.",
-    "past": "Este periodo ya pasó."
-  },
   "locked": {
     "title": "Horizonte bloqueado",
-    "body": "Una meta fallida dejó una penalización sin cubrir. Desbloquéalo por {{price}} monedas en la tienda.",
+    "body": "{{horizon}}: una meta fallida dejó una penalización sin cubrir. Desbloquéala por {{price}} monedas en la tienda.",
     "shop": "Ir a la tienda",
     "reason": "Este horizonte está bloqueado hasta que lo desbloquees en la tienda."
   },
   "offline": "Las metas necesitan conexión a internet.",
   "actions": {
     "edit": "Editar",
-    "addSubgoal": "Añadir submeta",
+    "addSubgoal": "Añadir parte",
     "addChild": {
       "quarterly": "Añadir meta mensual",
       "monthly": "Añadir meta semanal"
     },
-    "subgoalLimit": "Ya tiene cinco submetas.",
-    "open": "Abrir",
-    "openNamed": "Abrir {{goal}}"
+    "subgoalLimit": "Ya tiene cinco partes.",
+    "openNamed": "Abrir {{goal}}",
+    "record": "Registrar avance",
+    "see": "Ver"
   },
-  "subgoals": "Submetas",
+  "subgoals": "Partes de esta meta",
   "form": {
     "newTitle": "Nueva meta",
-    "newSubgoal": "Nueva submeta",
+    "newSubgoal": "Nueva parte",
     "editTitle": "Editar meta",
     "save": "Guardar meta",
     "saving": "Guardando",
@@ -74,11 +65,9 @@
     "period": "Periodo",
     "periodCurrent": "Periodo actual",
     "periodNext": "Periodo siguiente",
-    "takenTitle": "Ese periodo ya tiene meta",
-    "takenOpen": "Abrir la meta",
     "parent": "Cuelga de {{goal}}",
     "fromCheckpoint": "Planea una etapa de {{objective}}",
-    "subgoalOf": "Submeta de {{goal}}",
+    "subgoalOf": "Parte de {{goal}}",
     "area": "Área",
     "areaPlaceholder": "Elige un área",
     "category": "Categoría",
@@ -164,15 +153,17 @@
       "goal_period_invalid": "Solo puedes crear metas del periodo actual o del siguiente.",
       "goal_parent_invalid": "La meta de arriba ya no admite esta meta.",
       "subgoal_category_invalid": "Esa categoría no es del área de la meta.",
-      "goal_limit_reached": "Llegaste al máximo de cinco.",
+      "goal_limit_reached": "Llegaste al máximo.",
       "goal_creation_locked": "Este horizonte está bloqueado.",
       "goal_started": "El periodo ya empezó: ese cambio no se puede hacer.",
       "stale_update": "Alguien cambió esta meta. Recarga para ver la versión actual.",
       "habit_feeds_metric": "Ese hábito alimenta una métrica de otra meta en curso.",
       "goal_branch_mismatch": "Hay un hábito de otra área o categoría.",
-      "goal_not_reschedulable": "Esta meta ya no se puede reprogramar."
+      "goal_not_reschedulable": "Esta meta ya no se puede reprogramar.",
+      "objective_not_active": "Ese objetivo está cerrado. Reábrelo primero en Visión.",
+      "checkpoint_not_open": "Todavía no se puede crear una meta de ese periodo para el objetivo."
     },
-    "fixed": "El periodo ya empezó: horizonte, periodo, área y métricas quedan fijos (R26).",
+    "fixed": "El periodo ya empezó: horizonte, periodo y métricas quedan fijos (R26).",
     "rescheduleTitle": "Reprogramar meta",
     "rescheduledFrom": "Reemplaza a {{goal}}",
     "steps": {
@@ -186,7 +177,8 @@
       "metrics": "Métricas",
       "next": "Siguiente",
       "back": "Atrás",
-      "subgoals": "Submetas"
+      "subgoals": "Partes",
+      "place": "A dónde lleva"
     },
     "see": "Ver",
     "metricOf": "Métrica {{n}} de {{total}}",
@@ -215,13 +207,22 @@
     "numberMissing": "Escríbelo.",
     "numbersInvalid": "Escribe los números enteros, de 0 o más.",
     "orderProcess": "Debe cumplirse: mínimo ≤ objetivo.",
-    "subgoalsHint": "Elige qué submetas pasan a la meta nueva y edítalas si hace falta. Los hábitos de calendario de las que dejes pasan a la meta.",
+    "subgoalsHint": "Elige qué partes pasan a la meta nueva y edítalas si hace falta. Los hábitos de calendario de las que dejes pasan a la meta.",
     "subgoalCarry": "Llevar {{goal}} a la meta nueva",
     "subgoalEdit": "Editar {{goal}}",
     "subgoalIncomplete": "Faltan datos",
-    "subgoalPending": "Completa la submeta {{goal}}.",
+    "subgoalPending": "Completa la parte {{goal}}.",
     "subgoalDone": "Listo",
-    "subgoalEditTitle": "Editar submeta"
+    "subgoalEditTitle": "Editar parte",
+    "fullTitle": "Ese periodo ya tiene tres metas",
+    "fullBody": "Es el máximo por periodo. Elige otro o revisa las que tienes.",
+    "fullOpen": "Ver las metas",
+    "objective": "Objetivo",
+    "objectiveHint": "El de tu visión al que ayuda. Decide el área.",
+    "noCategory": "Sin categoría",
+    "areaFixed": "Área: {{area}}",
+    "opensOn": "Para un objetivo, la meta de ese periodo se crea desde el {{date}}.",
+    "objectiveOutdated": "Ese objetivo ya cerró o termina antes de este periodo. Elige otro o Sin objetivo."
   },
   "toClose": "Por cerrar",
   "detail": {
@@ -252,8 +253,6 @@
       "historyEmpty": "Aún no hay valores.",
       "delete": "Borrar el valor del {{date}}",
       "deleting": "Borrando el valor",
-      "closedReason": "La meta está cerrada: sus valores ya no cambian.",
-      "afterDeadline": "Solo se aceptan valores hasta la fecha límite.",
       "noValuesYet": "Sin métricas."
     },
     "sheet": {
@@ -287,7 +286,7 @@
     "windowBody": "La fecha límite pasó. Cierra ahora o se cerrará sola el {{ends}}.",
     "closeNow": "Cerrar ahora",
     "closeTitle": "¿Cerrar la meta?",
-    "closeBody": "Se evalúa cada métrica con su mínimo y la meta y sus submetas quedan aprobadas o fallidas, con sus monedas. No se puede deshacer.",
+    "closeBody": "Se evalúa cada métrica con su mínimo y la meta y sus partes quedan aprobadas o fallidas, con sus monedas. No se puede deshacer.",
     "closed": "Meta cerrada.",
     "approvedTitle": "Meta aprobada",
     "approvedBody": "Cada métrica llegó a su mínimo.",
@@ -308,7 +307,7 @@
     "rescheduled": "Reprogramada en otra meta.",
     "openNew": "Abrir la nueva meta",
     "results": "Resultado por métrica",
-    "subgoals": "Submetas",
+    "subgoals": "Partes",
     "offlineReason": "Necesitas conexión para esto.",
     "lockedReason": "El horizonte está bloqueado: desbloquéalo primero en la tienda.",
     "backlog": {
@@ -322,22 +321,119 @@
       "progressText": "{{done}} de {{total}} elementos hechos",
       "items": "Pendientes de {{name}}",
       "readOnly": "Se edita en el hábito",
-      "none": "Esta meta no tiene hábitos de calendario.",
       "moved_one": "{{count}} elemento pasó de una sesión a la siguiente",
       "moved_other": "{{count}} elementos pasaron de una sesión a la siguiente"
     },
     "plan": "Plan",
-    "plans": "Planes de calendario"
+    "plans": "Planes de calendario",
+    "breadcrumb": "Dónde está esta meta",
+    "summaryTitle": "Resumen de la meta",
+    "missing": "No encontramos esta meta.",
+    "leads": "A dónde lleva",
+    "objective": "Objetivo de tu visión",
+    "noObjectiveHint": "Al editarla puedes unirla a un objetivo de tu visión.",
+    "steps": "Pasos",
+    "stepsHint": "Metas de menor plazo que llevan a esta.",
+    "stepLine": "{{horizon}} · {{period}} · {{progress}} %"
   },
-  "description": "Lo que quieres lograr en el año y en cada trimestre, mes y semana.",
+  "description": "Lo que te comprometes a lograr este mes y esta semana.",
   "archived": {
-    "tab": "Archivadas",
-    "emptyTitle": "Sin metas archivadas",
-    "emptyBody": "Una meta aprobada se archiva desde su pestaña Cierre.",
     "restore": "Restaurar",
     "restoreNamed": "Restaurar {{goal}}",
     "restoring": "Restaurando la meta",
     "restored": "Meta restaurada",
     "restoreFailed": "No pudimos restaurar la meta"
+  },
+  "menu": "Ir a una sección",
+  "count_one": "{{count}} meta",
+  "count_other": "{{count}} metas",
+  "quarters": "Objetivos trimestrales sin objetivo anual",
+  "views": {
+    "now": "Activas",
+    "next": "Próximas",
+    "past": "Historial"
+  },
+  "empty": {
+    "now": {
+      "title": "Sin metas activas",
+      "body": "Crea hasta tres metas por mes y tres por semana, con métricas que digan cuándo las cumpliste."
+    },
+    "next": {
+      "title": "Sin metas próximas",
+      "body": "Aquí verás las metas del mes y de la semana siguientes."
+    },
+    "past": {
+      "title": "Tu historial está vacío",
+      "body": "Aquí quedan las metas aprobadas, fallidas, reprogramadas y archivadas."
+    }
+  },
+  "standing": {
+    "approved": "Aprobada",
+    "failed": "Fallida",
+    "archived": "Archivada",
+    "rescheduled": "Reprogramada",
+    "notStarted": "Sin empezar",
+    "due": "Por cerrar",
+    "progress": "En curso",
+    "minimum": "Mínimo alcanzado",
+    "target": "Objetivo alcanzado"
+  },
+  "left": {
+    "starts_one": "Empieza mañana",
+    "starts_other": "Empieza en {{count}} días",
+    "closes": "Se cierra sola el {{date}}",
+    "today": "Termina hoy",
+    "days_one": "Queda {{count}} día",
+    "days_other": "Quedan {{count}} días"
+  },
+  "card": {
+    "open": "Ver el resumen",
+    "for": "Para: {{objective}}",
+    "noObjective": "Sin objetivo",
+    "behind": "Atrasada",
+    "progress": "{{progress}} % de avance",
+    "expected": "{{expected}} % esperado",
+    "metric": "{{metric}}: {{value}} de {{target}}",
+    "percent": "{{progress}} %",
+    "stepOf": "Paso de: {{goal}}",
+    "status": "{{goal}}: {{status}}",
+    "close": "Cerrar meta"
+  },
+  "filters": {
+    "empty": "Ninguna meta coincide con los filtros.",
+    "period": {
+      "label": "Periodo",
+      "all": "Todos",
+      "count_one": "{{count}} periodo",
+      "count_other": "{{count}} periodos"
+    },
+    "category": {
+      "label": "Categoría",
+      "all": "Todas",
+      "count_one": "{{count}} categoría",
+      "count_other": "{{count}} categorías"
+    },
+    "objective": {
+      "label": "Objetivo",
+      "all": "Todos",
+      "count_one": "{{count}} objetivo",
+      "count_other": "{{count}} objetivos"
+    },
+    "result": {
+      "label": "Resultado",
+      "all": "Todos",
+      "count_one": "{{count}} resultado",
+      "count_other": "{{count}} resultados"
+    }
+  },
+  "group": {
+    "area": "Área y categoría",
+    "none": "Sin agrupar"
+  },
+  "sort": {
+    "name": "Nombre",
+    "progress": "Avance",
+    "deadline": "Plazo más corto",
+    "newest": "Más recientes"
   }
 }

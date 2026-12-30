@@ -36,6 +36,14 @@ function wholeTree(tree: LifeAreaTree[]): LifeAreaTree[] {
   return [...tree, ...missing.map((area) => ({ ...area, categories: [] }))];
 }
 
+/** The objective a goal is for, as the goal shows it. */
+function objectiveOf(id: string | null | undefined): Goal['objective'] {
+  const objective = example<components['schemas']['Vision']>('getVision').objectives.find(
+    (item) => item.id === id,
+  );
+  return objective ? { id: objective.id, title: objective.title } : null;
+}
+
 /** In-memory stores seeded from the contract examples. */
 export const mockDb = {
   tree: wholeTree(example<LifeAreaTree[]>('getLifeAreaTree')),
@@ -327,9 +335,13 @@ export const categoryHabitHandlers = [
     const query = new URL(request.url).searchParams;
     const horizon = query.get('horizon');
     const start = query.get('period_start');
+    const statuses = query.getAll('status');
     return HttpResponse.json(
       mockDb.goals.filter(
-        (goal) => (!horizon || goal.horizon === horizon) && (!start || goal.period_start === start),
+        (goal) =>
+          (!horizon || goal.horizon === horizon) &&
+          (!start || goal.period_start === start) &&
+          (statuses.length === 0 || statuses.includes(goal.status)),
       ),
     );
   }),
@@ -394,14 +406,15 @@ export const categoryHabitHandlers = [
       return HttpResponse.json(problem(409, 'goal_creation_locked', 'Horizon locked'), {
         status: 409,
       });
-    const taken = mockDb.goals.find(
+    const taken = mockDb.goals.filter(
       (goal) => goal.horizon === body.horizon && goal.period_start === body.period_start,
     );
-    if (taken)
+    if (taken.length >= 3)
       return HttpResponse.json(
-        { ...problem(409, 'goal_period_taken', 'Period taken'), existing_id: taken.id },
-        { status: 409 },
+        { ...problem(422, 'goal_limit_reached', 'Limit reached'), limit: 3 },
+        { status: 422 },
       );
+    const parent = mockDb.goals.find((item) => item.id === body.parent);
     const id = crypto.randomUUID();
     const start = body.period_start ?? '';
     const goal: Goal = {
@@ -411,7 +424,10 @@ export const categoryHabitHandlers = [
       period_start: start,
       period_end: body.deadline ?? start,
       area: body.area ?? 'health',
+      category: body.category ?? null,
+      objective: objectiveOf(body.objective),
       parent: body.parent ?? null,
+      parent_title: parent?.title ?? null,
       checkpoint: body.checkpoint ?? null,
       title: body.title,
       why: body.why,
@@ -525,8 +541,11 @@ export const categoryHabitHandlers = [
   http.patch('/goals/{id}', async ({ params, request }) => {
     const goal = mockDb.goals.find((item) => item.id === params.id);
     if (!goal) return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
-    const body: Partial<Goal> = await request.json();
-    Object.assign(goal, body, { updated_at: now() });
+    const { objective, ...body } = await request.json();
+    Object.assign(goal, body, {
+      ...(objective === undefined ? {} : { objective: objectiveOf(objective) }),
+      updated_at: now(),
+    });
     return HttpResponse.json(goal);
   }),
   http.get('/habits', ({ request }) => {

@@ -10,8 +10,7 @@ import {
 
 export type GoalHorizon = components['schemas']['GoalHorizon'];
 
-/** The horizons from the longest, the order of the Goals tabs. */
-export const HORIZONS: readonly GoalHorizon[] = ['quarterly', 'monthly', 'weekly'];
+const HORIZONS: readonly GoalHorizon[] = ['quarterly', 'monthly', 'weekly'];
 
 const MONTHS: Record<Exclude<GoalHorizon, 'weekly'>, number> = { monthly: 1, quarterly: 3 };
 
@@ -77,11 +76,6 @@ export function creatablePeriods(
   return [current, shiftPeriod(horizon, current, 1, weekRule)];
 }
 
-/** The horizon one level above, whose goal a goal of `horizon` can hang from. */
-export function parentHorizonOf(horizon: GoalHorizon): GoalHorizon | null {
-  return horizon === 'weekly' ? 'monthly' : horizon === 'monthly' ? 'quarterly' : null;
-}
-
 /** The horizon one level below, the one a goal of `horizon` offers to add. */
 export function childHorizonOf(horizon: GoalHorizon): GoalHorizon | null {
   return horizon === 'quarterly' ? 'monthly' : horizon === 'monthly' ? 'weekly' : null;
@@ -92,6 +86,19 @@ export function inClosingWindow(goal: { status: string; deadline: string }, toda
   return goal.status === 'active' && today > goal.deadline;
 }
 
+/** The horizons of a goal: a quarter is an objective, which belongs to Vision (R34). */
+export const GOAL_HORIZONS = ['weekly', 'monthly'] as const satisfies readonly GoalHorizon[];
+
 export function isHorizon(value: string | null): value is GoalHorizon {
   return HORIZONS.some((horizon) => horizon === value);
 }
+
+/** How many goals fit in a period of each horizon (R26). */
+export const MAX_GOALS_PER_PERIOD = 3;
+
+/** The days before a month or a week when it opens for the goals of an objective (R33). */
+const WINDOW_DAYS = { monthly: 3, weekly: 2, quarterly: 0 } as const;
+
+/** The first day a goal for an objective can be created for a period (R33). */
+export const opensOn = (horizon: GoalHorizon, periodStart: LocalDate): LocalDate =>
+  addDaysLocal(periodStart, -WINDOW_DAYS[horizon]);

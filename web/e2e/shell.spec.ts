@@ -56,7 +56,7 @@ test.describe('360 px', () => {
     for (const route of [
       '/today',
       '/goals',
-      '/goals?horizon=monthly',
+      '/goals?view=past',
       '/vision',
       '/vision?year=2027&view=plan&quarter=1',
       '/vision/review/2027/1',

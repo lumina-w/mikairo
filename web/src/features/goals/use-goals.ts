@@ -6,7 +6,6 @@ import { newIdempotencyKey } from '@/shared/api/idempotency';
 import { ApiError } from '@/shared/api/problem';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
-import type { GoalHorizon } from '@/features/goals/goal-periods';
 import {
   deleteReadingLocally,
   mergePendingReadings,
@@ -24,21 +23,14 @@ export type GoalMetric = components['schemas']['GoalMetric'];
 export type MetricReading = components['schemas']['MetricReading'];
 export type ReadingInput = components['schemas']['ReadingInput'];
 
-/** The parent goals of one period, with their sub-goals and metrics (online only, R30). */
-export function usePeriodGoals(horizon: GoalHorizon, periodStart: string, enabled = true) {
-  return useQuery({
-    queryKey: queryKeys.goals.period(horizon, periodStart),
-    queryFn: () =>
-      unwrap(api.GET('/goals', { params: { query: { horizon, period_start: periodStart } } })),
-    enabled,
-  });
-}
+/** What a goal can be: running, or in the history of any period. */
+const GOAL_STATUSES = ['active', 'approved', 'failed', 'archived', 'rescheduled'] as const;
 
-/** The archived goals of every period, the newest first (online only, R30). */
-export function useArchivedGoals(enabled = true) {
+/** Every parent goal of the person, of any period, with its sub-goals and metrics (R30). */
+export function useAllGoals(enabled = true) {
   return useQuery({
-    queryKey: queryKeys.goals.archived(),
-    queryFn: () => unwrap(api.GET('/goals', { params: { query: { status: 'archived' } } })),
+    queryKey: [...queryKeys.goals.list(), 'every-period'],
+    queryFn: () => unwrap(api.GET('/goals', { params: { query: { status: [...GOAL_STATUSES] } } })),
     enabled,
   });
 }
@@ -63,7 +55,7 @@ export function useGoalLocks(enabled = true) {
 export function useCreateGoal() {
   const client = useQueryClient();
   // One key per attempt, as in `useCreateHabit`: a retry after a network failure answers the goal
-  // already created, so a reschedule never saves half of it nor reports the period as taken.
+  // already created, so a reschedule never saves half of it nor takes two places of the period.
   const key = useRef(newIdempotencyKey());
   return useMutation({
     mutationFn: (body: GoalCreate) =>
@@ -83,14 +75,12 @@ export function useCreateGoal() {
 }
 
 export function useUpdateGoal() {
-  const client = useQueryClient();
+  const changed = useGoalChanged();
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: GoalUpdate }) =>
       unwrap(api.PATCH('/goals/{id}', { params: { path: { id } }, body })),
-    onSuccess: (goal) => {
-      client.setQueryData(queryKeys.goals.detail(goal.id), goal);
-      return client.invalidateQueries({ queryKey: queryKeys.goals.all });
-    },
+    // The objective it left or joined changes too.
+    onSuccess: changed,
   });
 }
 

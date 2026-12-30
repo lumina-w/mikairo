@@ -28,7 +28,12 @@ import {
   newMetric,
   type Currency,
 } from '@/features/goals/goal-draft';
-import { creatablePeriods, type GoalHorizon, isHorizon } from '@/features/goals/goal-periods';
+import {
+  creatablePeriods,
+  GOAL_HORIZONS,
+  type GoalHorizon,
+  isHorizon,
+} from '@/features/goals/goal-periods';
 import { usePeriodRange } from '@/features/goals/use-period-range';
 import { type LinkedHabit, MetricEditor } from '@/features/goals/metric-editor';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
@@ -45,8 +50,8 @@ export interface PlaceOption {
 }
 
 /**
- * Step 1: the horizon, the period and the area. Whatever is already decided, such as the parent of
- * a sub-goal, is told instead of asked, and a period that cannot be used shows only why.
+ * The horizon and the period. Whatever is already decided, such as the goal above, is told instead
+ * of asked, and a period that cannot be used says why.
  */
 export function PeriodStep({
   about,
@@ -58,7 +63,6 @@ export function PeriodStep({
   weekRule,
   onPeriod,
   notice,
-  place,
 }: {
   /** What the goal hangs from or replaces. */
   about: string | undefined;
@@ -69,21 +73,12 @@ export function PeriodStep({
   today: string;
   weekRule: WeekRule;
   onPeriod: (horizon: GoalHorizon, start: string) => void;
-  /** Why the period cannot be used, which takes the place of the area. */
+  /** Why the period cannot be used. */
   notice: ReactNode;
-  place:
-    | {
-        kind: 'area' | 'category';
-        value: string;
-        options: PlaceOption[];
-        onChange: (value: string) => void;
-      }
-    | undefined;
 }) {
   const { t } = useTranslation('goals');
   const ids = useId();
   const range = usePeriodRange();
-  const option = (value: GoalHorizon) => ({ value, label: t(`horizon.${value}`) });
   return (
     <>
       {about ? <Text>{about}</Text> : null}
@@ -98,7 +93,7 @@ export function PeriodStep({
             onValueChange={(value) => {
               if (isHorizon(value)) onPeriod(value, creatablePeriods(value, today, weekRule)[0]);
             }}
-            options={[option('quarterly'), option('monthly'), option('weekly')]}
+            options={GOAL_HORIZONS.map((value) => ({ value, label: t(`horizon.${value}`) }))}
           />
         </Stack>
       )}
@@ -116,25 +111,83 @@ export function PeriodStep({
           }))}
         />
       )}
-      {notice ??
-        (place ? (
-          <StepDialogFields>
-            <SelectField
-              label={t(`form.${place.kind}`)}
-              placeholder={t(`form.${place.kind}Placeholder`)}
-              labels={{ empty: t('form.selectEmpty') }}
-              required
-              value={place.value || undefined}
-              onValueChange={place.onChange}
-              options={place.options}
-            />
-          </StepDialogFields>
-        ) : null)}
+      {notice}
     </>
   );
 }
 
-/** Step 2: the title, the deadline and the optional notes. */
+/** The value of "no objective" and "no category", which a list needs to offer them. */
+const NONE = 'none';
+
+/** A choice of where a goal leads. */
+interface PlaceField {
+  value: string;
+  options: PlaceOption[];
+  onChange: (value: string) => void;
+}
+
+/** Where the goal leads: the objective of the vision, which decides the area, and the category. */
+export function PlaceStep({
+  about,
+  objective,
+  area,
+  category,
+}: {
+  about: string | undefined;
+  /** Left out when the goal above decides it. */
+  objective?: PlaceField | undefined;
+  /** Left out when the objective or the goal above decides it. */
+  area?: PlaceField | undefined;
+  category: PlaceField & { required: boolean };
+}) {
+  const { t } = useTranslation('goals');
+  const labels = { empty: t('form.selectEmpty') };
+  const none = (label: string): PlaceOption => ({ value: NONE, label });
+  const cleared = (value: string) => (value === NONE ? '' : value);
+  return (
+    <>
+      {about ? <Text>{about}</Text> : null}
+      <StepDialogFields>
+        {objective ? (
+          <SelectField
+            label={t('form.objective')}
+            hint={t('form.objectiveHint')}
+            placeholder={t('card.noObjective')}
+            labels={labels}
+            value={objective.value || NONE}
+            onValueChange={(value) => objective.onChange(cleared(value))}
+            options={[none(t('card.noObjective')), ...objective.options]}
+          />
+        ) : null}
+        {area ? (
+          <SelectField
+            label={t('form.area')}
+            placeholder={t('form.areaPlaceholder')}
+            labels={labels}
+            required
+            value={area.value || undefined}
+            onValueChange={area.onChange}
+            options={area.options}
+          />
+        ) : null}
+        <SelectField
+          label={t('form.category')}
+          placeholder={t('form.categoryPlaceholder')}
+          labels={labels}
+          required={category.required}
+          value={category.value || (category.required ? undefined : NONE)}
+          onValueChange={(value) => category.onChange(cleared(value))}
+          options={[
+            ...(category.required ? [] : [none(t('form.noCategory'))]),
+            ...category.options,
+          ]}
+        />
+      </StepDialogFields>
+    </>
+  );
+}
+
+/** The title, the deadline and the optional notes. */
 export function GoalStepFields({
   draft,
   change,
@@ -207,7 +260,7 @@ export function GoalStepFields({
   );
 }
 
-/** Step 3: why it matters and how the person will know it was met. */
+/** Why it matters and how the person will know it was met. */
 export function ReasonStep({ draft, change }: { draft: GoalDraft; change: Change }) {
   const { t } = useTranslation('goals');
   const field = (name: 'why' | 'verification') => (
@@ -238,7 +291,7 @@ const plain = (text: string) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
 
-/** Step 4, optional: the active habits of the area that count, in pages that fit the dialog. */
+/** Optional: the active habits of the area that count, in pages that fit the dialog. */
 export function HabitsStep({
   habits,
   value,

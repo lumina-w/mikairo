@@ -33,7 +33,7 @@ const handleOf = (page: Page, name: string) => page.getByRole('button', { name: 
 
 test.describe('ordering by dragging (flow 15, flow 22 step 4)', () => {
   test('drags a task over another, and Escape leaves it as it was', async ({ page }) => {
-    await page.goto('/goals?horizon=weekly');
+    await page.goto('/goals');
     await page.goto(GOAL_PLAN);
     await addTasks(page, ['Primera', 'Segunda', 'Tercera']);
     const boxes = page.getByRole('checkbox');
@@ -76,7 +76,7 @@ test.describe('ordering by dragging (flow 15, flow 22 step 4)', () => {
 
   test('drags with a finger without scrolling the page', async ({ page, hasTouch }) => {
     test.skip(!hasTouch, 'only on a touch screen');
-    await page.goto('/goals?horizon=weekly');
+    await page.goto('/goals');
     await page.goto(GOAL_PLAN);
     await addTasks(page, ['Primera', 'Segunda']);
     await handleOf(page, 'Segunda').scrollIntoViewIfNeeded();

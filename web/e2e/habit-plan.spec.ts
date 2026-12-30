@@ -38,8 +38,9 @@ test.describe('calendar habit backlog (flow 15)', () => {
   });
 
   test('shows the plan of a goal and links to the habit', async ({ page }) => {
-    await page.goto('/goals?horizon=monthly');
-    await page.getByRole('link', { name: 'Abrir Correr una carrera de diez kilómetros' }).click();
+    await page.goto('/goals');
+    await page.getByRole('button', { name: 'Correr una carrera de diez kilómetros' }).click();
+    await page.getByRole('link', { name: 'Ver detalle completo' }).click();
     await page.getByRole('tab', { name: 'Plan' }).click();
     await expect(page.getByText('Plan de entrenamiento', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Deep work' })).toBeVisible();

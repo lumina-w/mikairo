@@ -35,16 +35,27 @@ export function useUnitLabel() {
       : t(`form.units.${metric.unit}`).toLowerCase();
 }
 
+/** An amount of a metric with its unit, such as "12 pages", in the person's language. */
+export function useMetricAmount() {
+  const { i18n } = useTranslation('goals');
+  const unitOf = useUnitLabel();
+  return (metric: Measured, value: number) => {
+    const unit = unitOf(metric);
+    const number = new Intl.NumberFormat(i18n.language, metricFormat(metric));
+    return `${number.format(value / unitScale(metric))}${unit ? ` ${unit}` : ''}`;
+  };
+}
+
 /** The props of MetricRow every view of a metric shares: values, marks and words. */
 export function useMetricRowProps() {
   const { t, i18n } = useTranslation('goals');
   const unitOf = useUnitLabel();
+  const amountOf = useMetricAmount();
   return (metric: GoalMetric, habitTitle?: string) => {
     const locale = i18n.language;
     const unit = unitOf(metric);
     const scale = unitScale(metric);
-    const format = (value: number) =>
-      `${new Intl.NumberFormat(locale, metricFormat(metric)).format(value / scale)}${unit ? ` ${unit}` : ''}`;
+    const format = (value: number) => amountOf(metric, value);
     const outcome = metric.kind === 'outcome';
     const source = metric.process_source ? t(`form.sources.${metric.process_source}`) : '';
     return {

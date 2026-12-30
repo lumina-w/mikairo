@@ -36,7 +36,7 @@ test.describe('tasks of a checkpoint and a goal (flow 22)', () => {
   });
 
   test('gives every goal a list in its Plan tab', async ({ page }) => {
-    await page.goto('/goals?horizon=weekly');
+    await page.goto('/goals');
     await page.goto('/goals/7e6d5c4b-3a29-4180-9f6e-5d4c3b2a1908?tab=plan');
     await expect(page.getByRole('heading', { name: 'Aún no hay tareas' })).toBeVisible();
     await page.getByRole('textbox', { name: 'Nueva tarea' }).fill('Comprar un termo');

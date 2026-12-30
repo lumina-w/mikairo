@@ -57,6 +57,8 @@ export interface MetricDraft {
 }
 
 export interface GoalDraft {
+  /** The objective of the vision it is for, or empty. It decides the area. */
+  objective: string;
   area: string;
   category: string;
   title: string;
@@ -153,6 +155,7 @@ export function rescheduleDraft(goal: Goal, deadline: string): RescheduleDraft {
       calendarHabits: sub.habits,
       draft: {
         ...texts(sub),
+        objective: '',
         category: sub.category ?? '',
         metrics: sub.metrics.map(metricDraftOf),
         habits: included ? once(sub.period_habits) : sub.period_habits,
@@ -163,7 +166,8 @@ export function rescheduleDraft(goal: Goal, deadline: string): RescheduleDraft {
   return settled({
     draft: {
       ...texts(goal),
-      category: '',
+      objective: goal.objective?.id ?? '',
+      category: goal.category ?? '',
       metrics: goal.metrics.map(metricDraftOf),
       habits: once([...goal.period_habits, ...left]),
     },
@@ -343,7 +347,10 @@ export function toGoalCreate(
         horizon: place.horizon,
         period_start: place.periodStart,
         area: draft.area as GoalCreate['area'],
+        category: draft.category || null,
         parent: place.parent,
+        // A quarter takes its objective from the checkpoint or from the goal it replaces.
+        ...(place.horizon === 'quarterly' ? {} : { objective: draft.objective || null }),
         ...(place.checkpoint ? { checkpoint: place.checkpoint } : {}),
         ...(place.rescheduledFrom
           ? {
@@ -357,11 +364,14 @@ export function toGoalCreate(
       };
 }
 
-/** The steps of the goal form, in order; an edit keeps to the goal and its reason (R26). */
-export const GOAL_STEPS = ['period', 'goal', 'reason', 'habits', 'metrics'] as const;
+/** The steps of the goal form, in order; an edit keeps to the texts and where it leads (R26). */
+export const GOAL_STEPS = ['period', 'place', 'goal', 'reason', 'habits', 'metrics'] as const;
+/** A sub-goal lives in the period of its goal: only its category is asked. */
+export const SUBGOAL_STEPS = ['place', 'goal', 'reason', 'habits', 'metrics'] as const;
 /** With sub-goals to carry over; its metrics come last, since they can follow their habits. */
 export const RESCHEDULE_STEPS = [
   'period',
+  'place',
   'goal',
   'reason',
   'habits',
@@ -369,12 +379,12 @@ export const RESCHEDULE_STEPS = [
   'metrics',
 ] as const;
 export type GoalStep = (typeof RESCHEDULE_STEPS)[number];
-export const GOAL_EDIT_STEPS = ['goal', 'reason'] as const satisfies readonly GoalStep[];
+export const GOAL_EDIT_STEPS = ['goal', 'reason', 'place'] as const satisfies readonly GoalStep[];
 
 /** The step that asks for the field of each problem. */
 export const PROBLEM_STEPS: Record<GoalProblem, GoalStep> = {
-  area: 'period',
-  category: 'period',
+  area: 'place',
+  category: 'place',
   titleShort: 'goal',
   titleDigits: 'goal',
   deadline: 'goal',

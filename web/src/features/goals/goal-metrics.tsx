@@ -7,7 +7,6 @@ import {
   type Subgoal,
   useDeleteReading,
   useMetricReadings,
-  useRecordReading,
 } from '@/features/goals/use-goals';
 import {
   metricFormat,
@@ -15,7 +14,7 @@ import {
   unitScale,
   useUnitLabel,
 } from '@/features/goals/goal-metric-format';
-import { type RecordedValue, ValueSheet } from '@/features/goals/value-sheet';
+import { RecordValue } from '@/features/goals/record-value';
 import { describeError } from '@/shared/api/describe-error';
 import type { WeekStartDay } from '@/shared/lib/dates';
 
@@ -104,33 +103,12 @@ export function GoalMetrics({
 }) {
   const { t } = useTranslation(['goals', 'habitForm']);
   const rowProps = useMetricRowProps();
-  const record = useRecordReading();
   const [adding, setAdding] = useState<{ metric: GoalMetric; owner: Goal | Subgoal }>();
-  const [banner, setBanner] = useState<string>();
 
   const groups: { owner: Goal | Subgoal; heading?: string }[] = [
     { owner: goal },
     ...goal.subgoals.map((sub) => ({ owner: sub, heading: sub.title })),
   ];
-
-  const close = () => {
-    setAdding(undefined);
-    setBanner(undefined);
-  };
-  const save = (metric: GoalMetric, reading: RecordedValue) =>
-    void record
-      .mutateAsync({
-        metricId: metric.id,
-        body: { local_date: reading.localDate, value: reading.value, note: reading.note || null },
-      })
-      .then(
-        () => {
-          close();
-          toast(t('detail.sheet.saved'), { tone: 'success' });
-        },
-        // The server checks the value when it syncs; a refusal lands in the sync report.
-        (error: unknown) => setBanner(describeError(error)),
-      );
 
   return (
     <Stack gap={6}>
@@ -175,18 +153,11 @@ export function GoalMetrics({
         );
       })}
       {adding ? (
-        <ValueSheet
-          of={{
-            ...adding.metric,
-            first_day: adding.owner.first_day,
-            deadline: adding.owner.deadline,
-          }}
+        <RecordValue
+          {...adding}
           today={today}
           weekStartDay={weekStartDay}
-          saving={record.isPending}
-          problem={banner}
-          onClose={close}
-          onSave={(reading) => save(adding.metric, reading)}
+          onClose={() => setAdding(undefined)}
         />
       ) : null}
     </Stack>

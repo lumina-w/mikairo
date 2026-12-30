@@ -3,12 +3,13 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { FormDialogHost } from '@/app/layout/form-dialog-host';
 import { OpenForm } from '@/app/routing/open-form';
 import { GoalDetailPage } from '@/features/goals/goal-detail-page';
 import type { Goal, GoalCreate } from '@/features/goals/use-goals';
-import { todayIn } from '@/shared/lib/dates';
+import { periodEndOf, periodStartOf, shiftPeriod } from '@/features/goals/goal-periods';
+import { addDaysLocal, todayIn } from '@/shared/lib/dates';
 import { example } from '@/mocks/examples';
 import { GoalsPage } from '@/features/goals/goals-page';
 import { http } from '@/mocks/http';
@@ -50,74 +51,169 @@ function renderAt(route: string) {
   return { user: userEvent.setup(), router };
 }
 
-const thisMonth = () =>
-  todayIn(example<components['schemas']['User']>('getMe').timezone).slice(0, 7);
+const today = () => todayIn(example<components['schemas']['User']>('getMe').timezone);
+const thisMonth = () => today().slice(0, 7);
 
 beforeEach(() => {
   mockSession.signedIn = true;
 });
 
-describe('goals of a period (flow 13)', () => {
-  it('shows the month goal with its pace and the horizon lock', async () => {
-    renderAt('/goals?horizon=monthly&period=2026-12-01');
-    expect(await screen.findByText('Correr una carrera de diez kilómetros')).toBeInTheDocument();
+/** The example goal, running now in the month that holds today. */
+function goalNow(change: Partial<Goal> = {}): Goal {
+  const [goal] = example<Goal[]>('listGoals');
+  if (!goal) throw new Error('The contract has no example goal');
+  const start = periodStartOf('monthly', today(), 0);
+  const end = periodEndOf('monthly', start);
+  return {
+    ...goal,
+    period_start: start,
+    period_end: end,
+    first_day: start,
+    deadline: end,
+    status: 'active',
+    area: 'health',
+    category: null,
+    objective: null,
+    parent: null,
+    parent_title: null,
+    subgoals: [],
+    ...change,
+  };
+}
+
+/** The list answers these goals, with the horizons free. */
+const listing = (...goals: Goal[]) =>
+  server.use(
+    http.get('/goals/locks', () => HttpResponse.json([])),
+    http.get('/goals', () => HttpResponse.json(goals)),
+  );
+
+describe('the Goals page (flow 13)', () => {
+  it('shows a goal with where it sits, what it is for and how far it is', async () => {
+    listing(
+      goalNow({
+        objective: { id: 'objective', title: 'Correr una maratón' },
+        parent_title: 'Correr más',
+        progress_pct: 20,
+        expected_pct: 50,
+        metrics: goalNow().metrics.map((metric) => ({ ...metric, reached_minimum: false })),
+      }),
+    );
+    renderAt('/goals');
+    const section = await screen.findByRole('region', { name: /^Activas/ });
+    const card = await within(section).findByRole('listitem', { name: /diez kilómetros/ });
+    expect(card).toHaveTextContent('Salud · Para: Correr una maratón');
+    expect(card).toHaveTextContent('Paso de: Correr más');
+    expect(card).toHaveTextContent('20 % de avance');
+    expect(card).toHaveTextContent('Atrasada');
+  });
+
+  it('names the locked horizon and leads to the shop', async () => {
+    renderAt('/goals');
     expect(await screen.findByText('Horizonte bloqueado')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ir a la tienda' })).toBeInTheDocument();
   });
 
-  it('lists the archived goals and restores one', async () => {
-    const [goal] = example<Goal[]>('listGoals');
-    if (!goal) throw new Error('The contract has no example goal');
-    let status: Goal['status'] = 'archived';
-    server.use(
-      http.get('/goals', ({ request }) => {
-        const wanted = new URL(request.url).searchParams.get('status');
-        return HttpResponse.json(wanted === status ? [{ ...goal, status }] : []);
-      }),
-      http.post('/goals/{id}/unarchive', () => {
-        status = 'approved';
-        return HttpResponse.json({ ...goal, status });
-      }),
+  it('splits the goals in tabs and puts first the ones to close', async () => {
+    const start = shiftPeriod('monthly', goalNow().period_start, 1);
+    listing(
+      goalNow({ id: 'now', title: 'La de este mes' }),
+      goalNow({ id: 'next', title: 'La del otro mes', period_start: start }),
+      goalNow({ id: 'due', title: 'La vencida', deadline: addDaysLocal(today(), -1) }),
+      goalNow({ id: 'failed', title: 'La fallida', status: 'failed' }),
+      goalNow({ id: 'quarter', title: 'La del trimestre', horizon: 'quarterly' }),
     );
     const { user, router } = renderAt('/goals');
-    await user.click(await screen.findByRole('tab', { name: 'Archivadas' }));
-    expect(router.state.location.search).toBe('?view=archived');
-    expect(await screen.findByText(goal.title)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: `Restaurar ${goal.title}` }));
-    expect(await screen.findByText('Sin metas archivadas')).toBeInTheDocument();
+    const due = await screen.findByRole('region', { name: /^Por cerrar/ });
+    expect(within(due).getByText('La vencida')).toBeInTheDocument();
+    expect(within(due).getByRole('button', { name: 'Cerrar meta' })).toBeInTheDocument();
+    const active = screen.getByRole('region', { name: /^Activas/ });
+    expect(within(active).getByText('La de este mes')).toBeInTheDocument();
+    expect(within(active).queryByText('La vencida')).not.toBeInTheDocument();
+    expect(within(active).queryByText('La del trimestre')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Próximas' }));
+    expect(router.state.location.search).toBe('?view=next');
+    expect(await screen.findByText('La del otro mes')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Historial' }));
+    expect(await screen.findByText('La fallida')).toBeInTheDocument();
+    expect(screen.queryByText('La de este mes')).not.toBeInTheDocument();
   });
 
-  it('lists the sub-goals without a React warning', async () => {
-    const [goal] = example<Goal[]>('listGoals');
-    if (!goal) throw new Error('The contract has no example goal');
-    const subgoals = [
-      { ...goal, category: null, id: 'first-subgoal', title: 'Una submeta' },
-      { ...goal, category: null, id: 'second-subgoal', title: 'Otra submeta' },
-    ];
-    server.use(http.get('/goals', () => HttpResponse.json([{ ...goal, subgoals }])));
-    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    renderAt(`/goals?horizon=${goal.horizon}&period=${goal.period_start}`);
-    expect(await screen.findByText('Otra submeta')).toBeInTheDocument();
-    expect(error).not.toHaveBeenCalled();
-    error.mockRestore();
+  it('starts with the area of the address as a filter', async () => {
+    listing(
+      goalNow({ id: 'health', title: 'Una de salud' }),
+      goalNow({ id: 'home', title: 'Una del hogar', area: 'home' }),
+    );
+    const { user } = renderAt('/goals?area=home');
+    expect(await screen.findByText('Una del hogar')).toBeInTheDocument();
+    expect(screen.queryByText('Una de salud')).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /^Quitar el filtro/ }));
+    expect(await screen.findByText('Una de salud')).toBeInTheDocument();
   });
 
-  it('says a taken period before the form is filled in', async () => {
-    server.use(http.get('/goals/locks', () => HttpResponse.json([])));
-    renderAt('/goals/new?horizon=monthly&period_start=2026-12-01');
+  it('restores an archived goal from the history', async () => {
+    let status: Goal['status'] = 'archived';
+    server.use(
+      http.get('/goals/locks', () => HttpResponse.json([])),
+      http.get('/goals', () => HttpResponse.json([goalNow({ status })])),
+      http.post('/goals/{id}/unarchive', () => {
+        status = 'approved';
+        return HttpResponse.json(goalNow({ status }));
+      }),
+    );
+    const { user } = renderAt('/goals?view=archived');
+    await user.click(await screen.findByRole('button', { name: /^Restaurar/ }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^Restaurar/ })).not.toBeInTheDocument(),
+    );
+  });
+
+  it('opens the summary of a goal over the page, and edits it from there', async () => {
+    const goal = goalNow();
+    listing(goal, goalNow({ id: 'week', title: 'Un paso', horizon: 'weekly', parent: goal.id }));
+    server.use(http.get('/goals/{id}', () => HttpResponse.json(goal)));
+    const { user, router } = renderAt('/goals');
+    await user.click(await screen.findByRole('button', { name: goal.title }));
+    const dialog = await screen.findByRole('dialog', { name: goal.title });
+    expect(router.state.location.pathname).toBe('/goals');
+    expect(within(dialog).getByText('Sin objetivo')).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: 'Ver detalle completo' })).toHaveAttribute(
+      'href',
+      `/goals/${goal.id}`,
+    );
+    await user.click(within(dialog).getByRole('tab', { name: 'Plan' }));
+    expect(within(dialog).getByText('Un paso')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Editar' }));
+    expect(await screen.findByRole('dialog', { name: 'Editar meta' })).toBeInTheDocument();
+  });
+
+  it('records a value straight from the card', async () => {
+    const base = goalNow();
+    listing(goalNow({ metrics: [{ ...base.metrics[0]!, kind: 'outcome', process_source: null }] }));
+    const { user } = renderAt('/goals');
+    await user.click(await screen.findByRole('button', { name: 'Registrar avance' }));
+    expect(await screen.findByRole('dialog', { name: /^Añadir un valor/ })).toBeInTheDocument();
+  });
+
+  it('says a full period before the form is filled in', async () => {
+    listing(goalNow({ id: 'a' }), goalNow({ id: 'b' }), goalNow({ id: 'c' }));
+    renderAt('/goals/new?horizon=monthly');
     const dialog = await screen.findByRole('dialog', { name: 'Nueva meta' });
-    expect(await within(dialog).findAllByText('Ese periodo ya tiene meta')).not.toHaveLength(0);
+    expect(await within(dialog).findAllByText('Ese periodo ya tiene tres metas')).not.toHaveLength(
+      0,
+    );
     expect(within(dialog).getByRole('button', { name: 'Siguiente' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
-    expect(within(dialog).queryByRole('combobox', { name: /Área/ })).not.toBeInTheDocument();
   });
 
   it('opens each step once the one before is complete', async () => {
     const { user } = renderAt('/goals/new?horizon=weekly');
     const dialog = await screen.findByRole('dialog', { name: 'Nueva meta' });
     const next = () => within(dialog).getByRole('button', { name: 'Siguiente' });
+    await user.click(next());
     expect(next()).toHaveAttribute('aria-disabled', 'true');
     expect(within(dialog).queryByRole('tab')).not.toBeInTheDocument();
 
@@ -133,13 +229,13 @@ describe('goals of a period (flow 13)', () => {
   });
 
   it('opens over the screen and asks before losing what was filled in', async () => {
-    const { user, router } = renderAt('/goals?horizon=weekly');
-    await screen.findByText('Sin meta en este periodo');
+    listing();
+    const { user, router } = renderAt('/goals');
+    await screen.findByText('Sin metas activas');
     await user.click(screen.getByRole('button', { name: 'Crear meta' }));
     const dialog = await screen.findByRole('dialog', { name: 'Nueva meta' });
-    expect(router.state.location.pathname + router.state.location.search).toBe(
-      '/goals?horizon=weekly',
-    );
+    expect(router.state.location.pathname + router.state.location.search).toBe('/goals');
+    await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
     await user.click(within(dialog).getByRole('combobox', { name: /Área/ }));
     await user.click(screen.getAllByRole('option')[0]!);
 
@@ -149,7 +245,6 @@ describe('goals of a period (flow 13)', () => {
     await user.keyboard('{Escape}');
     await user.click(await screen.findByRole('button', { name: 'Descartar' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(router.state.location.search).toBe('?horizon=weekly');
   });
 
   it('closes untouched without asking', async () => {
@@ -158,6 +253,38 @@ describe('goals of a period (flow 13)', () => {
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(router.state.location.pathname).toBe('/goals');
+  });
+});
+
+describe('where a goal is (flow 14)', () => {
+  it('shows the path from the area down to a goal that hangs from another', async () => {
+    const [base] = example<Goal[]>('listGoals');
+    const quarter: Goal = {
+      ...base!,
+      id: 'quarter',
+      title: 'Correr más',
+      horizon: 'quarterly',
+      period_start: '2026-10-01',
+      parent: null,
+    };
+    const month: Goal = { ...base!, id: 'month', title: 'Diez kilómetros', parent: 'quarter' };
+    server.use(
+      http.get('/goals/locks', () => HttpResponse.json([])),
+      http.get('/goals/{id}', ({ params }) =>
+        HttpResponse.json(params.id === 'quarter' ? quarter : month),
+      ),
+    );
+    renderAt('/goals/month');
+    const path = await screen.findByRole('navigation', { name: 'Dónde está esta meta' });
+    expect(await within(path).findByRole('link', { name: 'Correr más' })).toHaveAttribute(
+      'href',
+      '/goals/quarter',
+    );
+    expect(await within(path).findByRole('link', { name: 'Salud' })).toHaveAttribute(
+      'href',
+      '/goals?area=health',
+    );
+    expect(within(path).getByText('Diez kilómetros')).toHaveAttribute('aria-current', 'page');
   });
 });
 
@@ -205,11 +332,10 @@ describe('a closed goal (flow 14)', () => {
     server.use(
       http.get('/goals/locks', () => HttpResponse.json([])),
       http.get('/goals/{id}', () => HttpResponse.json(goal)),
-      // The current period already has a goal, so the form opens on the next one.
-      http.get('/goals', ({ request }) => {
-        const start = new URL(request.url).searchParams.get('period_start') ?? '';
-        return HttpResponse.json(start.slice(0, 7) === thisMonth() ? [base!] : []);
-      }),
+      // The current period is full, so the form opens on the next one.
+      http.get('/goals', () =>
+        HttpResponse.json([goalNow({ id: 'a' }), goalNow({ id: 'b' }), goalNow({ id: 'c' })]),
+      ),
       http.post('/goals', async ({ request }) => {
         sent.push({
           key: request.headers.get('Idempotency-Key'),
@@ -221,7 +347,7 @@ describe('a closed goal (flow 14)', () => {
     const { user } = renderAt(`/goals/new?rescheduled_from=${failed.id}`);
     const dialog = await screen.findByRole('dialog', { name: 'Reprogramar meta' });
     const next = () => within(dialog).getByRole('button', { name: 'Siguiente' });
-    for (let step = 0; step < 4; step += 1) await user.click(next());
+    for (let step = 0; step < 5; step += 1) await user.click(next());
 
     expect(within(dialog).getByRole('checkbox', { name: /Dormir mejor/ })).toBeChecked();
     expect(within(dialog).getByRole('checkbox', { name: /Comer sano/ })).not.toBeChecked();

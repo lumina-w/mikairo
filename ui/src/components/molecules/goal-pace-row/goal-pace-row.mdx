@@ -38,7 +38,7 @@ An open goal measured against its pace, or a closed one with how it ended.
 
 ### Active
 
-The goal is still open, so the bar shows how far it has come against the pace it should have reached. Ahead of or on its pace, the bar fills in `action`; behind it, in `warning`.
+The goal is still open, so the bar shows how far it has come against the pace it should have reached. Ahead of its pace or up to 10 points under it, the bar fills in `action`; further behind, in `warning`.
 
 **When to use:** a goal with `status` `active`, in a closed report or in the preview of the open period.
 
@@ -131,7 +131,7 @@ One state per status and pace. The row has no hover, focus or disabled state, si
 
 ### Behind pace
 
-`status` is `active` and `progress` is below `expected`: the bar fills in `warning` and the row carries `data-behind`. The two percentages under the bar say it in numbers.
+`status` is `active` and `progress` is more than 10 points below `expected`: the bar fills in `warning` and the row carries `data-behind`. The two percentages under the bar say it in numbers.
 
 **When to use:** an open goal that fell behind its pace.
 

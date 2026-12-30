@@ -1,23 +1,28 @@
 import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('create a goal (flow 13)', () => {
-  test('shows the month goal and its lock, then creates a weekly goal', async ({ page }) => {
-    await page.goto('/goals?horizon=monthly');
+  test('shows the active goals and the lock, then creates a weekly goal', async ({ page }) => {
+    await page.goto('/goals');
     await expect(page.getByRole('heading', { level: 1, name: 'Metas' })).toBeVisible();
     await expect(page.getByText('Correr una carrera de diez kilómetros')).toBeVisible();
     await expect(page.getByText('Horizonte bloqueado')).toBeVisible();
     await expectAccessible(page);
 
-    await page.getByRole('tab', { name: 'Semana' }).click();
-    await expect(page.getByText('Sin meta en este periodo')).toBeVisible();
-    await page.getByRole('main').getByRole('button', { name: 'Crear meta' }).last().click();
+    await page.getByRole('tab', { name: 'Historial' }).click();
+    await expect(page.getByText('Tu historial está vacío')).toBeVisible();
+    await page.getByRole('tab', { name: 'Activas' }).click();
+    await page.getByRole('button', { name: 'Crear meta' }).click();
     const dialog = page.getByRole('dialog', { name: 'Nueva meta' });
     const next = dialog.getByRole('button', { name: 'Siguiente' });
     await expect(dialog).toBeVisible();
-    await expect(page).toHaveURL(/\/goals\?horizon=weekly/);
+    // The month is locked; the week is free.
     await expect(next).toHaveAttribute('aria-disabled', 'true');
     await expectAccessible(page);
 
+    await dialog.getByRole('radio', { name: 'Semana' }).click();
+    await next.click();
+    await expect(dialog.getByRole('combobox', { name: /Objetivo/ })).toBeVisible();
+    await expectAccessible(page);
     await dialog.getByRole('combobox', { name: /Área/ }).click();
     await page.getByRole('option', { name: 'Salud' }).click();
     await next.click();
@@ -45,7 +50,7 @@ test.describe('create a goal (flow 13)', () => {
 
     await expect(dialog).toBeHidden();
     await expect(page.getByText('Meta guardada.')).toBeVisible();
-    await expect(page).toHaveURL(/\/goals\?horizon=weekly/);
+    await expect(page).toHaveURL(/\/goals$/);
     await expect(page.getByText('Dormir mejor cada noche')).toBeVisible();
   });
 });

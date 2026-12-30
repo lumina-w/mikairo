@@ -5,25 +5,20 @@
   "failed": "We could not load the goals.",
   "retry": "Retry",
   "dismiss": "Dismiss",
-  "tabs": "Goal horizons",
-  "tabsInvalid": "Check this horizon",
+  "tabs": "Goal views",
+  "tabsInvalid": "Check this view",
   "horizon": {
     "quarterly": "Quarter",
     "monthly": "Month",
     "weekly": "Week"
   },
   "horizonGoal": {
-    "quarterly": "Quarterly goal",
+    "quarterly": "Quarterly objective",
     "monthly": "Monthly goal",
     "weekly": "Weekly goal"
   },
   "period": {
-    "label": "Period",
-    "range": "{{start}} to {{end}}",
-    "previous": "Previous period",
-    "next": "Next period",
-    "current": "Go to the current period",
-    "tooFar": "You can only plan the current period and the next one."
+    "range": "{{start}} to {{end}}"
   },
   "status": {
     "active": "Active",
@@ -37,33 +32,29 @@
     "expected": "Expected",
     "text": "{{progress}} progress, {{expected}} expected"
   },
-  "empty": {
-    "title": "No goal in this period",
-    "body": "One goal per period and horizon, with metrics that say when you met it.",
-    "past": "This period is over."
-  },
   "locked": {
     "title": "Horizon locked",
-    "body": "A failed goal left an uncovered penalty. Unlock it for {{price}} coins in the shop.",
+    "body": "{{horizon}}: a failed goal left a penalty unpaid. Unlock it for {{price}} coins in the shop.",
     "shop": "Go to the shop",
     "reason": "This horizon stays locked until you unlock it in the shop."
   },
   "offline": "Goals need an internet connection.",
   "actions": {
     "edit": "Edit",
-    "addSubgoal": "Add sub-goal",
+    "addSubgoal": "Add part",
     "addChild": {
       "quarterly": "Add a monthly goal",
       "monthly": "Add a weekly goal"
     },
-    "subgoalLimit": "It already has five sub-goals.",
-    "open": "Open",
-    "openNamed": "Open {{goal}}"
+    "subgoalLimit": "It already has five parts.",
+    "openNamed": "Open {{goal}}",
+    "record": "Record progress",
+    "see": "See"
   },
-  "subgoals": "Sub-goals",
+  "subgoals": "Parts of this goal",
   "form": {
     "newTitle": "New goal",
-    "newSubgoal": "New sub-goal",
+    "newSubgoal": "New part",
     "editTitle": "Edit goal",
     "save": "Save goal",
     "saving": "Saving",
@@ -74,11 +65,9 @@
     "period": "Period",
     "periodCurrent": "Current period",
     "periodNext": "Next period",
-    "takenTitle": "That period already has a goal",
-    "takenOpen": "Open the goal",
     "parent": "Hangs from {{goal}}",
     "fromCheckpoint": "Plans a checkpoint of {{objective}}",
-    "subgoalOf": "Sub-goal of {{goal}}",
+    "subgoalOf": "Part of {{goal}}",
     "area": "Area",
     "areaPlaceholder": "Choose an area",
     "category": "Category",
@@ -164,15 +153,17 @@
       "goal_period_invalid": "You can only create goals for the current period or the next one.",
       "goal_parent_invalid": "The goal above no longer takes this goal.",
       "subgoal_category_invalid": "That category is not of the goal's area.",
-      "goal_limit_reached": "You reached the maximum of five.",
+      "goal_limit_reached": "You reached the maximum.",
       "goal_creation_locked": "This horizon is locked.",
       "goal_started": "The period started: that change is not possible.",
       "stale_update": "Someone changed this goal. Reload to see the current version.",
       "habit_feeds_metric": "That habit feeds a metric of another goal in progress.",
       "goal_branch_mismatch": "A habit belongs to another area or category.",
-      "goal_not_reschedulable": "This goal can no longer be rescheduled."
+      "goal_not_reschedulable": "This goal can no longer be rescheduled.",
+      "objective_not_active": "That objective is closed. Reopen it first in Vision.",
+      "checkpoint_not_open": "A goal of that period cannot be created for the objective yet."
     },
-    "fixed": "The period started: horizon, period, area and metrics stay fixed (R26).",
+    "fixed": "The period already started: horizon, period and metrics stay fixed (R26).",
     "rescheduleTitle": "Reschedule goal",
     "rescheduledFrom": "Replaces {{goal}}",
     "steps": {
@@ -186,7 +177,8 @@
       "metrics": "Metrics",
       "next": "Next",
       "back": "Back",
-      "subgoals": "Sub-goals"
+      "subgoals": "Parts",
+      "place": "Where it leads"
     },
     "see": "See it",
     "metricOf": "Metric {{n}} of {{total}}",
@@ -215,13 +207,22 @@
     "numberMissing": "Write it.",
     "numbersInvalid": "Write the numbers, whole and 0 or more.",
     "orderProcess": "It must hold: minimum ≤ target.",
-    "subgoalsHint": "Choose which sub-goals go to the new goal and edit them if needed. The calendar habits of the ones you leave go to the goal.",
+    "subgoalsHint": "Choose which parts go to the new goal and edit them if needed. The calendar habits of the ones you leave go to the goal.",
     "subgoalCarry": "Bring {{goal}} to the new goal",
     "subgoalEdit": "Edit {{goal}}",
     "subgoalIncomplete": "Something is missing",
-    "subgoalPending": "Complete the sub-goal {{goal}}.",
+    "subgoalPending": "Complete the part {{goal}}.",
     "subgoalDone": "Done",
-    "subgoalEditTitle": "Edit sub-goal"
+    "subgoalEditTitle": "Edit part",
+    "fullTitle": "That period already has three goals",
+    "fullBody": "That is the most a period takes. Choose another one or review the ones you have.",
+    "fullOpen": "See the goals",
+    "objective": "Objective",
+    "objectiveHint": "The one of your vision it helps. It decides the area.",
+    "noCategory": "No category",
+    "areaFixed": "Area: {{area}}",
+    "opensOn": "For an objective, the goal of that period can be created from {{date}}.",
+    "objectiveOutdated": "That objective is closed or ends before this period. Choose another one or No objective."
   },
   "toClose": "To close",
   "detail": {
@@ -252,8 +253,6 @@
       "historyEmpty": "No values yet.",
       "delete": "Delete the value of {{date}}",
       "deleting": "Deleting the value",
-      "closedReason": "The goal is closed: its values no longer change.",
-      "afterDeadline": "Only values up to the deadline are accepted.",
       "noValuesYet": "No metrics."
     },
     "sheet": {
@@ -287,7 +286,7 @@
     "windowBody": "The deadline passed. Close it now or it closes by itself on {{ends}}.",
     "closeNow": "Close now",
     "closeTitle": "Close the goal?",
-    "closeBody": "Each metric is checked against its minimum, and the goal and its sub-goals end approved or failed, with their coins. This cannot be undone.",
+    "closeBody": "Each metric is checked against its minimum, and the goal and its parts end approved or failed, with their coins. This cannot be undone.",
     "closed": "Goal closed.",
     "approvedTitle": "Goal approved",
     "approvedBody": "Every metric reached its minimum.",
@@ -308,7 +307,7 @@
     "rescheduled": "Rescheduled into another goal.",
     "openNew": "Open the new goal",
     "results": "Result per metric",
-    "subgoals": "Sub-goals",
+    "subgoals": "Parts",
     "offlineReason": "You need a connection for this.",
     "lockedReason": "The horizon is locked: unlock it in the shop first.",
     "backlog": {
@@ -322,22 +321,119 @@
       "progressText": "{{done}} of {{total}} items done",
       "items": "Pending in {{name}}",
       "readOnly": "Edited in the habit",
-      "none": "This goal has no calendar habits.",
       "moved_one": "{{count}} item moved from one session to the next",
       "moved_other": "{{count}} items moved from one session to the next"
     },
     "plan": "Plan",
-    "plans": "Calendar plans"
+    "plans": "Calendar plans",
+    "breadcrumb": "Where this goal is",
+    "summaryTitle": "Goal summary",
+    "missing": "We could not find this goal.",
+    "leads": "Where it leads",
+    "objective": "Objective of your vision",
+    "noObjectiveHint": "When you edit it you can link it to an objective of your vision.",
+    "steps": "Steps",
+    "stepsHint": "Goals of a shorter period that lead to this one.",
+    "stepLine": "{{horizon}} · {{period}} · {{progress}}%"
   },
-  "description": "What you want from the year and from each quarter, month and week.",
+  "description": "What you commit to achieve this month and this week.",
   "archived": {
-    "tab": "Archived",
-    "emptyTitle": "No archived goals",
-    "emptyBody": "You archive an approved goal from its Closing tab.",
     "restore": "Restore",
     "restoreNamed": "Restore {{goal}}",
     "restoring": "Restoring the goal",
     "restored": "Goal restored",
     "restoreFailed": "We could not restore the goal"
+  },
+  "menu": "Go to a section",
+  "count_one": "{{count}} goal",
+  "count_other": "{{count}} goals",
+  "quarters": "Quarterly objectives with no annual objective",
+  "views": {
+    "now": "Active",
+    "next": "Upcoming",
+    "past": "History"
+  },
+  "empty": {
+    "now": {
+      "title": "No active goals",
+      "body": "Create up to three goals a month and three a week, with metrics that say when you met them."
+    },
+    "next": {
+      "title": "No upcoming goals",
+      "body": "The goals of the next month and week show here."
+    },
+    "past": {
+      "title": "Your history is empty",
+      "body": "Approved, failed, rescheduled and archived goals stay here."
+    }
+  },
+  "standing": {
+    "approved": "Approved",
+    "failed": "Failed",
+    "archived": "Archived",
+    "rescheduled": "Rescheduled",
+    "notStarted": "Not started",
+    "due": "To close",
+    "progress": "In progress",
+    "minimum": "Minimum reached",
+    "target": "Target reached"
+  },
+  "left": {
+    "starts_one": "Starts tomorrow",
+    "starts_other": "Starts in {{count}} days",
+    "closes": "Closes by itself on {{date}}",
+    "today": "Ends today",
+    "days_one": "{{count}} day left",
+    "days_other": "{{count}} days left"
+  },
+  "card": {
+    "open": "See the summary",
+    "for": "For: {{objective}}",
+    "noObjective": "No objective",
+    "behind": "Behind",
+    "progress": "{{progress}}% progress",
+    "expected": "{{expected}}% expected",
+    "metric": "{{metric}}: {{value}} of {{target}}",
+    "percent": "{{progress}}%",
+    "stepOf": "Step of: {{goal}}",
+    "status": "{{goal}}: {{status}}",
+    "close": "Close goal"
+  },
+  "filters": {
+    "empty": "No goal matches the filters.",
+    "period": {
+      "label": "Period",
+      "all": "All",
+      "count_one": "{{count}} period",
+      "count_other": "{{count}} periods"
+    },
+    "category": {
+      "label": "Category",
+      "all": "All",
+      "count_one": "{{count}} category",
+      "count_other": "{{count}} categories"
+    },
+    "objective": {
+      "label": "Objective",
+      "all": "All",
+      "count_one": "{{count}} objective",
+      "count_other": "{{count}} objectives"
+    },
+    "result": {
+      "label": "Result",
+      "all": "All",
+      "count_one": "{{count}} result",
+      "count_other": "{{count}} results"
+    }
+  },
+  "group": {
+    "area": "Area and category",
+    "none": "No grouping"
+  },
+  "sort": {
+    "name": "Name",
+    "progress": "Progress",
+    "deadline": "Soonest deadline",
+    "newest": "Newest"
   }
 }

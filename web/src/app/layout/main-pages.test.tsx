@@ -45,7 +45,7 @@ const pages: MainPageCase[] = [
   },
   {
     path: '/goals',
-    route: '/goals?horizon=monthly',
+    route: '/goals',
     Page: GoalsPage,
     title: 'Metas',
     creates: 'Crear meta',
@@ -165,7 +165,7 @@ describe('an empty main page says what is missing and offers one button', () => 
   it('Goals', async () => {
     server.use(http.get('/goals', () => HttpResponse.json([])));
     open(pageOf('Metas'));
-    await expectEmpty('Metas', 'Sin meta en este periodo', 'Crear meta');
+    await expectEmpty('Metas', 'Sin metas activas', 'Crear meta');
   });
 
   it('the Week tab of Calendar', async () => {
