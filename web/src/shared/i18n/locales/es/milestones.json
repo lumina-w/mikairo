@@ -1,14 +1,10 @@
 {
   "kicker": "Hito · {{days}} días",
-  "kickerConsolidated": "Hábito consolidado",
   "build": {
-    "title": "{{days}} días seguidos de {{habit}}",
-    "body7": "Una semana entera cumpliendo tu mínimo. Así se construye un hábito: día a día.",
-    "body": "{{days}} días cumpliendo tu mínimo. Cada día cuenta."
+    "title": "{{days}} días seguidos de {{habit}}"
   },
   "quit": {
-    "title": "{{days}} días sin {{what}}",
-    "body": "Cada día limpio cuenta, también los que costaron más."
+    "title": "{{days}} días sin {{what}}"
   },
   "consolidated": {
     "title": "{{habit}} ya es parte de ti",

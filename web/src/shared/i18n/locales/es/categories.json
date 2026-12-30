@@ -1,18 +1,8 @@
 {
   "title": "Categorías",
-  "new": "Nueva categoría",
-  "habitCount_one": "{{count}} hábito",
-  "habitCount_other": "{{count}} hábitos",
-  "edit": "Editar categoría",
   "name": "Nombre",
   "color": "Color",
   "delete": "Eliminar categoría",
-  "deleteDialog": {
-    "title": "¿Eliminar \"{{category}}\"?",
-    "body": "Tiene {{count}} hábitos. Elige a qué categoría pasan; sus registros y rachas no cambian.",
-    "none": "Sin categoría",
-    "confirm": "Eliminar y mover {{count}} hábitos"
-  },
   "colors": {
     "blue": "Azul",
     "indigo": "Índigo",
@@ -26,9 +16,5 @@
     "teal": "Turquesa",
     "cyan": "Cian",
     "slate": "Pizarra"
-  },
-  "errors": {
-    "nameRequired": "Ponle un nombre a la categoría.",
-    "nameTaken": "Ya tienes una categoría con ese nombre."
   }
 }

@@ -13,8 +13,6 @@
   "done": "Session complete. {{minutes}} min on {{habit}}.",
   "phaseFocus": "Cycle {{cycle}} focus starts.",
   "phaseBreak": "Time for a break.",
-  "iosNote": "On iPhone and iPad the phase alert only arrives with the app installed and open.",
-  "noSessions": "No sessions this week.",
   "blockClosed": "The {{habit}} block ended. The session closed with the time up to its end.",
   "list": {
     "connecting": "Connecting to Google Calendar…",

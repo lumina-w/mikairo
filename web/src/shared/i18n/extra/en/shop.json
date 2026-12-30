@@ -1,22 +1,6 @@
 {
   "earn": {
-    "min": "+{{coins}} when a daily habit closes the day with the minimum",
-    "goal": "+{{coins}} when it reaches the target",
-    "partial": "+{{coins}} when it passes the minimum without reaching the target",
-    "failed": "{{coins}} when the day closes without the minimum",
-    "longer": "Weekly, monthly and quarterly habits earn more for each period.",
     "intro": "Each habit earns when a period of its frequency closes, by its result, and loses coins when it misses the minimum. An approved implementation horizon gives you a shield, or {{coins}} coins when you already hold {{max}}."
-  },
-  "shield": {
-    "ownedCount_one": "You have {{count}} shield",
-    "ownedCount_other": "You have {{count}} shields",
-    "body": "Covers a period you missed. You apply it, up to 48 hours after the period closes.",
-    "apply": "Use a shield",
-    "applyTitle": "Use a shield on {{habit}}?",
-    "applyBody": "It covers the period of {{date}}. Your streak continues and that period earns no coins.",
-    "applied": "Shield used. Your {{habit}} streak stays at {{count}}.",
-    "available": "You can protect this period until {{deadline}}.",
-    "maxReached": "You already have the most shields you can hold ({{max}}). Use one to buy another."
   },
   "history": {
     "adjustment": "Adjustment",
@@ -30,14 +14,6 @@
     "someHabit": "a habit"
   },
   "earnTitle": "How to earn coins",
-  "offers": {
-    "title": "Periods you can protect",
-    "until": "Until {{deadline}}",
-    "none": "There are no missed periods you can protect.",
-    "period": "Period of {{date}}",
-    "noFreezes": "Buy a shield to use it here.",
-    "todayTitle": "You can protect your {{habit}} streak"
-  },
   "errors": {
     "insufficient_coins": "You do not have enough coins.",
     "freeze_not_available": "You have no shields available.",

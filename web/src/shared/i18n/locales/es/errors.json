@@ -1,17 +1,8 @@
 {
   "notFound": {
-    "code": "404",
     "title": "Esta página no existe",
     "body": "Puede que el enlace esté roto o que el hábito se haya eliminado.",
     "cta": "Ir a Hoy"
-  },
-  "general": {
-    "code": "¡Uy!",
-    "title": "Algo salió mal",
-    "body": "No es tu culpa. Recarga la página: tus registros están a salvo en este dispositivo.",
-    "reload": "Recargar",
-    "report": "Reportar el problema",
-    "ref": "Error {{status}} · ref {{ref}}"
   },
   "sessionExpired": {
     "title": "Tu sesión expiró",

@@ -1,13 +1,4 @@
 {
-  "step3": {
-    "connectError": "We could not start the connection. Try again."
-  },
-  "step2": {
-    "quit": "Habit to quit",
-    "build": "Habit to build",
-    "created": "Done. You have your first habit.",
-    "rulesHelp": "Reminders and the calendar link can be set later, from the habit."
-  },
   "progress": {
     "part": "Part {{current}} of {{total}}"
   },

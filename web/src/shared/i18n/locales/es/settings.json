@@ -6,14 +6,10 @@
     "calendar": "Calendario",
     "notifications": "Notificaciones",
     "focus": "Enfoque",
-    "notificationsAndFocus": "Notificaciones y enfoque",
-    "privacy": "Privacidad",
-    "dataPrivacy": "Datos y privacidad",
     "app": "App"
   },
   "profile": {
     "password": "Contraseña",
-    "change": "Cambiar",
     "signOut": "Cerrar sesión"
   },
   "preferences": {
@@ -45,8 +41,6 @@
     "connect": "Conectar Google Calendar"
   },
   "notifications": {
-    "browserPermission": "Notificaciones",
-    "allowed": "Permitidas",
     "askTitle": "Activa las notificaciones",
     "askBody": "Te avisamos a la hora de tus recordatorios y cuando termina un ciclo de enfoque. Nada más.",
     "allow": "Permitir notificaciones",
@@ -58,17 +52,13 @@
       "3. Vuelve aquí y recarga."
     ],
     "reminders": "Recordatorios",
-    "remindersActive": "{{count}} activos",
     "remindersKept": "Se guardan igual y vuelven a funcionar en cuanto des el permiso.",
     "sessionsAndReport": "Sesiones y reporte",
-    "phaseEnd": "Fin de enfoque y de descanso",
-    "weeklyReport": "Reporte semanal"
+    "phaseEnd": "Fin de enfoque y de descanso"
   },
   "focus": {
-    "title": "Configuraciones de enfoque",
     "defaults": "Predeterminadas",
     "custom": "Personalizadas",
-    "default": "Por defecto",
     "new": "Nueva configuración",
     "edit": "Editar \"{{name}}\"",
     "name": "Nombre",
@@ -86,16 +76,7 @@
     "exportHelp": "JSON y CSV con hábitos, registros y sesiones",
     "exportBtn": "Exportar",
     "policy": "Política de privacidad",
-    "deleteAccount": "Eliminar cuenta",
-    "delete1Title": "¿Eliminar tu cuenta?",
-    "delete1Body": "Perderás todos tus hábitos, registros, rachas y monedas. Antes puedes exportar tus datos.",
-    "delete1Confirm": "Continuar",
-    "delete2Title": "Último paso",
-    "delete2Body": "Se borrarán tu cuenta, {{habits}} hábitos, {{logs}} registros y {{coins}} monedas. No se puede deshacer. Escribe ELIMINAR para confirmar.",
-    "confirmWord": "ELIMINAR",
-    "confirmLabel": "Confirmación",
-    "step": "Paso {{current}} de {{total}}",
-    "delete2Confirm": "Eliminar mi cuenta"
+    "deleteAccount": "Eliminar cuenta"
   },
   "app": {
     "install": "Instalar {{appName}}",

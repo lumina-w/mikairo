@@ -13,8 +13,6 @@
   "done": "Sesión completada. {{minutes}} min en {{habit}}.",
   "phaseFocus": "Empieza el enfoque del ciclo {{cycle}}.",
   "phaseBreak": "Toca descanso.",
-  "iosNote": "En iPhone y iPad el aviso al cambiar de fase solo llega con la app instalada y abierta.",
-  "noSessions": "No hay sesiones esta semana.",
   "blockClosed": "El bloque de {{habit}} terminó. La sesión se cerró con el tiempo hasta su final.",
   "list": {
     "connecting": "Conectando con Google Calendar…",

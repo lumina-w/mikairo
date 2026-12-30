@@ -68,8 +68,7 @@
     "reportsWhen": "First day of each week, month and quarter, {{time}}",
     "synced": "Saved to your account. Alerts reach the devices where you allowed notifications.",
     "on": "On",
-    "off": "Off",
-    "noneYet": "None yet"
+    "off": "Off"
   },
   "focus": {
     "deleted": "Setup deleted.",
@@ -204,12 +203,10 @@
     }
   },
   "notices": {
-    "title": "Notices",
     "empty": "You have no notices.",
     "readAll": "Mark all as read",
     "goalApproved": "Your goal closed approved",
     "goalFailed": "Your goal closed unmet",
-    "markRead": "Mark as read",
     "types": {
       "milestone": "New milestone: {{days}} days",
       "report_ready": "Your report is ready",

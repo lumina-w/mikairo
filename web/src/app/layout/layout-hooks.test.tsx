@@ -52,7 +52,7 @@ describe('layout hooks', () => {
   it('keeps a language chosen on screen before the account saves it', async () => {
     function Screen() {
       useAccountPreferences();
-      return <p>{useTranslation('common').t('actions.save')}</p>;
+      return <p>{useTranslation('common').t('actions.cancel')}</p>;
     }
     await i18n.changeLanguage('en');
     render(<Screen />, { wrapper });

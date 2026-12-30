@@ -141,14 +141,12 @@
     "value": "Value"
   },
   "breakdown": {
-    "title": "Breakdown",
     "weeks": "Weeks of the period",
     "months": "Months of the quarter",
     "week": "Week {{number}}",
     "range": "{{start}} to {{end}}"
   },
   "state": {
-    "dismiss": "Close",
     "retry": "Retry",
     "offlineTitle": "Offline",
     "offlineCached": "You are reading the saved report; it updates when you are back online.",

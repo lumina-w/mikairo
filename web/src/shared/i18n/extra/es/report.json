@@ -141,14 +141,12 @@
     "value": "Valor"
   },
   "breakdown": {
-    "title": "Desglose",
     "weeks": "Semanas del periodo",
     "months": "Meses del trimestre",
     "week": "Semana {{number}}",
     "range": "{{start}} al {{end}}"
   },
   "state": {
-    "dismiss": "Cerrar",
     "retry": "Reintentar",
     "offlineTitle": "Sin conexión",
     "offlineCached": "Ves el reporte guardado; se actualiza al volver la conexión.",

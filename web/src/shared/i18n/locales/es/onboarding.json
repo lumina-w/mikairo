@@ -1,9 +1,5 @@
 {
   "loading": "Cargando tu bienvenida",
-  "stepper": {
-    "step": "Paso {{current}} de {{total}}",
-    "skip": "Saltar"
-  },
   "step1": {
     "title": "Hagamos {{appName}} tuyo",
     "subtitle": "Tres datos para que tus días y semanas cuadren con tu vida.",
@@ -11,11 +7,9 @@
     "timezone": "Zona horaria",
     "detected": "Detectada",
     "weekStart": "La semana empieza el",
-    "weekStartHelp": "Define tu número de semana, tus contadores semanales y el día del reporte.",
     "monday": "Lunes",
     "sunday": "Domingo",
     "saturday": "Sábado",
-    "submit": "Continuar",
     "timezonePlaceholder": "Elige tu zona horaria",
     "zoneSearch": "Buscar zonas horarias",
     "zoneEmpty": "Ninguna zona horaria coincide",
@@ -34,7 +28,6 @@
     "note": "Sin calendario no hay Sesiones. Tus hábitos libres funcionan igual, y puedes conectarlo cuando quieras desde Ajustes.",
     "connect": "Conectar Google Calendar",
     "later": "Ahora no, ir a Hoy",
-    "connected": "Calendario conectado.",
     "noteTitle": "Bueno saberlo"
   },
   "progress": {
@@ -46,7 +39,6 @@
     "continue": "Continuar",
     "saving": "Guardando tu respuesta",
     "answerFirst": "Responde la pregunta para continuar",
-    "retry": "Reintentar",
     "dismiss": "Cerrar"
   },
   "errors": {
@@ -121,11 +113,11 @@
     "consistency": "Constancia"
   },
   "time": {
-    "title": "¿Cuánto tiempo al día le puedes dedicar?",
-    "subtitle": "Sé honesto: un mínimo diario pequeño funciona mejor.",
     "5": "5 minutos",
     "15": "15 minutos",
     "30": "30 minutos",
+    "title": "¿Cuánto tiempo al día le puedes dedicar?",
+    "subtitle": "Sé honesto: un mínimo diario pequeño funciona mejor.",
     "60_plus": "Más de 60 minutos"
   },
   "tracking": {
@@ -166,9 +158,6 @@
     "subtitle": "Empieza con un hábito pequeño que puedas cumplir.",
     "doneTitle": "Ya tienes tu primer hábito",
     "done": "Puedes crear más desde Hábitos cuando termines.",
-    "place": "¿Dónde va tu hábito?",
-    "placeHint": "Elige un área, una categoría y una subcategoría.",
-    "otherLater": "Podrás crear tus propias subcategorías desde Hábitos al terminar.",
     "tree": {
       "backToAreas": "Volver a las áreas",
       "backToCategories": "Volver a las categorías",
@@ -182,31 +171,6 @@
     "namePlaceholder": "Ej.: Tomar agua",
     "namePlaceholderQuit": "Ej.: Dejar el azúcar",
     "counter": "{{count}} de {{max}} caracteres",
-    "unit": "Unidad",
-    "unitPlaceholder": "Elige una unidad",
-    "currency": "Moneda",
-    "minimum": "Mínimo",
-    "minimumHelper": "Lo mínimo para que el día cuente.",
-    "limit": "Límite",
-    "limitHelper": "Lo máximo que te permites.",
-    "target": "Objetivo",
-    "targetHelper": "El día completo; igual o mayor que el mínimo.",
-    "targetHelperQuit": "Lo ideal; de 0 al límite.",
-    "numberPlaceholder": "0",
-    "frequency": "Cada cuánto",
-    "daily": "Diaria",
-    "weekly": "Semanal",
-    "days": "Qué días",
-    "timesPerWeek": "Cuántos de esos días",
-    "timesValue_one": "{{count}} día a la semana",
-    "timesValue_other": "{{count}} días a la semana",
-    "timesDecrease": "Un día menos",
-    "timesIncrease": "Un día más",
-    "timesMinimum": "Al menos un día a la semana.",
-    "timesMaximum": "No más que los días elegidos.",
-    "horizon": "Por cuánto tiempo",
-    "horizonDays_one": "{{count}} día",
-    "horizonDays_other": "{{count}} días",
     "units": {
       "yes_no": {
         "name": "Sí o no",
@@ -254,28 +218,13 @@
       }
     },
     "errors": {
-      "title": "Escribe un nombre de 3 a 60 caracteres.",
-      "titleDigits": "El nombre no puede tener números.",
-      "titleTaken": "Ya tienes un hábito con ese nombre en esta subcategoría.",
-      "number": "Escribe un número válido.",
-      "minimum": "El mínimo debe ser mayor que cero.",
-      "target": "El objetivo no puede ser menor que el mínimo.",
-      "targetQuit": "El objetivo va de 0 al límite.",
-      "days": "Elige al menos un día.",
-      "area_not_chosen": "Elige una subcategoría de las áreas que escogiste.",
-      "polarity_not_chosen": "Elige una subcategoría del tipo de hábito que escogiste."
-    },
-    "unitEmpty": "No hay unidades.",
-    "weeklyHint": "La semana se cumple sumando los días que llegaron al mínimo.",
-    "eachDay": "En cada día",
-    "eachDayHint": "Un día cuenta cuando llegas al mínimo; el objetivo es el día completo.",
-    "eachDayHintQuit": "Un día cuenta cuando no pasas del límite; el objetivo es lo ideal."
+      "title": "Escribe un nombre de 3 a 60 caracteres."
+    }
   },
   "underage": {
     "title": "{{appName}} es para mayores de edad",
     "subtitle": "Debes tener 18 años o más para usarla. Tu fecha de nacimiento no se guardó.",
     "signOut": "Cerrar sesión",
-    "delete": "Eliminar cuenta",
     "signingOut": "Cerrando sesión"
   }
 }
