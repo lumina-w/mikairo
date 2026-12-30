@@ -212,7 +212,7 @@ The same card, centred.
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). The card is a `dialog` with `aria-modal="true"` named by its title; the step is the value of a `progressbar` and names the group of its fields.
-- [1.4.4 Resize Text](https://www.w3.org/TR/WCAG22/#resize-text). Enlarged text or an on-screen keyboard can take more room than the card has: only then the content scrolls, and the footer stays in place.
+- [1.4.4 Resize Text](https://www.w3.org/TR/WCAG22/#resize-text). Enlarged text or an on-screen keyboard can take more room than the card has: only then the content goes in parts with a [Pagination](?path=/docs/molecules-pagination--docs), or scrolls without a `PartsProvider`, and the footer stays in place.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Under forced colors the card gains a `CanvasText` border, because the shadow disappears.
 - [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Tab cycles inside the dialog, and Escape or the X closes it once nothing is saving.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus starts on the dialog, moves to the new step after Next or Back, and returns to the control that opened the dialog.

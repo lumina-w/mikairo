@@ -103,9 +103,10 @@ export function partsOf(rows: readonly Omit<Row, 'elements'>[], limit: number): 
 
 /**
  * Splits the content of a dialog in parts when it does not fit, by hiding the rows of the other
- * ones. Returns the Pagination to draw under the body, or null when everything fits.
+ * ones. Returns the Pagination to draw under the body, or null when everything fits. Another `step`,
+ * or another first element, starts on its first part.
  */
-export function useFitParts(ref: RefObject<HTMLElement | null>): ReactNode {
+export function useFitParts(ref: RefObject<HTMLElement | null>, step?: string): ReactNode {
   const words = useContext(PartsContext);
   const enabled = words !== undefined;
   const [count, setCount] = useState(1);
@@ -113,6 +114,7 @@ export function useFitParts(ref: RefObject<HTMLElement | null>): ReactNode {
   const pageRef = useRef(1);
   const moved = useRef(false);
   const content = useRef<Element | null>(null);
+  const shownStep = useRef(step);
   const mistakes = useRef<ReadonlySet<Element> | null>(null);
 
   const layout = useCallback(() => {
@@ -121,8 +123,10 @@ export function useFitParts(ref: RefObject<HTMLElement | null>): ReactNode {
     const pager = body.parentElement?.querySelector<HTMLElement>(':scope > [data-part=parts]');
     const show = (element: Element) => element.removeAttribute(OFF);
     // Other content, such as a detail that turns into its form, starts on its first part.
-    if (content.current !== body.firstElementChild) pageRef.current = 1;
+    if (content.current !== body.firstElementChild || shownStep.current !== step)
+      pageRef.current = 1;
     content.current = body.firstElementChild;
+    shownStep.current = step;
     // Everything shows for a moment, before the browser paints, to measure it.
     body.querySelectorAll(`[${OFF}]`).forEach(show);
     body.style.minHeight = '';
@@ -179,7 +183,7 @@ export function useFitParts(ref: RefObject<HTMLElement | null>): ReactNode {
     pageRef.current = next;
     setCount(parts.length);
     setPage(next);
-  }, [enabled, ref]);
+  }, [enabled, ref, step]);
 
   useLayoutEffect(layout);
 

@@ -11,6 +11,7 @@ import {
 } from '@/components/molecules/step-progress/step-progress';
 import { stretchedActions } from '@/lib/actions';
 import { cn } from '@/lib/cn';
+import { useFitParts } from '@/lib/fit-parts';
 
 /** Where the person is in the form, such as "Step 2 of 5: Goal". */
 export type StepDialogProgress = StepProgressPosition;
@@ -109,8 +110,8 @@ export function StepDialogFields({
  * progress bar, the fields of the step, and a footer with Back and the primary action, which the
  * product keeps disabled until the step is complete. From 768 px it is a centred card of a fixed
  * size, so it never jumps between steps; below it fills the screen. Each
- * step is written to fit: the content scrolls only when the person enlarges the text or an
- * on-screen keyboard takes the room. A click on the scrim does nothing.
+ * step is written to fit: only when the person enlarges the text or an answer is long does the
+ * content go in parts, or scroll without a PartsProvider. A click on the scrim does nothing.
  */
 export function StepDialog({
   actions,
@@ -130,6 +131,7 @@ export function StepDialog({
   const contentRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  const parts = useFitParts(panelRef, progress.label);
   const position = stepProgressValue(progress);
   const shownPosition = useRef(position);
   const titleId = useId();
@@ -178,6 +180,7 @@ export function StepDialog({
           {banner}
           {children}
         </div>
+        {parts}
         <div
           data-part="footer"
           className="flex shrink-0 justify-between gap-3 *:flex-1 @wide:*:flex-none"
