@@ -2,7 +2,10 @@
 
 Status: approved by the owner on 18-12-2026. The API
 was built with flows 06, 08 and 10 in the habit core block; the web screens
-are built on `@mikairo/ui` by 24-12-2026 (`web/src/features/habits/`).
+are built on `@mikairo/ui` by 24-12-2026 (`web/src/features/habits/`). The new
+structure of the list ([The list page](#the-list-page)) was approved on
+30-12-2026: its base is written and not tested, the page is not built
+(`ROADMAP.md`, section 2).
 
 The user lists, edits, archives, unarchives and deletes habits, and manages
 their reminders. Rules: R6, R7, R8, R14, R21 to R26 of
@@ -19,9 +22,11 @@ sections 2 to 6 and the model in `api/docs/data-model/erd.md`.
   - [Tests](#tests)
 - [Web](#web)
   - [Routes](#routes)
+  - [The list page](#the-list-page)
   - [States](#states)
   - [Components from `@mikairo/ui`](#components-from-mikairoui)
 - [Owner decisions (approved on 18-12-2026)](#owner-decisions-approved-on-18-12-2026)
+- [Owner decisions (approved on 30-12-2026)](#owner-decisions-approved-on-30-12-2026)
 <!-- tocstop -->
 
 ## Journey
@@ -100,6 +105,44 @@ history and stats) and `/habits/:id/edit` (the dialog of flow 06 over
 the habit, with every tab open, the fixed fields read-only and Save on every
 page).
 
+### The list page
+
+Approved on 30-12-2026, the page is not built yet. `/habits` holds every habit of the
+user; Today shows only those with a place on the day. Logging stays in Today.
+
+The tabs Active and Archived and the title search stay. The Active tab has these
+sections, listed with their areas and counts in the section menu beside "New
+habit", the one of Today:
+
+1. **To review**, only when it has something: a broken calendar link (R14), a
+   calendar habit whose goal or checkpoint closed, or a horizon that offers to
+   archive (R8).
+2. **Build**, by area and category.
+3. **Quit**, the same way.
+4. **Own labels and subcategories**, to rename or delete them (R22, R23).
+
+Each habit shows its title, area, measure, frequency, minimum and target (or its
+limit), the goal or vision objective it feeds or "No goal", its streak, the end
+of its horizon and a pending rule change. It shows as a card or a line, like in
+Today, with no log buttons. Its title opens the summary dialog of the habit, with
+Edit and the link to `/habits/:id`.
+
+Build and Quit each have the "Filter and organize" button, modal and chips of
+Today:
+
+| Filter by | Group by | Sort by |
+|---|---|---|
+| Goal, "No goal" included | Area and category (default) | Title (default) |
+| Vision objective | Goal | Streak |
+| Area, category and subcategory | Vision objective | End of the horizon |
+| Link type | Label | Newest |
+| Frequency | Frequency | |
+| Label | None | |
+
+An account holds at most 100 habits, so the page loads them in one request and
+filters on the device. The addresses other pages link to (`kind`, `area`,
+`category`, `subcategory`, `view`, `tab`) keep opening the list filtered.
+
 ### States
 
 - Saving disables the form; `stale_update` reloads the habit and keeps the
@@ -120,3 +163,15 @@ approves.
   it is allowed.
 - `ScheduleMove` (moving one day of a week) is deferred; a move for every
   week is a rule change (R6).
+
+## Owner decisions (approved on 30-12-2026)
+
+- The list page takes the structure of [The list page](#the-list-page), "To
+  review" included.
+- Its habits start grouped by area and category, not by goal: a free habit may
+  have no goal.
+- A habit opens in its summary dialog, also from this page
+  (`web/docs/frontend-architecture.md`, "Pages and dialogs").
+- `HabitCard` and `HabitLogRow` of `@mikairo/ui` grow for this page, with
+  optional parts only, so Today does not change: no status of the day, a line
+  with the rule, a line with the goal or objective it feeds, and notices.

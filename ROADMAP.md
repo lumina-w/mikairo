@@ -135,6 +135,28 @@ Where each version is:
   Today work, whose path has links.
 - [ ] `api`, `ui`, `web`: second delivery of the year at a glance in Vision
   (flow 28): the projection, the balance of the year and carrying objectives.
+- [ ] `web`: **test the base of the new Habits page** (flow 07), pushed without
+  its tests by owner decision (30-12-2026). It is in
+  `web/src/features/habits/habit-list/` and `habit-summary/`: filters, groups and
+  sorts, "To review", the load of every habit in one request, the content of a
+  card, the texts (`habitList.json`) and `HabitSummaryDialog`. A first version of
+  the lists passed 68 tests and lint, then changed. Never run: types and build of
+  the final version, and the tests of the card content and of the dialog. It
+  needs `useAllGoals` of Goals and the detail dialog and habit plan of Today on
+  the branch: without them `web` does not build.
+- [ ] `ui`, `web`: finish the Habits page; `/habits` still shows the old one:
+  - `HabitCard` and `HabitLogRow` grow with optional parts (approved): no status
+    of the day, the rule, the goal or objective it feeds, notices and the end of
+    the horizon, with their tests, stories and docs.
+  - Add the ids of the sections To review, Build and Quit to `section-state.ts`,
+    `section-registry.ts` and `today-section.tsx` of Today, once the Today work is
+    on the branch. The owner allowed only this change there (30-12-2026); run the
+    tests of Today after it.
+  - Build the page with the filters, the sections and the menu of Today. It keeps
+    the addresses other pages link to, and "Clear filters and search" also clears
+    the subcategory, which the old page forgets.
+  - Open `HabitSummaryDialog` from Habits, then from Goals, Vision and the page of
+    a label, once it is tested.
 - [ ] `repo`: with everything on the branch, run the end-to-end tests, the
   coverage gate, the builds and a code review.
 - [ ] **Owner:** try the board of the vision and the dragging of tasks on a

@@ -86,6 +86,10 @@ truth.
 - **One page frame.** Every page the navigation opens uses `MainPage`
   (`src/app/layout/main-page.tsx`), which follows the rules in the PageTemplate
   docs page of `ui`; a new one is added to `main-pages.test.tsx`.
+- **Summary first, page behind it.** A habit, a goal or an objective opens in its
+  summary dialog from every page, its main page included, and the dialog links to
+  its full page; forms and short actions are always dialogs (owner, 30-12-2026). The rules are in
+  `web/docs/frontend-architecture.md`, "Pages and dialogs".
 - **Contract first.** No endpoint, field or enum outside `api/openapi.yaml`.
   A missing field is reported as a contract change, never worked around with
   fixed data. `src/shared/api/schema.gen.ts` and `src/mocks/examples.gen.json`

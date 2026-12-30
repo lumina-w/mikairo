@@ -14,6 +14,7 @@ boundary.
 
 <!-- toc -->
 - [Routes](#routes)
+- [Pages and dialogs](#pages-and-dialogs)
 - [State management](#state-management)
 - [Offline layer and outbox](#offline-layer-and-outbox)
 - [Service worker and caching](#service-worker-and-caching)
@@ -66,6 +67,38 @@ version, fingerprint of `schema.gen.ts`, mocks or real API). Finishing the last 
 `PATCH /me` with `onboarding_completed: true`, which stores
 `onboarding_completed_at` on the account, so the onboarding is not shown again
 on another device.
+
+## Pages and dialogs
+
+Approved by the owner on 30-12-2026. A thing opens in its summary dialog from
+every page, its main page included, and its full detail is a page behind it.
+
+| Situation | Opens as | Example |
+|---|---|---|
+| A detail, from any page | Summary dialog | A habit from Habits, Today, Calendar or a goal |
+| The full detail | Page | "See full detail", a direct address |
+| Create or edit, from anywhere | Dialog | "New habit" |
+| A short action or a confirmation | Dialog | Log, archive |
+
+| Thing | Main page | Full detail |
+|---|---|---|
+| Habit | Habits (`/habits`) | `/habits/:id` |
+| Goal | Goals (`/goals`) | `/goals/:id` |
+| Objective | Vision (`/vision`) | `/vision/objectives/:id` |
+
+A summary dialog:
+
+- shows what matters where it opens, not the whole detail;
+- has at most one main action, the one of that page: Today logs, the main page of
+  the thing edits it, Calendar has none;
+- always has the link "See full detail", which opens the page;
+- never opens another dialog over itself: its links go to pages;
+- is defined once, by the module that owns the thing, and the others reuse it;
+- is made only of `@mikairo/ui` components. A missing one is proposed to the
+  owner first.
+
+Still to build: the summary of an objective, the one of a goal outside Goals, and
+the one of a habit outside Today and Calendar. Until then those open the page.
 
 ## State management
 
