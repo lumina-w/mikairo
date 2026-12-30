@@ -83,6 +83,23 @@ Where each version is:
 - [ ] `api`: the tests of the last commits of 30-12-2026 (goals, plans,
   contract, calendar sync) were not run before the push; rescheduling a goal
   with its sub-goals is built and waits for them.
+- [ ] `web`, `api`: **test the new Sessions page** (flow 16), pushed without its
+  tests by owner decision (30-12-2026). To finish it:
+  - The only run of its `web` tests, before the last fixes, passed 102 and failed
+    3: two are fixed and not run again, the cause of the third is unknown. Never
+    run: end-to-end, build, and the types and lint against an up to date
+    `ui/dist`.
+  - Never run on `api`: the focus, sync and `seed_demo` tests with the cut of the
+    time past the block on `/sync/push`, Ruff, mypy, the coverage gate and
+    `docs_check.py`.
+  - It needs the Today work on the branch (`blockInTheWay` in `today-order.ts`,
+    the types of the blocks): without it `web` does not build. Two of its changes
+    are inside new files of that work and go up with them: "Sincronizar
+    calendario" in the notice of a block that ends (`use-active-session.tsx`),
+    and the block of an offline start (`use-session-setup.tsx`).
+  - Run `seed_demo --open-blocks` on the local account, then see the page in the
+    browser, phone and computer: a block in progress, two that overlap, one made
+    longer while the session runs, a start offline and a broken link.
 - [ ] `api`, `web`: the due days of a calendar habit follow the events of its
   series (approved 30-12-2026).
 - [ ] `ui`, `web`: finish the new Today page: filters in tasks and savings, and
