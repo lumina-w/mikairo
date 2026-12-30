@@ -2,7 +2,8 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Dialog } from '@/components/organisms/dialog/dialog';
-import { partsOf, PartsProvider, type PartsWords } from '@/lib/fit-parts';
+import { partsOf } from '@/lib/fit-parts';
+import { PartsProvider, type PartsWords } from '@/lib/parts-words';
 
 const words: PartsWords = {
   firstPageReason: 'This is the first part',

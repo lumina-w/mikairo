@@ -15,7 +15,7 @@ import { Pagination } from '@/components/molecules/pagination/pagination';
 import { SearchField } from '@/components/molecules/search-field/search-field';
 import { SkeletonRegion } from '@/components/molecules/skeleton-region/skeleton-region';
 import { cn } from '@/lib/cn';
-import type { PartsWords } from '@/lib/fit-parts';
+import type { PartsWords } from '@/lib/parts-words';
 
 /** Whether the habits of a subcategory build something (positive) or quit something (negative). */
 export type TreePickerPolarity = 'build' | 'quit';
