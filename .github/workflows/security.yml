@@ -20,12 +20,14 @@ permissions:
 jobs:
   # pip-audit of api/uv.lock and bandit on the api code, both blocking.
   audit:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-python.yml@v4.3.11
+    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-python.yml@v4.4.0
     with:
       runner-label: ubuntu-latest
       python-version-file: api/.python-version
       working-directory: api
       uv-lock: true
+      # Pillow has no fixed release yet; accepted by the owner on 28-12-2026.
+      pip-audit-ignore-vulns: CVE-2026-137940
       bandit-path: api
       bandit-exclude: '*/tests/*,*/migrations/*,*/.venv/*,*/venv/*,*/conftest.py'
       bandit-blocking: true

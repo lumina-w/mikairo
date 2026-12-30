@@ -113,9 +113,17 @@ Where each version is:
 
 ### 4.2 Google
 
-- [ ] **Owner:** the consent screen is in `Testing`. Add every tester; before
-  opening to the public, publish it and pass the verification of
-  `calendar.readonly`.
+- [ ] **Owner:** the consent screen is `In production` without verification
+  (read on 30-12-2026): people see the unverified app warning and only 100 can
+  ever connect a calendar. In this order:
+  1. Release `page`: the published policy has no section on Google data and
+     still carries the legal suffix that `COMPANY_NAME` forbids.
+  2. Request the branding verification again. On 30-12-2026 Google accepted
+     the domain and refused the home page as "behind a login page", although
+     it answers `200` without a session. If the new release gets the same
+     answer, request the additional review.
+  3. Request the verification of `calendar.readonly`: the justification and
+     the demo video are missing.
 - [ ] **Owner:** birth date from Google at sign up. The code is built and off.
   Enable the People API, add `user.birthday.read` to the client of each
   environment and confirm whether it needs verification; name it first in the
@@ -169,13 +177,11 @@ Where each version is:
 
 ## 5. Repository and CI
 
-- [ ] `ci`: accepted exception for Pillow (owner, 28-12-2026): ignore only
-  CVE-2026-137940 until Pillow publishes a fix. The `audit` script of `api`
-  has it. For `security.yml` the input `pip-audit-ignore-vulns` is written on
-  the branch `feature/pip-audit-ignore-vulns` of engineering-standards; it
-  needs its pull request and release, then
-  `pip-audit-ignore-vulns: CVE-2026-137940` here. Until then the next run may
-  turn red and hold the promotion to `stg`. Remove both with the fixed version.
+- [ ] `ci`: accepted exception for Pillow (owner, 28-12-2026): the `audit`
+  script of `api` and `security.yml` ignore only CVE-2026-137940. Remove both
+  when Pillow publishes the fixed version. `dev` does not have the exception
+  until this branch is merged, so its audit may turn red and hold the
+  promotion to `stg`.
 - [ ] `repo`: 12 pull requests are open: the release one (261) and 11 of
   Renovate, 7 of them major updates that wait for the owner (`mypy` 2 needs
   `django-stubs` 6; `@storybook-astro/framework` is abandoned).
@@ -199,8 +205,9 @@ and every component page follows the documentation standard.
 Consumers:
 
 - [ ] **After the release of the MVP, before Phase 2** (owner, 30-12-2026):
-  `docs` (35 own components) and `page` (60) do not use the library. For each: inventory against the library, propose what is missing, the owner
-  approves, it is built in `ui`, and the copy is deleted. `page` keeps its CSP
+  `docs` (35 own components) and `page` (60) do not use the library. For each:
+  inventory against the library, propose what is missing, the owner approves,
+  it is built in `ui`, and the copy is deleted. `page` keeps its CSP
   (`style-src 'self'`) and its design.
 - [ ] `ci`: a lint rule in the three consumers that refuses local visual
   components, hard-coded colours, spacing, radii and fonts.
