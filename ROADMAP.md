@@ -94,7 +94,30 @@ Where each version is:
 - [ ] `web`: what the acceptance check of 30-12-2026 found open: a sync does
   not refresh the reports; the Week view does not show an offline log; no
   notice when a session or a block ends, no "See full plan" link and no start
-  of a session offline; no breadcrumb in the detail of a goal.
+  of a session offline.
+- [ ] `web`, `api`, `ui`: **test the new Goals page** (30-12-2026), pushed
+  without its tests by owner decision. Never run on this version: types, lint,
+  unit, end-to-end and build of `web`; the `GoalPaceRow` test of `ui`; and, on
+  its last commit, the goals, vision and contract tests of `api`, the coverage
+  gate and `docs_check.py`. It imports the section menu of Today
+  (`today-section-menu.tsx`, `section-registry.ts`, `SectionMenu` of `ui`) and
+  small additions in `web/src/features/today`, which go up with the Today page:
+  without them `web` does not build.
+- [ ] `api`, `web`: finish Goals (R33, R34), after flow 28 is on the branch:
+  - The Quarter view of Vision holds the quarterly objectives: on top up to 3,
+    each with its progress and the objective of the year it feeds, the only ones
+    with coins; below, the other checkpoints with "Hacerla objetivo del
+    trimestre" while there is room.
+  - One can be created there without an objective of the year, choosing its
+    area. Until then it cannot be created, and Goals lists the ones that exist
+    in a section of its own.
+  - Deleting an objective of the year is refused while active goals point to it
+    (`Goal.objective`), and names them.
+  - Habits and the other pages open the summary dialog of a goal instead of its
+    page, once it is tested.
+  - `GoalPaceRow` is orange with more than 10 points of difference even when the
+    minimum is reached, where "Atrasada" does not show.
+  - The demo account gets several goals in one period.
 - [ ] `api`, `ui`, `web`: the year at a glance in Vision (flow 28, approved
   30-12-2026, nothing built). First the summary, what needs a decision, the next
   dates, the areas and the Year view; then the projection, the balance and
