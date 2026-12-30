@@ -4285,8 +4285,6 @@ paths:
                     end_at: '2026-11-11T16:00:00Z'
                   linked_habits:
                   - 5b4c3d2e-1f0a-4987-a654-32fedcba9876
-                  held_by: 5b4c3d2e-1f0a-4987-a654-32fedcba9876
-                  overlaps_with: null
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -8961,6 +8959,7 @@ paths:
       - goal_not_open
       - subgoal_category_invalid
       - goal_branch_mismatch
+      - objective_not_active
       - sensitive_consent_required
     delete:
       tags:
@@ -11998,8 +11997,7 @@ components:
         `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`,
         `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`,
         `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running`
-        (carries `existing_id`), `stopwatch_closed`, `calendar_series_taken` (carries `existing_id`),
-        `calendar_series_overlaps` (carries `existing_id`).'
+        (carries `existing_id`), `stopwatch_closed`, `calendar_series_taken` (carries `existing_id`).'
       content:
         application/problem+json:
           schema:
@@ -12479,6 +12477,7 @@ components:
       - onboarding_incomplete
       - payload_too_large
       - period_already_protected
+      - period_not_closed
       - period_not_failed
       - permission_denied
       - plan_limit_reached
@@ -12686,6 +12685,7 @@ components:
           - habit_coins
           - horizon_bonus_coins
           - streak_freeze_price
+          - streak_freeze_window_hours
           - streak_freeze_max_available
           properties:
             habit_coins:
@@ -12695,6 +12695,8 @@ components:
               minimum: 0
               description: Coins of an approved implementation horizon when the user already holds the maximum of freezes.
             streak_freeze_price:
+              type: integer
+            streak_freeze_window_hours:
               type: integer
             streak_freeze_max_available:
               type: integer
@@ -12812,7 +12814,6 @@ components:
       - onboarding_completed_at
       - notify_focus_phase_end
       - notify_reports
-      - default_focus_preset
       - created_at
       - updated_at
       properties:
@@ -12922,13 +12923,6 @@ components:
           description: Device alert when a weekly, monthly or quarterly report is ready, at 09:00 local time on
             the first day of the next period (R11). A synced preference only; the PWA fires the alert locally (no
             server push in the MVP).
-        default_focus_preset:
-          type:
-          - string
-          - 'null'
-          format: uuid
-          description: The preset every session starts with (flow 16), built in or the user's own; null means the
-            built-in 50/10. Deleting that preset sets it back to null.
         created_at:
           type: string
           format: date-time
@@ -12980,12 +12974,6 @@ components:
           type: boolean
         notify_reports:
           type: boolean
-        default_focus_preset:
-          type:
-          - string
-          - 'null'
-          format: uuid
-          description: A built-in preset or one of the user's own; null for the built-in 50/10.
         updated_at:
           type: string
           format: date-time
@@ -16844,12 +16832,21 @@ components:
           - 'null'
           format: uuid
           description: The goal one horizon above it hangs from.
+        parent_title:
+          type:
+          - string
+          - 'null'
         checkpoint:
           type:
           - string
           - 'null'
           format: uuid
           description: The checkpoint of the vision it comes from (R34), its own or its parent's.
+        objective:
+          oneOf:
+          - $ref: '#/components/schemas/GoalRef'
+          - type: 'null'
+          description: The objective of the year it is for (R34).
         title:
           type: string
           maxLength: 80
@@ -16936,6 +16933,19 @@ components:
           type: string
           format: date-time
           readOnly: true
+      additionalProperties: false
+    GoalRef:
+      type: object
+      description: An objective named in a goal.
+      required:
+      - id
+      - title
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
       additionalProperties: false
     MetricInput:
       type: object
@@ -17063,6 +17073,12 @@ components:
           format: uuid
           description: An open quarterly checkpoint that becomes the goal of its quarter (R34). It sets the horizon,
             the period and the area, and its habits move to the goal.
+        objective:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The open objective of the vision a month or a week is for (R34). It sets the area.
         subgoal_of:
           type:
           - string
@@ -17079,6 +17095,7 @@ components:
           - string
           - 'null'
           maxLength: 60
+          description: A category of the area; required in a sub-goal.
         title:
           type: string
           minLength: 3
@@ -17193,9 +17210,18 @@ components:
           type: string
           format: date
         category:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 60
-          description: Sub-goals only, before the period starts.
+          description: A category of the area, or null for none. A sub-goal always has one and changes it only before
+            the period starts.
+        objective:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Months and weeks only. The open objective it is for, or null for none.
         updated_at:
           type: string
           format: date-time

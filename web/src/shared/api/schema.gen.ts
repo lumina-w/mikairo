@@ -4024,6 +4024,7 @@ export interface components {
       | 'onboarding_incomplete'
       | 'payload_too_large'
       | 'period_already_protected'
+      | 'period_not_closed'
       | 'period_not_failed'
       | 'permission_denied'
       | 'plan_limit_reached'
@@ -4142,6 +4143,7 @@ export interface components {
         /** @description Coins of an approved implementation horizon when the user already holds the maximum of freezes. */
         horizon_bonus_coins: number;
         streak_freeze_price: number;
+        streak_freeze_window_hours: number;
         /** @description Maximum number of `available` freezes a user can hold (`STREAK_FREEZE_MAX_AVAILABLE`, R19). */
         streak_freeze_max_available: number;
       };
@@ -4237,11 +4239,6 @@ export interface components {
        * @default true
        */
       notify_reports: boolean;
-      /**
-       * Format: uuid
-       * @description The preset every session starts with (flow 16), built in or the user's own; null means the built-in 50/10. Deleting that preset sets it back to null.
-       */
-      default_focus_preset: string | null;
       /** Format: date-time */
       readonly created_at: string;
       /** Format: date-time */
@@ -4268,11 +4265,6 @@ export interface components {
       onboarding_completed?: boolean;
       notify_focus_phase_end?: boolean;
       notify_reports?: boolean;
-      /**
-       * Format: uuid
-       * @description A built-in preset or one of the user's own; null for the built-in 50/10.
-       */
-      default_focus_preset?: string | null;
       /** Format: date-time */
       updated_at?: string;
     };
@@ -5700,11 +5692,14 @@ export interface components {
        * @description The goal one horizon above it hangs from.
        */
       parent: string | null;
+      parent_title: string | null;
       /**
        * Format: uuid
        * @description The checkpoint of the vision it comes from (R34), its own or its parent's.
        */
       checkpoint: string | null;
+      /** @description The objective of the year it is for (R34). */
+      objective: components['schemas']['GoalRef'] | null;
       /** @description SMART title, no digits (R24). */
       title: string;
       why: string;
@@ -5747,6 +5742,12 @@ export interface components {
       /** Format: date-time */
       readonly updated_at: string;
     };
+    /** @description An objective named in a goal. */
+    GoalRef: {
+      /** Format: uuid */
+      id: string;
+      title: string;
+    };
     /** @description Outcome: `unit`, `direction` (default up) and `start_value` are required. Process: `process_source`, and `habit` for `habit_compliance` and `habit_total`; the unit is set by the server. */
     MetricInput: {
       title: string;
@@ -5787,6 +5788,11 @@ export interface components {
        * @description An open quarterly checkpoint that becomes the goal of its quarter (R34). It sets the horizon, the period and the area, and its habits move to the goal.
        */
       checkpoint?: string | null;
+      /**
+       * Format: uuid
+       * @description The open objective of the vision a month or a week is for (R34). It sets the area.
+       */
+      objective?: string | null;
       /** Format: uuid */
       subgoal_of?: string | null;
       /**
@@ -5794,6 +5800,7 @@ export interface components {
        * @description A failed parent goal of the same horizon, not rescheduled yet (`goal_not_reschedulable`).
        */
       rescheduled_from?: string | null;
+      /** @description A category of the area; required in a sub-goal. */
       category?: string | null;
       title: string;
       why: string;
@@ -5827,8 +5834,13 @@ export interface components {
       notes?: string | null;
       /** Format: date */
       deadline?: string;
-      /** @description Sub-goals only, before the period starts. */
-      category?: string;
+      /** @description A category of the area, or null for none. A sub-goal always has one and changes it only before the period starts. */
+      category?: string | null;
+      /**
+       * Format: uuid
+       * @description Months and weeks only. The open objective it is for, or null for none.
+       */
+      objective?: string | null;
       /** Format: date-time */
       updated_at?: string;
     };
@@ -7379,7 +7391,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running` (carries `existing_id`), `stopwatch_closed`, `calendar_series_taken` (carries `existing_id`), `calendar_series_overlaps` (carries `existing_id`). */
+    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running` (carries `existing_id`), `stopwatch_closed`, `calendar_series_taken` (carries `existing_id`). */
     Conflict: {
       headers: {
         [name: string]: unknown;
@@ -11684,9 +11696,7 @@ export interface operations {
            *           },
            *           "linked_habits": [
            *             "5b4c3d2e-1f0a-4987-a654-32fedcba9876"
-           *           ],
-           *           "held_by": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
-           *           "overlaps_with": null
+           *           ]
            *         }
            *       ]
            *     }

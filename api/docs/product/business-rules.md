@@ -362,11 +362,6 @@ Edge cases:
   calendar keeps its linked series (inactive, without events), and
   reconnecting the same Google account keeps every series, so both come back
   without relinking (flow 12).
-- The calendar blocks of two active habits never share time. Linking a habit to
-  a series with a block, from now on, at the time of a block of another active
-  habit answers `409 calendar_series_overlaps` with `existing_id`, and the
-  picker does not offer it. Blocks that only touch and all-day events do not
-  count. A habit unarchived into a clash comes back unlinked and flagged.
 - One series holds one active calendar habit at most
   (`409 calendar_series_taken`); unarchiving a habit whose series another
   active habit took comes back unlinked and flagged.
@@ -384,11 +379,6 @@ Edge cases:
 - A block of the habit's series in progress at the start, or starting
   within 5 minutes; the session is attached to it. Otherwise `422
   focus_no_block` with the next block's start (flow 16, decision 2).
-- Of two blocks of different active habits that share time, only the one that
-  starts first takes a session; the other answers `422 focus_block_overlaps`
-  with `overlaps_with` until one is moved. R14 refuses the clash when linking,
-  so it only happens when an event moves in the calendar afterwards. Both stay
-  visible, each with a notice (owner, 30-12-2026).
 - At most one `in_progress` session per user (`409 focus_session_running`).
 - Validated on the client too (start disabled with the reason).
 
@@ -400,8 +390,7 @@ Edge cases:
   `0 <= focused_seconds <= ended_at - started_at`, and no further than the
   end of the session's block: the minutes before the block count, the time
   after its end does not (`focus_seconds_exceed_duration` otherwise; flow 16,
-  decision 3). A session pushed by sync is kept, with the time until the
-  block's end. A session longer than 24 hours is rejected
+  decision 3). A session longer than 24 hours is rejected
   (`validation_error`).
 - `status = completed` when the planned cycles finished, `interrupted` when
   the user stopped early: both keep their focused seconds.
@@ -476,17 +465,15 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
   purchase with the same `Idempotency-Key` still returns the original
   response.
 - Applied by the user (`POST /habits/{id}/streak-freeze` with
-  `period_start`) to **today**, until local midnight, on a daily habit that is
-  due today and not met yet (owner decision, 30-12-2026, flow 19 decision 8).
-  Never a past day, a future day or a day the habit is not due. At most one
-  frozen day per habit and week (the user's week start), never two due days in
-  a row of a habit, and one habit per day. `GET /store/streak-freezes/today`
-  lists every active habit with the reason when it cannot be protected.
-- The freeze becomes `used` with `used_on_date` at once and is not returned
-  when the habit is met later. If the day closes unmet, its period gets
-  `protected_by_freeze = true`.
-- Errors: `freeze_not_available`, `freeze_not_today`, `freeze_day_not_due`,
-  `period_not_failed` (already met), `period_already_protected`,
+  `period_start`) to a **closed, failed** day of a daily habit with every
+  weekday due, within `STREAK_FREEZE_WINDOW_HOURS` (48) after it closed (ADR
+  0019 section 6). At most one frozen day per habit and week (the user's
+  week start), never two consecutive days of a habit, and one frozen day per
+  date across habits. The period gets `protected_by_freeze = true`, the
+  freeze becomes `used` with `used_on_date`, and the streaks and milestones
+  are recomputed.
+- Errors: `freeze_not_available`, `period_not_closed`, `period_not_failed`,
+  `freeze_window_closed`, `period_already_protected`,
   `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`,
   `freeze_day_taken`; on purchase, `insufficient_coins` and
   `freeze_limit_reached`.
@@ -512,8 +499,8 @@ import is a Phase 2 item of `ROADMAP.md`.
   part of these rules.
 - A habit sits in a subcategory (factory or "Otro"), never higher. Its kind
   is the polarity of that subcategory.
-- A goal sits in an area; a sub-goal in a category of its parent's area
-  (ADR 0019 section 8).
+- A goal sits in an area and, optionally, in a category of it; a sub-goal in
+  a category of its parent's area (ADR 0019 section 8).
 
 ### R22. "Otro" subcategories
 
@@ -583,6 +570,9 @@ import is a Phase 2 item of `ROADMAP.md`.
   direction are fixed from the first day of the goal's period, and the
   deadline can only move later. Habits, new metrics and sub-goals can be
   added during the period.
+- While a goal is open its category can change or be left empty, and a month
+  or a week can be linked to an objective, moved to another or left without
+  one (R34, owner, 30-12-2026).
 - A goal, a sub-goal or a metric can be deleted only before its period
   starts (flow 13); after that a goal is only closed (flow 14). A goal keeps
   at least one metric, and a goal with a calendar habit linked cannot be
@@ -699,11 +689,25 @@ that day is due from 1 July.
 
 ### R34. A checkpoint as the main goal
 
-- An open quarterly checkpoint has its own plans and habits. At most one
-  becomes the parent goal of the quarter, and only that one pays or deducts
-  goal coins. Its habits always follow R18. A calendar habit needs a goal or
-  an open checkpoint.
-- A habit linked to a checkpoint, or to a goal that comes from one, may
+- A year and a quarter are objectives, of Vision; a month and a week are
+  goals, of Goals (owner, 30-12-2026). A quarterly objective is stored as a
+  quarterly `Goal`, with or without a checkpoint of a yearly objective.
+- Each period of a horizon takes up to 3 goals, and each one pays or deducts
+  its full coins: 3 quarterly objectives, 3 goals per month and 3 per week. The
+  other checkpoints of the quarter are only followed. Sub-goals do not count.
+- An open quarterly checkpoint has its own plans and habits, and gives them to
+  the quarterly goal it becomes. Its habits always follow R18. A calendar habit
+  needs a goal or an open checkpoint.
+- A month or a week may be for one open objective of its year. It takes the
+  objective's area, its checkpoint of that quarter if there is one and, a
+  month, the quarterly goal that checkpoint became as the goal above. It never
+  takes the tasks or habits of the checkpoint. Goals under it have the same
+  objective.
+- Changing the objective of a goal moves its sub-goals and the open weeks under
+  it. It is refused when the area would change while other goals hang from it,
+  when leaving it would keep habits of other areas, and when a metric reads a
+  savings plan the new objective does not have.
+- A habit linked to a checkpoint, or to a goal for an objective, may
   belong to any area and is reported in its own.
 
 ### R35. Tasks

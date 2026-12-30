@@ -2213,9 +2213,7 @@
               "start_at": "2026-11-11T14:00:00Z",
               "end_at": "2026-11-11T16:00:00Z"
             },
-            "linked_habits": ["5b4c3d2e-1f0a-4987-a654-32fedcba9876"],
-            "held_by": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
-            "overlaps_with": null
+            "linked_habits": ["5b4c3d2e-1f0a-4987-a654-32fedcba9876"]
           }
         ]
       }

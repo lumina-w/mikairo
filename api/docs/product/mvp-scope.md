@@ -196,11 +196,7 @@ threshold and streak, in both languages, and shown on the next app open.
 - Compliance per habit and per branch, heatmap, planned versus focused time,
   focus per habit and branch, each goal against its expected pace, plan items
   done and moved. The monthly report breaks down weeks and days, the
-  quarterly report months, weeks and days, the yearly report (owner decision of
-  30-12-2026) quarters, months and days, next to the progress of the vision of
-  that year.
-- Each closed report is compared with the one before it and shows the trend of
-  the last ones.
+  quarterly report months, weeks and days.
 - Group evaluation (rule R29): any filter set is a group, approved by pooled
   occurrences at 90%, with the average of its habits' percentages shown as
   information; it pays no coins. The extra unit's trend and pace.
@@ -367,7 +363,7 @@ enabled in production before the privacy policy names the new purpose
 ## 17. Goals and plans
 
 - SMART goals on weekly, monthly and quarterly horizons (calendar periods),
-  at most one parent goal per period of each horizon, optionally nested
+  at most three parent goals per period of each horizon, optionally nested
   (weekly in monthly in quarterly, same area). A parent goal has a SMART
   title (no digits), an area, a mandatory "why it matters", metrics, how it
   is verified and notes; sub-goals sit in one category of the parent's area
