@@ -21,7 +21,7 @@
     "unmark": "Desmarcar {{habit}}",
     "add": "Sumar {{amount}}",
     "subtract": "Restar {{amount}}",
-    "startSession": "Iniciar sesión",
+    "startSession": "Empezar enfoque",
     "viewSession": "Ver sesión en curso",
     "todayBlock": "Hoy {{start}}–{{end}}",
     "segments": {

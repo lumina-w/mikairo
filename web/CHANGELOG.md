@@ -96,6 +96,8 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Changed
 
+- 30-12-2026: a focus session starts with "Empezar enfoque" in Spanish;
+  "Iniciar sesión" is only for the account.
 - 27-11-2026: compose screens from the shared Atomic Design UI kit and enforce
   the component and styling boundary with lint.
 

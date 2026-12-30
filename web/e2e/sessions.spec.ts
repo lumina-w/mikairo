@@ -22,7 +22,7 @@ test.describe('focus sessions (flow 16)', () => {
     await expect(plan.getByText('Definir el alcance')).toBeVisible();
     await expectAccessible(page);
 
-    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await page.getByRole('button', { name: 'Empezar enfoque' }).click();
     await expect(page).toHaveURL(/\/sessions\/active$/);
     await expect(page.getByRole('timer')).toBeVisible();
     // The row is controlled by the local database, so its state follows the write a moment later.

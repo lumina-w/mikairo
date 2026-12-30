@@ -186,7 +186,7 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     const card = (await screen.findByRole('heading', { level: 4, name: 'Escribir' })).closest('li');
     expect(card).not.toBeNull();
     expect(
-      within(card as HTMLElement).getByRole('button', { name: 'Iniciar sesión' }),
+      within(card as HTMLElement).getByRole('button', { name: 'Empezar enfoque' }),
     ).toBeInTheDocument();
     expect(
       within(card as HTMLElement).queryByRole('button', { name: /Registrar/ }),
@@ -210,7 +210,7 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     };
     renderToday();
     const button = (title: string) =>
-      screen.findByRole('button', { name: `Iniciar sesión: ${title}` });
+      screen.findByRole('button', { name: `Empezar enfoque: ${title}` });
     expect(await button('Ahora mismo')).not.toHaveAttribute('aria-disabled', 'true');
     expect(await button('Luego')).toHaveAttribute('aria-disabled', 'true');
     expect(await button('Luego')).toHaveAccessibleDescription(/^Podrás iniciarla a las /);
@@ -368,7 +368,7 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
         await screen.findByText('750 ml · mínimo 1500 ml · objetivo 2000 ml'),
       ).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Cronómetro' })).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Iniciar sesión' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Empezar enfoque' })).toBeNull();
     });
 
     it('shows a day after tomorrow without anything to log (R1)', async () => {

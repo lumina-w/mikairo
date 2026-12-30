@@ -58,8 +58,8 @@
     "planCount_one": "{{count}} elemento de {{limit}}",
     "planCount_other": "{{count}} elementos de {{limit}}",
     "planEmpty": "Sin plan: elige qué harás en este bloque o empieza sin él.",
-    "start": "Iniciar sesión",
-    "starting": "Iniciando la sesión…"
+    "start": "Empezar enfoque",
+    "starting": "Empezando el enfoque…"
   },
   "plan": {
     "moved": "Viene de la sesión anterior",

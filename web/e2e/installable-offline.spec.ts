@@ -35,7 +35,7 @@ test.describe('installable and offline app (flow 20)', () => {
     expect(manifest).not.toHaveProperty('orientation');
     expect(manifest.shortcuts.map(({ name, url }) => [name, url])).toEqual([
       ['Hoy', '/today'],
-      ['Iniciar sesión de enfoque', '/sessions'],
+      ['Empezar enfoque', '/sessions'],
       ['Cronómetro', '/stopwatch'],
     ]);
     expect(manifest.icons.map((icon) => `${icon.sizes} ${icon.purpose}`)).toEqual([

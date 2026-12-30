@@ -137,7 +137,7 @@
       "description": "Constancia mínima, progreso real.",
       "shortcuts": {
         "today": "Hoy",
-        "focus": "Iniciar sesión de enfoque",
+        "focus": "Empezar enfoque",
         "focusShort": "Sesión",
         "stopwatch": "Cronómetro"
       }

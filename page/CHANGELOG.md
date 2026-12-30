@@ -7,6 +7,11 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ## [Unreleased]
 
+### Changed
+
+- 30-12-2026: the phone of the home page says "Empezar enfoque", not "Iniciar
+  sesión", which read as a login.
+
 ### Added
 
 - 10-11-2026: landing built from the owner's design with Astro and atomic

@@ -94,7 +94,7 @@ export const landing: LandingContent = {
     read: 'Leer 20 min',
     learning: 'Aprendizaje',
     proposal: 'Propuesta cliente',
-    startSession: 'Iniciar sesión',
+    startSession: 'Empezar enfoque',
     inProgress: 'En progreso',
     minMet: 'Mínimo cumplido',
     goalMet: 'Objetivo cumplido',

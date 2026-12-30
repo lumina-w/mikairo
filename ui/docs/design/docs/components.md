@@ -115,7 +115,7 @@ interface HabitCardProps {
 | `quantity` | Stepper: a 44 px group with border, holding a − button (44 × 42), the value (16/600, min-w 60) and a + button (`text-primary-text`). Then the quick-add chips (44 px high, full radius, `bg-sunken border`). Row is `flex-wrap gap-2`. |
 | `multi` | 3-column grid of 44 px segment buttons. Done segment: `bg-success-soft text-success-text` with a check icon. Pending segment: dashed border `border-border`, `text-ink-2` and a plus icon. `aria-pressed`. |
 | `negative` | The number "12" (30/36 display 700 `text-success-text`) plus "días sin fumar". Below, a row with a primary button "Día limpio" (flex 1, min-w 140, check icon) and a secondary outline button "Registrar recaída" (`text-ink-2`). The relapse button opens `ConfirmDialog`. The danger color appears only in the dialog. |
-| `calendar` | Full-width 44 px button at the bottom of the card. When the block is live: primary "Iniciar sesión" with a play icon. When the block is upcoming: outline with `text-primary-text`. During a session: `bg-ember-soft text-ember-text` "Ver sesión en curso" with a timer icon. |
+| `calendar` | Full-width 44 px button at the bottom of the card. When the block is live: primary "Empezar enfoque" with a play icon. When the block is upcoming: outline with `text-primary-text`. During a session: `bg-ember-soft text-ember-text` "Ver sesión en curso" with a timer icon. |
 | `period` (any kind with `period`) | Row with 7 day dots (28 px, gap 3 px) and the label "2/3 esta semana" (13/600, `nowrap flex-none`). Day dot states: done = `bg-success` with `text-success-on`; scheduled = 1.5 px `border-ink-3`; not scheduled = `text-ink-3` with no border. |
 
 **Footer:**
