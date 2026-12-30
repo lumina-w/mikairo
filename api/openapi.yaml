@@ -3671,6 +3671,22 @@ paths:
                   relapse: 0
                   protected: 0
                   completion_rate: 0.67
+                habits:
+                - habit:
+                    id: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    title: Drink water
+                    kind: positive
+                    subcategory: 7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817
+                    category: health.physical
+                    area: health
+                    label: null
+                    unit: milliliters
+                    frequency: daily
+                    link_type: free
+                    status: active
+                    calendar_link_broken: false
+                  statuses:
+                  - minimum
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -3746,6 +3762,163 @@ paths:
                   status: confirmed
                   linked_habits:
                   - 5b4c3d2e-1f0a-4987-a654-32fedcba9876
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+  /calendar/days/{date}/habits/{id}:
+    get:
+      tags:
+      - views
+      operationId: getCalendarDayHabit
+      summary: One habit on a day
+      description: |-
+        The line `GET /today` gives the habit on `date`, archived habits included, for the detail Calendar opens. A habit that starts later answers `not_found`; `date` goes as far as in `GET /today`.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - name: date
+        in: path
+        required: true
+        schema:
+          type: string
+          format: date
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The habit on that day
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodayHabit'
+              example:
+                habit:
+                  id: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                  title: Drink water
+                  kind: positive
+                  subcategory: 7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817
+                  category: health.physical
+                  area: health
+                  label: null
+                  unit: milliliters
+                  frequency: daily
+                  link_type: free
+                  status: active
+                  calendar_link_broken: false
+                  currency: null
+                  extra_unit: null
+                  repeatable: true
+                  serving: 250
+                  moments: null
+                  start_date: '2026-10-26'
+                is_due_today: true
+                priority: 10
+                period:
+                  horizon: day
+                  period_start: '2026-11-09'
+                  period_end: '2026-11-09'
+                  total_value: 500
+                  minimum: 1500
+                  target: 2000
+                  due_occurrences: 1
+                  met_occurrences: 0
+                  met_minimum: false
+                  met_target: false
+                  at_risk: false
+                today:
+                  total_value: 500
+                  logs_count: 1
+                  day_state: failed
+                  focused_minutes: null
+                streak:
+                  current: 6
+                  best: 12
+                calendar_block: null
+                routine: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+  /calendar/trend:
+    get:
+      tags:
+      - views
+      operationId: getCalendarTrend
+      summary: Due days met in the last weeks or months
+      description: |-
+        The last 8 weeks or 6 months up to the one of `date` (today by default), each habit with its due days that have a result and how many it met; protected days count as met. `comparison` is the period before the last one, cut to the same number of days while the last one is open. `date` goes from 2020 to the end of the current period.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - name: period
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - week
+          - month
+      - name: date
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Trend
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarTrend'
+              example:
+                periods:
+                - start: '2026-11-02'
+                  end: '2026-11-08'
+                - start: '2026-11-09'
+                  end: '2026-11-15'
+                comparison:
+                  start: '2026-11-02'
+                  end: '2026-11-02'
+                habits:
+                - habit:
+                    id: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    title: Drink water
+                    kind: positive
+                    subcategory: 7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817
+                    category: health.physical
+                    area: health
+                    label: null
+                    unit: milliliters
+                    frequency: daily
+                    link_type: free
+                    status: active
+                    calendar_link_broken: false
+                  counts:
+                  - met: 6
+                    closed: 7
+                  - met: 1
+                    closed: 1
+                  comparison:
+                    met: 1
+                    closed: 1
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -18741,6 +18914,7 @@ components:
       - year
       - month
       - days
+      - habits
       properties:
         year:
           type: integer
@@ -18789,6 +18963,84 @@ components:
                 - 'null'
                 minimum: 0
                 maximum: 1
+            additionalProperties: false
+        habits:
+          type: array
+          description: The status of each habit on each day, so the client filters and groups them.
+          items:
+            type: object
+            required:
+            - habit
+            - statuses
+            properties:
+              habit:
+                $ref: '#/components/schemas/HabitSummary'
+              statuses:
+                type: array
+                description: One status per day of the month, in the order of `days`.
+                items:
+                  $ref: '#/components/schemas/DayStatus'
+            additionalProperties: false
+      additionalProperties: false
+    DateSpan:
+      type: object
+      required:
+      - start
+      - end
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+      additionalProperties: false
+    TrendCounts:
+      type: object
+      required:
+      - met
+      - closed
+      properties:
+        met:
+          type: integer
+          minimum: 0
+        closed:
+          type: integer
+          minimum: 0
+          description: Due days with a result; a pending day is not one.
+      additionalProperties: false
+    CalendarTrend:
+      type: object
+      required:
+      - periods
+      - comparison
+      - habits
+      properties:
+        periods:
+          type: array
+          description: Oldest first; the last one holds the date asked for.
+          items:
+            $ref: '#/components/schemas/DateSpan'
+        comparison:
+          $ref: '#/components/schemas/DateSpan'
+        habits:
+          type: array
+          items:
+            type: object
+            required:
+            - habit
+            - counts
+            - comparison
+            properties:
+              habit:
+                $ref: '#/components/schemas/HabitSummary'
+              counts:
+                type: array
+                description: One per period, in the order of `periods`.
+                items:
+                  $ref: '#/components/schemas/TrendCounts'
+              comparison:
+                $ref: '#/components/schemas/TrendCounts'
             additionalProperties: false
       additionalProperties: false
     CalendarDay:

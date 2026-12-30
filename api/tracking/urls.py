@@ -11,6 +11,12 @@ urlpatterns = [
     path("week", view_views.WeekView.as_view(), name="week"),
     path("calendar/month", view_views.CalendarMonthView.as_view(), name="calendar-month"),
     path("calendar/days/<isodate:date>", view_views.CalendarDayView.as_view(), name="calendar-day"),
+    path(
+        "calendar/days/<isodate:date>/habits/<uuid:id>",
+        view_views.CalendarDayHabitView.as_view(),
+        name="calendar-day-habit",
+    ),
+    path("calendar/trend", view_views.CalendarTrendView.as_view(), name="calendar-trend"),
     path("stopwatch-runs", stopwatch_views.StopwatchRunListView.as_view(), name="stopwatch-runs"),
     path(
         "stopwatch-runs/current",

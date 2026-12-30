@@ -3,13 +3,14 @@
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from functools import cached_property
 from typing import Any
 
 from django.conf import settings
 from django.utils import timezone
 
 from core.enums import HabitKind
-from core.periods import week_number
+from core.periods import MONTHLY, WEEKLY, period_bounds, week_number
 from core.time import daterange, local_midnight, local_today
 from habits.models import Habit, HabitArchivedRange, HabitStatus
 from habits.schedule import WEEK, is_counted, primary_horizon
@@ -80,8 +81,13 @@ class HabitDays:
     def values(self) -> dict[date, int]:
         return self.plan.values
 
+    @cached_property
+    def _day_items(self) -> dict[date, SlotItem]:
+        # Reversed, so the first item of a day wins.
+        return {i.slot.start: i for i in reversed(self.plan.items) if i.is_day}
+
     def day_item(self, day: date) -> SlotItem | None:
-        return next((i for i in self.plan.items if i.is_day and i.slot.start == day), None)
+        return self._day_items.get(day)
 
     def protected_on(self, day: date) -> bool:
         return any(
@@ -250,6 +256,47 @@ def _today_line(data: HabitDays, day: date) -> dict[str, Any]:
     }
 
 
+def _habit_line(
+    data: HabitDays,
+    day: date,
+    now: datetime,
+    today: date,
+    blocks: list[dict[str, Any]],
+    routine: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """How one habit goes on `day` (TodayHabit)."""
+    habit = data.habit
+    progress = period_progress(data, day, now)
+    line_today = _today_line(data, day)
+    if habit.kind == HabitKind.NEGATIVE and progress["period_start"] > today:
+        # Nothing to stay under yet: no log of a day to come is not a limit kept.
+        progress.update(met_minimum=False, met_target=False)
+        line_today["day_state"] = None
+    version = data.plan.version_on(day)
+    if is_counted(version.frequency, version.monthly_mode):
+        schedule = habit.schedule(rules=version)
+        can_do = day.isoweekday() in schedule.days
+        due = not progress["met_minimum"] and can_do
+    else:
+        due = can_do = data.day_item(day) is not None
+    block = next(
+        (b for b in blocks if habit.id in b["habits"] and (b["in_progress"] or b["end_at"] > now)),
+        None,
+    )
+    return {
+        "habit": today_summary_of(habit),
+        "is_due_today": due,
+        "priority": 0 if block is not None and block["in_progress"] else 1,
+        "period": progress,
+        "today": line_today,
+        "streak": {"current": habit.current_streak, "best": habit.best_streak},
+        "calendar_block": block,
+        # A list of a weekday the habit skips this time, such as the off week of a
+        # biweekly one, waits for its turn.
+        "routine": routine if can_do else None,
+    }
+
+
 def today_view(user: Any, day: date | None = None, now: datetime | None = None) -> dict[str, Any]:
     from gamification.models import FreezeStatus, StreakFreeze
     from notifications.models import Notification
@@ -266,45 +313,10 @@ def today_view(user: Any, day: date | None = None, now: datetime | None = None) 
     loaded = load(habits, day - timedelta(days=6), day)
     blocks = calendar_blocks(user, habits, day, now)
     lists = routines_of_day(user, habits, day)
-    lines: list[dict[str, Any]] = []
-    for habit in habits:
-        data = loaded[habit.id]
-        progress = period_progress(data, day, now)
-        line_today = _today_line(data, day)
-        if habit.kind == HabitKind.NEGATIVE and progress["period_start"] > today:
-            # Nothing to stay under yet: no log of a day to come is not a limit kept.
-            progress.update(met_minimum=False, met_target=False)
-            line_today["day_state"] = None
-        version = data.plan.version_on(day)
-        if is_counted(version.frequency, version.monthly_mode):
-            schedule = habit.schedule(rules=version)
-            can_do = day.isoweekday() in schedule.days
-            due = not progress["met_minimum"] and can_do
-        else:
-            due = can_do = data.day_item(day) is not None
-        block = next(
-            (
-                b
-                for b in blocks
-                if habit.id in b["habits"] and (b["in_progress"] or b["end_at"] > now)
-            ),
-            None,
-        )
-        priority = 0 if block is not None and block["in_progress"] else 1
-        lines.append(
-            {
-                "habit": today_summary_of(habit),
-                "is_due_today": due,
-                "priority": priority,
-                "period": progress,
-                "today": line_today,
-                "streak": {"current": habit.current_streak, "best": habit.best_streak},
-                "calendar_block": block,
-                # A list of a weekday the habit skips this time, such as the off week of a
-                # biweekly one, waits for its turn.
-                "routine": lists.get(habit.id) if can_do else None,
-            }
-        )
+    lines = [
+        _habit_line(loaded[habit.id], day, now, today, blocks, lists.get(habit.id))
+        for habit in habits
+    ]
     lines.sort(key=lambda line: line["priority"])
     due_lines = [line for line in lines if line["is_due_today"]]
     met = sum(1 for line in due_lines if _met_today(line))
@@ -414,14 +426,30 @@ def daily_compliance(
 ) -> list[dict[str, Any]]:
     """Per-day counts of the day statuses; the rate only covers closed days."""
     now = now or timezone.now()
-    today = local_today(user, now)
     habits = live_habits(user, last) if habits is None else habits
+    return _daily_counts(habits, _statuses(user, habits, first, last, now), first, last)
+
+
+def _statuses(
+    user: Any, habits: list[Habit], first: date, last: date, now: datetime
+) -> dict[Any, list[str]]:
+    """The status of each day of the range, per habit."""
+    today = local_today(user, now)
     loaded = load(habits, first, last)
+    days = daterange(first, last)
+    return {
+        habit.id: [day_status(loaded[habit.id], day, today) for day in days] for habit in habits
+    }
+
+
+def _daily_counts(
+    habits: list[Habit], statuses: dict[Any, list[str]], first: date, last: date
+) -> list[dict[str, Any]]:
     out = []
-    for day in daterange(first, last):
+    for index, day in enumerate(daterange(first, last)):
         counts = dict.fromkeys(("met", "partial", "missed", "relapse", "protected", "pending"), 0)
         for habit in habits:
-            status = day_status(loaded[habit.id], day, today)
+            status = statuses[habit.id][index]
             if status in MET_STATES:
                 counts["met"] += 1
                 counts["partial"] += status == scoring.PARTIAL
@@ -450,9 +478,79 @@ def daily_compliance(
 
 
 def month_view(user: Any, year: int, month: int, now: datetime | None = None) -> dict[str, Any]:
-    first = date(year, month, 1)
-    last = (date(year + month // 12, month % 12 + 1, 1)) - timedelta(days=1)
-    return {"year": year, "month": month, "days": daily_compliance(user, first, last, now=now)}
+    first, last = period_bounds(MONTHLY, date(year, month, 1), user.weeks)
+    habits = live_habits(user, last)
+    statuses = _statuses(user, habits, first, last, now or timezone.now())
+    return {
+        "year": year,
+        "month": month,
+        "days": _daily_counts(habits, statuses, first, last),
+        "habits": [
+            {"habit": summary_of(habit), "statuses": statuses[habit.id]} for habit in habits
+        ],
+    }
+
+
+# The periods a trend covers, the one asked for included.
+TREND_PERIODS = {WEEKLY: 8, MONTHLY: 6}
+
+
+def trend_view(user: Any, frequency: str, day: date, now: datetime | None = None) -> dict[str, Any]:
+    """The due days met by each habit in the last weeks or months, up to the one of `day`.
+
+    `comparison` holds the days of the period before that are as far in it as today is in an open
+    one, so half a week is never compared with a whole week."""
+    now = now or timezone.now()
+    today = local_today(user, now)
+    periods = [period_bounds(frequency, day, user.weeks)]
+    while len(periods) < TREND_PERIODS[frequency]:
+        before = periods[0][0] - timedelta(days=1)
+        periods.insert(0, period_bounds(frequency, before, user.weeks))
+    start, end = periods[-1]
+    compared = periods[-2]
+    if today < end:
+        compared = (compared[0], min(compared[1], compared[0] + (today - start)))
+    first = periods[0][0]
+    habits = live_habits(user, end)
+    statuses = _statuses(user, habits, first, end, now)
+
+    def counts(habit: Habit, bounds: tuple[date, date]) -> dict[str, int]:
+        begin, finish = ((edge - first).days for edge in bounds)
+        found = statuses[habit.id][begin : finish + 1]
+        return {
+            "met": sum(1 for status in found if status in (*MET_STATES, "protected")),
+            "closed": sum(1 for s in found if s in DUE_STATUSES and s != "pending"),
+        }
+
+    return {
+        "periods": [{"start": begin, "end": finish} for begin, finish in periods],
+        "comparison": {"start": compared[0], "end": compared[1]},
+        "habits": [
+            {
+                "habit": summary_of(habit),
+                "counts": [counts(habit, bounds) for bounds in periods],
+                "comparison": counts(habit, compared),
+            }
+            for habit in habits
+        ],
+    }
+
+
+def day_habit_view(
+    user: Any, day: date, habit_id: Any, now: datetime | None = None
+) -> dict[str, Any] | None:
+    """One habit on `day` as Today shows it, archived ones included; None when it is not theirs or
+    had not started."""
+    from plans.selectors.routines import routines_of_day
+
+    now = now or timezone.now()
+    habit = next((h for h in live_habits(user, day) if h.id == habit_id), None)
+    if habit is None:
+        return None
+    data = load([habit], day - timedelta(days=6), day)[habit.id]
+    blocks = calendar_blocks(user, [habit], day, now)
+    routine = routines_of_day(user, [habit], day).get(habit.id)
+    return _habit_line(data, day, now, local_today(user, now), blocks, routine)
 
 
 def day_view(user: Any, day: date, now: datetime | None = None) -> dict[str, Any]:

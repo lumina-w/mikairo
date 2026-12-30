@@ -92,7 +92,7 @@ every environment (`stg` included, never on a landing):
   `/savings-movements/*`),
   `tracking` (logs, stats, history,
   `/stopwatch-runs*`, `/today`, `/week`, `/calendar/month`,
-  `/calendar/days/*`, `/sync/*`), `integrations` (`/integrations/*`,
+  `/calendar/days/*`, `/calendar/trend`, `/sync/*`), `integrations` (`/integrations/*`,
   `/calendar/series`, `/calendar/events`), `focus` (`/focus/*`,
   `/habits/{id}/backlog*`, `/backlog-stages/*`, `/backlog-items/*`),
   `gamification` (`/wallet*`, `/store/*`, `/habits/{id}/streak-freeze`),

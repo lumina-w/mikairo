@@ -1,7 +1,7 @@
 """Today, Week and Calendar views (R3, R4, R5, R8, R10, R12)."""
 
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from unittest import mock
 
 import pytest
@@ -10,7 +10,14 @@ from core.periods import week_start
 from core.time import local_today
 from habits.models import Habit
 from tracking.models import PeriodResult
-from tracking.selectors.views import day_status, load, month_view, today_view, week_view
+from tracking.selectors.views import (
+    day_status,
+    load,
+    month_view,
+    today_view,
+    trend_view,
+    week_view,
+)
 from tracking.services.evaluation import evaluate_habit
 from tracking.tests.helpers import log, make_habit
 
@@ -247,3 +254,85 @@ def test_r12_today_week_days_match_the_calendar_month(auth_client, user, water, 
         )
     future = [d for d in body["week_days"] if d["date"] > str(today)]
     assert all(d["met"] == 0 for d in future)
+
+
+def test_month_gives_the_status_of_each_habit_on_each_day(user, other_user, water, today):
+    make_habit(other_user, today)
+    month = month_view(user, today.year, today.month)
+    row = next(iter(month["habits"]))
+    assert [r["habit"]["id"] for r in month["habits"]] == [water.id]
+    assert len(row["statuses"]) == len(month["days"])
+    assert row["statuses"][today.day - 1] == "pending"
+    for day, status in zip(month["days"], row["statuses"], strict=True):
+        assert day["due"] == (status != "not_due")
+
+
+def test_day_habit_gives_the_line_of_today(auth_client, user, water, today):
+    log(water, today, 500)
+    body = auth_client.get(f"/api/v1/calendar/days/{today}/habits/{water.id}")
+    assert body.status_code == 200
+    assert body.json() == auth_client.get("/api/v1/today").json()["habits"][0]
+
+
+def test_day_habit_includes_archived_habits(auth_client, water, today):
+    from habits.services.habits import archive_habit
+
+    log(water, today - timedelta(days=1), 2000)
+    archive_habit(water)
+    path = f"/api/v1/calendar/days/{today - timedelta(days=1)}/habits/{water.id}"
+    body = auth_client.get(path).json()
+    assert body["habit"]["status"] == "archived"
+    assert body["today"]["total_value"] == 2000
+
+
+def test_day_habit_not_found_isolation_and_reach(auth_client, api_client, other_user, water, today):
+    theirs = make_habit(other_user, today - timedelta(days=3))
+    path = "/api/v1/calendar/days/{}/habits/{}"
+    assert auth_client.get(path.format(today, theirs.id)).status_code == 404
+    before = water.start_date - timedelta(days=1)
+    assert auth_client.get(path.format(before, water.id)).status_code == 404
+    late = today + timedelta(days=8)
+    assert auth_client.get(path.format(late, water.id)).status_code == 400
+
+
+def test_day_habit_and_trend_require_a_session(api_client, today):
+    assert api_client.get(f"/api/v1/calendar/days/{today}/habits/{uuid.uuid4()}").status_code == 401
+    assert api_client.get("/api/v1/calendar/trend", {"period": "week"}).status_code == 401
+
+
+def test_trend_compares_the_same_days_of_the_week_before(user, other_user):
+    make_habit(other_user, date(2026, 11, 2))
+    habit = make_habit(user, date(2026, 11, 2), minimum=1500, target=2000)
+    # Monday and Tuesday of each week met, and the Friday before, which is out of the comparison.
+    for day in (2, 3, 6, 9, 10):
+        log(habit, date(2026, 11, day), 2000)
+    now = datetime(2026, 11, 11, 17, tzinfo=UTC)  # a Wednesday
+    trend = trend_view(user, "weekly", date(2026, 11, 11), now)
+    assert len(trend["periods"]) == 8
+    assert trend["periods"][-1] == {"start": date(2026, 11, 9), "end": date(2026, 11, 15)}
+    assert trend["comparison"] == {"start": date(2026, 11, 2), "end": date(2026, 11, 4)}
+    (row,) = trend["habits"]
+    assert row["habit"]["id"] == habit.id
+    assert row["counts"][-1] == {"met": 2, "closed": 2}  # today is pending
+    assert row["counts"][-2] == {"met": 3, "closed": 7}
+    assert row["counts"][0] == {"met": 0, "closed": 0}  # before the habit
+    assert row["comparison"] == {"met": 2, "closed": 3}
+
+
+def test_trend_compares_a_closed_month_with_the_whole_one_before(user):
+    habit = make_habit(user, date(2026, 9, 1), minimum=1500)
+    log(habit, date(2026, 9, 30), 2000)
+    now = datetime(2026, 11, 11, 17, tzinfo=UTC)
+    trend = trend_view(user, "monthly", date(2026, 10, 5), now)
+    assert len(trend["periods"]) == 6
+    assert trend["comparison"] == {"start": date(2026, 9, 1), "end": date(2026, 9, 30)}
+    assert trend["habits"][0]["comparison"] == {"met": 1, "closed": 30}
+
+
+def test_trend_rejects_a_bad_period_and_a_date_out_of_reach(auth_client, today):
+    path = "/api/v1/calendar/trend"
+    assert auth_client.get(path, {"period": "month"}).status_code == 200
+    assert auth_client.get(path).status_code == 400
+    assert auth_client.get(path, {"period": "day"}).status_code == 400
+    for day in ("2019-12-31", today + timedelta(days=40)):
+        assert auth_client.get(path, {"period": "month", "date": day}).status_code == 400

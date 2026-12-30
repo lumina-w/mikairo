@@ -266,10 +266,43 @@ class MonthDaySerializer(serializers.Serializer):
     completion_rate = serializers.FloatField(allow_null=True, min_value=0, max_value=1)
 
 
+class MonthHabitSerializer(serializers.Serializer):
+    habit = HabitSummarySerializer()
+    statuses = serializers.ListField(
+        child=serializers.ChoiceField(choices=DAY_STATUSES),
+        help_text="One status per day of the month, in the order of `days`.",
+    )
+
+
 class CalendarMonthSerializer(serializers.Serializer):
     year = serializers.IntegerField()
     month = serializers.IntegerField(min_value=1, max_value=12)
     days = MonthDaySerializer(many=True)
+    habits = MonthHabitSerializer(many=True)
+
+
+class DateSpanSerializer(serializers.Serializer):
+    start = serializers.DateField()
+    end = serializers.DateField()
+
+
+class TrendCountsSerializer(serializers.Serializer):
+    met = serializers.IntegerField(min_value=0)
+    closed = serializers.IntegerField(
+        min_value=0, help_text="Due days with a result; a pending day is not one."
+    )
+
+
+class TrendHabitSerializer(serializers.Serializer):
+    habit = HabitSummarySerializer()
+    counts = TrendCountsSerializer(many=True)
+    comparison = TrendCountsSerializer()
+
+
+class CalendarTrendSerializer(serializers.Serializer):
+    periods = DateSpanSerializer(many=True)
+    comparison = DateSpanSerializer()
+    habits = TrendHabitSerializer(many=True)
 
 
 class CalendarDayHabitSerializer(serializers.Serializer):
@@ -297,6 +330,11 @@ class WeekQuerySerializer(serializers.Serializer):
 class MonthQuerySerializer(serializers.Serializer):
     year = serializers.IntegerField(min_value=2020, max_value=2100)
     month = serializers.IntegerField(min_value=1, max_value=12)
+
+
+class TrendQuerySerializer(serializers.Serializer):
+    period = serializers.ChoiceField(choices=["week", "month"])
+    date = serializers.DateField(required=False)
 
 
 # ------------------------------------------------------------------------ sync
