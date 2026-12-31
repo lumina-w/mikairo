@@ -47,7 +47,8 @@ Goals screen of `api/docs/product/navigation.md`.
    - **Why it matters** (R): mandatory, 1 to 500 characters.
    - **How it is verified** (A): 1 to 500 characters.
    - **Deadline** (T): a day inside the period, its last day by default.
-   - **Notes:** optional, up to 2,000 characters.
+   - **Notes:** optional, up to 2,000 characters, asked under the why and
+     the verification.
 5. **Metrics** (M): at least one (decision 2). Each one is:
    - **Outcome:** a title, a unit (the habit units plus centimeters and
      percent), a direction (up or down), a starting value (decision 6), a
@@ -164,14 +165,29 @@ them offline.
 
 ### Routes
 
-- `/goals`: tabs Quarter, Month and Week with a period navigator
-  (`navigation.md`). An empty period shows "Create a goal".
+- `/goals`: the tabs Week, Month and History (`?view=week`, `month`, `past`). It
+  opens on the last one used on the device, Month the first time. A quarter is
+  an objective, in Vision.
+  - Week and Month step through periods (`?period_start=`), any past one and up
+    to the next one. Month shows its goals and then the weekly goals of the
+    weeks that start in it (decision 5), each with "n of 3". A past period keeps
+    its goals with their result, archived ones included.
+  - The goals to close come first in the current period, whatever their period.
+  - Each section has its own filters, grouping, order and, from 1280 px, cards
+    or a list, as each section of habits in Today.
+  - "Create goal" opens the form with the horizon and the period on screen, or
+    with the current period from a past one.
+  - History lists the closed goals as every history of the app does
+    (`web/docs/frontend-architecture.md`, "History"), filtered by result.
+  - `?area=`, `?category=` and `?horizon=` start the filters of Month or Week.
+    The older `?view=now`, `next` and `archived` still work.
 - `/goals/new?horizon=&period_start=&parent_id=&subgoal_of_id=`: the form, a
   dialog over the screen the person is on; its address opens it over `/goals`.
   Five steps that never scroll: period and area (the category for a sub-goal),
-  goal, reason, habits (optional) and metrics, one metric at a time. A step
-  opens once the earlier ones are complete, and closing with something filled
-  in asks first.
+  goal (title and deadline), reason (why, verification and the optional
+  notes), habits (optional) and metrics, one metric at a time. A step opens
+  once the earlier ones are complete, and closing with something filled in
+  asks first.
 - `/goals/:id/edit`: the same dialog over the goal, with only what an edit can
   change (goal and reason) and a note that says why once the period started.
 
@@ -179,7 +195,8 @@ them offline.
 
 | State | What the user sees |
 |---|---|
-| Period full | Why no more goals fit in it |
+| Period full | Why no more goals fit in it; in Goals the button is disabled with the reason |
+| Period without goals | "Create goal"; in a past one, that goals are only created for the current period or the next one |
 | Horizon locked | The lock, its price and a link to the Shop |
 | Offline | The form is disabled and says it needs the connection (R30) |
 | No habit of the branch | The habits step offers to create one |

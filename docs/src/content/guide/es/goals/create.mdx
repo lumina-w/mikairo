@@ -10,22 +10,29 @@ Una meta es algo que quieres lograr en una semana o en un mes. Lo que toma un tr
 
 Abre **Metas** desde el menú. Las metas están en tres pestañas:
 
-| Pestaña       | Qué muestra                                                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| **Activas**   | Las del mes y la semana de hoy. Arriba, en **Por cerrar**, las que ya pasaron su fecha límite.                                  |
-| **Próximas**  | Las del mes y la semana siguientes.                                                                                             |
-| **Historial** | Las aprobadas, fallidas, reprogramadas y archivadas.                                                                            |
+| Pestaña       | Qué muestra                                                                               |
+| ------------- | ----------------------------------------------------------------------------------------- |
+| **Semana**    | Las metas de una semana.                                                                  |
+| **Mes**       | Las metas del mes y, debajo, las semanales de las semanas que empiezan en él.             |
+| **Historial** | Las aprobadas, fallidas, reprogramadas y archivadas, de la más reciente a la más antigua. |
 
+- Metas abre en **Mes** la primera vez y después en la última pestaña que usaste en ese dispositivo.
+- En **Semana** y **Mes**, las flechas te llevan a los periodos anteriores, con el resultado de cada meta, y hasta el siguiente.
+- Arriba del periodo actual, en **Por cerrar**, están las que ya pasaron su fecha límite.
+- "2 de 3" dice cuántas metas tiene el periodo de las tres que caben.
 - Cada tarjeta dice su área y categoría, para qué objetivo es o **Sin objetivo**, su avance frente al esperado y los días que quedan.
 - **Atrasada** aparece cuando el avance va más de 10 puntos por debajo del esperado y la meta todavía no llega a su mínimo.
+- El botón de información, junto al título, explica cómo se aprueba la meta, cómo se calcula su avance, de dónde sale cada valor y qué pasa al cerrarla. En una meta cerrada, dice cómo quedó cada métrica y sus monedas.
+- En un computador, cada sección se ve como **Tarjetas**, con todas las partes de una meta, o como **Lista**, con cada una en una línea. La app recuerda tu elección en ese dispositivo.
 - Con **Registrar avance** anotas un valor sin salir de la lista.
-- En **Filtrar y organizar** filtras por periodo, área, categoría, objetivo o resultado, y eliges cómo agrupar y ordenar.
-- El botón de secciones, junto a **Crear meta**, te lleva directo a una sección o a otra pestaña.
+- Cada sección tiene su propio **Filtrar y organizar**: filtras por área, categoría u objetivo, y eliges cómo agrupar y ordenar.
+- En **Historial** filtras por **Resultado** y pasas las páginas de diez en diez.
+- El botón de secciones, junto a **Crear meta**, te lleva directo a una sección de la pestaña.
 - Toca una meta para ver su resumen y editarla. **Ver detalle completo** abre su página.
 
-Caben hasta tres metas por mes y tres por semana. Solo puedes planear el periodo actual y el siguiente.
+Caben hasta tres metas por mes y tres por semana. Solo puedes planear el periodo actual y el siguiente. Cuando el periodo está lleno, **Crear meta** se bloquea y dice por qué.
 
-<Shot title="Pantalla Metas con las metas activas agrupadas por área" screen="Metas" />
+<Shot title="Pantalla Metas con las metas del mes agrupadas por área" screen="Metas" />
 
 ## El formulario
 
@@ -55,11 +62,11 @@ Caben hasta tres metas por mes y tres por semana. Solo puedes planear el periodo
   <Field name="Cómo lo verificas" tag="required">
     Cómo sabrás que se cumplió, por ejemplo "La tienda recibe su primer pedido".
   </Field>
-  <Field name="Fecha límite" tag="required">
-    "Un día dentro del periodo; por defecto, el último."
-  </Field>
   <Field name="Notas" tag="optional">
     Lo que quieras recordar de la meta.
+  </Field>
+  <Field name="Fecha límite" tag="required">
+    "Un día dentro del periodo; por defecto, el último."
   </Field>
   <Field name="Métricas" tag="required">
     "De una a cinco. Cada una con un mínimo y un objetivo." Las ves abajo.
@@ -93,11 +100,12 @@ Una meta se puede dividir de dos formas, desde su página:
 ## Paso a paso
 
 <Steps title="Crear una meta del mes">
-  <Step title="Abre Metas">En **Activas**, o en **Próximas** para el mes siguiente.</Step>
-  <Step title="Toca Crear meta">Se abre **Nueva meta**. Elige **Mes** y el periodo.</Step>
+  <Step title="Abre Metas">En **Mes**, o con la flecha en el mes siguiente.</Step>
+  <Step title="Toca Crear meta">Se abre **Nueva meta** con el mes que estás viendo.</Step>
   <Step title="Di a dónde lleva">Elige su **Objetivo**, o **Sin objetivo** y un área.</Step>
-  <Step title="Escribe la meta">
-    **Título**, **Por qué importa**, **Cómo lo verificas** y, si quieres, otra **Fecha límite**.
+  <Step title="Escribe la meta">Su **Título** y, si quieres, otra **Fecha límite**.</Step>
+  <Step title="Di por qué">
+    **Por qué importa**, **Cómo lo verificas** y, si quieres, unas **Notas**.
   </Step>
   <Step title="Vincula los hábitos">Marca los hábitos que suman a la meta.</Step>
   <Step title="Agrega sus métricas">Toca **Añadir métrica** para cada una, hasta cinco.</Step>

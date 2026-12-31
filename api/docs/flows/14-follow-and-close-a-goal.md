@@ -34,7 +34,10 @@ of `api/docs/product/navigation.md`.
    current value, the minimum and the target, and for the goal its progress
    next to the **expected pace**: the share of the goal's days already
    gone (from its first counted day to the deadline). Sub-goals show their
-   own progress.
+   own progress. The info button next to the title of a goal, on its card
+   and on its line of a list, explains what approves it, how its progress is
+   worked out, where each value comes from and what closing it pays or takes;
+   once closed, how each metric ended and its coins (owner, 31-12-2026).
 2. **Record a value.** On an outcome metric, "Add value": a number in the
    metric's unit, the day (today by default, never before the goal's first
    counted day nor after the deadline) and an optional note. One value per
@@ -58,9 +61,9 @@ of `api/docs/product/navigation.md`.
    next free period of the same horizon, prefilled with the title, texts,
    metrics, sub-goals and habits, all editable before saving (decision 7).
 8. **Linked habits** leave a closed goal as decision 6 says.
-9. **Archived goals.** The Archived tab of Goals lists them, of every period,
-   the newest first. "Restore" there or in the goal's Closing tab brings the
-   goal and its archived sub-goals back as approved: the result and the coins
+9. **Archived goals.** The History tab of Goals lists them, of every period,
+   the newest first. "Restore" on the goal in its week or month, or in its
+   Closing tab, brings the goal and its archived sub-goals back as approved: the result and the coins
    stay, and the habits archived with it stay archived (owner, 30-12-2026).
 
 ## What exists and what changes

@@ -60,6 +60,8 @@ of `web/docs/`.
    `pnpm --filter web run <script>`; the list is in `CLAUDE.md`.
 10. Today is closed (owner, 30-12-2026): never edit `src/features/today/` or its
    texts, or change how that page renders, without asking the owner first.
+11. History is one list (owner, 31-12-2026): plain rows, newest first, one filter
+   and pages, never cards or groups (`docs/frontend-architecture.md`, "History").
 
 ## When to ask instead of assuming
 

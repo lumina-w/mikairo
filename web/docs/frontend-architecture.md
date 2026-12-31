@@ -15,6 +15,7 @@ boundary.
 <!-- toc -->
 - [Routes](#routes)
 - [Pages and dialogs](#pages-and-dialogs)
+- [History](#history)
 - [State management](#state-management)
 - [Offline layer and outbox](#offline-layer-and-outbox)
 - [Service worker and caching](#service-worker-and-caching)
@@ -38,7 +39,7 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/week/:isoWeek?` | Redirects to `/calendar/week/:isoWeek?` (Calendar absorbed Week) | Signed in |
 | `/sessions`, `/sessions/setup`, `/sessions/active`, `/sessions/:id/summary` | Sessions (start, plan, running timer, day history, summary) | Signed in; actions require a calendar connection |
 | `/stopwatch` | Stopwatch (flow 09) | Signed in |
-| `/goals`, `/goals/new`, `/goals/:id`, `/goals/:id/edit` | Goals of the month and the week (flows 13 and 14): list in the tabs Active, Upcoming and History (`?view=next`, `?view=past`; `?area=` and `?category=` start its filters) with the summary dialog of a goal, create, detail with metrics and readings, edit. Create and edit are a dialog over the current screen (`src/app/layout/form-dialog-host.tsx`), kept in the state of the history entry (`useOpenForm`); their address opens it over `/goals` or the goal | Signed in |
+| `/goals`, `/goals/new`, `/goals/:id`, `/goals/:id/edit` | Goals of the month and the week (flows 13 and 14): tabs Week, Month and History (`?view=week`, `month`, `past`, with `?period_start=` in the first two; `?area=`, `?category=` and `?horizon=` start the filters of Month or Week; read in `goals-view.ts`), with the summary dialog of a goal, create, detail with metrics and readings, edit. Create and edit are a dialog over the current screen (`src/app/layout/form-dialog-host.tsx`), kept in the state of the history entry (`useOpenForm`); their address opens it over `/goals` or the goal | Signed in |
 | `/vision` | The vision of a year (`?year=`) with its views Board, Year and Quarter (flows 21 and 26 to 28); `/goals/vision/*` redirects here | Signed in |
 | `/vision/edit`, `/vision/objectives/new`, `/vision/objectives/:id/edit` | The cover and the SMART form of an objective, in the same kind of dialog | Signed in |
 | `/vision/objectives/:id` | An objective: definition, measure, savings, how it advances, checkpoints and images | Signed in |
@@ -107,6 +108,24 @@ Still to build: the summary of an objective outside Vision, the one of a goal
 outside Goals, and the one of a habit outside Today and Calendar. Until then
 those open the page. In Vision the title stays a link (`ObjectiveLink`): a press
 opens the dialog, and Ctrl or the middle button opens the page apart.
+
+## History
+
+Approved by the owner on 31-12-2026. Every list of past things in the app, such
+as movements, notices or closed goals, has the same format:
+
+- plain rows with a divider (`ListRow` in a `ListSection`, or `NoticeRow`): the
+  name on top, the detail and the date under it, the result at the end;
+- the newest first, in one column;
+- one `SelectField` on top when there are several kinds, with no "Filter and
+  organize", groups or cards;
+- `Pagination` below, 10 rows on a page and 6 in a dialog, never "See more" nor
+  an endless list;
+- a row opens its detail when it has more to show;
+- a text of its own when it is empty, and another when the filter finds nothing.
+
+Models: `gamification/shop-history.tsx`, `notifications/notifications-dialog.tsx`
+and `goals/goal-history.tsx`.
 
 ## State management
 

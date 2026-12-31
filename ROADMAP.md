@@ -124,10 +124,12 @@ The session of a page in progress updates its row when its work is pushed.
   - Run `seed_demo --open-blocks` on the local account, then see the page in the
     browser, phone and computer: a block in progress, two that overlap, one made
     longer while the session runs, a start offline and a broken link.
-- [ ] `web`: breadcrumbs on the pages to prepare a session, of the session in
-  progress and of its summary, from Sesiones, and no "Volver" on the first one
-  (owner, 31-12-2026). "Volver a Hoy" stays in the summary. The main pages have no
-  breadcrumb.
+- [ ] `web`, `ui`: **test the fixed breadcrumb and the info button of a habit**
+  (31-12-2026), pushed without all their tests by owner decision:
+  `inner-pages.test.ts`, `e2e/breadcrumbs.spec.ts` and `today.spec.ts` on a
+  computer and a phone, then look at Today: the button has to stay on the line of
+  the last word of a long title, in the list and in the cards. Needs `ui/dist`
+  built again.
 - [ ] `api`, `web`: the due days of a calendar habit follow the events of its
   series (approved 30-12-2026).
 - [ ] `web`, `ui`: close the new Today page, tested on 31-12-2026: the `api`
@@ -171,8 +173,6 @@ The session of a page in progress updates its row when its work is pushed.
   - The section menu shows on every page with two or more sections. List the
     pages with fewer, and the owner decides what they show, since the menu was
     asked for on all of them.
-- [ ] `ui`, `web`: check the soft transitions and the create habit dialog
-  (640 by 548 px), pushed without their tests. `soft-changes.spec.ts` has
 - [ ] `ui`, `web`, `docs`: **test the last changes of Calendar** (approved by the
   owner, 31-12-2026), committed without their tests by owner decision: the marks
   in circles (a red X, the prohibited sign of a habit to quit), one dialog for
@@ -190,6 +190,8 @@ The session of a page in progress updates its row when its work is pushed.
     closing; the light theme on a phone and the dark one on a computer.
   - The owner has not decided whether the grey circles stand out more in the dark
     theme, where they are faint.
+- [ ] `ui`, `web`: check the soft transitions and the create habit dialog
+  (640 by 548 px), pushed without their tests. `soft-changes.spec.ts` has
   never run and `habit-dialog.no-scroll.spec.ts` is missing on both projects.
 - [ ] `web`: what the acceptance check of 30-12-2026 found open: a sync does
   not refresh the reports; the Week view does not show an offline log; no
@@ -207,12 +209,45 @@ The session of a page in progress updates its row when its work is pushed.
   `minimumReached` of `GoalPaceRow`; and the several goals per period of the
   demo account. They need the types of `web` generated from the contract, the
   translations of `api` and `ui/dist` built again.
+- [ ] `ui`, `web`: **test the list view of Goals** (owner, 31-12-2026), written and
+  not run: cards or a list from 1280 px in each section of Week and
+  Month (`goals-page.tsx`, `goal-card.tsx`). Its own columns
+  (`columns="goal"` of `HabitLogRow`) are a patch, not applied: until then the
+  list uses the columns of the habits. It needs `ui/dist` built again. Look at
+  the columns at 1280 px with a long metric title, and check that the list of
+  Today did not change.
 - [ ] `web`: what Goals has open since 31-12-2026, besides its tests:
-  - Remove the "Volver" button of `goal-detail-page.tsx` (owner, 31-12-2026) and
-    keep "Editar". First fix its breadcrumb (`use-goal-places.ts`): the area and
-    the category always lead to the Active tab, and have to lead to the tab the
-    goal is in; those of a quarterly objective, to the Quarter view of Vision.
-    Remove the text of the button if nothing else uses it, and test the links.
+  - **Test the info button of a goal** (owner, 31-12-2026), written and not run:
+    types, lint, `goal-measure-info.test.tsx`, `goals-page.test.tsx`, the tests of
+    Vision that draw the card and, of `e2e/`, `goal-follow-close`. Look at the
+    panel at 360 px with five metrics, and on a quarterly objective in Vision.
+  - **Test the tabs Week, Month and History with their single menu** (owner,
+    31-12-2026), written and not run: types, lint, `goals-page.test.tsx`,
+    `goals-view.test.ts`, `main-pages.test.tsx` and, of `e2e/`, `goals`,
+    `goal-follow-close`, `habit-plan` and `shell`. Look at the arrows on a phone, the empty month and a
+    full one, each section keeping its own filters and look, and the rows of
+    History (`goal-history.tsx`) at 360 px with a long title.
+  - **Test the goal form with the notes in the Reason step** (owner, 31-12-2026),
+    written and not run: types, lint, `goals-page.test.tsx` and, of `e2e/`,
+    `goal-dialog.no-scroll`. Look at that step at 360x640, with both messages:
+    its three fields have to fit in one part. The rest of the approved change is
+    three patches, not applied: each step as tall as its content (`StepDialog`),
+    the search of `MultiSelectField` and the habits step made with it. They go in
+    that order and need `ui/dist` built again.
+  - **Finish the redesign of the goal detail** (approved by the owner, 31-12-2026),
+    only started, outside the branch: the title line with its buttons in order, the
+    tabs Resumen, Métricas, Hábitos, Plan and Cierre, the values of a metric in
+    pages, and "Restaurar" in the summary dialog of an archived goal
+    (`goal-summary-dialog.tsx`), which the rows of History open.
+  - **Apply the patches of Goals**, kept outside the repository in
+    `mikairo-goals-patch-2026-12-31`, beside the products folder. For the form:
+    `step-height`, `multi-select-search`, `habits-step`, in that order. For the
+    cards and the list: `goal-columns`, then `goal-marks` (the days left in
+    colour and the objective on its own line), which need a rebase on the new
+    title of `HabitCard` and `HabitLogRow`. Tell the other sessions before the
+    change of `StepDialog`: every form in steps uses it.
+  - **Test the breadcrumb of a goal** (`useGoalTrail`), written and not run: the
+    page and the summary dialog, with no "Volver" and with "Editar".
   - The quarterly form test of `goals-page.test.tsx` needs a fixed date: with
     the 48-hour rule it depends on the day it runs, and should fail now.
   - "opens the summary of a goal over the page, and edits it from there"
@@ -242,6 +277,20 @@ The session of a page in progress updates its row when its work is pushed.
   migration (`vision/0005_balance_and_carrying`). With it go the filters of Vision
   as in Today and Calendar and the menu of years (`GET /visions`), also not run:
   the types of `web` have to be generated from the contract again.
+- [ ] `api`, `ui`, `web`: **test the redesign of the main page of Vision**
+  (flows 21, 24, 27 and 28, 31-12-2026). It holds the filter "How it is going",
+  "Coming up" with its detail, the title of the cover (migration
+  `vision/0007_vision_title`), the cover and objective dialogs, "(optional)" on
+  the fields of `@mikairo/ui`, cards of one size, the help of the board and one
+  format for every history. Passed: the api tests of vision and contract, and
+  part of the unit tests. Left to run, on the final checkout: the full `ui`
+  suite, types, lint and unit tests of `web`, its build, the coverage gate,
+  `docs_check.py`, and the end-to-end specs of vision, tasks, savings, routines,
+  drag order and `dialogs.no-scroll`. Look at every screen at 1280 and 360 px:
+  card heights, each step of the objective dialog, the image that reveals its
+  text on hover and the fixed breadcrumb.
+- [ ] `web`: redesign the weekly routine of a checkpoint (flow 23): the proposal
+  waits for the owner, after the other pages of Vision.
 - [ ] `web`: **test the base of the new Habits page** (flow 07), pushed without
   its tests by owner decision (30-12-2026). It is in
   `web/src/features/habits/habit-list/` and `habit-summary/`: filters, groups and
