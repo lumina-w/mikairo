@@ -99,7 +99,12 @@ const isOff = (name: string) => screen.getByLabelText(name).closest('[data-off-p
 
 describe('a dialog split in parts', () => {
   beforeEach(fakeLayout);
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+    Reflect.deleteProperty(HTMLElement.prototype, 'getAnimations');
+    document.documentElement.style.removeProperty('--mk-motion-duration-sheet');
+  });
 
   it('shows one part at a time and says which one', async () => {
     const user = userEvent.setup();
@@ -161,8 +166,18 @@ describe('a dialog split in parts', () => {
         </Dialog>
       </PartsProvider>,
     );
+    const moved: Element[] = [];
+    HTMLElement.prototype.animate = function (this: HTMLElement) {
+      moved.push(this);
+      return { finished: Promise.resolve() } as unknown as Animation;
+    };
+    HTMLElement.prototype.getAnimations = () => [];
+    document.documentElement.style.setProperty('--mk-motion-duration-sheet', '200ms');
     await user.click(screen.getByRole('button', { name: 'Next part' }));
     expect([isOff('Build 1'), isOff('Build 2')]).toEqual([true, false]);
+    // Only the list slides: the tabs stay still while the part changes.
+    expect(moved).toContain(screen.getByRole('tabpanel', { name: 'Build' }));
+    expect(moved.some((item) => item.contains(screen.getByRole('tablist')))).toBe(false);
     expect(screen.getByRole('tablist').closest('[data-off-part]')).toBeNull();
     await user.click(screen.getByRole('tab', { name: 'Quit' }));
     await act(async () => Promise.resolve());

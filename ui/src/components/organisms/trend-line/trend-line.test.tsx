@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import { TrendLine } from '@/components/organisms/trend-line';
 import { contrastRatio } from '@/foundations/contrast';
 import tokens from '@/tokens/tokens.json';
@@ -32,7 +33,7 @@ describe('TrendLine', () => {
     );
     const guide = container.querySelector('[data-part="guide"]');
     expect(guide).toHaveAttribute('y1', '20');
-    expect(guide).toHaveAttribute('stroke-dasharray', '3 3');
+    expect(guide).toHaveAttribute('stroke-dasharray', '6 4');
     expect(container.querySelector('[data-part="legend"]')).toHaveTextContent('Minimum');
   });
 
@@ -122,6 +123,8 @@ describe('TrendLine', () => {
     rerender(<TrendLine {...props} max={100} scale={scale} guides={guide(90)} />);
     expect(topOf('Minimum', 'guide-label')).toBe(16);
     expect(container.querySelector('[data-part="guide"]')).toHaveAttribute('y1', '10');
+    // Its name is on the axis, so no legend repeats it under the chart.
+    expect(container.querySelector('[data-part="legend"]')).toBeNull();
   });
 
   it('draws the guides over the area with a scale, and has no axis without one', () => {
@@ -137,16 +140,54 @@ describe('TrendLine', () => {
     expect(order()).toEqual(['area', 'scale', 'guide', 'line', 'point']);
   });
 
+  it('shows the nearest period anywhere over the chart (WCAG 1.4.13)', () => {
+    const { container } = render(
+      <TrendLine
+        {...props}
+        points={[
+          ...points.slice(0, 2),
+          { ...points[2]!, detail: { title: 'The last week', lines: ['All met', '+5 points'] } },
+        ]}
+      />,
+    );
+    const chart = screen.getByRole('img');
+    vi.spyOn(chart, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 140));
+    const bubble = () => container.querySelector('[data-part="tooltip"]');
+    expect(bubble()).toBeNull();
+    fireEvent.pointerMove(chart, { clientX: 90 });
+    expect(bubble()).toHaveTextContent(`${points[1]!.label}${points[1]!.text}`);
+    expect(container.querySelector('[data-part="active-point"]')).toHaveStyle({ left: '50%' });
+    fireEvent.pointerMove(chart, { clientX: 190 });
+    expect(bubble()).toHaveTextContent('The last weekAll met+5 points');
+    fireEvent.pointerLeave(chart);
+    expect(bubble()).toBeNull();
+  });
+
+  it('moves between the periods with the arrow keys and closes on Escape (WCAG 2.1.1, 1.4.13)', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<TrendLine {...props} />);
+    const bubble = () => container.querySelector('[data-part="tooltip"]');
+    await user.tab();
+    expect(screen.getByRole('img')).toHaveFocus();
+    expect(bubble()).toHaveTextContent(points[2]!.label);
+    await user.keyboard('{ArrowLeft}');
+    expect(bubble()).toHaveTextContent(points[1]!.label);
+    await user.keyboard('{Home}');
+    expect(bubble()).toHaveTextContent(points[0]!.label);
+    await user.keyboard('{Escape}');
+    expect(bubble()).toBeNull();
+  });
+
   it('keeps the guides at 3:1 on the surface and on the area, in both themes (WCAG 1.4.11)', () => {
     const { container } = render(
       <TrendLine {...props} guides={[{ label: 'Minimum', value: 8 }]} />,
     );
-    expect(container.querySelector('[data-part="guide"]')).toHaveClass('stroke-fg-subtle');
-    expect(container.querySelector('[data-part="legend-key"]')).toHaveClass('stroke-fg-subtle');
+    expect(container.querySelector('[data-part="guide"]')).toHaveClass('stroke-fg');
+    expect(container.querySelector('[data-part="legend-key"]')).toHaveClass('stroke-fg');
     for (const mode of ['light', 'dark'] as const)
       for (const under of ['surface', 'action-subtle'] as const)
         expect(
-          contrastRatio(tokens.color[mode]['fg-subtle'], tokens.color[mode][under]),
+          contrastRatio(tokens.color[mode].fg, tokens.color[mode][under]),
           `guide on ${under} in ${mode}`,
         ).toBeGreaterThanOrEqual(3);
   });

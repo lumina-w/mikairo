@@ -25,6 +25,7 @@ import {
   MonthPatterns,
   PeriodSummary,
   ReportLink,
+  SectionTitle,
   TrendCharts,
 } from '@/features/calendar/period-insights';
 import { useTrend } from '@/features/calendar/use-trend';
@@ -224,60 +225,69 @@ function LoadedMonth({
               {t('filters.empty')}
             </Text>
           ) : null}
-          <PeriodSummary size="month" lines={lines} trend={trend} includes={filters.includes} />
+          <PeriodSummary
+            size="month"
+            current={month === thisMonth}
+            lines={lines}
+            trend={trend}
+            includes={filters.includes}
+          />
         </>
       )}
-      <CalendarGrid
-        aria-label={title}
-        days={days}
-        info={{ label: t('guide.month.title'), content: <CalculationGuide size="month" /> }}
-        month={month}
-        selectedDate={day ?? undefined}
-        today={today}
-        locale={locale}
-        weekStartDay={weekStartDayOn(today, weekRule)}
-        view={asList ? 'list' : 'grid'}
-        onSelectDay={goMonth}
-        dayLabel={({ date }) => {
-          const name = formatLocalDate(date, locale, { day: 'numeric', month: 'long' });
-          const own = only?.days.find((item) => item.date === date);
-          if (own)
-            return t('month.habitDay', {
-              date: name,
-              status: t(
-                `common:${
-                  dayMark(
-                    { date, status: own.status, total_value: 0, times_result: own.timesResult },
-                    today,
-                  ).labelKey
-                }`,
-              ),
-            });
-          const item = byDate.get(date);
-          const value = item ? share(item.counts) : null;
-          return value === null
-            ? t('month.habitDay', {
+      <Stack gap={3}>
+        <SectionTitle title={t('month.days')} description={t('month.daysDescription')} />
+        <CalendarGrid
+          aria-label={title}
+          days={days}
+          info={{ label: t('guide.month.title'), content: <CalculationGuide size="month" /> }}
+          month={month}
+          selectedDate={day ?? undefined}
+          today={today}
+          locale={locale}
+          weekStartDay={weekStartDayOn(today, weekRule)}
+          view={asList ? 'list' : 'grid'}
+          onSelectDay={goMonth}
+          dayLabel={({ date }) => {
+            const name = formatLocalDate(date, locale, { day: 'numeric', month: 'long' });
+            const own = only?.days.find((item) => item.date === date);
+            if (own)
+              return t('month.habitDay', {
                 date: name,
-                status: (item && openLabelOf(item)) ?? notApplicable,
-              })
-            : t('dayAria', { date: name, percent: formatPercent(value, locale) });
-        }}
-        labels={{
-          completion: t('list.completion'),
-          date: t('list.date'),
-          unscheduled: notApplicable,
-        }}
-        legendAction={
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-pressed={asList}
-            onClick={() => setAsList((v) => !v)}
-          >
-            {t('common:actions.viewAsList')}
-          </Button>
-        }
-      />
+                status: t(
+                  `common:${
+                    dayMark(
+                      { date, status: own.status, total_value: 0, times_result: own.timesResult },
+                      today,
+                    ).labelKey
+                  }`,
+                ),
+              });
+            const item = byDate.get(date);
+            const value = item ? share(item.counts) : null;
+            return value === null
+              ? t('month.habitDay', {
+                  date: name,
+                  status: (item && openLabelOf(item)) ?? notApplicable,
+                })
+              : t('dayAria', { date: name, percent: formatPercent(value, locale) });
+          }}
+          labels={{
+            completion: t('list.completion'),
+            date: t('list.date'),
+            unscheduled: notApplicable,
+          }}
+          legendAction={
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-pressed={asList}
+              onClick={() => setAsList((v) => !v)}
+            >
+              {t('common:actions.viewAsList')}
+            </Button>
+          }
+        />
+      </Stack>
       {empty ? null : (
         <>
           <MonthPatterns lines={lines} />

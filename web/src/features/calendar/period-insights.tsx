@@ -13,7 +13,7 @@ import { BarChart3, CalendarCheck, ShieldCheck, Target } from 'lucide-react';
 import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { PatternGuide } from '@/features/calendar/calculation-guide';
+import { PatternGuide, SummaryGuide, TrendGuide } from '@/features/calendar/calculation-guide';
 import {
   addCounts,
   byArea,
@@ -36,8 +36,8 @@ import type { PeriodSize } from '@/features/calendar/use-trend';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { nameIn } from '@/features/habits/habit-list/habit-groups';
 import { PHONE_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
-import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
-import { formatPercent } from '@/shared/lib/format';
+import { formatLocalDate, type LocalDate, weekRangeParts } from '@/shared/lib/dates';
+import { capitalizeFirst, formatPercent } from '@/shared/lib/format';
 import { areaColor } from '@/shared/lib/life-areas';
 
 const KINDS = ['build', 'quit'] as const;
@@ -49,8 +49,11 @@ export function PeriodSummary({
   lines,
   trend,
   includes,
+  current,
 }: {
   size: PeriodSize;
+  /** Whether it is the week or the month of today. */
+  current: boolean;
   lines: readonly PeriodLine[];
   /** Left out while it loads or when it fails: the summary stands without the comparison. */
   trend: CalendarTrend | undefined;
@@ -74,6 +77,10 @@ export function PeriodSummary({
       ? { delta: t('summary.up', names), deltaTone: 'improvement' as const }
       : { delta: t('summary.down', names), deltaTone: 'risk' as const };
   };
+  const infoOf = (card: Kind | 'fullDays') => ({
+    label: t(`summary.guide.${card}.title`),
+    content: <SummaryGuide size={size} card={card} />,
+  });
   const days = fullDays(lines);
   const cards = KINDS.flatMap((kind) => {
     const value = share(countPeriod(ofKind(lines, kind)));
@@ -86,6 +93,7 @@ export function PeriodSummary({
             iconTone="action"
             fill={!phone}
             label={t(`summary.${kind}`)}
+            info={infoOf(kind)}
             locale={locale}
             value={value}
             numberFormat={{ style: 'percent', maximumFractionDigits: 0 }}
@@ -94,36 +102,53 @@ export function PeriodSummary({
         ];
   });
   if (cards.length === 0) return null;
+  const title = t(current ? `summary.${size}Current` : `summary.${size}Title`);
   return (
-    <Stack
-      as="section"
-      direction={phone ? 'vertical' : 'horizontal'}
-      gap={3}
-      aria-label={t('summary.label')}
-    >
-      {cards}
-      {days.closed > 0 ? (
-        <KpiCard
-          icon={CalendarCheck}
-          iconTone="reward"
-          fill={!phone}
-          label={t('summary.fullDays')}
-          locale={locale}
-          value={days.met}
-          delta={t('summary.ofDays', { count: days.closed })}
-        />
-      ) : null}
+    <Stack as="section" gap={3} aria-label={title}>
+      <SectionTitle title={title} description={t(`summary.${size}Description`)} />
+      <Stack direction={phone ? 'vertical' : 'horizontal'} gap={3}>
+        {cards}
+        {days.closed > 0 ? (
+          <KpiCard
+            icon={CalendarCheck}
+            iconTone="reward"
+            fill={!phone}
+            label={t('summary.fullDays')}
+            info={infoOf('fullDays')}
+            locale={locale}
+            value={days.met}
+            delta={t('summary.ofDays', { count: days.closed })}
+          />
+        ) : null}
+      </Stack>
+    </Stack>
+  );
+}
+
+/** The name of a section of the page and, under it, what the section shows. */
+export function SectionTitle({ title, description }: { title: string; description: string }) {
+  return (
+    <Stack gap={1}>
+      <Text as="h2" variant="heading2">
+        {title}
+      </Text>
+      <Text as="p" tone="muted" variant="bodySm">
+        {description}
+      </Text>
     </Stack>
   );
 }
 
 function ChartCard({
   title,
+  description,
   heading = 'h2',
   info,
   children,
 }: {
   title: string;
+  /** One line under the title: what the chart shows. */
+  description: string;
   /** Explains the card: a button beside the title opens it. */
   info?: InfoPopoverProps;
   heading?: 'h2' | 'h3';
@@ -133,11 +158,16 @@ function ChartCard({
   return (
     <Card as="section" aria-labelledby={titleId}>
       <Stack gap={3}>
-        <Stack direction="horizontal" gap={1} align="center">
-          <Text as={heading} id={titleId} variant="title">
-            {title}
+        <Stack gap={1}>
+          <Stack direction="horizontal" gap={1} align="center">
+            <Text as={heading} id={titleId} variant="title">
+              {title}
+            </Text>
+            {info ? <InfoPopover {...info} /> : null}
+          </Stack>
+          <Text as="p" tone="muted" variant="bodySm">
+            {description}
           </Text>
-          {info ? <InfoPopover {...info} /> : null}
         </Stack>
         {children}
       </Stack>
@@ -157,7 +187,7 @@ export function TrendCharts({
   includes: (habit: HabitSummary) => boolean;
   today: LocalDate;
 }) {
-  const { t, i18n } = useTranslation('calendar');
+  const { t, i18n } = useTranslation(['calendar', 'common']);
   const locale = i18n.language;
   const phone = useMediaQuery(PHONE_QUERY);
   if (!trend) return null;
@@ -169,11 +199,49 @@ export function TrendCharts({
       trend,
       trend.habits.filter(({ habit }) => kindOf(habit) === kind && includes(habit)),
     );
+    const percents = counts.map((count) => percentOf(count));
+    /** What the bubble says of a period: its result, against the minimum and the one before. */
+    const detailOf = (
+      { start, end }: CalendarTrend['periods'][number],
+      index: number,
+      percent: number,
+      text: string,
+    ) => {
+      const gap = percent - GROUP_MINIMUM;
+      const before = percents[index - 1];
+      const change = before == null ? undefined : percent - before;
+      return {
+        title:
+          size === 'week'
+            ? t('common:header.weekRange', weekRangeParts(start, end, locale))
+            : capitalizeFirst(
+                formatLocalDate(start, locale, { month: 'long', year: 'numeric' }),
+                locale,
+              ),
+        lines: [
+          text,
+          gap < 0
+            ? t('trend.underMinimum', { count: -gap })
+            : t('trend.minimumMet', { percent: percentText(GROUP_MINIMUM) }),
+          ...(change === undefined
+            ? []
+            : [
+                t(change > 0 ? 'trend.up' : change < 0 ? 'trend.down' : 'trend.same', {
+                  count: Math.abs(change),
+                  period: t(`trend.${size}Before`),
+                }),
+              ]),
+          ...(end >= today ? [t('trend.running')] : []),
+        ],
+      };
+    };
     // A period with nothing due is no point: 0 % would read as a bad one.
-    const points = trend.periods.flatMap(({ start, end }, index) => {
+    const points = trend.periods.flatMap((period, index) => {
+      const { start, end } = period;
       const count = counts[index];
-      const percent = count ? percentOf(count) : null;
-      if (!count || percent === null) return [];
+      const percent = percents[index];
+      if (!count || percent == null) return [];
+      const text = t('trend.point', { ...count, percent: percentText(percent) });
       return [
         {
           label: formatLocalDate(
@@ -183,14 +251,24 @@ export function TrendCharts({
           ).replace('.', ''),
           value: percent,
           open: end >= today,
-          text: t('trend.point', { ...count, percent: percentText(percent) }),
+          text,
+          detail: detailOf(period, index, percent, text),
         },
       ];
     });
     return points.length < 2
       ? []
       : [
-          <ChartCard key={kind} heading="h3" title={t(`summary.${kind}`)}>
+          <ChartCard
+            key={kind}
+            heading="h3"
+            title={t(`summary.${kind}`)}
+            description={t(`trend.${kind}Description`)}
+            info={{
+              label: t(`trend.guide.${kind}`),
+              content: <TrendGuide size={size} kind={kind} />,
+            }}
+          >
             <TrendLine
               label={t(`trend.${kind}`)}
               labelEvery={labelEvery}
@@ -213,9 +291,7 @@ export function TrendCharts({
   if (charts.length === 0) return null;
   return (
     <Stack as="section" gap={3} aria-label={t(`trend.${size}`)}>
-      <Text as="h2" variant="heading2">
-        {t(`trend.${size}`)}
-      </Text>
+      <SectionTitle title={t(`trend.${size}`)} description={t(`trend.${size}Description`)} />
       <Stack gap={4} columns={charts.length > 1 ? 2 : 1}>
         {charts}
       </Stack>
@@ -260,7 +336,11 @@ export function MonthPatterns({ lines }: { lines: readonly PeriodLine[] }) {
   return (
     <Stack gap={4} columns={weekdays.length > 0 ? 2 : 1}>
       {weekdays.length > 0 ? (
-        <ChartCard title={t('patterns.weekday')} info={infoOf('weekday')}>
+        <ChartCard
+          title={t('patterns.weekday')}
+          description={t('patterns.weekdayDescription')}
+          info={infoOf('weekday')}
+        >
           <BarList
             label={t('patterns.weekday')}
             items={weekdays}
@@ -271,7 +351,11 @@ export function MonthPatterns({ lines }: { lines: readonly PeriodLine[] }) {
           />
         </ChartCard>
       ) : null}
-      <ChartCard title={t('patterns.area')} info={infoOf('area')}>
+      <ChartCard
+        title={t('patterns.area')}
+        description={t('patterns.areaDescription')}
+        info={infoOf('area')}
+      >
         <BarList
           label={t('patterns.area')}
           items={areas}

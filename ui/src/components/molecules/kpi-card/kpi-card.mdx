@@ -12,9 +12,9 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A KPI card shows one indicator as a figure, such as the overall completion of the week, the longest streak or the focus minutes: a label row with an icon, the value in large tabular figures and an optional delta line that explains it, such as "+6 pts vs. week 44". It is text, never a control: it takes no focus, and its words carry every meaning its colours repeat.
+A KPI card shows one indicator as a figure, such as the overall completion of the week, the longest streak or the focus minutes: a label row with an icon, the value in large tabular figures and an optional delta line that explains it, such as "+6 pts vs. week 44". It is text, never a control: only the button of its `info` takes the focus, and its words carry every meaning its colours repeat.
 
-KpiCard renders no other component of the library: the `icon` the product passes is drawn as a decorative 14 px glyph (`icon-kpi`) before the label, with the stroke of [Icon](?path=/docs/atoms-icon--docs), since 14 px sits between the Icon sizes. The card formats the value itself with `Intl.NumberFormat`, from `value`, `locale` and `numberFormat`. It is built for the KPI rows of the dashboard and the habit detail, which no screen shows yet; no other component of the library renders it.
+With `info` an [IconButton](?path=/docs/atoms-iconbutton--docs) opens how the figure is worked out in a [Popover](?path=/docs/atoms-popover--docs). The `icon` the product passes is drawn as a decorative 14 px glyph (`icon-kpi`) before the label, with the stroke of [Icon](?path=/docs/atoms-icon--docs), since 14 px sits between the Icon sizes. The card formats the value itself with `Intl.NumberFormat`, from `value`, `locale` and `numberFormat`. It is built for the KPI rows of the dashboard and the habit detail, which no screen shows yet; no other component of the library renders it.
 
 ## When to use
 
@@ -30,6 +30,7 @@ KpiCard renders no other component of the library: the `icon` the product passes
 3. **Label:** the `label`, 12 px (`font-size-xs`) at the `medium` weight in `fg-muted`, on one line cut with an ellipsis when it does not fit.
 4. **Value:** `value` formatted with `Intl.NumberFormat(locale, numberFormat)`, in the `kpi` font size (28 px on a 34 px line, `-0.02em` tracking) at the `semibold` weight, with tabular figures.
 5. **Delta:** the optional `delta`, 12 px at the `medium` weight, in the colour of `deltaTone`. Without `delta` the card has two lines.
+6. **Info (optional):** an [IconButton](?path=/docs/atoms-iconbutton--docs) in the top end corner that opens the explanation of the figure.
 
 <ThemePreview of={KpiCardStories.Playground} layout="light" />
 
@@ -194,6 +195,21 @@ No `delta` is passed: the card shows the label and the value only.
 
 <ComponentTokens componentColumn rows={[{ part: 'Delta', value: 'left out' }]} />
 
+### With info
+
+`info` puts an info button in the top end corner; the label leaves it room and nothing else moves.
+
+**When to use:** a figure whose calculation is not plain, such as a rate over several habits.
+
+**When not to use:** a plain count.
+
+<ThemePreview of={KpiCardStories.WithInfo} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Info button', component: 'Atoms/IconButton', utility: 'end-1 top-1' }]}
+/>
+
 ### Long label
 
 The label does not fit on one line: it is cut with an ellipsis after the icon, and the full label is still read by assistive technology.
@@ -303,8 +319,9 @@ From 1024 px the dashboard lays five cards in a row; each card keeps its look.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The delta says in words what moved, such as "+6 pts vs. week 44" or the names of the habits at risk; `deltaTone` only repeats it.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The label, the value and every delta tone use the `fg`, `fg-muted` or a `-text` role on `surface` or `reward-subtle`, in both themes.
 - [1.4.4 Resize Text](https://www.w3.org/TR/WCAG22/#resize-text). Text can be resized up to 200 percent. The card has no fixed height, so larger text makes it taller; the label is cut with an ellipsis instead of overflowing the card.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The info button takes the focus and opens its popover with Enter.
 
-KpiCard takes no keyboard input: it is not focusable, and a screen reader reads its label, value and delta in the flow of the page, as the dashboard focus order in the design asks (KPI cards are not focusable).
+But for its info button, KpiCard takes no keyboard input: it is not focusable, and a screen reader reads its label, value and delta in the flow of the page, as the dashboard focus order in the design asks (KPI cards are not focusable).
 
 ## Content
 

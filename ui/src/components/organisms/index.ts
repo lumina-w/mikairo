@@ -250,6 +250,7 @@ export type {
 } from '@/components/organisms/tree-picker';
 export { TrendLine } from '@/components/organisms/trend-line';
 export type {
+  TrendLineDetail,
   TrendLineGuide,
   TrendLinePoint,
   TrendLineProps,
@@ -280,6 +281,7 @@ export type {
   WeekTableCustomCell,
   WeekTableExample,
   WeekTableExampleDay,
+  WeekTableExampleFigure,
   WeekTableFreeCell,
   WeekTableGroup,
   WeekTableLabels,
@@ -291,6 +293,7 @@ export type {
   WeekTableRowKind,
   WeekTableScheduledCell,
   WeekTableShare,
+  WeekTableShareInfo,
   WeekTableShareTarget,
   WeekTableStatusCell,
   WeekTableSubgroup,

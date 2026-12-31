@@ -1,10 +1,21 @@
+import { type KeyboardEvent, type PointerEvent, useState } from 'react';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+
+/** What the bubble of a period says, over the chart. */
+export interface TrendLineDetail {
+  /** One short line each, such as "78 %: 7 of 9 met". */
+  lines: readonly string[];
+  /** The period in full, such as "9 to 15 Nov". */
+  title: string;
+}
 
 /** One period of the trend, oldest first. */
 export interface TrendLinePoint {
   /** The short name of the period under the chart, such as "W38" or "Nov". */
   label: string;
+  /** What its bubble says when the pointer or the arrow keys reach it; `label` and `text` by default. */
+  detail?: TrendLineDetail;
   /** The period's value on the chart, such as its total or its compliance. */
   value: number;
   /** The period and its value in words for the table, such as "2,100 ml, minimum met". */
@@ -15,9 +26,9 @@ export interface TrendLinePoint {
 
 /** A dashed reference line, such as the minimum or the target. */
 export interface TrendLineGuide {
-  /** The name of the line, shown in the legend under the chart, such as "Minimum". */
+  /** The name of the line, in the legend under the chart unless it is `onAxis`, such as "Minimum". */
   label: string;
-  /** Also shows `label` on the Y axis, at the height of the line. */
+  /** Shows `label` on the Y axis, at the height of the line, and not in the legend. */
   onAxis?: true;
   /** Its value in words for the hidden table, such as "90 %"; `value` by default. */
   text?: string;
@@ -53,7 +64,7 @@ export interface TrendLineProps {
 }
 
 // Each guide takes its own dash, repeated in its legend key, so two guides never look alike.
-const guideDashes = ['3 3', '1 3', '8 4'] as const;
+const guideDashes = ['6 4', '2 4', '12 4'] as const;
 const guideDash = (index: number) => guideDashes[index % guideDashes.length];
 
 const clampShare = (value: number, max: number) =>
@@ -79,10 +90,12 @@ function placeGuideLabels(wanted: readonly number[], scale: readonly number[]) {
 
 /**
  * A value over periods as a line over a soft area, 140 px high and as wide as its column, with
- * dashed reference lines such as the minimum and the target, named in a legend under the chart.
+ * dashed reference lines such as the minimum and the target, named on the Y axis or in a legend
+ * under the chart.
  * With `scale` a Y axis at the left names its values, each with a faint line across the chart, and
  * the guides cross over the area. A running period is reached by a dashed segment and drawn
- * hollow. The chart is an image named by `label`; a visually hidden table repeats every period and
+ * hollow. Anywhere over the chart, the pointer, a touch or the arrow keys show the nearest period in a
+ * bubble, with its point marked. The chart is an image named by `label`; a visually hidden table repeats every period and
  * every guide in words.
  */
 export function TrendLine({
@@ -95,6 +108,7 @@ export function TrendLine({
   scale = [],
   tableHeaders,
 }: TrendLineProps) {
+  const [active, setActive] = useState<number | null>(null);
   const top =
     max ??
     Math.max(
@@ -130,6 +144,28 @@ export function TrendLine({
     ).map((at, index) => ({ part: 'guide-label', text: axisGuides[index]!.label, top: at })),
   ];
 
+  const shown = active === null ? undefined : points[active];
+  const shownX = active === null ? 0 : (xs[active] ?? 0);
+  const shownY = active === null ? 0 : (ys[active] ?? 0);
+  const detail = shown && (shown.detail ?? { title: shown.label, lines: [shown.text] });
+  const pointAt = (event: PointerEvent<HTMLElement>) => {
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    if (count === 0 || width === 0) return;
+    const place = Math.round(((event.clientX - left) / width) * last);
+    setActive(Math.min(Math.max(place, 0), last));
+  };
+  const moveTo = (event: KeyboardEvent) => {
+    const from = active ?? last;
+    const target = { ArrowLeft: from - 1, ArrowRight: from + 1, End: last, Home: 0 }[event.key];
+    if (event.key === 'Escape' && active !== null) {
+      event.stopPropagation();
+      setActive(null);
+    }
+    if (target === undefined || count === 0) return;
+    event.preventDefault();
+    setActive(Math.min(Math.max(target, 0), last));
+  };
+
   const guideLines = guides.map((guide, index) => (
     <line
       key={guide.label}
@@ -138,14 +174,30 @@ export function TrendLine({
       x2={100}
       y1={heightOf(guide.value)}
       y2={heightOf(guide.value)}
-      className="stroke-fg-subtle"
+      className="stroke-fg"
       strokeDasharray={guideDash(index)}
-      strokeWidth={1}
+      strokeWidth={2}
       vectorEffect="non-scaling-stroke"
     />
   ));
   const chart = (
-    <div className="relative h-35 w-full" role="img" aria-label={label}>
+    // A focusable image that shows its bubble: the arrows move it between periods.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
+    <div
+      className="relative h-35 w-full touch-pan-y rounded-control"
+      role="img"
+      aria-label={label}
+      tabIndex={count > 0 ? 0 : undefined}
+      onBlur={() => setActive(null)}
+      onFocus={() => setActive((now) => now ?? (count > 0 ? last : null))}
+      onKeyDown={moveTo}
+      onPointerDown={pointAt}
+      onPointerMove={pointAt}
+      // A finger that lifts leaves the bubble open to read; the next touch elsewhere closes it.
+      onPointerLeave={(event) => {
+        if (event.pointerType !== 'touch') setActive(null);
+      }}
+    >
       <svg
         aria-hidden="true"
         viewBox="0 0 100 100"
@@ -168,6 +220,18 @@ export function TrendLine({
           />
         ))}
         {hasAxis && guideLines}
+        {shown && (
+          <line
+            data-part="active-line"
+            x1={shownX}
+            x2={shownX}
+            y1={0}
+            y2={100}
+            className="stroke-border-control"
+            strokeWidth={1}
+            vectorEffect="non-scaling-stroke"
+          />
+        )}
         {solid.length > 1 && (
           <polyline
             data-part="line"
@@ -204,6 +268,36 @@ export function TrendLine({
           )}
           style={{ left: `${xs[last]}%`, top: `${ys[last]}%` }}
         />
+      )}
+      {shown && detail && (
+        <>
+          <span
+            aria-hidden="true"
+            data-part="active-point"
+            className="pointer-events-none absolute size-3.5 -translate-1/2 rounded-full border-2 border-surface bg-action"
+            style={{ left: `${shownX}%`, top: `${shownY}%` }}
+          />
+          <span
+            aria-hidden="true"
+            data-part="tooltip"
+            className={cn(
+              'pointer-events-none absolute z-(--mk-z-index-tooltip) flex w-max max-w-60 flex-col rounded-sm bg-toast-bg px-2 py-1 text-style-caption text-toast-fg tabular-nums shadow-float forced-colors:border forced-colors:border-[CanvasText]',
+              // Away from the edges of the chart and never over its own point.
+              shownX < 34
+                ? 'translate-x-0'
+                : shownX > 66
+                  ? '-translate-x-full'
+                  : '-translate-x-1/2',
+              shownY < 50 ? 'mt-3' : '-mt-3 -translate-y-full',
+            )}
+            style={{ left: `${shownX}%`, top: `${shownY}%` }}
+          >
+            <span className="font-(weight:--mk-font-weight-semibold)">{detail.title}</span>
+            {detail.lines.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </span>
+        </>
       )}
     </div>
   );
@@ -267,31 +361,33 @@ export function TrendLine({
           {periodLabels}
         </>
       )}
-      {guides.length > 0 && (
+      {guides.some((guide) => !guide.onAxis) && (
         <ul
           aria-hidden="true"
           data-part="legend"
           className="flex flex-wrap items-center gap-x-4 gap-y-1"
         >
-          {guides.map((guide, index) => (
-            <li key={guide.label} className="flex items-center gap-1.5">
-              <svg aria-hidden="true" viewBox="0 0 16 2" className="h-0.5 w-4 shrink-0">
-                <line
-                  data-part="legend-key"
-                  x1={0}
-                  x2={16}
-                  y1={1}
-                  y2={1}
-                  className="stroke-fg-subtle"
-                  strokeDasharray={guideDash(index)}
-                  strokeWidth={2}
-                />
-              </svg>
-              <Text as="span" variant="caption" tone="muted">
-                {guide.label}
-              </Text>
-            </li>
-          ))}
+          {guides.map((guide, index) =>
+            guide.onAxis ? null : (
+              <li key={guide.label} className="flex items-center gap-1.5">
+                <svg aria-hidden="true" viewBox="0 0 16 2" className="h-0.5 w-4 shrink-0">
+                  <line
+                    data-part="legend-key"
+                    x1={0}
+                    x2={16}
+                    y1={1}
+                    y2={1}
+                    className="stroke-fg"
+                    strokeDasharray={guideDash(index)}
+                    strokeWidth={2}
+                  />
+                </svg>
+                <Text as="span" variant="caption" tone="muted">
+                  {guide.label}
+                </Text>
+              </li>
+            ),
+          )}
         </ul>
       )}
       {/* A table ignores its own 1 px width, so the hidden wrapper clips it. */}

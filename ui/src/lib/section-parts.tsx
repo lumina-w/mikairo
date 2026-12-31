@@ -24,6 +24,7 @@ export interface SectionFilter {
  */
 export function SectionHeader({
   children,
+  description,
   filters = [],
   filtersLabel,
   progress,
@@ -33,6 +34,8 @@ export function SectionHeader({
 }: {
   /** The controls at the end of the line. */
   children?: ReactNode;
+  /** One short line under the title that says what the section shows. */
+  description?: string | undefined;
   filters?: readonly SectionFilter[] | undefined;
   filtersLabel?: string | undefined;
   progress?: string | undefined;
@@ -61,15 +64,22 @@ export function SectionHeader({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <Text as="h2" id={titleId} variant="heading2">
-          {title}
-          {progress && ' '}
-          {progress && (
-            <Text as="span" variant="body" tone="muted" className="tabular-nums">
-              {`· ${progress}`}
+        <div className="flex min-w-0 flex-col gap-1">
+          <Text as="h2" id={titleId} variant="heading2">
+            {title}
+            {progress && ' '}
+            {progress && (
+              <Text as="span" variant="body" tone="muted" className="tabular-nums">
+                {`· ${progress}`}
+              </Text>
+            )}
+          </Text>
+          {description && (
+            <Text as="p" variant="bodySm" tone="muted" data-part="description">
+              {description}
             </Text>
           )}
-        </Text>
+        </div>
         {children && (
           <div ref={actionRef} className="flex flex-wrap items-center gap-2">
             {children}

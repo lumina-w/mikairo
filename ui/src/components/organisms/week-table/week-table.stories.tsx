@@ -91,7 +91,7 @@ function week(habits: Habit[], firstDate: number) {
       .filter(([, , , , times]) => !times)
       .map(([, , states]) => states.split(' ')[column] as Day);
     const days = every.filter(counted);
-    if (!days.length) return every.includes('fut') ? ('open' as const) : null;
+    if (!days.length) return 0;
     return Math.round((days.filter(met).length / days.length) * 100);
   });
   // The times count in the total of the week, here one that is over.
@@ -133,7 +133,6 @@ const past = week(
 );
 
 const labels = {
-  free: 'Free',
   counter: (done: number, scheduled: number) => `${done} of ${scheduled} met`,
   day: 'Day',
   habit: 'Habit',
@@ -180,7 +179,7 @@ const legend = {
 };
 
 const shares = (values: number[], totalPercent: number) => ({
-  dayPercents: weekdays.map((_, index) => values[index] ?? ('open' as const)),
+  dayPercents: weekdays.map((_, index) => values[index] ?? 0),
   totalPercent,
 });
 const areaLink = (area: string) => <RouterLink to={`/habits?area=${area}`} />;
@@ -240,6 +239,7 @@ const grouped = {
   rows: undefined,
   groups,
   title: 'Habits to build',
+  description: 'What you want to do, day by day.',
   action: (
     <Button size="sm" variant="secondary" icon={SlidersHorizontal}>
       Filter and organize
@@ -254,31 +254,107 @@ const grouped = {
 
 /** The detail of a share, as the product words it from its own numbers. */
 const shareInfo: WeekTableProps['shareInfo'] = ({ date, group, overall }) => {
+  // Only the first group: a tooltip per share of every group makes the page of the docs slow.
+  if (group && group !== groups[0]?.key) return undefined;
   const line = groups.find(({ key }) => key === group)?.label ?? (overall ? 'All habits' : 'Day');
   const day = date ? weekdays[(new Date(date).getUTCDay() + 6) % 7] : 'the week';
   return {
     label: `${line}, ${day}`,
-    content: (
-      <Text as="p" variant="bodySm">
-        The habits that reached their minimum, out of the ones that counted.
-      </Text>
-    ),
+    hint: date === '2026-11-09' ? '1 of 2 met.' : 'No logs yet: not the final result.',
+    onClick: fn(),
   };
 };
 
 const buildExample = {
   note: 'Example, not your data',
   title: 'Read: minimum 10, goal 20 pages',
+  columns: {
+    when: 'Day',
+    mark: 'Icon',
+    value: 'Example',
+    meaning: 'What it means',
+    description: 'Description',
+  },
   days: [
-    { when: 'Monday', value: '20 pages', status: 'goal-met', meaning: 'Goal met' },
-    { when: 'Tuesday', value: '12 pages', status: 'min-met', meaning: 'Minimum met' },
-    { when: 'Wednesday', value: '5 pages', status: 'missed', meaning: 'Missed' },
-    { when: 'Thursday', value: 'With a shield', status: 'protected', meaning: 'Protected' },
-    { when: 'Today', value: '4 pages', status: 'in-progress', meaning: 'In progress' },
-    { when: 'Today, no log', value: '0 pages', status: 'pending', meaning: 'Pending' },
-    { when: 'Saturday', value: 'Still to come', meaning: 'Scheduled' },
-    { when: 'Sunday', value: 'Day off', status: 'unscheduled', meaning: 'Does not apply' },
+    {
+      when: 'Monday',
+      value: '20 pages',
+      status: 'goal-met',
+      meaning: 'Goal met',
+      description: 'It was due and reached the goal. It counts as met.',
+    },
+    {
+      when: 'Tuesday',
+      value: '12 pages',
+      status: 'min-met',
+      meaning: 'Minimum met',
+      description: 'It was due and reached the minimum. It counts as met.',
+    },
+    {
+      when: 'Wednesday',
+      value: '5 pages',
+      status: 'missed',
+      meaning: 'Missed',
+      description: 'It was due and fell short of the minimum.',
+    },
+    {
+      when: 'Thursday',
+      value: 'With a shield',
+      status: 'protected',
+      meaning: 'Protected',
+      description: 'A shield kept the day.',
+    },
+    {
+      when: 'Today',
+      value: '4 pages',
+      status: 'in-progress',
+      meaning: 'In progress',
+      description: 'Something is logged today, still under the minimum.',
+    },
+    {
+      when: 'Today, no log',
+      value: '0 pages',
+      status: 'pending',
+      meaning: 'Pending',
+      description: 'It is due today and nothing is logged yet.',
+    },
+    {
+      when: 'Saturday',
+      value: 'Still to come',
+      meaning: 'Scheduled',
+      description: 'It is due that day, which has not come.',
+    },
+    {
+      when: 'Sunday',
+      value: 'Day off',
+      status: 'unscheduled',
+      meaning: 'Does not apply',
+      description: 'It was not due that day, so it does not count.',
+    },
+    {
+      when: '3 times a week',
+      value: 'No log',
+      status: 'free',
+      mark: 'Free',
+      meaning: 'Not due',
+      description: 'The person chooses the 3 days; this one does not count against them.',
+    },
+    {
+      when: '3 times a week',
+      value: 'Under the minimum',
+      status: 'in-progress',
+      meaning: 'Logged, does not count',
+      description: 'It is not one of the 3 times.',
+    },
   ],
+  figures: {
+    title: 'The percentages and the total',
+    items: [
+      { value: 75, meaning: '3 of the 4 habits that counted that day were met.' },
+      { value: 0, meaning: 'None was met, or there is no result yet: then it is not final.' },
+      { value: '5/7', meaning: '5 met of the 7 days, or times, the habit asks for.' },
+    ],
+  },
 } satisfies ComponentProps<typeof WeekTable>['example'];
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
@@ -387,17 +463,6 @@ export const ShareFocus: Story = {
 export const WithNote: Story = {
   tags: ['!dev'],
   args: { note: '2 habits have nothing this week, so they are not shown.' },
-};
-
-/** A day when nothing had to be done: the word, with no fill. */
-export const FreeShare: Story = {
-  tags: ['!dev'],
-  args: {
-    ...week([['Running', 'green', 'min free free goal free free free', 'build', 3]], 2),
-    caption: 'Completion by habit and day, week 45',
-    dayPercents: [100, 'free', 'free', 100, 'free', 'free', 'free'],
-    weekOf: '2026-11-02',
-  },
 };
 
 export const Grouped: Story = { tags: ['!dev'], args: grouped };

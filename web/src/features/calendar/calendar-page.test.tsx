@@ -106,11 +106,11 @@ describe('calendar page, Week tab (artboards 4a to 4c)', () => {
     expect(screen.getByLabelText('path')).toHaveTextContent('/calendar/week/2026-11-05');
   });
 
-  it('explains the eight marks with a made-up habit, and says it is an example', async () => {
+  it('explains every mark once and the figures with a made-up habit, and says it is an example', async () => {
     page('/calendar/week/2026-11-09');
     await screen.findByRole('table', { name: 'Cumplimiento por hábito y día' });
     expect(screen.getByText('Ejemplo, no son tus datos')).toBeInTheDocument();
-    const marks = screen.getByRole('list', { name: 'Leer: mínimo 10, objetivo 20 páginas' });
+    const marks = screen.getByRole('table', { name: 'Leer: mínimo 10, objetivo 20 páginas' });
     for (const name of [
       'Objetivo cumplido',
       'Mínimo cumplido',
@@ -120,14 +120,27 @@ describe('calendar page, Week tab (artboards 4a to 4c)', () => {
       'No cumplido',
       'Programado',
       'No aplica',
+      'Registrado, no suma',
     ])
       expect(within(marks).getByText(name)).toBeInTheDocument();
+    expect(screen.getAllByText('Objetivo cumplido')).toHaveLength(1);
+    expect(
+      within(marks).getByText(/no llegaste al mínimo de 10.*raya con círculo gris/),
+    ).toBeVisible();
+    expect(within(marks).getByText(/no tocaba hacerlo.*raya sola, sin círculo/)).toBeVisible();
+    const figures = within(screen.getByRole('list', { name: 'Los porcentajes y el total' }));
+    expect(figures.getByText(/no es el resultado final/)).toBeInTheDocument();
+    expect(figures.getAllByRole('listitem')).toHaveLength(3);
   });
 
   it('explains how each frequency counts, by days or by times (R3)', async () => {
     const { user } = page('/calendar/week/2026-11-09');
-    await user.click(await screen.findByRole('button', { name: 'Cómo se calcula la semana' }));
-    const guide = await screen.findByRole('dialog', { name: 'Cómo se calcula la semana' });
+    await user.click(
+      await screen.findByRole('button', { name: 'Cómo se calculan el día y la semana' }),
+    );
+    const guide = await screen.findByRole('dialog', {
+      name: 'Cómo se calculan el día y la semana',
+    });
     const rows = within(guide)
       .getAllByRole('listitem')
       .map((row) => row.textContent?.replace(/\s/g, ' '));
@@ -277,9 +290,12 @@ describe('calendar page, Week tab (artboards 4a to 4c)', () => {
     expect(within(row).queryByRole('button', { name: /No aplica|Libre/ })).not.toBeInTheDocument();
     const shares = within(screen.getByRole('row', { name: /^Total del día/ })).getAllByRole('cell');
     expect(shares[0]).toHaveTextContent(/100/);
-    // Nothing to measure is free for the total, whether or not the habit falls on the day.
-    expect(shares[1]).toHaveTextContent('Libre');
-    expect(shares[6]).toHaveTextContent('Libre');
+    // With nothing to measure it is still a figure on the heat map, and its hint says why.
+    for (const index of [1, 6]) {
+      const share = within(shares[index]!).getByRole('button', { name: /, 0\s%$/ });
+      expect(share).toHaveAttribute('data-level', '0');
+      expect(share).toHaveAccessibleDescription(/^Ningún hábito contaba este día/);
+    }
     expect(shares[7]).toHaveTextContent(/^67/);
   });
 
@@ -303,7 +319,7 @@ describe('calendar page, Week tab (artboards 4a to 4c)', () => {
     ])
       expect(within(row).getByRole('button', { name })).toBeInTheDocument();
     const shares = within(screen.getByRole('row', { name: /^Salud/ })).getAllByRole('cell');
-    const texts = [/^0\s%/, /^100\s%/, /^0\s%/, /^Libre/, /^Libre/, /^Libre/];
+    const texts = [/^0\s%/, /^100\s%/, /^0\s%/, /^0\s%/, /^0\s%/, /^0\s%/];
     texts.forEach((text, index) => expect(shares[index]).toHaveTextContent(text));
   });
 
@@ -349,15 +365,21 @@ describe('calendar page, Week tab (artboards 4a to 4c)', () => {
     expect(screen.getByText('1 hábito no toca esta semana.')).toBeInTheDocument();
   });
 
-  it('explains a free day in the legend of both tabs', async () => {
+  it('explains the marks in both tabs, each with a habit of its kind', async () => {
     serveWeek(named('Read', [['target']]), named('Smoke', [['target']], { kind: 'negative' }));
     const { user } = page('/calendar/week/2026-11-09');
-    expect(await screen.findByText('Podías hacerlo, no era obligatorio')).toBeInTheDocument();
-    expect(screen.getByText('Ejemplo, no son tus datos')).toBeInTheDocument();
+    expect(
+      await screen.findByText(/^Tú eliges cuáles 3 días de la semana lo haces/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: /^Leer: / })).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Dejar' }));
     expect(await screen.findByRole('rowheader', { name: /^Smoke/ })).toBeInTheDocument();
-    expect(screen.getByText('Podías hacerlo, no era obligatorio')).toBeInTheDocument();
-    expect(screen.queryByText('Ejemplo, no son tus datos')).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/^Tú eliges cuáles 3 días de la semana lo controlas/),
+    ).toBeInTheDocument();
+    const quit = within(screen.getByRole('table', { name: /^Redes sociales: / }));
+    expect(quit.getByText(/^Pasaste el límite de 30/)).toBeInTheDocument();
+    expect(quit.queryByText('En progreso')).not.toBeInTheDocument();
   });
 
   it('opens the detail of a day share, each habit by how it counts', async () => {
@@ -371,9 +393,10 @@ describe('calendar page, Week tab (artboards 4a to 4c)', () => {
       named('Rest', [['not_due'], ['target']]),
     );
     const { user } = page('/calendar/week/2026-11-09');
-    const name = /^Salud, lunes 9: 3 de 4/;
-    await user.click(await screen.findByRole('button', { name }));
-    const detail = await screen.findByRole('dialog', { name });
+    const share = await screen.findByRole('button', { name: /^Salud, lunes 9: 3 de 4/ });
+    expect(share).toHaveAccessibleDescription('3 de 4 cumplidos.');
+    await user.click(share);
+    const detail = await screen.findByRole('dialog', { name: 'Salud, lunes 9' });
     expect(within(detail).getByText(/^3 de 4 · 75\s%$/)).toBeInTheDocument();
     const rowsOf = (group: string) =>
       within(within(detail).getByRole('region', { name: group }))
@@ -386,19 +409,32 @@ describe('calendar page, Week tab (artboards 4a to 4c)', () => {
     ]);
     expect(rowsOf('No cumplidos')).toEqual(['SleepNo cumplido']);
     expect(rowsOf('No cuentan este día').sort()).toEqual([
-      'SwimLibre',
+      'LibreLibreSwimPodías hacerlo, no era obligatorio',
+      'No aplicaRestNo aplica',
       'WalkRegistrado, no cuenta',
     ]);
     expect(within(detail).queryByRole('region', { name: 'Por cerrar' })).not.toBeInTheDocument();
-    expect(within(detail).queryByText('Rest')).not.toBeInTheDocument();
+  });
+
+  it('explains each card of the summary and each trend chart, under a title that says what it is', async () => {
+    serveWeek(named('Read', [['target'], ['failed'], ['target']]));
+    const { user } = page('/calendar/week/2026-11-09');
+    expect(
+      await screen.findByRole('heading', { name: 'Resumen de la semana' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Qué es un día completo' }));
+    const guide = await screen.findByRole('dialog', { name: 'Qué es un día completo' });
+    expect(within(guide).getByText(/Es un día al 100 %/)).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Cómo se calcula por implementar' }));
+    expect(await screen.findByText(/Los puntos comparan con los mismos días/)).toBeInTheDocument();
   });
 
   it('opens the detail of the week total, with what each habit met of what it had to', async () => {
     serveWeek(named('Read', [['target'], ['failed'], ['target']]), named('Run', [['empty']]));
     const { user } = page('/calendar/week/2026-11-09');
-    const name = /^Total de la semana: 2 de 3/;
-    await user.click(await screen.findByRole('button', { name }));
-    const detail = await screen.findByRole('dialog', { name });
+    await user.click(await screen.findByRole('button', { name: /^Total de la semana: 2 de 3/ }));
+    const detail = await screen.findByRole('dialog', { name: 'Total de la semana' });
     expect(within(detail).getByText('Read').closest('li')).toHaveTextContent('Read2 de 3');
     const waiting = within(detail).getByRole('region', { name: 'Aún sin resultado' });
     expect(within(waiting).getByText('Run')).toBeInTheDocument();
@@ -440,8 +476,10 @@ describe('calendar page, Month tab', () => {
 
   it('explains how each frequency counts in a month (R3)', async () => {
     const { user } = page('/calendar/month/2026-11');
-    await user.click(await screen.findByRole('button', { name: 'Cómo se calcula el mes' }));
-    const guide = await screen.findByRole('dialog', { name: 'Cómo se calcula el mes' });
+    await user.click(
+      await screen.findByRole('button', { name: 'Cómo se calculan el día y el mes' }),
+    );
+    const guide = await screen.findByRole('dialog', { name: 'Cómo se calculan el día y el mes' });
     const rows = within(guide)
       .getAllByRole('listitem')
       .map((row) => row.textContent?.replace(/\s/g, ' '));
@@ -611,5 +649,30 @@ describe('calendar page, Month tab as a list on an open day', () => {
     const today = screen.getByRole('row', { name: /9 de noviembre.*Pendiente/ });
     await user.click(within(today).getByRole('button'));
     expect(screen.getByLabelText('path')).toHaveTextContent('/calendar/month/2026-11-09');
+  });
+});
+
+describe('calendar page, the running week', () => {
+  onDay('2026-11-11');
+
+  it('shows a day to come and one with no logs at 0 %, and says it is not final', async () => {
+    serveWeek(
+      named('Read', [['target'], ['target'], ['pending'], ['pending']]),
+      named('Write', [['target'], ['pending']]),
+    );
+    const { user } = page('/calendar/week/2026-11-09');
+    const describe = async (name: RegExp, words: RegExp) => {
+      const share = await screen.findByRole('button', { name });
+      expect(share).toHaveAttribute('data-level');
+      expect(share).toHaveAccessibleDescription(words);
+      return share;
+    };
+    await describe(/^Total del día, martes 10: 1 de 1/, /Falta 1 por cerrar/);
+    await describe(/^Total del día, miércoles 11, 0\s%$/, /^Aún sin registros: no es/);
+    const toCome = await describe(/^Total del día, jueves 12, 0\s%$/, /^Este día no ha llegado/);
+    await user.click(toCome);
+    const detail = await screen.findByRole('dialog', { name: 'Total del día, jueves 12' });
+    expect(within(detail).getByText(/^Este día no ha llegado/)).toBeInTheDocument();
+    expect(within(detail).getByText('Read').closest('li')).toHaveTextContent('Programado');
   });
 });

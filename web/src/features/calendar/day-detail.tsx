@@ -5,10 +5,8 @@ import {
   ListRow,
   SelectField,
   Stack,
-  StatusControl,
   Tabs,
   Text,
-  WeekTableMark,
 } from '@mikairo/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -17,6 +15,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
 import type { OpenHabit } from '@/features/calendar/calendar-habit-detail';
+import { HabitMark } from '@/features/calendar/habit-mark';
 import {
   dayResultOf,
   type HabitSummary,
@@ -205,23 +204,13 @@ function DayParts({
       items: shown,
       getKey: (item) => item.habit.id,
       renderItem: (item) => {
-        const {
-          status,
-          type = 'unscheduled',
-          labelKey,
-        } = dayMark({ ...item, date, times_result: timesResultOf(item) }, today);
-        const label = t(`common:${labelKey}`);
+        const mark = dayMark({ ...item, date, times_result: timesResultOf(item) }, today);
+        const label = t(`common:${mark.labelKey}`);
         const row = {
-          leading: status ? (
-            <StatusControl status={status} label={label} />
-          ) : type === 'free' ? (
-            <WeekTableMark type={type} label={label} text={label} />
-          ) : (
-            <WeekTableMark type={type} label={label} />
-          ),
+          leading: <HabitMark mark={mark} label={label} />,
           title: item.habit.title,
           // The mark of a free day is already its word.
-          ...(type === 'free' && !status
+          ...(mark.type === 'free'
             ? {}
             : { description: item.total_value ? `${amountOf(item)} · ${label}` : label }),
         };

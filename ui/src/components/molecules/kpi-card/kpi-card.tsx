@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { InfoPopover, type InfoPopoverProps } from '@/lib/info-popover';
 
 export type KpiCardDeltaTone = 'improvement' | 'neutral' | 'risk';
 export type KpiCardIconTone = 'action' | 'reward' | 'streak' | 'warning';
@@ -35,6 +36,8 @@ export interface KpiCardProps {
    * Without it the icon takes the colour of the label.
    */
   iconTone?: KpiCardIconTone;
+  /** Explains how the figure is worked out: an info button in the top end corner opens it in a Popover. */
+  info?: InfoPopoverProps;
   /** What the indicator measures, passed by the product in its language, such as "Focus minutes". */
   label: string;
   /** The BCP 47 locale the value is formatted in with `Intl.NumberFormat`, such as "es-CO". */
@@ -71,7 +74,7 @@ const variantClasses: Record<KpiCardVariant, { label: string; surface: string }>
 /**
  * One indicator of the dashboard or a detail screen, such as the overall completion: a label
  * row with an icon, the value in large tabular figures and an optional delta line under it. It is
- * text, never a control: it takes no focus, and its words carry every meaning its colours repeat.
+ * text, never a control: only the button of its `info` takes the focus, and its words carry every meaning its colours repeat.
  */
 export function KpiCard({
   className,
@@ -80,6 +83,7 @@ export function KpiCard({
   fill = false,
   icon: Glyph,
   iconTone,
+  info,
   label,
   locale,
   numberFormat,
@@ -91,7 +95,7 @@ export function KpiCard({
     <div
       data-variant={variant}
       className={cn(
-        'flex min-w-0 flex-col gap-1 rounded-card border px-4 py-3.5 text-fg',
+        'relative flex min-w-0 flex-col gap-1 rounded-card border px-4 py-3.5 text-fg',
         fill && 'flex-1',
         surface,
         className,
@@ -100,6 +104,7 @@ export function KpiCard({
       <p
         className={cn(
           'm-0 flex min-w-0 items-center gap-1.5 text-xs font-(weight:--mk-font-weight-medium) whitespace-nowrap',
+          info && 'pe-8',
           labelColour,
         )}
       >
@@ -127,6 +132,11 @@ export function KpiCard({
         >
           {delta}
         </p>
+      ) : null}
+      {info ? (
+        <div data-part="info" className="absolute end-1 top-1">
+          <InfoPopover {...info} />
+        </div>
       ) : null}
     </div>
   );

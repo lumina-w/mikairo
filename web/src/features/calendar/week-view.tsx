@@ -7,7 +7,6 @@ import {
   Text,
   WeekTable,
   type WeekTableCell,
-  type WeekTableExample,
   type WeekTableGroup,
   type WeekTableRow,
 } from '@mikairo/ui';
@@ -25,15 +24,18 @@ import {
   linesOfWeek,
   occurring,
   type PeriodLine,
+  type Share,
   shareOfDay,
   shareOfPeriod,
 } from '@/features/calendar/period-model';
 import { PeriodSummary, ReportLink, TrendCharts } from '@/features/calendar/period-insights';
-import { shareDetail } from '@/features/calendar/share-detail';
+import { ShareDialog } from '@/features/calendar/share-detail';
+import { type ShareTarget, shareText } from '@/features/calendar/share-text';
 import { useTrend } from '@/features/calendar/use-trend';
 import type { CalendarChoices } from '@/features/calendar/use-calendar-choices';
 import { ofKind, useCalendarFilters } from '@/features/calendar/use-calendar-filters';
 import { useWeek } from '@/features/calendar/use-week';
+import { weekExample } from '@/features/calendar/week-example';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
 import type { OrganizedGroup } from '@/features/today/organize/organize';
@@ -51,15 +53,18 @@ import {
 } from '@/shared/lib/dates';
 import type { Week } from '@/shared/lib/week-completion';
 import { areaColor } from '@/shared/lib/life-areas';
-import { dayStatusLabelKey } from '@/shared/lib/day-status';
 import { dayMark } from '@/shared/lib/status-control';
 
 const KINDS = ['build', 'quit'] as const;
 
+/** The heat map always shows a figure: 0 while there is no result, which its hint explains. */
+const figureOf = (share: Share) => (share === 'open' || share === 'free' ? 0 : share);
+
 /**
  * The Week tab of Calendar (artboards 4a to 4c): the summary, the habits to build and those to quit
  * in a tab each, grouped by area, and the trend of the last weeks. A mark opens the habit on its
- * day, a name opens it today and the header of a day opens the whole day; nothing is logged here.
+ * day, a name opens it today, the header of a day opens the whole day and a percentage opens the
+ * habits behind it; nothing is logged here.
  */
 export function WeekView({
   isoWeek,
@@ -81,6 +86,7 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
   const navigate = useNavigate();
   const me = useMe();
   const [openDay, setOpenDay] = useState<LocalDate | null>(null);
+  const [openShare, setOpenShare] = useState<ShareTarget | null>(null);
   const [openHabit, setOpenHabit] = useState<OpenHabit | null>(null);
   const locale = i18n.language;
   const today = todayIn(me.data?.timezone ?? 'UTC');
@@ -137,8 +143,8 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
   };
   // A hidden habit says nothing of a day, but the times it met still count in the total.
   const sharesOf = (lines: readonly PeriodLine[]) => ({
-    dayPercents: data.days.map((date) => shareOfDay(occurring(lines), date, today)),
-    totalPercent: shareOfPeriod(lines, today),
+    dayPercents: data.days.map((date) => figureOf(shareOfDay(occurring(lines), date, today))),
+    totalPercent: figureOf(shareOfPeriod(lines, today)),
   });
 
   const table = (kind: Kind) => {
@@ -194,6 +200,7 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
     return (
       <WeekTable
         title={t(`calendar:table.${kind}`)}
+        description={t(`calendar:table.${kind}Description`)}
         caption={t('tableLabel')}
         info={{
           label: t('calendar:guide.week.title'),
@@ -208,11 +215,8 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
         {...(filters.active
           ? { overall: { label: t('calendar:table.all'), ...sharesOf(every) } }
           : {})}
-        shareInfo={({ date, group, overall }) =>
-          shareDetail({
-            t,
-            locale,
-            today,
+        shareInfo={({ date, group, overall }) => {
+          const share: ShareTarget = {
             date,
             name: group
               ? groups.find(({ key }) => key === group)?.label
@@ -222,8 +226,10 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
                   ? t('calendar:table.filtered')
                   : undefined,
             lines: group ? itemsOf(group) : overall ? every : lines,
-          })
-        }
+          };
+          const text = shareText({ ...share, t, locale, today });
+          return text && { ...text, onClick: () => setOpenShare(share) };
+        }}
         {...(note ? { note } : {})}
         weekOf={start}
         weekStartDay={isoWeekday(start) - 1}
@@ -238,81 +244,13 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
         labels={{
           counter: (met, scheduled) => t('counter', { met, scheduled }),
           day: filters.active ? t('calendar:table.filtered') : t('calendar:table.dayTotal'),
-          free: t(`common:${dayStatusLabelKey.empty}`),
           habit: t('habitColumn'),
           noneScheduled: t('noneScheduled'),
           total: t('total'),
         }}
-        legend={{
-          goal: t(`common:${dayStatusLabelKey.target}`),
-          minimum: t(`common:${dayStatusLabelKey.minimum}`),
-          inProgress: t('common:status.inProgress'),
-          missed: t(`common:${dayStatusLabelKey.failed}`),
-          protected: t(`common:${dayStatusLabelKey.protected}`),
-          pending: t(`common:${dayStatusLabelKey.pending}`),
-          scheduled: t('common:status.scheduled'),
-          unscheduled: t(`common:${dayStatusLabelKey.not_due}`),
-          free: t('legendFree'),
-          freeMark: t(`common:${dayStatusLabelKey.empty}`),
-        }}
-        {...(kind === 'build' ? { example } : {})}
+        example={weekExample(kind, t, locale)}
       />
     );
-  };
-
-  const pages = (count: number) => t('calendar:example.pages', { count });
-  const example: WeekTableExample = {
-    note: t('calendar:example.note'),
-    title: t('calendar:example.title'),
-    days: [
-      {
-        when: long[0] ?? '',
-        value: pages(20),
-        status: 'goal-met',
-        meaning: t(`common:${dayStatusLabelKey.target}`),
-      },
-      {
-        when: long[1] ?? '',
-        value: pages(12),
-        status: 'min-met',
-        meaning: t(`common:${dayStatusLabelKey.minimum}`),
-      },
-      {
-        when: long[2] ?? '',
-        value: pages(5),
-        status: 'missed',
-        meaning: t(`common:${dayStatusLabelKey.failed}`),
-      },
-      {
-        when: long[3] ?? '',
-        value: t('calendar:example.shield'),
-        status: 'protected',
-        meaning: t(`common:${dayStatusLabelKey.protected}`),
-      },
-      {
-        when: t('calendar:example.today'),
-        value: pages(4),
-        status: 'in-progress',
-        meaning: t('common:status.inProgress'),
-      },
-      {
-        when: t('calendar:example.todayNoLog'),
-        value: pages(0),
-        status: 'pending',
-        meaning: t(`common:${dayStatusLabelKey.pending}`),
-      },
-      {
-        when: long[5] ?? '',
-        value: t('calendar:example.toCome'),
-        meaning: t('common:status.scheduled'),
-      },
-      {
-        when: long[6] ?? '',
-        value: t('calendar:example.dayOff'),
-        status: 'unscheduled',
-        meaning: t(`common:${dayStatusLabelKey.not_due}`),
-      },
-    ],
   };
 
   return (
@@ -336,6 +274,7 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
           {filters.chips}
           <PeriodSummary
             size="week"
+            current={start === current.start}
             lines={filters.lines}
             trend={trend}
             includes={filters.includes}
@@ -369,6 +308,8 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
           onOpenHabit={setOpenHabit}
           onClose={() => setOpenDay(null)}
         />
+      ) : openShare ? (
+        <ShareDialog share={openShare} today={today} onClose={() => setOpenShare(null)} />
       ) : null}
     </Stack>
   );

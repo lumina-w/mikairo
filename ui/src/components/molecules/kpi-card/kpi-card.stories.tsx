@@ -42,6 +42,16 @@ export const Improvement: Story = {
     deltaTone: 'improvement',
   },
 };
+export const WithInfo: Story = {
+  tags: ['!dev'],
+  args: {
+    ...Improvement.args,
+    info: {
+      label: 'How the completion is worked out',
+      content: 'What was met, divided by what was due.',
+    },
+  },
+};
 export const Risk: Story = {
   tags: ['!dev'],
   args: {

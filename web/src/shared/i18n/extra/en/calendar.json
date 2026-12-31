@@ -27,7 +27,9 @@
   "month": {
     "label": "Month",
     "current": "Go to this month",
-    "habitDay": "{{date}}: {{status}}"
+    "habitDay": "{{date}}: {{status}}",
+    "days": "Day by day",
+    "daysDescription": "How much you met each day of the month. Press a day to see its detail."
   },
   "description": "How each day went and what repeats, by week or by month.",
   "empty": {
@@ -67,18 +69,47 @@
     "empty": "No habits found with these filters."
   },
   "summary": {
-    "label": "Summary",
     "build": "To build",
     "quit": "To quit",
     "fullDays": "Full days",
     "ofDays_one": "of {{count}} day with a result",
     "ofDays_other": "of {{count}} days with a result",
-    "up": "+{{count}} points vs. the {{period}}",
-    "down": "-{{count}} points vs. the {{period}}",
     "same": "Same as the {{period}}",
     "none": "Nothing to compare with in the period before",
     "weekBefore": "same days of the week before",
-    "monthBefore": "same days of the month before"
+    "monthBefore": "same days of the month before",
+    "weekCurrent": "This week",
+    "weekTitle": "Summary of the week",
+    "weekDescription": "How much of your habits you met, and how it compares with the week before.",
+    "monthCurrent": "This month",
+    "monthTitle": "Summary of the month",
+    "monthDescription": "How much of your habits you met, and how it compares with the month before.",
+    "guide": {
+      "body": "All the days with a result of these habits are added up, and what was met is divided by what was due.",
+      "example": "4 habits on 3 days",
+      "exampleBody": "They are 12 habit days. You met 9.",
+      "out": "Days to come, days still open and days that do not apply are left out. If a habit is not due on Monday, Monday is worked out without it.",
+      "weekChange": "The points compare with the same days of the week before. Going from 70% to 75% is +5 points.",
+      "monthChange": "The points compare with the same days of the month before. Going from 70% to 75% is +5 points.",
+      "build": {
+        "title": "How habits to build are worked out"
+      },
+      "quit": {
+        "title": "How habits to quit are worked out"
+      },
+      "fullDays": {
+        "title": "What a full day is",
+        "body": "It is a day at 100%: you met every habit that was due, to build and to quit. The minimum of each one is enough, or staying within its limit.",
+        "number": "It is a number of days, not a percentage. 0 of 3 means that on 3 days with a result at least one habit was always missing.",
+        "example": "A Monday",
+        "exampleBody": "You have 5 habits and one does not apply on Mondays: 4 are due. You met all 4, so it is full.",
+        "closed": "Only days when every habit already has a result count. Habits of several times a week or month are not in it."
+      }
+    },
+    "up_one": "+{{count}} point vs. the {{period}}",
+    "up_other": "+{{count}} points vs. the {{period}}",
+    "down_one": "-{{count}} point vs. the {{period}}",
+    "down_other": "-{{count}} points vs. the {{period}}"
   },
   "table": {
     "build": "To build",
@@ -90,17 +121,65 @@
     "noneBuild": "No habits to build this week.",
     "noneQuit": "No habits to quit this week.",
     "dayTotal": "Day total",
-    "filtered": "With filters"
+    "filtered": "With filters",
+    "buildDescription": "Habits to build: what you want to do, day by day.",
+    "quitDescription": "Habits to quit: what you want to avoid or cut down, day by day."
   },
   "example": {
     "note": "Example, not your data",
-    "title": "Read: minimum 10, goal 20 pages",
-    "pages": "{{count}} pages",
+    "build": {
+      "title": "Read: minimum 10, goal 20 pages",
+      "amount": "{{count}} pages",
+      "short": "5 pages, under the minimum",
+      "why": {
+        "goal": "It was due that day and you reached the goal of 20. It counts as met.",
+        "minimum": "It was due that day and you reached the minimum of 10, though not the goal. It also counts as met.",
+        "missed": "It was due that day and you fell short of the minimum of 10. It counts as missed. It is the dash in a grey circle.",
+        "shield": "You fell short of the minimum, but a shield protected the day.",
+        "pending": "It is due today and nothing is logged yet. It does not count until the day ends.",
+        "free": "You choose which 3 days of the week you do it. Not doing it this day does not count against you.",
+        "short": "You did it, but under the minimum of 10. It is not one of your 3 times, and that day counts as missed."
+      }
+    },
+    "quit": {
+      "title": "Social media: limit 30, goal 10 minutes",
+      "amount": "{{count}} minutes",
+      "short": "45 minutes, over the limit",
+      "why": {
+        "goal": "You stayed within the goal of 10. It counts as met. A past day with no log is worth 0 and also looks like this.",
+        "minimum": "You went over the goal, but not over the limit of 30. It also counts as met.",
+        "missed": "You went over the limit of 30. It counts as missed. It is the dash in a grey circle.",
+        "shield": "You went over the limit, but a shield protected the day.",
+        "pending": "Nothing is logged today yet. It does not count until you log it or the day ends.",
+        "free": "You choose which 3 days of the week you keep it under control. This day does not count against you.",
+        "short": "You logged it and went over the limit of 30. It is not one of your 3 times, and that day counts as missed."
+      }
+    },
     "shield": "With a shield",
     "today": "Today",
-    "todayNoLog": "Today, no log",
+    "noLog": "No log",
     "toCome": "Still to come",
-    "dayOff": "Not a day for it"
+    "dayOff": "Not a day for it",
+    "byTimes": "Habit of 3 times a week",
+    "figures": {
+      "title": "The percentages and the total",
+      "share": "Heat map: 3 of the 4 habits that counted that day were met. More colour means more of them met.",
+      "zero": "None was met, or there is no result yet: the day has not come, has no logs or had nothing due. Then it is not the final result and does not lower your total.",
+      "counter": "Total of a habit: 5 met of the 7 days, or times, it asks for in the week."
+    },
+    "short": "Logged, does not add",
+    "columns": {
+      "when": "Day",
+      "mark": "Icon",
+      "value": "Example",
+      "meaning": "What it means",
+      "description": "Description"
+    },
+    "why": {
+      "notDue": "It was not due that day. It counts neither for nor against you. It is the dash alone, with no circle.",
+      "inProgress": "You already logged something today, still under the minimum. You can still meet it.",
+      "scheduled": "It is due that day, which has not come. It does not count yet."
+    }
   },
   "guide": {
     "result": "{{met}} of {{closed}} · {{percent}}",
@@ -113,7 +192,7 @@
       "body": "What was met is added up and divided by what was due. It is not the average of the percentages. The minimum of all of them together is 90%."
     },
     "week": {
-      "title": "How the week is worked out",
+      "title": "How the day and the week are worked out",
       "daily": {
         "title": "Every day",
         "body": "The 7 days of the week are due."
@@ -126,10 +205,11 @@
         "title": "3 times a week",
         "body": "3 times are due, not 7 days. If you do it 4 times, it is 3 of 3."
       },
-      "note": "In the percentage of a day, a habit with a number of times counts if you log it: met when you reach the minimum, not met when you fall short. With no log the day is free and does not count, unless the habit asks for every day it can be done. Its times join the total of the week when the week ends, and those with times a month, in the week the month ends."
+      "note": "In the percentage of a day, a habit with a number of times counts if you log it: met when you reach the minimum, not met when you fall short. With no log the day is free and does not count, unless the habit asks for every day it can be done. Its times join the total of the week when the week ends, and those with times a month, in the week the month ends.",
+      "zero": "The heat map always shows a percentage. It is also 0% when the day has not come, has no logs or had nothing due. That 0% is not the final result and is not in the total. Hover over a percentage to know why, or press it to see its habits."
     },
     "month": {
-      "title": "How the month is worked out",
+      "title": "How the day and the month are worked out",
       "daily": {
         "title": "Every day",
         "body": "Every day of the month is due, 31 here. The minimum of the month is 90%: 28 days."
@@ -147,6 +227,10 @@
         "body": "8 times are due, on any day. They count when the month ends, and all of them are needed."
       },
       "note": "A week between two months counts in the month it ends in. In the colour of a day, a habit with a number of times counts if you log it; with no log the day is free and does not count, unless the habit asks for every day it can be done."
+    },
+    "day": {
+      "title": "A day, or a category on a day",
+      "body": "What was met is divided by what was due that day. A habit that does not apply does not count: if 1 of 5 habits is not due on Monday, Monday is worked out over 4 and each one is worth 25%."
     }
   },
   "trend": {
@@ -156,8 +240,43 @@
     "quit": "Completion of habits to quit",
     "period": "Period",
     "value": "Completion",
-    "point": "{{percent}}, {{met}} of {{closed}}",
-    "minimum": "Minimum {{percent}}"
+    "point": "{{percent}}, {{met}} of {{closed}} met",
+    "minimum": "Minimum {{percent}}",
+    "weekDescription": "Your progress week by week. Hover over the line or touch it to see each one.",
+    "monthDescription": "Your progress month by month. Hover over the line or touch it to see each one.",
+    "buildDescription": "Habits to build",
+    "quitDescription": "Habits to quit",
+    "underMinimum_one": "{{count}} point under the minimum",
+    "underMinimum_other": "{{count}} points under the minimum",
+    "minimumMet": "Minimum of {{percent}} met",
+    "up_one": "+{{count}} point vs. {{period}}",
+    "up_other": "+{{count}} points vs. {{period}}",
+    "down_one": "-{{count}} point vs. {{period}}",
+    "down_other": "-{{count}} points vs. {{period}}",
+    "same": "Same vs. {{period}}",
+    "weekBefore": "the week before",
+    "monthBefore": "the month before",
+    "running": "Still running: it can change",
+    "guide": {
+      "title": "How this chart is worked out",
+      "build": "How the chart of habits to build is worked out",
+      "quit": "How the chart of habits to quit is worked out",
+      "minimum": "The dashed line marks the minimum: {{percent}} of what was due. It is the rule of several habits together. Each habit keeps its own rule.",
+      "week": {
+        "span": "It shows 8 weeks: the one you are seeing and the 7 before. A week with no results has no point.",
+        "point": "Each point is a week. All the habits of this group are added up, and what was met is divided by what was due. It is not the average of the habits.",
+        "example": "One week",
+        "exampleBody": "3 habits on 7 days are 21. You met 19.",
+        "running": "A hollow point with a dashed line is the week still running: it can change."
+      },
+      "month": {
+        "span": "It shows 6 months: the one you are seeing and the 5 before. A month with no results has no point.",
+        "point": "Each point is a month. All the habits of this group are added up, and what was met is divided by what was due. It is not the average of the habits.",
+        "example": "One month",
+        "exampleBody": "3 habits on 30 days are 90. You met 81.",
+        "running": "A hollow point with a dashed line is the month still running: it can change."
+      }
+    }
   },
   "patterns": {
     "weekday": "Completion by weekday",
@@ -181,7 +300,9 @@
       },
       "minimum": "The minimum is {{percent}} of what was due. It is the rule of several habits together, the same for every day and every area. Each habit keeps its own rule.",
       "mark": "The mark on the bar shows that {{percent}}. If the bar reaches the mark, you met the minimum."
-    }
+    },
+    "weekdayDescription": "Which days of the week you meet more, and which less.",
+    "areaDescription": "In which areas of your life you meet more, and in which less."
   },
   "share": {
     "label": "{{title}}: {{result}}",
@@ -195,7 +316,20 @@
     "notCounted": "Not counted this day",
     "outside": "Logged outside its days",
     "counted": "Counted in the total",
-    "waiting": "No result yet"
+    "waiting": "No result yet",
+    "hint": {
+      "result": "{{met}} of {{closed}} met.",
+      "partial_one": "{{count}} is still open: not the final result yet.",
+      "partial_other": "{{count}} are still open: not the final result yet.",
+      "toCome": "This day has not come: not the final result yet.",
+      "noLogs": "No logs yet: not the final result.",
+      "inProgress": "Logged, still under the minimum: not the final result.",
+      "nothingDue": "No habit counted this day: it does not lower your total.",
+      "weekEmpty": "No results yet: not the final result.",
+      "weekOpen": "This is so far: not the final result yet."
+    },
+    "how": "What was met out of what was due this day. Habits that do not apply do not count.",
+    "howWeek": "What was met out of what was due in the week. It is not the average of the days."
   },
   "report": {
     "week": "See the report of the week",

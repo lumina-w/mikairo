@@ -225,14 +225,8 @@ describe('WeekTable', () => {
     expect(total.querySelectorAll('svg[aria-hidden]')).toHaveLength(8);
   });
 
-  it('leaves blank a share still to come, never a dash', () => {
-    renderTable({ totalPercent: 'open', dayPercents: [100, 'open'] });
-    const cells = within(screen.getByRole('row', { name: /^Day/ })).getAllByRole('cell');
-    expect(cells.map((cell) => cell.textContent)).toEqual(['100%', '', '', '', '', '', '', '']);
-  });
-
   it('opens with the shares of the days as a heat map, each with its figure (WCAG 1.4.1)', () => {
-    renderTable({ dayPercents: [0, 49, 74, 89, 90, null, 'open'] });
+    renderTable({ dayPercents: [0, 49, 74, 89, 90, null] });
     const [, total] = screen.getAllByRole('row');
     expect(total).toBe(screen.getByRole('row', { name: /^Day/ }));
     const levels = within(total!)
@@ -460,25 +454,74 @@ describe('WeekTable', () => {
       example: {
         note: 'Example, not your data',
         title: 'Read: minimum 10, goal 20 pages',
+        columns: {
+          when: 'Day',
+          mark: 'Icon',
+          value: 'Example',
+          meaning: 'What it means',
+          description: 'Description',
+        },
         days: [
-          { when: 'Monday', value: '20 pages', status: 'goal-met', meaning: 'Goal met' },
-          { when: 'Saturday', value: 'Still to come', meaning: 'Scheduled' },
-          { when: 'Sunday', value: 'Day off', status: 'unscheduled', meaning: 'Does not apply' },
+          {
+            when: 'Monday',
+            value: '20 pages',
+            status: 'goal-met',
+            meaning: 'Goal met',
+            description: 'Why Goal met',
+          },
+          {
+            when: 'Saturday',
+            value: 'Still to come',
+            meaning: 'Scheduled',
+            description: 'Why Scheduled',
+          },
+          {
+            when: 'Sunday',
+            value: 'Day off',
+            status: 'unscheduled',
+            meaning: 'Does not apply',
+            description: 'Why Does not apply',
+          },
+          {
+            when: 'Friday',
+            value: 'No log',
+            status: 'free',
+            mark: 'Free',
+            meaning: 'Not due',
+            description: 'Why Not due',
+          },
         ],
+        figures: {
+          title: 'The figures',
+          items: [
+            { value: 75, meaning: '3 of 4 met' },
+            { value: '5/7', meaning: '5 of 7 days' },
+          ],
+        },
       },
     });
     expect(screen.getByText('Example, not your data')).toBeInTheDocument();
-    const list = screen.getByRole('list', { name: 'Read: minimum 10, goal 20 pages' });
+    const table = screen.getByRole('table', { name: 'Read: minimum 10, goal 20 pages' });
     expect(
-      within(list)
+      within(table)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual(['Day', 'Icon', 'Example', 'What it means', 'Description']);
+    const rowOf = (name: string) =>
+      within(within(table).getByRole('rowheader', { name }).closest('tr')!)
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent);
+    expect(rowOf('Monday').slice(1)).toEqual(['20 pages', 'Goal met', 'Why Goal met']);
+    expect(rowOf('Saturday')).toEqual(['', 'Still to come', 'Scheduled', 'Why Scheduled']);
+    expect(rowOf('Friday')).toEqual(['Free', 'No log', 'Not due', 'Why Not due']);
+    expect(within(table).queryByRole('img')).toBeNull();
+    const figures = screen.getByRole('list', { name: 'The figures' });
+    expect(
+      within(figures)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual([
-      'Monday: 20 pages Goal met',
-      'Saturday: Still to come Scheduled',
-      'Sunday: Day off Does not apply',
-    ]);
-    expect(within(list).queryByRole('img')).toBeNull();
+    ).toEqual(['75%: 3 of 4 met', '5/7: 5 of 7 days']);
+    expect(figures.querySelector('[data-level="3"]')).toHaveTextContent('75%');
   });
 
   it('keeps the ring of a day to come and the tree line at 3:1, in both themes (WCAG 1.4.11)', () => {
@@ -501,11 +544,11 @@ describe('WeekTable', () => {
     expect(item.querySelector('[data-free]')?.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 
-  it('writes a free share as its word, with no fill', () => {
-    renderTable({ labels: { ...labels, free: 'Free' }, dayPercents: ['free', 50] });
-    const [first] = within(screen.getByRole('row', { name: /^Day/ })).getAllByRole('cell');
-    expect(first).toHaveTextContent(/^Free$/);
-    expect(first?.querySelector('[data-level]')).toBeNull();
+  it('says under the title what the table shows', () => {
+    renderTable({ title: 'Habits to build', description: 'What you want to do, day by day.' });
+    expect(
+      screen.getByRole('heading', { name: 'Habits to build' }).nextElementSibling,
+    ).toHaveTextContent('What you want to do, day by day.');
   });
 
   it('puts the note under the table, before the legend', () => {
@@ -515,30 +558,29 @@ describe('WeekTable', () => {
     expect(note.nextElementSibling).toBe(container.querySelector('[data-part="legend"]'));
   });
 
-  it('opens the detail of a share from the keyboard and gives the focus back (WCAG 2.1.1, 4.1.2)', async () => {
+  it('names a share, describes it with its hint and opens its detail (WCAG 2.1.1, 4.1.2)', async () => {
     const user = userEvent.setup();
+    const onClick = vi.fn();
     renderTable({
-      dayPercents: [67],
+      dayPercents: [0],
       shareInfo: ({ date }) =>
         date === '2026-11-09'
-          ? { label: 'Day, Monday 9', content: 'Reading met, Workout missed' }
+          ? { label: 'Day, Monday 9', hint: 'Nothing logged yet', onClick }
           : undefined,
     });
-    const share = screen.getByRole('button', { name: 'Day, Monday 9, 67%' });
+    const share = screen.getByRole('button', { name: 'Day, Monday 9, 0%' });
+    expect(share).toHaveAttribute('data-level', '0');
+    expect(share).toHaveAccessibleDescription('Nothing logged yet');
     share.focus();
     await user.keyboard('{Enter}');
-    expect(screen.getByRole('dialog', { name: 'Day, Monday 9' })).toHaveTextContent(
-      'Reading met, Workout missed',
-    );
-    await user.keyboard('{Escape}');
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(share).toHaveFocus();
+    expect(onClick).toHaveBeenCalledOnce();
   });
 
   it('keeps the fill and the height of a share with its detail, with a 44 px target (WCAG 2.5.8)', () => {
     renderTable({
       dayPercents: [67],
-      shareInfo: ({ date }) => (date ? { label: 'Day', content: 'Detail' } : undefined),
+      shareInfo: ({ date }) =>
+        date ? { label: 'Day', hint: 'Hint', onClick: vi.fn() } : undefined,
     });
     expect(screen.getByRole('button', { name: 'Day, 67%' })).toHaveClass(
       'h-8',
@@ -548,24 +590,26 @@ describe('WeekTable', () => {
     );
   });
 
-  it('asks for the detail of every share but a blank one, saying which it is', () => {
+  it('asks for the detail of every share, saying which it is', () => {
     const shareInfo = vi.fn<NonNullable<WeekTableProps['shareInfo']>>(() => ({
       label: 'Detail',
-      content: 'Text',
+      hint: 'Text',
+      onClick: vi.fn(),
     }));
     renderTable({
       ...grouped,
       groups: [grouped.groups[0]!],
-      dayPercents: [null, 'open'],
+      dayPercents: [null],
       totalPercent: 71,
-      overall: { label: 'All habits', dayPercents: [90], totalPercent: 'open' },
+      overall: { label: 'All habits', dayPercents: [90], totalPercent: 90 },
       shareInfo,
     });
     const asked = shareInfo.mock.calls.map(([share]) => share);
-    expect(asked.slice(0, 3)).toEqual([
+    expect(asked.slice(0, 4)).toEqual([
       { date: '2026-11-09' },
       {},
       { date: '2026-11-09', overall: true },
+      { overall: true },
     ]);
     expect(asked).toContainEqual({ date: '2026-11-09', group: 'a' });
     expect(asked.at(-1)).toEqual({ group: 'a' });

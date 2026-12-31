@@ -92,6 +92,19 @@ export function partsOf(rows: readonly Omit<Row, 'elements'>[], limit: number): 
   return parts;
 }
 
+/** Slides another part in; what every part keeps, such as the tabs, stays still. */
+function slidePart(body: HTMLElement | null, direction: -1 | 1): void {
+  const fixed = body?.querySelector<HTMLElement>(`[${EVERY}]`);
+  if (!fixed) {
+    enter(body, direction);
+    return;
+  }
+  for (let box = fixed; box !== body && box.parentElement; box = box.parentElement)
+    for (const item of box.parentElement.children)
+      if (item !== box && item instanceof HTMLElement && getComputedStyle(item).display !== 'none')
+        enter(item, direction);
+}
+
 /**
  * Splits the content of a dialog in parts when it does not fit, by hiding the rows of the other
  * ones. Returns the Pagination to draw under the body, or null when everything fits. Another `step`,
@@ -197,7 +210,7 @@ export function useFitParts(ref: RefObject<HTMLElement | null>, step?: string): 
     setCount(parts.length);
     setPage(next);
     // The Pagination sets the page before it asks for the layout, so it slides on its own.
-    if (next !== before) enter(body, next > before ? 1 : -1);
+    if (next !== before) slidePart(body, next > before ? 1 : -1);
   }, [enabled, ref, step]);
 
   const layout = useCallback(() => {
@@ -243,7 +256,7 @@ export function useFitParts(ref: RefObject<HTMLElement | null>, step?: string): 
           pageRef.current = next;
           moved.current = true;
           layout();
-          enter(ref.current, next > page ? 1 : -1);
+          slidePart(ref.current, next > page ? 1 : -1);
         }}
         pageLabel={words.pageLabel}
         previousLabel={words.previousLabel}

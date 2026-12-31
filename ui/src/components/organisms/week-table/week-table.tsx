@@ -16,6 +16,7 @@ import { Icon } from '@/components/atoms/icon';
 import { StatusControl, type StatusControlProps } from '@/components/atoms/status-control';
 import { StatusPill } from '@/components/atoms/status-pill';
 import { Text } from '@/components/atoms/text';
+import { Tooltip } from '@/components/atoms/tooltip';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden';
 import { Breadcrumb, type BreadcrumbStep } from '@/components/molecules/breadcrumb';
 import { heatmapLevel } from '@/components/organisms/heatmap/heatmap';
@@ -58,10 +59,10 @@ export type WeekTableMarkProps =
   WeekTableFreeCell | WeekTableScheduledCell | WeekTableUnscheduledCell;
 
 /**
- * From 0 to 100; `null` when nothing applies, a dash; `open` when it is still to come, blank;
- * `free` when nothing had to be done that day, the word `labels.free` with no fill.
+ * From 0 to 100, also 0 for a day still to come or with nothing logged; `null`, a dash, only when
+ * there is no habit to measure.
  */
-export type WeekTableShare = number | 'free' | 'open' | null;
+export type WeekTableShare = number | null;
 
 /** Which share `shareInfo` explains: the line of the day, of a group or of `overall`. */
 export interface WeekTableShareTarget {
@@ -71,6 +72,16 @@ export interface WeekTableShareTarget {
   group?: string;
   /** The share is in the line of `overall`. */
   overall?: boolean;
+}
+
+/** What a share says under the pointer and where a press on it goes. */
+export interface WeekTableShareInfo {
+  /** One short sentence for its Tooltip, such as "3 of 4 met" or "Nothing logged yet". */
+  hint: string;
+  /** Names the button, before the figure, such as "Health, Monday 9". */
+  label: string;
+  /** Opens the detail of the share, a dialog of the product. */
+  onClick: () => void;
 }
 
 /** Anything the product renders in the cell, such as a relapse mark of a habit to quit. */
@@ -155,8 +166,6 @@ export interface WeekTableLabels {
   counter: (met: number, scheduled: number) => string;
   /** The header of the first row, with the share of each day: what it covers, such as "Day total". */
   day: string;
-  /** The word of a `free` share, such as "Free"; needed when a share is `free`. */
-  free?: string;
   /** The header of the habit column, read and not shown, such as "Habit". */
   habit: string;
   /** Read for the dash of a share when nothing applies, such as "Does not apply". */
@@ -193,20 +202,40 @@ export interface WeekTableLegend {
 
 /** One day of the example of the legend: what was logged, its mark and what the mark means. */
 export interface WeekTableExampleDay {
+  /** Why the day has its mark and whether it counts, such as "It was due and fell short". */
+  description: string;
+  /** The word of a `free` day, as its cell shows it, such as "Free". */
+  mark?: string;
   /** What the mark means, such as "Goal met". */
   meaning: string;
   /** The mark of the day; left out for a scheduled day still to come. */
-  status?: StatusControlProps['status'] | 'unscheduled';
+  status?: StatusControlProps['status'] | 'free' | 'unscheduled';
   /** What was logged, such as "20 pages". */
   value: string;
   /** The day, such as "Monday" or "Today". */
   when: string;
 }
 
+/** One figure of the table the example explains. */
+export interface WeekTableExampleFigure {
+  /** What the figure means, such as "3 of the 4 habits of the day are met". */
+  meaning: string;
+  /** A share from 0 to 100, on the fill of its level, or a counter as text, such as "5/7". */
+  value: number | string;
+}
+
 /** A week of a habit that does not exist, which explains the marks with numbers. */
 export interface WeekTableExample {
+  /** The headers of the columns, such as "Day", "Icon", "Example", "What it means" and "Description". */
+  columns: Record<'description' | 'mark' | 'meaning' | 'value' | 'when', string>;
   /** The days, each with a different mark. */
   days: readonly WeekTableExampleDay[];
+  /** The percentages and counters of the table, each with what it means. */
+  figures?: {
+    items: readonly WeekTableExampleFigure[];
+    /** Heads the list, such as "The percentages". */
+    title: string;
+  };
   /** Says it is not the person's data, such as "Example, not your data". */
   note: string;
   /** The habit and its rule, such as "Read: minimum 10, goal 20 pages". */
@@ -223,8 +252,8 @@ export interface WeekTableProps {
   /** With `groups`: the text of the button that closes every group, such as "Collapse all". */
   collapseAllLabel?: string;
   /**
-   * The share of habits met on each day, one per column: from 0 to 100, `null` for a day no habit
-   * applies to, a dash named by `labels.noneScheduled`, or `open` for a day to come, left blank.
+   * The share of habits met on each day, one per column: from 0 to 100, or `null` with no habit to
+   * measure, a dash named by `labels.noneScheduled`.
    */
   dayPercents: WeekTableShare[];
   /** What shows in place of the table when it has no habit, such as after filtering. */
@@ -239,6 +268,8 @@ export interface WeekTableProps {
   filtersLabel?: string;
   /** The habits in groups that open and close, in order; they take the place of `rows`. */
   groups?: readonly WeekTableGroup[];
+  /** One short line under the `title` that says what the table shows. */
+  description?: string;
   /** The accessible name of the button of a day, such as "See Monday, 9 November"; with `onSelectDay`. */
   dayLabel?: (date: string) => string;
   /** Explains the shares: an info button in the top start corner of the card opens it in a Popover. */
@@ -262,10 +293,10 @@ export interface WeekTableProps {
   /** The habits, in any order: the table lists the habits to build first, then those to quit. */
   rows?: WeekTableRow[];
   /**
-   * The detail of a share: when it returns something, the share is a button that opens it in a
-   * Popover, named by its `label` and the figure. A blank share, still to come, is never a button.
+   * The detail of a share: when it returns something, the share is a button named by its `label`
+   * and the figure, with its `hint` in a Tooltip, and a press runs its `onClick`.
    */
-  shareInfo?: (share: WeekTableShareTarget) => InfoPopoverProps | undefined;
+  shareInfo?: (share: WeekTableShareTarget) => WeekTableShareInfo | undefined;
   /** What the table holds, such as "Habits to build"; an `h2` over the card. */
   title?: string;
   /** Today as `YYYY-MM-DD`; its column header is highlighted. Left out, no column is. */
@@ -325,12 +356,21 @@ const legendMarks: {
   { key: 'protected', status: 'protected' },
   { key: 'missed', status: 'missed' },
   { key: 'scheduled' },
-  { key: 'free' },
+  { key: 'free', status: 'free' },
   { key: 'unscheduled', status: 'unscheduled' },
 ];
 
 /** The small mark of the legend and the example; the words beside it name it. */
 function SmallMark({ label, status }: { label: string; status: WeekTableExampleDay['status'] }) {
+  if (status === 'free')
+    return (
+      <span
+        data-free=""
+        className="inline-flex h-6 min-w-6 items-center justify-center text-2xs text-fg-muted"
+      >
+        {label}
+      </span>
+    );
   if (!status) return <span data-scheduled="" className={cn(scheduledRing, 'size-6')} />;
   if (status === 'unscheduled')
     return (
@@ -354,16 +394,7 @@ function Legend({ legend }: { legend: WeekTableLegend }) {
           <li key={key} className="flex items-center gap-2">
             {/* The text beside the mark names it, so the mark itself is not read. */}
             <span aria-hidden="true" className="inline-flex">
-              {key === 'free' ? (
-                <span
-                  data-free=""
-                  className="inline-flex h-6 min-w-6 items-center justify-center text-2xs text-fg-muted"
-                >
-                  {legend.freeMark ?? name}
-                </span>
-              ) : (
-                <SmallMark label={name} status={status} />
-              )}
+              <SmallMark label={(key === 'free' && legend.freeMark) || name} status={status} />
             </span>
             <span className="text-xs text-fg-muted">{name}</span>
           </li>
@@ -373,8 +404,15 @@ function Legend({ legend }: { legend: WeekTableLegend }) {
   );
 }
 
-function Example({ example: { days, note, title } }: { example: WeekTableExample }) {
+function Example({
+  example: { columns, days, figures, note, title },
+  percent,
+}: {
+  example: WeekTableExample;
+  percent: Intl.NumberFormat;
+}) {
   const titleId = useId();
+  const figuresId = useId();
   return (
     <div
       data-part="example"
@@ -386,32 +424,83 @@ function Example({ example: { days, note, title } }: { example: WeekTableExample
           {title}
         </Text>
       </div>
-      <ul
+      {/* A narrow column shows each row as a line, so the table and its rows keep their roles. */}
+      <table
+        role="table"
         aria-labelledby={titleId}
-        className="m-0 grid list-none grid-cols-1 gap-x-3 gap-y-2 p-0 @regular:grid-cols-2 @tablet:flex"
+        className="block w-full border-collapse text-start text-xs @tablet:table"
       >
-        {days.map(({ meaning, status, value, when }) => (
-          <li
-            key={when}
-            className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 @tablet:flex @tablet:flex-1 @tablet:flex-col @tablet:gap-1 @tablet:text-center"
-          >
-            {/* The words beside the mark name it, so the mark itself is not read. */}
-            <span aria-hidden="true" className="row-span-2 inline-flex @tablet:order-2">
-              <SmallMark label={meaning} status={status} />
-            </span>
-            <span className="flex flex-wrap items-baseline gap-x-1.5 @tablet:contents">
-              <span className="text-2xs font-semibold text-fg-muted @tablet:order-1">
+        <thead className="sr-only @tablet:not-sr-only @tablet:table-header-group">
+          <tr role="row">
+            {(['when', 'mark', 'value', 'meaning', 'description'] as const).map((column) => (
+              <th
+                key={column}
+                scope="col"
+                className={cn(
+                  'px-2 pb-2 text-start text-2xs font-semibold text-fg-muted',
+                  column === 'mark' && 'text-center',
+                )}
+              >
+                {columns[column]}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="block @tablet:table-row-group">
+          {days.map(({ description, mark, meaning, status, value, when }) => (
+            <tr
+              key={`${when}-${value}`}
+              role="row"
+              className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-3 border-t border-border py-2 @tablet:table-row @tablet:*:px-2 @tablet:*:py-2 @tablet:*:align-middle"
+            >
+              <th
+                scope="row"
+                className="col-start-2 text-start text-2xs font-semibold text-fg-muted @tablet:w-36 @tablet:text-xs"
+              >
                 {when}
-                <VisuallyHidden>:</VisuallyHidden>
-              </span>{' '}
-              <span className="text-xs font-semibold text-fg tabular-nums @tablet:order-3">
-                {value}
-              </span>
-            </span>{' '}
-            <span className="text-xs text-fg-muted @tablet:order-4">{meaning}</span>
-          </li>
-        ))}
-      </ul>
+              </th>
+              <td className="col-start-1 row-span-4 row-start-1 self-center text-center @tablet:w-16">
+                {/* The words of the row name the mark, so the mark itself is not read. */}
+                <span aria-hidden="true" className="inline-flex align-middle">
+                  <SmallMark label={mark ?? meaning} status={status} />
+                </span>
+              </td>
+              <td className="col-start-2 text-fg tabular-nums @tablet:w-44">{value}</td>
+              <td className="col-start-2 font-semibold text-fg @tablet:w-40">{meaning}</td>
+              <td className="col-start-2 text-fg-muted">{description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {figures && (
+        <div data-part="figures" className="flex flex-col gap-2 border-t border-border pt-3">
+          <Text as="p" id={figuresId} variant="label">
+            {figures.title}
+          </Text>
+          <ul aria-labelledby={figuresId} className="m-0 flex list-none flex-col gap-2 p-0">
+            {figures.items.map(({ meaning, value }) => {
+              const level = typeof value === 'number' ? heatmapLevel(value / 100) : undefined;
+              return (
+                <li key={value} className="flex items-center gap-3">
+                  <span
+                    data-level={level}
+                    className={cn(
+                      'inline-flex h-8 w-14 shrink-0 items-center justify-center rounded-control text-xs font-semibold tabular-nums',
+                      level !== undefined &&
+                        'forced-colors:border forced-colors:border-[CanvasText]',
+                      level !== undefined && heatClasses[level],
+                    )}
+                  >
+                    {typeof value === 'number' ? percent.format(value / 100) : value}
+                    <VisuallyHidden>:</VisuallyHidden>
+                  </span>{' '}
+                  <span className="text-xs text-fg-muted">{meaning}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -472,7 +561,7 @@ function Cell({ cell }: { cell: WeekTableCell | undefined }) {
  * a word for a free day or the product's own content; each row starts with the habit name, a link to the habit when the
  * product passes one, and ends with its met/scheduled counter. The first row gives the share of
  * each day and of the week; every share of a day paints its level, from `heatmap-0` to `heatmap-4`.
- * With `shareInfo` a share is a button that opens its detail in a Popover.
+ * With `shareInfo` a share is a button with a Tooltip that opens its detail.
  * With `groups` the habits come in groups that open and close, such as the life areas: the line of a
  * group shows its own shares, so a closed group still says how its week goes, and what an open one
  * holds hangs from a tree line, as in GroupedSection. With `title` the table
@@ -488,6 +577,7 @@ export function WeekTable({
   className,
   collapseAllLabel,
   dayLabel,
+  description,
   dayPercents,
   empty,
   example,
@@ -536,11 +626,7 @@ export function WeekTable({
   const number = new Intl.NumberFormat(locale);
   const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
   const showPercent = (value: WeekTableShare | undefined) => {
-    if (value === undefined || value === 'open') return null;
-    if (value === 'free')
-      return labels.free ? (
-        <span className="text-2xs font-normal text-fg-muted">{labels.free}</span>
-      ) : null;
+    if (value === undefined) return null;
     if (value !== null) return percent.format(value / 100);
     return (
       <span className="inline-flex align-middle">
@@ -623,15 +709,10 @@ export function WeekTable({
     </tr>
   );
 
-  // The heat map of the week: a share paints the level of its percentage; a dash and a blank, none.
+  // The heat map of the week: a share paints the level of its percentage, 0 % included; a dash, none.
   const renderShare = (value: WeekTableShare | undefined, target: WeekTableShareTarget) => {
     const figure = showPercent(value);
-    const words =
-      typeof value === 'number'
-        ? percent.format(value / 100)
-        : value === 'free'
-          ? labels.free
-          : labels.noneScheduled;
+    const words = typeof value === 'number' ? percent.format(value / 100) : labels.noneScheduled;
     const inDay = target.date !== undefined;
     const level = inDay && typeof value === 'number' ? heatmapLevel(value / 100) : undefined;
     const detail = figure === null ? undefined : shareInfo?.(target);
@@ -650,23 +731,22 @@ export function WeekTable({
         </span>
       );
     return (
-      <InfoPopover
-        {...detail}
-        trigger={
-          <button
-            type="button"
-            aria-label={`${detail.label}, ${words}`}
-            data-level={level}
-            // The target reaches 44 px without making the row taller.
-            className={cn(
-              box,
-              "relative cursor-pointer before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] hover:underline",
-            )}
-          >
-            {figure}
-          </button>
-        }
-      />
+      <Tooltip content={detail.hint} className={inDay ? 'flex w-full' : undefined}>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-label={`${detail.label}, ${words}`}
+          data-level={level}
+          onClick={detail.onClick}
+          // The target reaches 44 px without making the row taller.
+          className={cn(
+            box,
+            "relative cursor-pointer before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] hover:underline",
+          )}
+        >
+          {figure}
+        </button>
+      </Tooltip>
     );
   };
   const shareCells = (
@@ -920,7 +1000,7 @@ export function WeekTable({
           </div>
         )}
         {legend && <Legend legend={legend} />}
-        {example && <Example example={example} />}
+        {example && <Example example={example} percent={percent} />}
       </div>
     </Card>
   );
@@ -936,6 +1016,7 @@ export function WeekTable({
     >
       <SectionHeader
         title={title}
+        description={description}
         titleId={titleId}
         filters={filters}
         filtersLabel={filtersLabel}

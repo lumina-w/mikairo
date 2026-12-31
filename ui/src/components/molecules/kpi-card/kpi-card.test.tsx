@@ -84,6 +84,19 @@ describe('KpiCard', () => {
     expect(document.body).toHaveFocus();
   });
 
+  it('explains its figure in a popover its info button opens (WCAG 2.1.1)', async () => {
+    const user = userEvent.setup();
+    render(
+      <KpiCard {...required} info={{ label: 'How it is worked out', content: 'Met / due' }} />,
+    );
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'How it is worked out' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('dialog', { name: 'How it is worked out' })).toHaveTextContent(
+      'Met / due',
+    );
+  });
+
   it('shows no delta line without a delta', () => {
     const { container } = render(<KpiCard {...required} />);
     expect(container.querySelectorAll('p')).toHaveLength(2);
