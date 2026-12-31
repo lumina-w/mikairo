@@ -1,4 +1,4 @@
-import { ListRow, ProgressBar, ReadingRow, Stack, Text } from '@mikairo/ui';
+import { ListRow, Pagination, ProgressBar, Stack, Text } from '@mikairo/ui';
 import { CalendarDays, Gauge, Plus, Repeat } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAreaName } from '@/features/categories/use-area-name';
@@ -12,13 +12,14 @@ import {
 import { DetailDialog, DetailPanel } from '@/features/today/detail/detail-dialog';
 import { visionAreaPath } from '@/features/vision/vision-area-path';
 import { useOnline } from '@/shared/hooks/use-online';
+import { usePages } from '@/shared/hooks/use-pages';
 
-/** The same as the history of a habit; the rest is in the page of the plan. */
-const MAX_MOVEMENTS = 7;
+/** Six a page, as every history in a dialog. */
+const PAGE_SIZE = 6;
 
 /**
  * The detail of a savings plan of Today (flow 24): how it goes, what its period asks for and its
- * last movements. Taking money out, editing and deleting stay in the page of the plan.
+ * movements. Taking money out, editing and deleting stay in the page of the plan.
  */
 export function SavingDetailDialog({
   saving,
@@ -45,7 +46,7 @@ export function SavingDetailDialog({
   const plan = plans.data?.plans.find(({ id }) => id === saving.plan);
   const area = areaName(saving.area);
   const figure = t('figure', { saved: text.money(saving.saved), total: text.money(saving.total) });
-  const rows = movements.data?.slice(0, MAX_MOVEMENTS) ?? [];
+  const { shown, pagination } = usePages(movements.data ?? [], PAGE_SIZE, t('movements.pages'));
   return (
     <DetailDialog
       title={saving.name}
@@ -108,12 +109,14 @@ export function SavingDetailDialog({
               error={movements.error}
               onRetry={() => void movements.refetch()}
             >
-              {rows.length > 0 ? (
+              {shown.length > 0 ? (
                 <Stack as="ul" gap={1} aria-label={t('movements.title')}>
-                  {rows.map((row, index) => (
-                    <ReadingRow
+                  {shown.map((row, index) => (
+                    <ListRow
                       key={row.id}
-                      {...movementRow(row, { index, waiting: movements.waiting.has(row.id) })}
+                      as="li"
+                      divider={index > 0}
+                      {...movementRow(row, movements.waiting.has(row.id))}
                     />
                   ))}
                 </Stack>
@@ -121,6 +124,7 @@ export function SavingDetailDialog({
                 <Text tone="muted">{t('movements.none')}</Text>
               ) : null}
             </DetailPanel>
+              <Pagination {...pagination} />
           ),
         },
       ]}

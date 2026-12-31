@@ -2,6 +2,7 @@ import {
   Button,
   ListRow,
   MetricRow,
+  Pagination,
   ProgressBar,
   ReadingRow,
   Stack,
@@ -27,8 +28,12 @@ import { useVisionError } from '@/features/vision/vision-error';
 import { useVisionText } from '@/features/vision/vision-format';
 import { tasksPage } from '@/features/vision/tasks-page-path';
 import { usePlanItem } from '@/features/vision/use-plan-item';
+import { usePages } from '@/shared/hooks/use-pages';
 import { formatLocalDate, type LocalDate, type WeekRule } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
+
+/** Ten a page, as every history of a page. */
+const PAGE_SIZE = 10;
 
 /**
  * How far an objective has come (flow 21). A measured one shows its value between the start and the
@@ -58,6 +63,7 @@ export function ObjectiveValues({
   const clock = { today, weekRule };
   const savings = useSavings(objective.id, clock, online, saved);
   const readings = useObjectiveReadings(objective.id, online && !habit && !saved && unit !== null);
+  const { shown, pagination } = usePages(readings.data ?? [], PAGE_SIZE, t('values.historyPages'));
   const remove = useDeleteObjectiveReading();
   const { data: follow } = useObjectiveProgress(objective.id, online);
   const source = useLiveQuery(() => (habit ? db.habits.get(habit) : undefined), [habit]);
@@ -190,42 +196,46 @@ export function ObjectiveValues({
               <PlanItemLink item={{ kind: 'habit', id: habit }} onOpen={openItem} />
             </ListRow>
           ) : !saved && readings.data && readings.data.length > 0 ? (
-            <Stack as="ul" gap={1} aria-label={t('values.history')}>
-              {readings.data.map((reading, index) => {
-                const deleting = remove.isPending && remove.variables === reading.id;
-                const common = {
-                  as: 'li' as const,
-                  divider: index > 0,
-                  date: reading.local_date,
-                  locale,
-                  value: reading.value / scale,
-                  unit: unitOf(measure),
-                  numberFormat,
-                  ...(reading.note ? { note: reading.note } : {}),
-                };
-                return editable ? (
-                  <ReadingRow
-                    key={reading.id}
-                    {...common}
-                    deleteLabel={(date) => t('goals:detail.metric.delete', { date })}
-                    onDelete={() =>
-                      remove.mutate(reading.id, {
-                        onSuccess: () => toast(t('goals:detail.sheet.deleted')),
-                        onError: (error) => toast(explain(error)),
-                      })
-                    }
-                    {...(deleting
-                      ? {
-                          deleting: true as const,
-                          deletingReason: t('goals:detail.metric.deleting'),
-                        }
-                      : { deleting: false as const })}
-                  />
-                ) : (
-                  <ReadingRow key={reading.id} {...common} />
-                );
-              })}
-            </Stack>
+            <>
+              <Stack as="ul" gap={1} aria-label={t('values.history')}>
+                {shown.map((reading, index) => {
+                  const deleting = remove.isPending && remove.variables === reading.id;
+                  const common = {
+                    as: 'li' as const,
+                    divider: index > 0,
+                    date: reading.local_date,
+                    dateFormat: { day: 'numeric', month: 'long', year: 'numeric' } as const,
+                    locale,
+                    value: reading.value / scale,
+                    unit: unitOf(measure),
+                    numberFormat,
+                    ...(reading.note ? { note: reading.note } : {}),
+                  };
+                  return editable ? (
+                    <ReadingRow
+                      key={reading.id}
+                      {...common}
+                      deleteLabel={(date) => t('goals:detail.metric.delete', { date })}
+                      onDelete={() =>
+                        remove.mutate(reading.id, {
+                          onSuccess: () => toast(t('goals:detail.sheet.deleted')),
+                          onError: (error) => toast(explain(error)),
+                        })
+                      }
+                      {...(deleting
+                        ? {
+                            deleting: true as const,
+                            deletingReason: t('goals:detail.metric.deleting'),
+                          }
+                        : { deleting: false as const })}
+                    />
+                  ) : (
+                    <ReadingRow key={reading.id} {...common} />
+                  );
+                })}
+              </Stack>
+              <Pagination {...pagination} />
+            </>
           ) : null}
           {saves ? (
             <ObjectiveSavings

@@ -270,6 +270,7 @@
     "yesOrNo": "It happens or it does not",
     "addTasks": "Add tasks",
     "addTasksHelp": "It has no number to measure. Add tasks to see how it advances.",
+    "historyPages": "Pages of recorded values",
     "needsCheckpoint": "It has no number to measure. Add a checkpoint and its tasks to see how it advances."
   },
   "checkpoint": {

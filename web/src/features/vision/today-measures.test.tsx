@@ -196,6 +196,17 @@ describe('the detail of a measure of Today (flow 27)', () => {
     expect(within(list).getByText('En ayunas')).toBeInTheDocument();
   });
 
+  it('shows six values a page', async () => {
+    serve(...[7, 6, 5, 4, 3, 2, 1].map((day) => reading(`2026-10-0${day}`, 50_000 + day)));
+    const { user, dialog } = await history();
+    const list = await within(dialog).findByRole('list', { name: 'Valores registrados' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(6);
+    expect(within(list).getByText('7 de octubre de 2026')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Página 2' }));
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(list).getByText('1 de octubre de 2026')).toBeInTheDocument();
+  });
+
   it('says in words that there are no values yet', async () => {
     serve();
     const { dialog } = await history();

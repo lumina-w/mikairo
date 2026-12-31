@@ -1,4 +1,4 @@
-import { ListRow, ReadingRow, Stack, Text } from '@mikairo/ui';
+import { ListRow, Pagination, ReadingRow, Stack, Text } from '@mikairo/ui';
 import { CalendarDays, Plus, Ruler, Target } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { metricFormat, unitScale, useUnitLabel } from '@/features/goals/goal-metric-format';
@@ -6,8 +6,11 @@ import { DetailDialog, DetailPanel } from '@/features/today/detail/detail-dialog
 import type { TodayMeasure } from '@/features/vision/measure-writes';
 import { useMeasureDetail } from '@/features/vision/use-measure-detail';
 import { useVisionText } from '@/features/vision/vision-format';
+import { usePages } from '@/shared/hooks/use-pages';
 import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 
+/** Six a page, as every history in a dialog. */
+const PAGE_SIZE = 6;
 const longDay = { day: 'numeric', month: 'long', year: 'numeric' } as const;
 
 /**
@@ -34,6 +37,7 @@ export function MeasureDetailDialog({
   const { amount } = useVisionText();
   const unit = useUnitLabel()(measure);
   const { deadline, history } = useMeasureDetail(measure.objective, today);
+  const { shown, pagination } = usePages(history.data, PAGE_SIZE, t('values.historyPages'));
   const day = (date: LocalDate) => formatLocalDate(date, locale, longDay);
   return (
     <DetailDialog
@@ -96,14 +100,15 @@ export function MeasureDetailDialog({
               {history.partial && !history.error ? (
                 <Text tone="muted">{t('measures.detail.partial')}</Text>
               ) : null}
-              {history.data.length > 0 ? (
+              {shown.length > 0 ? (
                 <Stack as="ul" gap={1} aria-label={t('values.history')}>
-                  {history.data.map((reading, index) => (
+                  {shown.map((reading, index) => (
                     <ReadingRow
                       key={reading.id}
                       as="li"
                       divider={index > 0}
                       date={reading.local_date}
+                      dateFormat={longDay}
                       locale={locale}
                       value={reading.value / unitScale(measure)}
                       numberFormat={metricFormat(measure)}
@@ -115,6 +120,7 @@ export function MeasureDetailDialog({
               ) : history.partial ? null : (
                 <Text tone="muted">{t('measures.detail.empty')}</Text>
               )}
+              <Pagination {...pagination} />
             </DetailPanel>
           ),
         },

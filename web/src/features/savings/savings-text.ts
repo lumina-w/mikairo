@@ -77,29 +77,18 @@ export function useSavingsText(currency: Currency) {
   };
 }
 
-/** What the row of a movement shows, in the page of its plan and in its detail of Today. */
+/**
+ * What the row of a movement shows, in the page of its plan and in its detail of Today: its kind,
+ * with the day, the note and whether it is still on this device under it, and the amount.
+ */
 export function useMovementRow(currency: Currency) {
-  const { t, i18n } = useTranslation('savings');
-  return (row: SavingsMovement, { index, waiting }: { index: number; waiting: boolean }) => {
-    const note = [
-      row.amount < 0 ? t('movements.taken') : '',
-      row.note ?? '',
-      waiting ? t('movements.waiting') : '',
-    ]
+  const { t } = useTranslation('savings');
+  const { money, longDay } = useSavingsText(currency);
+  return (row: SavingsMovement, waiting: boolean) => ({
+    title: t(row.amount < 0 ? 'movements.taken' : 'movements.added'),
+    description: [longDay(row.local_date), row.note, waiting ? t('movements.waiting') : '']
       .filter(Boolean)
-      .join(' · ');
-    return {
-      as: 'li' as const,
-      divider: index > 0,
-      date: row.local_date,
-      locale: i18n.language,
-      value: row.amount / moneyScale(currency),
-      numberFormat: {
-        style: 'currency',
-        currency: currency.toUpperCase(),
-        maximumFractionDigits: moneyScale(currency) > 1 ? 2 : 0,
-      } as const,
-      ...(note ? { note } : {}),
-    };
-  };
+      .join(' · '),
+    value: money(row.amount),
+  });
 }

@@ -188,3 +188,5 @@ Approved on 28-12-2026:
 - **Contributions** can also be made in the page of the savings plan.
 - **How each module goes** needs a connection the first time; after that the
   last answer read is shown.
+  Values are listed newest first in pages (owner, 31-12-2026: every history looks
+  the same): six in that dialog and ten in the page of the objective.

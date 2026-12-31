@@ -144,18 +144,18 @@
   "movements": {
     "title": "Movimientos",
     "none": "Aún no hay movimientos.",
+    "added": "Aporte",
     "taken": "Retiro",
     "waiting": "Sin sincronizar",
     "delete": "Eliminar el movimiento del {{date}}",
     "deleted": "Movimiento eliminado.",
-    "pages": {
-      "name": "Páginas de movimientos",
-      "page": "Página {{page}}",
-      "previous": "Página anterior",
-      "next": "Página siguiente",
-      "first": "Ya estás en la primera página",
-      "last": "Ya estás en la última página",
-      "status": "Página {{page}} de {{pages}}"
+    "pages": "Páginas de movimientos",
+    "filter": {
+      "label": "Mostrar",
+      "all": "Todos",
+      "in": "Aportes",
+      "out": "Retiros",
+      "empty": "Sin opciones"
     }
   },
   "facts": {

@@ -144,18 +144,18 @@
   "movements": {
     "title": "Movements",
     "none": "There are no movements yet.",
+    "added": "Contribution",
     "taken": "Withdrawal",
     "waiting": "Not synced",
     "delete": "Delete the movement of {{date}}",
     "deleted": "Movement deleted.",
-    "pages": {
-      "name": "Pages of movements",
-      "page": "Page {{page}}",
-      "previous": "Previous page",
-      "next": "Next page",
-      "first": "You are on the first page",
-      "last": "You are on the last page",
-      "status": "Page {{page}} of {{pages}}"
+    "pages": "Pages of movements",
+    "filter": {
+      "label": "Show",
+      "all": "All",
+      "in": "Contributions",
+      "out": "Withdrawals",
+      "empty": "No options"
     }
   },
   "facts": {

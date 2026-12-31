@@ -62,5 +62,13 @@
   "coins": {
     "earned": "+{{count}} monedas",
     "balance": "Saldo: {{count}}"
+  },
+  "pages": {
+    "page": "Página {{page}}",
+    "previous": "Página anterior",
+    "next": "Página siguiente",
+    "first": "Ya estás en la primera página",
+    "last": "Ya estás en la última página",
+    "status": "Página {{page}} de {{pages}}"
   }
 }

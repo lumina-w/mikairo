@@ -1,6 +1,8 @@
-import { Pagination, ReadingRow, Stack, Text, toast } from '@mikairo/ui';
+import { IconButton, ListRow, Pagination, SelectField, Stack, Text, toast } from '@mikairo/ui';
+import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import type { Currency } from '@/features/savings/savings-math';
 import type { SavingsMovement } from '@/features/savings/savings-movements';
 import { useMovementRow, useSavingsText } from '@/features/savings/savings-text';
@@ -9,13 +11,16 @@ import {
   useMovementActions,
   useMovements,
 } from '@/features/savings/use-savings';
-import { formatLocalDate } from '@/shared/lib/dates';
-import { capitalizeFirst } from '@/shared/lib/format';
+import { usePages } from '@/shared/hooks/use-pages';
 
 const PAGE_SIZE = 10;
+const KINDS = ['all', 'in', 'out'] as const;
+type Kind = (typeof KINDS)[number];
+
+const isTaken = (row: SavingsMovement) => row.amount < 0;
 
 /**
- * The movements of a plan by month, newest first and ten a page (flow 24, "Plan page"). The API
+ * The movements of a plan, newest first and ten a page (flow 24, "Plan page"). The API
  * answers the whole list, so its pages work offline too, with the movements still waiting to sync.
  */
 export function PlanMovements({
@@ -31,24 +36,23 @@ export function PlanMovements({
   editable: boolean;
   online: boolean;
 }) {
-  const { t, i18n } = useTranslation('savings');
-  const locale = i18n.language;
-  const { explain } = useSavingsText(currency);
+  const { t } = useTranslation('savings');
+  const { explain, longDay } = useSavingsText(currency);
   const movementRow = useMovementRow(currency);
   const { data, waiting } = useMovements(plan, online);
   const { remove } = useMovementActions(clock);
-  const [page, setPage] = useState(1);
+  const [kind, setKind] = useState<Kind>('all');
+  const taken = data?.some(isTaken) ?? false;
+  const both = taken && (data?.some((row) => !isTaken(row)) ?? false);
+  // Deleting the last one of a kind leaves nothing to choose.
+  const chosen = both ? kind : 'all';
+  const rows = (data ?? []).filter(
+    (row) => chosen === 'all' || isTaken(row) === (chosen === 'out'),
+  );
+  const { shown, pagination, goTo } = usePages(rows, PAGE_SIZE, t('movements.pages'));
   if (!data) return null;
-  const pageCount = Math.max(1, Math.ceil(data.length / PAGE_SIZE));
-  // The last page can empty when a movement is deleted, here or on another device.
-  if (page > pageCount) setPage(pageCount);
   if (data.length === 0) return <Text tone="muted">{t('movements.none')}</Text>;
 
-  const months = new Map<string, SavingsMovement[]>();
-  for (const row of data.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)) {
-    const month = row.local_date.slice(0, 7);
-    months.set(month, [...(months.get(month) ?? []), row]);
-  }
   const erase = (row: SavingsMovement) =>
     remove.mutate(row, {
       onSuccess: () => toast(t('movements.deleted')),
@@ -56,57 +60,53 @@ export function PlanMovements({
     });
   return (
     <>
-      {[...months].map(([month, rows]) => {
-        const name = capitalizeFirst(
-          formatLocalDate(`${month}-01`, locale, { month: 'long', year: 'numeric' }),
-          locale,
-        );
-        return (
-          <Stack key={month} gap={1}>
-            <Text as="h3" variant="label" tone="muted">
-              {name}
-            </Text>
-            <Stack as="ul" gap={4} columns={2} aria-label={name}>
-              {rows.map((row, index) => {
-                const common = {
-                  ...movementRow(row, { index, waiting: waiting.has(row.id) }),
-                  // A line over every row but the first would be uneven across two columns.
-                  divider: false,
-                };
-                // One that never left this device can be removed without a connection.
-                const blocked = online || waiting.has(row.id) ? undefined : t('offlineReason');
-                return editable ? (
-                  <ReadingRow
-                    key={row.id}
-                    {...common}
-                    deleteLabel={(date) => t('movements.delete', { date })}
-                    onDelete={() => erase(row)}
-                    {...(remove.isPending && remove.variables.id === row.id
-                      ? { deleting: true as const, deletingReason: t('deleting') }
-                      : blocked
-                        ? { deleteDisabled: true as const, deleteDisabledReason: blocked }
-                        : { deleting: false as const })}
-                  />
-                ) : (
-                  <ReadingRow key={row.id} {...common} />
-                );
-              })}
-            </Stack>
-          </Stack>
-        );
-      })}
-      <Pagination
-        label={t('movements.pages.name')}
-        page={page}
-        pageCount={pageCount}
-        onPageChange={setPage}
-        pageLabel={(number) => t('movements.pages.page', { page: number })}
-        previousLabel={t('movements.pages.previous')}
-        nextLabel={t('movements.pages.next')}
-        firstPageReason={t('movements.pages.first')}
-        lastPageReason={t('movements.pages.last')}
-        status={t('movements.pages.status', { page, pages: pageCount })}
-      />
+      {both ? (
+        <SelectField
+          label={t('movements.filter.label')}
+          placeholder={t('movements.filter.all')}
+          labels={{ empty: t('movements.filter.empty') }}
+          options={KINDS.map((value) => ({ value, label: t(`movements.filter.${value}`) }))}
+          value={chosen}
+          onValueChange={(value) => {
+            setKind(KINDS.find((item) => item === value) ?? 'all');
+            goTo(1);
+          }}
+        />
+      ) : null}
+      <Stack as="ul" gap={1} aria-label={t('movements.title')}>
+        {shown.map((row, index) => {
+          const { value, ...words } = movementRow(row, waiting.has(row.id));
+          const common = { ...words, as: 'li' as const, divider: index > 0 };
+          if (!editable) return <ListRow key={row.id} {...common} value={value} />;
+          // One that never left this device can be removed without a connection.
+          const blocked = online || waiting.has(row.id) ? undefined : t('offlineReason');
+          return (
+            <ListRow
+              key={row.id}
+              {...common}
+              control="button"
+              trailing={
+                <Text as="span" variant="bodySm" tone="muted">
+                  {value}
+                </Text>
+              }
+              action={
+                <IconButton
+                  type="button"
+                  variant="danger"
+                  icon={Trash2}
+                  aria-label={t('movements.delete', { date: longDay(row.local_date) })}
+                  onClick={() => erase(row)}
+                  {...(remove.isPending && remove.variables.id === row.id
+                    ? { loading: true as const, loadingReason: t('deleting') }
+                    : blockedBy(blocked))}
+                />
+              }
+            />
+          );
+        })}
+      </Stack>
+      <Pagination {...pagination} />
     </>
   );
 }

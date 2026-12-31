@@ -270,6 +270,7 @@
     "yesOrNo": "Se cumple o no",
     "addTasks": "Añadir tareas",
     "addTasksHelp": "No se mide con un número. Añade tareas para ver cómo avanza.",
+    "historyPages": "Páginas de valores registrados",
     "needsCheckpoint": "No se mide con un número. Añade una etapa y sus tareas para ver cómo avanza."
   },
   "checkpoint": {

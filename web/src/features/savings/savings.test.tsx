@@ -120,7 +120,7 @@ describe('savings plans (flow 24)', () => {
     const sheet = await screen.findByRole('dialog', { name: 'Retirar de Guitarra' });
     await user.type(within(sheet).getByRole('textbox', { name: /^Monto/ }), '100000');
     await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
-    expect(await screen.findByText(/Retiro · Sin sincronizar/)).toBeInTheDocument();
+    expect(await screen.findByText(/ de 20\d\d · Sin sincronizar$/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Eliminar el movimiento/ }));
     expect(await screen.findByText('Aún no hay movimientos.')).toBeInTheDocument();
     expect(await db.outbox.count()).toBe(0);
@@ -136,24 +136,42 @@ describe('savings plans (flow 24)', () => {
         note: '',
       });
     const { user } = renderUi(pages, { route: `${detail}/savings/${plan.id}` });
-    const month = await screen.findByRole('list', { name: 'Enero de 2027' });
-    expect(within(month).getAllByRole('listitem')).toHaveLength(10);
-    expect(within(month).queryByText(says(/^10\.000 COP$/))).not.toBeInTheDocument();
+    const first = await screen.findByRole('list', { name: 'Movimientos' });
+    expect(within(first).getAllByRole('listitem')).toHaveLength(10);
+    expect(within(first).queryByText(says(/^10\.000 COP$/))).not.toBeInTheDocument();
     const pagination = screen.getByRole('navigation', { name: 'Páginas de movimientos' });
     await user.click(within(pagination).getByRole('button', { name: 'Página 2' }));
-    const last = screen.getByRole('list', { name: 'Enero de 2027' });
+    const last = screen.getByRole('list', { name: 'Movimientos' });
     expect(within(last).getAllByRole('listitem')).toHaveLength(1);
     expect(within(last).getByText(says(/^10\.000 COP$/))).toBeInTheDocument();
+    expect(within(last).getByText(/^1 de enero de 2027/)).toBeInTheDocument();
     await user.click(within(last).getByRole('button', { name: /^Eliminar el movimiento/ }));
     await waitFor(() =>
       expect(
-        within(screen.getByRole('list', { name: 'Enero de 2027' })).getAllByRole('listitem'),
+        within(screen.getByRole('list', { name: 'Movimientos' })).getAllByRole('listitem'),
       ).toHaveLength(10),
     );
     // One page is left, so there is nothing to page through.
     expect(
       screen.queryByRole('navigation', { name: 'Páginas de movimientos' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('filters the movements once there are contributions and withdrawals', async () => {
+    savingsPlans.set(guitar.id, [{ ...plan, starting_amount: 300_000 }]);
+    const row = { plan: plan.id, note: '' };
+    await recordLocally({ ...row, amount: 50_000, local_date: '2027-01-02' });
+    await recordLocally({ ...row, amount: -20_000, local_date: '2027-01-03' });
+    const { user } = renderUi(pages, { route: `${detail}/savings/${plan.id}` });
+    const list = await screen.findByRole('list', { name: 'Movimientos' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    await user.click(screen.getByRole('combobox', { name: 'Mostrar' }));
+    await user.click(await screen.findByRole('option', { name: 'Retiros' }));
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+    await user.click(within(list).getByRole('button', { name: /^Eliminar el movimiento/ }));
+    // Only contributions are left, so there is nothing to choose.
+    expect(await screen.findByText(/^2 de enero de 2027/)).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Mostrar' })).not.toBeInTheDocument();
   });
 
   it('edits a plan from its title line', async () => {
