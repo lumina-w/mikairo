@@ -88,8 +88,9 @@ export function HabitSummaryDialog({
   return (
     <DetailDialog
       title={habit?.title ?? title ?? t('summary.title')}
-      path={
-        branch
+      path={[
+        { label: t('common:nav.habits'), to: '/habits' },
+        ...(branch
           ? [
               { label: nameIn(branch.area, locale), to: listOf({ area: branch.area.key }) },
               {
@@ -105,8 +106,8 @@ export function HabitSummaryDialog({
                 }),
               },
             ]
-          : []
-      }
+          : []),
+      ]}
       detailTo={`/habits/${habitId}`}
       action={
         editable && habit?.status === 'active'

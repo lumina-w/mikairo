@@ -183,9 +183,10 @@ Every habit has the same card, with the same parts in the same order:
 
 ### The detail in Today (owner, 30-12-2026)
 
-The title of a habit opens its detail over Today, with its area, category and
-subcategory in a breadcrumb: the ones with a page of their own are links, as is
-"See full detail".
+The title of a habit opens its detail over Today. A breadcrumb under its title,
+always in sight, leads from Habits to its area, category and subcategory; every
+step is a link, as is "See full detail". The info button right after the last word
+of the title explains how the habit is measured.
 
 | Tab | Shows |
 |---|---|

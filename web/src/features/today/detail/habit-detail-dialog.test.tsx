@@ -122,12 +122,15 @@ describe('the detail of a habit in Today (flow 08)', { timeout: 20000 }, () => {
     const steps = within(path)
       .getAllByRole('link')
       .map((link) => new URL((link as HTMLAnchorElement).href).searchParams);
+    expect(within(path).getAllByRole('link')[0]).toHaveTextContent('Hábitos');
+    expect(path.closest('[data-part="body"]')).toBeNull();
     expect(steps.map((query) => [...query.keys()])).toEqual([
+      [],
       ['area'],
       ['area', 'category'],
       ['area', 'category', 'subcategory'],
     ]);
-    expect(steps[2]!.get('subcategory')).toBe(water.habit.subcategory);
+    expect(steps[3]!.get('subcategory')).toBe(water.habit.subcategory);
     expect(within(dialog).getByRole('tab', { name: 'Hoy' })).toHaveAttribute(
       'aria-selected',
       'true',

@@ -60,7 +60,9 @@ describe('the habit detail (flow 07)', { timeout: 20000 }, () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Tomar agua' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Dónde está este hábito' })).toBeInTheDocument();
+    const path = screen.getByRole('navigation', { name: 'Dónde está este hábito' });
+    expect(path.closest('[data-part="header"]')).toBeInTheDocument();
+    expect(within(path).getAllByRole('link')[0]).toHaveTextContent('Hábitos');
     expect(screen.getByText('Horizonte de implementación')).toBeInTheDocument();
     expect(screen.getByText('2000 ml')).toBeInTheDocument();
     expect(screen.getByText('3000 ml')).toBeInTheDocument();

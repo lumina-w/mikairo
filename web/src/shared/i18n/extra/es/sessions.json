@@ -1,4 +1,5 @@
 {
+  "trail": "Dónde está esta página",
   "reasons": {
     "unitNotTime": "Mide el hábito en minutos u horas para usar Sesiones.",
     "running": "Ya hay una sesión en curso."
@@ -45,7 +46,6 @@
   },
   "setup": {
     "title": "Preparar sesión",
-    "back": "Volver",
     "noStage": "Sin sección",
     "offlineTitle": "Sin conexión",
     "offlineBody": "Puedes empezar igual: la sesión y su plan se sincronizan cuando vuelva la red.",

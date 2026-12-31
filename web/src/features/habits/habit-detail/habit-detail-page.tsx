@@ -142,9 +142,9 @@ export function HabitDetailPage() {
       sectionMenuLabel={t('common:actions.goToSection')}
       {...(data.description ? { description: data.description } : {})}
       actions={<HabitActions habit={data} onError={setFailure} />}
+      breadcrumb={<Breadcrumb label={t('page.breadcrumb')} items={crumbs} />}
     >
       <Stack gap={6}>
-        <Breadcrumb label={t('page.breadcrumb')} items={crumbs} />
         {failure ? (
           <Banner
             tone="error"

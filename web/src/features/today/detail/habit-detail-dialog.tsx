@@ -59,7 +59,7 @@ export function HabitDetailDialog({
   aside?: HabitAside | undefined;
   onClose: () => void;
 }) {
-  const { t, i18n } = useTranslation(['today', 'habitForm']);
+  const { t, i18n } = useTranslation(['today', 'habitForm', 'common']);
   const locale = i18n.language;
   const { habit, period } = item;
   const tree = useLifeTree();
@@ -93,8 +93,9 @@ export function HabitDetailDialog({
   return (
     <DetailDialog
       title={habit.title}
-      path={
-        branch
+      path={[
+        { label: t('common:nav.habits'), to: '/habits' },
+        ...(branch
           ? [
               { label: nameIn(branch.area, locale), to: listOf({ area: branch.area.key }) },
               {
@@ -110,8 +111,8 @@ export function HabitDetailDialog({
                 }),
               },
             ]
-          : []
-      }
+          : []),
+      ]}
       detailTo={`/habits/${habit.id}`}
       action={readOnly ? undefined : action}
       secondary={

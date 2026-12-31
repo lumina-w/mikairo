@@ -1,8 +1,8 @@
-import { Button, PageTemplate, Stack } from '@mikairo/ui';
+import { Breadcrumb, Button, PageTemplate, Stack } from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { PageLoader } from '@/app/layout/page-loader';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { useSessionSetup } from '@/features/sessions/use-session-setup';
@@ -30,10 +30,18 @@ export function SessionSetupPage() {
     <PageTemplate
       title={t('setup.title')}
       description={habit.title}
-      actions={
-        <Button type="button" variant="ghost" onClick={() => void navigate('/sessions')}>
-          {t('setup.back')}
-        </Button>
+      breadcrumb={
+        <Breadcrumb
+          label={t('trail')}
+          items={[
+            { label: t('title'), link: <Link to="/sessions" /> },
+            {
+              label: t('setup.title'),
+              link: <Link to={`/sessions/setup?habit=${habitId}`} />,
+              current: true,
+            },
+          ]}
+        />
       }
     >
       <Stack gap={6}>

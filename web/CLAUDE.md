@@ -91,6 +91,11 @@ truth.
   (`src/app/layout/main-page.tsx`), which follows the rules in the PageTemplate
   docs page of `ui`; a new one is added to `main-pages.test.tsx`. Its title line is sticky, so nothing
   else in a page sticks to the top of the window.
+- **Breadcrumb always in sight.** Every page inside a module passes its trail in
+  `breadcrumb` of `PageTemplate` (title, description, breadcrumb), never in the
+  content, from the main page of the module to the page itself; main pages have
+  none (owner, 31-12-2026). `inner-pages.test.ts` checks it. A summary dialog
+  passes its trail in `path` of `DetailDialog`, also from the main page.
 - **Today is closed** (owner, 30-12-2026): no agent edits `src/features/today/`
   or its texts, or changes how that page renders. If a change needs to touch
   it, stop and ask the owner first, saying what would change and why.
@@ -98,6 +103,9 @@ truth.
   summary dialog from every page, its main page included, and the dialog links to
   its full page; forms and short actions are always dialogs (owner, 30-12-2026). The rules are in
   `web/docs/frontend-architecture.md`, "Pages and dialogs".
+- **History is one list** (owner, 31-12-2026): every list of past things uses plain
+  rows, newest first, one filter and pages, never cards or groups. The format is
+  in `web/docs/frontend-architecture.md`, "History".
 - **Contract first.** No endpoint, field or enum outside `api/openapi.yaml`.
   A missing field is reported as a contract change, never worked around with
   fixed data. `src/shared/api/schema.gen.ts` and `src/mocks/examples.gen.json`

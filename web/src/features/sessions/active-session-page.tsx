@@ -1,6 +1,6 @@
-import { PageTemplate, Stack } from '@mikairo/ui';
+import { Breadcrumb, PageTemplate, Stack } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { PageLoader } from '@/app/layout/page-loader';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { useActiveSession } from '@/features/sessions/use-active-session';
@@ -25,7 +25,19 @@ export function ActiveSessionPage() {
   if (!active || !session) return <Navigate to="/sessions" replace />;
 
   return (
-    <PageTemplate title={active.habitTitle} documentTitle={t('run.documentTitle')}>
+    <PageTemplate
+      title={active.habitTitle}
+      documentTitle={t('run.documentTitle')}
+      breadcrumb={
+        <Breadcrumb
+          label={t('trail')}
+          items={[
+            { label: t('title'), link: <Link to="/sessions" /> },
+            { label: active.habitTitle, link: <Link to="/sessions/active" />, current: true },
+          ]}
+        />
+      }
+    >
       <Stack gap={6}>
         {session.notices}
         <Stack align="center">{session.timer}</Stack>

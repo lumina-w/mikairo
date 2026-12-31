@@ -1,4 +1,5 @@
 {
+  "trail": "Where this page is",
   "reasons": {
     "unitNotTime": "Measure the habit in minutes or hours to use Sessions.",
     "running": "A session is already running."
@@ -45,7 +46,6 @@
   },
   "setup": {
     "title": "Prepare session",
-    "back": "Back",
     "noStage": "No stage",
     "offlineTitle": "Offline",
     "offlineBody": "You can still start: the session and its plan sync when you are back online.",

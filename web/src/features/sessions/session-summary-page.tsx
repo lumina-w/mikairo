@@ -1,7 +1,7 @@
-import { Button, PageTemplate, Stack } from '@mikairo/ui';
+import { Breadcrumb, Button, PageTemplate, Stack } from '@mikairo/ui';
 import { CalendarCheck, Timer } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { PageLoader } from '@/app/layout/page-loader';
 import { useSessionSummary } from '@/features/sessions/use-session-summary';
 
@@ -18,7 +18,23 @@ export function SessionSummaryPage() {
   if (!summary) return <PageLoader />;
 
   return (
-    <PageTemplate title={t(`summary.status.${summary.status}`)} documentTitle={t('summary.title')}>
+    <PageTemplate
+      title={t(`summary.status.${summary.status}`)}
+      documentTitle={t('summary.title')}
+      breadcrumb={
+        <Breadcrumb
+          label={t('trail')}
+          items={[
+            { label: t('title'), link: <Link to="/sessions" /> },
+            {
+              label: t(`summary.status.${summary.status}`),
+              link: <Link to={`/sessions/${id}/summary`} />,
+              current: true,
+            },
+          ]}
+        />
+      }
+    >
       <Stack gap={5}>
         {summary.card(
           <Stack direction="horizontal" gap={2} wrap justify="end">

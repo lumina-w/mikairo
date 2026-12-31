@@ -50,8 +50,8 @@ it.each([
   const dialog = await screen.findByRole('dialog', { name: item.habit.title });
   const path = await within(dialog).findByRole('navigation');
   // Every step of the path is a link in both; read only logs nothing.
-  expect(within(path).getAllByRole('listitem')).toHaveLength(3);
-  expect(within(path).getAllByRole('link')).toHaveLength(3);
+  expect(within(path).getAllByRole('listitem')).toHaveLength(4);
+  expect(within(path).getAllByRole('link')).toHaveLength(4);
   expect(within(dialog).queryAllByRole('button', { name: /250 ml|Registrar/ })).toHaveLength(
     actions,
   );

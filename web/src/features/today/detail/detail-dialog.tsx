@@ -82,6 +82,17 @@ export function DetailDialog({
       title={title}
       closeLabel={t('detail.close')}
       onClose={onClose}
+      breadcrumb={
+        path.length > 0 ? (
+          <Breadcrumb
+            label={t('detail.path')}
+            items={path.map(({ label, to }) => ({
+              label,
+              link: <RouterLink to={to} onClick={onClose} />,
+            }))}
+          />
+        ) : undefined
+      }
       footer={
         <>
           <Link asChild variant="standalone">
@@ -108,15 +119,6 @@ export function DetailDialog({
       }
     >
       <Stack gap={3}>
-        {path.length > 0 ? (
-          <Breadcrumb
-            label={t('detail.path')}
-            items={path.map(({ label, to }) => ({
-              label,
-              link: <RouterLink to={to} onClick={onClose} />,
-            }))}
-          />
-        ) : null}
         {shown.length > 1 && selected ? (
           <Tabs
             aria-label={t('detail.tabs.name')}

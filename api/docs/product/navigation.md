@@ -1,6 +1,6 @@
 # Navigation
 
-Last updated: 28-12-2026
+Last updated: 31-12-2026
 
 How the PWA is organized, approved by the owner on 18-12-2026 (ADR 0020
 section 13). It replaced the view list of `mvp-scope.md` §12 and the
@@ -14,6 +14,7 @@ are designed in `ui/docs/design` before they are built.
 <!-- toc -->
 - [Sidebar](#sidebar)
 - [Mobile](#mobile)
+- [Breadcrumbs](#breadcrumbs)
 - [Goal detail](#goal-detail)
 - [Habit detail](#habit-detail)
 - [Label page](#label-page)
@@ -38,7 +39,7 @@ between groups instead of the titles, and no group folds.
 |---|---|---|
 | **Today** | Calendar blocks, then the habits due today by area and category (each heading opens all the habits of that branch and kind), quick logging, relapse action, the stopwatch on free Time habits, the days of the current week | |
 | **Vision** | The vision of a year (flow 26) with its cover and how the year goes (flow 28) over three views: Board, its objectives in three columns the user moves (flow 27); Year, their checkpoints by quarter; and Quarter, what each objective has in one | |
-| **Goals** | Tabs Quarter, which it opens on, Month and Week, each with a period navigator, and Archived. Goals of the period with their sub-goals, metrics and read-only progress against the horizon | |
+| **Goals** | Tabs Week and Month, which it opens on the first time, each with a period navigator, and History, the closed goals. Goals of the period with their metrics and read-only progress against the horizon; a quarter is an objective, in Vision | |
 | **Habits** | Tabs Active and Archived. Views: list, by area (the tree) and by label | Categories, Archive |
 | **Sessions** | Focus sessions of calendar habits only: start, running timer, the session plan, history of the day | |
 | **Stopwatch** | The free habits that use Time (main or extra unit) by area and category, the stopwatch of the one picked or running, "Log time" and the times of today | |
@@ -54,6 +55,28 @@ The bottom bar holds Today, Vision, Goals and Reports, plus **More**, which
 opens Calendar, Habits, Sessions and Stopwatch under the same group titles,
 then Shop (flow 26).
 
+## Breadcrumbs
+
+Rules of the owner, 31-12-2026, with no exception:
+
+- A main page, one the navigation opens, has no breadcrumb. Every page inside a
+  module has one.
+- It starts at the main page of the module and ends at the page itself, every
+  step a link: Metas, the area, the category, the goal.
+- It is in the fixed title line, in this order: title, description, breadcrumb.
+  It stays in sight while the page scrolls (`breadcrumb` of `PageTemplate`).
+- The summary of a habit, a goal or an objective, a dialog over the page, follows
+  the same rules (`breadcrumb` of `BottomSheet`); its trail ends at the parent.
+
+| Page | Trail |
+|---|---|
+| Goal | Goals, area, category, the goals above it, the goal |
+| Objective of a quarter | Vision, year, quarter, the objective |
+| Habit | Habits, area, category, subcategory, label, the habit |
+| Label | Habits, Labels, the label |
+| Pages of Vision | Vision, year, objective, the page |
+| Session | Sessions, the page |
+
 ## Goal detail
 
 Route `/goals/:id`. An objective of the vision has its own detail,
@@ -62,14 +85,14 @@ Route `/goals/:id`. An objective of the vision has its own detail,
 weekly routine under `/routine` (flow 23). A savings plan opens at
 `/vision/objectives/:id/savings/:planId` (flow 24), and the
 balance of a year at `/vision/:year/balance` (flow 28). The addresses these had under
-`/goals/vision` lead to the new ones. Each of these pages starts with a
+`/goals/vision` lead to the new ones. Each of these pages has a
 breadcrumb: Vision, the year, the objective when the page belongs to one, and
 the page itself, every step a link. The review of a quarter,
 `/vision/review/:year/:quarter` (flow 25), is not a page: its address opens it
 as a dialog over the vision of that year, so it has no breadcrumb.
 
-- A breadcrumb: horizon and period, then the parent goal when it is a
-  sub-goal.
+- A breadcrumb: see [Breadcrumbs](#breadcrumbs). The area and the category open
+  the tab of Goals the goal is in.
 - Tabs:
   - **Summary:** SMART fields, why it matters, progress against the
     expected pace.
@@ -83,7 +106,7 @@ as a dialog over the vision of that year, so it has no breadcrumb.
 
 Route `/habits/:id`.
 
-- A breadcrumb of its tree branch (area › category › subcategory, and the
+- A breadcrumb from Habits down its tree branch (area › category › subcategory, and the
   label when it has one), plus a link to its goal.
 - Tabs:
   - **Summary:** rules, current horizon, streaks, the extra unit trend.
@@ -99,7 +122,7 @@ this page, and a filter of Reports.
 
 ## Paths to a goal's plan
 
-1. Goals › Quarter › the goal › Plan.
+1. Goals › Month › the goal › Plan.
 2. Today › a calendar block › its habit › its goal › Plan.
 3. A running session › "See full plan".
 

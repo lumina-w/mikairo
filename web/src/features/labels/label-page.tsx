@@ -256,8 +256,7 @@ export function LabelPage() {
           }}
         />
       }
-    >
-      <Stack gap={6}>
+      breadcrumb={
         <Breadcrumb
           label={t('labels.breadcrumb')}
           items={[
@@ -266,6 +265,9 @@ export function LabelPage() {
             { label: label.name, link: <Link to={`/labels/${label.id}`} />, current: true },
           ]}
         />
+      }
+    >
+      <Stack gap={6}>
         <LabelContent label={label} />
       </Stack>
     </PageTemplate>
