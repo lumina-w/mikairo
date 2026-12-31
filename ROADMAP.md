@@ -78,6 +78,30 @@ Where each version is:
 
 ## 2. On the branch, before the pull request
 
+Review of the owner, page by page (31-12-2026). "Not reviewed" means that the
+page still has to be reviewed, redesigned and validated as working, whatever is
+already built or tested:
+
+| Page | State |
+|---|---|
+| Today | In progress |
+| Calendar | In progress |
+| Vision | In progress |
+| Goals | In progress |
+| Habits | Not reviewed |
+| Sessions | Not reviewed |
+| Stopwatch | Not reviewed |
+| Reports | Not reviewed |
+| Shop | Not reviewed |
+| Profile | Not reviewed |
+| Settings | Not reviewed |
+| Notifications | Not reviewed |
+
+The session of a page in progress updates its row when its work is pushed.
+
+- [ ] `web`, `ui`, `api`: **review, redesign and validate** Habits, Sessions,
+  Stopwatch, Reports, Shop, Profile, Settings and Notifications, one by one with
+  the owner. The items below that name one of these pages are part of its review.
 - [ ] `ci`: CI has not run on this branch; it runs with the pull request. The
   production images of `api` and `web` build (30-12-2026).
 - [ ] `api`: the tests of the last commits of 30-12-2026 (goals, plans,
