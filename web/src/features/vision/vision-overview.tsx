@@ -3,7 +3,7 @@ import { BookOpenCheck, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
-import { PENDING, type VisionFilters, withQuick } from '@/features/vision/filter-matches';
+import { PENDING, type VisionFilters } from '@/features/vision/filter-matches';
 import { ObjectiveLink, type OpenedObjective } from '@/features/vision/objective-link';
 import { reviewAddress } from '@/features/vision/review-address';
 import { ReviewLink } from '@/features/vision/review-link';
@@ -163,7 +163,7 @@ function Decisions({ overview: { attention }, onFilter, onOpen }: OverviewProps)
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => onFilter(withQuick({}, PENDING))}
+            onClick={() => onFilter({ pace: [PENDING] })}
           >
             {t('overview.seeAll', { count: attention.length })}
           </Button>

@@ -159,20 +159,27 @@ describe('the year at a glance (flow 28)', () => {
     expect(await screen.findByText('30 % de avance, 45 % esperado a hoy')).toBeInTheDocument();
   });
 
-  it('filters the board with the quick filters over it, one at a time', async () => {
+  it('filters the board by how each objective is going, several at once', async () => {
     answer(overview());
     const { user } = open();
-    const behind = await screen.findByRole('button', { name: '1 bajo el ritmo' });
-    expect(screen.queryByRole('button', { name: /descartado/ })).not.toBeInTheDocument();
-    await user.click(behind);
-    expect(behind).toHaveAttribute('aria-pressed', 'true');
+    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Filtrar objetivos' });
+    await user.click(within(sheet).getByRole('combobox', { name: /^Cómo va/ }));
+    expect(await screen.findByRole('option', { name: 'Descartados (0)' })).toBeInTheDocument();
+    await user.click(screen.getByRole('option', { name: 'Bajo el ritmo (1)' }));
+    await user.click(screen.getByRole('option', { name: 'Al ritmo (1)' }));
+    await user.keyboard('{Escape}');
+    await user.click(within(sheet).getByRole('button', { name: 'Aplicar' }));
+    const lateChip = await screen.findByRole('button', { name: 'Cómo va: Bajo el ritmo' });
     expect(board().getByRole('link', { name: late.title })).toBeInTheDocument();
-    expect(board().queryByRole('link', { name: steady.title })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '1 al ritmo' }));
-    expect(behind).toHaveAttribute('aria-pressed', 'false');
     expect(board().getByRole('link', { name: steady.title })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '1 al ritmo' }));
-    expect(board().getByRole('link', { name: late.title })).toBeInTheDocument();
+    await user.click(lateChip);
+    expect(board().queryByRole('link', { name: late.title })).not.toBeInTheDocument();
+    expect(board().getByRole('link', { name: steady.title })).toBeInTheDocument();
+    // The other views do not use it.
+    await user.click(screen.getByRole('tab', { name: 'Año' }));
+    const year = within(await screen.findByRole('tabpanel', { name: 'Año' }));
+    expect(await year.findByRole('link', { name: late.title })).toBeInTheDocument();
   });
 
   it('says why each objective needs a decision and where to take it', async () => {

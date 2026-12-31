@@ -1,7 +1,12 @@
 import { type FilterSheetFilter, Stack, Text } from '@mikairo/ui';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { VisionFilters, VisionView } from '@/features/vision/filter-matches';
+import {
+  PACE_PARTS,
+  type PacePart,
+  type VisionFilters,
+  type VisionView,
+} from '@/features/vision/filter-matches';
 import { OBJECTIVE_TYPES } from '@/features/vision/objective-draft';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
 import { periodsOf } from '@/features/vision/vision-periods';
@@ -17,7 +22,7 @@ function useViewFilters(view: VisionView, year: number): FilterSheetFilter[] {
   const text = useVisionText();
   const filter = (
     id: string,
-    name: 'area' | 'plans' | 'quarter' | 'status' | 'type',
+    name: 'area' | 'pace' | 'plans' | 'quarter' | 'status' | 'type',
     options: FilterSheetFilter['options'],
     allLabel = t('filters.all'),
   ): FilterSheetFilter => ({
@@ -60,6 +65,11 @@ function useViewFilters(view: VisionView, year: number): FilterSheetFilter[] {
     ];
   if (view === 'year') return [status, ...shared];
   return [
+    filter(
+      'pace',
+      'pace',
+      PACE_PARTS.map((value) => ({ value, label: t(`filters.paceParts.${value}`) })),
+    ),
     ...shared,
     filter(
       'quarter',
@@ -83,7 +93,7 @@ export function VisionFilterBar({
   filters,
   onFilters,
   heading,
-  children,
+  countPace,
 }: {
   view: VisionView;
   year: number;
@@ -92,13 +102,29 @@ export function VisionFilterBar({
   onFilters: (filters: VisionFilters) => void;
   /** The title of the list it filters, where the view has another one that it does not. */
   heading?: ReactNode;
-  /** The quick filters of the view, at the left of the button. */
-  children?: ReactNode;
+  /** How many objectives a value of "How it is going" would show with the filters of the window. */
+  countPace?: (part: PacePart, draft: VisionFilters) => number;
 }) {
   const { t } = useTranslation('vision');
   const [open, setOpen] = useState(false);
   const shown = useViewFilters(view, year);
   const active = activeFilters(shown, filters);
+  // Only the window says how many each one has: the chips under the button just name them.
+  const counted = (draft: VisionFilters) =>
+    shown.map((filter) =>
+      filter.id === 'pace' && countPace
+        ? {
+            ...filter,
+            options: PACE_PARTS.map((value) => ({
+              value,
+              label: t('filters.withCount', {
+                label: t(`filters.paceParts.${value}`),
+                count: countPace(value, draft),
+              }),
+            })),
+          }
+        : filter,
+    );
   return (
     <Stack gap={3}>
       <Stack direction="horizontal" justify="between" align="center" gap={3} wrap>
@@ -108,21 +134,17 @@ export function VisionFilterBar({
             {t('board.count', { count })}
           </Text>
         </Stack>
-        {/* On a phone the quick filters take their own lines, with the button still beside them. */}
-        <Stack direction="horizontal" align="start" gap={3}>
-          {children}
-          <FilterButton count={active.length} onClick={() => setOpen(true)} />
-        </Stack>
+        <FilterButton count={active.length} onClick={() => setOpen(true)} />
       </Stack>
       <FilterChips active={active} value={filters} onChange={onFilters} />
       <FilterWindow
         open={open}
         title={t('filters.title')}
-        filters={shown}
+        filters={counted}
         value={filters}
         onClose={() => setOpen(false)}
         onApply={(value) => {
-          // The filters it does not show stay: the quick ones and those of the other views.
+          // The filters it does not show stay: those of the other views.
           const kept = Object.fromEntries(
             Object.entries(filters).filter(([key]) => !shown.some(({ id }) => id === key)),
           );

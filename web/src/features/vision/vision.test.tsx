@@ -285,7 +285,7 @@ describe('the columns of the board (flow 27)', () => {
     );
   });
 
-  it('drops a card from its menu and leaves it under its quick filter', async () => {
+  it('drops a card from its menu and leaves it under its filter', async () => {
     const { user } = renderAt('/vision?year=2027');
     await moveTo(user, 'Descartar');
     const dialog = await screen.findByRole('dialog', { name: 'Descartar el objetivo' });
@@ -293,7 +293,9 @@ describe('the columns of the board (flow 27)', () => {
     await waitFor(() =>
       expect(screen.queryByRole('link', { name: guitar.title })).not.toBeInTheDocument(),
     );
-    await user.click(await screen.findByRole('button', { name: '1 descartado' }));
+    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Filtrar objetivos' });
+    await choose(user, sheet, /^Cómo va/, 'Descartados (1)');
     const dropped = await screen.findByRole('region', { name: 'Descartados' });
     expect(within(dropped).getByRole('link', { name: guitar.title })).toBeInTheDocument();
   });
@@ -359,6 +361,9 @@ describe('an objective (flow 21)', () => {
   it('leads a closed checkpoint to the review of its quarter', async () => {
     at('2027-04-05');
     renderAt(detail);
+    // Its chip has no count, and taking it off hides them again.
+    await user.click(screen.getByRole('button', { name: 'Cómo va: Descartados' }));
+    expect(screen.queryByRole('region', { name: 'Descartados' })).not.toBeInTheDocument();
     expect(await screen.findByRole('link', { name: /^Revisión del trimestre/ })).toHaveAttribute(
       'href',
       '/vision/review/2027/1',

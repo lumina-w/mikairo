@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isQuick, withQuick } from '@/features/vision/filter-matches';
+import { matchesBoard } from '@/features/vision/filter-matches';
 import type { Vision } from '@/features/vision/use-vision';
 import { paceOf, yearExpected, yearProgress } from '@/features/vision/vision-pace';
 import { example } from '@/mocks/examples';
@@ -60,11 +60,20 @@ describe('the year', () => {
   });
 });
 
-it('keeps one quick filter at a time, apart from those of the window', () => {
-  const behind = withQuick({ area: ['health'] }, 'behind');
-  expect(isQuick(behind, 'behind')).toBe(true);
-  const dropped = withQuick(behind, 'dropped');
-  expect(dropped).toEqual({ area: ['health'], board: ['dropped'], pace: [] });
-  expect(isQuick(dropped, 'behind')).toBe(false);
-  expect(withQuick(dropped)).toEqual({ area: ['health'], board: [], pace: [] });
+it('shows on the board how each objective is going, the dropped ones only when chosen', () => {
+  const rows = [
+    { id: 'fine', status: 'active', pace: 'on_pace' },
+    { id: 'late', status: 'active', pace: 'behind' },
+    { id: 'wish', status: 'planned', pace: null },
+    { id: 'gone', status: 'dropped', pace: null },
+  ].map((item) => ({ ...item, area: 'health', type: 'physical', checkpoints: [] }));
+  const shown = (pace: string[]) =>
+    rows
+      .filter((item) => matchesBoard(item as never, { pace }, new Set(['late', 'wish'])))
+      .map(({ id }) => id);
+  expect(shown([])).toEqual(['fine', 'late', 'wish']);
+  expect(shown(['on_pace'])).toEqual(['fine']);
+  expect(shown(['pending'])).toEqual(['late', 'wish']);
+  expect(shown(['dropped'])).toEqual(['gone']);
+  expect(shown(['on_pace', 'dropped'])).toEqual(['fine', 'gone']);
 });

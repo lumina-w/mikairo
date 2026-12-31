@@ -165,8 +165,8 @@ Approved on 28-12-2026:
   its own status filter. They look as in Today and Calendar (owner, 31-12-2026):
   a button with an icon, a dropdown per filter and a chip for each value that is
   on, which takes it off. The board has no status filter, its columns are the
-  status: pace, what needs a decision and the dropped ones are quick filters over
-  it (flow 28).
+  status: "How it is going" has the pace, what needs a decision and the dropped
+  ones, several at once (flow 28).
 - **Form:** `paceOf` in `objective-draft.ts` works out the pace by month, or by
   week with less than 60 days left. From 1,000 on it is rounded to two figures,
   because it is said as "about". The pace of the step before the deadline uses

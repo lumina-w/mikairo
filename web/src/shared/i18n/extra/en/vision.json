@@ -83,6 +83,14 @@
     "area": "Area",
     "type": "Type",
     "quarter": "Checkpoint in",
+    "pace": "How it is going",
+    "paceParts": {
+      "on_pace": "On pace",
+      "behind": "Behind pace",
+      "pending": "To decide",
+      "dropped": "Dropped"
+    },
+    "withCount": "{{label}} ({{count}})",
     "plans": "Plan",
     "plansTasks": "With tasks",
     "plansRoutine": "With a routine",
@@ -618,17 +626,6 @@
     },
     "emptyAreas": "Areas without objectives",
     "addToArea": "Add an objective if you like"
-  },
-  "quick": {
-    "label": "Quick filters",
-    "on_pace_one": "{{count}} on pace",
-    "on_pace_other": "{{count}} on pace",
-    "behind_one": "{{count}} behind pace",
-    "behind_other": "{{count}} behind pace",
-    "pending_one": "{{count}} to decide",
-    "pending_other": "{{count}} to decide",
-    "dropped_one": "{{count}} dropped",
-    "dropped_other": "{{count}} dropped"
   },
   "trail": "Where this page is"
 }

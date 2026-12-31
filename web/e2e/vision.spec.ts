@@ -99,6 +99,19 @@ test.describe('plan the year (flow 21)', () => {
     await expect(page).toHaveURL(/view=plan&quarter=1/);
   });
 
+  test('filters the board by how each objective is going', async ({ page }) => {
+    await page.goto('/vision?year=2027');
+    await page.getByRole('button', { name: 'Filtrar' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Filtrar objetivos' });
+    await sheet.getByRole('combobox', { name: /^Cómo va/ }).click();
+    await page.getByRole('option', { name: /^Descartados \(\d+\)$/ }).click();
+    await page.keyboard.press('Escape');
+    await expectAccessible(page);
+    await sheet.getByRole('button', { name: 'Aplicar' }).click();
+    await page.getByRole('button', { name: 'Cómo va: Descartados' }).click();
+    await expect(page.getByRole('button', { name: 'Filtrar', exact: true })).toBeVisible();
+  });
+
   test('sees the plans of a quarter together and opens one', async ({ page }) => {
     await page.goto('/vision?year=2027');
     await page.getByRole('tab', { name: 'Trimestre' }).click();

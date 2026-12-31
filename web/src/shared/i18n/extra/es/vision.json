@@ -83,6 +83,14 @@
     "area": "Área",
     "type": "Tipo",
     "quarter": "Con etapa en",
+    "pace": "Cómo va",
+    "paceParts": {
+      "on_pace": "Al ritmo",
+      "behind": "Bajo el ritmo",
+      "pending": "Por decidir",
+      "dropped": "Descartados"
+    },
+    "withCount": "{{label}} ({{count}})",
     "plans": "Plan",
     "plansTasks": "Con tareas",
     "plansRoutine": "Con rutina",
@@ -618,17 +626,6 @@
     },
     "emptyAreas": "Áreas sin objetivos",
     "addToArea": "Añade un objetivo si quieres"
-  },
-  "quick": {
-    "label": "Filtros rápidos",
-    "on_pace_one": "{{count}} al ritmo",
-    "on_pace_other": "{{count}} al ritmo",
-    "behind_one": "{{count}} bajo el ritmo",
-    "behind_other": "{{count}} bajo el ritmo",
-    "pending_one": "{{count}} por decidir",
-    "pending_other": "{{count}} por decidir",
-    "dropped_one": "{{count}} descartado",
-    "dropped_other": "{{count}} descartados"
   },
   "trail": "Dónde está esta página"
 }

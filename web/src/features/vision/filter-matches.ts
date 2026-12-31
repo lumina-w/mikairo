@@ -12,7 +12,7 @@ export const isVisionView = (value: string | null): value is VisionView =>
 
 /** A view starts with nothing chosen: each one says what it shows then. */
 export const DEFAULT_FILTERS: VisionFilters = {};
-/** Without a status chosen, the dropped ones wait under the filter (flow 27, decision 2). */
+/** With nothing chosen, the dropped ones wait under the filter (flow 27, decision 2). */
 const ON_BOARD: readonly string[] = COLUMNS;
 /** Without a status chosen, the plan shows what is still going. */
 const ON_PLAN: readonly string[] = ['planned', 'active'];
@@ -20,19 +20,9 @@ const ON_PLAN: readonly string[] = ['planned', 'active'];
 /** The value of "pace" for the objectives that need a decision. */
 export const PENDING = 'pending';
 
-/** The quick filters over the board; one at a time, apart from those of the window. */
-export const QUICK_PARTS = ['on_pace', 'behind', PENDING, 'dropped'] as const;
-export type QuickPart = (typeof QUICK_PARTS)[number];
-
-/** The filters of the board with this quick one, or with none. */
-export const withQuick = (filters: VisionFilters, part?: QuickPart): VisionFilters => ({
-  ...filters,
-  board: part === 'dropped' ? ['dropped'] : [],
-  pace: part && part !== 'dropped' ? [part] : [],
-});
-
-export const isQuick = (filters: VisionFilters, part: QuickPart): boolean =>
-  Boolean(filters[part === 'dropped' ? 'board' : 'pace']?.includes(part));
+/** How an objective is going, the values of "pace", only on the board. */
+export const PACE_PARTS = ['on_pace', 'behind', PENDING, 'dropped'] as const;
+export type PacePart = (typeof PACE_PARTS)[number];
 
 const passes = (filters: VisionFilters, id: string, values: readonly string[]) => {
   const chosen = filters[id] ?? [];
@@ -52,18 +42,26 @@ export const matchesYear = (objective: Objective, filters: VisionFilters): boole
   common(objective, filters) && passesStatus(filters.year, ON_BOARD, objective.status);
 
 /** `attention` holds the objectives that need a decision, which only the overview knows. */
+function paceParts(objective: Objective, attention: ReadonlySet<string>): PacePart[] {
+  if (objective.status === 'dropped') return ['dropped'];
+  return [
+    // One in progress without a pace is not behind: it goes with the ones on pace, as the API counts.
+    ...(objective.status === 'active'
+      ? [objective.pace === 'behind' ? ('behind' as const) : ('on_pace' as const)]
+      : []),
+    ...(attention.has(objective.id) ? ([PENDING] as const) : []),
+  ];
+}
+
 export const matchesBoard = (
   objective: Objective,
   filters: VisionFilters,
   attention: ReadonlySet<string>,
 ): boolean =>
   common(objective, filters) &&
-  passesStatus(filters.board, ON_BOARD, objective.status) &&
-  // One in progress without a pace is not behind: it goes with the ones on pace, as the API counts.
-  passes(filters, 'pace', [
-    ...(objective.status === 'active' ? [objective.pace === 'behind' ? 'behind' : 'on_pace'] : []),
-    ...(attention.has(objective.id) ? [PENDING] : []),
-  ]) &&
+  (filters.pace?.length
+    ? passes(filters, 'pace', paceParts(objective, attention))
+    : ON_BOARD.includes(objective.status)) &&
   passes(
     filters,
     'quarter',

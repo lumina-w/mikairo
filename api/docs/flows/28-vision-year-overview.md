@@ -49,9 +49,9 @@ First delivery, steps 1 to 6; second delivery, steps 7 and 8.
 
 1. **Open.** The cover comes first, in every view: image, phrase, days left and
    the progress of the year against the expected pace.
-2. **Quick filters.** On the board, beside the filter button: "4 on pace", "2 behind",
-   "3 to decide", "1 dropped", one at a time. The filter window does not repeat
-   them.
+2. **How it is going.** A filter of the board, in its window: "On pace (4)",
+   "Behind pace (2)", "To decide (3)" and "Dropped (1)", several at once. The
+   dropped ones only show when they are chosen.
 3. **Needs a decision.** Up to two objectives, each with its reason and a link
    to where it is decided. "See all" opens the board with them. With none, the
    section does not show.
@@ -241,8 +241,9 @@ Approved on 30-12-2026:
 2. **What enters:** only what can change a decision about the year. Late tasks
    stay in Today.
 3. **The page** has a summary, what needs a decision, what is coming, the areas
-   and a Year view. Changed on 31-12-2026: the summary became the quick filters
-   of the board and the areas moved to the Year view.
+   and a Year view. Changed on 31-12-2026: the summary became quick filters
+   over the board and the areas moved to the Year view. Later that day the
+   owner moved the quick filters into the filter window, as "How it is going".
 4. **Objectives to start do not count** in the progress of the year.
 5. **Carrying an objective to the next year** leaves Phase 2.
 6. **Two deliveries:** the year at a glance first; projection and closing after.

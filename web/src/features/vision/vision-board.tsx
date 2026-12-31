@@ -1,15 +1,9 @@
-import { Chip, Stack, Text } from '@mikairo/ui';
+import { Stack, Text } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
 import { byOrder } from '@/features/vision/board-order';
 import type { OpenedObjective } from '@/features/vision/objective-link';
 import type { Vision } from '@/features/vision/use-vision';
-import {
-  isQuick,
-  matchesBoard,
-  QUICK_PARTS,
-  type VisionFilters,
-  withQuick,
-} from '@/features/vision/filter-matches';
+import { matchesBoard, type VisionFilters } from '@/features/vision/filter-matches';
 import { VisionFilterBar } from '@/features/vision/vision-filters';
 import { ViewHelp } from '@/features/vision/view-help';
 import { VisionColumns } from '@/features/vision/vision-columns';
@@ -44,14 +38,6 @@ export function VisionBoard({
   const shown = vision.objectives
     .filter((objective) => matchesBoard(objective, filters, attention))
     .sort(byOrder);
-  // Each one says how many it would show with the filters of the window.
-  const quick = QUICK_PARTS.map((part) => ({
-    part,
-    selected: isQuick(filters, part),
-    count: vision.objectives.filter((objective) =>
-      matchesBoard(objective, withQuick(filters, part), attention),
-    ).length,
-  })).filter(({ count, selected }) => count > 0 || selected);
 
   return (
     <Stack gap={5}>
@@ -61,22 +47,12 @@ export function VisionBoard({
         count={shown.length}
         filters={filters}
         onFilters={onFilters}
-      >
-        {quick.length > 0 ? (
-          <Stack direction="horizontal" gap={2} wrap role="group" aria-label={t('quick.label')}>
-            {quick.map(({ part, selected, count }) => (
-              <Chip
-                key={part}
-                size="sm"
-                selected={selected}
-                onSelectedChange={(on) => onFilters(withQuick(filters, on ? part : undefined))}
-              >
-                {t(`quick.${part}`, { count })}
-              </Chip>
-            ))}
-          </Stack>
-        ) : null}
-      </VisionFilterBar>
+        countPace={(part, draft) =>
+          vision.objectives.filter((objective) =>
+            matchesBoard(objective, { ...draft, pace: [part] }, attention),
+          ).length
+        }
+      />
       <ViewHelp
         title={t('board.help.title')}
         items={HELP.map((part) => ({
@@ -86,8 +62,8 @@ export function VisionBoard({
       />
       {shown.length === 0 ? <Text tone="muted">{t('board.noneMatches')}</Text> : null}
       <VisionColumns
-        // A phone shows one column at a time: another status starts at its own.
-        key={filters.board?.join()}
+        // A phone shows one column at a time: another filter starts at its own.
+        key={filters.pace?.join()}
         vision={vision}
         objectives={shown}
         editable={editable}
