@@ -3,12 +3,11 @@ import { inClosingWindow } from '@/features/goals/goal-periods';
 import type { Goal, Subgoal } from '@/features/goals/use-goals';
 import type { LocalDate } from '@/shared/lib/dates';
 
-/** The tabs of Goals: what runs now, what starts later and what is over. */
-export const GOAL_VIEWS = ['now', 'next', 'past'] as const;
-export type GoalView = (typeof GOAL_VIEWS)[number];
+/** Whether a goal runs now, starts later or is over; each one is a `?view=` of Goals. */
+export type GoalView = 'next' | 'now' | 'past';
 
 /** The points a goal can fall under its pace before it says it is behind. */
-const BEHIND_POINTS = 10;
+export const BEHIND_POINTS = 10;
 
 type Followed = Pick<
   Goal | Subgoal,

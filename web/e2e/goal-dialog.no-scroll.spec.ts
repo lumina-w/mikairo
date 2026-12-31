@@ -140,7 +140,7 @@ for (const lang of ['es', 'en'] as const) {
     const id = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
     await start(page, lang, { responses: goalHabits });
     await page.goto(`/goals/${id}/edit`);
-    await dialogOf(page).locator('textarea').waitFor();
+    await dialogOf(page).locator('input:not([type=date])').first().waitFor();
     await fits(page, 'edit, goal');
     await fillGoal(page);
     await submit(page);

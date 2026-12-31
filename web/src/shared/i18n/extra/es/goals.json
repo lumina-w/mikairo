@@ -232,7 +232,6 @@
     "metrics": "Métricas",
     "habits": "Hábitos",
     "closing": "Cerrando la meta",
-    "back": "Volver a metas",
     "why": "Por qué importa",
     "verification": "Cómo se verifica",
     "deadline": "Fecha límite",
@@ -335,6 +334,7 @@
     },
     "plan": "Plan",
     "plans": "Planes de calendario",
+    "quarter": "T{{quarter}}",
     "breadcrumb": "Dónde está esta meta",
     "summaryTitle": "Resumen de la meta",
     "missing": "No encontramos esta meta.",
@@ -353,7 +353,6 @@
     "restored": "Meta restaurada",
     "restoreFailed": "No pudimos restaurar la meta"
   },
-  "menu": "Ir a una sección",
   "count_one": "{{count}} meta",
   "count_other": "{{count}} metas",
   "quarter": {
@@ -376,18 +375,22 @@
     "late_other": "{{count}} tareas atrasadas"
   },
   "views": {
-    "now": "Activas",
-    "next": "Próximas",
+    "week": "Semana",
+    "month": "Mes",
     "past": "Historial"
   },
   "empty": {
-    "now": {
-      "title": "Sin metas activas",
-      "body": "Crea hasta tres metas por mes y tres por semana, con métricas que digan cuándo las cumpliste."
+    "month": {
+      "title": "Sin metas este mes",
+      "body": "Crea hasta tres metas para el mes y tres para cada semana, con métricas que digan cuándo las cumpliste."
     },
-    "next": {
-      "title": "Sin metas próximas",
-      "body": "Aquí verás las metas del mes y de la semana siguientes."
+    "week": {
+      "title": "Sin metas esta semana",
+      "body": "Crea hasta tres metas para la semana, con métricas que digan cuándo las cumpliste."
+    },
+    "before": {
+      "title": "Sin metas en esas fechas",
+      "body": "Una meta solo se crea para el periodo actual o el siguiente."
     },
     "past": {
       "title": "Tu historial está vacío",
@@ -424,7 +427,66 @@
     "percent": "{{progress}} %",
     "stepOf": "Paso de: {{goal}}",
     "status": "{{goal}}: {{status}}",
-    "close": "Cerrar meta"
+    "close": "Cerrar meta",
+    "closeShort": "Cerrar",
+    "recordShort": "Registrar",
+    "actionOf": "{{action}}: {{goal}}",
+    "measure": "Cómo se mide {{goal}}"
+  },
+  "measure": {
+    "approval": "Cómo se aprueba esta meta",
+    "approval_objective": "Cómo se aprueba este objetivo",
+    "result": "Cómo quedó esta meta",
+    "result_objective": "Cómo quedó este objetivo",
+    "noValue": "sin valor todavía",
+    "current": "va en {{value}}",
+    "final": "quedó en {{value}}",
+    "minimum": {
+      "up": "mínimo {{value}}",
+      "down": "mínimo: bajar a {{value}}"
+    },
+    "target": {
+      "up": "objetivo {{value}}",
+      "down": "objetivo: bajar a {{value}}"
+    },
+    "now": {
+      "met": "Cumple",
+      "missing": "Falta"
+    },
+    "ended": {
+      "met": "Cumplió",
+      "missing": "No cumplió"
+    },
+    "rule_one": "Se aprueba si su métrica llega al mínimo. No hace falta llegar al 100 % de avance.",
+    "rule_other": "Se aprueba si todas sus métricas llegan a su mínimo. No hace falta llegar al 100 % de avance.",
+    "progress": {
+      "title": "Cómo se calcula el avance",
+      "average_one": "Lo que lleva su métrica hacia el objetivo.",
+      "average_other": "El promedio de lo que lleva cada métrica hacia su objetivo.",
+      "expected": "Los días que ya pasaron, del total.",
+      "behind": "Aparece Atrasada porque el avance va más de {{points}} puntos por debajo del esperado y aún no llega a su mínimo."
+    },
+    "source": {
+      "title": "De dónde sale cada valor",
+      "manual": "Lo registras tú.",
+      "habit": "Se calcula con un hábito.",
+      "habit_compliance": "Sale del hábito {{habit}}: las veces que lo cumples, de las que tocan.",
+      "habit_total": "Sale del hábito {{habit}}: la suma de lo que registras.",
+      "plan_progress": "Sale del plan de sus hábitos de calendario: lo hecho, del total.",
+      "task_progress": "Sale de sus tareas: las hechas, del total.",
+      "savings_total": "Sale de los planes de ahorro de su objetivo: lo que guardas en estos días."
+    },
+    "closing": {
+      "title": "Al cerrar",
+      "window": "Cierre",
+      "windowBody": "Al pasar la fecha límite tienes hasta el {{date}} para registrar los valores finales y cerrar. Después se cierra automáticamente.",
+      "approved": "Si se aprueba",
+      "failed": "Si falla",
+      "approvedCoins_one": "Ganas {{count}} moneda",
+      "approvedCoins_other": "Ganas {{count}} monedas",
+      "failedCoins_one": "Pierdes {{count}} moneda",
+      "failedCoins_other": "Pierdes {{count}} monedas"
+    }
   },
   "filters": {
     "empty": "Ninguna meta coincide con los filtros.",
@@ -445,12 +507,6 @@
       "all": "Todos",
       "count_one": "{{count}} objetivo",
       "count_other": "{{count}} objetivos"
-    },
-    "result": {
-      "label": "Resultado",
-      "all": "Todos",
-      "count_one": "{{count}} resultado",
-      "count_other": "{{count}} resultados"
     }
   },
   "group": {
@@ -460,7 +516,55 @@
   "sort": {
     "name": "Nombre",
     "progress": "Avance",
-    "deadline": "Plazo más corto",
-    "newest": "Más recientes"
+    "deadline": "Plazo más corto"
+  },
+  "sections": {
+    "month": "Metas del mes",
+    "week": "Metas de la semana",
+    "weeks": "Metas semanales de este mes",
+    "noMonth": "Sin metas para el mes.",
+    "noWeek": "Sin metas para la semana.",
+    "noWeeks": "Sin metas en las semanas de este mes."
+  },
+  "onlyToClose": "Están arriba, en Por cerrar.",
+  "ofLimit": "{{count}} de {{limit}}",
+  "full": {
+    "monthly": "Este mes ya tiene tres metas. Las de cada semana se crean en Semana.",
+    "weekly": "Esta semana ya tiene tres metas."
+  },
+  "navigator": {
+    "monthly": {
+      "previous": "Mes anterior",
+      "next": "Mes siguiente",
+      "current": "Ir a este mes",
+      "last": "Las metas se planean hasta el mes siguiente."
+    },
+    "weekly": {
+      "previous": "Semana anterior",
+      "next": "Semana siguiente",
+      "current": "Ir a esta semana",
+      "last": "Las metas se planean hasta la semana siguiente."
+    }
+  },
+  "history": {
+    "filter": "Resultado",
+    "all": "Todas",
+    "noOptions": "No hay opciones.",
+    "none": "No hay metas con este resultado.",
+    "results": {
+      "approved": "Aprobadas",
+      "failed": "Fallidas",
+      "rescheduled": "Reprogramadas",
+      "archived": "Archivadas"
+    },
+    "pages": {
+      "label": "Páginas del historial",
+      "page": "Página {{page}}",
+      "status": "Página {{page}} de {{total}}",
+      "previous": "Página anterior",
+      "next": "Página siguiente",
+      "first": "Estás en la primera página",
+      "last": "Estás en la última página"
+    }
   }
 }

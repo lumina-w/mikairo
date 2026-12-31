@@ -10,10 +10,13 @@ import { describeError } from '@/shared/api/describe-error';
 export function RestoreGoalButton({
   goal,
   online,
+  fullWidth = false,
   onError,
 }: {
   goal: Goal;
   online: boolean;
+  /** Fills its column in the list of goals. */
+  fullWidth?: boolean;
   /** Shows a failed restore on the page: a toast has no error tone. */
   onError: (message: string) => void;
 }) {
@@ -24,6 +27,7 @@ export function RestoreGoalButton({
       type="button"
       variant="secondary"
       size="sm"
+      fullWidth={fullWidth}
       icon={ArchiveRestore}
       aria-label={t('archived.restoreNamed', { goal: goal.title })}
       {...(online

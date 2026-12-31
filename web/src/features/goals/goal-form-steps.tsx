@@ -185,7 +185,7 @@ export function PlaceStep({
   );
 }
 
-/** The title, the deadline and the optional notes. */
+/** The title and the deadline. */
 export function GoalStepFields({
   draft,
   change,
@@ -243,6 +243,34 @@ export function GoalStepFields({
           onChange={(event) => change({ deadline: event.target.value })}
         />
       </StepDialogFields>
+    </>
+  );
+}
+
+/** Why it matters, how the person will know it was met and the optional notes. */
+export function ReasonStep({ draft, change }: { draft: GoalDraft; change: Change }) {
+  const { t } = useTranslation('goals');
+  const counterLabel = (count: number, max: number) => t('form.counter', { count, max });
+  const field = (name: 'why' | 'verification') => (
+    <FormField
+      type="multiline"
+      rows={3}
+      label={t(`form.${name}`)}
+      placeholder={t(`form.${name}Placeholder`)}
+      required
+      maxLength={500}
+      counterLabel={counterLabel}
+      errorMessages={{ valueMissing: t(`form.${name}Required`) }}
+      value={draft[name]}
+      onChange={(event) => change({ [name]: event.target.value })}
+    />
+  );
+  return (
+    <>
+      <StepDialogFields>
+        {field('why')}
+        {field('verification')}
+      </StepDialogFields>
       <FormField
         type="multiline"
         rows={2}
@@ -255,31 +283,6 @@ export function GoalStepFields({
         onChange={(event) => change({ notes: event.target.value })}
       />
     </>
-  );
-}
-
-/** Why it matters and how the person will know it was met. */
-export function ReasonStep({ draft, change }: { draft: GoalDraft; change: Change }) {
-  const { t } = useTranslation('goals');
-  const field = (name: 'why' | 'verification') => (
-    <FormField
-      type="multiline"
-      rows={3}
-      label={t(`form.${name}`)}
-      placeholder={t(`form.${name}Placeholder`)}
-      required
-      maxLength={500}
-      counterLabel={(count, max) => t('form.counter', { count, max })}
-      errorMessages={{ valueMissing: t(`form.${name}Required`) }}
-      value={draft[name]}
-      onChange={(event) => change({ [name]: event.target.value })}
-    />
-  );
-  return (
-    <StepDialogFields>
-      {field('why')}
-      {field('verification')}
-    </StepDialogFields>
   );
 }
 

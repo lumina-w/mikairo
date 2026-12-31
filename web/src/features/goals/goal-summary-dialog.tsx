@@ -11,7 +11,7 @@ import { minimumReached, recordable } from '@/features/goals/goal-standing';
 import { RecordValue } from '@/features/goals/record-value';
 import { type Goal, type GoalMetric, type Subgoal, useAllGoals } from '@/features/goals/use-goals';
 import { useGoalPeriod } from '@/features/goals/use-goal-period';
-import { useGoalPlaces } from '@/features/goals/use-goal-places';
+import { useGoalPlaces, useGoalTrail } from '@/features/goals/use-goal-places';
 import { DetailDialog, DetailPanel } from '@/features/today/detail/detail-dialog';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
@@ -55,6 +55,7 @@ export function GoalSummaryDialog({
   const goals = useAllGoals();
   const rowProps = useMetricRowProps();
   const placesOf = useGoalPlaces();
+  const trailOf = useGoalTrail();
   const [shown, setShown] = useState(goalId);
   const [recording, setRecording] = useState<Recording>();
   const [asked, setAsked] = useState(record);
@@ -296,7 +297,7 @@ export function GoalSummaryDialog({
     <DetailDialog
       key={goal.id}
       title={goal.title}
-      path={placesOf(goal)}
+      path={trailOf(goal, today)}
       detailTo={`/goals/${goal.id}`}
       onClose={onClose}
       defaultTab={asked ? 'metrics' : 'summary'}

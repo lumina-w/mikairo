@@ -1,6 +1,7 @@
-import { Button, HabitCard } from '@mikairo/ui';
+import { Button, HabitCard, HabitLogRow } from '@mikairo/ui';
 import { Check, Pencil, Target } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { GoalMeasureInfo } from '@/features/goals/goal-measure-info';
 import { useMetricAmount } from '@/features/goals/goal-metric-format';
 import { inClosingWindow } from '@/features/goals/goal-periods';
 import { isBehind, recordable, standingOf } from '@/features/goals/goal-standing';
@@ -11,7 +12,13 @@ import { RestoreGoalButton } from '@/features/goals/restore-goal-button';
 import type { LocalDate } from '@/shared/lib/dates';
 import { areaColor } from '@/shared/lib/life-areas';
 
-/** A goal of the Goals page, drawn as a habit of Today: where it sits, how far it is and what is left. */
+/** How the goals look: every part of each one, or a line per goal. */
+export type GoalLook = 'cards' | 'list';
+
+/**
+ * A goal of the Goals page, drawn as a habit of Today: on a card, where it sits, how far it is and
+ * what is left; on a line of a list, all but its bar, its place and what it is for.
+ */
 export function GoalCard({
   goal,
   parentTitle,
@@ -19,6 +26,7 @@ export function GoalCard({
   today,
   online,
   headingLevel,
+  look = 'cards',
   onOpen,
   onRecord,
   onClose,
@@ -32,6 +40,7 @@ export function GoalCard({
   today: LocalDate;
   online: boolean;
   headingLevel: 3 | 4;
+  look?: GoalLook;
   onOpen: () => void;
   onRecord: () => void;
   /** Goes where the goal is closed. */
@@ -52,63 +61,86 @@ export function GoalCard({
   const [metric] = goal.metrics;
   const parts = [
     t('card.progress', { progress }),
-    ...(running ? [t('card.expected', { expected })] : []),
-    ...(metric && metric.current_value !== null
-      ? [
-          t('card.metric', {
-            metric: metric.title,
-            value: amountOf(metric, metric.current_value),
-            target: amountOf(metric, metric.target),
-          }),
-        ]
-      : []),
-  ];
+    running ? t('card.expected', { expected }) : '',
+    metric && metric.current_value !== null
+      ? t('card.metric', {
+          metric: metric.title,
+          value: amountOf(metric, metric.current_value),
+          target: amountOf(metric, metric.target),
+        })
+      : '',
+  ].filter(Boolean);
+  const summary = parts.join(' · ');
+  const list = look === 'list';
+  /** In the list a button fills its column with a short text, and its name says the rest. */
+  const inList = (name: string) =>
+    list
+      ? { fullWidth: true, 'aria-label': t('card.actionOf', { action: name, goal: goal.title }) }
+      : {};
   let action;
   if (due)
     action = (
-      <Button type="button" size="sm" icon={Check} onClick={onClose}>
-        {t('card.close')}
+      <Button type="button" size="sm" icon={Check} onClick={onClose} {...inList(t('card.close'))}>
+        {t(list ? 'card.closeShort' : 'card.close')}
       </Button>
     );
   else if (recordable(goal, today).length > 0)
     action = (
-      <Button type="button" variant="secondary" size="sm" icon={Pencil} onClick={onRecord}>
-        {t('actions.record')}
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        icon={Pencil}
+        onClick={onRecord}
+        {...inList(t('actions.record'))}
+      >
+        {t(list ? 'card.recordShort' : 'actions.record')}
       </Button>
     );
   else if (goal.status === 'archived')
-    action = <RestoreGoalButton goal={goal} online={online} onError={onError} />;
+    action = (
+      <RestoreGoalButton goal={goal} online={online} fullWidth={list} onError={onError} />
+    );
+  const shared = {
+    as: 'li' as const,
+    title: goal.title,
+    titleHint: t('card.open'),
+    onTitleClick: onOpen,
+    color: areaColor[goal.area] ?? 'slate',
+    kind: {
+      icon: Target,
+      label: t(`horizonGoal.${goal.horizon}`),
+      frequency: period.line(goal),
+      info: {
+        label: t('card.measure', { goal: goal.title }),
+        content: <GoalMeasureInfo goal={goal} today={today} />,
+      },
+    },
+    status,
+    statusLabel: label,
+    ...(isBehind(goal, today) ? { atRiskLabel: t('card.behind') } : {}),
+    actions: action,
+  };
+  if (list)
+    return <HabitLogRow {...shared} divider progress={{ summary, parts }} />;
   return (
     <HabitCard
-      as="li"
-      title={goal.title}
-      titleHint={t('card.open')}
-      onTitleClick={onOpen}
+      {...shared}
       headingLevel={headingLevel}
-      color={areaColor[goal.area] ?? 'slate'}
       meta={[
         ...placesOf(goal).map((step) => step.label),
         goal.objective ? t('card.for', { objective: goal.objective.title }) : t('card.noObjective'),
       ].join(' · ')}
-      kind={{
-        icon: Target,
-        label: t(`horizonGoal.${goal.horizon}`),
-        frequency: period.line(goal),
-      }}
-      status={status}
-      statusLabel={label}
       controlLabel={t('card.status', { goal: goal.title, status: label })}
-      {...(isBehind(goal, today) ? { atRiskLabel: t('card.behind') } : {})}
       progress={{
         value: progress,
         max: 100,
         ...(running ? { minimum: expected } : {}),
         parts,
-        summary: parts.join(' · '),
+        summary,
         valueText: t('card.progress', { progress }),
       }}
       {...(parentTitle ? { note: t('card.stepOf', { goal: parentTitle }) } : note ? { note } : {})}
-      actions={action}
     />
   );
 }

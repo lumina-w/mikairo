@@ -195,7 +195,7 @@ describe('an empty main page says what is missing and offers one button', () => 
   it('Goals', async () => {
     server.use(http.get('/goals', () => HttpResponse.json([])));
     open(pageOf('Metas'));
-    await expectEmpty('Metas', 'Sin metas activas', 'Crear meta');
+    await expectEmpty('Metas', 'Sin metas este mes', 'Crear meta');
   });
 
   it('the Week tab of Calendar', async () => {

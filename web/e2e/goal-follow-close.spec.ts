@@ -2,8 +2,13 @@ import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('follow and close a goal (flow 14)', () => {
   test('records a value on an outcome metric', async ({ page }) => {
+    // The month of the example goal.
+    await page.clock.setFixedTime(new Date('2026-12-10T15:00:00Z'));
     await page.goto('/goals');
-    await page.getByRole('button', { name: 'Correr una carrera de diez kilómetros' }).click();
+    // Exact: the info button of the card also names the goal.
+    await page
+      .getByRole('button', { name: 'Correr una carrera de diez kilómetros', exact: true })
+      .click();
     const summary = page.getByRole('dialog', { name: 'Correr una carrera de diez kilómetros' });
     await expect(summary).toBeVisible();
     await expectAccessible(page);

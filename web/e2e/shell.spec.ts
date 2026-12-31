@@ -55,7 +55,8 @@ test.describe('360 px', () => {
     test.setTimeout(180_000);
     for (const route of [
       '/today',
-      '/goals',
+      '/goals?view=month',
+      '/goals?view=week',
       '/goals?view=past',
       '/vision',
       '/vision?year=2027&view=plan&quarter=1',

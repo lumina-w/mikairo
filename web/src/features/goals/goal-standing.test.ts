@@ -34,7 +34,7 @@ describe('where a goal stands', () => {
     expect(isBehind(goal({ progress_pct: 0, deadline: '2026-12-14' }), TODAY)).toBe(false);
   });
 
-  it('goes to the tab of its status and its period', () => {
+  it('runs now, starts later or is over', () => {
     expect(goalViewOf(goal(), TODAY)).toBe('now');
     expect(goalViewOf(goal({ period_start: '2027-01-01' }), TODAY)).toBe('next');
     expect(goalViewOf(goal({ status: 'rescheduled' }), TODAY)).toBe('past');

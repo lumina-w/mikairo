@@ -38,6 +38,8 @@ test.describe('calendar habit backlog (flow 15)', () => {
   });
 
   test('shows the plan of a goal and links to the habit', async ({ page }) => {
+    // The month of the example goal.
+    await page.clock.setFixedTime(new Date('2026-12-10T15:00:00Z'));
     await page.goto('/goals');
     await page.getByRole('button', { name: 'Correr una carrera de diez kilómetros' }).click();
     await page.getByRole('link', { name: 'Ver detalle completo' }).click();

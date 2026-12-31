@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { GOAL_HORIZONS } from '@/features/goals/goal-periods';
-import type { GoalView } from '@/features/goals/goal-standing';
 import type { Goal } from '@/features/goals/use-goals';
-import { type GoalPlaceStep, useGoalPlaces } from '@/features/goals/use-goal-places';
+import { useGoalPlaces } from '@/features/goals/use-goal-places';
+import { usePeriodRange } from '@/features/goals/use-period-range';
 import type {
   OrganizeFilter,
   OrganizeGrouping,
@@ -11,9 +11,11 @@ import type {
 } from '@/features/today/organize/organize';
 import { useAreaFilter } from '@/features/today/organize/use-area-filter';
 
+/** The sections of Goals: `weeks` holds the weekly goals of a month. */
+export type GoalSectionKind = 'due' | 'month' | 'week' | 'weeks';
+
 /** The value of the goals with no objective or category. */
 const NONE = 'none';
-const RESULTS = ['approved', 'failed', 'rescheduled', 'archived'] as const;
 
 /** One option per value the goals have, by name. */
 function optionsOf(
@@ -30,10 +32,14 @@ function optionsOf(
   return [...options.values()].sort((a, b) => a.label.localeCompare(b.label, locale));
 }
 
-/** How the goals of a tab can be filtered, grouped and sorted; the first of each is the default. */
+/**
+ * How a section of goals can be filtered, grouped and sorted; the first of each is the default. One
+ * that holds a single horizon leaves the period out. `search` leads back to the section.
+ */
 export function useGoalOrganize(
   goals: readonly Goal[],
-  view: GoalView,
+  kind: GoalSectionKind,
+  search: string,
 ): {
   filters: OrganizeFilter<Goal>[];
   groupings: OrganizeGrouping<Goal>[];
@@ -42,8 +48,9 @@ export function useGoalOrganize(
   const { t, i18n } = useTranslation('goals');
   const locale = i18n.language;
   const placesOf = useGoalPlaces();
+  const range = usePeriodRange();
   const filter = (
-    id: 'category' | 'objective' | 'period' | 'result',
+    id: 'category' | 'objective' | 'period',
     options: OrganizeFilter<Goal>['options'],
     valueOf: (goal: Goal) => string,
   ): OrganizeFilter<Goal> => ({
@@ -85,11 +92,6 @@ export function useGoalOrganize(
     GOAL_HORIZONS.map((value) => ({ value, label: t(`horizon.${value}`) })),
     (goal) => goal.horizon,
   );
-  const result = filter(
-    'result',
-    RESULTS.map((value) => ({ value, label: t(`status.${value}`) })),
-    (goal) => goal.status,
-  );
   /** One group per option, in the order of the options. */
   const byOption =
     ({ options, valueOf }: OrganizeFilter<Goal>) =>
@@ -98,56 +100,60 @@ export function useGoalOrganize(
       const option = options[order];
       return option && { levels: [{ key: option.value, label: option.label }] as const, order };
     };
-  /** A level of the place of a goal, which leads to the goals of this tab that share it. */
-  const placeLevel = ({ key, label, to }: GoalPlaceStep) => ({
-    key,
-    label,
-    link: <Link to={view === 'now' ? to : `${to}&view=${view}`} />,
+  /** A level of the place of a goal, which leads to the goals of this section that share it. */
+  const placeLevel = (step: { key: string; label: string }, place: string) => ({
+    key: step.key,
+    label: step.label,
+    link: <Link to={`/goals?${place}&${search}`} />,
   });
-  const newest = {
-    value: 'newest',
-    label: t('sort.newest'),
-    compare: (a: Goal, b: Goal) => b.period_start.localeCompare(a.period_start),
-  };
-
+  // Only the goals to close are of both horizons.
+  const horizons = kind === 'due';
   return {
-    filters: [period, area, category, objective, ...(view === 'past' ? [result] : [])],
+    filters: [...(horizons ? [period] : []), area, category, objective],
     groupings: [
+      ...(kind === 'weeks'
+        ? [
+            {
+              value: 'week',
+              label: t('horizon.weekly'),
+              groupOf: ({ period_start: start }: Goal) => ({
+                levels: [{ key: start, label: range('weekly', start) }] as const,
+                order: Date.parse(start),
+              }),
+            },
+          ]
+        : []),
       {
         value: 'area',
         label: t('group.area'),
         groupOf: (goal) => {
           const [first, second] = placesOf(goal);
           if (!first) return undefined;
+          const inArea = `area=${first.key}`;
+          const outer = placeLevel(first, inArea);
           return {
-            levels: second ? [placeLevel(first), placeLevel(second)] : [placeLevel(first)],
+            levels: second
+              ? [outer, placeLevel(second, `${inArea}&category=${second.key}`)]
+              : [outer],
           };
         },
       },
       { value: 'objective', label: objective.label, groupOf: byOption(objective) },
-      { value: 'period', label: period.label, groupOf: byOption(period) },
-      ...(view === 'past'
-        ? [{ value: 'result', label: result.label, groupOf: byOption(result) }]
-        : []),
+      ...(horizons ? [{ value: 'period', label: period.label, groupOf: byOption(period) }] : []),
       { value: 'none', label: t('group.none') },
     ],
     sorts: [
-      ...(view === 'past' ? [newest] : []),
       { value: 'name', label: t('sort.name') },
       {
         value: 'progress',
         label: t('sort.progress'),
         compare: (a, b) => b.progress_pct - a.progress_pct,
       },
-      ...(view === 'past'
-        ? []
-        : [
-            {
-              value: 'deadline',
-              label: t('sort.deadline'),
-              compare: (a: Goal, b: Goal) => a.deadline.localeCompare(b.deadline),
-            },
-          ]),
+      {
+        value: 'deadline',
+        label: t('sort.deadline'),
+        compare: (a, b) => a.deadline.localeCompare(b.deadline),
+      },
     ],
   };
 }

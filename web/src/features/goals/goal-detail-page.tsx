@@ -18,15 +18,15 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Clock, Pencil, Plus, RefreshCw, Telescope } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { GoalClosing } from '@/features/goals/goal-closing';
-import { goalViewOf, minimumReached } from '@/features/goals/goal-standing';
+import { minimumReached } from '@/features/goals/goal-standing';
 import { childHorizonOf, creatablePeriods, inClosingWindow } from '@/features/goals/goal-periods';
 import { MAX_SUBGOALS } from '@/features/goals/goal-draft';
 import { useGoalPeriod } from '@/features/goals/use-goal-period';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
-import { useGoalPlaces } from '@/features/goals/use-goal-places';
+import { useGoalTrail } from '@/features/goals/use-goal-places';
 import { GoalPlan } from '@/features/goals/goal-plan';
 import { GoalMetrics } from '@/features/goals/goal-metrics';
 import { type Goal, useAllGoals, useGoal } from '@/features/goals/use-goals';
@@ -226,13 +226,12 @@ function Habits({ goal, titles }: { goal: Goal; titles: ReadonlyMap<string, stri
 export function GoalDetailPage() {
   const { t, i18n } = useTranslation(['goals', 'common']);
   const { id } = useParams();
-  const navigate = useNavigate();
   const openForm = useOpenForm();
   const [params, setParams] = useSearchParams();
   const me = useMe();
   const online = useOnline();
   const goal = useGoal(id);
-  const placesOf = useGoalPlaces();
+  const trailOf = useGoalTrail();
   // A week hangs from a month and a month from a quarter, so there are two goals above at most.
   const parent = useGoal(goal.data?.parent ?? undefined);
   const grandparent = useGoal(parent.data?.parent ?? undefined);
@@ -289,7 +288,7 @@ export function GoalDetailPage() {
   // The plan has the goal's tasks (flow 22) and reads the calendar habits of the goal and of its sub-goals (flow 15).
   const ancestors = [grandparent.data, parent.data].filter((above) => above !== undefined);
   const crumbs: BreadcrumbItem[] = [
-    ...placesOf(data).map(({ label, to }) => ({ label, link: <RouterLink to={to} /> })),
+    ...trailOf(data, today).map(({ label, to }) => ({ label, link: <RouterLink to={to} /> })),
     ...ancestors.map((above) => ({
       label: above.title,
       link: <RouterLink to={`/goals/${above.id}`} />,
@@ -332,32 +331,20 @@ export function GoalDetailPage() {
       documentTitle={t('common:pageTitle', { page: data.title })}
       description={t('detail.period', { horizon: t(`horizonGoal.${data.horizon}`), range })}
       actions={
-        <Stack direction="horizontal" gap={2} wrap>
+        data.status === 'active' && data.period_end >= today ? (
           <Button
             type="button"
-            variant="ghost"
-            onClick={() => {
-              const view = goalViewOf(data, today);
-              void navigate(view === 'now' ? '/goals' : `/goals?view=${view}`);
-            }}
+            variant="secondary"
+            icon={Pencil}
+            onClick={() => openForm(`/goals/${data.id}/edit`)}
           >
-            {t('detail.back')}
+            {t('actions.edit')}
           </Button>
-          {data.status === 'active' && data.period_end >= today ? (
-            <Button
-              type="button"
-              variant="secondary"
-              icon={Pencil}
-              onClick={() => openForm(`/goals/${data.id}/edit`)}
-            >
-              {t('actions.edit')}
-            </Button>
-          ) : null}
-        </Stack>
+        ) : undefined
       }
+      breadcrumb={<Breadcrumb label={t('detail.breadcrumb')} items={crumbs} />}
     >
       <Stack gap={5}>
-        <Breadcrumb label={t('detail.breadcrumb')} items={crumbs} />
         {!online ? (
           <Banner tone="info" title={t('title')} dismissLabel={t('dismiss')} action={null}>
             {t('offline')}

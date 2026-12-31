@@ -62,6 +62,7 @@ import {
   useGoalLocks,
   useUpdateGoal,
 } from '@/features/goals/use-goals';
+import { goalsPath, goalsViewOf, viewHolds } from '@/features/goals/goals-view';
 import { usePeriodRange } from '@/features/goals/use-period-range';
 import { checkpointGoalDraft } from '@/features/goals/checkpoint-goal';
 import { useObjective, useVision } from '@/features/vision/use-vision';
@@ -535,10 +536,14 @@ function GoalForm({
         saved = await create.mutateAsync(toGoalCreate(draft, place, subgoals));
       }
       // The toast leads to the goal only when the screen under the form does not show it.
-      const view = new URLSearchParams(search).get('view') ?? 'now';
       const shown = quarterly
         ? pathname + search === quarterView(periodStart)
-        : pathname === '/goals' && view === (periodStart > today ? 'next' : 'now');
+        : pathname === '/goals' &&
+          viewHolds(
+            goalsViewOf(new URLSearchParams(search), today, weekRule),
+            horizon,
+            periodStart,
+          );
       const savedId = saved?.id;
       toast(t(quarterly ? 'quarter.saved' : 'form.saved'), {
         tone: 'success',
@@ -604,13 +609,7 @@ function GoalForm({
           size="sm"
           icon={FolderOpen}
           onClick={() =>
-            void navigate(
-              quarterly
-                ? quarterView(periodStart)
-                : periodStart > today
-                  ? '/goals?view=next'
-                  : '/goals',
-            )
+            void navigate(quarterly ? quarterView(periodStart) : goalsPath(horizon, periodStart))
           }
         >
           {t(quarterly ? 'quarter.fullOpen' : 'form.fullOpen')}

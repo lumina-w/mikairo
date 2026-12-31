@@ -232,7 +232,6 @@
     "metrics": "Metrics",
     "habits": "Habits",
     "closing": "Closing the goal",
-    "back": "Back to goals",
     "why": "Why it matters",
     "verification": "How it is verified",
     "deadline": "Deadline",
@@ -335,6 +334,7 @@
     },
     "plan": "Plan",
     "plans": "Calendar plans",
+    "quarter": "Q{{quarter}}",
     "breadcrumb": "Where this goal is",
     "summaryTitle": "Goal summary",
     "missing": "We could not find this goal.",
@@ -353,7 +353,6 @@
     "restored": "Goal restored",
     "restoreFailed": "We could not restore the goal"
   },
-  "menu": "Go to a section",
   "count_one": "{{count}} goal",
   "count_other": "{{count}} goals",
   "quarter": {
@@ -376,18 +375,22 @@
     "late_other": "{{count}} late tasks"
   },
   "views": {
-    "now": "Active",
-    "next": "Upcoming",
+    "week": "Week",
+    "month": "Month",
     "past": "History"
   },
   "empty": {
-    "now": {
-      "title": "No active goals",
-      "body": "Create up to three goals a month and three a week, with metrics that say when you met them."
+    "month": {
+      "title": "No goals this month",
+      "body": "Create up to three goals for the month and three for each week, with metrics that say when you met them."
     },
-    "next": {
-      "title": "No upcoming goals",
-      "body": "The goals of the next month and week show here."
+    "week": {
+      "title": "No goals this week",
+      "body": "Create up to three goals for the week, with metrics that say when you met them."
+    },
+    "before": {
+      "title": "No goals on those dates",
+      "body": "A goal is only created for the current period or the next one."
     },
     "past": {
       "title": "Your history is empty",
@@ -424,7 +427,66 @@
     "percent": "{{progress}}%",
     "stepOf": "Step of: {{goal}}",
     "status": "{{goal}}: {{status}}",
-    "close": "Close goal"
+    "close": "Close goal",
+    "closeShort": "Close",
+    "recordShort": "Record",
+    "actionOf": "{{action}}: {{goal}}",
+    "measure": "How {{goal}} is measured"
+  },
+  "measure": {
+    "approval": "How this goal is approved",
+    "approval_objective": "How this objective is approved",
+    "result": "How this goal ended",
+    "result_objective": "How this objective ended",
+    "noValue": "no value yet",
+    "current": "now at {{value}}",
+    "final": "ended at {{value}}",
+    "minimum": {
+      "up": "minimum {{value}}",
+      "down": "minimum: down to {{value}}"
+    },
+    "target": {
+      "up": "target {{value}}",
+      "down": "target: down to {{value}}"
+    },
+    "now": {
+      "met": "Met",
+      "missing": "Not yet"
+    },
+    "ended": {
+      "met": "Met",
+      "missing": "Not met"
+    },
+    "rule_one": "It is approved if its metric reaches the minimum. It does not need 100% progress.",
+    "rule_other": "It is approved if all its metrics reach their minimum. It does not need 100% progress.",
+    "progress": {
+      "title": "How the progress is worked out",
+      "average_one": "How far its metric is towards the target.",
+      "average_other": "The average of how far each metric is towards its target.",
+      "expected": "The days already gone, out of the total.",
+      "behind": "It shows Behind because the progress is more than {{points}} points under the expected one and it has not reached its minimum yet."
+    },
+    "source": {
+      "title": "Where each value comes from",
+      "manual": "You record it.",
+      "habit": "It is worked out from a habit.",
+      "habit_compliance": "From the habit {{habit}}: the times you meet it, out of the ones due.",
+      "habit_total": "From the habit {{habit}}: the sum of what you log.",
+      "plan_progress": "From the plan of its calendar habits: what is done, out of the total.",
+      "task_progress": "From its tasks: the ones done, out of the total.",
+      "savings_total": "From the savings plans of its objective: what you put aside in these days."
+    },
+    "closing": {
+      "title": "When it closes",
+      "window": "Closing",
+      "windowBody": "After the deadline you have until {{date}} to record the final values and close it. Then it closes on its own.",
+      "approved": "If it is approved",
+      "failed": "If it fails",
+      "approvedCoins_one": "You earn {{count}} coin",
+      "approvedCoins_other": "You earn {{count}} coins",
+      "failedCoins_one": "You lose {{count}} coin",
+      "failedCoins_other": "You lose {{count}} coins"
+    }
   },
   "filters": {
     "empty": "No goal matches the filters.",
@@ -445,12 +507,6 @@
       "all": "All",
       "count_one": "{{count}} objective",
       "count_other": "{{count}} objectives"
-    },
-    "result": {
-      "label": "Result",
-      "all": "All",
-      "count_one": "{{count}} result",
-      "count_other": "{{count}} results"
     }
   },
   "group": {
@@ -460,7 +516,55 @@
   "sort": {
     "name": "Name",
     "progress": "Progress",
-    "deadline": "Soonest deadline",
-    "newest": "Newest"
+    "deadline": "Soonest deadline"
+  },
+  "sections": {
+    "month": "Goals of the month",
+    "week": "Goals of the week",
+    "weeks": "Weekly goals of this month",
+    "noMonth": "No goals for the month.",
+    "noWeek": "No goals for the week.",
+    "noWeeks": "No goals in the weeks of this month."
+  },
+  "onlyToClose": "They are above, in To close.",
+  "ofLimit": "{{count}} of {{limit}}",
+  "full": {
+    "monthly": "This month already has three goals. Those of each week are created in Week.",
+    "weekly": "This week already has three goals."
+  },
+  "navigator": {
+    "monthly": {
+      "previous": "Previous month",
+      "next": "Next month",
+      "current": "Go to this month",
+      "last": "Goals are planned up to the next month."
+    },
+    "weekly": {
+      "previous": "Previous week",
+      "next": "Next week",
+      "current": "Go to this week",
+      "last": "Goals are planned up to the next week."
+    }
+  },
+  "history": {
+    "filter": "Result",
+    "all": "All",
+    "noOptions": "There are no options.",
+    "none": "No goals with this result.",
+    "results": {
+      "approved": "Approved",
+      "failed": "Failed",
+      "rescheduled": "Rescheduled",
+      "archived": "Archived"
+    },
+    "pages": {
+      "label": "Pages of the history",
+      "page": "Page {{page}}",
+      "status": "Page {{page}} of {{total}}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "first": "You are on the first page",
+      "last": "You are on the last page"
+    }
   }
 }

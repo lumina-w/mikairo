@@ -8,6 +8,7 @@ export type TodaySectionId =
   | 'goals'
   | 'goalsDue'
   | 'goalsQuarter'
+  | 'goalsWeek'
   | 'measures'
   | 'quit'
   | 'savings'

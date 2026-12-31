@@ -1,7 +1,9 @@
 import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('create a goal (flow 13)', () => {
-  test('shows the active goals and the lock, then creates a weekly goal', async ({ page }) => {
+  test('shows the month and the lock, then creates a weekly goal', async ({ page }) => {
+    // The month of the example goal, in a week that starts in it.
+    await page.clock.setFixedTime(new Date('2026-12-10T15:00:00Z'));
     await page.goto('/goals');
     await expect(page.getByRole('heading', { level: 1, name: 'Metas' })).toBeVisible();
     await expect(page.getByText('Correr una carrera de diez kilómetros')).toBeVisible();
@@ -10,7 +12,14 @@ test.describe('create a goal (flow 13)', () => {
 
     await page.getByRole('tab', { name: 'Historial' }).click();
     await expect(page.getByText('Tu historial está vacío')).toBeVisible();
-    await page.getByRole('tab', { name: 'Activas' }).click();
+    await page.getByRole('tab', { name: 'Semana' }).click();
+    await expect(page.getByRole('region', { name: /^Metas de la semana/ })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('tab', { name: 'Mes' }).click();
+    await page.getByRole('button', { name: 'Mes siguiente' }).click();
+    await expect(page.getByText('Sin metas este mes')).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'Ir a este mes' }).click();
     await page.getByRole('button', { name: 'Crear meta' }).click();
     const dialog = page.getByRole('dialog', { name: 'Nueva meta' });
     const next = dialog.getByRole('button', { name: 'Siguiente' });
@@ -50,7 +59,7 @@ test.describe('create a goal (flow 13)', () => {
 
     await expect(dialog).toBeHidden();
     await expect(page.getByText('Meta guardada.')).toBeVisible();
-    await expect(page).toHaveURL(/\/goals$/);
+    await expect(page).toHaveURL(/\/goals\?view=month$/);
     await expect(page.getByText('Dormir mejor cada noche')).toBeVisible();
   });
 });
