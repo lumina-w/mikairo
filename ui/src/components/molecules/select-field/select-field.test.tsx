@@ -161,6 +161,20 @@ describe('SelectField', () => {
     expect(combobox).toHaveAttribute('aria-required', 'true');
   });
 
+  it('says in the name that a field is optional (WCAG 3.3.2)', () => {
+    render(
+      <SelectField
+        label="Week starts on"
+        labels={{ empty: 'No day matches' }}
+        optionalLabel="(optional)"
+        options={days}
+        placeholder="Choose a day"
+      />,
+    );
+    const combobox = screen.getByRole('combobox', { name: 'Week starts on (optional)' });
+    expect(combobox).not.toHaveAttribute('aria-required');
+  });
+
   it('stays focusable but closed when disabled, and says why', async () => {
     const { combobox } = renderDays({ disabled: true, disabledReason: 'Set by your organization' });
     expect(combobox).toHaveAttribute('aria-disabled', 'true');

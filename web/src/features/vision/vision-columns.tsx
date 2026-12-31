@@ -65,7 +65,7 @@ export function VisionColumns({
         area={areaOf(objective.area)}
         title={objective.title}
         link={<ObjectiveLink objective={objective} onOpen={onOpen} />}
-        priority={objective.priority}
+        {...(objective.priority === 'high' ? { priorityLabel: t('priority.highLabel') } : {})}
         {...(image ? { image: image.url } : {})}
         {...(figure ? { figure } : {})}
         progress={objective.progress_pct}

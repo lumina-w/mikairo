@@ -1,4 +1,4 @@
-import { ImagePlus, Pencil, Trash2 } from 'lucide-react';
+import { ImagePlus, ImageUp, Pencil, Trash2 } from 'lucide-react';
 import { useId } from 'react';
 import {
   Button,
@@ -8,6 +8,7 @@ import {
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { FieldMark } from '@/lib/field-mark';
 import { FieldMessage } from '@/components/molecules/field-message/field-message';
 
 /** One image the form holds, saved or just chosen. */
@@ -18,7 +19,7 @@ export interface ImagesFieldImage {
   editLabel?: string;
   /** Identifies the image for `onRemove`. */
   id: string;
-  /** Names the button that takes the image out, such as "Remove image 1". */
+  /** Names the button that takes the image out, such as "Remove image 1"; its words in `single`. */
   removeLabel: string;
   /** The address of the image. */
   src: string;
@@ -36,30 +37,54 @@ export type ImagesFieldBusyProps =
       loadingReason: string;
     };
 
-export type ImagesFieldProps = ImagesFieldBusyProps & {
-  /** The words of the button that opens the picker, such as "Add image". */
-  addLabel: string;
-  /** What is wrong with the chosen file, such as "We could not read this image". */
-  error?: string;
-  /** What the images can be and which one shows first, under the field. */
-  help?: string;
-  /** The images the form holds, in order. */
-  images: readonly ImagesFieldImage[];
-  /** What the field is, such as "Images"; it names the group. */
-  label: string;
-  /** The most images it takes. */
-  max: number;
-  /** Why no more can be added once `max` is reached, such as "Up to three images". */
-  maxReason: string;
-  /** Runs when the person asks for an image; the product opens the picker of the device. */
-  onAdd: () => void;
-  /** Runs when the person edits the words of an image that has an `editLabel`. */
-  onEdit?: (id: string) => void;
-  /** Runs when the person takes an image out. */
-  onRemove: (id: string) => void;
-  /** Only shows the images and their words, without a button. */
-  readOnly?: boolean;
-};
+/** Several small images in a grid, or one that fills the width of the field. */
+export type ImagesFieldLayoutProps =
+  | {
+      changeLabel?: never;
+      /** `grid` for several images, by default; `single` for one large image, such as a cover. */
+      layout?: 'grid';
+      /** The most images it takes; required in `grid`. */
+      max: number;
+      /** Why no more can be added once `max` is reached, such as "Up to three images". */
+      maxReason: string;
+    }
+  | {
+      /**
+       * The words of the button that replaces the image of `single`, such as "Change image"; it runs
+       * `onAdd`, and the image chosen takes the place of the one shown.
+       */
+      changeLabel: string;
+      layout: 'single';
+      max?: never;
+      maxReason?: never;
+    };
+
+export type ImagesFieldProps = ImagesFieldBusyProps &
+  ImagesFieldLayoutProps & {
+    /** The words of the button that opens the picker, such as "Add image". */
+    addLabel: string;
+    /** What is wrong with the chosen file, such as "We could not read this image". */
+    error?: string;
+    /** What the images can be and which one shows first, under the field. */
+    help?: string;
+    /** The images the form holds, in order. */
+    images: readonly ImagesFieldImage[];
+    /** What the field is, such as "Images"; it names the group. */
+    label: string;
+    /** Runs when the person asks for an image; the product opens the picker of the device. */
+    onAdd: () => void;
+    /** Runs when the person edits the words of an image that has an `editLabel`. */
+    onEdit?: (id: string) => void;
+    /**
+     * The word that marks an optional field, such as "(optional)", in the product's language: muted
+     * after the label and read with it.
+     */
+    optionalLabel?: string;
+    /** Runs when the person takes an image out. */
+    onRemove: (id: string) => void;
+    /** Only shows the images and their words, without a button. */
+    readOnly?: boolean;
+  };
 
 /**
  * The images of something inside a form, such as an objective: what they look like now, with the
@@ -67,10 +92,12 @@ export type ImagesFieldProps = ImagesFieldBusyProps & {
  */
 export function ImagesField({
   addLabel,
+  changeLabel,
   error,
   help,
   images,
   label,
+  layout = 'grid',
   loading = false,
   loadingReason = '',
   max,
@@ -78,6 +105,7 @@ export function ImagesField({
   onAdd,
   onEdit,
   onRemove,
+  optionalLabel,
   readOnly = false,
 }: ImagesFieldProps) {
   const id = useId();
@@ -86,12 +114,17 @@ export function ImagesField({
   const message = error ?? help;
   const adding: ButtonLoadingProps | ButtonDisabledProps = loading
     ? { loading: true, loadingReason }
-    : images.length >= max
-      ? { disabled: true, disabledReason: maxReason }
+    : max !== undefined && images.length >= max
+      ? { disabled: true, disabledReason: maxReason ?? '' }
       : {};
   // With words under them the images need more width than three to a row on a phone.
   const described =
     onEdit !== undefined || images.some((image) => image.title ?? image.description);
+  const waiting: ButtonDisabledProps = loading
+    ? { disabled: true, disabledReason: loadingReason }
+    : {};
+  const single = layout === 'single';
+  const [only] = images;
   return (
     <div
       role="group"
@@ -99,10 +132,37 @@ export function ImagesField({
       aria-describedby={message ? messageId : undefined}
       className="flex flex-col gap-2"
     >
-      <Text as="span" id={labelId} variant="label">
+      <Text as="span" id={labelId} variant="label" className="inline-flex items-baseline gap-1">
         {label}
+        <FieldMark optionalLabel={optionalLabel} />
       </Text>
-      {images.length > 0 && (
+      {single && (
+        <div
+          data-part="frame"
+          className="flex aspect-video max-h-[22dvh] w-full items-center justify-center overflow-hidden rounded-control border border-border bg-surface-sunken"
+        >
+          {only ? (
+            <img src={only.src} alt="" className="size-full object-cover" />
+          ) : (
+            !readOnly && (
+              <Button variant="secondary" size="sm" icon={ImagePlus} onClick={onAdd} {...adding}>
+                {addLabel}
+              </Button>
+            )
+          )}
+        </div>
+      )}
+      {single && only && !readOnly && (
+        <div className="flex flex-wrap justify-between gap-2">
+          <Button variant="dangerGhost" size="sm" onClick={() => onRemove(only.id)} {...waiting}>
+            {only.removeLabel}
+          </Button>
+          <Button variant="secondary" size="sm" icon={ImageUp} onClick={onAdd} {...adding}>
+            {changeLabel}
+          </Button>
+        </div>
+      )}
+      {!single && images.length > 0 && (
         <ul
           className={cn(
             'm-0 grid list-none gap-2 p-0',
@@ -114,11 +174,7 @@ export function ImagesField({
               key={image.id}
               className="flex flex-col overflow-hidden rounded-control border border-border bg-surface-sunken"
             >
-              <img
-                src={image.src}
-                alt=""
-                className={cn('w-full object-cover', described ? 'aspect-video' : 'aspect-square')}
-              />
+              <img src={image.src} alt="" className="aspect-video w-full object-cover" />
               {(image.title ?? image.description) && (
                 <span className="flex min-w-0 flex-col gap-0.5 p-3">
                   {image.title && (
@@ -157,7 +213,7 @@ export function ImagesField({
           ))}
         </ul>
       )}
-      {!readOnly && (
+      {!single && !readOnly && (
         <div className="flex">
           <Button
             type="button"

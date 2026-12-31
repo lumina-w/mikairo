@@ -9,11 +9,11 @@ export function ViewHelp({
   items: readonly { title: string; text: string }[];
 }) {
   return (
-    <Disclosure label={title}>
-      <Stack as="ul" gap={3}>
+    <Disclosure label={title} tone="info">
+      <Stack as="ul" gap={4} columns={3}>
         {items.map((item) => (
           <Stack key={item.title} as="li" gap={1}>
-            <Text as="p" variant="label">
+            <Text as="p" variant="title">
               {item.title}
             </Text>
             <Text as="p" variant="bodySm" tone="muted">

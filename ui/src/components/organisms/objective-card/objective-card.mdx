@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 An objective card shows one objective of the vision board: led by its image, or by the colour and the icon of its area when it has none. It gives its title, its key figure, its progress against the pace it should keep today and its deadline. The whole card opens the objective, except its action.
 
-It is a [Card](?path=/docs/atoms-card--docs) with a [CategoryDot](?path=/docs/atoms-categorydot--docs) for the area, [Text](?path=/docs/atoms-text--docs) for its words, an [Icon](?path=/docs/atoms-icon--docs) in place of a missing image, a [ProgressBar](?path=/docs/atoms-progressbar--docs) with the pace marked, and a [StatusPill](?path=/docs/atoms-statuspill--docs) once the objective ends.
+It is a [Card](?path=/docs/atoms-card--docs) with a [CategoryDot](?path=/docs/atoms-categorydot--docs) for the area, [Text](?path=/docs/atoms-text--docs) for its words, an [Icon](?path=/docs/atoms-icon--docs) in place of a missing image, a [ProgressBar](?path=/docs/atoms-progressbar--docs) with the pace marked, and a [StatusPill](?path=/docs/atoms-statuspill--docs) for a high priority and once the objective ends.
 
 ## When to use
 
@@ -22,14 +22,15 @@ It is a [Card](?path=/docs/atoms-card--docs) with a [CategoryDot](?path=/docs/at
 
 ## Anatomy
 
-1. **Image:** the first image of the objective, or its area: its colour with its icon in white.
+1. **Image:** the first image of the objective at 16:9, or its area: its colour with its icon in white.
 2. **Area:** its dot and its name, on a pill of its own over the image.
-3. **Title:** a heading at `headingLevel` that holds the link; the link covers the card.
-4. **Figure (optional):** the current value and the target; an achievement has none.
-5. **Bar:** the progress, with the pace expected today while active.
-6. **Progress in words:** the same figures the bar gives, in the `caption` style.
-7. **Next (optional):** what comes next and its date, up to two lines.
-8. **Last line (optional):** a pill once the objective ended, the deadline, and the action, such as the menu that moves the card.
+3. **Priority (optional):** a StatusPill in the opposite corner of the image, only on a high one.
+4. **Title:** a heading at `headingLevel` that holds the link, cut after two lines; the link covers the card.
+5. **Figure (optional):** the current value and the target, on one line; an achievement has none.
+6. **Bar:** the progress, with the pace expected today while active.
+7. **Progress in words:** the same figures the bar gives, in the `caption` style.
+8. **Next (optional):** what comes next and its date, up to two lines.
+9. **Last line:** a pill once the objective ended, the deadline, and the action, such as the menu that moves the card.
 
 <ThemePreview of={ObjectiveCardStories.Playground} layout="light" />
 
@@ -91,42 +92,41 @@ A control at the end of the last line, over the link of the card.
   rows={[{ part: 'Action', component: 'Atoms/IconButton', value: 'ghost' }]}
 />
 
-## Sizes
+### High priority
 
-One per `priority`: the more it matters, the taller its image.
+A pill with its words in the corner of the image opposite the area (`priorityLabel`).
 
-### High
+**When to use:** the objective has a high priority.
 
-A tall image and a larger title (`high`).
+**When not to use:** for a normal or low one; nothing would stand out.
 
-**When to use:** the one or two objectives that matter most.
-
-**When not to use:** for every objective; nothing would stand out.
-
-<ThemePreview of={ObjectiveCardStories.High} layout="rows" />
+<ThemePreview of={ObjectiveCardStories.HighPriority} layout="rows" />
 
 <ComponentTokens
   componentColumn
   rows={[
     {
-      part: 'Title',
-      component: 'Atoms/Text',
-      token: '--mk-text-style-heading-3',
-      utility: 'text-style-heading-3',
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-subtle',
+      value: 'info, ArrowUp',
     },
-    { part: 'Image ratio', utility: 'aspect-8/5' },
   ]}
 />
 
-### Normal
+## Sizes
 
-A wide image (`normal`), the default.
+One: every card of the same width has the same height, so a board reads as a grid. The title and what comes next keep two lines each, the figure one, and the last line the height of its action, also when they are empty.
 
-**When to use:** most objectives.
+### Long title
 
-**When not to use:** for one with little weight in the year.
+Cut after two lines; the link keeps all of it, and the objective shows it.
 
-<ThemePreview of={ObjectiveCardStories.Playground} layout="rows" />
+**When to use:** nothing to do; the card cuts it.
+
+**When not to use:** to shorten the title in the product; a screen reader would lose the rest.
+
+<ThemePreview of={ObjectiveCardStories.LongTitle} layout="rows" />
 
 <ComponentTokens
   componentColumn
@@ -137,21 +137,29 @@ A wide image (`normal`), the default.
       token: '--mk-text-style-title',
       utility: 'text-style-title',
     },
-    { part: 'Image ratio', utility: 'aspect-9/4' },
+    { part: 'Room of the title', utility: 'min-h-[2lh]' },
+    { part: 'Image ratio', utility: 'aspect-video' },
   ]}
 />
 
-### Low
+### Few words
 
-A band of image (`low`).
+An objective with no figure, next step or deadline keeps the same height.
 
-**When to use:** an objective with less weight in the year.
+**When to use:** the objective has none of them.
 
-**When not to use:** to hide an objective; drop it instead.
+**When not to use:** to fill the room with invented words.
 
-<ThemePreview of={ObjectiveCardStories.Low} layout="rows" />
+<ThemePreview of={ObjectiveCardStories.FewWords} layout="rows" />
 
-<ComponentTokens componentColumn rows={[{ part: 'Image ratio', utility: 'aspect-4/1' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Room of the figure', utility: 'min-h-[1lh]' },
+    { part: 'Room of what comes next', utility: 'min-h-[2lh]' },
+    { part: 'Room of the last line', utility: 'min-h-control-md' },
+  ]}
+/>
 
 ## States
 
@@ -271,7 +279,7 @@ One card per row, as wide as the phone.
 
 <ThemePreview of={ObjectiveCardStories.Playground} layout="rows" />
 
-<ComponentTokens componentColumn rows={[{ part: 'Image ratio', utility: 'aspect-9/4' }]} />
+<ComponentTokens componentColumn rows={[{ part: 'Image ratio', utility: 'aspect-video' }]} />
 
 ### Tablet
 
@@ -281,7 +289,7 @@ As wide as its column.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={ObjectiveCardStories.High} layout="rows" />
+<ThemePreview of={ObjectiveCardStories.HighPriority} layout="rows" />
 
 <ComponentTokens
   componentColumn
@@ -348,6 +356,7 @@ The same as on a tablet.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. Being behind is read from both figures in words, and the end of the objective from its pill.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The words sit on the surface of the card; the area has a surface of its own over the image.
 - [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of a link is clear from its text. One link per card, named by the title.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The outline goes around the whole card, inside its edge.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The bar is named by the title and gives its value in words.
 
 <table>
@@ -379,6 +388,7 @@ The same as on a tablet.
 - **Figure:** the current value and the target with their unit ($600,000 of $2,400,000).
 - **Progress:** both percentages (25%, expected 20%).
 - **Next:** the next checkpoint and its last day (Next: $1,200,000, by June 30), while the objective is open.
+- **Priority:** two words, only for a high one (High priority).
 - **Status:** one word (Achieved, Dropped).
 - **Deadline:** the month (By December).
 
@@ -422,15 +432,15 @@ The same as on a tablet.
     </tr>
     <tr>
       <td>
-        Keep high for what matters most.
+        Name only a high priority.
         <PracticeExample>
-          <code>{'priority={objective.priority}'}</code>
+          <code>{"priorityLabel={priority === 'high' ? t('high') : undefined}"}</code>
         </PracticeExample>
       </td>
       <td>
-        Make every card large.
+        Name every priority.
         <PracticeExample>
-          <code>{'priority="high"'}</code>
+          <code>{'priorityLabel={t(priority)}'}</code>
         </PracticeExample>
       </td>
     </tr>

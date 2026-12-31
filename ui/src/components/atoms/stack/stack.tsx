@@ -2,7 +2,7 @@ import type { FormHTMLAttributes, HTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 
 export type StackAlign = 'start' | 'center' | 'end' | 'stretch';
-export type StackColumns = 1 | 2;
+export type StackColumns = 1 | 2 | 3;
 export type StackDirection = 'vertical' | 'horizontal';
 export type StackElement = 'div' | 'form' | 'section' | 'fieldset' | 'ul' | 'ol' | 'li';
 export type StackGap = 1 | 2 | 3 | 4 | 5 | 6 | 8;
@@ -18,7 +18,8 @@ export interface StackProps
   as?: StackElement;
   /**
    * The columns of a vertical stack: `2` keeps one column below 768 px of the space it has and
-   * lays two equal columns from there (`@tablet`), such as a list of habit cards. One by default.
+   * lays two equal columns from there (`@tablet`), such as a list of habit cards; `3`
+   * is for short texts and lays three from 480 px (`@regular`). One by default.
    */
   columns?: StackColumns;
   /** Lays the items out in a column (`vertical`) or a row (`horizontal`). */
@@ -39,6 +40,12 @@ const gapClasses: Record<StackGap, string> = {
   5: 'gap-5',
   6: 'gap-6',
   8: 'gap-8',
+};
+
+/** Literal class names, so the Tailwind scanner keeps every one of them. */
+const columnClasses: Record<Exclude<StackColumns, 1>, string> = {
+  2: '@tablet:grid-cols-2',
+  3: '@regular:grid-cols-3',
 };
 
 const alignClasses: Record<StackAlign, string> = {
@@ -74,12 +81,13 @@ export function Stack({
   // Every element of `as` takes the same attributes here; typing it as one keeps JSX simple.
   const Element = as as 'div';
   const gridClasses = cn(
-    'm-0 grid min-w-0 list-none grid-cols-1 border-0 p-0 @tablet:grid-cols-2',
+    'm-0 grid min-w-0 list-none grid-cols-1 border-0 p-0',
+    columns !== 1 && columnClasses[columns],
     gapClasses[gap],
     alignClasses[align],
     className,
   );
-  if (columns === 2 && direction === 'vertical' && as === 'li')
+  if (columns !== 1 && direction === 'vertical' && as === 'li')
     // A list item must stay the child of its list, so the item is the container and the grid
     // sits inside it.
     return (
@@ -92,7 +100,7 @@ export function Stack({
         <div className={gridClasses}>{props.children}</div>
       </li>
     );
-  if (columns === 2 && direction === 'vertical')
+  if (columns !== 1 && direction === 'vertical')
     // A container query reads the width of an ancestor, so the grid sits in its own container.
     return (
       <div className="@container min-w-0">

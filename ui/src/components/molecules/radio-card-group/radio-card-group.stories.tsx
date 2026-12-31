@@ -50,6 +50,8 @@ export const WithHint: Story = {
   tags: ['!dev'],
   args: { hint: 'You can change it later in your profile' },
 };
+export const Required: Story = { tags: ['!dev'], args: { required: true } };
+export const Optional: Story = { tags: ['!dev'], args: { optionalLabel: '(optional)' } };
 export const Plain: Story = {
   tags: ['!dev'],
   args: {

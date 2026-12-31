@@ -282,13 +282,28 @@ The control has keyboard focus: the shared 2 px `action` outline goes around the
 
 **When to use:** a value the form cannot be sent without.
 
-**When not to use:** an optional field; never mark every field required.
+**When not to use:** an optional field; pass `optionalLabel` instead.
 
 <ThemePreview of={FormFieldStories.Required} />
 
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Required mark', component: 'Atoms/Label', token: '--mk-color-danger-text' }]}
+/>
+
+### Optional
+
+`optionalLabel`: the word the product passes, such as (optional), follows the name in `fg-muted` and is read with it.
+
+**When to use:** a value the form can be sent without.
+
+**When not to use:** a `required` field, where it is not shown.
+
+<ThemePreview of={FormFieldStories.Optional} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Optional mark', component: 'Atoms/Label', token: '--mk-color-fg-muted' }]}
 />
 
 ### No helper

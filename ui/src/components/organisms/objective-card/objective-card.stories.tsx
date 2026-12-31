@@ -51,14 +51,26 @@ export const WithoutImage: Story = {
   },
 };
 
-export const High: Story = {
+export const HighPriority: Story = {
   tags: ['!dev'],
-  args: { priority: 'high' },
+  args: { priorityLabel: 'High priority' },
 };
 
-export const Low: Story = {
+export const LongTitle: Story = {
   tags: ['!dev'],
-  args: { priority: 'low' },
+  args: {
+    title: 'Travel along the whole coast with my family, stopping in every town with a lighthouse',
+    link: (
+      <a href="#objective">
+        Travel along the whole coast with my family, stopping in every town with a lighthouse
+      </a>
+    ),
+  },
+};
+
+export const FewWords: Story = {
+  tags: ['!dev'],
+  args: { figure: undefined, next: undefined, deadline: undefined },
 };
 
 export const Behind: Story = {

@@ -38,7 +38,7 @@ names match `api/docs/data-model/erd.md`. A rename happens everywhere in one cha
 | **Stopwatch** (ADR 0020) | The module that times a free habit using Time, one at a time, computed from timestamps; on stop the user confirms the minutes (R28). |
 | **Group** (ADR 0020) | A set of habits a report selects: all, build, quit, an area, a category, a subcategory, a goal or a label. |
 | **Group evaluation** (ADR 0020) | A group is approved when 90% of the pooled due occurrences of its habits reach the minimum; the average of the habits' percentages is shown as information; no coins (R29). |
-| **Vision** (ADR 0021) | What the user wants from a calendar year: a cover, objectives with images and the overall progress. One per user and year (R32). |
+| **Vision** (ADR 0021) | What the user wants from a calendar year: a cover, objectives with images and the overall progress. One per user and year, only read once the year ends, except its last review and its balance (R32). |
 | **Task** (ADR 0021) | Something done once for a checkpoint or a goal, with an optional section and date (R35). Not a habit: no logs, streaks or coins. |
 | **Objective** (ADR 0021) | One thing the user wants in the vision, in one area and of one type: material, physical, measurable, or experience or achievement (R32). Not a goal: it has no coins and lasts up to a year. |
 | **Checkpoint** (ADR 0021) | "Etapa" in Spanish (a backlog stage is "sección"). The part of an objective expected by the end of a half-year or a quarter (R33). Not a **Milestone**, which is a streak congratulation. |

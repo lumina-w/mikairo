@@ -9,6 +9,7 @@ import { Text } from '@/components/atoms/text/text';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { FieldMessage } from '@/components/molecules/field-message/field-message';
 import { cn } from '@/lib/cn';
+import { FieldMark } from '@/lib/field-mark';
 
 export type RadioCardGroupColumns = 1 | 2 | 3;
 export type RadioCardGroupSize = 'md' | 'sm';
@@ -59,9 +60,14 @@ export type RadioCardGroupProps = RadioCardGroupDisabledProps & {
   name?: string;
   /** Called with the value of the card the person chooses. */
   onValueChange?: (value: string) => void;
+  /**
+   * The word that marks an optional field, such as "(optional)", in the product's language: muted
+   * after the legend and read with it. Left out of a `required` field.
+   */
+  optionalLabel?: string;
   /** The answers, in the order they show. */
   options: readonly RadioCardOption[];
-  /** Marks the group required (`aria-required`); the product sets `error` when it is left empty. */
+  /** Marks the group required (an asterisk after the legend and `aria-required`); the product sets `error` when it is left empty. */
   required?: boolean;
   /** `md` for a step with a few answers, with the `title` text style; `sm` for a denser list, with the `label` style and 12 px padding. */
   size?: RadioCardGroupSize;
@@ -87,6 +93,7 @@ export function RadioCardGroup({
   legendHidden = false,
   name,
   onValueChange,
+  optionalLabel,
   options,
   required = false,
   size = 'md',
@@ -107,8 +114,9 @@ export function RadioCardGroup({
         {legendHidden ? (
           <VisuallyHidden>{legend}</VisuallyHidden>
         ) : (
-          <Text as="span" variant="label">
+          <Text as="span" variant="label" className="inline-flex items-baseline gap-1">
             {legend}
+            <FieldMark required={required} optionalLabel={optionalLabel} />
           </Text>
         )}
       </legend>

@@ -18,7 +18,8 @@ A stack lays its children out in a column or a row with a gap from the spacing s
 - **A row of actions or chips:** a horizontal stack, wrapping when the items do not fit.
 - **Spacing that belongs to a component, such as the inside of a Banner:** The component owns it; do not wrap its parts in a stack.
 - **A list of cards, one column on phones and two on wider screens:** a vertical stack with `columns={2}`, such as the habit cards of Today.
-- **A grid of more than two columns, or of cells that span:** Use a template that owns the grid instead.
+- **Two or three short texts read side by side, such as the parts of a help:** a vertical stack with `columns={3}`.
+- **A grid of more than three columns, or of cells that span:** Use a template that owns the grid instead.
 
 ## Anatomy
 
@@ -91,6 +92,21 @@ A vertical stack with `columns={2}`: one column below 768 px of the space it has
   rows={[{ part: 'Columns', utility: 'grid-cols-1 @tablet:grid-cols-2', value: '1, then 2' }]}
 />
 
+### Three columns
+
+A vertical stack with `columns={3}`: one column below 480 px of the space it has, three equal columns from there (`@regular`).
+
+**When to use:** three short texts of the same weight, such as the parts of a help.
+
+**When not to use:** cards or fields, which need more width.
+
+<ThemePreview of={StackStories.ThreeColumns} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Columns', utility: 'grid-cols-1 @regular:grid-cols-3', value: '1, then 3' }]}
+/>
+
 ## Sizes
 
 The gap is the size of a stack.
@@ -136,11 +152,11 @@ Always: the items laid out with the gap, the alignment and the justification of 
 
 ## Responsive
 
-A stack fills its container; only two columns change with its width.
+A stack fills its container; only its columns change with its width.
 
 ### Phone
 
-Below 768 px of its container every stack is one column or one row, and a two-column stack lays out one column.
+Below 768 px of its container every stack is one column or one row, and a two-column stack lays out one column. Three columns start at 480 px.
 
 **Applies:** container below 768 px.
 

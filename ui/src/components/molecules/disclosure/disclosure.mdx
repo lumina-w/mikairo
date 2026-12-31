@@ -18,6 +18,7 @@ What the group holds comes from the product through `children`, such as the done
 
 - **A secondary group the person opens now and then:** the done items of a backlog, the stages of a long backlog.
 - **Content that would push the main list down:** keep the main list first and the rest one click away.
+- **A help the person opens to understand the page:** with `tone="info"`, such as how to read a board.
 - **Switching between panels of one place:** Use [Tabs](?path=/docs/molecules-tabs--docs).
 - **Content the person must see to finish the task, such as an error or a required field:** Put it on the page, never behind a disclosure.
 
@@ -33,7 +34,7 @@ What the group holds comes from the product through `children`, such as the done
 
 ## Variants
 
-The label with a count, or the label alone.
+The label with a count, the label alone, or a help on the information surface.
 
 ### With a count
 
@@ -63,6 +64,32 @@ Only the label and the chevron.
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Label', token: '--mk-text-style-label', utility: 'text-style-label truncate' }]}
+/>
+
+### Information
+
+With `tone="info"` the button and its region sit on `info-subtle`, closed and open, with the `Info` [Icon](?path=/docs/atoms-icon--docs) before the label, so the help reads apart from the content around it.
+
+**When to use:** an explanation the person opens now and then, such as how to read a board.
+
+**When not to use:** a group that holds content of the page, or a message about what just happened; that is a [Banner](?path=/docs/molecules-banner--docs).
+
+<ThemePreview of={DisclosureStories.Information} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Surface', token: '--mk-color-info-subtle', utility: 'bg-info-subtle' },
+    { part: 'Surface corner', token: '--mk-radius-card', utility: 'rounded-card' },
+    { part: 'Surface padding', token: '--mk-space-2', utility: 'p-2' },
+    {
+      part: 'Icon',
+      component: 'Atoms/Icon',
+      token: '--mk-color-info',
+      utility: 'text-info',
+    },
+    { part: 'Button, hover', token: '--mk-color-surface', utility: 'hover:bg-surface' },
+  ]}
 />
 
 ## Sizes
@@ -135,7 +162,7 @@ Collapsed, expanded, hovered or focused.
 
 ### Hover
 
-A pointer is over the button: its fill turns `surface-sunken`.
+A pointer is over the button: its fill turns `surface-sunken`, or `surface` in the `info` tone.
 
 **When to use:** shown by the browser under a pointer.
 
@@ -244,6 +271,7 @@ From 1024 px nothing changes; the chevron stays at the end of the button.
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The button controls the region through `aria-controls`, the region is labelled by the button, and with `headingLevel` the button sits in a heading.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. `fg` and `fg-muted` on `info-subtle` are contrast pairs of the [Colors](?path=/docs/foundations-colors--docs) foundation.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The button is a native button: Enter and Space show and hide the region.
 - [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion triggered by interaction can be disabled. The group unfolds to its height and folds back; under reduced motion it opens and closes at once.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The button is at least `control-md` (44 px) high and as wide as its container.

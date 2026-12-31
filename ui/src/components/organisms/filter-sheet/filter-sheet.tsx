@@ -203,6 +203,7 @@ export function FilterSheet({
             data-layout="dropdowns"
             className={cn(
               'grid gap-3',
+              inline === undefined && 'max-md:gap-2',
               // A preview in place follows its own shape, not the width of the window.
               inline === undefined &&
                 (oneRow ? 'md:auto-cols-fr md:grid-flow-col' : 'md:grid-cols-3'),

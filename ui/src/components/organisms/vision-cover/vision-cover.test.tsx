@@ -39,6 +39,17 @@ describe('VisionCover', () => {
     expect(screen.getByRole('button', { name: 'Edit cover' })).toBeInTheDocument();
   });
 
+  it('shows the description under the phrase in every layout, in small text', () => {
+    for (const layout of ['cover', 'split', 'overlay'] as const) {
+      const { unmount } = render(
+        <VisionCover {...vision} layout={layout} phrase="With calm" description="One by one" />,
+      );
+      expect(screen.getByText('With calm').nextElementSibling).toBe(screen.getByText('One by one'));
+      expect(screen.getByText('One by one')).toHaveClass('text-style-body-sm');
+      unmount();
+    }
+  });
+
   it('gives the progress in words, on the bar and under it (WCAG 4.1.2)', () => {
     render(<VisionCover {...vision} />);
     const bar = screen.getByRole('progressbar', { name: 'Progress of the year' });
@@ -66,10 +77,12 @@ describe('VisionCover', () => {
     expect(container.querySelector('img')).toHaveClass('@tablet:absolute');
     rerender(<VisionCover {...vision} image="/cover.jpg" layout="split" />);
     expect(container.querySelector('section')).toHaveClass('@tablet:flex-row');
+    expect(container.querySelector('img')).toHaveClass('aspect-video');
     expect(container.querySelector('img')).not.toHaveClass('@tablet:absolute');
+    expect(container.querySelector('img')?.className).not.toContain('aspect-auto');
   });
 
-  it('lays the words on a dark gradient and reveals the phrase to the keyboard (WCAG 2.1.1)', () => {
+  it('hides all its words at rest and reveals them to the keyboard (WCAG 2.1.1)', () => {
     const { container } = render(
       <VisionCover {...vision} layout="overlay" image="/a.jpg" phrase="To play again" />,
     );
@@ -77,15 +90,29 @@ describe('VisionCover', () => {
       'tabindex',
       '0',
     );
-    expect(container.querySelector('[data-part="words"]')).toHaveAttribute('data-theme', 'dark');
-    expect(container.querySelector('[data-part="reveal"]')).toHaveTextContent('To play again');
-    expect(container.querySelector('[data-part="reveal"]')).not.toHaveTextContent('25%');
+    const words = container.querySelector('[data-part="words"]');
+    expect(words).toHaveAttribute('data-theme', 'dark');
+    expect(words?.className).toContain('group-[:not(:hover):not(:focus-within)]:opacity-0');
+    // Only where there is a pointer to hover with.
+    expect(words?.className).not.toMatch(/(^| )(group-\S+:)?opacity-0/);
+    expect(words).toHaveTextContent('To play again');
+    expect(words).toContainElement(screen.getByRole('progressbar'));
+    expect(container.querySelector('[data-part="frame"]')).toHaveClass(
+      'aspect-video',
+      '@tablet:min-h-72',
+    );
   });
 
   it('shows the colour of the area in place of a missing image', () => {
     const { container } = render(<VisionCover {...vision} layout="overlay" areaColor="teal" />);
     expect(container.querySelector('section')).toHaveClass('bg-category-teal');
-    expect(container.querySelector('section')).not.toHaveAttribute('tabindex');
+    expect(container.querySelector('[data-part="words"]')?.className).not.toContain('opacity-0');
+  });
+
+  it('keeps the words of the overlay in sight when its image fails', () => {
+    const { container } = render(<VisionCover {...vision} layout="overlay" image="/gone.jpg" />);
+    fireEvent.error(container.querySelector('img') as HTMLImageElement);
+    expect(container.querySelector('[data-part="words"]')?.className).not.toContain('opacity-0');
   });
 
   it('keeps the words of the overlay at 4.5:1 on its scrim over a white photo (WCAG 1.4.3)', () => {

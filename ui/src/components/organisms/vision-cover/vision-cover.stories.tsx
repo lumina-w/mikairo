@@ -42,6 +42,11 @@ export const WithoutImage: Story = {
   args: { image: undefined },
 };
 
+export const WithDescription: Story = {
+  tags: ['!dev'],
+  args: { description: 'Less hurry, more time with my people and one thing at a time.' },
+};
+
 export const WithActions: Story = {
   tags: ['!dev'],
   args: {

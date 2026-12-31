@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Disclosure } from '@/components/molecules/disclosure';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const content = (
   <ul>
@@ -96,6 +98,34 @@ describe('Disclosure', () => {
     );
     const heading = screen.getByRole('heading', { level: 3, name: 'Done' });
     expect(heading).toContainElement(screen.getByRole('button', { name: 'Done' }));
+  });
+
+  it('puts a help on the information surface, closed and open, and nothing else by default', async () => {
+    const user = userEvent.setup();
+    const { container, rerender } = render(
+      <Disclosure label="How to read it" tone="info">
+        {content}
+      </Disclosure>,
+    );
+    const root = container.firstElementChild;
+    const button = screen.getByRole('button', { name: 'How to read it' });
+    expect(root).toHaveClass('bg-info-subtle', 'rounded-card');
+    expect(button.querySelector('.lucide-info')).toHaveAttribute('aria-hidden', 'true');
+    await user.click(button);
+    expect(root).toHaveClass('bg-info-subtle');
+    expect(root).toContainElement(screen.getByRole('region', { name: 'How to read it' }));
+    rerender(<Disclosure label="How to read it">{content}</Disclosure>);
+    expect(root).not.toHaveClass('bg-info-subtle');
+    expect(container.querySelector('.lucide-info')).toBeNull();
+  });
+
+  it('keeps its text at 4.5:1 on the information surface and under the pointer, in both themes (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const ink of ['fg', 'fg-muted'] as const)
+        for (const fill of ['info-subtle', 'surface'] as const)
+          expect(
+            contrastRatio(tokens.color[mode][ink], tokens.color[mode][fill]),
+          ).toBeGreaterThanOrEqual(4.5);
   });
 
   it('follows a controlled state and reports what the person asks for', async () => {

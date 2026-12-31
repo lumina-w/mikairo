@@ -28,7 +28,8 @@ never moves money and never advises where to keep it. Rules: R36 of
 ## Journey
 
 1. **Create.** On the detail of an objective measured in money, "Create a
-   savings plan": a name (1 to 40 characters, such as "Down payment"), the
+   savings plan" (in "More actions" when it is not something to buy): a name (1
+   to 40 characters, such as "Down payment"), the
    total, what is already saved, the deadline, how often and on which day.
    The form starts with the target, the current value and the deadline of the
    objective.
@@ -148,7 +149,8 @@ and movements join the sync pull; `savings_movement` joins the push.
 - **Today:** the section "Savings", by area and objective, with the amount,
   "Contribute" and how many plans are up to date.
 - **States:** no plan, not started, on time, ahead, behind, complete, past its
-  deadline, offline (only recording) and closed (read only).
+  deadline, offline (only recording) and closed (read only), also once the year
+  of the objective ended.
 - **Words:** neutral. Being behind changes the next contribution and nothing
   else.
 - **Components:** the forms, the progress bar and the rows exist. One new

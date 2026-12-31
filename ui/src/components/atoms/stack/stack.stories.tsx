@@ -31,13 +31,13 @@ const meta = {
   },
   argTypes: { children: { control: false } },
   decorators: [
-    // Two columns need the room of a page; every other story sits in a narrow column. The dashed
+    // Several columns need the room of a page; every other story sits in a narrow column. The dashed
     // frame shows the bounds of the stack, so its alignment and justification read inside them.
     (Story, { args }) => (
       <div
         className={cn(
           'rounded-control border border-dashed border-border p-2',
-          args.columns === 2 ? 'w-full' : 'w-64',
+          args.columns && args.columns > 1 ? 'w-full' : 'w-64',
         )}
       >
         <Story />
@@ -73,6 +73,18 @@ export const TwoColumns: Story = {
     columns: 2,
     gap: 3,
     children: ['Water', 'Reading', 'Walking', 'Sleep'].map((label) => (
+      <li key={label}>
+        <Block label={label} wide />
+      </li>
+    )),
+  },
+};
+export const ThreeColumns: Story = {
+  tags: ['!dev'],
+  args: {
+    as: 'ul',
+    columns: 3,
+    children: ['Columns', 'Pace', 'To decide'].map((label) => (
       <li key={label}>
         <Block label={label} wide />
       </li>

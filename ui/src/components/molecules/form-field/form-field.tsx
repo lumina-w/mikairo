@@ -308,6 +308,11 @@ export type FormFieldProps = FormFieldTypeProps &
     /** Runs on every change of the value, after the counter and the check update. */
     onChange?: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
     /**
+     * The word that marks an optional field, such as "(optional)", in the product's language: muted
+     * after the text and read with it. Left out of a `required` field.
+     */
+    optionalLabel?: string;
+    /**
      * An example of the expected value, never a replacement for the label. Date and time fields
      * show the browser's own format instead while they are empty.
      */
@@ -352,6 +357,7 @@ export function FormField({
   min,
   onBlur,
   onChange,
+  optionalLabel,
   outOfRangeReason,
   readOnly = false,
   readOnlyReason,
@@ -573,7 +579,12 @@ export function FormField({
 
   return (
     <div className={cn('flex flex-col gap-1', className)}>
-      <Label htmlFor={controlId} disabled={disabled} required={required}>
+      <Label
+        htmlFor={controlId}
+        disabled={disabled}
+        required={required}
+        optionalLabel={optionalLabel}
+      >
         {label}
       </Label>
       {action ? (

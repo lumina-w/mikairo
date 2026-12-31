@@ -215,13 +215,28 @@ Keyboard focus on the control: a 2 px `action` outline, 2 px away.
 
 **When to use:** a field the form cannot go on without.
 
-**When not to use:** an optional field.
+**When not to use:** an optional field; pass `optionalLabel` instead.
 
 <ThemePreview of={SelectFieldStories.Required} />
 
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Asterisk', component: 'Atoms/Label', token: '--mk-color-danger-text' }]}
+/>
+
+### Optional
+
+`optionalLabel`: the word the product passes, such as (optional), follows the name in `fg-muted` and is read with it.
+
+**When to use:** a choice the form can go on without.
+
+**When not to use:** a `required` field, where it is not shown.
+
+<ThemePreview of={SelectFieldStories.Optional} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Optional mark', component: 'Atoms/Label', token: '--mk-color-fg-muted' }]}
 />
 
 ### Invalid

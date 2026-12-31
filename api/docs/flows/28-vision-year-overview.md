@@ -47,8 +47,9 @@ Late tasks still show in the plan of the quarter (flow 26).
 
 First delivery, steps 1 to 6; second delivery, steps 7 and 8.
 
-1. **Open.** The cover comes first, in every view: image, phrase, days left and
-   the progress of the year against the expected pace.
+1. **Open.** The cover comes first, in every view: image, title,
+   description, days left and the progress of the year against the expected
+   pace.
 2. **How it is going.** A filter of the board, in its window: "On pace (4)",
    "Behind pace (2)", "To decide (3)" and "Dropped (1)", several at once. The
    dropped ones only show when they are chosen.
@@ -205,7 +206,7 @@ New columns in `vision`:
 | Carrying one that is achieved or dropped | `422 objective_not_active` |
 | Carrying it twice | `409 objective_already_carried` |
 | The area is full in the next year | `422 objective_limit_reached` |
-| No vision for the next year | It is created, without phrase or cover |
+| No vision for the next year | It is created, without title, description or image |
 
 ### Tests
 

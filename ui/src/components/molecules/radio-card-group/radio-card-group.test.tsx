@@ -87,6 +87,16 @@ describe('RadioCardGroup', () => {
       expect(radio).toHaveAttribute('aria-invalid', 'true');
   });
 
+  it('marks the legend of a required and of an optional group (WCAG 3.3.2)', () => {
+    const { container, rerender } = render(
+      <RadioCardGroup legend="Horizon" options={options} required />,
+    );
+    expect(screen.getByRole('radiogroup', { name: 'Horizon' })).toBeInTheDocument();
+    expect(container.querySelector('legend [data-required]')).not.toBeNull();
+    rerender(<RadioCardGroup legend="Horizon" options={options} optionalLabel="(optional)" />);
+    expect(screen.getByRole('radiogroup', { name: 'Horizon (optional)' })).toBeInTheDocument();
+  });
+
   it('keeps a disabled card focusable, unchosen and says why only in its tooltip (WCAG 4.1.2)', async () => {
     render(
       <RadioCardGroup

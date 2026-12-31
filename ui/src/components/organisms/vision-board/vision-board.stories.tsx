@@ -59,7 +59,7 @@ const columns: VisionBoardColumn[] = [
     items: [
       card('trip', 'Travel to the coast', {
         image: picture,
-        priority: 'high',
+        priorityLabel: 'High priority',
         figure: '$600,000 of $2,400,000',
       }),
       card('followers', 'Reach 50,000 followers', {

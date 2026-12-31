@@ -23,7 +23,7 @@ It is built from [Text](?path=/docs/atoms-text--docs) for its label, [IconButton
 ## Anatomy
 
 1. **Label:** what the field is, in the `label` style; it names the group.
-2. **Images (optional):** a grid of three columns, each image cropped to a square.
+2. **Images (optional):** a grid of three columns, each image cropped to 16 by 9.
 3. **Remove button:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with a bin under each image.
 4. **Add button:** a small secondary [Button](?path=/docs/atoms-button--docs) with a picture and a plus.
 5. **Words (optional):** the title and the description of an image, with a pencil that edits them.
@@ -33,7 +33,7 @@ It is built from [Text](?path=/docs/atoms-text--docs) for its label, [IconButton
 
 ## Variants
 
-One variant, with or without images.
+A grid of images, empty or not, or one large image.
 
 ### With images
 
@@ -41,7 +41,7 @@ The images the form holds, in order.
 
 **When to use:** an objective that already has pictures.
 
-**When not to use:** for one large image.
+**When not to use:** for one large image; use `single`.
 
 <ThemePreview of={ImagesFieldStories.Playground} />
 
@@ -103,17 +103,68 @@ Each image with its title and description, and a button that edits them (`onEdit
   ]}
 />
 
+### Single
+
+One image across the field (`layout="single"`), with "Remove image" at the left and "Change image" at the right (`changeLabel`). Changing runs `onAdd`, and the product replaces the image in one step. The frame is 16 by 9 and never taller than 22% of the screen, so a form with it fits without scrolling.
+
+**When to use:** the cover of a year.
+
+**When not to use:** when a second image may come later.
+
+<ThemePreview of={ImagesFieldStories.Single} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Frame', token: '--mk-color-surface-sunken', utility: 'aspect-video max-h-[22dvh]' },
+    {
+      part: 'Remove',
+      component: 'Atoms/Button',
+      token: '--mk-color-danger-text',
+      value: 'dangerGhost, sm',
+    },
+    {
+      part: 'Change',
+      component: 'Atoms/Button',
+      token: '--mk-color-border-control',
+      value: 'secondary, sm',
+    },
+  ]}
+/>
+
+### Single, empty
+
+The same frame with the add button in its centre, so nothing moves when the image arrives.
+
+**When to use:** there is no cover yet.
+
+**When not to use:** with `readOnly`; leave the field out.
+
+<ThemePreview of={ImagesFieldStories.SingleEmpty} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Add',
+      component: 'Atoms/Button',
+      token: '--mk-color-border-control',
+      value: 'secondary, sm',
+    },
+  ]}
+/>
+
 ## Sizes
 
 One size; the images share the width of the field.
 
 ### Default
 
-Three square images to a row, with 8 px between them.
+Three images of 16 by 9 to a row, with 8 px between them.
 
 **When to use:** every form.
 
-**When not to use:** for one photo.
+**When not to use:** for one photo; use `single`.
 
 <ThemePreview of={ImagesFieldStories.Full} />
 
@@ -121,7 +172,7 @@ Three square images to a row, with 8 px between them.
   componentColumn
   rows={[
     { part: 'Grid', token: '--mk-space-2', utility: 'grid grid-cols-3 gap-2' },
-    { part: 'Image ratio', utility: 'aspect-square object-cover' },
+    { part: 'Image ratio', utility: 'aspect-video object-cover' },
   ]}
 />
 
@@ -150,6 +201,18 @@ The field blocks its add button while it reads an image and once it is full.
     },
   ]}
 />
+
+### Optional
+
+`optionalLabel`: the word the product passes, such as (optional), follows the label in `fg-muted` and is read with it.
+
+**When to use:** images the form can be sent without.
+
+**When not to use:** a field that only shows its images, with `readOnly`.
+
+<ThemePreview of={ImagesFieldStories.Optional} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Optional mark', token: '--mk-color-fg-muted' }]} />
 
 ### Loading
 
@@ -255,7 +318,7 @@ Nothing changes.
 
 <PropsTable of={ImagesFieldStories} />
 
-`label`, `images`, `max`, `maxReason`, `addLabel`, `onAdd` and `onRemove` are required. `loadingReason` is required with `loading`.
+`label`, `images`, `addLabel`, `onAdd` and `onRemove` are required, with `max` and `maxReason` in the grid or `changeLabel` in `single`. `loadingReason` is required with `loading`.
 
 ## Accessibility
 

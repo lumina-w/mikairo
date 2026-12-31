@@ -1,4 +1,5 @@
 import { HttpResponse } from 'msw';
+import { quarterClosesOn } from '@/features/goals/goal-periods';
 import type { components } from '@/shared/api/schema.gen';
 import { example } from '@/mocks/examples';
 import { http, problem } from '@/mocks/http';
@@ -406,6 +407,12 @@ export const categoryHabitHandlers = [
       return HttpResponse.json(problem(409, 'goal_creation_locked', 'Horizon locked'), {
         status: 409,
       });
+    // An objective of the quarter is created at least 48 hours before it starts (R34).
+    if (body.horizon === 'quarterly' && body.period_start) {
+      const closes_on = quarterClosesOn(body.period_start);
+      const late = { ...problem(422, 'goal_period_invalid', 'Period invalid'), closes_on };
+      if (now().slice(0, 10) > closes_on) return HttpResponse.json(late, { status: 422 });
+    }
     const taken = mockDb.goals.filter(
       (goal) => goal.horizon === body.horizon && goal.period_start === body.period_start,
     );

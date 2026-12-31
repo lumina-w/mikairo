@@ -88,6 +88,11 @@ describe('FormField', () => {
     expect(container.querySelector('label [data-required]')).not.toBeNull();
   });
 
+  it('says in the name that a field is optional (WCAG 3.3.2)', () => {
+    render(<FormField {...text} optionalLabel="(optional)" />);
+    expect(screen.getByRole('textbox', { name: 'Habit name (optional)' })).not.toBeRequired();
+  });
+
   it('waits for the person to leave before it shows an error, then checks every change (WCAG 3.3.1)', async () => {
     render(<FormField {...text} required />);
     const input = screen.getByRole('textbox');

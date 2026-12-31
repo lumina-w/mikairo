@@ -3,10 +3,12 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { env } from '@/app/env/env';
 import { FormDialogHost } from '@/app/layout/form-dialog-host';
 import { OpenForm } from '@/app/routing/open-form';
 import { OldVisionAddress } from '@/app/routing/vision-address';
+import { pickImage } from '@/features/profile/pick-image';
 import { byOrder, placeObjective } from '@/features/vision/board-order';
 import { ObjectiveDetailPage } from '@/features/vision/objective-detail-page';
 import type { Vision } from '@/features/vision/use-vision';
@@ -19,6 +21,11 @@ import type { components } from '@/shared/api/schema.gen';
 import { wipeLocalData } from '@/shared/offline/db';
 import { setupMockServer } from '@/test/msw';
 import { trailOf } from '@/test/trail';
+
+vi.mock('@/features/profile/pick-image', () => ({ pickImage: vi.fn() }));
+vi.mock('@/features/vision/shrink-image', () => ({
+  shrinkImage: () => Promise.resolve(new Blob(['x'])),
+}));
 
 const server = setupMockServer();
 const guitar = example<Vision>('getVision').objectives[0]!;
@@ -40,6 +47,7 @@ function renderAt(route: string) {
           { path: '/goals/new', element: <OpenForm over="/vision" /> },
           { path: '/vision/edit', element: <OpenForm over="/vision" /> },
           { path: '/vision/objectives/new', element: <OpenForm over="/vision" /> },
+          { path: '/vision/objectives/:id/edit', element: <OpenForm over="/vision" /> },
           { path: '/vision/objectives/:id', element: <ObjectiveDetailPage /> },
         ],
       },
@@ -145,11 +153,45 @@ describe('the board of the vision (flow 21)', () => {
     await screen.findByText('Aún no tienes visión para 2026');
     await user.click(screen.getByRole('button', { name: 'Crear mi visión' }));
     const dialog = await screen.findByRole('dialog', { name: 'Crear mi visión' });
-    await user.type(within(dialog).getByRole('textbox', { name: /Frase del año/ }), 'Cerrar bien');
+    await user.type(within(dialog).getByRole('textbox', { name: /^Descripción/ }), 'Cerrar bien');
     await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText('Tu visión no tiene objetivos')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(screen.getByText('Cerrar bien')).toBeInTheDocument();
+    // Without a title the description shows large; with one, small under it.
+    expect(screen.getByText('Cerrar bien')).toHaveClass('text-style-heading-1');
+    await user.click(screen.getByRole('button', { name: 'Editar portada' }));
+    const edit = within(await screen.findByRole('dialog', { name: 'Editar portada' }));
+    expect(edit.getByRole('textbox', { name: /^Descripción/ })).toHaveValue('Cerrar bien');
+    await user.type(edit.getByRole('textbox', { name: /^Título/ }), 'Un año con calma');
+    await user.click(edit.getByRole('button', { name: 'Guardar' }));
+    // The cover changes just before the dialog closes, and both hold the description.
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByText('Un año con calma')).toHaveClass('text-style-heading-1');
+    expect(screen.getByText('Cerrar bien')).toHaveClass('text-style-body-sm');
+  });
+
+  it('changes the image of the cover in one step and takes it out', async () => {
+    vi.mocked(pickImage).mockImplementation((onPick) => onPick(new File(['x'], 'a.png')));
+    const urls = ['blob:one', 'blob:two'];
+    vi.stubGlobal(
+      'URL',
+      class extends URL {
+        static override createObjectURL = () => urls.shift() ?? 'blob:other';
+        static override revokeObjectURL = () => undefined;
+      },
+    );
+    onTestFinished(() => void vi.unstubAllGlobals());
+    const { user } = renderAt('/vision/edit?year=2027');
+    const dialog = await screen.findByRole('dialog', { name: 'Editar portada' });
+    const image = () => dialog.querySelector('img')?.getAttribute('src');
+    const press = (name: string) => user.click(within(dialog).getByRole('button', { name }));
+    await press(image() ? 'Cambiar imagen' : 'Añadir imagen');
+    await waitFor(() => expect(image()).toBe('blob:one'));
+    await press('Cambiar imagen');
+    await waitFor(() => expect(image()).toBe('blob:two'));
+    await press('Quitar imagen');
+    expect(image()).toBeUndefined();
+    expect(within(dialog).getByRole('button', { name: 'Añadir imagen' })).toBeInTheDocument();
   });
 
   it('filters the board and takes the filter off with its chip', async () => {
@@ -198,17 +240,17 @@ describe('the board of the vision (flow 21)', () => {
     await user.click(within(dialog).getByRole('radio', { name: 'USD' }));
     await user.type(within(dialog).getByRole('spinbutton', { name: /^Precio/ }), '1000');
     await next();
-    expect(within(dialog).getByRole('status')).toHaveTextContent(
-      /Para llegar el 31 de diciembre son unos 84\sUS\$ cada mes/,
-    );
     await write(/^Con qué cuentas/, 'Mis primas');
     await next();
     await write(/^Por qué importa/, 'Quiero ver el mar');
     await next();
-    // The deadline first, and then what each period should have reached.
+    // The deadline first, with what it means, and then what each period should have reached.
+    expect(within(dialog).getByRole('status')).toHaveTextContent(
+      /Faltan \d+ días.*Unos 84\sUS\$ cada mes/,
+    );
     await next();
-    expect(within(dialog).getByRole('spinbutton', { name: 'Cuarto trimestre' })).toHaveValue(1000);
-    await user.clear(within(dialog).getByRole('spinbutton', { name: 'Primer semestre' }));
+    expect(within(dialog).getByRole('spinbutton', { name: /^Cuarto trimestre/ })).toHaveValue(1000);
+    await user.clear(within(dialog).getByRole('spinbutton', { name: /^Primer semestre/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Guardar objetivo' }));
     expect(await screen.findByRole('link', { name: 'Viajar a la costa' })).toBeInTheDocument();
     expect(sent).toMatchObject({
@@ -220,6 +262,30 @@ describe('the board of the vision (flow 21)', () => {
     });
     expect(sent?.resources).toBe('Mis primas');
     expect(sent?.checkpoints).toHaveLength(5);
+  });
+
+  it('marks every field of an objective as required or optional', async () => {
+    const { user } = renderAt(`/vision/objectives/${guitar.id}/edit`);
+    const dialog = await screen.findByRole('dialog', { name: 'Editar objetivo' });
+    const seen = new Set<string>();
+    for (let page = 0; page < 10; page += 1) {
+      for (const label of dialog.querySelectorAll('label')) {
+        if (label.closest('[role=radiogroup]')) continue;
+        seen.add(label.textContent);
+        expect(label.querySelector('[data-required], [data-optional]')).not.toBeNull();
+      }
+      const next = within(dialog).queryByRole('button', { name: 'Siguiente' });
+      if (!next) break;
+      await user.click(next);
+    }
+    expect([...seen]).toEqual(
+      expect.arrayContaining(['Título', 'Moneda', 'Con qué cuentas (opcional)', 'Prioridad']),
+    );
+    expect(within(dialog).queryByText('Opcional.')).not.toBeInTheDocument();
+    // The card follows the date.
+    expect(within(dialog).getByRole('status')).toHaveTextContent(/Faltan \d+ días/);
+    await user.clear(within(dialog).getByLabelText(/^Fecha límite/));
+    expect(within(dialog).getByRole('status')).toHaveTextContent('Elige una fecha');
   });
 
   it('says an area is full before anything is typed', async () => {
@@ -298,6 +364,9 @@ describe('the columns of the board (flow 27)', () => {
     await choose(user, sheet, /^Cómo va/, 'Descartados (1)');
     const dropped = await screen.findByRole('region', { name: 'Descartados' });
     expect(within(dropped).getByRole('link', { name: guitar.title })).toBeInTheDocument();
+    // Its chip has no count, and taking it off hides them again.
+    await user.click(screen.getByRole('button', { name: 'Cómo va: Descartados' }));
+    expect(screen.queryByRole('region', { name: 'Descartados' })).not.toBeInTheDocument();
   });
 
   it('keeps the order a person gives to a column', () => {
@@ -352,6 +421,21 @@ describe('an objective (flow 21)', () => {
     ]);
   });
 
+  it('is only read once its year ended (R32)', async () => {
+    at('2028-01-05');
+    renderAt(detail);
+    expect(await screen.findByText('Solo lectura')).toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: 'Cómo avanza' })).toBeInTheDocument();
+    for (const name of ['Editar', 'Más acciones', 'Añadir etapa', 'Añadir imagen'])
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(Planear|Describir)/ })).not.toBeInTheDocument();
+    const refused = await fetch(`${env.apiBaseUrl}/objectives/${guitar.id}`, { method: 'DELETE' });
+    expect([refused.status, ((await refused.json()) as { code: string }).code]).toEqual([
+      409,
+      'vision_year_closed',
+    ]);
+  });
+
   it('keeps a checkpoint closed until its window and says when it opens', async () => {
     renderAt(detail);
     expect(await screen.findByText('Podrás planearla desde el 29 de diciembre')).toBeVisible();
@@ -361,9 +445,6 @@ describe('an objective (flow 21)', () => {
   it('leads a closed checkpoint to the review of its quarter', async () => {
     at('2027-04-05');
     renderAt(detail);
-    // Its chip has no count, and taking it off hides them again.
-    await user.click(screen.getByRole('button', { name: 'Cómo va: Descartados' }));
-    expect(screen.queryByRole('region', { name: 'Descartados' })).not.toBeInTheDocument();
     expect(await screen.findByRole('link', { name: /^Revisión del trimestre/ })).toHaveAttribute(
       'href',
       '/vision/review/2027/1',

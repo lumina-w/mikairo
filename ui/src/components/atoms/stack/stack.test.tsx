@@ -92,6 +92,14 @@ describe('Stack', () => {
     expect(container.firstElementChild).not.toHaveClass('grid');
   });
 
+  it('lays short texts in one column, and three from 480 px of its container', () => {
+    render(<Stack as="ul" columns={3} aria-label="Help" />);
+    const list = screen.getByRole('list', { name: 'Help' });
+    expect(list).toHaveClass('grid-cols-1', '@regular:grid-cols-3');
+    expect(list).not.toHaveClass('@tablet:grid-cols-2');
+    expect(list.parentElement).toHaveClass('@container');
+  });
+
   it('keeps a two-column list item the child of its list (WCAG 1.3.1)', () => {
     render(
       <ul aria-label="Fields">

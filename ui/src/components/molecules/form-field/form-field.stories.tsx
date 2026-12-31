@@ -143,6 +143,7 @@ export const Multiline: Story = {
 };
 
 export const Required: Story = { tags: ['!dev'], args: { required: true } };
+export const Optional: Story = { tags: ['!dev'], args: { optionalLabel: '(optional)' } };
 export const NoHelper: Story = {
   tags: ['!dev'],
   args: { ...Email.args, helper: undefined, defaultValue: undefined },

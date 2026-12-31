@@ -32,6 +32,26 @@ describe('Label', () => {
     expect(container.querySelector('[data-required]')).toBeNull();
   });
 
+  it('says that a field is optional in its name, never on a required one (WCAG 3.3.2)', () => {
+    const { container, rerender } = render(
+      <>
+        <Label htmlFor="notes" optionalLabel="(optional)">
+          Notes
+        </Label>
+        <input id="notes" />
+      </>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Notes (optional)' })).toBeInTheDocument();
+    expect(screen.getByText('(optional)')).toHaveClass('font-normal', 'text-fg-muted');
+    rerender(
+      <Label required optionalLabel="(optional)">
+        Notes
+      </Label>,
+    );
+    expect(screen.queryByText('(optional)')).toBeNull();
+    expect(container.querySelector('[data-required]')).not.toBeNull();
+  });
+
   it('softens itself when disabled', () => {
     render(<Label disabled>Email</Label>);
     expect(screen.getByText('Email').className).toContain('text-fg-subtle');

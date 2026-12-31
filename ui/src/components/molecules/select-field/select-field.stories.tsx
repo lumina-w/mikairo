@@ -91,6 +91,7 @@ export const WithHint: Story = {
   args: { hint: 'The app and its emails use this language' },
 };
 export const Required: Story = { tags: ['!dev'], args: { required: true } };
+export const Optional: Story = { tags: ['!dev'], args: { optionalLabel: '(optional)' } };
 export const Invalid: Story = {
   tags: ['!dev'],
   args: {

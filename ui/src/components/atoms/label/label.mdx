@@ -25,6 +25,7 @@ A label names a form field. It is a native `label` linked to its field with `htm
 
 1. **Text:** the field name in the `label` text style.
 2. **Required mark (required fields):** an [Icon](?path=/docs/atoms-icon--docs) of the [Lucide](?path=/docs/foundations-iconography--docs) Asterisk at `icon-xs` in the `danger` tone (`danger-text`), centred on the text and hidden from assistive technology.
+3. **Optional mark (optional fields):** the word of `optionalLabel`, in `fg-muted` and regular weight, read as part of the name.
 
 <ThemePreview of={LabelStories.Playground} layout="light" />
 
@@ -76,7 +77,7 @@ The field is available.
 
 **When to use:** every label of an available field.
 
-**When not to use:** to mark a field as optional; name only the required ones.
+**When not to use:** a field of a form that marks each one as required or optional; use `required` or `optionalLabel`.
 
 <ThemePreview of={LabelStories.Playground} />
 
@@ -96,6 +97,18 @@ The field is available.
   componentColumn
   rows={[{ part: 'Required mark', component: 'Atoms/Icon', token: '--mk-size-icon-xs' }]}
 />
+
+### Optional
+
+`optionalLabel`: the field can stay empty, and the word the product passes follows the name.
+
+**When to use:** a form with optional fields, so none is left with its name alone.
+
+**When not to use:** a required field, where it is not shown.
+
+<ThemePreview of={LabelStories.Optional} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Optional mark', token: '--mk-color-fg-muted' }]} />
 
 ### Disabled
 
@@ -184,7 +197,7 @@ From 1024 px nothing changes.
 
 <PropsTable of={LabelStories} />
 
-`htmlFor` and every other attribute of a native `label` reach the `label`; `htmlFor` is the `id` of the field it names. `disabled` only changes the look: pass it together with the field's own `disabled`. `required` only adds the asterisk: the field itself still needs `required` so a screen reader announces it.
+`htmlFor` and every other attribute of a native `label` reach the `label`; `htmlFor` is the `id` of the field it names. `disabled` only changes the look: pass it together with the field's own `disabled`. `optionalLabel` takes the whole mark, parentheses included, in the product's language. `required` only adds the asterisk: the field itself still needs `required` so a screen reader announces it.
 
 ## Accessibility
 
@@ -199,6 +212,7 @@ Label has no keyboard interaction.
 
 - **Name:** a noun in sentence case, Email or Display name, with no colon, passed by the product in its language.
 - **Required:** mark the required fields with `required`, never by typing an asterisk into the name.
+- **Optional:** mark the optional fields with `optionalLabel`, in lowercase and parentheses, (optional), never by typing it into the name or the helper.
 
 ## Do and don't
 

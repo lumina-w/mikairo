@@ -33,6 +33,11 @@ describe('ImagesField', () => {
     expect(within(group).getAllByRole('listitem')).toHaveLength(2);
   });
 
+  it('says in its name that it is optional (WCAG 3.3.2)', () => {
+    render(<ImagesField {...field} optionalLabel="(optional)" />);
+    expect(screen.getByRole('group', { name: 'Images (optional)' })).toBeInTheDocument();
+  });
+
   it('names each button that takes an image out (WCAG 4.1.2)', () => {
     const onRemove = vi.fn();
     render(<ImagesField {...field} onRemove={onRemove} />);
@@ -64,6 +69,14 @@ describe('ImagesField', () => {
     expect(onAdd).toHaveBeenCalledOnce();
   });
 
+  it('crops every image to 16 by 9, with or without words', () => {
+    const { container } = render(
+      <ImagesField {...field} images={[image(1), { ...image(2), title: 'My guitar' }]} />,
+    );
+    for (const picture of container.querySelectorAll('img'))
+      expect(picture).toHaveClass('aspect-video');
+  });
+
   it('shows no list while it holds no image', () => {
     render(<ImagesField {...field} images={[]} />);
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
@@ -92,5 +105,55 @@ describe('ImagesField', () => {
     render(<ImagesField {...field} help="Help" error="We could not read this image" />);
     expect(screen.getByRole('group')).toHaveAccessibleDescription('We could not read this image');
     expect(screen.queryByText('Help')).not.toBeInTheDocument();
+  });
+
+  describe('with one large image (single)', () => {
+    const cover = {
+      label: 'Cover image',
+      layout: 'single',
+      addLabel: 'Add image',
+      changeLabel: 'Change image',
+      images: [{ ...image(1), removeLabel: 'Remove image' }],
+      onAdd: () => undefined,
+      onRemove: () => undefined,
+    } as const;
+
+    it('removes it at the left and changes it in one step at the right', () => {
+      const onAdd = vi.fn();
+      const onRemove = vi.fn();
+      const { container } = render(<ImagesField {...cover} onAdd={onAdd} onRemove={onRemove} />);
+      expect(container.querySelector('[data-part="frame"] img')).toHaveClass('object-cover');
+      const buttons = screen.getAllByRole('button');
+      expect(buttons.map((button) => button.textContent)).toEqual(['Remove image', 'Change image']);
+      fireEvent.click(screen.getByRole('button', { name: 'Remove image' }));
+      expect(onRemove).toHaveBeenCalledExactlyOnceWith('image-1');
+      fireEvent.click(screen.getByRole('button', { name: 'Change image' }));
+      expect(onAdd).toHaveBeenCalledOnce();
+    });
+
+    it('keeps the frame without an image, with the button that adds inside', () => {
+      const { container } = render(<ImagesField {...cover} images={[]} />);
+      const frame = container.querySelector('[data-part="frame"]');
+      expect(frame).toHaveClass('aspect-video');
+      expect(frame).toContainElement(screen.getByRole('button', { name: 'Add image' }));
+      expect(screen.getAllByRole('button')).toHaveLength(1);
+    });
+
+    it('blocks both buttons while an image is being read', () => {
+      const onRemove = vi.fn();
+      render(<ImagesField {...cover} onRemove={onRemove} loading loadingReason="Preparing" />);
+      fireEvent.click(screen.getByRole('button', { name: /Remove image/ }));
+      expect(onRemove).not.toHaveBeenCalled();
+      expect(screen.getByRole('button', { name: /Change image/ })).toHaveAttribute(
+        'aria-busy',
+        'true',
+      );
+    });
+
+    it('only shows the image when it is read only', () => {
+      const { container } = render(<ImagesField {...cover} readOnly />);
+      expect(container.querySelector('img')).toBeInTheDocument();
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    });
   });
 });

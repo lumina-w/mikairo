@@ -144,8 +144,7 @@ export function SavingsPlanPage() {
           </>
         ) : undefined
       }
-    >
-      <Stack gap={6}>
+      breadcrumb={
         <VisionTrail
           year={data.year}
           steps={[
@@ -153,6 +152,9 @@ export function SavingsPlanPage() {
             { label: plan.name, to: `${back}/savings/${planId}` },
           ]}
         />
+      }
+    >
+      <Stack gap={6}>
         {!online ? (
           <Banner tone="info" title={t('offline')} dismissLabel={t('dismiss')} action={null}>
             {t('offlineBody')}

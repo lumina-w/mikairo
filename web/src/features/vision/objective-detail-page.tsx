@@ -167,12 +167,14 @@ export function ObjectiveDetailPage() {
           </>
         )
       }
-    >
-      <Stack gap={6}>
+      breadcrumb={
         <VisionTrail
           year={data.year}
           steps={[{ label: data.title, to: `/vision/objectives/${data.id}` }]}
         />
+      }
+    >
+      <Stack gap={6}>
         {!online ? (
           <Banner tone="info" title={t('title')} dismissLabel={t('dismiss')} action={null}>
             {t('offline')}

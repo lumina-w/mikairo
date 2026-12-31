@@ -20,7 +20,7 @@ import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 const SHOWN = 2;
 const DAY = { day: 'numeric', month: 'long' } as const;
 
-/** The cover of a year: its phrase, the days left and its progress against the pace. */
+/** The cover of a year: its title and description, the days left and its progress against the pace. */
 export function YearCover({
   vision,
   today,
@@ -47,7 +47,12 @@ export function YearCover({
   return (
     <VisionCover
       title={t('cover.title', { year })}
-      {...(vision.phrase ? { phrase: vision.phrase } : {})}
+      // Without a title, what the person wrote takes its place.
+      {...(vision.title
+        ? { phrase: vision.title, ...(vision.phrase ? { description: vision.phrase } : {}) }
+        : vision.phrase
+          ? { phrase: vision.phrase }
+          : {})}
       {...(vision.cover_url ? { image: vision.cover_url } : {})}
       {...(starts > 0
         ? { detail: t('cover.startsIn', { count: starts }) }

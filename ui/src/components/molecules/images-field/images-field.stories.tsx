@@ -67,6 +67,27 @@ export const Described: Story = {
   },
 };
 
+const cover = { ...lake, removeLabel: 'Remove image' };
+const single = {
+  label: 'Cover image',
+  layout: 'single',
+  changeLabel: 'Change image',
+  max: undefined,
+  maxReason: undefined,
+  help: 'JPG, PNG or WebP. Only you see it.',
+} as const;
+
+export const Single: Story = {
+  tags: ['!dev'],
+  args: { ...single, images: [cover] },
+};
+
+export const SingleEmpty: Story = {
+  tags: ['!dev'],
+  args: { ...single, images: [] },
+};
+
+export const Optional: Story = { tags: ['!dev'], args: { optionalLabel: '(optional)' } };
 export const Loading: Story = {
   tags: ['!dev'],
   args: { loading: true, loadingReason: 'Preparing your image' },

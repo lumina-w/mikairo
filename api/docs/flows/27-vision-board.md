@@ -24,11 +24,11 @@ values are recorded.
 
 ## Journey
 
-1. **Open.** The cover with the phrase of the year on top, then the board:
-   three columns, To start, In progress and Achieved, with a card for each
-   objective. The card shows its image, area, title, key figure, progress, next
-   checkpoint with its last day (or that it has none) and deadline. Priority sets
-   the size of its image. "How to read the board", closed at first, explains the
+1. **Open.** The cover with the title and the description of the year on top, then
+   the board: three columns, To start, In progress and Achieved, with a card for
+   each objective. The card shows its image, area, title, key figure, progress, next
+   checkpoint with its last day (or that it has none) and deadline. Every
+   card has the same size, and a high priority is a label over its image. "How to read the board", closed at first, explains the
    columns, the pace and "to decide".
 2. **Move.** The user drags a card to another column or to another place in its
    column. Each card also has a "Move to" menu, which is the way on a phone and
@@ -40,9 +40,9 @@ values are recorded.
    |---|---|---|
    | Specific | What exactly do you want? | Title, area, type, model, images |
    | Measurable | How do you measure it? | Unit, target, how it is verified |
-   | Achievable | Where do you start? | Starting value, minimum, what you count on (new) and the pace it takes, such as "about 200,000 a month" |
+   | Achievable | Where do you start? | Starting value, minimum and what you count on (new) |
    | Relevant | Why does it matter? | Why, priority |
-   | Time-bound | When do you want it? | Deadline and the checkpoints, already split |
+   | Time-bound | When do you want it? | Deadline, with the days left and the pace it takes, such as "about 200,000 each month", and the checkpoints, already split |
 
 4. **Ground it.** From an open quarter of the objective: a habit, a goal, tasks,
    a routine or savings. They are created there and live in their own module.
@@ -169,24 +169,39 @@ Approved on 28-12-2026:
   ones, several at once (flow 28).
 - **Form:** `paceOf` in `objective-draft.ts` works out the pace by month, or by
   week with less than 60 days left. From 1,000 on it is rounded to two figures,
-  because it is said as "about". The pace of the step before the deadline uses
-  31 December until the user changes it.
+  because it is said as "about". It is in a card next to the deadline and
+  changes with it; an objective that already has a value counts from that value.
+- **Layout of the form** (owner, 31-12-2026): the dialog is 640 px wide. Short
+  fields go in pairs; a long text, or a field with no pair, takes the whole row.
+  Every field says if it is required (asterisk) or "(optional)" next to its name,
+  with `optionalLabel` of `@mikairo/ui`. The dialog of the cover does the same.
 - **Currency** (owner, 29-12-2026): a price is in COP or USD, and any other
   measure in money chooses "Money (COP)" or "Money (USD)" in the list of units,
   as the metrics of a goal do. Amounts are typed in whole units and dollars are
   stored in cents (`unitScale` in `goal-metric-format.ts`).
 - **Images** are asked for only when the objective is created; later they are in
   its page, as before.
+- **Same size for every card** (owner, 31-12-2026): the image is 16:9, the title
+  and the next checkpoint keep two lines and the figure one, also when empty.
+  Priority no longer changes the size; a high one says so over the image, and
+  the priority still orders the Quarter view. The other images of the Vision are
+  16:9 too, except the covers of the year and of an objective's page.
+- **How to read a view** (owner, 31-12-2026): the help of Board and of Year sits
+  on the information colour, closed and open, so it does not read as content; open,
+  its three parts are side by side, and one under another on a phone.
+- **Cover of an objective** (owner, 31-12-2026): its page shows only the image,
+  and all its words with the bar on hover and focus. They always show on a touch
+  screen and without an image.
 - **Measures:** `web/src/features/vision/measure-writes.ts` writes them to the
   Dexie table `objective_readings` and the outbox (`objective_reading`). The API
   never sends that table back: Today and the objective bring the value.
   The title of a measurement in Today opens its detail, which says that it is an
   objective of the Vision and lists its values (flow 08).
+  Values are listed newest first in pages (owner, 31-12-2026: every history looks
+  the same): six in that dialog and ten in the page of the objective.
 - **A mistaken value** can still be deleted from the objective, online, as the
   page of a savings plan lets a movement be deleted. A second value on the same
   day replaces the first.
 - **Contributions** can also be made in the page of the savings plan.
 - **How each module goes** needs a connection the first time; after that the
   last answer read is shown.
-  Values are listed newest first in pages (owner, 31-12-2026: every history looks
-  the same): six in that dialog and ten in the page of the objective.

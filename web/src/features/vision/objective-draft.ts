@@ -25,6 +25,7 @@ export const PRIORITIES: readonly ObjectivePriority[] = ['high', 'normal', 'low'
 export const MAX_PER_AREA = 5;
 export const MAX_IMAGES = 3;
 export const PHRASE_MAX = 160;
+export const COVER_TITLE_MAX = 60;
 export const EXPECTED_TEXT_MAX = 280;
 
 /** An objective as its form edits it: numbers stay text until saved. */
@@ -276,13 +277,21 @@ export function toObjectiveUpdate(draft: ObjectiveDraft, objective: Objective): 
   };
 }
 
+/** The days left until the deadline, 0 on the day itself; nothing for a date it cannot take. */
+export function daysTo(deadline: LocalDate, { year, today }: ObjectiveRules): number | undefined {
+  if (!deadline || deadline < today || deadline.slice(0, 4) !== String(year)) return undefined;
+  return Math.round((Date.parse(deadline) - Date.parse(today)) / 86_400_000);
+}
+
 /**
  * How much the person has to do on average from where they start to the target, by month or, with
- * less than two months left, by week. Nothing while the measure or the deadline is missing.
+ * less than two months left, by week. An objective that already has a value counts from it. Nothing
+ * while the measure or the deadline is missing, or once the target is reached.
  */
 export function paceOf(
   draft: ObjectiveDraft,
   { year, today }: ObjectiveRules,
+  current?: number,
 ): { amount: number; every: 'month' | 'week' } | undefined {
   const measure = measureOf(draft);
   if (draft.type === 'achievement' || metricProblems(measure).length > 0 || !draft.deadline)
@@ -291,7 +300,9 @@ export function paceOf(
   const days = (Date.parse(draft.deadline) - Date.parse(first)) / 86_400_000 + 1;
   if (!(days > 0)) return undefined;
   const every = days >= 60 ? 'month' : 'week';
-  const rest = Math.abs(Number(measure.target) - Number(measure.start));
+  const left = Number(measure.target) - (current ?? Number(measure.start));
+  const rest = measure.direction === 'down' ? -left : left;
+  if (rest <= 0) return undefined;
   const amount = Math.ceil(rest / Math.max(1, days / (every === 'month' ? 30.4 : 7)));
   // It is said as "about", so a large number keeps its first two figures.
   const step = amount < 1000 ? 1 : 10 ** (String(amount).length - 2);

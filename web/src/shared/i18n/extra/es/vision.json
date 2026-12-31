@@ -13,6 +13,7 @@
   "delete": "Eliminar",
   "deleting": "Eliminando",
   "optional": "Opcional.",
+  "optionalMark": "(opcional)",
   "counter": "{{count}} de {{max}}",
   "offline": "Sin conexión puedes ver tu visión, pero no cambiarla.",
   "offlineReason": "Necesitas conexión para esto.",
@@ -30,12 +31,14 @@
   },
   "cover": {
     "title": "Mi visión para {{year}}",
-    "description": "Una frase y una imagen para tu {{year}}. Puedes cambiarlas cuando quieras.",
     "edit": "Editar portada",
-    "phrase": "Frase del año",
-    "phrasePlaceholder": "Un año para construir con calma",
+    "name": "Título",
+    "namePlaceholder": "Un año para construir con calma",
+    "about": "Descripción",
+    "aboutPlaceholder": "Qué quieres que sea este año para ti",
     "image": "Imagen de portada",
-    "imageMax": "La portada lleva una sola imagen. Quítala para poner otra.",
+    "removeImage": "Quitar imagen",
+    "changeImage": "Cambiar imagen",
     "saved": "Visión guardada.",
     "startsIn_one": "Empieza en {{count}} día",
     "startsIn_other": "Empieza en {{count}} días",
@@ -57,11 +60,11 @@
     "help": {
       "title": "Cómo leer el tablero",
       "columns": "Columnas",
-      "columnsText": "Mueves las tarjetas según en qué van. Un objetivo por empezar pasa solo a En curso cuando creas su primer hábito, meta o plan de ahorro. Llegar al 100 % no lo marca como logrado: eso lo decides tú.",
+      "columnsText": "Mueve cada tarjeta según en qué va. Pasa sola a En curso con su primer hábito, meta o plan de ahorro. Marcarla como lograda lo decides tú.",
       "pace": "Ritmo",
-      "paceText": "Compara lo que llevas con lo que deberías llevar hoy, según los días que pasaron desde que empezaste. Bajo el ritmo quiere decir más de 10 puntos por debajo.",
+      "paceText": "Compara lo que llevas con lo que deberías llevar hoy. Bajo el ritmo es ir más de 10 puntos por debajo.",
       "pending": "Por decidir",
-      "pendingText": "Objetivos que se vencieron, no lograron una etapa, van bajo el ritmo o llevan tiempo sin registros."
+      "pendingText": "Objetivos vencidos, con una etapa no lograda, bajo el ritmo o con tiempo sin registros."
     },
     "move": "Mover {{name}}",
     "moveTo": "Mover a {{column}}",
@@ -79,10 +82,6 @@
   "filters": {
     "title": "Filtrar objetivos",
     "all": "Todos",
-    "status": "Estado",
-    "area": "Área",
-    "type": "Tipo",
-    "quarter": "Con etapa en",
     "pace": "Cómo va",
     "paceParts": {
       "on_pace": "Al ritmo",
@@ -91,6 +90,10 @@
       "dropped": "Descartados"
     },
     "withCount": "{{label}} ({{count}})",
+    "status": "Estado",
+    "area": "Área",
+    "type": "Tipo",
+    "quarter": "Con etapa en",
     "plans": "Plan",
     "plansTasks": "Con tareas",
     "plansRoutine": "Con rutina",
@@ -130,6 +133,7 @@
   },
   "priority": {
     "high": "Alta",
+    "highLabel": "Prioridad alta",
     "normal": "Normal",
     "low": "Baja"
   },
@@ -185,7 +189,7 @@
     "deadlinePlaceholder": "DD/MM/AAAA",
     "deadlineInvalid": "Elige un día del año, desde hoy.",
     "priority": "Prioridad",
-    "priorityHelp": "Define el tamaño de su tarjeta en la visión.",
+    "priorityHelp": "La alta se marca en su tarjeta, y en Trimestre va primero lo más importante.",
     "why": "Por qué importa",
     "whyPlaceholder": "Quiero volver a tocar con mis amigos",
     "whyRequired": "Cuenta por qué importa.",
@@ -226,8 +230,15 @@
     "resources": "Con qué cuentas",
     "resourcesPlaceholder": "Un ahorro inicial, dos tardes libres y un profesor conocido",
     "pace": {
-      "month": "Para llegar el {{date}} son unos {{amount}} cada mes.",
-      "week": "Para llegar el {{date}} son unos {{amount}} cada semana."
+      "month": "Unos {{amount}} cada mes",
+      "week": "Unos {{amount}} cada semana"
+    },
+    "deadlineCard": {
+      "title": "Hasta esa fecha",
+      "none": "Elige una fecha",
+      "today": "Es hoy",
+      "days_one": "Falta {{count}} día",
+      "days_other": "Faltan {{count}} días"
     },
     "questions": {
       "specific": "¿Qué quieres exactamente?",
@@ -259,6 +270,7 @@
     "current": "Valor actual",
     "progress": "{{value}}, {{progress}} del camino a {{target}}",
     "history": "Valores registrados",
+    "historyPages": "Páginas de valores registrados",
     "fromHabit": "Este hábito cuenta el avance.",
     "record": "Registrar un valor",
     "recordIn": "En Hoy, en Mediciones de tus objetivos",
@@ -270,7 +282,6 @@
     "yesOrNo": "Se cumple o no",
     "addTasks": "Añadir tareas",
     "addTasksHelp": "No se mide con un número. Añade tareas para ver cómo avanza.",
-    "historyPages": "Páginas de valores registrados",
     "needsCheckpoint": "No se mide con un número. Añade una etapa y sus tareas para ver cómo avanza."
   },
   "checkpoint": {

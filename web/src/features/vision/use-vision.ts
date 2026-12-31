@@ -114,22 +114,24 @@ export function useObjectiveProgress(id: string, online: boolean) {
 const refreshVision = (client: QueryClient) =>
   client.invalidateQueries({ queryKey: queryKeys.vision.all });
 
-/** Creates the vision of a year or edits its phrase, then its cover when it changed. */
+/** Creates the vision of a year or edits its title and phrase, then its cover when it changed. */
 export function useSaveVision() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async ({
       year,
+      title,
       phrase,
       cover,
     }: {
       year: number;
+      title: string | null;
       phrase: string | null;
       /** `undefined` keeps the saved cover, `null` removes it. */
       cover: Blob | null | undefined;
     }) => {
       const params = { path: { year } };
-      const vision = await unwrap(api.PUT('/visions/{year}', { params, body: { phrase } }));
+      const vision = await unwrap(api.PUT('/visions/{year}', { params, body: { title, phrase } }));
       if (cover === undefined) return vision;
       return unwrap(
         cover
@@ -137,7 +139,7 @@ export function useSaveVision() {
           : api.DELETE('/visions/{year}/cover', { params }),
       );
     },
-    // The phrase may be saved even when the cover fails.
+    // The words may be saved even when the cover fails.
     onSettled: () => refreshVision(client),
   });
 }

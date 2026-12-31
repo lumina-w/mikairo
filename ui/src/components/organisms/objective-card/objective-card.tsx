@@ -1,4 +1,4 @@
-import { CircleCheck, CircleSlash, type LucideIcon } from 'lucide-react';
+import { ArrowUp, CircleCheck, CircleSlash, type LucideIcon } from 'lucide-react';
 import { cloneElement, type ReactElement, type ReactNode, useState } from 'react';
 import { Card } from '@/components/atoms/card/card';
 import { CategoryDot, type CategoryColor } from '@/components/atoms/category-dot/category-dot';
@@ -10,9 +10,6 @@ import { cn } from '@/lib/cn';
 
 export type ObjectiveCardElement = 'div' | 'li';
 export type ObjectiveCardHeadingLevel = 2 | 3;
-
-/** The `priority` of an objective, as the API's `ObjectivePriority` sends it; it sets the size. */
-export type ObjectiveCardPriority = 'high' | 'low' | 'normal';
 
 /** The `status` of an objective, as the API's `ObjectiveStatus` sends it. */
 export type ObjectiveCardStatus = 'achieved' | 'active' | 'dropped' | 'planned';
@@ -52,8 +49,8 @@ export interface ObjectiveCardProps {
   link: ReactElement<{ className?: string; children?: string }>;
   /** What comes next in words, such as "Next: 20 books, by March 31", under its progress. */
   next?: string;
-  /** The more it matters, the taller its image and, in `high`, the larger its title. */
-  priority?: ObjectiveCardPriority;
+  /** Says over the image that it matters most, such as "High priority"; only for a high one. */
+  priorityLabel?: string;
   /** How far the objective has come (`progress_pct`), from 0 to 100. */
   progress: number;
   /** The progress and the pace in words, such as "25%, expected 11%", shown and read as the bar's value. */
@@ -89,17 +86,11 @@ function toneOf(status: ObjectiveCardStatus, behind: boolean): ProgressBarTone {
   return behind ? 'warning' : 'action';
 }
 
-/** The image takes the width of the card; its height says how much the objective matters. */
-const imageRatios: Record<ObjectiveCardPriority, string> = {
-  high: 'aspect-8/5',
-  low: 'aspect-4/1',
-  normal: 'aspect-9/4',
-};
-
 /**
  * One objective of the vision board, led by its image, or by the colour and icon of its area: the
  * area over the image, the title, the key figure, the progress against the pace, what comes next and
- * the deadline.
+ * the deadline. Every card of the same width has the same height: each part keeps its room, also
+ * when the objective has nothing to say in it.
  * The whole card opens the objective through one link, except its `action`.
  */
 export function ObjectiveCard({
@@ -115,7 +106,7 @@ export function ObjectiveCard({
   image,
   link,
   next,
-  priority = 'normal',
+  priorityLabel,
   progress,
   progressText,
   status = 'active',
@@ -135,19 +126,13 @@ export function ObjectiveCard({
         className,
       )}
     >
-      <div
-        data-status={status}
-        data-priority={priority}
-        data-behind={behind || undefined}
-        className="flex flex-col gap-3"
-      >
+      <div data-status={status} data-behind={behind || undefined} className="flex flex-col gap-3">
         <div className="relative -mx-3 -mt-3">
           <span
             aria-hidden="true"
             data-part="image"
             className={cn(
-              'grid w-full place-items-center overflow-hidden',
-              imageRatios[priority],
+              'grid aspect-video w-full place-items-center overflow-hidden',
               (!image || failed === image) && cn('text-on-category', areaClasses[area.color]),
             )}
           >
@@ -174,33 +159,39 @@ export function ObjectiveCard({
               {area.name}
             </Text>
           </span>
+          {/* The corner across from the area, so both fit in the narrowest column. */}
+          {priorityLabel && (
+            <span data-part="priority" className="absolute end-3 bottom-3 flex">
+              <StatusPill icon={ArrowUp} tone="info">
+                {priorityLabel}
+              </StatusPill>
+            </span>
+          )}
         </div>
         <div className="flex min-w-0 flex-col gap-2">
           <Text
             as={headingLevel === 2 ? 'h2' : 'h3'}
-            variant={priority === 'high' ? 'heading3' : 'title'}
-            className="break-words"
+            variant="title"
+            className="line-clamp-2 min-h-[2lh] break-words"
           >
             {cloneElement<{ className?: string; children?: string; draggable?: boolean }>(link, {
               // The link covers the card, so all of it opens the objective. It is not dragged on
               // its own, so a board can drag the whole card.
               draggable: false,
               className:
-                'text-fg no-underline after:absolute after:inset-0 after:content-[""] hover:text-fg',
+                'text-fg no-underline after:absolute after:inset-0 after:content-[""] hover:text-fg focus-visible:outline-none focus-visible:after:outline-(length:--mk-border-width-focus) focus-visible:after:-outline-offset-(--mk-offset-focus) focus-visible:after:outline-action focus-visible:after:outline-solid',
               children: title,
             })}
           </Text>
-          {figure && (
-            <Text
-              as="span"
-              variant="bodySm"
-              tone="muted"
-              className="tabular-nums"
-              data-part="figure"
-            >
-              {figure}
-            </Text>
-          )}
+          <Text
+            as="span"
+            variant="bodySm"
+            tone="muted"
+            className="line-clamp-1 min-h-[1lh] break-all tabular-nums"
+            data-part="figure"
+          >
+            {figure}
+          </Text>
           <ProgressBar
             label={title}
             value={clamp(progress)}
@@ -214,37 +205,37 @@ export function ObjectiveCard({
           <Text as="span" variant="caption" tone="muted" className="tabular-nums">
             {progressText}
           </Text>
-          {next && (
-            <Text
-              as="span"
-              variant="bodySm"
-              className="line-clamp-2 break-words tabular-nums"
-              data-part="next"
-            >
-              {next}
-            </Text>
-          )}
-          {(deadline ?? action ?? ended) && (
-            <div className="flex min-h-control-md items-center justify-between gap-2">
-              <span className="flex min-w-0 flex-wrap items-center gap-2">
-                {ended && (
-                  <StatusPill
-                    icon={status === 'achieved' ? CircleCheck : CircleSlash}
-                    tone={status === 'achieved' ? 'success' : 'neutral'}
-                  >
-                    {statusLabel}
-                  </StatusPill>
-                )}
-                {deadline && (
-                  <Text as="span" variant="caption" tone="muted">
-                    {deadline}
-                  </Text>
-                )}
-              </span>
-              {/* Over the link that covers the card. */}
-              {action && <span className="relative z-10 flex-none">{action}</span>}
-            </div>
-          )}
+          <Text
+            as="span"
+            variant="bodySm"
+            className="line-clamp-2 min-h-[2lh] break-words tabular-nums"
+            data-part="next"
+          >
+            {next}
+          </Text>
+          <div
+            className="flex min-h-control-md items-center justify-between gap-2"
+            data-part="last"
+          >
+            {/* Two lines of its own fit in the height of the action. */}
+            <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+              {ended && (
+                <StatusPill
+                  icon={status === 'achieved' ? CircleCheck : CircleSlash}
+                  tone={status === 'achieved' ? 'success' : 'neutral'}
+                >
+                  {statusLabel}
+                </StatusPill>
+              )}
+              {deadline && (
+                <Text as="span" variant="caption" tone="muted">
+                  {deadline}
+                </Text>
+              )}
+            </span>
+            {/* Over the link that covers the card. */}
+            {action && <span className="relative z-10 flex-none">{action}</span>}
+          </div>
         </div>
       </div>
     </Card>

@@ -1,6 +1,7 @@
 import {
   FieldMessage,
   FormField,
+  Label,
   SegmentedControl,
   SelectField,
   Stack,
@@ -28,12 +29,29 @@ export interface LinkedHabit {
 }
 
 /** A library control named by a visible label above it. */
-function Labeled({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+export function Labeled({
+  id,
+  label,
+  required = false,
+  children,
+}: {
+  id: string;
+  label: string;
+  /** Marks the label with the asterisk, in a form that marks every field. */
+  required?: boolean;
+  children: ReactNode;
+}) {
   return (
     <Stack gap={2}>
-      <Text as="p" id={id} variant="label">
-        {label}
-      </Text>
+      {required ? (
+        <Label id={id} required>
+          {label}
+        </Label>
+      ) : (
+        <Text as="p" id={id} variant="label">
+          {label}
+        </Text>
+      )}
       {children}
     </Stack>
   );
@@ -42,15 +60,17 @@ function Labeled({ id, label, children }: { id: string; label: string; children:
 /** The currency of the price of an objective that is bought. */
 export function CurrencyField({
   value,
+  required = false,
   onChange,
 }: {
   value: Currency;
+  required?: boolean;
   onChange: (currency: Currency) => void;
 }) {
   const { t } = useTranslation('goals');
   const id = useId();
   return (
-    <Labeled id={id} label={t('form.currency')}>
+    <Labeled id={id} label={t('form.currency')} required={required}>
       <SegmentedControl
         aria-labelledby={id}
         value={value}
@@ -89,29 +109,35 @@ export function MetricNumbers({
     : problems.includes('percent')
       ? t('form.percentMax')
       : undefined;
+  const fields = names.map((name) => (
+    <FormField
+      key={name}
+      type="number"
+      min={0}
+      step={1}
+      label={`${labels[name] ?? t(`form.${name}`)}${currency ? ` (${currency.toUpperCase()})` : ''}`}
+      placeholder={t('form.numberPlaceholder')}
+      required
+      errorMessages={{
+        valueMissing: t('form.numberMissing'),
+        rangeUnderflow: t('form.numberInvalid'),
+        stepMismatch: t('form.numberInvalid'),
+        badInput: t('form.numberInvalid'),
+      }}
+      value={metric[name]}
+      onChange={(event) => onChange({ [name]: event.target.value })}
+    />
+  ));
   return (
     <Stack gap={1}>
-      <StepDialogFields columns={names.length === 3 ? 3 : 2} keepColumns>
-        {names.map((name) => (
-          <FormField
-            key={name}
-            type="number"
-            min={0}
-            step={1}
-            label={`${labels[name] ?? t(`form.${name}`)}${currency ? ` (${currency.toUpperCase()})` : ''}`}
-            placeholder={t('form.numberPlaceholder')}
-            required
-            errorMessages={{
-              valueMissing: t('form.numberMissing'),
-              rangeUnderflow: t('form.numberInvalid'),
-              stepMismatch: t('form.numberInvalid'),
-              badInput: t('form.numberInvalid'),
-            }}
-            value={metric[name]}
-            onChange={(event) => onChange({ [name]: event.target.value })}
-          />
-        ))}
-      </StepDialogFields>
+      {/* A number alone takes the width it is given; the caller pairs it with another field. */}
+      {fields.length === 1 ? (
+        fields
+      ) : (
+        <StepDialogFields columns={fields.length === 3 ? 3 : 2} keepColumns>
+          {fields}
+        </StepDialogFields>
+      )}
       {order ? <FieldMessage tone="error">{order}</FieldMessage> : null}
     </Stack>
   );
@@ -120,56 +146,65 @@ export function MetricNumbers({
 /** Each currency is one more unit in the list, which keeps the form in one screen. */
 const MONEY_USD = 'money-usd';
 
-/** The unit of an outcome and whether it goes up or down. */
+/** The unit of an outcome and whether it goes up or down, both or the one of `only`. */
 export function OutcomeUnit({
   metric,
+  only,
+  required = false,
   onChange,
 }: {
   metric: MetricDraft;
+  only?: 'unit' | 'direction';
+  /** Marks the direction too, in a form that marks every field. */
+  required?: boolean;
   onChange: (patch: Partial<MetricDraft>) => void;
 }) {
   const { t } = useTranslation('goals');
   const ids = useId();
   return (
     <>
-      <SelectField
-        label={t('form.unit')}
-        placeholder={t('form.unitPlaceholder')}
-        labels={{ empty: t('form.selectEmpty') }}
-        required
-        value={
-          metric.unit === 'money' && metric.currency === 'usd'
-            ? MONEY_USD
-            : metric.unit || undefined
-        }
-        onValueChange={(value) =>
-          onChange(
-            value === MONEY_USD
-              ? { unit: 'money', currency: 'usd' }
-              : { unit: METRIC_UNITS.find((unit) => unit === value) ?? '', currency: 'cop' },
-          )
-        }
-        options={METRIC_UNITS.flatMap((unit) => {
-          const label = t(`form.units.${unit}`);
-          return unit === 'money'
-            ? [
-                { value: unit, label: `${label} (COP)` },
-                { value: MONEY_USD, label: `${label} (USD)` },
-              ]
-            : [{ value: unit, label }];
-        })}
-      />
-      <Labeled id={`${ids}-direction`} label={t('form.direction')}>
-        <SegmentedControl
-          aria-labelledby={`${ids}-direction`}
-          value={metric.direction}
-          onValueChange={(value) => onChange({ direction: value === 'down' ? 'down' : 'up' })}
-          options={[
-            { value: 'up', label: t('form.up') },
-            { value: 'down', label: t('form.down') },
-          ]}
+      {only === 'direction' ? null : (
+        <SelectField
+          label={t('form.unit')}
+          placeholder={t('form.unitPlaceholder')}
+          labels={{ empty: t('form.selectEmpty') }}
+          required
+          value={
+            metric.unit === 'money' && metric.currency === 'usd'
+              ? MONEY_USD
+              : metric.unit || undefined
+          }
+          onValueChange={(value) =>
+            onChange(
+              value === MONEY_USD
+                ? { unit: 'money', currency: 'usd' }
+                : { unit: METRIC_UNITS.find((unit) => unit === value) ?? '', currency: 'cop' },
+            )
+          }
+          options={METRIC_UNITS.flatMap((unit) => {
+            const label = t(`form.units.${unit}`);
+            return unit === 'money'
+              ? [
+                  { value: unit, label: `${label} (COP)` },
+                  { value: MONEY_USD, label: `${label} (USD)` },
+                ]
+              : [{ value: unit, label }];
+          })}
         />
-      </Labeled>
+      )}
+      {only === 'unit' ? null : (
+        <Labeled id={`${ids}-direction`} label={t('form.direction')} required={required}>
+          <SegmentedControl
+            aria-labelledby={`${ids}-direction`}
+            value={metric.direction}
+            onValueChange={(value) => onChange({ direction: value === 'down' ? 'down' : 'up' })}
+            options={[
+              { value: 'up', label: t('form.up') },
+              { value: 'down', label: t('form.down') },
+            ]}
+          />
+        </Labeled>
+      )}
     </>
   );
 }

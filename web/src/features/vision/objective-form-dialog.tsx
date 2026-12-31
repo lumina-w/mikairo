@@ -7,9 +7,11 @@ import type { FormDialogProps } from '@/app/layout/form-dialog-host';
 import { useMe } from '@/features/account/use-me';
 import { busy } from '@/features/auth/field-copy';
 import { METRIC_COPY, metricProblems, ORDER_COPY } from '@/features/goals/goal-draft';
+import { unitScale } from '@/features/goals/goal-metric-format';
 import { WIDE_DIALOG } from '@/features/habits/habit-form/habit-dialog-frame';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import {
+  draftUnit,
   MAX_IMAGES,
   MAX_PER_AREA,
   MEASURE_FIRST,
@@ -230,6 +232,7 @@ function ObjectiveForm({
   const pictures = objective ? null : (
     <ImagesField
       label={t('images.label')}
+      optionalLabel={t('optionalMark')}
       addLabel={t('images.add')}
       help={t('images.formHelp')}
       max={MAX_IMAGES}
@@ -247,6 +250,12 @@ function ObjectiveForm({
         : { loading: false as const })}
     />
   );
+  // What it has now only says how much is left while it is counted in the same unit.
+  const same = objective && draftUnit(draft).unit === objective.unit;
+  const current =
+    same && objective.current_value !== null
+      ? objective.current_value / unitScale(objective)
+      : undefined;
   const common = { draft, change };
   const fields: Record<ObjectiveStep, () => ReactNode> = {
     specific: () => (
@@ -255,14 +264,15 @@ function ObjectiveForm({
       </SpecificStep>
     ),
     measurable: () => <MeasurableStep {...common} habits={habits} />,
-    achievable: () => <AchievableStep {...common} rules={rules} />,
+    achievable: () => <AchievableStep {...common} />,
     relevant: () => <RelevantStep {...common} />,
-    timebound: () => <TimeboundStep {...common} only={only} rules={rules} />,
+    timebound: () => <TimeboundStep {...common} only={only} rules={rules} current={current} />,
   };
 
   return (
     <StepDialog
       open
+      compact
       title={t(objective ? 'form.editTitle' : 'form.newTitle')}
       closeLabel={t('dismiss')}
       onClose={onClose}

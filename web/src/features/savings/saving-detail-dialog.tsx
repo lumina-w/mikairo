@@ -36,7 +36,7 @@ export function SavingDetailDialog({
   onContribute: () => void;
   onClose: () => void;
 }) {
-  const { t } = useTranslation(['savings', 'today']);
+  const { t } = useTranslation(['savings', 'today', 'common']);
   const areaName = useAreaName();
   const online = useOnline();
   const text = useSavingsText(saving.currency);
@@ -51,6 +51,7 @@ export function SavingDetailDialog({
     <DetailDialog
       title={saving.name}
       path={[
+        { label: t('common:nav.vision'), to: '/vision' },
         ...(area ? [{ label: area, to: visionAreaPath(saving.area) }] : []),
         { label: saving.objective_title, to: `/vision/objectives/${saving.objective}` },
       ]}
@@ -123,8 +124,8 @@ export function SavingDetailDialog({
               ) : movements.data ? (
                 <Text tone="muted">{t('movements.none')}</Text>
               ) : null}
-            </DetailPanel>
               <Pagination {...pagination} />
+            </DetailPanel>
           ),
         },
       ]}

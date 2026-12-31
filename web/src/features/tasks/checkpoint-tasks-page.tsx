@@ -100,8 +100,7 @@ export function CheckpointTasksPage() {
           online={online}
         />
       }
-    >
-      <Stack gap={5}>
+      breadcrumb={
         <VisionTrail
           year={objective.data.year}
           steps={[
@@ -109,6 +108,9 @@ export function CheckpointTasksPage() {
             { label: title, to: `/vision/objectives/${id}/checkpoints/${checkpointId}` },
           ]}
         />
+      }
+    >
+      <Stack gap={5}>
         {!online ? (
           <Banner tone="info" title={t('title')} dismissLabel={t('dismiss')} action={null}>
             {t('offlineBody')}

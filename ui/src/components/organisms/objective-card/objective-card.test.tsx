@@ -85,11 +85,49 @@ describe('ObjectiveCard', () => {
     expect(imagePart(container)).toHaveClass('bg-category-orange');
   });
 
-  it('draws a taller image and a larger title the more it matters', () => {
-    const { container, rerender } = render(<ObjectiveCard {...trip} priority="high" />);
-    expect(imagePart(container)).toHaveClass('aspect-8/5');
-    rerender(<ObjectiveCard {...trip} priority="low" />);
-    expect(imagePart(container)).toHaveClass('aspect-4/1');
+  it('has one image ratio and keeps the room of every part, whatever it says', () => {
+    const { container, rerender } = render(<ObjectiveCard {...trip} figure={undefined} />);
+    const room = () =>
+      ['figure', 'next', 'last'].map(
+        (part) => container.querySelector(`[data-part="${part}"]`)?.className,
+      );
+    const empty = room();
+    expect(imagePart(container)).toHaveClass('aspect-video');
+    expect(empty[0]).toContain('min-h-[1lh]');
+    expect(empty[1]).toContain('min-h-[2lh]');
+    expect(empty[2]).toContain('min-h-control-md');
+    rerender(
+      <ObjectiveCard
+        {...trip}
+        priorityLabel="High priority"
+        next="Next: $1,200,000, by June 30"
+        deadline="By December"
+        status="achieved"
+      />,
+    );
+    expect(imagePart(container)).toHaveClass('aspect-video');
+    expect(room()).toEqual(empty);
+  });
+
+  it('cuts a long title at two lines and keeps all of it in the link', () => {
+    const title = 'Travel along the whole coast with my family, stopping in every town';
+    render(<ObjectiveCard {...trip} title={title} />);
+    expect(screen.getByRole('heading')).toHaveClass('line-clamp-2', 'min-h-[2lh]');
+    expect(screen.getByRole('link', { name: title })).toBeInTheDocument();
+  });
+
+  it('draws its focus around the card, since the title is cut (WCAG 2.4.7)', () => {
+    render(<ObjectiveCard {...trip} />);
+    expect(screen.getByRole('link')).toHaveClass('focus-visible:after:outline-action');
+  });
+
+  it('says a high priority in words, across from the area', () => {
+    const { container, rerender } = render(<ObjectiveCard {...trip} />);
+    expect(container.querySelector('[data-part="priority"]')).not.toBeInTheDocument();
+    rerender(<ObjectiveCard {...trip} priorityLabel="High priority" />);
+    expect(screen.getByText('High priority')).toBeInTheDocument();
+    expect(container.querySelector('[data-part="priority"]')).toHaveClass('end-3', 'bottom-3');
+    expect(container.querySelector('[data-part="area"]')).toHaveClass('start-3', 'top-3');
   });
 
   it('keeps the area on its own surface over the image', () => {
@@ -108,7 +146,7 @@ describe('ObjectiveCard', () => {
 
   it('says what comes next only when the product passes it', () => {
     const { container, rerender } = render(<ObjectiveCard {...trip} />);
-    expect(container.querySelector('[data-part="next"]')).not.toBeInTheDocument();
+    expect(container.querySelector('[data-part="next"]')).toBeEmptyDOMElement();
     rerender(<ObjectiveCard {...trip} next="Next: $1,200,000, by June 30" />);
     expect(screen.getByText('Next: $1,200,000, by June 30')).toBeInTheDocument();
   });

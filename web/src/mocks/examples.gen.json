@@ -2514,7 +2514,8 @@
       "200": {
         "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
         "year": 2027,
-        "phrase": "Un año para crear",
+        "title": "Un año para crear",
+        "phrase": "Con calma y con los míos",
         "cover_url": null,
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2026-12-28T12:00:00Z",
@@ -2596,7 +2597,8 @@
       "200": {
         "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
         "year": 2027,
-        "phrase": "Un año para crear",
+        "title": "Un año para crear",
+        "phrase": "Con calma y con los míos",
         "cover_url": null,
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2026-12-28T12:00:00Z",
@@ -2672,7 +2674,8 @@
       "201": {
         "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
         "year": 2027,
-        "phrase": "Un año para crear",
+        "title": "Un año para crear",
+        "phrase": "Con calma y con los míos",
         "cover_url": null,
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2026-12-28T12:00:00Z",
@@ -2754,7 +2757,8 @@
       "200": {
         "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
         "year": 2027,
-        "phrase": "Un año para crear",
+        "title": "Un año para crear",
+        "phrase": "Con calma y con los míos",
         "cover_url": null,
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2026-12-28T12:00:00Z",
@@ -2836,7 +2840,8 @@
       "200": {
         "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
         "year": 2027,
-        "phrase": "Un año para crear",
+        "title": "Un año para crear",
+        "phrase": "Con calma y con los míos",
         "cover_url": null,
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2026-12-28T12:00:00Z",
@@ -3454,7 +3459,8 @@
       "200": {
         "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
         "year": 2027,
-        "phrase": "Un año para crear",
+        "title": "Un año para crear",
+        "phrase": "Con calma y con los míos",
         "cover_url": null,
         "created_at": "2026-12-28T12:00:00Z",
         "updated_at": "2026-12-28T12:00:00Z",

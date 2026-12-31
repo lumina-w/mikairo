@@ -5080,6 +5080,9 @@ export interface components {
       /** Format: uuid */
       readonly id: string;
       readonly year: number;
+      /** @description Title of the cover, or null. */
+      readonly title: string | null;
+      /** @description Description of the cover, or null. Without a title it is shown as the title. */
       readonly phrase: string | null;
       /** @description Path of the cover image, or null. */
       readonly cover_url: string | null;
@@ -5404,6 +5407,8 @@ export interface components {
       image: string;
     };
     VisionInput: {
+      /** @description Title of the cover. A request without it keeps the saved one. */
+      title?: string | null;
       phrase?: string | null;
     };
     /** @description A vision pulled by `/sync/pull`; its objectives are pulled apart. */
@@ -5411,6 +5416,9 @@ export interface components {
       /** Format: uuid */
       readonly id: string;
       readonly year: number;
+      /** @description Title of the cover, or null. */
+      readonly title: string | null;
+      /** @description Description of the cover, or null. Without a title it is shown as the title. */
       readonly phrase: string | null;
       /** @description Path of the cover image, or null. */
       readonly cover_url: string | null;
@@ -12522,7 +12530,8 @@ export interface operations {
            * @example {
            *       "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
            *       "year": 2027,
-           *       "phrase": "Un año para crear",
+           *       "title": "Un año para crear",
+           *       "phrase": "Con calma y con los míos",
            *       "cover_url": null,
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2026-12-28T12:00:00Z",
@@ -12619,7 +12628,8 @@ export interface operations {
       content: {
         /**
          * @example {
-         *       "phrase": "Un año para crear"
+         *       "title": "Un año para crear",
+         *       "phrase": "Con calma y con los míos"
          *     }
          */
         'application/json': components['schemas']['VisionInput'];
@@ -12636,7 +12646,8 @@ export interface operations {
            * @example {
            *       "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
            *       "year": 2027,
-           *       "phrase": "Un año para crear",
+           *       "title": "Un año para crear",
+           *       "phrase": "Con calma y con los míos",
            *       "cover_url": null,
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2026-12-28T12:00:00Z",
@@ -12725,7 +12736,8 @@ export interface operations {
            * @example {
            *       "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
            *       "year": 2027,
-           *       "phrase": "Un año para crear",
+           *       "title": "Un año para crear",
+           *       "phrase": "Con calma y con los míos",
            *       "cover_url": null,
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2026-12-28T12:00:00Z",
@@ -12835,7 +12847,8 @@ export interface operations {
            * @example {
            *       "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
            *       "year": 2027,
-           *       "phrase": "Un año para crear",
+           *       "title": "Un año para crear",
+           *       "phrase": "Con calma y con los míos",
            *       "cover_url": null,
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2026-12-28T12:00:00Z",
@@ -12945,7 +12958,8 @@ export interface operations {
            * @example {
            *       "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
            *       "year": 2027,
-           *       "phrase": "Un año para crear",
+           *       "title": "Un año para crear",
+           *       "phrase": "Con calma y con los míos",
            *       "cover_url": null,
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2026-12-28T12:00:00Z",
@@ -13848,7 +13862,8 @@ export interface operations {
            * @example {
            *       "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
            *       "year": 2027,
-           *       "phrase": "Un año para crear",
+           *       "title": "Un año para crear",
+           *       "phrase": "Con calma y con los míos",
            *       "cover_url": null,
            *       "created_at": "2026-12-28T12:00:00Z",
            *       "updated_at": "2026-12-28T12:00:00Z",

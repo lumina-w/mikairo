@@ -109,6 +109,11 @@ export type SelectFieldProps = SelectFieldFilterProps &
     name?: string;
     /** Runs with the value of the option the person chooses. */
     onValueChange?: (value: string) => void;
+    /**
+     * The word that marks an optional field, such as "(optional)", in the product's language: muted
+     * after the text and read with it. Left out of a `required` field.
+     */
+    optionalLabel?: string;
     /** The options, in the order they are listed. */
     options: SelectFieldOption[];
     /** Shown in `fg-subtle` while nothing is chosen, such as "Choose a timezone". */
@@ -182,6 +187,7 @@ export function SelectField({
   loading = false,
   name,
   onValueChange,
+  optionalLabel,
   options,
   placeholder,
   ref,
@@ -382,6 +388,7 @@ export function SelectField({
         id={labelId}
         disabled={disabled}
         required={required}
+        optionalLabel={optionalLabel}
         // The control is not a form element a label can point at, so a click on the label focuses it.
         onClick={() => controlRef.current?.focus()}
       >

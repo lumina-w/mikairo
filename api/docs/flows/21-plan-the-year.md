@@ -28,7 +28,8 @@ R34 of `api/docs/product/business-rules.md`, item 19 of
 
 1. **Start.** Goals opens on the Vision tab. Without a vision for the year it
    offers "Create my vision". The year is the current one or the next one.
-2. **Cover.** A phrase (up to 160 characters) and an image, both optional.
+2. **Cover.** An image, a title (up to 60 characters) and a description (up to
+   160), all optional. Without a title, the description takes its place.
 3. **Add an objective.**
    - Area (one of the eight) and type: material, physical, measurable, or
      experience or achievement.
@@ -37,7 +38,7 @@ R34 of `api/docs/product/business-rules.md`, item 19 of
    - "Why it matters": mandatory, up to 500 characters. How it is verified:
      optional, up to 500.
    - Deadline: any day of the year, 31 December by default.
-   - Priority: high, normal or low. It sets the size of the card.
+   - Priority: high, normal or low. A high one is marked on its card.
    - Up to 3 images; the first one is the card's image. Each takes an optional
      title and description, written in the detail.
 4. **Measure**, by type:
@@ -65,8 +66,8 @@ R34 of `api/docs/product/business-rules.md`, item 19 of
      objective's area, texts and measure. The quarter takes up to 3, created
      during the quarter before and at least 48 hours before it starts (R34).
 8. **Follow.** The board shows each card with its progress against the
-   expected pace. The detail shows images, texts, checkpoints, goals and
-   habits.
+   expected pace. The detail shows the reason, how far it has come, how each
+   module goes, the checkpoints, the details and the reference images.
 9. **Checkpoint ends.** The day after its last day it closes as reached or not
    reached, with its value, and pays nothing.
 10. **Achieve, drop or delete.** The user marks an objective as achieved, or
@@ -99,7 +100,7 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 | Operation | Purpose |
 |---|---|
 | `GET /visions/{year}` | The vision with objectives, checkpoints, progress and linked goal and habit ids |
-| `PUT /visions/{year}` | Create it or edit its phrase |
+| `PUT /visions/{year}` | Create it or edit its title and description (`phrase`) |
 | `POST /visions/{year}/objectives` | Create an objective with its measure and checkpoints (`Idempotency-Key`) |
 | `GET`, `PATCH`, `DELETE /objectives/{id}` | Read, edit (`If-Unmodified-Since`) or delete |
 | `POST /objectives/{id}/achieve`, `/drop`, `/reopen` | Change its state |
@@ -163,6 +164,12 @@ Every write of this flow is online (R30), and is refused with
   dialogs, like the goal form.
 - **Board:** cover, year progress and the cards. Filters by area, type,
   quarter and state.
+- **Objective detail:** "Edit" in the title line and achieve, drop, delete or
+  save for it in "More actions". The cover carries the reason, the pace and the
+  deadline. Below: "Cuánto llevas" beside its values, "Cómo avanza", the
+  checkpoints by half-year, the details that have text and up to 3 reference
+  images, each with its title and description. On a computer they use two
+  columns. A year that ended has no actions.
 - **States:** no vision, empty area, checkpoint locked, open or closed, no
   image (area colour and icon), offline (read only).
 - **New `@mikairo/ui` components** (approved on 28-12-2026): `VisionCover`,
@@ -192,6 +199,10 @@ Approved on 28-12-2026:
     full year (40 objectives with 3 images and the cover) takes about 36 MB
     per user, which also enters every backup.
 11. Dropping or achieving an objective does not close its active goal.
+12. The cover has a title and a description in place of one phrase (owner,
+    31-12-2026). What was written as the phrase is now the description, and
+    shows large while there is no title. In the form the image goes first and
+    large, and "Change image" replaces it in one step.
 
 ## How it is built (28-12-2026)
 

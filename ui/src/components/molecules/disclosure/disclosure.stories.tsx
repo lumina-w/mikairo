@@ -51,6 +51,21 @@ export const Playground: Story = {};
 
 export const WithoutCount: Story = { tags: ['!dev'], args: { count: undefined } };
 
+export const Information: Story = {
+  tags: ['!dev'],
+  args: {
+    tone: 'info',
+    label: 'How to read the board',
+    count: undefined,
+    defaultOpen: true,
+    children: (
+      <Text variant="bodySm" tone="muted">
+        Move each card as things change. You decide when it is achieved.
+      </Text>
+    ),
+  },
+};
+
 export const Open: Story = { tags: ['!dev'], args: { defaultOpen: true } };
 
 export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: ['button'] } } };

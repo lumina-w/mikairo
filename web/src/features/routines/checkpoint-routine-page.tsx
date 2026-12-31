@@ -71,8 +71,7 @@ export function CheckpointRoutinePage() {
       sectionMenuLabel={t('common:actions.goToSection')}
       documentTitle={t('common:pageTitle', { page: title })}
       description={objective.data.title}
-    >
-      <Stack gap={5}>
+      breadcrumb={
         <VisionTrail
           year={objective.data.year}
           steps={[
@@ -80,6 +79,9 @@ export function CheckpointRoutinePage() {
             { label: title, to: `/vision/objectives/${id}/checkpoints/${checkpointId}/routine` },
           ]}
         />
+      }
+    >
+      <Stack gap={5}>
         {!online ? (
           <Banner tone="info" title={t('title')} dismissLabel={t('close')} action={null}>
             {t('offlineBody')}

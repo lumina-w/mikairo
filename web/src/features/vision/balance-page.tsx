@@ -182,11 +182,14 @@ export function BalancePage() {
 
   const title = t('balance.title', { year });
   return (
-    <PageTemplate title={title} documentTitle={t('common:pageTitle', { page: title })}>
-      <Stack gap={5}>
+    <PageTemplate
+      title={title}
+      documentTitle={t('common:pageTitle', { page: title })}
+      breadcrumb={
         <VisionTrail year={year} steps={[{ label: title, to: `/vision/${year}/balance` }]} />
-        {body}
-      </Stack>
+      }
+    >
+      {body}
     </PageTemplate>
   );
 }

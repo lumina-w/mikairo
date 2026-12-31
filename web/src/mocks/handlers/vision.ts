@@ -249,6 +249,7 @@ function mockCarry(source: Objective, body: Schemas['ObjectiveCarry']) {
   const vision: Vision = visions.get(year) ?? {
     id: crypto.randomUUID(),
     year,
+    title: null,
     phrase: null,
     cover_url: null,
     created_at: now(),
@@ -471,7 +472,40 @@ const move = (id: unknown, patch: Partial<Objective>) => {
   return objective ? save({ ...objective, ...patch }) : missing();
 };
 
+/** A year that ended is only read (R32), except its last review and its balance. */
+const closedYear = (year: number | undefined) =>
+  year !== undefined && year < Number(today().slice(0, 4))
+    ? (HttpResponse.json(problem(409, 'vision_year_closed', 'Year closed'), {
+        status: 409,
+      }) as never)
+    : undefined;
+const closedOf = (id: unknown) => closedYear(objectiveOf(id)?.year);
+const closedByImage = (id: unknown) =>
+  closedYear(every().find((item) => item.images.some((image) => image.id === id))?.year);
+
+/** Before the ones that change something: they let the change through while the year is open. */
+const closedYearHandlers = [
+  http.put('/visions/{year}/cover', ({ params }) => closedYear(Number(params.year))),
+  http.delete('/visions/{year}/cover', ({ params }) => closedYear(Number(params.year))),
+  http.patch('/objectives/{id}', ({ params }) => closedOf(params.id)),
+  http.delete('/objectives/{id}', ({ params }) => closedOf(params.id)),
+  http.post('/objectives/{id}/move', ({ params }) => closedOf(params.id)),
+  http.post('/objectives/{id}/achieve', ({ params }) => closedOf(params.id)),
+  http.post('/objectives/{id}/drop', ({ params }) => closedOf(params.id)),
+  http.post('/objectives/{id}/reopen', ({ params }) => closedOf(params.id)),
+  http.post('/objectives/{id}/readings', ({ params }) => closedOf(params.id)),
+  http.delete('/objective-readings/{id}', ({ params }) =>
+    closedOf(objectiveReadings.find((reading) => reading.id === params.id)?.objective),
+  ),
+  http.post('/objectives/{id}/images', ({ params }) => closedOf(params.id)),
+  http.patch('/vision-images/{id}', ({ params }) => closedByImage(params.id)),
+  http.delete('/vision-images/{id}', ({ params }) => closedByImage(params.id)),
+  http.post('/objectives/{id}/savings-plans', ({ params }) => closedOf(params.id)),
+  http.post('/objectives/{id}/savings-plans/preview', ({ params }) => closedOf(params.id)),
+];
+
 export const visionHandlers = [
+  ...closedYearHandlers,
   http.get('/visions', () =>
     HttpResponse.json({ years: [...visions.keys()].sort((a, b) => b - a) }),
   ),
@@ -536,13 +570,17 @@ export const visionHandlers = [
   }),
   http.put('/visions/{year}', async ({ params, request }) => {
     const year = Number(params.year);
-    const phrase = (await request.json())?.phrase ?? null;
+    const body = await request.json();
     const known = visions.get(year);
+    // Without `title` the saved one stays; without `phrase` it is erased.
+    const title = body?.title === undefined ? (known?.title ?? null) : body.title;
+    const phrase = body?.phrase ?? null;
     const vision: Vision = known
-      ? { ...known, phrase, updated_at: now() }
+      ? { ...known, title, phrase, updated_at: now() }
       : {
           id: crypto.randomUUID(),
           year,
+          title,
           phrase,
           cover_url: null,
           created_at: now(),

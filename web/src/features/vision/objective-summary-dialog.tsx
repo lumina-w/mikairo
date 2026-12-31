@@ -108,11 +108,15 @@ export function ObjectiveSummaryDialog({
   return (
     <DetailDialog
       title={objective?.title ?? title ?? t('summary.title')}
-      path={
-        objective && area
-          ? [{ label: area.name, to: `${visionAreaPath(area.key)}&year=${objective.year}` }]
-          : []
-      }
+      path={[
+        { label: t('title'), to: '/vision' },
+        ...(objective && area
+          ? [
+              { label: String(objective.year), to: `/vision?year=${objective.year}` },
+              { label: area.name, to: `${visionAreaPath(area.key)}&year=${objective.year}` },
+            ]
+          : []),
+      ]}
       detailTo={`/vision/objectives/${objectiveId}`}
       onClose={onClose}
       action={

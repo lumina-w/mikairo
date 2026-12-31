@@ -14,6 +14,8 @@ export interface VisionCoverProps {
   actions?: ReactNode;
   /** Extra classes for layout, such as a margin; never to restyle the component. */
   className?: string;
+  /** More words about the year, in small text under the phrase. */
+  description?: string;
   /** The time the year has left in words, such as "362 days left". */
   detail?: string;
   /** The heading level of the title, from its place in the page; 2 by default. */
@@ -22,12 +24,12 @@ export interface VisionCoverProps {
   image?: string;
   /**
    * `cover` for the year, its words on a panel over the image; `split` for one objective in a dialog,
-   * its words beside the image from a tablet on; `overlay` for the page of an objective, its words on
-   * a dark gradient over the image, with the title and the phrase shown on hover and focus, and always
-   * where there is no pointer to hover with.
+   * its words beside the 16 by 9 image from a tablet on; `overlay` for the page of an objective, only
+   * the image, with all its words and the bar on a dark gradient on hover and focus. They always show
+   * where there is no pointer to hover with and without an image.
    */
   layout?: VisionCoverLayout;
-  /** The phrase the person wrote for the year. */
+  /** The title or the phrase the person wrote for the year, in large text. */
   phrase?: string;
   /** The average progress of the objectives (`progress_pct`), from 0 to 100. */
   progress: number;
@@ -57,7 +59,7 @@ const areaClasses: Record<CategoryColor, string> = {
 
 /** Hidden only while a pointer that can hover is elsewhere and the cover has no focus. */
 const revealClasses =
-  '[@media(hover:hover)]:group-[:not(:hover):not(:focus-within)]:grid-rows-[0fr] [@media(hover:hover)]:group-[:not(:hover):not(:focus-within)]:opacity-0';
+  'transition-opacity duration-base ease-standard [@media(hover:hover)]:group-[:not(:hover):not(:focus-within)]:opacity-0';
 
 const clamp = (value: number) => (Number.isFinite(value) ? Math.min(Math.max(value, 0), 100) : 0);
 
@@ -70,6 +72,7 @@ export function VisionCover({
   actions,
   areaColor = 'slate',
   className,
+  description,
   detail,
   headingLevel = 2,
   image,
@@ -89,11 +92,11 @@ export function VisionCover({
       <section
         aria-labelledby={titleId}
         data-layout={layout}
-        // The keyboard reveals the phrase as the pointer does (WCAG 2.1.1).
+        // The keyboard reveals the words as the pointer does (WCAG 2.1.1).
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        tabIndex={phrase ? 0 : undefined}
+        tabIndex={0}
         className={cn(
-          'group relative flex min-h-80 flex-col justify-end overflow-hidden rounded-sheet @tablet:min-h-96',
+          'group relative grid overflow-hidden rounded-sheet',
           !shown && areaClasses[areaColor],
           className,
         )}
@@ -106,29 +109,35 @@ export function VisionCover({
             onError={() => setFailed(shown)}
           />
         )}
+        {/* It keeps the size of the image; the words share its cell, so a long text makes it taller. */}
+        <div
+          aria-hidden
+          data-part="frame"
+          className="col-start-1 row-start-1 aspect-video w-full @tablet:aspect-auto @tablet:min-h-72"
+        />
         {/* The dark theme on any page theme: its scrim keeps the words legible over any photo. */}
         <div
           data-theme="dark"
           data-part="words"
-          className="relative flex min-w-0 flex-col gap-3 bg-[linear-gradient(to_top,var(--mk-color-bg),var(--mk-color-scrim)_calc(100%-var(--mk-space-12)),transparent)] px-inset-card pt-12 pb-inset-card @tablet:px-6 @tablet:pb-6"
+          className={cn(
+            'relative col-start-1 row-start-1 flex min-w-0 flex-col gap-3 self-end bg-[linear-gradient(to_top,var(--mk-color-bg),var(--mk-color-scrim)_calc(100%-var(--mk-space-12)),transparent)] px-inset-card pt-12 pb-inset-card @tablet:px-6 @tablet:pb-6',
+            shown && revealClasses,
+          )}
         >
-          <div
-            data-part="reveal"
-            className={cn(
-              'grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-base ease-standard',
-              revealClasses,
-            )}
-          >
-            <div className="flex min-h-0 flex-col gap-1 overflow-hidden">
-              <Text as={headingLevel === 2 ? 'h2' : 'h3'} id={titleId} variant="bodySm">
-                {title}
+          <div className="flex flex-col gap-1">
+            <Text as={headingLevel === 2 ? 'h2' : 'h3'} id={titleId} variant="bodySm">
+              {title}
+            </Text>
+            {phrase && (
+              <Text variant="heading3" className="break-words">
+                {phrase}
               </Text>
-              {phrase && (
-                <Text variant="heading3" className="break-words">
-                  {phrase}
-                </Text>
-              )}
-            </div>
+            )}
+            {description && (
+              <Text variant="bodySm" className="break-words">
+                {description}
+              </Text>
+            )}
           </div>
           {detail && (
             <Text variant="label" className="tabular-nums">
@@ -153,10 +162,10 @@ export function VisionCover({
       src={shown}
       alt=""
       className={cn(
-        'w-full object-cover',
+        'aspect-video w-full object-cover',
         split
-          ? 'aspect-video @tablet:aspect-auto @tablet:h-full @tablet:min-h-72 @tablet:w-1/2'
-          : 'aspect-video @tablet:absolute @tablet:inset-0 @tablet:aspect-auto @tablet:h-full',
+          ? '@tablet:ml-6 @tablet:w-1/2 @tablet:shrink-0 @tablet:rounded-control'
+          : '@tablet:absolute @tablet:inset-0 @tablet:aspect-auto @tablet:h-full',
       )}
       onError={() => setFailed(shown)}
     />
@@ -167,7 +176,10 @@ export function VisionCover({
       data-layout={layout}
       className={cn(
         'relative flex flex-col overflow-hidden rounded-sheet border border-border bg-surface',
-        shown && (split ? '@tablet:flex-row' : '@tablet:min-h-80 @tablet:justify-end'),
+        shown &&
+          (split
+            ? '@tablet:flex-row @tablet:items-center'
+            : '@tablet:min-h-80 @tablet:justify-end'),
         className,
       )}
     >
@@ -178,7 +190,7 @@ export function VisionCover({
           'relative flex min-w-0 flex-col gap-4 bg-surface p-inset-card @tablet:p-6',
           shown &&
             (split
-              ? '@tablet:flex-1 @tablet:justify-center'
+              ? '@tablet:flex-1'
               : '@tablet:m-6 @tablet:w-fit @tablet:max-w-xl @tablet:min-w-96 @tablet:rounded-sheet'),
         )}
       >
@@ -189,6 +201,11 @@ export function VisionCover({
           {phrase && (
             <Text variant={split ? 'heading3' : 'heading1'} className="break-words">
               {phrase}
+            </Text>
+          )}
+          {description && (
+            <Text variant="bodySm" className="break-words">
+              {description}
             </Text>
           )}
           {detail && (

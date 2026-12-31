@@ -13,6 +13,7 @@
   "delete": "Delete",
   "deleting": "Deleting",
   "optional": "Optional.",
+  "optionalMark": "(optional)",
   "counter": "{{count}} of {{max}}",
   "offline": "Without a connection you can see your vision, but not change it.",
   "offlineReason": "You need a connection for this.",
@@ -30,12 +31,14 @@
   },
   "cover": {
     "title": "My vision for {{year}}",
-    "description": "A phrase and an image for your {{year}}. You can change them at any time.",
     "edit": "Edit cover",
-    "phrase": "Phrase of the year",
-    "phrasePlaceholder": "A year to build with calm",
+    "name": "Title",
+    "namePlaceholder": "A year to build with calm",
+    "about": "Description",
+    "aboutPlaceholder": "What you want this year to be for you",
     "image": "Cover image",
-    "imageMax": "The cover takes one image. Remove it to add another.",
+    "removeImage": "Remove image",
+    "changeImage": "Change image",
     "saved": "Vision saved.",
     "startsIn_one": "It starts in {{count}} day",
     "startsIn_other": "It starts in {{count}} days",
@@ -57,11 +60,11 @@
     "help": {
       "title": "How to read the board",
       "columns": "Columns",
-      "columnsText": "You move the cards as things change. An objective to start moves to In progress by itself when you create its first habit, goal or savings plan. Reaching 100% does not mark it as achieved: you decide that.",
+      "columnsText": "Move each card as things change. It goes to In progress by itself with its first habit, goal or savings plan. You decide when it is achieved.",
       "pace": "Pace",
-      "paceText": "It compares your progress with what you should have today, from the days gone since you started. Behind means more than 10 points under it.",
+      "paceText": "It compares what you have with what you should have today. Behind means more than 10 points under it.",
       "pending": "To decide",
-      "pendingText": "Objectives that passed their deadline, missed a checkpoint, are behind or have had no records for a while."
+      "pendingText": "Objectives past their deadline, with a missed checkpoint, behind, or with no records for a while."
     },
     "move": "Move {{name}}",
     "moveTo": "Move to {{column}}",
@@ -79,10 +82,6 @@
   "filters": {
     "title": "Filter objectives",
     "all": "All",
-    "status": "Status",
-    "area": "Area",
-    "type": "Type",
-    "quarter": "Checkpoint in",
     "pace": "How it is going",
     "paceParts": {
       "on_pace": "On pace",
@@ -91,6 +90,10 @@
       "dropped": "Dropped"
     },
     "withCount": "{{label}} ({{count}})",
+    "status": "Status",
+    "area": "Area",
+    "type": "Type",
+    "quarter": "Checkpoint in",
     "plans": "Plan",
     "plansTasks": "With tasks",
     "plansRoutine": "With a routine",
@@ -130,6 +133,7 @@
   },
   "priority": {
     "high": "High",
+    "highLabel": "High priority",
     "normal": "Normal",
     "low": "Low"
   },
@@ -185,7 +189,7 @@
     "deadlinePlaceholder": "MM/DD/YYYY",
     "deadlineInvalid": "Choose a day of the year, from today on.",
     "priority": "Priority",
-    "priorityHelp": "It sets the size of its card in the vision.",
+    "priorityHelp": "A high one is marked on its card, and Quarter shows what matters most first.",
     "why": "Why it matters",
     "whyPlaceholder": "I want to play with my friends again",
     "whyRequired": "Say why it matters.",
@@ -226,8 +230,15 @@
     "resources": "What you count on",
     "resourcesPlaceholder": "Some savings, two free afternoons and a teacher I know",
     "pace": {
-      "month": "To get there by {{date}} it takes about {{amount}} each month.",
-      "week": "To get there by {{date}} it takes about {{amount}} each week."
+      "month": "About {{amount}} each month",
+      "week": "About {{amount}} each week"
+    },
+    "deadlineCard": {
+      "title": "Until that date",
+      "none": "Choose a date",
+      "today": "It is today",
+      "days_one": "{{count}} day left",
+      "days_other": "{{count}} days left"
     },
     "questions": {
       "specific": "What exactly do you want?",
@@ -259,6 +270,7 @@
     "current": "Current value",
     "progress": "{{value}}, {{progress}} of the way to {{target}}",
     "history": "Recorded values",
+    "historyPages": "Pages of recorded values",
     "fromHabit": "This habit counts the progress.",
     "record": "Record a value",
     "recordIn": "In Today, in Your objectives’ measurements",
@@ -270,7 +282,6 @@
     "yesOrNo": "It happens or it does not",
     "addTasks": "Add tasks",
     "addTasksHelp": "It has no number to measure. Add tasks to see how it advances.",
-    "historyPages": "Pages of recorded values",
     "needsCheckpoint": "It has no number to measure. Add a checkpoint and its tasks to see how it advances."
   },
   "checkpoint": {

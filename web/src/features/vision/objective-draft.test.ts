@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  daysTo,
   expectedOf,
   newObjective,
   type ObjectiveDraft,
@@ -83,6 +84,19 @@ describe('the objective form', () => {
       amount: 600_000,
       every: 'week',
     });
+  });
+
+  it('counts the pace from what it already has', () => {
+    const target = Number(guitar.measure.target);
+    const half = paceOf(guitar, rules, target / 2)?.amount ?? 0;
+    expect(half).toBeLessThan(paceOf(guitar, rules)?.amount ?? 0);
+    expect(paceOf(guitar, rules, target)).toBeUndefined();
+  });
+
+  it('counts the days until the deadline', () => {
+    expect(daysTo('', rules)).toBeUndefined();
+    expect(daysTo('2028-01-01', rules)).toBeUndefined();
+    expect(daysTo('2027-12-31', { year: 2027, today: '2027-12-30' })).toBe(1);
   });
 
   it('names what is missing in each step', () => {

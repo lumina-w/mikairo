@@ -135,7 +135,9 @@ describe('the board (flow 28, step 2)', () => {
     const help = await screen.findByRole('button', { name: 'Cómo leer el tablero' });
     expect(help).toHaveAttribute('aria-expanded', 'false');
     await user.click(help);
-    expect(screen.getByRole('region', { name: 'Cómo leer el tablero' })).toBeVisible();
+    const region = screen.getByRole('region', { name: 'Cómo leer el tablero' });
+    expect(region).toBeVisible();
+    expect(within(region).getAllByRole('listitem')).toHaveLength(3);
   });
 });
 

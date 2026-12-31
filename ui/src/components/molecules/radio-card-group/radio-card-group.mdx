@@ -320,6 +320,33 @@ A radio has keyboard focus: the focus outline goes around its whole card, in pla
   ]}
 />
 
+### Required
+
+`required`: a red asterisk after the legend and `aria-required` on the group.
+
+**When to use:** a question the form cannot go on without.
+
+**When not to use:** a question the person can skip; pass `optionalLabel` instead.
+
+<ThemePreview of={RadioCardGroupStories.Required} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Required mark', component: 'Atoms/Icon', token: '--mk-color-danger-text' }]}
+/>
+
+### Optional
+
+`optionalLabel`: the word the product passes, such as (optional), follows the legend in `fg-muted` and is read with it.
+
+**When to use:** a question the person can skip.
+
+**When not to use:** a `required` group, where it is not shown.
+
+<ThemePreview of={RadioCardGroupStories.Optional} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Optional mark', token: '--mk-color-fg-muted' }]} />
+
 ### Hidden legend
 
 `legendHidden`: the step's heading already asks the question, so the legend is read but not shown.
@@ -397,7 +424,7 @@ From 1024 px nothing more changes; a single-column group keeps the width of its 
 
 <PropsTable of={RadioCardGroupStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
 
-Pass `value` with `onValueChange` to own the answer, or `defaultValue` to leave it to the group. Each item of `options` takes `value`, `label`, and optionally `description`, `icon`, and `disabled` with its `disabledReason`. `required` sets `aria-required` and the native `required` of the hidden input a form sends; the product checks the answer and sets `error`. `hint` and `error` both show when both are set, the hint first, and both describe the group.
+Pass `value` with `onValueChange` to own the answer, or `defaultValue` to leave it to the group. Each item of `options` takes `value`, `label`, and optionally `description`, `icon`, and `disabled` with its `disabledReason`. `required` shows the asterisk, sets `aria-required` and the native `required` of the hidden input a form sends; the product checks the answer and sets `error`. `hint` and `error` both show when both are set, the hint first, and both describe the group.
 
 ## Accessibility
 
