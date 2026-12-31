@@ -459,8 +459,11 @@ class TestApi:
     def test_validation(self, auth_client, user, habits):
         response = auth_client.get("/api/v1/reports")
         assert response.status_code == 400 and "horizon" in response.json()["errors"]
-        response = auth_client.get("/api/v1/reports/year/2026-01-01")
+        response = auth_client.get("/api/v1/reports/day/2026-11-02")
         assert response.status_code == 400 and "horizon" in response.json()["errors"]
+        response = auth_client.get("/api/v1/reports/year/2026-02-01")
+        assert response.status_code == 400 and "period_start" in response.json()["errors"]
+        assert auth_client.get("/api/v1/reports/year/2026-01-01").status_code == 404
         response = auth_client.get("/api/v1/reports/week/2026-11-03")
         assert response.status_code == 400 and "period_start" in response.json()["errors"]
         assert auth_client.get("/api/v1/reports/month/2026-11-01").status_code == 404

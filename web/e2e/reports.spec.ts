@@ -18,21 +18,18 @@ test.describe('reports (flow 17)', () => {
     await expectAccessible(page);
 
     // Filters pool the chosen habits on the device (decision 3); each filter is a dropdown.
-    const desktop = (page.viewportSize()?.width ?? 0) >= 1024;
-    if (!desktop) await page.getByRole('button', { name: 'Filtros' }).click();
-    const filters = desktop
-      ? page.getByRole('group', { name: 'Filtros' })
-      : page.getByRole('dialog', { name: 'Filtros' });
+    await page.getByRole('button', { name: 'Filtrar' }).click();
+    const filters = page.getByRole('dialog', { name: 'Filtrar el reporte' });
     await filters.getByRole('combobox', { name: 'Tipo' }).click();
     await page.getByRole('option', { name: 'A dejar' }).click();
     await page.keyboard.press('Escape');
-    if (!desktop) await filters.getByRole('button', { name: 'Aplicar' }).click();
+    await filters.getByRole('button', { name: 'Aplicar' }).click();
     await expect(page.getByText('Tomar agua')).toBeHidden();
     await expect(page.getByText('No fumar').first()).toBeVisible();
     await page.getByRole('radio', { name: 'Resumen' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Resumen del filtro' })).toBeVisible();
     await page.getByRole('radio', { name: 'Hábitos' }).click();
-    await page.getByRole('button', { name: 'Quitar filtros' }).first().click();
+    await page.getByRole('button', { name: 'Tipo: A dejar' }).click();
     await expect(page.getByText('Tomar agua').first()).toBeVisible();
     for (const part of ['Áreas', 'Tiempo', 'Resumen']) {
       await page.getByRole('radio', { name: part }).click();

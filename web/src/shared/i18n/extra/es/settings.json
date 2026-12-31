@@ -65,7 +65,7 @@
     "noReminders": "Aún no tienes recordatorios. Agrégalos al crear o editar un hábito.",
     "iosNote": "En iPhone y iPad los avisos requieren la app instalada y no están garantizados en segundo plano.",
     "reports": "Reportes",
-    "reportsWhen": "Primer día de cada semana, mes y trimestre, {{time}}",
+    "reportsWhen": "Primer día de cada semana, mes, trimestre y año, {{time}}",
     "synced": "Se guardan en tu cuenta. Los avisos llegan a los dispositivos donde permitiste notificaciones.",
     "on": "Activado",
     "off": "Desactivado"

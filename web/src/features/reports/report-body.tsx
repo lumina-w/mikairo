@@ -43,6 +43,7 @@ import {
   goalsOf,
   habitAreas,
   heatmapOf,
+  type ReportSection,
 } from '@/features/reports/report-view';
 import { ReportVision } from '@/features/reports/report-vision';
 import type { Report } from '@/features/reports/use-reports';
@@ -52,9 +53,6 @@ import { capitalizeFirst } from '@/shared/lib/format';
 import { areaColor } from '@/shared/lib/life-areas';
 
 type MeasureUnit = components['schemas']['MeasureUnit'];
-
-export const REPORT_SECTIONS = ['summary', 'habits', 'areas', 'time'] as const;
-export type ReportSection = (typeof REPORT_SECTIONS)[number];
 
 /** With more habits than these, only the first area starts open. */
 const OPEN_HABITS = 6;
@@ -133,7 +131,7 @@ export function ReportBody({
   locale,
   weekStartDay,
 }: ReportBodyProps) {
-  const { t } = useTranslation(['report', 'onboarding']);
+  const { t } = useTranslation(['report', 'onboarding', 'common']);
   const { payload } = report;
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const view = filtered(payload, filters);
@@ -151,7 +149,7 @@ export function ReportBody({
         headingLevel={2}
         action={
           <Button type="button" variant="secondary" icon={FilterX} onClick={onClearFilters}>
-            {t('filters.clear')}
+            {t('common:filters.clear')}
           </Button>
         }
       >
@@ -216,12 +214,16 @@ export function ReportBody({
             return {
               key: area,
               label: nameOf('area', area),
+              link: <RouterLink to={`/habits?view=area&area=${area}`} />,
               color: areaColor[area] ?? ('slate' as const),
               ...(progress ? { progress } : {}),
               complete: group.habits > 0 && group.habits_approved === group.habits,
               subgroups: categories.map(({ category, habits: lines }) => ({
                 key: category,
-                heading: { label: nameOf('category', category) },
+                heading: {
+                  label: nameOf('category', category),
+                  link: <RouterLink to={`/habits?area=${area}&category=${category}`} />,
+                },
                 items: lines.map((line) => (
                   <Card key={line.habit} as="li">
                     <HabitResultRow {...habitRow(line)} />

@@ -141,8 +141,8 @@ day of a week of the user (R12) or of a calendar month, quarter or year.
 ## Web
 
 - **Reports** (`/reports/:horizon?/:periodStart?`): tabs, period navigator
-  with unread dots, the "In progress" preview and the filters: one dropdown
-  each, in a row on a desktop and in a sheet on a phone; the category shows
+  with unread dots, the "In progress" preview and the filters, with the button,
+  window and chips of every page (owner, 31-12-2026); the category shows
   once an area is chosen and the subcategory once a category is.
 - The report shows one part at a time, kept in the address (`?section=`):
   **Summary** (group result, days, goals and the breakdown links), **Habits**

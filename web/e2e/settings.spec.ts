@@ -72,7 +72,9 @@ test.describe('settings', () => {
 
   test('saves the device alerts on the account', async ({ page }) => {
     await page.goto('/settings/notifications');
-    await expect(page.getByText('Primer día de cada semana, mes y trimestre, 9:00')).toBeVisible();
+    await expect(
+      page.getByText('Primer día de cada semana, mes, trimestre y año, 9:00'),
+    ).toBeVisible();
     const report = page.getByRole('switch', { name: 'Reportes', exact: true });
     await expect(report).toBeChecked();
     await expectAccessible(page);

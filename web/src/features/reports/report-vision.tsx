@@ -1,4 +1,5 @@
 import { BarList, Card, ListRow, Stack, Text } from '@mikairo/ui';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useVisionOverview } from '@/features/vision/use-vision';
@@ -16,12 +17,12 @@ export function ReportVision({
 }) {
   const { t, i18n } = useTranslation('report');
   const locale = i18n.language;
+  const titleId = useId();
   const overview = useVisionOverview(year, useOnline());
   if (!overview.data) return null;
   const { counts, areas, progress_pct: progress, expected_pct: expected } = overview.data;
   const started = counts.on_pace + counts.behind;
   if (started + counts.achieved + counts.planned === 0) return null;
-  const title = t('vision.title', { year });
   const items = areas.flatMap((area) =>
     area.progress_pct === null
       ? []
@@ -35,11 +36,11 @@ export function ReportVision({
         ],
   );
   return (
-    <Card as="section" aria-label={title}>
+    <Card as="section" aria-labelledby={titleId}>
       <Stack gap={3}>
         <Stack gap={1}>
-          <Text as="h2" variant="title">
-            {title}
+          <Text id={titleId} as="h2" variant="title">
+            {t('vision.title', { year })}
           </Text>
           <Text>
             {t('vision.pace', {

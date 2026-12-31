@@ -20,7 +20,7 @@ Mikairo helps a person build the
 habits they want and quit the ones they do not, with honest measurement
 instead of streak theater. It connects what the person planned (calendar
 blocks), what they actually did (habit logs and focus sessions) and how that
-adds up over time (reports of each week, month and quarter, milestones). The
+adds up over time (reports of each week, month, quarter and year, milestones). The
 vision of the year says what all of it is for.
 
 ## Problem

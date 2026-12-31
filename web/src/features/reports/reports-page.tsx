@@ -17,17 +17,18 @@ import { PageLoader } from '@/app/layout/page-loader';
 import { useMe } from '@/features/account/use-me';
 import { localizedName, useLifeTree } from '@/features/categories/use-life-tree';
 import { useLabels } from '@/features/habits/habit-form/use-habit-form-data';
-import {
-  type NameOf,
-  REPORT_SECTIONS,
-  ReportBody,
-  type ReportSection,
-} from '@/features/reports/report-body';
+import { type NameOf, ReportBody } from '@/features/reports/report-body';
 import { type ReportFilterChoice, ReportFiltersBar } from '@/features/reports/report-filters';
 import { quarterParts, reportStartOf, yearOf } from '@/features/reports/report-periods';
 import { ReportProgress } from '@/features/reports/report-progress';
 import { type ReportFilters } from '@/features/reports/r29-group';
-import { offeredFilters, offeredValues, periodSteps } from '@/features/reports/report-view';
+import {
+  offeredFilters,
+  offeredValues,
+  periodSteps,
+  REPORT_SECTIONS,
+  type ReportSection,
+} from '@/features/reports/report-view';
 import {
   isReportHorizon,
   REPORT_HORIZONS,

@@ -49,7 +49,8 @@ describe('device alerts (design decision 9)', () => {
   });
 
   it('names the longest horizon that closed', () => {
-    expect(closedHorizon('2027-01-01', 0)).toBe('quarter');
+    expect(closedHorizon('2027-01-01', 0)).toBe('year');
+    expect(closedHorizon('2026-10-01', 0)).toBe('quarter');
     expect(closedHorizon('2026-11-01', 0)).toBe('month');
     expect(closedHorizon('2026-11-09', 0)).toBe('week');
     expect(closedHorizon('2026-11-10', 0)).toBeNull();

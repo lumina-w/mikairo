@@ -65,7 +65,7 @@
     "noReminders": "You have no reminders yet. Add them when you create or edit a habit.",
     "iosNote": "On iPhone and iPad alerts need the installed app and are not guaranteed in the background.",
     "reports": "Reports",
-    "reportsWhen": "First day of each week, month and quarter, {{time}}",
+    "reportsWhen": "First day of each week, month, quarter and year, {{time}}",
     "synced": "Saved to your account. Alerts reach the devices where you allowed notifications.",
     "on": "On",
     "off": "Off"

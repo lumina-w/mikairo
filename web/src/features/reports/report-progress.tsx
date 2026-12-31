@@ -1,4 +1,5 @@
 import { Card, Stack, Text, TrendLine } from '@mikairo/ui';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { filtered, hasFilters, type ReportFilters } from '@/features/reports/r29-group';
 import { quarterParts, yearOf } from '@/features/reports/report-periods';
@@ -27,6 +28,7 @@ interface ReportProgressProps {
 export function ReportProgress({ report, reports, filters, labelOf }: ReportProgressProps) {
   const { t, i18n } = useTranslation('report');
   const locale = i18n.language;
+  const titleId = useId();
   const { horizon } = report;
   const active = hasFilters(filters);
   const last = report.in_progress ? null : report.period_start;
@@ -62,9 +64,9 @@ export function ReportProgress({ report, reports, filters, labelOf }: ReportProg
   if (compared === null && !drawn) return null;
 
   return (
-    <Card as="section" aria-label={t('progress.title')}>
+    <Card as="section" aria-labelledby={titleId}>
       <Stack gap={3}>
-        <Text as="h2" variant="title">
+        <Text id={titleId} as="h2" variant="title">
           {t('progress.title')}
         </Text>
         {compared === null ? null : <Text>{compared}</Text>}
