@@ -110,6 +110,31 @@ describe('a dialog split in parts', () => {
     expect([isOff('Name'), isOff('Total'), isOff('Day')]).toEqual([true, false, true]);
   });
 
+  it('splits a group that fits alone but not under its heading', () => {
+    // 156 px of room: 150 px fit, but not with the 20 px of the heading that goes with them.
+    render(
+      <PartsProvider words={words}>
+        <Dialog open title="Answers" closeLabel="Close" onClose={() => undefined}>
+          <fieldset>
+            <legend data-height="20">Areas</legend>
+            <div>
+              {['Health', 'Money', 'Home'].map((name) => (
+                <div key={name} data-height="50">
+                  <input aria-label={name} />
+                </div>
+              ))}
+            </div>
+          </fieldset>
+          <div data-height="60">
+            <input aria-label="Note" />
+          </div>
+        </Dialog>
+      </PartsProvider>,
+    );
+    expect(screen.getByText('Part 1 of 2')).toBeInTheDocument();
+    expect([isOff('Health'), isOff('Money'), isOff('Home')]).toEqual([false, false, true]);
+  });
+
   it('keeps the tabs in every part and starts another tab on its first part', async () => {
     const user = userEvent.setup();
     const list = (name: string) => (

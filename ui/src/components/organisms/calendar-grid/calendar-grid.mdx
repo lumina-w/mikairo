@@ -76,7 +76,7 @@ Every day has its summary, and the day whose detail is open is ringed.
 
 ### List
 
-`view="list"` shows the days with a summary as a table in the same Card: the full date, a button that opens the day, and its share, followed by the day's `detail` in `fg-muted` when the product passes one, such as "3/4" for 3 habits met of 4 due, or `labels.unscheduled`. `legendAction`, such as View as grid, sits below the table.
+`view="list"` shows the days with a summary as a table in the same Card: the full date, a button that opens the day, and its share, followed by the day's `detail` in `fg-muted` when the product passes one, such as "3/4" for 3 habits met of 4 due. A day with nothing scheduled shows `labels.unscheduled`, and one with no result yet its `openLabel`, such as "Pending". `legendAction`, such as View as grid, sits below the table.
 
 **When to use:** when the person asks for the list, through the button the page passes in `legendAction`.
 
@@ -102,6 +102,24 @@ Every day has its summary, and the day whose detail is open is ringed.
       token: '--mk-color-fg-muted',
       utility: 'ms-2 font-normal text-fg-muted',
     },
+  ]}
+/>
+
+### With info
+
+`info` puts an info [IconButton](?path=/docs/atoms-iconbutton--docs) in the top start corner of the card, which opens the explanation in a [Popover](?path=/docs/atoms-popover--docs); below a 768 px column it takes a line of its own, and from it sits beside the first weekday name.
+
+**When to use:** to explain how the shares are worked out without taking room from the grid.
+
+**When not to use:** for what the person must read first; write it in the page.
+
+<ThemePreview of={CalendarGridStories.WithInfo} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Info button', component: 'Atoms/IconButton', value: '44 px' },
+    { part: 'Panel', component: 'Atoms/Popover', utility: 'w-96', value: '384 px at most' },
   ]}
 />
 
@@ -329,10 +347,10 @@ From 1024 px each day is 128 px high and the grid fills the width of its page.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Level 1, 1 to 39 %', token: '--mk-color-heatmap-1' },
-    { part: 'Level 2, 40 to 69 %', token: '--mk-color-heatmap-2' },
-    { part: 'Level 3, 70 to 99 %', token: '--mk-color-heatmap-3' },
-    { part: 'Level 4, 100 %', token: '--mk-color-heatmap-4' },
+    { part: 'Level 1, 1 to 49 %', token: '--mk-color-heatmap-1' },
+    { part: 'Level 2, 50 to 74 %', token: '--mk-color-heatmap-2' },
+    { part: 'Level 3, 75 to 89 %', token: '--mk-color-heatmap-3' },
+    { part: 'Level 4, from 90 %', token: '--mk-color-heatmap-4' },
     {
       part: 'Text on each level',
       token: '--mk-color-on-heatmap-0',
@@ -359,7 +377,7 @@ Each level has its own text color, `on-heatmap-0` to `on-heatmap-4`, which keeps
 
 <PropsTable of={CalendarGridStories} />
 
-`days` holds the product's `DaySummary` of each day: `date`, `pct` (`null` when nothing was scheduled) and `level`, which the product computes with `heatLevel(pct)`. A day left out has no data yet. The grid never changes `month` itself: `onMonthChange` gets the month to show, the page passes it back in `month`, and the focus lands on the same day number, the last day of a shorter month at most.
+`days` holds the product's `DaySummary` of each day: `date`, `pct` (`null` when nothing was scheduled) and `level`, which the product computes with `heatmapLevel(share)` of the [Heatmap](?path=/docs/organisms-heatmap--docs). A day left out has no data yet. The grid never changes `month` itself: `onMonthChange` gets the month to show, the page passes it back in `month`, and the focus lands on the same day number, the last day of a shorter month at most.
 
 ## Accessibility
 

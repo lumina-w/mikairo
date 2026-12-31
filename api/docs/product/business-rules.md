@@ -151,7 +151,34 @@ Rewritten on 18-12-2026 with the habit core (ADR 0019 sections 3 and 4).
   `pending` today until its first log, and `failed` as soon as it goes over
   its limit); `not_due`;
   `protected` (R19); `logged` or `empty` for the days of counted forms
-  (weekly X times, quarterly).
+  (weekly or monthly X times, quarterly), and `not_due` for a weekday they do
+  not count.
+- **Share of a week or a month in Calendar** (owner, 31-12-2026): what was met
+  over what applied and has closed. A `not_due` day is in neither. The days of
+  a counted form are not due days; its times count in the total of the
+  week and of the month where its own period closes: 2 of 3 times adds 2 met
+  and 1 missed.
+- **Share of a day with habits asked by times** (owner, 31-12-2026): the share
+  of one day in Calendar also counts the days of the counted forms
+  (`times_result`), and no total changes. A logged day is `met` when it reaches
+  the minimum or keeps the limit; else `missed` once it is over and `open`
+  today. A log on a weekday the habit does not count is in no share. A day
+  without a log counts only when the period asks for every day it
+  may be done on (5 times on Monday to Friday): `missed` once over, or `met` for
+  a habit to quit (R4), and `open` today and later. Any other day without a log
+  is free, and so is one of a period with archived days, which is never judged.
+- **Habits shown in a week or a month of Calendar** (owner, 31-12-2026): only
+  those with an occurrence in it (`occurs`): a due day, a log, or times asked
+  for. A weekly "X times" habit asks for them in every week with a day it may be
+  done on; a monthly one, in its month and in the week where the month ends with
+  times missing; a quarterly one, where its quarter ends with its time missing.
+- **Heat levels of a share** (owner, 31-12-2026), the same in the week, the month
+  and the reports, from the rounded percentage: 0 at 0%, 1 under 50%, 2 under
+  75%, 3 under 90%, 4 from 90%.
+- **Minimum of a weekday or an area in the month of Calendar** (owner,
+  31-12-2026): a flat 90%, the group rule of R29: several habits together are
+  approved at 90%, in a week and in a month. Nobody types it, and the rule of
+  each habit on its own does not change.
 
 Example: water, minimum 2000 ml, target 3000 ml, daily. Logs of 500, 700 and
 900 ml sum 2100 ml: `partial`, approved at the minimum.

@@ -8,6 +8,7 @@ import {
   StatusControl,
   Tabs,
   Text,
+  WeekTableMark,
 } from '@mikairo/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -16,7 +17,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
 import type { OpenHabit } from '@/features/calendar/calendar-habit-detail';
-import { type HabitSummary, isClosed, type Kind, kindOf } from '@/features/calendar/period-model';
+import {
+  dayResultOf,
+  type HabitSummary,
+  type Kind,
+  kindOf,
+  type PeriodLine,
+} from '@/features/calendar/period-model';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { amountText } from '@/features/habits/habit-detail/habit-amount';
 import { nameIn } from '@/features/habits/habit-list/habit-groups';
@@ -27,7 +34,6 @@ import { overlappingTitles } from '@/shared/lib/block-overlaps';
 import { formatInstant, formatLocalDate, type LocalDate, todayIn } from '@/shared/lib/dates';
 import { capitalizeFirst, formatNumber, formatPercent } from '@/shared/lib/format';
 import { dayMark } from '@/shared/lib/status-control';
-import { isMet } from '@/shared/lib/week-completion';
 import { db } from '@/shared/offline/db';
 
 type CalendarDay = components['schemas']['CalendarDay'];
@@ -51,6 +57,7 @@ const ALL = 'all';
 export function DayDialog({
   date,
   lastDay,
+  lines,
   filtered,
   includes,
   onOpenHabit,
@@ -59,6 +66,8 @@ export function DayDialog({
   date: LocalDate;
   /** The last day a habit can be looked at: later ones only say what is scheduled. */
   lastDay: LocalDate;
+  /** The lines of the period, which say how a day of an "X times" habit counts. */
+  lines: readonly PeriodLine[];
   filtered: boolean;
   includes: (habit: HabitSummary) => boolean;
   onOpenHabit: (habit: OpenHabit) => void;
@@ -83,6 +92,7 @@ export function DayDialog({
       {detail.data ? (
         <DayParts
           detail={detail.data}
+          lines={lines}
           filtered={filtered}
           includes={includes}
           onOpenHabit={date <= lastDay ? onOpenHabit : undefined}
@@ -98,11 +108,13 @@ export function DayDialog({
 
 function DayParts({
   detail: { date, habits: every, events: everyEvent },
+  lines,
   filtered,
   includes,
   onOpenHabit,
 }: {
   detail: CalendarDay;
+  lines: readonly PeriodLine[];
   filtered: boolean;
   includes: (habit: HabitSummary) => boolean;
   onOpenHabit: ((habit: OpenHabit) => void) | undefined;
@@ -126,6 +138,9 @@ function DayParts({
     ofTab('build').length > 0 ? 'build' : ofTab('quit').length > 0 ? 'quit' : 'other',
   );
 
+  const timesResultOf = ({ habit }: DayHabit) =>
+    lines.find((line) => line.habit.id === habit.id)?.days.find((day) => day.date === date)
+      ?.timesResult ?? null;
   // The day carries no target, so only today, ruled by the habit as it is now, says how far it is.
   const amountOf = (item: DayHabit) => {
     const habit = stored.find((row) => row.id === item.habit.id);
@@ -178,8 +193,11 @@ function DayParts({
     const chosen = categories.some(({ value }) => value === category) ? category : ALL;
     const shown = all.filter(({ habit }) => chosen === ALL || habit.category === chosen);
     // The same days as the table and the grid: one with no result yet, or not due, does not count.
-    const closed = shown.filter(({ status }) => isClosed(status));
-    const done = closed.filter(({ status }) => isMet(status)).length;
+    const results = shown.map((item) =>
+      dayResultOf({ status: item.status, timesResult: timesResultOf(item) }),
+    );
+    const done = results.filter((result) => result === 'met').length;
+    const closed = done + results.filter((result) => result === 'missed').length;
     const section: CalendarDayDetailSection<DayHabit> = {
       title: t(`kinds.${kind}`),
       hideTitle: true,
@@ -187,12 +205,25 @@ function DayParts({
       items: shown,
       getKey: (item) => item.habit.id,
       renderItem: (item) => {
-        const { status, labelKey } = dayMark({ ...item, date }, today);
+        const {
+          status,
+          type = 'unscheduled',
+          labelKey,
+        } = dayMark({ ...item, date, times_result: timesResultOf(item) }, today);
         const label = t(`common:${labelKey}`);
         const row = {
-          leading: status ? <StatusControl status={status} label={label} /> : undefined,
+          leading: status ? (
+            <StatusControl status={status} label={label} />
+          ) : type === 'free' ? (
+            <WeekTableMark type={type} label={label} text={label} />
+          ) : (
+            <WeekTableMark type={type} label={label} />
+          ),
           title: item.habit.title,
-          description: item.total_value ? `${amountOf(item)} · ${label}` : label,
+          // The mark of a free day is already its word.
+          ...(type === 'free' && !status
+            ? {}
+            : { description: item.total_value ? `${amountOf(item)} · ${label}` : label }),
         };
         return onOpenHabit ? (
           <ListRow
@@ -222,12 +253,12 @@ function DayParts({
           locale={locale}
           showHeading={false}
           columns={2}
-          {...(closed.length > 0
+          {...(closed > 0
             ? {
                 summary: t('day.summary', {
                   done,
-                  total: closed.length,
-                  percent: formatPercent(done / closed.length, locale),
+                  total: closed,
+                  percent: formatPercent(done / closed, locale),
                 }),
               }
             : {})}

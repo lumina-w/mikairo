@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Popover } from '@/components/atoms/popover';
 
 function renderPopover() {
@@ -122,6 +122,73 @@ describe('Popover', () => {
     expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     await userEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-controls', screen.getByRole('dialog').id);
+  });
+
+  describe('on a phone', () => {
+    const onPhone = () =>
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query.includes('max-width'),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('rises from the bottom edge at full width, whatever the width of its content', async () => {
+      onPhone();
+      render(
+        <Popover
+          label="Week plan"
+          matchAnchorWidth
+          className="w-72 p-1"
+          trigger={<button type="button">This week</button>}
+        >
+          Plan
+        </Popover>,
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'This week' }));
+      const panel = screen.getByRole('dialog', { name: 'Week plan' });
+      expect(panel).toHaveClass('w-full', 'min-w-0', 'rounded-t-sheet', 'animate-sheet-in');
+      expect(panel).not.toHaveClass('w-72');
+      const layer = panel.closest<HTMLElement>('[data-floating-layer]');
+      expect(layer?.style.position).toBe('fixed');
+      expect(layer?.style.transform).toBe('none');
+    });
+
+    it('closes with a swipe down on its handle, with Escape or with a press outside, and a short drag keeps it (WCAG 2.1.1, 2.5.1, 2.5.7)', async () => {
+      onPhone();
+      renderPopover();
+      const trigger = screen.getByRole('button', { name: 'This week' });
+      const swipe = (distance: number) => {
+        const handle = screen.getByRole('dialog').querySelector('[data-part="handle"]')!;
+        fireEvent.pointerDown(handle, { clientY: 100, pointerId: 1 });
+        fireEvent.pointerMove(handle, { clientY: 100 + distance, pointerId: 1 });
+        fireEvent.pointerUp(handle, { clientY: 100 + distance, pointerId: 1 });
+      };
+      await userEvent.click(trigger);
+      swipe(20);
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      swipe(120);
+      expect(screen.queryByRole('dialog')).toBeNull();
+      // Radix returns the focus on the next task.
+      await waitFor(() => expect(trigger).toHaveFocus());
+      await userEvent.click(trigger);
+      await userEvent.keyboard('{Escape}');
+      expect(screen.queryByRole('dialog')).toBeNull();
+      await userEvent.click(trigger);
+      await userEvent.click(document.querySelector('[data-radix-popper-content-wrapper]')!);
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('stays beside its trigger with collisions off, as in a docs preview', () => {
+      onPhone();
+      render(
+        <Popover label="Week plan" open avoidCollisions={false} trigger={<button>Open</button>}>
+          Plan
+        </Popover>,
+      );
+      expect(screen.getByRole('dialog')).not.toHaveAttribute('data-sheet');
+    });
   });
 
   it('draws a border line around the panel, which stays under forced colors (WCAG 1.4.11)', () => {

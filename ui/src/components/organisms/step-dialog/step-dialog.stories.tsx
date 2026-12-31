@@ -116,4 +116,4 @@ export const Saving: Story = {
     ),
   },
 };
-export const Phone: Story = { tags: ['!dev'], decorators: [phone] };
+export const Phone: Story = { tags: ['!dev'], args: { inline: 'sheet' }, decorators: [phone] };

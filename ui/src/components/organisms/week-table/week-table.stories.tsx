@@ -10,12 +10,13 @@ import {
   WeekTable,
   type WeekTableCell,
   type WeekTableGroup,
+  type WeekTableProps,
   type WeekTableRow,
   type WeekTableRowKind,
 } from '@/components/organisms/week-table';
 import { DesktopFrame } from '@/foundations/desktop-frame';
 
-type Day = 'fut' | 'goal' | 'min' | 'miss' | 'off' | 'pend' | 'prot' | 'relapse';
+type Day = 'free' | 'fut' | 'goal' | 'min' | 'miss' | 'off' | 'pend' | 'prot' | 'relapse';
 
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const stateNames: Record<Day, string> = {
@@ -23,7 +24,8 @@ const stateNames: Record<Day, string> = {
   goal: 'goal met',
   min: 'minimum met',
   miss: 'missed',
-  off: 'not scheduled',
+  free: 'free',
+  off: 'does not apply',
   pend: 'pending today',
   prot: 'protected by a shield',
   relapse: 'relapse',
@@ -33,6 +35,7 @@ const met = (day: Day) => day === 'goal' || day === 'min' || day === 'prot';
 function cell(name: string, day: Day, weekday: string, date: number): WeekTableCell {
   const label = `${name}, ${weekday} ${date}: ${stateNames[day]}`;
   if (day === 'off') return { type: 'unscheduled', label };
+  if (day === 'free') return { type: 'free', label, text: 'Free' };
   if (day === 'fut') return { type: 'scheduled', label };
   if (day === 'relapse')
     return {
@@ -58,10 +61,17 @@ function cell(name: string, day: Day, weekday: string, date: number): WeekTableC
   return { type: 'status', status: status[day], label };
 }
 
-type Habit = [name: string, color: CategoryColor, days: string, kind?: WeekTableRowKind];
+type Habit = [
+  name: string,
+  color: CategoryColor,
+  days: string,
+  kind?: WeekTableRowKind,
+  /** The times a week it asks for, when it has no days of its own. */
+  times?: number,
+];
 
 function week(habits: Habit[], firstDate: number) {
-  const rows: WeekTableRow[] = habits.map(([name, color, days, kind = 'build'], index) => {
+  const rows: WeekTableRow[] = habits.map(([name, color, days, kind = 'build', times], index) => {
     const states = days.split(' ') as Day[];
     return {
       id: String(index),
@@ -69,18 +79,29 @@ function week(habits: Habit[], firstDate: number) {
       color,
       kind,
       met: states.filter(met).length,
-      scheduled: states.filter((day) => day !== 'off').length,
+      scheduled: times ?? states.filter((day) => day !== 'off').length,
       cells: states.map((day, column) => cell(name, day, weekdays[column]!, firstDate + column)),
     };
   });
   // A day counts once it is closed or pending today; future days are left out.
-  const counted = (day: Day) => day !== 'off' && day !== 'fut';
+  const counted = (day: Day) => day !== 'off' && day !== 'fut' && day !== 'free';
   const dayPercents = weekdays.map((_, column) => {
-    const days = habits.map(([, , states]) => states.split(' ')[column] as Day).filter(counted);
-    return days.length ? Math.round((days.filter(met).length / days.length) * 100) : null;
+    // The times of a habit with no days of its own are in no day's share.
+    const every = habits
+      .filter(([, , , , times]) => !times)
+      .map(([, , states]) => states.split(' ')[column] as Day);
+    const days = every.filter(counted);
+    if (!days.length) return every.includes('fut') ? ('open' as const) : null;
+    return Math.round((days.filter(met).length / days.length) * 100);
   });
-  const all = habits.flatMap(([, , states]) => (states.split(' ') as Day[]).filter(counted));
-  const totalPercent = all.length ? Math.round((all.filter(met).length / all.length) * 100) : null;
+  // The times count in the total of the week, here one that is over.
+  const all = habits.map(([, , states, , times]) => {
+    const days = (states.split(' ') as Day[]).filter(counted);
+    return { met: days.filter(met).length, closed: times ?? days.length };
+  });
+  const closed = all.reduce((sum, line) => sum + line.closed, 0);
+  const done = all.reduce((sum, line) => sum + line.met, 0);
+  const totalPercent = closed ? Math.round((done / closed) * 100) : null;
   return { rows, dayPercents, totalPercent };
 }
 
@@ -105,16 +126,18 @@ const past = week(
     ['Stretching', 'teal', 'min min miss min goal min miss'],
     ['Workout', 'orange', 'goal off min off miss off off'],
     ['Reading', 'amber', 'goal goal goal miss goal goal goal'],
+    ['Running', 'green', 'min free free goal free free free', 'build', 3],
     ['Quit smoking', 'slate', 'min min min relapse min min min', 'quit'],
   ],
   2,
 );
 
 const labels = {
+  free: 'Free',
   counter: (done: number, scheduled: number) => `${done} of ${scheduled} met`,
   day: 'Day',
   habit: 'Habit',
-  noneScheduled: 'n/a',
+  noneScheduled: 'Does not apply',
   quit: 'Habits to quit',
   total: 'Total',
 };
@@ -134,6 +157,15 @@ const linkedRows = current.rows.map((row) => ({
   link: <RouterLink to={`/habits/${row.id}`} />,
 }));
 
+const info = {
+  label: 'How the week is worked out',
+  content: (
+    <Text as="p" variant="bodySm">
+      A habit of 3 times a week counts over 3, not over 7 days.
+    </Text>
+  ),
+};
+
 const legend = {
   goal: 'Goal met',
   minimum: 'Minimum met',
@@ -142,10 +174,13 @@ const legend = {
   protected: 'Protected',
   pending: 'Pending',
   scheduled: 'Scheduled',
+  free: 'Free: it counts by times, not by days',
+  freeMark: 'Free',
+  unscheduled: 'Does not apply',
 };
 
-const shares = (values: (number | null)[], totalPercent: number | null) => ({
-  dayPercents: weekdays.map((_, index) => values[index] ?? null),
+const shares = (values: number[], totalPercent: number) => ({
+  dayPercents: weekdays.map((_, index) => values[index] ?? ('open' as const)),
   totalPercent,
 });
 const areaLink = (area: string) => <RouterLink to={`/habits?area=${area}`} />;
@@ -217,6 +252,20 @@ const grouped = {
   ...shares([50], 50),
 };
 
+/** The detail of a share, as the product words it from its own numbers. */
+const shareInfo: WeekTableProps['shareInfo'] = ({ date, group, overall }) => {
+  const line = groups.find(({ key }) => key === group)?.label ?? (overall ? 'All habits' : 'Day');
+  const day = date ? weekdays[(new Date(date).getUTCDay() + 6) % 7] : 'the week';
+  return {
+    label: `${line}, ${day}`,
+    content: (
+      <Text as="p" variant="bodySm">
+        The habits that reached their minimum, out of the ones that counted.
+      </Text>
+    ),
+  };
+};
+
 const buildExample = {
   note: 'Example, not your data',
   title: 'Read: minimum 10, goal 20 pages',
@@ -228,6 +277,7 @@ const buildExample = {
     { when: 'Today', value: '4 pages', status: 'in-progress', meaning: 'In progress' },
     { when: 'Today, no log', value: '0 pages', status: 'pending', meaning: 'Pending' },
     { when: 'Saturday', value: 'Still to come', meaning: 'Scheduled' },
+    { when: 'Sunday', value: 'Day off', status: 'unscheduled', meaning: 'Does not apply' },
   ],
 } satisfies ComponentProps<typeof WeekTable>['example'];
 
@@ -248,7 +298,10 @@ const meta = {
   argTypes: {
     labels: { control: false },
     rows: { control: false },
+    info: { control: false },
     legend: { control: false },
+    note: { control: false },
+    shareInfo: { control: false },
     groups: { control: false },
     example: { control: false },
     overall: { control: false },
@@ -321,6 +374,32 @@ export const WithLegend: Story = { tags: ['!dev'], args: { legend } };
 
 export const WithExample: Story = { tags: ['!dev'], args: { example: buildExample } };
 
+export const WithInfo: Story = { tags: ['!dev'], args: { info } };
+
+export const WithShareDetail: Story = { tags: ['!dev'], args: { ...grouped, shareInfo } };
+
+export const ShareFocus: Story = {
+  tags: ['!dev'],
+  args: { ...grouped, shareInfo },
+  parameters: { pseudo: { focusVisible: ['tbody[data-part="shares"] button[data-level]'] } },
+};
+
+export const WithNote: Story = {
+  tags: ['!dev'],
+  args: { note: '2 habits have nothing this week, so they are not shown.' },
+};
+
+/** A day when nothing had to be done: the word, with no fill. */
+export const FreeShare: Story = {
+  tags: ['!dev'],
+  args: {
+    ...week([['Running', 'green', 'min free free goal free free free', 'build', 3]], 2),
+    caption: 'Completion by habit and day, week 45',
+    dayPercents: [100, 'free', 'free', 100, 'free', 'free', 'free'],
+    weekOf: '2026-11-02',
+  },
+};
+
 export const Grouped: Story = { tags: ['!dev'], args: grouped };
 
 export const GroupsClosed: Story = { tags: ['!dev'], args: { ...grouped, openKeys: [] } };
@@ -351,7 +430,7 @@ export const GroupFocus: Story = {
 /** On a phone the example is a list, one day per line. */
 export const NarrowGrouped: Story = {
   tags: ['!dev'],
-  args: { ...grouped, example: buildExample },
+  args: { ...grouped, example: buildExample, shareInfo },
   decorators: Narrow.decorators,
 };
 

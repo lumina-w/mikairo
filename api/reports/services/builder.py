@@ -538,15 +538,16 @@ def _heatmap(lines: list[dict[str, Any]], start: date, end: date) -> list[dict[s
 
 
 def level(met: int, due: int) -> int:
-    """Heatmap level 0 to 4 of the share of due day occurrences met."""
+    """Heatmap level 0 to 4 of the share of due day occurrences met, from the rounded
+    percentage (R3): 1 under 50, 2 under 75, 3 under 90, 4 from 90."""
     if not due or not met:
         return 0
-    share = met / due
-    if share < 0.25:
+    percent = (200 * met + due) // (2 * due)  # half up, as the web rounds it
+    if percent < 50:
         return 1
-    if share < 0.5:
+    if percent < 75:
         return 2
-    return 3 if share < 1 else 4
+    return 3 if percent < 90 else 4
 
 
 def build(

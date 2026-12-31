@@ -64,7 +64,8 @@ function goTo(title: HTMLElement | undefined) {
   target.focus({ preventScroll: true });
   // jsdom has no matchMedia.
   const still =
-    'matchMedia' in window && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   title.scrollIntoView({ block: 'start', behavior: still ? 'instant' : 'smooth' });
 }
 

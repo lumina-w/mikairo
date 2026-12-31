@@ -168,7 +168,7 @@ export function HabitDetailDialog({
                   )}
                   <Stack direction="horizontal" gap={3}>
                     <CompletionKpi stats={stats.data} fill />
-                    <BestStreakKpi best={stats.data.best_streak} fill />
+                    <BestStreakKpi best={stats.data.best_streak} frequency={habit.frequency} fill />
                   </Stack>
                 </>
               ) : null}

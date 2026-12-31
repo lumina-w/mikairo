@@ -1,3 +1,4 @@
+import { heatmapLevel, type HeatmapDay } from '@mikairo/ui';
 import type { components } from '@/shared/api/schema.gen';
 import {
   type GroupResult,
@@ -11,6 +12,11 @@ type S = components['schemas'];
 export type ReportGroup = S['ReportGroup'];
 export type ReportHeatmapDay = S['ReportHeatmapDay'];
 export type ReportGoal = S['ReportGoal'];
+type ReportListItem = S['ReportListItem'];
+
+/** The parts of a report, one on screen at a time (`?section=`). */
+export const REPORT_SECTIONS = ['summary', 'habits', 'areas', 'time'] as const;
+export type ReportSection = (typeof REPORT_SECTIONS)[number];
 
 export const BRANCH_KINDS = ['area', 'category', 'subcategory'] as const;
 export type BranchKind = (typeof BRANCH_KINDS)[number];
@@ -41,22 +47,22 @@ export function branchesOf(
   });
 }
 
-/** Heatmap level 0 to 4 of the share of due day occurrences met, as the server's `level`. */
-export function heatLevel(met: number, due: number): 0 | 1 | 2 | 3 | 4 {
-  if (!due || !met) return 0;
-  const share = met / due;
-  if (share < 0.25) return 1;
-  if (share < 0.5) return 2;
-  return share < 1 ? 3 : 4;
+/** Heatmap level 0 to 4 of the share of due day occurrences met, as the server's `level` (R3). */
+export function heatLevel(met: number, due: number): HeatmapDay['level'] {
+  return heatmapLevel(due ? met / due : null);
 }
 
-/** The heatmap of the view: the stored one without filters, rebuilt from the lines' days with them. */
+/**
+ * The heatmap of the view: the stored days without filters, rebuilt from the lines' days with them.
+ * The level is always worked out here: a stored report keeps the one of the rule it was built with.
+ */
 export function heatmapOf(
   stored: readonly ReportHeatmapDay[],
   habits: readonly ReportHabit[],
   filters: ReportFilters,
 ): ReportHeatmapDay[] {
-  if (!hasFilters(filters)) return [...stored];
+  if (!hasFilters(filters))
+    return stored.map((day) => ({ ...day, level: heatLevel(day.met, day.due) }));
   return stored.map(({ date }) => {
     const days = habits.flatMap((line) => line.days.filter((day) => day.date === date));
     const met = days.filter((day) => day.state !== 'failed').length;

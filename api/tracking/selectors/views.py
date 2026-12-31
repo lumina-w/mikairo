@@ -13,10 +13,17 @@ from core.enums import HabitKind
 from core.periods import MONTHLY, WEEKLY, period_bounds, week_number
 from core.time import daterange, local_midnight, local_today
 from habits.models import Habit, HabitArchivedRange, HabitStatus
-from habits.schedule import WEEK, is_counted, primary_horizon
+from habits.schedule import MONTH, WEEK, is_counted, primary_horizon
 from tracking import scoring
 from tracking.models import HabitLog, PeriodResult
-from tracking.services.evaluation import Outcome, Plan, SlotItem, plan_for
+from tracking.services.evaluation import (
+    Outcome,
+    Plan,
+    SlotItem,
+    asks_times_in,
+    plan_for,
+    times_result,
+)
 
 MET_STATES = (scoring.MINIMUM, scoring.PARTIAL, scoring.TARGET)
 DUE_STATUSES = (scoring.FAILED, *MET_STATES, "protected", "pending")
@@ -87,6 +94,29 @@ class HabitDays:
         # Reversed, so the first item of a day wins.
         return {i.slot.start: i for i in reversed(self.plan.items) if i.is_day}
 
+    @cached_property
+    def counted_items(self) -> list[SlotItem]:
+        """The periods of an "X times" or quarterly form."""
+        return [i for i in self.plan.items if not i.is_day]
+
+    @cached_property
+    def judged_items(self) -> list[SlotItem]:
+        """`counted_items` without the periods that touch archived days, never judged (R3)."""
+        return [
+            i
+            for i in self.counted_items
+            if not self.plan.touches_archive(
+                *self.plan.bounds(primary_horizon(i.version.frequency), i.slot.end)
+            )
+        ]
+
+    def counts_on(self, day: date) -> bool:
+        """Whether a log of `day` would count in one of the counted periods."""
+        return any(
+            i.slot.start <= day <= i.slot.end and day.isoweekday() in i.schedule.days
+            for i in self.counted_items
+        )
+
     def day_item(self, day: date) -> SlotItem | None:
         return self._day_items.get(day)
 
@@ -133,7 +163,9 @@ def day_status(data: HabitDays, day: date, today: date) -> str:
         return "not_due"  # archived days are frozen like days off
     version = data.plan.version_on(day)
     if is_counted(version.frequency, version.monthly_mode):
-        return "logged" if data.logs.get(day) or data.values.get(day, 0) > 0 else "empty"
+        if data.logs.get(day) or data.values.get(day, 0) > 0:
+            return "logged"
+        return "empty" if data.counts_on(day) else "not_due"
     item = data.day_item(day)
     if item is None:
         return "not_due"
@@ -378,8 +410,63 @@ def _met_today(line: dict[str, Any]) -> bool:
     return bool(period["met_minimum"]) and not over
 
 
+def _closed_times(data: HabitDays, start: date, end: date, today: date) -> dict[str, int]:
+    """The times asked for in the counted periods that closed in the range, and those met (R3)."""
+    outcomes = [
+        data.plan.slot_outcome(item)
+        for item in data.judged_items
+        if start <= item.slot.end <= end and item.slot.end < today
+    ]
+    return {
+        "met": sum(outcome.met for outcome in outcomes),
+        "closed": sum(outcome.required for outcome in outcomes),
+    }
+
+
+def _times_through(data: HabitDays, today: date) -> date:
+    """The last day whose times count: a day to come is not a limit kept, nor is today until its
+    first log (R4)."""
+    quitting = data.habit.kind == HabitKind.NEGATIVE
+    return today - timedelta(days=1) if quitting and not data.logs.get(today) else today
+
+
+def _times_result(data: HabitDays, day: date, status: str, today: date) -> str | None:
+    """How a day of a counted form counts in the share of that day; null for any other, such as a
+    log on a weekday it does not count."""
+    if status not in ("logged", "empty") or not data.counts_on(day):
+        return None
+    item = next((i for i in data.judged_items if i.slot.start <= day <= i.slot.end), None)
+    return times_result(data.plan, item, day, today, logged=status == "logged")
+
+
+def _occurs(
+    data: HabitDays, days: list[date], statuses: list[str], today: date, always: tuple[str, ...]
+) -> bool:
+    """Whether the habit has a due day, a log or times asked for in the days shown (R3)."""
+    return (
+        any(status not in ("not_due", "empty") for status in statuses)
+        or any(data.logs.get(day) or data.values.get(day, 0) > 0 for day in days)
+        or asks_times_in(data.plan, days[0], days[-1], _times_through(data, today), always)
+    )
+
+
+def _week_times(data: HabitDays, start: date, end: date, today: date) -> dict[str, int]:
+    """How the counted period of a week goes: the one that ends in it, else the one it is part of.
+    0 of 0 for a habit with chosen days."""
+    items = data.judged_items
+    own = [i for i in items if start <= i.slot.end <= end] or [
+        i for i in items if i.slot.start <= end < i.slot.end
+    ]
+    through = _times_through(data, today)
+    outcomes = [data.plan.slot_outcome(item, through) for item in own]
+    return {
+        "met": sum(outcome.met for outcome in outcomes),
+        "required": sum(outcome.required for outcome in outcomes),
+    }
+
+
 def _week_counters(
-    data: HabitDays, cells: list[dict[str, Any]], start: date, end: date
+    data: HabitDays, cells: list[dict[str, Any]], start: date, end: date, today: date
 ) -> dict[str, Any]:
     habit = data.habit
     due = [c for c in cells if c["status"] in DUE_STATUSES]
@@ -390,15 +477,19 @@ def _week_counters(
         "total_value": sum(cell["total_value"] for cell in cells),
         "met_minimum": bool(outcome and outcome.met_minimum),
         "met_target": bool(outcome and outcome.met_target),
+        "times": _week_times(data, start, end, today),
+        "closed_times": _closed_times(data, start, end, today),
     }
 
 
 def _cell(data: HabitDays, day: date, today: date) -> dict[str, Any]:
+    status = day_status(data, day, today)
     return {
         "date": day,
-        "status": day_status(data, day, today),
+        "status": status,
         "total_value": data.values.get(day, 0),
         "logs_count": len(data.logs.get(day, [])),
+        "times_result": _times_result(data, day, status, today),
     }
 
 
@@ -418,8 +509,9 @@ def week_view(user: Any, start: date, now: datetime | None = None) -> dict[str, 
         rows.append(
             {
                 "habit": summary_of(habit),
+                "occurs": _occurs(data, days, [c["status"] for c in cells], today, (WEEK,)),
                 "cells": cells,
-                "counters": _week_counters(data, cells, start, end),
+                "counters": _week_counters(data, cells, start, end, today),
             }
         )
     return {
@@ -442,19 +534,16 @@ def daily_compliance(
     """Per-day counts of the day statuses; the rate only covers closed days."""
     now = now or timezone.now()
     habits = live_habits(user, last) if habits is None else habits
-    return _daily_counts(habits, _statuses(user, habits, first, last, now), first, last)
+    statuses = _statuses(load(habits, first, last), first, last, local_today(user, now))
+    return _daily_counts(habits, statuses, first, last)
 
 
 def _statuses(
-    user: Any, habits: list[Habit], first: date, last: date, now: datetime
+    loaded: dict[Any, HabitDays], first: date, last: date, today: date
 ) -> dict[Any, list[str]]:
     """The status of each day of the range, per habit."""
-    today = local_today(user, now)
-    loaded = load(habits, first, last)
     days = daterange(first, last)
-    return {
-        habit.id: [day_status(loaded[habit.id], day, today) for day in days] for habit in habits
-    }
+    return {key: [day_status(data, day, today) for day in days] for key, data in loaded.items()}
 
 
 def _daily_counts(
@@ -494,14 +583,27 @@ def _daily_counts(
 
 def month_view(user: Any, year: int, month: int, now: datetime | None = None) -> dict[str, Any]:
     first, last = period_bounds(MONTHLY, date(year, month, 1), user.weeks)
+    today = local_today(user, now or timezone.now())
     habits = live_habits(user, last)
-    statuses = _statuses(user, habits, first, last, now or timezone.now())
+    loaded = load(habits, first, last)
+    statuses = _statuses(loaded, first, last, today)
+    days = daterange(first, last)
     return {
         "year": year,
         "month": month,
         "days": _daily_counts(habits, statuses, first, last),
         "habits": [
-            {"habit": summary_of(habit), "statuses": statuses[habit.id]} for habit in habits
+            {
+                "habit": summary_of(habit),
+                "occurs": _occurs(loaded[habit.id], days, statuses[habit.id], today, (WEEK, MONTH)),
+                "statuses": statuses[habit.id],
+                "times_results": [
+                    _times_result(loaded[habit.id], day, status, today)
+                    for day, status in zip(days, statuses[habit.id], strict=True)
+                ],
+                "closed_times": _closed_times(loaded[habit.id], first, last, today),
+            }
+            for habit in habits
         ],
     }
 
@@ -511,7 +613,8 @@ TREND_PERIODS = {WEEKLY: 8, MONTHLY: 6}
 
 
 def trend_view(user: Any, frequency: str, day: date, now: datetime | None = None) -> dict[str, Any]:
-    """The due days met by each habit in the last weeks or months, up to the one of `day`.
+    """The due days met by each habit in the last weeks or months, up to the one of `day`, plus the
+    times of the counted periods that closed in each.
 
     `comparison` holds the days of the period before that are as far in it as today is in an open
     one, so half a week is never compared with a whole week."""
@@ -527,14 +630,17 @@ def trend_view(user: Any, frequency: str, day: date, now: datetime | None = None
         compared = (compared[0], min(compared[1], compared[0] + (today - start)))
     first = periods[0][0]
     habits = live_habits(user, end)
-    statuses = _statuses(user, habits, first, end, now)
+    loaded = load(habits, first, end)
+    statuses = _statuses(loaded, first, end, today)
 
     def counts(habit: Habit, bounds: tuple[date, date]) -> dict[str, int]:
         begin, finish = ((edge - first).days for edge in bounds)
         found = statuses[habit.id][begin : finish + 1]
+        times = _closed_times(loaded[habit.id], *bounds, today)
         return {
-            "met": sum(1 for status in found if status in (*MET_STATES, "protected")),
-            "closed": sum(1 for s in found if s in DUE_STATUSES and s != "pending"),
+            "met": times["met"] + sum(1 for s in found if s in (*MET_STATES, "protected")),
+            "closed": times["closed"]
+            + sum(1 for s in found if s in DUE_STATUSES and s != "pending"),
         }
 
     return {

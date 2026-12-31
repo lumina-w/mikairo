@@ -1890,48 +1890,56 @@
               "status": "active",
               "calendar_link_broken": false
             },
+            "occurs": true,
             "cells": [
               {
                 "date": "2026-11-09",
                 "status": "pending",
                 "total_value": 500,
-                "logs_count": 1
+                "logs_count": 1,
+                "times_result": null
               },
               {
                 "date": "2026-11-10",
                 "status": "pending",
                 "total_value": 0,
-                "logs_count": 0
+                "logs_count": 0,
+                "times_result": null
               },
               {
                 "date": "2026-11-11",
                 "status": "pending",
                 "total_value": 0,
-                "logs_count": 0
+                "logs_count": 0,
+                "times_result": null
               },
               {
                 "date": "2026-11-12",
                 "status": "pending",
                 "total_value": 0,
-                "logs_count": 0
+                "logs_count": 0,
+                "times_result": null
               },
               {
                 "date": "2026-11-13",
                 "status": "pending",
                 "total_value": 0,
-                "logs_count": 0
+                "logs_count": 0,
+                "times_result": null
               },
               {
                 "date": "2026-11-14",
                 "status": "pending",
                 "total_value": 0,
-                "logs_count": 0
+                "logs_count": 0,
+                "times_result": null
               },
               {
                 "date": "2026-11-15",
                 "status": "pending",
                 "total_value": 0,
-                "logs_count": 0
+                "logs_count": 0,
+                "times_result": null
               }
             ],
             "counters": {
@@ -1939,7 +1947,98 @@
               "met_days": 0,
               "total_value": 500,
               "met_minimum": false,
-              "met_target": false
+              "met_target": false,
+              "times": {
+                "met": 0,
+                "required": 0
+              },
+              "closed_times": {
+                "met": 0,
+                "closed": 0
+              }
+            }
+          },
+          {
+            "habit": {
+              "id": "4a3b2c1d-0e9f-4876-9543-21fedcba0987",
+              "title": "Run",
+              "kind": "positive",
+              "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+              "category": "health.physical",
+              "area": "health",
+              "label": null,
+              "unit": "minutes",
+              "frequency": "weekly",
+              "link_type": "free",
+              "status": "active",
+              "calendar_link_broken": false
+            },
+            "occurs": true,
+            "cells": [
+              {
+                "date": "2026-11-09",
+                "status": "logged",
+                "total_value": 15,
+                "logs_count": 1,
+                "times_result": "open"
+              },
+              {
+                "date": "2026-11-10",
+                "status": "empty",
+                "total_value": 0,
+                "logs_count": 0,
+                "times_result": "open"
+              },
+              {
+                "date": "2026-11-11",
+                "status": "empty",
+                "total_value": 0,
+                "logs_count": 0,
+                "times_result": "open"
+              },
+              {
+                "date": "2026-11-12",
+                "status": "empty",
+                "total_value": 0,
+                "logs_count": 0,
+                "times_result": "open"
+              },
+              {
+                "date": "2026-11-13",
+                "status": "empty",
+                "total_value": 0,
+                "logs_count": 0,
+                "times_result": "open"
+              },
+              {
+                "date": "2026-11-14",
+                "status": "not_due",
+                "total_value": 0,
+                "logs_count": 0,
+                "times_result": null
+              },
+              {
+                "date": "2026-11-15",
+                "status": "not_due",
+                "total_value": 0,
+                "logs_count": 0,
+                "times_result": null
+              }
+            ],
+            "counters": {
+              "due_days": 0,
+              "met_days": 0,
+              "total_value": 15,
+              "met_minimum": false,
+              "met_target": false,
+              "times": {
+                "met": 0,
+                "required": 5
+              },
+              "closed_times": {
+                "met": 0,
+                "closed": 0
+              }
             }
           }
         ],
@@ -1982,7 +2081,13 @@
               "status": "active",
               "calendar_link_broken": false
             },
-            "statuses": ["minimum"]
+            "occurs": true,
+            "statuses": ["minimum"],
+            "times_results": [null],
+            "closed_times": {
+              "met": 0,
+              "closed": 0
+            }
           }
         ]
       }

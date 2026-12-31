@@ -253,6 +253,7 @@ export type {
   TrendLineGuide,
   TrendLinePoint,
   TrendLineProps,
+  TrendLineScaleMark,
 } from '@/components/organisms/trend-line';
 export { VisionBoard } from '@/components/organisms/vision-board';
 export type {
@@ -273,20 +274,24 @@ export type {
   WalletBalanceCardHeadingLevel,
   WalletBalanceCardProps,
 } from '@/components/organisms/wallet-balance-card';
-export { WeekTable } from '@/components/organisms/week-table';
+export { WeekTable, WeekTableMark } from '@/components/organisms/week-table';
 export type {
   WeekTableCell,
   WeekTableCustomCell,
   WeekTableExample,
   WeekTableExampleDay,
+  WeekTableFreeCell,
   WeekTableGroup,
   WeekTableLabels,
   WeekTableLegend,
+  WeekTableMarkProps,
   WeekTableOverall,
   WeekTableProps,
   WeekTableRow,
   WeekTableRowKind,
   WeekTableScheduledCell,
+  WeekTableShare,
+  WeekTableShareTarget,
   WeekTableStatusCell,
   WeekTableSubgroup,
   WeekTableUnscheduledCell,

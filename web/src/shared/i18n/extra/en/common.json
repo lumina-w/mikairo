@@ -59,7 +59,10 @@
     "reminderBody": "Time to log your habit."
   },
   "status": {
-    "goalMet": "Target reached"
+    "goalMet": "Target reached",
+    "notApplicable": "Does not apply",
+    "free": "Free",
+    "loggedNotCounted": "Logged, does not count"
   },
   "calendarConnect": {
     "connectedTitle": "Google Calendar connected",

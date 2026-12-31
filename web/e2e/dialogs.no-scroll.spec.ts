@@ -45,8 +45,13 @@ const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Prom
 
 async function fits(page: Page, screen: string): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
-  // Past the opening animation and any late layout.
+  // Past the opening animation, longer in the sheets of a phone, and any late layout.
   await page.waitForTimeout(300);
+  await dialogOf(page)
+    .last()
+    .evaluate((dialog) =>
+      Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished)),
+    );
   const past = await dialogOf(page)
     .last()
     .evaluate((dialog) =>

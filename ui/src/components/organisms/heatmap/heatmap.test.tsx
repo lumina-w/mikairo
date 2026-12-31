@@ -91,8 +91,7 @@ describe('Heatmap', () => {
     expect(screen.getAllByRole('cell', { name: '1 of 2' }).length).toBeGreaterThan(0);
   });
   it('maps a share of met occurrences to the levels of the API', () => {
-    expect([null, undefined, 0, 0.1, 0.25, 0.49, 0.5, 0.99, 1].map(heatmapLevel)).toEqual([
-      0, 0, 0, 1, 2, 2, 3, 3, 4,
-    ]);
+    const shares = [null, undefined, 0, 0.1, 0.49, 0.5, 0.74, 0.75, 0.894, 0.896, 1];
+    expect(shares.map(heatmapLevel)).toEqual([0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
   });
 });

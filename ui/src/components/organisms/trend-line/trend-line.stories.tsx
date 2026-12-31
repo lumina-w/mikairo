@@ -23,7 +23,7 @@ const meta = {
     points: weeks,
     tableHeaders: { period: 'Week', value: 'Total' },
   },
-  argTypes: { points: { control: false } },
+  argTypes: { points: { control: false }, scale: { control: false } },
   decorators: [
     (Story) => (
       <div className="w-full max-w-120">
@@ -62,6 +62,16 @@ export const Compliance: Story = {
       return { label, text: `${label}: ${value} %`, value };
     }),
     tableHeaders: { period: 'Month', value: 'Compliance' },
+  },
+};
+
+/** A Y axis, with the minimum named on it and drawn over the area. */
+export const WithScale: Story = {
+  tags: ['!dev'],
+  args: {
+    ...Compliance.args,
+    guides: [{ label: 'Minimum', onAxis: true, text: '90 %', value: 90 }],
+    scale: [0, 50, 100].map((value) => ({ label: `${value} %`, value })),
   },
 };
 

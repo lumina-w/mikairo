@@ -61,6 +61,7 @@ DAY_STATUSES = [
     "logged",
     "empty",
 ]
+TIMES_RESULTS = ["met", "missed", "open"]
 PULL_ENTITIES = [
     "subcategory",
     "label",
@@ -238,6 +239,32 @@ class DayCellSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=DAY_STATUSES)
     total_value = amount()
     logs_count = serializers.IntegerField(min_value=0)
+    times_result = serializers.ChoiceField(
+        choices=TIMES_RESULTS,
+        allow_null=True,
+        help_text="How a day of a counted form counts in the share of its day, never in a total.",
+    )
+
+
+class TrendCountsSerializer(serializers.Serializer):
+    met = serializers.IntegerField(min_value=0)
+    closed = serializers.IntegerField(
+        min_value=0,
+        help_text=(
+            "Due days with a result, and the times asked for in each counted period that closed "
+            "in it; a pending day is not one."
+        ),
+    )
+
+
+class ClosedTimesSerializer(serializers.Serializer):
+    met = serializers.IntegerField(min_value=0)
+    closed = serializers.IntegerField(min_value=0)
+
+
+class WeekTimesSerializer(serializers.Serializer):
+    met = serializers.IntegerField(min_value=0)
+    required = serializers.IntegerField(min_value=0)  # type: ignore[assignment]
 
 
 class WeekCountersSerializer(serializers.Serializer):
@@ -246,10 +273,15 @@ class WeekCountersSerializer(serializers.Serializer):
     total_value = amount()
     met_minimum = serializers.BooleanField()
     met_target = serializers.BooleanField()
+    times = WeekTimesSerializer()
+    closed_times = ClosedTimesSerializer()
 
 
 class WeekHabitSerializer(serializers.Serializer):
     habit = HabitSummarySerializer()
+    occurs = serializers.BooleanField(
+        help_text="A due day, a log, or times asked for in this week."
+    )
     cells = DayCellSerializer(many=True, min_length=1, max_length=7)  # type: ignore[call-arg]
     counters = WeekCountersSerializer()
 
@@ -274,10 +306,18 @@ class MonthDaySerializer(serializers.Serializer):
 
 class MonthHabitSerializer(serializers.Serializer):
     habit = HabitSummarySerializer()
+    occurs = serializers.BooleanField(
+        help_text="A due day, a log, or times asked for in this month."
+    )
     statuses = serializers.ListField(
         child=serializers.ChoiceField(choices=DAY_STATUSES),
         help_text="One status per day of the month, in the order of `days`.",
     )
+    times_results = serializers.ListField(
+        child=serializers.ChoiceField(choices=TIMES_RESULTS, allow_null=True),
+        help_text="One result per day of the month, in the order of `statuses`.",
+    )
+    closed_times = ClosedTimesSerializer()
 
 
 class CalendarMonthSerializer(serializers.Serializer):
@@ -290,13 +330,6 @@ class CalendarMonthSerializer(serializers.Serializer):
 class DateSpanSerializer(serializers.Serializer):
     start = serializers.DateField()
     end = serializers.DateField()
-
-
-class TrendCountsSerializer(serializers.Serializer):
-    met = serializers.IntegerField(min_value=0)
-    closed = serializers.IntegerField(
-        min_value=0, help_text="Due days with a result; a pending day is not one."
-    )
 
 
 class TrendHabitSerializer(serializers.Serializer):

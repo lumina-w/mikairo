@@ -86,6 +86,11 @@ every page, its main page included, and its full detail is a page behind it.
 | Goal | Goals (`/goals`) | `/goals/:id` |
 | Objective | Vision (`/vision`) | `/vision/objectives/:id` |
 
+On a phone (below 768 px) every dialog rises from the bottom edge with a handle,
+and none is centred (owner, 31-12-2026). `Dialog`, `ConfirmDialog`, `StepDialog`
+and `BottomSheet` of `ui` do it by themselves, and so do the menus and lists of
+`Popover`; a page never sets it.
+
 A summary dialog:
 
 - shows what matters where it opens, not the whole detail;
@@ -242,5 +247,5 @@ numbers through `Intl` with the user's locale and timezone. Detail in
 
 Charts are library components (`@mikairo/ui`): the GitHub-style `Heatmap`
 (one cell per local date, level from `heatmapLevel`, also used by the
-Calendar month) and `TrendLine`; web draws none of its own. Data is aggregated locally for the
+month and the week of Calendar) and `TrendLine`; web draws none of its own. Data is aggregated locally for the
 selected filter and replaced by server aggregates when available.

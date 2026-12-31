@@ -1,4 +1,9 @@
 {
+  "status": {
+    "notApplicable": "No aplica",
+    "free": "Libre",
+    "loggedNotCounted": "Registrado, no cuenta"
+  },
   "nav": {
     "groups": {
       "day": "Mi día",

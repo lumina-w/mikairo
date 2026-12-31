@@ -172,8 +172,8 @@ export function HabitSummary({
         {data ? (
           <>
             <Stack direction="horizontal" gap={3} wrap>
-              <CompletionKpi stats={data} />
-              <BestStreakKpi best={data.best_streak} />
+              <CompletionKpi stats={data} frequency={habit.frequency} />
+              <BestStreakKpi best={data.best_streak} frequency={habit.frequency} />
               <KpiCard
                 icon={Sigma}
                 label={t('page.total')}

@@ -34,6 +34,12 @@
     "week": "Sin hábitos esta semana",
     "month": "Sin hábitos este mes",
     "body": "Cuando tengas hábitos programados, verás aquí cómo te fue cada día.",
+    "hidden": {
+      "week_one": "{{count}} hábito no toca esta semana.",
+      "week_other": "{{count}} hábitos no tocan esta semana.",
+      "month_one": "{{count}} hábito no toca este mes.",
+      "month_other": "{{count}} hábitos no tocan este mes."
+    },
     "action": "Crear hábito"
   },
   "kinds": {
@@ -83,6 +89,7 @@
     "openDay": "Ver el día: {{date}}",
     "noneBuild": "No hay hábitos por implementar esta semana.",
     "noneQuit": "No hay hábitos por dejar esta semana.",
+    "dayTotal": "Total del día",
     "filtered": "Con filtros"
   },
   "example": {
@@ -92,7 +99,55 @@
     "shield": "Con un escudo",
     "today": "Hoy",
     "todayNoLog": "Hoy, sin registro",
-    "toCome": "Por venir"
+    "toCome": "Por venir",
+    "dayOff": "Día sin este hábito"
+  },
+  "guide": {
+    "result": "{{met}} de {{closed}} · {{percent}}",
+    "counts": {
+      "build": "Por implementar: un día cuenta cuando llega al mínimo. Llegar al objetivo no suma más.",
+      "quit": "Por dejar: un día cuenta cuando no pasas del límite. Un día sin registro vale 0, así que cuenta."
+    },
+    "all": {
+      "title": "Todos juntos",
+      "body": "Se suma lo cumplido y se divide entre lo que tocaba. No es el promedio de los porcentajes. El mínimo de todos juntos es el 90 %."
+    },
+    "week": {
+      "title": "Cómo se calcula la semana",
+      "daily": {
+        "title": "Todos los días",
+        "body": "Tocan los 7 días de la semana."
+      },
+      "chosenDays": {
+        "title": "Días fijos: lunes, miércoles y viernes",
+        "body": "Solo tocan esos 3 días. Los demás no aplican y no cuentan."
+      },
+      "weeklyTimes": {
+        "title": "3 veces por semana",
+        "body": "Tocan 3 veces, no 7 días. Si lo haces 4 veces, son 3 de 3."
+      },
+      "note": "En el porcentaje de un día, un hábito de varias veces cuenta si lo registras: cumplido si llegas al mínimo, no cumplido si te quedas corto. Sin registro, el día es libre y no cuenta, salvo que el hábito pida todos sus días posibles. En el total de la semana entra con sus veces cuando la semana termina, y los de varias veces al mes, en la semana en que termina el mes."
+    },
+    "month": {
+      "title": "Cómo se calcula el mes",
+      "daily": {
+        "title": "Todos los días",
+        "body": "Tocan todos los días del mes, aquí 31. El mínimo del mes es el 90 %: 28 días."
+      },
+      "chosenDays": {
+        "title": "Días fijos: lunes, miércoles y viernes",
+        "body": "Solo tocan esos días, aquí 13. El mínimo del mes es el 90 %: 12 días."
+      },
+      "weeklyTimes": {
+        "title": "3 veces por semana",
+        "body": "Se suman las semanas que terminan en el mes: 4 semanas son 12 veces. Se necesitan todas."
+      },
+      "monthlyTimes": {
+        "title": "8 veces al mes",
+        "body": "Tocan 8 veces, el día que quieras. Cuentan cuando termina el mes y se necesitan todas."
+      },
+      "note": "Una semana entre dos meses cuenta en el mes en que termina. En el color de un día, un hábito de varias veces cuenta si lo registras; sin registro, el día es libre y no cuenta, salvo que el hábito pida todos sus días posibles."
+    }
   },
   "trend": {
     "week": "Últimas 8 semanas",
@@ -101,14 +156,46 @@
     "quit": "Cumplimiento por dejar",
     "period": "Periodo",
     "value": "Cumplimiento",
-    "point": "{{percent}}, {{met}} de {{closed}}"
+    "point": "{{percent}}, {{met}} de {{closed}}",
+    "minimum": "Mínimo {{percent}}"
   },
   "patterns": {
     "weekday": "Cumplimiento por día de la semana",
     "weekdayName": "Día",
     "area": "Cumplimiento por área",
     "areaName": "Área",
-    "value": "Cumplimiento"
+    "minimum": "Mínimo",
+    "value": "Cumplimiento",
+    "guide": {
+      "weekday": {
+        "title": "Cómo se calcula cada día de la semana",
+        "progress": "Se juntan los días iguales del mes que ya tienen resultado, como todos los lunes, y se divide lo cumplido entre lo que tocaba. Los hábitos que piden un número de veces no cuentan aquí, sino en la gráfica por área.",
+        "example": "Lunes",
+        "exampleBody": "3 hábitos en 4 lunes son 12 días. Cumpliste 10."
+      },
+      "area": {
+        "title": "Cómo se calcula cada área",
+        "progress": "Se juntan los hábitos del área y se divide lo cumplido entre lo que tocaba: los días con resultado y también las veces de los hábitos que piden varias, cuando cierra su periodo.",
+        "example": "Salud",
+        "exampleBody": "26 de 30 días y 10 de 12 veces. Se suman: 36 de 42."
+      },
+      "minimum": "El mínimo es el {{percent}} de lo que tocaba. Es la regla de varios hábitos juntos, igual para todos los días y todas las áreas. Cada hábito conserva su propia regla.",
+      "mark": "La rayita de la barra marca ese {{percent}}. Si la barra llega a la rayita, cumpliste el mínimo."
+    }
+  },
+  "share": {
+    "label": "{{title}}: {{result}}",
+    "day": "{{name}}, {{day}}",
+    "week": "{{name}}, total de la semana",
+    "weekTotal": "Total de la semana",
+    "result": "{{met}} de {{closed}}",
+    "met": "Cumplidos",
+    "missed": "No cumplidos",
+    "open": "Por cerrar",
+    "notCounted": "No cuentan este día",
+    "outside": "Registrado fuera de sus días",
+    "counted": "Cuentan en el total",
+    "waiting": "Aún sin resultado"
   },
   "report": {
     "week": "Ver el reporte de la semana",

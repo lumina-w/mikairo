@@ -40,6 +40,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+export const Phone: Story = { tags: ['!dev'], args: { inline: 'sheet' } };
+
 export const Destructive: Story = {
   tags: ['!dev'],
   args: {

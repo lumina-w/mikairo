@@ -1,16 +1,28 @@
-import { BarList, Card, KpiCard, ListRow, Stack, Text, TrendLine } from '@mikairo/ui';
+import {
+  BarList,
+  Card,
+  InfoPopover,
+  type InfoPopoverProps,
+  KpiCard,
+  ListRow,
+  Stack,
+  Text,
+  TrendLine,
+} from '@mikairo/ui';
 import { BarChart3, CalendarCheck, ShieldCheck, Target } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { PatternGuide } from '@/features/calendar/calculation-guide';
 import {
   addCounts,
   byArea,
   byWeekday,
   type CalendarTrend,
   changeInPoints,
-  countDays,
+  countPeriod,
   fullDays,
+  GROUP_MINIMUM,
   type HabitSummary,
   type Kind,
   kindOf,
@@ -23,6 +35,7 @@ import { ofKind } from '@/features/calendar/use-calendar-filters';
 import type { PeriodSize } from '@/features/calendar/use-trend';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { nameIn } from '@/features/habits/habit-list/habit-groups';
+import { PHONE_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
 import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 import { formatPercent } from '@/shared/lib/format';
 import { areaColor } from '@/shared/lib/life-areas';
@@ -45,11 +58,13 @@ export function PeriodSummary({
 }) {
   const { t, i18n } = useTranslation('calendar');
   const locale = i18n.language;
+  // Side by side the cards share the width; on a phone each takes the whole row.
+  const phone = useMediaQuery(PHONE_QUERY);
   const changeOf = (kind: Kind) => {
     if (!trend) return {};
     const habits = trend.habits.filter(({ habit }) => kindOf(habit) === kind && includes(habit));
     const change = changeInPoints(
-      countDays(ofKind(lines, kind)),
+      countPeriod(ofKind(lines, kind)),
       addCounts(habits.map(({ comparison }) => comparison)),
     );
     if (change === null) return { delta: t('summary.none') };
@@ -61,7 +76,7 @@ export function PeriodSummary({
   };
   const days = fullDays(lines);
   const cards = KINDS.flatMap((kind) => {
-    const value = share(countDays(ofKind(lines, kind)));
+    const value = share(countPeriod(ofKind(lines, kind)));
     return value === null
       ? []
       : [
@@ -69,6 +84,7 @@ export function PeriodSummary({
             key={kind}
             icon={KIND_ICON[kind]}
             iconTone="action"
+            fill={!phone}
             label={t(`summary.${kind}`)}
             locale={locale}
             value={value}
@@ -79,12 +95,18 @@ export function PeriodSummary({
   });
   if (cards.length === 0) return null;
   return (
-    <Stack as="section" direction="horizontal" gap={3} wrap aria-label={t('summary.label')}>
+    <Stack
+      as="section"
+      direction={phone ? 'vertical' : 'horizontal'}
+      gap={3}
+      aria-label={t('summary.label')}
+    >
       {cards}
       {days.closed > 0 ? (
         <KpiCard
           icon={CalendarCheck}
           iconTone="reward"
+          fill={!phone}
           label={t('summary.fullDays')}
           locale={locale}
           value={days.met}
@@ -95,13 +117,28 @@ export function PeriodSummary({
   );
 }
 
-function ChartCard({ title, children }: { title: string; children: ReactNode }) {
+function ChartCard({
+  title,
+  heading = 'h2',
+  info,
+  children,
+}: {
+  title: string;
+  /** Explains the card: a button beside the title opens it. */
+  info?: InfoPopoverProps;
+  heading?: 'h2' | 'h3';
+  children: ReactNode;
+}) {
+  const titleId = useId();
   return (
-    <Card as="section" aria-label={title}>
+    <Card as="section" aria-labelledby={titleId}>
       <Stack gap={3}>
-        <Text as="h3" variant="title">
-          {title}
-        </Text>
+        <Stack direction="horizontal" gap={1} align="center">
+          <Text as={heading} id={titleId} variant="title">
+            {title}
+          </Text>
+          {info ? <InfoPopover {...info} /> : null}
+        </Stack>
         {children}
       </Stack>
     </Card>
@@ -122,7 +159,11 @@ export function TrendCharts({
 }) {
   const { t, i18n } = useTranslation('calendar');
   const locale = i18n.language;
+  const phone = useMediaQuery(PHONE_QUERY);
   if (!trend) return null;
+  // Eight dates do not fit in a row: one of every two shows, or of every three on a phone.
+  const labelEvery = size === 'month' ? 1 : phone ? 3 : 2;
+  const percentText = (percent: number) => formatPercent(percent / 100, locale);
   const charts = KINDS.flatMap((kind) => {
     const counts = trendCounts(
       trend,
@@ -142,18 +183,28 @@ export function TrendCharts({
           ).replace('.', ''),
           value: percent,
           open: end >= today,
-          text: t('trend.point', { ...count, percent: formatPercent(percent / 100, locale) }),
+          text: t('trend.point', { ...count, percent: percentText(percent) }),
         },
       ];
     });
     return points.length < 2
       ? []
       : [
-          <ChartCard key={kind} title={t(`summary.${kind}`)}>
+          <ChartCard key={kind} heading="h3" title={t(`summary.${kind}`)}>
             <TrendLine
               label={t(`trend.${kind}`)}
+              labelEvery={labelEvery}
               max={100}
               points={points}
+              scale={[0, 50, 100].map((value) => ({ value, label: percentText(value) }))}
+              guides={[
+                {
+                  label: t('trend.minimum', { percent: percentText(GROUP_MINIMUM) }),
+                  value: GROUP_MINIMUM,
+                  text: percentText(GROUP_MINIMUM),
+                  onAxis: true,
+                },
+              ]}
               tableHeaders={{ period: t('trend.period'), value: t('trend.value') }}
             />
           </ChartCard>,
@@ -178,10 +229,18 @@ export function MonthPatterns({ lines }: { lines: readonly PeriodLine[] }) {
   const locale = i18n.language;
   const tree = useLifeTree();
   const long = t('common:weekdays.long', { returnObjects: true }) as string[];
-  const weekdays = byWeekday(lines).flatMap((counts, index) => {
-    const value = percentOf(counts);
-    return value === null ? [] : [{ id: String(index), label: long[index] ?? '', value }];
-  });
+  const weekdays = byWeekday(lines).flatMap((counts, index) =>
+    counts
+      ? [
+          {
+            id: String(index),
+            label: long[index] ?? '',
+            value: percentOf(counts) ?? 0,
+            minimum: GROUP_MINIMUM,
+          },
+        ]
+      : [],
+  );
   const areas = byArea(lines).map(({ area, counts }) => {
     const node = tree.data?.find(({ key }) => key === area);
     return {
@@ -189,25 +248,35 @@ export function MonthPatterns({ lines }: { lines: readonly PeriodLine[] }) {
       label: node ? nameIn(node, locale) : area,
       color: areaColor[area] ?? ('slate' as const),
       value: percentOf(counts) ?? 0,
+      minimum: GROUP_MINIMUM,
     };
   });
-  if (weekdays.length === 0) return null;
+  const infoOf = (pattern: 'weekday' | 'area') => ({
+    label: t(`patterns.guide.${pattern}.title`),
+    content: <PatternGuide pattern={pattern} />,
+  });
+  // A month of habits that only ask for some times has areas and no day of the week.
+  if (areas.length === 0) return null;
   return (
-    <Stack gap={4} columns={2}>
-      <ChartCard title={t('patterns.weekday')}>
-        <BarList
-          label={t('patterns.weekday')}
-          items={weekdays}
-          locale={locale}
-          nameHeader={t('patterns.weekdayName')}
-          valueHeader={t('patterns.value')}
-        />
-      </ChartCard>
-      <ChartCard title={t('patterns.area')}>
+    <Stack gap={4} columns={weekdays.length > 0 ? 2 : 1}>
+      {weekdays.length > 0 ? (
+        <ChartCard title={t('patterns.weekday')} info={infoOf('weekday')}>
+          <BarList
+            label={t('patterns.weekday')}
+            items={weekdays}
+            locale={locale}
+            minimumHeader={t('patterns.minimum')}
+            nameHeader={t('patterns.weekdayName')}
+            valueHeader={t('patterns.value')}
+          />
+        </ChartCard>
+      ) : null}
+      <ChartCard title={t('patterns.area')} info={infoOf('area')}>
         <BarList
           label={t('patterns.area')}
           items={areas}
           locale={locale}
+          minimumHeader={t('patterns.minimum')}
           nameHeader={t('patterns.areaName')}
           valueHeader={t('patterns.value')}
         />

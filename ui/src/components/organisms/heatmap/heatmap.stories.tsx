@@ -1,14 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { type HeatmapDay, type HeatmapLevel, Heatmap } from '@/components/organisms/heatmap';
+import { type HeatmapDay, Heatmap, heatmapLevel } from '@/components/organisms/heatmap';
 
-const levelOf = (met: number, due: number): HeatmapLevel => {
-  if (due === 0 || met === 0) return 0;
-  const share = met / due;
-  if (share >= 1) return 4;
-  if (share >= 0.7) return 3;
-  if (share >= 0.4) return 2;
-  return 1;
-};
+const levelOf = (met: number, due: number) => heatmapLevel(due ? met / due : null);
 
 /** 26 weeks ending on Sunday 21 Dec 2026, with weekends unscheduled and a steady pattern. */
 const makeDays = (weeks: number): HeatmapDay[] =>

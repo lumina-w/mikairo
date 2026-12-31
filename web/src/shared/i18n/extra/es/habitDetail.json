@@ -86,6 +86,20 @@
       }
     },
     "met": "{{met}} de {{due}} cumplidos",
+    "metIn": {
+      "daily_one": "{{met}} de {{count}} día cumplido",
+      "daily_other": "{{met}} de {{count}} días cumplidos",
+      "weekly_one": "{{met}} de {{count}} semana cumplida",
+      "weekly_other": "{{met}} de {{count}} semanas cumplidas",
+      "biweekly_one": "{{met}} de {{count}} quincena cumplida",
+      "biweekly_other": "{{met}} de {{count}} quincenas cumplidas",
+      "monthly_one": "{{met}} de {{count}} mes cumplido",
+      "monthly_other": "{{met}} de {{count}} meses cumplidos",
+      "quarterly_one": "{{met}} de {{count}} trimestre cumplido",
+      "quarterly_other": "{{met}} de {{count}} trimestres cumplidos"
+    },
+    "bestQuarters_one": "trimestre",
+    "bestQuarters_other": "trimestres seguidos",
     "total": "Total del periodo",
     "trend": "Tendencia del periodo",
     "trendPeriod": "Fecha",

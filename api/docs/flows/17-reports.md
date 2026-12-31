@@ -76,7 +76,7 @@ from the habits it selects.
 |---|---|
 | Habits | Each habit of the period (decision 2): its result (`approved_target`, `approved`, `failed`, or "not evaluated" for a habit whose frequency is longer than the report), compliance percentage, due, met and target occurrences, total and average in its unit, best streak, freeze used, and its tree branch, goal and label |
 | Branches | The group result of every area, category and subcategory with habits in the period, in tree order, with their average percentage |
-| Heatmap | Each day of the period with the share of due day occurrences met (levels 0 to 4, like the current heatmap) |
+| Heatmap | Each day of the period with the share of due day occurrences met (levels 0 to 4 from the rounded percentage, R3) |
 | Time | Per calendar habit and per group: focused minutes against the scheduled minutes of its series (R17, R29) |
 | Goals | The goals of the period and of the shorter horizons inside it (decision 6), with their status, progress and expected pace at the period's end |
 | Plans | Per calendar habit: sessions, items planned, done and moved in its sessions, and backlog items done in the period (R27) |

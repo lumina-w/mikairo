@@ -55,6 +55,29 @@ describe('BarList', () => {
     expect(rowOf('Mind').querySelector('svg')).toBeInTheDocument();
   });
 
+  it('marks the minimum, says it beside the value and in the table, and picks the fill from it (WCAG 1.1.1, 1.4.1)', () => {
+    render(
+      <BarList
+        {...base}
+        minimumHeader="Minimum"
+        items={[
+          { id: 'a', label: 'Monday', value: 94, minimum: 92 },
+          { id: 'b', label: 'Tuesday', value: 81, minimum: 90 },
+          { id: 'c', label: 'Wednesday', value: 81 },
+        ]}
+      />,
+    );
+    expect(rowOf('Monday')).toHaveAttribute('data-tone', 'success');
+    expect(rowOf('Tuesday')).toHaveAttribute('data-tone', 'warning');
+    expect(rowOf('Wednesday')).toHaveAttribute('data-tone', 'success');
+    expect(rowOf('Tuesday').querySelector('[data-part="minimum"]')).toHaveStyle({ left: '90%' });
+    expect(rowOf('Tuesday')).toHaveTextContent('81% · Minimum 90%');
+    expect(rowOf('Wednesday').querySelector('[data-part="minimum"]')).not.toBeInTheDocument();
+    expect(rowOf('Wednesday')).not.toHaveTextContent('Minimum');
+    expect(screen.getByRole('columnheader', { name: 'Minimum' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: '90%' })).toBeInTheDocument();
+  });
+
   it('indents rows by level and draws the category dot', () => {
     render(<BarList {...base} />);
     expect(rowOf('Sport')).toHaveClass('ps-4');

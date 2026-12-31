@@ -22,7 +22,7 @@ A confirm dialog stops the person before something that changes their data and a
 ## Anatomy
 
 1. **Scrim:** `scrim` over the whole screen; a click on it does nothing.
-2. **Card:** `surface-elevated`, the sheet corner, the `lg` shadow and 24 px padding, at most 360 px wide. Under forced colors it gains a 1 px `CanvasText` border, because the shadow disappears.
+2. **Card:** `surface-elevated`, the sheet corner, the `lg` shadow and 24 px padding, at most 360 px wide; below 768 px it sits on the bottom edge at the full width, with a handle. Under forced colors it gains a 1 px `CanvasText` border, because the shadow disappears.
 3. **Icon disc:** a 44 px disc in `action-subtle`, or `danger-subtle` when destructive, with an [Icon](?path=/docs/atoms-icon--docs) above the title; every dialog has one.
 4. **Title:** a [Text](?path=/docs/atoms-text--docs) `h2` in the `heading-3` style, the dialog's name.
 5. **Body:** a [Text](?path=/docs/atoms-text--docs) paragraph in the `body-sm` style in `fg-muted`, the dialog's description; every dialog has one.
@@ -100,7 +100,7 @@ An `alternative` between keeping and confirming; the three actions stack, the co
 
 ## Sizes
 
-ConfirmDialog has one card size; its actions sit side by side or stack by their number. The previews show the card at 288 px, its width on a 320 px phone, the narrowest it gets.
+ConfirmDialog has one card size; its actions sit side by side or stack by their number. The previews show the card at 288 px, narrower than it ever gets.
 
 ### Side by side
 
@@ -182,21 +182,25 @@ The product sets `open`: the scrim fades in over `motion-duration-micro`, the ca
 
 ## Responsive
 
-The card is the same at every width; only the space around it grows.
+Below 768 px the card is a sheet on the bottom edge, as in [BottomSheet](?path=/docs/organisms-bottomsheet--docs); from there it is centred at one width.
 
 ### Phone
 
-Below 768 px the card is the screen less 16 px on each side, centred on the scrim.
+Below 768 px the card rises from the bottom edge, the full width, with a handle and the sheet corner on top only. A swipe down on the handle cancels, unless something is loading.
 
 **Applies:** container below 768 px.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={ConfirmDialogStories.Playground} />
+<ThemePreview of={ConfirmDialogStories.Phone} />
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Margin', token: '--mk-space-4', utility: 'w-[calc(100%-2*var(--mk-space-4))]' }]}
+  rows={[
+    { part: 'Handle', token: '--mk-color-border', utility: 'h-1 w-9 bg-border' },
+    { part: 'Corner', token: '--mk-radius-sheet', utility: 'rounded-t-sheet' },
+    { part: 'Sheet enter', token: '--mk-motion-duration-sheet', utility: 'animate-sheet-in' },
+  ]}
 />
 
 ### Tablet
@@ -260,6 +264,8 @@ The product owns `open`: it sets it to `false` in `onCancel`, and after `onConfi
 - [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the dialog, and Escape or the X closes it, which counts as cancelling.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the action that keeps things as they are and returns to the control that opened the dialog.
 - [3.3.4 Error Prevention (Legal, Financial, Data)](https://www.w3.org/TR/WCAG22/#error-prevention-legal-financial-data). Submissions that change data can be checked or reversed. The dialog asks before the change and the body says what is lost.
+- [2.5.1 Pointer Gestures](https://www.w3.org/TR/WCAG22/#pointer-gestures). A path-based gesture has a single-pointer alternative. The swipe down on the handle has the X, a single tap.
+- [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). Dragging has a single-pointer alternative without dragging: the X.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name. Each action is named by its label, the X by `closeLabel`; a loading confirm is `aria-busy`.
 
 <table>

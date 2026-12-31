@@ -1333,7 +1333,7 @@ export interface paths {
     };
     /**
      * Due days met in the last weeks or months
-     * @description The last 8 weeks or 6 months up to the one of `date` (today by default), each habit with its due days that have a result and how many it met; protected days count as met. `comparison` is the period before the last one, cut to the same number of days while the last one is open. `date` goes from 2020 to the end of the current period.
+     * @description The last 8 weeks or 6 months up to the one of `date` (today by default), each habit with its due days that have a result and how many it met; protected days count as met. A weekly or monthly X times or quarterly habit has no due days: its times count in the period where its own week, month or quarter closes. `comparison` is the period before the last one, cut to the same number of days while the last one is open. `date` goes from 2020 to the end of the current period.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -3980,7 +3980,7 @@ export interface components {
     /** @enum {string} */
     EventStatus: 'confirmed' | 'tentative' | 'cancelled';
     /**
-     * @description Status of one day cell. Due days of day-specific forms end in `failed`, `minimum` (the limit of a habit to quit), `partial` or `target`; today is `pending` until it reaches a state. `logged` and `empty` mark days of counted forms (weekly X times, quarterly), which are judged per period.
+     * @description Status of one day cell. Due days of day-specific forms end in `failed`, `minimum` (the limit of a habit to quit), `partial` or `target`; today is `pending` until it reaches a state. `logged` and `empty` mark days of counted forms (weekly or monthly X times, quarterly), which are judged per period; a weekday such a habit does not count is `not_due`.
      * @enum {string}
      */
     DayStatus:
@@ -3993,6 +3993,11 @@ export interface components {
       | 'pending'
       | 'logged'
       | 'empty';
+    /**
+     * @description How a `logged` or `empty` day of a counted form (weekly or monthly X times, quarterly) counts in the share of its day; it never changes a total. `met` reached the minimum or kept the limit; `missed` is a past day that did not; `open` is today or a day to come. A day without a log counts only when the habit asks for every day it may be done, with the value 0 once it is over. Null is a free day, a log on a weekday the habit does not count, or a day of any other status.
+     * @enum {string|null}
+     */
+    TimesResult: 'met' | 'missed' | 'open' | null;
     /** @enum {string} */
     StatsPeriod: 'week' | 'month' | 'quarter';
     /** @enum {string} */
@@ -6505,6 +6510,7 @@ export interface components {
       status: components['schemas']['DayStatus'];
       total_value: number;
       logs_count: number;
+      times_result: components['schemas']['TimesResult'];
     };
     /** @description From `effective_on` on, weeks start on `day`. */
     WeekStart: {
@@ -6517,6 +6523,8 @@ export interface components {
       days: string[];
       habits: {
         habit: components['schemas']['HabitSummary'];
+        /** @description Whether the habit has an occurrence in this week: a due day, a log, or times asked for in it. The client hides the others. */
+        occurs: boolean;
         cells: components['schemas']['DayCell'][];
         counters: {
           due_days: number;
@@ -6524,6 +6532,16 @@ export interface components {
           total_value: number;
           met_minimum: boolean;
           met_target: boolean;
+          /** @description How a weekly or monthly X times or quarterly habit goes in the counted period that ends in this week, else in the one the week is part of; 0 of 0 for a habit with chosen days. */
+          times: {
+            met: number;
+            required: number;
+          };
+          /** @description The times asked for in the counted periods that closed in this week, and those met; 0 of 0 with none. */
+          closed_times: {
+            met: number;
+            closed: number;
+          };
         };
       }[];
       report_available: boolean;
@@ -6545,8 +6563,17 @@ export interface components {
       /** @description The status of each habit on each day, so the client filters and groups them. */
       habits: {
         habit: components['schemas']['HabitSummary'];
+        /** @description Whether the habit has an occurrence in this month: a due day, a log, or times asked for in it. The client hides the others. */
+        occurs: boolean;
         /** @description One status per day of the month, in the order of `days`. */
         statuses: components['schemas']['DayStatus'][];
+        /** @description One result per day of the month, in the order of `statuses`. */
+        times_results: components['schemas']['TimesResult'][];
+        /** @description The times asked for in the counted periods that closed in this month, and those met; 0 of 0 with none. */
+        closed_times: {
+          met: number;
+          closed: number;
+        };
       }[];
     };
     DateSpan: {
@@ -6557,7 +6584,7 @@ export interface components {
     };
     TrendCounts: {
       met: number;
-      /** @description Due days with a result; a pending day is not one. */
+      /** @description Due days with a result, and the times asked for in each counted period that closed in it; a pending day is not one. */
       closed: number;
     };
     CalendarTrend: {
@@ -11232,48 +11259,56 @@ export interface operations {
            *             "status": "active",
            *             "calendar_link_broken": false
            *           },
+           *           "occurs": true,
            *           "cells": [
            *             {
            *               "date": "2026-11-09",
            *               "status": "pending",
            *               "total_value": 500,
-           *               "logs_count": 1
+           *               "logs_count": 1,
+           *               "times_result": null
            *             },
            *             {
            *               "date": "2026-11-10",
            *               "status": "pending",
            *               "total_value": 0,
-           *               "logs_count": 0
+           *               "logs_count": 0,
+           *               "times_result": null
            *             },
            *             {
            *               "date": "2026-11-11",
            *               "status": "pending",
            *               "total_value": 0,
-           *               "logs_count": 0
+           *               "logs_count": 0,
+           *               "times_result": null
            *             },
            *             {
            *               "date": "2026-11-12",
            *               "status": "pending",
            *               "total_value": 0,
-           *               "logs_count": 0
+           *               "logs_count": 0,
+           *               "times_result": null
            *             },
            *             {
            *               "date": "2026-11-13",
            *               "status": "pending",
            *               "total_value": 0,
-           *               "logs_count": 0
+           *               "logs_count": 0,
+           *               "times_result": null
            *             },
            *             {
            *               "date": "2026-11-14",
            *               "status": "pending",
            *               "total_value": 0,
-           *               "logs_count": 0
+           *               "logs_count": 0,
+           *               "times_result": null
            *             },
            *             {
            *               "date": "2026-11-15",
            *               "status": "pending",
            *               "total_value": 0,
-           *               "logs_count": 0
+           *               "logs_count": 0,
+           *               "times_result": null
            *             }
            *           ],
            *           "counters": {
@@ -11281,7 +11316,98 @@ export interface operations {
            *             "met_days": 0,
            *             "total_value": 500,
            *             "met_minimum": false,
-           *             "met_target": false
+           *             "met_target": false,
+           *             "times": {
+           *               "met": 0,
+           *               "required": 0
+           *             },
+           *             "closed_times": {
+           *               "met": 0,
+           *               "closed": 0
+           *             }
+           *           }
+           *         },
+           *         {
+           *           "habit": {
+           *             "id": "4a3b2c1d-0e9f-4876-9543-21fedcba0987",
+           *             "title": "Run",
+           *             "kind": "positive",
+           *             "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+           *             "category": "health.physical",
+           *             "area": "health",
+           *             "label": null,
+           *             "unit": "minutes",
+           *             "frequency": "weekly",
+           *             "link_type": "free",
+           *             "status": "active",
+           *             "calendar_link_broken": false
+           *           },
+           *           "occurs": true,
+           *           "cells": [
+           *             {
+           *               "date": "2026-11-09",
+           *               "status": "logged",
+           *               "total_value": 15,
+           *               "logs_count": 1,
+           *               "times_result": "open"
+           *             },
+           *             {
+           *               "date": "2026-11-10",
+           *               "status": "empty",
+           *               "total_value": 0,
+           *               "logs_count": 0,
+           *               "times_result": "open"
+           *             },
+           *             {
+           *               "date": "2026-11-11",
+           *               "status": "empty",
+           *               "total_value": 0,
+           *               "logs_count": 0,
+           *               "times_result": "open"
+           *             },
+           *             {
+           *               "date": "2026-11-12",
+           *               "status": "empty",
+           *               "total_value": 0,
+           *               "logs_count": 0,
+           *               "times_result": "open"
+           *             },
+           *             {
+           *               "date": "2026-11-13",
+           *               "status": "empty",
+           *               "total_value": 0,
+           *               "logs_count": 0,
+           *               "times_result": "open"
+           *             },
+           *             {
+           *               "date": "2026-11-14",
+           *               "status": "not_due",
+           *               "total_value": 0,
+           *               "logs_count": 0,
+           *               "times_result": null
+           *             },
+           *             {
+           *               "date": "2026-11-15",
+           *               "status": "not_due",
+           *               "total_value": 0,
+           *               "logs_count": 0,
+           *               "times_result": null
+           *             }
+           *           ],
+           *           "counters": {
+           *             "due_days": 0,
+           *             "met_days": 0,
+           *             "total_value": 15,
+           *             "met_minimum": false,
+           *             "met_target": false,
+           *             "times": {
+           *               "met": 0,
+           *               "required": 5
+           *             },
+           *             "closed_times": {
+           *               "met": 0,
+           *               "closed": 0
+           *             }
            *           }
            *         }
            *       ],
@@ -11346,9 +11472,17 @@ export interface operations {
            *             "status": "active",
            *             "calendar_link_broken": false
            *           },
+           *           "occurs": true,
            *           "statuses": [
            *             "minimum"
-           *           ]
+           *           ],
+           *           "times_results": [
+           *             null
+           *           ],
+           *           "closed_times": {
+           *             "met": 0,
+           *             "closed": 0
+           *           }
            *         }
            *       ]
            *     }

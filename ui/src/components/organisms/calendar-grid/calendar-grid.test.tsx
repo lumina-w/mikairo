@@ -225,6 +225,27 @@ describe('CalendarGrid', () => {
     expect(onSelectDay).toHaveBeenLastCalledWith('2026-10-05');
   });
 
+  it('lists a day with no result yet by its openLabel and opens it', async () => {
+    const { onSelectDay } = renderGrid({
+      view: 'list',
+      days: [
+        { date: '2026-10-04', pct: null, level: 0 },
+        { date: '2026-10-05', pct: null, level: 0, openLabel: 'Pending' },
+      ],
+    });
+    expect(screen.getByRole('row', { name: /October 4.*Nothing scheduled/ })).toBeInTheDocument();
+    const open = screen.getByRole('row', { name: /October 5.*Pending/ });
+    await userEvent.click(within(open).getByRole('button'));
+    expect(onSelectDay).toHaveBeenCalledWith('2026-10-05');
+  });
+
+  it('shows a day with no result yet as its number alone in the grid', () => {
+    renderGrid({ days: [{ date: '2026-10-05', pct: null, level: 0, openLabel: 'Pending' }] });
+    const day = screen.getByRole('button', { name: /^2026-10-05/ });
+    expect(day).not.toHaveClass('border-dashed');
+    expect(within(day).queryByText('Pending')).not.toBeInTheDocument();
+  });
+
   it('shows a legend from 0 % to 100 % and the legend action', () => {
     renderGrid({ legendAction: <button type="button">View as list</button> });
     expect(screen.getByText('0%').closest('[aria-hidden]')).toBeInTheDocument();
@@ -300,5 +321,15 @@ describe('CalendarGrid', () => {
     // Never narrower than seven days (308 px), so a column under any phone scrolls instead.
     expect(grid).toHaveClass('min-w-77');
     for (const day of grid.querySelectorAll('button')) expect(day).toHaveClass('min-w-tap');
+  });
+
+  it('explains the shares from an info button in its corner (WCAG 4.1.2)', async () => {
+    const user = userEvent.setup();
+    renderGrid({ info: { label: 'How it is worked out', content: '3 times count over 3' } });
+    const button = screen.getByRole('button', { name: 'How it is worked out' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    await user.click(button);
+    const panel = screen.getByRole('dialog', { name: 'How it is worked out' });
+    expect(panel).toHaveTextContent('3 times count over 3');
   });
 });

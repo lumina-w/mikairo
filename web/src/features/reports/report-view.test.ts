@@ -26,10 +26,10 @@ function line(overrides: Partial<ReportHabit>): ReportHabit {
 
 describe('report view', () => {
   it('maps the share of met day occurrences to heatmap levels like the server', () => {
-    expect([heatLevel(0, 0), heatLevel(0, 4), heatLevel(1, 5), heatLevel(1, 4)]).toEqual([
-      0, 0, 1, 2,
-    ]);
-    expect([heatLevel(3, 4), heatLevel(4, 4)]).toEqual([3, 4]);
+    expect([heatLevel(0, 0), heatLevel(0, 4), heatLevel(1, 4)]).toEqual([0, 0, 1]);
+    expect([heatLevel(1, 2), heatLevel(3, 4), heatLevel(9, 10)]).toEqual([2, 3, 4]);
+    // From the whole percentage: 89.47 % is 89 and 89.66 % is 90.
+    expect([heatLevel(17, 19), heatLevel(26, 29)]).toEqual([3, 4]);
   });
 
   it('keeps the stored heatmap and branches without filters and pools them with filters', () => {
@@ -53,6 +53,10 @@ describe('report view', () => {
       { date: '2026-11-03', due: 9, met: 0, level: 0 },
     ];
     expect(heatmapOf(stored, lines, {})).toEqual(stored);
+    // A report stored before the levels of 31-12-2026 shows the ones of today.
+    expect(heatmapOf([{ date: '2026-11-02', due: 2, met: 1, level: 3 }], lines, {})).toEqual([
+      { date: '2026-11-02', due: 2, met: 1, level: 2 },
+    ]);
     // The body passes the lines of the filtered view, never the whole payload.
     expect(heatmapOf(stored, [lines[0]!], { polarity: ['build'] })).toEqual([
       { date: '2026-11-02', due: 1, met: 1, level: 4 },

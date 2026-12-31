@@ -2,19 +2,21 @@ import { type KeyboardEvent, useId, useState } from 'react';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
 
-/** The level of a day, as the API's heatmap sends it: 0 none, 1 under 25 %, 2 under 50 %, 3 under 100 %, 4 all. */
+/** The level of a day, as the API's heatmap sends it: 0 none, 1 under 50 %, 2 under 75 %, 3 under 90 %, 4 from 90 %. */
 export type HeatmapLevel = 0 | 1 | 2 | 3 | 4;
 
 /**
  * The level of a share of due occurrences met, from 0 to 1, with the thresholds the API uses for
  * its own heatmap levels, for a day the product rebuilds itself, such as from a calendar day's
- * `completion_rate` or a filtered report. No share, or none met, is level 0.
+ * `completion_rate` or a filtered report. It reads the whole percentage the person sees, and level 4
+ * starts at the 90 % a month needs. No share, or none met, is level 0.
  */
 export function heatmapLevel(share: number | null | undefined): HeatmapLevel {
   if (share == null || share <= 0) return 0;
-  if (share < 0.25) return 1;
-  if (share < 0.5) return 2;
-  return share < 1 ? 3 : 4;
+  const percent = Math.round(share * 100);
+  if (percent < 50) return 1;
+  if (percent < 75) return 2;
+  return percent < 90 ? 3 : 4;
 }
 
 /** One day of the heatmap, as the API's `ReportHeatmapDay` sends it. */

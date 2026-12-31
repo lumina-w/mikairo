@@ -9,6 +9,8 @@ import {
   type WeekTableProps,
   type WeekTableRow,
 } from '@/components/organisms/week-table';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 function RouterLink({ to, children, ...rest }: ComponentProps<'a'> & { to: string }) {
   return (
@@ -26,13 +28,14 @@ const legend = {
   protected: 'Protected',
   pending: 'Pending',
   scheduled: 'Scheduled',
+  unscheduled: 'Does not apply',
 };
 
 const labels = {
   counter: (met: number, scheduled: number) => `${met} of ${scheduled} met`,
   day: 'Day',
   habit: 'Habit',
-  noneScheduled: 'n/a',
+  noneScheduled: 'Does not apply',
   quit: 'Habits to quit',
   total: 'Total',
 };
@@ -99,7 +102,7 @@ describe('WeekTable', () => {
   it('lists the habits to build first, then the quit section with its title', () => {
     renderTable();
     const rowHeaders = screen.getAllByRole('rowheader').map((header) => header.textContent);
-    expect(rowHeaders).toEqual(['Reading', 'Habits to quit', 'Quit smoking', 'Day']);
+    expect(rowHeaders).toEqual(['Day', 'Reading', 'Habits to quit', 'Quit smoking']);
   });
 
   it('leaves out the quit section when there are only habits to build', () => {
@@ -120,19 +123,29 @@ describe('WeekTable', () => {
   it('renders status displays, scheduled and unscheduled days and custom content (WCAG 1.4.1)', () => {
     const cells: WeekTableCell[] = [
       shown('Reading, Monday: minimum met'),
-      unscheduled('Reading, Tuesday: not scheduled'),
+      unscheduled('Reading, Tuesday: does not apply'),
       { type: 'custom', content: <span role="img" aria-label="Reading, Wednesday: relapse" /> },
       { type: 'scheduled', label: 'Reading, Thursday: scheduled' },
+      { type: 'free', label: 'Reading, Friday: free', text: 'Free' },
     ];
     renderTable({ rows: [row('r', 'Reading', 'build', cells)] });
     expect(screen.getByRole('img', { name: 'Reading, Monday: minimum met' })).toBeInTheDocument();
-    const empty = screen.getByText('Reading, Tuesday: not scheduled').parentElement;
+    const empty = screen.getByText('Reading, Tuesday: does not apply').parentElement;
     expect(empty).toHaveAttribute('data-unscheduled');
     expect(empty).not.toHaveClass('border');
+    expect(empty?.querySelector('svg')).not.toBeNull();
     const scheduled = screen.getByText('Reading, Thursday: scheduled').parentElement;
     expect(scheduled).toHaveAttribute('data-scheduled');
-    expect(scheduled).toHaveClass('border-dashed', 'border-border', 'size-tap');
+    expect(scheduled).toHaveClass(
+      'border-(length:--mk-border-width-strong)',
+      'border-dashed',
+      'border-fg-subtle',
+      'size-tap',
+    );
+    expect(scheduled?.className).not.toMatch(/\bbg-/);
     expect(screen.getByRole('img', { name: 'Reading, Wednesday: relapse' })).toBeInTheDocument();
+    expect(screen.getByText('Free')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Reading, Friday: free')).toBeInTheDocument();
     // Missing cells still leave seven day columns.
     expect(screen.getByRole('row', { name: /^Reading/ }).querySelectorAll('td')).toHaveLength(8);
   });
@@ -159,12 +172,12 @@ describe('WeekTable', () => {
       rows: [
         row('r', 'Reading', 'build', [
           { type: 'status', status: 'pending', label: 'Reading done', onClick: () => undefined },
-          unscheduled('Reading, Tuesday: not scheduled'),
+          unscheduled('Reading, Tuesday: does not apply'),
         ]),
       ],
     });
     expect(screen.getByRole('button', { name: 'Reading done' })).toHaveClass('size-tap');
-    expect(screen.getByText('Reading, Tuesday: not scheduled').parentElement).toHaveClass(
+    expect(screen.getByText('Reading, Tuesday: does not apply').parentElement).toHaveClass(
       'size-tap',
     );
   });
@@ -196,26 +209,56 @@ describe('WeekTable', () => {
     expect(container.innerHTML).not.toMatch(/[\s"](sm|md|lg|xl):/);
   });
 
-  it('formats the day shares and the week total, with the empty label for a day with none', () => {
+  it('formats the day shares and the week total, with a named dash for a day with none', () => {
     renderTable();
-    const footer = screen.getByRole('row', { name: /^Day/ });
-    const cells = within(footer)
+    const total = screen.getByRole('row', { name: /^Day/ });
+    const cells = within(total)
       .getAllByRole('cell')
       .map((cell) => cell.textContent);
-    expect(cells).toEqual(['100%', '50%', 'n/a', '75%', '80%', '0%', '100%', '71%']);
+    expect(cells).toEqual(['100%', '50%', 'Does not apply', '75%', '80%', '0%', '100%', '71%']);
   });
 
-  it('shows the empty label for a week total of null', () => {
-    renderTable({ totalPercent: null, dayPercents: [] });
-    const footer = screen.getByRole('row', { name: /^Day/ });
-    expect(within(footer).getAllByText('n/a')).toHaveLength(8);
+  it('names the dash of a share nothing applies to (WCAG 1.1.1)', () => {
+    renderTable({ totalPercent: null, dayPercents: Array.from({ length: 7 }, () => null) });
+    const total = screen.getByRole('row', { name: /^Day/ });
+    expect(within(total).getAllByText('Does not apply')).toHaveLength(8);
+    expect(total.querySelectorAll('svg[aria-hidden]')).toHaveLength(8);
+  });
+
+  it('leaves blank a share still to come, never a dash', () => {
+    renderTable({ totalPercent: 'open', dayPercents: [100, 'open'] });
+    const cells = within(screen.getByRole('row', { name: /^Day/ })).getAllByRole('cell');
+    expect(cells.map((cell) => cell.textContent)).toEqual(['100%', '', '', '', '', '', '', '']);
+  });
+
+  it('opens with the shares of the days as a heat map, each with its figure (WCAG 1.4.1)', () => {
+    renderTable({ dayPercents: [0, 49, 74, 89, 90, null, 'open'] });
+    const [, total] = screen.getAllByRole('row');
+    expect(total).toBe(screen.getByRole('row', { name: /^Day/ }));
+    const levels = within(total!)
+      .getAllByRole('cell')
+      .map((cell) => cell.querySelector('[data-level]')?.getAttribute('data-level'));
+    expect(levels).toEqual(['0', '1', '2', '3', '4', undefined, undefined, undefined]);
+    expect(within(total!).getByText('74%')).toHaveClass('bg-heatmap-2', 'text-on-heatmap-2');
+  });
+
+  it('keeps every share at 4.5:1 on its level, in light and dark (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const level of [0, 1, 2, 3, 4] as const)
+        expect(
+          contrastRatio(
+            tokens.color[mode][`on-heatmap-${level}`],
+            tokens.color[mode][`heatmap-${level}`],
+          ),
+          `level ${level} in ${mode}`,
+        ).toBeGreaterThanOrEqual(4.5);
   });
 
   it('formats numbers and day names in the locale', () => {
     renderTable({ locale: 'es' });
     expect(screen.getAllByRole('columnheader')[1]).toHaveTextContent('lunes, 9 de noviembre');
-    const footer = screen.getByRole('row', { name: /^Day/ });
-    expect(within(footer).getAllByRole('cell')[0]).toHaveTextContent(/^100\s%$/);
+    const total = screen.getByRole('row', { name: /^Day/ });
+    expect(within(total).getAllByRole('cell')[0]).toHaveTextContent(/^100\s%$/);
   });
 
   it('links each habit name to its habit, named by the name, as the row header (WCAG 2.4.4)', () => {
@@ -265,7 +308,7 @@ describe('WeekTable', () => {
     const { container } = renderTable({ legend });
     const list = container.querySelector('[data-part="legend"]');
     expect(list?.tagName).toBe('UL');
-    expect(within(list as HTMLElement).getAllByRole('listitem')).toHaveLength(7);
+    expect(within(list as HTMLElement).getAllByRole('listitem')).toHaveLength(8);
     expect(container.querySelector('[role="region"] [data-part="legend"]')).toBeNull();
   });
 
@@ -281,12 +324,14 @@ describe('WeekTable', () => {
       'Protected',
       'Missed',
       'Scheduled',
+      'Does not apply',
     ]);
     for (const item of items) {
       expect(item.querySelector('[aria-hidden="true"]')).not.toBeNull();
       expect(within(item).queryByRole('img')).toBeNull();
     }
     expect(items[6]?.querySelector('[data-scheduled]')).toHaveClass('border-dashed');
+    expect(items[7]?.querySelector('[data-unscheduled] svg')).not.toBeNull();
   });
 
   const group = (key: string, label: string, name: string): WeekTableGroup => ({
@@ -368,7 +413,11 @@ describe('WeekTable', () => {
           ...first!,
           subgroups: [
             ...first!.subgroups,
-            { key: 'mind', heading: { label: 'Mind', href: '/habits?category=mind' }, rows: [row('m', 'Meditate', 'build')] },
+            {
+              key: 'mind',
+              heading: { label: 'Mind', href: '/habits?category=mind' },
+              rows: [row('m', 'Meditate', 'build')],
+            },
           ],
         },
       ],
@@ -414,6 +463,7 @@ describe('WeekTable', () => {
         days: [
           { when: 'Monday', value: '20 pages', status: 'goal-met', meaning: 'Goal met' },
           { when: 'Saturday', value: 'Still to come', meaning: 'Scheduled' },
+          { when: 'Sunday', value: 'Day off', status: 'unscheduled', meaning: 'Does not apply' },
         ],
       },
     });
@@ -423,12 +473,152 @@ describe('WeekTable', () => {
       within(list)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Monday: 20 pages Goal met', 'Saturday: Still to come Scheduled']);
+    ).toEqual([
+      'Monday: 20 pages Goal met',
+      'Saturday: Still to come Scheduled',
+      'Sunday: Day off Does not apply',
+    ]);
     expect(within(list).queryByRole('img')).toBeNull();
+  });
+
+  it('keeps the ring of a day to come and the tree line at 3:1, in both themes (WCAG 1.4.11)', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const role of ['fg-subtle', 'border-control'] as const)
+        expect(
+          contrastRatio(tokens.color[mode][role], tokens.color[mode].surface),
+          `${role} on surface in ${mode}`,
+        ).toBeGreaterThanOrEqual(3);
+  });
+
+  it('adds the free day to the legend with the word of the cells as its mark (WCAG 1.4.1)', () => {
+    const { container } = renderTable({
+      legend: { ...legend, free: 'Nothing due that day', freeMark: 'Free' },
+    });
+    const list = container.querySelector('[data-part="legend"]') as HTMLElement;
+    const item = within(list).getByText('Nothing due that day').closest('li')!;
+    expect(within(list).getAllByRole('listitem')).toHaveLength(9);
+    expect(item.querySelector('[data-free]')).toHaveTextContent('Free');
+    expect(item.querySelector('[data-free]')?.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('writes a free share as its word, with no fill', () => {
+    renderTable({ labels: { ...labels, free: 'Free' }, dayPercents: ['free', 50] });
+    const [first] = within(screen.getByRole('row', { name: /^Day/ })).getAllByRole('cell');
+    expect(first).toHaveTextContent(/^Free$/);
+    expect(first?.querySelector('[data-level]')).toBeNull();
+  });
+
+  it('puts the note under the table, before the legend', () => {
+    const { container } = renderTable({ legend, note: '2 habits are not shown' });
+    const note = screen.getByText('2 habits are not shown');
+    expect(screen.getByRole('region')).not.toContainElement(note);
+    expect(note.nextElementSibling).toBe(container.querySelector('[data-part="legend"]'));
+  });
+
+  it('opens the detail of a share from the keyboard and gives the focus back (WCAG 2.1.1, 4.1.2)', async () => {
+    const user = userEvent.setup();
+    renderTable({
+      dayPercents: [67],
+      shareInfo: ({ date }) =>
+        date === '2026-11-09'
+          ? { label: 'Day, Monday 9', content: 'Reading met, Workout missed' }
+          : undefined,
+    });
+    const share = screen.getByRole('button', { name: 'Day, Monday 9, 67%' });
+    share.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('dialog', { name: 'Day, Monday 9' })).toHaveTextContent(
+      'Reading met, Workout missed',
+    );
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(share).toHaveFocus();
+  });
+
+  it('keeps the fill and the height of a share with its detail, with a 44 px target (WCAG 2.5.8)', () => {
+    renderTable({
+      dayPercents: [67],
+      shareInfo: ({ date }) => (date ? { label: 'Day', content: 'Detail' } : undefined),
+    });
+    expect(screen.getByRole('button', { name: 'Day, 67%' })).toHaveClass(
+      'h-8',
+      'min-w-tap',
+      'bg-heatmap-2',
+      'before:-inset-y-1.5',
+    );
+  });
+
+  it('asks for the detail of every share but a blank one, saying which it is', () => {
+    const shareInfo = vi.fn<NonNullable<WeekTableProps['shareInfo']>>(() => ({
+      label: 'Detail',
+      content: 'Text',
+    }));
+    renderTable({
+      ...grouped,
+      groups: [grouped.groups[0]!],
+      dayPercents: [null, 'open'],
+      totalPercent: 71,
+      overall: { label: 'All habits', dayPercents: [90], totalPercent: 'open' },
+      shareInfo,
+    });
+    const asked = shareInfo.mock.calls.map(([share]) => share);
+    expect(asked.slice(0, 3)).toEqual([
+      { date: '2026-11-09' },
+      {},
+      { date: '2026-11-09', overall: true },
+    ]);
+    expect(asked).toContainEqual({ date: '2026-11-09', group: 'a' });
+    expect(asked.at(-1)).toEqual({ group: 'a' });
+    // The dash is a button that also reads why it is a dash.
+    expect(screen.getAllByRole('button', { name: 'Detail, Does not apply' })[0]).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Detail, 71%' })).toBeInTheDocument();
+  });
+
+  it('hangs the headings and rows of a group from one line, and leaves other rows as they are', () => {
+    const [first] = grouped.groups;
+    const { container, unmount } = renderTable({
+      ...grouped,
+      groups: [
+        {
+          ...first!,
+          subgroups: [
+            ...first!.subgroups,
+            {
+              key: 'mind',
+              heading: { label: 'Mind', href: '/habits?category=mind' },
+              rows: [row('m', 'Meditate', 'build')],
+            },
+          ],
+        },
+      ],
+    });
+    const parts = [...container.querySelectorAll('[data-tree]')];
+    // Two headings and two rows, each with its stretch of the line, fixed on the left.
+    expect(parts).toHaveLength(4);
+    for (const part of parts)
+      expect(part).toHaveClass('sticky', 'left-0', 'before:inset-y-0', 'before:border-s');
+    // The column keeps its width: the line takes its room from inside it.
+    expect(screen.getByRole('rowheader', { name: /^Meditate/ }).firstElementChild).toHaveClass(
+      'w-24',
+      'ps-3.5',
+    );
+    expect(screen.getByText('Meditate')).toHaveClass('line-clamp-2');
+    unmount();
+    expect(renderTable().container.querySelector('[data-tree]')).toBeNull();
   });
 
   it('shows no legend unless the product passes one', () => {
     const { container } = renderTable();
     expect(container.querySelector('[data-part="legend"]')).toBeNull();
+  });
+
+  it('explains the shares from an info button in its corner (WCAG 4.1.2)', async () => {
+    const user = userEvent.setup();
+    renderTable({ info: { label: 'How it is worked out', content: '3 times count over 3' } });
+    const button = screen.getByRole('button', { name: 'How it is worked out' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    await user.click(button);
+    const panel = screen.getByRole('dialog', { name: 'How it is worked out' });
+    expect(panel).toHaveTextContent('3 times count over 3');
   });
 });

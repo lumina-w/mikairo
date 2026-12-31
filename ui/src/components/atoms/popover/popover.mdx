@@ -10,7 +10,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A popover is a panel that floats next to the button that opens it and holds controls the person uses there, such as the [Calendar](?path=/docs/molecules-calendar--docs) of a date field. It is a non-modal dialog built on the Radix popover primitive: the focus moves into it, Tab cycles inside it, Escape or a click outside closes it. Escape returns the focus to the button; after a click outside the focus stays where the person clicked.
+A popover is a panel that floats next to the button that opens it and holds controls the person uses there, such as the [Calendar](?path=/docs/molecules-calendar--docs) of a date field. It is a non-modal dialog built on the Radix popover primitive: the focus moves into it, Tab cycles inside it, Escape or a click outside closes it. Escape returns the focus to the button; after a click outside the focus stays where the person clicked. On a phone the same panel rises from the bottom edge of the screen, like a [BottomSheet](?path=/docs/organisms-bottomsheet--docs).
 
 Popover draws only the panel; it imports no other component of the library. What it holds comes from the product through two props:
 
@@ -156,11 +156,11 @@ Open with no room on the chosen side: the panel moves to the other side, keeping
 
 ## Responsive
 
-A popover keeps its look at every width; a narrow screen limits its width.
+A popover floats beside its trigger from 768 px of window and is a sheet on the bottom edge below that. With `avoidCollisions` off, as in the previews of this page, it floats at every width.
 
 ### Phone
 
-Below 768 px the panel never passes the width left on screen, and its content wraps.
+Below 768 px of window the panel is a sheet: the full width, on the bottom edge, over a scrim, with the `sheet` corners and a handle. It rises into place and closes with a swipe down on the handle, a tap on the scrim or Escape; the width and the padding of `className` do not apply. It is at most 48 px shorter than the screen and scrolls inside.
 
 **Applies:** container below 768 px.
 
@@ -171,11 +171,10 @@ Below 768 px the panel never passes the width left on screen, and its content wr
 <ComponentTokens
   componentColumn
   rows={[
-    {
-      part: 'Max width',
-      utility: 'max-w-(--radix-popover-content-available-width)',
-      value: 'room on screen',
-    },
+    { part: 'Scrim', token: '--mk-color-scrim', utility: 'before:bg-scrim' },
+    { part: 'Sheet corners', token: '--mk-radius-sheet', utility: 'rounded-t-sheet' },
+    { part: 'Sheet padding', token: '--mk-space-5', utility: 'px-5' },
+    { part: 'Rise', token: '--mk-motion-duration-sheet', utility: 'animate-sheet-in' },
   ]}
 />
 
@@ -237,6 +236,8 @@ The panel is rendered in a portal, in its own layer at the end of the page that 
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Enter or Space on the trigger opens the panel and moves the focus into it; Escape closes it.
 - [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). The focus can always leave a component with the keyboard. Tab cycles inside the open panel, and Escape always closes it and returns the focus to the trigger.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus moves in an order that keeps meaning. It moves into the panel on open and back to the trigger on close.
+- [2.5.1 Pointer Gestures](https://www.w3.org/TR/WCAG22/#pointer-gestures). A path gesture has a single-press alternative. A tap outside the sheet closes it like the swipe on its handle.
+- [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). Dragging is never the only way. A tap outside or Escape closes the sheet without dragging the handle.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The panel is a dialog named by `label`; the trigger exposes `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`.
 
 <table>

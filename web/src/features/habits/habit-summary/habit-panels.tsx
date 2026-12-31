@@ -12,7 +12,7 @@ import { DetailPanel } from '@/features/today/detail/detail-dialog';
 import type { useHabitWeek } from '@/features/today/detail/use-habit-week';
 
 type HabitWeek = ReturnType<typeof useHabitWeek>;
-type HabitFigures = Pick<Habit, 'currency' | 'extra_unit' | 'kind' | 'unit'>;
+type HabitFigures = Pick<Habit, 'currency' | 'extra_unit' | 'frequency' | 'kind' | 'unit'>;
 
 /** The week of a habit, its share of periods met and its best streak. */
 export function HabitProgressPanel({
@@ -47,8 +47,8 @@ export function HabitProgressPanel({
             </Text>
           )}
           <Stack direction="horizontal" gap={3}>
-            <CompletionKpi stats={stats.data} fill />
-            <BestStreakKpi best={stats.data.best_streak} fill />
+            <CompletionKpi stats={stats.data} frequency={habit.frequency} fill />
+            <BestStreakKpi best={stats.data.best_streak} frequency={habit.frequency} fill />
           </Stack>
         </>
       ) : null}

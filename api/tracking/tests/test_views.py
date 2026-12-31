@@ -8,7 +8,7 @@ import pytest
 
 from core.periods import week_start
 from core.time import local_today
-from habits.models import Habit
+from habits.models import Habit, HabitArchivedRange
 from tracking.models import PeriodResult
 from tracking.selectors.views import (
     day_status,
@@ -379,3 +379,289 @@ def test_trend_rejects_a_bad_period_and_a_date_out_of_reach(auth_client, today):
     assert auth_client.get(path, {"period": "day"}).status_code == 400
     for day in ("2019-12-31", today + timedelta(days=40)):
         assert auth_client.get(path, {"period": "month", "date": day}).status_code == 400
+
+
+# Wednesday 11 November 2026; the week before went from Monday 2 to Sunday 8.
+WEDNESDAY = datetime(2026, 11, 11, 17, tzinfo=UTC)
+
+
+def _counters(user, start):
+    (row,) = week_view(user, start, WEDNESDAY)["habits"]
+    return row["counters"]
+
+
+def test_r3_times_of_a_week_count_once_it_closes(user):
+    habit = make_habit(
+        user, date(2026, 10, 26), frequency="weekly", schedule_days=[1, 2, 3, 4], times_per_period=3
+    )
+    for day in (2, 4, 9, 10):
+        log(habit, date(2026, 11, day), 2000)
+    closed = _counters(user, date(2026, 11, 2))
+    assert closed["times"] == {"met": 2, "required": 3}
+    assert closed["closed_times"] == {"met": 2, "closed": 3}
+    assert (closed["met_days"], closed["due_days"]) == (0, 0)
+    current = _counters(user, date(2026, 11, 9))
+    assert current["times"] == {"met": 2, "required": 3}
+    assert current["closed_times"] == {"met": 0, "closed": 0}
+
+
+def test_r3_a_day_an_x_times_habit_does_not_count_does_not_apply(user):
+    habit = make_habit(
+        user, date(2026, 11, 2), frequency="weekly", schedule_days=[1, 2, 3, 4], times_per_period=3
+    )
+    log(habit, date(2026, 11, 2), 2000)
+    (row,) = week_view(user, date(2026, 11, 2), WEDNESDAY)["habits"]
+    assert [c["status"] for c in row["cells"]] == ["logged", *["empty"] * 3, *["not_due"] * 3]
+
+
+def test_r3_times_count_in_the_month_where_their_week_closes(user):
+    habit = make_habit(
+        user,
+        date(2026, 10, 26),
+        frequency="weekly",
+        schedule_days=[1, 2, 3, 4, 5, 6, 7],
+        times_per_period=3,
+    )
+    # The week from 26 October to 1 November closes in November.
+    log(habit, date(2026, 10, 27), 2000)
+    log(habit, date(2026, 11, 2), 2000)
+    october = month_view(user, 2026, 10, WEDNESDAY)["habits"][0]
+    november = month_view(user, 2026, 11, WEDNESDAY)["habits"][0]
+    assert october["closed_times"] == {"met": 0, "closed": 0}
+    assert november["closed_times"] == {"met": 2, "closed": 6}
+    trend = trend_view(user, "monthly", date(2026, 11, 11), WEDNESDAY)["habits"][0]
+    assert trend["counts"][-2:] == [{"met": 0, "closed": 0}, {"met": 2, "closed": 6}]
+
+
+def test_r3_times_of_a_month_show_in_its_weeks_and_count_when_it_closes(user):
+    habit = make_habit(
+        user, date(2026, 10, 1), frequency="monthly", monthly_mode="any_day", times_per_period=4
+    )
+    for day in (date(2026, 10, 5), date(2026, 10, 30), date(2026, 11, 3)):
+        log(habit, day, 2000)
+    last_of_october = _counters(user, date(2026, 10, 26))
+    assert last_of_october["times"] == {"met": 2, "required": 4}
+    assert last_of_october["closed_times"] == {"met": 2, "closed": 4}
+    november = _counters(user, date(2026, 11, 2))
+    assert november["times"] == {"met": 1, "required": 4}
+    assert november["closed_times"] == {"met": 0, "closed": 0}
+
+
+def test_r4_days_to_come_are_not_times_kept_by_a_habit_to_quit(user):
+    make_habit(
+        user,
+        date(2026, 11, 2),
+        kind="negative",
+        frequency="weekly",
+        schedule_days=[1, 2, 3, 4, 5, 6, 7],
+        times_per_period=5,
+    )
+    # Monday and Tuesday are over; Wednesday waits for its log.
+    assert _counters(user, date(2026, 11, 9))["times"] == {"met": 2, "required": 5}
+    assert _counters(user, date(2026, 11, 16))["times"] == {"met": 0, "required": 5}
+
+
+def test_r3_a_period_with_archived_days_is_not_judged(user):
+    habit = make_habit(
+        user,
+        date(2026, 10, 26),
+        frequency="weekly",
+        schedule_days=[1, 2, 3, 4, 5, 6, 7],
+        times_per_period=3,
+    )
+    HabitArchivedRange.objects.create(
+        user=user, habit=habit, starts_on=date(2026, 11, 4), ends_on=date(2026, 11, 6)
+    )
+    counters = _counters(user, date(2026, 11, 2))
+    assert counters["times"] == {"met": 0, "required": 0}
+    assert counters["closed_times"] == {"met": 0, "closed": 0}
+
+
+def test_a_habit_with_chosen_days_has_no_times(user):
+    make_habit(user, date(2026, 11, 2))
+    counters = _counters(user, date(2026, 11, 2))
+    assert counters["times"] == {"met": 0, "required": 0}
+    assert counters["closed_times"] == {"met": 0, "closed": 0}
+
+
+def _week_row(user, start, now=WEDNESDAY):
+    (row,) = week_view(user, start, now)["habits"]
+    return row
+
+
+def _month_row(user, year, month, now=WEDNESDAY):
+    (row,) = month_view(user, year, month, now)["habits"]
+    return row
+
+
+def _results(row):
+    return [cell["times_result"] for cell in row["cells"]]
+
+
+def _weekly(user, start, times, days=(1, 2, 3, 4, 5, 6, 7), **config):
+    return make_habit(
+        user,
+        start,
+        frequency="weekly",
+        schedule_days=list(days),
+        times_per_period=times,
+        **config,
+    )
+
+
+def test_r3_fixed_days_asked_by_times_count_in_the_share_of_their_day(user):
+    habit = _weekly(user, date(2026, 11, 2), 5, (1, 2, 3, 4, 5))
+    log(habit, date(2026, 11, 9), 2000)
+    row = _week_row(user, date(2026, 11, 9))
+    # Monday met, Tuesday without a log, Wednesday is today; the weekend does not apply.
+    assert _results(row) == ["met", "missed", "open", "open", "open", None, None]
+    assert row["counters"]["times"] == {"met": 1, "required": 5}
+    assert row["counters"]["closed_times"] == {"met": 0, "closed": 0}
+    assert (row["counters"]["met_days"], row["counters"]["due_days"]) == (0, 0)
+    month = _month_row(user, 2026, 11)
+    assert len(month["times_results"]) == len(month["statuses"]) == 30
+    assert month["times_results"][:8] == [None, *["missed"] * 5, None, None]
+    assert month["times_results"][8:15] == _results(row)
+    assert month["closed_times"] == {"met": 0, "closed": 5}
+
+
+def test_r3_every_day_asked_by_times_is_fixed(user):
+    _weekly(user, date(2026, 11, 2), 7)
+    assert _results(_week_row(user, date(2026, 11, 9))) == ["missed"] * 2 + ["open"] * 5
+
+
+def test_r3_a_day_without_a_log_is_free_when_there_are_more_days_than_times(user):
+    habit = _weekly(user, date(2026, 11, 2), 3)
+    log(habit, date(2026, 11, 9), 2000)
+    row = _week_row(user, date(2026, 11, 9))
+    assert _results(row) == ["met", *[None] * 6]
+    assert _month_row(user, 2026, 11)["times_results"][8:15] == _results(row)
+
+
+def test_r3_a_log_under_the_minimum_is_missed_once_its_day_is_over(user):
+    habit = _weekly(user, date(2026, 11, 2), 3)
+    log(habit, date(2026, 11, 10), 500)
+    log(habit, date(2026, 11, 11), 500)
+    row = _week_row(user, date(2026, 11, 9))
+    assert [c["status"] for c in row["cells"]][:3] == ["empty", "logged", "logged"]
+    assert _results(row) == [None, "missed", "open", *[None] * 4]
+    assert row["counters"]["times"] == {"met": 0, "required": 3}
+    assert _month_row(user, 2026, 11)["times_results"][8:15] == _results(row)
+
+
+def test_r3_a_log_on_a_weekday_that_does_not_count_is_in_no_share(user):
+    habit = _weekly(user, date(2026, 11, 2), 5, (1, 2, 3, 4, 5))
+    log(habit, date(2026, 11, 7), 2000)
+    row = _week_row(user, date(2026, 11, 2))
+    assert _results(row) == [*["missed"] * 5, None, None]
+    assert row["occurs"] is True
+
+
+def test_r4_a_habit_to_quit_asked_by_times(user):
+    habit = _weekly(user, date(2026, 11, 2), 7, kind="negative", minimum=2, target=0)
+    log(habit, date(2026, 11, 9), 3)
+    row = _week_row(user, date(2026, 11, 9))
+    # Over the limit on Monday; Tuesday closed without a log, which keeps it.
+    assert _results(row) == ["missed", "met", *["open"] * 5]
+    assert row["counters"]["times"] == {"met": 1, "required": 7}
+    log(habit, date(2026, 11, 11), 1)
+    assert _results(_week_row(user, date(2026, 11, 9)))[2] == "met"
+
+
+def test_r2_the_prorated_first_week_decides_whether_its_days_are_fixed(user):
+    # From Wednesday 4: 5 times prorate to 4, capped at the three weekdays left.
+    _weekly(user, date(2026, 11, 4), 5, (1, 2, 3, 4, 5))
+    assert _results(_week_row(user, date(2026, 11, 2))) == [
+        *[None] * 2,
+        *["missed"] * 3,
+        *[None] * 2,
+    ]
+
+
+def test_r2_a_prorated_first_week_with_days_to_spare_is_free(user):
+    # From Saturday 7: twice prorates to once, on either day of the weekend.
+    _weekly(user, date(2026, 11, 7), 2, (6, 7))
+    assert _results(_week_row(user, date(2026, 11, 2))) == [None] * 7
+    assert _results(_week_row(user, date(2026, 11, 9)))[5:] == ["open", "open"]
+
+
+def test_r3_a_period_with_archived_days_misses_no_day(user):
+    habit = _weekly(user, date(2026, 10, 26), 7)
+    log(habit, date(2026, 11, 2), 2000)
+    HabitArchivedRange.objects.create(
+        user=user, habit=habit, starts_on=date(2026, 11, 4), ends_on=date(2026, 11, 6)
+    )
+    assert _results(_week_row(user, date(2026, 11, 2))) == ["met", *[None] * 6]
+
+
+def test_r3_only_a_habit_asked_by_times_has_a_times_result(user):
+    habit = make_habit(user, date(2026, 11, 2))
+    log(habit, date(2026, 11, 9), 2000)
+    assert _results(_week_row(user, date(2026, 11, 9))) == [None] * 7
+    assert set(_month_row(user, 2026, 11)["times_results"]) == {None}
+
+
+def test_r3_a_weekly_habit_occurs_with_none_of_its_times(user):
+    _weekly(user, date(2026, 11, 2), 3)
+    assert _week_row(user, date(2026, 11, 2))["occurs"] is True
+    assert _month_row(user, 2026, 11)["occurs"] is True
+
+
+def test_r3_a_habit_archived_the_whole_week_does_not_occur(user):
+    habit = _weekly(user, date(2026, 10, 26), 3)
+    HabitArchivedRange.objects.create(
+        user=user, habit=habit, starts_on=date(2026, 11, 2), ends_on=date(2026, 11, 9)
+    )
+    assert _week_row(user, date(2026, 11, 2))["occurs"] is False
+    assert _week_row(user, date(2026, 11, 9))["occurs"] is True
+
+
+def test_r3_a_monthly_habit_on_set_days_occurs_in_their_week(user):
+    habit = make_habit(
+        user, date(2026, 10, 1), frequency="monthly", monthly_mode="month_days", month_days=[20]
+    )
+    assert _week_row(user, date(2026, 11, 9))["occurs"] is False
+    assert _week_row(user, date(2026, 11, 16))["occurs"] is True
+    assert _month_row(user, 2026, 11)["occurs"] is True
+    log(habit, date(2026, 11, 10), 2000)  # a log on another day shows it too
+    assert _week_row(user, date(2026, 11, 9))["occurs"] is True
+
+
+def test_r3_a_monthly_habit_on_any_day_occurs_with_a_log_or_when_its_month_ends(user):
+    habit = make_habit(
+        user, date(2026, 10, 1), frequency="monthly", monthly_mode="any_day", times_per_period=1
+    )
+    assert _week_row(user, date(2026, 11, 9))["occurs"] is False
+    assert _week_row(user, date(2026, 11, 30))["occurs"] is True
+    assert _month_row(user, 2026, 11)["occurs"] is True
+    # October ends on Saturday 31 and November on Monday 30, each with its time missing.
+    assert _week_row(user, date(2026, 10, 26))["occurs"] is True
+    log(habit, date(2026, 10, 6), 2000)
+    assert _week_row(user, date(2026, 10, 5))["occurs"] is True
+    assert _week_row(user, date(2026, 10, 26))["occurs"] is False
+    assert _month_row(user, 2026, 10)["occurs"] is True
+
+
+def test_r3_a_quarterly_habit_occurs_with_a_log_or_when_its_quarter_ends(user):
+    habit = make_habit(user, date(2026, 7, 1), frequency="quarterly")
+    assert _week_row(user, date(2026, 11, 9))["occurs"] is False
+    assert _month_row(user, 2026, 11)["occurs"] is False
+    assert _month_row(user, 2026, 12)["occurs"] is True
+    assert _week_row(user, date(2026, 12, 28))["occurs"] is True
+    log(habit, date(2026, 11, 10), 2000)
+    row = _week_row(user, date(2026, 11, 9))
+    assert row["occurs"] is True and _results(row) == [None, "met", *[None] * 5]
+    assert _month_row(user, 2026, 11)["occurs"] is True
+    assert _month_row(user, 2026, 12)["occurs"] is False
+
+
+def test_r3_week_and_month_serve_occurs_and_times_results(auth_client, user, today):
+    start = week_start(today, user.week_start_day)
+    _weekly(user, start, 7)
+    (row,) = auth_client.get("/api/v1/week").json()["habits"]
+    assert row["occurs"] is True
+    assert {cell["times_result"] for cell in row["cells"]} <= {"missed", "open"}
+    body = auth_client.get("/api/v1/calendar/month", {"year": today.year, "month": today.month})
+    (line,) = body.json()["habits"]
+    assert line["occurs"] is True and len(line["times_results"]) == len(line["statuses"])
+    assert line["times_results"][today.day - 1] == "open"

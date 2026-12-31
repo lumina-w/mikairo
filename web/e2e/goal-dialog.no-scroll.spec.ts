@@ -131,7 +131,8 @@ for (const lang of ['es', 'en'] as const) {
       },
     });
     await page.goto('/goals/new?horizon=monthly');
-    await dialogOf(page).locator('button:has(.lucide-folder-open)').waitFor();
+    // On a phone it can be in the second part, which stays in the page unseen.
+    await dialogOf(page).locator('button:has(.lucide-folder-open)').waitFor({ state: 'attached' });
     await fits(page, 'period, full');
   });
 

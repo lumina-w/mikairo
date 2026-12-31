@@ -9,7 +9,7 @@ from focus.signals import session_changed
 from goals.models import Goal
 from notifications.models import Notification
 from reports.models import Report
-from reports.services.builder import group, pooled_state, weeks_of
+from reports.services.builder import group, level, pooled_state, weeks_of
 from reports.services.reports import generate, preview
 from tracking.services.evaluation import evaluate_habit, evaluate_user
 from tracking.tests.helpers import log, make_habit
@@ -64,6 +64,10 @@ class TestGroupRule:
         assert summary["average_pct"] == 92.86 and summary["compliance_pct"] == 92.86
         assert summary["habits"] == 2 and summary["habits_approved"] == 1
 
+    def test_heat_levels_read_the_rounded_percentage(self):
+        shares = [(0, 0), (0, 4), (1, 4), (1, 2), (3, 4), (17, 19), (26, 29), (4, 4)]
+        assert [level(met, due) for met, due in shares] == [0, 0, 1, 2, 3, 3, 4, 4]
+
     def test_not_evaluated_lines_stay_out(self):
         lines = [
             {
@@ -101,7 +105,7 @@ class TestContent:
         heatmap = report.payload["heatmap"]
         assert len(heatmap) == 7
         assert heatmap[0] == {"date": "2026-11-02", "due": 2, "met": 2, "level": 4}
-        assert heatmap[6]["level"] == 3
+        assert heatmap[6]["level"] == 2
         water_line = line(report, water)
         assert water_line["source"] == "horizon" and len(water_line["days"]) == 7
         assert water_line["total_value"] == 10000 and water_line["average_value"] == 1428.57

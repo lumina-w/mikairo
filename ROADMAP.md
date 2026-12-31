@@ -57,7 +57,7 @@ is [4.5](#45-acceptance).
 | 9. Week header | Built | 04 |
 | 10. Google Calendar | Built | 12 |
 | 11. Focus sessions | Built | 15, 16 |
-| 12. Views | Built; the new Calendar page not tested ([2](#2-on-the-branch-before-the-pull-request)) | all |
+| 12. Views | Built; the new Calendar page has a few checks left ([2](#2-on-the-branch-before-the-pull-request)) | all |
 | 13. CSV import | Left the MVP on 18-12-2026 | |
 | 14. Coins and streak freeze | Built | 19 |
 | 15. Privacy | Built. Publication and legal review missing ([4.1](#41-privacy-and-legal)) | 05 |
@@ -128,26 +128,15 @@ Where each version is:
   - Measure the yearly report of an account with many habits: it carries every
     day of the year per habit (estimated at 1 MB with 50 habits, before
     compression).
-- [ ] `ui`, `web`, `api`: **test the new Calendar page and the title line of every
-  page** (30-12-2026), pushed without tests by owner decision. Calendar has the
-  summary, one table per kind, the filters, the trend of 8 weeks or 6 months,
-  and days and habits in read-only dialogs. To finish it:
-  - Never run on this version: the types, lint, unit tests and build of `ui`
-    (`Tabs` with `TabsActions`, `PeriodNavigator`, `WeekTable`, `SectionMenu`,
-    `PageTemplate`), those of `web`, and `week-calendar.spec.ts`. Prettier did
-    not run on `ui` or `web` either. An earlier version passed 1,314 tests of
-    `ui` and 171 of `api` (tracking and contract); of `web` 1,007 passed and 11
-    failed, none of the ones seen in Calendar.
-  - Never run on `api`: the full suite and the coverage gate with
-    `GET /calendar/trend` and `GET /calendar/days/{date}/habits/{id}`, and
-    `docs_check.py`.
-  - It opens the habit dialog of the Today work in read-only mode: until that is
-    on the branch, `web` does not pass its types.
-  - Never seen on screen: the tabs, the period and the filters in one row
-    (computer, tablet and phone), the month and "Bloques y sesiones" on a phone,
-    the 6-month trend, and the sticky title line outside Calendar.
-  - `PeriodNavigator` keeps 160 px for the period, 132 before: look at the other
-    pages that use it, and at the dialogs with tabs.
+- [ ] `ui`, `web`: what is left of the new Calendar page and of the title line of
+  every page (30-12-2026). Its tests ran on 31-12-2026, with the week, the month
+  and their dialogs seen on a computer and a phone. To finish it:
+  - Try the sheets of a phone (`Dialog`, `ConfirmDialog`, `StepDialog`, `Popover`)
+    on a real one, with the on-screen keyboard open over a list with a filter.
+  - See the sticky title line outside Calendar, and the pages that use
+    `PeriodNavigator`, which keeps 160 px for the period, 132 before.
+  - The report filters do not fit on a phone in one part
+    (`dialogs.no-scroll.spec.ts`): the fault was there before the sheets.
   - The section menu shows on every page with two or more sections. List the
     pages with fewer, and the owner decides what they show, since the menu was
     asked for on all of them.

@@ -6,6 +6,15 @@ import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
 import { useFitParts } from '@/lib/fit-parts';
+import {
+  modalCard,
+  modalPlace,
+  responsiveCard,
+  sheetCard,
+  sheetHeight,
+  sheetPlace,
+  useSheetHandle,
+} from '@/lib/sheet';
 import { SoftChanges, SoftExit } from '@/lib/soft-changes';
 import { useKeyboardScroll } from '@/lib/use-keyboard-scroll';
 
@@ -70,28 +79,36 @@ export interface DialogProps {
    */
   headingLevel?: DialogHeadingLevel;
   /**
-   * Renders the card in place, always open, with no scrim and without taking the focus. Only for
-   * documentation previews, where several dialogs show on one page.
+   * Renders the card in place, always open, with no scrim and without taking the focus: `true` as
+   * from 768 px, `sheet` as on a phone. Only for documentation previews, where several dialogs show
+   * on one page.
    */
-  inline?: boolean;
-  /** Runs when the person closes it: the X or Escape. */
+  inline?: boolean | 'sheet';
+  /** Runs when the person closes it: the X, Escape or, on a phone, a swipe down on the handle. */
   onClose: () => void;
   /** Whether the dialog is shown; the product owns this state. */
   open: boolean;
-  /** The widest the card gets: `sm` 360 px, `md` 480 px, `lg` 640 px. */
+  /** The widest the card gets from 768 px: `sm` 360 px, `md` 480 px, `lg` 640 px. */
   size?: DialogSize;
   /** What the dialog holds, in a few words, such as "Close Read 12 books"; the dialog's name. */
   title: string;
 }
 
 const sizeClasses: Record<DialogSize, string> = {
+  lg: 'md:max-w-(--mk-size-dialog-lg)',
+  md: 'md:max-w-(--mk-size-dialog-md)',
+  sm: 'md:max-w-(--mk-size-dialog-sm)',
+};
+
+/** In place, the card keeps its width whatever the width of the window. */
+const inlineSizes: Record<DialogSize, string> = {
   lg: 'max-w-(--mk-size-dialog-lg)',
   md: 'max-w-(--mk-size-dialog-md)',
   sm: 'max-w-(--mk-size-dialog-sm)',
 };
 
 const cardClasses =
-  'flex flex-col gap-5 rounded-sheet bg-surface-elevated p-6 text-fg shadow-lg outline-none forced-colors:border forced-colors:border-[CanvasText]';
+  'flex flex-col bg-surface-elevated text-fg shadow-lg outline-none forced-colors:border forced-colors:border-[CanvasText]';
 
 /** The props that disable a control and say why, or none while nothing blocks it. */
 function blockedProps(reason: string | undefined) {
@@ -125,9 +142,12 @@ function ActionButton({ action, blocked }: { action: DialogAction; blocked: stri
 function DialogBody({
   cardRef,
   children,
+  inset,
 }: {
   cardRef: RefObject<HTMLDivElement | null>;
   children: ReactNode;
+  /** Takes back the padding of the card, so the scrollbar sits on its edge. */
+  inset: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const parts = useFitParts(ref);
@@ -139,7 +159,10 @@ function DialogBody({
         data-part="body"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={scrollable ? 0 : undefined}
-        className="-mx-6 min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-brand px-6 focus-visible:outline-(length:--mk-border-width-focus) focus-visible:-outline-offset-(--mk-border-width-focus) focus-visible:outline-action focus-visible:outline-solid"
+        className={cn(
+          'min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-brand focus-visible:outline-(length:--mk-border-width-focus) focus-visible:-outline-offset-(--mk-border-width-focus) focus-visible:outline-action focus-visible:outline-solid',
+          inset,
+        )}
       >
         {children}
       </div>
@@ -151,9 +174,11 @@ function DialogBody({
 
 /**
  * A general modal dialog over the screen, built on the Radix dialog primitive: a desktop route
- * shown as an overlay or a content dialog such as closing a goal before its deadline. It
+ * shown as an overlay or a content dialog such as closing a goal before its deadline. Below 768 px
+ * it rises from the bottom edge with a handle, as BottomSheet does; from 768 px it is centred. It
  * covers the screen with the scrim, keeps the focus inside, starts it on the card and closes with
- * its X or Escape, unless the product blocks it; a click on the scrim does nothing. For a question
+ * its X, Escape or a swipe down on the handle, unless the product blocks it; a click on the scrim
+ * does nothing. For a question
  * before a change to the person's data, use ConfirmDialog. It renders where it is placed, fixed
  * above the page, so put it at the level of the screen.
  */
@@ -178,6 +203,12 @@ export function Dialog({
   const blocked =
     actions?.find((action) => action.loadingReason !== undefined)?.loadingReason ??
     closeDisabledReason;
+  const shape = inline === 'sheet' ? 'sheet' : inline ? 'modal' : undefined;
+  const { handle, style } = useSheetHandle({
+    blocked: blocked !== undefined,
+    inline: shape,
+    onClose,
+  });
 
   const heading = (
     <Text
@@ -220,6 +251,7 @@ export function Dialog({
 
   const content = (
     <>
+      {handle}
       <div className="flex flex-col gap-1">
         <div className="flex items-start gap-3">
           {inline ? heading : <RadixDialog.Title asChild>{heading}</RadixDialog.Title>}
@@ -235,7 +267,18 @@ export function Dialog({
         {lead &&
           (inline ? lead : <RadixDialog.Description asChild>{lead}</RadixDialog.Description>)}
       </div>
-      <DialogBody cardRef={contentRef}>{children}</DialogBody>
+      <DialogBody
+        cardRef={contentRef}
+        inset={
+          shape === 'sheet'
+            ? '-mx-5 px-5'
+            : shape === 'modal'
+              ? '-mx-6 px-6'
+              : '-mx-5 px-5 md:-mx-6 md:px-6'
+        }
+      >
+        {children}
+      </DialogBody>
       {footer}
     </>
   );
@@ -247,7 +290,11 @@ export function Dialog({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         data-size={size}
-        className={cn(cardClasses, 'w-full', sizeClasses[size])}
+        className={cn(
+          cardClasses,
+          'w-full',
+          shape === 'sheet' ? cn(sheetCard, 'mx-auto max-w-80') : cn(modalCard, inlineSizes[size]),
+        )}
       >
         {content}
       </div>
@@ -286,10 +333,15 @@ export function Dialog({
           if (blocked !== undefined) event.preventDefault();
         }}
         onPointerDownOutside={(event) => event.preventDefault()}
+        style={style}
         className={cn(
           cardClasses,
+          responsiveCard,
+          sheetPlace,
+          modalPlace,
+          sheetHeight,
           sizeClasses[size],
-          'fixed top-1/2 left-1/2 z-(--mk-z-index-modal) max-h-[calc(100dvh-2*var(--mk-space-12))] w-[calc(100%-2*var(--mk-space-4))] -translate-x-1/2 -translate-y-1/2 animate-dialog-in',
+          'fixed z-(--mk-z-index-modal)',
         )}
       >
         {content}

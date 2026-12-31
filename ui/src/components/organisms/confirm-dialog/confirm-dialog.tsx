@@ -6,6 +6,14 @@ import { Icon } from '@/components/atoms/icon/icon';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import {
+  modalCard,
+  modalPlace,
+  responsiveCard,
+  sheetCard,
+  sheetPlace,
+  useSheetHandle,
+} from '@/lib/sheet';
 import { SoftExit } from '@/lib/soft-changes';
 
 export type ConfirmDialogTone = 'default' | 'destructive';
@@ -36,15 +44,19 @@ export interface ConfirmDialogProps {
   /** The Lucide icon in the disc above the title, such as a warning or the object at stake. */
   icon: LucideIcon;
   /**
-   * Renders the card in place, always open, with no scrim and without taking the focus. Only for
-   * documentation previews, where several dialogs show on one page.
+   * Renders the card in place, always open, with no scrim and without taking the focus: `true` as
+   * from 768 px, `sheet` as on a phone. Only for documentation previews, where several dialogs show
+   * on one page.
    */
-  inline?: boolean;
+  inline?: boolean | 'sheet';
   /** Shows a spinner on the confirm action and blocks every action until it ends. */
   loading?: boolean;
   /** What is running while `loading`, such as "Cancelling the deletion". */
   loadingReason?: string;
-  /** Runs when the person keeps things as they are: the cancel action, the close button or Escape. */
+  /**
+   * Runs when the person keeps things as they are: the cancel action, the close button, Escape or,
+   * on a phone, a swipe down on the handle.
+   */
   onCancel: () => void;
   /** Runs when the person confirms; the product closes the dialog when the action ends. */
   onConfirm: () => void;
@@ -57,13 +69,14 @@ export interface ConfirmDialogProps {
 }
 
 const cardClasses =
-  'flex max-w-(--mk-size-dialog-sm) flex-col gap-5 rounded-sheet bg-surface-elevated p-6 text-fg shadow-lg forced-colors:border forced-colors:border-[CanvasText]';
+  'flex flex-col bg-surface-elevated text-fg shadow-lg forced-colors:border forced-colors:border-[CanvasText]';
 
 /**
  * Asks the person to confirm before something that changes their data, built on the Radix alert
  * dialog primitive. It covers the screen with the scrim, keeps the focus inside, starts it on the
- * action that keeps things as they are and closes with its X or Escape, which count as cancelling;
- * a click on the scrim does nothing. It renders where it is placed, fixed above the page, so put it
+ * action that keeps things as they are and closes with its X, Escape or a swipe down on the handle,
+ * which count as cancelling; a click on the scrim does nothing. Below 768 px it rises from the
+ * bottom edge, as BottomSheet does; from 768 px it is centred. It renders where it is placed, fixed above the page, so put it
  * at the level of the screen.
  */
 export function ConfirmDialog({
@@ -91,6 +104,8 @@ export function ConfirmDialog({
   const titleId = useId();
   const descriptionId = useId();
   const blocked = loading ? { disabled: true as const, disabledReason: loadingReason ?? '' } : {};
+  const shape = inline === 'sheet' ? 'sheet' : inline ? 'modal' : undefined;
+  const { handle, style } = useSheetHandle({ blocked: loading, inline: shape, onClose: onCancel });
 
   const heading = (
     <Text as="h2" {...(inline ? { id: titleId } : {})} variant="heading3">
@@ -131,6 +146,7 @@ export function ConfirmDialog({
 
   const content = (
     <>
+      {handle}
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 grow flex-col gap-2">
           <span
@@ -190,7 +206,10 @@ export function ConfirmDialog({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         data-tone={tone}
-        className={cn(cardClasses, 'w-72')}
+        className={cn(
+          cardClasses,
+          shape === 'sheet' ? cn(sheetCard, 'w-80') : cn(modalCard, 'w-72'),
+        )}
       >
         {content}
       </div>
@@ -225,9 +244,13 @@ export function ConfirmDialog({
         onEscapeKeyDown={(event) => {
           if (loading) event.preventDefault();
         }}
+        style={style}
         className={cn(
           cardClasses,
-          'fixed top-1/2 w-[calc(100%-2*var(--mk-space-4))] left-1/2 z-(--mk-z-index-modal) -translate-x-1/2 -translate-y-1/2 animate-dialog-in',
+          responsiveCard,
+          sheetPlace,
+          modalPlace,
+          'fixed z-(--mk-z-index-modal) md:max-w-(--mk-size-dialog-sm)',
         )}
       >
         {content}

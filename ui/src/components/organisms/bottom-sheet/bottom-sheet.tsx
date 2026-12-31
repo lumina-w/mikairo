@@ -1,17 +1,28 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import { type PointerEvent, type ReactNode, useId, useRef, useState } from 'react';
+import { type ReactNode, useId, useRef } from 'react';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
 import { useFitParts } from '@/lib/fit-parts';
+import {
+  modalCard,
+  modalPlace,
+  responsiveCard,
+  SHEET_SWIPE_CLOSE,
+  sheetCard,
+  sheetHeight,
+  type SheetInline,
+  sheetPlace,
+  useSheetHandle,
+} from '@/lib/sheet';
 import { SoftChanges, SoftExit } from '@/lib/soft-changes';
 import { useKeyboardScroll } from '@/lib/use-keyboard-scroll';
 
 /** How far down, in px, the handle has to be dragged before the sheet closes on release. */
-export const BOTTOM_SHEET_SWIPE_CLOSE = 80;
+export const BOTTOM_SHEET_SWIPE_CLOSE = SHEET_SWIPE_CLOSE;
 
-export type BottomSheetInline = 'modal' | 'sheet';
+export type BottomSheetInline = SheetInline;
 
 export interface BottomSheetProps {
   /** The content: a short form, a list of choices or a detail. It scrolls when it is too tall. */
@@ -40,8 +51,6 @@ export interface BottomSheetProps {
 
 const cardClasses =
   'flex flex-col bg-surface-elevated text-fg shadow-lg outline-none forced-colors:border forced-colors:border-[CanvasText]';
-const sheetClasses = 'gap-4 rounded-t-sheet px-5 pt-2 pb-8';
-const modalClasses = 'gap-5 rounded-sheet p-6';
 
 /**
  * A panel over the screen for a short task that keeps the person where they are, built on the
@@ -64,26 +73,10 @@ export function BottomSheet({
   const contentRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  const dragStart = useRef<number | null>(null);
-  const [dragY, setDragY] = useState(0);
   const titleId = useId();
   const descriptionId = useId();
 
-  const startDrag = (event: PointerEvent<HTMLDivElement>) => {
-    dragStart.current = event.clientY;
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-  };
-  const moveDrag = (event: PointerEvent<HTMLDivElement>) => {
-    if (dragStart.current === null) return;
-    setDragY(Math.max(0, event.clientY - dragStart.current));
-  };
-  const endDrag = (event: PointerEvent<HTMLDivElement>) => {
-    if (dragStart.current === null) return;
-    const distance = event.clientY - dragStart.current;
-    dragStart.current = null;
-    setDragY(0);
-    if (distance >= BOTTOM_SHEET_SWIPE_CLOSE) onClose();
-  };
+  const { handle, style } = useSheetHandle({ inline, onClose });
 
   const heading = (
     <Text as="h2" {...(inline ? { id: titleId } : {})} variant="heading3" className="min-w-0">
@@ -95,23 +88,6 @@ export function BottomSheet({
       {description}
     </Text>
   ) : null;
-  const handle = (
-    // The handle is a pointer shortcut only: the X and Escape close the sheet from a keyboard.
-    <div
-      data-part="handle"
-      aria-hidden="true"
-      onPointerDown={startDrag}
-      onPointerMove={moveDrag}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
-      className={cn(
-        '-mx-5 flex h-5 shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing',
-        inline === 'modal' ? 'hidden' : inline ? '' : 'md:hidden',
-      )}
-    >
-      <span className="h-1 w-9 rounded-full bg-border" />
-    </div>
-  );
 
   // A body that scrolls with nothing focusable inside takes the focus itself, so a keyboard can
   // scroll it; a body with a field or a button keeps the first focus on that control.
@@ -152,7 +128,10 @@ export function BottomSheet({
       {/* The actions share the row in equal widths; labels too long for one row wrap instead of
           spilling past the sheet, the last action (the main one) on top. */}
       {footer && (
-        <div data-part="footer" className="flex flex-wrap-reverse gap-3 *:min-w-fit *:flex-[1_1_0] *:justify-center">
+        <div
+          data-part="footer"
+          className="flex flex-wrap-reverse gap-3 *:min-w-fit *:flex-[1_1_0] *:justify-center"
+        >
           {footer}
         </div>
       )}
@@ -171,8 +150,8 @@ export function BottomSheet({
           // A phone's 320 px or the modal's 480 px at most, centred in a wider column and narrower in a
           // narrower one, never clipped.
           inline === 'sheet'
-            ? cn(sheetClasses, 'mx-auto w-full max-w-80')
-            : cn(modalClasses, 'mx-auto w-full max-w-120'),
+            ? cn(sheetCard, 'mx-auto w-full max-w-80')
+            : cn(modalCard, 'mx-auto w-full max-w-120'),
         )}
       >
         {content}
@@ -208,13 +187,14 @@ export function BottomSheet({
           returnFocusRef.current?.focus();
         }}
         onPointerDownOutside={(event) => event.preventDefault()}
-        style={dragY > 0 ? { transform: `translateY(${dragY}px)` } : undefined}
+        style={style}
         className={cn(
           cardClasses,
-          sheetClasses,
-          'fixed inset-x-0 bottom-0 z-(--mk-z-index-sheet) max-h-[calc(100dvh-var(--mk-space-12))] animate-sheet-in',
-          'md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:max-h-[calc(100dvh-2*var(--mk-space-12))] md:w-[calc(100%-2*var(--mk-space-4))] md:max-w-(--mk-container-modal) md:-translate-x-1/2 md:-translate-y-1/2 md:animate-dialog-in',
-          'md:gap-5 md:rounded-sheet md:p-6',
+          responsiveCard,
+          sheetPlace,
+          modalPlace,
+          sheetHeight,
+          'fixed z-(--mk-z-index-sheet) md:max-w-(--mk-container-modal)',
         )}
       >
         {content}

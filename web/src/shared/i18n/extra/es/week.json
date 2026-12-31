@@ -1,5 +1,8 @@
 {
   "counter": "{{met}} de {{scheduled}} cumplidos",
   "habitColumn": "Hábito",
-  "noneScheduled": "n/a"
+  "noneScheduled": "No aplica",
+  "hiddenHabits_one": "{{count}} hábito no toca esta semana.",
+  "hiddenHabits_other": "{{count}} hábitos no tocan esta semana.",
+  "legendFree": "Podías hacerlo, no era obligatorio"
 }

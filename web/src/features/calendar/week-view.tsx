@@ -16,17 +16,20 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { PageLoader } from '@/app/layout/page-loader';
+import { CalculationGuide } from '@/features/calendar/calculation-guide';
 import { CalendarEmpty } from '@/features/calendar/calendar-empty';
 import { CalendarHabitDetail, type OpenHabit } from '@/features/calendar/calendar-habit-detail';
 import { DayDialog } from '@/features/calendar/day-detail';
 import {
-  countDays,
   type Kind,
   linesOfWeek,
-  percentOf,
+  occurring,
   type PeriodLine,
+  shareOfDay,
+  shareOfPeriod,
 } from '@/features/calendar/period-model';
 import { PeriodSummary, ReportLink, TrendCharts } from '@/features/calendar/period-insights';
+import { shareDetail } from '@/features/calendar/share-detail';
 import { useTrend } from '@/features/calendar/use-trend';
 import type { CalendarChoices } from '@/features/calendar/use-calendar-choices';
 import { ofKind, useCalendarFilters } from '@/features/calendar/use-calendar-filters';
@@ -86,6 +89,7 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
   const trend = useTrend('week', data.week.start).data;
   const branches = branchesOf(useLifeTree().data ?? []);
   const all = linesOfWeek(data);
+  const empty = occurring(all).length === 0;
   const filters = useCalendarFilters(all, choices, { organize: true });
 
   const { start, end } = data.week;
@@ -104,69 +108,97 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
   const rowOf = ({ habit }: PeriodLine): WeekTableRow => {
     const open = (day: LocalDate) => () => setOpenHabit({ id: habit.id, title: habit.title, day });
     const branch = branches.get(habit.subcategory);
+    const counts = counters.get(habit.id);
     return {
       id: habit.id,
       name: habit.title,
       ...(branch ? { detail: nameIn(branch.subcategory, locale) } : {}),
       ...(isFuture ? {} : { onSelect: open(nameDay) }),
       color: areaColor[habit.area] ?? 'slate',
-      met: counters.get(habit.id)?.met_days ?? 0,
-      scheduled: counters.get(habit.id)?.due_days ?? 0,
+      // Days for a habit with chosen days, times for one that asks for some; never both.
+      met: counts ? counts.met_days + counts.times.met : 0,
+      scheduled: counts ? counts.due_days + counts.times.required : 0,
       cells: (cells.get(habit.id) ?? []).map((cell): WeekTableCell => {
         const mark = dayMark(cell, today);
+        const status = t(`common:${mark.labelKey}`);
         const label = t('cellAria', {
           habit: habit.title,
           day: long[isoWeekday(cell.date) - 1],
           date: formatLocalDate(cell.date, locale, { day: 'numeric' }),
-          status: t(`common:${mark.labelKey}`),
+          status,
         });
-        return mark.status
-          ? { type: 'status', status: mark.status, label, onClick: open(cell.date) }
-          : { type: mark.scheduled ? 'scheduled' : 'unscheduled', label };
+        if (mark.status)
+          return { type: 'status', status: mark.status, label, onClick: open(cell.date) };
+        return mark.type === 'free'
+          ? { type: 'free', label, text: status }
+          : { type: mark.type ?? 'unscheduled', label };
       }),
     };
   };
+  // A hidden habit says nothing of a day, but the times it met still count in the total.
   const sharesOf = (lines: readonly PeriodLine[]) => ({
-    dayPercents: data.days.map((date) => percentOf(countDays(lines, (day) => day === date))),
-    totalPercent: percentOf(countDays(lines)),
+    dayPercents: data.days.map((date) => shareOfDay(occurring(lines), date, today)),
+    totalPercent: shareOfPeriod(lines, today),
   });
 
   const table = (kind: Kind) => {
     const every = ofKind(all, kind);
     const lines = ofKind(filters.lines, kind);
+    const shown = occurring(lines);
+    const hidden = lines.length - shown.length;
+    const note = hidden > 0 ? t('hiddenHabits', { count: hidden }) : undefined;
     const organized = new Map<string, OrganizedGroup<PeriodLine>[]>();
     for (const group of filters.organized(lines)) {
       const key = `${filters.grouping}/${group.levels[0]?.key ?? group.key}`;
       organized.set(key, [...(organized.get(key) ?? []), group]);
     }
-    const groups = [...organized].map(([key, inside]): WeekTableGroup => {
+    const itemsOf = (key: string) => (organized.get(key) ?? []).flatMap((group) => group.items);
+    const filled = [...organized].filter(([key]) => occurring(itemsOf(key)).length > 0);
+    const groups = filled.map(([key, inside]): WeekTableGroup => {
       const outer = inside[0]?.levels[0];
-      const items = inside.flatMap((group) => group.items);
+      const items = itemsOf(key);
       return {
         key,
         ...(outer ? { label: outer.label } : {}),
         ...(outer?.link ? { link: outer.link } : {}),
-        progress: t('calendar:table.habits', { count: items.length }),
+        progress: t('calendar:table.habits', { count: occurring(items).length }),
         ...sharesOf(items),
-        subgroups: inside.map(({ levels: [, inner], items: rows }) => ({
-          key: inner?.key ?? 'all',
-          ...(inner?.link ? { heading: { label: inner.label, link: inner.link } } : {}),
-          rows: rows.map(rowOf),
-        })),
+        subgroups: inside.flatMap(({ levels: [, inner], items: own }) => {
+          const rows = occurring(own).map(rowOf);
+          if (rows.length === 0) return [];
+          return [
+            {
+              key: inner?.key ?? 'all',
+              ...(inner?.link ? { heading: { label: inner.label, link: inner.link } } : {}),
+              rows,
+            },
+          ];
+        }),
       };
     });
-    if (lines.length === 0)
+    if (shown.length === 0)
       return (
-        <Text as="p" tone="muted">
-          {every.length > 0
-            ? t('calendar:filters.empty')
-            : t(kind === 'build' ? 'calendar:table.noneBuild' : 'calendar:table.noneQuit')}
-        </Text>
+        <Stack gap={1}>
+          <Text as="p" tone="muted">
+            {occurring(every).length > 0
+              ? t('calendar:filters.empty')
+              : t(kind === 'build' ? 'calendar:table.noneBuild' : 'calendar:table.noneQuit')}
+          </Text>
+          {note ? (
+            <Text as="p" tone="muted" variant="caption">
+              {note}
+            </Text>
+          ) : null}
+        </Stack>
       );
     return (
       <WeekTable
         title={t(`calendar:table.${kind}`)}
         caption={t('tableLabel')}
+        info={{
+          label: t('calendar:guide.week.title'),
+          content: <CalculationGuide size="week" kind={kind} />,
+        }}
         groups={groups}
         openKeys={groups.map(({ key }) => key).filter((key) => !choices.closedGroups.includes(key))}
         onOpenChange={choices.setGroupsOpen}
@@ -176,6 +208,23 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
         {...(filters.active
           ? { overall: { label: t('calendar:table.all'), ...sharesOf(every) } }
           : {})}
+        shareInfo={({ date, group, overall }) =>
+          shareDetail({
+            t,
+            locale,
+            today,
+            date,
+            name: group
+              ? groups.find(({ key }) => key === group)?.label
+              : overall
+                ? t('calendar:table.all')
+                : filters.active
+                  ? t('calendar:table.filtered')
+                  : undefined,
+            lines: group ? itemsOf(group) : overall ? every : lines,
+          })
+        }
+        {...(note ? { note } : {})}
         weekOf={start}
         weekStartDay={isoWeekday(start) - 1}
         today={today}
@@ -188,24 +237,25 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
         }
         labels={{
           counter: (met, scheduled) => t('counter', { met, scheduled }),
-          day: filters.active ? t('calendar:table.filtered') : t('dayRow'),
+          day: filters.active ? t('calendar:table.filtered') : t('calendar:table.dayTotal'),
+          free: t(`common:${dayStatusLabelKey.empty}`),
           habit: t('habitColumn'),
           noneScheduled: t('noneScheduled'),
           total: t('total'),
         }}
-        {...(kind === 'build'
-          ? { example }
-          : {
-              legend: {
-                goal: t(`common:${dayStatusLabelKey.target}`),
-                minimum: t(`common:${dayStatusLabelKey.minimum}`),
-                inProgress: t('common:status.inProgress'),
-                missed: t(`common:${dayStatusLabelKey.failed}`),
-                protected: t(`common:${dayStatusLabelKey.protected}`),
-                pending: t(`common:${dayStatusLabelKey.pending}`),
-                scheduled: t(`common:${dayStatusLabelKey.empty}`),
-              },
-            })}
+        legend={{
+          goal: t(`common:${dayStatusLabelKey.target}`),
+          minimum: t(`common:${dayStatusLabelKey.minimum}`),
+          inProgress: t('common:status.inProgress'),
+          missed: t(`common:${dayStatusLabelKey.failed}`),
+          protected: t(`common:${dayStatusLabelKey.protected}`),
+          pending: t(`common:${dayStatusLabelKey.pending}`),
+          scheduled: t('common:status.scheduled'),
+          unscheduled: t(`common:${dayStatusLabelKey.not_due}`),
+          free: t('legendFree'),
+          freeMark: t(`common:${dayStatusLabelKey.empty}`),
+        }}
+        {...(kind === 'build' ? { example } : {})}
       />
     );
   };
@@ -254,27 +304,33 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
       {
         when: long[5] ?? '',
         value: t('calendar:example.toCome'),
-        meaning: t(`common:${dayStatusLabelKey.empty}`),
+        meaning: t('common:status.scheduled'),
+      },
+      {
+        when: long[6] ?? '',
+        value: t('calendar:example.dayOff'),
+        status: 'unscheduled',
+        meaning: t(`common:${dayStatusLabelKey.not_due}`),
       },
     ],
   };
 
   return (
     <Stack gap={5}>
-      <TabsActions {...(all.length > 0 ? { end: filters.button } : {})}>
-      <PeriodNavigator
-        aria-label={t('title')}
-        label={t('common:header.week', { number: data.week.number })}
-        description={t('common:header.weekRange', weekRangeParts(start, end, locale))}
-        previousLabel={t('previous')}
-        nextLabel={t('next')}
-        onPrevious={() => go(weekStartFor(addDaysLocal(start, -1), weekRule))}
-        onNext={() => go(addDaysLocal(end, 1))}
-        {...currentProps}
-      />
+      <TabsActions {...(empty ? {} : { end: filters.button })}>
+        <PeriodNavigator
+          aria-label={t('title')}
+          label={t('common:header.week', { number: data.week.number })}
+          description={t('common:header.weekRange', weekRangeParts(start, end, locale))}
+          previousLabel={t('previous')}
+          nextLabel={t('next')}
+          onPrevious={() => go(weekStartFor(addDaysLocal(start, -1), weekRule))}
+          onNext={() => go(addDaysLocal(end, 1))}
+          {...currentProps}
+        />
       </TabsActions>
-      {all.length === 0 ? (
-        <CalendarEmpty period="week" />
+      {empty ? (
+        <CalendarEmpty period="week" hidden={all.length} />
       ) : (
         <>
           {filters.chips}
@@ -307,8 +363,9 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
         <DayDialog
           date={openDay}
           lastDay={current.end}
+          lines={filters.lines}
           filtered={filters.active}
-          includes={filters.includes}
+          includes={filters.shows}
           onOpenHabit={setOpenHabit}
           onClose={() => setOpenDay(null)}
         />

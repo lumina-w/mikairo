@@ -9,6 +9,8 @@ import {
 } from 'react';
 import { cn } from '@/lib/cn';
 import { createFloatingLayer } from '@/lib/floating-layer';
+import { useSheetHandle } from '@/lib/sheet';
+import { usePhone } from '@/lib/use-phone';
 
 export type PopoverAlign = 'start' | 'center' | 'end';
 export type PopoverSide = 'top' | 'bottom';
@@ -26,7 +28,8 @@ export interface PopoverProps {
   anchorRef?: RefObject<HTMLElement | null>;
   /**
    * Flips the panel to the other side when the viewport has no room. Turn it off to keep the side
-   * fixed, as in documentation previews, where the card clips what flips out of it.
+   * fixed, as in documentation previews, where the card clips what flips out of it; the panel then
+   * floats at every width, never as a sheet.
    */
   avoidCollisions?: boolean;
   /** The content of the panel, such as a Calendar or a TimeList. */
@@ -61,13 +64,37 @@ export interface PopoverProps {
 }
 
 /**
+ * On a phone Radix's wrapper stops following the trigger: it spans the bottom edge of the screen,
+ * and its own scrim takes the press outside, so no control under it is pressed by accident.
+ */
+const sheetLayer = [
+  '[&_[data-radix-popper-content-wrapper]]:inset-x-0!',
+  '[&_[data-radix-popper-content-wrapper]]:top-auto!',
+  '[&_[data-radix-popper-content-wrapper]]:bottom-0!',
+  '[&_[data-radix-popper-content-wrapper]]:min-w-0!',
+  '[&_[data-radix-popper-content-wrapper]]:transform-none!',
+  '[&_[data-radix-popper-content-wrapper]]:before:pointer-events-auto',
+  '[&_[data-radix-popper-content-wrapper]]:before:fixed',
+  '[&_[data-radix-popper-content-wrapper]]:before:inset-0',
+  '[&_[data-radix-popper-content-wrapper]]:before:touch-none',
+  '[&_[data-radix-popper-content-wrapper]]:before:animate-fade-in',
+  '[&_[data-radix-popper-content-wrapper]]:before:bg-scrim',
+];
+
+/** The panel as a sheet; after `className`, whose width and padding are those of the floating one. */
+const sheetPanel =
+  'relative max-h-[calc(100dvh-var(--mk-space-12))] w-full max-w-none min-w-0 animate-sheet-in rounded-none rounded-t-sheet border-x-0 border-b-0 px-5 pt-2 pb-8';
+
+/**
  * A panel that floats next to its trigger, built on the Radix popover primitive. It opens on the
  * trigger, moves the focus into itself, keeps it there with Tab, and closes with Escape or a
  * click outside. Escape returns the focus to the trigger; after a click outside it stays where the
  * person clicked. The panel renders in a portal, in a layer of its own at the end of the body that
  * scrolls with the page, so no container with hidden overflow clips it and it never trails its
  * trigger; it carries the theme of the trigger's closest `data-theme` scope. The layer is made
- * when the popover mounts, so a popover inside a modal dialog is not hidden with the page.
+ * when the popover mounts, so a popover inside a modal dialog is not hidden with the page. Below
+ * 768 px the same panel is a sheet that rises from the bottom edge over a scrim, with a handle
+ * that closes it when it is swiped down.
  */
 export function Popover({
   align = 'start',
@@ -87,18 +114,40 @@ export function Popover({
   // Sits beside the trigger, so the panel can read the theme scope it leaves through the portal.
   const probe = useRef<HTMLSpanElement>(null);
   const [theme, setTheme] = useState<string>();
+  const [inPlace, setInPlace] = useState(false);
   const [layer, setLayer] = useState<HTMLElement>();
+  const phone = usePhone();
+  const sheet = phone && avoidCollisions && !inPlace;
+  const [ownOpen, setOwnOpen] = useState(defaultOpen ?? false);
+  const changeOpen = (next: boolean) => {
+    setOwnOpen(next);
+    onOpenChange?.(next);
+  };
+  const { handle, style } = useSheetHandle({ inline: 'sheet', onClose: () => changeOpen(false) });
   useLayoutEffect(() => {
     const node = probe.current;
     if (!node) return;
     setTheme(node.closest('[data-theme]')?.getAttribute('data-theme') ?? undefined);
+    // A docs preview shows its open panels in place, however narrow the window is.
+    setInPlace(node.closest('[data-theme-preview]') !== null);
     const created = createFloatingLayer(node.ownerDocument, 'var(--mk-z-index-popover)');
     setLayer(created);
     return () => created.remove();
   }, []);
+  useLayoutEffect(() => {
+    if (!layer || !sheet) return;
+    // A transformed layer would hold the sheet at the start of the document, not on the screen.
+    const { position, transform } = layer.style;
+    Object.assign(layer.style, { position: 'fixed', transform: 'none' });
+    layer.classList.add(...sheetLayer);
+    return () => {
+      Object.assign(layer.style, { position, transform });
+      layer.classList.remove(...sheetLayer);
+    };
+  }, [layer, sheet]);
 
   return (
-    <RadixPopover.Root defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
+    <RadixPopover.Root open={open ?? ownOpen} onOpenChange={changeOpen}>
       {anchorRef && <RadixPopover.Anchor virtualRef={anchorRef} />}
       <span ref={probe} hidden />
       <RadixPopover.Trigger asChild>{trigger}</RadixPopover.Trigger>
@@ -106,6 +155,7 @@ export function Popover({
         <RadixPopover.Portal container={layer}>
           <RadixPopover.Content
             data-theme={theme}
+            data-sheet={sheet || undefined}
             aria-label={label}
             align={align}
             side={side}
@@ -118,8 +168,11 @@ export function Popover({
               // At least as wide as the trigger, wider for its content, never past the room on screen.
               matchAnchorWidth && 'w-max min-w-(--radix-popover-trigger-width)',
               className,
+              sheet && sheetPanel,
             )}
+            style={sheet ? style : undefined}
           >
+            {sheet && handle}
             {children}
           </RadixPopover.Content>
         </RadixPopover.Portal>

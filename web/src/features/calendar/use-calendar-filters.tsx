@@ -4,10 +4,11 @@ import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import {
-  countDays,
+  countPeriod,
   type HabitSummary,
   hasMissedDay,
   kindOf,
+  occurring,
   type PeriodLine,
   share,
 } from '@/features/calendar/period-model';
@@ -37,8 +38,10 @@ const habitsPath = (habit: HabitSummary, branch: Record<string, string>) =>
 export interface CalendarFilters {
   /** At least one filter is on. */
   active: boolean;
-  /** The lines the filters let in. */
+  /** The lines the filters let in, also the ones with nothing to show, which totals still count. */
   lines: PeriodLine[];
+  /** Whether a habit of a day passes the filters and has something to show in the period. */
+  shows: (habit: HabitSummary) => boolean;
   /** Whether a habit passes the filters, for data of another range, such as the trend. */
   includes: (habit: HabitSummary) => boolean;
   /** Lines sorted and grouped as the person chose. */
@@ -71,7 +74,7 @@ export function useCalendarFilters(
     label: t('filters.habit'),
     allLabel: t('filters.allHabits'),
     countLabel: (count) => t('filters.habits', { count }),
-    options: all
+    options: occurring(all)
       .map((line) => ({
         value: line.habit.id,
         label: line.habit.title,
@@ -164,7 +167,7 @@ export function useCalendarFilters(
     { value: 'none', label: t('today:organize.none') },
   ];
   // A habit with no result yet goes last.
-  const completion = (line: PeriodLine) => share(countDays([line])) ?? -1;
+  const completion = (line: PeriodLine) => share(countPeriod([line])) ?? -1;
   const byName: OrganizeSort<PeriodLine> = { value: 'name', label: t('today:organize.name') };
   const sorts: OrganizeSort<PeriodLine>[] = [
     byName,
@@ -179,6 +182,12 @@ export function useCalendarFilters(
   const sort = sorts.find(({ value }) => value === preferences.sort) ?? byName;
 
   const known = new Set(lines.map((line) => line.habit.id));
+  const hidden = new Set(all.filter(({ occurs }) => !occurs).map((line) => line.habit.id));
+  // A habit that ended before this period has no line here: only what it is can be checked.
+  const includes = (item: HabitSummary) =>
+    known.has(item.id) ||
+    (!all.some((line) => line.habit.id === item.id) &&
+      applyFilters([{ habit: item, occurs: true, days: [] }], filters, chosen).length > 0);
   const count = active.length;
   const label = organize
     ? count
@@ -198,11 +207,8 @@ export function useCalendarFilters(
   return {
     active: count > 0,
     lines,
-    // A habit that ended before this period has no line here: only what it is can be checked.
-    includes: (item) =>
-      known.has(item.id) ||
-      (!all.some((line) => line.habit.id === item.id) &&
-        applyFilters([{ habit: item, days: [] }], filters, chosen).length > 0),
+    includes,
+    shows: (item) => includes(item) && !hidden.has(item.id),
     organized: (items) =>
       groupItems(
         sortItems(items, sort, (line) => line.habit.title, locale),

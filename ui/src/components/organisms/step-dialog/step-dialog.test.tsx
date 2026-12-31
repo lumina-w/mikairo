@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
@@ -191,5 +191,38 @@ describe('StepDialogFields', () => {
       </StepDialogFields>,
     );
     expect(screen.getByRole('list')).toContainElement(screen.getByRole('listitem'));
+  });
+
+  it('rises from the bottom edge on a phone and is centred from 768 px', async () => {
+    const { dialog } = await openDialog();
+    expect(dialog).toHaveClass('inset-x-0', 'bottom-0', 'animate-sheet-in', 'md:top-1/2');
+    expect(dialog.firstElementChild).toHaveClass('rounded-t-sheet', 'md:rounded-sheet');
+  });
+
+  it('closes with a swipe down on the handle, which the X replaces (WCAG 2.5.1, 2.5.7)', async () => {
+    const onClose = vi.fn();
+    const { dialog } = await openDialog({ onClose });
+    const handle = dialog.querySelector('[data-part="handle"]') as Element;
+    const swipe = (distance: number) => {
+      fireEvent.pointerDown(handle, { clientY: 100, pointerId: 1 });
+      fireEvent.pointerUp(handle, { clientY: 100 + distance, pointerId: 1 });
+    };
+    swipe(30);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+    swipe(100);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('ignores the swipe while it saves', async () => {
+    const onClose = vi.fn();
+    const { dialog } = await openDialog({ onClose, closeDisabledReason: 'Saving' });
+    const handle = dialog.querySelector('[data-part="handle"]') as Element;
+    const swipe = (distance: number) => {
+      fireEvent.pointerDown(handle, { clientY: 100, pointerId: 1 });
+      fireEvent.pointerUp(handle, { clientY: 100 + distance, pointerId: 1 });
+    };
+    swipe(100);
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

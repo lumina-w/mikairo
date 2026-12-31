@@ -47,17 +47,20 @@ function rowsOf(box: Element, limit: number): Row[] {
       last.heading = false;
     } else rows.push({ bottom, elements: [child], heading: isHeading(child), top });
   }
-  return rows.flatMap((row) => {
+  return rows.flatMap((row, index) => {
     const [only, ...others] = row.elements;
+    // A heading goes in the same part as what follows it, so it takes some of its room.
+    const before = rows[index - 1];
+    const room = before?.heading ? limit - (row.top - before.top) : limit;
     const fixed = only?.querySelector(`[${EVERY}]`);
     if (
       !only ||
       others.length > 0 ||
-      (row.bottom - row.top <= limit && !fixed) ||
+      (row.bottom - row.top <= room && !fixed) ||
       only.matches(WHOLE)
     )
       return [row];
-    const inside = rowsOf(only, limit);
+    const inside = rowsOf(only, room);
     return inside.length > 0 ? inside : [row];
   });
 }

@@ -3,7 +3,7 @@ import { CategoryDot, type CategoryColor } from '@/components/atoms/category-dot
 import { Icon } from '@/components/atoms/icon/icon';
 import { cn } from '@/lib/cn';
 
-/** The fill of a bar: `achievement` at 100 %, `success` from 70 % and `warning` below that. */
+/** The fill of a bar: `achievement` at 100 %, `success` from the minimum, or 70 % with none, and `warning` below. */
 export type BarListTone = 'achievement' | 'success' | 'warning';
 
 /** How deep a row sits in the tree: `0` an area, `1` a category, `2` a subcategory. */
@@ -20,13 +20,20 @@ export interface BarListItem {
   /** How deep the row sits in the tree, indented 16 px per level; `0` by default. */
   level?: BarListLevel;
   /**
+   * The percentage the group needs, from 0 to 100, worked out by the product's rules: a marker on
+   * the bar, a figure beside the value when the list has a `minimumHeader`, and the point where
+   * the fill turns from `warning` to `success`.
+   */
+  minimum?: number;
+  /**
    * The group's result in words, such as "Failed", read in the data table's status column when
    * the list has a `statusHeader`.
    */
   statusLabel?: string;
   /**
    * The fill, when the product's rule differs from the percentage, such as a failed group at 92 %.
-   * Without it the percentage picks it: `achievement` at 100, `success` from 70, `warning` below.
+   * Without it the percentage picks it: `achievement` at 100, `success` from the `minimum`, or 70
+   * with none, `warning` below.
    */
   tone?: BarListTone;
   /** The percentage, from 0 to 100, such as the group's `compliance_pct` or `average_pct`. */
@@ -42,6 +49,11 @@ export interface BarListProps {
   label: string;
   /** The BCP 47 locale the percentages are formatted in with `Intl.NumberFormat`, such as `es-CO`. */
   locale: string;
+  /**
+   * The word for the minimum, such as "Minimum": before its figure in each row that has one, and
+   * the header of its column in the data table. Pass it whenever an item has a `minimum`.
+   */
+  minimumHeader?: string;
   /** The header of the data table's column of names, such as "Branch". */
   nameHeader: string;
   /** The header of a status column in the data table, such as "Result"; without it, no column. */
@@ -58,13 +70,17 @@ const toneClasses: Record<BarListTone, string> = {
 
 const levelClasses: Record<BarListLevel, string> = { 0: '', 1: 'ps-4', 2: 'ps-8' };
 
-const toneFor = (value: number): BarListTone =>
-  value >= 100 ? 'achievement' : value >= 70 ? 'success' : 'warning';
+const toneFor = (value: number, minimum = 70): BarListTone =>
+  value >= 100 ? 'achievement' : value >= minimum ? 'success' : 'warning';
+
+const marker =
+  'absolute top-1/2 h-(--mk-size-progress-marker-height) w-(--mk-size-progress-marker-width) -translate-1/2 rounded-full bg-fg shadow-[0_0_0_2px_var(--mk-color-surface)] forced-colors:bg-[CanvasText]';
 
 /**
  * A static chart of percentages, one bar per group, such as the compliance of every branch of the
  * tree in a report. Each row shows the name, the percentage and a bar on the `track`, filled in
- * `achievement` at 100 %, `success` from 70 % and `warning` below, with an alert icon at risk. The
+ * `achievement` at 100 %, `success` from 70 % and `warning` below, with an alert icon at risk. An
+ * item's `minimum` takes the place of the 70 % and is marked on its bar. The
  * drawing is hidden from assistive technology, which reads a visually hidden table of the same
  * data instead. It takes no focus. With no items it renders nothing.
  */
@@ -73,6 +89,7 @@ export function BarList({
   items,
   label,
   locale,
+  minimumHeader,
   nameHeader,
   statusHeader,
   valueHeader,
@@ -84,7 +101,8 @@ export function BarList({
     return {
       ...item,
       text: percent.format(value / 100),
-      tone: item.tone ?? toneFor(value),
+      minimumText: item.minimum === undefined ? '' : percent.format(item.minimum / 100),
+      tone: item.tone ?? toneFor(value, item.minimum),
       width: `${Math.min(value, 100)}%`,
     };
   });
@@ -106,9 +124,12 @@ export function BarList({
               {row.tone === 'warning' && (
                 <Icon icon={CircleAlert} size="xs" tone="warning" className="shrink-0" />
               )}
-              <span className="shrink-0 text-xs text-fg-muted tabular-nums">{row.text}</span>
+              <span className="shrink-0 text-xs text-fg-muted tabular-nums">
+                {row.text}
+                {minimumHeader && row.minimumText && ` · ${minimumHeader} ${row.minimumText}`}
+              </span>
             </div>
-            <div className="h-(--mk-size-progress-track) w-full rounded-full bg-track forced-colors:border forced-colors:border-[CanvasText]">
+            <div className="relative h-(--mk-size-progress-track) w-full rounded-full bg-track forced-colors:border forced-colors:border-[CanvasText]">
               <div
                 data-part="fill"
                 className={cn(
@@ -117,6 +138,13 @@ export function BarList({
                 )}
                 style={{ width: row.width }}
               />
+              {row.minimum !== undefined && (
+                <span
+                  data-part="minimum"
+                  className={marker}
+                  style={{ left: `${Math.min(Math.max(row.minimum, 0), 100)}%` }}
+                />
+              )}
             </div>
           </li>
         ))}
@@ -129,6 +157,7 @@ export function BarList({
             <tr>
               <th scope="col">{nameHeader}</th>
               <th scope="col">{valueHeader}</th>
+              {minimumHeader && <th scope="col">{minimumHeader}</th>}
               {statusHeader && <th scope="col">{statusHeader}</th>}
             </tr>
           </thead>
@@ -137,6 +166,7 @@ export function BarList({
               <tr key={row.id}>
                 <th scope="row">{row.label}</th>
                 <td>{row.text}</td>
+                {minimumHeader && <td>{row.minimumText}</td>}
                 {statusHeader && <td>{row.statusLabel}</td>}
               </tr>
             ))}

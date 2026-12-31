@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Archive, Trash2, TriangleAlert, UserRoundCheck } from 'lucide-react';
 import { useState } from 'react';
@@ -167,5 +167,33 @@ describe('ConfirmDialog', () => {
       'forced-colors:border',
       'forced-colors:border-[CanvasText]',
     );
+  });
+
+  it('rises from the bottom edge on a phone and is centred from 768 px', () => {
+    render(<ConfirmDialog {...base} />);
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog).toHaveClass('inset-x-0', 'bottom-0', 'rounded-t-sheet', 'animate-sheet-in');
+    expect(dialog).toHaveClass('md:top-1/2', 'md:max-w-(--mk-size-dialog-sm)', 'md:rounded-sheet');
+  });
+
+  it('cancels with a swipe down on the handle, which the X replaces, unless it is loading (WCAG 2.5.1, 2.5.7)', () => {
+    const onCancel = vi.fn();
+    const { rerender } = render(
+      <ConfirmDialog {...base} onCancel={onCancel} loading loadingReason="Cancelling" />,
+    );
+    const dialog = screen.getByRole('alertdialog');
+    const handle = dialog.querySelector('[data-part="handle"]') as Element;
+    const swipe = (distance: number) => {
+      fireEvent.pointerDown(handle, { clientY: 100, pointerId: 1 });
+      fireEvent.pointerUp(handle, { clientY: 100 + distance, pointerId: 1 });
+    };
+    swipe(100);
+    expect(onCancel).not.toHaveBeenCalled();
+    rerender(<ConfirmDialog {...base} onCancel={onCancel} />);
+    swipe(30);
+    expect(onCancel).not.toHaveBeenCalled();
+    swipe(100);
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
   });
 });

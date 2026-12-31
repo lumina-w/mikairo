@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Archive, Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -290,5 +290,35 @@ describe('Dialog', () => {
     );
     expect(body).not.toHaveAttribute('tabindex');
     height.mockRestore();
+  });
+
+  it('rises from the bottom edge on a phone and is centred from 768 px', async () => {
+    const { dialog } = await openDialog();
+    expect(dialog).toHaveClass('inset-x-0', 'bottom-0', 'rounded-t-sheet', 'animate-sheet-in');
+    expect(dialog).toHaveClass('md:top-1/2', 'md:left-1/2', 'md:rounded-sheet');
+    expect(dialog).toHaveClass('md:max-w-(--mk-size-dialog-md)', 'md:animate-dialog-in');
+    expect(dialog.querySelector('[data-part="handle"]')).toHaveClass('md:hidden');
+  });
+
+  it('closes with a swipe down on the handle, which the X replaces (WCAG 2.5.1, 2.5.7)', async () => {
+    const onClose = vi.fn();
+    const { dialog } = await openDialog({ onClose });
+    const handle = dialog.querySelector('[data-part="handle"]') as Element;
+    fireEvent.pointerDown(handle, { clientY: 100, pointerId: 1 });
+    fireEvent.pointerUp(handle, { clientY: 130, pointerId: 1 });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+    fireEvent.pointerDown(handle, { clientY: 100, pointerId: 1 });
+    fireEvent.pointerUp(handle, { clientY: 200, pointerId: 1 });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('ignores the swipe while closing is blocked', async () => {
+    const onClose = vi.fn();
+    const { dialog } = await openDialog({ onClose, closeDisabledReason: 'Saving the goal' });
+    const handle = dialog.querySelector('[data-part="handle"]') as Element;
+    fireEvent.pointerDown(handle, { clientY: 100, pointerId: 1 });
+    fireEvent.pointerUp(handle, { clientY: 200, pointerId: 1 });
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

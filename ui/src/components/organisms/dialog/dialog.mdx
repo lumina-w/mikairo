@@ -10,7 +10,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A dialog holds content over the current screen: a route that opens as an overlay on a desktop, such as the detail of a day, or a content dialog, such as closing a goal before its deadline, deleting a habit with "Archive instead", archiving an approved goal with its habits or a proposal of new limits. It covers the page with the scrim, keeps the focus inside and closes with its X or Escape, unless the product blocks it while something saves.
+A dialog holds content over the current screen: a route that opens as an overlay on a desktop, such as the detail of a day, or a content dialog, such as closing a goal before its deadline, deleting a habit with "Archive instead", archiving an approved goal with its habits or a proposal of new limits. It covers the page with the scrim, keeps the focus inside and closes with its X, Escape or, on a phone, a swipe down on its handle, unless the product blocks it while something saves.
 
 Dialog renders three other components of the library: a [Text](?path=/docs/atoms-text--docs) title and description, a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that closes it and up to three [Buttons](?path=/docs/atoms-button--docs) for its actions. Its content comes from the product. It is built on the Radix dialog primitive.
 
@@ -19,13 +19,13 @@ Dialog renders three other components of the library: a [Text](?path=/docs/atoms
 - **Content over the current screen on a desktop:** a route marked as a modal, a form of a few fields, a list of choices or a detail.
 - **A choice the person makes before a change, with content of its own:** such as the habits archived with an approved goal.
 - **A plain yes or no before a change to the person's data:** Use a [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs), an alert dialog.
-- **A short task on a phone:** Use a [BottomSheet](?path=/docs/organisms-bottomsheet--docs), which rises from the bottom edge.
+- **A short task with a row of actions of its own:** Use a [BottomSheet](?path=/docs/organisms-bottomsheet--docs); on a phone both look the same.
 - **A message about what happened:** Use a [Toast](?path=/docs/molecules-toast--docs) or a [Banner](?path=/docs/molecules-banner--docs).
 
 ## Anatomy
 
 1. **Scrim:** `scrim` over the whole screen; a click on it does nothing, so a half-filled form is never lost.
-2. **Card:** `surface-elevated` with the `lg` shadow, the sheet corner and 24 px of padding, centred on the screen and as wide as the screen less 16 px on each side, up to the width of its size. Under forced colors it gains a 1 px `CanvasText` border, because the shadow disappears.
+2. **Card:** `surface-elevated` with the `lg` shadow, the sheet corner and 24 px of padding, centred on the screen, up to the width of its size. Below 768 px it sits on the bottom edge at the full width, with a handle. Under forced colors it gains a 1 px `CanvasText` border, because the shadow disappears.
 3. **Title:** a [Text](?path=/docs/atoms-text--docs) in the `heading-3` style, an `h2` by default, the dialog's name.
 4. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X at the end of the title row, named by `closeLabel`.
 5. **Description:** an optional [Text](?path=/docs/atoms-text--docs) paragraph in the `body-sm` style in `fg-muted`, the dialog's description.
@@ -87,7 +87,7 @@ No `actions`: the content acts on its own or is only read, and the X closes the 
 
 ## Sizes
 
-`size` caps the width of the card; below the cap it is as wide as the screen less 16 px on each side. Its height follows its content, up to the screen less 48 px above and below; past that the content goes in parts, or scrolls without a `PartsProvider`.
+`size` caps the width of the card from 768 px; on a phone every size is the same sheet. Its height follows its content, up to the screen less 48 px above and below, or above alone on a phone; past that the content goes in parts, or scrolls without a `PartsProvider`.
 
 ### Small
 
@@ -101,7 +101,9 @@ No `actions`: the content acts on its own or is only read, and the X closes the 
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Width', token: '--mk-size-dialog-sm', utility: 'max-w-(--mk-size-dialog-sm)' }]}
+  rows={[
+    { part: 'Width', token: '--mk-size-dialog-sm', utility: 'md:max-w-(--mk-size-dialog-sm)' },
+  ]}
 />
 
 ### Medium
@@ -116,7 +118,9 @@ No `actions`: the content acts on its own or is only read, and the X closes the 
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Width', token: '--mk-size-dialog-md', utility: 'max-w-(--mk-size-dialog-md)' }]}
+  rows={[
+    { part: 'Width', token: '--mk-size-dialog-md', utility: 'md:max-w-(--mk-size-dialog-md)' },
+  ]}
 />
 
 ### Large
@@ -131,7 +135,9 @@ No `actions`: the content acts on its own or is only read, and the X closes the 
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Width', token: '--mk-size-dialog-lg', utility: 'max-w-(--mk-size-dialog-lg)' }]}
+  rows={[
+    { part: 'Width', token: '--mk-size-dialog-lg', utility: 'md:max-w-(--mk-size-dialog-lg)' },
+  ]}
 />
 
 ## States
@@ -140,7 +146,7 @@ Closed, nothing renders, and the focus goes back to the control that opened the 
 
 ### Open
 
-`open` is true: the scrim fades in over `motion-duration-micro`, the card scales up from 98% and fades in over `motion-duration-base`, and the focus lands on the card. With reduced motion the card only fades in. What appears inside while it is open fades in, and the card goes to its new height instead of jumping. When it closes, a picture of it fades out over `motion-duration-sheet`, while the focus is already back.
+`open` is true: the scrim fades in over `motion-duration-micro`, the card scales up from 98% and fades in over `motion-duration-base`, or rises 16 px over `motion-duration-sheet` on a phone, and the focus lands on the card. With reduced motion the card only fades in. What appears inside while it is open fades in, and the card goes to its new height instead of jumping. When it closes, a picture of it fades out over `motion-duration-sheet`, while the focus is already back.
 
 **When to use:** while the task of the dialog is under way.
 
@@ -181,26 +187,24 @@ The `loadingReason` of an action: that action shows a spinner and its reason in 
 
 ## Responsive
 
-The card is as wide as the screen less 16 px on each side, up to the cap of its size.
+Below 768 px the card is a sheet on the bottom edge, as in [BottomSheet](?path=/docs/organisms-bottomsheet--docs); from there it is centred, up to the cap of its size.
 
 ### Phone
 
-Below 768 px most cards fill the screen less 16 px on each side.
+Below 768 px every size rises from the bottom edge, the full width, with a handle and the sheet corner on top only, up to the screen less 48 px high. A swipe down on the handle closes it, unless the product blocks it.
 
 **Applies:** container below 768 px.
 
 **Behaviour:** `fill`.
 
-<ThemePreview of={DialogStories.Small} />
+<ThemePreview of={DialogStories.Phone} />
 
 <ComponentTokens
   componentColumn
   rows={[
-    {
-      part: 'Margin to the screen',
-      token: '--mk-space-4',
-      utility: 'w-[calc(100%-2*var(--mk-space-4))]',
-    },
+    { part: 'Handle', token: '--mk-color-border', utility: 'h-1 w-9 bg-border' },
+    { part: 'Corner', token: '--mk-radius-sheet', utility: 'rounded-t-sheet' },
+    { part: 'Sheet enter', token: '--mk-motion-duration-sheet', utility: 'animate-sheet-in' },
   ]}
 />
 
@@ -270,6 +274,8 @@ From 1024 px every size reaches its cap, `lg` included, and the card stays centr
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Everything works from the keyboard. A content that scrolls with no control inside takes the focus itself, so the arrow keys scroll it.
 - [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the dialog, and Escape or the X closes it once nothing is saving.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the dialog itself, so its name is read first and Tab reaches the X, then the content and the actions; it returns to the control that opened the dialog.
+- [2.5.1 Pointer Gestures](https://www.w3.org/TR/WCAG22/#pointer-gestures). A path-based gesture has a single-pointer alternative. The swipe down on the handle has the X, a single tap.
+- [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). Dragging has a single-pointer alternative without dragging: the X.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The X and the actions are at least 44 px high.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The X is named by `closeLabel`; a disabled X or action keeps its name and reads its reason as its description.
 

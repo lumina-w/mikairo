@@ -86,6 +86,20 @@
       }
     },
     "met": "{{met}} of {{due}} met",
+    "metIn": {
+      "daily_one": "{{met}} of {{count}} day met",
+      "daily_other": "{{met}} of {{count}} days met",
+      "weekly_one": "{{met}} of {{count}} week met",
+      "weekly_other": "{{met}} of {{count}} weeks met",
+      "biweekly_one": "{{met}} of {{count}} two-week period met",
+      "biweekly_other": "{{met}} of {{count}} two-week periods met",
+      "monthly_one": "{{met}} of {{count}} month met",
+      "monthly_other": "{{met}} of {{count}} months met",
+      "quarterly_one": "{{met}} of {{count}} quarter met",
+      "quarterly_other": "{{met}} of {{count}} quarters met"
+    },
+    "bestQuarters_one": "quarter",
+    "bestQuarters_other": "quarters in a row",
     "total": "Period total",
     "trend": "Period trend",
     "trendPeriod": "Date",

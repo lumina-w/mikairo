@@ -24,7 +24,7 @@ StepDialog renders a [Text](?path=/docs/atoms-text--docs) title, a ghost [IconBu
 ## Anatomy
 
 1. **Scrim:** `scrim` over the whole screen; a click on it does nothing, so a half-filled form is never lost.
-2. **Card:** `surface-elevated`, centred, 720 by 580 px; on a phone it is the whole screen.
+2. **Card:** `surface-elevated`, centred, 720 by 580 px; below 768 px it sits on the bottom edge at the full width, with a handle, 8 px short of the screen.
 3. **Title:** a [Text](?path=/docs/atoms-text--docs) in the `heading-3` style, an `h2`, the dialog's name.
 4. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X, named by `closeLabel`.
 5. **Steps:** a [StepProgress](?path=/docs/molecules-stepprogress--docs), such as Step 2 of 5: Goal over its bar; never tabs, because the steps go in order.
@@ -146,9 +146,9 @@ The columns read the width of the card; the card itself reads the window.
 
 ### Phone
 
-The card fills the screen. The fields stack and the two footer buttons share the row.
+Below 768 px the card rises from the bottom edge, 8 px short of the screen, with a handle and the sheet corner on top only, as in [BottomSheet](?path=/docs/organisms-bottomsheet--docs). A swipe down on the handle closes it like the X. The fields stack and the two footer buttons share the row.
 
-**Applies:** container below 480 px.
+**Applies:** container below 768 px; the fields stack below 480 px.
 
 **Behaviour:** `reflow`.
 
@@ -156,7 +156,12 @@ The card fills the screen. The fields stack and the two footer buttons share the
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Padding', token: '--mk-space-4', utility: 'p-4' }]}
+  rows={[
+    { part: 'Handle', token: '--mk-color-border', utility: 'h-1 w-9 bg-border' },
+    { part: 'Corner', token: '--mk-radius-sheet', utility: 'rounded-t-sheet' },
+    { part: 'Sheet enter', token: '--mk-motion-duration-sheet', utility: 'animate-sheet-in' },
+    { part: 'Gap', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
 />
 
 ### Tablet
@@ -218,6 +223,8 @@ The same card, centred.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Under forced colors the card gains a `CanvasText` border, because the shadow disappears.
 - [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Tab cycles inside the dialog, and Escape or the X closes it once nothing is saving.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus starts on the dialog, moves to the new step after Next or Back, and returns to the control that opened the dialog.
+- [2.5.1 Pointer Gestures](https://www.w3.org/TR/WCAG22/#pointer-gestures). A path-based gesture has a single-pointer alternative. The swipe down on the handle has the X, a single tap.
+- [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). Dragging has a single-pointer alternative without dragging: the X.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The X and the actions are at least 44 px high.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). The step is told in text, and a disabled action says its reason.
 

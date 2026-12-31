@@ -4,6 +4,8 @@ import { Button } from '@/components/atoms/button';
 import { Card } from '@/components/atoms/card';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden';
 import { cn } from '@/lib/cn';
+import { heatClasses } from '@/lib/heat';
+import { InfoPopover, type InfoPopoverProps } from '@/lib/info-popover';
 
 /** The heat level of a day, from `heatLevel(pct)`: 0 for no log, then 1-39, 40-69, 70-99, 100 %. */
 export type CalendarGridLevel = 0 | 1 | 2 | 3 | 4;
@@ -23,7 +25,12 @@ export interface CalendarGridDay {
    * scheduled.
    */
   detail?: string;
-  /** The share of the scheduled habits met, from 0 to 100; `null` when nothing was scheduled. */
+  /**
+   * The text of the list in place of the share, for a day with habits scheduled and no result yet,
+   * such as "Pending"; pass it with `pct: null`. The grid shows that day as its number alone.
+   */
+  openLabel?: string;
+  /** The share of the scheduled habits met, from 0 to 100; `null` with nothing scheduled or no result. */
   pct: number | null;
 }
 
@@ -61,6 +68,8 @@ export interface CalendarGridProps {
   dayLabel: (day: CalendarGridDayInfo) => string;
   /** The summaries of the month's days; a day left out shows its number alone. */
   days: CalendarGridDay[];
+  /** Explains the shares: an info button in the top start corner of the card opens it in a Popover. */
+  info?: InfoPopoverProps;
   /** The headers and the empty text of the list view. */
   labels: CalendarGridLabels;
   /**
@@ -125,18 +134,6 @@ function capitalize(text: string) {
   return text.charAt(0).toLocaleUpperCase() + text.slice(1);
 }
 
-/**
- * Each level paints its heatmap token. The text over level 3 and 4 takes the darkest or the
- * lightest ink that keeps 4.5:1 in both themes, as no on-heatmap token exists yet.
- */
-const heatClasses: Record<CalendarGridLevel, string> = {
-  0: 'bg-heatmap-0 text-on-heatmap-0',
-  1: 'bg-heatmap-1 text-on-heatmap-1',
-  2: 'bg-heatmap-2 text-on-heatmap-2',
-  3: 'bg-heatmap-3 text-on-heatmap-3',
-  4: 'bg-heatmap-4 text-on-heatmap-4',
-};
-
 const levels: CalendarGridLevel[] = [0, 1, 2, 3, 4];
 
 /**
@@ -153,6 +150,7 @@ export function CalendarGrid({
   className,
   dayLabel,
   days,
+  info,
   labels,
   legendAction,
   locale,
@@ -245,6 +243,11 @@ export function CalendarGrid({
     return (
       <div className={cn('flex flex-col gap-3', className)}>
         <Card padding="sm" className="relative overflow-x-auto scrollbar-brand">
+          {info && (
+            <div data-part="info" className="-mx-2 -mt-2">
+              <InfoPopover {...info} />
+            </div>
+          )}
           <table className="w-full border-collapse text-left">
             <caption className="sr-only">{ariaLabel}</caption>
             <thead>
@@ -271,7 +274,9 @@ export function CalendarGrid({
                       day.pct === null ? 'text-fg-muted' : 'font-semibold text-fg',
                     )}
                   >
-                    {day.pct === null ? labels.unscheduled : percent.format(day.pct / 100)}
+                    {day.pct === null
+                      ? (day.openLabel ?? labels.unscheduled)
+                      : percent.format(day.pct / 100)}
                     {day.pct !== null && day.detail && (
                       <>
                         {' '}
@@ -299,6 +304,15 @@ export function CalendarGrid({
     // narrower than any phone scrolls instead of squeezing the days.
     <div className={cn('@container flex flex-col gap-3', className)}>
       <Card padding="sm" className="relative overflow-x-auto scrollbar-brand px-1 @regular:px-3">
+        {/* On its own line while the weekday names fill the row; beside the first one from 768 px. */}
+        {info && (
+          <div
+            data-part="info"
+            className="-mt-2 -mb-1 @tablet:absolute @tablet:start-3 @tablet:top-0 @tablet:m-0"
+          >
+            <InfoPopover {...info} />
+          </div>
+        )}
         <table
           ref={gridRef}
           // The WAI-ARIA grid pattern: a table with the grid role, its cells moved by the arrows.
@@ -353,7 +367,7 @@ export function CalendarGrid({
                           // from 768 px a taller day with both at the top start corner, taller again from 1024 px.
                           'flex aspect-square w-full min-w-tap cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control py-1 transition-control @tablet:aspect-auto @tablet:min-h-28 @desktop:min-h-32 @tablet:items-start @tablet:justify-between @tablet:px-3 @tablet:py-2.5',
                           'focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-offset-(--mk-offset-focus) focus-visible:outline-action focus-visible:outline-solid',
-                          summary
+                          summary && !(summary.pct === null && summary.openLabel)
                             ? summary.pct === null
                               ? 'border border-dashed border-border bg-transparent text-fg-muted'
                               : heatClasses[summary.level]

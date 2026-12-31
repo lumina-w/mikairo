@@ -17,6 +17,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { MainPage } from '@/app/layout/main-page';
 import { PageLoader } from '@/app/layout/page-loader';
 import { useMe } from '@/features/account/use-me';
+import { CalculationGuide } from '@/features/calendar/calculation-guide';
 import { CalendarEmpty } from '@/features/calendar/calendar-empty';
 import { CalendarHabitDetail, type OpenHabit } from '@/features/calendar/calendar-habit-detail';
 import { DayDialog } from '@/features/calendar/day-detail';
@@ -30,7 +31,9 @@ import { useTrend } from '@/features/calendar/use-trend';
 import {
   type CalendarMonth,
   linesOfMonth,
+  type MonthDay,
   monthDays,
+  occurring,
   percentOf,
   share,
 } from '@/features/calendar/period-model';
@@ -48,6 +51,7 @@ import {
   weekRuleOf,
   weekStartDayOn,
 } from '@/shared/lib/dates';
+import { dayStatusLabelKey } from '@/shared/lib/day-status';
 import { capitalizeFirst, formatPercent } from '@/shared/lib/format';
 import { dayMark } from '@/shared/lib/status-control';
 
@@ -157,8 +161,10 @@ function LoadedMonth({
   const trend = useTrend('month', first).data;
   const all = linesOfMonth(data);
   const filters = useCalendarFilters(all, choices);
+  // The totals also count the times of a habit with nothing to show; the days and the list do not.
   const { lines } = filters;
-  const empty = data.days.every(({ due }) => due === 0);
+  const shown = occurring(lines);
+  const empty = occurring(all).length === 0;
 
   const title = capitalizeFirst(
     formatLocalDate(first, locale, { month: 'long', year: 'numeric' }),
@@ -170,41 +176,50 @@ function LoadedMonth({
       ? {}
       : { currentLabel: t('month.current'), onCurrent: () => goMonth(thisMonth) };
 
-  const byDate = new Map(monthDays(data, lines).map((item) => [item.date, item]));
-  // A day with everything still open has no share yet: it shows its number alone.
-  const days: CalendarGridDay[] = [...byDate.values()].flatMap(({ date, due, counts }) => {
+  const byDate = new Map(monthDays(data, shown).map((item) => [item.date, item]));
+  const only = shown.length === 1 && filters.active ? shown[0] : undefined;
+  const statusOfOnly = (date: LocalDate) => only?.days.find((item) => item.date === date)?.status;
+  /** Why a day has no share: still open, or free; a day that is not one of the only habit is neither. */
+  const openLabelOf = ({ date, due, free }: MonthDay) => {
+    if (due > 0) return t(date > today ? 'common:status.scheduled' : 'common:status.pending');
+    return free && statusOfOnly(date) !== 'not_due'
+      ? t(`common:${dayStatusLabelKey.empty}`)
+      : undefined;
+  };
+  // The grid shows an open day as its number alone, and one no habit applies to as a dashed box.
+  const days: CalendarGridDay[] = [...byDate.values()].map((item) => {
+    const { date, due, counts } = item;
     const pct = percentOf(counts);
-    if (due > 0 && pct === null) return [];
-    return [
-      {
-        date,
-        level: due > 0 ? heatmapLevel(share(counts)) : 0,
-        pct,
-        ...(due > 0 ? { detail: `${counts.met}/${due}` } : {}),
-      },
-    ];
+    const openLabel = openLabelOf(item);
+    if (pct === null && openLabel) return { date, level: 0, pct, openLabel };
+    return {
+      date,
+      level: due > 0 ? heatmapLevel(share(counts)) : 0,
+      pct,
+      ...(due > 0 ? { detail: `${counts.met}/${due}` } : {}),
+    };
   });
-  const only = lines.length === 1 && filters.active ? lines[0] : undefined;
+  const notApplicable = t(`common:${dayStatusLabelKey.not_due}`);
 
   return (
     <Stack gap={5}>
       <TabsActions {...(empty ? {} : { end: filters.button })}>
-      <PeriodNavigator
-        aria-label={t('month.label')}
-        label={title}
-        previousLabel={t('previousMonth')}
-        nextLabel={t('nextMonth')}
-        onPrevious={() => goMonth(shiftMonth(month, -1))}
-        onNext={() => goMonth(shiftMonth(month, 1))}
-        {...currentProps}
-      />
+        <PeriodNavigator
+          aria-label={t('month.label')}
+          label={title}
+          previousLabel={t('previousMonth')}
+          nextLabel={t('nextMonth')}
+          onPrevious={() => goMonth(shiftMonth(month, -1))}
+          onNext={() => goMonth(shiftMonth(month, 1))}
+          {...currentProps}
+        />
       </TabsActions>
       {empty ? (
-        <CalendarEmpty period="month" />
+        <CalendarEmpty period="month" hidden={all.length} />
       ) : (
         <>
           {filters.chips}
-          {lines.length === 0 ? (
+          {shown.length === 0 ? (
             <Text as="p" tone="muted">
               {t('filters.empty')}
             </Text>
@@ -215,6 +230,7 @@ function LoadedMonth({
       <CalendarGrid
         aria-label={title}
         days={days}
+        info={{ label: t('guide.month.title'), content: <CalculationGuide size="month" /> }}
         month={month}
         selectedDate={day ?? undefined}
         today={today}
@@ -229,19 +245,27 @@ function LoadedMonth({
             return t('month.habitDay', {
               date: name,
               status: t(
-                `common:${dayMark({ date, status: own.status, total_value: 0 }, today).labelKey}`,
+                `common:${
+                  dayMark(
+                    { date, status: own.status, total_value: 0, times_result: own.timesResult },
+                    today,
+                  ).labelKey
+                }`,
               ),
             });
-          const value = share(byDate.get(date)?.counts ?? { met: 0, closed: 0 });
-          return t('dayAria', {
-            date: name,
-            percent: value === null ? '-' : formatPercent(value, locale),
-          });
+          const item = byDate.get(date);
+          const value = item ? share(item.counts) : null;
+          return value === null
+            ? t('month.habitDay', {
+                date: name,
+                status: (item && openLabelOf(item)) ?? notApplicable,
+              })
+            : t('dayAria', { date: name, percent: formatPercent(value, locale) });
         }}
         labels={{
           completion: t('list.completion'),
           date: t('list.date'),
-          unscheduled: t('common:status.notScheduled'),
+          unscheduled: notApplicable,
         }}
         legendAction={
           <Button
@@ -254,8 +278,12 @@ function LoadedMonth({
           </Button>
         }
       />
-      <MonthPatterns lines={lines} />
-      <TrendCharts size="month" trend={trend} includes={filters.includes} today={today} />
+      {empty ? null : (
+        <>
+          <MonthPatterns lines={lines} />
+          <TrendCharts size="month" trend={trend} includes={filters.includes} today={today} />
+        </>
+      )}
       {month <= thisMonth && !empty ? (
         <ReportLink size="month" period={month === thisMonth ? 'current' : first} />
       ) : null}
@@ -266,8 +294,9 @@ function LoadedMonth({
           key={day}
           date={day}
           lastDay={weekInfo(today, weekRule).end}
+          lines={lines}
           filtered={filters.active}
-          includes={filters.includes}
+          includes={filters.shows}
           onOpenHabit={setOpenHabit}
           onClose={() => goMonth(month)}
         />

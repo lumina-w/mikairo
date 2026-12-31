@@ -103,6 +103,20 @@ export const ProductTone: Story = {
   },
 };
 
+export const Minimum: Story = {
+  tags: ['!dev'],
+  args: {
+    label: 'Compliance by weekday',
+    nameHeader: 'Day',
+    minimumHeader: 'Minimum',
+    items: [
+      { id: 'mon', label: 'Monday', value: 94, minimum: 92 },
+      { id: 'tue', label: 'Tuesday', value: 81, minimum: 90 },
+      { id: 'wed', label: 'Wednesday', value: 100, minimum: 100 },
+    ],
+  },
+};
+
 export const LongNames: Story = {
   tags: ['!dev'],
   args: {

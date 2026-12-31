@@ -34,6 +34,12 @@
     "week": "No habits this week",
     "month": "No habits this month",
     "body": "Once you have scheduled habits, you will see here how each day went.",
+    "hidden": {
+      "week_one": "{{count}} habit is not due this week.",
+      "week_other": "{{count}} habits are not due this week.",
+      "month_one": "{{count}} habit is not due this month.",
+      "month_other": "{{count}} habits are not due this month."
+    },
     "action": "Create habit"
   },
   "kinds": {
@@ -83,6 +89,7 @@
     "openDay": "See the day: {{date}}",
     "noneBuild": "No habits to build this week.",
     "noneQuit": "No habits to quit this week.",
+    "dayTotal": "Day total",
     "filtered": "With filters"
   },
   "example": {
@@ -92,7 +99,55 @@
     "shield": "With a shield",
     "today": "Today",
     "todayNoLog": "Today, no log",
-    "toCome": "Still to come"
+    "toCome": "Still to come",
+    "dayOff": "Not a day for it"
+  },
+  "guide": {
+    "result": "{{met}} of {{closed}} · {{percent}}",
+    "counts": {
+      "build": "To build: a day counts when it reaches the minimum. Reaching the goal adds nothing more.",
+      "quit": "To quit: a day counts when you stay within the limit. A day with no log is 0, so it counts."
+    },
+    "all": {
+      "title": "All together",
+      "body": "What was met is added up and divided by what was due. It is not the average of the percentages. The minimum of all of them together is 90%."
+    },
+    "week": {
+      "title": "How the week is worked out",
+      "daily": {
+        "title": "Every day",
+        "body": "The 7 days of the week are due."
+      },
+      "chosenDays": {
+        "title": "Set days: Monday, Wednesday and Friday",
+        "body": "Only those 3 days are due. The others do not apply and do not count."
+      },
+      "weeklyTimes": {
+        "title": "3 times a week",
+        "body": "3 times are due, not 7 days. If you do it 4 times, it is 3 of 3."
+      },
+      "note": "In the percentage of a day, a habit with a number of times counts if you log it: met when you reach the minimum, not met when you fall short. With no log the day is free and does not count, unless the habit asks for every day it can be done. Its times join the total of the week when the week ends, and those with times a month, in the week the month ends."
+    },
+    "month": {
+      "title": "How the month is worked out",
+      "daily": {
+        "title": "Every day",
+        "body": "Every day of the month is due, 31 here. The minimum of the month is 90%: 28 days."
+      },
+      "chosenDays": {
+        "title": "Set days: Monday, Wednesday and Friday",
+        "body": "Only those days are due, 13 here. The minimum of the month is 90%: 12 days."
+      },
+      "weeklyTimes": {
+        "title": "3 times a week",
+        "body": "The weeks that end in the month are added up: 4 weeks are 12 times. All of them are needed."
+      },
+      "monthlyTimes": {
+        "title": "8 times a month",
+        "body": "8 times are due, on any day. They count when the month ends, and all of them are needed."
+      },
+      "note": "A week between two months counts in the month it ends in. In the colour of a day, a habit with a number of times counts if you log it; with no log the day is free and does not count, unless the habit asks for every day it can be done."
+    }
   },
   "trend": {
     "week": "Last 8 weeks",
@@ -101,14 +156,46 @@
     "quit": "Completion of habits to quit",
     "period": "Period",
     "value": "Completion",
-    "point": "{{percent}}, {{met}} of {{closed}}"
+    "point": "{{percent}}, {{met}} of {{closed}}",
+    "minimum": "Minimum {{percent}}"
   },
   "patterns": {
     "weekday": "Completion by weekday",
     "weekdayName": "Day",
     "area": "Completion by area",
     "areaName": "Area",
-    "value": "Completion"
+    "minimum": "Minimum",
+    "value": "Completion",
+    "guide": {
+      "weekday": {
+        "title": "How each weekday is worked out",
+        "progress": "The same days of the month that already have a result, such as every Monday, are put together, and what was met is divided by what was due. Habits with a number of times do not count here, but in the chart by area.",
+        "example": "Monday",
+        "exampleBody": "3 habits on 4 Mondays are 12 days. You met 10."
+      },
+      "area": {
+        "title": "How each area is worked out",
+        "progress": "The habits of the area are put together, and what was met is divided by what was due: the days with a result and also the times of the habits that ask for some, once their period closes.",
+        "example": "Health",
+        "exampleBody": "26 of 30 days and 10 of 12 times. Added up: 36 of 42."
+      },
+      "minimum": "The minimum is {{percent}} of what was due. It is the rule of several habits together, the same for every day and every area. Each habit keeps its own rule.",
+      "mark": "The mark on the bar shows that {{percent}}. If the bar reaches the mark, you met the minimum."
+    }
+  },
+  "share": {
+    "label": "{{title}}: {{result}}",
+    "day": "{{name}}, {{day}}",
+    "week": "{{name}}, week total",
+    "weekTotal": "Week total",
+    "result": "{{met}} of {{closed}}",
+    "met": "Met",
+    "missed": "Not met",
+    "open": "Still open",
+    "notCounted": "Not counted this day",
+    "outside": "Logged outside its days",
+    "counted": "Counted in the total",
+    "waiting": "No result yet"
   },
   "report": {
     "week": "See the report of the week",

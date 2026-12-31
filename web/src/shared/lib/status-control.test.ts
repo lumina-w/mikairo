@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { dayMark } from '@/shared/lib/status-control';
 
 const TODAY = '2026-12-28';
+const timesMark = (
+  status: 'logged' | 'empty',
+  times_result: 'met' | 'missed' | 'open' | null,
+  date = TODAY,
+) => dayMark({ date, status, total_value: status === 'logged' ? 5 : 0, times_result }, TODAY);
 const mark = (status: Parameters<typeof dayMark>[0]['status'], total_value = 0, date = TODAY) =>
   dayMark({ date, status, total_value }, TODAY);
 
@@ -20,11 +25,53 @@ describe('dayMark', () => {
 
   it('shows a day to come as scheduled, never as pending today', () => {
     const next = mark('pending', 0, '2026-12-29');
-    expect(next).toEqual({ labelKey: 'status.scheduled', scheduled: true });
+    expect(next).toEqual({ labelKey: 'status.scheduled', type: 'scheduled' });
   });
 
-  it('has no control for a day off or an empty day', () => {
-    expect(mark('not_due')).toMatchObject({ status: undefined, scheduled: false });
-    expect(mark('empty')).toMatchObject({ status: undefined, scheduled: true });
+  it('tells a day that does not apply from a free one of an X times habit', () => {
+    expect(mark('not_due')).toEqual({ labelKey: 'status.notApplicable', type: 'unscheduled' });
+    expect(mark('empty')).toEqual({ labelKey: 'status.free', type: 'free' });
+  });
+
+  it('checks a logged day of an X times habit only when it reaches the minimum (R3)', () => {
+    expect(timesMark('logged', 'met')).toEqual({ labelKey: 'status.minMet', status: 'min-met' });
+    expect(timesMark('logged', 'missed', '2026-12-27')).toEqual({
+      labelKey: 'status.loggedNotCounted',
+      status: 'in-progress',
+    });
+    expect(timesMark('logged', 'open')).toEqual({
+      labelKey: 'status.inProgress',
+      status: 'in-progress',
+    });
+  });
+
+  it('keeps a quiet past day of a habit to quit as met, with the normal label (R4)', () => {
+    expect(timesMark('empty', 'met', '2026-12-27')).toEqual({
+      labelKey: 'status.minMet',
+      status: 'min-met',
+    });
+  });
+
+  it('says that a log on a day that does not count is there and does not count', () => {
+    expect(timesMark('logged', null)).toEqual({
+      labelKey: 'status.loggedNotCounted',
+      status: 'in-progress',
+    });
+  });
+
+  it('shows a day such a habit needed as missed, pending or scheduled, and else as free', () => {
+    expect(timesMark('empty', 'missed', '2026-12-27')).toEqual({
+      labelKey: 'status.missed',
+      status: 'missed',
+    });
+    expect(timesMark('empty', 'open')).toEqual({
+      labelKey: 'status.pendingToday',
+      status: 'pending',
+    });
+    expect(timesMark('empty', 'open', '2026-12-29')).toEqual({
+      labelKey: 'status.scheduled',
+      type: 'scheduled',
+    });
+    expect(timesMark('empty', null)).toEqual({ labelKey: 'status.free', type: 'free' });
   });
 });

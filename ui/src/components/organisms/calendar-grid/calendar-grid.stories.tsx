@@ -1,16 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { Button } from '@/components/atoms/button';
+import { Text } from '@/components/atoms/text';
 import {
   CalendarGrid,
   type CalendarGridDay,
   type CalendarGridDayInfo,
-  type CalendarGridLevel,
 } from '@/components/organisms/calendar-grid';
+import { heatmapLevel } from '@/components/organisms/heatmap';
 
 const shares = [29, 43, 57, 71, 86, 100];
-const level = (pct: number): CalendarGridLevel =>
-  pct === 0 ? 0 : pct < 40 ? 1 : pct < 70 ? 2 : pct < 100 ? 3 : 4;
 
 /** October 2026 up to `lastDay`; the 4th had nothing scheduled and the 12th nothing met. */
 function october(lastDay: number): CalendarGridDay[] {
@@ -19,7 +18,7 @@ function october(lastDay: number): CalendarGridDay[] {
     const date = `2026-10-${String(day).padStart(2, '0')}`;
     if (day === 4) return { date, pct: null, level: 0 };
     const pct = day === 12 ? 0 : day === 27 ? 71 : shares[(day * 7) % shares.length]!;
-    return { date, pct, level: level(pct) };
+    return { date, pct, level: heatmapLevel(pct / 100) };
   });
 }
 
@@ -67,6 +66,7 @@ const meta = {
     dayLabel: { control: false },
     days: { control: false },
     labels: { control: false },
+    info: { control: false },
     legendAction: { control: false },
   },
   // The grid fills its column, so the preview gives it the whole width.
@@ -125,4 +125,18 @@ export const Hover: Story = {
 export const Focus: Story = {
   tags: ['!dev'],
   parameters: { pseudo: { focusVisible: ['button[data-date="2026-10-28"]'] } },
+};
+
+export const WithInfo: Story = {
+  tags: ['!dev'],
+  args: {
+    info: {
+      label: 'How the month is worked out',
+      content: (
+        <Text as="p" variant="bodySm">
+          A habit of 3 times a week counts over 3, not over 7 days.
+        </Text>
+      ),
+    },
+  },
 };

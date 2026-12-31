@@ -16,7 +16,7 @@ toward the milestone thresholds (ADR 0019 section 5).
 """
 
 from collections import defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from decimal import Decimal
@@ -72,6 +72,8 @@ from tracking.signals import (
 )
 
 NINETY_HORIZONS = (MONTH, QUARTER)
+# How a day of a counted form counts in the share of its day (R3).
+TIMES_MET, TIMES_MISSED, TIMES_OPEN = "met", "missed", "open"
 
 
 def rule_of(horizon: str, version: HabitConfigVersion) -> str:
@@ -186,6 +188,22 @@ class Plan:
             return [i for i in self.items if i.is_day and start <= i.slot.start <= end]
         return [i for i in self.items if start <= i.slot.end <= end]
 
+    def slot_outcome(self, item: SlotItem, through: date | None = None) -> scoring.SlotOutcome:
+        """The occurrences of a slot that reached each level, only up to `through` when given."""
+
+        def counts(day: date) -> bool:
+            return _allowed(item.schedule, day) and (through is None or day <= through)
+
+        return scoring.slot_outcome(
+            self.habit.kind,
+            item.version.minimum,
+            item.version.target,
+            item.slot,
+            self.values,
+            counts,
+            self.frozen,
+        )
+
     def outcome(self, horizon: str, start: date, end: date) -> Outcome | None:
         """None when nothing in the period is due or the period touches an archived day."""
         items = self.items_in(horizon, start, end)
@@ -212,18 +230,7 @@ class Plan:
                 int(state == scoring.TARGET),
                 Decimal(100 * met).quantize(Decimal("0.01")),
             )
-        slot_outcomes = [
-            scoring.slot_outcome(
-                kind,
-                i.version.minimum,
-                i.version.target,
-                i.slot,
-                self.values,
-                partial(_allowed, i.schedule),
-                self.frozen,
-            )
-            for i in items
-        ]
+        slot_outcomes = [self.slot_outcome(i) for i in items]
         result = scoring.period_outcome(slot_outcomes, rule_of(horizon, version))
         if result is None:
             return None
@@ -252,6 +259,52 @@ class Plan:
             out.append((max(start, cursor), end))
             cursor = end + timedelta(days=1)
         return out
+
+
+def asks_every_day(item: SlotItem) -> bool:
+    """Whether a counted period needs each day it may be done on: 5 times on Monday to Friday."""
+    span = (item.slot.end - item.slot.start).days + 1
+    days = (item.slot.start + timedelta(days=i) for i in range(span))
+    return item.slot.required >= sum(1 for day in days if _allowed(item.schedule, day))
+
+
+def times_result(
+    plan: Plan, item: SlotItem | None, day: date, today: date, logged: bool
+) -> str | None:
+    """How a day of a counted form counts in the share of that day, never in a total (R3).
+
+    `item` is the judged period holding the day. A day without a log is free unless the period
+    asks for every day; once over, it has the value 0, which keeps the limit of a habit to
+    quit (R4)."""
+    if not logged and (item is None or not asks_every_day(item)):
+        return None
+    version = plan.version_on(day)
+    state = scoring.day_state(
+        plan.habit.kind, version.minimum, version.target, plan.values.get(day, 0)
+    )
+    if state != scoring.FAILED and (logged or day < today):
+        return TIMES_MET
+    return TIMES_MISSED if day < today else TIMES_OPEN
+
+
+def asks_times_in(
+    plan: Plan, start: date, end: date, through: date, always: Collection[str]
+) -> bool:
+    """Whether a counted form has something to do from `start` to `end` (R3): a period of an
+    `always` horizon with a possible day there, or a longer one that ends there with times
+    missing `through` that day."""
+    for item in plan.items:
+        first, last = max(start, item.slot.start), min(end, item.slot.end)
+        if item.is_day or first > last:
+            continue
+        days = (first + timedelta(days=i) for i in range((last - first).days + 1))
+        if not any(_allowed(item.schedule, day) and not plan.archived(day) for day in days):
+            continue
+        if primary_horizon(item.version.frequency) in always:
+            return True
+        if item.slot.end <= end and plan.slot_outcome(item, through).met < item.slot.required:
+            return True
+    return False
 
 
 def takes_freezes(version: HabitConfigVersion) -> bool:

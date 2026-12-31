@@ -12,6 +12,7 @@ import {
 import { stretchedActions } from '@/lib/actions';
 import { cn } from '@/lib/cn';
 import { useFitParts } from '@/lib/fit-parts';
+import { modalPlace, sheetPlace, useSheetHandle } from '@/lib/sheet';
 import { SoftChanges, SoftExit, useSoftStep } from '@/lib/soft-changes';
 
 /** Where the person is in the form, such as "Step 2 of 5: Goal". */
@@ -43,13 +44,17 @@ export interface StepDialogProps {
   /** The accessible name of the close button, an X with no visible text, such as "Close". */
   closeLabel: string;
   /**
-   * Renders the card in place, always open, with no scrim and without taking the focus. Only for
-   * documentation previews, where several dialogs show on one page.
+   * Renders the card in place, always open, with no scrim and without taking the focus: `true` as
+   * from 768 px, `sheet` as on a phone. Only for documentation previews, where several dialogs show
+   * on one page.
    */
-  inline?: boolean;
+  inline?: boolean | 'sheet';
   /** A smaller card, 640 px wide and lower, for a form whose tallest step fits in it. */
   compact?: boolean;
-  /** Runs when the person closes it: the X or Escape; the product asks first over unsaved text. */
+  /**
+   * Runs when the person closes it: the X, Escape or, on a phone, a swipe down on the handle; the
+   * product asks first over unsaved text.
+   */
   onClose: () => void;
   /** Goes on or saves: Enter in a field and the submit action run it. */
   onSubmit: FormEventHandler<HTMLFormElement>;
@@ -115,7 +120,8 @@ export function StepDialogFields({
  * A form split in steps over the current screen, such as creating a goal: the step in words over a
  * progress bar, the fields of the step, and a footer with Back and the primary action, which the
  * product keeps disabled until the step is complete. From 768 px it is a centred card of a fixed
- * size, so it never jumps between steps; below it fills the screen. Each
+ * size, so it never jumps between steps; below it rises from the bottom edge with a handle, as
+ * BottomSheet does, 48 px short of the screen. Each
  * step is written to fit: only when the person enlarges the text or an answer is long does the
  * content go in parts, or scroll without a PartsProvider. A click on the scrim does nothing.
  */
@@ -144,6 +150,12 @@ export function StepDialog({
   const shownPosition = useRef(position);
   const titleId = useId();
   useSoftStep(panelRef, position);
+  const shape = inline === 'sheet' ? 'sheet' : inline ? 'modal' : undefined;
+  const { handle, style } = useSheetHandle({
+    blocked: closeDisabledReason !== undefined,
+    inline: shape,
+    onClose,
+  });
 
   // Next and Back change what is on screen under the focus, so it moves to the new step.
   useEffect(() => {
@@ -159,7 +171,20 @@ export function StepDialog({
   );
 
   const card = (
-    <div className="flex h-full flex-col gap-4 bg-surface-elevated p-4 text-fg md:rounded-sheet md:p-6 md:shadow-lg forced-colors:border forced-colors:border-[CanvasText]">
+    <div
+      className={cn(
+        'flex h-full flex-col bg-surface-elevated text-fg shadow-lg forced-colors:border forced-colors:border-[CanvasText]',
+        // The fields keep the height the padding of a short sheet would take.
+        shape === 'modal' ? 'gap-4 rounded-sheet p-6' : 'gap-3 rounded-t-sheet px-5 pb-4',
+        !shape && 'md:gap-4 md:rounded-sheet md:p-6',
+      )}
+    >
+      {/* The handle takes the top padding and no gap, for the same reason. */}
+      <div
+        className={cn('shrink-0', shape === 'modal' ? 'hidden' : '-mb-3', !shape && 'md:hidden')}
+      >
+        {handle}
+      </div>
       <div className="flex shrink-0 items-start gap-3">
         {inline ? heading : <RadixDialog.Title asChild>{heading}</RadixDialog.Title>}
         <IconButton
@@ -175,7 +200,15 @@ export function StepDialog({
         {/* Back is in the footer, so the row keeps no room for a button. */}
         <StepProgress {...progress} className="min-h-0" />
       </div>
-      <form noValidate onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col gap-4">
+      <form
+        noValidate
+        onSubmit={onSubmit}
+        className={cn(
+          'flex min-h-0 flex-1 flex-col',
+          shape === 'modal' ? 'gap-4' : 'gap-3',
+          !shape && 'md:gap-4',
+        )}
+      >
         <div
           ref={panelRef}
           role="group"
@@ -184,7 +217,11 @@ export function StepDialog({
           data-part="body"
           aria-busy={busy || undefined}
           inert={busy || undefined}
-          className="-mx-4 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain scrollbar-brand px-4 py-1 outline-none md:-mx-6 md:px-6"
+          className={cn(
+            'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain scrollbar-brand py-1 outline-none',
+            shape === 'modal' ? '-mx-6 px-6' : '-mx-5 px-5',
+            !shape && 'md:-mx-6 md:px-6',
+          )}
         >
           {banner}
           {children}
@@ -257,8 +294,12 @@ export function StepDialog({
           if (closeDisabledReason !== undefined) event.preventDefault();
         }}
         onPointerDownOutside={(event) => event.preventDefault()}
+        style={style}
         className={cn(
-          '@container fixed inset-0 z-(--mk-z-index-modal) h-dvh w-full animate-dialog-in outline-none md:inset-auto md:top-1/2 md:left-1/2 md:w-[calc(100%-2*var(--mk-space-4))] md:-translate-x-1/2 md:-translate-y-1/2',
+          sheetPlace,
+          modalPlace,
+          // Taller than a short sheet: a step of a form fits without splitting in parts.
+          '@container fixed z-(--mk-z-index-modal) h-[calc(100dvh-var(--mk-space-2))] outline-none',
           compact
             ? 'md:h-[min(var(--mk-size-step-dialog-height-compact),calc(100dvh-2*var(--mk-space-12)))] md:max-w-(--mk-size-dialog-lg)'
             : 'md:h-[min(var(--mk-size-step-dialog-height),calc(100dvh-2*var(--mk-space-12)))] md:max-w-(--mk-size-dialog-xl)',
