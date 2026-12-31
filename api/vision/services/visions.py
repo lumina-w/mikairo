@@ -54,20 +54,29 @@ def ensure_plannable_year(user: Any, year: int) -> None:
         )
 
 
+def _one_line(value: str | None) -> str | None:
+    return " ".join((value or "").split()) or None
+
+
 def save_vision(user: Any, year: int, data: dict[str, Any]) -> tuple[Vision, bool]:
+    """Creates the vision of a year or edits its cover. A request without `title` keeps the
+    saved one, so an app that does not know the field yet never erases it."""
     ensure_plannable_year(user, year)
-    phrase = " ".join((data.get("phrase") or "").split()) or None
+    values = {"phrase": _one_line(data.get("phrase"))}
+    if "title" in data:
+        values["title"] = _one_line(data["title"])
     vision = Vision.objects.filter(user=user, year=year).first()
     created = vision is None
     if vision is None:
         try:
             with transaction.atomic():
-                return Vision.objects.create(user=user, year=year, phrase=phrase), True
+                return Vision.objects.create(user=user, year=year, **values), True
         except IntegrityError:  # a concurrent request created it
             vision = vision_for(user, year)
             created = False
-    vision.phrase = phrase
-    vision.save(update_fields=["phrase", "updated_at"])
+    for name, value in values.items():
+        setattr(vision, name, value)
+    vision.save(update_fields=[*values, "updated_at"])
     return vision, created
 
 

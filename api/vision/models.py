@@ -24,6 +24,8 @@ class Vision(BaseModel, ChangeSeqModel):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="visions"
     )
     year = models.PositiveSmallIntegerField()
+    title = models.CharField(max_length=60, null=True, blank=True)
+    # The description of the cover; without a title it is shown as the title.
     phrase = models.CharField(max_length=160, null=True, blank=True)
     # What the user learned from the year, in its balance (flow 28).
     learned = models.CharField(max_length=1000, null=True, blank=True)

@@ -16,7 +16,15 @@ def _rows(queryset: Any, *names: str) -> list[dict[str, Any]]:
 
 
 def export_visions(user: Any) -> list[dict[str, Any]]:
-    return _rows(Vision.objects.filter(user=user), "id", "year", "phrase", "learned", "created_at")
+    return _rows(
+        Vision.objects.filter(user=user),
+        "id",
+        "year",
+        "title",
+        "phrase",
+        "learned",
+        "created_at",
+    )
 
 
 def export_objectives(user: Any) -> list[dict[str, Any]]:

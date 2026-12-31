@@ -227,7 +227,7 @@ class VisionSyncSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Vision
-        fields = ["id", "year", "phrase", "cover_url", "created_at", "updated_at"]
+        fields = ["id", "year", "title", "phrase", "cover_url", "created_at", "updated_at"]
         read_only_fields = fields
 
     @extend_schema_field(serializers.CharField(allow_null=True))
@@ -548,6 +548,7 @@ class CurrentReviewSerializer(serializers.Serializer):
 
 
 class VisionInputSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=60, required=False, allow_null=True, allow_blank=True)
     phrase = serializers.CharField(
         max_length=160, required=False, allow_null=True, allow_blank=True
     )

@@ -4700,7 +4700,8 @@ paths:
               example:
                 id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
                 year: 2027
-                phrase: Un año para crear
+                title: Un año para crear
+                phrase: Con calma y con los míos
                 cover_url: null
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2026-12-28T12:00:00Z'
@@ -4796,7 +4797,8 @@ paths:
             schema:
               $ref: '#/components/schemas/VisionInput'
             example:
-              phrase: Un año para crear
+              title: Un año para crear
+              phrase: Con calma y con los míos
       responses:
         '200':
           description: Saved
@@ -4807,7 +4809,8 @@ paths:
               example:
                 id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
                 year: 2027
-                phrase: Un año para crear
+                title: Un año para crear
+                phrase: Con calma y con los míos
                 cover_url: null
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2026-12-28T12:00:00Z'
@@ -4880,7 +4883,8 @@ paths:
               example:
                 id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
                 year: 2027
-                phrase: Un año para crear
+                title: Un año para crear
+                phrase: Con calma y con los míos
                 cover_url: null
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2026-12-28T12:00:00Z'
@@ -4991,7 +4995,8 @@ paths:
               example:
                 id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
                 year: 2027
-                phrase: Un año para crear
+                title: Un año para crear
+                phrase: Con calma y con los míos
                 cover_url: null
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2026-12-28T12:00:00Z'
@@ -5106,7 +5111,8 @@ paths:
               example:
                 id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
                 year: 2027
-                phrase: Un año para crear
+                title: Un año para crear
+                phrase: Con calma y con los míos
                 cover_url: null
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2026-12-28T12:00:00Z'
@@ -6000,7 +6006,8 @@ paths:
               example:
                 id: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
                 year: 2027
-                phrase: Un año para crear
+                title: Un año para crear
+                phrase: Con calma y con los míos
                 cover_url: null
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2026-12-28T12:00:00Z'
@@ -15543,6 +15550,7 @@ components:
       - objectives
       - phrase
       - progress_pct
+      - title
       - updated_at
       - year
       properties:
@@ -15553,11 +15561,18 @@ components:
         year:
           type: integer
           readOnly: true
+        title:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+          description: Title of the cover, or null.
         phrase:
           type:
           - string
           - 'null'
           readOnly: true
+          description: Description of the cover, or null. Without a title it is shown as the title.
         cover_url:
           type:
           - string
@@ -16485,6 +16500,12 @@ components:
     VisionInput:
       type: object
       properties:
+        title:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+          description: Title of the cover. A request without it keeps the saved one.
         phrase:
           type:
           - string
@@ -16498,6 +16519,7 @@ components:
       - created_at
       - id
       - phrase
+      - title
       - updated_at
       - year
       properties:
@@ -16508,11 +16530,18 @@ components:
         year:
           type: integer
           readOnly: true
+        title:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+          description: Title of the cover, or null.
         phrase:
           type:
           - string
           - 'null'
           readOnly: true
+          description: Description of the cover, or null. Without a title it is shown as the title.
         cover_url:
           type:
           - string

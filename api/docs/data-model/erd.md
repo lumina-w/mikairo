@@ -649,8 +649,9 @@ Flow 21 (`vision` app). `Vision`, `Objective` and `Checkpoint` carry
 
 ### Vision
 
-One per user and `year` (unique), with an optional `phrase` (160) and what the
-user `learned` (1,000) in its balance (flow 28).
+One per user and `year` (unique), with an optional `title` (60) and `phrase`
+(160), the title and the description of its cover, and what the user `learned`
+(1,000) in its balance (flow 28).
 
 ### Objective
 

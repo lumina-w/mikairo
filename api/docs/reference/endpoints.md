@@ -173,7 +173,7 @@ deletion answers `sensitive_consent_required` while that consent is withdrawn.
 |---|---|---|---|---|---|
 | GET | `/visions` | none | The years with a vision, newest first | | R32 |
 | GET | `/visions/{year}` | none | The vision with its objectives, checkpoints, goals and habit ids | `not_found` | R32 |
-| PUT | `/visions/{year}` | | Create it (`201`) or edit its phrase | `validation_error`, `vision_year_invalid` | R32 |
+| PUT | `/visions/{year}` | | Create it (`201`) or edit its title and phrase; without `title` the saved one stays | `validation_error`, `vision_year_invalid` | R32 |
 | PUT, DELETE | `/visions/{year}/cover` | | Set (multipart `image`) or remove the cover | `validation_error`, `payload_too_large`, `vision_year_closed` | |
 | GET | `/visions/{year}/overview` | none | The year at a glance: progress against the pace, what needs a decision, the next three dates and the areas (flow 28) | `not_found` | R32 |
 | GET | `/visions/{year}/balance` | none | The balance of the year: achieved, dropped, open, checkpoints, areas and what was learned (flow 28) | `not_found` | R38 |

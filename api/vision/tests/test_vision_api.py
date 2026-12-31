@@ -159,6 +159,24 @@ class TestVision:
         assert (response.status_code, response.json()["phrase"]) == (200, "Otra frase")
         assert response.json()["id"] == vision["id"]
 
+    def test_the_title_is_optional_and_one_line(self, vision, auth_client):
+        assert vision["title"] is None
+        body = {"title": "  Un   año  ", "phrase": "Con calma"}
+        saved = auth_client.put(f"{API}/visions/2027", body).json()
+        assert (saved["title"], saved["phrase"]) == ("Un año", "Con calma")
+        saved = auth_client.put(f"{API}/visions/2027", {"title": " ", "phrase": "Otra"}).json()
+        assert (saved["title"], saved["phrase"]) == (None, "Otra")
+
+    def test_a_request_without_title_keeps_it(self, vision, auth_client):
+        auth_client.put(f"{API}/visions/2027", {"title": "Un año", "phrase": "Con calma"})
+        saved = auth_client.put(f"{API}/visions/2027", {"phrase": "Otra"}).json()
+        assert (saved["title"], saved["phrase"]) == ("Un año", "Otra")
+
+    def test_a_title_past_60_characters_is_refused(self, clock, auth_client):
+        assert auth_client.put(f"{API}/visions/2027", {"title": "a" * 60}).status_code == 201
+        response = auth_client.put(f"{API}/visions/2027", {"title": "a" * 61})
+        assert (response.status_code, code(response)) == (400, "validation_error")
+
     def test_a_missing_vision_is_404(self, clock, auth_client):
         assert auth_client.get(f"{API}/visions/2027").status_code == 404
 
