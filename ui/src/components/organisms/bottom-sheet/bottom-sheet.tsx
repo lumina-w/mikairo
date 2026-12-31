@@ -25,6 +25,11 @@ export const BOTTOM_SHEET_SWIPE_CLOSE = SHEET_SWIPE_CLOSE;
 export type BottomSheetInline = SheetInline;
 
 export interface BottomSheetProps {
+  /**
+   * Where what the sheet shows sits, a Breadcrumb, under the title and the description. It does not
+   * scroll with the content (owner, 31-12-2026).
+   */
+  breadcrumb?: ReactNode;
   /** The content: a short form, a list of choices or a detail. It scrolls when it is too tall. */
   children: ReactNode;
   /** The accessible name of the close button, an X with no visible text, such as "Close". */
@@ -61,6 +66,7 @@ const cardClasses =
  * page, so put it at the level of the screen.
  */
 export function BottomSheet({
+  breadcrumb,
   children,
   closeLabel,
   description,
@@ -111,6 +117,7 @@ export function BottomSheet({
         </div>
         {lead &&
           (inline ? lead : <RadixDialog.Description asChild>{lead}</RadixDialog.Description>)}
+        {breadcrumb && <div data-part="breadcrumb">{breadcrumb}</div>}
       </div>
       <div
         ref={bodyRef}

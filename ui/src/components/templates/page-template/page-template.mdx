@@ -16,9 +16,11 @@ import {
 
 **Status:** `beta`
 
-PageTemplate is the frame of every page inside the [AppShell](?path=/docs/templates-appshell--docs): the page's only heading, an optional description and actions on the title line, then the content. It sets the text of the browser tab and, after a navigation, moves the focus to the heading, so a screen reader starts at the new page.
+PageTemplate is the frame of every page inside the [AppShell](?path=/docs/templates-appshell--docs): the page's only heading, an optional description, breadcrumb and actions on the title line, then the content. It sets the text of the browser tab and, after a navigation, moves the focus to the heading, so a screen reader starts at the new page.
 
 Inside the AppShell the title line is sticky on every page: it stays in sight under the [AppHeader](?path=/docs/organisms-appheader--docs) and the content scrolls behind it.
+
+The breadcrumb, a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs), comes from the product and stays in sight with the title.
 
 It renders [Text](?path=/docs/atoms-text--docs) for the description and [EmptyState](?path=/docs/molecules-emptystate--docs) when the page has nothing to show yet. The heading is a plain `h1` in the `heading-1` text style, since the focus after a navigation needs its reference. The actions, a primary [Button](?path=/docs/atoms-button--docs), come from the product.
 
@@ -33,10 +35,11 @@ It renders [Text](?path=/docs/atoms-text--docs) for the description and [EmptySt
 
 1. **Title:** the page's only `h1`, in the `heading-1` text style and `fg`; it takes the focus after a navigation and draws no outline then.
 2. **Description:** an optional sentence under the title, in the `body-sm` text style and `fg-muted`, 4 px under it.
-3. **Section menu:** the [SectionMenu](?path=/docs/molecules-sectionmenu--docs) of a page with two or more sections, at every width, 12 px from the title.
-4. **Actions:** the optional button that creates something, at the end of the title line, 8 px after the section menu.
-5. **Content:** the rest of the page, 16 px under the title line, which covers it with the page background as it scrolls.
-6. **Empty state:** optional, 16 px after the content, when the page has nothing to show yet.
+3. **Breadcrumb:** an optional trail to the page, 4 px under the description; it never scrolls away with the content.
+4. **Section menu:** the [SectionMenu](?path=/docs/molecules-sectionmenu--docs) of a page with two or more sections, at every width, 12 px from the title.
+5. **Actions:** the optional button that creates something, at the end of the title line, 8 px after the section menu.
+6. **Content:** the rest of the page, 16 px under the title line, which covers it with the page background as it scrolls.
+7. **Empty state:** optional, 16 px after the content, when the page has nothing to show yet.
 
 <ThemePreview of={PageTemplateStories.Playground} layout="light" />
 
@@ -82,6 +85,24 @@ A sentence under the title.
   ]}
 />
 
+### With breadcrumb
+
+The trail that leads to the page, under the title and the description, always in sight.
+
+**When to use:** every inner page, such as the detail of a goal or of a habit.
+
+**When not to use:** a page the navigation opens; the navigation already says where it is.
+
+<ThemePreview of={PageTemplateStories.WithBreadcrumb} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Breadcrumb', component: 'Molecules/Breadcrumb', value: 'the trail of the page' },
+    { part: 'Breadcrumb gap', token: '--mk-space-1', utility: 'mt-1' },
+  ]}
+/>
+
 ### With actions
 
 A primary button at the end of the title line.
@@ -121,7 +142,7 @@ An icon button before the actions that lists the sections of the page, built fro
 
 ### Hidden title
 
-The title and the description are hidden from sight and kept for assistive technology; actions stay in sight at the end of the line.
+The title and the description are hidden from sight and kept for assistive technology; the breadcrumb and the actions stay in sight.
 
 **When to use:** the design shows no page title, such as Today with its date header.
 
@@ -154,7 +175,11 @@ The title line and the content take the full width of the column; the title shri
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Title block', utility: 'min-w-min flex-1', value: 'shrinks first, down to its longest word' },
+    {
+      part: 'Title block',
+      utility: 'min-w-min flex-1',
+      value: 'shrinks first, down to its longest word',
+    },
     { part: 'Actions', utility: 'flex-none', value: 'never shrink' },
   ]}
 />
@@ -318,7 +343,7 @@ From 1024 px the page fills the AppShell's content column, up to its 1200 px wid
 
 <PropsTable of={PageTemplateStories} />
 
-`title` is required. `children` is the content. `description` and `actions` complete the title line, `sectionMenuLabel` adds the menu of the sections and names it, `sectionMenu` puts the page's own menu in its place, `emptyState` says that the page has nothing to show yet and takes the place of `actions`, `wrapActions` lets the actions move under the title, and `hideTitle` keeps the title only for assistive technology. `documentTitle` sets the browser tab text, composed by the product with the product name. `focusTitle` moves the focus to the title when the page opens. `className` places the page.
+`title` is required. `children` is the content. `description`, `breadcrumb` and `actions` complete the title line, `sectionMenuLabel` adds the menu of the sections and names it, `sectionMenu` puts the page's own menu in its place, `emptyState` says that the page has nothing to show yet and takes the place of `actions`, `wrapActions` lets the actions move under the title, and `hideTitle` keeps the title only for assistive technology. `documentTitle` sets the browser tab text, composed by the product with the product name. `focusTitle` moves the focus to the title when the page opens. `className` places the page.
 
 ## Accessibility
 
@@ -354,6 +379,7 @@ The heading takes the focus by script only (`tabIndex={-1}`): Tab never stops on
 - **Description:** one sentence on what the page is for, without a final instruction.
 - **Action:** one primary button that names what it creates, such as New habit, always the last of the line.
 - **Empty page:** what is missing, why, and the one button that fills it.
+- **Breadcrumb:** the widest step first and the page itself last, every step a link.
 - **Section menu:** what it does, such as Go to a section; its entries are the section titles, so each `h2` names its section.
 - **Browser tab:** the page name, then the product name from `APP_NAME`, composed by the product.
 - **Language:** every text comes in through props, translated by the product.
@@ -421,6 +447,20 @@ The heading takes the focus by script only (`tabIndex={-1}`): Tab never stops on
         Put the main action at the end of the content.
         <PracticeExample>
           <code>{'<PageTemplate title="Habits">{list}<Button … /></PageTemplate>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the trail in <code>breadcrumb</code>, so it stays in sight.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Read" breadcrumb={<Breadcrumb … />} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put it in the content, where it scrolls away.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Read"><Breadcrumb … /></PageTemplate>'}</code>
         </PracticeExample>
       </td>
     </tr>

@@ -26,6 +26,7 @@ export function TitleButton({
   hint,
   hitArea = true,
   onClick,
+  overlay = false,
   title,
 }: {
   className?: string;
@@ -33,6 +34,12 @@ export function TitleButton({
   /** Extends the target to 44 px high; off where another control sits right under the title. */
   hitArea?: boolean;
   onClick: () => void;
+  /**
+   * Lays the button over the title instead of around it, so the title is inline text and what
+   * follows it, such as an info button, sits right after its last word even when it wraps. The
+   * parent is `relative` and hugs the title.
+   */
+  overlay?: boolean;
   title: string;
 }): ReactElement {
   const hintId = useId();
@@ -42,16 +49,25 @@ export function TitleButton({
         type="button"
         aria-haspopup="dialog"
         aria-describedby={hintId}
+        aria-label={overlay ? title : undefined}
         onClick={() => onClick()}
         className={cn(
-          'relative min-h-6 cursor-pointer rounded-sm text-start break-words hover:underline',
+          'cursor-pointer rounded-sm',
+          overlay
+            ? 'peer absolute inset-0'
+            : 'relative min-h-6 text-start break-words hover:underline',
           hitArea &&
             "before:absolute before:inset-x-0 before:top-1/2 before:h-tap before:-translate-y-1/2 before:content-['']",
           className,
         )}
       >
-        {title}
+        {!overlay && title}
       </button>
+      {overlay && (
+        <span aria-hidden className="peer-hover:underline">
+          {title}
+        </span>
+      )}
       {/* Hidden, so it is read only as the description of the button. */}
       <span id={hintId} hidden>
         {hint}

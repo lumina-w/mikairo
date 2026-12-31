@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from '@/components/atoms/button';
+import { Breadcrumb } from '@/components/molecules/breadcrumb';
 import { PageTemplate } from '@/components/templates/page-template';
 
 describe('PageTemplate', () => {
@@ -69,6 +70,46 @@ describe('PageTemplate', () => {
     );
     expect(screen.getByText('Everything you track.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'New habit' })).toBeInTheDocument();
+  });
+
+  describe('breadcrumb', () => {
+    const trail = (
+      <Breadcrumb
+        label="Where this page is"
+        items={[
+          { label: 'Vision', href: '/vision' },
+          { label: 'Read 12 books', href: '/vision/1', current: true },
+        ]}
+      />
+    );
+
+    it('stays in the title line, under the description and before the content (WCAG 2.4.3)', () => {
+      const { container } = render(
+        <PageTemplate title="Read 12 books" description="Leisure" breadcrumb={trail}>
+          <p>Content</p>
+        </PageTemplate>,
+      );
+      const header = container.querySelector<HTMLElement>('[data-part="header"]')!;
+      const nav = within(header).getByRole('navigation', { name: 'Where this page is' });
+      expect(header).toHaveClass('sticky');
+      expect(screen.getByText('Leisure').compareDocumentPosition(nav)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      expect(nav.compareDocumentPosition(screen.getByText('Content'))).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+
+    it('stays in sight when the title is hidden (WCAG 2.4.7)', () => {
+      render(
+        <PageTemplate title="Read 12 books" description="Leisure" hideTitle breadcrumb={trail}>
+          x
+        </PageTemplate>,
+      );
+      expect(screen.getByRole('navigation').closest('.sr-only')).toBeNull();
+      expect(screen.getByRole('heading', { name: 'Read 12 books' })).toHaveClass('sr-only');
+      expect(screen.getByText('Leisure')).toHaveClass('sr-only');
+    });
   });
 
   it('shows the empty state after the content, with its button in place of the actions (WCAG 2.4.6)', () => {
@@ -214,7 +255,11 @@ describe('PageTemplate', () => {
       Element.prototype.scrollIntoView = scroll;
       const user = userEvent.setup();
       render(
-        <PageTemplate title="Reports" sectionMenuLabel="Go to a section" actions={<Button icon={Plus}>New</Button>}>
+        <PageTemplate
+          title="Reports"
+          sectionMenuLabel="Go to a section"
+          actions={<Button icon={Plus}>New</Button>}
+        >
           {sections}
         </PageTemplate>,
       );
@@ -233,9 +278,7 @@ describe('PageTemplate', () => {
       await waitFor(() => expect(screen.getByRole('heading', { name: 'By area' })).toHaveFocus());
       expect(scroll).toHaveBeenCalled();
       await user.click(menu);
-      await user.click(
-        within(screen.getByRole('dialog')).getByRole('button', { name: 'Goals' }),
-      );
+      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Goals' }));
       await waitFor(() =>
         expect(screen.getByRole('button', { name: 'Goals', expanded: true })).toHaveFocus(),
       );

@@ -2,6 +2,7 @@ import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { Text } from '@/components/atoms/text';
+import { Breadcrumb } from '@/components/molecules/breadcrumb';
 import { PageTemplate } from '@/components/templates/page-template';
 import { DesktopFrame } from '@/foundations/desktop-frame';
 import { cn } from '@/lib/cn';
@@ -53,7 +54,11 @@ const meta = {
       </Text>
     ),
   },
-  argTypes: { children: { control: false }, actions: { control: false } },
+  argTypes: {
+    children: { control: false },
+    actions: { control: false },
+    breadcrumb: { control: false },
+  },
   decorators: [column],
 } satisfies Meta<typeof PageTemplate>;
 
@@ -70,6 +75,25 @@ export const WithDescription: Story = {
 export const WithActions: Story = {
   tags: ['!dev'],
   args: { title: 'Goals', actions: newGoal },
+};
+
+export const WithBreadcrumb: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Read 12 books',
+    description: 'Leisure, 2027',
+    actions: newGoal,
+    breadcrumb: (
+      <Breadcrumb
+        label="Where this page is"
+        items={[
+          { label: 'Vision', href: '#vision' },
+          { label: '2027', href: '#2027' },
+          { label: 'Read 12 books', href: '#objective', current: true },
+        ]}
+      />
+    ),
+  },
 };
 
 export const WithSectionMenu: Story = {

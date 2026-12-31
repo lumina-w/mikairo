@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A bottom sheet holds a short task that keeps the person where they are, such as logging a session by hand or picking from a list. Below 768 px it rises from the bottom edge of the screen with a handle; from 768 px it is a modal centred on the screen. It covers the page with the scrim, keeps the focus inside and closes with its X, Escape or a swipe down on the handle.
 
-BottomSheet renders two other components of the library: a [Text](?path=/docs/atoms-text--docs) title and description, and a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that closes it. Its content and its actions, such as [Buttons](?path=/docs/atoms-button--docs), come from the product. It is built on the Radix dialog primitive.
+BottomSheet renders two other components of the library: a [Text](?path=/docs/atoms-text--docs) title and description, and a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that closes it. Its content, its [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) and its actions, such as [Buttons](?path=/docs/atoms-button--docs), come from the product. It is built on the Radix dialog primitive.
 
 ## When to use
 
@@ -29,14 +29,15 @@ BottomSheet renders two other components of the library: a [Text](?path=/docs/at
 4. **Title:** a [Text](?path=/docs/atoms-text--docs) `h2` in the `heading-3` style, the dialog's name.
 5. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X at the end of the title row, named by `closeLabel`.
 6. **Description:** an optional [Text](?path=/docs/atoms-text--docs) paragraph in the `body-sm` style in `fg-muted`, the dialog's description.
-7. **Content:** what the product passes; when it is taller than the card can get, with the words of a `PartsProvider` over the app, it shows in parts with a [Pagination](?path=/docs/molecules-pagination--docs) under them, and without them it scrolls.
-8. **Footer:** optional actions in a row of equal widths under the content, which does not scroll.
+7. **Breadcrumb:** an optional trail to what the sheet shows, 4 px under the description; it stays in sight while the content scrolls.
+8. **Content:** what the product passes; when it is taller than the card can get, with the words of a `PartsProvider` over the app, it shows in parts with a [Pagination](?path=/docs/molecules-pagination--docs) under them, and without them it scrolls.
+9. **Footer:** optional actions in a row of equal widths under the content, which does not scroll.
 
 <ThemePreview of={BottomSheetStories.Playground} layout="light" />
 
 ## Variants
 
-A sheet with actions in its footer, or one whose content acts on its own.
+A sheet with actions in its footer, one whose content acts on its own, or one that says where its item sits.
 
 ### With actions
 
@@ -70,6 +71,24 @@ No `footer`: the content acts on its own, and the X closes the sheet.
   componentColumn
   rows={[
     { part: 'Close', component: 'Atoms/IconButton', token: '--mk-size-tap', value: 'ghost, X' },
+  ]}
+/>
+
+### With breadcrumb
+
+A `breadcrumb` with the steps that lead to what the sheet shows.
+
+**When to use:** the summary of an item with a page of its own, such as a habit or a goal.
+
+**When not to use:** a form or a list of choices; they have no place in the app.
+
+<ThemePreview of={BottomSheetStories.WithBreadcrumb} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Breadcrumb', component: 'Molecules/Breadcrumb', value: 'the trail of the item' },
+    { part: 'Gap over it', token: '--mk-space-1', utility: 'gap-1' },
   ]}
 />
 
@@ -256,12 +275,12 @@ From 1024 px the modal keeps its 480 px; it never grows with the screen.
 
 <PropsTable of={BottomSheetStories} />
 
-`title`, `closeLabel`, `open` and `onClose` are required. `description` adds one sentence under the title. `footer` takes the actions, each child at an equal width with its text centered, a link too; labels too long for one row wrap, the last action on top. `inline` renders the card in place for documentation previews only, as the phone sheet or the modal.
+`title`, `closeLabel`, `open` and `onClose` are required. `description` adds one sentence under the title. `breadcrumb` puts the trail of the item under it. `footer` takes the actions, each child at an equal width with its text centered, a link too; labels too long for one row wrap, the last action on top. `inline` renders the card in place for documentation previews only, as the phone sheet or the modal.
 
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `dialog` with `aria-modal="true"`, named by its title and described by its description when it has one.
-- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the title, the X, the description, the content, then the actions.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the title, the X, the description, the breadcrumb, the content, then the actions.
 - [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two dimensions. Footer actions too long for one row wrap onto two, so they never spill past the sheet.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The card stays apart from the page under forced colors, where the shadow disappears: it gains a `CanvasText` border.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. A body that scrolls with no field, link or button inside joins the tab order, with the focus outline, so the arrow keys scroll it; a body with a control keeps the first focus on it.

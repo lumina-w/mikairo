@@ -13,6 +13,11 @@ export interface PageTemplateProps {
    * line, after the section menu. Hidden while `emptyState` shows its own button.
    */
   actions?: ReactNode;
+  /**
+   * Where the page sits, a Breadcrumb, under the title and the description. It stays in sight with
+   * them while the content scrolls, so it never goes in the content (owner, 31-12-2026).
+   */
+  breadcrumb?: ReactNode;
   /** The content of the page, under its title; with `emptyState`, only what stays above it. */
   children?: ReactNode;
   /** Extra classes for layout, such as a width; never to restyle the page. */
@@ -33,7 +38,7 @@ export interface PageTemplateProps {
   focusTitle?: boolean;
   /**
    * Hides the title and the description from sight and keeps them for assistive technology, when
-   * the design has none. The actions stay in sight.
+   * the design has none. The breadcrumb and the actions stay in sight.
    */
   hideTitle?: boolean;
   /**
@@ -54,12 +59,13 @@ export interface PageTemplateProps {
 
 /**
  * The frame of every page inside the AppShell: the page's only heading with an optional
- * description, the menu of its sections and actions, then its content. It sets the browser tab text and, after a navigation,
- * moves the focus to the heading. The title line stays in sight, under the AppHeader, while the
- * content scrolls behind it.
+ * description and breadcrumb, the menu of its sections and actions, then its content. It sets the
+ * browser tab text and, after a navigation, moves the focus to the heading. The title line stays in
+ * sight, under the AppHeader, while the content scrolls behind it.
  */
 export function PageTemplate({
   actions,
+  breadcrumb,
   children,
   className,
   description,
@@ -80,7 +86,7 @@ export function PageTemplate({
     sectionMenu ??
     (sectionMenuLabel ? <PageSectionMenu label={sectionMenuLabel} pageRef={pageRef} /> : undefined);
   const tools = !!shownActions || !!menu;
-  const sticky = !hideTitle || tools;
+  const sticky = !hideTitle || tools || !!breadcrumb;
 
   useEffect(() => {
     if (focusTitle) headingRef.current?.focus();
@@ -125,7 +131,7 @@ export function PageTemplate({
           // whole width of the content, its sides and the space behind the AppHeader included.
           sticky &&
             "sticky top-(--page-stop) z-[calc(var(--mk-z-index-header)-1)] mx-[calc(var(--page-gutter,0px)*-1)] mt-[calc(var(--page-top,0px)*-1)] -mb-2 bg-bg px-[var(--page-gutter,0px)] pt-[var(--page-top,0px)] pb-2 before:absolute before:inset-x-0 before:bottom-full before:h-[var(--page-under,0px)] before:bg-bg before:content-['']",
-          hideTitle && (tools ? 'justify-end' : 'sr-only'),
+          hideTitle && !breadcrumb && (tools ? 'justify-end' : 'sr-only'),
         )}
       >
         <div
@@ -133,21 +139,34 @@ export function PageTemplate({
             // Down to its longest word; without room for it the tools go under the title.
             'max-w-full min-w-min',
             wrapActions ? 'flex-auto' : 'flex-1',
-            hideTitle && tools && 'sr-only',
+            hideTitle && tools && !breadcrumb && 'sr-only',
           )}
         >
           {/* A plain h1, since the focus after a navigation needs its ref. */}
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="m-0 text-style-heading-1 text-fg focus:outline-none"
+            className={cn(
+              'm-0 text-style-heading-1 text-fg focus:outline-none',
+              hideTitle && !!breadcrumb && 'sr-only',
+            )}
           >
             {title}
           </h1>
           {description && (
-            <Text as="p" variant="bodySm" tone="muted" className="mt-1">
+            <Text
+              as="p"
+              variant="bodySm"
+              tone="muted"
+              className={cn('mt-1', hideTitle && !!breadcrumb && 'sr-only')}
+            >
               {description}
             </Text>
+          )}
+          {breadcrumb && (
+            <div data-part="breadcrumb" className={cn(!hideTitle && 'mt-1')}>
+              {breadcrumb}
+            </div>
           )}
         </div>
         {tools && (

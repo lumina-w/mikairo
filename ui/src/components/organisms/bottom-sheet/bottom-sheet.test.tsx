@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+import { Breadcrumb } from '@/components/molecules/breadcrumb';
 import {
   BOTTOM_SHEET_SWIPE_CLOSE,
   BottomSheet,
@@ -54,6 +55,24 @@ describe('BottomSheet', () => {
     expect(html).toContain('data-part="handle"');
     expect(renderToStaticMarkup(<BottomSheet {...base} inline="modal" />)).toContain(
       'data-layout="modal"',
+    );
+  });
+
+  it('keeps the breadcrumb under the description, out of the content that scrolls (WCAG 1.3.2)', () => {
+    render(
+      <BottomSheet
+        {...base}
+        breadcrumb={
+          <Breadcrumb label="Where it is" items={[{ label: 'Habits', href: '/habits' }]} />
+        }
+      />,
+    );
+    const trail = screen.getByRole('navigation', { name: 'Where it is' });
+    const description = screen.getByText('It is marked as manual.');
+    expect(trail.closest('[data-part="body"]')).toBeNull();
+    expect(description.compareDocumentPosition(trail)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(trail.compareDocumentPosition(screen.getByRole('textbox', { name: 'Minutes' }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
     );
   });
 
