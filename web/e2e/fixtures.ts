@@ -27,6 +27,9 @@ export function toastWith(page: Page, text: string | RegExp) {
     .filter({ hasText: text });
 }
 
+/** Noon of the day of the contract examples: with the real date, their Today is a closed day. */
+export const EXAMPLE_NOW = new Date('2026-11-09T17:00:00Z');
+
 export const test = base.extend<{
   signedOut: undefined;
   milestonesSeen: boolean;

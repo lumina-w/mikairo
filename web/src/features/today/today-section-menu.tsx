@@ -1,7 +1,7 @@
 import { SectionMenu } from '@mikairo/ui';
 import { type ReactNode, useContext, useState, useSyncExternalStore } from 'react';
-import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { goToSection } from '@/features/today/go-to-section';
 import {
   createSectionRegistry,
   sectionElementId,
@@ -34,26 +34,6 @@ const onScroll = (listener: () => void) => {
   };
 };
 const never = () => () => undefined;
-
-/** Scrolls to an entry of the menu and moves the focus to it. */
-export function goToSection(registry: SectionRegistry, key: string, behavior: ScrollBehavior) {
-  const found = registry.find(key);
-  if (!found) return;
-  const { section, group } = found;
-  const element = document.getElementById(sectionElementId(section.id));
-  // Opened before the scroll, so the page already has its whole height.
-  if (group) flushSync(() => section.openGroup?.(group));
-  const place = group
-    ? [...(element?.querySelectorAll<HTMLElement>('[data-group]') ?? [])].find(
-        ({ dataset }) => dataset.group === group,
-      )
-    : element;
-  // A group takes the focus on the button that opens and closes it.
-  (group ? place?.querySelector<HTMLElement>('button[aria-expanded]') : place)?.focus({
-    preventScroll: true,
-  });
-  place?.scrollIntoView({ block: 'start', behavior });
-}
 
 /**
  * The menu that jumps between the sections of Today, for the title line, at every width. It

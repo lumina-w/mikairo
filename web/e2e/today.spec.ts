@@ -1,6 +1,8 @@
-import { expect, expectAccessible, test } from '@e2e/fixtures';
+import { EXAMPLE_NOW, expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('today (flow 08)', () => {
+  test.beforeEach(({ page }) => page.clock.setFixedTime(EXAMPLE_NOW));
+
   test('shows the week and the habits, and logs from the sheet', async ({ page }) => {
     await page.goto('/today');
     await expect(page.getByRole('list', { name: 'Esta semana' })).toBeVisible();

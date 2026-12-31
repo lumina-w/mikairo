@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { HabitMeasureInfo, levelsOf, periodRule } from '@/features/today/habit-measure-info';
+import { HabitMeasureInfo } from '@/features/today/habit-measure-info';
+import { levelsOf, periodRule } from '@/features/today/habit-measure-rules';
 import type { Today } from '@/features/today/use-today';
 import { example } from '@/mocks/examples';
 import { mockSession } from '@/mocks/state';

@@ -5,7 +5,7 @@ import type { OrganizedGroup } from '@/features/today/organize/organize';
 
 const group = (path: string[], ...items: string[]): OrganizedGroup<string> => ({
   key: path.join('/') || 'other',
-  levels: path.map((key) => ({ key, label: key.toUpperCase() })),
+  levels: path.map((key) => ({ key, label: key.toUpperCase(), link: createElement('a') })),
   items,
 });
 const nest = (groups: OrganizedGroup<string>[], grouping = 'area') =>
@@ -38,6 +38,14 @@ describe('nestGroups', () => {
     const [late] = nest([group(['late'], 'a')], 'status');
     expect(late).toMatchObject({ key: 'status/late', subgroups: [{ key: 'all' }] });
     expect(late?.subgroups[0]).not.toHaveProperty('heading');
+  });
+
+  it('shows no inner heading for a level without a link', () => {
+    const plain = {
+      ...group(['health', 'food'], 'a'),
+      levels: ['health', 'food'].map((key) => ({ key, label: key })),
+    };
+    expect(nest([plain])[0]?.subgroups[0]).not.toHaveProperty('heading');
   });
 
   it('leaves a plain list and an area without a name with no label', () => {

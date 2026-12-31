@@ -42,15 +42,9 @@ export function nestGroups<Item>(
         const inner = group.levels[1];
         return {
           key: inner?.key ?? 'all',
-          ...(inner
-            ? {
-                heading: {
-                  label: inner.label,
-                  ...(inner.link ? { link: inner.link } : {}),
-                },
-              }
-            : {}),
-          items: group.items.map((item) => render(item, outer?.label || inner ? 4 : 3)),
+          // A heading of a section is always a link.
+          ...(inner?.link ? { heading: { label: inner.label, link: inner.link } } : {}),
+          items: group.items.map((item) => render(item, outer?.label || inner?.link ? 4 : 3)),
         };
       }),
     };

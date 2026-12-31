@@ -83,13 +83,11 @@ export function TodayGroupedSection({
   showAll?: boolean;
 }) {
   const { t } = useTranslation('today');
-  const items: GroupedSectionGroup[] = groups.map(
-    ({ done, total, progress, daily: _daily, ...group }) => ({
-      ...group,
-      complete: done >= total,
-      progress: progress ?? t('sections.progress', { done, total }),
-    }),
-  );
+  const items: GroupedSectionGroup[] = groups.map(({ done, total, progress, ...group }) => ({
+    ...group,
+    complete: done >= total,
+    progress: progress ?? t('sections.progress', { done, total }),
+  }));
   const [openKeys, setOpen] = useOpenGroups(
     id,
     groups.map(({ key, done, total, daily }) => ({ key, complete: done >= total, daily })),

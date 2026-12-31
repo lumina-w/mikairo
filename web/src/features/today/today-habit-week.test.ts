@@ -12,10 +12,12 @@ const t = ((key: string, values: Record<string, unknown>) =>
   `${key.split('.').at(-1)} ${Object.values(values).join('/')}`) as unknown as TFunction;
 
 const cells = (...days: [DayCell['status'], number?][]) =>
-  days.map(
-    ([status, total = 0], index) =>
-      ({ date: `2026-11-0${index + 2}`, status, total_value: total, logs_count: 1 }),
-  );
+  days.map(([status, total = 0], index) => ({
+    date: `2026-11-0${index + 2}`,
+    status,
+    total_value: total,
+    logs_count: 1,
+  }));
 const TODAY = '2026-11-08';
 const words = (item: TodayHabit, row: DayCell[], status: 'goal-met' | 'missed' | 'pending') =>
   habitWeek(item, row, TODAY, status, t, 'en').days.map(({ state, label }) => [

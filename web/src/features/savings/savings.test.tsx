@@ -170,6 +170,8 @@ describe('savings plans (flow 24)', () => {
         clock={{ today: '2027-01-20', weekRule: 0 }}
       />,
     );
+    // The plans move under their area once its name loads.
+    await screen.findByRole('button', { name: 'Ocio' });
     const group = screen.getByRole('region', { name: 'Ahorro · 1 de 2 al día' });
     expect(within(group).getByText(says(/^Guitarra: 200\.000 COP$/))).toBeInTheDocument();
     // Nothing is due in the other one, and it can still take money.
@@ -190,6 +192,8 @@ describe('savings plans (flow 24)', () => {
         clock={{ today: '2027-01-20', weekRule: 0 }}
       />,
     );
+    // The plans move under their area once its name loads.
+    await screen.findByRole('button', { name: 'Ocio' });
     await user.click(screen.getByRole('button', { name: /^Guitarra: / }));
     const dialog = await screen.findByRole('dialog', { name: 'Guitarra' });
     expect(await within(dialog).findByText('31 de diciembre de 2027')).toBeInTheDocument();

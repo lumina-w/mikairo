@@ -9,7 +9,7 @@ async function record(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const played: string[] = [];
     Object.assign(window, { played });
-    const animate = Reflect.get(Element.prototype, 'animate') as Element['animate'];
+    const animate = Reflect.get(Element.prototype, 'animate');
     Element.prototype.animate = function (frames, options) {
       const [first] = frames as Keyframe[];
       const id = typeof options === 'object' ? (options.id ?? '') : '';
@@ -48,7 +48,8 @@ test('the habit form slides on, back and out', async ({ page }) => {
 test('the tabs of a page slide to the side of the chosen one', async ({ page }) => {
   await record(page);
   await start(page, 'es');
-  await page.goto('/goals/7e6d5c4b-3a29-4180-9f6e-5d4c3b2a1908');
+  // A goal in its closing window opens on its last tab.
+  await page.goto('/goals/7e6d5c4b-3a29-4180-9f6e-5d4c3b2a1908?tab=summary');
   const tabs = page.getByRole('main').getByRole('tab');
   await tabs.nth(1).waitFor();
   await played(page);

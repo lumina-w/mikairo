@@ -61,7 +61,9 @@ function Section({ items = plans }: { items?: readonly Item[] }) {
         {...section}
         groups={groups.map(({ key, levels, items: list }) => ({
           key,
-          ...(levels.length > 0 ? { path: levels.map(({ label }) => ({ label })) } : {}),
+          ...(levels.length > 0
+            ? { path: levels.map(({ label }) => ({ label, href: '/habits' })) }
+            : {}),
           items: list.map(({ name }) => (
             <li key={name} data-testid="plan">
               {name}

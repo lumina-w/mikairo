@@ -1,4 +1,4 @@
-import { expect, test } from '@e2e/fixtures';
+import { EXAMPLE_NOW, expect, test } from '@e2e/fixtures';
 import { busyToday, start, timedToday } from '@e2e/no-scroll';
 import type { Page } from '@playwright/test';
 
@@ -83,6 +83,7 @@ test.beforeEach(async ({ page }, info) => {
 for (const lang of ['es', 'en'] as const) {
   for (const [name, path, open] of DIALOGS)
     test(`the ${name} dialog fits ${lang}`, async ({ page }) => {
+      if (path === '/today') await page.clock.setFixedTime(EXAMPLE_NOW);
       await start(page, lang);
       await page.goto(path);
       await open?.(page);

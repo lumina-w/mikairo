@@ -249,7 +249,8 @@ describe('useLogActions', () => {
     await act(() => result.current.saveLog(item(), entry(10), night));
     expect(item().today).toMatchObject({ total_value: 20, logs_count: 2 });
     expect(await db.habit_logs.get(night.id)).toMatchObject({ value: 10 });
-    await act(() => result.current.removeLog(item(), night));
+    const edited = (await db.habit_logs.get(night.id))!;
+    await act(() => result.current.removeLog(item(), edited));
     expect(item().today).toMatchObject({ total_value: 10, logs_count: 1 });
   });
 

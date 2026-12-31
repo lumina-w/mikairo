@@ -3,7 +3,7 @@ import { useContext, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GOAL_VIEWS, type GoalView } from '@/features/goals/goal-standing';
 import { type SectionRegistry, SectionRegistryContext } from '@/features/today/section-registry';
-import { goToSection } from '@/features/today/today-section-menu';
+import { goToSection } from '@/features/today/go-to-section';
 import { useReducedMotion } from '@/shared/hooks/use-reduced-motion';
 
 interface GoalsMenuProps {
