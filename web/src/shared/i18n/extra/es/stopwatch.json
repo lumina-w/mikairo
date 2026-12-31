@@ -47,6 +47,7 @@
     "title": "Registrar el tiempo",
     "measured_one": "Mediste {{count}} minuto de {{habit}}.",
     "measured_other": "Mediste {{count}} minutos de {{habit}}.",
+    "logged": "Hoy ya llevas {{progress}}.",
     "minutes": "Minutos a registrar",
     "decrease": "Restar un minuto",
     "increase": "Sumar un minuto",

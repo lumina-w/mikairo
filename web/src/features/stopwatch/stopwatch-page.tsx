@@ -15,6 +15,7 @@ import { useMe } from '@/features/account/use-me';
 import { useWeek } from '@/features/calendar/use-week';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
+import { disabledBy } from '@/features/stopwatch/disabled-by';
 import { RegisterTimeDialog } from '@/features/stopwatch/register-time-dialog';
 import { startBlock } from '@/features/stopwatch/start-block';
 import { withoutProgress } from '@/features/stopwatch/timed-items';
@@ -153,7 +154,7 @@ export function StopwatchPage() {
           if (!measuring) setPicked(habit.id);
           goToTimer();
         }}
-        {...(reason ? { disabled: true as const, disabledReason: reason } : {})}
+        {...disabledBy(reason)}
       >
         {label}
       </Button>

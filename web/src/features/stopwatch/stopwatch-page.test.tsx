@@ -16,6 +16,7 @@ import { renderUi } from '@/test/render';
 import { expectNoAxeViolations } from '@/test/axe';
 
 type Habit = components['schemas']['Habit'];
+type Today = components['schemas']['Today'];
 
 const server = setupMockServer();
 const water = example<Habit>('getHabit');
@@ -24,7 +25,7 @@ const read: Habit = {
   id: '1d6e7f8a-9b0c-4d1e-8f2a-3b4c5d6e7f80',
   title: 'Leer',
   unit: 'minutes',
-  repeatable: false,
+  repeatable: true,
   serving: null,
   sort_order: 1,
 };
@@ -38,6 +39,17 @@ const guitar: Habit = {
   moments: ['morning', 'evening'],
   serving: null,
   sort_order: 2,
+};
+const stretch: Habit = {
+  ...water,
+  id: '3f8a9b0c-1d2e-4f3a-8b4c-5d6e7f809102',
+  title: 'Estirar',
+  unit: 'yes_no',
+  extra_unit: 'minutes',
+  repeatable: false,
+  moments: null,
+  serving: null,
+  sort_order: 3,
 };
 const localToday = todayIn('America/Bogota');
 
@@ -187,6 +199,52 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
     expect(screen.getByRole('heading', { name: /^Tiempos de hoy · 24/ })).toBeInTheDocument();
   });
 
+  describe('what the day already has, in the stop sheet', () => {
+    const openSheet = async (total: number, startedOn = localToday) => {
+      const today = example<Today>('getToday');
+      const [item] = today.habits;
+      server.use(
+        http.get('/today', () =>
+          HttpResponse.json({
+            ...today,
+            date: localToday,
+            habits: [
+              {
+                ...item!,
+                habit: { ...item!.habit, id: read.id, title: read.title, unit: 'minutes' },
+                period: { ...item!.period, minimum: 10, target: 30, total_value: total },
+                today: { ...item!.today, total_value: total, logs_count: total > 0 ? 1 : 0 },
+              },
+            ],
+          }),
+        ),
+      );
+      await openRun({ local_date: startedOn });
+      const { user } = renderStopwatch();
+      // The progress of the panel shows that Today has loaded.
+      if (startedOn === localToday) await screen.findAllByText(`${String(total)} de 30 min`);
+      await user.click(await screen.findByRole('button', { name: 'Detener' }));
+      return screen.findByRole('dialog', { name: 'Registrar el tiempo' });
+    };
+
+    it('says it with a log before', async () => {
+      const sheet = await openSheet(20);
+      expect(
+        within(sheet).getByText('Mediste 23 minutos de Leer. Hoy ya llevas 20 de 30 min.'),
+      ).toBeInTheDocument();
+    });
+
+    it('says nothing without one', async () => {
+      const sheet = await openSheet(0);
+      expect(within(sheet).getByText('Mediste 23 minutos de Leer.')).toBeInTheDocument();
+    });
+
+    it('says nothing for a run that started another day', async () => {
+      const sheet = await openSheet(20, addDaysLocal(localToday, -1));
+      expect(within(sheet).getByText('Mediste 23 minutos de Leer.')).toBeInTheDocument();
+    });
+  });
+
   it('asks for the main value when the minutes are the extra unit', async () => {
     await openRun({ habit: guitar.id });
     const { user } = renderStopwatch();
@@ -219,27 +277,69 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
     expect(await db.habit_logs.count()).toBe(0);
   });
 
-  it('blocks a habit that already has its one log of the day', async () => {
-    await db.habit_logs.put({
-      id: '7c6d5e4f-3a2b-4c1d-8e9f-0a1b2c3d4e5f',
-      habit: read.id,
-      local_date: localToday,
-      value: 10,
-      extra_value: null,
-      moment: null,
-      source: 'manual',
-      note: null,
-      client_created_at: new Date().toISOString(),
-      is_deleted: false,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    });
-    renderStopwatch(`/stopwatch?habit=${read.id}`);
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Iniciar' })).toHaveAttribute(
+  describe('with a log of today', () => {
+    const logToday = (habit: Habit, value: number) => {
+      const now = new Date().toISOString();
+      return db.habit_logs.put({
+        id: '7c6d5e4f-3a2b-4c1d-8e9f-0a1b2c3d4e5f',
+        habit: habit.id,
+        local_date: localToday,
+        value,
+        extra_value: null,
+        moment: null,
+        source: 'manual',
+        note: null,
+        client_created_at: now,
+        is_deleted: false,
+        created_at: now,
+        updated_at: now,
+      });
+    };
+
+    it('times a measured habit again and adds both up', async () => {
+      await logToday(read, 10);
+      await openRun();
+      const { user } = renderStopwatch();
+      expect(await screen.findByRole('heading', { name: /^Tiempos de hoy · 10/ })).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Detener' }));
+      const sheet = await screen.findByRole('dialog', { name: 'Registrar el tiempo' });
+      await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
+      expect(
+        await screen.findByRole('heading', { name: /^Tiempos de hoy · 33/ }),
+      ).toBeInTheDocument();
+      expect(await db.habit_logs.count()).toBe(2);
+      // The run closes just after its log is written; then a third one can start.
+      await user.click(await screen.findByRole('button', { name: 'Cronómetro: Leer' }));
+      expect(await screen.findByRole('button', { name: 'Iniciar' })).not.toHaveAttribute(
         'aria-disabled',
-        'true',
-      ),
+      );
+    });
+
+    it('blocks a yes or no habit, which has one answer a day', async () => {
+      await db.habits.put(stretch);
+      await logToday(stretch, 1);
+      renderStopwatch(`/stopwatch?habit=${stretch.id}`);
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Iniciar' })).toHaveAttribute(
+          'aria-disabled',
+          'true',
+        ),
+      );
+    });
+  });
+
+  it('logs a yes for a yes or no habit without asking for an amount', async () => {
+    await db.habits.put(stretch);
+    await openRun({ habit: stretch.id });
+    const { user } = renderStopwatch();
+    await user.click(await screen.findByRole('button', { name: 'Detener' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Registrar el tiempo' });
+    expect(within(sheet).queryByRole('textbox', { name: /Cantidad/ })).toBeNull();
+    await user.click(within(sheet).getByRole('button', { name: 'Guardar' }));
+    await waitFor(async () =>
+      expect(await runEntries()).toEqual([
+        expect.objectContaining({ status: 'stopped', confirmed_minutes: 23, value: 1 }),
+      ]),
     );
   });
 
@@ -274,12 +374,13 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       await user.click(within(dialog).getByRole('radio', { name: 'Guitarra' }));
       await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
       await user.click(await within(dialog).findByRole('radio', { name: 'Ya lo hice' }));
-      const save = within(dialog).getByRole('button', { name: 'Guardar' });
-      expect(save).toHaveAccessibleDescription('Escribe entre 1 y 1440 minutos');
+      // Queried each time: the button mounts again when it stops being disabled.
+      const save = () => within(dialog).getByRole('button', { name: 'Guardar' });
+      expect(save()).toHaveAccessibleDescription('Escribe entre 1 y 1440 minutos');
       await user.type(within(dialog).getByRole('textbox', { name: /Minutos a registrar/ }), '25');
-      expect(save).toHaveAccessibleDescription('Escribe la cantidad');
+      expect(save()).toHaveAccessibleDescription('Escribe la cantidad');
       await user.type(within(dialog).getByRole('textbox', { name: /Cantidad/ }), '3');
-      await user.click(save);
+      await user.click(save());
 
       await waitFor(async () =>
         expect(await db.habit_logs.toArray()).toEqual([

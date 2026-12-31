@@ -43,9 +43,14 @@ and R30 of `api/docs/product/business-rules.md`, item 18 of
    out the pauses.
 4. **Stop.** The screen proposes the measured minutes (rounded to the
    nearest minute, half up, at least 1) and the user confirms or adjusts them.
+   - When the habit already has something logged today, the screen also says how
+     much ("20 of 30 min"), so the person knows what the run adds to. A run
+     started on another day does not say it.
    - Unit `minutes`: the minutes are the log's value.
    - Extra unit `minutes`: the minutes are the extra value and the user
      enters the main value on the same screen.
+   - A yes or no habit with minutes as its extra unit is logged as a yes,
+     without asking for an amount.
    - An optional moment (repeatable habits) and an optional note, as in
      Today.
    The log goes on the day the run started, even when it is stopped after

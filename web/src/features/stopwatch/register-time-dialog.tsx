@@ -12,9 +12,10 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { Branch } from '@/features/habits/habit-list/habit-groups';
+import { disabledBy } from '@/features/stopwatch/disabled-by';
 import { categoryOf } from '@/features/stopwatch/habit-category';
 import { LogFields } from '@/features/stopwatch/log-fields';
-import { MAX_RUN_MINUTES } from '@/features/stopwatch/stopwatch-time';
+import { asksAmount, mainValue, MAX_RUN_MINUTES } from '@/features/stopwatch/stopwatch-time';
 import type { StopInput } from '@/features/stopwatch/use-stopwatch';
 import type { components } from '@/shared/api/schema.gen';
 
@@ -72,7 +73,7 @@ export function RegisterTimeDialog({
     if (block) return block;
     if (step === 'habit' || mode === 'now') return undefined;
     if (!validMinutes(minutes)) return t('register.minutesMissing');
-    return item.unit !== 'minutes' && (value === null || value < 0)
+    return asksAmount(item) && (value === null || value < 0)
       ? t('stopSheet.valueMissing')
       : undefined;
   };
@@ -90,7 +91,7 @@ export function RegisterTimeDialog({
       else if (minutes !== null)
         await onLog(habit, {
           minutes,
-          value: habit.unit === 'minutes' ? null : value,
+          value: mainValue(habit, value),
           moment,
           note,
         });
@@ -174,7 +175,7 @@ export function RegisterTimeDialog({
               name: item.title,
               color: place?.color ?? 'slate',
               ...(place ? { meta: place.path } : {}),
-              ...(reason ? { disabled: true, disabledReason: reason } : {}),
+              ...disabledBy(reason),
             };
           })}
         />
@@ -195,7 +196,7 @@ export function RegisterTimeDialog({
                 icon: Timer,
                 label: t('register.mode.now'),
                 description: t('register.mode.nowHelp'),
-                ...(running ? { disabled: true as const, disabledReason: running } : {}),
+                ...disabledBy(running),
               },
               {
                 value: 'done',

@@ -1,12 +1,13 @@
 import { ChipGroup, FormField, NumberWithUnit } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
+import { asksAmount } from '@/features/stopwatch/stopwatch-time';
 import type { components } from '@/shared/api/schema.gen';
 
 type Habit = components['schemas']['Habit'];
 type Moment = components['schemas']['Moment'];
 
 /**
- * What a timed log takes besides its minutes (flow 09): the main value when the minutes are the
+ * What a timed log takes besides its minutes (flow 09): the amount when the minutes are the
  * extra unit, the moment of a repeatable habit and a note.
  */
 export function LogFields({
@@ -30,7 +31,7 @@ export function LogFields({
   const locale = i18n.language;
   return (
     <>
-      {habit.unit !== 'minutes' ? (
+      {asksAmount(habit) ? (
         <NumberWithUnit
           label={t('stopSheet.value')}
           helper={t('stopSheet.valueHelper')}

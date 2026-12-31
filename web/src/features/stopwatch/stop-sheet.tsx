@@ -2,7 +2,7 @@ import { StopwatchStopSheet } from '@mikairo/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LogFields } from '@/features/stopwatch/log-fields';
-import { measuredMinutes } from '@/features/stopwatch/stopwatch-time';
+import { asksAmount, mainValue, measuredMinutes } from '@/features/stopwatch/stopwatch-time';
 import type { StopInput } from '@/features/stopwatch/use-stopwatch';
 import type { components } from '@/shared/api/schema.gen';
 
@@ -12,15 +12,17 @@ type Moment = components['schemas']['Moment'];
 interface StopSheetProps {
   habit: Habit;
   elapsed: number;
+  /** What the day already has, such as "20 of 30 min"; none without a log before this one. */
+  logged?: string | undefined;
   onClose: () => void;
   onSave: (input: StopInput) => Promise<void>;
 }
 
 /**
- * Step 4 of flow 09: the measured minutes to confirm, the main value, the moment and a note.
- * Mounted on each opening, so it proposes what the run measured until then.
+ * Step 4 of flow 09: the measured minutes to confirm, what the day already has, the main value,
+ * the moment and a note. Mounted on each opening, so it proposes what the run measured until then.
  */
-export function StopSheet({ habit, elapsed, onClose, onSave }: StopSheetProps) {
+export function StopSheet({ habit, elapsed, logged, onClose, onSave }: StopSheetProps) {
   const { t, i18n } = useTranslation('stopwatch');
   const locale = i18n.language;
   const measured = measuredMinutes(elapsed);
@@ -29,13 +31,12 @@ export function StopSheet({ habit, elapsed, onClose, onSave }: StopSheetProps) {
   const [moment, setMoment] = useState<Moment | null>(null);
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
-  const extraMinutes = habit.unit !== 'minutes';
 
   const save = async () => {
-    if (extraMinutes && value === null) return;
+    if (asksAmount(habit) && value === null) return;
     setSaving(true);
     try {
-      await onSave({ minutes, value: extraMinutes ? value : null, moment, note });
+      await onSave({ minutes, value: mainValue(habit, value), moment, note });
     } finally {
       setSaving(false);
     }
@@ -48,7 +49,12 @@ export function StopSheet({ habit, elapsed, onClose, onSave }: StopSheetProps) {
       closeLabel={t('stopSheet.close')}
       cancelLabel={t('stopSheet.back')}
       saveLabel={t('stopSheet.save')}
-      measured={t('stopSheet.measured', { count: measured, habit: habit.title })}
+      measured={[
+        t('stopSheet.measured', { count: measured, habit: habit.title }),
+        logged ? t('stopSheet.logged', { progress: logged }) : undefined,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       minutes={minutes}
       minutesLabel={t('stopSheet.minutes')}
       minutesLabels={{

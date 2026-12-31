@@ -79,6 +79,11 @@ export function useStopwatchRun({
 
   const elapsed = run ? elapsedSeconds(run, now) : 0;
   const progress = habit ? progressOf(habit, today.data, run?.local_date ?? localToday, t) : null;
+  // A run of another day adds to that day, not to today.
+  const loggedToday =
+    habit && run?.local_date === localToday && loggedValue(habit, today.data) > 0
+      ? progress?.valueText
+      : undefined;
   const reason = habit
     ? startBlock(habit, { today: localToday, logged }, t, locale)
     : t('panel.pickFirst');
@@ -154,6 +159,7 @@ export function useStopwatchRun({
           <StopSheet
             habit={habit}
             elapsed={elapsed}
+            logged={loggedToday}
             onClose={() => setStopping(false)}
             onSave={async (input) => {
               setStopping(false);
@@ -166,6 +172,11 @@ export function useStopwatchRun({
       </>
     ),
   };
+}
+
+/** What the habit has on the day Today shows, in its unit. */
+function loggedValue(habit: Habit, today: ReturnType<typeof useToday>['data']): number {
+  return today?.habits.find((entry) => entry.habit.id === habit.id)?.today.total_value ?? 0;
 }
 
 /** The habit's progress on the run's day, from Today while it is that day; none in money. */

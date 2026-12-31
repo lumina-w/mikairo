@@ -49,3 +49,14 @@ export function isTimed(
     (habit.unit === 'minutes' || habit.extra_unit === 'minutes')
   );
 }
+
+/** Whether a timed log asks for its amount: not in minutes, which are measured, nor a yes or no. */
+export function asksAmount(habit: Pick<Habit, 'unit'>): boolean {
+  return habit.unit !== 'minutes' && habit.unit !== 'yes_no';
+}
+
+/** The main value of a timed log; null when the minutes are it. Timing a yes or no is a yes. */
+export function mainValue(habit: Pick<Habit, 'unit'>, amount: number | null): number | null {
+  if (habit.unit === 'minutes') return null;
+  return habit.unit === 'yes_no' ? 1 : amount;
+}

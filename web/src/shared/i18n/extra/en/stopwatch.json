@@ -47,6 +47,7 @@
     "title": "Log the time",
     "measured_one": "You timed {{count}} minute of {{habit}}.",
     "measured_other": "You timed {{count}} minutes of {{habit}}.",
+    "logged": "Today you already have {{progress}}.",
     "minutes": "Minutes to log",
     "decrease": "Subtract a minute",
     "increase": "Add a minute",
