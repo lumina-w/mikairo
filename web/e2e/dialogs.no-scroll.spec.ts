@@ -52,7 +52,8 @@ async function fits(page: Page, screen: string): Promise<void> {
     .evaluate((dialog) =>
       Math.max(
         dialog.getBoundingClientRect().bottom - window.innerHeight,
-        ...[dialog, ...dialog.querySelectorAll('*')]
+        // The open list of a dropdown scrolls by design: it shows at most 288 px of its options.
+        ...[dialog, ...dialog.querySelectorAll(':not([role=listbox])')]
           .filter((item) => /auto|scroll/.test(getComputedStyle(item).overflowY))
           .map((item) =>
             Math.max(item.scrollHeight - item.clientHeight, item.scrollWidth - item.clientWidth),
@@ -166,15 +167,16 @@ for (const lang of ['es', 'en'] as const) {
     await expect(page).toHaveURL(/\/today$/);
   });
 
-  test(`a busy Today shows the rest on demand and its filters fit ${lang}`, async ({ page }) => {
+  test(`a busy Today closes and opens its areas and its filters fit ${lang}`, async ({ page }) => {
     await start(page, lang, { responses: busyToday });
     await page.goto('/today');
     const cards = page.getByRole('main').getByRole('heading', { name: /^Caminar/ });
-    await cards.first().waitFor();
-    const few = await cards.count();
-    await press(/^(Ver|Show) \d+ (más|more)/)(page);
+    // The areas hold every habit, with no limit; the person closes and opens them.
     await expect(cards).toHaveCount(14);
-    expect(few).toBeLessThan(14);
+    await press(/^(Colapsar todo|Collapse all)/)(page);
+    await expect(cards).toHaveCount(0);
+    await press(/^(Expandir todo|Expand all)/)(page);
+    await expect(cards).toHaveCount(14);
     await press(/^(Filtrar y organizar|Filter and organize)/)(page);
     const dialog = dialogOf(page).last();
     await dialog.waitFor();

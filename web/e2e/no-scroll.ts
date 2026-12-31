@@ -69,7 +69,7 @@ export const goalHabits = {
 const today = examples.getToday.responses['200'];
 const [due] = today.habits;
 
-/** Today with fourteen habits of several areas, more than a section shows at first. */
+/** Today with fourteen habits in two areas. */
 export const busyToday = {
   '/today': {
     ...today,
@@ -79,7 +79,9 @@ export const busyToday = {
         ...due?.habit,
         id: `00000000-0000-4000-8000-0000000000${String(index + 10)}`,
         title: `Caminar treinta minutos ${String(index + 1)}`,
-        ...(index % 2 ? {} : { area: 'leisure', subcategory: 'id-leisure.travel.trips' }),
+        ...(index % 2
+          ? { area: 'health', subcategory: 'id-health.physical.hydration' }
+          : { area: 'leisure', subcategory: 'id-leisure.outings.getaways' }),
       },
     })),
   },
