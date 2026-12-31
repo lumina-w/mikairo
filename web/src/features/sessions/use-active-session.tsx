@@ -133,42 +133,54 @@ export function useActiveSession({
       };
 
   return {
-    notices:
-      blockLeftMs !== null && blockLeftMs <= BLOCK_WARNING_MS ? (
-        <Banner
-          tone="warning"
-          title={t('run.blockEndingTitle')}
-          dismissLabel={t('list.dismiss')}
-          action={
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              icon={RefreshCw}
-              {...blockedBy(
-                !online
-                  ? t('common:onlineOnly')
-                  : syncCalendar.isPending
-                    ? t('run.syncing')
-                    : undefined,
-              )}
-              onClick={() =>
-                syncCalendar.mutate(undefined, {
-                  onSuccess: () => toast(t('run.syncQueued'), { tone: 'info' }),
-                  onError: (error) => toast(describeError(error), { tone: 'error' }),
-                })
-              }
-            >
-              {t('run.syncCalendar')}
-            </Button>
-          }
-        >
-          {t('run.blockEnding', {
-            count: Math.ceil(blockLeftMs / 60_000),
-            minutes: Math.ceil(blockLeftMs / 60_000),
-          })}
-        </Banner>
-      ) : null,
+    notices: (
+      <>
+        {blockLeftMs !== null && blockLeftMs <= BLOCK_WARNING_MS ? (
+          <Banner
+            tone="warning"
+            title={t('run.blockEndingTitle')}
+            dismissLabel={t('list.dismiss')}
+            action={
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                icon={RefreshCw}
+                {...blockedBy(
+                  !online
+                    ? t('common:onlineOnly')
+                    : syncCalendar.isPending
+                      ? t('run.syncing')
+                      : undefined,
+                )}
+                onClick={() =>
+                  syncCalendar.mutate(undefined, {
+                    onSuccess: () => toast(t('run.syncQueued'), { tone: 'info' }),
+                  })
+                }
+              >
+                {t('run.syncCalendar')}
+              </Button>
+            }
+          >
+            {t('run.blockEnding', {
+              count: Math.ceil(blockLeftMs / 60_000),
+              minutes: Math.ceil(blockLeftMs / 60_000),
+            })}
+          </Banner>
+        ) : null}
+        {syncCalendar.isError ? (
+          <Banner
+            tone="error"
+            title={t('run.syncFailedTitle')}
+            dismissLabel={t('list.dismiss')}
+            action={null}
+          >
+            {describeError(syncCalendar.error)}
+          </Banner>
+        ) : null}
+      </>
+    ),
     timer: (
       <FocusTimer
         size={size}

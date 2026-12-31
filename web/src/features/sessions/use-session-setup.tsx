@@ -27,6 +27,7 @@ import {
 import { blocksOf, startableBlock } from '@/features/sessions/session-blocks';
 import { useSessionStore } from '@/features/sessions/session-store';
 import type { TimerConfig } from '@/features/sessions/timer';
+import { useNow } from '@/features/sessions/use-now';
 import { useDefaultPreset } from '@/features/sessions/use-presets';
 import { useDayEvents } from '@/features/sessions/use-session-blocks';
 import { useStartableBlocks } from '@/features/sessions/use-startable-block';
@@ -89,6 +90,8 @@ export function useSessionSetup({
   const locale = i18n.language;
   const online = useOnline();
   const me = useMe();
+  // Offline, the block opens and ends while the setup is on screen.
+  const now = useNow(!online);
   const { presets: presetList, preset: byDefault, loading } = useDefaultPreset();
   const backlog = useBacklog(habitId, online);
   const [block] = useStartableBlocks(habitId ? [habitId] : [], online);
@@ -126,7 +129,6 @@ export function useSessionSetup({
   const config = configOf(preset ?? custom);
   // Offline, the block and its end come from the calendar the device read last.
   const offlineBlock = () => {
-    const now = Date.now();
     const found = startableBlock(habitId, blocksOf(events.data ?? [], [habitId], now), now);
     return events.data?.find((event) => event.id === found?.block.instance) ?? null;
   };

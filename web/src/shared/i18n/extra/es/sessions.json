@@ -109,7 +109,8 @@
     "noPlan": "Esta sesión no tiene plan. Añade elementos del backlog si quieres.",
     "syncCalendar": "Sincronizar calendario",
     "syncing": "Sincronizando…",
-    "syncQueued": "Sincronizando tu calendario. El cambio puede tardar un minuto."
+    "syncQueued": "Sincronizando tu calendario. El cambio puede tardar un minuto.",
+    "syncFailedTitle": "No pudimos sincronizar tu calendario"
   },
   "summary": {
     "status": {

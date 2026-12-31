@@ -21,7 +21,6 @@ import {
   CircleDot,
   CircleMinus,
   type LucideIcon,
-  Pencil,
   Play,
   Plus,
   RefreshCw,
@@ -337,7 +336,7 @@ export function SessionsPage() {
           {todaySessions.length === 0 ? (
             <EmptyState
               size="card"
-              headingLevel={4}
+              headingLevel={3}
               illustration="empty-sessions"
               title={t('history.empty.title')}
               action={null}
@@ -408,7 +407,6 @@ export function SessionsPage() {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    icon={Pencil}
                     {...blockedBy(online ? undefined : t('common:onlineOnly'))}
                     onClick={() => openForm(`/habits/${habit.id}/edit`)}
                   >

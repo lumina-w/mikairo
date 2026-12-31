@@ -109,7 +109,8 @@
     "noPlan": "This session has no plan. Add items from the backlog if you like.",
     "syncCalendar": "Sync calendar",
     "syncing": "Syncing…",
-    "syncQueued": "Syncing your calendar. The change can take a minute."
+    "syncQueued": "Syncing your calendar. The change can take a minute.",
+    "syncFailedTitle": "We could not sync your calendar"
   },
   "summary": {
     "status": {
