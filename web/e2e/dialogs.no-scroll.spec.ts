@@ -21,12 +21,6 @@ const press = (name: RegExp) => (page: Page) =>
 const row = (name: RegExp) => (page: Page) =>
   page.getByRole('main').getByText(name).filter({ visible: true }).last().click();
 
-/** A picture of one pixel. */
-const PIXEL = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  'base64',
-);
-
 /** Each dialog by its address and, when it has none, what opens it. */
 const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Promise<void>][] = [
   ['habit filters', '/habits', press(/^(Filtrar|Filter)$/)],
@@ -46,7 +40,7 @@ const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Prom
     async (page) => {
       const chooser = page.waitForEvent('filechooser');
       await page.getByRole('button', { name: /^(Añadir imagen|Add image)$/ }).click();
-      await (await chooser).setFiles({ name: 'cover.png', mimeType: 'image/png', buffer: PIXEL });
+      await (await chooser).setFiles('public/brands/icon-192.png');
       await page.getByRole('button', { name: /^(Cambiar imagen|Change image)$/ }).waitFor();
     },
   ],

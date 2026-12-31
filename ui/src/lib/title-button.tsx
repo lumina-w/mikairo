@@ -25,8 +25,8 @@ export function TitleButton({
   className,
   hint,
   hitArea = true,
+  inline = false,
   onClick,
-  overlay = false,
   title,
 }: {
   className?: string;
@@ -35,38 +35,45 @@ export function TitleButton({
   hitArea?: boolean;
   onClick: () => void;
   /**
-   * Lays the button over the title instead of around it, so the title is inline text and what
-   * follows it, such as an info button, sits right after its last word even when it wraps. The
-   * parent is `relative` and hugs the title.
+   * Draws the title as inline text, so what follows it, such as an info button, sits right after
+   * its last word even when it wraps, which a `button` element never allows. The parent is
+   * `relative` and hugs the title.
    */
-  overlay?: boolean;
+  inline?: boolean;
   title: string;
 }): ReactElement {
   const hintId = useId();
+  const area =
+    "before:absolute before:inset-x-0 before:top-1/2 before:h-tap before:-translate-y-1/2 before:content-['']";
+  const shared = 'cursor-pointer rounded-sm break-words hover:underline';
   return (
     <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-describedby={hintId}
-        aria-label={overlay ? title : undefined}
-        onClick={() => onClick()}
-        className={cn(
-          'cursor-pointer rounded-sm',
-          overlay
-            ? 'peer absolute inset-0'
-            : 'relative min-h-6 text-start break-words hover:underline',
-          hitArea &&
-            "before:absolute before:inset-x-0 before:top-1/2 before:h-tap before:-translate-y-1/2 before:content-['']",
-          className,
-        )}
-      >
-        {!overlay && title}
-      </button>
-      {overlay && (
-        <span aria-hidden className="peer-hover:underline">
+      {inline ? (
+        <span
+          role="button"
+          tabIndex={0}
+          aria-haspopup="dialog"
+          aria-describedby={hintId}
+          onClick={() => onClick()}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            onClick();
+          }}
+          className={cn(shared, hitArea && area, className)}
+        >
           {title}
         </span>
+      ) : (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-describedby={hintId}
+          onClick={() => onClick()}
+          className={cn('relative min-h-6 text-start', shared, hitArea && area, className)}
+        >
+          {title}
+        </button>
       )}
       {/* Hidden, so it is read only as the description of the button. */}
       <span id={hintId} hidden>

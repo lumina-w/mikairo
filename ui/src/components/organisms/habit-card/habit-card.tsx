@@ -199,7 +199,7 @@ export function HabitCard(props: HabitCardProps) {
         title={title}
         hint={props.titleHint}
         onClick={props.onTitleClick}
-        overlay={!!kind?.info}
+        inline={!!kind?.info}
       />
     );
   } else if (props.href) {

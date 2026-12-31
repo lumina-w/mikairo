@@ -102,14 +102,12 @@ The session of a page in progress updates its row when its work is pushed.
 - [ ] `web`, `ui`, `api`: **review, redesign and validate** Habits, Sessions,
   Stopwatch, Reports, Shop, Profile, Settings and Notifications, one by one with
   the owner. The items below that name one of these pages are part of its review.
-- [ ] `web`: **fix the four type errors of the branch first**, found at 18:19 COT
-  on 31-12-2026, after the push; until then `web` does not pass its types:
-  - `goals/goal-measure-info.test.tsx:93`: `/habits/:id` has to be `/habits/{id}`.
-  - `goals/goals-period-navigator.tsx:45`: `currentLabel` and `onCurrent` of
-    `PeriodNavigator` go together or not at all.
-  - `today/detail/habit-day.tsx:48`: the map of tones has no `over-limit`, the new
-    status of Calendar.
-  - `vision/objective-form-steps.tsx:36`: `formatLocalDate` is not used.
+- [ ] `web`, `ui`: **build `ui/dist` and run the types and unit tests first**
+  (31-12-2026). The type errors found that evening are fixed, two of them in
+  `e2e/`, without a last full run. The title of a habit or a goal with an info
+  button is now inline text with the role of a button (`title-button.tsx`): run the
+  tests of `HabitCard`, `HabitLogRow` and Goals ("shows a goal with where it sits"
+  failed before this change).
 - [ ] `ci`: CI has not run on this branch; it runs with the pull request. The
   production images of `api` and `web` build (30-12-2026).
 - [ ] `api`: the tests of the last commits of 30-12-2026 (goals, plans,

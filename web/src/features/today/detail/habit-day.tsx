@@ -15,6 +15,7 @@ const BAR_TONES = {
   'min-met': 'success',
   'goal-met': 'achievement',
   missed: 'action',
+  'over-limit': 'action',
   protected: 'action',
 } as const;
 

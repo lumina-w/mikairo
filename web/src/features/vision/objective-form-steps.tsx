@@ -33,7 +33,6 @@ import {
 } from '@/features/vision/objective-draft';
 import { unitScale } from '@/features/goals/goal-metric-format';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
-import { formatLocalDate } from '@/shared/lib/dates';
 
 interface StepProps {
   draft: ObjectiveDraft;

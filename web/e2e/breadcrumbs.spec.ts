@@ -11,7 +11,7 @@ test.describe('where a page is (navigation.md, "Breadcrumbs")', () => {
   test.beforeEach(({ page }) => page.clock.setFixedTime(EXAMPLE_NOW));
 
   for (const [name, path, root] of PAGES)
-    test(`keeps the trail of ${name} in sight, from its root`, async ({ page }, info) => {
+    test(`keeps the trail of ${name} in sight, from its root`, async ({ page }) => {
       await page.goto(path);
       const trail = page.locator('[data-part="header"] [data-part="breadcrumb"]');
       await expect(trail.getByRole('link').first()).toHaveText(root);
@@ -19,12 +19,10 @@ test.describe('where a page is (navigation.md, "Breadcrumbs")', () => {
       await page.mouse.wheel(0, 3000);
       await page.waitForTimeout(400);
       await expect(trail).toBeInViewport({ ratio: 1 });
-      if (process.env.SHOTS)
-        await page.screenshot({ path: `test-results/crumbs/${info.project.name}-${name}.png` });
       await expectAccessible(page);
     });
 
-  test('keeps the trail of a summary in sight, from its root', async ({ page }, info) => {
+  test('keeps the trail of a summary in sight, from its root', async ({ page }) => {
     await page.goto('/today');
     await page.getByRole('button', { name: 'Drink water', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Drink water' });
@@ -32,27 +30,19 @@ test.describe('where a page is (navigation.md, "Breadcrumbs")', () => {
     await expect(trail.getByRole('link').first()).toHaveText('Hábitos');
     await dialog.locator('[data-part="body"]').evaluate((body) => body.scrollTo(0, 3000));
     await expect(trail).toBeInViewport({ ratio: 1 });
-    if (process.env.SHOTS)
-      await page.screenshot({ path: `test-results/crumbs/${info.project.name}-dialog.png` });
     await expectAccessible(page);
   });
 
-  test('puts the info button of a habit after the last word of its title', async ({
-    page,
-  }, info) => {
+  test('puts the info button of a habit after the last word of its title', async ({ page }) => {
     await page.goto('/today');
     const title = page.locator('[data-part="title"]').filter({ hasText: 'Drink water' }).first();
     const button = title.getByRole('button', { name: /^Cómo se mide|^Cómo/ }).first();
     await expect(button).toBeVisible();
-    if (process.env.SHOTS) {
-      await title.scrollIntoViewIfNeeded();
-      await page.screenshot({ path: `test-results/crumbs/${info.project.name}-today.png` });
-    }
     // Long titles wrap: the icon stays on the line of the last word, never under it.
     const under = await page.locator('[data-part="title"]').evaluateAll((titles) => {
       const last = 'Tomar dos litros de agua antes de la comida';
       return titles.flatMap((node) => {
-        const text = node.querySelector('[aria-hidden]');
+        const text = node.querySelector('[role=button]');
         const icon = node.querySelector('button svg');
         if (!text || !icon) return [];
         text.textContent = last;
@@ -65,8 +55,6 @@ test.describe('where a page is (navigation.md, "Breadcrumbs")', () => {
       });
     });
     expect(under).toEqual([]);
-    if (process.env.SHOTS)
-      await page.screenshot({ path: `test-results/crumbs/${info.project.name}-long.png` });
     await button.click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await expectAccessible(page);

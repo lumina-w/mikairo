@@ -53,6 +53,7 @@ describe('HabitCard', () => {
     );
     const title = screen.getByRole('button', { name: base.title });
     const button = screen.getByRole('button', { name: 'How it is measured' });
+    expect(screen.getByRole('article', { name: base.title })).toBeInTheDocument();
     expect(title).toHaveAccessibleDescription('See the detail');
     expect(title.closest('[data-part="title"]')).toContainElement(button);
     expect(button.closest('[data-part="kind"], h3')).toBeNull();
@@ -60,6 +61,10 @@ describe('HabitCard', () => {
     expect(onTitleClick).toHaveBeenCalledOnce();
     await user.click(button);
     expect(onTitleClick).toHaveBeenCalledOnce();
+    title.focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    expect(onTitleClick).toHaveBeenCalledTimes(3);
   });
 
   it('says in words what kind of habit it is and how often it is due (WCAG 1.4.1)', () => {

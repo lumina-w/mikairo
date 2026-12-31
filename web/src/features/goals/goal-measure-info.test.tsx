@@ -28,8 +28,7 @@ const metricWith = (patch: Partial<GoalMetric>): GoalMetric => ({
   current_value: 2,
   ...patch,
 });
-const open = (goal: Goal, today = TODAY) =>
-  renderUi(<GoalMeasureInfo goal={goal} today={today} />);
+const open = (goal: Goal, today = TODAY) => renderUi(<GoalMeasureInfo goal={goal} today={today} />);
 const region = (name: string) => screen.getByRole('region', { name });
 
 beforeEach(async () => {
@@ -90,7 +89,7 @@ describe('the explanation of a goal (flow 14, decisions 1 to 5)', () => {
 
   it('names the habit a value comes from', async () => {
     const habit = example<components['schemas']['Habit']>('getHabit');
-    server.use(http.get('/habits/:id', () => HttpResponse.json({ ...habit, title: 'Leer' })));
+    server.use(http.get('/habits/{id}', () => HttpResponse.json({ ...habit, title: 'Leer' })));
     open(
       goalWith({
         metrics: [

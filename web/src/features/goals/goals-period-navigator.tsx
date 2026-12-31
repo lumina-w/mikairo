@@ -1,4 +1,4 @@
-import { PeriodNavigator } from '@mikairo/ui';
+import { PeriodNavigator, type PeriodNavigatorCurrentProps } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
 import { type GoalHorizon, periodStartOf, shiftPeriod } from '@/features/goals/goal-periods';
@@ -41,6 +41,14 @@ export function GoalsPeriodNavigator({
             locale,
           ),
         };
+  // Both or neither: the button back shows only away from the current period.
+  const back: PeriodNavigatorCurrentProps =
+    start === current
+      ? {}
+      : {
+          currentLabel: t(`navigator.${horizon}.current`),
+          onCurrent: () => onStart(current),
+        };
   return (
     <PeriodNavigator
       aria-label={t(`horizon.${horizon}`)}
@@ -50,12 +58,7 @@ export function GoalsPeriodNavigator({
       onPrevious={() => onStart(shiftPeriod(horizon, start, -1, weekRule))}
       onNext={() => onStart(shiftPeriod(horizon, start, 1, weekRule))}
       {...(start > current ? { nextDisabledReason: t(`navigator.${horizon}.last`) } : {})}
-      {...(start === current
-        ? {}
-        : {
-            currentLabel: t(`navigator.${horizon}.current`),
-            onCurrent: () => onStart(current),
-          })}
+      {...back}
     />
   );
 }

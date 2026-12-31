@@ -161,6 +161,10 @@ describe('HabitLogRow', () => {
     expect(onTitleClick).toHaveBeenCalledOnce();
     await user.click(button);
     expect(onTitleClick).toHaveBeenCalledOnce();
+    title.focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    expect(onTitleClick).toHaveBeenCalledTimes(3);
   });
 
   it('keeps each button in the column of its variant', () => {
