@@ -3,12 +3,13 @@ import { cloneElement, type ReactElement, useId, useLayoutEffect, useRef, useSta
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { cn } from '@/lib/cn';
 import { createFloatingLayer } from '@/lib/floating-layer';
+import { SoftLeave, type SoftLeaveMotion } from '@/lib/soft-leave';
 
-/** One layer for every bubble of a document, so a frame keeps its own. */
 /** The theme of the closest `data-theme` scope around a node. */
 const scopeTheme = (node: Element | null) =>
   node?.closest('[data-theme]')?.getAttribute('data-theme') ?? undefined;
 
+/** One layer for every bubble of a document, so a frame keeps its own. */
 function tooltipLayer(document: Document): HTMLElement {
   const existing = document.querySelector<HTMLElement>('body > [data-tooltip-layer]');
   if (existing) return existing;
@@ -16,6 +17,15 @@ function tooltipLayer(document: Document): HTMLElement {
   layer.setAttribute('data-tooltip-layer', '');
   return layer;
 }
+
+/** The bubble that is fading out, one for the page: the next one that opens takes its place. */
+const lastCopy: { current: HTMLElement | null } = { current: null };
+
+/** A bubble fades out alone; when another is already open it goes at once, so two never show. */
+const leaveOf = (bubble: HTMLElement): SoftLeaveMotion | undefined => {
+  const bubbles = [...bubble.ownerDocument.querySelectorAll('[data-tooltip-content]')];
+  return bubbles.some((other) => other !== bubble) ? undefined : { duration: 'micro' };
+};
 
 export type TooltipSide = 'top' | 'right' | 'bottom' | 'left';
 
@@ -86,6 +96,7 @@ export function Tooltip({
   const descriptionId = id ?? generatedId;
   const describedBy = [children.props['aria-describedby'], descriptionId].filter(Boolean).join(' ');
   const trigger = useRef<HTMLSpanElement>(null);
+  const bubble = useRef<HTMLDivElement>(null);
   // The portal leaves the trigger's theme scope, so the bubble carries that scope's theme itself.
   // It is read again on every opening, so a theme switched after mount reaches the bubble.
   const [theme, setTheme] = useState<string>();
@@ -117,6 +128,7 @@ export function Tooltip({
         </RadixTooltip.Trigger>
         <RadixTooltip.Portal container={layer}>
           <RadixTooltip.Content
+            ref={bubble}
             data-tooltip-content=""
             data-theme={theme}
             side={side}
@@ -128,6 +140,7 @@ export function Tooltip({
             className="z-(--mk-z-index-tooltip) w-max max-w-60 animate-fade-in rounded-sm bg-toast-bg px-2 py-1 text-style-caption text-toast-fg shadow-float forced-colors:border forced-colors:border-[CanvasText]"
           >
             {content}
+            <SoftLeave contentRef={bubble} copyRef={lastCopy} motionFor={leaveOf} />
           </RadixTooltip.Content>
         </RadixTooltip.Portal>
       </RadixTooltip.Root>

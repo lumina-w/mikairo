@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode, useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,7 +8,7 @@ import { Tabs } from '@/components/molecules/tabs/tabs';
 import { Dialog } from '@/components/organisms/dialog/dialog';
 import { StepDialog } from '@/components/organisms/step-dialog/step-dialog';
 import { TreePicker } from '@/components/organisms/tree-picker/tree-picker';
-import { enter, useSoftHeight } from '@/lib/soft-changes';
+import { enter, useSoftHeight, useSoftRows } from '@/lib/soft-changes';
 
 interface Played {
   element: Element;
@@ -110,6 +110,71 @@ describe('useSoftHeight', () => {
     expect(played.map(({ frames }) => frames.map((frame) => frame.height))).toEqual([
       ['200px', '100px'],
     ]);
+  });
+});
+
+describe('useSoftRows', () => {
+  function Table({ open }: { open: boolean }) {
+    const ref = useRef<HTMLTableElement>(null);
+    const leaving = useSoftRows(ref, [{ key: 'health', open }]).includes('health');
+    return (
+      <table ref={ref}>
+        <tbody data-group="health">
+          <tr>
+            <th>Health</th>
+          </tr>
+          {(open || leaving) && (
+            <tr inert={leaving}>
+              <td>
+                <div data-fold="">Read</div>
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    );
+  }
+  const heights = () => played.map(({ frames }) => frames.map(({ height }) => height));
+  let height = 52;
+
+  beforeEach(() => {
+    height = 52;
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => height);
+  });
+
+  it('unfolds the rows of the group that opens, and plays nothing at first', () => {
+    const { rerender } = render(<Table open={false} />);
+    expect(played).toHaveLength(0);
+    rerender(<Table open />);
+    expect(heights()).toEqual([['0px', '52px']]);
+  });
+
+  it('keeps the rows inert while they fold and takes them out at the end', async () => {
+    const { rerender } = render(<Table open />);
+    rerender(<Table open={false} />);
+    expect(heights()).toEqual([['52px', '0px']]);
+    expect(screen.getByText('Read').closest('tr')).toHaveAttribute('inert');
+    act(() => endAll.forEach((end) => end()));
+    await waitFor(() => expect(screen.queryByText('Read')).not.toBeInTheDocument());
+  });
+
+  it('goes back from where it is when the group opens half way', () => {
+    const { rerender } = render(<Table open />);
+    rerender(<Table open={false} />);
+    height = 20;
+    rerender(<Table open />);
+    expect(heights().at(-1)?.[0]).toBe('20px');
+    expect(screen.getByText('Read').closest('tr')).not.toHaveAttribute('inert');
+  });
+
+  it('only fades what opens under reduced motion, and closes at once (WCAG 2.3.3)', () => {
+    motion('0ms');
+    const { rerender } = render(<Table open={false} />);
+    rerender(<Table open />);
+    expect(played.map(({ frames }) => frames)).toEqual([[{ opacity: 0 }, { opacity: 1 }]]);
+    rerender(<Table open={false} />);
+    expect(played).toHaveLength(1);
+    expect(screen.queryByText('Read')).not.toBeInTheDocument();
   });
 });
 

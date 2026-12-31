@@ -25,6 +25,15 @@ export const Missed: Story = {
   tags: ['!dev'],
   args: { status: 'missed', label: 'Reading: missed', pressed: undefined, onClick: undefined },
 };
+export const OverLimit: Story = {
+  tags: ['!dev'],
+  args: {
+    status: 'over-limit',
+    label: 'Coffee: over the limit',
+    pressed: undefined,
+    onClick: undefined,
+  },
+};
 export const Protected: Story = {
   tags: ['!dev'],
   args: {

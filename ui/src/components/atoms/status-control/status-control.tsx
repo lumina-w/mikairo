@@ -1,9 +1,9 @@
-import { Check, CheckCheck, Minus, Plus, Shield, type LucideIcon } from 'lucide-react';
+import { Ban, Check, CheckCheck, Plus, Shield, X, type LucideIcon } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import { cn } from '@/lib/cn';
 
 export type StatusControlStatus =
-  'goal-met' | 'in-progress' | 'min-met' | 'missed' | 'pending' | 'protected';
+  'goal-met' | 'in-progress' | 'min-met' | 'missed' | 'over-limit' | 'pending' | 'protected';
 
 export type StatusControlSize = 'sm' | 'md';
 
@@ -34,7 +34,10 @@ export interface StatusControlProps {
    * legend; never `sm` with `onClick`.
    */
   size?: StatusControlSize;
-  /** The status of the habit today; it picks the fill, the ring and the icon. */
+  /**
+   * The status of the habit today; it picks the fill, the ring and the icon. `missed` is a habit to
+   * build not done; `over-limit` is a habit to quit over its limit, or relapsed.
+   */
   status: StatusControlStatus;
 }
 
@@ -43,7 +46,8 @@ const statusClasses: Record<StatusControlStatus, string> = {
   'in-progress':
     'border-(length:--mk-border-width-strong) border-action bg-transparent text-action-text',
   'min-met': 'bg-success text-on-success',
-  missed: 'bg-surface-sunken text-fg-muted',
+  missed: 'bg-danger-subtle text-danger-text',
+  'over-limit': 'bg-danger-subtle text-danger-text',
   pending:
     'border-(length:--mk-border-width-strong) border-border-control bg-transparent text-fg-subtle',
   protected: 'bg-reward-subtle text-reward-text',
@@ -59,7 +63,8 @@ const statusIcons: Record<StatusControlStatus, LucideIcon | null> = {
   'goal-met': CheckCheck,
   'in-progress': Plus,
   'min-met': Check,
-  missed: Minus,
+  missed: X,
+  'over-limit': Ban,
   pending: null,
   protected: Shield,
 };

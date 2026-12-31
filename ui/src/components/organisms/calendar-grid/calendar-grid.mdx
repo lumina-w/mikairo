@@ -23,7 +23,7 @@ The CalendarGrid is the month of the calendar screen (`/calendar`): every day of
 
 1. **Card:** a [Card](?path=/docs/atoms-card--docs) around the table, with 12 px of padding from a 480 px column and 4 px on the sides below, so the grid fits any phone column; a column narrower than 320 px scrolls sideways inside it.
 2. **Weekday headers:** the narrow day name in `fg-muted`, from `weekStartDay` and `locale`; the full name is the header's `abbr`.
-3. **Day button:** the day number over its share, in a `control` corner, both hidden from assistive technology: a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) sentence inside names the day, its share and its state; filled with the `heatmap` token of its level. A day with nothing scheduled is a dashed `border` box with its number alone, and a day with no summary yet shows its number on no fill.
+3. **Day button:** the day number over its share, in a `control` corner, both hidden from assistive technology: a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) sentence inside names the day, its share and its state; filled with the `heatmap` token of its level. A day with no share, or with no summary, is its number alone on no fill.
 4. **Today:** its number underlined, with `aria-current="date"`.
 5. **Selected day:** the day whose detail is open, with a 2 px `fg` ring 2 px off the day.
 6. **Neighbouring days:** the cells of the previous and next month, left empty so the first day sits under its weekday.
@@ -76,7 +76,7 @@ Every day has its summary, and the day whose detail is open is ringed.
 
 ### List
 
-`view="list"` shows the days with a summary as a table in the same Card: the full date, a button that opens the day, and its share, followed by the day's `detail` in `fg-muted` when the product passes one, such as "3/4" for 3 habits met of 4 due. A day with nothing scheduled shows `labels.unscheduled`, and one with no result yet its `openLabel`, such as "Pending". `legendAction`, such as View as grid, sits below the table.
+`view="list"` shows the days with a summary as a table in the same Card: the full date, a button that opens the day, and its share, followed by the day's `detail` in `fg-muted` when the product passes one, such as "3/4" for 3 habits met of 4 due. A day with no share is a blank cell that reads its `blankLabel`, such as Still open. `legendAction`, such as View as grid, sits below the table.
 
 **When to use:** when the person asks for the list, through the button the page passes in `legendAction`.
 
@@ -119,7 +119,7 @@ Every day has its summary, and the day whose detail is open is ringed.
   componentColumn
   rows={[
     { part: 'Info button', component: 'Atoms/IconButton', value: '44 px' },
-    { part: 'Panel', component: 'Atoms/Popover', utility: 'w-96', value: '384 px at most' },
+    { part: 'Panel', component: 'Atoms/Popover', token: '--mk-size-message-column', value: '384 px; more with `width`' },
   ]}
 />
 
@@ -206,31 +206,27 @@ The CalendarGrid has no loading or disabled state of its own: the page shows a s
   componentColumn
   rows={[
     {
-      part: 'Level 0, no log',
+      part: 'Level 0, none met',
       token: '--mk-color-heatmap-0',
       utility: 'bg-heatmap-0',
     },
   ]}
 />
 
-### Selected and nothing scheduled
+### Selected and no share
 
-`selectedDate` is ringed in `fg` and its cell is `aria-selected`. A day whose `pct` is `null` is a dashed box.
+`selectedDate` is ringed in `fg` and its cell is `aria-selected`. A day whose `pct` is `null` is its number alone, and `dayLabel` says why.
 
 **When to use:** while the detail of a day is open.
 
-**When not to use:** a day with nothing scheduled; it stays dashed.
+**When not to use:** to mark a day with no share; it stays blank.
 
 <ThemePreview of={CalendarGridStories.PastMonth} layout="rows" />
 
 <ComponentTokens
   componentColumn
   rows={[
-    {
-      part: 'Nothing scheduled',
-      token: '--mk-color-border',
-      utility: 'border-dashed border-border',
-    },
+    { part: 'No share', utility: 'bg-transparent text-fg', value: 'number alone' },
   ]}
 />
 
@@ -377,12 +373,12 @@ Each level has its own text color, `on-heatmap-0` to `on-heatmap-4`, which keeps
 
 <PropsTable of={CalendarGridStories} />
 
-`days` holds the product's `DaySummary` of each day: `date`, `pct` (`null` when nothing was scheduled) and `level`, which the product computes with `heatmapLevel(share)` of the [Heatmap](?path=/docs/organisms-heatmap--docs). A day left out has no data yet. The grid never changes `month` itself: `onMonthChange` gets the month to show, the page passes it back in `month`, and the focus lands on the same day number, the last day of a shorter month at most.
+`days` holds the product's `DaySummary` of each day: `date`, `pct` (`null` with no share: still open, not here yet or nothing due) and `level`, which the product computes with `heatmapLevel(share)` of the [Heatmap](?path=/docs/organisms-heatmap--docs). A day left out has no data yet. The grid never changes `month` itself: `onMonthChange` gets the month to show, the page passes it back in `month`, and the focus lands on the same day number, the last day of a shorter month at most.
 
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The grid is a table with the `grid` role, named by `aria-label`, with a column header for each weekday, and the list view is a table with a caption and headers.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each painted day shows its share as text, a day with nothing scheduled is dashed, and `view="list"` gives the month with no colour at all.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each painted day shows its share as text, and `view="list"` gives the month with no colour at all.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The day number and share take an ink chosen for each level, in both themes.
 - [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two dimensions. Seven 44 px days fit a 320 px column, so the grid never scrolls sideways.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrows, Home, End, Page Up and Page Down move between days and months, and Enter or Space open a day.
@@ -450,8 +446,9 @@ Each level has its own text color, `on-heatmap-0` to `on-heatmap-4`, which keeps
 ## Content
 
 - **Grid name:** the month and year, such as October 2026, through `aria-label`.
-- **Day label:** the date, its share and its state, such as 27 October: 71 % met, selected; a day with no data says so, such as 30 October: no data yet.
-- **List headers:** one or two words, sentence case: Date, Completion; the empty text says why, such as Nothing scheduled.
+- **Day label:** the date, its share and its state, such as 27 October: 71 % met, selected; a day with no share says why, such as 30 October: not here yet.
+- **List headers:** one or two words, sentence case: Date, Completion.
+- **Blank label:** why a day has no share, in two to four words, such as Still open, Not here yet or Nothing was due; it is read, not shown.
 - **Legend action:** the page's button, such as View as list or View as grid.
 - **Language:** every text comes in through props, translated by the product; dates and shares follow `locale`.
 
@@ -509,13 +506,13 @@ Each level has its own text color, `on-heatmap-0` to `on-heatmap-4`, which keeps
     </tr>
     <tr>
       <td>
-        Mark a day with nothing scheduled with a null share.
+        Leave a day with nothing due with a null share.
         <PracticeExample>
           <code>{"{ date: '2026-10-04', pct: null, level: 0 }"}</code>
         </PracticeExample>
       </td>
       <td>
-        Show a day with nothing scheduled as 0 %.
+        Show a day with nothing due as 0 %.
         <PracticeExample>
           <code>{"{ date: '2026-10-04', pct: 0, level: 0 }"}</code>
         </PracticeExample>

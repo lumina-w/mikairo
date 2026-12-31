@@ -204,7 +204,11 @@ function DayParts({
       items: shown,
       getKey: (item) => item.habit.id,
       renderItem: (item) => {
-        const mark = dayMark({ ...item, date, times_result: timesResultOf(item) }, today);
+        const mark = dayMark(
+          { ...item, date, times_result: timesResultOf(item) },
+          today,
+          item.habit.kind,
+        );
         const label = t(`common:${mark.labelKey}`);
         const row = {
           leading: <HabitMark mark={mark} label={label} />,

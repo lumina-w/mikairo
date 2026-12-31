@@ -53,7 +53,7 @@ Each graph plots progress against elapsed time. A straight line maintains consta
 
 ### Animations
 
-Each animation of the theme combines a keyframe set with the duration and easing roles above. The Reduced motion column shows what replaces it when reduced motion is requested. Today `fade-in` (Tooltip, Popover, Banner, FieldMessage, PasswordRequirements and the ConfirmDialog overlay), `dialog-in` (ConfirmDialog), `toast-in` (Toast), `loading-in` and `loading-bar` (SkeletonRegion) and `sync` (Spinner) are in use; `check-pop`, `coin-rise`, `flame-grow`, `milestone-disc` and `sheet-in` wait for their components.
+Each animation of the theme combines a keyframe set with the duration and easing roles above. The Reduced motion column shows what replaces it when reduced motion is requested. Today `fade-in` (Tooltip, the scrim of a Popover on a phone, Banner, FieldMessage, PasswordRequirements and the ConfirmDialog overlay), `popover-in` (Popover), `sheet-in` (Popover on a phone), `dialog-in` (ConfirmDialog), `toast-in` (Toast), `loading-in` and `loading-bar` (SkeletonRegion) and `sync` (Spinner) are in use; `check-pop`, `coin-rise`, `flame-grow` and `milestone-disc` wait for their components.
 
 <AnimationTable
   uses={{
@@ -63,6 +63,7 @@ Each animation of the theme combines a keyframe set with the duration and easing
     'fade-in': 'Opacity entrance, and the reduced-motion replacement',
     'flame-grow': 'Streak flame growing',
     'milestone-disc': 'Milestone badge entrance',
+    'popover-in': 'Popover panel entrance, from the side of its trigger',
     'sheet-in': 'Sheet entrance',
     'loading-bar': 'Loading bar of a SkeletonRegion',
     'loading-in': 'SkeletonRegion entrance after the loading delay',
@@ -73,7 +74,7 @@ Each animation of the theme combines a keyframe set with the duration and easing
 
 ### Changes of content
 
-What replaces other content fades in over `motion-duration-sheet` and slides `space-4` from the side it comes from: from the end when the person goes on, from the start when they go back. Tabs, the steps of StepDialog, the levels and parts of TreePicker and the parts of a dialog do it. Anything else that appears inside a Dialog, a BottomSheet or a StepDialog only fades in, a card that changes height grows or shrinks to it, and a dialog that closes fades out. What opens and closes in place, Disclosure, CollapsibleSection, GroupedSection and the items of a StageHeading, unfolds to its height and folds back over the same time; under reduced motion it changes at once. Under reduced motion only the fades stay, over `motion-reduced-fade`. The product adds nothing for it.
+What replaces other content fades in over `motion-duration-sheet` and slides `space-4` from the side it comes from: from the end when the person goes on, from the start when they go back. Tabs, the steps of StepDialog, the levels and parts of TreePicker and the parts of a dialog do it. Anything else that appears inside a Dialog, a BottomSheet or a StepDialog only fades in, a card that changes height grows or shrinks to it, and a dialog that closes fades out. A Popover fades out as it goes back to its trigger, or back down as a sheet on a phone, over `motion-duration-sheet`, and a Tooltip fades out over `motion-duration-micro`: what plays is an inert copy, so the panel, its state and the focus change at once. What opens and closes in place, Disclosure, CollapsibleSection, GroupedSection and the items of a StageHeading, unfolds to its height and folds back over the same time; under reduced motion it changes at once. Under reduced motion only the fades stay, over `motion-reduced-fade`. The product adds nothing for it.
 
 ### Timing
 

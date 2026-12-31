@@ -1,10 +1,8 @@
-export { WeekTable, WeekTableMark } from '@/components/organisms/week-table/week-table';
+export { WeekTable, WeekTableFigure, WeekTableMark } from '@/components/organisms/week-table/week-table';
 export type {
   WeekTableCell,
   WeekTableCustomCell,
-  WeekTableExample,
-  WeekTableExampleDay,
-  WeekTableExampleFigure,
+  WeekTableFigureProps,
   WeekTableFreeCell,
   WeekTableGroup,
   WeekTableLabels,

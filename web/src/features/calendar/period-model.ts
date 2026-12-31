@@ -144,27 +144,34 @@ export const countDay = (lines: readonly PeriodLine[], date: LocalDate): Counts 
   countResults(resultsOn(lines, date));
 
 /**
- * A percentage; `open` when its result is still to come, `free` for a day with nothing to measure,
- * null when there is no habit.
+ * Why a share is left blank: its day has not come, is not over or had nothing due; or no day of the
+ * period has a result yet.
  */
-export type Share = number | 'open' | 'free' | null;
+export type Blank = 'toCome' | 'open' | 'nothingDue' | 'noResult';
 
-/** The percentage of a day: 0 with habits due up to today and nothing logged yet. */
+/** A percentage, or why there is none. */
+export type Share = number | Blank;
+
+/**
+ * The percentage of a day, in the week and in the month: only once it is over, every habit due that
+ * day has its result and there was one. So 0 % always means that nothing due was met (R3, R4).
+ */
 export function shareOfDay(lines: readonly PeriodLine[], date: LocalDate, today: LocalDate): Share {
+  if (date > today) return 'toCome';
   const results = resultsOn(lines, date);
   const percent = percentOf(countResults(results));
-  if (percent !== null) return percent;
-  if (results.includes('open')) return date <= today ? 0 : 'open';
-  return results.length > 0 ? 'free' : null;
+  if (results.includes('open')) return 'open';
+  if (percent === null) return 'nothingDue';
+  return date === today ? 'open' : percent;
 }
 
-/** The percentage of the period so far, as `shareOfDay`; the times count once theirs closes. */
-export function shareOfPeriod(lines: readonly PeriodLine[], today: LocalDate): Share {
+/** The percentage of the period so far; the times of a habit count once their period closes. */
+export function shareOfPeriod(lines: readonly PeriodLine[]): Share {
   const percent = percentOf(countPeriod(lines));
   if (percent !== null) return percent;
-  const days = lines.flatMap((line) => line.days);
-  if (days.some(({ date, status }) => status === 'pending' && date <= today)) return 0;
-  return days.some(({ status }) => status !== 'not_due') ? 'open' : null;
+  return lines.some(({ days }) => days.some(({ status }) => status !== 'not_due'))
+    ? 'noResult'
+    : 'nothingDue';
 }
 
 export const hasMissedDay = ({ days }: PeriodLine) =>
@@ -174,36 +181,45 @@ export const hasMissedDay = ({ days }: PeriodLine) =>
 const datesOf = (lines: readonly PeriodLine[]) =>
   [...new Set(lines.flatMap(({ days }) => days.map(({ date }) => date)))].sort();
 
-/** The days with every due habit met, of the days that are over for all of them. */
-export function fullDays(lines: readonly PeriodLine[]): Counts {
-  const finished = datesOf(lines).flatMap((date) => {
-    const due = lines.flatMap(({ days }) =>
-      days.filter((day) => day.date === date && (isClosed(day.status) || day.status === 'pending')),
-    );
-    return due.length > 0 && due.every(({ status }) => isClosed(status))
-      ? [due.every(({ status }) => isMet(status))]
-      : [];
-  });
-  return { met: finished.filter(Boolean).length, closed: finished.length };
+/** The days of the period with a share, by how much of what was due they met. */
+export interface DaysMet {
+  /** The days that reach the minimum of several habits together (R29), never rounded up to it. */
+  met: number;
+  /** The days with a share, as `shareOfDay`. */
+  closed: number;
+  /** The days with everything met, also in `met`. */
+  perfect: number;
+}
+
+export function daysMet(lines: readonly PeriodLine[], today: LocalDate): DaysMet {
+  const shown = occurring(lines);
+  const days = datesOf(shown)
+    .filter((date) => typeof shareOfDay(shown, date, today) === 'number')
+    .map((date) => countDay(shown, date));
+  return {
+    met: days.filter(({ met, closed }) => met * 100 >= GROUP_MINIMUM * closed).length,
+    closed: days.length,
+    perfect: days.filter(({ met, closed }) => met === closed).length,
+  };
 }
 
 export interface MonthDay {
   date: LocalDate;
-  /** What counts that day, also what is still open. */
-  due: number;
   counts: Counts;
-  /** There are habits, and none counts that day. */
-  free: boolean;
+  share: Share;
 }
 
-/** Each day of the month, counted with the rule of `shareOfDay`. */
-export const monthDays = (month: CalendarMonth, lines: readonly PeriodLine[]): MonthDay[] =>
-  month.days.map(({ date }) => {
-    const results = resultsOn(lines, date);
-    const counts = countResults(results);
-    const due = counts.closed + results.filter((result) => result === 'open').length;
-    return { date, due, counts, free: due === 0 && results.length > 0 };
-  });
+/** Each day of the month with its counts and its share. */
+export const monthDays = (
+  month: CalendarMonth,
+  lines: readonly PeriodLine[],
+  today: LocalDate,
+): MonthDay[] =>
+  month.days.map(({ date }) => ({
+    date,
+    counts: countDay(lines, date),
+    share: shareOfDay(lines, date, today),
+  }));
 
 /** The counts of each day of the week, from Monday to Sunday; null with no result. */
 export const byWeekday = (lines: readonly PeriodLine[]): (Counts | null)[] =>

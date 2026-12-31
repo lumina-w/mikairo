@@ -21,7 +21,7 @@ import {
   type CalendarTrend,
   changeInPoints,
   countPeriod,
-  fullDays,
+  daysMet,
   GROUP_MINIMUM,
   type HabitSummary,
   type Kind,
@@ -43,13 +43,14 @@ import { areaColor } from '@/shared/lib/life-areas';
 const KINDS = ['build', 'quit'] as const;
 const KIND_ICON = { build: Target, quit: ShieldCheck } as const;
 
-/** How the period goes at a glance: each kind against the same days of the one before, and full days. */
+/** How the period goes at a glance: each kind against the same days of the one before, and days met. */
 export function PeriodSummary({
   size,
   lines,
   trend,
   includes,
   current,
+  today,
 }: {
   size: PeriodSize;
   /** Whether it is the week or the month of today. */
@@ -58,6 +59,7 @@ export function PeriodSummary({
   /** Left out while it loads or when it fails: the summary stands without the comparison. */
   trend: CalendarTrend | undefined;
   includes: (habit: HabitSummary) => boolean;
+  today: LocalDate;
 }) {
   const { t, i18n } = useTranslation('calendar');
   const locale = i18n.language;
@@ -77,11 +79,12 @@ export function PeriodSummary({
       ? { delta: t('summary.up', names), deltaTone: 'improvement' as const }
       : { delta: t('summary.down', names), deltaTone: 'risk' as const };
   };
-  const infoOf = (card: Kind | 'fullDays') => ({
+  const infoOf = (card: Kind | 'daysMet') => ({
     label: t(`summary.guide.${card}.title`),
     content: <SummaryGuide size={size} card={card} />,
+    width: 'lg' as const,
   });
-  const days = fullDays(lines);
+  const days = daysMet(lines, today);
   const cards = KINDS.flatMap((kind) => {
     const value = share(countPeriod(ofKind(lines, kind)));
     return value === null
@@ -113,11 +116,14 @@ export function PeriodSummary({
             icon={CalendarCheck}
             iconTone="reward"
             fill={!phone}
-            label={t('summary.fullDays')}
-            info={infoOf('fullDays')}
+            label={t('summary.daysMet')}
+            info={infoOf('daysMet')}
             locale={locale}
             value={days.met}
-            delta={t('summary.ofDays', { count: days.closed })}
+            delta={[
+              t('summary.ofDays', { count: days.closed }),
+              ...(days.perfect > 0 ? [t('summary.perfectDays', { count: days.perfect })] : []),
+            ].join(', ')}
           />
         ) : null}
       </Stack>
@@ -262,11 +268,12 @@ export function TrendCharts({
           <ChartCard
             key={kind}
             heading="h3"
-            title={t(`summary.${kind}`)}
-            description={t(`trend.${kind}Description`)}
+            title={t(`trend.${kind}Title`)}
+            description={t(`trend.${size}Chart`, { percent: percentText(GROUP_MINIMUM) })}
             info={{
               label: t(`trend.guide.${kind}`),
               content: <TrendGuide size={size} kind={kind} />,
+              width: 'lg',
             }}
           >
             <TrendLine
@@ -330,6 +337,7 @@ export function MonthPatterns({ lines }: { lines: readonly PeriodLine[] }) {
   const infoOf = (pattern: 'weekday' | 'area') => ({
     label: t(`patterns.guide.${pattern}.title`),
     content: <PatternGuide pattern={pattern} />,
+    width: 'lg' as const,
   });
   // A month of habits that only ask for some times has areas and no day of the week.
   if (areas.length === 0) return null;

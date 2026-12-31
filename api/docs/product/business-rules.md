@@ -167,8 +167,11 @@ Rewritten on 18-12-2026 with the habit core (ADR 0019 sections 3 and 4).
   may be done on (5 times on Monday to Friday): `missed` once over, or `met` for
   a habit to quit (R4), and `open` today and later. Any other day without a log
   is free, and so is one of a period with archived days, which is never judged.
-  The week always shows a figure: a day with nothing counted yet, still to come
-  or free reads 0 %, says that it is not the final result and is in no total.
+  A day shows its share only once it is over, every habit due that day has its
+  result and there was one, the same in the week and in the month: today, a day
+  to come, one with a result missing and one with nothing due are blank, so 0%
+  always means that nothing due was met. The total of the period is its figure
+  so far.
 - **Habits shown in a week or a month of Calendar** (owner, 31-12-2026): only
   those with an occurrence in it (`occurs`): a due day, a log, or times asked
   for. A weekly "X times" habit asks for them in every week with a day it may be

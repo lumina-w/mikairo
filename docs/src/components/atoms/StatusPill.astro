@@ -5,7 +5,14 @@ import Icon from '@/components/atoms/Icon.astro';
 // radius, 12/500 text, 13 px icon, never color alone (icon plus text). Variants follow
 // the "Status -> visuals" table of HabitCard.
 type Status =
-  'pending' | 'in-progress' | 'min-met' | 'goal-met' | 'missed' | 'protected' | 'pending-sync';
+  | 'pending'
+  | 'in-progress'
+  | 'min-met'
+  | 'goal-met'
+  | 'missed'
+  | 'over-limit'
+  | 'protected'
+  | 'pending-sync';
 interface Props {
   status?: Status;
   /** Lucide icon name; each status has its own by default. */
@@ -16,7 +23,8 @@ const DEFAULT_ICON: Record<Status, string> = {
   'in-progress': 'clock',
   'min-met': 'check',
   'goal-met': 'check-check',
-  missed: 'minus',
+  missed: 'x',
+  'over-limit': 'ban',
   protected: 'shield',
   'pending-sync': 'cloud-off',
 };
@@ -45,10 +53,14 @@ const { status = 'pending', icon } = Astro.props;
     flex: none;
     vertical-align: middle;
   }
-  .s-pending,
-  .s-missed {
+  .s-pending {
     --bg: var(--k-sunken);
     --fg: var(--k-text-2);
+  }
+  .s-missed,
+  .s-over-limit {
+    --bg: var(--k-danger-soft);
+    --fg: var(--k-danger-text);
   }
   /* primary-hover, not primary-text, on primary-soft: 4.36:1 would miss AA at 12 px. */
   .s-in-progress {

@@ -21,16 +21,15 @@ export interface CalendarGridDay {
   level: CalendarGridLevel;
   /**
    * A short count shown after the share in the list view, formatted by the product, such as "3/4"
-   * for 3 habits met of 4 due; left out, the share shows alone. Not shown on a day with nothing
-   * scheduled.
+   * for 3 habits met of 4 due; left out, the share shows alone. Not shown on a day with no share.
    */
   detail?: string;
   /**
-   * The text of the list in place of the share, for a day with habits scheduled and no result yet,
-   * such as "Pending"; pass it with `pct: null`. The grid shows that day as its number alone.
+   * Why the day has no share, such as "Not here yet", with `pct: null`: the list reads it in its
+   * blank cell and never shows it. In the grid `dayLabel` says it.
    */
-  openLabel?: string;
-  /** The share of the scheduled habits met, from 0 to 100; `null` with nothing scheduled or no result. */
+  blankLabel?: string;
+  /** The share of the due habits met, from 0 to 100; `null` leaves the day as its number alone. */
   pct: number | null;
 }
 
@@ -52,8 +51,6 @@ export interface CalendarGridLabels {
   completion: string;
   /** The header of the date column of the list, such as "Date". */
   date: string;
-  /** Shown in the list for a day with nothing scheduled, such as "Nothing scheduled". */
-  unscheduled: string;
 }
 
 export interface CalendarGridProps {
@@ -268,15 +265,12 @@ export function CalendarGrid({
                       {capitalize(format({ dateStyle: 'full' }, parseIso(day.date)))}
                     </Button>
                   </th>
-                  <td
-                    className={cn(
-                      'py-1 text-right text-sm tabular-nums',
-                      day.pct === null ? 'text-fg-muted' : 'font-semibold text-fg',
+                  <td className="py-1 text-right text-sm font-semibold text-fg tabular-nums">
+                    {day.pct === null ? (
+                      <VisuallyHidden>{day.blankLabel}</VisuallyHidden>
+                    ) : (
+                      percent.format(day.pct / 100)
                     )}
-                  >
-                    {day.pct === null
-                      ? (day.openLabel ?? labels.unscheduled)
-                      : percent.format(day.pct / 100)}
                     {day.pct !== null && day.detail && (
                       <>
                         {' '}
@@ -344,6 +338,7 @@ export function CalendarGrid({
                   // Days of the neighbouring months keep their place in the week, empty.
                   if (time < first || time > last) return <td key={date} className="p-0" />;
                   const summary = summaries.get(date);
+                  const painted = summary && summary.pct !== null ? summary : undefined;
                   const isToday = today === date;
                   const isSelected = selectedDate === date;
                   const isActive = active === date;
@@ -352,7 +347,7 @@ export function CalendarGrid({
                       <button
                         type="button"
                         data-date={date}
-                        data-level={summary?.level}
+                        data-level={painted?.level}
                         data-focus-target={isActive || undefined}
                         tabIndex={isActive ? 0 : -1}
                         aria-current={isToday ? 'date' : undefined}
@@ -367,10 +362,8 @@ export function CalendarGrid({
                           // from 768 px a taller day with both at the top start corner, taller again from 1024 px.
                           'flex aspect-square w-full min-w-tap cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control py-1 transition-control @tablet:aspect-auto @tablet:min-h-28 @desktop:min-h-32 @tablet:items-start @tablet:justify-between @tablet:px-3 @tablet:py-2.5',
                           'focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-offset-(--mk-offset-focus) focus-visible:outline-action focus-visible:outline-solid',
-                          summary && !(summary.pct === null && summary.openLabel)
-                            ? summary.pct === null
-                              ? 'border border-dashed border-border bg-transparent text-fg-muted'
-                              : heatClasses[summary.level]
+                          painted
+                            ? heatClasses[painted.level]
                             : 'bg-transparent text-fg hover:bg-action-subtle',
                           isSelected && 'ring-2 ring-fg ring-offset-2 ring-offset-surface',
                         )}
@@ -384,12 +377,12 @@ export function CalendarGrid({
                         >
                           {dayNumber}
                         </span>
-                        {summary && summary.pct !== null && (
+                        {painted && (
                           <span
                             aria-hidden="true"
                             className="text-2xs leading-none font-medium whitespace-nowrap tabular-nums @tablet:text-sm @tablet:leading-normal"
                           >
-                            {percent.format(summary.pct / 100)}
+                            {percent.format((painted.pct ?? 0) / 100)}
                           </span>
                         )}
                         {/* Named by content, not aria-label, so the visible day number stays part of the name. */}

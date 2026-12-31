@@ -133,6 +133,17 @@ export const Quit: Story = {
   },
 };
 
+export const OverLimit: Story = {
+  tags: ['!dev'],
+  args: {
+    ...Quit.args,
+    controlLabel: 'No smoking: you relapsed',
+    progress: { max: 1, summary: '1 · limit 0', value: 1, valueText: '1 of a limit of 0' },
+    status: 'over-limit',
+    statusLabel: 'You relapsed',
+  },
+};
+
 export const LaterDay: Story = {
   tags: ['!dev'],
   args: {

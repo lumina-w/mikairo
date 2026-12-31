@@ -29,7 +29,7 @@ Every habit has the same parts in the same order, whatever it measures. Logging 
 
 ## Anatomy
 
-1. **Title:** a heading at `headingLevel` that names the card and leads to the detail: a link, or a button that opens it in a dialog (`onTitleClick`). The 44 px status circle before it is a display.
+1. **Title:** a heading at `headingLevel` that names the card and leads to the detail: a link, or a button that opens it in a dialog (`onTitleClick`). An info button (`kind.info`) right after its last word explains how the habit is measured. The 44 px status circle before it is a display.
 2. **Meta line (optional):** the category dot, then the category and the block.
 3. **Streak (optional):** the flame at the end of the header.
 4. **Kind (optional):** how it is measured, in a chip, and how often it is due.
@@ -216,17 +216,46 @@ The status sets the circle, the pill and the bar together.
 
 ### Missed
 
-`missed`: the person said it was not done, or went over a limit; a minus in the circle and a neutral pill.
+`missed`: the person said it was not done; an X in a soft red circle and a danger pill.
 
-**When to use:** a day answered with no, or over its limit.
+**When to use:** a habit to build answered with no.
 
-**When not to use:** a day with no answer; use pending.
+**When not to use:** a day with no answer; use pending. A habit to quit over its limit; use `over-limit`.
 
 <ThemePreview of={HabitCardStories.Answered} />
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Pill', component: 'Atoms/StatusPill', value: 'tone neutral, Minus' }]}
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-danger-subtle',
+      value: 'tone danger, X',
+    },
+  ]}
+/>
+
+### Over the limit
+
+`over-limit`: a habit to quit went over its limit or relapsed; a prohibited sign in a soft red circle and a danger pill.
+
+**When to use:** a day over the limit of a habit to quit.
+
+**When not to use:** a habit to build; use `missed`.
+
+<ThemePreview of={HabitCardStories.OverLimit} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-danger-subtle',
+      value: 'tone danger, Ban',
+    },
+  ]}
 />
 
 ### Later day

@@ -85,8 +85,8 @@ already built or tested:
 | Page | State |
 |---|---|
 | Today | In progress |
-| Calendar | In progress |
-| Vision | In progress |
+| Calendar | In progress; its last changes are not tested |
+| Vision | In progress: the main page is under review; the detail of an objective, tasks, savings, quarterly review, balance and weekly routine wait their turn |
 | Goals | In progress |
 | Habits | Not reviewed |
 | Sessions | Not reviewed |
@@ -173,6 +173,23 @@ The session of a page in progress updates its row when its work is pushed.
     asked for on all of them.
 - [ ] `ui`, `web`: check the soft transitions and the create habit dialog
   (640 by 548 px), pushed without their tests. `soft-changes.spec.ts` has
+- [ ] `ui`, `web`, `docs`: **test the last changes of Calendar** (approved by the
+  owner, 31-12-2026), committed without their tests by owner decision: the marks
+  in circles (a red X, the prohibited sign of a habit to quit), one dialog for
+  every percentage (`DetailTable`), the wide info popovers with two tabs, the heat
+  fill of the Total column, days blank until they close, "Días cumplidos" at 90%,
+  and the soft closing of `Popover`, `Tooltip` and the groups of `WeekTable`. The
+  week, the month and their dialogs were only opened, in a preview. In this order:
+  - Build `ui/dist` before opening the app: `web` uses exports it does not have yet.
+  - `ui`: Prettier, types, lint, the full suite and the build.
+  - `web`: Prettier, types, lint, the full suite and the build.
+  - `docs`: format, `astro check` and tests; then `docs_check.py`.
+  - `e2e/`, on a computer and a phone: `week-calendar`, `soft-panels`,
+    `soft-changes`, `vision`, `tasks`, `savings`, `habit-plan`, and `today` last.
+  - Look at: the marks in Today, Stopwatch and Goals; opening again a menu that is
+    closing; the light theme on a phone and the dark one on a computer.
+  - The owner has not decided whether the grey circles stand out more in the dark
+    theme, where they are faint.
   never run and `habit-dialog.no-scroll.spec.ts` is missing on both projects.
 - [ ] `web`: what the acceptance check of 30-12-2026 found open: a sync does
   not refresh the reports; the Week view does not show an offline log; no

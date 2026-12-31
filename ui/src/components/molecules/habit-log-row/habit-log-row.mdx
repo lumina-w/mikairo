@@ -30,8 +30,8 @@ It is built from a [CategoryDot](?path=/docs/atoms-categorydot--docs), [Text](?p
 ## Anatomy
 
 1. **Category dot:** a [CategoryDot](?path=/docs/atoms-categorydot--docs) in the colour of the category; decorative.
-2. **Title:** the habit's name in the `label` style: a button that opens the detail (`onTitleClick`), a link (`href` or `link`) or plain text.
-3. **Kind (optional):** a [Chip](?path=/docs/atoms-chip--docs) with how it is measured, an info button (`kind.info`) that explains it and how often it is due.
+2. **Title:** the habit's name in the `label` style: a button that opens the detail (`onTitleClick`), a link (`href` or `link`) or plain text. An info button (`kind.info`) right after its last word explains how the habit is measured.
+3. **Kind (optional):** a [Chip](?path=/docs/atoms-chip--docs) with how it is measured, and how often it is due.
 4. **Status:** a [StatusPill](?path=/docs/atoms-statuspill--docs) with the icon of `status` and `statusLabel`, always visible; it never logs.
 5. **Warnings (optional):** over the limit in danger, at risk in warning, not synced in info, each a [StatusPill](?path=/docs/atoms-statuspill--docs).
 6. **Progress (optional):** `progress.summary` in the `caption` style and `fg-muted`; from the wide container on, each of `progress.parts` has a column of its own.
@@ -109,7 +109,7 @@ The status says when the block starts and one button starts it.
 
 ### Explained kind
 
-An info button beside the chip says when the day is met, in a Popover.
+An info button right after the last word of the title says when the day is met, in a Popover.
 
 **When to use:** the minimum and the target of the habit are not obvious from its progress.
 
@@ -300,7 +300,7 @@ A double check in the gold tone.
 
 ### Over the limit
 
-`overLimitLabel` adds a danger pill after the status.
+`overLimitLabel` adds a danger pill after the status. With `status="over-limit"` the status itself is the danger pill, with a Ban icon, and `overLimitLabel` is not drawn; `missed` is a danger pill with an X.
 
 **When to use:** a habit to quit went over its limit.
 
@@ -409,7 +409,7 @@ Nothing changes; every column grows with the container.
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Columns', utility: 'minmax(0,8fr)', value: 'share the width' }]}
+  rows={[{ part: 'Columns', utility: 'minmax(0,11fr)', value: 'the title takes 11 of 51 shares' }]}
 />
 
 ## Shared tokens

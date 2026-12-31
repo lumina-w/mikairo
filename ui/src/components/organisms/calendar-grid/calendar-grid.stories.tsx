@@ -11,12 +11,12 @@ import { heatmapLevel } from '@/components/organisms/heatmap';
 
 const shares = [29, 43, 57, 71, 86, 100];
 
-/** October 2026 up to `lastDay`; the 4th had nothing scheduled and the 12th nothing met. */
+/** October 2026 up to `lastDay`; the 4th had nothing due and the 12th nothing met. */
 function october(lastDay: number): CalendarGridDay[] {
   return Array.from({ length: lastDay }, (_, index) => {
     const day = index + 1;
     const date = `2026-10-${String(day).padStart(2, '0')}`;
-    if (day === 4) return { date, pct: null, level: 0 };
+    if (day === 4) return { date, pct: null, level: 0, blankLabel: 'Nothing was due' };
     const pct = day === 12 ? 0 : day === 27 ? 71 : shares[(day * 7) % shares.length]!;
     return { date, pct, level: heatmapLevel(pct / 100) };
   });
@@ -31,7 +31,7 @@ const dayLabel = ({ date, selected, summary, today }: CalendarGridDayInfo) => {
   const share = !summary
     ? 'no data yet'
     : summary.pct === null
-      ? 'nothing scheduled'
+      ? 'nothing was due'
       : `${summary.pct}% met`;
   return [`${name}: ${share}`, today && 'today', selected && 'selected'].filter(Boolean).join(', ');
 };
@@ -52,7 +52,6 @@ const meta = {
     labels: {
       date: 'Date',
       completion: 'Completion',
-      unscheduled: 'Nothing scheduled',
     },
     legendAction: (
       <Button variant="ghost" size="sm" onClick={fn()}>

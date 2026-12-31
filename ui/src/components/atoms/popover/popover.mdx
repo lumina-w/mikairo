@@ -29,7 +29,7 @@ Popover draws only the panel; it imports no other component of the library. What
 ## Anatomy
 
 1. **Trigger:** the one button passed as `trigger`. The popover adds its click handler, `aria-haspopup="dialog"`, `aria-expanded` and, while open, `aria-controls`.
-2. **Panel:** a `dialog` named by `label`, 4 px from its trigger on the side set by `side`, lined up by `align`. It has a `surface-elevated` fill, a `border` line, the `card` radius, the `float` shadow and 12 px of padding, and fades in on open.
+2. **Panel:** a `dialog` named by `label`, 4 px from its trigger on the side set by `side`, lined up by `align`. It has a `surface-elevated` fill, a `border` line, the `card` radius, the `float` shadow and 12 px of padding, and fades in on open, moving 8 px from the side of its trigger.
 3. **Content:** the `children`. When it is taller than the room on screen, the panel scrolls inside, with the brand scrollbar.
 
 <ThemePreview of={PopoverStories.Playground} layout="light" />
@@ -114,7 +114,7 @@ The open and closed states belong to the trigger and the panel together.
 
 ### Closed
 
-`aria-expanded="false"`: before the trigger is used, after Escape or a click outside, and after the product sets `open` to false, such as once a value is chosen inside. Only the trigger shows.
+`aria-expanded="false"`: before the trigger is used, after Escape or a click outside, and after the product sets `open` to false, such as once a value is chosen inside. Only the trigger shows. The panel is gone at once, with its state and the focus, while an inert copy of it fades out and goes back 8 px to its trigger, or 16 px down on a phone; opening it again takes the place of the copy. Under reduced motion the copy only fades, over `motion-reduced-fade` (150 ms). When the whole popover leaves the page, nothing plays.
 
 **When to use:** every popover nobody opened.
 
@@ -124,12 +124,16 @@ The open and closed states belong to the trigger and the panel together.
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Trigger, closed', value: 'aria-expanded false' }]}
+  rows={[
+    { part: 'Trigger, closed', value: 'aria-expanded false' },
+    { part: 'Fade out', token: '--mk-motion-duration-sheet' },
+    { part: 'Way back', token: '--mk-space-2' },
+  ]}
 />
 
 ### Open
 
-`aria-expanded="true"`: the trigger was clicked or pressed, or `open` or `defaultOpen` is true. The panel fades in and the focus moves to its first control, unless `onOpenAutoFocus` prevents it.
+`aria-expanded="true"`: the trigger was clicked or pressed, or `open` or `defaultOpen` is true. The panel fades in, coming down 8 px from its trigger, or up when it opens above it, and the focus moves to its first control, unless `onOpenAutoFocus` prevents it.
 
 **When to use:** while the person works in the panel.
 
@@ -139,7 +143,10 @@ The open and closed states belong to the trigger and the panel together.
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Fade in', token: '--mk-motion-duration-micro', utility: 'animate-fade-in' }]}
+  rows={[
+    { part: 'Entrance', token: '--mk-motion-duration-sheet', utility: 'animate-popover-in' },
+    { part: 'Distance', token: '--mk-space-2' },
+  ]}
 />
 
 ### Flipped
@@ -160,7 +167,7 @@ A popover floats beside its trigger from 768 px of window and is a sheet on the 
 
 ### Phone
 
-Below 768 px of window the panel is a sheet: the full width, on the bottom edge, over a scrim, with the `sheet` corners and a handle. It rises into place and closes with a swipe down on the handle, a tap on the scrim or Escape; the width and the padding of `className` do not apply. It is at most 48 px shorter than the screen and scrolls inside.
+Below 768 px of window the panel is a sheet: the full width, on the bottom edge, over a scrim, with the `sheet` corners and a handle. It rises into place and closes with a swipe down on the handle, a tap on the scrim or Escape, going back down, from where the finger left it, as its scrim fades; the width and the padding of `className` do not apply. It is at most 48 px shorter than the screen and scrolls inside.
 
 **Applies:** container below 768 px.
 

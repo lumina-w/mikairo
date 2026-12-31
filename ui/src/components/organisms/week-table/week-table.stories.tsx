@@ -1,10 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { fn } from 'storybook/test';
 import type { CategoryColor } from '@/components/atoms/category-dot';
 import { Button } from '@/components/atoms/button';
-import { Icon } from '@/components/atoms/icon';
 import { Text } from '@/components/atoms/text';
 import {
   WeekTable,
@@ -37,25 +36,13 @@ function cell(name: string, day: Day, weekday: string, date: number): WeekTableC
   if (day === 'off') return { type: 'unscheduled', label };
   if (day === 'free') return { type: 'free', label, text: 'Free' };
   if (day === 'fut') return { type: 'scheduled', label };
-  if (day === 'relapse')
-    return {
-      type: 'custom',
-      content: (
-        <span
-          role="img"
-          aria-label={label}
-          className="inline-flex size-tap items-center justify-center rounded-full bg-danger-subtle"
-        >
-          <Icon icon={X} size="md" tone="danger" />
-        </span>
-      ),
-    };
   if (day === 'pend')
     return { type: 'status', status: 'pending', label: `${name} done`, onClick: fn() };
   const status = {
     goal: 'goal-met',
     min: 'min-met',
     miss: 'missed',
+    relapse: 'over-limit',
     prot: 'protected',
   } as const;
   return { type: 'status', status: status[day], label };
@@ -91,7 +78,7 @@ function week(habits: Habit[], firstDate: number) {
       .filter(([, , , , times]) => !times)
       .map(([, , states]) => states.split(' ')[column] as Day);
     const days = every.filter(counted);
-    if (!days.length) return 0;
+    if (!days.length) return 'Nothing was due';
     return Math.round((days.filter(met).length / days.length) * 100);
   });
   // The times count in the total of the week, here one that is over.
@@ -101,7 +88,7 @@ function week(habits: Habit[], firstDate: number) {
   });
   const closed = all.reduce((sum, line) => sum + line.closed, 0);
   const done = all.reduce((sum, line) => sum + line.met, 0);
-  const totalPercent = closed ? Math.round((done / closed) * 100) : null;
+  const totalPercent = closed ? Math.round((done / closed) * 100) : 'No results yet';
   return { rows, dayPercents, totalPercent };
 }
 
@@ -136,7 +123,6 @@ const labels = {
   counter: (done: number, scheduled: number) => `${done} of ${scheduled} met`,
   day: 'Day',
   habit: 'Habit',
-  noneScheduled: 'Does not apply',
   quit: 'Habits to quit',
   total: 'Total',
 };
@@ -170,6 +156,7 @@ const legend = {
   minimum: 'Minimum met',
   inProgress: 'In progress',
   missed: 'Missed',
+  overLimit: 'Over the limit',
   protected: 'Protected',
   pending: 'Pending',
   scheduled: 'Scheduled',
@@ -179,7 +166,7 @@ const legend = {
 };
 
 const shares = (values: number[], totalPercent: number) => ({
-  dayPercents: weekdays.map((_, index) => values[index] ?? 0),
+  dayPercents: weekdays.map((_, index) => values[index] ?? 'Not here yet'),
   totalPercent,
 });
 const areaLink = (area: string) => <RouterLink to={`/habits?area=${area}`} />;
@@ -265,98 +252,6 @@ const shareInfo: WeekTableProps['shareInfo'] = ({ date, group, overall }) => {
   };
 };
 
-const buildExample = {
-  note: 'Example, not your data',
-  title: 'Read: minimum 10, goal 20 pages',
-  columns: {
-    when: 'Day',
-    mark: 'Icon',
-    value: 'Example',
-    meaning: 'What it means',
-    description: 'Description',
-  },
-  days: [
-    {
-      when: 'Monday',
-      value: '20 pages',
-      status: 'goal-met',
-      meaning: 'Goal met',
-      description: 'It was due and reached the goal. It counts as met.',
-    },
-    {
-      when: 'Tuesday',
-      value: '12 pages',
-      status: 'min-met',
-      meaning: 'Minimum met',
-      description: 'It was due and reached the minimum. It counts as met.',
-    },
-    {
-      when: 'Wednesday',
-      value: '5 pages',
-      status: 'missed',
-      meaning: 'Missed',
-      description: 'It was due and fell short of the minimum.',
-    },
-    {
-      when: 'Thursday',
-      value: 'With a shield',
-      status: 'protected',
-      meaning: 'Protected',
-      description: 'A shield kept the day.',
-    },
-    {
-      when: 'Today',
-      value: '4 pages',
-      status: 'in-progress',
-      meaning: 'In progress',
-      description: 'Something is logged today, still under the minimum.',
-    },
-    {
-      when: 'Today, no log',
-      value: '0 pages',
-      status: 'pending',
-      meaning: 'Pending',
-      description: 'It is due today and nothing is logged yet.',
-    },
-    {
-      when: 'Saturday',
-      value: 'Still to come',
-      meaning: 'Scheduled',
-      description: 'It is due that day, which has not come.',
-    },
-    {
-      when: 'Sunday',
-      value: 'Day off',
-      status: 'unscheduled',
-      meaning: 'Does not apply',
-      description: 'It was not due that day, so it does not count.',
-    },
-    {
-      when: '3 times a week',
-      value: 'No log',
-      status: 'free',
-      mark: 'Free',
-      meaning: 'Not due',
-      description: 'The person chooses the 3 days; this one does not count against them.',
-    },
-    {
-      when: '3 times a week',
-      value: 'Under the minimum',
-      status: 'in-progress',
-      meaning: 'Logged, does not count',
-      description: 'It is not one of the 3 times.',
-    },
-  ],
-  figures: {
-    title: 'The percentages and the total',
-    items: [
-      { value: 75, meaning: '3 of the 4 habits that counted that day were met.' },
-      { value: 0, meaning: 'None was met, or there is no result yet: then it is not final.' },
-      { value: '5/7', meaning: '5 met of the 7 days, or times, the habit asks for.' },
-    ],
-  },
-} satisfies ComponentProps<typeof WeekTable>['example'];
-
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
   title: 'Organisms/WeekTable',
@@ -379,7 +274,6 @@ const meta = {
     note: { control: false },
     shareInfo: { control: false },
     groups: { control: false },
-    example: { control: false },
     overall: { control: false },
     action: { control: false },
     empty: { control: false },
@@ -448,8 +342,6 @@ export const LinkFocus: Story = {
 
 export const WithLegend: Story = { tags: ['!dev'], args: { legend } };
 
-export const WithExample: Story = { tags: ['!dev'], args: { example: buildExample } };
-
 export const WithInfo: Story = { tags: ['!dev'], args: { info } };
 
 export const WithShareDetail: Story = { tags: ['!dev'], args: { ...grouped, shareInfo } };
@@ -492,10 +384,9 @@ export const GroupFocus: Story = {
   parameters: { pseudo: { focusVisible: ['tbody button[aria-expanded]'] } },
 };
 
-/** On a phone the example is a list, one day per line. */
 export const NarrowGrouped: Story = {
   tags: ['!dev'],
-  args: { ...grouped, example: buildExample, shareInfo },
+  args: { ...grouped, shareInfo },
   decorators: Narrow.decorators,
 };
 
@@ -522,7 +413,7 @@ export const Tablet: Story = {
 /** The content column of the shared 1280 px screen: names up to 320 px, more room per day. */
 export const Desktop: Story = {
   tags: ['!dev'],
-  args: { ...grouped, example: buildExample },
+  args: grouped,
   decorators: [
     (Story) => (
       <DesktopFrame height="auto">

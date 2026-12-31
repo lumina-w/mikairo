@@ -42,7 +42,7 @@ export function habitWeek(
     if (cell.date !== day) return wordOf(item, cell);
     if (MET_ON_SCREEN.has(status)) return habit.kind === 'negative' ? 'kept' : 'done';
     if (cell.status === 'not_due') return 'not-scheduled';
-    return status === 'missed' ? 'failed' : 'scheduled';
+    return status === 'missed' || status === 'over-limit' ? 'failed' : 'scheduled';
   });
   const isMet = (word: DayWord) => word === 'done' || word === 'kept';
   const met = words.filter(isMet).length;

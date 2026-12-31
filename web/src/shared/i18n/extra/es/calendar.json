@@ -69,9 +69,11 @@
   "summary": {
     "build": "Por implementar",
     "quit": "Por dejar",
-    "fullDays": "Días completos",
+    "daysMet": "Días cumplidos",
     "ofDays_one": "de {{count}} día con resultado",
     "ofDays_other": "de {{count}} días con resultado",
+    "perfectDays_one": "{{count}} al 100 %",
+    "perfectDays_other": "{{count}} al 100 %",
     "same": "Igual que el {{period}}",
     "none": "Sin comparación con el periodo anterior",
     "weekBefore": "mismo tramo de la semana anterior",
@@ -87,21 +89,21 @@
       "example": "4 hábitos en 3 días",
       "exampleBody": "Son 12 días de hábito. Cumpliste 9.",
       "out": "No entran los días por venir, los que siguen abiertos ni los que no aplican. Si un hábito no toca el lunes, el lunes se calcula sin él.",
-      "weekChange": "Los puntos comparan con los mismos días de la semana anterior. Pasar de 70 % a 75 % son +5 puntos.",
-      "monthChange": "Los puntos comparan con los mismos días del mes anterior. Pasar de 70 % a 75 % son +5 puntos.",
+      "weekChange": "Los puntos comparan con los mismos días de la semana anterior. Pasar de 70 % a 75 % son +5 puntos.",
+      "monthChange": "Los puntos comparan con los mismos días del mes anterior. Pasar de 70 % a 75 % son +5 puntos.",
       "build": {
         "title": "Cómo se calcula por implementar"
       },
       "quit": {
         "title": "Cómo se calcula por dejar"
       },
-      "fullDays": {
-        "title": "Qué es un día completo",
-        "body": "Es un día al 100 %: cumpliste todos los hábitos que tocaban, por implementar y por dejar. Basta con el mínimo de cada uno, o con no pasar su límite.",
-        "number": "Es un número de días, no un porcentaje. 0 de 3 quiere decir que en 3 días con resultado siempre faltó al menos un hábito.",
+      "daysMet": {
+        "title": "Qué es un día cumplido",
+        "body": "Un día cumplido es el que llega al {{percent}} de los hábitos que tocaban.",
+        "number": "Es un número de días, no un porcentaje. 0 de 3 quiere decir que ninguno de los 3 días con resultado llegó al {{percent}}.",
         "example": "Un lunes",
-        "exampleBody": "Tienes 5 hábitos y uno no aplica los lunes: tocan 4. Cumpliste los 4, así que es completo.",
-        "closed": "Solo cuentan los días en que todos sus hábitos ya tienen resultado. Los hábitos de varias veces por semana o mes no entran aquí."
+        "exampleBody": "Tocaban {{closed}} hábitos: con {{met}} cumplidos, el día queda cumplido.",
+        "closed": "Solo cuentan los días que ya cerraron y en que tocaba algo. Un hábito de varias veces por semana o mes cuenta el día en que lo registras."
       }
     },
     "up_one": "+{{count}} punto frente al {{period}}",
@@ -130,13 +132,13 @@
       "amount": "{{count}} páginas",
       "short": "5 páginas, menos del mínimo",
       "why": {
-        "goal": "Tocaba hacerlo ese día y llegaste al objetivo de 20. Cuenta como cumplido.",
-        "minimum": "Tocaba hacerlo ese día y llegaste al mínimo de 10, aunque no al objetivo. También cuenta como cumplido.",
-        "missed": "Tocaba hacerlo ese día y no llegaste al mínimo de 10. Cuenta como no cumplido. Es la raya con círculo gris.",
+        "goal": "Llegaste al objetivo de 20. Cuenta como cumplido.",
+        "minimum": "Llegaste al mínimo de 10. También cuenta como cumplido.",
+        "missed": "No llegaste al mínimo de 10. Cuenta como no cumplido.",
         "shield": "No llegaste al mínimo, pero un escudo protegió el día.",
-        "pending": "Toca hacerlo hoy y aún no registras nada. No cuenta hasta que termine el día.",
-        "free": "Tú eliges cuáles 3 días de la semana lo haces. No hacerlo este día no cuenta en contra.",
-        "short": "Lo hiciste, pero con menos del mínimo de 10. No es una de tus 3 veces, y ese día cuenta como no cumplido."
+        "pending": "Toca hoy y aún no registras nada. No cuenta hasta que termine el día.",
+        "free": "Tú eliges los 3 días. No hacerlo este día no cuenta en contra.",
+        "short": "Menos del mínimo de 10: no es una de tus 3 veces y el día cuenta como no cumplido."
       }
     },
     "quit": {
@@ -144,13 +146,13 @@
       "amount": "{{count}} minutos",
       "short": "45 minutos, más del límite",
       "why": {
-        "goal": "No pasaste del objetivo de 10. Cuenta como cumplido. Un día que ya pasó sin registro vale 0 y también queda así.",
-        "minimum": "Pasaste del objetivo, pero no del límite de 30. También cuenta como cumplido.",
-        "missed": "Pasaste el límite de 30. Cuenta como no cumplido. Es la raya con círculo gris.",
+        "goal": "No pasaste del objetivo de 10. Un día pasado sin registro vale 0 y queda así.",
+        "minimum": "No pasaste el límite de 30. También cuenta como cumplido.",
+        "missed": "Pasaste el límite de 30. Cuenta como no cumplido.",
         "shield": "Pasaste el límite, pero un escudo protegió el día.",
-        "pending": "Aún no registras nada hoy. No cuenta hasta que registres o termine el día.",
-        "free": "Tú eliges cuáles 3 días de la semana lo controlas. Este día no cuenta en contra.",
-        "short": "Lo registraste y pasaste el límite de 30. No es una de tus 3 veces, y ese día cuenta como no cumplido."
+        "pending": "Aún no registras nada. No cuenta hasta que registres o termine el día.",
+        "free": "Tú eliges los 3 días. Este día no cuenta en contra.",
+        "short": "Pasaste el límite de 30: no es una de tus 3 veces y el día cuenta como no cumplido."
       }
     },
     "shield": "Con un escudo",
@@ -158,12 +160,26 @@
     "noLog": "Sin registro",
     "toCome": "Por venir",
     "dayOff": "Día sin este hábito",
-    "byTimes": "Hábito de 3 veces por semana",
+    "byTimes": "3 veces por semana",
     "figures": {
-      "title": "Los porcentajes y el total",
-      "share": "Mapa de calor: 3 de los 4 hábitos que contaban ese día se cumplieron. Más color es más cumplimiento.",
-      "zero": "No se cumplió ninguno, o todavía no hay resultado: el día no ha llegado, no tiene registros o no tocaba nada. En esos casos no es el resultado final y no baja tu total.",
-      "counter": "Total de un hábito: 5 cumplidos de los 7 días, o veces, que pide en la semana."
+      "share": {
+        "when": "Un día",
+        "value": "3 de 4 cumplidos",
+        "meaning": "Mapa de calor",
+        "description": "De los 4 hábitos que tocaban se cumplieron 3. Más color es más cumplimiento."
+      },
+      "zero": {
+        "when": "Un día",
+        "value": "0 de 4 cumplidos",
+        "meaning": "Ninguno cumplido",
+        "description": "Tocaban hábitos y no se cumplió ninguno. Un día en blanco no es un 0 %."
+      },
+      "counter": {
+        "when": "Toda la semana",
+        "value": "5 de 7 días",
+        "meaning": "Total de un hábito",
+        "description": "Los días, o veces, que cumpliste de los que pide en la semana."
+      }
     },
     "short": "Registrado, no suma",
     "columns": {
@@ -174,9 +190,9 @@
       "description": "Descripción"
     },
     "why": {
-      "notDue": "Ese día no tocaba hacerlo. No cuenta ni a favor ni en contra. Es la raya sola, sin círculo.",
-      "inProgress": "Hoy ya registraste algo, pero aún no llegas al mínimo. Todavía puedes cumplirlo.",
-      "scheduled": "Toca hacerlo ese día, pero aún no ha llegado. Todavía no cuenta."
+      "notDue": "No tocaba hacerlo. No cuenta ni a favor ni en contra.",
+      "inProgress": "Ya registraste algo, pero aún no llegas al mínimo. Puedes cumplirlo.",
+      "scheduled": "Toca ese día, pero aún no ha llegado. Todavía no cuenta."
     }
   },
   "guide": {
@@ -187,7 +203,7 @@
     },
     "all": {
       "title": "Todos juntos",
-      "body": "Se suma lo cumplido y se divide entre lo que tocaba. No es el promedio de los porcentajes. El mínimo de todos juntos es el 90 %."
+      "body": "Se suma lo cumplido y se divide entre lo que tocaba. No es el promedio de los porcentajes. El mínimo de todos juntos es el 90 %."
     },
     "week": {
       "title": "Cómo se calculan el día y la semana",
@@ -203,18 +219,17 @@
         "title": "3 veces por semana",
         "body": "Tocan 3 veces, no 7 días. Si lo haces 4 veces, son 3 de 3."
       },
-      "note": "En el porcentaje de un día, un hábito de varias veces cuenta si lo registras: cumplido si llegas al mínimo, no cumplido si te quedas corto. Sin registro, el día es libre y no cuenta, salvo que el hábito pida todos sus días posibles. En el total de la semana entra con sus veces cuando la semana termina, y los de varias veces al mes, en la semana en que termina el mes.",
-      "zero": "El mapa de calor siempre muestra un porcentaje. Es 0 % también cuando el día no ha llegado, no tiene registros o no tocaba nada. Ese 0 % no es el resultado final y no entra en el total. Pasa el cursor sobre un porcentaje para saber por qué, o tócalo para ver sus hábitos."
+      "note": "En el porcentaje de un día, un hábito de varias veces cuenta si lo registras: cumplido si llegas al mínimo, no cumplido si te quedas corto. Sin registro, el día es libre y no cuenta, salvo que el hábito pida todos sus días posibles. En el total de la semana entra con sus veces cuando la semana termina, y los de varias veces al mes, en la semana en que termina el mes."
     },
     "month": {
       "title": "Cómo se calculan el día y el mes",
       "daily": {
         "title": "Todos los días",
-        "body": "Tocan todos los días del mes, aquí 31. El mínimo del mes es el 90 %: 28 días."
+        "body": "Tocan todos los días del mes, aquí 31. El mínimo del mes es el 90 %: 28 días."
       },
       "chosenDays": {
         "title": "Días fijos: lunes, miércoles y viernes",
-        "body": "Solo tocan esos días, aquí 13. El mínimo del mes es el 90 %: 12 días."
+        "body": "Solo tocan esos días, aquí 13. El mínimo del mes es el 90 %: 12 días."
       },
       "weeklyTimes": {
         "title": "3 veces por semana",
@@ -228,7 +243,20 @@
     },
     "day": {
       "title": "Un día, o una categoría en un día",
-      "body": "Se divide lo cumplido entre lo que tocaba ese día. Un hábito que no aplica no cuenta: si de 5 hábitos uno no toca el lunes, el lunes se calcula sobre 4 y cada uno vale 25 %."
+      "body": "Se divide lo cumplido entre lo que tocaba ese día. Un hábito que no aplica no cuenta: si de 5 hábitos uno no toca el lunes, el lunes se calcula sobre 4 y cada uno vale 25 %."
+    },
+    "blank": "Un día muestra su porcentaje cuando ya cerró y tocaba algo. Queda en blanco hoy, si aún no ha llegado, si le falta un resultado o si no tocaba nada. 0 % quiere decir que tocaba y no se cumplió nada.",
+    "columns": {
+      "what": "Qué se calcula",
+      "how": "Cómo",
+      "example": "Ejemplo",
+      "detail": "Detalle",
+      "result": "Resultado"
+    },
+    "tabs": {
+      "label": "Explicación de la semana",
+      "how": "Cómo se calculan",
+      "icons": "Qué significa cada icono"
     }
   },
   "trend": {
@@ -242,8 +270,10 @@
     "minimum": "Mínimo {{percent}}",
     "weekDescription": "Tu progreso semana a semana. Pasa el cursor o toca la línea para ver cada una.",
     "monthDescription": "Tu progreso mes a mes. Pasa el cursor o toca la línea para ver cada uno.",
-    "buildDescription": "Hábitos a implementar",
-    "quitDescription": "Hábitos a dejar",
+    "buildTitle": "Hábitos por implementar",
+    "quitTitle": "Hábitos por dejar",
+    "weekChart": "Qué porcentaje cumpliste cada semana, frente al mínimo del {{percent}}.",
+    "monthChart": "Qué porcentaje cumpliste cada mes, frente al mínimo del {{percent}}.",
     "underMinimum_one": "Falta {{count}} punto para el mínimo",
     "underMinimum_other": "Faltan {{count}} puntos para el mínimo",
     "minimumMet": "Mínimo de {{percent}} cumplido",
@@ -308,26 +338,29 @@
     "week": "{{name}}, total de la semana",
     "weekTotal": "Total de la semana",
     "result": "{{met}} de {{closed}}",
-    "met": "Cumplidos",
-    "missed": "No cumplidos",
-    "open": "Por cerrar",
-    "notCounted": "No cuentan este día",
-    "outside": "Registrado fuera de sus días",
-    "counted": "Cuentan en el total",
+    "notCounted": "No cuentan",
+    "outside": "registrado fuera de sus días",
     "waiting": "Aún sin resultado",
     "hint": {
       "result": "{{met}} de {{closed}} cumplidos.",
-      "partial_one": "Falta {{count}} por cerrar: aún no es el resultado final.",
-      "partial_other": "Faltan {{count}} por cerrar: aún no es el resultado final.",
-      "toCome": "Este día no ha llegado: aún no es el resultado final.",
-      "noLogs": "Aún sin registros: no es el resultado final.",
-      "inProgress": "Con registros, aún sin llegar al mínimo: no es el resultado final.",
-      "nothingDue": "Ningún hábito contaba este día: no baja tu total.",
-      "weekEmpty": "Aún sin resultados: no es el resultado final.",
       "weekOpen": "Va hasta ahora: aún no es el resultado final."
     },
     "how": "Lo cumplido entre lo que tocaba este día. Los hábitos que no aplican no cuentan.",
-    "howWeek": "Lo cumplido entre lo que tocaba en la semana. No es el promedio de los días."
+    "howWeek": "Lo cumplido entre lo que tocaba en la semana. No es el promedio de los días.",
+    "blank": {
+      "toCome": "Aún no ha llegado",
+      "open": "Aún abierto",
+      "nothingDue": "No tocaba nada",
+      "noResult": "Aún sin resultado"
+    },
+    "columns": {
+      "result": "Resultado",
+      "habits": "Hábitos"
+    },
+    "short": "registrado, bajo el mínimo",
+    "metAll": "Cumplió todo",
+    "metPart": "Cumplió una parte",
+    "metNone": "No cumplió"
   },
   "report": {
     "week": "Ver el reporte de la semana",

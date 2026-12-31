@@ -51,7 +51,7 @@ describe('habitView: the status in words', () => {
     ['a log of 0', 0, 1, 'goal-met', 'clean'],
     ['its target', 1500, 1, 'goal-met', 'within'],
     ['its limit', 2000, 1, 'min-met', 'within'],
-    ['more than its limit', 2001, 1, 'missed', 'over'],
+    ['more than its limit', 2001, 1, 'over-limit', 'over'],
   ])('reads a habit to quit with %s', (_, total, logs, status, state) => {
     const item = habit({ kind: 'negative' }, total, logs);
     expect(habitView(item, at())).toMatchObject({ status, state });
@@ -60,7 +60,7 @@ describe('habitView: the status in words', () => {
   it('calls the 1 of a yes or no habit to quit a relapse', () => {
     const quit = habit({ kind: 'negative', unit: 'yes_no' }, 1);
     quit.period = { ...quit.period, minimum: 0, target: 0 };
-    expect(habitView(quit, at())).toMatchObject({ status: 'missed', state: 'relapse' });
+    expect(habitView(quit, at())).toMatchObject({ status: 'over-limit', state: 'relapse' });
   });
 
   it('says a freeze protected a failed day of the past, not one of a week in course', () => {

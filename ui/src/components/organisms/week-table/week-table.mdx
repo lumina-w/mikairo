@@ -31,17 +31,16 @@ The WeekTable is the grid of the Week tab of Calendar: one row per habit and one
 2. **Caption:** `caption`, read and not shown, which names the table and its scroll region.
 3. **Day headers:** the day name in `fg-muted`, one letter below a 768 px column and a short word from it, over the day number, from `weekOf`, `weekStartDay` and `locale`; the full date is read. With `onSelectDay` each header is a button named by `dayLabel`. Today's header is filled with `action-subtle`.
 4. **Habit header:** a [CategoryDot](?path=/docs/atoms-categorydot--docs) and the name, or the product's link to the habit around it, cut with an ellipsis past 96 px (240 px from a 768 px column, 320 px from 1024 px), fixed on the left while the table scrolls. With `rows[].onSelect` the name is a button instead, such as to open the detail in place.
-5. **Day cell:** a [StatusControl](?path=/docs/atoms-statuscontrol--docs), a 2 px dashed 44 px ring in `fg-subtle`, with no fill, for a scheduled day still to come, a `fg-muted` Minus [Icon](?path=/docs/atoms-icon--docs) with no circle for a day that does not apply, a word in `2xs` `fg-muted` for a free day (each reads its `label` through [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs)), or the product's own content.
+5. **Day cell:** a [StatusControl](?path=/docs/atoms-statuscontrol--docs), a 2 px dashed 44 px ring in `fg-subtle`, with no fill, for a scheduled day still to come, a `fg-muted` Minus [Icon](?path=/docs/atoms-icon--docs) in a `surface-sunken` circle for a day that does not apply, a word in `2xs` `fg-muted` in the same circle for a free day (each reads its `label` through [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs)), or the product's own content.
 6. **Counter:** `met/scheduled` in `success-text` once every scheduled day is met, otherwise in `fg`; `labels.counter` is read in its place.
 7. **Quit separator:** a row with `labels.quit` and a top border, shown only when there are habits to quit.
-8. **Group line:** with `groups`, the name of the group, a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) heading of [Link](?path=/docs/atoms-link--docs) steps when it has an address, over its `progress`, with an [Icon](?path=/docs/atoms-icon--docs) chevron at its end; the shares of the group fill the day columns and Total, so a closed group still says how its week goes. Pressing anywhere on the header but its links opens or closes it.
+8. **Group line:** with `groups`, the name of the group, a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) heading of [Link](?path=/docs/atoms-link--docs) steps when it has an address, over its `progress`, with an [Icon](?path=/docs/atoms-icon--docs) chevron at its end; the shares of the group fill the day columns and Total, so a closed group still says how its week goes. Pressing anywhere on the header but its links unfolds or folds its rows; with reduced motion they only fade in.
 9. **Tree line:** what an open group holds hangs from one line in `border-control`, the one of the [GroupedSection](?path=/docs/molecules-groupedsection--docs), with a branch to each subgroup heading. It is drawn inside the first cells, so it stays in place while the table scrolls.
 10. **Subgroup heading:** the category as a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) heading; when a linked group holds only one, it is the second step of the group's line while it is open. `rows[].detail`, such as the subcategory, sits under the habit name in `2xs` `fg-muted`.
 11. **Section header:** with `title`, an `h2` over the card, its `description` in one line under it, and a ghost [Button](?path=/docs/atoms-button--docs) that closes every group while any is open and opens them all once every one is closed, the `action` slot and the active filters as removable chips.
-12. **Day shares:** the first row under the headers: `labels.day`, the share of each day and, at the end, the share of the week, in bold. `overall` adds a second line for more habits than the ones shown. Every share of a day, those of the groups included, sits on the fill of its level, from `heatmap-0` to `heatmap-4`, the same levels as the [Heatmap](?path=/docs/organisms-heatmap--docs) and the [CalendarGrid](?path=/docs/organisms-calendargrid--docs); a 0 % sits on the fill of the first level and only a dash has none. With `shareInfo` a share is a button with a hint in a [Tooltip](?path=/docs/atoms-tooltip--docs) that opens its detail.
+12. **Day shares:** the first row under the headers: `labels.day`, the share of each day and, at the end, the share of the week, in bold. `overall` adds a second line for more habits than the ones shown. Every share, those of the groups and the totals of the week included, sits on the fill of its level, from `heatmap-0` to `heatmap-4`, the same levels as the [Heatmap](?path=/docs/organisms-heatmap--docs) and the [CalendarGrid](?path=/docs/organisms-calendargrid--docs); a 0 % sits on the fill of the first level. A day or a total with no share is a blank cell that reads why. The counter of a habit, such as 5/7, is no share and has no fill. With `shareInfo` a share is a button with a hint in a [Tooltip](?path=/docs/atoms-tooltip--docs) that opens its detail.
 13. **Note:** with `note`, a line in `xs` `fg-muted` under the table, such as how many habits it leaves out.
 14. **Legend:** with `legend`, a wrapping list under the grid, above a `border` line: each mark the cells use, a [StatusControl](?path=/docs/atoms-statuscontrol--docs) display in its small size, the dashed ring or the word of a free day, with its name in `xs` `fg-muted` beside it.
-15. **Example:** with `example`, a dashed box under the grid: a [StatusPill](?path=/docs/atoms-statuspill--docs) that says it is an example, the made-up habit and its rule in [Text](?path=/docs/atoms-text--docs), a table with one row per mark (the day, the icon, what was logged, what it means and why), and, with `figures`, what each percentage and counter means.
 
 <ThemePreview of={WeekTableStories.Playground} layout="light" />
 
@@ -117,7 +116,7 @@ Each `rows[].link` wraps the habit name: the product's router link to the habit,
 
 ### With legend
 
-`legend` names the marks under the grid: goal met, minimum met, in progress, pending, protected, missed, scheduled and does not apply. `free` adds the free day, whose mark is the word of the cells, `freeMark`.
+`legend` names the marks under the grid: goal met, minimum met, in progress, pending, protected, missed, scheduled and does not apply. `overLimit` adds the day over the limit of a habit to quit, a prohibited sign in place of the X of a missed day. `free` adds the free day, whose mark is the word of the cells, `freeMark`.
 
 **When to use:** the Week tab, where the person reads the marks without opening anything.
 
@@ -187,32 +186,9 @@ Each `rows[].link` wraps the habit name: the product's router link to the habit,
   rows={[{ part: 'Second line', token: '--mk-color-fg-muted', utility: 'text-fg-muted' }]}
 />
 
-### With example
-
-`example` explains the marks with a week of a habit that does not exist: a table of what was logged each day, its mark, what it means and why. `note` says it is an example; the dashed border and the pill keep it apart from the person's data.
-
-**When to use:** the Week tab, in place of `legend`, with a habit of the kind the table shows.
-
-**When not to use:** together with `legend`; both name the same marks.
-
-<ThemePreview of={WeekTableStories.WithExample} layout="rows" />
-
-<ComponentTokens
-  componentColumn
-  rows={[
-    {
-      part: 'Box',
-      token: '--mk-color-border-control',
-      utility: 'border-dashed border-border-control',
-    },
-    { part: 'Note', component: 'Atoms/StatusPill', value: 'neutral' },
-    { part: 'Marks', component: 'Atoms/StatusControl', value: 'displays' },
-  ]}
-/>
-
 ### With info
 
-`info` puts an info [IconButton](?path=/docs/atoms-iconbutton--docs) in the top start corner of the card, which opens the explanation in a [Popover](?path=/docs/atoms-popover--docs); it sits over the empty corner of the header, so nothing moves.
+`info` puts an info [IconButton](?path=/docs/atoms-iconbutton--docs) in the top start corner of the card, which opens the explanation in a [Popover](?path=/docs/atoms-popover--docs); it sits over the empty corner of the header, so nothing moves. Its `width` makes the panel wide enough to show the whole explanation: `sm` (384 px), `lg` (640 px), `xl` (720 px) or `2xl` (960 px). `WeekTableMark` and `WeekTableFigure` draw the marks and the shares of the table in it, and a [DetailTable](?path=/docs/molecules-detailtable--docs) sets each one beside its meaning.
 
 **When to use:** to explain how the shares are worked out without taking room from the table.
 
@@ -224,7 +200,7 @@ Each `rows[].link` wraps the habit name: the product's router link to the habit,
   componentColumn
   rows={[
     { part: 'Info button', component: 'Atoms/IconButton', value: '44 px' },
-    { part: 'Panel', component: 'Atoms/Popover', utility: 'w-96', value: '384 px at most' },
+    { part: 'Panel', component: 'Atoms/Popover', token: '--mk-size-message-column', value: '384 px; more with `width`' },
   ]}
 />
 
@@ -252,7 +228,7 @@ Each `rows[].link` wraps the habit name: the product's router link to the habit,
 
 **When to use:** to say how many habits the table leaves out because they have nothing that week.
 
-**When not to use:** to explain the marks; use `legend` or `example`.
+**When not to use:** to explain the marks; use `legend` or `info`.
 
 <ThemePreview of={WeekTableStories.WithNote} layout="rows" />
 
@@ -305,9 +281,9 @@ The table keeps its width and scrolls sideways; the habit names stay on the left
 
 The WeekTable has no loading or disabled state of its own: the page shows a skeleton until the week arrives.
 
-### Today and empty day share
+### Today and blank share
 
-`today` falls in the week: its header is filled with `action-subtle`, in `action-text`, and carries `aria-current="date"`. A share of `null`, a day no habit applies to, is a `fg-muted` dash named by `labels.noneScheduled`. A day still to come or with nothing logged is a 0 % on the first level, and its hint says that it is not the final result.
+`today` falls in the week: its header is filled with `action-subtle`, in `action-text`, and carries `aria-current="date"`. A share given as words, such as Not here yet, leaves its cell blank: no figure, no fill, no button, and the words are only read. A 0 % is a result: something was due and none of it was met.
 
 **When to use:** shown by itself on the current week.
 
@@ -319,13 +295,13 @@ The WeekTable has no loading or disabled state of its own: the page shows a skel
   componentColumn
   rows={[
     { part: 'Today header text', token: '--mk-color-action-text', utility: 'text-action-text' },
-    { part: 'Dash of a share', token: '--mk-color-fg-muted', component: 'Atoms/Icon' },
+    { part: 'Blank share', component: 'Atoms/VisuallyHidden' },
   ]}
 />
 
 ### Days with no status
 
-A scheduled day still to come is a 2 px dashed ring in `fg-subtle`, with no fill; a day that does not apply to the habit is a small grey dash with no circle, so it never looks like something to mark; a day with nothing logged of a habit that asks for some times is its word, such as Free. Each reads its `label`. `WeekTableMark` draws the same marks outside the table, such as in the detail of a day.
+A scheduled day still to come is a 2 px dashed ring in `fg-subtle`, with no fill; a day that does not apply to the habit is a grey dash in a soft circle, with no ring, so it never looks like something to mark; a day with nothing logged of a habit that asks for some times is its word, such as Free, in the same circle, which stays at 44 px in the small size because the word needs the room. Each reads its `label`. `WeekTableMark` draws the same marks outside the table, such as in the detail of a day.
 
 **When to use:** the days after today, the days off of each habit and the free days.
 
@@ -344,6 +320,11 @@ A scheduled day still to come is a 2 px dashed ring in `fg-subtle`, with no fill
       utility: 'border-dashed border-fg-subtle',
     },
     { part: 'Ring width', token: '--mk-border-width-strong', value: '2 px' },
+    {
+      part: 'Dash and free circle',
+      token: '--mk-color-surface-sunken',
+      utility: 'bg-surface-sunken',
+    },
     { part: 'Dash', token: '--mk-color-fg-muted', component: 'Atoms/Icon' },
     { part: 'Free word', token: '--mk-color-fg-muted', utility: 'text-2xs text-fg-muted' },
     { part: 'Label', component: 'Atoms/VisuallyHidden' },
@@ -409,7 +390,7 @@ The table adapts to its own column, not the window, so a narrow table on a wide 
 
 ### Phone
 
-Below a 768 px column the table scrolls sideways inside its card: the day names are one letter, the habit names, cut at 96 px, stay on the left, and the legend wraps under it; each row of the example stacks its cells beside its mark. Beside the tree line, which takes 14 px here, a name takes two lines before it is cut.
+Below a 768 px column the table scrolls sideways inside its card: the day names are one letter, the habit names, cut at 96 px, stay on the left, and the legend wraps under it. Beside the tree line, which takes 14 px here, a name takes two lines before it is cut.
 
 **Applies:** container below 768 px.
 
@@ -495,8 +476,8 @@ A row's `cells` follow the column order, from `weekStartDay`. A cell is `{ type:
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `<table>` with a caption, a column header for each day and a row header for each habit, so each cell is read with its habit and its day. The legend is a list, one item per mark, and the example a table with a header per column and per day. Each group is a row group headed by its line, and each line of shares has its own row header.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each status has its own icon and name, a scheduled day to come is a dashed ring with no fill, a day that does not apply a dash and a free day a word, each with a label, and a met counter also shows its numbers. Every share on a heat level is a figure. The legend names every mark in text beside it.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `<table>` with a caption, a column header for each day and a row header for each habit, so each cell is read with its habit and its day. The legend is a list, one item per mark. Each group is a row group headed by its line, and each line of shares has its own row header.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each status has its own icon and name, a scheduled day to come is a dashed ring with no fill, a day that does not apply a dash and a free day a word, in the same soft circle, each with a label, and a met counter also shows its numbers. Every share on a heat level is a figure. The legend names every mark in text beside it.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. Each share takes the `on-heatmap` ink of its level, in both themes.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphical objects reach 3:1. The ring of a day to come and the tree line reach it against `surface` in both themes.
 - [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. A data table is the exception the criterion allows: it scrolls sideways inside its card while the page does not, and the habit names stay in view.
@@ -554,10 +535,9 @@ A row's `cells` follow the column order, from `weekStartDay`. A cell is `{ type:
 - **Legend:** one or two words per mark, sentence case: Goal met, Minimum met, In progress, Pending, Protected, Missed, Scheduled, Does not apply. Free says why in a few more words.
 - **Share detail:** the label says the line and the day, such as Health, Monday; the figure is read after it.
 - **Note:** how many habits are left out and why, in one sentence.
-- **Example:** say first that it is an example (Example, not your data), then the habit with its rule (Read: minimum 10, goal 20 pages) and what was logged each day.
 - **Shares:** name each line by what it covers, such as To build, With filters or All habits.
 - **Section and day shares:** short titles, sentence case: Habits to quit, Day, Total.
-- **Dash of a share:** the same words as the mark in the legend, such as Does not apply; it is read, not shown.
+- **Blank share:** why there is none, in two to four words, such as Still open, Not here yet or Nothing was due; it is read, not shown.
 - **Language:** every text comes in through props, translated by the product; dates and numbers follow `locale`.
 
 ## Do and don't

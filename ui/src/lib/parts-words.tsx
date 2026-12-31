@@ -25,8 +25,15 @@ export const PartsContext = createContext<PartsWords | undefined>(undefined);
 
 /**
  * With it, every Dialog and BottomSheet, and those built on them, shows content that does not fit
- * in parts with a Pagination under them instead of scrolling. Without it they scroll.
+ * in parts with a Pagination under them instead of scrolling. Without it they scroll, and so do
+ * the ones inside a provider with `words` undefined.
  */
-export function PartsProvider({ children, words }: { children: ReactNode; words: PartsWords }) {
+export function PartsProvider({
+  children,
+  words,
+}: {
+  children: ReactNode;
+  words: PartsWords | undefined;
+}) {
   return <PartsContext value={words}>{children}</PartsContext>;
 }

@@ -10,7 +10,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-The status control is the round mark at the start of a HabitCard: a 44 px circle whose fill, ring and icon show the status of the habit today, among pending, in progress, minimum met, goal met, missed and protected. With `onClick` it is the button that logs the habit: for a check habit it toggles done and exposes `aria-pressed`, for a habit with a quantity it logs one step. Without `onClick` it is a static display of the same status, for a place where the status cannot change.
+The status control is the round mark at the start of a HabitCard: a 44 px circle whose fill, ring and icon show the status of the habit today, among pending, in progress, minimum met, goal met, missed, over the limit and protected. With `onClick` it is the button that logs the habit: for a check habit it toggles done and exposes `aria-pressed`, for a habit with a quantity it logs one step. Without `onClick` it is a static display of the same status, for a place where the status cannot change.
 
 StatusControl renders no other component of the library: it draws its decorative Lucide glyph itself, picked by the status, at the 22 px `icon-status-control` size that sits between the [Icon](?path=/docs/atoms-icon--docs) sizes, with the same 1.75 stroke. It is built for the HabitCard organism, which no screen shows yet; no other component of the library renders it.
 
@@ -111,19 +111,41 @@ StatusControl renders no other component of the library: it draws its decorative
 
 ### Missed
 
-`status="missed"`: a sunken fill and a Minus, the day ended below the minimum.
+`status="missed"`: a `danger-subtle` fill and an X in `danger-text`, a habit to build that was not done.
 
-**When to use:** a past day below the minimum.
+**When to use:** a day below the minimum that ended, or answered with no.
 
-**When not to use:** today, which can still be logged.
+**When not to use:** a habit to quit over its limit; use `over-limit`. A day that does not apply is a dash, never this mark.
 
 <ThemePreview of={StatusControlStories.Missed} />
 
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Fill, missed', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
-    { part: 'Icon, missed', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Fill, missed', token: '--mk-color-danger-subtle', utility: 'bg-danger-subtle' },
+    { part: 'Icon, missed', token: '--mk-color-danger-text', utility: 'text-danger-text' },
+  ]}
+/>
+
+### Over the limit
+
+`status="over-limit"`: a `danger-subtle` fill and a prohibited sign (Ban) in `danger-text`, a habit to quit that went over its limit or relapsed.
+
+**When to use:** a day over the limit of a habit to quit.
+
+**When not to use:** a habit to build below its minimum; use `missed`.
+
+<ThemePreview of={StatusControlStories.OverLimit} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Fill, over the limit',
+      token: '--mk-color-danger-subtle',
+      utility: 'bg-danger-subtle',
+    },
+    { part: 'Icon, over the limit', token: '--mk-color-danger-text', utility: 'text-danger-text' },
   ]}
 />
 
@@ -380,7 +402,7 @@ From 1024 px nothing changes.
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The icon is `aria-hidden`, and the button or the display is named by `label`.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Every status but pending has its own icon, pending is the only empty ring, and the StatusPill of the card says the status in words.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The boundary of a control has at least 3:1 against its background. The pending ring uses `border-control`, not the lighter `border` of the handoff, so the empty control is still seen. The `action` ring and the `success` and `achievement` fills are 3:1 pairs on `surface` too; the softer missed and protected fills carry an icon in a 4.5:1 text role (`fg-muted`, `reward-text`).
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The boundary of a control has at least 3:1 against its background. The pending ring uses `border-control`, not the lighter `border` of the handoff, so the empty control is still seen. The `action` ring and the `success` and `achievement` fills are 3:1 pairs on `surface` too; the softer missed, over the limit and protected fills carry an icon in a 4.5:1 text role (`danger-text`, `reward-text`).
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The button is a native `button`, reached with Tab and pressed with Enter or Space.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). The keyboard focus is visible. The button draws the shared 2 px `action` outline, 2 px away.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS px. The circle is 44 px, the product's touch target.

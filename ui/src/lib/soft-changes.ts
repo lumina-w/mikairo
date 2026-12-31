@@ -9,10 +9,10 @@ const RESIZE = 'soft-resize';
 const CONTROL = 'a, button, input, label, select, svg, textarea, [role=radio], [role=tab]';
 
 /** The motion tokens as they are now: under reduced motion every duration is 0 and only fades stay. */
-function motionOf(element: Element) {
+export function motionOf(element: Element, name: 'micro' | 'sheet' = 'sheet') {
   const style = getComputedStyle(element);
-  const read = (name: string) => style.getPropertyValue(name).trim();
-  const move = Number.parseFloat(read('--mk-motion-duration-sheet')) || 0;
+  const read = (token: string) => style.getPropertyValue(token).trim();
+  const move = Number.parseFloat(read(`--mk-motion-duration-${name}`)) || 0;
   return {
     duration: move || Number.parseFloat(read('--mk-motion-reduced-fade')) || 0,
     easing: read('--mk-motion-easing-standard') || 'linear',
@@ -21,7 +21,7 @@ function motionOf(element: Element) {
 }
 
 /** Browsers without the Web Animations API, and jsdom, change at once. */
-const canAnimate = (element: Element) => typeof element.animate === 'function';
+export const canAnimate = (element: Element) => typeof element.animate === 'function';
 
 const running = (element: Element, id: string) =>
   element.getAnimations().filter((item) => item.id === id && item.playState === 'running');
@@ -54,10 +54,8 @@ export function useSoftStep(ref: RefObject<HTMLElement | null>, position: number
 
 const FOLD = 'soft-fold';
 
-/** Plays the height of a box from one value to another, clipped, with its padding when it closes. */
-function fold(box: HTMLElement, from: number, to: number): Animation | undefined {
-  const { duration, easing, moves } = motionOf(box);
-  if (!moves) return undefined;
+/** The two ends of a box that goes from one height to another, clipped, with its padding. */
+function foldFrames(box: HTMLElement, from: number, to: number): Keyframe[] {
   const { paddingBlockEnd, paddingBlockStart } = getComputedStyle(box);
   const at = (height: number): Keyframe => ({
     height: `${String(height)}px`,
@@ -66,7 +64,14 @@ function fold(box: HTMLElement, from: number, to: number): Animation | undefined
     paddingBlockEnd: height === 0 ? 0 : paddingBlockEnd,
     paddingBlockStart: height === 0 ? 0 : paddingBlockStart,
   });
-  return box.animate([at(from), at(to)], { duration, easing, id: FOLD });
+  return [at(from), at(to)];
+}
+
+/** Plays the height of a box from one value to another, clipped, with its padding when it closes. */
+function fold(box: HTMLElement, from: number, to: number): Animation | undefined {
+  const { duration, easing, moves } = motionOf(box);
+  if (!moves) return undefined;
+  return box.animate(foldFrames(box, from, to), { duration, easing, id: FOLD });
 }
 
 /** Where a box is on its way, or `rest` when it is still; what was playing on it stops. */
@@ -174,6 +179,95 @@ export function useSoftItems(
   return full || leaving;
 }
 
+export interface SoftGroup {
+  key: string;
+  open: boolean;
+}
+
+/**
+ * Unfolds the rows of a group of a table and folds them before they go. A row has no height of its
+ * own to play, so each of its cells keeps its content in a `[data-fold]` box and those play
+ * together; the group is the `[data-group]` around them. Returns the keys of the closed groups
+ * still folding: the table draws their rows, inert, until they leave.
+ */
+export function useSoftRows(
+  tableRef: RefObject<HTMLElement | null>,
+  groups: readonly SoftGroup[],
+): readonly string[] {
+  const state = JSON.stringify(groups.map(({ key, open }) => [key, open]));
+  const [last, setLast] = useState({ groups, state });
+  const [leaving, setLeaving] = useState<readonly string[]>([]);
+  if (last.state !== state) {
+    const drawn = new Set([
+      ...leaving,
+      ...last.groups.filter(({ open }) => open).map(({ key }) => key),
+    ]);
+    setLast({ groups, state });
+    setLeaving(
+      typeof Element.prototype.animate === 'function'
+        ? groups.filter(({ key, open }) => !open && drawn.has(key)).map(({ key }) => key)
+        : [],
+    );
+  }
+  const played = useRef(groups);
+  useLayoutEffect(() => {
+    const before = new Map(played.current.map(({ key, open }) => [key, open]));
+    played.current = groups;
+    const table = tableRef.current;
+    if (!table || !canAnimate(table)) return;
+    const { duration, easing, moves } = motionOf(table);
+    const changed = groups.filter(({ key, open }) => before.has(key) && before.get(key) !== open);
+    const left = (keys: readonly string[]) =>
+      setLeaving((now) => now.filter((key) => !keys.includes(key)));
+    const plays = changed.flatMap(({ key, open }) => {
+      const group = [...table.querySelectorAll<HTMLElement>('[data-group]')].find(
+        ({ dataset }) => dataset.group === key,
+      );
+      return [...(group?.querySelectorAll<HTMLElement>('[data-fold]') ?? [])].map((box) => ({
+        box,
+        from: open && running(box, FOLD).length === 0 ? 0 : box.offsetHeight,
+        key,
+        open,
+      }));
+    });
+    // The one that finished keeps its last frame until its row goes, so it is stopped too.
+    for (const { box } of plays)
+      for (const item of box.getAnimations()) if (item.id === FOLD) item.cancel();
+    if (!moves) {
+      left(changed.map(({ key }) => key));
+      if (duration > 0)
+        for (const { box, open } of plays)
+          if (open) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration, easing, id: ENTER });
+      return;
+    }
+    // Everything is measured before anything plays, so the page is laid out once.
+    const frames = plays.map(({ box, from, open }) =>
+      foldFrames(box, from, open ? box.offsetHeight : 0),
+    );
+    const folding = plays.map(({ box, key, open }, index) => ({
+      key,
+      play: box.animate(frames[index] ?? [], {
+        duration,
+        easing,
+        fill: open ? 'none' : 'forwards',
+        id: FOLD,
+      }),
+    }));
+    for (const { key, open } of changed) {
+      if (open) continue;
+      const own = folding.filter((item) => item.key === key).map(({ play }) => play.finished);
+      Promise.all(own).then(
+        () => left([key]),
+        // Opened again half way.
+        () => undefined,
+      );
+    }
+    // Only what opens or closes plays; the groups are a new list on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, tableRef]);
+  return leaving;
+}
+
 /** Runs `measure` with the card at the height it is going to, not the one it is passing through. */
 export function atFinalHeight<Result>(card: Element | null, measure: () => Result): Result {
   const resizing = card && canAnimate(card) ? running(card, RESIZE) : [];
@@ -249,8 +343,14 @@ export function SoftChanges({
   return null;
 }
 
+/** What is scrolled inside a box, by its place in it: a copy of the box starts at its top. */
+export const scrollsOf = (element: HTMLElement) =>
+  [...element.querySelectorAll('*')].flatMap(({ scrollLeft, scrollTop }, index) =>
+    scrollLeft || scrollTop ? [{ index, scrollLeft, scrollTop }] : [],
+  );
+
 /** A picture of the card that fades out once the dialog is gone, out of reach of everyone. */
-function pictureOf(element: HTMLElement): HTMLElement {
+export function pictureOf(element: HTMLElement): HTMLElement {
   const picture = element.cloneNode(true) as HTMLElement;
   // A copy does not keep what the person typed.
   const fields = element.querySelectorAll<HTMLInputElement>('input, textarea, select');
@@ -309,10 +409,14 @@ export function SoftExit({
           : 'scale(0.98)';
       const pictures = [scrim, card].flatMap((item) => (item ? [pictureOf(item)] : []));
       const last = pictures.at(-1);
+      const scrolls = scrollsOf(card);
       queueMicrotask(() => {
         // Strict mode runs this once with the dialog still open.
         if (card.isConnected) return;
         document.body.append(...pictures);
+        const inside = last?.querySelectorAll('*');
+        for (const { index, scrollLeft, scrollTop } of scrolls)
+          Object.assign(inside?.[index] ?? {}, { scrollLeft, scrollTop });
         for (const picture of pictures) {
           const goes = moves && picture === last;
           const leaving = picture.animate(

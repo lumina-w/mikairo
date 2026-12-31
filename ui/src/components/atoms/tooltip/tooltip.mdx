@@ -115,7 +115,7 @@ Tooltip has one size: the bubble grows with its text up to 240 px wide, then wra
 
 ### Closed
 
-`data-state="closed"`: neither the pointer nor the focus is on the trigger, or Escape closed it. No bubble is rendered, and the hidden description still describes the trigger.
+`data-state="closed"`: neither the pointer nor the focus is on the trigger, or Escape closed it. The bubble is gone at once, while an inert copy of it fades out; when another tooltip opens, the copy goes too, so two bubbles never show. Then no bubble is rendered, and the hidden description still describes the trigger.
 
 **When to use:** the resting state of every tooltip.
 
@@ -123,7 +123,13 @@ Tooltip has one size: the bubble grows with its text up to 240 px wide, then wra
 
 <ThemePreview of={TooltipStories.Closed} />
 
-<ComponentTokens componentColumn rows={[{ part: 'Bubble, closed', value: 'not rendered' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bubble, closed', value: 'not rendered' },
+    { part: 'Fade out', token: '--mk-motion-duration-micro' },
+  ]}
+/>
 
 ### Open
 

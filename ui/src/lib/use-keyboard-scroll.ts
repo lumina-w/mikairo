@@ -2,9 +2,13 @@ import { type RefObject, useEffect, useState } from 'react';
 
 /**
  * Whether a scroll container has to take the focus itself: it overflows and holds nothing a
- * keyboard can reach, so without a `tabIndex` it could not be scrolled (WCAG 2.1.1).
+ * keyboard can reach, so without a `tabIndex` it could not be scrolled (WCAG 2.1.1). When a box
+ * inside it takes the focus in its place, `contentRef` is that box.
  */
-export function useKeyboardScroll(ref: RefObject<HTMLElement | null>): boolean {
+export function useKeyboardScroll(
+  ref: RefObject<HTMLElement | null>,
+  contentRef: RefObject<HTMLElement | null> = ref,
+): boolean {
   const [needsFocus, setNeedsFocus] = useState(false);
   useEffect(() => {
     const body = ref.current;
@@ -12,7 +16,9 @@ export function useKeyboardScroll(ref: RefObject<HTMLElement | null>): boolean {
     const check = () =>
       setNeedsFocus(
         body.scrollHeight > body.clientHeight &&
-          !body.querySelector('a[href], button, input, select, textarea, [tabindex]'),
+          !(contentRef.current ?? body).querySelector(
+            'a[href], button, input, select, textarea, [tabindex]',
+          ),
       );
     check();
     const observer = new ResizeObserver(check);

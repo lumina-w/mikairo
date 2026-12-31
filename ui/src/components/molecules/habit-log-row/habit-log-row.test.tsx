@@ -116,13 +116,51 @@ describe('HabitLogRow', () => {
     }
   });
 
-  it('explains how the habit is measured from a button beside its kind (WCAG 4.1.2)', async () => {
+  it('says once that a habit is over its limit, in the pill of the status (WCAG 1.4.1)', () => {
+    render(
+      <HabitLogRow
+        {...base}
+        overLimitLabel="Over the limit"
+        status="over-limit"
+        statusLabel="You relapsed"
+      />,
+    );
+    const pill = screen.getByText('You relapsed');
+    expect(pill).toHaveAttribute('data-tone', 'danger');
+    expect(pill.querySelector('svg')).toHaveClass('lucide-ban');
+    expect(screen.queryByText('Over the limit')).toBeNull();
+  });
+
+  it('explains how the habit is measured from a button right after its title (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const info = { label: 'How Read is measured', content: '20 pages or more' };
     render(<HabitLogRow {...base} kind={{ label: 'Amount', frequency: 'Daily', info }} />);
     expect(screen.queryByText('20 pages or more')).toBeNull();
     await user.click(screen.getByRole('button', { name: 'How Read is measured' }));
     expect(await screen.findByText('20 pages or more')).toBeInTheDocument();
+  });
+
+  it('keeps the title a button of its own beside the info button (WCAG 2.4.6, 4.1.2)', async () => {
+    const user = userEvent.setup();
+    const onTitleClick = vi.fn();
+    const info = { label: 'How it is measured', content: '20 pages or more' };
+    render(
+      <HabitLogRow
+        {...base}
+        kind={{ label: 'Amount', info }}
+        onTitleClick={onTitleClick}
+        titleHint="See the detail"
+      />,
+    );
+    const title = screen.getByRole('button', { name: base.title });
+    const button = screen.getByRole('button', { name: 'How it is measured' });
+    expect(title).toHaveAccessibleDescription('See the detail');
+    expect(title.closest('[data-part="title"]')).toContainElement(button);
+    expect(button.closest('[data-part="kind"], h3')).toBeNull();
+    await user.click(title);
+    expect(onTitleClick).toHaveBeenCalledOnce();
+    await user.click(button);
+    expect(onTitleClick).toHaveBeenCalledOnce();
   });
 
   it('keeps each button in the column of its variant', () => {

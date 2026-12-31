@@ -95,7 +95,7 @@ function resultOf(item: TodayHabit, when: DayOnScreen): Pick<HabitView, 'state' 
     const yesNo = habit.unit === 'yes_no';
     if (!isLogged(item)) return { status: 'pending', state: yesNo ? 'noLogYesNo' : 'noLog' };
     if (total === 0) return { status: 'goal-met', state: yesNo ? 'noRelapse' : 'clean' };
-    if (level === 'failed') return { status: 'missed', state: yesNo ? 'relapse' : 'over' };
+    if (level === 'failed') return { status: 'over-limit', state: yesNo ? 'relapse' : 'over' };
     return { status: level === 'target' ? 'goal-met' : 'min-met', state: 'within' };
   }
   if (total > 0) {

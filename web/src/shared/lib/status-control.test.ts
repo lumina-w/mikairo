@@ -6,9 +6,18 @@ const timesMark = (
   status: 'logged' | 'empty',
   times_result: 'met' | 'missed' | 'open' | null,
   date = TODAY,
-) => dayMark({ date, status, total_value: status === 'logged' ? 5 : 0, times_result }, TODAY);
-const mark = (status: Parameters<typeof dayMark>[0]['status'], total_value = 0, date = TODAY) =>
-  dayMark({ date, status, total_value }, TODAY);
+) =>
+  dayMark(
+    { date, status, total_value: status === 'logged' ? 5 : 0, times_result },
+    TODAY,
+    'positive',
+  );
+const mark = (
+  status: Parameters<typeof dayMark>[0]['status'],
+  total_value = 0,
+  date = TODAY,
+  kind: Parameters<typeof dayMark>[2] = 'positive',
+) => dayMark({ date, status, total_value }, TODAY, kind);
 
 describe('dayMark', () => {
   it('shows a day between the minimum and the target as met (R3)', () => {
@@ -28,6 +37,17 @@ describe('dayMark', () => {
     expect(next).toEqual({ labelKey: 'status.scheduled', type: 'scheduled' });
   });
 
+  it('tells a failed day of a habit to build from one over the limit of a habit to quit (R4)', () => {
+    expect(mark('failed', 0, '2026-12-27')).toEqual({
+      labelKey: 'status.missed',
+      status: 'missed',
+    });
+    expect(mark('failed', 45, '2026-12-27', 'negative')).toEqual({
+      labelKey: 'status.missed',
+      status: 'over-limit',
+    });
+  });
+
   it('tells a day that does not apply from a free one of an X times habit', () => {
     expect(mark('not_due')).toEqual({ labelKey: 'status.notApplicable', type: 'unscheduled' });
     expect(mark('empty')).toEqual({ labelKey: 'status.free', type: 'free' });
@@ -43,6 +63,17 @@ describe('dayMark', () => {
       labelKey: 'status.inProgress',
       status: 'in-progress',
     });
+  });
+
+  it('marks a day over the limit of a habit to quit by times as over the limit (R4)', () => {
+    const quit = (times_result: 'missed' | null) =>
+      dayMark(
+        { date: '2026-12-27', status: 'logged', total_value: 45, times_result },
+        TODAY,
+        'negative',
+      );
+    expect(quit('missed')).toEqual({ labelKey: 'status.missed', status: 'over-limit' });
+    expect(quit(null)).toEqual({ labelKey: 'status.loggedNotCounted', status: 'in-progress' });
   });
 
   it('keeps a quiet past day of a habit to quit as met, with the normal label (R4)', () => {

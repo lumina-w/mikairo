@@ -1,4 +1,5 @@
 import {
+  Ban,
   Check,
   CheckCheck,
   Circle,
@@ -6,9 +7,9 @@ import {
   Clock,
   CloudOff,
   type LucideIcon,
-  Minus,
   Shield,
   TriangleAlert,
+  X,
 } from 'lucide-react';
 import { Children, cloneElement, isValidElement, type ReactNode } from 'react';
 import { CategoryDot, type CategoryColor } from '@/components/atoms/category-dot/category-dot';
@@ -22,7 +23,7 @@ import type {
   HabitCardTitleProps,
 } from '@/components/organisms/habit-card/habit-card';
 import { cn } from '@/lib/cn';
-import { type HabitCardKind, HabitKindLine } from '@/lib/habit-kind';
+import { type HabitCardKind, HabitKindInfo, HabitKindLine, titleInfoRoom } from '@/lib/habit-kind';
 import { TitleButton } from '@/lib/title-button';
 
 export type HabitLogRowElement = 'div' | 'li';
@@ -44,9 +45,15 @@ export type HabitLogRowProps = HabitCardTitleProps & {
   color: CategoryColor;
   /** Draws a `border` line above the row unless it is the first child of its container. */
   divider?: boolean;
-  /** How it is measured, in a Chip under the title, and how often it is due beside it. */
+  /**
+   * How it is measured, in a Chip under the title, and how often it is due beside it. Its `info`
+   * goes right after the title.
+   */
   kind?: HabitCardKind;
-  /** Says a habit to quit went over its limit, such as "Over the limit"; a danger pill. */
+  /**
+   * Says a habit to quit went over its limit, such as "Over the limit"; a danger pill. Left out with
+   * the `over-limit` status, whose own pill already says it.
+   */
   overLimitLabel?: string;
   /** Says the last logs wait to sync, such as "Not synced"; an info pill. */
   pendingSyncLabel?: string;
@@ -71,7 +78,8 @@ const statusStyles: Record<HabitCardStatus, { icon: LucideIcon; tone: StatusPill
   'goal-met': { icon: CheckCheck, tone: 'gold' },
   'in-progress': { icon: Clock, tone: 'info' },
   'min-met': { icon: Check, tone: 'success' },
-  missed: { icon: Minus, tone: 'neutral' },
+  missed: { icon: X, tone: 'danger' },
+  'over-limit': { icon: Ban, tone: 'danger' },
   pending: { icon: Circle, tone: 'neutral' },
   protected: { icon: Shield, tone: 'gold' },
 };
@@ -133,19 +141,25 @@ export function HabitLogRow(props: HabitLogRowProps) {
   const { icon, tone } = statusStyles[status];
   const parts = progress?.parts ?? (progress ? [progress.summary] : []);
 
+  const linkClasses = cn(titleLinkClasses, kind?.info && 'inline');
   let titleContent: ReactNode = title;
   if (props.link) {
     const child = Children.only(props.link);
     titleContent = isValidElement<{ className?: string }>(child)
-      ? cloneElement(child, { className: titleLinkClasses }, title)
+      ? cloneElement(child, { className: linkClasses }, title)
       : child;
   } else if (props.onTitleClick) {
     titleContent = (
-      <TitleButton title={title} hint={props.titleHint} onClick={props.onTitleClick} />
+      <TitleButton
+        title={title}
+        hint={props.titleHint}
+        onClick={props.onTitleClick}
+        overlay={!!kind?.info}
+      />
     );
   } else if (props.href) {
     titleContent = (
-      <a href={props.href} className={titleLinkClasses}>
+      <a href={props.href} className={linkClasses}>
         {title}
       </a>
     );
@@ -164,7 +178,7 @@ export function HabitLogRow(props: HabitLogRowProps) {
           absent part leaves its column empty. Narrow, the grid only lifts the streak beside the title. */}
       <div
         data-part="layout"
-        className="grid min-h-tap grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-3 gap-y-1 py-2 @wide:grid-cols-[minmax(0,8fr)_minmax(0,8fr)_minmax(0,10fr)_minmax(0,3fr)_minmax(0,22fr)] @wide:gap-x-3"
+        className="grid min-h-tap grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-3 gap-y-1 py-2 @wide:grid-cols-[minmax(0,11fr)_minmax(0,8fr)_minmax(0,9fr)_minmax(0,3fr)_minmax(0,20fr)] @wide:gap-x-3"
       >
         <span
           className={cn(
@@ -174,9 +188,13 @@ export function HabitLogRow(props: HabitLogRowProps) {
         >
           <CategoryDot color={color} />
           <span className="flex min-w-0 flex-col gap-1">
-            <Text as="span" variant="label" className="min-w-0 break-words">
-              {titleContent}
-            </Text>
+            {/* The title is inline, so its info button follows the last word when it wraps. */}
+            <span data-part="title" className="relative w-fit max-w-full min-w-0 break-words">
+              <Text as="span" variant="label" className={cn(kind?.info && titleInfoRoom)}>
+                {titleContent}
+              </Text>
+              {kind?.info && <HabitKindInfo {...kind.info} />}
+            </span>
             {kind && <HabitKindLine as="span" className="gap-y-1" kind={kind} />}
           </span>
         </span>
@@ -187,7 +205,7 @@ export function HabitLogRow(props: HabitLogRowProps) {
           <StatusPill icon={icon} tone={tone}>
             {statusLabel}
           </StatusPill>
-          {overLimitLabel && (
+          {overLimitLabel && status !== 'over-limit' && (
             <StatusPill icon={CircleAlert} tone="danger">
               {overLimitLabel}
             </StatusPill>

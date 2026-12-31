@@ -179,6 +179,7 @@
   --animate-coin-rise: coin-rise var(--mk-motion-duration-sheet) var(--mk-motion-easing-standard)
     forwards;
   --animate-sheet-in: sheet-in var(--mk-motion-duration-sheet) var(--mk-motion-easing-standard);
+  --animate-popover-in: popover-in var(--mk-motion-duration-sheet) var(--mk-motion-easing-standard);
   --animate-dialog-in: dialog-in var(--mk-motion-duration-base) var(--mk-motion-easing-standard);
   --animate-toast-in: toast-in var(--mk-motion-duration-base) var(--mk-motion-easing-standard);
   --animate-fade-in: fade-in var(--mk-motion-duration-micro) linear;
@@ -222,6 +223,17 @@
   @keyframes sheet-in {
     0% {
       transform: translateY(16px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  /* From the side of its trigger: down from it, or up when the panel opens above it. */
+  @keyframes popover-in {
+    0% {
+      transform: translateY(var(--popover-from, calc(-1 * var(--mk-space-2))));
       opacity: 0;
     }
     100% {
@@ -434,6 +446,7 @@
   .animate-check-pop,
   .animate-flame-grow,
   .animate-sheet-in,
+  .animate-popover-in,
   .animate-dialog-in,
   .animate-toast-in,
   .animate-milestone-disc,

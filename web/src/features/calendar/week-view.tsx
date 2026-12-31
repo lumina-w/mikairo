@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { PageLoader } from '@/app/layout/page-loader';
-import { CalculationGuide } from '@/features/calendar/calculation-guide';
+import { WeekGuide } from '@/features/calendar/calculation-guide';
 import { CalendarEmpty } from '@/features/calendar/calendar-empty';
 import { CalendarHabitDetail, type OpenHabit } from '@/features/calendar/calendar-habit-detail';
 import { DayDialog } from '@/features/calendar/day-detail';
@@ -35,7 +35,6 @@ import { useTrend } from '@/features/calendar/use-trend';
 import type { CalendarChoices } from '@/features/calendar/use-calendar-choices';
 import { ofKind, useCalendarFilters } from '@/features/calendar/use-calendar-filters';
 import { useWeek } from '@/features/calendar/use-week';
-import { weekExample } from '@/features/calendar/week-example';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
 import type { OrganizedGroup } from '@/features/today/organize/organize';
@@ -56,9 +55,6 @@ import { areaColor } from '@/shared/lib/life-areas';
 import { dayMark } from '@/shared/lib/status-control';
 
 const KINDS = ['build', 'quit'] as const;
-
-/** The heat map always shows a figure: 0 while there is no result, which its hint explains. */
-const figureOf = (share: Share) => (share === 'open' || share === 'free' ? 0 : share);
 
 /**
  * The Week tab of Calendar (artboards 4a to 4c): the summary, the habits to build and those to quit
@@ -125,7 +121,7 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
       met: counts ? counts.met_days + counts.times.met : 0,
       scheduled: counts ? counts.due_days + counts.times.required : 0,
       cells: (cells.get(habit.id) ?? []).map((cell): WeekTableCell => {
-        const mark = dayMark(cell, today);
+        const mark = dayMark(cell, today, habit.kind);
         const status = t(`common:${mark.labelKey}`);
         const label = t('cellAria', {
           habit: habit.title,
@@ -141,10 +137,13 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
       }),
     };
   };
+  // A blank share keeps why, only read.
+  const shareCell = (share: Share) =>
+    typeof share === 'number' ? share : t(`calendar:share.blank.${share}`);
   // A hidden habit says nothing of a day, but the times it met still count in the total.
   const sharesOf = (lines: readonly PeriodLine[]) => ({
-    dayPercents: data.days.map((date) => figureOf(shareOfDay(occurring(lines), date, today))),
-    totalPercent: figureOf(shareOfPeriod(lines, today)),
+    dayPercents: data.days.map((date) => shareCell(shareOfDay(occurring(lines), date, today))),
+    totalPercent: shareCell(shareOfPeriod(lines)),
   });
 
   const table = (kind: Kind) => {
@@ -204,7 +203,8 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
         caption={t('tableLabel')}
         info={{
           label: t('calendar:guide.week.title'),
-          content: <CalculationGuide size="week" kind={kind} />,
+          content: <WeekGuide kind={kind} />,
+          width: '2xl',
         }}
         groups={groups}
         openKeys={groups.map(({ key }) => key).filter((key) => !choices.closedGroups.includes(key))}
@@ -245,10 +245,8 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
           counter: (met, scheduled) => t('counter', { met, scheduled }),
           day: filters.active ? t('calendar:table.filtered') : t('calendar:table.dayTotal'),
           habit: t('habitColumn'),
-          noneScheduled: t('noneScheduled'),
           total: t('total'),
         }}
-        example={weekExample(kind, t, locale)}
       />
     );
   };
@@ -278,6 +276,7 @@ function LoadedWeek({ data, choices }: { data: Week; choices: CalendarChoices })
             lines={filters.lines}
             trend={trend}
             includes={filters.includes}
+            today={today}
           />
           <Tabs
             aria-label={t('calendar:kinds.label')}

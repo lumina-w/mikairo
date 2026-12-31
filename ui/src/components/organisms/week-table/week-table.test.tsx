@@ -5,7 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   WeekTable,
   type WeekTableCell,
+  WeekTableFigure,
   type WeekTableGroup,
+  WeekTableMark,
   type WeekTableProps,
   type WeekTableRow,
 } from '@/components/organisms/week-table';
@@ -35,7 +37,6 @@ const labels = {
   counter: (met: number, scheduled: number) => `${met} of ${scheduled} met`,
   day: 'Day',
   habit: 'Habit',
-  noneScheduled: 'Does not apply',
   quit: 'Habits to quit',
   total: 'Total',
 };
@@ -64,7 +65,7 @@ function renderTable(props: Partial<WeekTableProps> = {}) {
       weekOf="2026-11-11"
       today="2026-11-09"
       rows={[row('q', 'Quit smoking', 'quit'), row('r', 'Reading', 'build')]}
-      dayPercents={[100, 50, null, 75, 80, 0, 100]}
+      dayPercents={[100, 50, 'Nothing was due', 75, 80, 0, 100]}
       totalPercent={71}
       {...props}
     />,
@@ -167,6 +168,30 @@ describe('WeekTable', () => {
     expect(onClick).toHaveBeenCalledTimes(2);
   });
 
+  it('draws the dash and the free word in one soft circle, at 4.5:1 in both themes (WCAG 1.4.3, 1.4.11)', () => {
+    const { container } = render(
+      <>
+        <WeekTableMark type="unscheduled" label="Does not apply" />
+        <WeekTableMark type="free" label="Free day" text="Free" />
+        <WeekTableMark type="unscheduled" label="Does not apply" size="sm" />
+        <WeekTableMark type="free" label="Free day" text="Free" size="sm" />
+      </>,
+    );
+    const marks = [...container.children];
+    for (const mark of marks) expect(mark).toHaveClass('rounded-full', 'bg-surface-sunken');
+    // The word needs the 44 px circle, also in the small size.
+    expect(marks.map((mark) => mark.classList.contains('size-tap'))).toEqual([
+      true,
+      true,
+      false,
+      true,
+    ]);
+    for (const mode of ['light', 'dark'] as const) {
+      const c = tokens.color[mode];
+      expect(contrastRatio(c['fg-muted'], c['surface-sunken'])).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it('keeps status buttons and unscheduled cells at 44 px (WCAG 2.5.8)', () => {
     renderTable({
       rows: [
@@ -209,30 +234,34 @@ describe('WeekTable', () => {
     expect(container.innerHTML).not.toMatch(/[\s"](sm|md|lg|xl):/);
   });
 
-  it('formats the day shares and the week total, with a named dash for a day with none', () => {
+  it('formats the day shares and the week total, and reads why a day has none', () => {
     renderTable();
     const total = screen.getByRole('row', { name: /^Day/ });
     const cells = within(total)
       .getAllByRole('cell')
       .map((cell) => cell.textContent);
-    expect(cells).toEqual(['100%', '50%', 'Does not apply', '75%', '80%', '0%', '100%', '71%']);
+    expect(cells).toEqual(['100%', '50%', 'Nothing was due', '75%', '80%', '0%', '100%', '71%']);
   });
 
-  it('names the dash of a share nothing applies to (WCAG 1.1.1)', () => {
-    renderTable({ totalPercent: null, dayPercents: Array.from({ length: 7 }, () => null) });
-    const total = screen.getByRole('row', { name: /^Day/ });
-    expect(within(total).getAllByText('Does not apply')).toHaveLength(8);
-    expect(total.querySelectorAll('svg[aria-hidden]')).toHaveLength(8);
+  it('leaves blank what has no share, and says why to a screen reader (WCAG 1.1.1)', () => {
+    const shareInfo = vi.fn<NonNullable<WeekTableProps['shareInfo']>>();
+    renderTable({ totalPercent: 'No results yet', dayPercents: ['Nothing was due'], shareInfo });
+    const cells = within(screen.getByRole('row', { name: /^Day/ })).getAllByRole('cell');
+    expect(within(cells[0]!).getByText('Nothing was due')).toHaveClass('sr-only');
+    expect(within(cells[7]!).getByText('No results yet')).toHaveClass('sr-only');
+    for (const cell of cells) expect(cell.querySelector('button, svg, [data-level]')).toBeNull();
+    expect(shareInfo).not.toHaveBeenCalled();
   });
 
   it('opens with the shares of the days as a heat map, each with its figure (WCAG 1.4.1)', () => {
-    renderTable({ dayPercents: [0, 49, 74, 89, 90, null] });
+    renderTable({ dayPercents: [0, 49, 74, 89, 90, 'Not here yet'] });
     const [, total] = screen.getAllByRole('row');
     expect(total).toBe(screen.getByRole('row', { name: /^Day/ }));
     const levels = within(total!)
       .getAllByRole('cell')
       .map((cell) => cell.querySelector('[data-level]')?.getAttribute('data-level'));
-    expect(levels).toEqual(['0', '1', '2', '3', '4', undefined, undefined, undefined]);
+    // The total of the week paints its level too: 71 % is the second one.
+    expect(levels).toEqual(['0', '1', '2', '3', '4', undefined, undefined, '2']);
     expect(within(total!).getByText('74%')).toHaveClass('bg-heatmap-2', 'text-on-heatmap-2');
   });
 
@@ -333,7 +362,7 @@ describe('WeekTable', () => {
     label,
     link: <RouterLink to={`/habits?area=${key}`} />,
     progress: '1 habit',
-    dayPercents: [50, null, null, null, null, null, null],
+    dayPercents: [50],
     totalPercent: 40,
     subgroups: [
       {
@@ -388,7 +417,7 @@ describe('WeekTable', () => {
         labels={labels}
         weekOf="2026-11-11"
         dayPercents={[]}
-        totalPercent={null}
+        totalPercent="No results yet"
         {...grouped}
         openKeys={[]}
         onOpenChange={onOpenChange}
@@ -449,79 +478,35 @@ describe('WeekTable', () => {
     expect(within(line).getAllByRole('cell')[7]).toHaveTextContent('65%');
   });
 
-  it('explains the marks with a week that says it is an example (WCAG 1.4.1)', () => {
+  it('paints the total of each line of shares, never the counter of a habit nor a blank', () => {
     renderTable({
-      example: {
-        note: 'Example, not your data',
-        title: 'Read: minimum 10, goal 20 pages',
-        columns: {
-          when: 'Day',
-          mark: 'Icon',
-          value: 'Example',
-          meaning: 'What it means',
-          description: 'Description',
+      rows: undefined,
+      overall: { label: 'All habits', dayPercents: [90], totalPercent: 'No results yet' },
+      groups: [
+        {
+          key: 'health',
+          label: 'Health',
+          dayPercents: [100],
+          totalPercent: 0,
+          subgroups: [{ key: 'body', rows: [row('r', 'Reading', 'build')] }],
         },
-        days: [
-          {
-            when: 'Monday',
-            value: '20 pages',
-            status: 'goal-met',
-            meaning: 'Goal met',
-            description: 'Why Goal met',
-          },
-          {
-            when: 'Saturday',
-            value: 'Still to come',
-            meaning: 'Scheduled',
-            description: 'Why Scheduled',
-          },
-          {
-            when: 'Sunday',
-            value: 'Day off',
-            status: 'unscheduled',
-            meaning: 'Does not apply',
-            description: 'Why Does not apply',
-          },
-          {
-            when: 'Friday',
-            value: 'No log',
-            status: 'free',
-            mark: 'Free',
-            meaning: 'Not due',
-            description: 'Why Not due',
-          },
-        ],
-        figures: {
-          title: 'The figures',
-          items: [
-            { value: 75, meaning: '3 of 4 met' },
-            { value: '5/7', meaning: '5 of 7 days' },
-          ],
-        },
-      },
+      ],
     });
-    expect(screen.getByText('Example, not your data')).toBeInTheDocument();
-    const table = screen.getByRole('table', { name: 'Read: minimum 10, goal 20 pages' });
-    expect(
-      within(table)
-        .getAllByRole('columnheader')
-        .map((header) => header.textContent),
-    ).toEqual(['Day', 'Icon', 'Example', 'What it means', 'Description']);
-    const rowOf = (name: string) =>
-      within(within(table).getByRole('rowheader', { name }).closest('tr')!)
-        .getAllByRole('cell')
-        .map((cell) => cell.textContent);
-    expect(rowOf('Monday').slice(1)).toEqual(['20 pages', 'Goal met', 'Why Goal met']);
-    expect(rowOf('Saturday')).toEqual(['', 'Still to come', 'Scheduled', 'Why Scheduled']);
-    expect(rowOf('Friday')).toEqual(['Free', 'No log', 'Not due', 'Why Not due']);
-    expect(within(table).queryByRole('img')).toBeNull();
-    const figures = screen.getByRole('list', { name: 'The figures' });
-    expect(
-      within(figures)
-        .getAllByRole('listitem')
-        .map((item) => item.textContent),
-    ).toEqual(['75%: 3 of 4 met', '5/7: 5 of 7 days']);
-    expect(figures.querySelector('[data-level="3"]')).toHaveTextContent('75%');
+    const totalOf = (name: RegExp) =>
+      within(screen.getByRole('row', { name })).getAllByRole('cell').at(-1)!;
+    expect(totalOf(/^Health/).querySelector('[data-level="0"]')).toHaveTextContent('0%');
+    expect(totalOf(/^All habits/).querySelector('[data-level]')).toBeNull();
+    expect(totalOf(/^Reading/).querySelector('[data-level]')).toBeNull();
+  });
+
+  it('shows a share on its level beside the words that explain it (WCAG 1.4.1)', () => {
+    render(<WeekTableFigure locale="en" value={75} />);
+    expect(screen.getByText('75%')).toHaveAttribute('data-level', '3');
+  });
+
+  it('draws the mark of a day with no status in the small size too, with its name', () => {
+    render(<WeekTableMark size="sm" type="scheduled" label="Scheduled" />);
+    expect(screen.getByText('Scheduled').parentElement).toHaveClass('size-6');
   });
 
   it('keeps the ring of a day to come and the tree line at 3:1, in both themes (WCAG 1.4.11)', () => {
@@ -531,6 +516,16 @@ describe('WeekTable', () => {
           contrastRatio(tokens.color[mode][role], tokens.color[mode].surface),
           `${role} on surface in ${mode}`,
         ).toBeGreaterThanOrEqual(3);
+  });
+
+  it('adds the day over the limit to the legend with its own mark (WCAG 1.4.1)', () => {
+    const { container } = renderTable({ legend: { ...legend, overLimit: 'Over the limit' } });
+    const item = (name: string) =>
+      [...container.querySelectorAll('[data-part="legend"] li')].find(
+        (li) => li.textContent === name,
+      );
+    expect(item('Over the limit')?.querySelector('svg')).toHaveClass('lucide-ban');
+    expect(item('Missed')?.querySelector('svg')).toHaveClass('lucide-x');
   });
 
   it('adds the free day to the legend with the word of the cells as its mark (WCAG 1.4.1)', () => {
@@ -590,7 +585,7 @@ describe('WeekTable', () => {
     );
   });
 
-  it('asks for the detail of every share, saying which it is', () => {
+  it('asks for the detail of every share, saying which it is, never of a blank one', () => {
     const shareInfo = vi.fn<NonNullable<WeekTableProps['shareInfo']>>(() => ({
       label: 'Detail',
       hint: 'Text',
@@ -599,7 +594,7 @@ describe('WeekTable', () => {
     renderTable({
       ...grouped,
       groups: [grouped.groups[0]!],
-      dayPercents: [null],
+      dayPercents: [40, 'Not here yet'],
       totalPercent: 71,
       overall: { label: 'All habits', dayPercents: [90], totalPercent: 90 },
       shareInfo,
@@ -613,8 +608,7 @@ describe('WeekTable', () => {
     ]);
     expect(asked).toContainEqual({ date: '2026-11-09', group: 'a' });
     expect(asked.at(-1)).toEqual({ group: 'a' });
-    // The dash is a button that also reads why it is a dash.
-    expect(screen.getAllByRole('button', { name: 'Detail, Does not apply' })[0]).toBeVisible();
+    expect(asked.some(({ date }) => date === '2026-11-10')).toBe(false);
     expect(screen.getByRole('button', { name: 'Detail, 71%' })).toBeInTheDocument();
   });
 

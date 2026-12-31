@@ -78,7 +78,8 @@ describe('StatusControl', () => {
     ],
     ['min-met', 'bg-success text-on-success', 'lucide-check'],
     ['goal-met', 'bg-achievement text-on-achievement', 'lucide-check-check'],
-    ['missed', 'bg-surface-sunken text-fg-muted', 'lucide-minus'],
+    ['missed', 'bg-danger-subtle text-danger-text', 'lucide-x'],
+    ['over-limit', 'bg-danger-subtle text-danger-text', 'lucide-ban'],
     ['protected', 'bg-reward-subtle text-reward-text', 'lucide-shield'],
   ])('paints the %s status with its roles and icon', (status, classes, icon) => {
     render(<StatusControl status={status} label="Reading" onClick={vi.fn()} />);
@@ -118,7 +119,7 @@ describe('StatusControl', () => {
       const c = tokens.color[mode];
       for (const role of ['border-control', 'action', 'success', 'achievement'] as const)
         expect(contrastRatio(c[role], c.surface), `${role} in ${mode}`).toBeGreaterThanOrEqual(3);
-      expect(contrastRatio(c['fg-muted'], c['surface-sunken'])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(c['danger-text'], c['danger-subtle'])).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(c['reward-text'], c['reward-subtle'])).toBeGreaterThanOrEqual(4.5);
     }
   });
@@ -130,6 +131,7 @@ describe('StatusControl', () => {
       'min-met',
       'goal-met',
       'missed',
+      'over-limit',
       'protected',
     ];
     const marks = statuses.map((status) => {

@@ -92,6 +92,16 @@ export type {
   CollapsibleSectionGroup,
   CollapsibleSectionProps,
 } from '@/components/molecules/collapsible-section';
+export { DetailTable } from '@/components/molecules/detail-table';
+export type {
+  DetailTableCell,
+  DetailTableColumn,
+  DetailTableList,
+  DetailTableListItem,
+  DetailTableProps,
+  DetailTableRow,
+  DetailTableSize,
+} from '@/components/molecules/detail-table';
 export { Disclosure } from '@/components/molecules/disclosure';
 export type { DisclosureHeadingLevel, DisclosureProps } from '@/components/molecules/disclosure';
 export { GroupedSection } from '@/components/molecules/grouped-section';

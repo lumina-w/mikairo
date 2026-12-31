@@ -132,7 +132,8 @@ Optional note line (13/18 `text-ink-2`) for the `missed`, `protected` and `goal-
 | in-progress | 2 px `border-primary`, plus icon `text-primary-text` | `bg-primary-soft text-primary-text`, clock icon | primary |
 | min-met | `bg-success`, check `text-success-on` | `bg-success-soft text-success-text`, check | success |
 | goal-met | `bg-achieve`, check-check `text-achieve-on` | `bg-achieve text-achieve-on`, check-check | achieve |
-| missed | `bg-sunken`, minus `text-ink-2` | `bg-sunken text-ink-2`, minus | ink-3 |
+| missed | `bg-danger-soft`, x `text-danger-text` | `bg-danger-soft text-danger-text`, x | ink-3 |
+| over-limit (habit to quit) | `bg-danger-soft`, ban `text-danger-text` | `bg-danger-soft text-danger-text`, ban | ink-3 |
 | protected | `bg-gold-soft`, shield `text-gold-text` | `bg-gold-soft text-gold-text`, shield | gold |
 | pendingSync (additive) | — | extra pill `bg-info-soft text-info-text`, cloud-off "Sin sincronizar" | — |
 

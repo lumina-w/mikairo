@@ -1,13 +1,14 @@
 import {
+  Ban,
   Check,
   CheckCheck,
   Circle,
   Clock,
   CloudOff,
   type LucideIcon,
-  Minus,
   Shield,
   TriangleAlert,
+  X,
 } from 'lucide-react';
 import {
   Children,
@@ -29,7 +30,7 @@ import { StatusPill, type StatusPillTone } from '@/components/atoms/status-pill/
 import { StreakFlame, type StreakFlameUnit } from '@/components/atoms/streak-flame/streak-flame';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
-import { type HabitCardKind, HabitKindLine } from '@/lib/habit-kind';
+import { type HabitCardKind, HabitKindInfo, HabitKindLine, titleInfoRoom } from '@/lib/habit-kind';
 import { type TitleActionProps, TitleButton } from '@/lib/title-button';
 
 /** Where the habit stands today; it sets the control, the pill and the bar. */
@@ -115,7 +116,8 @@ export type HabitCardProps = HabitCardTitleProps & {
   headingLevel?: 2 | 3 | 4;
   /**
    * What sort of habit it is, under the title: a chip that says how it is measured, such as "Yes or
-   * no" or "Time", and how often it is due, such as "3 times a week".
+   * no" or "Time", and how often it is due, such as "3 times a week". Its `info` goes right after
+   * the title.
    */
   kind?: HabitCardKind;
   /**
@@ -148,7 +150,8 @@ const statusStyles: Record<
   'goal-met': { bar: 'achievement', icon: CheckCheck, tone: 'gold' },
   'in-progress': { bar: 'action', icon: Clock, tone: 'info' },
   'min-met': { bar: 'success', icon: Check, tone: 'success' },
-  missed: { bar: 'action', icon: Minus, tone: 'neutral' },
+  missed: { bar: 'action', icon: X, tone: 'danger' },
+  'over-limit': { bar: 'action', icon: Ban, tone: 'danger' },
   pending: { bar: 'action', icon: Circle, tone: 'neutral' },
   protected: { bar: 'action', icon: Shield, tone: 'gold' },
 };
@@ -192,7 +195,12 @@ export function HabitCard(props: HabitCardProps) {
       : child;
   } else if (props.onTitleClick) {
     titleContent = (
-      <TitleButton title={title} hint={props.titleHint} onClick={props.onTitleClick} />
+      <TitleButton
+        title={title}
+        hint={props.titleHint}
+        onClick={props.onTitleClick}
+        overlay={!!kind?.info}
+      />
     );
   } else if (props.href) {
     titleContent = (
@@ -208,14 +216,19 @@ export function HabitCard(props: HabitCardProps) {
         <div className="flex items-start gap-3">
           <StatusControl celebrate={celebrate} label={controlLabel} status={status} />
           <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
-            <Text
-              as={`h${headingLevel}` as const}
-              id={titleId}
-              variant="title"
-              className="break-words"
-            >
-              {titleContent}
-            </Text>
+            {/* The heading is inline, so its info button follows the last word when it wraps, and
+                stays out of the name of the card. */}
+            <div data-part="title" className="relative w-fit max-w-full break-words">
+              <Text
+                as={`h${headingLevel}` as const}
+                id={titleId}
+                variant="title"
+                className={cn(kind?.info && titleInfoRoom)}
+              >
+                {titleContent}
+              </Text>
+              {kind?.info && <HabitKindInfo {...kind.info} />}
+            </div>
             {meta && (
               <span className="flex min-w-0 items-center gap-2">
                 <CategoryDot color={color} />
@@ -250,7 +263,7 @@ export function HabitCard(props: HabitCardProps) {
         {progress && (
           <div className="flex flex-col gap-1">
             <ProgressBar
-              disabled={status === 'missed' && progress.value === 0}
+              disabled={(status === 'missed' || status === 'over-limit') && progress.value === 0}
               label={title}
               max={progress.max}
               minimum={progress.minimum}

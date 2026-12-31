@@ -17,7 +17,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { MainPage } from '@/app/layout/main-page';
 import { PageLoader } from '@/app/layout/page-loader';
 import { useMe } from '@/features/account/use-me';
-import { CalculationGuide } from '@/features/calendar/calculation-guide';
+import { MonthGuide } from '@/features/calendar/calculation-guide';
 import { CalendarEmpty } from '@/features/calendar/calendar-empty';
 import { CalendarHabitDetail, type OpenHabit } from '@/features/calendar/calendar-habit-detail';
 import { DayDialog } from '@/features/calendar/day-detail';
@@ -32,11 +32,8 @@ import { useTrend } from '@/features/calendar/use-trend';
 import {
   type CalendarMonth,
   linesOfMonth,
-  type MonthDay,
   monthDays,
   occurring,
-  percentOf,
-  share,
 } from '@/features/calendar/period-model';
 import { type CalendarChoices, useCalendarChoices } from '@/features/calendar/use-calendar-choices';
 import { useCalendarFilters } from '@/features/calendar/use-calendar-filters';
@@ -52,7 +49,6 @@ import {
   weekRuleOf,
   weekStartDayOn,
 } from '@/shared/lib/dates';
-import { dayStatusLabelKey } from '@/shared/lib/day-status';
 import { capitalizeFirst, formatPercent } from '@/shared/lib/format';
 import { dayMark } from '@/shared/lib/status-control';
 
@@ -177,30 +173,19 @@ function LoadedMonth({
       ? {}
       : { currentLabel: t('month.current'), onCurrent: () => goMonth(thisMonth) };
 
-  const byDate = new Map(monthDays(data, shown).map((item) => [item.date, item]));
+  const byDate = new Map(monthDays(data, shown, today).map((item) => [item.date, item]));
   const only = shown.length === 1 && filters.active ? shown[0] : undefined;
-  const statusOfOnly = (date: LocalDate) => only?.days.find((item) => item.date === date)?.status;
-  /** Why a day has no share: still open, or free; a day that is not one of the only habit is neither. */
-  const openLabelOf = ({ date, due, free }: MonthDay) => {
-    if (due > 0) return t(date > today ? 'common:status.scheduled' : 'common:status.pending');
-    return free && statusOfOnly(date) !== 'not_due'
-      ? t(`common:${dayStatusLabelKey.empty}`)
-      : undefined;
-  };
-  // The grid shows an open day as its number alone, and one no habit applies to as a dashed box.
-  const days: CalendarGridDay[] = [...byDate.values()].map((item) => {
-    const { date, due, counts } = item;
-    const pct = percentOf(counts);
-    const openLabel = openLabelOf(item);
-    if (pct === null && openLabel) return { date, level: 0, pct, openLabel };
-    return {
-      date,
-      level: due > 0 ? heatmapLevel(share(counts)) : 0,
-      pct,
-      ...(due > 0 ? { detail: `${counts.met}/${due}` } : {}),
-    };
-  });
-  const notApplicable = t(`common:${dayStatusLabelKey.not_due}`);
+  // A day with no share is its number alone; the list and the name of the day say why.
+  const days: CalendarGridDay[] = [...byDate.values()].map(({ date, counts, share }) =>
+    typeof share === 'number'
+      ? {
+          date,
+          level: heatmapLevel(share / 100),
+          pct: share,
+          detail: `${counts.met}/${counts.closed}`,
+        }
+      : { date, level: 0, pct: null, blankLabel: t(`share.blank.${share}`) },
+  );
 
   return (
     <Stack gap={5}>
@@ -231,6 +216,7 @@ function LoadedMonth({
             lines={lines}
             trend={trend}
             includes={filters.includes}
+            today={today}
           />
         </>
       )}
@@ -239,7 +225,7 @@ function LoadedMonth({
         <CalendarGrid
           aria-label={title}
           days={days}
-          info={{ label: t('guide.month.title'), content: <CalculationGuide size="month" /> }}
+          info={{ label: t('guide.month.title'), content: <MonthGuide />, width: 'xl' }}
           month={month}
           selectedDate={day ?? undefined}
           today={today}
@@ -250,7 +236,7 @@ function LoadedMonth({
           dayLabel={({ date }) => {
             const name = formatLocalDate(date, locale, { day: 'numeric', month: 'long' });
             const own = only?.days.find((item) => item.date === date);
-            if (own)
+            if (only && own)
               return t('month.habitDay', {
                 date: name,
                 status: t(
@@ -258,24 +244,17 @@ function LoadedMonth({
                     dayMark(
                       { date, status: own.status, total_value: 0, times_result: own.timesResult },
                       today,
+                      only.habit.kind,
                     ).labelKey
                   }`,
                 ),
               });
-            const item = byDate.get(date);
-            const value = item ? share(item.counts) : null;
-            return value === null
-              ? t('month.habitDay', {
-                  date: name,
-                  status: (item && openLabelOf(item)) ?? notApplicable,
-                })
-              : t('dayAria', { date: name, percent: formatPercent(value, locale) });
+            const share = byDate.get(date)?.share ?? 'nothingDue';
+            return typeof share === 'number'
+              ? t('dayAria', { date: name, percent: formatPercent(share / 100, locale) })
+              : t('month.habitDay', { date: name, status: t(`share.blank.${share}`) });
           }}
-          labels={{
-            completion: t('list.completion'),
-            date: t('list.date'),
-            unscheduled: notApplicable,
-          }}
+          labels={{ completion: t('list.completion'), date: t('list.date') }}
           legendAction={
             <Button
               variant="ghost"

@@ -275,13 +275,11 @@ export type {
   WalletBalanceCardHeadingLevel,
   WalletBalanceCardProps,
 } from '@/components/organisms/wallet-balance-card';
-export { WeekTable, WeekTableMark } from '@/components/organisms/week-table';
+export { WeekTable, WeekTableFigure, WeekTableMark } from '@/components/organisms/week-table';
 export type {
   WeekTableCell,
   WeekTableCustomCell,
-  WeekTableExample,
-  WeekTableExampleDay,
-  WeekTableExampleFigure,
+  WeekTableFigureProps,
   WeekTableFreeCell,
   WeekTableGroup,
   WeekTableLabels,

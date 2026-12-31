@@ -20,7 +20,11 @@ const cells = (...days: [DayCell['status'], number?][]) =>
     times_result: null,
   }));
 const TODAY = '2026-11-08';
-const words = (item: TodayHabit, row: DayCell[], status: 'goal-met' | 'missed' | 'pending') =>
+const words = (
+  item: TodayHabit,
+  row: DayCell[],
+  status: 'goal-met' | 'missed' | 'over-limit' | 'pending',
+) =>
   habitWeek(item, row, TODAY, status, t, 'en').days.map(({ state, label }) => [
     state,
     label.split(' ')[0],
@@ -52,6 +56,7 @@ describe('habitWeek (the seven days of every card)', () => {
   it('follows the status of the card on the day on screen', () => {
     expect(words(water, week, 'goal-met').at(-1)).toEqual(['done', 'done']);
     expect(words(water, week, 'missed').at(-1)).toEqual(['scheduled', 'failed']);
+    expect(words(water, week, 'over-limit').at(-1)).toEqual(['scheduled', 'failed']);
   });
 
   it('counts a logged day only when its amount is enough, and reads a habit to quit as kept', () => {

@@ -31,12 +31,35 @@ describe('HabitCard', () => {
     expect(screen.getByText('Health · Daily')).toBeInTheDocument();
   });
 
-  it('explains how the habit is measured from a button beside its kind', async () => {
+  it('explains how the habit is measured from a button right after its title', async () => {
     const user = userEvent.setup();
     const info = { label: 'How Read is measured', content: '20 pages or more' };
     render(<HabitCard {...base} kind={{ label: 'Amount', info }} />);
     await user.click(screen.getByRole('button', { name: 'How Read is measured' }));
     expect(await screen.findByText('20 pages or more')).toBeInTheDocument();
+  });
+
+  it('keeps the title a button of its own beside the info button (WCAG 2.4.6, 4.1.2)', async () => {
+    const user = userEvent.setup();
+    const onTitleClick = vi.fn();
+    const info = { label: 'How it is measured', content: '20 pages or more' };
+    render(
+      <HabitCard
+        {...base}
+        kind={{ label: 'Amount', info }}
+        onTitleClick={onTitleClick}
+        titleHint="See the detail"
+      />,
+    );
+    const title = screen.getByRole('button', { name: base.title });
+    const button = screen.getByRole('button', { name: 'How it is measured' });
+    expect(title).toHaveAccessibleDescription('See the detail');
+    expect(title.closest('[data-part="title"]')).toContainElement(button);
+    expect(button.closest('[data-part="kind"], h3')).toBeNull();
+    await user.click(title);
+    expect(onTitleClick).toHaveBeenCalledOnce();
+    await user.click(button);
+    expect(onTitleClick).toHaveBeenCalledOnce();
   });
 
   it('says in words what kind of habit it is and how often it is due (WCAG 1.4.1)', () => {
@@ -88,6 +111,24 @@ describe('HabitCard', () => {
     expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'action');
     rerender(<HabitCard {...base} status="goal-met" progress={{ ...progress, tone: 'action' }} />);
     expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'action');
+  });
+
+  it('tells a habit not done from one over its limit by icon and words, not by colour (WCAG 1.4.1)', () => {
+    const icons = () =>
+      [...document.querySelectorAll('[role="img"] svg, [data-part="status"] svg')].map((svg) =>
+        svg
+          .getAttribute('class')
+          ?.match(/lucide-(x|ban)/)
+          ?.at(0),
+      );
+    const { rerender } = render(
+      <HabitCard {...base} status="missed" statusLabel="You did not do it" />,
+    );
+    expect(icons()).toEqual(['lucide-x', 'lucide-x']);
+    expect(screen.getByText('You did not do it')).toHaveAttribute('data-tone', 'danger');
+    rerender(<HabitCard {...base} status="over-limit" statusLabel="You relapsed" />);
+    expect(icons()).toEqual(['lucide-ban', 'lucide-ban']);
+    expect(screen.getByText('You relapsed')).toHaveAttribute('data-tone', 'danger');
   });
 
   it('reads the progress value in words and writes the status beside its colour (WCAG 1.4.1, 4.1.2)', () => {

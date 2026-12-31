@@ -25,6 +25,8 @@
 | 17 | Route change (mobile) | Navigation | content `opacity 0 → 1` | 150 ms | linear | No slide transitions between tabs |
 | 18 | `MiniTimer` | Session starts / ends | `translateY(8px → 0)`, `opacity` | 200 ms | mikairo | |
 | 19 | Theme switch | Preference change | `background-color`, `color` on `html` | 200 ms | linear | Disable transitions during the first paint |
+| 20 | `Popover` | Open / close | `translateY(-8px → 0)` from its trigger, `opacity`; on a phone `translateY(16px → 0)` with its scrim | 250 ms | mikairo | Close plays the same way back on an inert copy |
+| 21 | `Tooltip` | Open / close | `opacity` | 150 ms | linear in / mikairo out | Never two bubbles at once |
 
 ## Reduced motion
 With `@media (prefers-reduced-motion: reduce)`:

@@ -14,14 +14,13 @@ import tokens from '@/tokens/tokens.json';
 const labels = {
   date: 'Date',
   completion: 'Completion',
-  unscheduled: 'Nothing scheduled',
 };
 
 const days: CalendarGridDay[] = [
   { date: '2026-10-01', pct: 100, level: 4 },
   { date: '2026-10-02', pct: 71, level: 3 },
   { date: '2026-10-03', pct: 50, level: 2 },
-  { date: '2026-10-04', pct: null, level: 0 },
+  { date: '2026-10-04', pct: null, level: 0, blankLabel: 'Nothing was due' },
   { date: '2026-10-05', pct: 0, level: 0 },
   { date: '2026-10-06', pct: 20, level: 1 },
 ];
@@ -95,10 +94,12 @@ describe('CalendarGrid', () => {
     expect(full).toHaveClass('bg-heatmap-4');
     expect(within(full).getByText('1')).toHaveAttribute('aria-hidden', 'true');
     expect(within(full).getByText('100%')).toHaveAttribute('aria-hidden', 'true');
-    const unscheduled = screen.getByRole('button', { name: '2026-10-04 none' });
-    expect(unscheduled).toHaveClass('border-dashed');
-    expect(within(unscheduled).getByText('4')).toHaveAttribute('aria-hidden', 'true');
-    expect(within(unscheduled).queryByText(/%/)).not.toBeInTheDocument();
+    const blank = screen.getByRole('button', { name: '2026-10-04 none' });
+    expect(blank).toHaveClass('bg-transparent');
+    expect(blank).not.toHaveClass('border-dashed');
+    expect(blank).not.toHaveAttribute('data-level');
+    expect(within(blank).getByText('4')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(blank).queryByText(/%|Nothing was due/)).not.toBeInTheDocument();
   });
 
   it('keeps one tab stop on the selected day, else today (WCAG 2.4.3)', () => {
@@ -225,25 +226,15 @@ describe('CalendarGrid', () => {
     expect(onSelectDay).toHaveBeenLastCalledWith('2026-10-05');
   });
 
-  it('lists a day with no result yet by its openLabel and opens it', async () => {
+  it('lists a day with no share as a blank that reads why, and still opens it', async () => {
     const { onSelectDay } = renderGrid({
       view: 'list',
-      days: [
-        { date: '2026-10-04', pct: null, level: 0 },
-        { date: '2026-10-05', pct: null, level: 0, openLabel: 'Pending' },
-      ],
+      days: [{ date: '2026-10-05', pct: null, level: 0, blankLabel: 'Still open' }],
     });
-    expect(screen.getByRole('row', { name: /October 4.*Nothing scheduled/ })).toBeInTheDocument();
-    const open = screen.getByRole('row', { name: /October 5.*Pending/ });
+    const open = screen.getByRole('row', { name: /October 5.*Still open/ });
+    expect(within(open).getByText('Still open')).toHaveClass('sr-only');
     await userEvent.click(within(open).getByRole('button'));
     expect(onSelectDay).toHaveBeenCalledWith('2026-10-05');
-  });
-
-  it('shows a day with no result yet as its number alone in the grid', () => {
-    renderGrid({ days: [{ date: '2026-10-05', pct: null, level: 0, openLabel: 'Pending' }] });
-    const day = screen.getByRole('button', { name: /^2026-10-05/ });
-    expect(day).not.toHaveClass('border-dashed');
-    expect(within(day).queryByText('Pending')).not.toBeInTheDocument();
   });
 
   it('shows a legend from 0 % to 100 % and the legend action', () => {
@@ -278,13 +269,13 @@ describe('CalendarGrid', () => {
       view: 'list',
       days: [
         { date: '2026-10-01', pct: 75, level: 3, detail: '3/4' },
-        { date: '2026-10-02', pct: null, level: 0, detail: '0/0' },
+        { date: '2026-10-02', pct: null, level: 0, detail: '0/0', blankLabel: 'Not here yet' },
       ],
     });
     const rows = screen.getAllByRole('row').slice(1);
     expect(rows[0]).toHaveTextContent(/75%\s3\/4$/);
     expect(within(rows[0]!).getByText('3/4')).toHaveClass('text-fg-muted');
-    expect(rows[1]).toHaveTextContent(/Nothing scheduled$/);
+    expect(rows[1]).toHaveTextContent(/Not here yet$/);
     expect(within(rows[1]!).queryByText('0/0')).toBeNull();
   });
 
