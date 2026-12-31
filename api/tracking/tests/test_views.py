@@ -109,6 +109,31 @@ def test_a_habit_to_quit_is_not_met_on_a_day_to_come(user, today):
     assert later["habits"][0]["period"]["met_target"] is False
 
 
+def test_r4_a_counted_habit_to_quit_stays_in_today(user, today):
+    habit = make_habit(
+        user,
+        today - timedelta(days=14),
+        kind="negative",
+        frequency="weekly",
+        schedule_days=[1, 2, 3, 4, 5, 6, 7],
+        times_per_period=3,
+        minimum=3,
+        target=1,
+    )
+
+    def summary(day):
+        body = today_view(user, day)
+        assert body["habits"][0]["is_due_today"] is True
+        return body["summary"]["due"], body["summary"]["met"]
+
+    assert summary(today) == (1, 1)
+    assert summary(today + timedelta(days=1)) == (1, 0)
+    log(habit, today, 2)
+    assert summary(today) == (1, 1)
+    log(habit, today, 5)
+    assert summary(today) == (1, 0)
+
+
 def test_at_risk_after_most_of_the_period(user, water, today):
     from core.time import local_midnight
 

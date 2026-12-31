@@ -82,6 +82,15 @@ function resultOf(item: TodayHabit, when: DayOnScreen): Pick<HabitView, 'state' 
   const { habit, period, today } = item;
   const total = today.total_value;
   const level = dayState({ ...habit, minimum: period.minimum, target: period.target }, total);
+  // The server keeps a failed day met only when a freeze covers it (R19).
+  if (
+    when === 'past' &&
+    period.horizon === 'day' &&
+    today.day_state === 'failed' &&
+    period.met_minimum &&
+    (habit.kind === 'negative' || total === 0)
+  )
+    return { status: 'protected', state: 'protected' };
   if (habit.kind === 'negative') {
     const yesNo = habit.unit === 'yes_no';
     if (!isLogged(item)) return { status: 'pending', state: yesNo ? 'noLogYesNo' : 'noLog' };
@@ -94,14 +103,6 @@ function resultOf(item: TodayHabit, when: DayOnScreen): Pick<HabitView, 'state' 
     if (level !== 'failed') return { status: 'min-met', state: 'minimum' };
     return { status: 'in-progress', state: 'inProgress' };
   }
-  // The server keeps a failed day met only when a freeze covers it (R19).
-  if (
-    when === 'past' &&
-    period.horizon === 'day' &&
-    today.day_state === 'failed' &&
-    period.met_minimum
-  )
-    return { status: 'protected', state: 'protected' };
   return isLogged(item)
     ? { status: 'missed', state: 'notDone' }
     : { status: 'pending', state: when === 'past' ? 'unlogged' : 'pending' };

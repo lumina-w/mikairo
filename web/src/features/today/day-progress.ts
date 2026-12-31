@@ -9,8 +9,12 @@ const MET_STATES: ReadonlySet<DayState> = new Set<DayState>(['minimum', 'partial
 export const isLogged = ({ today }: TodayHabit) => today.logs_count > 0 || today.total_value > 0;
 
 /** Whether a habit counts in the `met` of the day's summary, by the rule of the API (`_met_today`). */
-const isMet = ({ today, period }: TodayHabit) =>
-  today.day_state === null ? period.met_minimum : MET_STATES.has(today.day_state);
+const isMet = ({ habit, today, period }: TodayHabit) => {
+  if (today.day_state !== null) return MET_STATES.has(today.day_state);
+  // The period of a counted habit to quit may hold with the day over its limit.
+  const over = habit.kind === 'negative' && today.total_value > period.minimum;
+  return period.met_minimum && !over;
+};
 
 /**
  * A habit to quit with no answer yet. The API already takes its day as clean, which it is once the

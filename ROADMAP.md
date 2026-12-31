@@ -110,9 +110,8 @@ Where each version is:
   - The full run of `ui`, with Calendar, which changes it.
   - Never seen on screen: hiding a habit with "Ocultar por hoy", and editing and
     deleting in "Registros de hoy". Their unit tests pass.
-  - Known and not fixed: a habit to quit with a counted frequency may leave
-    Today; a frozen day of a habit to quit shows as over its maximum; the stop
-    sheet of the stopwatch does not say how much the day already has.
+  - Known and not fixed: the stop sheet of the stopwatch does not say how much
+    the day already has.
   - Filters in tasks and savings are not built.
 - [ ] `api`, `web`: **test the new Reports page and the yearly report**
   (30-12-2026, flow 17 decisions 8 and 9), pushed without tests by owner

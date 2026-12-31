@@ -72,6 +72,18 @@ describe('habitView: the status in words', () => {
     item.period = { ...item.period, horizon: 'week' };
     expect(habitView(item, at({ when: 'past' })).state).toBe('unlogged');
   });
+
+  it.each<[string, Patch, number]>([
+    ['over', { kind: 'negative' }, 2500],
+    ['relapse', { kind: 'negative', unit: 'yes_no' }, 1],
+  ])('says protected instead of %s on a past day of a habit to quit', (over, patch, total) => {
+    const item = habit(patch, total);
+    item.today = { ...item.today, day_state: 'failed' };
+    item.period = { ...item.period, horizon: 'day', met_minimum: true };
+    expect(habitView(item, at({ when: 'past' })).state).toBe('protected');
+    item.period = { ...item.period, met_minimum: false };
+    expect(habitView(item, at({ when: 'past' })).state).toBe(over);
+  });
 });
 
 describe('habitView: the ways to log', () => {

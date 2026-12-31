@@ -280,7 +280,9 @@ def _habit_line(
     if is_counted(version.frequency, version.monthly_mode):
         schedule = habit.schedule(rules=version)
         can_do = day.isoweekday() in schedule.days
-        due = not progress["met_minimum"] and can_do
+        # A habit to quit has its period met from the first day, and still waits for
+        # the answer of each of its days (R4).
+        due = can_do and (habit.kind == HabitKind.NEGATIVE or not progress["met_minimum"])
     else:
         due = can_do = data.day_item(day) is not None
     block = next(
@@ -323,7 +325,8 @@ def today_view(user: Any, day: date | None = None, now: datetime | None = None) 
     ]
     lines.sort(key=lambda line: line["priority"])
     due_lines = [line for line in lines if line["is_due_today"]]
-    met = sum(1 for line in due_lines if _met_today(line))
+    # Nothing is met on a day to come, not even the limit of a habit to quit.
+    met = 0 if day > today else sum(1 for line in due_lines if _met_today(line))
     first, last = user.weeks.bounds(day)
     week_days = [
         {key: item[key] for key in ("date", "due", "met", "completion_rate")}
@@ -364,7 +367,15 @@ def _met_today(line: dict[str, Any]) -> bool:
     state = line["today"]["day_state"]
     if state is not None:
         return state in MET_STATES
-    return bool(line["period"]["met_minimum"])
+    period = line["period"]
+    # The period of a counted habit to quit may hold with today over its limit.
+    over = line["habit"]["kind"] == HabitKind.NEGATIVE and (
+        scoring.day_state(
+            HabitKind.NEGATIVE, period["minimum"], period["target"], line["today"]["total_value"]
+        )
+        == scoring.FAILED
+    )
+    return bool(period["met_minimum"]) and not over
 
 
 def _week_counters(

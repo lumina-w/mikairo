@@ -47,6 +47,18 @@ describe('dayBreakdown', () => {
     ]);
   });
 
+  it('does not count a counted habit to quit whose day went over its limit', () => {
+    const day = (total: number) => {
+      const item = line({ kind: 'negative', metPeriod: true });
+      return {
+        ...item,
+        today: { ...item.today, total_value: total },
+        period: { ...item.period, minimum: 3 },
+      };
+    };
+    expect([day(3), day(4)].map((item) => countsAsMet(item, false))).toEqual([true, false]);
+  });
+
   it('leaves out the habits that are not due, as the summary does, and the empty groups', () => {
     const habits = [line({ state: 'target' }), line({ due: false, metPeriod: true })];
     expect(dayBreakdown({ habits, tasks: [] }, false)).toEqual([

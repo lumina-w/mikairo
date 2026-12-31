@@ -284,6 +284,9 @@ none, only those entered on the device, and says so.
   clean, so the page takes it off the ring, the bar, the counter of the section
   and the ring of today in the week strip. Once the day closes with no answer it
   is a clean day (R4), so the streak stays.
+- A habit to quit counted by period ("3 times a week") stays in Today every day
+  it can be done, although its period is met from the start; a day over its
+  limit does not count as met (owner, 31-12-2026).
 - Two columns where the content has 768 px, one below it.
 - Habits and tasks show their progress in the title, such as "2 of 7".
 - "Filter and organize", one button per section with 2 items or more (owner,
