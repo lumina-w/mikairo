@@ -2,10 +2,10 @@ import { type MenuItem, ObjectiveCard, Stack, Text, toast, VisionBoard } from '@
 import { CircleSlash } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { type BoardStatus, COLUMNS } from '@/features/vision/board-order';
 import { AchieveDialog, DropDialog } from '@/features/vision/closing-dialogs';
+import { ObjectiveLink, type OpenedObjective } from '@/features/vision/objective-link';
 import { isOpen } from '@/features/vision/objective-status';
 import {
   type CardMove,
@@ -15,6 +15,7 @@ import {
 } from '@/features/vision/use-vision';
 import { useVisionError } from '@/features/vision/vision-error';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
+import type { LocalDate } from '@/shared/lib/dates';
 
 /**
  * The objectives of a year by status (flow 27, steps 1 and 2): the person moves each card by hand,
@@ -24,13 +25,18 @@ export function VisionColumns({
   vision,
   objectives,
   editable,
+  today,
   online,
+  onOpen,
 }: {
   vision: Vision;
   /** The ones the filters let through, in their order. */
   objectives: readonly Objective[];
   editable: boolean;
+  today: LocalDate;
   online: boolean;
+  /** Shows the summary of an objective. */
+  onOpen: (objective: OpenedObjective) => void;
 }) {
   const { t } = useTranslation('vision');
   const { areaOf } = useVisionAreas();
@@ -51,13 +57,14 @@ export function VisionColumns({
   const card = (objective: Objective, action?: ReactNode) => {
     const figure = text.figure(objective);
     const [image] = objective.images;
+    const next = text.next(objective, today);
     return (
       <ObjectiveCard
         key={objective.id}
         headingLevel={3}
         area={areaOf(objective.area)}
         title={objective.title}
-        link={<Link to={`/vision/objectives/${objective.id}`} />}
+        link={<ObjectiveLink objective={objective} onOpen={onOpen} />}
         priority={objective.priority}
         {...(image ? { image: image.url } : {})}
         {...(figure ? { figure } : {})}
@@ -65,6 +72,7 @@ export function VisionColumns({
         expected={objective.expected_pct}
         behind={objective.pace === 'behind'}
         progressText={text.pace(objective)}
+        {...(next ? { next } : {})}
         status={objective.status}
         statusLabel={t(`status.${objective.status}`)}
         deadline={text.deadline(objective)}

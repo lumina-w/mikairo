@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ObjectiveSummaryDialog } from '@/features/vision/objective-summary-dialog';
@@ -64,7 +65,12 @@ describe('the summary of an objective', () => {
   });
 
   it('says it could not be read and lets the person try again', async () => {
-    server.use(http.get('/objectives/{id}', () => problem(500, 'server_error')));
+    server.use(
+      http.get(
+        '/objectives/{id}',
+        () => HttpResponse.json(problem(500, 'server_error', 'Failed'), { status: 500 }) as never,
+      ),
+    );
     open();
     expect(await screen.findByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
   });

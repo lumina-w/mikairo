@@ -14,7 +14,6 @@ const props: YearGridProps = {
   labels: {
     empty: 'No checkpoint',
     halfYear: 'Half-year',
-    legend: 'What each mark means',
     objective: 'Objective',
     states: { locked: 'Pending', missed: 'Missed', open: 'In progress', reached: 'Reached' },
   },
@@ -35,13 +34,20 @@ const props: YearGridProps = {
         {
           id: 'fund',
           title: 'Emergency fund',
-          note: 'Also has a half-year checkpoint',
+          note: '25%, expected 30%',
           link: linkTo('/objectives/fund'),
           cells: [
-            { state: 'reached', label: 'Emergency fund, first quarter: reached' },
+            {
+              state: 'reached',
+              value: '$500 of $500',
+              label: 'Emergency fund, first quarter: $500 of $500, reached',
+            },
             { state: 'open', label: 'Emergency fund, second quarter: in progress' },
             null,
-            { state: 'locked', halfYear: true, label: 'Emergency fund, second half: pending' },
+            [
+              { state: 'locked', label: 'Emergency fund, fourth quarter: pending' },
+              { state: 'locked', halfYear: true, label: 'Emergency fund, second half: pending' },
+            ],
           ],
         },
       ],
@@ -90,9 +96,14 @@ describe('YearGrid', () => {
       'empty',
       'locked',
     ]);
-    expect(cells[0]).toHaveAccessibleName('Emergency fund, first quarter: reached');
+    expect(cells[0]).toHaveAccessibleName('Emergency fund, first quarter: $500 of $500, reached');
     expect(cells[2]).toHaveAccessibleName('No checkpoint');
     expect(within(row).getByText('Reached')).toBeInTheDocument();
+    expect(within(row).getByText('$500 of $500')).toHaveClass('line-clamp-2');
+    // Two checkpoints that end in the same quarter both show and are both read.
+    expect(cells[3]).toHaveAccessibleName(
+      'Emergency fund, fourth quarter: pending. Emergency fund, second half: pending',
+    );
     expect(cells[3]).toHaveTextContent('Half-year');
     expect(container.querySelectorAll('td button, td a')).toHaveLength(0);
     // A quarter the row does not send is empty too.
@@ -101,19 +112,14 @@ describe('YearGrid', () => {
     );
   });
 
-  it('names every mark in the legend of a narrow grid', () => {
-    const { rerender } = render(<YearGrid {...props} />);
-    const legend = () => screen.getByRole('list', { name: 'What each mark means' });
-    expect(within(legend()).getAllByRole('listitem')).toHaveLength(5);
-    rerender(<YearGrid {...props} areas={props.areas.slice(1)} />);
-    expect(within(legend()).queryByText(/Half-year/)).not.toBeInTheDocument();
-  });
-
-  it('lays the row out in four columns on a phone, with no sideways scroll (WCAG 1.4.10)', () => {
+  it('lists the quarters with a checkpoint under the title on a phone (WCAG 1.4.10)', () => {
     const { container } = render(<YearGrid {...props} />);
     const row = screen.getByRole('row', { name: /Emergency fund, first quarter/ });
-    expect(row).toHaveClass('grid', 'grid-cols-4', '@tablet:table-row');
-    expect(within(row).getByRole('rowheader')).toHaveClass('col-span-4');
+    expect(row).toHaveClass('flex', 'flex-col', '@tablet:table-row');
+    const cells = within(row).getAllByRole('cell');
+    expect(cells[0]).toHaveTextContent('Q1');
+    expect(cells[0]).toHaveClass('flex', '@tablet:table-cell');
+    expect(cells[2]).toHaveClass('hidden', '@tablet:table-cell');
     expect(container.querySelector('[class*="overflow-x"]')).not.toBeInTheDocument();
   });
 

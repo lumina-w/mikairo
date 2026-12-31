@@ -78,9 +78,9 @@ def stage_for(user: Any, stage_id: Any) -> TaskStage:
     return _row_for(TaskStage, user, stage_id)
 
 
-def _editable_owner_of(user: Any, row: Task | TaskStage) -> Owner:
+def _editable_owner_of(user: Any, row: Task | TaskStage, ticking: bool = False) -> Owner:
     owner = owner_of(row)
-    return editable_owner(user, owner.kind, owner.row.id)
+    return editable_owner(user, owner.kind, owner.row.id, ticking)
 
 
 def _limit(count: int, limit: int) -> None:
@@ -208,7 +208,8 @@ def _tick(task: Task, done: bool, at: datetime) -> list[str]:
 @transaction.atomic
 def update_task(user: Any, task_id: Any, data: dict[str, Any]) -> dict[str, Any]:
     """`stage` moves it to the end of that section; `done` sets or clears `done_at`."""
-    owner = _editable_owner_of(user, task_for(user, task_id))
+    ticking = data.keys() <= {"done"}
+    owner = _editable_owner_of(user, task_for(user, task_id), ticking)
     task = task_for(user, task_id)
     errors = Errors()
     fields: list[str] = []

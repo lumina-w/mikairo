@@ -31,6 +31,19 @@ test.describe('savings plans of an objective (flow 24)', () => {
     await take.getByRole('button', { name: 'Guardar' }).click();
     await expect(page.getByText(/^Retiro/).first()).toBeVisible();
     await expectAccessible(page);
+
+    await page.getByRole('button', { name: 'Editar', exact: true }).click();
+    const edit = page.getByRole('dialog', { name: 'Editar plan de ahorro' });
+    await expect(edit).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(edit).toBeHidden();
+    await page.getByRole('button', { name: 'Más acciones' }).click();
+    await page.getByRole('menuitem', { name: 'Eliminar plan' }).click();
+    const confirm = page.getByRole('alertdialog');
+    await confirm.getByRole('button', { name: 'Eliminar plan' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Comprar una guitarra' }),
+    ).toBeVisible();
   });
 
   test('contributes from Today and nothing is left to put aside', async ({ page }) => {

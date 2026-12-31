@@ -209,5 +209,16 @@
     "first": "Ya estás en la primera parte",
     "last": "Ya estás en la última parte",
     "status": "Parte {{part}} de {{parts}}"
+  },
+  "filters": {
+    "filter": "Filtrar",
+    "filterCount": "Filtrar ({{count}})",
+    "organize": "Filtrar y organizar",
+    "organizeCount": "Filtrar y organizar ({{count}})",
+    "of": "{{label}}: {{section}}",
+    "apply": "Aplicar",
+    "clear": "Quitar filtros",
+    "close": "Cerrar",
+    "chip": "{{filter}}: {{value}}"
   }
 }

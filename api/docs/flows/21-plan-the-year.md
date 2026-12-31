@@ -38,7 +38,8 @@ R34 of `api/docs/product/business-rules.md`, item 19 of
      optional, up to 500.
    - Deadline: any day of the year, 31 December by default.
    - Priority: high, normal or low. It sets the size of the card.
-   - Up to 3 images; the first one is the card's image.
+   - Up to 3 images; the first one is the card's image. Each takes an optional
+     title and description, written in the detail.
 4. **Measure**, by type:
 
    | Type | Measure |
@@ -54,14 +55,15 @@ R34 of `api/docs/product/business-rules.md`, item 19 of
    app proposes an even split of the measure and the user edits it. A
    checkpoint is optional: an objective may have only some of them.
 6. **Wait.** A checkpoint shows "Opens on 28 June" until its planning window.
-7. **Plan it.** From the window on, an open quarterly checkpoint offers:
+7. **Plan it.** A quarterly checkpoint offers its habits from the window on, and the
+   objective of the quarter only ahead of it:
    - **Create a habit** (flow 06), of any area, build or quit, free or
      calendar. It starts on the first day of the period, or today if the
      period already started.
    - **Link a habit** that already exists.
-   - **Make it my goal of the quarter** (flow 13), prefilled with the
-     objective's area, texts and measure. Offered only while the quarter has
-     no parent goal.
+   - **Make it an objective of the quarter** (flow 13), prefilled with the
+     objective's area, texts and measure. The quarter takes up to 3, created
+     during the quarter before and at least 48 hours before it starts (R34).
 8. **Follow.** The board shows each card with its progress against the
    expected pace. The detail shows images, texts, checkpoints, goals and
    habits.
@@ -80,7 +82,7 @@ R34 of `api/docs/product/business-rules.md`, item 19 of
 | A calendar habit needs a goal | It needs a goal or an open checkpoint |
 | A goal belongs to nothing | `Goal.checkpoint`; its habits skip the branch rule |
 | A linked habit's horizon is its goal's period | Also its checkpoint's period |
-| A goal is created for the current or next period | Unchanged, except one that comes from a checkpoint: current period, or the next one inside its window |
+| A goal is created for the current or next period | A month or a week, unchanged, except one for an objective: the current period, or the next one inside its window. A quarter, only the next one, at least 48 hours before it starts (R34) |
 | The profile photo is the only image | Vision images follow the same path: checked, re-encoded as WebP without metadata, kept in the database, served only to their owner |
 
 - **Turning a checkpoint into the goal** moves its habits to that goal. While
@@ -103,7 +105,7 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 | `POST /objectives/{id}/achieve`, `/drop`, `/reopen` | Change its state |
 | `GET`, `POST /objectives/{id}/readings`, `DELETE /objective-readings/{id}` | Recorded values, one per day |
 | `POST /objectives/{id}/checkpoints`, `PATCH`, `DELETE /checkpoints/{id}` | Checkpoints |
-| `PUT`, `DELETE /visions/{year}/cover`, `POST /objectives/{id}/images`, `GET`, `DELETE /vision-images/{id}` | Images, multipart |
+| `PUT`, `DELETE /visions/{year}/cover`, `POST /objectives/{id}/images`, `GET`, `PATCH`, `DELETE /vision-images/{id}` | Images, multipart; `PATCH` takes their title and description |
 | `POST /goals` | Gains `checkpoint` |
 | `POST /habits`, `PATCH /habits/{id}` | Gain `checkpoint` |
 
@@ -116,17 +118,19 @@ Every write of this flow is online (R30), and is refused with
 | Case | Answer |
 |---|---|
 | A year that is not the current or the next one | `422 vision_year_invalid` |
+| Any change of an objective, a value, an image, the cover or the savings of a year that ended, except its last review and its balance | `409 vision_year_closed` |
 | A sixth active objective in an area, on create, move or reopen | `422 objective_limit_reached` with `limit` |
 | Title with digits, values out of order, or a measure that does not fit the type | `400 validation_error` on the field |
 | Two checkpoints of an objective for the same period, or one after the deadline | `409 checkpoint_period_taken`, `422 checkpoint_period_invalid` |
-| Creating a goal or habit, or linking one, before the window | `422 checkpoint_not_open` with `opens_on` |
+| Creating or linking a habit before the window | `422 checkpoint_not_open` with `opens_on` |
 | Same, on a half-year, a closed checkpoint or one that already has its goal | `422 checkpoint_not_plannable` |
+| Making it an objective of the quarter before the previous quarter, or less than 48 hours before it starts | `422 goal_period_invalid`, with `closes_on` when it is late (R34) |
 | The quarter already has 3 parent goals | `422 goal_limit_reached` (R34) |
 | `goal` and `checkpoint` on the same habit | `400 validation_error` on `checkpoint` |
 | Changing or deleting a checkpoint that has ended | `409 checkpoint_closed` |
 | Editing or recording a value on an objective that is not active | `422 objective_not_active` |
 | Recording a value on an achievement, or when a habit counts it | `422 objective_computed` |
-| Deleting an objective with a calendar habit or an active goal | `409 objective_in_use` |
+| Deleting an objective with a calendar habit or an active goal | `409 objective_in_use`, whose `detail` names the goals |
 | A fourth image, a wrong file or one too large | `422 image_limit_reached`, `400 validation_error`, `413 payload_too_large` |
 
 ### Jobs and notices
@@ -182,8 +186,8 @@ Approved on 28-12-2026:
    consecutive years are open.
 8. A checkpoint turned into the goal of the quarter moves its habits to it.
    Deleting that goal before its period starts gives them back.
-9. An objective may be deleted unless a calendar habit or an active goal
-   hangs from it.
+9. An objective may be deleted unless a calendar habit hangs from it or an
+   active goal is for it, of any horizon (R34).
 10. Images are kept in the database, at most 300 KB each after re-encoding. A
     full year (40 objectives with 3 images and the cover) takes about 36 MB
     per user, which also enters every backup.

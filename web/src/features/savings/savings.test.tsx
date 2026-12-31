@@ -23,6 +23,7 @@ import { db, wipeLocalData } from '@/shared/offline/db';
 import { runSync } from '@/shared/offline/sync-engine';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
+import { trailOf } from '@/test/trail';
 
 const server = setupMockServer();
 type Schemas = components['schemas'];
@@ -62,6 +63,17 @@ beforeEach(async () => {
 });
 
 describe('savings plans (flow 24)', () => {
+  it('says where the page of a plan is, each step a link', async () => {
+    savingsPlans.set(guitar.id, [plan]);
+    renderUi(pages, { route: `${detail}/savings/${plan.id}` });
+    expect(await trailOf()).toEqual([
+      ['Visión', '/vision'],
+      ['2027', '/vision?year=2027'],
+      [guitar.title, detail],
+      ['Guitarra', `${detail}/savings/${plan.id}`],
+    ]);
+  });
+
   it('creates a plan after showing what it asks for and fills the checkpoints', async () => {
     const { user } = renderUi(pages, { route: detail });
     await user.click(await screen.findByRole('button', { name: 'Crear plan de ahorro' }));
@@ -114,10 +126,50 @@ describe('savings plans (flow 24)', () => {
     expect(await db.outbox.count()).toBe(0);
   });
 
+  it('shows ten movements a page and leaves the last page once it is empty', async () => {
+    savingsPlans.set(guitar.id, [{ ...plan }]);
+    for (let day = 1; day <= 11; day += 1)
+      await recordLocally({
+        plan: plan.id,
+        amount: 10_000 * day,
+        local_date: `2027-01-${String(day).padStart(2, '0')}`,
+        note: '',
+      });
+    const { user } = renderUi(pages, { route: `${detail}/savings/${plan.id}` });
+    const month = await screen.findByRole('list', { name: 'Enero de 2027' });
+    expect(within(month).getAllByRole('listitem')).toHaveLength(10);
+    expect(within(month).queryByText(says(/^10\.000 COP$/))).not.toBeInTheDocument();
+    const pagination = screen.getByRole('navigation', { name: 'Páginas de movimientos' });
+    await user.click(within(pagination).getByRole('button', { name: 'Página 2' }));
+    const last = screen.getByRole('list', { name: 'Enero de 2027' });
+    expect(within(last).getAllByRole('listitem')).toHaveLength(1);
+    expect(within(last).getByText(says(/^10\.000 COP$/))).toBeInTheDocument();
+    await user.click(within(last).getByRole('button', { name: /^Eliminar el movimiento/ }));
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('list', { name: 'Enero de 2027' })).getAllByRole('listitem'),
+      ).toHaveLength(10),
+    );
+    // One page is left, so there is nothing to page through.
+    expect(
+      screen.queryByRole('navigation', { name: 'Páginas de movimientos' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('edits a plan from its title line', async () => {
+    savingsPlans.set(guitar.id, [{ ...plan }]);
+    const { user } = renderUi(pages, { route: `${detail}/savings/${plan.id}` });
+    await user.click(await screen.findByRole('button', { name: 'Editar' }));
+    expect(
+      await screen.findByRole('dialog', { name: 'Editar plan de ahorro' }),
+    ).toBeInTheDocument();
+  });
+
   it('deletes a plan and goes back to its objective without reading it again', async () => {
     savingsPlans.set(guitar.id, [{ ...plan }]);
     const { user } = renderUi(pages, { route: `${detail}/savings/${plan.id}` });
-    await user.click(await screen.findByRole('button', { name: 'Eliminar plan' }));
+    await user.click(await screen.findByRole('button', { name: 'Más acciones' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Eliminar plan' }));
     const read = vi.fn();
     server.use(
       http.get('/savings-plans/{id}/movements', () => {

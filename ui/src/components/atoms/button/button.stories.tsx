@@ -20,6 +20,10 @@ export const Secondary: Story = {
   tags: ['!dev'],
   args: { variant: 'secondary', icon: Send, children: 'Send link' },
 };
+export const OpensMenu: Story = {
+  tags: ['!dev'],
+  args: { variant: 'secondary', icon: undefined, menu: true, children: '2027' },
+};
 export const Soft: Story = {
   tags: ['!dev'],
   args: { variant: 'soft', icon: Plus, children: 'Add reminder' },

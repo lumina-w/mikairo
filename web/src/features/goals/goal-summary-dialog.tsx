@@ -7,7 +7,7 @@ import { Link, useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { useMetricRowProps } from '@/features/goals/goal-metric-format';
 import { inClosingWindow } from '@/features/goals/goal-periods';
-import { recordable } from '@/features/goals/goal-standing';
+import { minimumReached, recordable } from '@/features/goals/goal-standing';
 import { RecordValue } from '@/features/goals/record-value';
 import { type Goal, type GoalMetric, type Subgoal, useAllGoals } from '@/features/goals/use-goals';
 import { useGoalPeriod } from '@/features/goals/use-goal-period';
@@ -169,21 +169,25 @@ export function GoalSummaryDialog({
     const open = recordable(owner, today);
     return (
       <Stack as="ul" gap={4}>
-        {owner.metrics.map((metric, index) => (
-          <MetricRow
-            key={metric.id}
-            as="li"
-            divider={index > 0}
-            {...rowProps(metric, metric.habit ? titles.get(metric.habit) : undefined)}
-            {...(open.includes(metric)
-              ? {
-                  addValueLabel: t('actions.record'),
-                  onAddValue: () => setRecording({ metric, owner }),
-                }
-              : {})}
-            closed={owner.status !== 'active'}
-          />
-        ))}
+        {owner.metrics.map((metric, index) => {
+          const base = rowProps(metric, metric.habit ? titles.get(metric.habit) : undefined);
+          const add = open.includes(metric)
+            ? {
+                addValueLabel: t('actions.record'),
+                onAddValue: () => setRecording({ metric, owner }),
+              }
+            : {};
+          return (
+            <MetricRow
+              key={metric.id}
+              as="li"
+              divider={index > 0}
+              {...base}
+              {...add}
+              closed={owner.status !== 'active'}
+            />
+          );
+        })}
       </Stack>
     );
   };
@@ -198,6 +202,7 @@ export function GoalSummaryDialog({
           horizonLabel={period.line(goal)}
           progress={goal.progress_pct}
           expected={goal.expected_pct}
+          minimumReached={minimumReached(goal)}
           status={goal.status}
           statusLabel={t(`status.${goal.status}`)}
           labels={{ progress: t('pace.progress'), expected: t('pace.expected') }}
@@ -302,7 +307,7 @@ export function GoalSummaryDialog({
               icon: Check,
               onSelect: () => void navigate(`/goals/${goal.id}?tab=closing`),
             }
-          : goal.status === 'active'
+          : goal.status === 'active' && goal.period_end >= today
             ? {
                 label: t('actions.edit'),
                 icon: Pencil,

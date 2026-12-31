@@ -18,7 +18,7 @@ It is built from [Text](?path=/docs/atoms-text--docs) for its label, [IconButton
 
 - **Up to a few images of one thing:** the pictures of an objective, inside its form.
 - **One photo of a person:** Use the [PhotoField](?path=/docs/molecules-photofield--docs).
-- **Images to look at:** Show them in the page; this field is for a form.
+- **The reference images of a page:** with their `title` and `description`, and `readOnly` when they only show.
 
 ## Anatomy
 
@@ -26,7 +26,8 @@ It is built from [Text](?path=/docs/atoms-text--docs) for its label, [IconButton
 2. **Images (optional):** a grid of three columns, each image cropped to a square.
 3. **Remove button:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with a bin under each image.
 4. **Add button:** a small secondary [Button](?path=/docs/atoms-button--docs) with a picture and a plus.
-5. **Message (optional):** the help, or the error in its place, in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs).
+5. **Words (optional):** the title and the description of an image, with a pencil that edits them.
+6. **Message (optional):** the help, or the error in its place, in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs).
 
 <ThemePreview of={ImagesFieldStories.Playground} layout="light" />
 
@@ -40,7 +41,7 @@ The images the form holds, in order.
 
 **When to use:** an objective that already has pictures.
 
-**When not to use:** to show images outside a form.
+**When not to use:** for one large image.
 
 <ThemePreview of={ImagesFieldStories.Playground} />
 
@@ -70,6 +71,34 @@ Only the label, the button and the message.
       component: 'Atoms/Button',
       token: '--mk-color-action-text',
       value: 'secondary, sm',
+    },
+  ]}
+/>
+
+### Described
+
+Each image with its title and description, and a button that edits them (`onEdit`, `editLabel`).
+
+**When to use:** images kept as a reference, that need to say what they are.
+
+**When not to use:** in a short form; ask for the words later.
+
+<ThemePreview of={ImagesFieldStories.Described} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    {
+      part: 'Description',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body-sm',
+      utility: 'text-style-body-sm',
     },
   ]}
 />
@@ -161,7 +190,7 @@ The field blocks its add button while it reads an image and once it is full.
 
 ## Responsive
 
-The images grow with the field; there are always three to a row.
+The images grow with the field, three to a row; with words under them, one to a row on a phone.
 
 ### Phone
 

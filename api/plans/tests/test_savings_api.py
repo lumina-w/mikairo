@@ -430,6 +430,21 @@ class TestSync:
         assert found["savings_movement"]["plan"] == plan
 
 
+class TestEndedYear:
+    """R32 and R30: only read, but what a device recorded in time is kept."""
+
+    def test_only_read(self, saving, auth_client, clock):
+        target, plan = saving
+        clock(2028, 1, 1)
+        for response in (
+            create(auth_client, target),
+            auth_client.delete(f"{API}/savings-plans/{plan}"),
+            move(auth_client, plan, 700, "2027-12-31"),
+        ):
+            assert (response.status_code, response.json()["code"]) == (409, "vision_year_closed")
+        assert ok(auth_client.get(f"{API}/objectives/{target}/savings-plans"))["editable"] is False
+
+
 class TestToday:
     def lines(self, client, day=None):
         query = f"?date={day}" if day else ""
@@ -473,13 +488,21 @@ class TestGoals:
         "target": 600_000,
     }
 
+    @pytest.fixture(autouse=True)
+    def _clock(self, clock):
+        self.clock = clock
+
     def goal(self, client, target):
+        """Created before its quarter starts; then 10 January again."""
         checkpoint = Checkpoint.objects.filter(objective=target).order_by("period_start")[0]
-        return client.post(
+        self.clock(2026, 12, 28)
+        response = client.post(
             f"{API}/goals",
             goal_body(str(checkpoint.id), metrics=[self.METRIC]),
             headers=key(),
         )
+        self.clock(2027, 1, 10)
+        return response
 
     def test_reads_what_was_put_aside(self, vision, auth_client):
         target = guitar(auth_client)["id"]

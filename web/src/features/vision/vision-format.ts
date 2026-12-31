@@ -15,9 +15,10 @@ import { nameIn } from '@/features/habits/habit-list/habit-groups';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { metricFormat, useUnitLabel, unitScale } from '@/features/goals/goal-metric-format';
 import type { Checkpoint, Objective } from '@/features/vision/use-vision';
-import { periodOf, type VisionPeriod } from '@/features/vision/vision-periods';
+import { isOpen } from '@/features/vision/objective-status';
+import { nextCheckpoint, periodOf, type VisionPeriod } from '@/features/vision/vision-periods';
 import { areaColor } from '@/shared/lib/life-areas';
-import { formatLocalDate } from '@/shared/lib/dates';
+import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 import { formatPercent } from '@/shared/lib/format';
 
 const areaIcons: Record<string, LucideIcon> = {
@@ -89,6 +90,22 @@ export function useVisionText() {
             value: amount(objective, objective.current_value ?? objective.start_value ?? 0),
             target: amount(objective, objective.target),
           }),
+    /** What an open objective expects next and by when, while its year has not ended. */
+    next: (objective: Objective, today: LocalDate) => {
+      if (!isOpen(objective.status) || `${objective.year}-12-31` < today) return undefined;
+      if (objective.checkpoints.length === 0) return t('card.noCheckpoints');
+      const checkpoint = nextCheckpoint(objective.checkpoints, today);
+      if (!checkpoint) return undefined;
+      const what =
+        checkpoint.expected_value === null
+          ? checkpoint.expected_text || periodName(periodOf(checkpoint))
+          : amount(objective, checkpoint.expected_value);
+      const date = formatLocalDate(checkpoint.period_end, locale, {
+        day: 'numeric',
+        month: 'long',
+      });
+      return t('card.next', { what, date });
+    },
     pace: (objective: Pick<Objective, 'expected_pct' | 'progress_pct' | 'status'>) =>
       objective.status === 'active'
         ? t('card.pace', {

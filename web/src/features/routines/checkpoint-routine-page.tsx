@@ -8,11 +8,12 @@ import {
 } from '@mikairo/ui';
 import { RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useNavigate, useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { RoutineBoard } from '@/features/routines/routine-board';
 import { useObjective } from '@/features/vision/use-vision';
 import { useVisionText } from '@/features/vision/vision-format';
+import { VisionTrail } from '@/features/vision/vision-trail';
 import { describeError } from '@/shared/api/describe-error';
 import { useOnline } from '@/shared/hooks/use-online';
 import { todayIn, weekRuleOf } from '@/shared/lib/dates';
@@ -24,7 +25,6 @@ import { todayIn, weekRuleOf } from '@/shared/lib/dates';
 export function CheckpointRoutinePage() {
   const { t } = useTranslation(['routines', 'common']);
   const { id = '', checkpointId = '' } = useParams();
-  const navigate = useNavigate();
   const me = useMe();
   const online = useOnline();
   const today = todayIn(me.data?.timezone ?? 'UTC');
@@ -71,18 +71,15 @@ export function CheckpointRoutinePage() {
       sectionMenuLabel={t('common:actions.goToSection')}
       documentTitle={t('common:pageTitle', { page: title })}
       description={objective.data.title}
-      wrapActions
-      actions={
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => void navigate(`/vision/objectives/${id}`)}
-        >
-          {t('page.back')}
-        </Button>
-      }
     >
       <Stack gap={5}>
+        <VisionTrail
+          year={objective.data.year}
+          steps={[
+            { label: objective.data.title, to: `/vision/objectives/${id}` },
+            { label: title, to: `/vision/objectives/${id}/checkpoints/${checkpointId}/routine` },
+          ]}
+        />
         {!online ? (
           <Banner tone="info" title={t('title')} dismissLabel={t('close')} action={null}>
             {t('offlineBody')}

@@ -89,7 +89,7 @@ class TestCreate:
     def test_requires_a_session(self, api_client):
         assert api_client.post(URL, body(), format="json").status_code in (401, 403)
 
-    @pytest.mark.parametrize("horizon", ["weekly", "monthly", "quarterly"])
+    @pytest.mark.parametrize("horizon", ["weekly", "monthly"])
     def test_current_and_next_periods_only(self, auth_client, user, horizon):
         current, upcoming = open_periods(user, horizon, TODAY)
         assert create(auth_client, horizon=horizon, period_start=str(current)).status_code == 201
@@ -99,6 +99,14 @@ class TestCreate:
         for day in (later, past, current + timedelta(days=1)):
             response = create(auth_client, horizon=horizon, period_start=str(day))
             assert response.json()["code"] == "goal_period_invalid"
+
+    def test_a_quarter_only_ahead(self, auth_client):
+        """R34: only the next one, never the one that is running."""
+        for day, status in ((QUARTER, 422), (date(2027, 1, 1), 201), (date(2027, 4, 1), 422)):
+            response = create(auth_client, horizon="quarterly", period_start=str(day))
+            assert response.status_code == status, response.json()
+            if status == 422:
+                assert response.json()["code"] == "goal_period_invalid"
 
     def test_weeks_follow_the_week_start_day(self, auth_client, user):
         user.week_start_day = 6
@@ -276,7 +284,7 @@ class TestHierarchy:
         assert response.json()["area"] == "health"
 
     def test_the_parent_must_match(self, auth_client, user):
-        quarter = create(auth_client, horizon="quarterly", period_start=str(QUARTER)).json()
+        quarter = create(auth_client, horizon="quarterly", period_start="2027-01-01").json()
         month = create(auth_client).json()
         week = str(open_periods(user, "weekly", TODAY)[0])
         cases = [

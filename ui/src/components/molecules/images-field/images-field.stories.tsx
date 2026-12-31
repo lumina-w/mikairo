@@ -51,6 +51,22 @@ export const Full: Story = {
   args: { images: [lake, dusk, hill] },
 };
 
+export const Described: Story = {
+  tags: ['!dev'],
+  args: {
+    images: [
+      {
+        ...lake,
+        title: 'The lake',
+        description: 'Where we want to spend the first week',
+        editLabel: 'Describe image 1',
+      },
+      { ...dusk, editLabel: 'Describe image 2' },
+    ],
+    onEdit: () => undefined,
+  },
+};
+
 export const Loading: Story = {
   tags: ['!dev'],
   args: { loading: true, loadingReason: 'Preparing your image' },

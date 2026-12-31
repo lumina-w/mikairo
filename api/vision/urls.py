@@ -31,9 +31,11 @@ urlpatterns = [
         views.ObjectiveReviewView.as_view(),
         name="objective-review",
     ),
+    path("visions", views.VisionListView.as_view(), name="vision-list"),
     path("visions/<int:year>", views.VisionView.as_view(), name="vision"),
     path("visions/<int:year>/cover", views.VisionCoverView.as_view(), name="vision-cover"),
     path("visions/<int:year>/overview", views.VisionOverviewView.as_view(), name="vision-overview"),
+    path("visions/<int:year>/balance", views.VisionBalanceView.as_view(), name="vision-balance"),
     path("visions/<int:year>/plan", views.VisionPlanView.as_view(), name="vision-plan"),
     path(
         "visions/<int:year>/objectives", views.ObjectiveListView.as_view(), name="vision-objectives"
@@ -42,6 +44,7 @@ urlpatterns = [
     path(f"{OBJECTIVE}/achieve", views.ObjectiveAchieveView.as_view(), name="objective-achieve"),
     path(f"{OBJECTIVE}/move", views.ObjectiveMoveView.as_view(), name="objective-move"),
     path(f"{OBJECTIVE}/progress", views.ObjectiveProgressView.as_view(), name="objective-progress"),
+    path(f"{OBJECTIVE}/carry", views.ObjectiveCarryView.as_view(), name="objective-carry"),
     path(f"{OBJECTIVE}/drop", views.ObjectiveDropView.as_view(), name="objective-drop"),
     path(f"{OBJECTIVE}/reopen", views.ObjectiveReopenView.as_view(), name="objective-reopen"),
     path(

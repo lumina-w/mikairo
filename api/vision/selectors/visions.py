@@ -16,7 +16,12 @@ from django.db.models.functions import Coalesce
 from goals.models import Goal
 from habits.models import Habit
 from plans.models import Routine, Task
-from vision.models import Checkpoint, Objective, VisionImage
+from vision.models import Checkpoint, Objective, Vision, VisionImage
+
+
+def years_of(user: Any) -> list[int]:
+    """The years the user has a vision for, newest first."""
+    return list(Vision.objects.filter(user=user).order_by("-year").values_list("year", flat=True))
 
 
 def images_prefetch() -> Prefetch:

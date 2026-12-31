@@ -24,6 +24,7 @@ from core.time import local_today
 from habits.services.rules import Errors
 from vision.models import Objective, ObjectiveReading, Vision
 from vision.services.checkpoints import add_checkpoint, ensure_free, live_checkpoints, remove
+from vision.services.periods import ensure_year_open
 from vision.services.progress import refresh_objective
 
 MAX_ACTIVE_PER_AREA = 5
@@ -74,7 +75,7 @@ def objective_for(user: Any, objective_id: Any) -> Objective:
     objective = (
         Objective.objects.live()
         .filter(user=user, id=objective_id)
-        .select_related("vision", "area", "habit", "user")
+        .select_related("vision__user", "area", "habit", "user")
         .first()
     )
     if objective is None:
@@ -217,6 +218,7 @@ def create_objective(vision: Vision, data: dict[str, Any]) -> Objective:
 
 @transaction.atomic
 def update_objective(objective: Objective, data: dict[str, Any]) -> Objective:
+    ensure_year_open(objective.vision)
     if not objective.is_open:
         raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
     user = objective.user
@@ -277,7 +279,9 @@ def _check_savings_measure(objective: Objective, measure: dict[str, Any], errors
 def _active_goals(objective: Objective) -> Any:
     from goals.models import Goal
 
-    return Goal.objects.live().filter(checkpoint__objective=objective, status=GoalStatus.ACTIVE)
+    return Goal.objects.live().filter(
+        objective=objective, subgoal_of=None, status=GoalStatus.ACTIVE
+    )
 
 
 def _last_place(vision: Vision, status: str) -> int:
@@ -315,19 +319,28 @@ def _achieved_day(objective: Objective, achieved_on: date | None) -> date:
 
 
 @transaction.atomic
-def achieve_objective(objective: Objective, achieved_on: date | None) -> Objective:
-    """Its active goal keeps running until it closes (flow 21, decision 11)."""
+def achieve_objective(
+    objective: Objective, achieved_on: date | None, reviewing: bool = False
+) -> Objective:
+    """Its active goal keeps running until it closes (flow 21, decision 11). Only the review of
+    the last quarter changes the state of an objective of a year that ended (R32)."""
+    if not reviewing:
+        ensure_year_open(objective.vision)
     day = _achieved_day(objective, achieved_on)
     return _set_status(objective, ObjectiveStatus.ACHIEVED, achieved_on=day)
 
 
 @transaction.atomic
-def drop_objective(objective: Objective, note: str | None) -> Objective:
+def drop_objective(objective: Objective, note: str | None, reviewing: bool = False) -> Objective:
+    if not reviewing:
+        ensure_year_open(objective.vision)
     return _set_status(objective, ObjectiveStatus.DROPPED, drop_note=(note or "").strip() or None)
 
 
 @transaction.atomic
-def reopen_objective(objective: Objective) -> Objective:
+def reopen_objective(objective: Objective, reviewing: bool = False) -> Objective:
+    if not reviewing:
+        ensure_year_open(objective.vision)
     if objective.is_open:
         return objective
     lock_change_seq()
@@ -347,6 +360,7 @@ def start_objective(objective: Objective) -> None:
 def move_objective(objective: Objective, status: str, before: Any = None) -> Objective:
     """Take a card to a column of the board and put it before another one, or last
     (flow 27). The order is saved for the whole column."""
+    ensure_year_open(objective.vision)
     lock_change_seq()  # before the row lock (ADR 0013, lock order)
     Vision.objects.select_for_update().get(id=objective.vision_id)
     objective.refresh_from_db()
@@ -384,7 +398,18 @@ def move_objective(objective: Objective, status: str, before: Any = None) -> Obj
 def delete_objective(objective: Objective) -> None:
     from plans.services.savings import delete_all
 
+    ensure_year_open(objective.vision)
     lock_change_seq()
+    titles = (
+        _active_goals(objective).order_by("period_start", "title").values_list("title", flat=True)
+    )
+    if titles:
+        raise ApiError(
+            409,
+            ErrorCode.OBJECTIVE_IN_USE,
+            _("Close these goals first, or take them out of the objective: %(goals)s.")
+            % {"goals": ", ".join(titles)},
+        )
     checkpoints = list(live_checkpoints(objective))
     ensure_free(checkpoints)
     remove(checkpoints)
@@ -429,8 +454,12 @@ def _check_reading(objective: Objective, data: dict[str, Any]) -> None:
 
 
 @transaction.atomic
-def record_reading(objective: Objective, data: dict[str, Any]) -> tuple[ObjectiveReading, bool]:
-    """One value per day: the same day replaces it. True when created."""
+def record_reading(
+    objective: Objective, data: dict[str, Any], at: datetime | None = None
+) -> tuple[ObjectiveReading, bool]:
+    """One value per day: the same day replaces it. True when created. `at` is when a device
+    recorded it: one made before the year ended is kept even when it arrives later."""
+    ensure_year_open(objective.vision, at)
     _check_recordable(objective)
     lock_change_seq()
     Objective.objects.select_for_update().get(id=objective.id)
@@ -469,7 +498,7 @@ def push_objective_reading(
         ObjectiveReading(id=values["id"], user=user, value=values["value"], **day).save(
             force_insert=True
         )
-    reading, _created = record_reading(objective, values)
+    reading, _created = record_reading(objective, values, updated_at)
     ObjectiveReading.objects.filter(id=reading.id).update(updated_at=updated_at)
     reading.refresh_from_db()
     return reading, "applied"
@@ -480,7 +509,7 @@ def reading_for(user: Any, reading_id: Any) -> ObjectiveReading:
         ObjectiveReading.objects.filter(
             user=user, id=reading_id, objective__deleted_at__isnull=True
         )
-        .select_related("objective__user", "objective__habit")
+        .select_related("objective__user", "objective__habit", "objective__vision__user")
         .first()
     )
     if reading is None:
@@ -491,6 +520,7 @@ def reading_for(user: Any, reading_id: Any) -> ObjectiveReading:
 @transaction.atomic
 def delete_reading(reading: ObjectiveReading) -> None:
     objective = reading.objective
+    ensure_year_open(objective.vision)
     if not objective.is_open:
         raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
     reading.delete()

@@ -138,7 +138,9 @@ describe('every main page follows the page rules of PageTemplate', () => {
     async (page) => {
       open(page);
       const { header } = await headerOf(page.title);
-      const names = within(header).queryAllByRole('button').map((each) => each.getAttribute('aria-label') ?? each.textContent);
+      const names = within(header)
+        .queryAllByRole('button')
+        .map((each) => each.getAttribute('aria-label') ?? each.textContent);
       expect(names.filter((name) => name !== 'Ir a una sección')).toEqual([]);
     },
   );
@@ -210,6 +212,7 @@ describe('an empty main page says what is missing and offers one button', () => 
         HttpResponse.json({
           ...month,
           days: month.days.map((day) => ({ ...day, due: 0, met: 0, completion_rate: null })),
+          habits: [],
         }),
       ),
     );

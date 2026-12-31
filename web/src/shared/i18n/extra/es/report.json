@@ -33,13 +33,7 @@
     "time": "Tiempo"
   },
   "filters": {
-    "title": "Filtros",
-    "open": "Filtros",
-    "open_one": "Filtros ({{count}})",
-    "open_other": "Filtros ({{count}})",
-    "apply": "Aplicar",
-    "clear": "Quitar filtros",
-    "close": "Cerrar",
+    "title": "Filtrar el reporte",
     "description": "Los hábitos elegidos forman un solo grupo, evaluado con la regla del 90 %.",
     "all": "Todos",
     "polarity": "Tipo",

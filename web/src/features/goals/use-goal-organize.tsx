@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { GOAL_HORIZONS } from '@/features/goals/goal-periods';
 import type { GoalView } from '@/features/goals/goal-standing';
 import type { Goal } from '@/features/goals/use-goals';
-import { useGoalPlaces } from '@/features/goals/use-goal-places';
+import { type GoalPlaceStep, useGoalPlaces } from '@/features/goals/use-goal-places';
 import type {
   OrganizeFilter,
   OrganizeGrouping,
@@ -17,13 +18,16 @@ const RESULTS = ['approved', 'failed', 'rescheduled', 'archived'] as const;
 /** One option per value the goals have, by name. */
 function optionsOf(
   goals: readonly Goal[],
-  optionOf: (goal: Goal) => { value: string; label: string } | undefined,
+  optionOf: (goal: Goal) => { value: string; label: string } | null | undefined,
   locale: string,
 ) {
-  const options = new Map(goals.map((goal) => optionOf(goal)).map((item) => [item?.value, item]));
-  return [...options.values()]
-    .filter((option) => option !== undefined)
-    .sort((a, b) => a.label.localeCompare(b.label, locale));
+  const options = new Map(
+    goals.flatMap((goal) => {
+      const option = optionOf(goal);
+      return option ? [[option.value, option] as const] : [];
+    }),
+  );
+  return [...options.values()].sort((a, b) => a.label.localeCompare(b.label, locale));
 }
 
 /** How the goals of a tab can be filtered, grouped and sorted; the first of each is the default. */
@@ -94,6 +98,12 @@ export function useGoalOrganize(
       const option = options[order];
       return option && { levels: [{ key: option.value, label: option.label }] as const, order };
     };
+  /** A level of the place of a goal, which leads to the goals of this tab that share it. */
+  const placeLevel = ({ key, label, to }: GoalPlaceStep) => ({
+    key,
+    label,
+    link: <Link to={view === 'now' ? to : `${to}&view=${view}`} />,
+  });
   const newest = {
     value: 'newest',
     label: t('sort.newest'),
@@ -109,9 +119,8 @@ export function useGoalOrganize(
         groupOf: (goal) => {
           const [first, second] = placesOf(goal);
           if (!first) return undefined;
-          const levels = { key: first.key, label: first.label };
           return {
-            levels: second ? [levels, { key: second.key, label: second.label }] : [levels],
+            levels: second ? [placeLevel(first), placeLevel(second)] : [placeLevel(first)],
           };
         },
       },

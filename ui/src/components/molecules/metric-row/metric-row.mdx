@@ -109,6 +109,28 @@ MetricRow has one size: the full width of its container.
   ]}
 />
 
+### Large
+
+The current value as a headline (`lg`), over the same bar and facts.
+
+**When to use:** the one metric a page is about, such as the measure of an objective.
+
+**When not to use:** in a list of metrics.
+
+<ThemePreview of={MetricRowStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Value',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-heading-1',
+      utility: 'text-style-heading-1',
+    },
+  ]}
+/>
+
 ## States
 
 One state per status of the metric, and the states of its button. The bar's fill moves to a new value with the `base` duration; under reduced motion the duration is 0, so the fill jumps to its new width. The colour of the bar only repeats the status, which the pill says in words.

@@ -40,6 +40,23 @@ describe('ImagesField', () => {
     expect(onRemove).toHaveBeenCalledExactlyOnceWith('image-2');
   });
 
+  it('shows the words of an image and lets the person edit them', () => {
+    const onEdit = vi.fn();
+    const described = {
+      ...image(1),
+      title: 'My guitar',
+      description: 'The one I tried',
+      editLabel: 'Describe image 1',
+    };
+    const { rerender } = render(<ImagesField {...field} images={[described]} onEdit={onEdit} />);
+    expect(screen.getByRole('listitem')).toHaveTextContent('My guitarThe one I tried');
+    fireEvent.click(screen.getByRole('button', { name: 'Describe image 1' }));
+    expect(onEdit).toHaveBeenCalledExactlyOnceWith('image-1');
+    rerender(<ImagesField {...field} images={[described]} onEdit={onEdit} readOnly />);
+    expect(screen.getByText('My guitar')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('asks the product for another image', () => {
     const onAdd = vi.fn();
     render(<ImagesField {...field} onAdd={onAdd} />);

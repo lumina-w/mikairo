@@ -52,9 +52,7 @@
   },
   "organize": {
     "title": "Filtrar y organizar el calendario",
-    "filterTitle": "Filtrar el calendario",
-    "filter": "Filtrar",
-    "filterCount": "Filtrar ({{count}})"
+    "filterTitle": "Filtrar el calendario"
   },
   "filters": {
     "habit": "Hábito",

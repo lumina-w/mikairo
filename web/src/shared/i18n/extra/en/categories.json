@@ -23,12 +23,7 @@
       "clear": "Clear the search"
     },
     "filters": {
-      "open": "Filters",
-      "openCount": "Filters ({{count}})",
       "title": "Filter habits",
-      "apply": "Show habits",
-      "clear": "Clear filters",
-      "close": "Close the filters",
       "all": "All",
       "kind": "Kind",
       "linkType": "Link",

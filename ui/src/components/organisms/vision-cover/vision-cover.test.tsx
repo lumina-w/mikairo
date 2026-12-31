@@ -69,6 +69,35 @@ describe('VisionCover', () => {
     expect(container.querySelector('img')).not.toHaveClass('@tablet:absolute');
   });
 
+  it('lays the words on a dark gradient and reveals the phrase to the keyboard (WCAG 2.1.1)', () => {
+    const { container } = render(
+      <VisionCover {...vision} layout="overlay" image="/a.jpg" phrase="To play again" />,
+    );
+    expect(screen.getByRole('region', { name: 'My vision for 2027' })).toHaveAttribute(
+      'tabindex',
+      '0',
+    );
+    expect(container.querySelector('[data-part="words"]')).toHaveAttribute('data-theme', 'dark');
+    expect(container.querySelector('[data-part="reveal"]')).toHaveTextContent('To play again');
+    expect(container.querySelector('[data-part="reveal"]')).not.toHaveTextContent('25%');
+  });
+
+  it('shows the colour of the area in place of a missing image', () => {
+    const { container } = render(<VisionCover {...vision} layout="overlay" areaColor="teal" />);
+    expect(container.querySelector('section')).toHaveClass('bg-category-teal');
+    expect(container.querySelector('section')).not.toHaveAttribute('tabindex');
+  });
+
+  it('keeps the words of the overlay at 4.5:1 on its scrim over a white photo (WCAG 1.4.3)', () => {
+    // The scrim is 60% of its colour; white shows through the rest.
+    const channel = (value: number) =>
+      Math.round(value * 0.6 + 255 * 0.4)
+        .toString(16)
+        .padStart(2, '0');
+    const over = `#${[0x03, 0x06, 0x0c].map(channel).join('')}`;
+    expect(contrastRatio(tokens.color.dark.fg, over)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('keeps its texts on the surface, at 4.5:1 in light and dark (WCAG 1.4.3)', () => {
     for (const mode of ['light', 'dark'] as const)
       for (const text of ['fg', 'fg-muted'] as const)

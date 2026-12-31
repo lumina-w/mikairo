@@ -2,12 +2,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { ReportsPage } from '@/features/reports/reports-page';
 import { mockSession } from '@/mocks/state';
+import { onDay } from '@/test/clock';
 import { setupMockServer } from '@/test/msw';
 
 setupMockServer();
+// A Wednesday, so the open week has closed days, in the year of the mocked vision.
+onDay('2027-03-17');
 
 beforeEach(() => {
   mockSession.signedIn = true;
@@ -51,18 +54,10 @@ describe('reports (flow 17)', () => {
   });
 
   it('filters with one dropdown each, the category only after its area', async () => {
-    const media = vi.spyOn(window, 'matchMedia').mockImplementation(
-      (query) =>
-        ({
-          matches: true,
-          media: query,
-          addEventListener: () => {},
-          removeEventListener: () => {},
-        }) as unknown as MediaQueryList,
-    );
     const user = userEvent.setup();
     renderReports('/reports/week/current?section=habits');
-    const filters = within(await screen.findByRole('group', { name: 'Filtros' }));
+    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
+    const filters = within(await screen.findByRole('dialog', { name: 'Filtrar el reporte' }));
     expect(filters.queryByRole('combobox', { name: 'Categoría' })).not.toBeInTheDocument();
     await user.click(filters.getByRole('combobox', { name: 'Área' }));
     const [, area] = await screen.findAllByRole('option');
@@ -72,9 +67,11 @@ describe('reports (flow 17)', () => {
 
     await user.click(filters.getByRole('combobox', { name: 'Tipo' }));
     await user.click(await screen.findByRole('option', { name: 'A dejar' }));
+    await user.keyboard('{Escape}');
+    await user.click(filters.getByRole('button', { name: 'Aplicar' }));
     expect(screen.getByText('No fumar')).toBeInTheDocument();
     expect(screen.queryByText('Tomar agua')).not.toBeInTheDocument();
-    media.mockRestore();
+    expect(screen.getByRole('button', { name: 'Tipo: A dejar' })).toBeInTheDocument();
   });
 
   it('compares a closed report with the one before and draws the trend', async () => {

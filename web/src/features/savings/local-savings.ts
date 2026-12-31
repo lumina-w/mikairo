@@ -34,7 +34,8 @@ export async function localSavings(
   return {
     objective: id,
     currency,
-    editable: isOpen(objective.status),
+    // A year that ended is only read (R32).
+    editable: isOpen(objective.status) && `${objective.year}-12-31` >= today,
     plans,
     checkpoints: plans.length
       ? checkpoints.map((row) => ({

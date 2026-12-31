@@ -17,6 +17,7 @@ class VisionConfig(AppConfig):
         registry.register_exporter("objective_readings", export.export_readings)
         registry.register_exporter("checkpoints", export.export_checkpoints)
         registry.register_exporter("objective_reviews", export.export_reviews)
+        registry.register_exporter("objective_images", export.export_image_texts)
         registry.register_file_exporter(export.export_images)
         habit_evaluated.connect(_on_habit_evaluated, dispatch_uid="vision-habit-total")
         user_evaluated.connect(_on_user_evaluated, dispatch_uid="vision-closing")

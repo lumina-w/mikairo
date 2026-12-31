@@ -65,16 +65,25 @@ export function periodEndOf(
 }
 
 /**
- * The periods a goal can be created for: the current one and the next one (flow 13, decision 1).
+ * The periods a goal can be created for: the current one and the next one (flow 13, decision 1). An
+ * objective of the quarter is planned ahead, so only the next quarter (R34).
  */
 export function creatablePeriods(
   horizon: GoalHorizon,
   today: LocalDate,
   weekRule: WeekRule,
-): [LocalDate, LocalDate] {
+): [LocalDate, ...LocalDate[]] {
   const current = periodStartOf(horizon, today, weekRule);
-  return [current, shiftPeriod(horizon, current, 1, weekRule)];
+  const next = shiftPeriod(horizon, current, 1, weekRule);
+  return horizon === 'quarterly' ? [next] : [current, next];
 }
+
+/** The last day to create an objective of a quarter: at least 48 hours before it starts (R34). */
+export const quarterClosesOn = (start: LocalDate): LocalDate => addDaysLocal(start, -3);
+
+/** Whether an objective of the quarter at `start` can be created today (R34). */
+export const quarterCreatable = (start: LocalDate, today: LocalDate): boolean =>
+  today >= shiftPeriod('quarterly', start, -1) && today <= quarterClosesOn(start);
 
 /** The horizon one level below, the one a goal of `horizon` offers to add. */
 export function childHorizonOf(horizon: GoalHorizon): GoalHorizon | null {

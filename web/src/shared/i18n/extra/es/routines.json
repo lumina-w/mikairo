@@ -22,8 +22,7 @@
   "lastWeek": "A este periodo no le quedan más semanas: la rutina ya no cambia.",
   "noHabits": "Vincula primero un hábito: cada lista va con uno.",
   "page": {
-    "title": "Rutina: {{period}}",
-    "back": "Volver al objetivo"
+    "title": "Rutina: {{period}}"
   },
   "empty": {
     "title": "Arma tu semana típica",

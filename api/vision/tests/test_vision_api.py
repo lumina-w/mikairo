@@ -365,12 +365,9 @@ class TestWindow:
     def test_the_day_before_the_window_is_refused(self, vision, auth_client, clock):
         [checkpoint] = objective(auth_client)["checkpoints"]
         clock(2027, 6, 27)
-        for response in (
-            new_habit(auth_client, checkpoint=checkpoint["id"]),
-            auth_client.post(f"{API}/goals", goal_body(checkpoint["id"])),
-        ):
-            assert (response.status_code, code(response)) == (422, "checkpoint_not_open")
-            assert response.json()["opens_on"] == "2027-06-28"
+        response = new_habit(auth_client, checkpoint=checkpoint["id"])
+        assert (response.status_code, code(response)) == (422, "checkpoint_not_open")
+        assert response.json()["opens_on"] == "2027-06-28"
 
     def test_the_window_follows_the_users_timezone(self, vision, auth_client, clock):
         [checkpoint] = objective(auth_client)["checkpoints"]
@@ -406,8 +403,9 @@ class TestWindow:
 
     def test_months_and_weeks_of_the_goal_have_their_window(self, vision, auth_client, clock):
         [checkpoint] = objective(auth_client)["checkpoints"]
-        clock(2027, 7, 1)
+        clock(2027, 6, 28)
         parent = auth_client.post(f"{API}/goals", goal_body(checkpoint["id"])).json()["id"]
+        clock(2027, 7, 1)
 
         def child(horizon, start, parent):
             data = goal_body(None, horizon=horizon, period_start=start, parent=parent)
@@ -429,6 +427,78 @@ class TestWindow:
     def test_other_goals_keep_the_next_period(self, vision, auth_client, clock):
         data = goal_body(None, horizon="quarterly", period_start="2027-04-01", area="health")
         assert auth_client.post(f"{API}/goals", data).status_code == 201
+
+
+class TestQuarterAhead:
+    """R34: during the quarter before, at least 48 hours before its own starts."""
+
+    @pytest.mark.parametrize(
+        ("day", "status"),
+        [((2027, 3, 31), 422), ((2027, 4, 1), 201), ((2027, 6, 28), 201), ((2027, 6, 29), 422)],
+    )
+    def test_a_checkpoint_becomes_one_only_on_time(self, vision, auth_client, clock, day, status):
+        [checkpoint] = objective(auth_client)["checkpoints"]
+        clock(*day)
+        response = auth_client.post(f"{API}/goals", goal_body(checkpoint["id"]))
+        assert response.status_code == status, response.json()
+        if status == 422:
+            assert code(response) == "goal_period_invalid"
+
+    @pytest.mark.parametrize("day", [(2027, 3, 30), (2027, 4, 1), (2027, 5, 10)])
+    def test_one_on_its_own_is_late_too(self, vision, auth_client, clock, day):
+        data = goal_body(None, horizon="quarterly", period_start="2027-04-01", area="health")
+        clock(*day)
+        response = auth_client.post(f"{API}/goals", data)
+        assert (response.status_code, code(response)) == (422, "goal_period_invalid")
+        assert response.json()["closes_on"] == "2027-03-29"
+
+    def test_the_last_day_follows_the_users_timezone(self, vision, auth_client, clock):
+        data = goal_body(None, horizon="quarterly", period_start="2027-04-01", area="health")
+        clock(2027, 3, 30, hour=3)  # still 29 March in Bogota
+        assert auth_client.post(f"{API}/goals", data).status_code == 201
+
+    def test_its_texts_stay_once_the_quarter_ended(self, vision, auth_client, clock):
+        [checkpoint] = objective(auth_client)["checkpoints"]
+        clock(2027, 6, 28)
+        goal = auth_client.post(f"{API}/goals", goal_body(checkpoint["id"])).json()
+        task = auth_client.post(f"{API}/goals/{goal['id']}/tasks", {"title": "Reservar"}).json()
+        task = task["tasks"][0]["id"]
+        url = f"{API}/goals/{goal['id']}"
+        clock(2027, 9, 30)
+        assert auth_client.patch(url, {"title": "Otro nombre"}).status_code == 200
+        clock(2027, 10, 1)
+        assert code(auth_client.patch(url, {"title": "Tarde"})) == "goal_not_open"
+        assert code(auth_client.post(f"{url}/tasks", {"title": "Tarde"})) == "tasks_closed"
+        assert code(auth_client.patch(f"{API}/tasks/{task}", {"title": "Tarde"})) == "tasks_closed"
+        assert auth_client.patch(f"{API}/tasks/{task}", {"done": True}).status_code == 200
+
+
+class TestEndedYear:
+    """R32: a year that ended is only read; its review and its balance have their own tests."""
+
+    def test_nothing_of_it_changes(self, vision, auth_client, clock):
+        item = objective(auth_client)
+        url = f"{API}/objectives/{item['id']}"
+        clock(2027, 12, 31)
+        assert auth_client.patch(url, {"title": "Otro nombre"}).status_code == 200
+        clock(2028, 1, 1)
+        for response in (
+            auth_client.patch(url, {"title": "Tarde"}),
+            auth_client.post(f"{url}/move", {"status": "active", "before": None}),
+            auth_client.post(f"{url}/achieve", {}),
+            auth_client.post(f"{url}/drop", {}),
+            auth_client.post(f"{url}/reopen", {}),
+            auth_client.post(f"{url}/readings", {"local_date": "2027-12-31", "value": 2000}),
+            auth_client.delete(f"{API}/visions/2027/cover"),
+            auth_client.delete(url),
+        ):
+            assert (response.status_code, code(response)) == (409, "vision_year_closed")
+        assert auth_client.get(url).json()["title"] == "Otro nombre"
+
+    def test_it_ends_in_the_users_timezone(self, vision, auth_client, clock):
+        url = f"{API}/objectives/{objective(auth_client)['id']}"
+        clock(2028, 1, 1, hour=3)  # still 31 December in Bogota
+        assert auth_client.patch(url, {"title": "Otro nombre"}).status_code == 200
 
 
 class TestGoalOfTheQuarter:
@@ -628,6 +698,27 @@ class TestImages:
         assert auth_client.delete(image["url"]).status_code == 204
         assert VisionImage.objects.count() == 2
 
+    def test_its_title_and_description(self, vision, auth_client, api_client, other_user):
+        made = self.add(auth_client, f"{API}/objectives/{objective(auth_client)['id']}/images")
+        image = made.json()["images"][0]
+        assert (image["title"], image["description"]) == (None, None)
+        both = {"title": "My guitar", "description": "The one I tried"}
+        saved = auth_client.patch(image["url"], both, format="json")
+        assert saved.status_code == 200
+        assert {k: saved.json()["images"][0][k] for k in both} == both
+        emptied = auth_client.patch(image["url"], {"title": ""}, format="json").json()["images"][0]
+        assert (emptied["title"], emptied["description"]) == (None, "The one I tried")
+        long = auth_client.patch(image["url"], {"title": "x" * 81}, format="json")
+        assert "title" in long.json()["errors"]
+        api_client.force_login(other_user)
+        assert api_client.patch(image["url"], both, format="json").status_code == 404
+
+    def test_the_cover_takes_no_title(self, vision, auth_client):
+        cover = auth_client.put(
+            f"{API}/visions/2027/cover", {"image": picture()}, format="multipart"
+        ).json()["cover_url"]
+        assert auth_client.patch(cover, {"title": "No"}, format="json").status_code == 404
+
     def test_a_heavy_image_ends_under_the_limit(self):
         content = image_service.encode(picture((1600, 1600), noise=True, quality=60).read())
         assert len(content) <= image_service.MAX_STORED_BYTES
@@ -666,6 +757,7 @@ class TestDataRights:
         with zipfile.ZipFile(export.file_path) as archive:
             names = archive.namelist()
             assert {"visions.csv", "objectives.csv", "checkpoints.csv"} <= set(names)
+            assert "objective_images.csv" in names
             assert any(n.startswith(f"vision-images/{data['id']}-") for n in names)
 
     def test_the_sync_pull_has_the_rows_and_the_deletes(self, vision, auth_client):

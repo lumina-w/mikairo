@@ -1640,6 +1640,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/visions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Years with a vision
+     * @description The years the user has a vision for, newest first, for the menu that changes the year (flow 26). Empty until the first one is created.
+     *
+     *     **Permission:** Authenticated user; only their own.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['listVisionYears'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/visions/{year}': {
     parameters: {
       query?: never;
@@ -1721,6 +1745,38 @@ export interface paths {
      */
     get: operations['getVisionOverview'];
     put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/visions/{year}/balance': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The balance of a year
+     * @description Flow 28 (`api/docs/flows/28-vision-year-overview.md`). What was achieved, what was dropped and what stays open, with the checkpoints, the areas and what the user learned. It is written from 1 December to 31 March (`editable`) and read at any time; its figures move until the year ends (`final`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getVisionBalance'];
+    /**
+     * Write what the year taught
+     * @description Flow 28. Saves `learned`; empty clears it. From 1 December of the year to 31 March of the next (`balance_closed` with `opens_on` and `closes_on`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    put: operations['saveVisionBalance'];
     post?: never;
     delete?: never;
     options?: never;
@@ -1820,7 +1876,7 @@ export interface paths {
     post?: never;
     /**
      * Delete an objective
-     * @description Refused while an active goal or a calendar habit hangs from it (`objective_in_use`). Its free habits start a 30-day horizon.
+     * @description Refused while an active goal is for it, of any horizon, or a calendar habit hangs from it (`objective_in_use`); `detail` names the goals. Its free habits start a 30-day horizon.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -1831,7 +1887,7 @@ export interface paths {
     head?: never;
     /**
      * Edit an objective
-     * @description Active objectives only (`objective_not_active`). The type never changes; the unit only while it has no values. The new measure and deadline must still hold its checkpoints. Another area needs room in it and no active goal.
+     * @description Active objectives only (`objective_not_active`), of a year that has not ended (`vision_year_closed`, as every change of an objective but its last review). The type never changes; the unit only while it has no values. The new measure and deadline must still hold its checkpoints. Another area needs room in it and no active goal.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -1873,7 +1929,7 @@ export interface paths {
     };
     /**
      * How an objective goes
-     * @description Flow 27. What the other modules recorded for the objective, only to read: its habits with their closed periods, its goals, its tasks, its savings of today and the last thing recorded.
+     * @description Flow 27. What the other modules recorded for the objective, only to read: its habits with their closed periods, its goals, its tasks, its savings of today and the last thing recorded. `projection` is where a measured one leads at its average change since it started (flow 28): the day of its target or, when that comes after the deadline, its value on it; null without an estimate or with savings plans. `carried_to` is the objective that continues it in the next year.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -1906,6 +1962,30 @@ export interface paths {
      *     **Rate limit scope:** `user`.
      */
     post: operations['achieveObjective'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/objectives/{id}/carry': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Carry an objective to the next year
+     * @description Flow 28. Copies the definition, the measure and the images of an open objective (`objective_not_active`) to a new one, to start, in the next year, from the value of today. `target` is required with a measure and goes beyond that value; `deadline` is a day of the next year. Its checkpoints, goals, tasks, routines and savings plans are not copied. Once per objective (`objective_already_carried`), from 1 December to 31 March (`balance_closed`), with the limit of its area in the next year (`objective_limit_reached`). It creates the next vision when there is none.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['carryObjective'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2173,7 +2253,15 @@ export interface paths {
     delete: operations['deleteVisionImage'];
     options?: never;
     head?: never;
-    patch?: never;
+    /**
+     * Describe an image
+     * @description The title and the description of an image of an objective, both optional; `null` or an empty text takes one out. The cover has none (`not_found`). Answers the objective.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateVisionImage'];
     trace?: never;
   };
   '/objectives/{id}/checkpoints': {
@@ -2707,11 +2795,11 @@ export interface paths {
     put?: never;
     /**
      * Create a goal or a sub-goal
-     * @description Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); up to 3 per horizon and period (`goal_limit_reached` with `limit`), refused while the horizon is locked (`goal_creation_locked` with `price`). A `category` of its area is optional. A month or a week may be for an open `objective` of the vision (R34), which sets its area (`objective_not_active`, `outside_period`), its checkpoint of that quarter and, for a month, the quarterly goal it became as `parent`; under a goal with an objective it takes that one. A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
+     * @description Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period; a quarter, only the next one and at least 48 hours before it starts, with `closes_on`: `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); up to 3 per horizon and period (`goal_limit_reached` with `limit`), refused while the horizon is locked (`goal_creation_locked` with `price`). A `category` of its area is optional. A month or a week may be for an open `objective` of the vision (R34), which sets its area (`objective_not_active`, `outside_period`), its checkpoint of that quarter and, for a month, the quarterly goal it became as `parent`; under a goal with an objective it takes that one. A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
      *
-     *     `checkpoint` names an open quarterly checkpoint of the vision (flow 21): the goal takes its quarter, area and habits (`checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). A month or week under such a goal can be created from 3 or 2 days before it starts, and its habits may be of any area.
+     *     `checkpoint` names a quarterly checkpoint of the vision (flow 21): the goal takes its quarter, area and habits (`checkpoint_not_plannable`), on the same dates as any other quarter (R34). A month or week under such a goal can be created from 3 or 2 days before it starts, and its habits may be of any area.
      *
-     *     Flow 14, reschedule: `rescheduled_from` names a failed parent goal of the same horizon that was not rescheduled yet (`goal_not_reschedulable`); the new goal takes the current or the next free period as above, never while the horizon is locked. One atomic operation: the goal, its `subgoals` and the moves of their habits are saved together or not at all, and the failed goal becomes `rescheduled` with `rescheduled_to`. Errors of a sub-goal come under `subgoals.<n>.`. With `habits`, only the habits named here or in a sub-goal move, and a calendar habit left out stays on the failed goal until it gets another; without it, every calendar habit still linked to the failed goal and its sub-goals moves to the new goal.
+     *     Flow 14, reschedule: `rescheduled_from` names a failed parent goal of the same horizon that was not rescheduled yet (`goal_not_reschedulable`); the new goal takes a free period as above, never while the horizon is locked. One atomic operation: the goal, its `subgoals` and the moves of their habits are saved together or not at all, and the failed goal becomes `rescheduled` with `rescheduled_to`. Errors of a sub-goal come under `subgoals.<n>.`. With `habits`, only the habits named here or in a sub-goal move, and a calendar habit left out stays on the failed goal until it gets another; without it, every calendar habit still linked to the failed goal and its sub-goals moves to the new goal.
      *
      *     Retry-safe: with an `Idempotency-Key` (optional here), a repeated key answers the stored result.
      *
@@ -2783,7 +2871,7 @@ export interface paths {
     head?: never;
     /**
      * Edit a goal or a sub-goal
-     * @description R26: title, why, verification and notes always, while the goal is open (`goal_not_open` once closed). The deadline stays inside the period and from today on, and once the period started it only moves later (`only_later`). A month or a week changes its `objective` or leaves it with null: the area, the checkpoint and the parent follow it, and so do its sub-goals and the open weeks under it (`goal_branch_mismatch` when other goals hang from it and the area would change, or when it would leave habits of other areas). A goal changes its category at any time, or leaves it with null. A sub-goal changes its category only before the period starts (`goal_started`) and while no habit of the old category is linked (`goal_branch_mismatch`). Answers the parent goal.
+     * @description R26: title, why, verification and notes while the goal is open and its period has not ended (`goal_not_open`). The deadline stays inside the period and from today on, and once the period started it only moves later (`only_later`). A month or a week changes its `objective` or leaves it with null: the area, the checkpoint and the parent follow it, and so do its sub-goals and the open weeks under it (`goal_branch_mismatch` when other goals hang from it and the area would change, or when it would leave habits of other areas). A goal changes its category at any time, or leaves it with null. A sub-goal changes its category only before the period starts (`goal_started`) and while no habit of the old category is linked (`goal_branch_mismatch`). Answers the parent goal.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -2921,7 +3009,7 @@ export interface paths {
     head?: never;
     /**
      * Edit a metric
-     * @description The title always while the goal is open (`goal_not_open` once closed); the rest only before the period starts (`goal_started`, R26). A new starting value replaces the starting reading.
+     * @description The title while the goal is open and its period has not ended (`goal_not_open`); the rest only before the period starts (`goal_started`, R26). A new starting value replaces the starting reading.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -4146,6 +4234,7 @@ export interface components {
       | 'subcategory_limit_reached'
       | 'label_limit_reached'
       | 'vision_year_invalid'
+      | 'vision_year_closed'
       | 'objective_limit_reached'
       | 'objective_not_active'
       | 'objective_in_use'
@@ -4165,6 +4254,8 @@ export interface components {
       | 'routine_day_closed'
       | 'review_not_open'
       | 'review_closed'
+      | 'balance_closed'
+      | 'objective_already_carried'
       | 'savings_not_available'
       | 'savings_limit_reached'
       | 'savings_balance_negative';
@@ -4915,6 +5006,27 @@ export interface components {
       tasks: components['schemas']['PlanTasks'];
       savings: components['schemas']['PlanSavings'] | null;
       last: components['schemas']['FollowRecord'] | null;
+      projection: components['schemas']['ObjectiveProjection'] | null;
+      carried_to: components['schemas']['CarriedObjective'] | null;
+    };
+    /** @description One of the two is null. */
+    ObjectiveProjection: {
+      /**
+       * Format: date
+       * @description The day it reaches its target, up to its deadline.
+       */
+      date: string | null;
+      /**
+       * Format: int64
+       * @description Its value on the deadline, when it does not reach the target by then.
+       */
+      value: number | null;
+    };
+    /** @description Where an objective went, the one that continues it. */
+    CarriedObjective: {
+      /** Format: uuid */
+      objective: string;
+      year: number;
     };
     TodayMeasure: {
       /** Format: uuid */
@@ -5043,6 +5155,10 @@ export interface components {
       expected_pct: number | null;
       pace: components['schemas']['ObjectivePace'] | null;
     };
+    /** @description The years with a vision, newest first. */
+    VisionYears: {
+      years: number[];
+    };
     /** @description The year at a glance (flow 28). */
     VisionOverview: {
       year: number;
@@ -5054,6 +5170,66 @@ export interface components {
       upcoming: components['schemas']['VisionUpcoming'][];
       /** @description The eight areas, in the order of the life tree. */
       areas: components['schemas']['VisionOverviewArea'][];
+    };
+    /** @description The balance of a year (flow 28). */
+    VisionBalance: {
+      year: number;
+      /** Format: date */
+      opens_on: string;
+      /** Format: date */
+      closes_on: string;
+      /** @description Whether it can be written and objectives carried today. */
+      editable: boolean;
+      /** @description Whether the year ended, so its figures stay. */
+      final: boolean;
+      learned: string | null;
+      progress_pct: number;
+      checkpoints: components['schemas']['BalanceCheckpoints'];
+      achieved: components['schemas']['BalanceObjective'][];
+      dropped: components['schemas']['BalanceObjective'][];
+      open: components['schemas']['BalanceObjective'][];
+      /** @description The eight areas, in the order of the life tree. */
+      areas: components['schemas']['VisionOverviewArea'][];
+    };
+    BalanceCheckpoints: {
+      reached: number;
+      missed: number;
+    };
+    BalanceObjective: {
+      /** Format: uuid */
+      id: string;
+      title: string;
+      area: components['schemas']['LifeAreaKey'];
+      type: components['schemas']['ObjectiveType'];
+      status: components['schemas']['ObjectiveStatus'];
+      progress_pct: number;
+      /** Format: date */
+      deadline: string;
+      unit: components['schemas']['MetricUnit'] | null;
+      currency: components['schemas']['Currency'] | null;
+      direction: components['schemas']['MetricDirection'] | null;
+      /** Format: int64 */
+      current_value: number | null;
+      /** Format: int64 */
+      target: number | null;
+      /** Format: date */
+      achieved_on: string | null;
+      drop_note: string | null;
+      /** @description Path of its first image, or null. */
+      image_url: string | null;
+      carried_to: components['schemas']['CarriedObjective'] | null;
+    };
+    VisionBalanceInput: {
+      learned: string | null;
+    };
+    ObjectiveCarry: {
+      /**
+       * Format: int64
+       * @description Required with a measure; beyond the value of today.
+       */
+      target?: number | null;
+      /** Format: date */
+      deadline: string;
     };
     PlanObjective: {
       /** Format: uuid */
@@ -5216,6 +5392,12 @@ export interface components {
       /** Format: uuid */
       readonly id: string;
       readonly url: string;
+      readonly title: string | null;
+      readonly description: string | null;
+    };
+    VisionImageUpdate: {
+      title?: string | null;
+      description?: string | null;
     };
     VisionImageUpload: {
       /** Format: binary */
@@ -12290,6 +12472,35 @@ export interface operations {
       429: components['responses']['TooManyRequests'];
     };
   };
+  listVisionYears: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The years */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "years": [
+           *         2027
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['VisionYears'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
   getVision: {
     parameters: {
       query?: never;
@@ -12348,7 +12559,9 @@ export interface operations {
            *           "images": [
            *             {
            *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *               "title": "Mi acústica",
+           *               "description": "La que probé en la tienda"
            *             }
            *           ],
            *           "created_at": "2026-12-28T12:00:00Z",
@@ -12460,7 +12673,9 @@ export interface operations {
            *           "images": [
            *             {
            *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *               "title": "Mi acústica",
+           *               "description": "La que probé en la tienda"
            *             }
            *           ],
            *           "created_at": "2026-12-28T12:00:00Z",
@@ -12547,7 +12762,9 @@ export interface operations {
            *           "images": [
            *             {
            *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *               "title": "Mi acústica",
+           *               "description": "La que probé en la tienda"
            *             }
            *           ],
            *           "created_at": "2026-12-28T12:00:00Z",
@@ -12655,7 +12872,9 @@ export interface operations {
            *           "images": [
            *             {
            *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *               "title": "Mi acústica",
+           *               "description": "La que probé en la tienda"
            *             }
            *           ],
            *           "created_at": "2026-12-28T12:00:00Z",
@@ -12698,6 +12917,7 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       413: components['responses']['PayloadTooLarge'];
       415: components['responses']['UnsupportedMediaType'];
       422: components['responses']['Unprocessable'];
@@ -12762,7 +12982,9 @@ export interface operations {
            *           "images": [
            *             {
            *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *               "title": "Mi acústica",
+           *               "description": "La que probé en la tienda"
            *             }
            *           ],
            *           "created_at": "2026-12-28T12:00:00Z",
@@ -12804,6 +13026,7 @@ export interface operations {
       };
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -12878,6 +13101,201 @@ export interface operations {
       };
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getVisionBalance: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        year: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The balance of the year */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "year": 2027,
+           *       "opens_on": "2027-12-01",
+           *       "closes_on": "2028-03-31",
+           *       "editable": true,
+           *       "final": false,
+           *       "learned": "Avanzo más cuando empiezo por poco",
+           *       "progress_pct": 25,
+           *       "checkpoints": {
+           *         "reached": 1,
+           *         "missed": 1
+           *       },
+           *       "achieved": [
+           *         {
+           *           "id": "8e2f3a4b-5c6d-4e7f-8a81-92a3b4c5d6e7",
+           *           "title": "Conocer el mar",
+           *           "area": "leisure",
+           *           "type": "achievement",
+           *           "status": "achieved",
+           *           "progress_pct": 100,
+           *           "deadline": "2027-08-31",
+           *           "unit": null,
+           *           "currency": null,
+           *           "direction": null,
+           *           "current_value": null,
+           *           "target": null,
+           *           "achieved_on": "2027-07-20",
+           *           "drop_note": null,
+           *           "image_url": null,
+           *           "carried_to": null
+           *         }
+           *       ],
+           *       "dropped": [],
+           *       "open": [
+           *         {
+           *           "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "title": "Comprar una guitarra",
+           *           "area": "leisure",
+           *           "type": "material",
+           *           "status": "active",
+           *           "progress_pct": 25,
+           *           "deadline": "2027-12-31",
+           *           "unit": "money",
+           *           "currency": "cop",
+           *           "direction": "up",
+           *           "current_value": 600000,
+           *           "target": 2400000,
+           *           "achieved_on": null,
+           *           "drop_note": null,
+           *           "image_url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "carried_to": null
+           *         }
+           *       ],
+           *       "areas": [
+           *         {
+           *           "area": "leisure",
+           *           "active": 1,
+           *           "planned": 0,
+           *           "achieved": 1,
+           *           "progress_pct": 62.5,
+           *           "expected_pct": 96,
+           *           "pace": "behind"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['VisionBalance'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  saveVisionBalance: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        year: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "learned": "Avanzo más cuando empiezo por poco"
+         *     }
+         */
+        'application/json': components['schemas']['VisionBalanceInput'];
+      };
+    };
+    responses: {
+      /** @description The balance of the year */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "year": 2027,
+           *       "opens_on": "2027-12-01",
+           *       "closes_on": "2028-03-31",
+           *       "editable": true,
+           *       "final": false,
+           *       "learned": "Avanzo más cuando empiezo por poco",
+           *       "progress_pct": 25,
+           *       "checkpoints": {
+           *         "reached": 1,
+           *         "missed": 1
+           *       },
+           *       "achieved": [
+           *         {
+           *           "id": "8e2f3a4b-5c6d-4e7f-8a81-92a3b4c5d6e7",
+           *           "title": "Conocer el mar",
+           *           "area": "leisure",
+           *           "type": "achievement",
+           *           "status": "achieved",
+           *           "progress_pct": 100,
+           *           "deadline": "2027-08-31",
+           *           "unit": null,
+           *           "currency": null,
+           *           "direction": null,
+           *           "current_value": null,
+           *           "target": null,
+           *           "achieved_on": "2027-07-20",
+           *           "drop_note": null,
+           *           "image_url": null,
+           *           "carried_to": null
+           *         }
+           *       ],
+           *       "dropped": [],
+           *       "open": [
+           *         {
+           *           "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "title": "Comprar una guitarra",
+           *           "area": "leisure",
+           *           "type": "material",
+           *           "status": "active",
+           *           "progress_pct": 25,
+           *           "deadline": "2027-12-31",
+           *           "unit": "money",
+           *           "currency": "cop",
+           *           "direction": "up",
+           *           "current_value": 600000,
+           *           "target": 2400000,
+           *           "achieved_on": null,
+           *           "drop_note": null,
+           *           "image_url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "carried_to": null
+           *         }
+           *       ],
+           *       "areas": [
+           *         {
+           *           "area": "leisure",
+           *           "active": 1,
+           *           "planned": 0,
+           *           "achieved": 1,
+           *           "progress_pct": 62.5,
+           *           "expected_pct": 96,
+           *           "pace": "behind"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['VisionBalance'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -13124,7 +13542,9 @@ export interface operations {
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "title": "Mi acústica",
+           *           "description": "La que probé en la tienda"
            *         }
            *       ],
            *       "created_at": "2026-12-28T12:00:00Z",
@@ -13219,7 +13639,9 @@ export interface operations {
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "title": "Mi acústica",
+           *           "description": "La que probé en la tienda"
            *         }
            *       ],
            *       "created_at": "2026-12-28T12:00:00Z",
@@ -13347,7 +13769,9 @@ export interface operations {
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "title": "Mi acústica",
+           *           "description": "La que probé en la tienda"
            *         }
            *       ],
            *       "created_at": "2026-12-28T12:00:00Z",
@@ -13461,7 +13885,9 @@ export interface operations {
            *           "images": [
            *             {
            *               "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *               "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *               "title": "Mi acústica",
+           *               "description": "La que probé en la tienda"
            *             }
            *           ],
            *           "created_at": "2026-12-28T12:00:00Z",
@@ -13504,6 +13930,7 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -13562,7 +13989,12 @@ export interface operations {
            *         "value": 30,
            *         "unit": "minutes",
            *         "currency": null
-           *       }
+           *       },
+           *       "projection": {
+           *         "date": "2027-10-15",
+           *         "value": null
+           *       },
+           *       "carried_to": null
            *     }
            */
           'application/json': components['schemas']['ObjectiveProgress'];
@@ -13631,7 +14063,9 @@ export interface operations {
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "title": "Mi acústica",
+           *           "description": "La que probé en la tienda"
            *         }
            *       ],
            *       "created_at": "2026-12-28T12:00:00Z",
@@ -13672,6 +14106,93 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  carryObjective: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated key (UUID recommended). The same key and body replay the stored response for 24 hours; the same key with another body answers `422 idempotency_key_reused`. */
+        'Idempotency-Key': components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "target": 2400000,
+         *       "deadline": "2028-06-30"
+         *     }
+         */
+        'application/json': components['schemas']['ObjectiveCarry'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "9f3a4b5c-6d7e-4f80-8b92-a3b4c5d6e7f8",
+           *       "vision": "6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e",
+           *       "year": 2028,
+           *       "area": "leisure",
+           *       "type": "material",
+           *       "title": "Comprar una guitarra",
+           *       "why": "Quiero tocar con mis amigos",
+           *       "verification": "La factura de la compra",
+           *       "item_model": "Acústica de concierto",
+           *       "resources": null,
+           *       "first_day": "2028-01-01",
+           *       "deadline": "2028-06-30",
+           *       "priority": "high",
+           *       "unit": "money",
+           *       "currency": "cop",
+           *       "direction": "up",
+           *       "start_value": 600000,
+           *       "minimum": 2400000,
+           *       "target": 2400000,
+           *       "habit": null,
+           *       "current_value": 600000,
+           *       "progress_pct": 0,
+           *       "status": "planned",
+           *       "sort_order": 0,
+           *       "achieved_on": null,
+           *       "drop_note": null,
+           *       "started_on": null,
+           *       "images": [
+           *         {
+           *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "title": "Mi acústica",
+           *           "description": "La que probé en la tienda"
+           *         }
+           *       ],
+           *       "created_at": "2027-12-10T12:00:00Z",
+           *       "updated_at": "2027-12-10T12:00:00Z",
+           *       "expected_pct": 0,
+           *       "pace": null,
+           *       "savings_plans": 0,
+           *       "checkpoints": []
+           *     }
+           */
+          'application/json': components['schemas']['Objective'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -13734,7 +14255,9 @@ export interface operations {
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "title": "Mi acústica",
+           *           "description": "La que probé en la tienda"
            *         }
            *       ],
            *       "created_at": "2026-12-28T12:00:00Z",
@@ -13775,6 +14298,7 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -13828,7 +14352,9 @@ export interface operations {
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "title": "Mi acústica",
+           *           "description": "La que probé en la tienda"
            *         }
            *       ],
            *       "created_at": "2026-12-28T12:00:00Z",
@@ -13868,6 +14394,7 @@ export interface operations {
       };
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -13974,6 +14501,7 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -14128,6 +14656,7 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -14185,6 +14714,7 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -14253,6 +14783,7 @@ export interface operations {
       };
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -14393,6 +14924,7 @@ export interface operations {
       };
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -14450,7 +14982,9 @@ export interface operations {
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "title": "Mi acústica",
+           *           "description": "La que probé en la tienda"
            *         }
            *       ],
            *       "created_at": "2026-12-28T12:00:00Z",
@@ -14491,6 +15025,7 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       413: components['responses']['PayloadTooLarge'];
       415: components['responses']['UnsupportedMediaType'];
       422: components['responses']['Unprocessable'];
@@ -14542,6 +15077,114 @@ export interface operations {
       };
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateVisionImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        /**
+         * @example {
+         *       "title": "Mi acústica",
+         *       "description": "La que probé en la tienda"
+         *     }
+         */
+        'application/json': components['schemas']['VisionImageUpdate'];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *       "vision": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+           *       "year": 2027,
+           *       "area": "leisure",
+           *       "type": "material",
+           *       "title": "Comprar una guitarra",
+           *       "why": "Quiero tocar con mis amigos",
+           *       "verification": "La factura de la compra",
+           *       "item_model": "Acústica de concierto",
+           *       "resources": null,
+           *       "first_day": "2027-01-01",
+           *       "deadline": "2027-12-31",
+           *       "priority": "high",
+           *       "unit": "money",
+           *       "currency": "cop",
+           *       "direction": "up",
+           *       "start_value": 0,
+           *       "minimum": 2400000,
+           *       "target": 2400000,
+           *       "habit": null,
+           *       "current_value": 600000,
+           *       "progress_pct": 25,
+           *       "status": "active",
+           *       "sort_order": 0,
+           *       "achieved_on": null,
+           *       "drop_note": null,
+           *       "started_on": "2027-01-01",
+           *       "images": [
+           *         {
+           *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "title": "Mi acústica",
+           *           "description": "La que probé en la tienda"
+           *         }
+           *       ],
+           *       "created_at": "2026-12-28T12:00:00Z",
+           *       "updated_at": "2027-02-10T12:00:00Z",
+           *       "expected_pct": 11.23,
+           *       "pace": "on_pace",
+           *       "savings_plans": 0,
+           *       "checkpoints": [
+           *         {
+           *           "id": "c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f",
+           *           "objective": "7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6",
+           *           "span": "quarter",
+           *           "period_start": "2027-01-01",
+           *           "period_end": "2027-03-31",
+           *           "opens_on": "2026-12-29",
+           *           "expected_value": 600000,
+           *           "expected_text": null,
+           *           "done": false,
+           *           "final_value": null,
+           *           "closed_at": null,
+           *           "created_at": "2026-12-28T12:00:00Z",
+           *           "updated_at": "2026-12-28T12:00:00Z",
+           *           "state": "open",
+           *           "goal": null,
+           *           "habits": [
+           *             "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *           ],
+           *           "tasks_count": 3,
+           *           "tasks_done": 1,
+           *           "routine_lists": 0
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Objective'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -14605,7 +15248,9 @@ export interface operations {
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "title": "Mi acústica",
+           *           "description": "La que probé en la tienda"
            *         }
            *       ],
            *       "created_at": "2026-12-28T12:00:00Z",
@@ -14733,7 +15378,9 @@ export interface operations {
            *       "images": [
            *         {
            *           "id": "b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
-           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f"
+           *           "url": "/api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f",
+           *           "title": "Mi acústica",
+           *           "description": "La que probé en la tienda"
            *         }
            *       ],
            *       "created_at": "2026-12-28T12:00:00Z",
@@ -16151,6 +16798,7 @@ export interface operations {
       };
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -16229,6 +16877,7 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -16319,6 +16968,7 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -16343,6 +16993,7 @@ export interface operations {
       };
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -16390,6 +17041,7 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };

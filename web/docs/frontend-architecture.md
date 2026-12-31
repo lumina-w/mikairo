@@ -44,7 +44,8 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/vision/objectives/:id` | An objective: definition, measure, savings, how it advances, checkpoints and images | Signed in |
 | `/vision/objectives/:id/checkpoints/:checkpointId`, `.../routine` | The tasks and the weekly routine of a checkpoint (flows 22 and 23); a goal shows its own in its Plan tab | Signed in |
 | `/vision/objectives/:id/savings/:planId` | A savings plan and its movements (flow 24) | Signed in |
-| `/vision/review/:year/:quarter` | The review of a quarter (flow 25) | Signed in |
+| `/vision/review/:year/:quarter` | The review of a quarter (flow 25), a dialog over the current screen; its address opens it over `/vision?year=`, and the objective on screen (`?objective=`) is kept in the history state (`useShowInForm`) | Signed in |
+| `/vision/:year/balance` | The balance of a year (flow 28) | Signed in |
 | `/notifications` | Notifications over Today (flow 18): the bell opens the same dialog over any page, in the history state (`FormDialogHost`) | Signed in |
 | `/reports/:horizon?/:periodStart?` | Weekly, monthly, quarterly and yearly reports (flow 17, replaces the Dashboard), one part at a time in `?section=` (`habits`, `areas`, `time`; the summary without it) | Signed in |
 | `/habits` | Habits (flow 07): tabs Active and Archived, views list, by area and by label, title search and filters, kept in the address | Signed in |
@@ -102,8 +103,10 @@ A summary dialog:
 - is made only of `@mikairo/ui` components. A missing one is proposed to the
   owner first.
 
-Still to build: the summary of an objective, the one of a goal outside Goals, and
-the one of a habit outside Today and Calendar. Until then those open the page.
+Still to build: the summary of an objective outside Vision, the one of a goal
+outside Goals, and the one of a habit outside Today and Calendar. Until then
+those open the page. In Vision the title stays a link (`ObjectiveLink`): a press
+opens the dialog, and Ctrl or the middle button opens the page apart.
 
 ## State management
 

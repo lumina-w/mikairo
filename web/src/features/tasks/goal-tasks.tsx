@@ -2,6 +2,7 @@ import { Stack, Text } from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import type { Goal } from '@/features/goals/use-goals';
+import { TaskActions } from '@/features/tasks/task-actions';
 import { TaskBoard } from '@/features/tasks/task-board';
 import { useTaskList } from '@/features/tasks/use-tasks';
 import { useVisionText } from '@/features/vision/vision-format';
@@ -36,9 +37,20 @@ export function GoalTasks({
   if (!list.data) return null;
   return (
     <Stack as="section" gap={3} aria-labelledby="goal-tasks">
-      <Text as="h2" id="goal-tasks" variant="heading3">
-        {t('title')}
-      </Text>
+      <Stack direction="horizontal" justify="between" align="center" gap={3} wrap>
+        <Text as="h2" id="goal-tasks" variant="heading3">
+          {t('title')}
+        </Text>
+        <Stack direction="horizontal" align="center" gap={2}>
+          <TaskActions
+            owner={owner}
+            list={list.data}
+            today={today}
+            timeZone={timeZone}
+            online={online}
+          />
+        </Stack>
+      </Stack>
       <TaskBoard
         owner={owner}
         list={list.data}

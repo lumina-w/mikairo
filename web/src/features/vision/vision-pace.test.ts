@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { summaryPartOf } from '@/features/vision/filter-matches';
+import { isQuick, withQuick } from '@/features/vision/filter-matches';
 import type { Vision } from '@/features/vision/use-vision';
 import { paceOf, yearExpected, yearProgress } from '@/features/vision/vision-pace';
 import { example } from '@/mocks/examples';
@@ -60,8 +60,11 @@ describe('the year', () => {
   });
 });
 
-it('knows which part of the summary the board shows', () => {
-  expect(summaryPartOf({ pace: ['behind'], board: ['active'] })).toBe('behind');
-  expect(summaryPartOf({ board: ['planned'], area: [] })).toBe('planned');
-  expect(summaryPartOf({ board: ['planned'], area: ['health'] })).toBeUndefined();
+it('keeps one quick filter at a time, apart from those of the window', () => {
+  const behind = withQuick({ area: ['health'] }, 'behind');
+  expect(isQuick(behind, 'behind')).toBe(true);
+  const dropped = withQuick(behind, 'dropped');
+  expect(dropped).toEqual({ area: ['health'], board: ['dropped'], pace: [] });
+  expect(isQuick(dropped, 'behind')).toBe(false);
+  expect(withQuick(dropped)).toEqual({ area: ['health'], board: [], pace: [] });
 });

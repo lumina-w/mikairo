@@ -7,6 +7,7 @@ import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
 
 export type MetricRowElement = 'div' | 'li';
+export type MetricRowSize = 'lg' | 'md';
 export type MetricRowReached = 'minimum' | 'none' | 'target';
 
 /** The names of the facts under the bar, in the product's language. */
@@ -107,6 +108,8 @@ export type MetricRowProps = MetricRowReachedProps &
      * metric, whose bar starts at 0.
      */
     start?: number;
+    /** `lg` writes the current value as a headline, for the one metric a page is about. */
+    size?: MetricRowSize;
     /** The target, in the metric's unit. */
     target: number;
     /** The name of the metric, passed by the product, such as "Weight". */
@@ -146,6 +149,7 @@ export function MetricRow(props: MetricRowProps) {
     numberFormat,
     progress,
     progressText,
+    size = 'md',
     start,
     target,
     title,
@@ -203,7 +207,12 @@ export function MetricRow(props: MetricRowProps) {
             {props.noValueLabel}
           </Text>
         ) : (
-          <Text as="span" variant="title" data-part="value" className="tabular-nums">
+          <Text
+            as="span"
+            variant={size === 'lg' ? 'heading1' : 'title'}
+            data-part="value"
+            className="tabular-nums"
+          >
             {format(props.value)}
           </Text>
         )}

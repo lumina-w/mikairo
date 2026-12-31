@@ -12,6 +12,8 @@ describe('the status of an objective (flow 27)', () => {
   ] as const)('%s is open: %s, and on the board at first: %s', (status, open, onBoard) => {
     expect(isOpen(status)).toBe(open);
     const objective = { status, area: 'leisure', type: 'material', checkpoints: [] };
-    expect(matchesBoard(objective as unknown as Objective, DEFAULT_FILTERS)).toBe(onBoard);
+    expect(matchesBoard(objective as unknown as Objective, DEFAULT_FILTERS, new Set())).toBe(
+      onBoard,
+    );
   });
 });

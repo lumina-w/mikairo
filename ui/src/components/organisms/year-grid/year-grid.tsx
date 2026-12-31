@@ -19,16 +19,21 @@ export interface YearGridCell {
   label: string;
   /** The state of the checkpoint. */
   state: YearGridState;
+  /** What it expects or how it ended, such as "20 books" or "18 of 20 books"; up to two lines. */
+  value?: string;
 }
 
 export interface YearGridRow {
-  /** One cell per quarter, in order; `null` for a quarter without a checkpoint. */
-  cells: readonly (YearGridCell | null)[];
+  /**
+   * One entry per quarter, in order: its checkpoint, a list when several end in it, such as its own
+   * and the half-year one, or `null` without any.
+   */
+  cells: readonly (YearGridCell | readonly YearGridCell[] | null)[];
   /** Identifies the objective. */
   id: string;
   /** The router link or the anchor that opens the objective; it takes the title as its text. */
   link: ReactElement<{ children?: string }>;
-  /** A line under the title, such as "Also has a half-year checkpoint". */
+  /** A line under the title, such as its progress: "25%, expected 30%". */
   note?: string;
   /** The title of the objective, as the person wrote it. */
   title: string;
@@ -61,14 +66,12 @@ export interface YearGridQuarter {
   shortLabel: string;
 }
 
-/** The words of the grid; each state shows beside its icon and in the legend. */
+/** The words of the grid; each state shows beside its icon. */
 export interface YearGridLabels {
   /** Read in a cell without a checkpoint, such as "No checkpoint". */
   empty: string;
   /** The half-year mark, such as "Half-year". */
   halfYear: string;
-  /** Names the legend of a narrow grid, such as "What each mark means". */
-  legend: string;
   /** The header of the objectives, read and not shown, such as "Objective". */
   objective: string;
   /** Each state in one or two words, such as "Reached" or "In progress". */
@@ -101,7 +104,6 @@ const states: Record<YearGridState, { icon: LucideIcon; tone: IconTone }> = {
   open: { icon: Hourglass, tone: 'info' },
   locked: { icon: Lock, tone: 'muted' },
 };
-const HALF = '½';
 
 // A phone lays the table out as blocks, which takes the table semantics away in some browsers, so
 // each part says its role.
@@ -114,36 +116,49 @@ const roles = {
   cell: { role: 'cell' },
 } as const;
 
-function StateMark({ halfYear, labels, state }: YearGridMarkProps) {
-  const { icon, tone } = states[state];
+/** What a checkpoint expects over its state in words. */
+function Checkpoint({ cell, labels }: YearGridCheckpointProps) {
+  const { icon, tone } = states[cell.state];
   return (
-    <span className="inline-flex flex-wrap items-center justify-center gap-1">
-      <Icon icon={icon} size="sm" tone={tone} />
-      <Text as="span" variant="caption" tone={tone} className="hidden @tablet:inline">
-        {labels.states[state]}
-      </Text>
-      {halfYear && (
-        <Text as="span" variant="caption" tone="muted">
-          <span className="@tablet:hidden">{HALF}</span>
-          <span className="hidden @tablet:inline">{labels.halfYear}</span>
+    <span className="flex min-w-0 flex-col @tablet:items-center">
+      {cell.value && (
+        <Text as="span" variant="bodySm" className="line-clamp-2 break-words tabular-nums">
+          {cell.value}
         </Text>
       )}
+      <span className="inline-flex flex-wrap items-center gap-1 @tablet:justify-center">
+        <Icon icon={icon} size="sm" tone={tone} />
+        <Text as="span" variant="caption" tone={tone}>
+          {labels.states[cell.state]}
+        </Text>
+        {cell.halfYear && (
+          <Text as="span" variant="caption" tone="muted">
+            {labels.halfYear}
+          </Text>
+        )}
+      </span>
     </span>
   );
 }
 
-interface YearGridMarkProps {
-  halfYear?: boolean | undefined;
+interface YearGridCheckpointProps {
+  cell: YearGridCell;
   labels: YearGridLabels;
-  state: YearGridState;
 }
+
+/** The checkpoints of a quarter as a list, whether it has none, one or several. */
+const listOf = (cell: YearGridRow['cells'][number] | undefined): readonly YearGridCell[] => {
+  if (!cell) return [];
+  return 'state' in cell ? [cell] : cell;
+};
 
 /**
  * The year of a vision in one table: a row per objective, grouped by life area, and a column per
- * quarter with the state of its checkpoint. It shows how the year is spread; the title opens the
+ * quarter with what its checkpoint expects and its state. It shows how the year is spread; the
+ * title opens the
  * objective and the heading of a quarter opens that quarter, while the cells only inform.
- * Below 768 px of its own width each title sits over its four cells, which keep only their icons,
- * and a legend names them, so nothing scrolls sideways.
+ * Below 768 px of its own width each title sits over a line per quarter that has a checkpoint, so
+ * nothing scrolls sideways.
  */
 export function YearGrid({
   areas,
@@ -164,9 +179,6 @@ export function YearGrid({
     onOpenChange?.(key, opens);
   };
   const filled = areas.filter((area) => area.rows.length > 0);
-  const hasHalfYear = filled.some((area) =>
-    area.rows.some((row) => row.cells.some((cell) => cell?.halfYear)),
-  );
 
   return (
     <Card padding="sm" className={cn('w-full min-w-0', className)}>
@@ -259,12 +271,12 @@ export function YearGrid({
                     <tr
                       key={row.id}
                       {...roles.row}
-                      className="grid grid-cols-4 border-t border-border py-2 @tablet:table-row @tablet:py-0"
+                      className="flex flex-col border-t border-border py-2 @tablet:table-row @tablet:py-0"
                     >
                       <th
                         {...roles.heading}
                         scope="row"
-                        className="col-span-4 min-w-0 text-start font-normal break-words @tablet:py-1 @tablet:ps-4 @tablet:pe-2"
+                        className="min-w-0 text-start font-normal break-words @tablet:py-1 @tablet:ps-4 @tablet:pe-2"
                       >
                         <Link asChild variant="standalone" className="max-w-full">
                           {cloneElement(row.link, undefined, row.title)}
@@ -276,24 +288,37 @@ export function YearGrid({
                         )}
                       </th>
                       {quarters.map((quarter, index) => {
-                        const cell = row.cells[index];
+                        const cells = listOf(row.cells[index]);
                         return (
                           <td
                             key={quarter.label}
                             {...roles.cell}
-                            data-state={cell?.state ?? 'empty'}
-                            className="px-1 py-1 text-center align-middle"
-                          >
-                            {cell && (
-                              <span aria-hidden="true">
-                                <StateMark
-                                  state={cell.state}
-                                  halfYear={cell.halfYear}
-                                  labels={labels}
-                                />
-                              </span>
+                            data-state={cells[0]?.state ?? 'empty'}
+                            className={cn(
+                              'gap-2 py-1 align-top @tablet:table-cell @tablet:px-1 @tablet:text-center',
+                              cells.length > 0 ? 'flex' : 'hidden',
                             )}
-                            <VisuallyHidden>{cell?.label ?? labels.empty}</VisuallyHidden>
+                          >
+                            {cells.length > 0 && (
+                              <>
+                                <Text
+                                  as="span"
+                                  variant="label"
+                                  aria-hidden="true"
+                                  className="w-8 flex-none @tablet:hidden"
+                                >
+                                  {quarter.shortLabel}
+                                </Text>
+                                <span aria-hidden="true" className="flex min-w-0 flex-col gap-2">
+                                  {cells.map((cell) => (
+                                    <Checkpoint key={cell.label} cell={cell} labels={labels} />
+                                  ))}
+                                </span>
+                              </>
+                            )}
+                            <VisuallyHidden>
+                              {cells.map(({ label }) => label).join('. ') || labels.empty}
+                            </VisuallyHidden>
                           </td>
                         );
                       })}
@@ -303,26 +328,6 @@ export function YearGrid({
             );
           })}
         </table>
-        <ul
-          aria-label={labels.legend}
-          className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 border-t border-border p-0 pt-3 @tablet:hidden"
-        >
-          {(Object.keys(states) as YearGridState[]).map((state) => (
-            <li key={state} className="inline-flex items-center gap-1">
-              <Icon icon={states[state].icon} size="sm" tone={states[state].tone} />
-              <Text as="span" variant="caption" tone="muted">
-                {labels.states[state]}
-              </Text>
-            </li>
-          ))}
-          {hasHalfYear && (
-            <li className="inline-flex items-center gap-1">
-              <Text as="span" variant="caption" tone="muted">
-                <span aria-hidden="true">{HALF}</span> {labels.halfYear}
-              </Text>
-            </li>
-          )}
-        </ul>
       </div>
     </Card>
   );

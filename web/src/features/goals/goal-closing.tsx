@@ -18,6 +18,7 @@ import { Link as RouterLink, useNavigate } from 'react-router';
 import { busy } from '@/features/auth/field-copy';
 import { useMetricRowProps } from '@/features/goals/goal-metric-format';
 import { inClosingWindow } from '@/features/goals/goal-periods';
+import { minimumReached } from '@/features/goals/goal-standing';
 import { RestoreGoalButton } from '@/features/goals/restore-goal-button';
 import {
   type Goal,
@@ -236,6 +237,7 @@ export function GoalClosing({
               horizonLabel={t(`horizonGoal.${goal.horizon}`)}
               progress={sub.progress_pct}
               expected={sub.expected_pct}
+              minimumReached={minimumReached(sub)}
               status={sub.status}
               statusLabel={t(`status.${sub.status}`)}
               labels={{ progress: t('pace.progress'), expected: t('pace.expected') }}

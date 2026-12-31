@@ -16,7 +16,7 @@ def _rows(queryset: Any, *names: str) -> list[dict[str, Any]]:
 
 
 def export_visions(user: Any) -> list[dict[str, Any]]:
-    return _rows(Vision.objects.filter(user=user), "id", "year", "phrase", "created_at")
+    return _rows(Vision.objects.filter(user=user), "id", "year", "phrase", "learned", "created_at")
 
 
 def export_objectives(user: Any) -> list[dict[str, Any]]:
@@ -48,6 +48,7 @@ def export_objectives(user: Any) -> list[dict[str, Any]]:
         "sort_order",
         "achieved_on",
         "drop_note",
+        "carried_from",
         "created_at",
     )
 
@@ -74,6 +75,11 @@ def export_checkpoints(user: Any) -> list[dict[str, Any]]:
         "final_value",
         "closed_at",
     )
+
+
+def export_image_texts(user: Any) -> list[dict[str, Any]]:
+    images = VisionImage.objects.filter(user=user, objective__deleted_at__isnull=True)
+    return _rows(images, "id", "objective", "title", "description")
 
 
 def export_images(user: Any) -> Iterable[tuple[str, bytes]]:

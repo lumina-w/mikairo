@@ -28,6 +28,7 @@ const meta = {
     progress: 25,
     expected: 20,
     progressText: '25%, expected 20%',
+    next: 'Next: $1,200,000, by June 30',
     statusLabel: 'Active',
     deadline: 'By December',
   },

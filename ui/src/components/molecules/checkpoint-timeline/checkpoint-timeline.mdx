@@ -29,6 +29,7 @@ It is built from [Text](?path=/docs/atoms-text--docs) for its words and a [Statu
 5. **State:** a [StatusPill](?path=/docs/atoms-statuspill--docs) with its icon and its words.
 6. **Content (optional):** what hangs from the checkpoint, such as its goal and its habits.
 7. **Actions (optional):** what can be done with it, such as a Button that plans it.
+8. **Menu (optional):** its actions in one [Menu](?path=/docs/molecules-menu--docs), after the state (`menu`).
 
 <ThemePreview of={CheckpointTimelineStories.Playground} layout="light" />
 
@@ -252,7 +253,7 @@ Nothing changes.
 
 <PropsTable of={CheckpointTimelineStories} />
 
-`label` and `items` are required. Each item takes `id`, `period`, `expected`, `state` and `stateLabel`, and optionally `nested`, `note`, `children` and `actions`.
+`label` and `items` are required. Each item takes `id`, `period`, `expected`, `state` and `stateLabel`, and optionally `nested`, `note`, `children`, `actions` and `menu`.
 
 ## Accessibility
 

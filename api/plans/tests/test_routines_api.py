@@ -17,7 +17,7 @@ from vision.tests.test_vision_api import achievement, clock, goal_body, new_habi
 
 pytestmark = pytest.mark.django_db
 API = "/api/v1"
-Q1, Q2 = "2027-01-01", "2027-04-01"
+Q1, Q2, Q3 = "2027-01-01", "2027-04-01", "2027-07-01"
 __all__ = ["clock", "vision"]  # fixtures of flow 21
 # 10-01-2027 is a Sunday: the week of the first save ends that day.
 
@@ -43,6 +43,14 @@ def plan(client):
 
 def gym(client, **over):
     return ok(new_habit(client, **{"title": "Ir al gimnasio", **over}), 201)["id"]
+
+
+def first_goal(client, clock, checkpoint, **over):
+    """The objective of the first quarter, created before it starts; then 10 January again."""
+    clock(2026, 12, 28)
+    goal = ok(client.post(f"{API}/goals", goal_body(checkpoint, **over)), 201)["id"]
+    clock(2027, 1, 10)
+    return goal
 
 
 def lst(habit, weekday=1, name="Pierna", items=("Sentadillas 3 x 12", "Zancadas"), **over):
@@ -230,10 +238,8 @@ class TestWhere:
         assert read(auth_client, first)["editable"] is False
         assert today_routine(auth_client, habit, "2027-01-11") is None
 
-    def test_a_subgoal_has_none(self, ready, auth_client):
-        goal = Goal.objects.get(
-            id=ok(auth_client.post(f"{API}/goals", goal_body(ready[0])), 201)["id"]
-        )
+    def test_a_subgoal_has_none(self, ready, auth_client, clock):
+        goal = Goal.objects.get(id=first_goal(auth_client, clock, ready[0]))
         goal.pk, goal.subgoal_of_id = uuid.uuid4(), goal.id
         goal._state.adding = True
         goal.save()
@@ -243,10 +249,10 @@ class TestWhere:
             "routine_needs_parent_goal",
         )
 
-    def test_it_goes_with_the_checkpoint_to_the_goal_and_back(self, ready, auth_client):
+    def test_it_goes_with_the_checkpoint_to_the_goal_and_back(self, ready, auth_client, clock):
         first, _second, habit = ready
         body = ok(save(auth_client, first, lst(habit)))
-        goal = ok(auth_client.post(f"{API}/goals", goal_body(first, habits=[habit])), 201)["id"]
+        goal = first_goal(auth_client, clock, first, habits=[habit])
         moved = read(auth_client, goal, "goals")
         assert moved["current"]["id"] == body["current"]["id"]
         response = save(auth_client, first, lst(habit))
@@ -295,7 +301,7 @@ class TestCopy:
     def test_a_rescheduled_goal_takes_a_copy(self, ready, auth_client, clock):
         first, _second, habit = ready
         ok(save(auth_client, first, lst(habit)))
-        goal = ok(auth_client.post(f"{API}/goals", goal_body(first, habits=[habit])), 201)["id"]
+        goal = first_goal(auth_client, clock, first, habits=[habit])
         clock(2027, 4, 1)
         ok(auth_client.post(f"{API}/goals/{goal}/close"))
         GoalLock.objects.all().delete()  # its unpaid penalty
@@ -304,12 +310,13 @@ class TestCopy:
             {
                 "rescheduled_from": goal,
                 "horizon": "quarterly",
-                "period_start": Q2,
+                "period_start": Q3,
                 "area": Goal.objects.get(id=goal).area.key,
                 **{k: v for k, v in goal_body(first, habits=[habit]).items() if k != "checkpoint"},
             },
         )
         new = ok(response, 201)["id"]
+        clock(2027, 7, 1)
         assert names(read(auth_client, new, "goals")["current"]) == ["Pierna"]
         assert Routine.objects.count() == 2
 

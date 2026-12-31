@@ -18,10 +18,9 @@
   "offlineReason": "Necesitas conexión para esto.",
   "year": {
     "label": "Año de la visión",
-    "previous": "Año anterior",
-    "next": "Año siguiente",
-    "current": "Ir al año actual",
-    "tooFar": "Solo puedes planear el año actual y el siguiente."
+    "open": "Año de la visión: {{year}}",
+    "next": "{{year}} (próximo)",
+    "current": "{{year}} (actual)"
   },
   "empty": {
     "title": "Aún no tienes visión para {{year}}",
@@ -55,6 +54,15 @@
     "emptyTitle": "Tu visión no tiene objetivos",
     "emptyBody": "Añade el primero: algo que quieres comprar, medir, mejorar en tu cuerpo o vivir este año.",
     "noneMatches": "Ningún objetivo coincide con los filtros.",
+    "help": {
+      "title": "Cómo leer el tablero",
+      "columns": "Columnas",
+      "columnsText": "Mueves las tarjetas según en qué van. Un objetivo por empezar pasa solo a En curso cuando creas su primer hábito, meta o plan de ahorro. Llegar al 100 % no lo marca como logrado: eso lo decides tú.",
+      "pace": "Ritmo",
+      "paceText": "Compara lo que llevas con lo que deberías llevar hoy, según los días que pasaron desde que empezaste. Bajo el ritmo quiere decir más de 10 puntos por debajo.",
+      "pending": "Por decidir",
+      "pendingText": "Objetivos que se vencieron, no lograron una etapa, van bajo el ritmo o llevan tiempo sin registros."
+    },
     "move": "Mover {{name}}",
     "moveTo": "Mover a {{column}}",
     "moveUp": "Subir",
@@ -69,32 +77,30 @@
     }
   },
   "filters": {
-    "open": "Filtros",
-    "openCount": "Filtros ({{count}})",
     "title": "Filtrar objetivos",
-    "apply": "Ver objetivos",
-    "clear": "Quitar filtros",
-    "close": "Cerrar los filtros",
     "all": "Todos",
     "status": "Estado",
     "area": "Área",
     "type": "Tipo",
-    "pace": "Ritmo",
-    "onPace": "Al ritmo",
-    "behind": "Por debajo del ritmo",
-    "attention": "Decisiones",
-    "quarter": "Trimestre con etapa",
-    "plans": "Con plan",
+    "quarter": "Con etapa en",
+    "plans": "Plan",
     "plansTasks": "Con tareas",
     "plansRoutine": "Con rutina",
-    "plansSavings": "Con ahorro"
+    "plansSavings": "Con ahorro",
+    "allAreas": "Todas",
+    "allButDropped": "Sin descartados",
+    "allOpen": "Abiertos",
+    "chosen_one": "{{count}} elegido",
+    "chosen_other": "{{count}} elegidos"
   },
   "card": {
     "figure": "{{value}} de {{target}}",
     "pace": "{{progress}} de avance, {{expected}} esperado",
     "progress": "{{progress}} de avance",
     "planned": "Sin empezar",
-    "deadline": "Hasta {{month}}"
+    "deadline": "Hasta {{month}}",
+    "next": "Sigue: {{what}}, hasta el {{date}}",
+    "noCheckpoints": "Sin etapas"
   },
   "status": {
     "planned": "Por empezar",
@@ -139,7 +145,14 @@
     "formHelp": "Hasta tres. La primera es la que se ve en tu visión.",
     "max": "Un objetivo lleva hasta tres imágenes.",
     "reading": "Preparando la imagen",
-    "unreadable": "No pudimos leer esa imagen. Prueba con otra."
+    "unreadable": "No pudimos leer esa imagen. Prueba con otra.",
+    "reference": "Imágenes de referencia",
+    "referenceHelp": "Hasta tres. La primera es la portada. Dales un título y una descripción para recordar por qué están aquí.",
+    "describe": "Describir la imagen {{number}}",
+    "title": "Título",
+    "description": "Descripción",
+    "titlePlaceholder": "Ejemplo: la que probé en la tienda",
+    "descriptionPlaceholder": "Ejemplo: así quiero que se vea mi rincón de música"
   },
   "form": {
     "newTitle": "Nuevo objetivo",
@@ -224,23 +237,32 @@
   },
   "detail": {
     "failed": "No pudimos cargar el objetivo.",
-    "back": "Volver a la visión",
     "place": "{{area}} · {{type}} · {{year}}",
     "progressLabel": "Avance del objetivo",
-    "facts": "Detalles",
+    "facts": "Sobre este objetivo",
     "achievedOn": "Logrado el",
     "until": "hasta el {{date}}",
     "complete": "Llegaste a lo que querías",
-    "completeBody": "Puedes marcarlo como logrado cuando quieras, al final de esta página o en el tablero."
+    "completeBody": "Puedes marcarlo como logrado cuando quieras, en \"Más acciones\" o en el tablero.",
+    "more": "Más acciones"
   },
   "values": {
-    "title": "Medida",
+    "title": "Cuánto llevas",
     "current": "Valor actual",
     "progress": "{{value}}, {{progress}} del camino a {{target}}",
     "history": "Valores registrados",
     "fromHabit": "Este hábito cuenta el avance.",
     "record": "Registrar un valor",
-    "recordIn": "En Hoy, en Mediciones de tus objetivos"
+    "recordIn": "En Hoy, en Mediciones de tus objetivos",
+    "source": "De dónde sale",
+    "recordFrom": "Podrás anotarlo en Hoy desde el {{date}}.",
+    "noRecords": "No se anotó ningún valor.",
+    "tasks": "{{done}} de {{total}} tareas",
+    "fromTasks": "Avanza con cada tarea que haces.",
+    "yesOrNo": "Se cumple o no",
+    "addTasks": "Añadir tareas",
+    "addTasksHelp": "No se mide con un número. Añade tareas para ver cómo avanza.",
+    "needsCheckpoint": "No se mide con un número. Añade una etapa y sus tareas para ver cómo avanza."
   },
   "checkpoint": {
     "title": "Etapas del año",
@@ -274,7 +296,7 @@
     "linkCount_other": "{{count}} elegidos",
     "linkNothing": "No has cambiado nada.",
     "linked": "Hábitos de la etapa guardados.",
-    "makeGoal": "Hacerla mi meta",
+    "makeGoal": "Hacerla objetivo del trimestre",
     "markDone": "Marcar lograda",
     "undo": "Quitar la marca",
     "editNamed": "Editar: {{period}}",
@@ -289,7 +311,9 @@
     "routine": "Rutina semanal",
     "routineNone": "Arma tu semana típica",
     "routineLists_one": "{{count}} lista",
-    "routineLists_other": "{{count}} listas"
+    "routineLists_other": "{{count}} listas",
+    "edit": "Editar etapa",
+    "delete": "Eliminar etapa"
   },
   "closing": {
     "achieve": "Marcar como logrado",
@@ -328,6 +352,17 @@
     "failed": "No pudimos cargar el plan.",
     "empty": "Ningún objetivo tiene etapa en este trimestre.",
     "withoutTitle": "Sin etapa este trimestre",
+    "othersHint": "Lo que tus objetivos del año piden en este trimestre. No dan ni quitan monedas.",
+    "allAbove": "Las etapas de este trimestre ya son objetivos del trimestre.",
+    "time": {
+      "range": "Del {{from}} al {{to}}: {{when}}",
+      "ended": "ya terminó",
+      "starts_one": "empieza en {{count}} día",
+      "starts_other": "empieza en {{count}} días",
+      "left_one": "queda {{count}} día",
+      "left_other": "quedan {{count}} días",
+      "create": "Puedes crear objetivos para este trimestre hasta el {{date}}."
+    },
     "add": "Añadir etapa",
     "addHint": "Divide el objetivo para planear este trimestre",
     "nothing": "Sin meta, tareas ni rutina",
@@ -353,6 +388,7 @@
     "title": "Revisión del trimestre",
     "period": "{{period}} de {{year}}",
     "step": "Objetivo {{step}} de {{total}}",
+    "steps": "Objetivos de la revisión",
     "start": "Empezar la revisión",
     "continue": "Continuar la revisión",
     "open": "Mira cómo terminó y decide qué sigue",
@@ -365,6 +401,7 @@
     "howItWent": "Cómo terminó",
     "reached": "Etapas logradas",
     "missed": "Etapas no logradas",
+    "expected": "{{expected}} esperado",
     "checkpoints_one": "{{count}} etapa",
     "checkpoints_other": "{{count}} etapas",
     "result": "{{period}}: {{result}}",
@@ -409,6 +446,7 @@
     "targetQuarter": "Trimestre",
     "choose": "Elige qué sigue con el objetivo.",
     "chooseHow": "Elige cómo lo ajustas.",
+    "toHow": "Elegir cómo",
     "chooseQuarter": "Elige el trimestre.",
     "notePlaceholder": "Lo que aprendiste del trimestre",
     "save": "Guardar decisión",
@@ -426,7 +464,54 @@
     "nothingBody": "La revisión muestra los objetivos que tenías activos en un trimestre que ya terminó.",
     "toVision": "Ir a mi visión"
   },
+  "balance": {
+    "title": "Balance de {{year}}",
+    "open": "Ver balance del año",
+    "banner": {
+      "title": "Es momento de cerrar {{year}}",
+      "body": "Mira lo que lograste, escribe lo que aprendiste y decide qué sigue. Puedes hacerlo hasta el {{date}}."
+    },
+    "moving": "Las cifras cambian hasta el 31 de diciembre. Puedes escribir tu balance hasta el {{date}}.",
+    "until": "Puedes escribir tu balance hasta el {{date}}.",
+    "closed": "Este balance se podía escribir hasta el {{date}}.",
+    "offline": "Sin conexión puedes ver el balance, pero no cambiarlo.",
+    "howItWent": "Cómo fue el año",
+    "achieved": "Lo que lograste",
+    "achievedOn": "Logrado el {{date}}",
+    "noneAchieved": "No marcaste objetivos como logrados este año.",
+    "dropped": "Lo que descartaste",
+    "noReason": "Sin nota",
+    "stillOpen": "Lo que sigue abierto",
+    "carriedTo": "Sigue en {{year}}",
+    "learned": "Lo que aprendiste",
+    "learnedLabel": "¿Qué te deja este año?",
+    "learnedPlaceholder": "Avanzo más cuando empiezo por poco",
+    "nothingLearned": "No escribiste nada sobre este año.",
+    "unchanged": "No hay cambios por guardar.",
+    "saved": "Balance guardado.",
+    "carry": {
+      "title": "Pasar a {{year}}",
+      "action": "Pasar a {{year}}",
+      "of": "Pasar {{title}} a {{year}}",
+      "help": "Se copian su definición, su medida y sus imágenes. Las etapas, metas, tareas, rutinas y planes de ahorro no se copian, y tus hábitos siguen por su cuenta.",
+      "start": "Empieza desde {{value}}, su valor de hoy.",
+      "targetBeyond": "Escribe a dónde quieres llegar desde {{value}}.",
+      "done": "El objetivo quedó en {{year}}, por empezar."
+    },
+    "failed": "No pudimos cargar el balance.",
+    "nothing": "No hay balance de ese año",
+    "nothingBody": "No planeaste una visión para ese año.",
+    "notYet": "Aún no es momento del balance",
+    "notYetBody": "El balance de un año se abre el 1 de diciembre."
+  },
+  "projection": {
+    "title": "Proyección",
+    "date": "A este ritmo, para el {{date}}",
+    "value": "A este ritmo, {{value}} en la fecha límite",
+    "none": "Aún no hay datos para un estimado"
+  },
   "errors": {
+    "vision_year_closed": "Ese año ya terminó: solo se puede consultar.",
     "vision_year_invalid": "Solo puedes planear el año actual y el siguiente.",
     "objective_limit_reached": "Esa área ya tiene cinco objetivos en curso. Logra o descarta uno primero.",
     "objective_not_active": "Retoma el objetivo para poder cambiarlo.",
@@ -441,7 +526,9 @@
     "payload_too_large": "La imagen pesa demasiado. Prueba con otra.",
     "stale_update": "Este objetivo cambió en otro lugar. Ciérralo y vuelve a abrirlo.",
     "review_not_open": "La revisión se abre el día después de que termina el trimestre.",
-    "review_closed": "Ya pasó el tiempo para revisar ese trimestre."
+    "review_closed": "Ya pasó el tiempo para revisar ese trimestre.",
+    "balance_closed": "El balance de un año se escribe del 1 de diciembre al 31 de marzo.",
+    "objective_already_carried": "Este objetivo ya está en el año siguiente."
   },
   "measures": {
     "title": "Mediciones de tus objetivos",
@@ -467,21 +554,11 @@
     "habit": "{{met}} de {{due}} cumplidos",
     "habitNew": "Aún sin periodos terminados",
     "streak": "racha de {{streak}}",
-    "last": "Último registro"
+    "last": "Último registro",
+    "planNamed": "Planear: {{period}}"
   },
   "overview": {
     "failed": "No pudimos cargar el resumen del año.",
-    "summary": "Cómo va el año",
-    "count": {
-      "on_pace_one": "{{count}} al ritmo",
-      "on_pace_other": "{{count}} al ritmo",
-      "behind_one": "{{count}} por debajo del ritmo",
-      "behind_other": "{{count}} por debajo del ritmo",
-      "planned_one": "{{count}} por empezar",
-      "planned_other": "{{count}} por empezar",
-      "achieved_one": "{{count}} logrado",
-      "achieved_other": "{{count}} logrados"
-    },
     "decisions": "Necesita una decisión",
     "seeAll_one": "Ver {{count}}",
     "seeAll_other": "Ver los {{count}}",
@@ -505,8 +582,6 @@
       "deadline": "Fecha límite de {{title}}"
     },
     "areas": "Áreas",
-    "emptyArea": "Sin objetivos este año",
-    "emptyAreaAdd": "Sin objetivos este año. Añade uno si quieres.",
     "behind": "Bajo el ritmo",
     "areaCount": {
       "active_one": "{{count}} en curso",
@@ -525,14 +600,35 @@
     "cell": "{{title}}, {{period}}: {{state}}",
     "empty": "Sin etapa",
     "halfYear": "Semestre",
-    "alsoHalfYear": "También tiene una etapa de semestre",
-    "legend": "Qué significa cada marca",
+    "help": {
+      "title": "Cómo leer el año",
+      "rows": "Filas",
+      "rowsText": "Cada fila es un objetivo, dentro de su área, con su avance de hoy. Toca su nombre para ver el resumen.",
+      "cells": "Casillas",
+      "cellsText": "Dicen lo que esperas lograr al final de ese trimestre y cómo va. Cuando el trimestre termina, muestran con cuánto cerraste. Una casilla vacía significa que no hay etapa.",
+      "quarters": "Trimestres",
+      "quartersText": "Bajo cada trimestre está su número de etapas, para ver si cargaste demasiado uno solo. Toca su nombre para abrir su plan."
+    },
     "objective": "Objetivo",
     "state": {
       "locked": "Pendiente",
       "open": "En curso",
       "reached": "Lograda",
       "missed": "No lograda"
-    }
-  }
+    },
+    "emptyAreas": "Áreas sin objetivos",
+    "addToArea": "Añade un objetivo si quieres"
+  },
+  "quick": {
+    "label": "Filtros rápidos",
+    "on_pace_one": "{{count}} al ritmo",
+    "on_pace_other": "{{count}} al ritmo",
+    "behind_one": "{{count}} bajo el ritmo",
+    "behind_other": "{{count}} bajo el ritmo",
+    "pending_one": "{{count}} por decidir",
+    "pending_other": "{{count}} por decidir",
+    "dropped_one": "{{count}} descartado",
+    "dropped_other": "{{count}} descartados"
+  },
+  "trail": "Dónde está esta página"
 }

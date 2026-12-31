@@ -1,7 +1,7 @@
 import {
   Button,
   EmptyState,
-  FilterSheet,
+  type FilterSheetFilter,
   type FilterSheetValue,
   HabitCardSkeleton,
   ListSection,
@@ -13,7 +13,7 @@ import {
   Tabs,
   Banner,
 } from '@mikairo/ui';
-import { Plus, RefreshCw, SlidersHorizontal } from 'lucide-react';
+import { Plus, RefreshCw } from 'lucide-react';
 import { type ReactNode, useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
@@ -32,12 +32,41 @@ import { LabelList } from '@/features/habits/habit-list/label-list';
 import { OwnSubcategories } from '@/features/habits/habit-list/own-subcategories';
 import { useHabitList } from '@/features/habits/habit-list/use-habit-list';
 import type { Habit, HabitFilters } from '@/features/habits/use-habits';
+import { activeFilters } from '@/shared/filters/active-filters';
+import { FilterButton, FilterChips, FilterWindow } from '@/shared/filters/filters';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { areaColor } from '@/shared/lib/life-areas';
 
 const VIEWS = ['list', 'area', 'label'] as const;
 type View = (typeof VIEWS)[number];
 const FILTER_IDS = ['kind', 'link_type', 'area', 'category', 'subcategory', 'label'] as const;
+
+/** The area and the category chosen; a link can name a category without its area. */
+function branchIn(
+  tree: NonNullable<ReturnType<typeof useLifeTree>['data']>,
+  value: FilterSheetValue,
+) {
+  const area = value.area?.[0];
+  const category = value.category?.[0];
+  const areaTree = tree.find((item) =>
+    area ? item.key === area : item.categories.some((child) => child.key === category),
+  );
+  return { areaTree, categoryTree: areaTree?.categories.find((item) => item.key === category) };
+}
+
+/**
+ * The API takes one value per filter, so the last one chosen replaces the one before. A category
+ * belongs to one area and a subcategory to one category: changing the first leaves the other out.
+ */
+function oneOfEach(next: FilterSheetValue, previous: FilterSheetValue): FilterSheetValue {
+  const value: Record<string, readonly string[]> = Object.fromEntries(
+    Object.entries(next).map(([id, values]) => [id, values.slice(-1)]),
+  );
+  const changed = (id: string) => value[id]?.[0] !== previous[id]?.[0];
+  if (changed('area')) value.category = [];
+  if (changed('category')) value.subcategory = [];
+  return value;
+}
 
 /**
  * `/habits` (flow 07, navigation.md): the habits in tabs Active and Archived, as a list, by area or
@@ -78,13 +107,8 @@ export function HabitsPage() {
   };
   const list = useHabitList(filters);
   const filtered = FILTER_IDS.some((id) => first(id)) || deferredSearch !== '';
-  const filterCount = FILTER_IDS.filter((id) => first(id)).length;
 
-  // The categories offered are those of the chosen area; a link can name one without its area.
-  const areaTree = tree.data?.find((item) =>
-    area ? item.key === area : item.categories.some((child) => child.key === category),
-  );
-  const categoryTree = areaTree?.categories.find((item) => item.key === category);
+  const { areaTree, categoryTree } = branchIn(tree.data ?? [], chosen);
   const subcategoryTree = categoryTree?.subcategories.find((item) => item.id === subcategory);
   const listTitle =
     [areaTree, categoryTree, subcategoryTree]
@@ -104,6 +128,60 @@ export function HabitsPage() {
       },
       { replace: true },
     );
+
+  const filtersOf = (draft: FilterSheetValue): FilterSheetFilter[] => {
+    const branch = branchIn(tree.data ?? [], draft);
+    const filter = (
+      id: string,
+      name: 'area' | 'category' | 'kind' | 'label' | 'linkType' | 'subcategory',
+      options: FilterSheetFilter['options'],
+    ) => ({ id, label: t(`habits.filters.${name}`), allLabel: t('habits.filters.all'), options });
+    return [
+      filter('kind', 'kind', [
+        { value: 'positive', label: t('habits.kind.positive') },
+        { value: 'negative', label: t('habits.kind.negative') },
+      ]),
+      filter('link_type', 'linkType', [
+        { value: 'free', label: t('habits.filters.free') },
+        { value: 'calendar', label: t('habits.filters.calendar') },
+      ]),
+      filter(
+        'area',
+        'area',
+        (tree.data ?? []).map((item) => ({
+          value: item.key,
+          label: nameIn(item, locale),
+          color: areaColor[item.key] ?? 'slate',
+        })),
+      ),
+      filter(
+        'category',
+        'category',
+        (branch.areaTree?.categories ?? []).map((item) => ({
+          value: item.key,
+          label: nameIn(item, locale),
+        })),
+      ),
+      filter(
+        'subcategory',
+        'subcategory',
+        (branch.categoryTree?.subcategories ?? []).map((item) => ({
+          value: item.id,
+          label: nameIn(item, locale),
+        })),
+      ),
+      filter(
+        'label',
+        'label',
+        (labels.data ?? []).map((item) => ({ value: item.id, label: item.name })),
+      ),
+    ];
+  };
+  const active = activeFilters(filtersOf(chosen), chosen);
+  const apply = (value: FilterSheetValue) => {
+    const next = oneOfEach(value, chosen);
+    change(Object.fromEntries(FILTER_IDS.map((id) => [id, next[id]?.[0] ?? null])));
+  };
 
   const row = (habit: Habit, divider: boolean) => (
     <HabitLinkRow
@@ -221,7 +299,7 @@ export function HabitsPage() {
 
   const content = (
     <Stack gap={4}>
-      <Stack direction="horizontal" gap={3} wrap>
+      <Stack direction="horizontal" gap={3} wrap align="center">
         <SearchField
           label={t('habits.search.label')}
           placeholder={t('habits.search.placeholder')}
@@ -232,17 +310,9 @@ export function HabitsPage() {
             change({ q: value.trim() || null });
           }}
         />
-        <Button
-          type="button"
-          variant="secondary"
-          icon={SlidersHorizontal}
-          onClick={() => setFiltersOpen(true)}
-        >
-          {filterCount > 0
-            ? t('habits.filters.openCount', { count: filterCount })
-            : t('habits.filters.open')}
-        </Button>
+        <FilterButton count={active.length} onClick={() => setFiltersOpen(true)} />
       </Stack>
+      <FilterChips active={active} value={chosen} onChange={apply} />
       <SegmentedControl
         aria-label={t('habits.views.name')}
         value={view}
@@ -283,91 +353,17 @@ export function HabitsPage() {
           },
         ]}
       />
-      <FilterSheet
+      <FilterWindow
         open={filtersOpen}
         title={t('habits.filters.title')}
-        applyLabel={t('habits.filters.apply')}
-        clearLabel={t('habits.filters.clear')}
-        closeLabel={t('habits.filters.close')}
-        defaultValue={chosen}
+        filters={filtersOf}
+        value={chosen}
+        adjust={oneOfEach}
         onClose={() => setFiltersOpen(false)}
         onApply={(value) => {
-          const next = Object.fromEntries(FILTER_IDS.map((id) => [id, value[id]?.[0] ?? null]));
-          // A category belongs to one area: choosing another area leaves it out.
-          if (next.area !== (area ?? null)) next.category = null;
-          // And a subcategory to one category.
-          if (next.category !== (category ?? null)) next.subcategory = null;
-          change(next);
+          apply(value);
           setFiltersOpen(false);
         }}
-        filters={[
-          {
-            id: 'kind',
-            label: t('habits.filters.kind'),
-            selectionMode: 'single',
-            allLabel: t('habits.filters.all'),
-            options: [
-              { value: 'positive', label: t('habits.kind.positive') },
-              { value: 'negative', label: t('habits.kind.negative') },
-            ],
-          },
-          {
-            id: 'link_type',
-            label: t('habits.filters.linkType'),
-            selectionMode: 'single',
-            allLabel: t('habits.filters.all'),
-            options: [
-              { value: 'free', label: t('habits.filters.free') },
-              { value: 'calendar', label: t('habits.filters.calendar') },
-            ],
-          },
-          {
-            id: 'area',
-            label: t('habits.filters.area'),
-            selectionMode: 'single',
-            allLabel: t('habits.filters.all'),
-            options: (tree.data ?? []).map((item) => ({
-              value: item.key,
-              label: nameIn(item, locale),
-              color: areaColor[item.key] ?? 'slate',
-            })),
-          },
-          ...(areaTree
-            ? [
-                {
-                  id: 'category',
-                  label: t('habits.filters.category'),
-                  selectionMode: 'single' as const,
-                  allLabel: t('habits.filters.all'),
-                  options: areaTree.categories.map((item) => ({
-                    value: item.key,
-                    label: nameIn(item, locale),
-                  })),
-                },
-              ]
-            : []),
-          ...(categoryTree
-            ? [
-                {
-                  id: 'subcategory',
-                  label: t('habits.filters.subcategory'),
-                  selectionMode: 'single' as const,
-                  allLabel: t('habits.filters.all'),
-                  options: categoryTree.subcategories.map((item) => ({
-                    value: item.id,
-                    label: nameIn(item, locale),
-                  })),
-                },
-              ]
-            : []),
-          {
-            id: 'label',
-            label: t('habits.filters.label'),
-            selectionMode: 'single',
-            allLabel: t('habits.filters.all'),
-            options: (labels.data ?? []).map((item) => ({ value: item.id, label: item.name })),
-          },
-        ]}
       />
     </MainPage>
   );

@@ -71,9 +71,10 @@ def not_open(kind: str, period_start: date) -> ApiError:
     )
 
 
-def plannable(user: Any, checkpoint_id: Any) -> Checkpoint:
+def plannable(user: Any, checkpoint_id: Any, windowed: bool = True) -> Checkpoint:
     """An open quarterly checkpoint of an active objective, with no goal of its own:
-    the only kind that takes habits or becomes the goal of the quarter."""
+    the only kind that takes habits or becomes the goal of the quarter. The goal has its own
+    dates (R34), so it is not `windowed`."""
     checkpoint = checkpoint_for(user, checkpoint_id)
     today = local_today(user)
     if (
@@ -88,7 +89,7 @@ def plannable(user: Any, checkpoint_id: Any) -> Checkpoint:
             ErrorCode.CHECKPOINT_NOT_PLANNABLE,
             _("Only an open quarter of an active objective, without a goal, takes a plan."),
         )
-    if state_of(checkpoint, today) == "locked":
+    if windowed and state_of(checkpoint, today) == "locked":
         raise not_open(checkpoint.span, checkpoint.period_start)
     return checkpoint
 

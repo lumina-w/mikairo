@@ -234,6 +234,7 @@ export type {
   MetricRowLabels,
   MetricRowProps,
   MetricRowReached,
+  MetricRowSize,
   MetricRowReachedProps,
   MetricRowValueProps,
 } from '@/components/molecules/metric-row';

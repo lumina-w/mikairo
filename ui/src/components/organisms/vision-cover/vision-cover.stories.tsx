@@ -67,6 +67,18 @@ export const Started: Story = {
   },
 };
 
+export const Overlay: Story = {
+  tags: ['!dev'],
+  args: {
+    layout: 'overlay',
+    title: 'Why it matters',
+    phrase: 'To play with my friends again',
+    detail: '$600,000 of $2,400,000, by December',
+    progressLabel: 'Progress of Buy a guitar',
+    progressText: '25%, expected 20%',
+  },
+};
+
 export const Split: Story = {
   tags: ['!dev'],
   args: {

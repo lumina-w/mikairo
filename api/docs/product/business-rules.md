@@ -621,8 +621,9 @@ import is a Phase 2 item of `ROADMAP.md`.
   editable; a new frequency applies from the next period. Its evaluated unit
   and its subcategory never change: the user archives it and creates
   another. Minimum and target follow ADR 0019 section 5.
-- A goal's title, why, verification and notes are always editable, and so
-  is a metric's title. A metric's starting value, minimum, target, unit and
+- A goal's title, why, verification and notes are editable until its period
+  ends, and so is a metric's title. After that only its final values are
+  recorded, its tasks ticked and the goal closed (flow 14). A metric's starting value, minimum, target, unit and
   direction are fixed from the first day of the goal's period, and the
   deadline can only move later. Habits, new metrics and sub-goals can be
   added during the period.
@@ -726,14 +727,22 @@ to 25). Each rule gets its edge cases in its flow
 - The progress of the year averages the objectives in progress and achieved;
   pace counts from the day an objective was started; behind is more than 10
   points under it; an achievement without tasks has no pace (flow 28).
+- A year that ended is only read: nothing of it is created, edited, moved or
+  deleted (owner, 31-12-2026). Two things still happen after it, because they
+  look back: the review of its last quarter and its balance (R38). A value or a
+  contribution a device recorded before the year ended is kept when it arrives
+  later (R30).
 
 ### R33. Checkpoints and the planning window
 
 - An objective is split into half-year and quarter checkpoints, all writable
   from the first day of the year.
-- Goals, habits and routines that come from a checkpoint can be created only
-  from its planning window on: 3 days before a quarter or a month, 2 days
-  before a week, in the user's timezone (R1).
+- Habits and routines of a checkpoint, and the months and weeks for an
+  objective, can be created only from their planning window on: 3 days before a
+  quarter or a month, 2 days before a week, in the user's timezone (R1). A
+  quarterly objective has its own dates (R34).
+- A checkpoint can be added while its period has not ended, so an objective
+  created in the middle of a quarter can have one for it.
 - Before the first day of the period nothing is due: no logs, evaluation,
   streaks or coins, and nothing shows in Today. From that day everything is
   active and metric values are fixed (R26).
@@ -748,10 +757,15 @@ that day is due from 1 July.
 - A year and a quarter are objectives, of Vision; a month and a week are
   goals, of Goals (owner, 30-12-2026). A quarterly objective is stored as a
   quarterly `Goal`, with or without a checkpoint of a yearly objective.
+- A quarterly objective is planned ahead (owner, 31-12-2026): it is created
+  during the quarter before, at least 48 hours before its own starts, and never
+  once it started. The same holds for a checkpoint that becomes one and for
+  rescheduling a failed one. For the quarter of 1 April the last day is 29
+  March.
 - Each period of a horizon takes up to 3 goals, and each one pays or deducts
   its full coins: 3 quarterly objectives, 3 goals per month and 3 per week. The
   other checkpoints of the quarter are only followed. Sub-goals do not count.
-- An open quarterly checkpoint has its own plans and habits, and gives them to
+- A quarterly checkpoint has its own plans and habits, and gives them to
   the quarterly goal it becomes. Its habits always follow R18. A calendar habit
   needs a goal or an open checkpoint.
 - A month or a week may be for one open objective of its year. It takes the
@@ -849,8 +863,7 @@ for 200,000 a month. If the first month has nothing, the next ones ask for
   can move to a later checkpoint (R35).
 - Closed checkpoints keep their values and result. The review is optional and
   changes no coins, streaks or reports. One notice when it opens.
-- Approved on 30-12-2026, not built yet (flow 28): the balance of the year is
-  written from 1 December to 31 March. An open objective can be carried once to
+- The balance of the year (flow 28) is written from 1 December to 31 March. An open objective can be carried once to
   the next year: its definition and images, never its plans.
 
 Example: the first quarter expected 600,000 of 2,400,000 COP and got 400,000.

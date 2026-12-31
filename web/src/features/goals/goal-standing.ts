@@ -26,11 +26,14 @@ export function goalViewOf(
 const reached = ({ metrics }: Pick<Goal, 'metrics'>, level: 'minimum' | 'target') =>
   metrics.length > 0 && metrics.every((metric) => metric[`reached_${level}`]);
 
+/** Whether a goal has every metric at its minimum, which stops it from being behind. */
+export const minimumReached = (goal: Pick<Goal, 'metrics'>) => reached(goal, 'minimum');
+
 /** Behind: more than ten points under the pace, with its minimum still ahead (30-12-2026). */
 export const isBehind = (goal: Followed, today: LocalDate) =>
   goal.status === 'active' &&
   !inClosingWindow(goal, today) &&
-  !reached(goal, 'minimum') &&
+  !minimumReached(goal) &&
   goal.expected_pct - goal.progress_pct > BEHIND_POINTS;
 
 /** The circle of the card of a goal and the key of its words, in `goals:standing`. */

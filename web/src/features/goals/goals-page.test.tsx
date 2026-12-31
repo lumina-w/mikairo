@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormDialogHost } from '@/app/layout/form-dialog-host';
 import { OpenForm } from '@/app/routing/open-form';
 import { GoalDetailPage } from '@/features/goals/goal-detail-page';
@@ -57,6 +57,9 @@ const thisMonth = () => today().slice(0, 7);
 beforeEach(() => {
   mockSession.signedIn = true;
 });
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 /** The example goal, running now in the month that holds today. */
 function goalNow(change: Partial<Goal> = {}): Goal {
@@ -108,6 +111,19 @@ describe('the Goals page (flow 13)', () => {
     expect(card).toHaveTextContent('Atrasada');
   });
 
+  it('heads each group with its area and category, linked to the goals of the tab', async () => {
+    listing(goalNow({ status: 'failed', category: 'health.physical' }));
+    renderAt('/goals?view=past');
+    expect(await screen.findByRole('link', { name: 'Física' })).toHaveAttribute(
+      'href',
+      '/goals?area=health&category=health.physical&view=past',
+    );
+    expect(screen.getByRole('link', { name: 'Salud' })).toHaveAttribute(
+      'href',
+      '/goals?area=health&view=past',
+    );
+  });
+
   it('names the locked horizon and leads to the shop', async () => {
     renderAt('/goals');
     expect(await screen.findByText('Horizonte bloqueado')).toBeInTheDocument();
@@ -130,7 +146,8 @@ describe('the Goals page (flow 13)', () => {
     const active = screen.getByRole('region', { name: /^Activas/ });
     expect(within(active).getByText('La de este mes')).toBeInTheDocument();
     expect(within(active).queryByText('La vencida')).not.toBeInTheDocument();
-    expect(within(active).queryByText('La del trimestre')).not.toBeInTheDocument();
+    // A quarter is an objective, in the Quarter view of Vision (R34).
+    expect(screen.queryByText('La del trimestre')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: 'Próximas' }));
     expect(router.state.location.search).toBe('?view=next');
@@ -171,8 +188,9 @@ describe('the Goals page (flow 13)', () => {
 
   it('opens the summary of a goal over the page, and edits it from there', async () => {
     const goal = goalNow();
-    listing(goal, goalNow({ id: 'week', title: 'Un paso', horizon: 'weekly', parent: goal.id }));
+    // The list goes last, so `/goals/{id}` does not answer `/goals/locks`.
     server.use(http.get('/goals/{id}', () => HttpResponse.json(goal)));
+    listing(goal, goalNow({ id: 'week', title: 'Un paso', horizon: 'weekly', parent: goal.id }));
     const { user, router } = renderAt('/goals');
     await user.click(await screen.findByRole('button', { name: goal.title }));
     const dialog = await screen.findByRole('dialog', { name: goal.title });
@@ -207,6 +225,18 @@ describe('the Goals page (flow 13)', () => {
       'aria-disabled',
       'true',
     );
+  });
+
+  it('creates a quarterly objective on its own, choosing its area and no other horizon', async () => {
+    // A quarter can be planned until 48 hours before it starts (R34).
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-02-10T15:00:00Z') });
+    listing();
+    const { user } = renderAt('/goals/new?horizon=quarterly');
+    const dialog = await screen.findByRole('dialog', { name: 'Nuevo objetivo trimestral' });
+    expect(within(dialog).queryByText('Horizonte')).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
+    expect(await within(dialog).findByText('Área')).toBeInTheDocument();
+    expect(within(dialog).queryByText('Objetivo')).not.toBeInTheDocument();
   });
 
   it('opens each step once the one before is complete', async () => {
@@ -284,7 +314,10 @@ describe('where a goal is (flow 14)', () => {
       'href',
       '/goals?area=health',
     );
-    expect(within(path).getByText('Diez kilómetros')).toHaveAttribute('aria-current', 'page');
+    expect(within(path).getByRole('link', { name: 'Diez kilómetros' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 });
 

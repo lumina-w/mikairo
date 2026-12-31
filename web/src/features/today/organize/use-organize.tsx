@@ -1,11 +1,8 @@
 import {
-  Button,
   type CollapsibleSectionFilter,
   type CollapsibleSectionProps,
-  FilterSheet,
   Text,
 } from '@mikairo/ui';
-import { SlidersHorizontal } from 'lucide-react';
 import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -20,6 +17,7 @@ import {
 } from '@/features/today/organize/organize';
 import { useOrganizePreferences } from '@/features/today/organize/organize-preferences';
 import type { TodaySectionId } from '@/features/today/section-state';
+import { FilterButton, FilterWindow } from '@/shared/filters/filters';
 
 export interface OrganizeOptions<Item> {
   id: TodaySectionId;
@@ -91,10 +89,6 @@ export function useOrganize<Item>({
     ]),
   );
 
-  // Every chosen value counts: two areas and a status are 3, as many as the chips.
-  const label = active.length
-    ? t('organize.openCount', { count: active.length })
-    : t('organize.open');
   const chips: CollapsibleSectionFilter[] = active.map(({ filter, option }) => {
     const names = { filter: filter.label, value: option.label };
     return {
@@ -132,28 +126,20 @@ export function useOrganize<Item>({
       ...(items.length > 1 || active.length > 0
         ? {
             action: (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                icon={SlidersHorizontal}
-                aria-label={t('organize.openOf', { label, section: title })}
+              <FilterButton
+                organize
+                count={active.length}
+                section={title}
                 onClick={() => setOpen(true)}
-              >
-                {label}
-              </Button>
+              />
             ),
           }
         : {}),
     },
     sheet: (
-      <FilterSheet
+      <FilterWindow
         open={open}
-        layout="dropdowns"
         title={t('organize.title', { section: title.toLocaleLowerCase(locale) })}
-        applyLabel={t('organize.apply')}
-        clearLabel={t('organize.clear')}
-        closeLabel={t('organize.close')}
         filters={filters.map(({ id, label, allLabel, countLabel, options }) => ({
           id,
           label,
@@ -165,7 +151,7 @@ export function useOrganize<Item>({
           { id: 'group', label: t('organize.groupBy'), options: groupings },
           { id: 'sort', label: t('organize.sortBy'), options: sorts },
         ]}
-        defaultValue={{
+        value={{
           ...Object.fromEntries(Object.entries(chosen).map(([key, list]) => [key, [...list]])),
           ...(grouping ? { group: [grouping.value] } : {}),
           ...(sort ? { sort: [sort.value] } : {}),

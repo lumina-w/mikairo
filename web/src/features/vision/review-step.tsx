@@ -1,6 +1,6 @@
 import {
-  Banner,
   Button,
+  CheckboxGroup,
   FormField,
   ObjectivePlanCard,
   RadioCardGroup,
@@ -8,160 +8,49 @@ import {
   SelectField,
   Stack,
   Text,
-  toast,
 } from '@mikairo/ui';
-import {
-  CircleCheck,
-  CircleSlash,
-  ListChecks,
-  Pencil,
-  Play,
-  SlidersHorizontal,
-  SkipForward,
-  Trophy,
-} from 'lucide-react';
-import { isOpen } from '@/features/vision/objective-status';
-import { useState } from 'react';
+import { CircleSlash, ListChecks, Play, SlidersHorizontal, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { blockedBy } from '@/features/habits/habit-form/form-helpers';
-import { MoveTasksDialog } from '@/features/tasks/task-dialogs';
+import { isOpen } from '@/features/vision/objective-status';
 import { usePlanGroups } from '@/features/vision/plan-groups';
-import { type Review, type ReviewItem, useDecide } from '@/features/vision/use-review';
-import { useVisionError } from '@/features/vision/vision-error';
+import {
+  type Decision,
+  decisionsOf,
+  type How,
+  type ReviewDraft,
+  targetsOf,
+  waysOf,
+} from '@/features/vision/review-draft';
+import type { Review, ReviewItem } from '@/features/vision/use-review';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
-import { openPeriodsOf } from '@/features/vision/vision-periods';
-import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import type { LocalDate } from '@/shared/lib/dates';
 
-type Decision = 'achieve' | 'adjust' | 'drop' | 'keep';
-/** How to adjust: what the API does with what is missing, or changing the objective by hand. */
-type How = 'catch_up' | 'copy_text' | 'edit' | 'spread';
 const NOTE_MAX = 280;
 
 const icons = { achieve: Trophy, adjust: SlidersHorizontal, drop: CircleSlash, keep: Play };
 
-/**
- * One objective of the quarterly review (flow 25, steps 3 to 6): how its quarter ended, what to do
- * with it and, when it is adjusted, with what is missing.
- */
-export function ReviewStep({
-  review,
-  item,
-  today,
-  onSaved,
-  onSkip,
-  onBack,
-}: {
-  review: Review;
+interface StepProps {
   item: ReviewItem;
-  today: LocalDate;
-  onSaved: () => void;
-  onSkip: () => void;
-  onBack: () => void;
-}) {
+  draft: ReviewDraft;
+  onChange: (patch: Partial<ReviewDraft>) => void;
+}
+
+/** How the quarter of an objective ended, what to do with it and a note (flow 25, steps 3, 4). */
+export function ReviewDecision({ review, item, draft, onChange }: StepProps & { review: Review }) {
   const { t } = useTranslation('vision');
-  const openForm = useOpenForm();
-  const explain = useVisionError();
-  const decide = useDecide(review.quarter);
   const { areaOf } = useVisionAreas();
   const text = useVisionText();
   const { headOf, savingsGroup } = usePlanGroups();
-  const { objective, later, decision: saved, pending_tasks: tasks } = item;
-  const [decision, setDecision] = useState<Decision | undefined>(saved?.decision);
-  const [how, setHow] = useState<How | undefined>(
-    saved?.decision === 'adjust' ? (saved.missing ?? 'edit') : undefined,
-  );
-  const [target, setTarget] = useState('');
-  const [note, setNote] = useState(saved?.note ?? '');
-  const [moving, setMoving] = useState(false);
-
+  const { objective, later, pending_tasks: tasks } = item;
   const last = review.quarter === 4;
-  const measured = objective.unit !== null;
-  const missedText = item.checkpoints.some(
-    ({ checkpoint, result }) =>
-      result === 'missed' && checkpoint.span === 'quarter' && checkpoint.expected_text,
-  );
-  const quarters = openPeriodsOf(review.year, objective.deadline, today).filter(
-    ({ span, start }) => span === 'quarter' && start > review.period_end,
-  );
-  const amounts = (value: (row: ReviewItem['later'][number]) => number | null) =>
-    later
-      .flatMap((row) => {
-        const amount = value(row);
-        return amount === null
-          ? []
-          : [
-              t('review.amount', {
-                period: text.checkpointName(row.checkpoint),
-                value: text.amount(objective, amount),
-              }),
-            ];
-      })
-      .join('. ');
-
-  const decisions: Decision[] = [
-    'keep',
-    // The last quarter leaves nothing to adjust: the next year is another vision.
-    ...(last ? [] : (['adjust'] as const)),
-    ...(last || objective.progress_pct >= 100 || saved?.decision === 'achieve'
-      ? (['achieve'] as const)
-      : []),
-    'drop',
-  ];
-  const ways: How[] = [
-    ...(measured && later.length > 0 ? (['catch_up'] as const) : []),
-    ...(later.some((row) => row.spread_value !== null) ? (['spread'] as const) : []),
-    ...(!measured && missedText && quarters.length > 0 ? (['copy_text'] as const) : []),
-    'edit',
-  ];
-  const describe = (way: How) => {
-    if (way === 'catch_up')
-      return t('review.how.catch_upHelp', {
-        amounts: amounts((row) => row.checkpoint.expected_value),
-      });
-    if (way === 'spread')
-      return t('review.how.spreadHelp', { amounts: amounts((row) => row.spread_value) });
-    return t(`review.how.${way}Help`);
-  };
-  const reason = !decision
-    ? t('review.choose')
-    : decision === 'adjust' && (!how || !ways.includes(how))
-      ? t('review.chooseHow')
-      : decision === 'adjust' && how === 'copy_text' && !target
-        ? t('review.chooseQuarter')
-        : undefined;
-
-  const save = () => {
-    if (!decision) return;
-    const adjusting = decision === 'adjust';
-    decide.mutate(
-      {
-        id: objective.id,
-        body: {
-          decision,
-          note: note.trim() || null,
-          missing: adjusting && how && how !== 'edit' ? how : null,
-          ...(adjusting && how === 'copy_text' ? { target_period_start: target } : {}),
-        },
-      },
-      {
-        onSuccess: () => {
-          toast(t('review.saved'), { tone: 'success' });
-          // The form opens over this objective, which stays to go on from it.
-          if (adjusting && how === 'edit') openForm(`/vision/objectives/${objective.id}/edit`);
-          else onSaved();
-        },
-      },
-    );
-  };
-
   return (
-    <Stack gap={5}>
+    <>
       <ObjectivePlanCard
-        headingLevel={2}
+        headingLevel={3}
         area={areaOf(objective.area)}
         title={objective.title}
+        // Its page and not its summary: a dialog never opens another one over itself.
         link={<Link to={`/vision/objectives/${objective.id}`} />}
         progressText={text.pace({ ...objective, expected_pct: item.expected_pct })}
         groups={[
@@ -181,7 +70,7 @@ export function ReviewStep({
               variant="secondary"
               size="sm"
               icon={ListChecks}
-              onClick={() => setMoving(true)}
+              onClick={() => onChange({ view: 'tasks' })}
             >
               {t('review.moveTasks')}
             </Button>
@@ -192,9 +81,9 @@ export function ReviewStep({
         legend={t('review.question')}
         size="sm"
         columns={2}
-        value={decision ?? ''}
-        onValueChange={(value) => setDecision(value as Decision)}
-        options={decisions.map((value): RadioCardOption => ({
+        value={draft.decision ?? ''}
+        onValueChange={(value) => onChange({ decision: value as Decision })}
+        options={decisionsOf(review, item).map((value): RadioCardOption => ({
           value,
           icon: icons[value],
           label: t(last && value === 'keep' ? 'review.decision.leave' : `review.decision.${value}`),
@@ -203,33 +92,6 @@ export function ReviewStep({
           ),
         }))}
       />
-      {decision === 'adjust' ? (
-        <RadioCardGroup
-          legend={t('review.howQuestion')}
-          size="sm"
-          value={how ?? ''}
-          onValueChange={(value) => setHow(value as How)}
-          options={ways.map((value) => ({
-            value,
-            label: t(`review.how.${value}`),
-            description: describe(value),
-          }))}
-        />
-      ) : null}
-      {decision === 'adjust' && how === 'copy_text' ? (
-        <SelectField
-          label={t('review.targetQuarter')}
-          placeholder={t('review.targetQuarter')}
-          labels={{ empty: t('checkpoint.noneFree') }}
-          required
-          value={target || undefined}
-          onValueChange={setTarget}
-          options={quarters.map((period) => ({
-            value: period.start,
-            label: text.periodName(period),
-          }))}
-        />
-      ) : null}
       <FormField
         type="multiline"
         rows={2}
@@ -239,49 +101,118 @@ export function ReviewStep({
         maxLength={NOTE_MAX}
         counterLabel={(count, max) => t('counter', { count, max })}
         errorMessages={{}}
-        value={note}
-        onChange={(event) => setNote(event.target.value)}
+        value={draft.note}
+        onChange={(event) => onChange({ note: event.target.value })}
       />
-      {decide.error ? (
-        <Banner
-          tone="error"
-          title={t('saveFailed')}
-          dismissLabel={t('dismiss')}
-          onDismiss={() => decide.reset()}
-          action={null}
-        >
-          {explain(decide.error)}
-        </Banner>
-      ) : null}
-      <Stack direction="horizontal" gap={2} wrap justify="end">
-        <Button type="button" variant="ghost" onClick={onBack}>
-          {t('review.summary')}
-        </Button>
-        <Button type="button" variant="secondary" icon={SkipForward} onClick={onSkip}>
-          {t(saved ? 'review.next' : 'review.skip')}
-        </Button>
-        <Button
-          type="button"
-          icon={decision === 'adjust' && how === 'edit' ? Pencil : CircleCheck}
-          {...(decide.isPending
-            ? { loading: true as const, loadingReason: t('saving') }
-            : blockedBy(reason))}
-          onClick={save}
-        >
-          {t('review.save')}
-        </Button>
-      </Stack>
-      {moving ? (
-        <MoveTasksDialog
-          pending={tasks}
-          targets={later.map(({ checkpoint }) => ({
-            id: checkpoint.id,
-            name: text.checkpointName(checkpoint),
+    </>
+  );
+}
+
+/** The second step of adjusting: what to do with what is missing, with its amounts in sight. */
+export function ReviewHow({
+  review,
+  item,
+  today,
+  draft,
+  onChange,
+}: StepProps & { review: Review; today: LocalDate }) {
+  const { t } = useTranslation('vision');
+  const text = useVisionText();
+  const { objective, later } = item;
+  const amounts = (value: (row: ReviewItem['later'][number]) => number | null) =>
+    later
+      .flatMap((row) => {
+        const amount = value(row);
+        return amount === null
+          ? []
+          : [
+              t('review.amount', {
+                period: text.checkpointName(row.checkpoint),
+                value: text.amount(objective, amount),
+              }),
+            ];
+      })
+      .join('. ');
+  const describe = (way: How) => {
+    if (way === 'catch_up')
+      return t('review.how.catch_upHelp', {
+        amounts: amounts((row) => row.checkpoint.expected_value),
+      });
+    if (way === 'spread')
+      return t('review.how.spreadHelp', { amounts: amounts((row) => row.spread_value) });
+    return t(`review.how.${way}Help`);
+  };
+  return (
+    <>
+      <Text as="h3" variant="title">
+        {objective.title}
+      </Text>
+      <RadioCardGroup
+        legend={t('review.howQuestion')}
+        size="sm"
+        value={draft.how ?? ''}
+        onValueChange={(value) => onChange({ how: value as How })}
+        options={waysOf(review, item, today).map((value) => ({
+          value,
+          label: t(`review.how.${value}`),
+          description: describe(value),
+        }))}
+      />
+      {draft.how === 'copy_text' ? (
+        <SelectField
+          label={t('review.targetQuarter')}
+          placeholder={t('review.targetQuarter')}
+          labels={{ empty: t('checkpoint.noneFree') }}
+          required
+          value={draft.target || undefined}
+          onValueChange={(target) => onChange({ target })}
+          options={targetsOf(review, item, today).map((period) => ({
+            value: period.start,
+            label: text.periodName(period),
           }))}
-          explain={explain}
-          onClose={() => setMoving(false)}
         />
       ) : null}
-    </Stack>
+    </>
+  );
+}
+
+/** Takes the pending tasks to a later checkpoint without leaving the review (flow 25, step 5). */
+export function ReviewTasks({ item, draft, onChange }: StepProps) {
+  const { t } = useTranslation('tasks');
+  const text = useVisionText();
+  return (
+    <>
+      <Stack gap={1}>
+        <Text as="h3" variant="title">
+          {t('move.title')}
+        </Text>
+        <Text tone="muted">{t('move.help')}</Text>
+      </Stack>
+      <SelectField
+        label={t('move.target')}
+        placeholder={t('move.target')}
+        labels={{ empty: t('move.noTarget') }}
+        required
+        value={draft.checkpoint}
+        onValueChange={(checkpoint) => onChange({ checkpoint })}
+        options={item.later.map(({ checkpoint }) => ({
+          value: checkpoint.id,
+          label: text.checkpointName(checkpoint),
+        }))}
+      />
+      <Stack gap={2}>
+        <CheckboxGroup
+          legend={t('move.which')}
+          name="move-tasks"
+          labels={{ counter: (count) => t('move.count', { count }), maxReached: '' }}
+          value={draft.tasks}
+          onValueChange={(tasks) => onChange({ tasks })}
+          options={item.pending_tasks.map((task) => ({ value: task.id, label: task.title }))}
+        />
+        <Text variant="caption" tone="muted">
+          {t('move.dateNote')}
+        </Text>
+      </Stack>
+    </>
   );
 }

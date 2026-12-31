@@ -28,12 +28,7 @@ import {
   newMetric,
   type Currency,
 } from '@/features/goals/goal-draft';
-import {
-  creatablePeriods,
-  GOAL_HORIZONS,
-  type GoalHorizon,
-  isHorizon,
-} from '@/features/goals/goal-periods';
+import { creatablePeriods, type GoalHorizon, isHorizon } from '@/features/goals/goal-periods';
 import { usePeriodRange } from '@/features/goals/use-period-range';
 import { type LinkedHabit, MetricEditor } from '@/features/goals/metric-editor';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
@@ -93,7 +88,10 @@ export function PeriodStep({
             onValueChange={(value) => {
               if (isHorizon(value)) onPeriod(value, creatablePeriods(value, today, weekRule)[0]);
             }}
-            options={GOAL_HORIZONS.map((value) => ({ value, label: t(`horizon.${value}`) }))}
+            options={[
+              { value: 'weekly', label: t('horizon.weekly') },
+              { value: 'monthly', label: t('horizon.monthly') },
+            ]}
           />
         </Stack>
       )}
@@ -104,9 +102,9 @@ export function PeriodStep({
           size="sm"
           value={periodStart}
           onValueChange={(value) => onPeriod(horizon, value)}
-          options={creatablePeriods(horizon, today, weekRule).map((start, index) => ({
+          options={creatablePeriods(horizon, today, weekRule).map((start) => ({
             value: start,
-            label: t(index === 0 ? 'form.periodCurrent' : 'form.periodNext'),
+            label: t(start <= today ? 'form.periodCurrent' : 'form.periodNext'),
             description: range(horizon, start),
           }))}
         />

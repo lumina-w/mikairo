@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import { ChevronDown, type LucideIcon } from 'lucide-react';
 import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 import { Icon } from '@/components/atoms/icon/icon';
 import { Spinner } from '@/components/atoms/spinner/spinner';
@@ -9,7 +9,10 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 export type ButtonVariant =
   'primary' | 'secondary' | 'soft' | 'ghost' | 'danger' | 'dangerGhost' | 'toast';
 
-/** Filled and outlined buttons always lead with an icon; the ghost variants never carry one. */
+/**
+ * Filled and outlined buttons always lead with an icon, except the one that opens a menu, which ends
+ * with its arrow; the ghost variants never carry one.
+ */
 export type ButtonIconProps =
   | {
       /**
@@ -17,6 +20,7 @@ export type ButtonIconProps =
        * `secondary`, `soft` and `danger`, not accepted on `ghost`, `dangerGhost` and `toast`.
        */
       icon: LucideIcon;
+      menu?: never;
       /**
        * `primary` for the main action, `secondary` for the others, `soft` for an action inside the
        * content of a form or a step, `danger` to destroy.
@@ -25,6 +29,16 @@ export type ButtonIconProps =
     }
   | {
       icon?: never;
+      /**
+       * Ends the button with the arrow of SelectField, for a label that is the current choice of the
+       * Menu it opens, such as a year. Only on `secondary`, in place of the icon.
+       */
+      menu: true;
+      variant: 'secondary';
+    }
+  | {
+      icon?: never;
+      menu?: never;
       /**
        * `ghost` and `dangerGhost` for low-emphasis actions; `toast` is only the Undo of a
        * Toast, on its inverse surface.
@@ -111,6 +125,7 @@ export function Button({
   icon,
   loading = false,
   loadingReason,
+  menu,
   onClick,
   size = 'md',
   type = 'button',
@@ -130,6 +145,7 @@ export function Button({
         variantClasses[variant],
         sizeClasses[size],
         fullWidth && 'w-full',
+        menu && 'group',
         inactive && 'opacity-(--mk-opacity-disabled)',
         disabled && 'cursor-not-allowed',
         loading && 'cursor-progress',
@@ -146,6 +162,13 @@ export function Button({
     >
       {loading ? <Spinner size="sm" /> : !ghost && icon && <Icon icon={icon} size="sm" />}
       {children}
+      {menu && (
+        <Icon
+          icon={ChevronDown}
+          size="sm"
+          className="shrink-0 transition-control group-aria-expanded:rotate-180"
+        />
+      )}
     </button>
   );
   const reason = disabled ? disabledReason : loading ? loadingReason : undefined;

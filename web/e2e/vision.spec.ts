@@ -43,6 +43,9 @@ test.describe('plan the year (flow 21)', () => {
     const column = page.getByRole('radio', { name: /^Por empezar/ });
     if (await column.isVisible()) await column.check({ force: true });
     await page.getByRole('link', { name: 'Conocer el mar' }).click();
+    await expect(page.getByRole('dialog', { name: 'Conocer el mar' })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole('link', { name: 'Ver detalle completo' }).click();
     await expect(page.getByText('Reserva confirmada')).toBeVisible();
     await expectAccessible(page);
   });
@@ -74,11 +77,14 @@ test.describe('plan the year (flow 21)', () => {
       page.getByRole('heading', { level: 1, name: 'Comprar una guitarra' }),
     ).toBeVisible();
     await expectAccessible(page);
-    await page.getByRole('button', { name: 'Vincular hábitos' }).click();
+    const plan = page.getByRole('button', { name: /^Planear: / });
+    await plan.click();
+    await page.getByRole('menuitem', { name: 'Vincular hábitos' }).click();
     await expect(page.getByRole('dialog', { name: 'Vincular hábitos' })).toBeVisible();
     await expectAccessible(page);
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Hacerla mi meta' }).click();
+    await plan.click();
+    await page.getByRole('menuitem', { name: 'Hacerla objetivo del trimestre' }).click();
     await expect(page.getByText(/Planea una etapa de Comprar una guitarra/)).toBeVisible();
     await expectAccessible(page);
   });
@@ -100,7 +106,7 @@ test.describe('plan the year (flow 21)', () => {
     const list = page.getByRole('list', { name: 'Planes del trimestre' });
     await expect(list.getByRole('heading', { name: 'Comprar una guitarra' })).toBeVisible();
     await expectAccessible(page);
-    await page.getByRole('button', { name: 'Filtros' }).click();
+    await page.getByRole('button', { name: 'Filtrar' }).click();
     await expect(page.getByRole('dialog', { name: 'Filtrar objetivos' })).toBeVisible();
     await expectAccessible(page);
     await page.keyboard.press('Escape');
@@ -114,16 +120,70 @@ test.describe('review the quarter (flow 25)', () => {
     await page.clock.setFixedTime(new Date('2027-04-05T15:00:00Z'));
     await page.goto('/vision');
     await page.getByRole('button', { name: 'Empezar la revisión' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Revisión del trimestre');
-    await expect(page.getByText('0 de 1 decididos').first()).toBeVisible();
+    const dialog = page.getByRole('dialog', { name: 'Revisión del trimestre' });
+    await expect(dialog.getByText('Etapas no logradas')).toBeVisible();
     await expectAccessible(page);
-    await page.getByRole('button', { name: 'Empezar la revisión' }).click();
-    await page.getByRole('radio', { name: 'Ajustarlo' }).check({ force: true });
-    await expect(page.getByRole('radio', { name: 'Cambiar el objetivo' })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Empezar la revisión' }).click();
+    // What does not fit goes in parts, more of them on a phone.
+    const reach = async (name: string) => {
+      const target = dialog.getByRole('radio', { name });
+      const next = dialog.getByRole('button', { name: 'Parte siguiente' });
+      await expect(dialog.getByText('Objetivo 1 de 1')).toBeAttached();
+      while (!(await target.isVisible()) && (await next.isVisible())) await next.click();
+      return target;
+    };
+    await (await reach('Ajustarlo')).check({ force: true });
     await expectAccessible(page);
-    await page.getByRole('radio', { name: 'Seguir igual' }).check({ force: true });
-    await page.getByRole('button', { name: 'Guardar decisión' }).click();
-    await expect(page.getByText('Revisión completa')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Elegir cómo' }).click();
+    await expect(dialog.getByText('¿Cómo lo ajustas?')).toBeAttached();
+    await expectAccessible(page);
+    await dialog.getByRole('button', { name: 'Atrás' }).click();
+    await (await reach('Seguir igual')).check({ force: true });
+    await dialog.getByRole('button', { name: 'Guardar decisión' }).click();
+    await expect(dialog.getByText('Revisión completa')).toBeVisible();
+    await expectAccessible(page);
+    await dialog.getByRole('button', { name: 'Cerrar' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Visión');
+  });
+
+  test('opens from its address over the vision of its year and survives a reload', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date('2027-04-05T15:00:00Z'));
+    await page.goto('/vision/review/2027/1');
+    const dialog = page.getByRole('dialog', { name: 'Revisión del trimestre' });
+    await dialog.getByRole('button', { name: 'Empezar la revisión' }).click();
+    await expect(dialog.getByText('Objetivo 1 de 1')).toBeVisible();
+    await expect(page).toHaveURL(/\/vision\?year=2027$/);
+    await page.reload();
+    await expect(dialog.getByText('Objetivo 1 de 1')).toBeVisible();
+  });
+});
+
+test.describe('the balance of the year (flow 28)', () => {
+  test('writes what was learned beside the figures', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-12-10T15:00:00Z'));
+    await page.goto('/vision/2027/balance');
+    const figures = page.getByRole('region', { name: 'Cómo fue el año' });
+    const learned = page.getByRole('region', { name: 'Lo que aprendiste' });
+    await expect(figures.getByRole('progressbar', { name: 'Avance del año' })).toBeVisible();
+    await expectAccessible(page);
+
+    const left = await figures.boundingBox();
+    const right = await learned.boundingBox();
+    if (!left || !right) throw new Error('The first row is not on the page');
+    if ((page.viewportSize()?.width ?? 0) >= 1024) {
+      expect(right.y).toBe(left.y);
+      expect(right.x).toBeGreaterThan(left.x + left.width);
+    } else expect(right.y).toBeGreaterThan(left.y);
+
+    await learned.getByRole('textbox').fill('Empezar por poco');
+    await learned.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText('Balance guardado.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Pasar Comprar una guitarra a 2028' }).click();
+    await expect(page.getByRole('dialog', { name: 'Pasar a 2028' })).toBeVisible();
     await expectAccessible(page);
   });
 });

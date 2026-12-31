@@ -58,16 +58,18 @@ def test_the_plans_of_a_checkpoint(vision, auth_client, clock):
     assert line["tasks"] == {"done": 1, "total": 2, "late": 1}
 
 
-def test_the_plans_of_the_goal_it_became(vision, auth_client):
+def test_the_plans_of_the_goal_it_became(vision, auth_client, clock):
     row = trip(auth_client)["checkpoints"][0]["id"]
     habit = ok(new_habit(auth_client, checkpoint=row), 201)["id"]
     task(auth_client, row)
+    clock(2026, 12, 28)  # an objective of the quarter is created before it starts
     goal = ok(
         auth_client.post(
             f"{API}/goals", goal_body(row), headers={"Idempotency-Key": uuid.uuid4().hex}
         ),
         201,
     )
+    clock(2027, 1, 10)
     lists = [{"habit": habit, "weekday": 1, "name": "Uno", "items": [{"text": "Uno"}]}]
     ok(auth_client.put(f"{API}/goals/{goal['id']}/routine", {"lists": lists}))
     line = plan(auth_client)["objectives"][0]["checkpoints"][0]

@@ -53,13 +53,25 @@ export function periodOf(checkpoint: { span: CheckpointSpan; period_start: Local
 }
 
 const DAY = 86_400_000;
-const daysIn = (from: LocalDate, to: LocalDate) => (Date.parse(to) - Date.parse(from)) / DAY + 1;
+/** The days from one to another, both counted. */
+export const daysIn = (from: LocalDate, to: LocalDate) =>
+  (Date.parse(to) - Date.parse(from)) / DAY + 1;
 
 /** The share of the days from `first` to `last` gone by the end of `day`, from 0 to 1. */
 export function shareOf(first: LocalDate, last: LocalDate, day: LocalDate): number {
   const total = daysIn(first, last);
   if (total <= 0) return 1;
   return Math.min(1, Math.max(0, daysIn(first, day) / total));
+}
+
+/** The checkpoint that ends first among those still to reach; none once all are reached or over. */
+export function nextCheckpoint<T extends { done: boolean; period_end: LocalDate }>(
+  checkpoints: readonly T[],
+  today: LocalDate,
+): T | undefined {
+  return checkpoints
+    .filter(({ done, period_end }) => !done && period_end >= today)
+    .sort((one, other) => one.period_end.localeCompare(other.period_end))[0];
 }
 
 /** The number of the quarter of a day, from 1. */

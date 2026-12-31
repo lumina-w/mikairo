@@ -35,6 +35,11 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+export const Large: Story = {
+  tags: ['!dev'],
+  args: { size: 'lg' },
+};
+
 export const Savings: Story = {
   tags: ['!dev'],
   args: {

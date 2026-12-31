@@ -79,6 +79,17 @@ describe('CheckpointTimeline', () => {
     expect(screen.getByRole('button', { name: 'Plan' })).toBeInTheDocument();
   });
 
+  it('puts its menu after the state', () => {
+    render(
+      <CheckpointTimeline
+        label="Checkpoints"
+        items={[{ ...quarter, menu: <button type="button">More actions</button> }]}
+      />,
+    );
+    const menu = screen.getByRole('button', { name: 'More actions' });
+    expect(menu.previousElementSibling).toHaveTextContent('Open');
+  });
+
   it('keeps the period, the figures and the pills at 4.5:1, in light and dark (WCAG 1.4.3)', () => {
     for (const mode of ['light', 'dark'] as const) {
       const color = tokens.color[mode];

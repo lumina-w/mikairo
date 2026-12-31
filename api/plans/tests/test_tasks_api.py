@@ -86,7 +86,15 @@ def push(client, task, at, op="upsert", **data):
     return ok(response)["results"][0]
 
 
-def quarter_goal(client, checkpoint, **over):
+def quarter_goal(client, checkpoint, clock, **over):
+    """The objective of the first quarter, created before it starts; then 10 January again."""
+    clock(2026, 12, 28)
+    goal = ok(client.post(f"{API}/goals", goal_body(checkpoint, **over)), 201)
+    clock(2027, 1, 10)
+    return goal
+
+
+def next_quarter_goal(client, checkpoint, **over):
     return ok(client.post(f"{API}/goals", goal_body(checkpoint, **over)), 201)
 
 
@@ -260,11 +268,13 @@ class TestToday:
 
 
 class TestGoal:
-    def test_the_checkpoint_that_becomes_the_goal_gives_it_its_tasks(self, vision, auth_client):
+    def test_the_checkpoint_that_becomes_the_goal_gives_it_its_tasks(
+        self, vision, auth_client, clock
+    ):
         _data, (first, _second) = trip(auth_client)
         ok(add(auth_client, first), 201)
         ok(auth_client.post(f"{API}/checkpoints/{first}/task-stages", {"title": "Viaje"}), 201)
-        goal = quarter_goal(auth_client, first)["id"]
+        goal = quarter_goal(auth_client, first, clock)["id"]
         body = ok(auth_client.get(f"{API}/goals/{goal}/tasks"))
         assert titles(body) == ["Comprar los pasajes"] and len(body["stages"]) == 1
         assert ok(auth_client.get(f"{API}/checkpoints/{first}/tasks"))["editable"] is False
@@ -273,8 +283,8 @@ class TestGoal:
     def test_deleting_that_goal_gives_them_back(self, vision, auth_client, clock):
         _data, (_first, second) = trip(auth_client)
         ok(add(auth_client, second), 201)
-        clock(2027, 3, 30)
-        goal = quarter_goal(auth_client, second)["id"]
+        clock(2027, 3, 29)
+        goal = next_quarter_goal(auth_client, second)["id"]
         assert auth_client.delete(f"{API}/goals/{goal}").status_code == 204
         body = ok(auth_client.get(f"{API}/checkpoints/{second}/tasks"))
         assert titles(body) == ["Comprar los pasajes"] and body["editable"]
@@ -385,11 +395,11 @@ class TestProgress:
         ok(auth_client.patch(f"{API}/tasks/{one}", {"done": False}))
         assert progress(auth_client, data) == 0
 
-    def test_it_counts_the_tasks_of_the_goal_too(self, vision, auth_client):
+    def test_it_counts_the_tasks_of_the_goal_too(self, vision, auth_client, clock):
         data, (first, second) = trip(auth_client)
         ok(add(auth_client, second), 201)
         task = ok(add(auth_client, first), 201)["tasks"][0]["id"]
-        quarter_goal(auth_client, first)
+        quarter_goal(auth_client, first, clock)
         ok(auth_client.patch(f"{API}/tasks/{task}", {"done": True}))
         assert progress(auth_client, data) == 50
 
@@ -439,9 +449,11 @@ class TestAfterThePeriod:
         assert auth_client.post(url, {"tasks": [done]}).status_code == 400
         assert auth_client.post(url, {"tasks": [pending]}).status_code == 400
 
-    def test_they_go_to_the_goal_the_checkpoint_became(self, ended, auth_client):
+    def test_they_go_to_the_goal_the_checkpoint_became(self, ended, auth_client, clock):
         _data, _first, second, _done, pending = ended
-        goal = quarter_goal(auth_client, second)["id"]
+        clock(2027, 3, 29)
+        goal = next_quarter_goal(auth_client, second)["id"]
+        clock(2027, 4, 1)
         url = f"{API}/checkpoints/{second}/tasks/move"
         body = ok(auth_client.post(url, {"tasks": [pending]}))
         assert body["goal"] == goal and titles(body) == ["Pendiente"]

@@ -28,7 +28,7 @@ import { useVisionText } from '@/features/vision/vision-format';
 
 /**
  * The savings plans of an objective measured in money, which give it its value (flow 24). Without
- * one it only offers to create it. Contributions are recorded in Today (flow 27, decision 10).
+ * one, something to buy offers to create it here; any other objective, from its menu. Contributions are recorded in Today (flow 27, decision 10).
  */
 export function ObjectiveSavings({
   objective,
@@ -78,7 +78,7 @@ export function ObjectiveSavings({
 
   const plansOf = (
     <Stack as="section" gap={3} aria-labelledby="objective-savings">
-      <Text as="h3" id="objective-savings" variant="title">
+      <Text as="h3" id="objective-savings" variant="label">
         {t('title')}
       </Text>
       {!list ? (
@@ -131,16 +131,17 @@ export function ObjectiveSavings({
       ) : null}
     </Stack>
   );
-  const invitation = active ? (
-    <Stack gap={2}>
-      <Text variant="bodySm" tone="muted">
-        {t('intro')}
-      </Text>
-      <Stack direction="horizontal" justify="end">
-        {add}
+  const invitation =
+    active && objective.type === 'material' ? (
+      <Stack gap={2}>
+        <Text variant="bodySm" tone="muted">
+          {t('intro')}
+        </Text>
+        <Stack direction="horizontal" justify="end">
+          {add}
+        </Stack>
       </Stack>
-    </Stack>
-  ) : null;
+    ) : null;
 
   // The dialogs keep their place when the first plan arrives, or saving it would open them again.
   return (

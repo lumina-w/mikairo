@@ -210,5 +210,16 @@
     "first": "You are on the first part",
     "last": "You are on the last part",
     "status": "Part {{part}} of {{parts}}"
+  },
+  "filters": {
+    "filter": "Filter",
+    "filterCount": "Filter ({{count}})",
+    "organize": "Filter and organize",
+    "organizeCount": "Filter and organize ({{count}})",
+    "of": "{{label}}: {{section}}",
+    "apply": "Apply",
+    "clear": "Clear filters",
+    "close": "Close",
+    "chip": "{{filter}}: {{value}}"
   }
 }

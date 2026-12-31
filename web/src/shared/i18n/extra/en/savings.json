@@ -147,7 +147,16 @@
     "taken": "Withdrawal",
     "waiting": "Not synced",
     "delete": "Delete the movement of {{date}}",
-    "deleted": "Movement deleted."
+    "deleted": "Movement deleted.",
+    "pages": {
+      "name": "Pages of movements",
+      "page": "Page {{page}}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "first": "You are on the first page",
+      "last": "You are on the last page",
+      "status": "Page {{page}} of {{pages}}"
+    }
   },
   "facts": {
     "title": "The plan",
@@ -161,7 +170,7 @@
     "monthly": "Every month, on day {{day}}"
   },
   "page": {
-    "back": "Back to the objective",
+    "more": "More actions",
     "saved": "Saved",
     "complete": "You completed this plan. Once it is done, mark the objective as achieved.",
     "delete": "Delete plan",
@@ -174,6 +183,7 @@
     "progress": "{{done}} of {{total}} up to date"
   },
   "errors": {
+    "vision_year_closed": "That year has ended: it can only be read.",
     "savings_not_available": "Only an objective that counts money upwards takes a savings plan.",
     "savings_limit_reached": "An objective takes up to five savings plans.",
     "savings_balance_negative": "It cannot be done: the plan would have less than zero.",

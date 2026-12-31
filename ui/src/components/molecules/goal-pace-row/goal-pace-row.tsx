@@ -38,6 +38,8 @@ export interface GoalPaceRowProps {
   labels: GoalPaceRowLabels;
   /** The BCP 47 locale the percentages are formatted in with `Intl.NumberFormat`, such as `es-CO`. */
   locale: string;
+  /** The goal already reached its minimum, so it is never behind its pace, however low its progress. */
+  minimumReached?: boolean;
   /** How far the goal has come (`progress_pct`), from 0 to 100. */
   progress: number;
   /**
@@ -66,14 +68,11 @@ const clamp = (value: number) => Math.min(Math.max(value, 0), 100);
 /** The points under the expected pace from which an active goal counts as behind. */
 const BEHIND_POINTS = 10;
 
-const isBehind = (status: GoalPaceRowStatus, progress: number, expected: number) =>
-  status === 'active' && expected - progress > BEHIND_POINTS;
-
 /** The bar's colour: an active goal behind its pace fills in `warning`, a closed one in its result. */
-function toneOf(status: GoalPaceRowStatus, progress: number, expected: number): ProgressBarTone {
+function toneOf(status: GoalPaceRowStatus, behind: boolean): ProgressBarTone {
   if (status === 'approved') return 'success';
   if (status === 'failed') return 'warning';
-  if (isBehind(status, progress, expected)) return 'warning';
+  if (behind) return 'warning';
   return 'action';
 }
 
@@ -91,6 +90,7 @@ export function GoalPaceRow({
   horizonLabel,
   labels,
   locale,
+  minimumReached = false,
   progress,
   progressText,
   status,
@@ -101,7 +101,7 @@ export function GoalPaceRow({
   const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
   const progressPercent = percent.format(clamp(progress) / 100);
   const expectedPercent = percent.format(clamp(expected) / 100);
-  const behind = isBehind(status, progress, expected);
+  const behind = status === 'active' && !minimumReached && expected - progress > BEHIND_POINTS;
   const facts = [
     { label: labels.progress, value: progressPercent },
     { label: labels.expected, value: expectedPercent },
@@ -143,7 +143,7 @@ export function GoalPaceRow({
         max={100}
         pace={clamp(expected)}
         size="sm"
-        tone={toneOf(status, progress, expected)}
+        tone={toneOf(status, behind)}
         valueText={progressText(progressPercent, expectedPercent)}
         disabled={status === 'archived' || status === 'rescheduled'}
       />

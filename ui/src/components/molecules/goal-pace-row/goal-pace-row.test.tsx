@@ -60,6 +60,12 @@ describe('GoalPaceRow', () => {
     expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'action');
   });
 
+  it('is not behind once its minimum is reached', () => {
+    const { container } = render(<GoalPaceRow {...race} minimumReached />);
+    expect(container.firstElementChild).not.toHaveAttribute('data-behind');
+    expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'action');
+  });
+
   it('keeps the pills and the figures at 4.5:1, in light and dark (WCAG 1.4.3)', () => {
     const pairs = [
       ['success-text', 'success-subtle'],

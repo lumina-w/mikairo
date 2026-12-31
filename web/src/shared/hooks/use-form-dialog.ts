@@ -18,6 +18,20 @@ export function formDialogOf(state: unknown): FormDialogState | undefined {
   return { form, pushed: 'pushed' in state && state.pushed === true };
 }
 
+/**
+ * Shows another part of the open form, named by its address, in the same history entry: a reload
+ * keeps it and Back still closes the form.
+ */
+export function useShowInForm() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  return (form: string) => {
+    const state: FormDialogState = { form, pushed: formDialogOf(location.state)?.pushed ?? false };
+    const { pathname, search } = location;
+    void navigate({ pathname, search }, { replace: true, state });
+  };
+}
+
 /** Opens the form of an address over the current screen. */
 export function useOpenForm() {
   const navigate = useNavigate();

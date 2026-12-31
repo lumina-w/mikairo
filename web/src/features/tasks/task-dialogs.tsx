@@ -170,6 +170,73 @@ export function TaskDialog({
   );
 }
 
+/** Adds a section to the list (flow 22, step 3). */
+export function StageDialog({
+  owner,
+  explain,
+  onClose,
+}: {
+  owner: TaskOwner;
+  explain: (error: unknown) => string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation('tasks');
+  const { addStage } = useTaskActions(owner);
+  const [title, setTitle] = useState('');
+  const reason = title.trim() ? undefined : t('stage.required');
+  const save = () => {
+    if (reason || addStage.isPending) return;
+    addStage.mutate(title.trim(), {
+      onSuccess: () => {
+        toast(t('stage.added'), { tone: 'success' });
+        onClose();
+      },
+    });
+  };
+  return (
+    <Dialog
+      open
+      size="sm"
+      title={t('stage.new')}
+      closeLabel={t('dismiss')}
+      onClose={onClose}
+      actions={[
+        {
+          variant: 'primary',
+          icon: Check,
+          label: t('save'),
+          ...(addStage.isPending ? { loadingReason: t('saving') } : {}),
+          ...(reason ? { disabledReason: reason } : {}),
+          onSelect: save,
+        },
+      ]}
+    >
+      <Stack
+        as="form"
+        gap={4}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          save();
+        }}
+      >
+        <Failure message={addStage.error ? explain(addStage.error) : undefined} />
+        <FormField
+          label={t('stage.placeholder')}
+          placeholder={t('stage.example')}
+          helper={t('stage.help')}
+          required
+          maxLength={80}
+          counterLabel={(count, max) => t('counter', { length: count, max })}
+          errorMessages={{ valueMissing: t('stage.required') }}
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+        />
+      </Stack>
+    </Dialog>
+  );
+}
+
 /** Takes the pending tasks of a closed list to a later checkpoint (flow 22, step 9). */
 export function MoveTasksDialog({
   pending,

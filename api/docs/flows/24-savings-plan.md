@@ -140,8 +140,10 @@ and movements join the sync pull; `savings_movement` joins the push.
 
 - **Objective detail:** the plans replace the list of values: saved of the
   total, this period's contribution, ahead or behind and the projected date.
-- **Plan page:** its movements by month, and the actions to contribute, take
-  out, edit and delete.
+- **Plan page:** "Edit" in the title line and "Delete plan" in "More actions".
+  Then two columns on a computer: what is saved, with the contribution and the
+  buttons to contribute and take out, and the facts of the plan. Below, its
+  movements by month, newest first, ten a page, also offline.
 - **Today:** the section "Savings", by area and objective, with the amount,
   "Contribute" and how many plans are up to date.
 - **States:** no plan, not started, on time, ahead, behind, complete, past its

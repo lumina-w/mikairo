@@ -1,7 +1,7 @@
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { type BoardStatus, placeObjective } from '@/features/vision/board-order';
-import { localObjectives, localVision } from '@/features/vision/local-vision';
+import { localObjectives, localVision, localVisionYears } from '@/features/vision/local-vision';
 import { api, unwrap } from '@/shared/api/client';
 import { newIdempotencyKey } from '@/shared/api/idempotency';
 import { isApiError } from '@/shared/api/problem';
@@ -53,6 +53,17 @@ export function useVision(year: number, today: LocalDate, online: boolean) {
     error: query.error,
     refetch: query.refetch,
   };
+}
+
+/** The years with a vision; those pulled to this device until the API answers. */
+export function useVisionYears(online: boolean): readonly number[] {
+  const { data } = useQuery({
+    queryKey: queryKeys.vision.years(),
+    queryFn: () => unwrap(api.GET('/visions')),
+    enabled: online,
+  });
+  const local = useLiveQuery(localVisionYears, []);
+  return data?.years ?? local ?? [];
 }
 
 /** The year at a glance (flow 28); without a connection, the last answer read. */
@@ -315,3 +326,13 @@ export const useDeleteVisionImage = () =>
   useRemoval((id) => unwrap(api.DELETE('/vision-images/{id}', { params: { path: { id } } })));
 export const useDeleteObjectiveReading = () =>
   useRemoval((id) => unwrap(api.DELETE('/objective-readings/{id}', { params: { path: { id } } })));
+
+/** Saves what an image of an objective is for; an empty text takes it out. */
+export function useDescribeVisionImage() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: string; title: string; description: string }) =>
+      unwrap(api.PATCH('/vision-images/{id}', { params: { path: { id } }, body })),
+    onSuccess: () => refreshVision(client),
+  });
+}

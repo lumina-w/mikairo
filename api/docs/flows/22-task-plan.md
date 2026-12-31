@@ -28,10 +28,15 @@ its backlog (flow 15).
 ## Journey
 
 1. **Open.** A checkpoint of an objective and a goal each have a list
-   "Tasks". Empty, it says what it is for and offers "Add a task".
-2. **Add.** A title (1 to 120 characters, digits allowed) and, optionally, a
-   section and a date inside the period. Several can be added in a row.
-3. **Sections.** Optional headings (1 to 80 characters), as in the backlog.
+   "Tasks". Empty, it says what it is for. The page of a checkpoint starts
+   with a card: the area, the objective (its link opens its summary), the days
+   of the checkpoint, what it expects at its end and how many tasks are done.
+2. **Add.** "Add task", at the end of the title line, opens a dialog with the
+   title (1 to 120 characters, digits allowed) and, optionally, a description,
+   a date inside the period and a section.
+3. **Sections.** Optional headings (1 to 80 characters), added from "More
+   actions" and shown side by side where there is room, after the tasks
+   without one.
    Deleting one keeps its tasks, which move to the top.
 4. **Order.** Tasks and sections are dragged, or moved with "Move up" and
    "Move down" from the keyboard and screen readers.
@@ -159,7 +164,8 @@ Approved on 28-12-2026, with the component:
 9. **No repetition, reminders or subtasks.** What repeats is a habit or a
    routine, and Today already shows what is due.
    A task has an optional description instead (owner decision of 31-12-2026):
-   it is written in its form and read in its detail, never in the row.
+   it is written in its form and read in its detail and under the task in its
+   own list, never in the row of Today.
 10. **Not in Calendar or Reports** in the MVP; only in Today and in their own
     list.
 
@@ -177,13 +183,14 @@ Approved on 28-12-2026, with the component:
   section of the same name is reused, or added while there is room.
 - `task_progress` is refused on a sub-goal (`not_allowed`), which has no list.
 - `web`: a checkpoint has its own page,
-  `/goals/vision/objectives/:id/checkpoints/:checkpointId`; a goal has the
+  `/vision/objectives/:id/checkpoints/:checkpointId`; a goal has the
   list first in its Plan tab, which every goal now shows. Every tick goes
   through the outbox, with or without a connection; a refused one goes back to
   what the task was and is reported in Settings, Sync.
 - Order changes by dragging the handle with a mouse, a pen or a finger, with the
-  arrow keys on it or with the menu, as in the backlog
-  (`web/src/features/habits/habit-plan/use-drag-order.ts`, shared by both).
+  arrow keys on it or with the menu, as in the backlog. Its sections may sit
+  side by side, so it has its own hook
+  (`web/src/features/tasks/use-task-drag.ts`).
   Escape during a drag leaves the list as it was.
 - `tasks_count` and `tasks_done` of a checkpoint count only its own list; once
   it is the goal they are in the goal. The sync entity does not carry them:

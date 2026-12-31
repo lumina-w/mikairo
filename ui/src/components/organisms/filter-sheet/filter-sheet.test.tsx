@@ -222,6 +222,18 @@ describe('FilterSheet', () => {
       expect(screen.queryByRole('button', { name: 'Build' })).not.toBeInTheDocument();
     });
 
+    it('goes to rows of three from five filters, so no value is cut', () => {
+      const five = ['a', 'b', 'c', 'd', 'e'].map((id) => ({
+        id,
+        label: `Filter ${id}`,
+        options: [{ value: 'one', label: 'One' }],
+      }));
+      render(<FilterSheet {...base} layout="dropdowns" filters={five} />);
+      const grid = field('Filter a').closest('[data-layout=dropdowns]');
+      expect(grid).toHaveClass('md:grid-cols-3');
+      expect(grid).not.toHaveClass('md:grid-flow-col');
+    });
+
     it('takes several values of each filter and applies them (WCAG 2.1.1)', async () => {
       const user = userEvent.setup();
       const onApply = vi.fn();

@@ -1,7 +1,8 @@
 # Flow 28. The year at a glance
 
-Status: approved by the owner on 30-12-2026. The first delivery (steps 1 to 6) is
-built and its `web` part is not tested yet; the second (steps 7 and 8) is not built.
+Status: approved by the owner on 30-12-2026. Both deliveries are built. The `web`
+part of the first (steps 1 to 6) and the whole second (steps 7 and 8) are not
+tested yet.
 
 Vision is where the user decides where the year goes and checks whether what
 they do takes them there. It has three jobs: remind them what they want and
@@ -48,20 +49,24 @@ First delivery, steps 1 to 6; second delivery, steps 7 and 8.
 
 1. **Open.** The cover comes first, in every view: image, phrase, days left and
    the progress of the year against the expected pace.
-2. **Summary.** One line in words: "4 on pace, 2 behind, 3 to start, 1
-   achieved". Each part filters the board.
-3. **Needs a decision.** Up to three objectives, each with its reason and a link
+2. **Quick filters.** On the board, beside the filter button: "4 on pace", "2 behind",
+   "3 to decide", "1 dropped", one at a time. The filter window does not repeat
+   them.
+3. **Needs a decision.** Up to two objectives, each with its reason and a link
    to where it is decided. "See all" opens the board with them. With none, the
    section does not show.
-4. **Coming up.** The next three dates of the year: checkpoints that close,
+4. **Coming up.** The next two dates of the year: checkpoints that close,
    quarters that open for planning and deadlines. What falls on one day is one
    line, such as "31 March: 4 checkpoints close".
-5. **Areas.** The eight areas, each with its objectives in progress, to start
-   and achieved, and its progress against the pace. One without objectives says
-   so, without judging, and offers to add one. Opening an area filters the
-   board.
+5. **Areas.** In the Year view: the heading of each area says its progress
+   against the pace, and the areas without objectives are listed under the grid,
+   each with the way to add one.
 6. **Views.** Board, **Year** (new) and Quarter (the Plan of flow 26, renamed).
-   Year has one row per objective, grouped by area, with a cell per quarter:
+   Year has one row per objective, grouped by area, with its progress against
+   the pace and a cell per quarter. A cell says what the checkpoint expects, or
+   how it ended against it, and its state; the half-year checkpoint shows under
+   the one of the quarter it ends in. "How to read the year", closed at first,
+   explains it. On a phone each objective lists its quarters one per line:
 
    | Cell | Meaning |
    |---|---|
@@ -71,13 +76,17 @@ First delivery, steps 1 to 6; second delivery, steps 7 and 8.
    | Empty | No checkpoint in that quarter |
 
    The heading of each quarter counts its checkpoints, which shows a year loaded
-   into one quarter, and opens the Quarter view. A row opens its objective.
+   into one quarter, and opens the Quarter view. A row opens the summary of its
+   objective, as the board, the Quarter view and "Needs a decision" do.
 7. **Projection.** The page of a measured objective says where it leads: "At
    this pace, by 15 October", or "At this pace, 71 kg by the deadline".
 8. **Close the year.** From 1 December a banner opens the balance of the year:
-   what was achieved, with images and dates, what was dropped and why, the
-   checkpoints reached, the areas, and a text for what the user learned. At the
-   end, each objective still open can be carried to the next year.
+   its progress and checkpoints beside a text for what the user learned, the areas
+   beside what is still open, what was achieved, with images and dates, and what
+   was dropped and why. Each objective still open can be carried to the next year.
+   Each pair is one column on a phone, and a part whose pair is empty takes the
+   whole row. The banner sits beside the one of the quarterly review, and below it
+   where both do not fit.
 
 ## Rules
 
@@ -115,15 +124,15 @@ One reason per objective, the first that applies. Only objectives in progress.
 ### The year view
 
 - A half-year checkpoint shows in its last quarter, marked as half-year. If that
-  quarter has its own, the cell shows the quarter's and the row says there is
-  also one of the half-year.
+  quarter has its own too, both show, the one of the quarter first.
 - It keeps the filters of area, type and status. Past years can be read.
 
 ### Projection
 
 - It needs a measured objective in progress, four weeks since it started and two
   values on different days. It uses the average change per day since it started.
-- Without change, or going the other way, it says there is no estimate yet.
+- Without change, or going the other way, it says there is no estimate yet. A
+  target already reached, or a deadline that passed, needs none.
 - Savings plans keep their own projected date (flow 24).
 
 ### Closing the year and carrying objectives
@@ -135,6 +144,8 @@ One reason per objective, the first that applies. Only objectives in progress.
   count on", priority, measure and images to a new objective, to start, in the
   next year. Its starting value is the current one; the user confirms the target
   and the deadline.
+- The minimum stays when it still falls between that value and the target;
+  otherwise it is the target.
 - Checkpoints, habits, goals, tasks, routines and savings plans are not copied,
   and the screen says so. Habits keep going on their own.
 - The original keeps its status and history, and says where it went. An
@@ -164,7 +175,7 @@ It is in item 19 of the MVP scope, in R32 and R38, and in section 2 of
 |---|---|---|
 | `GET /visions/{year}/overview` | New: `progress_pct`, `expected_pct`, `counts`, `attention` (all, in order), `upcoming` (three) and `areas` (eight) | 1 |
 | `GET /visions/{year}` | Each objective gains `pace` (`on_pace`, `behind` or null) and `started_on` | 1 |
-| `GET /objectives/{id}/progress` | Gains `projection` (`date`, `value` or null) | 2 |
+| `GET /objectives/{id}/progress` | Gains `projection` (`date`, `value` or null) and `carried_to` | 2 |
 | `GET /visions/{year}/balance` | New: the balance of the year | 2 |
 | `PUT /visions/{year}/balance` | New: `{learned}`, up to 1,000 characters | 2 |
 | `POST /objectives/{id}/carry` | New: `{target, deadline}`; answers the new objective | 2 |
@@ -207,8 +218,7 @@ New columns in `vision`:
 
 - **Routes:** `/vision?view=board|year|plan`; `plan` keeps its address and
   changes its name. `/vision/:year/balance` in the second delivery.
-- **Order on a phone:** cover, summary, needs a decision, coming up, areas
-  (closed at first), views. From a tablet on, "Needs a decision" and "Coming up"
+- **Order on a phone:** cover, needs a decision, coming up, views. From a tablet on, "Needs a decision" and "Coming up"
   go side by side.
 - **Year on a phone:** the title over its four cells, and areas that open and
   close, so 40 objectives stay readable.
@@ -231,7 +241,8 @@ Approved on 30-12-2026:
 2. **What enters:** only what can change a decision about the year. Late tasks
    stay in Today.
 3. **The page** has a summary, what needs a decision, what is coming, the areas
-   and a Year view.
+   and a Year view. Changed on 31-12-2026: the summary became the quick filters
+   of the board and the areas moved to the Year view.
 4. **Objectives to start do not count** in the progress of the year.
 5. **Carrying an objective to the next year** leaves Phase 2.
 6. **Two deliveries:** the year at a glance first; projection and closing after.

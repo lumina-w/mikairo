@@ -1,22 +1,27 @@
-import { ListRow, Stack, Text } from '@mikairo/ui';
+import { Button, ListRow, Menu, Stack, Text } from '@mikairo/ui';
 import { Flag, History, ListChecks, type LucideIcon, Repeat, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { formatMoney } from '@/features/savings/savings-text';
+import { useCheckpointPlan } from '@/features/vision/checkpoint-plan';
+import { type PlanItem, PlanItemLink } from '@/features/vision/objective-link';
 import {
   type Objective,
   type ObjectiveProgress,
   useObjectiveProgress,
 } from '@/features/vision/use-vision';
 import { useVisionText } from '@/features/vision/vision-format';
-import { formatLocalDate } from '@/shared/lib/dates';
+import { tasksPage } from '@/features/vision/tasks-page-path';
+import { usePlanItem } from '@/features/vision/use-plan-item';
+import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 
 interface FollowLine {
   id: string;
   icon: LucideIcon;
   title: string;
   description: string;
-  to: string;
+  /** Where it is changed, or the goal or habit whose summary opens. */
+  to: string | PlanItem;
 }
 
 type LastRecord = NonNullable<ObjectiveProgress['last']>;
@@ -31,11 +36,22 @@ const RECORDED_IN = {
 
 /**
  * How an objective advances in each module: its habits, goals, tasks and savings and the last thing
- * recorded, each with the way to where it is changed (flow 27, step 5). It only reads.
+ * recorded, each with the way to where it is changed (flow 27, step 5). "Plan" gives habits, or a
+ * goal, to the next open quarter without looking for it among the checkpoints.
  */
-export function ObjectiveFollow({ objective, online }: { objective: Objective; online: boolean }) {
+export function ObjectiveFollow({
+  objective,
+  today,
+  online,
+}: {
+  objective: Objective;
+  today: LocalDate;
+  online: boolean;
+}) {
   const { t, i18n } = useTranslation('vision');
-  const { amount, percent } = useVisionText();
+  const { amount, checkpointName, percent } = useVisionText();
+  const { planOf, dialog } = useCheckpointPlan(objective, today, online);
+  const { openItem, summary } = usePlanItem();
   const { data } = useObjectiveProgress(objective.id, online);
   if (!data) return null;
   const { habits, goals, tasks, savings, last } = data;
@@ -56,14 +72,14 @@ export function ObjectiveFollow({ objective, online }: { objective: Objective; o
             ]
               .filter(Boolean)
               .join(' · '),
-      to: `/habits/${habit.id}`,
+      to: { kind: 'habit' as const, id: habit.id },
     })),
     ...goals.map((goal) => ({
       id: goal.id,
       icon: Flag,
       title: goal.title,
       description: t('plan.goal', { progress: percent(goal.progress_pct) }),
-      to: `/goals/${goal.id}`,
+      to: { kind: 'goal' as const, id: goal.id },
     })),
     ...(tasks.total > 0
       ? [
@@ -113,33 +129,43 @@ export function ObjectiveFollow({ objective, online }: { objective: Objective; o
         ]
       : []),
   ];
+  const next = objective.checkpoints.find((row) => row.state === 'open' && planOf(row).length > 0);
   return (
     <Stack as="section" gap={2} aria-labelledby="objective-follow">
-      <Text as="h2" id="objective-follow" variant="heading3">
-        {t('follow.title')}
-      </Text>
+      <Stack direction="horizontal" justify="between" align="center" gap={3} wrap>
+        <Text as="h2" id="objective-follow" variant="heading3">
+          {t('follow.title')}
+        </Text>
+        {next ? (
+          <Menu
+            label={t('follow.planNamed', { period: checkpointName(next) })}
+            items={planOf(next)}
+            trigger={
+              <Button type="button" size="sm" variant="secondary" menu>
+                {t('follow.planNamed', { period: checkpointName(next) })}
+              </Button>
+            }
+          />
+        ) : null}
+      </Stack>
       <Text tone="muted">{t(lines.length > 0 ? 'follow.about' : 'follow.nothing')}</Text>
       {lines.length > 0 ? (
-        <Stack as="ul" gap={1} aria-label={t('follow.title')}>
+        <Stack as="ul" gap={2} columns={2} aria-label={t('follow.title')}>
           {lines.map(({ id, to, ...line }) => (
-            <ListRow key={id} as="li" divider {...line} control="chevron" asChild>
-              <Link to={to} />
+            <ListRow key={id} as="li" {...line} control="chevron" asChild>
+              {typeof to === 'string' ? (
+                <Link to={to} />
+              ) : (
+                <PlanItemLink item={to} onOpen={openItem} />
+              )}
             </ListRow>
           ))}
         </Stack>
       ) : null}
+      {summary}
+      {dialog}
     </Stack>
   );
-}
-
-/** The list of tasks to work on now: the one of an open checkpoint, or the last one with tasks. */
-function tasksPage({ id, checkpoints }: Objective): string {
-  const listed = checkpoints.filter((row) => row.tasks_count > 0 || row.goal);
-  const shown = listed.find((row) => row.state === 'open') ?? listed.at(-1);
-  if (!shown) return '/today';
-  return shown.goal
-    ? `/goals/${shown.goal}?tab=plan`
-    : `/vision/objectives/${id}/checkpoints/${shown.id}`;
 }
 
 /** The measure a record was made in, as the amounts of the vision take it. */

@@ -29,6 +29,7 @@ from habits.services.rules import Errors
 from plans.models import SavingsMovement, SavingsPlan
 from plans.savings import Figures, Terms, expected_on, figures
 from vision.models import Checkpoint, Objective
+from vision.services.periods import ensure_year_open
 
 MAX_PLANS = 5
 LAST_DAY = {
@@ -60,7 +61,7 @@ def plan_for(user: Any, plan_id: Any) -> SavingsPlan:
             deleted_at__isnull=True,
             objective__deleted_at__isnull=True,
         )
-        .select_related("objective__user", "objective__habit", "user")
+        .select_related("objective__user", "objective__habit", "objective__vision__user", "user")
         .first()
     )
     if plan is None:
@@ -76,7 +77,9 @@ def movement_for(user: Any, movement_id: Any) -> SavingsMovement:
             plan__deleted_at__isnull=True,
             plan__objective__deleted_at__isnull=True,
         )
-        .select_related("plan__objective__user", "plan__objective__habit")
+        .select_related(
+            "plan__objective__user", "plan__objective__habit", "plan__objective__vision__user"
+        )
         .first()
     )
     if movement is None:
@@ -124,7 +127,7 @@ def savings_list(objective: Objective) -> dict[str, Any]:
     return {
         "objective": objective.id,
         "currency": objective.currency,
-        "editable": objective.is_open,
+        "editable": objective.is_open and objective.vision.year >= today.year,
         "plans": rows,
         "checkpoints": _proposals(objective, rows, today),
     }
@@ -218,8 +221,10 @@ def _goals_of(objective: Objective) -> list[Any]:
 # ----------------------------------------------------------------------- plans
 
 
-def _editable(objective: Objective) -> Objective:
-    """Lock the objective after the change_seq lock and refuse one that is not active."""
+def _editable(objective: Objective, at: datetime | None = None) -> Objective:
+    """Lock the objective after the change_seq lock and refuse one that is not active or whose
+    year ended before `at`, when a device made the change."""
+    ensure_year_open(objective.vision, at)
     lock_change_seq()
     Objective.objects.select_for_update().get(id=objective.id)
     objective.refresh_from_db()
@@ -287,6 +292,7 @@ def _new_plan(objective: Objective, data: dict[str, Any], today: date) -> Saving
 
 def preview(objective: Objective, data: dict[str, Any]) -> dict[str, Any]:
     """The numbers of a plan that is not saved, next to the ones the objective has."""
+    ensure_year_open(objective.vision)
     if not objective.is_open:
         raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
     today = local_today(objective.user)
@@ -461,6 +467,6 @@ def push_movement(
         plan = movement.plan
         if values["plan"] != plan.id:
             raise field_error("plan", "immutable", _("Cannot change."))
-    _editable(plan.objective)
+    _editable(plan.objective, updated_at)
     _write(plan, movement, values, updated_at)
     return movement, "applied"

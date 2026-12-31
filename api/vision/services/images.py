@@ -9,6 +9,7 @@ from PIL import Image
 from core.errors import ApiError, ErrorCode
 from core.images import MAX_UPLOAD_BYTES, flat_image, to_webp
 from vision.models import Objective, Vision, VisionImage
+from vision.services.periods import ensure_year_open
 
 MAX_IMAGES = 3
 MAX_STORED_BYTES = 300_000
@@ -41,6 +42,7 @@ def _content(upload: Any) -> bytes:
 
 
 def set_cover(vision: Vision, upload: Any) -> Vision:
+    ensure_year_open(vision)
     content = _content(upload)
     with transaction.atomic():
         remove_cover(vision)
@@ -51,6 +53,7 @@ def set_cover(vision: Vision, upload: Any) -> Vision:
 
 @transaction.atomic
 def remove_cover(vision: Vision) -> Vision:
+    ensure_year_open(vision)
     deleted, _rows = VisionImage.objects.filter(vision=vision, objective__isnull=True).delete()
     if deleted:
         vision.save(update_fields=["updated_at"])
@@ -58,6 +61,7 @@ def remove_cover(vision: Vision) -> Vision:
 
 
 def add_image(objective: Objective, upload: Any) -> Objective:
+    ensure_year_open(objective.vision)
     content = _content(upload)
     with transaction.atomic():
         objective.save(update_fields=["updated_at"])  # takes the row: serializes the count
@@ -75,14 +79,33 @@ def add_image(objective: Objective, upload: Any) -> Objective:
 
 
 def image_for(user: Any, image_id: Any) -> VisionImage:
-    image = VisionImage.objects.filter(user=user, id=image_id).select_related("objective").first()
+    image = (
+        VisionImage.objects.filter(user=user, id=image_id)
+        .select_related("objective", "vision__user")
+        .first()
+    )
     if image is None:
         raise ApiError(404, ErrorCode.NOT_FOUND, _("Not found."))
     return image
 
 
 @transaction.atomic
+def describe_image(image: VisionImage, data: dict[str, Any]) -> Objective:
+    """What an image of an objective is for. The cover says it with the phrase of the year."""
+    if image.objective is None:
+        raise ApiError(404, ErrorCode.NOT_FOUND, _("Not found."))
+    ensure_year_open(image.vision)
+    for name in ("title", "description"):
+        if name in data:
+            setattr(image, name, data[name] or None)
+    image.save(update_fields=["title", "description", "updated_at"])
+    image.objective.save(update_fields=["updated_at"])
+    return image.objective
+
+
+@transaction.atomic
 def delete_image(image: VisionImage) -> None:
+    ensure_year_open(image.vision)
     owner = image.objective or image.vision
     image.delete()
     owner.save(update_fields=["updated_at"])

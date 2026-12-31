@@ -147,7 +147,16 @@
     "taken": "Retiro",
     "waiting": "Sin sincronizar",
     "delete": "Eliminar el movimiento del {{date}}",
-    "deleted": "Movimiento eliminado."
+    "deleted": "Movimiento eliminado.",
+    "pages": {
+      "name": "Páginas de movimientos",
+      "page": "Página {{page}}",
+      "previous": "Página anterior",
+      "next": "Página siguiente",
+      "first": "Ya estás en la primera página",
+      "last": "Ya estás en la última página",
+      "status": "Página {{page}} de {{pages}}"
+    }
   },
   "facts": {
     "title": "El plan",
@@ -161,7 +170,7 @@
     "monthly": "Cada mes, el día {{day}}"
   },
   "page": {
-    "back": "Volver al objetivo",
+    "more": "Más acciones",
     "saved": "Ahorrado",
     "complete": "Completaste este plan. Cuando lo cumplas, marca el objetivo como logrado.",
     "delete": "Eliminar plan",
@@ -174,6 +183,7 @@
     "progress": "{{done}} de {{total}} al día"
   },
   "errors": {
+    "vision_year_closed": "Ese año ya terminó: solo se puede consultar.",
     "savings_not_available": "Solo un objetivo que cuenta dinero hacia arriba lleva un plan de ahorro.",
     "savings_limit_reached": "Un objetivo lleva hasta cinco planes de ahorro.",
     "savings_balance_negative": "No se puede: el plan quedaría con menos de cero.",

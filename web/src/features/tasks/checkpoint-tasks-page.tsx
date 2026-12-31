@@ -8,24 +8,29 @@ import {
 } from '@mikairo/ui';
 import { RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useNavigate, useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
+import { CheckpointCard } from '@/features/tasks/checkpoint-card';
+import { TaskActions } from '@/features/tasks/task-actions';
 import { TaskBoard } from '@/features/tasks/task-board';
 import { useTaskList } from '@/features/tasks/use-tasks';
 import { useObjective } from '@/features/vision/use-vision';
 import { useVisionText } from '@/features/vision/vision-format';
+import { periodOf } from '@/features/vision/vision-periods';
+import { VisionTrail } from '@/features/vision/vision-trail';
 import { describeError } from '@/shared/api/describe-error';
 import { useOnline } from '@/shared/hooks/use-online';
 import { todayIn } from '@/shared/lib/dates';
 
 /**
- * `/vision/objectives/:id/checkpoints/:checkpointId` (flow 22): the tasks of a checkpoint.
+ * `/vision/objectives/:id/checkpoints/:checkpointId` (flow 22): the tasks of a checkpoint,
+ * under a card that says what they are for. What adds to the list is in the title line.
  * Once it became the goal of the quarter its tasks are in the plan of that goal.
  */
 export function CheckpointTasksPage() {
-  const { t } = useTranslation(['tasks', 'common']);
+  // The dialogs use the others: loaded late, they would blank the page as one opens.
+  const { t } = useTranslation(['tasks', 'common', 'goals', 'habitForm', 'today', 'vision']);
   const { id = '', checkpointId = '' } = useParams();
-  const navigate = useNavigate();
   const me = useMe();
   const online = useOnline();
   const timeZone = me.data?.timezone ?? 'UTC';
@@ -69,7 +74,9 @@ export function CheckpointTasksPage() {
     );
   }
 
-  const title = t('page.title', { period: checkpointName(checkpoint) });
+  const period = periodOf(checkpoint);
+  const title = period ? t(`page.${period.span}.${period.number}` as 'page.quarter.1') : t('title');
+  const owner = { kind: 'checkpoint' as const, id: checkpoint.id };
   const targets = objective.data.checkpoints
     .filter(
       (item) =>
@@ -83,27 +90,39 @@ export function CheckpointTasksPage() {
       title={title}
       sectionMenuLabel={t('common:actions.goToSection')}
       documentTitle={t('common:pageTitle', { page: title })}
-      description={objective.data.title}
       wrapActions
       actions={
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => void navigate(`/vision/objectives/${id}`)}
-        >
-          {t('page.back')}
-        </Button>
+        <TaskActions
+          owner={owner}
+          list={list.data}
+          today={today}
+          timeZone={timeZone}
+          online={online}
+        />
       }
     >
       <Stack gap={5}>
+        <VisionTrail
+          year={objective.data.year}
+          steps={[
+            { label: objective.data.title, to: `/vision/objectives/${id}` },
+            { label: title, to: `/vision/objectives/${id}/checkpoints/${checkpointId}` },
+          ]}
+        />
         {!online ? (
           <Banner tone="info" title={t('title')} dismissLabel={t('dismiss')} action={null}>
             {t('offlineBody')}
           </Banner>
         ) : null}
+        <CheckpointCard
+          objective={objective.data}
+          checkpoint={checkpoint}
+          tasks={list.data.tasks}
+        />
         <TaskBoard
-          owner={{ kind: 'checkpoint', id: checkpoint.id }}
+          owner={owner}
           list={list.data}
+          headingLevel={2}
           targets={targets}
           today={today}
           timeZone={timeZone}

@@ -18,20 +18,30 @@
   "moveUp": "Move up",
   "moveDown": "Move down",
   "moveInstructions": "Use the up and down arrow keys to move it.",
+  "more": "More actions",
   "page": {
-    "title": "Tasks: {{period}}",
-    "back": "Back to the objective"
+    "half_year": {
+      "1": "Tasks for the first half of the year",
+      "2": "Tasks for the second half of the year"
+    },
+    "quarter": {
+      "1": "Tasks for the first quarter",
+      "2": "Tasks for the second quarter",
+      "3": "Tasks for the third quarter",
+      "4": "Tasks for the fourth quarter"
+    }
+  },
+  "card": {
+    "period": "{{period}}: {{start}} to {{end}}",
+    "progress": "Tasks done",
+    "done": "{{done}} of {{total}} done"
   },
   "empty": {
     "title": "No tasks yet",
     "body": "Write down what you will do once to get there: book, buy, call. With a day, it shows in Today.",
     "closed": "This list ended without tasks."
   },
-  "add": {
-    "label": "New task",
-    "help": "Enter adds it, Esc clears it",
-    "dated": "Add with a day"
-  },
+  "add": "Add task",
   "form": {
     "new": "New task",
     "edit": "Edit task",
@@ -62,7 +72,11 @@
     "closed": "The list is closed"
   },
   "stage": {
-    "add": "New section",
+    "add": "Add section",
+    "new": "New section",
+    "added": "Section added.",
+    "example": "To buy",
+    "help": "Groups tasks of this list.",
     "placeholder": "Section name",
     "required": "Write a name.",
     "rename": "Rename",

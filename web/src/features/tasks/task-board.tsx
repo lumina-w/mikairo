@@ -1,7 +1,6 @@
 import {
   Button,
   EmptyState,
-  InlineTextField,
   type MenuItem,
   Stack,
   StageHeading,
@@ -16,7 +15,7 @@ import {
   Text,
   toast,
 } from '@mikairo/ui';
-import { ArrowRight, CalendarPlus } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
@@ -26,11 +25,12 @@ import {
   moveItem,
   moveStage,
 } from '@/features/habits/habit-plan/backlog-order';
-import { useDragOrder } from '@/features/habits/habit-plan/use-drag-order';
 import { MoveTasksDialog, type MoveTarget, TaskDialog } from '@/features/tasks/task-dialogs';
 import { useTaskText } from '@/features/tasks/task-text';
 import type { Task } from '@/features/tasks/task-ticks';
+import { useTaskDrag } from '@/features/tasks/use-task-drag';
 import {
+  takesChanges,
   type TaskList,
   type TaskOwner,
   type TaskStage,
@@ -40,14 +40,16 @@ import {
 import type { LocalDate } from '@/shared/lib/dates';
 
 /**
- * The tasks of a checkpoint or a goal (flow 22): the ones without a section, then by section, with
- * the done ones folded at the end. They are edited online and ticked with or without a connection;
- * once the list closes it is read only and its pending tasks can go to a later checkpoint.
+ * The tasks of a checkpoint or a goal (flow 22): the ones without a section, then the sections
+ * side by side, with the done ones folded at the end. `TaskActions`, in the title line above, adds
+ * to it. They are edited online and ticked with or without a connection; once the list closes it is
+ * read only and its pending tasks can go to a later checkpoint.
  */
 export function TaskBoard({
   owner,
   list,
   targets,
+  headingLevel = 3,
   today,
   timeZone,
   online,
@@ -56,6 +58,8 @@ export function TaskBoard({
   list: TaskList;
   /** The later checkpoints of the objective, where the pending tasks of a closed list can go. */
   targets: readonly MoveTarget[];
+  /** The level of its sections, from its place in the page. */
+  headingLevel?: 2 | 3;
   today: LocalDate;
   timeZone: string;
   online: boolean;
@@ -67,14 +71,13 @@ export function TaskBoard({
   const [renaming, setRenaming] = useState<string>();
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
   const [doneOpen, setDoneOpen] = useState(false);
-  const [form, setForm] = useState<{ task: Task | undefined }>();
+  const [changing, setChanging] = useState<Task>();
   const [moving, setMoving] = useState(false);
-  const [addError, setAddError] = useState<string>();
-  const [stageError, setStageError] = useState<string>();
   const ids = useId();
   const locale = i18n.language;
 
   const { editable } = list;
+  const organizes = takesChanges(list, today);
   const offline = online ? undefined : t('offline');
   const edit: StageHeadingDisabledProps = offline
     ? { disabled: true as const, disabledReason: offline }
@@ -91,7 +94,7 @@ export function TaskBoard({
   const reorder = (order: ReturnType<typeof moveItem>) => {
     if (order) void run(actions.reorder.mutateAsync({ stages: order.stages, tasks: order.items }));
   };
-  const drag = useDragOrder({ stages: list.stages, items: list.tasks }, ids, (order) =>
+  const drag = useTaskDrag({ stages: list.stages, items: list.tasks }, ids, (order) =>
     run(actions.reorder.mutateAsync({ stages: order.stages, tasks: order.items })),
   );
   const ordered = drag.list;
@@ -107,7 +110,7 @@ export function TaskBoard({
       : [];
 
   const menuOf = (task: Task): MenuItem[] => [
-    { value: 'edit', label: t('row.edit'), onSelect: () => setForm({ task }) },
+    { value: 'edit', label: t('row.edit'), onSelect: () => setChanging(task) },
     ...(task.done_at
       ? []
       : [
@@ -125,7 +128,7 @@ export function TaskBoard({
 
   const row = (task: Task) => {
     // Offline the menu and the handle leave: only ticking works, and the notice above says so.
-    const canEdit = editable && online;
+    const canEdit = organizes && online;
     const menu: TaskRowActionsProps = canEdit
       ? { actions: menuOf(task), actionsLabel: t('row.actions', { task: task.title }) }
       : {};
@@ -141,17 +144,22 @@ export function TaskBoard({
           }
         : {};
     return (
-      <TaskRow
-        key={task.id}
-        as="li"
-        title={task.title}
-        done={Boolean(task.done_at)}
-        onDoneChange={(next) => void tick(task, next)}
-        {...dateOf(task, editable)}
-        {...rowEdit}
-        {...menu}
-        {...move}
-      />
+      <Stack key={task.id} as="li" gap={1}>
+        <TaskRow
+          title={task.title}
+          done={Boolean(task.done_at)}
+          onDoneChange={(next) => void tick(task, next)}
+          {...dateOf(task, editable)}
+          {...rowEdit}
+          {...menu}
+          {...move}
+        />
+        {task.description ? (
+          <Text variant="caption" tone="muted">
+            {task.description}
+          </Text>
+        ) : null}
+      </Stack>
     );
   };
   const rows = (tasks: Task[], label: string, id?: string) =>
@@ -188,7 +196,7 @@ export function TaskBoard({
             onRenameCancel: () => setRenaming(undefined),
           }
         : {};
-    const menu: StageHeadingActionsProps = editable
+    const menu: StageHeadingActionsProps = organizes
       ? {
           actionsLabel: t('row.actions', { task: stage.title }),
           actions: [
@@ -211,7 +219,7 @@ export function TaskBoard({
           ],
         }
       : {};
-    const move: { move?: StageHeadingMove } = editable
+    const move: { move?: StageHeadingMove } = organizes
       ? {
           move: {
             label: t('row.move', { task: stage.title }),
@@ -225,6 +233,7 @@ export function TaskBoard({
       <Stack as="section" gap={2} key={stage.id} id={drag.stageId(stage.id)}>
         <StageHeading
           title={stage.title}
+          level={headingLevel}
           locale={locale}
           count={tasks.length}
           countLabel={(n) => t('stage.pending', { count: tasks.length, n })}
@@ -254,6 +263,8 @@ export function TaskBoard({
     );
   };
 
+  const sections = drag.stages.map(stageBlock).filter((section) => section !== null);
+
   return (
     <Stack gap={4}>
       {!editable ? (
@@ -277,79 +288,32 @@ export function TaskBoard({
       {list.tasks.length === 0 && list.stages.length === 0 ? (
         <EmptyState
           size="card"
-          headingLevel={3}
+          headingLevel={headingLevel}
           illustration="empty-today"
           title={t('empty.title')}
           action={null}
         >
-          {editable ? t('empty.body') : t('empty.closed')}
+          {organizes ? t('empty.body') : t('empty.closed')}
         </EmptyState>
       ) : null}
       {editable && list.tasks.length > 0 && pending.length === 0 ? (
         <Text tone="muted">{t('allDone')}</Text>
-      ) : null}
-      {editable ? (
-        <Stack gap={2}>
-          <InlineTextField
-            label={t('add.label')}
-            placeholder={t('form.titlePlaceholder')}
-            helper={t('add.help')}
-            maxLength={120}
-            locale={locale}
-            tooShortMessage={t('form.titleRequired')}
-            counterLabel={(length, max) => t('counter', { length, max })}
-            error={addError}
-            {...edit}
-            onValueChange={() => setAddError(undefined)}
-            onSubmit={(title) =>
-              void actions.addTask
-                .mutateAsync({ title, stage: null, due_date: null })
-                .catch((error: unknown) => setAddError(explain(error)))
-            }
-          />
-          <Stack direction="horizontal">
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              icon={CalendarPlus}
-              {...blockedBy(offline)}
-              onClick={() => setForm({ task: undefined })}
-            >
-              {t('add.dated')}
-            </Button>
-          </Stack>
-        </Stack>
       ) : null}
       {rows(
         itemsOf(ordered, null).filter((task) => !task.done_at),
         t('loose'),
         drag.listId(null),
       )}
-      {drag.stages.map(stageBlock)}
-      {editable ? (
-        <InlineTextField
-          label={t('stage.add')}
-          placeholder={t('stage.placeholder')}
-          helper={t('add.help')}
-          maxLength={80}
-          locale={locale}
-          tooShortMessage={t('stage.required')}
-          counterLabel={(length, max) => t('counter', { length, max })}
-          error={stageError}
-          {...edit}
-          onValueChange={() => setStageError(undefined)}
-          onSubmit={(title) =>
-            void actions.addStage
-              .mutateAsync(title)
-              .catch((error: unknown) => setStageError(explain(error)))
-          }
-        />
+      {sections.length > 0 ? (
+        <Stack gap={5} columns={sections.length > 1 ? 2 : 1}>
+          {sections}
+        </Stack>
       ) : null}
       {done.length ? (
         <Stack as="section" gap={2}>
           <StageHeading
             title={t('done.title')}
+            level={headingLevel}
             locale={locale}
             count={done.length}
             countLabel={(n) => t('done.count', { count: done.length, n })}
@@ -360,14 +324,14 @@ export function TaskBoard({
           {doneOpen ? rows(done, t('done.title'), `${ids}-done`) : null}
         </Stack>
       ) : null}
-      {form ? (
+      {changing ? (
         <TaskDialog
           owner={owner}
           list={list}
-          task={form.task}
+          task={changing}
           today={today}
           explain={explain}
-          onClose={() => setForm(undefined)}
+          onClose={() => setChanging(undefined)}
         />
       ) : null}
       {moving ? (

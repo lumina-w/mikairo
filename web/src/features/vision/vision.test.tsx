@@ -18,6 +18,7 @@ import { mockSession } from '@/mocks/state';
 import type { components } from '@/shared/api/schema.gen';
 import { wipeLocalData } from '@/shared/offline/db';
 import { setupMockServer } from '@/test/msw';
+import { trailOf } from '@/test/trail';
 
 const server = setupMockServer();
 const guitar = example<Vision>('getVision').objectives[0]!;
@@ -56,6 +57,19 @@ function renderAt(route: string) {
   return { user: userEvent.setup(), router };
 }
 
+/** Chooses a value of a filter and applies it. */
+async function choose(
+  user: ReturnType<typeof userEvent.setup>,
+  sheet: HTMLElement,
+  filter: RegExp,
+  option: string,
+) {
+  await user.click(within(sheet).getByRole('combobox', { name: filter }));
+  await user.click(await screen.findByRole('option', { name: option }));
+  await user.keyboard('{Escape}');
+  await user.click(within(sheet).getByRole('button', { name: 'Aplicar' }));
+}
+
 const at = (date: string) => vi.setSystemTime(new Date(`${date}T15:00:00Z`));
 
 beforeEach(async () => {
@@ -75,19 +89,49 @@ describe('the board of the vision (flow 21)', () => {
     expect(await screen.findByRole('region', { name: 'Mi visión para 2027' })).toBeInTheDocument();
     expect(screen.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('Empieza en 4 días')).toBeInTheDocument();
-    const card = screen.getByRole('listitem');
-    expect(within(card).getByRole('link', { name: guitar.title })).toHaveAttribute('href', detail);
+    const link = screen.getByRole('link', { name: guitar.title });
+    expect(link).toHaveAttribute('href', detail);
+    const card = link.closest('li')!;
     expect(within(card).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
   });
 
-  it('sends the address of a year to its board, and stops at the next one', async () => {
+  it('opens the summary of an objective over the board, with a way to edit it', async () => {
+    const { user, router } = renderAt('/vision?year=2027');
+    const card = await screen.findByRole('link', { name: guitar.title });
+    await user.click(card);
+    const dialog = within(await screen.findByRole('dialog', { name: guitar.title }));
+    expect(router.state.location.pathname).toBe('/vision');
+    expect(await dialog.findByRole('button', { name: 'Editar' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(card);
+    await user.click(await screen.findByRole('link', { name: 'Ver detalle completo' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(detail));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('sends the address of a year to its board', async () => {
     const { router } = renderAt('/goals/vision/2027');
     await screen.findByText('Mi visión para 2027');
     expect(router.state.location.search).toBe('?year=2027');
-    expect(screen.getByRole('button', { name: 'Año siguiente' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+  });
+
+  it('changes the year from its menu, which adds the years with a vision', async () => {
+    server.use(http.get('/visions', () => HttpResponse.json({ years: [2027, 2025] })));
+    const { user, router } = renderAt('/vision?year=2027');
+    await screen.findByText('Mi visión para 2027');
+    await user.click(screen.getByRole('button', { name: 'Año de la visión: 2027' }));
+    const menu = within(await screen.findByRole('menu', { name: 'Año de la visión' }));
+    expect(await menu.findByRole('menuitem', { name: '2025' })).toBeInTheDocument();
+    expect(menu.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      '2027 (próximo)',
+      '2026 (actual)',
+      '2025',
+    ]);
+    await user.click(menu.getByRole('menuitem', { name: '2026 (actual)' }));
+    expect(router.state.location.search).toContain('year=2026');
+    expect(await screen.findByText('Aún no tienes visión para 2026')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Añadir objetivo' })).not.toBeInTheDocument();
   });
 
   it('keeps the old addresses of an objective', async () => {
@@ -108,16 +152,21 @@ describe('the board of the vision (flow 21)', () => {
     expect(screen.getByText('Cerrar bien')).toBeInTheDocument();
   });
 
-  it('filters the board by status', async () => {
+  it('filters the board and takes the filter off with its chip', async () => {
     const { user } = renderAt('/vision?year=2027');
-    await user.click(await screen.findByRole('button', { name: 'Filtros' }));
+    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
     const sheet = await screen.findByRole('dialog', { name: 'Filtrar objetivos' });
-    await user.click(within(sheet).getByRole('button', { name: 'Descartado' }));
-    await user.click(within(sheet).getByRole('button', { name: 'Ver objetivos' }));
+    // The columns are the status, so the window has no filter for it.
+    expect(within(sheet).queryByRole('combobox', { name: /^Estado/ })).not.toBeInTheDocument();
+    await choose(user, sheet, /^Tipo/, 'Medible');
     expect(
       await screen.findByText('Ningún objetivo coincide con los filtros.'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Filtros (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filtrar (1)' })).toBeInTheDocument();
+    // Its chip takes it off, and the board shows its columns again.
+    await user.click(screen.getByRole('button', { name: 'Tipo: Medible' }));
+    expect(await screen.findByRole('link', { name: guitar.title })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filtrar' })).toBeInTheDocument();
   });
 
   it('adds an objective with the even split of its measure', async () => {
@@ -236,7 +285,7 @@ describe('the columns of the board (flow 27)', () => {
     );
   });
 
-  it('drops a card from its menu and leaves it under the filter', async () => {
+  it('drops a card from its menu and leaves it under its quick filter', async () => {
     const { user } = renderAt('/vision?year=2027');
     await moveTo(user, 'Descartar');
     const dialog = await screen.findByRole('dialog', { name: 'Descartar el objetivo' });
@@ -244,10 +293,7 @@ describe('the columns of the board (flow 27)', () => {
     await waitFor(() =>
       expect(screen.queryByRole('link', { name: guitar.title })).not.toBeInTheDocument(),
     );
-    await user.click(await screen.findByRole('button', { name: 'Filtros' }));
-    const sheet = await screen.findByRole('dialog', { name: 'Filtrar objetivos' });
-    await user.click(within(sheet).getByRole('button', { name: 'Descartado' }));
-    await user.click(within(sheet).getByRole('button', { name: 'Ver objetivos' }));
+    await user.click(await screen.findByRole('button', { name: '1 descartado' }));
     const dropped = await screen.findByRole('region', { name: 'Descartados' });
     expect(within(dropped).getByRole('link', { name: guitar.title })).toBeInTheDocument();
   });
@@ -295,11 +341,19 @@ describe('an objective (flow 21)', () => {
     expect(screen.queryByRole('button', { name: 'Añadir valor' })).not.toBeInTheDocument();
   });
 
+  it('says where it is, each step a link', async () => {
+    renderAt(detail);
+    expect(await trailOf()).toEqual([
+      ['Visión', '/vision'],
+      ['2027', '/vision?year=2027'],
+      [guitar.title, detail],
+    ]);
+  });
+
   it('keeps a checkpoint closed until its window and says when it opens', async () => {
     renderAt(detail);
     expect(await screen.findByText('Podrás planearla desde el 29 de diciembre')).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Crear hábito' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Hacerla mi meta' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Planear: / })).not.toBeInTheDocument();
   });
 
   it('leads a closed checkpoint to the review of its quarter', async () => {
@@ -314,7 +368,8 @@ describe('an objective (flow 21)', () => {
   it('plans an open quarter with a new habit', async () => {
     at('2026-12-29');
     const { user, router } = renderAt(detail);
-    await user.click(await screen.findByRole('button', { name: 'Crear hábito' }));
+    await user.click(await screen.findByRole('button', { name: 'Planear: Primer trimestre' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Crear hábito' }));
     expect(await screen.findByRole('dialog', { name: 'Crear un hábito' })).toBeInTheDocument();
     expect(router.state.location).toMatchObject({
       pathname: detail,
@@ -332,10 +387,10 @@ describe('an objective (flow 21)', () => {
     );
     renderAt(detail);
     await screen.findByRole('heading', { level: 1, name: guitar.title });
-    expect(screen.queryByRole('heading', { name: 'Detalles' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Sobre este objetivo' })).not.toBeInTheDocument();
   });
 
-  it('leads an open achievement with its mark and plans it from a menu', async () => {
+  it('gathers what can be done with an open achievement checkpoint in one menu', async () => {
     at('2026-12-29');
     server.use(
       http.get('/objectives/{id}', () =>
@@ -343,15 +398,20 @@ describe('an objective (flow 21)', () => {
       ),
     );
     const { user, router } = renderAt(detail);
-    expect(await screen.findByRole('button', { name: 'Marcar lograda' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Crear hábito' })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /^Más acciones: / }));
+    await user.click(await screen.findByRole('button', { name: /^Más acciones: / }));
     const menu = await screen.findByRole('menu', { name: /^Más acciones: / });
     expect(
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual(['Crear hábito', 'Vincular hábitos', 'Hacerla mi meta']);
+    ).toEqual([
+      'Marcar lograda',
+      'Crear hábito',
+      'Vincular hábitos',
+      'Hacerla objetivo del trimestre',
+      'Editar etapa',
+      'Eliminar etapa',
+    ]);
     await user.click(within(menu).getByRole('menuitem', { name: 'Crear hábito' }));
     expect(await screen.findByRole('dialog', { name: 'Crear un hábito' })).toBeInTheDocument();
     expect(router.state.location).toMatchObject({
@@ -366,29 +426,81 @@ describe('an objective (flow 21)', () => {
     at('2026-12-29');
     const { user } = renderAt(detail);
     server.use(http.get('/goals/locks', () => HttpResponse.json([])));
-    await user.click(await screen.findByRole('button', { name: 'Hacerla mi meta' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Nueva meta' });
+    await user.click(await screen.findByRole('button', { name: 'Planear: Primer trimestre' }));
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Hacerla objetivo del trimestre' }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Nuevo objetivo trimestral' });
     expect(within(dialog).getByText(/Planea una etapa de Comprar una guitarra/)).toBeVisible();
     expect(within(dialog).queryByRole('combobox', { name: /Área/ })).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
     await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
     expect(within(dialog).getByRole('textbox', { name: /^Título/ })).toHaveValue(guitar.title);
   });
 
+  it('says that an achievement without tasks happens or not, and offers them', async () => {
+    at('2026-12-29');
+    server.use(
+      http.get('/objectives/{id}', () =>
+        HttpResponse.json({
+          ...guitar,
+          type: 'achievement' as const,
+          unit: null,
+          minimum: null,
+          target: null,
+          progress_pct: 0,
+        }),
+      ),
+      http.get('/objectives/{id}/progress', () =>
+        HttpResponse.json({
+          habits: [],
+          goals: [],
+          tasks: { total: 0, done: 0, late: 0 },
+          savings: null,
+          last: null,
+          projection: null,
+          carried_to: null,
+        }),
+      ),
+    );
+    const { user, router } = renderAt(detail);
+    expect(await screen.findByText('Se cumple o no')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Añadir tareas' }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        `${detail}/checkpoints/${guitar.checkpoints[0]!.id}`,
+      ),
+    );
+  });
+
+  it('describes a reference image', async () => {
+    const { user } = renderAt(detail);
+    await user.click(await screen.findByRole('button', { name: 'Describir la imagen 1' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Describir la imagen 1' });
+    const title = within(dialog).getByRole('textbox', { name: /Título/ });
+    await user.clear(title);
+    await user.type(title, 'La de mis sueños');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText('La de mis sueños')).toBeInTheDocument();
+  });
+
   it('drops it with a note and takes it up again', async () => {
     const { user } = renderAt(detail);
-    await user.click(await screen.findByRole('button', { name: 'Descartar' }));
+    await user.click(await screen.findByRole('button', { name: 'Más acciones' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Descartar' }));
     const dialog = await screen.findByRole('dialog', { name: 'Descartar el objetivo' });
     await user.type(within(dialog).getByRole('textbox', { name: /Nota/ }), 'Otro año');
     await user.click(within(dialog).getByRole('button', { name: 'Descartar' }));
     await user.click(await screen.findByRole('button', { name: 'Retomar' }));
-    expect(await screen.findByRole('button', { name: 'Marcar como logrado' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Editar' })).toBeInTheDocument();
   });
 
   it('deletes it without asking for it again', async () => {
     const read = vi.fn();
     const { user, router } = renderAt(detail);
     await screen.findByRole('heading', { name: guitar.title });
-    await user.click(screen.getByRole('button', { name: 'Eliminar' }));
+    await user.click(await screen.findByRole('button', { name: 'Más acciones' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Eliminar' }));
     server.use(
       http.get('/objectives/{id}', () => {
         read();
@@ -408,7 +520,8 @@ describe('an objective (flow 21)', () => {
       ),
     );
     const { user, router } = renderAt(detail);
-    await user.click(await screen.findByRole('button', { name: 'Eliminar' }));
+    await user.click(await screen.findByRole('button', { name: 'Más acciones' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Eliminar' }));
     const dialog = await screen.findByRole('alertdialog', { name: '¿Eliminar el objetivo?' });
     await user.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());

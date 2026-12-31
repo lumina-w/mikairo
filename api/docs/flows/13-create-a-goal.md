@@ -120,6 +120,7 @@ them offline.
 |---|---|
 | Missing or out-of-range fields: `horizon`, `period_start` or `area` of a parent goal, title length, empty why or verification, a deadline outside the period | `400 validation_error` on the field |
 | Period not current or next, or `period_start` not the first day of a week (by `week_start_day`), month or quarter | `422 goal_period_invalid` |
+| A quarter that started or starts in less than 48 hours (R34) | `422 goal_period_invalid` with `closes_on` |
 | A fourth parent goal in that horizon and period | `422 goal_limit_reached` with `limit` |
 | The objective is achieved or dropped | `422 objective_not_active` |
 | An objective in a quarterly goal, or of another period | `400 validation_error` on `objective` |

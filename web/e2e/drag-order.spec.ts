@@ -2,7 +2,9 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@e2e/fixtures';
 
 const DEEP_WORK = '/habits/5b4c3d2e-1f0a-4987-a654-32fedcba9876';
-const GOAL_PLAN = '/goals/7e6d5c4b-3a29-4180-9f6e-5d4c3b2a1908?tab=plan';
+/** A monthly goal of the example and a day of its month: once it ends it takes no more tasks. */
+const GOAL_PLAN = '/goals/9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d?tab=plan';
+const GOAL_NOW = new Date('2026-12-10T15:00:00Z');
 
 async function centerOf(locator: Locator) {
   const box = await locator.boundingBox();
@@ -21,10 +23,12 @@ async function dragOver(page: Page, handle: Locator, target: Locator) {
 }
 
 async function addTasks(page: Page, titles: string[]) {
-  const input = page.getByRole('textbox', { name: 'Nueva tarea' });
+  const dialog = page.getByRole('dialog', { name: 'Nueva tarea' });
   for (const title of titles) {
-    await input.fill(title);
-    await input.press('Enter');
+    await page.getByRole('button', { name: 'Añadir tarea' }).click();
+    await dialog.getByRole('textbox', { name: /^Tarea/ }).fill(title);
+    await dialog.getByRole('button', { name: 'Guardar' }).click();
+    await expect(dialog).toBeHidden();
     await expect(page.getByRole('checkbox', { name: title })).toBeVisible();
   }
 }
@@ -33,6 +37,7 @@ const handleOf = (page: Page, name: string) => page.getByRole('button', { name: 
 
 test.describe('ordering by dragging (flow 15, flow 22 step 4)', () => {
   test('drags a task over another, and Escape leaves it as it was', async ({ page }) => {
+    await page.clock.setFixedTime(GOAL_NOW);
     await page.goto('/goals');
     await page.goto(GOAL_PLAN);
     await addTasks(page, ['Primera', 'Segunda', 'Tercera']);
@@ -76,6 +81,7 @@ test.describe('ordering by dragging (flow 15, flow 22 step 4)', () => {
 
   test('drags with a finger without scrolling the page', async ({ page, hasTouch }) => {
     test.skip(!hasTouch, 'only on a touch screen');
+    await page.clock.setFixedTime(GOAL_NOW);
     await page.goto('/goals');
     await page.goto(GOAL_PLAN);
     await addTasks(page, ['Primera', 'Segunda']);

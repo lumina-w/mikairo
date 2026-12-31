@@ -189,7 +189,7 @@ def decide(objective: Objective, quarter: int, data: dict[str, Any]) -> None:
         if before is None or before.decision not in CLOSING:
             raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
         if decision != before.decision:
-            reopen_objective(objective)
+            reopen_objective(objective, reviewing=True)
     errors = Errors()
     if missing is not None and decision != ReviewDecision.ADJUST:
         errors.add("missing", "not_allowed", _("Only an adjusted objective takes this."))
@@ -205,9 +205,9 @@ def decide(objective: Objective, quarter: int, data: dict[str, Any]) -> None:
     note = (data.get("note") or "").strip() or None
     if objective.is_open:
         if decision == ReviewDecision.DROP:
-            drop_objective(objective, note)
+            drop_objective(objective, note, reviewing=True)
         elif decision == ReviewDecision.ACHIEVE:
-            achieve_objective(objective, None)
+            achieve_objective(objective, None, reviewing=True)
     ObjectiveReview.objects.update_or_create(
         objective=objective,
         period_start=start,

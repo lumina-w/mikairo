@@ -106,6 +106,13 @@ describe('ObjectiveCard', () => {
     expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'action');
   });
 
+  it('says what comes next only when the product passes it', () => {
+    const { container, rerender } = render(<ObjectiveCard {...trip} />);
+    expect(container.querySelector('[data-part="next"]')).not.toBeInTheDocument();
+    rerender(<ObjectiveCard {...trip} next="Next: $1,200,000, by June 30" />);
+    expect(screen.getByText('Next: $1,200,000, by June 30')).toBeInTheDocument();
+  });
+
   it('shows the deadline and an action outside the link', () => {
     render(
       <ObjectiveCard

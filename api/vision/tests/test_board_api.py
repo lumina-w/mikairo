@@ -134,8 +134,9 @@ class TestStart:
         assert new_habit(auth_client, checkpoint=checkpoint).status_code == 201
         assert self.status(item["id"]) == "active"
 
-    def test_its_goal_starts_it(self, vision, auth_client):
+    def test_its_goal_starts_it(self, vision, auth_client, clock):
         item = objective(auth_client, checkpoints=QUARTER)
+        clock(2026, 12, 28)
         response = auth_client.post(f"{API}/goals", goal_body(item["checkpoints"][0]["id"]))
         assert response.status_code == 201, response.json()
         assert self.status(item["id"]) == "active"
@@ -163,6 +164,8 @@ class TestProgress:
             "tasks": {"done": 0, "total": 0, "late": 0},
             "savings": None,
             "last": None,
+            "projection": None,
+            "carried_to": None,
         }
 
     def test_what_each_module_recorded(self, vision, auth_client, clock, user):

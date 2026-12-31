@@ -25,7 +25,7 @@ A button starts an action in the current view: it saves, sends, confirms or dele
 ## Anatomy
 
 1. **Container:** the clickable area, with the fill, border and radius of the variant.
-2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at `sm` before the label, decorative, in the label colour; required on `primary`, `secondary` and `danger`, absent on the rest.
+2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at `sm` before the label, decorative, in the label colour; required on `primary`, `secondary` and `danger`, absent on the rest. A `secondary` with `menu` ends with an arrow instead.
 3. **Spinner:** a [Spinner](?path=/docs/atoms-spinner--docs) at `sm` in the place of the icon while `loading`, on every variant.
 4. **Label:** the visible text, passed as children; it names the button.
 5. **Tooltip:** a [Tooltip](?path=/docs/atoms-tooltip--docs) around a disabled or loading button with `disabledReason` or `loadingReason`; with no reason the button has no wrapper.
@@ -77,6 +77,16 @@ A surface fill with a control border, one step below the primary.
     { part: 'Icon', component: 'Atoms/Icon', token: '--mk-color-fg', utility: 'text-fg' },
   ]}
 />
+
+#### Opens a menu
+
+With `menu`, a `secondary` button ends with an arrow in place of its icon, as SelectField does.
+
+**When to use:** its label is the current choice of the [Menu](?path=/docs/molecules-menu--docs) it opens, such as the year on screen.
+
+**When not to use:** a field of a form; use [SelectField](?path=/docs/molecules-selectfield--docs) instead.
+
+<ThemePreview of={ButtonStories.OpensMenu} />
 
 ### Soft
 
@@ -417,7 +427,7 @@ From 1024 px nothing changes from Tablet: the button keeps the width of its labe
   }}
 />
 
-`icon` is required on `primary`, `secondary`, `soft` and `danger` and not accepted on the other variants, and a disabled or loading button requires `disabledReason` or `loadingReason`, the text of its [Tooltip](?path=/docs/atoms-tooltip--docs); the types enforce all three. `disabled` sets `aria-disabled`, not the native attribute, so the button keeps its focus and its name. Every attribute of the native `button` passes through; `type` defaults to `button`, and `className` styles the button, not the tooltip wrapper.
+`icon` is required on `primary`, `secondary`, `soft` and `danger`, except on a `secondary` with `menu`, and not accepted on the other variants, and a disabled or loading button requires `disabledReason` or `loadingReason`, the text of its [Tooltip](?path=/docs/atoms-tooltip--docs); the types enforce all three. `disabled` sets `aria-disabled`, not the native attribute, so the button keeps its focus and its name. Every attribute of the native `button` passes through; `type` defaults to `button`, and `className` styles the button, not the tooltip wrapper.
 
 ## Accessibility
 

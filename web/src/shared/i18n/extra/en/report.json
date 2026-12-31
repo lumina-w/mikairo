@@ -33,13 +33,7 @@
     "time": "Time"
   },
   "filters": {
-    "title": "Filters",
-    "open": "Filters",
-    "open_one": "Filters ({{count}})",
-    "open_other": "Filters ({{count}})",
-    "apply": "Apply",
-    "clear": "Clear filters",
-    "close": "Close",
+    "title": "Filter the report",
     "description": "The chosen habits form one group, evaluated with the 90% rule.",
     "all": "All",
     "polarity": "Type",

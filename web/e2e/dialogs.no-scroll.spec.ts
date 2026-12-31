@@ -10,6 +10,9 @@ import type { Page } from '@playwright/test';
 
 const GUITAR = '/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6';
 const GOAL = '/goals/7e6d5c4b-3a29-4180-9f6e-5d4c3b2a1908';
+/** The plan of a monthly goal and a day of its month: once it ends it takes no more tasks. */
+const RUNNING_PLAN = '/goals/9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d?tab=plan';
+const RUNNING_NOW = new Date('2026-12-10T15:00:00Z');
 
 const dialogOf = (page: Page) => page.locator('[role=dialog]:visible, [role=alertdialog]:visible');
 const press = (name: RegExp) => (page: Page) =>
@@ -20,7 +23,7 @@ const row = (name: RegExp) => (page: Page) =>
 
 /** Each dialog by its address and, when it has none, what opens it. */
 const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Promise<void>][] = [
-  ['habit filters', '/habits', press(/^(Filtros|Filters)$/)],
+  ['habit filters', '/habits', press(/^(Filtrar|Filter)$/)],
   ['log', '/today', press(/^(Registrar|Log) Drink water/)],
   ['habit detail', '/today', press(/^Drink water$/)],
   ['task detail', '/today', press(/^Pedir tres cotizaciones$/)],
@@ -28,10 +31,15 @@ const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Prom
   ['saving', '/today', press(/^(Aportar a|Contribute to) Guitar/)],
   ['close goal', GOAL, press(/^(Cerrar ahora|Close now)$/)],
   ['reading', `${GOAL}?tab=metrics`, press(/^(Añadir valor|Add (a )?value)/)],
-  ['task', `${GOAL}?tab=plan`, press(/^(Añadir con fecha|Add with a day)$/)],
+  ['task', RUNNING_PLAN, press(/^(Añadir tarea|Add task)$/)],
   ['routine list', `${GOAL}?tab=plan`, press(/^(Añadir lista|Add a list)$/)],
   ['vision', '/vision/edit'],
-  ['vision filters', '/vision', press(/^(Filtros|Filters)$/)],
+  ['vision filters', '/vision', press(/^(Filtrar|Filter)$/)],
+  [
+    'objective summary',
+    '/vision?year=2027&view=board',
+    (page) => page.getByRole('main').getByRole('link', { name: 'Comprar una guitarra' }).click(),
+  ],
   ['objective', `${GUITAR}/edit`],
   ['checkpoint', GUITAR, press(/^(Añadir etapa|Add checkpoint)$/)],
   ['profile', '/settings/profile'],
@@ -41,6 +49,8 @@ const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Prom
   ['password', '/settings/security', press(/^(Cambiar contraseña|Change password)$/)],
   ['delete account', '/settings/security?delete=1'],
   ['notifications', '/notifications'],
+  ['movement detail', '/shop?tab=history', press(/(Objetivo cumplido|Target met)/)],
+  ['protect today', '/shop', press(/^(Proteger|Protect)$/)],
 ];
 
 async function fits(page: Page, screen: string): Promise<void> {
@@ -90,6 +100,7 @@ for (const lang of ['es', 'en'] as const) {
   for (const [name, path, open] of DIALOGS)
     test(`the ${name} dialog fits ${lang}`, async ({ page }) => {
       if (path === '/today') await page.clock.setFixedTime(EXAMPLE_NOW);
+      if (path === RUNNING_PLAN) await page.clock.setFixedTime(RUNNING_NOW);
       await start(page, lang);
       await page.goto(path);
       await open?.(page);
@@ -217,11 +228,10 @@ for (const lang of ['es', 'en'] as const) {
     }
   });
 
-  test(`the report filters fit ${lang}`, async ({ page }, info) => {
-    test.skip(info.project.name !== 'mobile', 'A desktop shows them on the page');
+  test(`the report filters fit ${lang}`, async ({ page }) => {
     await start(page, lang);
     await page.goto('/reports');
-    await press(/^(Filtros|Filters)$/)(page);
+    await press(/^(Filtrar|Filter)$/)(page);
     await fitsInEveryPart(page, 'report filters');
   });
 

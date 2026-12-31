@@ -17,9 +17,7 @@ import {
   ClipboardCheck,
   Ellipsis,
   Flag,
-  Link2,
   ListChecks,
-  type LucideIcon,
   Pencil,
   Plus,
   Repeat,
@@ -30,8 +28,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
-import { CheckpointDialog, LinkHabitsDialog } from '@/features/vision/checkpoint-dialogs';
+import { CheckpointDialog } from '@/features/vision/checkpoint-dialogs';
+import { useCheckpointPlan } from '@/features/vision/checkpoint-plan';
+import { PlanItemLink } from '@/features/vision/objective-link';
 import { isOpen } from '@/features/vision/objective-status';
+import { reviewAddress } from '@/features/vision/review-address';
+import { ReviewLink } from '@/features/vision/review-link';
 import {
   type Checkpoint,
   type Objective,
@@ -41,19 +43,14 @@ import {
 import { useVisionError } from '@/features/vision/vision-error';
 import { useVisionText } from '@/features/vision/vision-format';
 import { openPeriodsOf, quarterNumber } from '@/features/vision/vision-periods';
-import { useOpenForm } from '@/shared/hooks/use-form-dialog';
+import { usePlanItem } from '@/features/vision/use-plan-item';
 import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
-/** The look of each way to plan a quarter, in order: no variant repeats, and a ghost has no icon. */
-function planLook(index: number, icon: LucideIcon) {
-  if (index === 0) return { variant: 'primary', icon } as const;
-  return index === 1 ? ({ variant: 'secondary', icon } as const) : ({ variant: 'ghost' } as const);
-}
-
 /**
  * The checkpoints of an objective (flow 21, steps 5 to 9): what each period expects, when it opens
- * or how it ended, its goal and habits and, while a quarter is open, the ways to plan it.
+ * or how it ended, its goal and habits, and one menu with everything that can be done with it. The
+ * halves of the year sit side by side. An ended year is only read.
  */
 export function ObjectiveCheckpoints({
   objective,
@@ -65,13 +62,13 @@ export function ObjectiveCheckpoints({
   online: boolean;
 }) {
   const { t, i18n } = useTranslation('vision');
-  const openForm = useOpenForm();
-  const { amount, checkpointName } = useVisionText();
+  const { amount, checkpointName, periodName } = useVisionText();
   const explain = useVisionError();
   const update = useUpdateCheckpoint();
   const remove = useDeleteCheckpoint();
   const [editing, setEditing] = useState<{ checkpoint: Checkpoint | undefined }>();
-  const [linking, setLinking] = useState<Checkpoint>();
+  const { planOf, dialog: planDialog } = useCheckpointPlan(objective, today, online);
+  const { openItem, summary } = usePlanItem();
   const [deleting, setDeleting] = useState<Checkpoint>();
   const titles =
     useLiveQuery(async () => {
@@ -83,7 +80,7 @@ export function ObjectiveCheckpoints({
     () => db.objective_reviews.where('objective').equals(objective.id).toArray(),
     [objective.id],
   );
-  const active = isOpen(objective.status);
+  const active = isOpen(objective.status) && `${objective.year}-12-31` >= today;
   const offline = blockedBy(online ? undefined : t('offlineReason'));
   const day = (date: LocalDate) =>
     formatLocalDate(date, i18n.language, { day: 'numeric', month: 'long' });
@@ -106,110 +103,51 @@ export function ObjectiveCheckpoints({
     return undefined;
   };
 
-  const planOf = (checkpoint: Checkpoint): (MenuItem & { icon: LucideIcon })[] => {
-    const query = `objective=${objective.id}&checkpoint=${checkpoint.id}`;
-    return [
-      {
-        value: 'habit',
-        label: t('checkpoint.createHabit'),
-        icon: Repeat,
-        ...offline,
-        onSelect: () => openForm(`/habits/new?${query}`),
-      },
-      {
-        value: 'link',
-        label: t('checkpoint.link'),
-        icon: Link2,
-        ...offline,
-        onSelect: () => setLinking(checkpoint),
-      },
-      {
-        value: 'goal',
-        label: t('checkpoint.makeGoal'),
-        icon: Flag,
-        ...offline,
-        onSelect: () => openForm(`/goals/new?horizon=quarterly&${query}`),
-      },
-    ];
-  };
-
-  const actionsOf = (checkpoint: Checkpoint) => {
+  /** Everything that can be done with a checkpoint, in one menu. */
+  const menuOf = (checkpoint: Checkpoint) => {
     const running = checkpoint.state === 'locked' || checkpoint.state === 'open';
     if (!active || !running || checkpoint.period_end < today) return undefined;
-    const name = checkpointName(checkpoint);
-    const open = checkpoint.state === 'open';
-    const plan =
-      checkpoint.span === 'quarter' && open && !checkpoint.goal ? planOf(checkpoint) : [];
-    // An achievement leads with its mark, so the ways to plan it wait in a menu.
-    const marked = objective.type === 'achievement' && open;
+    const named = t('checkpoint.moreNamed', { period: checkpointName(checkpoint) });
+    const mark: MenuItem = {
+      value: 'mark',
+      label: checkpoint.done ? t('checkpoint.undo') : t('checkpoint.markDone'),
+      icon: SquareCheck,
+      ...offline,
+      onSelect: () =>
+        update.mutate(
+          { id: checkpoint.id, body: { done: !checkpoint.done } },
+          { onError: (error) => toast(explain(error)) },
+        ),
+    };
+    const items: MenuItem[] = [
+      ...(objective.type === 'achievement' && checkpoint.state === 'open' ? [mark] : []),
+      ...planOf(checkpoint),
+      {
+        value: 'edit',
+        label: t('checkpoint.edit'),
+        icon: Pencil,
+        ...offline,
+        onSelect: () => setEditing({ checkpoint }),
+      },
+      {
+        value: 'delete',
+        label: t('checkpoint.delete'),
+        icon: Trash2,
+        tone: 'danger',
+        ...offline,
+        onSelect: () => setDeleting(checkpoint),
+      },
+    ];
     return (
-      <Stack direction="horizontal" gap={2} wrap justify="end">
-        {marked && plan.length > 0 ? (
-          <Menu
-            label={t('checkpoint.moreNamed', { period: name })}
-            items={plan}
-            trigger={
-              <IconButton
-                type="button"
-                variant="ghost"
-                icon={Ellipsis}
-                aria-label={t('checkpoint.moreNamed', { period: name })}
-              />
-            }
-          />
-        ) : null}
-        <IconButton
-          type="button"
-          variant="ghost"
-          icon={Trash2}
-          aria-label={t('checkpoint.deleteNamed', { period: name })}
-          {...offline}
-          onClick={() => setDeleting(checkpoint)}
-        />
-        <IconButton
-          type="button"
-          variant="ghost"
-          icon={Pencil}
-          aria-label={t('checkpoint.editNamed', { period: name })}
-          {...offline}
-          onClick={() => setEditing({ checkpoint })}
-        />
-        {marked
-          ? null
-          : plan.map(({ value, label, icon, onSelect }, index) => (
-              <Button
-                key={value}
-                type="button"
-                size="sm"
-                {...planLook(index, icon)}
-                {...offline}
-                onClick={onSelect}
-              >
-                {label}
-              </Button>
-            ))}
-        {marked ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            icon={SquareCheck}
-            {...offline}
-            onClick={() =>
-              update.mutate(
-                { id: checkpoint.id, body: { done: !checkpoint.done } },
-                { onError: (error) => toast(explain(error)) },
-              )
-            }
-          >
-            {checkpoint.done ? t('checkpoint.undo') : t('checkpoint.markDone')}
-          </Button>
-        ) : null}
-      </Stack>
+      <Menu
+        label={named}
+        items={items}
+        trigger={<IconButton type="button" variant="ghost" icon={Ellipsis} aria-label={named} />}
+      />
     );
   };
 
-  const items = objective.checkpoints.map((checkpoint): CheckpointTimelineItem => {
+  const itemOf = (checkpoint: Checkpoint): CheckpointTimelineItem => {
     const note = noteOf(checkpoint);
     const { goal, habits, tasks_count: total } = checkpoint;
     // Once it is the goal of the quarter its tasks are in the plan of that goal.
@@ -254,7 +192,7 @@ export function ObjectiveCheckpoints({
                 control="chevron"
                 asChild
               >
-                <Link to={`/goals/${goal}`} />
+                <PlanItemLink item={{ kind: 'goal', id: goal }} onOpen={openItem} />
               </ListRow>
             ) : null}
             {listed ? (
@@ -303,7 +241,7 @@ export function ObjectiveCheckpoints({
                 control="chevron"
                 asChild
               >
-                <Link to={`/vision/review/${objective.year}/${quarter}`} />
+                <ReviewLink to={reviewAddress(objective.year, quarter)} />
               </ListRow>
             ) : null}
             {habits.map((habit) => (
@@ -316,14 +254,23 @@ export function ObjectiveCheckpoints({
                 control="chevron"
                 asChild
               >
-                <Link to={`/habits/${habit}`} />
+                <PlanItemLink item={{ kind: 'habit', id: habit }} onOpen={openItem} />
               </ListRow>
             ))}
           </Stack>
         ) : undefined,
-      actions: actionsOf(checkpoint),
+      menu: menuOf(checkpoint),
     };
-  });
+  };
+  // Each half of the year in its own column, by the month its period starts.
+  const halves = ([1, 2] as const)
+    .map((number) => ({
+      number,
+      items: objective.checkpoints
+        .filter((row) => (Number(row.period_start.slice(5, 7)) <= 6 ? 1 : 2) === number)
+        .map(itemOf),
+    }))
+    .filter((half) => half.items.length > 0);
 
   return (
     <Stack as="section" gap={4} aria-labelledby="objective-checkpoints">
@@ -344,11 +291,20 @@ export function ObjectiveCheckpoints({
           </Button>
         ) : null}
       </Stack>
-      {items.length === 0 ? (
+      {halves.length === 0 ? (
         <Text tone="muted">{t('checkpoint.empty')}</Text>
       ) : (
-        <CheckpointTimeline label={t('checkpoint.title')} items={items} />
+        <Stack gap={6} columns={halves.length === 2 ? 2 : 1}>
+          {halves.map((half) => (
+            <CheckpointTimeline
+              key={half.number}
+              label={`${t('checkpoint.title')}: ${periodName({ span: 'half_year', number: half.number })}`}
+              items={half.items}
+            />
+          ))}
+        </Stack>
       )}
+      {summary}
       {editing ? (
         <CheckpointDialog
           objective={objective}
@@ -357,9 +313,7 @@ export function ObjectiveCheckpoints({
           onClose={() => setEditing(undefined)}
         />
       ) : null}
-      {linking ? (
-        <LinkHabitsDialog checkpoint={linking} onClose={() => setLinking(undefined)} />
-      ) : null}
+      {planDialog}
       <ConfirmDialog
         open={deleting !== undefined}
         tone="destructive"

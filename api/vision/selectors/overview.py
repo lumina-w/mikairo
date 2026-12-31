@@ -60,7 +60,7 @@ def vision_overview(vision: Vision) -> dict[str, Any]:
         # Another year has nothing to decide now: the review of its last quarter has its own way.
         "attention": _attention(user, objectives, today) if vision.year == today.year else [],
         "upcoming": _upcoming(objectives, today),
-        "areas": _areas(objectives, today),
+        "areas": areas_of(objectives, today),
     }
 
 
@@ -249,7 +249,7 @@ def _upcoming(objectives: list[Objective], today: date) -> list[dict[str, Any]]:
 # ---------------------------------------------------------------------- the areas
 
 
-def _areas(objectives: Iterable[Objective], today: date) -> list[dict[str, Any]]:
+def areas_of(objectives: Iterable[Objective], today: date) -> list[dict[str, Any]]:
     of_area: dict[Any, list[Objective]] = defaultdict(list)
     for objective in objectives:
         of_area[objective.area_id].append(objective)

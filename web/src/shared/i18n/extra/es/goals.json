@@ -150,7 +150,7 @@
       "percent": "Porcentaje"
     },
     "errors": {
-      "goal_period_invalid": "Solo puedes crear metas del periodo actual o del siguiente.",
+      "goal_period_invalid": "Una meta se crea para el periodo actual o el siguiente, y un objetivo del trimestre, mínimo 48 horas antes de que empiece.",
       "goal_parent_invalid": "La meta de arriba ya no admite esta meta.",
       "subgoal_category_invalid": "Esa categoría no es del área de la meta.",
       "goal_limit_reached": "Llegaste al máximo.",
@@ -356,7 +356,25 @@
   "menu": "Ir a una sección",
   "count_one": "{{count}} meta",
   "count_other": "{{count}} metas",
-  "quarters": "Objetivos trimestrales sin objetivo anual",
+  "quarter": {
+    "title": "Objetivos del trimestre",
+    "count": "{{count}} de {{limit}}",
+    "create": "Crear objetivo trimestral",
+    "hint": "Hasta tres. Dan o quitan monedas al cerrar.",
+    "empty": "Aún no tiene objetivos.",
+    "none": "Este trimestre no tiene objetivos.",
+    "full": "Este trimestre ya tiene tres objetivos",
+    "fullOpen": "Ver los objetivos",
+    "newTitle": "Nuevo objetivo trimestral",
+    "saved": "Objetivo trimestral guardado.",
+    "others": "Etapas de tus objetivos del año",
+    "closed": "Un objetivo del trimestre se crea mínimo 48 horas antes de que empiece. El último día para este es el {{date}}.",
+    "closedTitle": "Ese trimestre ya no recibe objetivos",
+    "make": "Hacerla objetivo del trimestre",
+    "makeHint": "Da o quita monedas al cerrar",
+    "late_one": "{{count}} tarea atrasada",
+    "late_other": "{{count}} tareas atrasadas"
+  },
   "views": {
     "now": "Activas",
     "next": "Próximas",

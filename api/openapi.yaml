@@ -4116,6 +4116,7 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: sync
       x-error-codes:
+      - vision_year_closed
       - validation_error
       - payload_too_large
       - idempotency_key_required
@@ -4643,6 +4644,34 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes: []
+  /visions:
+    get:
+      tags:
+      - vision
+      operationId: listVisionYears
+      summary: Years with a vision
+      description: |-
+        The years the user has a vision for, newest first, for the menu that changes the year (flow 26). Empty until the first one is created.
+
+        **Permission:** Authenticated user; only their own.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: The years
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisionYears'
+              example:
+                years:
+                - 2027
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes: []
   /visions/{year}:
     get:
       tags:
@@ -4707,6 +4736,8 @@ paths:
                   images:
                   - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                     url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                    title: Mi acústica
+                    description: La que probé en la tienda
                   created_at: '2026-12-28T12:00:00Z'
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
@@ -4812,6 +4843,8 @@ paths:
                   images:
                   - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                     url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                    title: Mi acústica
+                    description: La que probé en la tienda
                   created_at: '2026-12-28T12:00:00Z'
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
@@ -4883,6 +4916,8 @@ paths:
                   images:
                   - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                     url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                    title: Mi acústica
+                    description: La que probé en la tienda
                   created_at: '2026-12-28T12:00:00Z'
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
@@ -4992,6 +5027,8 @@ paths:
                   images:
                   - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                     url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                    title: Mi acústica
+                    description: La que probé en la tienda
                   created_at: '2026-12-28T12:00:00Z'
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
@@ -5024,6 +5061,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -5034,6 +5073,7 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: vision_image
       x-error-codes:
+      - vision_year_closed
       - validation_error
       - not_found
       - payload_too_large
@@ -5102,6 +5142,8 @@ paths:
                   images:
                   - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                     url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                    title: Mi acústica
+                    description: La que probé en la tienda
                   created_at: '2026-12-28T12:00:00Z'
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
@@ -5132,10 +5174,13 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - not_found
   /visions/{year}/overview:
     get:
@@ -5204,6 +5249,196 @@ paths:
       x-throttle-scope: user
       x-error-codes:
       - not_found
+  /visions/{year}/balance:
+    get:
+      tags:
+      - vision
+      operationId: getVisionBalance
+      summary: The balance of a year
+      description: |-
+        Flow 28 (`api/docs/flows/28-vision-year-overview.md`). What was achieved, what was dropped and what stays open, with the checkpoints, the areas and what the user learned. It is written from 1 December to 31 March (`editable`) and read at any time; its figures move until the year ends (`final`).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - name: year
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: The balance of the year
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisionBalance'
+              example:
+                year: 2027
+                opens_on: '2027-12-01'
+                closes_on: '2028-03-31'
+                editable: true
+                final: false
+                learned: Avanzo más cuando empiezo por poco
+                progress_pct: 25
+                checkpoints:
+                  reached: 1
+                  missed: 1
+                achieved:
+                - id: 8e2f3a4b-5c6d-4e7f-8a81-92a3b4c5d6e7
+                  title: Conocer el mar
+                  area: leisure
+                  type: achievement
+                  status: achieved
+                  progress_pct: 100
+                  deadline: '2027-08-31'
+                  unit: null
+                  currency: null
+                  direction: null
+                  current_value: null
+                  target: null
+                  achieved_on: '2027-07-20'
+                  drop_note: null
+                  image_url: null
+                  carried_to: null
+                dropped: []
+                open:
+                - id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  title: Comprar una guitarra
+                  area: leisure
+                  type: material
+                  status: active
+                  progress_pct: 25
+                  deadline: '2027-12-31'
+                  unit: money
+                  currency: cop
+                  direction: up
+                  current_value: 600000
+                  target: 2400000
+                  achieved_on: null
+                  drop_note: null
+                  image_url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  carried_to: null
+                areas:
+                - area: leisure
+                  active: 1
+                  planned: 0
+                  achieved: 1
+                  progress_pct: 62.5
+                  expected_pct: 96
+                  pace: behind
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+    put:
+      tags:
+      - vision
+      operationId: saveVisionBalance
+      summary: Write what the year taught
+      description: |-
+        Flow 28. Saves `learned`; empty clears it. From 1 December of the year to 31 March of the next (`balance_closed` with `opens_on` and `closes_on`).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - name: year
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisionBalanceInput'
+            example:
+              learned: Avanzo más cuando empiezo por poco
+      responses:
+        '200':
+          description: The balance of the year
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisionBalance'
+              example:
+                year: 2027
+                opens_on: '2027-12-01'
+                closes_on: '2028-03-31'
+                editable: true
+                final: false
+                learned: Avanzo más cuando empiezo por poco
+                progress_pct: 25
+                checkpoints:
+                  reached: 1
+                  missed: 1
+                achieved:
+                - id: 8e2f3a4b-5c6d-4e7f-8a81-92a3b4c5d6e7
+                  title: Conocer el mar
+                  area: leisure
+                  type: achievement
+                  status: achieved
+                  progress_pct: 100
+                  deadline: '2027-08-31'
+                  unit: null
+                  currency: null
+                  direction: null
+                  current_value: null
+                  target: null
+                  achieved_on: '2027-07-20'
+                  drop_note: null
+                  image_url: null
+                  carried_to: null
+                dropped: []
+                open:
+                - id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  title: Comprar una guitarra
+                  area: leisure
+                  type: material
+                  status: active
+                  progress_pct: 25
+                  deadline: '2027-12-31'
+                  unit: money
+                  currency: cop
+                  direction: up
+                  current_value: 600000
+                  target: 2400000
+                  achieved_on: null
+                  drop_note: null
+                  image_url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  carried_to: null
+                areas:
+                - area: leisure
+                  active: 1
+                  planned: 0
+                  achieved: 1
+                  progress_pct: 62.5
+                  expected_pct: 96
+                  pace: behind
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - balance_closed
+      - sensitive_consent_required
   /visions/{year}/plan:
     get:
       tags:
@@ -5454,6 +5689,8 @@ paths:
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  title: Mi acústica
+                  description: La que probé en la tienda
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
@@ -5555,6 +5792,8 @@ paths:
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  title: Mi acústica
+                  description: La que probé en la tienda
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
@@ -5596,7 +5835,7 @@ paths:
       operationId: updateObjective
       summary: Edit an objective
       description: |-
-        Active objectives only (`objective_not_active`). The type never changes; the unit only while it has no values. The new measure and deadline must still hold its checkpoints. Another area needs room in it and no active goal.
+        Active objectives only (`objective_not_active`), of a year that has not ended (`vision_year_closed`, as every change of an objective but its last review). The type never changes; the unit only while it has no values. The new measure and deadline must still hold its checkpoints. Another area needs room in it and no active goal.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -5649,6 +5888,8 @@ paths:
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  title: Mi acústica
+                  description: La que probé en la tienda
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
@@ -5689,6 +5930,7 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - validation_error
       - not_found
       - stale_update
@@ -5702,7 +5944,7 @@ paths:
       operationId: deleteObjective
       summary: Delete an objective
       description: |-
-        Refused while an active goal or a calendar habit hangs from it (`objective_in_use`). Its free habits start a 30-day horizon.
+        Refused while an active goal is for it, of any horizon, or a calendar habit hangs from it (`objective_in_use`); `detail` names the goals. Its free habits start a 30-day horizon.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -5722,6 +5964,7 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - not_found
       - objective_in_use
   /objectives/{id}/move:
@@ -5793,6 +6036,8 @@ paths:
                   images:
                   - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                     url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                    title: Mi acústica
+                    description: La que probé en la tienda
                   created_at: '2026-12-28T12:00:00Z'
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
@@ -5825,12 +6070,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - validation_error
       - not_found
       - objective_limit_reached
@@ -5841,7 +6089,7 @@ paths:
       operationId: getObjectiveProgress
       summary: How an objective goes
       description: |-
-        Flow 27. What the other modules recorded for the objective, only to read: its habits with their closed periods, its goals, its tasks, its savings of today and the last thing recorded.
+        Flow 27. What the other modules recorded for the objective, only to read: its habits with their closed periods, its goals, its tasks, its savings of today and the last thing recorded. `projection` is where a measured one leads at its average change since it started (flow 28): the day of its target or, when that comes after the deadline, its value on it; null without an estimate or with savings plans. `carried_to` is the objective that continues it in the next year.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -5883,6 +6131,10 @@ paths:
                   value: 30
                   unit: minutes
                   currency: null
+                projection:
+                  date: '2027-10-15'
+                  value: null
+                carried_to: null
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -5951,6 +6203,8 @@ paths:
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  title: Mi acústica
+                  description: La que probé en la tienda
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
@@ -5983,6 +6237,96 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - vision_year_closed
+      - validation_error
+      - not_found
+      - sensitive_consent_required
+  /objectives/{id}/carry:
+    post:
+      tags:
+      - vision
+      operationId: carryObjective
+      summary: Carry an objective to the next year
+      description: |-
+        Flow 28. Copies the definition, the measure and the images of an open objective (`objective_not_active`) to a new one, to start, in the next year, from the value of today. `target` is required with a measure and goes beyond that value; `deadline` is a day of the next year. Its checkpoints, goals, tasks, routines and savings plans are not copied. Once per objective (`objective_already_carried`), from 1 December to 31 March (`balance_closed`), with the limit of its area in the next year (`objective_limit_reached`). It creates the next vision when there is none.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObjectiveCarry'
+            example:
+              target: 2400000
+              deadline: '2028-06-30'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Objective'
+              example:
+                id: 9f3a4b5c-6d7e-4f80-8b92-a3b4c5d6e7f8
+                vision: 6b7c8d9e-0f1a-4b2c-8d3e-4f5a6b7c8d9e
+                year: 2028
+                area: leisure
+                type: material
+                title: Comprar una guitarra
+                why: Quiero tocar con mis amigos
+                verification: La factura de la compra
+                item_model: Acústica de concierto
+                resources: null
+                first_day: '2028-01-01'
+                deadline: '2028-06-30'
+                priority: high
+                unit: money
+                currency: cop
+                direction: up
+                start_value: 600000
+                minimum: 2400000
+                target: 2400000
+                habit: null
+                current_value: 600000
+                progress_pct: 0
+                status: planned
+                sort_order: 0
+                achieved_on: null
+                drop_note: null
+                started_on: null
+                images:
+                - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  title: Mi acústica
+                  description: La que probé en la tienda
+                created_at: '2027-12-10T12:00:00Z'
+                updated_at: '2027-12-10T12:00:00Z'
+                expected_pct: 0
+                pace: null
+                savings_plans: 0
+                checkpoints: []
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
         '429':
@@ -5991,6 +6335,12 @@ paths:
       x-error-codes:
       - validation_error
       - not_found
+      - objective_limit_reached
+      - balance_closed
+      - objective_not_active
+      - objective_already_carried
+      - idempotency_key_required
+      - idempotency_key_reused
       - sensitive_consent_required
   /objectives/{id}/drop:
     post:
@@ -6051,6 +6401,8 @@ paths:
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  title: Mi acústica
+                  description: La que probé en la tienda
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
@@ -6083,12 +6435,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - validation_error
       - not_found
       - sensitive_consent_required
@@ -6144,6 +6499,8 @@ paths:
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  title: Mi acústica
+                  description: La que probé en la tienda
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
@@ -6174,12 +6531,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - not_found
       - objective_limit_reached
       - sensitive_consent_required
@@ -6280,12 +6640,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - validation_error
       - not_found
       - objective_not_active
@@ -6428,12 +6791,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - validation_error
       - not_found
       - objective_not_active
@@ -6493,12 +6859,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - validation_error
       - not_found
       - objective_not_active
@@ -6563,12 +6932,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - not_found
       - objective_not_active
       - sensitive_consent_required
@@ -6709,12 +7081,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - not_found
       - objective_not_active
   /objectives/{id}/images:
@@ -6775,6 +7150,8 @@ paths:
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  title: Mi acústica
+                  description: La que probé en la tienda
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
@@ -6807,6 +7184,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
@@ -6817,6 +7196,7 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: vision_image
       x-error-codes:
+      - vision_year_closed
       - validation_error
       - not_found
       - payload_too_large
@@ -6854,6 +7234,111 @@ paths:
       x-throttle-scope: user
       x-error-codes:
       - not_found
+    patch:
+      tags:
+      - vision
+      operationId: updateVisionImage
+      summary: Describe an image
+      description: |-
+        The title and the description of an image of an objective, both optional; `null` or an empty text takes one out. The cover has none (`not_found`). Answers the objective.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisionImageUpdate'
+            example:
+              title: Mi acústica
+              description: La que probé en la tienda
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Objective'
+              example:
+                id: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                vision: 5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d
+                year: 2027
+                area: leisure
+                type: material
+                title: Comprar una guitarra
+                why: Quiero tocar con mis amigos
+                verification: La factura de la compra
+                item_model: Acústica de concierto
+                resources: null
+                first_day: '2027-01-01'
+                deadline: '2027-12-31'
+                priority: high
+                unit: money
+                currency: cop
+                direction: up
+                start_value: 0
+                minimum: 2400000
+                target: 2400000
+                habit: null
+                current_value: 600000
+                progress_pct: 25
+                status: active
+                sort_order: 0
+                achieved_on: null
+                drop_note: null
+                started_on: '2027-01-01'
+                images:
+                - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  title: Mi acústica
+                  description: La que probé en la tienda
+                created_at: '2026-12-28T12:00:00Z'
+                updated_at: '2027-02-10T12:00:00Z'
+                expected_pct: 11.23
+                pace: on_pace
+                savings_plans: 0
+                checkpoints:
+                - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
+                  objective: 7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6
+                  span: quarter
+                  period_start: '2027-01-01'
+                  period_end: '2027-03-31'
+                  opens_on: '2026-12-29'
+                  expected_value: 600000
+                  expected_text: null
+                  done: false
+                  final_value: null
+                  closed_at: null
+                  created_at: '2026-12-28T12:00:00Z'
+                  updated_at: '2026-12-28T12:00:00Z'
+                  state: open
+                  goal: null
+                  habits:
+                  - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                  tasks_count: 3
+                  tasks_done: 1
+                  routine_lists: 0
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - vision_year_closed
+      - validation_error
+      - not_found
+      - sensitive_consent_required
     delete:
       tags:
       - vision
@@ -6874,10 +7359,13 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - not_found
   /objectives/{id}/checkpoints:
     post:
@@ -6941,6 +7429,8 @@ paths:
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  title: Mi acústica
+                  description: La que probé en la tienda
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
@@ -7046,6 +7536,8 @@ paths:
                 images:
                 - id: b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
                   url: /api/v1/vision-images/b1c2d3e4-f5a6-4b7c-8d9e-0a1b2c3d4e5f
+                  title: Mi acústica
+                  description: La que probé en la tienda
                 created_at: '2026-12-28T12:00:00Z'
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
@@ -8394,12 +8886,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - validation_error
       - not_found
       - objective_not_active
@@ -8461,12 +8956,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - not_found
       - objective_not_active
   /savings-plans/{id}/movements:
@@ -8554,12 +9052,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - validation_error
       - not_found
       - objective_not_active
@@ -8610,12 +9111,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - validation_error
       - not_found
       - objective_not_active
@@ -8641,12 +9145,15 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - not_found
       - objective_not_active
       - savings_balance_negative
@@ -9068,11 +9575,11 @@ paths:
       operationId: createGoal
       summary: Create a goal or a sub-goal
       description: |-
-        Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); up to 3 per horizon and period (`goal_limit_reached` with `limit`), refused while the horizon is locked (`goal_creation_locked` with `price`). A `category` of its area is optional. A month or a week may be for an open `objective` of the vision (R34), which sets its area (`objective_not_active`, `outside_period`), its checkpoint of that quarter and, for a month, the quarterly goal it became as `parent`; under a goal with an objective it takes that one. A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
+        Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period; a quarter, only the next one and at least 48 hours before it starts, with `closes_on`: `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); up to 3 per horizon and period (`goal_limit_reached` with `limit`), refused while the horizon is locked (`goal_creation_locked` with `price`). A `category` of its area is optional. A month or a week may be for an open `objective` of the vision (R34), which sets its area (`objective_not_active`, `outside_period`), its checkpoint of that quarter and, for a month, the quarterly goal it became as `parent`; under a goal with an objective it takes that one. A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
 
-        `checkpoint` names an open quarterly checkpoint of the vision (flow 21): the goal takes its quarter, area and habits (`checkpoint_not_open` with `opens_on`, `checkpoint_not_plannable`). A month or week under such a goal can be created from 3 or 2 days before it starts, and its habits may be of any area.
+        `checkpoint` names a quarterly checkpoint of the vision (flow 21): the goal takes its quarter, area and habits (`checkpoint_not_plannable`), on the same dates as any other quarter (R34). A month or week under such a goal can be created from 3 or 2 days before it starts, and its habits may be of any area.
 
-        Flow 14, reschedule: `rescheduled_from` names a failed parent goal of the same horizon that was not rescheduled yet (`goal_not_reschedulable`); the new goal takes the current or the next free period as above, never while the horizon is locked. One atomic operation: the goal, its `subgoals` and the moves of their habits are saved together or not at all, and the failed goal becomes `rescheduled` with `rescheduled_to`. Errors of a sub-goal come under `subgoals.<n>.`. With `habits`, only the habits named here or in a sub-goal move, and a calendar habit left out stays on the failed goal until it gets another; without it, every calendar habit still linked to the failed goal and its sub-goals moves to the new goal.
+        Flow 14, reschedule: `rescheduled_from` names a failed parent goal of the same horizon that was not rescheduled yet (`goal_not_reschedulable`); the new goal takes a free period as above, never while the horizon is locked. One atomic operation: the goal, its `subgoals` and the moves of their habits are saved together or not at all, and the failed goal becomes `rescheduled` with `rescheduled_to`. Errors of a sub-goal come under `subgoals.<n>.`. With `habits`, only the habits named here or in a sub-goal move, and a calendar habit left out stays on the failed goal until it gets another; without it, every calendar habit still linked to the failed goal and its sub-goals moves to the new goal.
 
         Retry-safe: with an `Idempotency-Key` (optional here), a repeated key answers the stored result.
 
@@ -9126,6 +9633,7 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - validation_error
       - not_found
       - goal_period_invalid
@@ -9210,7 +9718,7 @@ paths:
       operationId: updateGoal
       summary: Edit a goal or a sub-goal
       description: |-
-        R26: title, why, verification and notes always, while the goal is open (`goal_not_open` once closed). The deadline stays inside the period and from today on, and once the period started it only moves later (`only_later`). A month or a week changes its `objective` or leaves it with null: the area, the checkpoint and the parent follow it, and so do its sub-goals and the open weeks under it (`goal_branch_mismatch` when other goals hang from it and the area would change, or when it would leave habits of other areas). A goal changes its category at any time, or leaves it with null. A sub-goal changes its category only before the period starts (`goal_started`) and while no habit of the old category is linked (`goal_branch_mismatch`). Answers the parent goal.
+        R26: title, why, verification and notes while the goal is open and its period has not ended (`goal_not_open`). The deadline stays inside the period and from today on, and once the period started it only moves later (`only_later`). A month or a week changes its `objective` or leaves it with null: the area, the checkpoint and the parent follow it, and so do its sub-goals and the open weeks under it (`goal_branch_mismatch` when other goals hang from it and the area would change, or when it would leave habits of other areas). A goal changes its category at any time, or leaves it with null. A sub-goal changes its category only before the period starts (`goal_started`) and while no habit of the old category is linked (`goal_branch_mismatch`). Answers the parent goal.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -9248,6 +9756,7 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - vision_year_closed
       - validation_error
       - not_found
       - stale_update
@@ -9459,7 +9968,7 @@ paths:
       operationId: updateGoalMetric
       summary: Edit a metric
       description: |-
-        The title always while the goal is open (`goal_not_open` once closed); the rest only before the period starts (`goal_started`, R26). A new starting value replaces the starting reading.
+        The title while the goal is open and its period has not ended (`goal_not_open`); the rest only before the period starts (`goal_started`, R26). A new starting value replaces the starting reading.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -12867,6 +13376,7 @@ components:
       - subcategory_limit_reached
       - label_limit_reached
       - vision_year_invalid
+      - vision_year_closed
       - objective_limit_reached
       - objective_not_active
       - objective_in_use
@@ -12886,6 +13396,8 @@ components:
       - routine_day_closed
       - review_not_open
       - review_closed
+      - balance_closed
+      - objective_already_carried
       - savings_not_available
       - savings_limit_reached
       - savings_balance_negative
@@ -14836,6 +15348,8 @@ components:
       - tasks
       - savings
       - last
+      - projection
+      - carried_to
       properties:
         habits:
           type: array
@@ -14855,6 +15369,47 @@ components:
           oneOf:
           - $ref: '#/components/schemas/FollowRecord'
           - type: 'null'
+        projection:
+          oneOf:
+          - $ref: '#/components/schemas/ObjectiveProjection'
+          - type: 'null'
+        carried_to:
+          oneOf:
+          - $ref: '#/components/schemas/CarriedObjective'
+          - type: 'null'
+    ObjectiveProjection:
+      type: object
+      description: One of the two is null.
+      required:
+      - date
+      - value
+      properties:
+        date:
+          type:
+          - string
+          - 'null'
+          format: date
+          description: The day it reaches its target, up to its deadline.
+        value:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+          description: Its value on the deadline, when it does not reach the target by then.
+    CarriedObjective:
+      type: object
+      description: Where an objective went, the one that continues it.
+      required:
+      - objective
+      - year
+      properties:
+        objective:
+          type: string
+          format: uuid
+        year:
+          type: integer
     TodayMeasure:
       type: object
       required:
@@ -15190,6 +15745,16 @@ components:
           oneOf:
           - $ref: '#/components/schemas/ObjectivePace'
           - type: 'null'
+    VisionYears:
+      type: object
+      description: The years with a vision, newest first.
+      required:
+      - years
+      properties:
+        years:
+          type: array
+          items:
+            type: integer
     VisionOverview:
       type: object
       description: The year at a glance (flow 28).
@@ -15229,6 +15794,184 @@ components:
           description: The eight areas, in the order of the life tree.
           items:
             $ref: '#/components/schemas/VisionOverviewArea'
+    VisionBalance:
+      type: object
+      description: The balance of a year (flow 28).
+      required:
+      - year
+      - opens_on
+      - closes_on
+      - editable
+      - final
+      - learned
+      - progress_pct
+      - checkpoints
+      - achieved
+      - dropped
+      - open
+      - areas
+      properties:
+        year:
+          type: integer
+        opens_on:
+          type: string
+          format: date
+        closes_on:
+          type: string
+          format: date
+        editable:
+          type: boolean
+          description: Whether it can be written and objectives carried today.
+        final:
+          type: boolean
+          description: Whether the year ended, so its figures stay.
+        learned:
+          type:
+          - string
+          - 'null'
+        progress_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+        checkpoints:
+          $ref: '#/components/schemas/BalanceCheckpoints'
+        achieved:
+          type: array
+          items:
+            $ref: '#/components/schemas/BalanceObjective'
+        dropped:
+          type: array
+          items:
+            $ref: '#/components/schemas/BalanceObjective'
+        open:
+          type: array
+          items:
+            $ref: '#/components/schemas/BalanceObjective'
+        areas:
+          type: array
+          description: The eight areas, in the order of the life tree.
+          items:
+            $ref: '#/components/schemas/VisionOverviewArea'
+    BalanceCheckpoints:
+      type: object
+      required:
+      - reached
+      - missed
+      properties:
+        reached:
+          type: integer
+          minimum: 0
+        missed:
+          type: integer
+          minimum: 0
+    BalanceObjective:
+      type: object
+      required:
+      - id
+      - title
+      - area
+      - type
+      - status
+      - progress_pct
+      - deadline
+      - unit
+      - currency
+      - direction
+      - current_value
+      - target
+      - achieved_on
+      - drop_note
+      - image_url
+      - carried_to
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        area:
+          $ref: '#/components/schemas/LifeAreaKey'
+        type:
+          $ref: '#/components/schemas/ObjectiveType'
+        status:
+          $ref: '#/components/schemas/ObjectiveStatus'
+        progress_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+        deadline:
+          type: string
+          format: date
+        unit:
+          oneOf:
+          - $ref: '#/components/schemas/MetricUnit'
+          - type: 'null'
+        currency:
+          oneOf:
+          - $ref: '#/components/schemas/Currency'
+          - type: 'null'
+        direction:
+          oneOf:
+          - $ref: '#/components/schemas/MetricDirection'
+          - type: 'null'
+        current_value:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        target:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+        achieved_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        drop_note:
+          type:
+          - string
+          - 'null'
+        image_url:
+          type:
+          - string
+          - 'null'
+          description: Path of its first image, or null.
+        carried_to:
+          oneOf:
+          - $ref: '#/components/schemas/CarriedObjective'
+          - type: 'null'
+    VisionBalanceInput:
+      type: object
+      required:
+      - learned
+      properties:
+        learned:
+          type:
+          - string
+          - 'null'
+          maxLength: 1000
+    ObjectiveCarry:
+      type: object
+      required:
+      - deadline
+      properties:
+        target:
+          type:
+          - integer
+          - 'null'
+          maximum: 9007199254740991
+          minimum: 0
+          format: int64
+          description: Required with a measure; beyond the value of today.
+        deadline:
+          type: string
+          format: date
     PlanObjective:
       type: object
       required:
@@ -15698,6 +16441,8 @@ components:
       required:
       - id
       - url
+      - title
+      - description
       properties:
         id:
           type: string
@@ -15706,6 +16451,29 @@ components:
         url:
           type: string
           readOnly: true
+        title:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        description:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+    VisionImageUpdate:
+      type: object
+      properties:
+        title:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+        description:
+          type:
+          - string
+          - 'null'
+          maxLength: 280
     VisionImageUpload:
       type: object
       required:

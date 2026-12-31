@@ -22,6 +22,13 @@ export interface TaskOwner {
   id: string;
 }
 
+/**
+ * Whether its tasks and sections can be added, changed and ordered: once the period of a goal ended
+ * they are only ticked, until it closes (R26).
+ */
+export const takesChanges = (list: TaskList, today: LocalDate): boolean =>
+  list.editable && !(list.goal && today > list.last_day);
+
 const pathOf = (id: string) => ({ params: { path: { id } } });
 
 const ticked = async (list: TaskList): Promise<TaskList> => ({

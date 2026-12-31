@@ -59,7 +59,7 @@ class VisionImageSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = VisionImage
-        fields = ["id", "url"]
+        fields = ["id", "url", "title", "description"]
         read_only_fields = fields
 
     def get_url(self, obj: VisionImage) -> str:
@@ -310,6 +310,10 @@ class OverviewAreaSerializer(serializers.Serializer):
     pace = serializers.ChoiceField(choices=ObjectivePace.choices, allow_null=True)
 
 
+class VisionYearsSerializer(serializers.Serializer):
+    years = serializers.ListField(child=serializers.IntegerField())
+
+
 class VisionOverviewSerializer(serializers.Serializer):
     year = serializers.IntegerField()
     progress_pct = _pct()
@@ -317,6 +321,59 @@ class VisionOverviewSerializer(serializers.Serializer):
     counts = OverviewCountsSerializer()
     attention = AttentionSerializer(many=True)
     upcoming = UpcomingSerializer(many=True)
+    areas = OverviewAreaSerializer(many=True)
+
+
+# ---------------------------------------------------------- the balance of the year
+
+
+class CarriedObjectiveSerializer(serializers.Serializer):
+    """Where an objective went: the one that continues it."""
+
+    objective = serializers.UUIDField()
+    year = serializers.IntegerField()
+
+
+class BalanceObjectiveSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    title = serializers.CharField()
+    area = serializers.ChoiceField(choices=LifeAreaKey.choices)
+    type = serializers.ChoiceField(choices=ObjectiveType.choices)
+    status = serializers.ChoiceField(choices=ObjectiveStatus.choices)
+    progress_pct = _pct()
+    deadline = serializers.DateField()
+    unit = serializers.ChoiceField(choices=MetricUnit.choices, allow_null=True)
+    currency = serializers.ChoiceField(choices=Currency.choices, allow_null=True)
+    direction = serializers.ChoiceField(choices=MetricDirection.choices, allow_null=True)
+    current_value = _value(allow_null=True)
+    target = _value(allow_null=True)
+    achieved_on = serializers.DateField(allow_null=True)
+    drop_note = serializers.CharField(allow_null=True)
+    image_url = serializers.SerializerMethodField()
+    carried_to = CarriedObjectiveSerializer(allow_null=True)
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    def get_image_url(self, obj: dict[str, Any]) -> str | None:
+        return image_url(obj["image"]) if obj["image"] else None
+
+
+class BalanceCheckpointsSerializer(serializers.Serializer):
+    reached = serializers.IntegerField(min_value=0)
+    missed = serializers.IntegerField(min_value=0)
+
+
+class VisionBalanceSerializer(serializers.Serializer):
+    year = serializers.IntegerField()
+    opens_on = serializers.DateField()
+    closes_on = serializers.DateField()
+    editable = serializers.BooleanField()
+    final = serializers.BooleanField()
+    learned = serializers.CharField(allow_null=True)
+    progress_pct = _pct()
+    checkpoints = BalanceCheckpointsSerializer()
+    achieved = BalanceObjectiveSerializer(many=True)
+    dropped = BalanceObjectiveSerializer(many=True)
+    open = BalanceObjectiveSerializer(many=True)
     areas = OverviewAreaSerializer(many=True)
 
 
@@ -496,6 +553,17 @@ class VisionInputSerializer(serializers.Serializer):
     )
 
 
+class BalanceInputSerializer(serializers.Serializer):
+    learned = serializers.CharField(max_length=1000, allow_null=True, allow_blank=True)
+
+
+class ObjectiveCarrySerializer(serializers.Serializer):
+    """What the user confirms for the next year; an achievement has no target."""
+
+    target = _value(required=False, allow_null=True)
+    deadline = serializers.DateField()
+
+
 class CheckpointUpdateSerializer(serializers.Serializer):
     expected_value = _value(required=False, allow_null=True)
     expected_text = serializers.CharField(
@@ -588,6 +656,13 @@ class FollowRecordSerializer(serializers.Serializer):
     currency = serializers.ChoiceField(choices=Currency.choices, allow_null=True)
 
 
+class ProjectionSerializer(serializers.Serializer):
+    """The day of the target or, when it comes too late, the value on the deadline."""
+
+    date = serializers.DateField(allow_null=True)
+    value = _value(allow_null=True)
+
+
 class ObjectiveProgressSerializer(serializers.Serializer):
     """How an objective goes with what is recorded elsewhere; only to read (flow 27)."""
 
@@ -596,6 +671,8 @@ class ObjectiveProgressSerializer(serializers.Serializer):
     tasks = PlanTasksSerializer()
     savings = PlanSavingsSerializer(allow_null=True)
     last = FollowRecordSerializer(allow_null=True)
+    projection = ProjectionSerializer(allow_null=True)
+    carried_to = CarriedObjectiveSerializer(allow_null=True)
 
 
 class TodayMeasureSerializer(serializers.Serializer):
@@ -624,6 +701,13 @@ class ObjectiveReadingInputSerializer(serializers.Serializer):
 
 class VisionImageUploadSerializer(serializers.Serializer):
     image = serializers.FileField()
+
+
+class VisionImageUpdateSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=80, required=False, allow_null=True, allow_blank=True)
+    description = serializers.CharField(
+        max_length=280, required=False, allow_null=True, allow_blank=True
+    )
 
 
 class ReviewInputSerializer(serializers.Serializer):

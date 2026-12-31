@@ -55,6 +55,11 @@ export async function localObjectives(today: LocalDate): Promise<Schemas['Object
   }));
 }
 
+/** The years whose vision was pulled to this device. */
+export async function localVisionYears(): Promise<number[]> {
+  return (await db.visions.toArray()).map(({ year }) => year);
+}
+
 /** The vision of a year from the pulled tables, or null when this device has none. */
 export async function localVision(
   year: number,

@@ -107,6 +107,18 @@ describe('Button', () => {
     expect(button.querySelector('svg')).toBeInTheDocument();
   });
 
+  it('ends with a decorative arrow when it opens a menu (WCAG 2.5.3)', () => {
+    render(
+      <Button variant="secondary" menu>
+        2027
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: '2027' });
+    expect(button.querySelectorAll('svg')).toHaveLength(1);
+    expect(button.lastElementChild?.tagName.toLowerCase()).toBe('svg');
+    expect(button.lastElementChild).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('never shows an icon on the ghost variants', () => {
     render(
       <>

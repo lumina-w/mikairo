@@ -287,6 +287,7 @@ def _resolve_parent_goal(
 ) -> dict[str, Any]:
     """Horizon, period, area and parent of a parent goal (decisions 1 and 5)."""
     from categories.models import LifeArea
+    from vision.services.periods import quarter_closes_on
 
     checkpoint = _checkpoint_of(user, data, errors)
     objective = checkpoint.objective if checkpoint is not None else None
@@ -304,6 +305,13 @@ def _resolve_parent_goal(
             422,
             ErrorCode.GOAL_PERIOD_INVALID,
             _("Choose the current or the next period of the horizon."),
+        )
+    if horizon == GoalHorizon.QUARTERLY and today > quarter_closes_on(period_start):
+        raise ApiError(
+            422,
+            ErrorCode.GOAL_PERIOD_INVALID,
+            _("Create an objective of the quarter at least 48 hours before it starts."),
+            extra={"closes_on": quarter_closes_on(period_start).isoformat()},
         )
     lock = active_lock(user, horizon)
     if lock is not None:
@@ -391,9 +399,11 @@ def _objective_of(
     user: Any, objective_id: Any, horizon: str, period_start: date, errors: Errors
 ) -> Any:
     """The open objective a month or a week is for. A quarter comes from its checkpoint."""
+    from vision.services.periods import ensure_year_open
     from vision.services.visions import objective_for, start_objective
 
     objective = objective_for(user, objective_id)
+    ensure_year_open(objective.vision)
     if horizon == GoalHorizon.QUARTERLY:
         errors.add("objective", "not_allowed", _("A quarter comes from its checkpoint."))
     elif not objective.is_open:
@@ -432,14 +442,14 @@ def _quarter_of(objective: Any, horizon: str, period_start: date) -> tuple[Any, 
 
 
 def _checkpoint_of(user: Any, data: dict[str, Any], errors: Errors) -> Any:
-    """The open checkpoint that becomes the goal of its quarter (R34): it gives the
-    horizon, the period and the area."""
+    """The checkpoint that becomes the goal of its quarter (R34): it gives the horizon, the
+    period and the area. The dates of a quarterly goal decide when, not its window."""
     if data.get("checkpoint") is None:
         return None
     from vision.services.checkpoints import plannable
     from vision.services.visions import start_objective
 
-    checkpoint = plannable(user, data["checkpoint"])
+    checkpoint = plannable(user, data["checkpoint"], windowed=False)
     start_objective(checkpoint.objective)
     fixed = {
         "horizon": GoalHorizon.QUARTERLY,
@@ -666,7 +676,7 @@ def update_goal(goal: Goal, data: dict[str, Any]) -> Goal:
     """R26: texts always; the deadline only later once the period started."""
     lock_change_seq()  # before the row locks of the objective (ADR 0013)
     today = local_today(goal.user)
-    if goal.status != GoalStatus.ACTIVE:
+    if goal.status != GoalStatus.ACTIVE or goal.period_end < today:
         raise _not_open()
     errors = Errors()
     text = _clean_text(data, errors, partial=True)
@@ -772,7 +782,7 @@ def update_metric(metric: GoalMetric, data: dict[str, Any]) -> GoalMetric:
     """The title always; the rest only before the period starts (R26)."""
     goal = metric.goal
     today = local_today(goal.user)
-    if goal.status != GoalStatus.ACTIVE:
+    if goal.status != GoalStatus.ACTIVE or goal.period_end < today:
         raise _not_open()
     changes = {k: v for k, v in data.items() if k != "title"}
     if "title" in data:

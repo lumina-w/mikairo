@@ -198,8 +198,11 @@ export const routes: RouteObject[] = [
                       },
                       {
                         path: '/goals',
+                        // `today` for its sections and its dialog, `habitForm` for the value sheet.
                         ...page(() => import('@/features/goals/goals-page'), 'GoalsPage', [
                           'goals',
+                          'today',
+                          'habitForm',
                         ]),
                       },
                       // Forms open over the current screen (FormDialogHost); their address opens
@@ -210,16 +213,25 @@ export const routes: RouteObject[] = [
                         ...page(() => import('@/features/vision/vision-page'), 'VisionPage', [
                           'vision',
                           'goals',
+                          'habitDetail',
+                          'habitForm',
+                          'habitList',
+                          'onboarding',
                           'savings',
+                          'today',
                         ]),
                       },
                       {
                         path: '/vision/review/:year/:quarter',
-                        ...page(() => import('@/features/vision/review-page'), 'ReviewPage', [
+                        element: <OpenForm over="/vision?year=:year" />,
+                      },
+                      {
+                        path: '/vision/:year/balance',
+                        ...page(() => import('@/features/vision/balance-page'), 'BalancePage', [
                           'vision',
                           'goals',
-                          'savings',
-                          'tasks',
+                          'habitForm',
+                          'today',
                         ]),
                       },
                       { path: '/goals/vision/*', element: <OldVisionAddress /> },
@@ -235,7 +247,16 @@ export const routes: RouteObject[] = [
                         ...page(
                           () => import('@/features/vision/objective-detail-page'),
                           'ObjectiveDetailPage',
-                          ['vision', 'goals', 'habitForm', 'savings'],
+                          [
+                            'vision',
+                            'goals',
+                            'habitDetail',
+                            'habitForm',
+                            'habitList',
+                            'onboarding',
+                            'savings',
+                            'today',
+                          ],
                         ),
                       },
                       {

@@ -50,6 +50,8 @@ export interface ObjectiveCardProps {
   image?: string;
   /** The router link or the anchor that opens the objective; it takes the title as its text. */
   link: ReactElement<{ className?: string; children?: string }>;
+  /** What comes next in words, such as "Next: 20 books, by March 31", under its progress. */
+  next?: string;
   /** The more it matters, the taller its image and, in `high`, the larger its title. */
   priority?: ObjectiveCardPriority;
   /** How far the objective has come (`progress_pct`), from 0 to 100. */
@@ -96,7 +98,8 @@ const imageRatios: Record<ObjectiveCardPriority, string> = {
 
 /**
  * One objective of the vision board, led by its image, or by the colour and icon of its area: the
- * area over the image, the title, the key figure, the progress against the pace and the deadline.
+ * area over the image, the title, the key figure, the progress against the pace, what comes next and
+ * the deadline.
  * The whole card opens the objective through one link, except its `action`.
  */
 export function ObjectiveCard({
@@ -111,6 +114,7 @@ export function ObjectiveCard({
   headingLevel = 3,
   image,
   link,
+  next,
   priority = 'normal',
   progress,
   progressText,
@@ -210,6 +214,16 @@ export function ObjectiveCard({
           <Text as="span" variant="caption" tone="muted" className="tabular-nums">
             {progressText}
           </Text>
+          {next && (
+            <Text
+              as="span"
+              variant="bodySm"
+              className="line-clamp-2 break-words tabular-nums"
+              data-part="next"
+            >
+              {next}
+            </Text>
+          )}
           {(deadline ?? action ?? ended) && (
             <div className="flex min-h-control-md items-center justify-between gap-2">
               <span className="flex min-w-0 flex-wrap items-center gap-2">

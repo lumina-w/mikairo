@@ -94,11 +94,13 @@ def tasks_closed() -> ApiError:
     )
 
 
-def editable_owner(user: Any, kind: Kind, owner_id: Any) -> Owner:
-    """Lock and return the owner whose list changes, after the change_seq lock (ADR 0013)."""
+def editable_owner(user: Any, kind: Kind, owner_id: Any, ticking: bool = False) -> Owner:
+    """Lock and return the owner whose list changes, after the change_seq lock (ADR 0013). In
+    the closing window of a goal its tasks are only ticked: its period ended (R26)."""
     lock_change_seq()
     owner = owner_for(user, kind, owner_id, lock=True)
-    if owner.closed_at is not None:
+    over = kind == "goal" and not ticking and owner.row.period_end < local_today(user)
+    if over or owner.closed_at is not None:
         raise tasks_closed()
     if kind == "checkpoint" and _goal_of(owner.row) is not None:
         raise ApiError(

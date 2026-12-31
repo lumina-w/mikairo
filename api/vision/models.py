@@ -25,6 +25,8 @@ class Vision(BaseModel, ChangeSeqModel):
     )
     year = models.PositiveSmallIntegerField()
     phrase = models.CharField(max_length=160, null=True, blank=True)
+    # What the user learned from the year, in its balance (flow 28).
+    learned = models.CharField(max_length=1000, null=True, blank=True)
 
     class Meta:
         ordering = ["year"]
@@ -80,6 +82,10 @@ class Objective(BaseModel, ChangeSeqModel):
     achieved_on = models.DateField(null=True, blank=True)
     drop_note = models.CharField(max_length=280, null=True, blank=True)
     sort_order = models.IntegerField(default=0)
+    # The objective of the year before it continues (flow 28).
+    carried_from = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="carried_to"
+    )
     deleted_at = models.DateTimeField(null=True, blank=True)
 
     objects = ObjectiveQuerySet.as_manager()
@@ -87,6 +93,13 @@ class Objective(BaseModel, ChangeSeqModel):
     class Meta:
         ordering = ["sort_order", "created_at"]
         indexes = [models.Index(fields=["vision", "status"])]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["carried_from"],
+                condition=models.Q(deleted_at__isnull=True),
+                name="uniq_live_carried_objective",
+            )
+        ]
 
     def __str__(self) -> str:
         return self.title
@@ -153,6 +166,9 @@ class VisionImage(BaseModel):
         Objective, null=True, blank=True, on_delete=models.CASCADE, related_name="images"
     )
     content = models.BinaryField()
+    # What an image of an objective is for; the cover has none.
+    title = models.CharField(max_length=80, null=True, blank=True)
+    description = models.CharField(max_length=280, null=True, blank=True)
 
     class Meta:
         ordering = ["created_at"]

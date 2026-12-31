@@ -1,6 +1,7 @@
 import {
   Banner,
   Button,
+  Disclosure,
   HabitCardSkeleton,
   ObjectivePlanCard,
   type ObjectivePlanCardGroup,
@@ -8,12 +9,21 @@ import {
   type PeriodNavigatorCurrentProps,
   SkeletonRegion,
   Stack,
+  TabsActions,
   Text,
 } from '@mikairo/ui';
-import { Plus, RefreshCw } from 'lucide-react';
+import { Flag, Plus, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import { quarterClosesOn, quarterCreatable } from '@/features/goals/goal-periods';
+import { QuarterObjectives } from '@/features/goals/quarter-objectives';
+import { useQuarterObjectives } from '@/features/goals/use-quarter-objectives';
 import { PRIORITIES } from '@/features/vision/objective-draft';
+import {
+  ObjectiveLink,
+  type OpenedObjective,
+  type PlanItem,
+} from '@/features/vision/objective-link';
 import { usePlanGroups } from '@/features/vision/plan-groups';
 import { needsLook, type PlanEntry } from '@/features/vision/plan-summary';
 import { useVisionPlan } from '@/features/vision/use-vision-plan';
@@ -21,9 +31,11 @@ import { isOpen } from '@/features/vision/objective-status';
 import { matchesPlan, type VisionFilters } from '@/features/vision/filter-matches';
 import { VisionFilterBar } from '@/features/vision/vision-filters';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
-import { quarterNumber } from '@/features/vision/vision-periods';
+import { daysIn, quarterNumber } from '@/features/vision/vision-periods';
+import { usePlanItem } from '@/features/vision/use-plan-item';
 import { describeError } from '@/shared/api/describe-error';
-import type { LocalDate, WeekRule } from '@/shared/lib/dates';
+import type { FormDialogState } from '@/shared/hooks/use-form-dialog';
+import { formatLocalDate, type LocalDate, type WeekRule } from '@/shared/lib/dates';
 
 /** What needs a look first, then by priority and by deadline (flow 26, decision 8). */
 const byUrgency = (a: PlanEntry, b: PlanEntry) =>
@@ -31,9 +43,18 @@ const byUrgency = (a: PlanEntry, b: PlanEntry) =>
   PRIORITIES.indexOf(a.objective.priority) - PRIORITIES.indexOf(b.objective.priority) ||
   a.objective.deadline.localeCompare(b.objective.deadline);
 
-/** The groups of a card, with the way to add a checkpoint while the quarter can still take one. */
-function useEntryGroups(quarterEnd: LocalDate | undefined, today: LocalDate) {
-  const { t } = useTranslation('vision');
+/**
+ * The groups of a card, with the way to add a checkpoint while the quarter can still take one and to
+ * make one an objective of the quarter, ahead of it and while there is room (R34).
+ */
+function useEntryGroups(
+  quarterEnd: LocalDate | undefined,
+  today: LocalDate,
+  room: boolean,
+  onOpen: (item: PlanItem) => void,
+) {
+  const { t } = useTranslation(['vision', 'goals']);
+  const { pathname, search } = useLocation();
   const { checkpointGroup, savingsGroup } = usePlanGroups();
   const addGroup = ({ objective }: PlanEntry): ObjectivePlanCardGroup[] =>
     isOpen(objective.status) && quarterEnd && quarterEnd >= today
@@ -53,16 +74,79 @@ function useEntryGroups(quarterEnd: LocalDate | undefined, today: LocalDate) {
         ]
       : [];
 
-  return (entry: PlanEntry) => [
-    ...entry.checkpoints.map((line) => checkpointGroup(entry, line)),
+  const lineGroup = (entry: PlanEntry, line: PlanEntry['checkpoints'][number]) => {
+    const group = checkpointGroup(entry, line, onOpen);
+    const { checkpoint, goal } = line;
+    if (
+      !room ||
+      goal ||
+      checkpoint.span !== 'quarter' ||
+      !quarterCreatable(checkpoint.period_start, today) ||
+      !isOpen(entry.objective.status)
+    )
+      return group;
+    const form: FormDialogState = {
+      form: `/goals/new?horizon=quarterly&objective=${entry.objective.id}&checkpoint=${checkpoint.id}`,
+      pushed: true,
+    };
+    return {
+      ...group,
+      lines: [
+        ...group.lines,
+        {
+          id: 'make',
+          icon: Flag,
+          label: t('goals:quarter.make'),
+          // With this line the group is not empty, so it says itself that nothing is planned.
+          detail: group.lines.length > 0 ? t('goals:quarter.makeHint') : t('plan.nothing'),
+          link: <Link to={{ pathname, search }} state={form} />,
+        },
+      ],
+    };
+  };
+
+  return (entry: PlanEntry, without: boolean) => [
+    ...entry.checkpoints.map((line) => lineGroup(entry, line)),
     ...savingsGroup(entry),
-    ...(entry.checkpoints.length === 0 ? addGroup(entry) : []),
+    ...(without ? addGroup(entry) : []),
   ];
 }
 
+/** The dates of a quarter, how long it has left and until when it takes objectives. */
+function QuarterTime({
+  start,
+  end,
+  today,
+}: {
+  start: LocalDate;
+  end: LocalDate;
+  today: LocalDate;
+}) {
+  const { t, i18n } = useTranslation('vision');
+  const day = (date: LocalDate) =>
+    formatLocalDate(date, i18n.language, { day: 'numeric', month: 'long' });
+  const when =
+    today > end
+      ? t('plan.time.ended')
+      : today < start
+        ? t('plan.time.starts', { count: daysIn(today, start) - 1 })
+        : t('plan.time.left', { count: daysIn(today, end) });
+  return (
+    <Stack gap={1}>
+      <Text as="p">{t('plan.time.range', { from: day(start), to: day(end), when })}</Text>
+      {quarterCreatable(start, today) ? (
+        <Text as="p" variant="bodySm" tone="muted">
+          {t('plan.time.create', { date: day(quarterClosesOn(start)) })}
+        </Text>
+      ) : null}
+    </Stack>
+  );
+}
+
 /**
- * The plan of a quarter (flow 26): what each objective has in it, from what needs a look to what
- * can wait. It only reads; each line opens the page of that plan.
+ * The plan of a quarter (flow 26): its objectives, up to three (R34), and then what each objective
+ * of the year has in it, from what needs a look to what can wait. The title opens the summary of the
+ * objective and each line, its plan.
  */
 export function VisionPlanView({
   year,
@@ -73,6 +157,7 @@ export function VisionPlanView({
   online,
   filters,
   onFilters,
+  onOpen,
 }: {
   year: number;
   quarter: number;
@@ -82,23 +167,46 @@ export function VisionPlanView({
   online: boolean;
   filters: VisionFilters;
   onFilters: (filters: VisionFilters) => void;
+  /** Shows the summary of an objective. */
+  onOpen: (objective: OpenedObjective) => void;
 }) {
-  const { t } = useTranslation('vision');
+  const { t, i18n } = useTranslation(['vision', 'goals']);
   const plan = useVisionPlan(year, quarter, today, weekRule, online);
   const { areaOf } = useVisionAreas();
   const text = useVisionText();
-  const groupsOf = useEntryGroups(plan.data?.period_end, today);
+  const objectives = useQuarterObjectives(plan.data?.period_start, online);
+  const { openItem, summary } = usePlanItem();
+  const groupsOf = useEntryGroups(
+    plan.data?.period_end,
+    today,
+    online && objectives.room > 0,
+    openItem,
+  );
   const current = quarterNumber(today);
   const backToCurrent: PeriodNavigatorCurrentProps =
     year === Number(today.slice(0, 4)) && quarter !== current
       ? { currentLabel: t('plan.current'), onCurrent: () => onQuarter(current) }
       : {};
-  const shown = (plan.data?.objectives ?? [])
+  const matching = (plan.data?.objectives ?? [])
     .filter((entry) => matchesPlan(entry, filters))
     .sort(byUrgency);
-  const planned = shown.filter((entry) => entry.checkpoints.length > 0);
-  const without = shown.filter((entry) => entry.checkpoints.length === 0);
-  const cards = (entries: readonly PlanEntry[], label: string) => (
+  const without = matching.filter((entry) => entry.checkpoints.length === 0);
+  // A checkpoint that became an objective of the quarter shows only above, with its late tasks.
+  const above = new Set(objectives.goals?.map((goal) => goal.id));
+  const lateTasks = new Map(
+    (plan.data?.objectives ?? []).flatMap(({ checkpoints }) =>
+      checkpoints.flatMap(({ goal, tasks }) => (goal ? [[goal.id, tasks.late] as const] : [])),
+    ),
+  );
+  const planned = matching
+    .filter((entry) => entry.checkpoints.length > 0)
+    .map((entry) => ({
+      ...entry,
+      checkpoints: entry.checkpoints.filter(({ goal }) => !goal || !above.has(goal.id)),
+    }))
+    .filter((entry) => entry.checkpoints.length > 0 || entry.savings);
+  const anyCheckpoint = matching.length > without.length;
+  const cards = (entries: readonly PlanEntry[], label: string, missing = false) => (
     <Stack as="ul" columns={2} gap={4} aria-label={label}>
       {entries.map((entry) => (
         <ObjectivePlanCard
@@ -106,39 +214,65 @@ export function VisionPlanView({
           as="li"
           area={areaOf(entry.objective.area)}
           title={entry.objective.title}
-          link={<Link to={`/vision/objectives/${entry.objective.id}`} />}
+          link={<ObjectiveLink objective={entry.objective} onOpen={onOpen} />}
           progressText={text.pace({ ...entry.objective, expected_pct: entry.expected_pct })}
-          groups={groupsOf(entry)}
+          groups={groupsOf(entry, missing)}
         />
       ))}
     </Stack>
   );
 
   let body;
-  if (plan.data)
+  if (plan.data && !objectives.loading)
     body = (
       <>
-        <VisionFilterBar
-          view="plan"
-          year={year}
-          count={shown.length}
-          filters={filters}
-          onFilters={onFilters}
-        />
-        {shown.length === 0 && plan.data.objectives.length > 0 ? (
-          <Text tone="muted">{t('board.noneMatches')}</Text>
-        ) : planned.length === 0 ? (
-          <Text tone="muted">{t('plan.empty')}</Text>
-        ) : (
-          cards(planned, t('plan.list'))
-        )}
-        {without.length > 0 ? (
-          <Stack as="section" gap={3} aria-labelledby="plan-without">
-            <Text as="h2" id="plan-without" variant="heading3">
-              {t('plan.withoutTitle')}
+        <QuarterTime start={plan.data.period_start} end={plan.data.period_end} today={today} />
+        {objectives.goals ? (
+          <QuarterObjectives
+            goals={objectives.goals}
+            periodStart={plan.data.period_start}
+            today={today}
+            online={online}
+            lateTasks={lateTasks}
+          />
+        ) : null}
+        <Stack as="section" gap={3} aria-labelledby="plan-others">
+          <VisionFilterBar
+            view="plan"
+            year={year}
+            count={planned.length}
+            filters={filters}
+            onFilters={onFilters}
+            heading={
+              <>
+                <Text as="h2" id="plan-others" variant="heading3">
+                  {t('goals:quarter.others')}
+                </Text>
+                <Text as="p" variant="bodySm" tone="muted">
+                  {t('plan.othersHint')}
+                </Text>
+              </>
+            }
+          />
+          {planned.length > 0 ? (
+            cards(planned, t('plan.list'))
+          ) : (
+            <Text tone="muted">
+              {matching.length === 0 && plan.data.objectives.length > 0
+                ? t('board.noneMatches')
+                : t(anyCheckpoint ? 'plan.allAbove' : 'plan.empty')}
             </Text>
-            {cards(without, t('plan.withoutTitle'))}
-          </Stack>
+          )}
+        </Stack>
+        {without.length > 0 ? (
+          <Disclosure
+            label={t('plan.withoutTitle')}
+            count={without.length}
+            locale={i18n.language}
+            headingLevel={2}
+          >
+            {cards(without, t('plan.withoutTitle'), true)}
+          </Disclosure>
         ) : null}
       </>
     );
@@ -172,18 +306,22 @@ export function VisionPlanView({
 
   return (
     <Stack gap={5}>
-      <PeriodNavigator
-        aria-label={t('plan.quarter')}
-        label={text.periodName({ span: 'quarter', number: quarter })}
-        previousLabel={t('plan.previous')}
-        nextLabel={t('plan.next')}
-        onPrevious={() => onQuarter(quarter - 1)}
-        onNext={() => onQuarter(quarter + 1)}
-        {...(quarter === 1 ? { previousDisabledReason: t('plan.firstQuarter') } : {})}
-        {...(quarter === 4 ? { nextDisabledReason: t('plan.lastQuarter') } : {})}
-        {...backToCurrent}
-      />
+      {/* Beside the tabs of the views, only while this one shows, as in Calendar. */}
+      <TabsActions>
+        <PeriodNavigator
+          aria-label={t('plan.quarter')}
+          label={text.periodName({ span: 'quarter', number: quarter })}
+          previousLabel={t('plan.previous')}
+          nextLabel={t('plan.next')}
+          onPrevious={() => onQuarter(quarter - 1)}
+          onNext={() => onQuarter(quarter + 1)}
+          {...(quarter === 1 ? { previousDisabledReason: t('plan.firstQuarter') } : {})}
+          {...(quarter === 4 ? { nextDisabledReason: t('plan.lastQuarter') } : {})}
+          {...backToCurrent}
+        />
+      </TabsActions>
       {body}
+      {summary}
     </Stack>
   );
 }

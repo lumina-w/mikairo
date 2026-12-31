@@ -45,6 +45,8 @@ import {
 } from '@/features/goals/goal-form-steps';
 import {
   creatablePeriods,
+  quarterClosesOn,
+  quarterCreatable,
   type GoalHorizon,
   isHorizon,
   MAX_GOALS_PER_PERIOD,
@@ -137,6 +139,10 @@ const isFull = (goals: readonly Goal[] | undefined, horizon: GoalHorizon, start:
   (goals ?? []).filter((goal) => goal.horizon === horizon && goal.period_start === start).length >=
   MAX_GOALS_PER_PERIOD;
 
+/** The view of Vision that holds the objectives of a quarter. */
+const quarterView = (start: string) =>
+  `/vision?year=${start.slice(0, 4)}&view=plan&quarter=${Math.ceil(Number(start.slice(5, 7)) / 3)}`;
+
 /** Where the form starts: the goal's place and its first draft, known once the data arrived. */
 interface FormStart {
   source: Goal | undefined;
@@ -159,8 +165,8 @@ interface FormStart {
  * period, where it leads (objective, area and category), the SMART fields, the habits that count and
  * one to five metrics, a step each. A step opens once the earlier ones are complete. A full or locked
  * period says so before anything is typed; once the period started, editing keeps to the texts, where
- * it leads and a later deadline (R26). A quarter only comes from a checkpoint of the vision or from
- * the one it replaces (R34). Online only (R30).
+ * it leads and a later deadline (R26). A quarter is an objective: the Quarter view of
+ * Vision opens it, from a checkpoint or on its own (R34). Online only (R30).
  */
 export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProps) {
   const me = useMe();
@@ -210,7 +216,7 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
     editGoal?.horizon ??
     source?.horizon ??
     (subgoalOf ? parent?.horizon : undefined) ??
-    (isHorizon(asked) && (asked !== 'quarterly' || checkpointId) ? asked : 'monthly');
+    (isHorizon(asked) ? asked : 'monthly');
   const checkpoint = objective.data?.checkpoints.find((item) => item.id === checkpointId);
   const periods = creatablePeriods(horizon, today, weekRule);
   const askedStart = params.get('period_start');
@@ -225,7 +231,8 @@ export function GoalFormDialog({ id: editId, params, ...dialog }: FormDialogProp
       : periods.includes(requested)
         ? requested
         : // A reschedule opens on the first period with room (decision 7).
-          periods[source && isFull(goals.data, horizon, periods[0]) ? 1 : 0]);
+          ((source && isFull(goals.data, horizon, periods[0]) ? periods[1] : undefined) ??
+          periods[0]));
   const replacing = source && rescheduleDraft(source, periodEndOf(horizon, periodStart, weekRule));
   const draft = editGoal
     ? draftOf(editGoal)
@@ -346,6 +353,16 @@ function GoalForm({
   const lock = creatingParent ? locks.data?.find((item) => item.horizon === horizon) : undefined;
 
   const quarterly = horizon === 'quarterly';
+  // A quarter is planned ahead: the reason stands until another one can be chosen (R34).
+  const closed =
+    creatingParent && quarterly && !quarterCreatable(periodStart, today)
+      ? t('quarter.closed', {
+          date: formatLocalDate(quarterClosesOn(periodStart), locale, {
+            day: 'numeric',
+            month: 'long',
+          }),
+        })
+      : undefined;
   // The open objectives of the year; the one it already has stays as an option.
   const vision = useVision(Number(periodStart.slice(0, 4)), today, online);
   const own = (editGoal ?? source)?.objective;
@@ -439,9 +456,7 @@ function GoalForm({
     ? t('form.offlineReason')
     : lock
       ? t('locked.reason')
-      : full
-        ? t('form.fullTitle')
-        : undefined;
+      : (closed ?? (full ? t(quarterly ? 'quarter.full' : 'form.fullTitle') : undefined));
 
   const opens = opensOn(horizon, periodStart);
   const forObjective = Boolean(goalDraft.objective || (parentId && parent?.checkpoint));
@@ -521,15 +536,17 @@ function GoalForm({
       }
       // The toast leads to the goal only when the screen under the form does not show it.
       const view = new URLSearchParams(search).get('view') ?? 'now';
-      const shown =
-        !saved || (pathname === '/goals' && view === (periodStart > today ? 'next' : 'now'));
-      toast(t('form.saved'), {
+      const shown = quarterly
+        ? pathname + search === quarterView(periodStart)
+        : pathname === '/goals' && view === (periodStart > today ? 'next' : 'now');
+      const savedId = saved?.id;
+      toast(t(quarterly ? 'quarter.saved' : 'form.saved'), {
         tone: 'success',
-        ...(shown
+        ...(shown || !savedId
           ? {}
           : {
               undoLabel: t('form.see'),
-              onUndo: () => void navigate(`/goals/${saved.id}`),
+              onUndo: () => void navigate(`/goals/${savedId}`),
             }),
       });
       onSaved();
@@ -571,10 +588,14 @@ function GoalForm({
     >
       {t('form.lockedBody', { price: lock.price })}
     </Banner>
+  ) : closed ? (
+    <Banner tone="info" title={t('quarter.closedTitle')} dismissLabel={t('dismiss')} action={null}>
+      {closed}
+    </Banner>
   ) : full ? (
     <Banner
       tone="info"
-      title={t('form.fullTitle')}
+      title={t(quarterly ? 'quarter.full' : 'form.fullTitle')}
       dismissLabel={t('dismiss')}
       action={
         <Button
@@ -582,9 +603,17 @@ function GoalForm({
           variant="secondary"
           size="sm"
           icon={FolderOpen}
-          onClick={() => void navigate(periodStart > today ? '/goals?view=next' : '/goals')}
+          onClick={() =>
+            void navigate(
+              quarterly
+                ? quarterView(periodStart)
+                : periodStart > today
+                  ? '/goals?view=next'
+                  : '/goals',
+            )
+          }
         >
-          {t('form.fullOpen')}
+          {t(quarterly ? 'quarter.fullOpen' : 'form.fullOpen')}
         </Button>
       }
     >
@@ -606,7 +635,7 @@ function GoalForm({
                 ? `${t('form.fromCheckpoint', { objective: checkpoint.objective })} · ${fixedPeriod}`
                 : undefined
         }
-        horizonFixed={Boolean(parent ?? source ?? checkpoint)}
+        horizonFixed={quarterly || Boolean(parent ?? source ?? checkpoint)}
         periodFixed={Boolean(parent ?? checkpoint)}
         horizon={horizon}
         periodStart={periodStart}
@@ -731,7 +760,9 @@ function GoalForm({
               ? 'form.rescheduleTitle'
               : subgoalOf
                 ? 'form.newSubgoal'
-                : 'form.newTitle',
+                : quarterly
+                  ? 'quarter.newTitle'
+                  : 'form.newTitle',
       )}
       closeLabel={t('dismiss')}
       onClose={onClose}

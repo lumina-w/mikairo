@@ -1,20 +1,17 @@
 import { Banner, Button } from '@mikairo/ui';
 import { ArrowRight } from 'lucide-react';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
-import { useCurrentReview } from '@/features/vision/use-review';
+import { reviewAddress } from '@/features/vision/review-address';
+import type { OpenReview } from '@/features/vision/use-review';
 import { useVisionText } from '@/features/vision/vision-format';
+import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { formatLocalDate } from '@/shared/lib/dates';
 
 /** The way into the quarterly review while it is open and something is left to decide (flow 25). */
-export function ReviewBanner({ online }: { online: boolean }) {
+export function ReviewBanner({ review, onDismiss }: { review: OpenReview; onDismiss: () => void }) {
   const { t, i18n } = useTranslation('vision');
-  const navigate = useNavigate();
+  const openForm = useOpenForm();
   const { periodName } = useVisionText();
-  const review = useCurrentReview(online);
-  const [hidden, setHidden] = useState(false);
-  if (!review || hidden || review.decided >= review.total) return null;
   return (
     <Banner
       tone="info"
@@ -22,14 +19,14 @@ export function ReviewBanner({ online }: { online: boolean }) {
         period: periodName({ span: 'quarter', number: review.quarter }),
       })}
       dismissLabel={t('dismiss')}
-      onDismiss={() => setHidden(true)}
+      onDismiss={onDismiss}
       action={
         <Button
           type="button"
           variant="secondary"
           size="sm"
           icon={ArrowRight}
-          onClick={() => void navigate(`/vision/review/${review.year}/${review.quarter}`)}
+          onClick={() => openForm(reviewAddress(review.year, review.quarter))}
         >
           {t(review.decided > 0 ? 'review.continue' : 'review.start')}
         </Button>

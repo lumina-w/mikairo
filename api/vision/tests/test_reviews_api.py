@@ -283,6 +283,7 @@ class TestDeciding:
         for owner in rows.values():
             ok(auth_client.post(f"{API}/checkpoints/{owner}/tasks", {"title": "Reservar"}), 201)
         key = {"Idempotency-Key": uuid.uuid4().hex}
+        clock(2026, 12, 28)
         ok(auth_client.post(f"{API}/goals", goal_body(str(rows[target])), headers=key), 201)
         clock(2027, 4, 2)
         items = ok(read(auth_client))["objectives"]

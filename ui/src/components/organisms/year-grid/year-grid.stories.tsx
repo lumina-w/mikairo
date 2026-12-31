@@ -28,7 +28,7 @@ const states: Record<YearGridState, string> = {
 function row(
   title: string,
   cells: (YearGridState | null)[],
-  { half, note }: { half?: number; note?: string } = {},
+  { half, note, values }: { half?: number; note?: string; values?: string[] } = {},
 ) {
   return {
     id: title,
@@ -40,7 +40,11 @@ function row(
         ? {
             state,
             halfYear: index === half,
-            label: `${title}, ${names[index]?.toLowerCase()}: ${states[state].toLowerCase()}`,
+            ...(values?.[index] ? { value: values[index] } : {}),
+            label: [
+              `${title}, ${names[index]?.toLowerCase()}`,
+              [values?.[index], states[state].toLowerCase()].filter(Boolean).join(', '),
+            ].join(': '),
           }
         : null,
     ),
@@ -55,7 +59,8 @@ const areas: YearGridArea[] = [
     summary: '2 objectives',
     rows: [
       row('Emergency fund', ['reached', 'open', 'locked', 'locked'], {
-        note: 'Also has a half-year checkpoint',
+        note: '45%, expected 40%',
+        values: ['$500 of $500', '$1,000', '$1,500', '$2,000'],
       }),
       row('Pay the credit card', ['missed', 'open', null, null]),
     ],
@@ -87,7 +92,6 @@ const meta = {
     labels: {
       empty: 'No checkpoint',
       halfYear: 'Half-year',
-      legend: 'What each mark means',
       objective: 'Objective',
       states,
     },

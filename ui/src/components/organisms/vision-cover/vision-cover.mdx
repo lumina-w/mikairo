@@ -17,7 +17,8 @@ It is a section with [Text](?path=/docs/atoms-text--docs) for its words and a [P
 ## When to use
 
 - **The top of the vision board:** one per year.
-- **The top of an objective:** with `layout="split"`.
+- **The page of an objective:** with `layout="overlay"`.
+- **An objective in a dialog:** with `layout="split"`.
 - **An objective on the board:** Use the [ObjectiveCard](?path=/docs/organisms-objectivecard--docs).
 - **An empty board:** Show the [EmptyState](?path=/docs/molecules-emptystate--docs) under the cover.
 
@@ -34,7 +35,7 @@ It is a section with [Text](?path=/docs/atoms-text--docs) for its words and a [P
 
 ## Variants
 
-The two layouts, and the cover without an image.
+The three layouts, and the cover without an image.
 
 ### Cover
 
@@ -58,7 +59,7 @@ The words on a panel over the image (`cover`), the default.
 
 The image on one half and the words on the other (`split`).
 
-**When to use:** the top of one objective.
+**When to use:** one objective in a dialog.
 
 **When not to use:** for the year.
 
@@ -73,6 +74,24 @@ The image on one half and the words on the other (`split`).
       token: '--mk-text-style-heading-3',
       utility: 'text-style-heading-3',
     },
+  ]}
+/>
+
+### Overlay
+
+The image on the whole cover, with the progress on a dark gradient at its foot (`overlay`). The title and the phrase show on hover and focus, and always on a touch screen. Without an image the colour of the area takes its place (`areaColor`).
+
+**When to use:** the page of one objective.
+
+**When not to use:** to hide something the person must read; only the reason waits for the pointer.
+
+<ThemePreview of={VisionCoverStories.Overlay} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gradient', token: '--mk-color-scrim', value: 'dark theme, to transparent' },
+    { part: 'Words', token: '--mk-color-fg', utility: 'text-fg', value: 'dark theme' },
   ]}
 />
 
@@ -242,7 +261,8 @@ The same as on a tablet.
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Images have a text alternative when they carry information. The cover is decoration, so it has an empty alternative; the phrase says what the year is about.
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The cover is a region named by its heading.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The words sit on their own surface, never straight on the image.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The words sit on their own surface, or on the scrim of the dark theme in `overlay`, never straight on the image.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Everything works from the keyboard. The overlay takes the focus, which reveals the phrase as the pointer does.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The bar has its own name and gives its value in words.
 
 <table>
@@ -257,7 +277,10 @@ The same as on a tablet.
       <td>
         <kbd>Tab</kbd>
       </td>
-      <td>Moves to the actions the product passes; the cover itself has nothing to focus.</td>
+      <td>
+        Moves to the cover in `overlay`, which reveals its phrase, then to the actions the product
+        passes.
+      </td>
     </tr>
   </tbody>
 </table>

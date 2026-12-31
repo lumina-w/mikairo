@@ -15,6 +15,7 @@ import { areaColor } from '@/shared/lib/life-areas';
 export function GoalCard({
   goal,
   parentTitle,
+  note,
   today,
   online,
   headingLevel,
@@ -26,6 +27,8 @@ export function GoalCard({
   goal: Goal;
   /** The goal it is a step of. */
   parentTitle: string | undefined;
+  /** What needs a look, shown when it is a step of no goal. */
+  note?: string;
   today: LocalDate;
   online: boolean;
   headingLevel: 3 | 4;
@@ -104,7 +107,7 @@ export function GoalCard({
         summary: parts.join(' · '),
         valueText: t('card.progress', { progress }),
       }}
-      {...(parentTitle ? { note: t('card.stepOf', { goal: parentTitle }) } : {})}
+      {...(parentTitle ? { note: t('card.stepOf', { goal: parentTitle }) } : note ? { note } : {})}
       actions={action}
     />
   );

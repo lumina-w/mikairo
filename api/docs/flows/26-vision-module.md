@@ -26,23 +26,32 @@ mobile. It replaces decision 6 of
 ## Journey
 
 1. **Open.** Vision is in the bottom bar and in the sidebar, after Today. It
-   opens on the current year, with the cover, the year selector and two views.
+   opens on the current year, with the cover and its views. The year is a button
+   beside "Add objective" that opens a menu (owner, 31-12-2026): the next year,
+   the current one and the earlier ones with a vision, which are only read.
 2. **Board.** What flow 21 built: the objectives with their image and progress.
-3. **Plan.** One quarter at a time, the current one first. Each objective with
-   something in that quarter shows:
+3. **Plan** (the view Quarter). One quarter at a time, the current one first. It
+   starts with its dates, the days left or until it starts, and until when it
+   takes objectives. Then, the objectives of the quarter, up to 3, with their progress and the
+   objective of the year each is for (R34); one can be created there without an
+   objective of the year. Each list says whether it gives or takes coins. Below,
+   with the filter button in the row of its title, each objective with another checkpoint in that
+   quarter shows:
    - its checkpoint: what it expects, what it has and its state;
-   - the goal it became, with its progress;
+   - "Make it an objective of the quarter", ahead of the quarter (R34) and while
+     there is room;
    - its tasks: done of the total, and the late ones;
    - its routine: how many lists its typical week has;
    - its savings: what this period asks for and whether it is ahead or behind.
-4. **Open one.** Each line opens the page it already has: the goal, the tasks,
-   the routine or the savings plan. Nothing is edited in this view.
+4. **Open one.** A goal opens its summary over the page. Each other line opens the
+   page it already has: the tasks, the routine or the savings plan. Only the objectives of the quarter are
+   created and recorded in this view.
 5. **Filter.** The filters of the board work in both views and are kept when
    changing from one to the other. In Plan the quarter comes from the selector,
    and there is one more filter: with tasks, with a routine or with savings.
 6. **What is missing.** An objective without a checkpoint in the quarter goes
-   in a group at the end, "Without a checkpoint this quarter", with a link to
-   add one. An open checkpoint without any plan says so.
+   in a group at the end, "Without a checkpoint this quarter", closed and with
+   how many there are, with a link to add one. An open checkpoint without any plan says so.
 
 ## What exists and what changes
 
@@ -107,12 +116,13 @@ Approved on 28-12-2026:
    objectives do not read well on a phone.
 5. **Half-year checkpoints** show in both of their quarters, marked as such.
 6. **Only active objectives** by default, as on the board.
-7. **Plan only reads.** Ticking tasks and contributing stay in Today and in
-   each page.
+7. **Plan only reads** what an objective of the year has. Ticking tasks and
+   contributing stay in Today and in each page. Since 31-12-2026 the objectives
+   of the quarter are created and recorded here (R34).
 8. **Order inside Plan:** late tasks or savings behind first, then by priority
    and by deadline.
-9. **Plans outside the vision** (a goal with its own tasks) do not show here;
-   they are in Goals.
+9. **Plans outside the vision** (a month or a week with its own tasks) do not
+   show here; they are in Goals.
 10. **Old addresses** lead to the new ones and are not removed.
 
 ## How it is built (28-12-2026)

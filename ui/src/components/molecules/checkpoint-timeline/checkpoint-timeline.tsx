@@ -16,6 +16,8 @@ export interface CheckpointTimelineItem {
   expected: string;
   /** Identifies the checkpoint in the list. */
   id: string;
+  /** Its actions in one Menu, at the end of its first line, after the state. */
+  menu?: ReactNode;
   /** Indents a quarter under the half-year that holds it. */
   nested?: boolean;
   /** A line under what is expected, such as "Opens on 28 June" or "Ended with $540,000". */
@@ -83,9 +85,12 @@ export function CheckpointTimeline({ className, items, label }: CheckpointTimeli
                     </Text>
                   )}
                 </div>
-                <StatusPill icon={icon} tone={tone}>
-                  {item.stateLabel}
-                </StatusPill>
+                <span className="flex flex-none items-center gap-1">
+                  <StatusPill icon={icon} tone={tone}>
+                    {item.stateLabel}
+                  </StatusPill>
+                  {item.menu}
+                </span>
               </div>
               {item.children}
               {item.actions}

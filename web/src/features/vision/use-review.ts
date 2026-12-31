@@ -8,6 +8,8 @@ import type { LocalDate, WeekRule } from '@/shared/lib/dates';
 
 type Schemas = components['schemas'];
 export type Review = Schemas['Review'];
+/** The review that can be done now, and how far it is. */
+export type OpenReview = Schemas['OpenReview'];
 export type ReviewItem = Schemas['ReviewItem'];
 export type ReviewInput = Schemas['ReviewInput'];
 type Quarter = 1 | 2 | 3 | 4;

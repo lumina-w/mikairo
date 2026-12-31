@@ -18,20 +18,30 @@
   "moveUp": "Subir",
   "moveDown": "Bajar",
   "moveInstructions": "Usa las flechas arriba y abajo para moverla.",
+  "more": "Más acciones",
   "page": {
-    "title": "Tareas: {{period}}",
-    "back": "Volver al objetivo"
+    "half_year": {
+      "1": "Tareas del primer semestre",
+      "2": "Tareas del segundo semestre"
+    },
+    "quarter": {
+      "1": "Tareas del primer trimestre",
+      "2": "Tareas del segundo trimestre",
+      "3": "Tareas del tercer trimestre",
+      "4": "Tareas del cuarto trimestre"
+    }
+  },
+  "card": {
+    "period": "{{period}}: del {{start}} al {{end}}",
+    "progress": "Tareas hechas",
+    "done": "{{done}} de {{total}} hechas"
   },
   "empty": {
     "title": "Aún no hay tareas",
     "body": "Anota lo que harás una sola vez para llegar: reservar, comprar, llamar. Con fecha, aparecerá en Hoy.",
     "closed": "Esta lista terminó sin tareas."
   },
-  "add": {
-    "label": "Nueva tarea",
-    "help": "Enter la añade, Esc la borra",
-    "dated": "Añadir con fecha"
-  },
+  "add": "Añadir tarea",
   "form": {
     "new": "Nueva tarea",
     "edit": "Editar tarea",
@@ -62,7 +72,11 @@
     "closed": "La lista está cerrada"
   },
   "stage": {
-    "add": "Nueva sección",
+    "add": "Añadir sección",
+    "new": "Nueva sección",
+    "added": "Sección añadida.",
+    "example": "Por comprar",
+    "help": "Agrupa tareas de esta lista.",
     "placeholder": "Nombre de la sección",
     "required": "Escribe un nombre.",
     "rename": "Renombrar",

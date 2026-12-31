@@ -29,6 +29,14 @@ def july(vision, clock):  # noqa: F811
     return lambda: clock(2027, 7, 14)
 
 
+def quarter_of(client, clock, target):  # noqa: F811
+    """The checkpoint of the third quarter as its objective, created before it starts."""
+    clock(2027, 6, 28)
+    response = client.post(f"{API}/goals", goal_body(target["checkpoints"][0]["id"]))
+    assert response.status_code == 201, response.json()
+    return response.json()
+
+
 def month(client, **over):
     data = {"horizon": "monthly", "period_start": JULY, **over}
     return client.post(f"{API}/goals", goal_body(None, **data))
@@ -66,10 +74,10 @@ class TestCreate:
         goal = month(auth_client, objective=target["id"]).json()
         assert (goal["objective"]["id"], goal["checkpoint"]) == (target["id"], None)
 
-    def test_a_month_hangs_from_the_quarter_it_became(self, july, auth_client):
+    def test_a_month_hangs_from_the_quarter_it_became(self, july, auth_client, clock):  # noqa: F811
         target = objective(auth_client)
+        quarter = quarter_of(auth_client, clock, target)
         july()
-        quarter = auth_client.post(f"{API}/goals", goal_body(target["checkpoints"][0]["id"])).json()
         assert quarter["objective"]["id"] == target["id"]
         goal = month(auth_client, objective=target["id"]).json()
         assert (goal["parent"], goal["parent_title"]) == (quarter["id"], quarter["title"])
@@ -77,13 +85,14 @@ class TestCreate:
         week = auth_client.post(f"{API}/goals", week).json()
         assert week["objective"]["id"] == target["id"]
 
-    def test_refusals(self, july, auth_client):
+    def test_refusals(self, july, clock, auth_client):  # noqa: F811
         target = objective(auth_client)
+        clock(2027, 6, 28)  # a quarter is created before it starts
+        quarter = month(auth_client, objective=target["id"], horizon="quarterly", area="work")
+        assert "objective" in quarter.json()["errors"]
         july()
         wrong_area = month(auth_client, objective=target["id"], area="health")
         assert "area" in wrong_area.json()["errors"]
-        quarter = month(auth_client, objective=target["id"], horizon="quarterly", area="work")
-        assert "objective" in quarter.json()["errors"]
         assert month(auth_client, objective=str(uuid.uuid4())).status_code == 404
         Objective.objects.filter(id=target["id"]).update(deadline="2027-06-30")
         late = month(auth_client, objective=target["id"])
@@ -137,18 +146,33 @@ class TestChange:
         assert new_habit(auth_client, in_area("home"), goal=goal["id"]).status_code == 201
         assert code(patch(auth_client, goal, objective=None)) == "goal_branch_mismatch"
 
-    def test_a_quarter_and_a_closed_goal_stay(self, july, auth_client):
+    def test_a_quarter_and_a_closed_goal_stay(self, july, auth_client, clock):  # noqa: F811
         target = objective(auth_client)
+        quarter = quarter_of(auth_client, clock, target)
         july()
-        quarter = auth_client.post(f"{API}/goals", goal_body(target["checkpoints"][0]["id"])).json()
         assert "objective" in patch(auth_client, quarter, objective=None).json()["errors"]
         goal = month(auth_client, area="work").json()
         Goal.objects.filter(id=goal["id"]).update(status="approved")
         assert code(patch(auth_client, goal, objective=target["id"])) == "goal_not_open"
 
+    def test_an_objective_stays_while_active_goals_are_for_it(self, july, auth_client):
+        target = objective(auth_client, checkpoints=[])
+        july()
+        goals = [
+            month(auth_client, objective=target["id"], title=title).json()
+            for title in ("Primer mes", "Segundo mes")
+        ]
+        refused = auth_client.delete(f"{API}/objectives/{target['id']}")
+        assert (refused.status_code, code(refused)) == (409, "objective_in_use")
+        assert "Primer mes, Segundo mes" in refused.json()["detail"]
+        for goal in goals:
+            assert patch(auth_client, goal, objective=None).status_code == 200
+        assert auth_client.delete(f"{API}/objectives/{target['id']}").status_code == 204
+
     def test_a_deleted_objective_is_not_shown(self, july, auth_client):
         target = objective(auth_client, checkpoints=[])
         july()
         goal = month(auth_client, objective=target["id"]).json()
+        Goal.objects.filter(id=goal["id"]).update(status="failed")
         assert auth_client.delete(f"{API}/objectives/{target['id']}").status_code == 204
         assert auth_client.get(f"{API}/goals/{goal['id']}").json()["objective"] is None

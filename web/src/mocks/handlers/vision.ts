@@ -34,6 +34,10 @@ const quarterStartOf = (date: string) =>
 
 /** The visions of the mocked account, starting from the example of the contract. */
 const visions = new Map<number, Vision>();
+/** What the user learned from each year (flow 28). */
+const learned = new Map<number, string | null>();
+/** Where the carried objectives went, by the one they come from. */
+const carried = new Map<string, Schemas['CarriedObjective']>();
 /** What the reviews decided, by objective and quarter (flow 25). */
 const reviews = new Map<string, Schemas['ObjectiveReview']>();
 
@@ -41,6 +45,8 @@ export function resetMockVision(): void {
   const sample = example<Vision>('getVision');
   visions.clear();
   reviews.clear();
+  learned.clear();
+  carried.clear();
   visions.set(sample.year, structuredClone(sample));
   resetMockMeasures();
 }
@@ -191,6 +197,85 @@ function mockOverviewOf({ objectives, progress_pct, year }: Vision): Schemas['Vi
       };
     }),
   };
+}
+
+/** The balance of a year (flow 28). */
+function mockBalanceOf(vision: Vision): Schemas['VisionBalance'] {
+  const { objectives, progress_pct, year } = vision;
+  const closed = objectives.flatMap(({ checkpoints }) => checkpoints.map(({ state }) => state));
+  const lines = (rows: Objective[]) =>
+    rows.map((row): Schemas['BalanceObjective'] => ({
+      id: row.id,
+      title: row.title,
+      area: row.area,
+      type: row.type,
+      status: row.status,
+      progress_pct: row.progress_pct,
+      deadline: row.deadline,
+      unit: row.unit,
+      currency: row.currency,
+      direction: row.direction,
+      current_value: row.current_value,
+      target: row.target,
+      achieved_on: row.achieved_on,
+      drop_note: row.drop_note,
+      image_url: row.images[0]?.url ?? null,
+      carried_to: carried.get(row.id) ?? null,
+    }));
+  const opens = `${year}-12-01`;
+  const closes = `${year + 1}-03-31`;
+  return {
+    year,
+    opens_on: opens,
+    closes_on: closes,
+    editable: today() >= opens && today() <= closes,
+    final: today() > `${year}-12-31`,
+    learned: learned.get(year) ?? null,
+    progress_pct,
+    checkpoints: {
+      reached: closed.filter((state) => state === 'reached').length,
+      missed: closed.filter((state) => state === 'missed').length,
+    },
+    achieved: lines(objectives.filter(({ status }) => status === 'achieved')),
+    dropped: lines(objectives.filter(({ status }) => status === 'dropped')),
+    open: lines(objectives.filter(({ status }) => isOpen(status))),
+    areas: mockOverviewOf(vision).areas,
+  };
+}
+
+/** Takes an objective to the next year, whose vision it creates when there is none. */
+function mockCarry(source: Objective, body: Schemas['ObjectiveCarry']) {
+  const year = source.year + 1;
+  const vision: Vision = visions.get(year) ?? {
+    id: crypto.randomUUID(),
+    year,
+    phrase: null,
+    cover_url: null,
+    created_at: now(),
+    updated_at: now(),
+    progress_pct: 0,
+    objectives: [],
+  };
+  visions.set(year, vision);
+  const objective: Objective = {
+    ...source,
+    id: crypto.randomUUID(),
+    vision: vision.id,
+    year,
+    first_day: [today(), `${year}-01-01`].sort()[1] ?? today(),
+    deadline: body.deadline,
+    start_value: source.current_value,
+    minimum: body.target ?? null,
+    target: body.target ?? null,
+    progress_pct: 0,
+    started_on: null,
+    status: 'planned',
+    sort_order: vision.objectives.length,
+    checkpoints: [],
+    created_at: now(),
+  };
+  carried.set(source.id, { objective: objective.id, year });
+  return save(objective, 201);
 }
 
 /** What the API answers for the review of a closed quarter (flow 25). */
@@ -387,6 +472,9 @@ const move = (id: unknown, patch: Partial<Objective>) => {
 };
 
 export const visionHandlers = [
+  http.get('/visions', () =>
+    HttpResponse.json({ years: [...visions.keys()].sort((a, b) => b - a) }),
+  ),
   http.get('/visions/{year}', ({ params }) => {
     const vision = visions.get(Number(params.year));
     return vision ? HttpResponse.json(shown(vision)) : missing();
@@ -394,6 +482,20 @@ export const visionHandlers = [
   http.get('/visions/{year}/overview', ({ params }) => {
     const vision = visions.get(Number(params.year));
     return vision ? HttpResponse.json(mockOverviewOf(shown(vision))) : missing();
+  }),
+  http.get('/visions/{year}/balance', ({ params }) => {
+    const vision = visions.get(Number(params.year));
+    return vision ? HttpResponse.json(mockBalanceOf(shown(vision))) : missing();
+  }),
+  http.put('/visions/{year}/balance', async ({ params, request }) => {
+    const vision = visions.get(Number(params.year));
+    if (!vision) return missing();
+    learned.set(vision.year, (await request.json()).learned);
+    return HttpResponse.json(mockBalanceOf(shown(vision)));
+  }),
+  http.post('/objectives/{id}/carry', async ({ params, request }) => {
+    const objective = objectiveOf(params.id);
+    return objective ? mockCarry(objective, await request.json()) : missing();
   }),
   http.get('/visions/{year}/plan', ({ params, request }) => {
     const vision = visions.get(Number(params.year));
@@ -543,7 +645,10 @@ export const visionHandlers = [
   }),
   http.get('/objectives/{id}/progress', ({ params }) =>
     objectiveOf(params.id)
-      ? HttpResponse.json(example<Schemas['ObjectiveProgress']>('getObjectiveProgress'))
+      ? HttpResponse.json({
+          ...example<Schemas['ObjectiveProgress']>('getObjectiveProgress'),
+          carried_to: carried.get(params.id) ?? null,
+        })
       : missing(),
   ),
   http.post('/objectives/{id}/achieve', ({ params }) =>
@@ -586,8 +691,28 @@ export const visionHandlers = [
   http.post('/objectives/{id}/images', async ({ params, request }) => {
     const objective = objectiveOf(params.id);
     if (!objective) return missing();
-    const image = { id: crypto.randomUUID(), url: await imageUrl(request) };
+    const image = {
+      id: crypto.randomUUID(),
+      url: await imageUrl(request),
+      title: null,
+      description: null,
+    };
     return save({ ...objective, images: [...objective.images, image] }, 201);
+  }),
+  http.patch('/vision-images/{id}', async ({ params, request }) => {
+    const objective = every().find((item) => item.images.some(({ id }) => id === params.id));
+    if (!objective) return missing();
+    const body = await request.json();
+    const words = {
+      ...(body?.title === undefined ? {} : { title: body.title || null }),
+      ...(body?.description === undefined ? {} : { description: body.description || null }),
+    };
+    return save({
+      ...objective,
+      images: objective.images.map((image) =>
+        image.id === params.id ? { ...image, ...words } : image,
+      ),
+    });
   }),
   http.delete('/vision-images/{id}', ({ params }) => {
     const objective = every().find((item) => item.images.some(({ id }) => id === params.id));

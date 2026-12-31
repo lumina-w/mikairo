@@ -26,8 +26,10 @@ values are recorded.
 
 1. **Open.** The cover with the phrase of the year on top, then the board:
    three columns, To start, In progress and Achieved, with a card for each
-   objective. The card shows its image, area, title, key figure, progress and
-   deadline. Priority sets the size of its image.
+   objective. The card shows its image, area, title, key figure, progress, next
+   checkpoint with its last day (or that it has none) and deadline. Priority sets
+   the size of its image. "How to read the board", closed at first, explains the
+   columns, the pace and "to decide".
 2. **Move.** The user drags a card to another column or to another place in its
    column. Each card also has a "Move to" menu, which is the way on a phone and
    with a keyboard. Dropping it on Achieved asks to confirm.
@@ -49,7 +51,8 @@ values are recorded.
    - each habit with its days done of the ones due, each goal with its
      progress, the tasks done and the savings with their state;
    - the checkpoints, reached and next;
-   - the last thing recorded, each line with a link to where it is changed.
+   - the last thing recorded. A habit or a goal opens its summary over the page;
+     every other line leads to where it is changed.
 6. **Review.** The quarterly review (flow 25) and Plan (flow 26) stay.
 
 ## What exists and what changes
@@ -158,7 +161,12 @@ Approved on 28-12-2026:
   one at a time and is read again from the API when the last one ends, so a
   refused card goes back.
 - **Filters:** the board starts with its three columns and Plan with what is
-  still going (To start and In progress). Each view keeps its own status filter.
+  still going (To start and In progress), with no status chosen. Each view keeps
+  its own status filter. They look as in Today and Calendar (owner, 31-12-2026):
+  a button with an icon, a dropdown per filter and a chip for each value that is
+  on, which takes it off. The board has no status filter, its columns are the
+  status: pace, what needs a decision and the dropped ones are quick filters over
+  it (flow 28).
 - **Form:** `paceOf` in `objective-draft.ts` works out the pace by month, or by
   week with less than 60 days left. From 1,000 on it is rounded to two figures,
   because it is said as "about". The pace of the step before the deadline uses

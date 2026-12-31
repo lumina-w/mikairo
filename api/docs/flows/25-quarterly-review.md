@@ -109,12 +109,17 @@ A new notice, `review_open`, once per quarter.
 ## Web
 
 - **Route:** `/vision/review/:year/:quarter`, from the notice, the banner and
-  the closed checkpoints.
+  the closed checkpoints. It is a dialog, not a page: the address opens it over
+  the vision of its year, and a link inside the app over the current screen.
+- **Views:** the summary with three figures and the objectives, one objective
+  at a time, how to adjust it, and its pending tasks. All of them are in the same
+  dialog, which never opens another one over itself except to ask before
+  unsaved changes are lost.
 - **States:** nothing to review, in progress ("3 of 8"), done, read only, and
   offline (reading only).
 - **Words:** neutral. A missed checkpoint is a fact to decide on, not a fault.
-- **Components:** the step dialog, the radio cards, the objective card and the
-  metric row exist. No new component.
+- **Components:** the dialog, the step progress, the figure cards, the radio
+  cards and the objective card exist. No new component.
 
 ## Owner decisions
 
@@ -154,11 +159,16 @@ Approved on 28-12-2026:
 - The notice only goes out in the first week of the review.
 - `/vision-reviews/current` says which review is open, because the one of the
   fourth quarter belongs to the vision of the year before.
-- The screens are `web/src/features/vision/review-page.tsx` and
-  `review-step.tsx`. The objective on screen is in the address (`?objective=`),
-  so Back works; it is a page and not the step dialog, made for short forms.
+- The window is `web/src/features/vision/review-dialog.tsx`, with
+  `review-summary.tsx`, `review-step.tsx` and `review-draft.ts`. It opens through
+  `FormDialogHost`, as the forms do (31-12-2026; it was a page before). The
+  objective on screen (`?objective=`) is in the state of the history entry: a
+  reload keeps it and Back closes the review.
+- Closing it, or going to another objective, with an unsaved choice or note asks
+  first.
 - "Achieve" shows in the fourth quarter and once the objective reached 100%.
   The fourth quarter offers no "adjust".
-- "Change the objective" saves the decision and opens the form over the review.
+- "Change the objective" saves the decision and opens the form in place of the
+  review, which comes back at that objective when the form closes.
 - Without a connection the review is read from `objective_reviews`, without the
   amounts of each choice.

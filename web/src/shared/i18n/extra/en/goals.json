@@ -150,7 +150,7 @@
       "percent": "Percent"
     },
     "errors": {
-      "goal_period_invalid": "You can only create goals for the current period or the next one.",
+      "goal_period_invalid": "A goal is created for the current period or the next one, and an objective of the quarter at least 48 hours before it starts.",
       "goal_parent_invalid": "The goal above no longer takes this goal.",
       "subgoal_category_invalid": "That category is not of the goal's area.",
       "goal_limit_reached": "You reached the maximum.",
@@ -356,7 +356,25 @@
   "menu": "Go to a section",
   "count_one": "{{count}} goal",
   "count_other": "{{count}} goals",
-  "quarters": "Quarterly objectives with no annual objective",
+  "quarter": {
+    "title": "Objectives of the quarter",
+    "count": "{{count}} of {{limit}}",
+    "create": "Create quarterly objective",
+    "hint": "Up to three. They give or take coins when they close.",
+    "empty": "It has no objectives yet.",
+    "none": "This quarter has no objectives.",
+    "full": "This quarter already has three objectives",
+    "fullOpen": "See the objectives",
+    "newTitle": "New quarterly objective",
+    "saved": "Quarterly objective saved.",
+    "others": "Checkpoints of your objectives of the year",
+    "closed": "An objective of the quarter is created at least 48 hours before it starts. The last day for this one is {{date}}.",
+    "closedTitle": "That quarter takes no more objectives",
+    "make": "Make it an objective of the quarter",
+    "makeHint": "It gives or takes coins when it closes",
+    "late_one": "{{count}} late task",
+    "late_other": "{{count}} late tasks"
+  },
   "views": {
     "now": "Active",
     "next": "Upcoming",

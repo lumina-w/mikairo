@@ -649,7 +649,8 @@ Flow 21 (`vision` app). `Vision`, `Objective` and `Checkpoint` carry
 
 ### Vision
 
-One per user and `year` (unique), with an optional `phrase` (160).
+One per user and `year` (unique), with an optional `phrase` (160) and what the
+user `learned` (1,000) in its balance (flow 28).
 
 ### Objective
 
@@ -666,6 +667,7 @@ One per user and `year` (unique), with an optional `phrase` (160).
 | `current_value`, `progress_pct` | | Cached |
 | `status`, `achieved_on`, `drop_note` | | `planned`, `active`, `achieved` or `dropped` |
 | `sort_order` | integer | Its place in its column of the board (flow 27) |
+| `carried_from_id` | FK Objective, nullable, SET_NULL | The one of the year before it continues; one live copy per objective (flow 28) |
 | `deleted_at` | timestamp | Soft delete |
 
 ### ObjectiveReading
@@ -674,8 +676,9 @@ One per user and `year` (unique), with an optional `phrase` (160).
 
 ### VisionImage
 
-`vision_id`, `objective_id` (null for the cover, one per vision) and `content`,
-a WebP of at most 300 KB. In the database, so backups and the purge cover it.
+`vision_id`, `objective_id` (null for the cover, one per vision), `content`, a
+WebP of at most 300 KB, and the optional `title` (80) and `description` (280) of
+an image of an objective. In the database, so backups and the purge cover it.
 
 ### Checkpoint
 

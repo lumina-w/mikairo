@@ -60,6 +60,14 @@ describe('MetricRow', () => {
     expect(container.querySelector('[data-part="minimum"]')).toHaveStyle({ left: '75%' });
   });
 
+  it('writes the value as a headline in lg', () => {
+    const { container, rerender } = render(<MetricRow {...weight} />);
+    const value = () => container.querySelector('[data-part="value"]');
+    expect(value()).toHaveClass('text-style-title');
+    rerender(<MetricRow {...weight} size="lg" />);
+    expect(value()).toHaveClass('text-style-heading-1');
+  });
+
   it('places the minimum marker between the start and the target of a metric that goes down', () => {
     const { container } = render(<MetricRow {...weight} />);
     expect(container.querySelector('[data-part="minimum"]')).toHaveStyle({ left: '50%' });

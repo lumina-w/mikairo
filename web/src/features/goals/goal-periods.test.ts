@@ -3,6 +3,7 @@ import {
   creatablePeriods,
   periodEndOf,
   periodStartOf,
+  quarterCreatable,
   shiftPeriod,
 } from '@/features/goals/goal-periods';
 
@@ -43,5 +44,12 @@ describe('goal periods (flow 13)', () => {
   it('offers the current and the next period only', () => {
     expect(creatablePeriods('monthly', '2026-12-23', 0)).toEqual(['2026-12-01', '2027-01-01']);
     expect(creatablePeriods('weekly', '2026-12-23', 0)).toEqual(['2026-12-21', '2026-12-28']);
+  });
+
+  it('plans a quarter during the one before, until 48 hours before it starts (R34)', () => {
+    expect(creatablePeriods('quarterly', '2026-12-31', 0)).toEqual(['2027-01-01']);
+    const april = (today: string) => quarterCreatable('2027-04-01', today);
+    expect(['2026-12-31', '2027-03-30', '2027-04-01'].map(april)).toEqual([false, false, false]);
+    expect(['2027-01-01', '2027-03-29'].map(april)).toEqual([true, true]);
   });
 });

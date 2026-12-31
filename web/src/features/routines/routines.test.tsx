@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { CheckpointRoutinePage } from '@/features/routines/checkpoint-routine-page';
 import { localRoutine } from '@/features/routines/local-routine';
 import { RoutineBoard } from '@/features/routines/routine-board';
 import { markLocally, mergeMarks } from '@/features/routines/routine-marks';
@@ -15,6 +16,7 @@ import { db, wipeLocalData } from '@/shared/offline/db';
 import { runSync } from '@/shared/offline/sync-engine';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
+import { trailOf } from '@/test/trail';
 
 setupMockServer();
 type Schemas = components['schemas'];
@@ -60,6 +62,27 @@ beforeEach(async () => {
 });
 
 describe('the weekly routine (flow 23)', () => {
+  it('says where the page of a checkpoint is, each step a link', async () => {
+    const objective = example<Schemas['Objective']>('getObjective');
+    const checkpoint = objective.checkpoints.find((row) => !row.goal)!;
+    const route = `/vision/objectives/${objective.id}/checkpoints/${checkpoint.id}/routine`;
+    renderUi(
+      <Routes>
+        <Route
+          path="/vision/objectives/:id/checkpoints/:checkpointId/routine"
+          element={<CheckpointRoutinePage />}
+        />
+      </Routes>,
+      { route },
+    );
+    expect(await trailOf()).toEqual([
+      ['Visión', '/vision'],
+      ['2027', '/vision?year=2027'],
+      [objective.title, `/vision/objectives/${objective.id}`],
+      [expect.stringMatching(/^Rutina: /), route],
+    ]);
+  });
+
   it('starts empty and adds a list for each chosen day', async () => {
     const { user } = renderBoard();
     await user.click(await screen.findByRole('button', { name: 'Añadir lista' }));

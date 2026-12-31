@@ -23,7 +23,8 @@ export type FilterSheetValue = Readonly<Record<string, readonly string[]>>;
 
 /**
  * How the filters show: `chips` (the default), a group of chips under each other, or `dropdowns`,
- * a MultiSelectField each, side by side in one row from 768 px and stacked below it.
+ * a MultiSelectField each, side by side from 768 px (one row up to four, rows of three from five)
+ * and stacked below it.
  */
 export type FilterSheetLayout = 'chips' | 'dropdowns';
 
@@ -96,8 +97,8 @@ export interface FilterSheetProps {
   inline?: BottomSheetInline;
   /**
    * `chips` (the default) stacks a group of chips per filter; `dropdowns` shows each filter as a
-   * dropdown that takes several values, in one row from 768 px, where the modal widens to 640 px,
-   * and stacked on a phone.
+   * dropdown that takes several values, side by side from 768 px, where the modal widens to 640 px
+   * (one row up to four, rows of three from five), and stacked on a phone.
    */
   layout?: FilterSheetLayout;
   /** Runs with the chosen values when the person presses the apply button; the product closes it. */
@@ -121,6 +122,9 @@ export interface FilterSheetProps {
   /** The chosen values when the sheet is controlled; pair it with `onValueChange`. */
   value?: FilterSheetValue;
 }
+
+/** More dropdowns than these in one row of the 640 px modal cut their values. */
+const ONE_ROW = 4;
 
 const empty: FilterSheetValue = {};
 
@@ -172,6 +176,7 @@ export function FilterSheet({
   const choose = (id: string, values: readonly string[]) => commit({ ...chosen, [id]: values });
 
   const shown = filters.filter((filter) => filter.options.length > 0);
+  const oneRow = shown.length <= ONE_ROW;
 
   const sheet = (
     <BottomSheet
@@ -199,8 +204,9 @@ export function FilterSheet({
             className={cn(
               'grid gap-3',
               // A preview in place follows its own shape, not the width of the window.
-              inline === undefined && 'md:auto-cols-fr md:grid-flow-col',
-              inline === 'modal' && 'auto-cols-fr grid-flow-col',
+              inline === undefined &&
+                (oneRow ? 'md:auto-cols-fr md:grid-flow-col' : 'md:grid-cols-3'),
+              inline === 'modal' && (oneRow ? 'auto-cols-fr grid-flow-col' : 'grid-cols-3'),
             )}
           >
             {shown.map((filter) => {

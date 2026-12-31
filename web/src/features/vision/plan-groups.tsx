@@ -12,6 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { formatMoney } from '@/features/savings/savings-text';
+import { type PlanItem, PlanItemLink } from '@/features/vision/objective-link';
 import type { PlanEntry } from '@/features/vision/plan-summary';
 import { useVisionText } from '@/features/vision/vision-format';
 
@@ -57,6 +58,7 @@ export function usePlanGroups() {
   const checkpointGroup = (
     { objective }: PlanEntry,
     { checkpoint, state, goal, tasks, routine_lists: lists }: PlanLine,
+    onOpen: (item: PlanItem) => void,
   ): ObjectivePlanCardGroup => {
     const page = `/vision/objectives/${objective.id}/checkpoints/${checkpoint.id}`;
     const lines: ObjectivePlanCardLine[] = [
@@ -67,7 +69,7 @@ export function usePlanGroups() {
               icon: Flag,
               label: goal.title,
               detail: t('plan.goal', { progress: text.percent(goal.progress_pct) }),
-              link: <Link to={`/goals/${goal.id}`} />,
+              link: <PlanItemLink item={{ kind: 'goal', id: goal.id }} onOpen={onOpen} />,
             },
           ]
         : []),

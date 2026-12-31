@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { GoalClosing } from '@/features/goals/goal-closing';
-import { goalViewOf } from '@/features/goals/goal-standing';
+import { goalViewOf, minimumReached } from '@/features/goals/goal-standing';
 import { childHorizonOf, creatablePeriods, inClosingWindow } from '@/features/goals/goal-periods';
 import { MAX_SUBGOALS } from '@/features/goals/goal-draft';
 import { useGoalPeriod } from '@/features/goals/use-goal-period';
@@ -106,7 +106,6 @@ function Steps({ goal, today, weekRule }: { goal: Goal; today: LocalDate; weekRu
             type="button"
             variant="ghost"
             size="sm"
-            icon={Plus}
             {...blockedBy(
               offline ??
                 (goal.subgoals.length >= MAX_SUBGOALS ? t('actions.subgoalLimit') : undefined),
@@ -137,12 +136,16 @@ function Steps({ goal, today, weekRule }: { goal: Goal; today: LocalDate; weekRu
 
 function Summary({ goal, today, weekRule }: { goal: Goal; today: LocalDate; weekRule: WeekRule }) {
   const { t, i18n } = useTranslation('goals');
-  const pace = (title: string, item: Pick<Goal, 'progress_pct' | 'expected_pct' | 'status'>) => (
+  const pace = (
+    title: string,
+    item: Pick<Goal, 'progress_pct' | 'expected_pct' | 'status' | 'metrics'>,
+  ) => (
     <GoalPaceRow
       title={title}
       horizonLabel={t(`horizonGoal.${goal.horizon}`)}
       progress={item.progress_pct}
       expected={item.expected_pct}
+      minimumReached={minimumReached(item)}
       status={item.status}
       statusLabel={t(`status.${item.status}`)}
       labels={{ progress: t('pace.progress'), expected: t('pace.expected') }}
@@ -340,7 +343,7 @@ export function GoalDetailPage() {
           >
             {t('detail.back')}
           </Button>
-          {data.status === 'active' ? (
+          {data.status === 'active' && data.period_end >= today ? (
             <Button
               type="button"
               variant="secondary"

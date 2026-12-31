@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { MainPage } from '@/app/layout/main-page';
 import { useMe } from '@/features/account/use-me';
+import { useLifeTree } from '@/features/categories/use-life-tree';
 import { GoalCard } from '@/features/goals/goal-card';
 import {
   creatablePeriods,
@@ -111,6 +112,7 @@ function Goals() {
   const me = useMe();
   const all = useAllGoals(online);
   const locks = useGoalLocks(online);
+  const tree = useLifeTree();
   const [opened, setOpened] = useState<{ id: string; record: boolean }>();
   const [failure, setFailure] = useState<string>();
   const user = me.data;
@@ -136,10 +138,6 @@ function Goals() {
   const due = goals.filter((goal) => inClosingWindow(goal, today));
   const inView = (item: GoalView) =>
     goals.filter((goal) => goalViewOf(goal, today) === item && !due.includes(goal));
-  // The quarter view of the vision will hold these; until then they stay in reach here.
-  const quarters = (all.data ?? []).filter(
-    (goal) => goal.horizon === 'quarterly' && !goal.objective && goal.status === 'active',
-  );
   const shown = inView(view);
   const locked = GOAL_HORIZONS.flatMap(
     (item) => locks.data?.filter((lock) => lock.horizon === item) ?? [],
@@ -184,7 +182,8 @@ function Goals() {
   ];
 
   let body;
-  if (!user || (online && all.isPending))
+  // The goals wait for the areas: grouping them later would move them under the person's hands.
+  if (!user || (online && (all.isPending || tree.isPending)))
     body = (
       <SkeletonRegion label={t('loading')}>
         <HabitCardSkeleton />
@@ -241,14 +240,6 @@ function Goals() {
             {t(`empty.${view}.body`)}
           </EmptyState>
         )}
-        {view === 'now' && quarters.length > 0 ? (
-          <TodaySection
-            id="goalsQuarter"
-            title={t('quarters')}
-            progress={t('count', { count: quarters.length })}
-            groups={plain(quarters)}
-          />
-        ) : null}
       </Stack>
     );
 
@@ -258,7 +249,7 @@ function Goals() {
       description={t('description')}
       actions={
         <>
-          {all.data ? (
+          {goals.length > 0 ? (
             <GoalsMenu
               view={view}
               counts={{

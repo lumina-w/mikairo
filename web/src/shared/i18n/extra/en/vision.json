@@ -18,10 +18,9 @@
   "offlineReason": "You need a connection for this.",
   "year": {
     "label": "Year of the vision",
-    "previous": "Previous year",
-    "next": "Next year",
-    "current": "Go to this year",
-    "tooFar": "You can only plan this year and the next one."
+    "open": "Year of the vision: {{year}}",
+    "next": "{{year}} (next)",
+    "current": "{{year}} (current)"
   },
   "empty": {
     "title": "You have no vision for {{year}} yet",
@@ -55,6 +54,15 @@
     "emptyTitle": "Your vision has no objectives",
     "emptyBody": "Add the first one: something you want to buy, measure, improve in your body or live this year.",
     "noneMatches": "No objective matches the filters.",
+    "help": {
+      "title": "How to read the board",
+      "columns": "Columns",
+      "columnsText": "You move the cards as things change. An objective to start moves to In progress by itself when you create its first habit, goal or savings plan. Reaching 100% does not mark it as achieved: you decide that.",
+      "pace": "Pace",
+      "paceText": "It compares your progress with what you should have today, from the days gone since you started. Behind means more than 10 points under it.",
+      "pending": "To decide",
+      "pendingText": "Objectives that passed their deadline, missed a checkpoint, are behind or have had no records for a while."
+    },
     "move": "Move {{name}}",
     "moveTo": "Move to {{column}}",
     "moveUp": "Move up",
@@ -69,32 +77,30 @@
     }
   },
   "filters": {
-    "open": "Filters",
-    "openCount": "Filters ({{count}})",
     "title": "Filter objectives",
-    "apply": "Show objectives",
-    "clear": "Clear filters",
-    "close": "Close the filters",
     "all": "All",
     "status": "Status",
     "area": "Area",
     "type": "Type",
-    "pace": "Pace",
-    "onPace": "On pace",
-    "behind": "Behind pace",
-    "attention": "Decisions",
-    "quarter": "Quarter with a checkpoint",
-    "plans": "With a plan",
+    "quarter": "Checkpoint in",
+    "plans": "Plan",
     "plansTasks": "With tasks",
     "plansRoutine": "With a routine",
-    "plansSavings": "With savings"
+    "plansSavings": "With savings",
+    "allAreas": "All",
+    "allButDropped": "All but dropped",
+    "allOpen": "Open",
+    "chosen_one": "{{count}} chosen",
+    "chosen_other": "{{count}} chosen"
   },
   "card": {
     "figure": "{{value}} of {{target}}",
     "pace": "{{progress}} done, {{expected}} expected",
     "progress": "{{progress}} done",
     "planned": "Not started",
-    "deadline": "By {{month}}"
+    "deadline": "By {{month}}",
+    "next": "Next: {{what}}, by {{date}}",
+    "noCheckpoints": "No checkpoints"
   },
   "status": {
     "planned": "To start",
@@ -139,7 +145,14 @@
     "formHelp": "Up to three. The first one shows in your vision.",
     "max": "An objective takes up to three images.",
     "reading": "Preparing the image",
-    "unreadable": "We could not read that image. Try another one."
+    "unreadable": "We could not read that image. Try another one.",
+    "reference": "Reference images",
+    "referenceHelp": "Up to three. The first one is the cover. Give them a title and a description to remember why they are here.",
+    "describe": "Describe image {{number}}",
+    "title": "Title",
+    "description": "Description",
+    "titlePlaceholder": "Example: the one I tried at the shop",
+    "descriptionPlaceholder": "Example: this is how I want my music corner to look"
   },
   "form": {
     "newTitle": "New objective",
@@ -224,23 +237,32 @@
   },
   "detail": {
     "failed": "We could not load the objective.",
-    "back": "Back to the vision",
     "place": "{{area}} · {{type}} · {{year}}",
     "progressLabel": "Progress of the objective",
-    "facts": "Details",
+    "facts": "About this objective",
     "achievedOn": "Achieved on",
     "until": "until {{date}}",
     "complete": "You reached what you wanted",
-    "completeBody": "You can mark it as achieved whenever you want, at the end of this page or on the board."
+    "completeBody": "You can mark it as achieved whenever you want, in \"More actions\" or on the board.",
+    "more": "More actions"
   },
   "values": {
-    "title": "Measure",
+    "title": "How far you are",
     "current": "Current value",
     "progress": "{{value}}, {{progress}} of the way to {{target}}",
     "history": "Recorded values",
     "fromHabit": "This habit counts the progress.",
     "record": "Record a value",
-    "recordIn": "In Today, in Your objectives’ measurements"
+    "recordIn": "In Today, in Your objectives’ measurements",
+    "source": "Where it comes from",
+    "recordFrom": "You can record it in Today from {{date}}.",
+    "noRecords": "No value was recorded.",
+    "tasks": "{{done}} of {{total}} tasks",
+    "fromTasks": "It advances with every task you do.",
+    "yesOrNo": "It happens or it does not",
+    "addTasks": "Add tasks",
+    "addTasksHelp": "It has no number to measure. Add tasks to see how it advances.",
+    "needsCheckpoint": "It has no number to measure. Add a checkpoint and its tasks to see how it advances."
   },
   "checkpoint": {
     "title": "Checkpoints of the year",
@@ -274,7 +296,7 @@
     "linkCount_other": "{{count}} chosen",
     "linkNothing": "You have not changed anything.",
     "linked": "Habits of the checkpoint saved.",
-    "makeGoal": "Make it my goal",
+    "makeGoal": "Make it an objective of the quarter",
     "markDone": "Mark as reached",
     "undo": "Remove the mark",
     "editNamed": "Edit: {{period}}",
@@ -289,7 +311,9 @@
     "routine": "Weekly routine",
     "routineNone": "Set up your typical week",
     "routineLists_one": "{{count}} list",
-    "routineLists_other": "{{count}} lists"
+    "routineLists_other": "{{count}} lists",
+    "edit": "Edit checkpoint",
+    "delete": "Delete checkpoint"
   },
   "closing": {
     "achieve": "Mark as achieved",
@@ -328,6 +352,17 @@
     "failed": "We could not load the plan.",
     "empty": "No objective has a checkpoint in this quarter.",
     "withoutTitle": "Without a checkpoint this quarter",
+    "othersHint": "What your objectives of the year ask for in this quarter. They never give or take coins.",
+    "allAbove": "The checkpoints of this quarter are already objectives of the quarter.",
+    "time": {
+      "range": "{{from}} to {{to}}: {{when}}",
+      "ended": "it has ended",
+      "starts_one": "starts in {{count}} day",
+      "starts_other": "starts in {{count}} days",
+      "left_one": "{{count}} day left",
+      "left_other": "{{count}} days left",
+      "create": "You can create objectives for this quarter until {{date}}."
+    },
     "add": "Add a checkpoint",
     "addHint": "Split the objective to plan this quarter",
     "nothing": "No goal, tasks or routine",
@@ -353,6 +388,7 @@
     "title": "Quarterly review",
     "period": "{{period}} of {{year}}",
     "step": "Objective {{step}} of {{total}}",
+    "steps": "Objectives of the review",
     "start": "Start the review",
     "continue": "Continue the review",
     "open": "See how it ended and decide what is next",
@@ -364,7 +400,8 @@
     "progress": "{{decided}} of {{total}} decided",
     "howItWent": "How it ended",
     "reached": "Checkpoints reached",
-    "missed": "Checkpoints not reached",
+    "missed": "Checkpoints missed",
+    "expected": "{{expected}} expected",
     "checkpoints_one": "{{count}} checkpoint",
     "checkpoints_other": "{{count}} checkpoints",
     "result": "{{period}}: {{result}}",
@@ -409,6 +446,7 @@
     "targetQuarter": "Quarter",
     "choose": "Choose what is next for the objective.",
     "chooseHow": "Choose how you adjust it.",
+    "toHow": "Choose how",
     "chooseQuarter": "Choose the quarter.",
     "notePlaceholder": "What you learned from the quarter",
     "save": "Save decision",
@@ -426,7 +464,54 @@
     "nothingBody": "The review shows the objectives you had active in a quarter that has ended.",
     "toVision": "Go to my vision"
   },
+  "balance": {
+    "title": "Balance of {{year}}",
+    "open": "See the balance of the year",
+    "banner": {
+      "title": "It is time to close {{year}}",
+      "body": "See what you achieved, write what you learned and decide what is next. You have until {{date}}."
+    },
+    "moving": "The figures change until 31 December. You can write your balance until {{date}}.",
+    "until": "You can write your balance until {{date}}.",
+    "closed": "This balance could be written until {{date}}.",
+    "offline": "Without a connection you can see the balance, but not change it.",
+    "howItWent": "How the year went",
+    "achieved": "What you achieved",
+    "achievedOn": "Achieved on {{date}}",
+    "noneAchieved": "You marked no objectives as achieved this year.",
+    "dropped": "What you dropped",
+    "noReason": "No note",
+    "stillOpen": "What is still open",
+    "carriedTo": "It goes on in {{year}}",
+    "learned": "What you learned",
+    "learnedLabel": "What does this year leave you?",
+    "learnedPlaceholder": "I go further when I start small",
+    "nothingLearned": "You wrote nothing about this year.",
+    "unchanged": "There are no changes to save.",
+    "saved": "Balance saved.",
+    "carry": {
+      "title": "Take to {{year}}",
+      "action": "Take to {{year}}",
+      "of": "Take {{title}} to {{year}}",
+      "help": "Its definition, measure and images are copied. Its checkpoints, goals, tasks, routines and savings plans are not, and your habits go on by themselves.",
+      "start": "It starts from {{value}}, its value today.",
+      "targetBeyond": "Write where you want to get to from {{value}}.",
+      "done": "The objective is in {{year}}, to start."
+    },
+    "failed": "We could not load the balance.",
+    "nothing": "There is no balance of that year",
+    "nothingBody": "You did not plan a vision for that year.",
+    "notYet": "It is not time for the balance yet",
+    "notYetBody": "The balance of a year opens on 1 December."
+  },
+  "projection": {
+    "title": "Projection",
+    "date": "At this pace, by {{date}}",
+    "value": "At this pace, {{value}} by the deadline",
+    "none": "There is not enough data for an estimate yet"
+  },
   "errors": {
+    "vision_year_closed": "That year has ended: it can only be read.",
     "vision_year_invalid": "You can only plan this year and the next one.",
     "objective_limit_reached": "That area already has five objectives in progress. Achieve or drop one first.",
     "objective_not_active": "Take the objective up again to change it.",
@@ -441,7 +526,9 @@
     "payload_too_large": "The image is too large. Try another one.",
     "stale_update": "This objective changed somewhere else. Close it and open it again.",
     "review_not_open": "The review opens the day after the quarter ends.",
-    "review_closed": "The time to review that quarter is over."
+    "review_closed": "The time to review that quarter is over.",
+    "balance_closed": "The balance of a year is written from 1 December to 31 March.",
+    "objective_already_carried": "This objective is already in the next year."
   },
   "measures": {
     "title": "Your objectives’ measurements",
@@ -467,21 +554,11 @@
     "habit": "{{met}} of {{due}} met",
     "habitNew": "No finished periods yet",
     "streak": "streak of {{streak}}",
-    "last": "Last record"
+    "last": "Last record",
+    "planNamed": "Plan: {{period}}"
   },
   "overview": {
     "failed": "We could not load the summary of the year.",
-    "summary": "How the year is going",
-    "count": {
-      "on_pace_one": "{{count}} on pace",
-      "on_pace_other": "{{count}} on pace",
-      "behind_one": "{{count}} behind pace",
-      "behind_other": "{{count}} behind pace",
-      "planned_one": "{{count}} to start",
-      "planned_other": "{{count}} to start",
-      "achieved_one": "{{count}} achieved",
-      "achieved_other": "{{count}} achieved"
-    },
     "decisions": "Needs a decision",
     "seeAll_one": "See {{count}}",
     "seeAll_other": "See all {{count}}",
@@ -505,8 +582,6 @@
       "deadline": "Deadline of {{title}}"
     },
     "areas": "Areas",
-    "emptyArea": "No objectives this year",
-    "emptyAreaAdd": "No objectives this year. Add one if you like.",
     "behind": "Behind pace",
     "areaCount": {
       "active_one": "{{count}} in progress",
@@ -525,14 +600,35 @@
     "cell": "{{title}}, {{period}}: {{state}}",
     "empty": "No checkpoint",
     "halfYear": "Half-year",
-    "alsoHalfYear": "Also has a half-year checkpoint",
-    "legend": "What each mark means",
+    "help": {
+      "title": "How to read the year",
+      "rows": "Rows",
+      "rowsText": "Each row is an objective, inside its area, with its progress today. Tap its name to see the summary.",
+      "cells": "Cells",
+      "cellsText": "They say what you expect by the end of that quarter and how it is going. Once the quarter ends, they show how you closed it. An empty cell means there is no checkpoint.",
+      "quarters": "Quarters",
+      "quartersText": "Under each quarter is its number of checkpoints, to see whether you loaded one too much. Tap its name to open its plan."
+    },
     "objective": "Objective",
     "state": {
       "locked": "Pending",
       "open": "In progress",
       "reached": "Reached",
       "missed": "Not reached"
-    }
-  }
+    },
+    "emptyAreas": "Areas without objectives",
+    "addToArea": "Add an objective if you like"
+  },
+  "quick": {
+    "label": "Quick filters",
+    "on_pace_one": "{{count}} on pace",
+    "on_pace_other": "{{count}} on pace",
+    "behind_one": "{{count}} behind pace",
+    "behind_other": "{{count}} behind pace",
+    "pending_one": "{{count}} to decide",
+    "pending_other": "{{count}} to decide",
+    "dropped_one": "{{count}} dropped",
+    "dropped_other": "{{count}} dropped"
+  },
+  "trail": "Where this page is"
 }

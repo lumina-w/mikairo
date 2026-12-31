@@ -13,11 +13,13 @@ from habits.models import Habit
 from plans.models import SavingsMovement, SavingsPlan, Task
 from tracking.models import HabitLog, PeriodResult
 from vision.models import Objective, ObjectiveReading
+from vision.selectors.projection import projection_of
 
 RECORD_KINDS = ["habit", "value", "savings", "task"]
 
 
 def objective_progress_detail(objective: Objective) -> dict[str, Any]:
+    from vision.selectors.balance import carried_from
     from vision.selectors.plan import savings_summary, task_counts
 
     user = objective.user
@@ -35,6 +37,8 @@ def objective_progress_detail(objective: Objective) -> dict[str, Any]:
         "tasks": tasks.aggregate(**task_counts(today)),
         "savings": savings_summary(user, [objective], today, today, today).get(objective.id),
         "last": _last_record(objective, habits, tasks),
+        "projection": projection_of(objective, today),
+        "carried_to": carried_from([objective.id]).get(objective.id),
     }
 
 

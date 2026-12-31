@@ -3,31 +3,33 @@ import {
   Button,
   EmptyState,
   HabitCardSkeleton,
-  PeriodNavigator,
-  type PeriodNavigatorCurrentProps,
   SkeletonRegion,
   Stack,
   Tabs,
 } from '@mikairo/ui';
 import { Plus, RefreshCw } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { MainPage } from '@/app/layout/main-page';
 import { useMe } from '@/features/account/use-me';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
-import { ReviewBanner } from '@/features/vision/review-banner';
+import type { OpenedObjective } from '@/features/vision/objective-link';
+import { ObjectiveSummaryDialog } from '@/features/vision/objective-summary-dialog';
 import { useVision, useVisionOverview } from '@/features/vision/use-vision';
 import { VisionBoard } from '@/features/vision/vision-board';
 import {
   DEFAULT_FILTERS,
   isVisionView,
+  PENDING,
   type VisionFilters,
   type VisionView,
 } from '@/features/vision/filter-matches';
 import { YearCover, YearOverview } from '@/features/vision/vision-overview';
+import { VisionNotices } from '@/features/vision/vision-notices';
 import { VisionPlanView } from '@/features/vision/vision-plan';
 import { quarterNumber } from '@/features/vision/vision-periods';
+import { VisionYearMenu } from '@/features/vision/vision-year-menu';
 import { VisionYearView } from '@/features/vision/vision-year';
 import { rememberVisionView, storedVisionView } from '@/features/vision/vision-view';
 import { describeError } from '@/shared/api/describe-error';
@@ -43,7 +45,6 @@ function VisionYear({
   today,
   weekRule,
   online,
-  onYear,
   view,
   onView,
   onBoard,
@@ -55,7 +56,6 @@ function VisionYear({
   today: LocalDate;
   weekRule: WeekRule;
   online: boolean;
-  onYear: (year: number) => void;
   view: VisionView;
   onView: (view: VisionView) => void;
   /** Shows the board without making it the view this device opens. */
@@ -67,33 +67,37 @@ function VisionYear({
   // A life area of another page opens the board on its objectives.
   const [filters, setFilters] = useState<VisionFilters>(() => {
     const area = params.getAll('area');
-    return area.length > 0 ? { ...DEFAULT_FILTERS, area } : DEFAULT_FILTERS;
+    return area.length > 0 ? { area } : DEFAULT_FILTERS;
   });
+  // What needs a decision belongs to one year; the other filters stay.
+  const [filteredYear, setFilteredYear] = useState(year);
+  if (year !== filteredYear) {
+    setFilteredYear(year);
+    setFilters((value) => ({
+      ...value,
+      pace: (value.pace ?? []).filter((item) => item !== PENDING),
+    }));
+  }
+  const [opened, setOpened] = useState<OpenedObjective>();
   const { t } = useTranslation('vision');
   const openForm = useOpenForm();
   const reducedMotion = useReducedMotion();
-  const views = useRef<HTMLDivElement>(null);
+  const viewsId = useId();
   const overview = useVisionOverview(year, online && Boolean(vision.data?.objectives.length));
   const current = Number(today.slice(0, 4));
   const attention = new Set(overview.data?.attention.map(({ objective }) => objective));
-  // What needs a decision belongs to one year; the other filters stay.
-  const goToYear = (next: number) => {
-    setFilters((value) => ({ ...value, attention: [] }));
-    onYear(next);
-  };
   const showOnBoard = (next: VisionFilters) => {
     setFilters(next);
     onBoard();
     // The board may be far below what was pressed, so it comes into view with the focus.
-    views.current?.focus({ preventScroll: true });
-    views.current?.scrollIntoView({
+    const views = document.getElementById(viewsId);
+    views?.focus({ preventScroll: true });
+    views?.scrollIntoView({
       block: 'start',
       behavior: reducedMotion ? 'instant' : 'smooth',
     });
   };
   const plannable = year === current || year === current + 1;
-  const backToCurrent: PeriodNavigatorCurrentProps =
-    year === current ? {} : { currentLabel: t('year.current'), onCurrent: () => goToYear(current) };
 
   let body;
   const cover = vision.data ? (
@@ -128,13 +132,7 @@ function VisionYear({
       <>
         {cover}
         {overview.data ? (
-          <YearOverview
-            overview={overview.data}
-            filters={view === 'board' ? filters : DEFAULT_FILTERS}
-            editable={plannable}
-            online={online}
-            onFilter={showOnBoard}
-          />
+          <YearOverview overview={overview.data} onFilter={showOnBoard} onOpen={setOpened} />
         ) : overview.error && online ? (
           <Banner
             tone="error"
@@ -155,7 +153,7 @@ function VisionYear({
             {describeError(overview.error)}
           </Banner>
         ) : null}
-        <div ref={views} tabIndex={-1}>
+        <Stack id={viewsId} tabIndex={-1}>
           <Tabs
             aria-label={t('views.label')}
             invalidLabel={t('views.invalid')}
@@ -171,9 +169,11 @@ function VisionYear({
                       vision={vision.data}
                       attention={attention}
                       editable={plannable}
+                      today={today}
                       online={online}
                       filters={filters}
                       onFilters={setFilters}
+                      onOpen={setOpened}
                     />
                   ) : null,
               },
@@ -184,9 +184,12 @@ function VisionYear({
                   view === 'year' ? (
                     <VisionYearView
                       vision={vision.data}
+                      areas={overview.data?.areas}
+                      editable={plannable && online}
                       today={today}
                       filters={filters}
                       onFilters={setFilters}
+                      onOpen={setOpened}
                     />
                   ) : null,
               },
@@ -204,12 +207,13 @@ function VisionYear({
                       online={online}
                       filters={filters}
                       onFilters={setFilters}
+                      onOpen={setOpened}
                     />
                   ) : null,
               },
             ]}
           />
-        </div>
+        </Stack>
       </>
     );
   else if (vision.data === null)
@@ -261,23 +265,21 @@ function VisionYear({
 
   return (
     <Stack gap={5}>
-      <PeriodNavigator
-        aria-label={t('year.label')}
-        label={String(year)}
-        previousLabel={t('year.previous')}
-        nextLabel={t('year.next')}
-        onPrevious={() => goToYear(year - 1)}
-        onNext={() => goToYear(year + 1)}
-        {...(year > current ? { nextDisabledReason: t('year.tooFar') } : {})}
-        {...backToCurrent}
-      />
       {!online ? (
         <Banner tone="info" title={t('title')} dismissLabel={t('dismiss')} action={null}>
           {t('offline')}
         </Banner>
       ) : null}
-      <ReviewBanner online={online} />
+      <VisionNotices today={today} online={online} />
       {body}
+      {opened ? (
+        <ObjectiveSummaryDialog
+          objectiveId={opened.id}
+          title={opened.title}
+          editable={plannable}
+          onClose={() => setOpened(undefined)}
+        />
+      ) : null}
     </Stack>
   );
 }
@@ -305,11 +307,22 @@ function quarterOf(asked: string | null, year: number, today: LocalDate): number
 
 /**
  * `/vision` (flows 21, 26 and 28): the cover of a year and how it goes, over its three views: the
- * board of its objectives, the year by quarters and the plan of one quarter. A vision is planned for
- * the current year or the next one (R32); it opens offline, read only.
+ * board of its objectives, the year by quarters and the plan of one quarter. A vision is planned
+ * for the current year or the next one (R32); it opens offline, read only.
  */
 export function VisionPage() {
-  const { t } = useTranslation(['vision', 'common']);
+  // The summaries use the others: loaded late, they would blank the page as one opens.
+  const { t } = useTranslation([
+    'vision',
+    'common',
+    'goals',
+    'habitDetail',
+    'habitForm',
+    'habitList',
+    'onboarding',
+    'savings',
+    'today',
+  ]);
   const openForm = useOpenForm();
   const me = useMe();
   const [params, setParams] = useSearchParams();
@@ -341,17 +354,26 @@ export function VisionPage() {
     <MainPage
       title={t('title')}
       description={t('description')}
+      wrapActions
       actions={
-        // An empty board offers the same button, and a past year takes no more objectives.
-        online && board.vision.data?.objectives.length && board.year >= board.current ? (
-          <Button
-            type="button"
-            icon={Plus}
-            onClick={() => openForm(`/vision/objectives/new?year=${board.year}`)}
-          >
-            {t('board.add')}
-          </Button>
-        ) : undefined
+        <>
+          <VisionYearMenu
+            year={board.year}
+            current={board.current}
+            online={online}
+            onYear={(year) => go({ year })}
+          />
+          {/* An empty board offers the same button, and a past year takes no more objectives. */}
+          {online && board.vision.data?.objectives.length && board.year >= board.current ? (
+            <Button
+              type="button"
+              icon={Plus}
+              onClick={() => openForm(`/vision/objectives/new?year=${board.year}`)}
+            >
+              {t('board.add')}
+            </Button>
+          ) : null}
+        </>
       }
     >
       <VisionYear
@@ -360,7 +382,6 @@ export function VisionPage() {
         today={today}
         weekRule={weekRuleOf(user)}
         online={online}
-        onYear={(year) => go({ year })}
         view={view}
         onView={(next) => {
           rememberVisionView(next);

@@ -1,5 +1,4 @@
-import { Button, Chip, FilterSheet, IconButton, Stack } from '@mikairo/ui';
-import { SlidersHorizontal } from 'lucide-react';
+import type { FilterSheetFilter } from '@mikairo/ui';
 import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -17,7 +16,6 @@ import { useLifeTree } from '@/features/categories/use-life-tree';
 import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
 import {
   applyFilters,
-  type ChosenValues,
   groupItems,
   type OrganizedGroup,
   type OrganizeFilter,
@@ -26,7 +24,8 @@ import {
   sortItems,
 } from '@/features/today/organize/organize';
 import { useAreaFilter } from '@/features/today/organize/use-area-filter';
-import { PHONE_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
+import { activeFilters } from '@/shared/filters/active-filters';
+import { FilterButton, FilterChips, FilterWindow } from '@/shared/filters/filters';
 import { areaColor } from '@/shared/lib/life-areas';
 
 const LINK_TYPES = ['calendar', 'free'] as const;
@@ -65,7 +64,6 @@ export function useCalendarFilters(
   const { t, i18n } = useTranslation(['calendar', 'today', 'habitForm']);
   const locale = i18n.language;
   const [open, setOpen] = useState(false);
-  const phone = useMediaQuery(PHONE_QUERY);
   const branches = branchesOf(useLifeTree().data ?? []);
   const { compare } = new Intl.Collator(locale);
 
@@ -102,16 +100,23 @@ export function useCalendarFilters(
   };
   const filters = [habit, area, type, result];
 
+  const fields = filters.map(({ id, label, allLabel, countLabel, options }): FilterSheetFilter => ({
+    id,
+    label,
+    allLabel,
+    countLabel,
+    options: [...options],
+  }));
+
   // A value that is no option of this period, such as a habit of another month, filters nothing.
-  const active = filters.flatMap((filter) =>
-    filter.options
-      .filter((option) => choices.filters[filter.id]?.includes(option.value))
-      .map((option) => ({ filter, option })),
+  const active = activeFilters(
+    fields,
+    Object.fromEntries(filters.map(({ id }) => [id, [...(choices.filters[id] ?? [])]])),
   );
-  const chosen: ChosenValues = Object.fromEntries(
+  const chosen = Object.fromEntries(
     filters.map(({ id }) => [
       id,
-      active.filter(({ filter }) => filter.id === id).map(({ option }) => option.value),
+      active.filter((item) => item.id === id).map(({ value }) => value),
     ]),
   );
   const lines = applyFilters(all, filters, chosen);
@@ -189,20 +194,6 @@ export function useCalendarFilters(
     (!all.some((line) => line.habit.id === item.id) &&
       applyFilters([{ habit: item, occurs: true, days: [] }], filters, chosen).length > 0);
   const count = active.length;
-  const label = organize
-    ? count
-      ? t('today:organize.openCount', { count })
-      : t('today:organize.open')
-    : count
-      ? t('organize.filterCount', { count })
-      : t('organize.filter');
-
-  const opens = {
-    type: 'button',
-    variant: 'secondary',
-    icon: SlidersHorizontal,
-    onClick: () => setOpen(true),
-  } as const;
 
   return {
     active: count > 0,
@@ -218,54 +209,15 @@ export function useCalendarFilters(
     grouping: grouping.value,
     chips:
       count > 0 ? (
-        <Stack direction="horizontal" gap={2} wrap align="center">
-          {active.map(({ filter, option }) => {
-            const names = { filter: filter.label, value: option.label };
-            return (
-              <Chip
-                key={`${filter.id}-${option.value}`}
-                size="sm"
-                selected
-                onSelectedChange={() =>
-                  choices.setFilters({
-                    ...chosen,
-                    [filter.id]: (chosen[filter.id] ?? []).filter(
-                      (value) => value !== option.value,
-                    ),
-                  })
-                }
-              >
-                {t('today:organize.chip', names)}
-              </Chip>
-            );
-          })}
-        </Stack>
+        <FilterChips active={active} value={chosen} onChange={choices.setFilters} />
       ) : null,
     button: (
       <>
-        {!phone ? (
-          <Button {...opens}>{label}</Button>
-        ) : count > 0 ? (
-          <Button {...opens} aria-label={label}>
-            {String(count)}
-          </Button>
-        ) : (
-          <IconButton {...opens} aria-label={label} />
-        )}
-        <FilterSheet
+        <FilterButton count={count} organize={organize} onClick={() => setOpen(true)} />
+        <FilterWindow
           open={open}
-          layout="dropdowns"
           title={t(organize ? 'organize.title' : 'organize.filterTitle')}
-          applyLabel={t('today:organize.apply')}
-          clearLabel={t('today:organize.clear')}
-          closeLabel={t('today:organize.close')}
-          filters={filters.map(({ id, label: name, allLabel, countLabel, options }) => ({
-            id,
-            label: name,
-            allLabel,
-            countLabel,
-            options: [...options],
-          }))}
+          filters={fields}
           {...(organize
             ? {
                 organize: [
@@ -274,8 +226,8 @@ export function useCalendarFilters(
                 ],
               }
             : {})}
-          defaultValue={{
-            ...Object.fromEntries(Object.entries(chosen).map(([key, list]) => [key, [...list]])),
+          value={{
+            ...chosen,
             ...(organize ? { group: [grouping.value], sort: [sort.value] } : {}),
           }}
           onClose={() => setOpen(false)}
