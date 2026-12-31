@@ -587,8 +587,20 @@
     },
     "eventOf": {
       "checkpoints_close": "The checkpoint of {{title}} closes",
-      "deadline": "Deadline of {{title}}"
+      "deadline": "Deadline of {{title}}",
+      "quarter_opens": "{{period}}: the checkpoint of {{title}} opens for planning"
     },
+    "when": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "inDays_one": "{{count}} day left",
+      "inDays_other": "{{count}} days left"
+    },
+    "expected": "Expected {{value}}",
+    "current": "You have {{value}}",
+    "seeUpcoming": "See everything coming up",
+    "backToAll": "Back to the dates",
+    "seeQuarter": "See the quarter",
     "areas": "Areas",
     "behind": "Behind pace",
     "areaCount": {

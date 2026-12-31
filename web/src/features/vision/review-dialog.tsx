@@ -249,7 +249,8 @@ export function ReviewDialog({ path, params, onClose, onDirtyChange }: FormDialo
     const balance: DialogAction | undefined =
       quarter === 4
         ? {
-            variant: 'secondary',
+            // Without the review to go on with, it is the main action.
+            variant: start ? 'secondary' : 'primary',
             icon: BookOpenCheck,
             label: t('balance.open'),
             onSelect: () => void navigate(`/vision/${year}/balance`),

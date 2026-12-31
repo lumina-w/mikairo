@@ -227,19 +227,102 @@ describe('the year at a glance (flow 28)', () => {
   });
 
   it('hides the sections that have nothing to say', async () => {
-    answer(overview({ attention: [], upcoming: [] }));
+    // Nothing is still to come: its deadline passed and it has no checkpoints.
+    answer(overview({ attention: [], upcoming: [] }), [
+      objective('late', late.title, { deadline: '2027-05-01', checkpoints: [] }),
+    ]);
     open();
-    await screen.findByRole('button', { name: '1 al ritmo' });
+    await screen.findByRole('tab', { name: 'Tablero' });
     expect(screen.queryByText('Necesita una decisión')).not.toBeInTheDocument();
     expect(screen.queryByText('Lo que viene')).not.toBeInTheDocument();
   });
 
-  it('shows what comes next', async () => {
-    answer(overview());
-    open();
-    const list = within(await screen.findByRole('list', { name: 'Lo que viene' }));
-    expect(list.getByText('30 de junio')).toBeInTheDocument();
-    expect(list.getByText('Cierran 2 etapas')).toBeInTheDocument();
+  describe('what comes next', () => {
+    const second = {
+      ...first,
+      span: 'quarter',
+      period_start: '2027-04-01',
+      period_end: '2027-06-30',
+      opens_on: '2027-03-01',
+      state: 'open',
+      expected_value: 2_000_000,
+    } as const;
+    const third = {
+      ...second,
+      period_start: '2027-07-01',
+      period_end: '2027-09-30',
+      opens_on: '2027-06-01',
+      state: 'locked',
+    } as const;
+    const coming = [
+      objective('soon', 'Correr una maratón', { deadline: '2027-05-11', checkpoints: [] }),
+      objective('guitar', 'Comprar la guitarra', {
+        deadline: '2027-12-31',
+        current_value: 1_500_000,
+        checkpoints: [
+          { ...second, id: 'g2' },
+          { ...third, id: 'g3' },
+        ],
+      }),
+      objective('japan', 'Viajar a Japón', {
+        deadline: '2027-12-31',
+        checkpoints: [
+          { ...second, id: 'j2' },
+          { ...third, id: 'j3' },
+        ],
+      }),
+    ];
+    const list = async () => within(await screen.findByRole('list', { name: 'Lo que viene' }));
+
+    it('has a row per event, three at most, with how long is left', async () => {
+      answer(overview(), coming);
+      const { user } = open();
+      const rows = await list();
+      expect(rows.getAllByRole('listitem')).toHaveLength(3);
+      expect(rows.getByText('11 de mayo · Mañana')).toBeInTheDocument();
+      expect(rows.getByText('1 de junio · Faltan 22 días')).toBeInTheDocument();
+      // One objective needs no list: its summary opens at once.
+      await user.click(rows.getByRole('link', { name: /Fecha límite de Correr una maratón/ }));
+      expect(await screen.findByRole('dialog', { name: 'Correr una maratón' })).toBeVisible();
+    });
+
+    it('says what each objective expects, and leaves for its summary', async () => {
+      answer(overview(), coming);
+      const { user } = open();
+      await user.click((await list()).getByRole('button', { name: /Cierran 2 etapas/ }));
+      const dialog = within(await screen.findByRole('dialog', { name: 'Cierran 2 etapas' }));
+      const guitarRow = dialog.getByRole('link', { name: /Comprar la guitarra/ });
+      expect(guitarRow).toHaveTextContent(/Esperado .*2\.000\.000.* · Llevas .*1\.500\.000/);
+      await user.click(guitarRow);
+      expect(await screen.findByRole('dialog', { name: 'Comprar la guitarra' })).toBeVisible();
+      expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    });
+
+    it('takes a quarter to plan to its view', async () => {
+      answer(overview(), coming);
+      const { user, router } = open();
+      await user.click((await list()).getByRole('button', { name: /ya podrás planear 2 etapas/ }));
+      await user.click(await screen.findByRole('button', { name: 'Ver el trimestre' }));
+      await waitFor(() => expect(router.state.location.search).toContain('view=plan&quarter=3'));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('has every date by month in one dialog, with the way back', async () => {
+      answer(overview(), coming);
+      const { user } = open();
+      await user.click(await screen.findByRole('button', { name: 'Ver todo lo que viene' }));
+      const all = within(await screen.findByRole('dialog', { name: 'Lo que viene' }));
+      expect(all.getAllByRole('heading', { level: 3 }).map((title) => title.textContent)).toEqual([
+        'Mayo de 2027',
+        'Junio de 2027',
+        'Septiembre de 2027',
+        'Diciembre de 2027',
+      ]);
+      await user.click(all.getByRole('button', { name: /2 fechas límite/ }));
+      expect(await screen.findByRole('dialog', { name: '2 fechas límite' })).toBeVisible();
+      await user.click(screen.getByRole('button', { name: 'Volver a las fechas' }));
+      expect(await screen.findByRole('dialog', { name: 'Lo que viene' })).toBeVisible();
+    });
   });
 
   it('keeps the board when the summary cannot be read', async () => {

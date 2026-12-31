@@ -306,7 +306,7 @@ function AchievementProgress({
             <>
               <Text tone="muted">{t(next ? 'values.addTasksHelp' : 'values.needsCheckpoint')}</Text>
               {next ? (
-                <Stack direction="horizontal">
+                <Stack direction="horizontal" justify="end">
                   <Button
                     type="button"
                     size="sm"

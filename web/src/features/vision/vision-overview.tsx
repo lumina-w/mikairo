@@ -3,10 +3,12 @@ import { BookOpenCheck, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
+import { ComingUp } from '@/features/vision/coming-up';
 import { PENDING, type VisionFilters } from '@/features/vision/filter-matches';
 import { ObjectiveLink, type OpenedObjective } from '@/features/vision/objective-link';
 import { reviewAddress } from '@/features/vision/review-address';
 import { ReviewLink } from '@/features/vision/review-link';
+import { daysUntil, upcomingEvents } from '@/features/vision/upcoming';
 import { hasBalance } from '@/features/vision/use-balance';
 import type { Vision, VisionOverview } from '@/features/vision/use-vision';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
@@ -14,12 +16,9 @@ import { yearExpected } from '@/features/vision/vision-pace';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 
-/** How many decisions show before "See all", and how many dates. */
+/** How many decisions show before "See all". */
 const SHOWN = 2;
 const DAY = { day: 'numeric', month: 'long' } as const;
-
-const daysUntil = (date: LocalDate, today: LocalDate) =>
-  Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000);
 
 /** The cover of a year: its phrase, the days left and its progress against the pace. */
 export function YearCover({
@@ -66,7 +65,7 @@ export function YearCover({
       }
       actions={
         editable || closing ? (
-          <Stack direction="horizontal" gap={2} wrap>
+          <Stack direction="horizontal" justify="end" gap={2} wrap>
             {editable ? (
               <Button
                 type="button"
@@ -82,7 +81,6 @@ export function YearCover({
             {closing ? (
               <Button
                 type="button"
-                variant="secondary"
                 size="sm"
                 icon={BookOpenCheck}
                 onClick={() => void navigate(`/vision/${year}/balance`)}
@@ -158,7 +156,7 @@ function Decisions({ overview: { attention }, onFilter, onOpen }: OverviewProps)
         ))}
       </Stack>
       {attention.length > SHOWN ? (
-        <Stack direction="horizontal">
+        <Stack direction="horizontal" justify="end">
           <Button
             type="button"
             variant="ghost"
@@ -173,51 +171,31 @@ function Decisions({ overview: { attention }, onFilter, onOpen }: OverviewProps)
   );
 }
 
-/** The next dates of the year, one line per day. */
-function ComingUp({ overview: { upcoming } }: Pick<OverviewProps, 'overview'>) {
-  const { t, i18n } = useTranslation('vision');
-  const { periodName } = useVisionText();
-  return (
-    <Stack as="section" gap={2} aria-labelledby="vision-upcoming">
-      <Text as="h2" id="vision-upcoming" variant="eyebrow" tone="muted">
-        {t('overview.upcoming')}
-      </Text>
-      <Stack as="ul" gap={1} aria-labelledby="vision-upcoming">
-        {upcoming.slice(0, SHOWN).map(({ date, events }) => (
-          <ListRow
-            key={date}
-            as="li"
-            divider
-            title={formatLocalDate(date, i18n.language, DAY)}
-            description={events
-              .map(({ kind, count, quarter, title }) =>
-                kind !== 'quarter_opens' && count === 1 && title
-                  ? t(`overview.eventOf.${kind}`, { title })
-                  : t(`overview.event.${kind}`, {
-                      count,
-                      period: periodName({ span: 'quarter', number: quarter ?? 1 }),
-                    }),
-              )
-              .join(' · ')}
-          />
-        ))}
-      </Stack>
-    </Stack>
-  );
-}
-
 /**
  * The year at a glance (flow 28), over the views: what needs a decision and what comes next. What
  * filters the board is on the board, and how each area goes is in the Year view.
  */
-export function YearOverview({ overview, onFilter, onOpen }: OverviewProps) {
+export function YearOverview({
+  overview,
+  objectives,
+  today,
+  onFilter,
+  onOpen,
+  onPlan,
+}: OverviewProps & {
+  objectives: Vision['objectives'];
+  today: LocalDate;
+  /** Shows a quarter in its view. */
+  onPlan: (quarter: number) => void;
+}) {
+  const events = upcomingEvents(objectives, today);
   const decide = overview.attention.length > 0;
-  const next = overview.upcoming.length > 0;
+  const next = events.length > 0;
   if (!decide && !next) return null;
   return (
     <Stack gap={5} columns={decide && next ? 2 : 1}>
       {decide ? <Decisions overview={overview} onFilter={onFilter} onOpen={onOpen} /> : null}
-      {next ? <ComingUp overview={overview} /> : null}
+      {next ? <ComingUp events={events} today={today} onOpen={onOpen} onPlan={onPlan} /> : null}
     </Stack>
   );
 }

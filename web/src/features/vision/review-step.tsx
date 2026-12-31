@@ -64,7 +64,7 @@ export function ReviewDecision({ review, item, draft, onChange }: StepProps & { 
       {tasks.length > 0 && later.length > 0 && isOpen(objective.status) ? (
         <Stack gap={2}>
           <Text>{t('review.pendingTasks', { count: tasks.length })}</Text>
-          <Stack direction="horizontal">
+          <Stack direction="horizontal" justify="end">
             <Button
               type="button"
               variant="secondary"

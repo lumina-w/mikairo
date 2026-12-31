@@ -271,7 +271,7 @@ export function TaskBoard({
         <Stack gap={3}>
           <Text tone="muted">{t('closed')}</Text>
           {pending.length > 0 && targets.length > 0 ? (
-            <Stack direction="horizontal">
+            <Stack direction="horizontal" justify="end">
               <Button
                 type="button"
                 variant="secondary"

@@ -587,8 +587,20 @@
     },
     "eventOf": {
       "checkpoints_close": "Cierra la etapa de {{title}}",
-      "deadline": "Fecha límite de {{title}}"
+      "deadline": "Fecha límite de {{title}}",
+      "quarter_opens": "{{period}}: ya podrás planear la etapa de {{title}}"
     },
+    "when": {
+      "today": "Hoy",
+      "tomorrow": "Mañana",
+      "inDays_one": "Falta {{count}} día",
+      "inDays_other": "Faltan {{count}} días"
+    },
+    "expected": "Esperado {{value}}",
+    "current": "Llevas {{value}}",
+    "seeUpcoming": "Ver todo lo que viene",
+    "backToAll": "Volver a las fechas",
+    "seeQuarter": "Ver el trimestre",
     "areas": "Áreas",
     "behind": "Bajo el ritmo",
     "areaCount": {

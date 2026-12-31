@@ -55,9 +55,15 @@ First delivery, steps 1 to 6; second delivery, steps 7 and 8.
 3. **Needs a decision.** Up to two objectives, each with its reason and a link
    to where it is decided. "See all" opens the board with them. With none, the
    section does not show.
-4. **Coming up.** The next two dates of the year: checkpoints that close,
-   quarters that open for planning and deadlines. What falls on one day is one
-   line, such as "31 March: 4 checkpoints close".
+4. **Coming up.** The next three events of the year, one row each: checkpoints
+   that close (flag), quarters that open for planning (open lock) and deadlines
+   (calendar). A row says its date and how long is left: "31 December · Today",
+   "Tomorrow" or "12 days left"; from seven days before, its icon has the warning
+   colour. A row with one objective opens its summary. With several, it opens a
+   dialog with each one, its area and what it expects against what it has; a
+   quarter to plan also leads to the Quarter view. With more than three events,
+   "See everything coming up" opens all of them by month. A dialog closes before
+   the summary of an objective opens.
 5. **Areas.** In the Year view: the heading of each area says its progress
    against the pace, and the areas without objectives are listed under the grid,
    each with the way to add one.
@@ -209,7 +215,7 @@ New columns in `vision`:
 - Each reason, its order, and that it goes away when its cause ends.
 - Dates and the four weeks in the user's timezone.
 - The number of queries does not grow with the objectives.
-- Several events on one day are one line.
+- Several events of one kind on one day are one event; the web shows one row each.
 - Projection up, down, without change and with too few values.
 - Carrying: what is copied, what is not, twice, and with the area full.
 - Every route refuses anonymous callers; another user's data never appears.
@@ -244,6 +250,9 @@ Approved on 30-12-2026:
    and a Year view. Changed on 31-12-2026: the summary became quick filters
    over the board and the areas moved to the Year view. Later that day the
    owner moved the quick filters into the filter window, as "How it is going".
+   Also on 31-12-2026, "Coming up" changed from one line per date to one row per
+   event with its detail in a dialog. The web takes them from the objectives of
+   `GET /visions/{year}`, with the rules of `upcoming`, which stays as it is.
 4. **Objectives to start do not count** in the progress of the year.
 5. **Carrying an objective to the next year** leaves Phase 2.
 6. **Two deliveries:** the year at a glance first; projection and closing after.

@@ -59,7 +59,8 @@ export function ObjectiveSavings({
   const add = (
     <Button
       type="button"
-      variant="secondary"
+      // With the other action beside it, adding is the main one.
+      variant={objective.savings_plans > 0 && waiting.length > 0 ? 'primary' : 'secondary'}
       icon={Plus}
       {...blockedBy(offline ?? (plans.length >= MAX_PLANS ? t('limit') : undefined))}
       onClick={() => setCreating(true)}
@@ -119,7 +120,8 @@ export function ObjectiveSavings({
           {waiting.length > 0 ? (
             <Button
               type="button"
-              variant="ghost"
+              variant="secondary"
+              icon={RefreshCw}
               {...blockedBy(offline)}
               onClick={() => setFilling(true)}
             >

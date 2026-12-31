@@ -48,6 +48,7 @@ function VisionYear({
   view,
   onView,
   onBoard,
+  onPlan,
   quarter,
   onQuarter,
 }: {
@@ -60,6 +61,8 @@ function VisionYear({
   onView: (view: VisionView) => void;
   /** Shows the board without making it the view this device opens. */
   onBoard: () => void;
+  /** Shows a quarter, also without making it the view this device opens. */
+  onPlan: (quarter: number) => void;
   quarter: number;
   onQuarter: (quarter: number) => void;
 }) {
@@ -86,16 +89,19 @@ function VisionYear({
   const overview = useVisionOverview(year, online && Boolean(vision.data?.objectives.length));
   const current = Number(today.slice(0, 4));
   const attention = new Set(overview.data?.attention.map(({ objective }) => objective));
-  const showOnBoard = (next: VisionFilters) => {
-    setFilters(next);
-    onBoard();
-    // The board may be far below what was pressed, so it comes into view with the focus.
+  // The views may be far below what was pressed, so they come into view with the focus.
+  const showViews = () => {
     const views = document.getElementById(viewsId);
     views?.focus({ preventScroll: true });
     views?.scrollIntoView({
       block: 'start',
       behavior: reducedMotion ? 'instant' : 'smooth',
     });
+  };
+  const showOnBoard = (next: VisionFilters) => {
+    setFilters(next);
+    onBoard();
+    showViews();
   };
   const plannable = year === current || year === current + 1;
 
@@ -132,7 +138,17 @@ function VisionYear({
       <>
         {cover}
         {overview.data ? (
-          <YearOverview overview={overview.data} onFilter={showOnBoard} onOpen={setOpened} />
+          <YearOverview
+            overview={overview.data}
+            objectives={vision.data.objectives}
+            today={today}
+            onFilter={showOnBoard}
+            onOpen={setOpened}
+            onPlan={(next) => {
+              onPlan(next);
+              showViews();
+            }}
+          />
         ) : overview.error && online ? (
           <Banner
             tone="error"
@@ -388,6 +404,7 @@ export function VisionPage() {
           go({ view: next });
         }}
         onBoard={() => go({ view: 'board' })}
+        onPlan={(next) => go({ view: 'plan', quarter: next })}
         quarter={quarter}
         onQuarter={(next) => go({ quarter: next })}
       />
