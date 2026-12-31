@@ -26,12 +26,13 @@ class TaskSerializer(serializers.ModelSerializer):
     checkpoint = serializers.UUIDField(source="checkpoint_id", allow_null=True)
     goal = serializers.UUIDField(source="goal_id", allow_null=True)
     stage = serializers.UUIDField(source="stage_id", allow_null=True)
+    description = serializers.CharField(allow_null=True)
     due_date = serializers.DateField(allow_null=True)
     done_at = serializers.DateTimeField(allow_null=True)
 
     class Meta:
         model = Task
-        fields = [*OWNER, "stage", "title", "due_date", "done_at", *STAMPS]
+        fields = [*OWNER, "stage", "title", "description", "due_date", "done_at", *STAMPS]
         read_only_fields = fields
 
 
@@ -48,6 +49,7 @@ class TaskListSerializer(serializers.Serializer):
 class TodayTaskSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     title = serializers.CharField()
+    description = serializers.CharField(allow_null=True)
     due_date = serializers.DateField(allow_null=True)
     done_at = serializers.DateTimeField(allow_null=True)
     late = serializers.BooleanField()
@@ -67,12 +69,18 @@ class TaskStageInputSerializer(serializers.Serializer):
 
 class TaskInputSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=120)
+    description = serializers.CharField(
+        max_length=280, required=False, allow_null=True, allow_blank=True
+    )
     stage = serializers.UUIDField(allow_null=True, required=False)
     due_date = serializers.DateField(allow_null=True, required=False)
 
 
 class TaskUpdateSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=120, required=False)
+    description = serializers.CharField(
+        max_length=280, required=False, allow_null=True, allow_blank=True
+    )
     stage = serializers.UUIDField(allow_null=True, required=False)
     due_date = serializers.DateField(allow_null=True, required=False)
     done = serializers.BooleanField(required=False)

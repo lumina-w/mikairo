@@ -138,6 +138,14 @@ describe('the tasks of Today (flow 22)', () => {
     expect(await db.outbox.count()).toBe(0);
   });
 
+  it('shows the description of the task line by line, and nothing in its row', async () => {
+    const item = task('Cotizar', { description: 'Con envío.\n\nPedir factura.' });
+    const { dialog } = await open(item);
+    expect(within(dialog).getByText('Con envío.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Pedir factura.')).toBeInTheDocument();
+    expect(screen.getAllByText('Con envío.')).toHaveLength(1);
+  });
+
   it('links the checkpoint of the task and its objective', async () => {
     const objective = `/vision/objectives/${base!.objective}`;
     const { dialog } = await open(task('Cotizar'));

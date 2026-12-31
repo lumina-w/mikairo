@@ -38,6 +38,8 @@
     "title": "Tarea",
     "titlePlaceholder": "Pedir tres cotizaciones",
     "titleRequired": "Escribe la tarea.",
+    "description": "Descripción",
+    "descriptionPlaceholder": "Opcional: qué llevar, un enlace, con quién hablar",
     "date": "Día",
     "dateHelp": "Opcional. Ese día aparece en Hoy.",
     "datePlaceholder": "dd/mm/aaaa",

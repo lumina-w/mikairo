@@ -8,7 +8,7 @@ import tokens from '@/tokens/tokens.json';
 describe('Text', () => {
   it('renders a body paragraph by default, also on the server', () => {
     const html = renderToStaticMarkup(<Text>Hello</Text>);
-    expect(html).toBe('<p class="m-0 text-style-body text-fg">Hello</p>');
+    expect(html).toBe('<p class="m-0 break-words text-style-body text-fg">Hello</p>');
   });
 
   it('keeps the element apart from the style, so a style never sets the heading level (WCAG 1.3.1)', () => {

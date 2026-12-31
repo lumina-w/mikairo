@@ -741,6 +741,8 @@ that day is due from 1 July.
 
 - A checkpoint or a goal may have up to 100 tasks, in up to 10 optional
   sections, each with an optional date inside the period. A sub-goal has none.
+- A task has a title and an optional description of up to 280 characters. It
+  has no subtasks.
 - They can be written from the first day of the year, before the planning
   window opens (R33).
 - A dated task shows in Today on its day; a late one stays pending, is marked

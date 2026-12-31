@@ -101,6 +101,7 @@ function addTask(id: string, body: Schemas['TaskInput']) {
         ...links(owner),
         stage,
         title: body.title,
+        description: body.description?.trim() || null,
         due_date: body.due_date ?? null,
         done_at: null,
         position: endOf(tasks.filter((task) => task.stage === stage)),

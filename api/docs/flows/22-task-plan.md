@@ -64,7 +64,7 @@ New `plans` app, which flows 23 and 24 will share, with two tables:
 
 - **`TaskStage`:** user, checkpoint or goal (exactly one), title, position.
 - **`Task`:** user, checkpoint or goal (exactly one), stage, title,
-  `due_date`, position, `done_at`.
+  optional `description` (280), `due_date`, position, `done_at`.
 
 Nothing here touches a habit: no logs, compliance, streaks or coins (R35).
 
@@ -75,9 +75,9 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 | Operation | Purpose |
 |---|---|
 | `GET /checkpoints/{id}/tasks`, `GET /goals/{id}/tasks` | Sections and tasks in order, done ones included |
-| `POST /checkpoints/{id}/tasks`, `POST /goals/{id}/tasks` | Add a task `{title, stage, due_date}` at the end of its section |
+| `POST /checkpoints/{id}/tasks`, `POST /goals/{id}/tasks` | Add a task `{title, description, stage, due_date}` at the end of its section |
 | `POST /checkpoints/{id}/task-stages`, `POST /goals/{id}/task-stages` | Add a section `{title}` |
-| `PATCH`, `DELETE /tasks/{id}` | Edit `{title, stage, due_date, done}` or delete |
+| `PATCH`, `DELETE /tasks/{id}` | Edit `{title, description, stage, due_date, done}` or delete |
 | `PATCH`, `DELETE /task-stages/{id}` | Rename, or delete and keep its tasks |
 | `PUT /checkpoints/{id}/tasks/order`, `PUT /goals/{id}/tasks/order` | The whole order in one call |
 | `POST /checkpoints/{id}/tasks/move` | Take pending tasks `{tasks}` from another checkpoint of the objective |
@@ -92,7 +92,7 @@ change: `done`, resolved by the latest tick.
 | Case | Answer |
 |---|---|
 | Another user's checkpoint, goal, task or section | `404 not_found` |
-| Title empty or too long, or a section of another list | `400 validation_error` on the field |
+| Title empty or too long, a description too long, or a section of another list | `400 validation_error` on the field |
 | A date outside the period, or after the deadline | `400 validation_error` (`outside_period`) on `due_date` |
 | A sub-goal | `422 tasks_need_parent_goal` |
 | More than 100 tasks or 10 sections in a list | `422 task_limit_reached` with `limit` |
@@ -158,6 +158,8 @@ Approved on 28-12-2026, with the component:
    from its first counted day to its deadline, like plan progress.
 9. **No repetition, reminders or subtasks.** What repeats is a habit or a
    routine, and Today already shows what is due.
+   A task has an optional description instead (owner decision of 31-12-2026):
+   it is written in its form and read in its detail, never in the row.
 10. **Not in Calendar or Reports** in the MVP; only in Today and in their own
     list.
 

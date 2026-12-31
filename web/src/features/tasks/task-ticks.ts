@@ -6,7 +6,10 @@ export type Task = components['schemas']['Task'];
 export type TodayTask = components['schemas']['TodayTask'];
 
 /** What a tick needs of a task: a row of a list and one of Today both have it. */
-export type Tickable = Pick<Task, 'checkpoint' | 'done_at' | 'due_date' | 'goal' | 'id' | 'title'>;
+export type Tickable = Pick<
+  Task,
+  'checkpoint' | 'description' | 'done_at' | 'due_date' | 'goal' | 'id' | 'title'
+>;
 
 /**
  * Ticks or unticks a task on this device and queues it for `/sync/push`, with or without a
@@ -29,6 +32,7 @@ export async function tickTaskLocally(
     checkpoint: task.checkpoint,
     goal: task.goal,
     title: task.title,
+    description: task.description,
     due_date: task.due_date,
     done_at: doneAt,
     updated_at: at,

@@ -709,6 +709,7 @@ Flow 22 (`plans` app). Both tables carry `change_seq`, `deleted_at` and
 | `checkpoint_id`, `goal_id` | FK, one of them null | Change when the checkpoint becomes the goal |
 | `stage_id` | FK TaskStage, nullable, SET_NULL | A section of the same list |
 | `title` | string (120) | |
+| `description` | string (280), nullable | Free text of the user, never blank |
 | `due_date` | date, nullable | Inside the period; indexed with `user_id` for Today |
 | `done_at` | timestamp, nullable | |
 | `ticked_at` | timestamp, nullable | Device time of the last tick or untick: the latest wins (R13). Never served |

@@ -71,6 +71,7 @@ def _line(task: Task, today: date) -> dict[str, Any]:
     return {
         "id": task.id,
         "title": task.title,
+        "description": task.description,
         "due_date": task.due_date,
         "done_at": task.done_at,
         "late": is_late(task.due_date, task.done_at, today),

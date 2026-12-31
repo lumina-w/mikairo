@@ -112,6 +112,7 @@ class TestList:
             ({"title": "  "}, "title"),
             ({"title": "x" * 121}, "title"),
             ({"due_date": "2026-12-31"}, "due_date"),
+            ({"description": "x" * 281}, "description"),
             ({"due_date": "2027-04-01"}, "due_date"),
             ({"stage": str(uuid.uuid4())}, "stage"),
         ],
@@ -142,6 +143,23 @@ class TestList:
         assert (body["title"], body["stage"], body["due_date"]) == ("Pasajes", stage["id"], None)
         assert body["done_at"] is not None
         assert ok(auth_client.patch(url, {"done": False}))["tasks"][0]["done_at"] is None
+
+    def test_its_description_is_optional_and_can_be_cleared(self, vision, auth_client):
+        _data, (first, _second) = trip(auth_client)
+        task = ok(add(auth_client, first), 201)["tasks"][0]
+        assert task["description"] is None
+        url = f"{API}/tasks/{task['id']}"
+
+        def described(value):
+            return ok(auth_client.patch(url, {"description": value}))["tasks"][0]["description"]
+
+        assert described("  Con equipaje.\nPreguntar por el seguro. ") == (
+            "Con equipaje.\nPreguntar por el seguro."
+        )
+        kept = ok(auth_client.patch(url, {"title": "Pasajes"}))["tasks"][0]
+        assert kept["description"] == "Con equipaje.\nPreguntar por el seguro."
+        assert described("  ") is None
+        assert described(None) is None
 
     def test_deleting_a_section_keeps_its_tasks(self, vision, auth_client):
         _data, (first, _second) = trip(auth_client)
@@ -222,9 +240,10 @@ class TestToday:
 
     def test_what_it_belongs_to_and_the_habit_counter(self, vision, auth_client):
         data, (first, _second) = trip(auth_client)
-        ok(add(auth_client, first, due_date="2027-01-10"), 201)
+        ok(add(auth_client, first, due_date="2027-01-10", description="Con equipaje"), 201)
         body = auth_client.get(f"{API}/today").json()
         task = body["tasks"][0]
+        assert task["description"] == "Con equipaje"
         assert (task["owner_title"], task["area"]) == ("Conocer el mar", "leisure")
         assert (task["objective"], task["checkpoint"], task["goal"]) == (data["id"], first, None)
         assert body["summary"]["due"] == 0
@@ -483,9 +502,10 @@ class TestSync:
 class TestDataRights:
     def test_export_and_account_deletion(self, vision, auth_client, user):
         _data, (first, _second) = trip(auth_client)
-        ok(add(auth_client, first), 201)
+        ok(add(auth_client, first, description="Con equipaje"), 201)
         export = build_export(DataExport.objects.create(user=user).id)
         with zipfile.ZipFile(export.file_path) as archive:
             assert {"tasks.csv", "task_stages.csv"} <= set(archive.namelist())
+            assert "Con equipaje" in archive.read("tasks.csv").decode()
         user.delete()
         assert not Task.objects.exists()

@@ -97,6 +97,10 @@ def _title(errors: Errors, title: str) -> str:
     return cleaned
 
 
+def _description(data: dict[str, Any]) -> str | None:
+    return (data.get("description") or "").strip() or None
+
+
 def _stage(owner: Owner, stage_id: Any, errors: Errors) -> TaskStage | None:
     if stage_id is None:
         return None
@@ -187,6 +191,7 @@ def add_task(user: Any, kind: Kind, owner_id: Any, data: dict[str, Any]) -> dict
     Task.objects.create(
         user=user,
         title=title,
+        description=_description(data),
         stage=stage,
         due_date=data.get("due_date"),
         position=_next(tasks.filter(stage=stage)),
@@ -210,6 +215,9 @@ def update_task(user: Any, task_id: Any, data: dict[str, Any]) -> dict[str, Any]
     if "title" in data:
         task.title = _title(errors, data["title"])
         fields.append("title")
+    if "description" in data:
+        task.description = _description(data)
+        fields.append("description")
     if "stage" in data:
         stage = _stage(owner, data["stage"], errors)
         if (stage.id if stage else None) != task.stage_id:

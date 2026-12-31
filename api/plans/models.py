@@ -55,6 +55,7 @@ class Task(PlanRow):
         TaskStage, null=True, blank=True, on_delete=models.SET_NULL, related_name="tasks"
     )
     title = models.CharField(max_length=120)
+    description = models.CharField(max_length=280, null=True, blank=True)
     due_date = models.DateField(null=True, blank=True)
     done_at = models.DateTimeField(null=True, blank=True)
     # When it was last ticked or unticked, on the device that did it: the latest

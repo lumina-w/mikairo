@@ -14,7 +14,7 @@ beforeEach(async () => {
   await db.visions.put(vision);
   await db.objectives.put({ ...guitar, first_day: '2027-01-01' });
   await db.checkpoints.put({ ...checkpoint!, result: 'missed', final_value: 400_000 });
-  const task = { stage: null, goal: null, note: null, position: 1 };
+  const task = { stage: null, goal: null, description: null, position: 1 };
   const at = '2027-01-02T12:00:00Z';
   for (const [id, done_at, due_date] of [
     ['t1', at, null],

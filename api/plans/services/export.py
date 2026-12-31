@@ -23,7 +23,7 @@ def export_task_stages(user: Any) -> list[dict[str, Any]]:
 
 
 def export_tasks(user: Any) -> list[dict[str, Any]]:
-    return _rows(Task, user, "stage", "due_date", "done_at", "created_at")
+    return _rows(Task, user, "stage", "description", "due_date", "done_at", "created_at")
 
 
 def export_routines(user: Any) -> list[dict[str, Any]]:

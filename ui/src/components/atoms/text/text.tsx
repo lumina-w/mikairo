@@ -48,6 +48,7 @@ export const toneClasses: Record<TextTone, string> = {
   warning: 'text-warning-text',
 };
 
+/** Words longer than the line, such as an address someone typed, break instead of running out. */
 export function Text({
   as: Element = 'p',
   className,
@@ -57,7 +58,7 @@ export function Text({
 }: TextProps) {
   return (
     <Element
-      className={cn('m-0', variantClasses[variant], toneClasses[tone], className)}
+      className={cn('m-0 break-words', variantClasses[variant], toneClasses[tone], className)}
       {...props}
     />
   );

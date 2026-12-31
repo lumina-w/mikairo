@@ -100,8 +100,15 @@ describe('the tasks of a checkpoint (flow 22)', () => {
     expect(day).toHaveFocus();
     expect(added).not.toHaveBeenCalled();
     validity.mockRestore();
+    await user.type(within(dialog).getByRole('textbox', { name: /^Descripción/ }), ' Con envío ');
     await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(added).toHaveBeenCalledOnce());
+    expect(added).toHaveBeenCalledWith({
+      title: 'Llamar',
+      description: 'Con envío',
+      stage: null,
+      due_date: null,
+    });
   });
 
   it('says why the list takes no more', async () => {

@@ -4118,7 +4118,6 @@ export interface components {
       | 'onboarding_incomplete'
       | 'payload_too_large'
       | 'period_already_protected'
-      | 'period_not_closed'
       | 'period_not_failed'
       | 'permission_denied'
       | 'plan_limit_reached'
@@ -4237,7 +4236,6 @@ export interface components {
         /** @description Coins of an approved implementation horizon when the user already holds the maximum of freezes. */
         horizon_bonus_coins: number;
         streak_freeze_price: number;
-        streak_freeze_window_hours: number;
         /** @description Maximum number of `available` freezes a user can hold (`STREAK_FREEZE_MAX_AVAILABLE`, R19). */
         streak_freeze_max_available: number;
       };
@@ -5334,6 +5332,7 @@ export interface components {
       /** Format: uuid */
       stage: string | null;
       readonly title: string;
+      description: string | null;
       /** Format: date */
       due_date: string | null;
       /** Format: date-time */
@@ -5378,6 +5377,7 @@ export interface components {
       /** Format: uuid */
       id: string;
       title: string;
+      description: string | null;
       /** Format: date */
       due_date: string | null;
       /** Format: date-time */
@@ -5394,6 +5394,7 @@ export interface components {
     };
     TaskInput: {
       title: string;
+      description?: string | null;
       /** Format: uuid */
       stage?: string | null;
       /** Format: date */
@@ -5401,6 +5402,7 @@ export interface components {
     };
     TaskUpdate: {
       title?: string;
+      description?: string | null;
       /** Format: uuid */
       stage?: string | null;
       /** Format: date */
@@ -11104,6 +11106,7 @@ export interface operations {
            *         {
            *           "id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6",
            *           "title": "Pedir tres cotizaciones",
+           *           "description": "Pedir también el costo del envío.",
            *           "due_date": "2026-11-08",
            *           "done_at": null,
            *           "late": true,
@@ -14684,6 +14687,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": null,
            *           "title": "Pedir tres cotizaciones",
+           *           "description": "Pedir también el costo del envío.",
            *           "due_date": "2027-01-20",
            *           "done_at": null,
            *           "position": 0,
@@ -14696,6 +14700,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
            *           "title": "Probar dos modelos en la tienda",
+           *           "description": null,
            *           "due_date": null,
            *           "done_at": "2027-01-12T15:00:00Z",
            *           "position": 0,
@@ -14727,6 +14732,7 @@ export interface operations {
         /**
          * @example {
          *       "title": "Pedir tres cotizaciones",
+         *       "description": "Pedir también el costo del envío.",
          *       "due_date": "2027-01-20"
          *     }
          */
@@ -14765,6 +14771,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": null,
            *           "title": "Pedir tres cotizaciones",
+           *           "description": "Pedir también el costo del envío.",
            *           "due_date": "2027-01-20",
            *           "done_at": null,
            *           "position": 0,
@@ -14777,6 +14784,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
            *           "title": "Probar dos modelos en la tienda",
+           *           "description": null,
            *           "due_date": null,
            *           "done_at": "2027-01-12T15:00:00Z",
            *           "position": 0,
@@ -14848,6 +14856,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": null,
            *           "title": "Pedir tres cotizaciones",
+           *           "description": "Pedir también el costo del envío.",
            *           "due_date": "2027-01-20",
            *           "done_at": null,
            *           "position": 0,
@@ -14860,6 +14869,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
            *           "title": "Probar dos modelos en la tienda",
+           *           "description": null,
            *           "due_date": null,
            *           "done_at": "2027-01-12T15:00:00Z",
            *           "position": 0,
@@ -14943,6 +14953,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": null,
            *           "title": "Pedir tres cotizaciones",
+           *           "description": "Pedir también el costo del envío.",
            *           "due_date": "2027-01-20",
            *           "done_at": null,
            *           "position": 0,
@@ -14955,6 +14966,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
            *           "title": "Probar dos modelos en la tienda",
+           *           "description": null,
            *           "due_date": null,
            *           "done_at": "2027-01-12T15:00:00Z",
            *           "position": 0,
@@ -15028,6 +15040,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": null,
            *           "title": "Pedir tres cotizaciones",
+           *           "description": "Pedir también el costo del envío.",
            *           "due_date": "2027-01-20",
            *           "done_at": null,
            *           "position": 0,
@@ -15040,6 +15053,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
            *           "title": "Probar dos modelos en la tienda",
+           *           "description": null,
            *           "due_date": null,
            *           "done_at": "2027-01-12T15:00:00Z",
            *           "position": 0,
@@ -15638,6 +15652,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": null,
            *           "title": "Pedir tres cotizaciones",
+           *           "description": "Pedir también el costo del envío.",
            *           "due_date": "2027-01-20",
            *           "done_at": null,
            *           "position": 0,
@@ -15650,6 +15665,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
            *           "title": "Probar dos modelos en la tienda",
+           *           "description": null,
            *           "due_date": null,
            *           "done_at": "2027-01-12T15:00:00Z",
            *           "position": 0,
@@ -15682,6 +15698,7 @@ export interface operations {
         /**
          * @example {
          *       "title": "Pedir tres cotizaciones",
+         *       "description": "Pedir también el costo del envío.",
          *       "due_date": "2027-01-20"
          *     }
          */
@@ -15720,6 +15737,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": null,
            *           "title": "Pedir tres cotizaciones",
+           *           "description": "Pedir también el costo del envío.",
            *           "due_date": "2027-01-20",
            *           "done_at": null,
            *           "position": 0,
@@ -15732,6 +15750,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
            *           "title": "Probar dos modelos en la tienda",
+           *           "description": null,
            *           "due_date": null,
            *           "done_at": "2027-01-12T15:00:00Z",
            *           "position": 0,
@@ -15803,6 +15822,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": null,
            *           "title": "Pedir tres cotizaciones",
+           *           "description": "Pedir también el costo del envío.",
            *           "due_date": "2027-01-20",
            *           "done_at": null,
            *           "position": 0,
@@ -15815,6 +15835,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
            *           "title": "Probar dos modelos en la tienda",
+           *           "description": null,
            *           "due_date": null,
            *           "done_at": "2027-01-12T15:00:00Z",
            *           "position": 0,
@@ -15898,6 +15919,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": null,
            *           "title": "Pedir tres cotizaciones",
+           *           "description": "Pedir también el costo del envío.",
            *           "due_date": "2027-01-20",
            *           "done_at": null,
            *           "position": 0,
@@ -15910,6 +15932,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
            *           "title": "Probar dos modelos en la tienda",
+           *           "description": null,
            *           "due_date": null,
            *           "done_at": "2027-01-12T15:00:00Z",
            *           "position": 0,
@@ -16279,6 +16302,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": null,
            *           "title": "Pedir tres cotizaciones",
+           *           "description": "Pedir también el costo del envío.",
            *           "due_date": "2027-01-20",
            *           "done_at": null,
            *           "position": 0,
@@ -16291,6 +16315,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
            *           "title": "Probar dos modelos en la tienda",
+           *           "description": null,
            *           "due_date": null,
            *           "done_at": "2027-01-12T15:00:00Z",
            *           "position": 0,
@@ -16361,6 +16386,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": null,
            *           "title": "Pedir tres cotizaciones",
+           *           "description": "Pedir también el costo del envío.",
            *           "due_date": "2027-01-20",
            *           "done_at": null,
            *           "position": 0,
@@ -16373,6 +16399,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
            *           "title": "Probar dos modelos en la tienda",
+           *           "description": null,
            *           "due_date": null,
            *           "done_at": "2027-01-12T15:00:00Z",
            *           "position": 0,
@@ -16435,6 +16462,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": null,
            *           "title": "Pedir tres cotizaciones",
+           *           "description": "Pedir también el costo del envío.",
            *           "due_date": "2027-01-20",
            *           "done_at": null,
            *           "position": 0,
@@ -16447,6 +16475,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
            *           "title": "Probar dos modelos en la tienda",
+           *           "description": null,
            *           "due_date": null,
            *           "done_at": "2027-01-12T15:00:00Z",
            *           "position": 0,
@@ -16517,6 +16546,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": null,
            *           "title": "Pedir tres cotizaciones",
+           *           "description": "Pedir también el costo del envío.",
            *           "due_date": "2027-01-20",
            *           "done_at": null,
            *           "position": 0,
@@ -16529,6 +16559,7 @@ export interface operations {
            *           "goal": null,
            *           "stage": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
            *           "title": "Probar dos modelos en la tienda",
+           *           "description": null,
            *           "due_date": null,
            *           "done_at": "2027-01-12T15:00:00Z",
            *           "position": 0,

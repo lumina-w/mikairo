@@ -38,6 +38,8 @@
     "title": "Task",
     "titlePlaceholder": "Ask three shops for a price",
     "titleRequired": "Write the task.",
+    "description": "Description",
+    "descriptionPlaceholder": "Optional: what to bring, a link, who to talk to",
     "date": "Day",
     "dateHelp": "Optional. It shows in Today that day.",
     "datePlaceholder": "dd/mm/yyyy",

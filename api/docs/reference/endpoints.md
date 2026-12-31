@@ -205,11 +205,11 @@ sub-goal `tasks_need_parent_goal`.
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET, POST | `/checkpoints/{id}/tasks`, `/goals/{id}/tasks` | none | Sections and tasks in order, or add a task `{title, stage, due_date}` | `validation_error`, `task_limit_reached`, `tasks_closed` | R35 |
+| GET, POST | `/checkpoints/{id}/tasks`, `/goals/{id}/tasks` | none | Sections and tasks in order, or add a task `{title, description, stage, due_date}` | `validation_error`, `task_limit_reached`, `tasks_closed` | R35 |
 | POST | `/checkpoints/{id}/task-stages`, `/goals/{id}/task-stages` | | Add a section `{title}` | `validation_error`, `task_limit_reached`, `tasks_closed` | R35 |
 | PUT | `/checkpoints/{id}/tasks/order`, `/goals/{id}/tasks/order` | | The whole order, every id once | `validation_error`, `tasks_closed` | |
 | POST | `/checkpoints/{id}/tasks/move` | | Bring pending tasks of the same objective, without their date | `validation_error`, `task_limit_reached`, `tasks_closed` | R35 |
-| PATCH, DELETE | `/tasks/{id}` | | Edit `{title, stage, due_date, done}` or delete | `validation_error`, `tasks_closed` | R35 |
+| PATCH, DELETE | `/tasks/{id}` | | Edit `{title, description, stage, due_date, done}` or delete | `validation_error`, `tasks_closed` | R35 |
 | PATCH, DELETE | `/task-stages/{id}` | | Rename, or delete and keep its tasks | `validation_error`, `tasks_closed` | |
 
 ## Routines

@@ -56,10 +56,11 @@ export function pushTick(data: { id: string; done?: boolean; updated_at?: string
     if (task) return Object.assign(task, patch);
   }
   if (!shown) return null;
-  const { id, title, due_date, checkpoint, goal } = shown;
+  const { id, title, description, due_date, checkpoint, goal } = shown;
   return {
     id,
     title,
+    description,
     due_date,
     checkpoint,
     goal,

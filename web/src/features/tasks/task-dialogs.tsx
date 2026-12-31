@@ -38,7 +38,7 @@ function Failure({ message }: { message: string | undefined }) {
   );
 }
 
-/** Adds a task with its day and section, or changes one (flow 22, step 2). */
+/** Adds a task with its description, day and section, or changes one (flow 22, step 2). */
 export function TaskDialog({
   owner,
   list,
@@ -58,6 +58,7 @@ export function TaskDialog({
   const { t, i18n } = useTranslation(['tasks', 'habitForm']);
   const { addTask, updateTask } = useTaskActions(owner);
   const [title, setTitle] = useState(task?.title ?? '');
+  const [description, setDescription] = useState(task?.description ?? '');
   const [stage, setStage] = useState(task?.stage ?? LOOSE);
   const [due, setDue] = useState(task?.due_date ?? '');
   const dayField = useRef<HTMLInputElement>(null);
@@ -76,6 +77,7 @@ export function TaskDialog({
     }
     const body = {
       title: title.trim(),
+      description: description.trim() || null,
       stage: stage === LOOSE ? null : stage,
       due_date: due || null,
     };
@@ -116,6 +118,17 @@ export function TaskDialog({
           errorMessages={{ valueMissing: t('form.titleRequired') }}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
+        />
+        <FormField
+          type="multiline"
+          rows={2}
+          label={t('form.description')}
+          placeholder={t('form.descriptionPlaceholder')}
+          maxLength={280}
+          counterLabel={(count, max) => t('counter', { length: count, max })}
+          errorMessages={{}}
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
         />
         <FormField
           ref={dayField}
