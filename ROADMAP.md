@@ -64,7 +64,7 @@ is [4.5](#45-acceptance).
 | 16. Internal commercial integration | API built. Production setup missing ([4.3](#43-server)) | |
 | 17. Goals and plans | Built | 13, 14, 15 |
 | 18. Stopwatch | Built; its new page not tested ([2](#2-on-the-branch-before-the-pull-request)) | 09 |
-| 19. Vision | Built; the first delivery of flow 28 not tested, the second not built ([2](#2-on-the-branch-before-the-pull-request)) | 21, 26, 27, 28 |
+| 19. Vision | Built; flow 28 not tested ([2](#2-on-the-branch-before-the-pull-request)) | 21, 26, 27, 28 |
 | 20. Action plans: tasks, routines, savings | Built | 22, 23, 24 |
 | 21. Quarterly review | Built | 25 |
 
@@ -100,6 +100,10 @@ Where each version is:
   - Run `seed_demo --open-blocks` on the local account, then see the page in the
     browser, phone and computer: a block in progress, two that overlap, one made
     longer while the session runs, a start offline and a broken link.
+- [ ] `web`: breadcrumbs on the pages to prepare a session, of the session in
+  progress and of its summary, from Sesiones, and no "Volver" on the first one
+  (owner, 31-12-2026). "Volver a Hoy" stays in the summary. The main pages have no
+  breadcrumb.
 - [ ] `api`, `web`: the due days of a calendar habit follow the events of its
   series (approved 30-12-2026).
 - [ ] `web`, `ui`: close the new Today page, tested on 31-12-2026: the `api`
@@ -110,8 +114,8 @@ Where each version is:
   - The full run of `ui`, with Calendar, which changes it.
   - Never seen on screen: hiding a habit with "Ocultar por hoy", and editing and
     deleting in "Registros de hoy". Their unit tests pass.
-  - Known and not fixed: the stop sheet of the stopwatch does not say how much
-    the day already has.
+  - The shared filter button and window (`use-organize.tsx`, 31-12-2026):
+    `today.spec` on a computer and a phone.
   - Filters in tasks and savings are not built.
 - [ ] `api`, `web`: **test the new Reports page and the yearly report**
   (30-12-2026, flow 17 decisions 8 and 9), pushed without tests by owner
@@ -128,6 +132,9 @@ Where each version is:
   - Measure the yearly report of an account with many habits: it carries every
     day of the year per habit (estimated at 1 MB with 50 habits, before
     compression).
+  - Fix the filter window on a phone (360 by 640 px): it passes the screen by
+    20 px and does not split in parts, in both languages ("the report filters
+    fit" in `dialogs.no-scroll.spec.ts`). The cause is not known yet.
 - [ ] `ui`, `web`: what is left of the new Calendar page and of the title line of
   every page (30-12-2026). Its tests ran on 31-12-2026, with the week, the month
   and their dialogs seen on a computer and a phone. To finish it:
@@ -151,25 +158,29 @@ Where each version is:
   without its tests by owner decision. Never run on this version: types, lint,
   unit, end-to-end and build of `web`; the `GoalPaceRow` test of `ui`; and, on
   its last commit, the goals, vision and contract tests of `api`, the coverage
-  gate and `docs_check.py`. It imports the section menu of Today
-  (`today-section-menu.tsx`, `section-registry.ts`, `SectionMenu` of `ui`) and
-  small additions in `web/src/features/today`, which go up with the Today page:
-  without them `web` does not build.
-- [ ] `api`, `web`: finish Goals (R33, R34), after flow 28 is on the branch:
-  - The Quarter view of Vision holds the quarterly objectives: on top up to 3,
-    each with its progress and the objective of the year it feeds, the only ones
-    with coins; below, the other checkpoints with "Hacerla objetivo del
-    trimestre" while there is room.
-  - One can be created there without an objective of the year, choosing its
-    area. Until then it cannot be created, and Goals lists the ones that exist
-    in a section of its own.
-  - Deleting an objective of the year is refused while active goals point to it
-    (`Goal.objective`), and names them.
-  - Habits and the other pages open the summary dialog of a goal instead of its
-    page, once it is tested.
-  - `GoalPaceRow` is orange with more than 10 points of difference even when the
-    minimum is reached, where "Atrasada" does not show.
-  - The demo account gets several goals in one period.
+  gate and `docs_check.py`. Written on 31-12-2026 and not run either: the
+  objectives of the quarter in the Quarter view of Vision
+  (`quarter-objectives.tsx`, R34), with "Hacerla objetivo del trimestre" and one
+  without an objective of the year; the refusal to delete an objective with
+  active goals, which names them; the
+  `minimumReached` of `GoalPaceRow`; and the several goals per period of the
+  demo account. They need the types of `web` generated from the contract, the
+  translations of `api` and `ui/dist` built again.
+- [ ] `web`: what Goals has open since 31-12-2026, besides its tests:
+  - Remove the "Volver" button of `goal-detail-page.tsx` (owner, 31-12-2026) and
+    keep "Editar". First fix its breadcrumb (`use-goal-places.ts`): the area and
+    the category always lead to the Active tab, and have to lead to the tab the
+    goal is in; those of a quarterly objective, to the Quarter view of Vision.
+    Remove the text of the button if nothing else uses it, and test the links.
+  - The quarterly form test of `goals-page.test.tsx` needs a fixed date: with
+    the 48-hour rule it depends on the day it runs, and should fail now.
+  - "opens the summary of a goal over the page, and edits it from there"
+    (`goals-page.test.tsx`) failed in the unit run of 31-12-2026 at 13:35 COT:
+    look at it first.
+  - Deleting an objective with active goals: the API names them, the screen shows
+    the general text of `errors.objective_in_use` (`vision.json`).
+- [ ] `web`: Habits and the other pages open the summary dialog of a goal instead
+  of its page, once it is tested.
 - [ ] `ui`, `web`: **test the first delivery of the year at a glance in Vision**
   (flow 28), pushed without its tests by owner decision (30-12-2026). Its api
   part ran 366 tests before its commit. Of `YearGrid` and `ObjectiveCard`, their
@@ -179,14 +190,17 @@ Where each version is:
   `docs_check.py`. Build `ui/dist` first. Then try the page on a phone and a
   computer, in both themes.
 - [ ] `web`: open objectives, goals and habits from Vision in their summary
-  dialog, with a link to the full detail (owner, 30-12-2026).
-  `ObjectiveSummaryDialog` is written, not tested, and no page uses it yet:
-  connect it to the board, the Year and Quarter views, "Needs a decision" and
-  the other pages that link to an objective. From a checkpoint, open the ones of
-  goals and habits once they are tested. It needs the `DetailDialog` of the
-  Today work, whose path has links.
-- [ ] `api`, `ui`, `web`: second delivery of the year at a glance in Vision
-  (flow 28): the projection, the balance of the year and carrying objectives.
+  dialog, with a link to the full detail (owner, 30-12-2026). Objectives do it
+  from the board, the Year and Quarter views and "Needs a decision"
+  (`ObjectiveLink`, 31-12-2026); its tests are written and not run. Still open:
+  the goals and habits of a checkpoint, once their dialogs are tested, and the
+  other pages that link to an objective.
+- [ ] `api`, `web`: **test the second delivery of the year at a glance in
+  Vision** (flow 28): the projection, the balance of the year and carrying
+  objectives, written on 31-12-2026 with their tests and not run. It has a
+  migration (`vision/0005_balance_and_carrying`). With it go the filters of Vision
+  as in Today and Calendar and the menu of years (`GET /visions`), also not run:
+  the types of `web` have to be generated from the contract again.
 - [ ] `web`: **test the base of the new Habits page** (flow 07), pushed without
   its tests by owner decision (30-12-2026). It is in
   `web/src/features/habits/habit-list/` and `habit-summary/`: filters, groups and
@@ -222,11 +236,10 @@ Where each version is:
     `dialogs.no-scroll.spec.ts`, never run, and the build.
   - Build `ui/dist`, restart the web container and look at the page, never seen
     in a browser: phone and computer, Cards and List, both themes and languages.
-  - Check it with the rule that every measured free habit adds up its logs
-    (owner, 30-12-2026): a second run on the same day has to be allowed, and
-    decision 2 of flow 09 and the "already has today's log" text have to agree.
-  - It uses parts of the Today work (`TodayTimer`, `removeLog` and the log sheet
-    that edits and deletes): until that is on the branch, `web` does not build.
+  - Run the new tests, written on 31-12-2026 and never run: a second run on the
+    same day adds to the first, a yes or no habit stays blocked once logged, and
+    it logs a yes without asking for an amount; and the stop sheet says what the
+    day already has.
 - [ ] `web`, `api`, `docs`, `ui`: **test the new Shop** (flow 19, decisions 8 and
   9, 30-12-2026), pushed without its tests by owner decision. The code and its
   docs are complete; to close it:
