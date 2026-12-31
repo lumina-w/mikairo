@@ -84,10 +84,10 @@ already built or tested:
 
 | Page | State |
 |---|---|
-| Today | In progress |
+| Today | In progress; its last changes are not tested |
 | Calendar | In progress; its last changes are not tested |
 | Vision | In progress: the main page is under review; the detail of an objective, tasks, savings, quarterly review, balance and weekly routine wait their turn |
-| Goals | In progress |
+| Goals | In progress; its new page is not tested, and the redesign of the goal detail is half written, outside the branch |
 | Habits | Not reviewed |
 | Sessions | Not reviewed |
 | Stopwatch | Not reviewed |
@@ -102,6 +102,14 @@ The session of a page in progress updates its row when its work is pushed.
 - [ ] `web`, `ui`, `api`: **review, redesign and validate** Habits, Sessions,
   Stopwatch, Reports, Shop, Profile, Settings and Notifications, one by one with
   the owner. The items below that name one of these pages are part of its review.
+- [ ] `web`: **fix the four type errors of the branch first**, found at 18:19 COT
+  on 31-12-2026, after the push; until then `web` does not pass its types:
+  - `goals/goal-measure-info.test.tsx:93`: `/habits/:id` has to be `/habits/{id}`.
+  - `goals/goals-period-navigator.tsx:45`: `currentLabel` and `onCurrent` of
+    `PeriodNavigator` go together or not at all.
+  - `today/detail/habit-day.tsx:48`: the map of tones has no `over-limit`, the new
+    status of Calendar.
+  - `vision/objective-form-steps.tsx:36`: `formatLocalDate` is not used.
 - [ ] `ci`: CI has not run on this branch; it runs with the pull request. The
   production images of `api` and `web` build (30-12-2026).
 - [ ] `api`: the tests of the last commits of 30-12-2026 (goals, plans,
