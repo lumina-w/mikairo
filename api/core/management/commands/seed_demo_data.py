@@ -1742,6 +1742,79 @@ _WEEKS = [
 ]
 WEEKLY = {date(2026, 9, 7) + timedelta(days=7 * n): week for n, week in enumerate(_WEEKS)}
 
+# More goals of a period that already has one, up to three: with an objective or with none.
+# Key, day it is created, objective, body and readings.
+EXTRA_GOALS: list[tuple[str, date, str | None, dict[str, Any], list[tuple[date, int]]]] = [
+    (
+        "december_english",
+        date(2026, 11, 30),
+        "english",
+        {
+            **month(date(2026, 12, 1)),
+            "title": "Llegar lista al examen",
+            "why": "Es el último mes para practicar.",
+            "verification": "Los simulacros con su nota.",
+            "metrics": [outcome("Simulacros hechos", "times", 0, 4, 6)],
+        },
+        [(date(2026, 12, 6), 2), (date(2026, 12, 13), 3), (date(2026, 12, 27), 5)],
+    ),
+    (
+        "december_gifts",
+        date(2026, 11, 30),
+        None,
+        {
+            **month(date(2026, 12, 1), "money"),
+            "title": "Regalos sin endeudarme",
+            "why": "En enero siempre pago los regalos de diciembre.",
+            "verification": "Los regalos comprados de contado.",
+            "metrics": [outcome("Regalos de contado", "times", 0, 8, 10)],
+        },
+        [(date(2026, 12, 12), 1), (date(2026, 12, 22), 3)],
+    ),
+    (
+        "last_week_store",
+        date(2026, 12, 28),
+        "store",
+        {
+            "horizon": "weekly",
+            "period_start": "2026-12-28",
+            "title": "Cerrar el año de la tienda",
+            "why": "Quiero empezar enero sin pendientes.",
+            "verification": "Pedidos entregados y reseñas respondidas.",
+            "metrics": [outcome("Pendientes cerrados", "times", 0, 4, 6)],
+        },
+        [(date(2026, 12, 29), 2), (date(2026, 12, 30), 4)],
+    ),
+    (
+        "last_week_home",
+        date(2026, 12, 28),
+        None,
+        {
+            "horizon": "weekly",
+            "period_start": "2026-12-28",
+            "area": "home",
+            "title": "Recibir el año con la casa en orden",
+            "why": "Vienen mis papás el 31.",
+            "verification": "Los cuartos que ya quedaron listos.",
+            "metrics": [outcome("Cuartos listos", "times", 0, 3, 5)],
+        },
+        [(date(2026, 12, 29), 1)],
+    ),
+    (
+        "january_race",
+        date(2026, 12, 29),
+        "race",
+        {
+            **month(date(2027, 1, 1)),
+            "title": "Empezar a correr sin afán",
+            "why": "La carrera se prepara desde enero.",
+            "verification": "Las salidas de cada semana.",
+            "metrics": [outcome("Salidas a correr", "times", 0, 8, 12)],
+        },
+        [],
+    ),
+]
+
 PROTECTED = ["reading", "coffee", "water", "sleep"]
 
 # Not done yesterday, so its streak ends and the account has that notice to show.

@@ -82,6 +82,7 @@ def _theirs(owner: Any) -> dict[str, Any]:
         "subcategories": None,  # covered by habits/tests/test_habits_api.py
         "labels": Label.objects.create(user=owner, name="Work", name_key="work"),
         "habits": habit,
+        "calendar/days/<isodate:date>/habits": habit,
         "reminders": Reminder.objects.create(user=owner, habit=habit, local_time="08:00"),
         "goals": goal,
         "goal-metrics": metric,
@@ -138,7 +139,11 @@ def test_another_users_object_answers_404_on_every_method(auth_client, other_use
         target = kinds[_kind(route)]
         if target is None:
             continue
-        url = "/" + route.replace("<uuid:id>", str(target.id)).replace("<quarter:quarter>", "1")
+        url = "/" + (
+            route.replace("<uuid:id>", str(target.id))
+            .replace("<quarter:quarter>", "1")
+            .replace("<isodate:date>", local_today(other_user).isoformat())
+        )
         for method in (m for m in METHODS if hasattr(view, m)):
             response = getattr(auth_client, method)(
                 url, {}, format="json", HTTP_IDEMPOTENCY_KEY=uuid.uuid4().hex

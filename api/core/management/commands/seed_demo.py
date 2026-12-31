@@ -534,6 +534,11 @@ class Command(BaseCommand):
             for offset, share in ((2, 0.4), (4, 0.75), (6, 1.0)):
                 on = start + timedelta(days=offset)
                 steps.append((on, 19, partial(self.read_metric, str(start), on, share)))
+        for key, on, objective, body, readings in data.EXTRA_GOALS:
+            steps.append((on, 7.6, partial(self.extra_goal, key, objective, body)))
+            steps += [
+                (day, 19, partial(self.goal_reading, key, day, value)) for day, value in readings
+            ]
         for key, readings in data.GOAL_READINGS.items():
             steps += [
                 (on, 19, partial(self.goal_reading, key, on, value)) for on, value in readings
@@ -709,6 +714,11 @@ class Command(BaseCommand):
             goal = next(s for s in goal["subgoals"] if s["title"] == body["title"])
         self.goals[key] = goal
         return str(goal["id"])
+
+    def extra_goal(self, key: str, objective: str | None, body: dict[str, Any]) -> None:
+        """Another goal of a period that already has one, for an objective or for none (R34)."""
+        link = {"objective": self.objectives[objective]["id"]} if objective else {}
+        self.create_goal(key, {**body, **link}, [])
 
     def add_tasks(self, path: str, stages: dict[str, list[tuple[str, date, Any]]]) -> None:
         for stage, tasks in stages.items():

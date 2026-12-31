@@ -1,5 +1,6 @@
 """TEMPORARY, with the `seed_demo` command: it never runs outside local development."""
 
+from collections import Counter
 from datetime import UTC, datetime
 from itertools import pairwise
 
@@ -9,7 +10,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 
 from core.management.commands.seed_demo import free_spans
-from core.management.commands.seed_demo_data import SERIES
+from core.management.commands.seed_demo_data import EXTRA_GOALS, MONTHLY, SERIES, WEEKLY
 
 
 @pytest.mark.django_db
@@ -29,6 +30,20 @@ def test_demo_blocks_never_overlap(weekday):
     )
     for (_start, end, title), (start, _end, following) in pairwise(blocks):
         assert end <= start, f"{title} overlaps {following}"
+
+
+def test_demo_periods_have_several_goals_and_never_more_than_three():
+    periods = [spec["body"]["period_start"] for spec in MONTHLY.values()]
+    periods = [("monthly", start) for start in periods]
+    periods += [("weekly", str(start)) for start in WEEKLY]
+    periods += [(body["horizon"], body["period_start"]) for *_, body, _readings in EXTRA_GOALS]
+    count = Counter(periods)
+    assert max(count.values()) == 3
+    assert {period for period, goals in count.items() if goals > 1} == {
+        ("monthly", "2026-12-01"),
+        ("monthly", "2027-01-01"),
+        ("weekly", "2026-12-28"),
+    }
 
 
 def test_open_blocks_fill_only_the_free_hours():
