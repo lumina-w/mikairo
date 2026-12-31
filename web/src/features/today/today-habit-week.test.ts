@@ -17,6 +17,7 @@ const cells = (...days: [DayCell['status'], number?][]) =>
     status,
     total_value: total,
     logs_count: 1,
+    times_result: null,
   }));
 const TODAY = '2026-11-08';
 const words = (item: TodayHabit, row: DayCell[], status: 'goal-met' | 'missed' | 'pending') =>

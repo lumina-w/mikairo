@@ -61,12 +61,14 @@ const gymWeek: Week = {
     ...weekBase.habits,
     {
       habit: { ...weekBase.habits[0]!.habit, id: gym.habit.id, title: 'Gimnasio' },
+      occurs: true,
       counters: weekBase.habits[0]!.counters,
       cells: weekBase.days.map((date, index) => ({
         date,
         status: index % 2 === 0 && index < 5 ? 'pending' : 'not_due',
         total_value: 0,
         logs_count: 0,
+        times_result: null,
       })),
     },
   ],
