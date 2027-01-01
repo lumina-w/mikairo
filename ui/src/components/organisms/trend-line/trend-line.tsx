@@ -16,9 +16,12 @@ export interface TrendLinePoint {
   label: string;
   /** What its bubble says when the pointer or the arrow keys reach it; `label` and `text` by default. */
   detail?: TrendLineDetail;
-  /** The period's value on the chart, such as its total or its compliance. */
-  value: number;
-  /** The period and its value in words for the table, such as "2,100 ml, minimum met". */
+  /**
+   * The period's value on the chart, such as its total or its compliance; `null` when it has none:
+   * it keeps its place with no point, and the line breaks there.
+   */
+  value: number | null;
+  /** The period and its value in words for the table, such as "2,100 ml, minimum met" or "No results". */
   text: string;
   /** The period is still running (`is_open`): the line reaches it dashed, to a hollow point. */
   open?: boolean;
@@ -88,13 +91,26 @@ function placeGuideLabels(wanted: readonly number[], scale: readonly number[]) {
   });
 }
 
+/** The neighbouring periods that have a value, as lists of their indexes: one line for each list. */
+function runsOf(ys: readonly (number | null)[]) {
+  const runs: number[][] = [];
+  ys.forEach((y, index) => {
+    if (y === null) return;
+    const run = runs.at(-1);
+    if (run?.at(-1) === index - 1) run.push(index);
+    else runs.push([index]);
+  });
+  return runs;
+}
+
 /**
  * A value over periods as a line over a soft area, 140 px high and as wide as its column, with
  * dashed reference lines such as the minimum and the target, named on the Y axis or in a legend
  * under the chart.
  * With `scale` a Y axis at the left names its values, each with a faint line across the chart, and
  * the guides cross over the area. A running period is reached by a dashed segment and drawn
- * hollow. Anywhere over the chart, the pointer, a touch or the arrow keys show the nearest period in a
+ * hollow. A period whose `value` is `null` keeps its place with no point, and the line and the area
+ * break there. Anywhere over the chart, the pointer, a touch or the arrow keys show the nearest period in a
  * bubble, with its point marked. The chart is an image named by `label`; a visually hidden table repeats every period and
  * every guide in words.
  */
@@ -112,7 +128,7 @@ export function TrendLine({
   const top =
     max ??
     Math.max(
-      ...points.map((point) => point.value),
+      ...points.flatMap((point) => point.value ?? []),
       ...guides.map((guide) => guide.value),
       ...scale.map((mark) => mark.value),
       0,
@@ -120,12 +136,20 @@ export function TrendLine({
   const heightOf = (value: number) => 100 - clampShare(value, top) * 100;
   const count = points.length;
   const xs = points.map((_, index) => (count === 1 ? 50 : (index / (count - 1)) * 100));
-  const ys = points.map((point) => heightOf(point.value));
+  const ys = points.map((point) => (point.value === null ? null : heightOf(point.value)));
   const coords = points.map((_, index) => `${xs[index]},${ys[index]}`);
   const last = count - 1;
-  const openTail = count > 1 && points[last]?.open === true;
-  const solid = openTail ? coords.slice(0, last) : coords;
-  const area = count > 0 ? `M${xs[0]},100 L${coords.join(' L')} L${xs[last]},100 Z` : '';
+  const runs = runsOf(ys);
+  const lines = runs.filter((run) => run.length > 1);
+  const coordsOf = (run: readonly number[]) => run.map((index) => coords[index]);
+  const openTail = points[last]?.open === true && lines.at(-1)?.at(-1) === last;
+  const solids = lines
+    .map((run) => (openTail && run.at(-1) === last ? run.slice(0, -1) : run))
+    .filter((run) => run.length > 1);
+  // The newest value, and each one with no neighbour: no line would show it.
+  const marked = runs.flatMap((run, index) =>
+    run.length === 1 || index === runs.length - 1 ? run.slice(-1) : [],
+  );
   const step = Math.max(Math.floor(labelEvery), 1);
 
   const axisGuides = guides.filter((guide) => guide.onAxis);
@@ -146,7 +170,9 @@ export function TrendLine({
 
   const shown = active === null ? undefined : points[active];
   const shownX = active === null ? 0 : (xs[active] ?? 0);
-  const shownY = active === null ? 0 : (ys[active] ?? 0);
+  const valueY = active === null ? null : (ys[active] ?? null);
+  // With no value there is no point to stay clear of: the bubble sits at half the height.
+  const shownY = valueY ?? 50;
   const detail = shown && (shown.detail ?? { title: shown.label, lines: [shown.text] });
   const pointAt = (event: PointerEvent<HTMLElement>) => {
     const { left, width } = event.currentTarget.getBoundingClientRect();
@@ -205,7 +231,14 @@ export function TrendLine({
         className="absolute inset-0 size-full overflow-visible"
       >
         {!hasAxis && guideLines}
-        {count > 1 && <path data-part="area" d={area} className="fill-action-subtle" />}
+        {lines.map((run) => (
+          <path
+            key={run[0]}
+            data-part="area"
+            d={`M${xs[run[0]!]},100 L${coordsOf(run).join(' L')} L${xs[run.at(-1)!]},100 Z`}
+            className="fill-action-subtle"
+          />
+        ))}
         {scale.map((mark) => (
           <line
             key={mark.label}
@@ -232,10 +265,11 @@ export function TrendLine({
             vectorEffect="non-scaling-stroke"
           />
         )}
-        {solid.length > 1 && (
+        {solids.map((run) => (
           <polyline
+            key={run[0]}
             data-part="line"
-            points={solid.join(' ')}
+            points={coordsOf(run).join(' ')}
             fill="none"
             className="stroke-action"
             strokeWidth={2.5}
@@ -243,7 +277,7 @@ export function TrendLine({
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
           />
-        )}
+        ))}
         {openTail && (
           <polyline
             data-part="open"
@@ -257,26 +291,32 @@ export function TrendLine({
           />
         )}
       </svg>
-      {count > 0 && (
-        <span
-          aria-hidden="true"
-          data-part="point"
-          data-open={points[last]?.open ? '' : undefined}
-          className={cn(
-            'absolute size-2.5 -translate-1/2 rounded-full border-2 border-action',
-            points[last]?.open ? 'bg-surface' : 'bg-action',
-          )}
-          style={{ left: `${xs[last]}%`, top: `${ys[last]}%` }}
-        />
-      )}
+      {marked.map((index) => {
+        const open = index === last && points[last]?.open;
+        return (
+          <span
+            key={index}
+            aria-hidden="true"
+            data-part="point"
+            data-open={open ? '' : undefined}
+            className={cn(
+              'absolute size-2.5 -translate-1/2 rounded-full border-2 border-action',
+              open ? 'bg-surface' : 'bg-action',
+            )}
+            style={{ left: `${xs[index]}%`, top: `${ys[index]}%` }}
+          />
+        );
+      })}
       {shown && detail && (
         <>
-          <span
-            aria-hidden="true"
-            data-part="active-point"
-            className="pointer-events-none absolute size-3.5 -translate-1/2 rounded-full border-2 border-surface bg-action"
-            style={{ left: `${shownX}%`, top: `${shownY}%` }}
-          />
+          {valueY !== null && (
+            <span
+              aria-hidden="true"
+              data-part="active-point"
+              className="pointer-events-none absolute size-3.5 -translate-1/2 rounded-full border-2 border-surface bg-action"
+              style={{ left: `${shownX}%`, top: `${valueY}%` }}
+            />
+          )}
           <span
             aria-hidden="true"
             data-part="tooltip"

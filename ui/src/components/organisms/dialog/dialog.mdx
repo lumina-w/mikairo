@@ -140,6 +140,27 @@ No `actions`: the content acts on its own or is only read, and the X closes the 
   ]}
 />
 
+### Extra large
+
+`2xl`, up to 960 px, the same width as the widest information popover.
+
+**When to use:** a table of up to four columns side by side, such as the habits of a day by result.
+
+**When not to use:** text or a form; their lines get too long.
+
+<ThemePreview of={DialogStories.ExtraLarge} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Width',
+      token: '--mk-size-popover-wide',
+      utility: 'md:max-w-(--mk-size-popover-wide)',
+    },
+  ]}
+/>
+
 ## States
 
 Closed, nothing renders, and the focus goes back to the control that opened the dialog. The product owns `open`: the X and Escape call `onClose`, and the product sets `open` to false.
@@ -225,7 +246,7 @@ From 768 px the `sm` and `md` cards reach their cap and stay centred.
 
 ### Desktop
 
-From 1024 px every size reaches its cap, `lg` included, and the card stays centred.
+From 1024 px every size reaches its cap, `lg` and `2xl` included, and the card stays centred.
 
 **Applies:** container from 1024 px.
 

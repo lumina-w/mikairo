@@ -48,6 +48,37 @@ export const OpenPeriod: Story = {
   },
 };
 
+/** Two periods with no value: a gap in the middle, and the running one still empty. */
+export const EmptyPeriods: Story = {
+  tags: ['!dev'],
+  args: {
+    guides: [{ label: 'Minimum', onAxis: true, text: '90 %', value: 90 }],
+    label: 'Compliance per month, two of them empty',
+    max: 100,
+    points: [
+      { label: 'Aug', text: '71 %', value: 71 },
+      { label: 'Sep', text: '88 %', value: 88 },
+      {
+        label: 'Oct',
+        detail: { title: 'October: no results', lines: [] },
+        text: 'No results',
+        value: null,
+      },
+      { label: 'Nov', text: '84 %', value: 84 },
+      { label: 'Dec', text: '97 %', value: 97 },
+      {
+        label: 'Jan',
+        detail: { title: 'January: no results yet', lines: [] },
+        open: true,
+        text: 'No results yet',
+        value: null,
+      },
+    ],
+    scale: [0, 50, 100].map((value) => ({ label: `${value} %`, value })),
+    tableHeaders: { period: 'Month', value: 'Compliance' },
+  },
+};
+
 export const Compliance: Story = {
   tags: ['!dev'],
   args: {

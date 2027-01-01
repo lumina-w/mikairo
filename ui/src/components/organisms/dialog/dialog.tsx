@@ -19,7 +19,7 @@ import { SoftChanges, SoftExit } from '@/lib/soft-changes';
 import { useKeyboardScroll } from '@/lib/use-keyboard-scroll';
 
 export type DialogHeadingLevel = 'h1' | 'h2' | 'h3';
-export type DialogSize = 'sm' | 'md' | 'lg';
+export type DialogSize = 'sm' | 'md' | 'lg' | '2xl';
 
 /** The look of an action: the filled and outlined ones lead with an icon, the ghost one never does. */
 export type DialogActionLook =
@@ -88,13 +88,14 @@ export interface DialogProps {
   onClose: () => void;
   /** Whether the dialog is shown; the product owns this state. */
   open: boolean;
-  /** The widest the card gets from 768 px: `sm` 360 px, `md` 480 px, `lg` 640 px. */
+  /** The widest the card gets from 768 px: `sm` 360 px, `md` 480 px, `lg` 640 px, `2xl` 960 px. */
   size?: DialogSize;
   /** What the dialog holds, in a few words, such as "Close Read 12 books"; the dialog's name. */
   title: string;
 }
 
 const sizeClasses: Record<DialogSize, string> = {
+  '2xl': 'md:max-w-(--mk-size-popover-wide)',
   lg: 'md:max-w-(--mk-size-dialog-lg)',
   md: 'md:max-w-(--mk-size-dialog-md)',
   sm: 'md:max-w-(--mk-size-dialog-sm)',
@@ -102,6 +103,7 @@ const sizeClasses: Record<DialogSize, string> = {
 
 /** In place, the card keeps its width whatever the width of the window. */
 const inlineSizes: Record<DialogSize, string> = {
+  '2xl': 'max-w-(--mk-size-popover-wide)',
   lg: 'max-w-(--mk-size-dialog-lg)',
   md: 'max-w-(--mk-size-dialog-md)',
   sm: 'max-w-(--mk-size-dialog-sm)',

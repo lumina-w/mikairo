@@ -34,6 +34,17 @@ export default tseslint.config(
     },
   },
   {
+    // Its stacked rows are not `display: table`, which drops the roles of a table: they are set.
+    files: ['src/components/molecules/detail-table/detail-table.tsx'],
+    rules: {
+      'jsx-a11y/no-interactive-element-to-noninteractive-role': ['error', { td: ['cell'] }],
+      'jsx-a11y/no-redundant-roles': [
+        'error',
+        { tbody: ['rowgroup'], tfoot: ['rowgroup'], thead: ['rowgroup'] },
+      ],
+    },
+  },
+  {
     files: ['scripts/**/*.mjs', '*.config.{js,mjs,ts}', 'e2e/**/*.ts'],
     languageOptions: {
       globals: { ...globals.node },

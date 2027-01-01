@@ -75,6 +75,7 @@ export const WithoutActions: Story = {
 export const Phone: Story = { tags: ['!dev'], args: { inline: 'sheet' } };
 export const Small: Story = { tags: ['!dev'], args: { size: 'sm' } };
 export const Large: Story = { tags: ['!dev'], args: { size: 'lg' } };
+export const ExtraLarge: Story = { tags: ['!dev'], args: { size: '2xl' } };
 export const Loading: Story = {
   tags: ['!dev'],
   args: {

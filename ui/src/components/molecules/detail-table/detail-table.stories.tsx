@@ -31,7 +31,7 @@ const total = {
   cells: { what: 'All together', how: 'What was met over what was due.', result: '8 of 10 · 80%' },
 };
 
-type Mark = 'goal-met' | 'missed' | 'pending';
+type Mark = 'goal-met' | 'min-met' | 'missed' | 'pending';
 
 /** The words of the row name the mark, so it is not read. */
 const mark = (status: Mark) => (
@@ -139,6 +139,84 @@ const lists = {
   ],
 } satisfies DetailTableProps;
 
+/** The habits of a day, one result per column, under the category of each. */
+const columns = {
+  caption: 'The habits of the day, one result per column',
+  layout: 'columns',
+  size: 'md',
+  columns: [
+    { id: 'goal', header: 'Goal met', detail: '3 habits', mark: mark('goal-met') },
+    { id: 'minimum', header: 'Minimum', detail: '1 habit', mark: mark('min-met') },
+    { id: 'missed', header: 'Missed', detail: '1 habit', mark: mark('missed') },
+    { id: 'open', header: 'Do not count', detail: '0 habits', mark: mark('pending') },
+  ],
+  rows: [
+    {
+      id: 'habits',
+      cells: {
+        goal: {
+          groups: [
+            {
+              id: 'health',
+              label: 'Health',
+              items: [
+                { id: 'water', text: 'Drink water', note: '2,000 ml', color: 'green' },
+                { id: 'run', text: 'Run', note: '30 min', color: 'green' },
+              ],
+            },
+            {
+              id: 'education',
+              label: 'Education',
+              items: [{ id: 'read', text: 'Read', note: '20 pages', color: 'violet' }],
+            },
+          ],
+        },
+        minimum: {
+          groups: [
+            {
+              id: 'work',
+              label: 'Work',
+              items: [{ id: 'plan', text: 'Plan the day', note: 'Protected', color: 'indigo' }],
+            },
+          ],
+        },
+        missed: {
+          groups: [
+            {
+              id: 'health',
+              label: 'Health',
+              items: [
+                { id: 'sleep', text: 'Sleep before 11', note: 'Over the limit', color: 'green' },
+              ],
+            },
+          ],
+        },
+        open: <span className="text-fg-muted">None</span>,
+      },
+    },
+  ],
+} satisfies DetailTableProps;
+
+const nothing = () => undefined;
+
+/** The same habits, each met one a button that opens its detail. */
+const actions = {
+  ...columns,
+  caption: 'The habits of the day, each opens its detail',
+  rows: columns.rows.map((row) => ({
+    ...row,
+    cells: {
+      ...row.cells,
+      goal: {
+        groups: row.cells.goal.groups.map((group) => ({
+          ...group,
+          items: group.items.map((item) => ({ ...item, onSelect: nothing })),
+        })),
+      },
+    },
+  })),
+} satisfies DetailTableProps;
+
 const narrow: Meta['decorators'] = [
   (Story) => (
     <div className="w-80 max-w-full">
@@ -171,8 +249,14 @@ export const WithMarks: Story = { tags: ['!dev'], args: marks };
 
 export const WithLists: Story = { tags: ['!dev'], args: lists };
 
+export const WithColumns: Story = { tags: ['!dev'], args: columns };
+
+export const WithActions: Story = { tags: ['!dev'], args: actions };
+
 export const Narrow: Story = { tags: ['!dev'], args: { total }, decorators: narrow };
 
 export const NarrowMarks: Story = { tags: ['!dev'], args: marks, decorators: narrow };
 
 export const NarrowLists: Story = { tags: ['!dev'], args: lists, decorators: narrow };
+
+export const NarrowColumns: Story = { tags: ['!dev'], args: columns, decorators: narrow };

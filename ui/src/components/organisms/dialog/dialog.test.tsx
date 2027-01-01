@@ -175,6 +175,7 @@ describe('Dialog', () => {
     ['sm', 'max-w-(--mk-size-dialog-sm)'],
     ['md', 'max-w-(--mk-size-dialog-md)'],
     ['lg', 'max-w-(--mk-size-dialog-lg)'],
+    ['2xl', 'max-w-(--mk-size-popover-wide)'],
   ] as const)('caps the %s card with %s', (size, width) => {
     render(<Dialog {...base} inline size={size} />);
     const dialog = screen.getByRole('dialog');

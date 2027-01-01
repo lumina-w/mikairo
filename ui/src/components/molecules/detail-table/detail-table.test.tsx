@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DetailTable, type DetailTableProps } from '@/components/molecules/detail-table';
 import { contrastRatio } from '@/foundations/contrast';
 import tokens from '@/tokens/tokens.json';
@@ -27,6 +28,33 @@ const props: DetailTableProps = {
       },
     },
     { id: 'missed', cells: { result: 'Missed', icon: '-', habits: 'None' } },
+  ],
+};
+
+/** One result per column, its habits under their category. */
+const results: DetailTableProps = {
+  caption: 'The habits of the day in columns',
+  layout: 'columns',
+  size: 'md',
+  columns: [
+    { id: 'met', header: 'Goal met', detail: '2 habits', mark: <svg data-testid="mark" /> },
+    { id: 'missed', header: 'Missed', detail: '1 habit' },
+    { id: 'out', header: 'Do not count', detail: '0 habits' },
+  ],
+  rows: [
+    {
+      id: 'habits',
+      cells: {
+        met: {
+          groups: [
+            { id: 'health', label: 'Health', items: [{ id: 'run', text: 'Run', color: 'green' }] },
+            { id: 'work', label: 'Work', items: [{ id: 'plan', text: 'Plan', color: 'indigo' }] },
+          ],
+        },
+        missed: { items: [{ id: 'sleep', text: 'Sleep', note: '0 of 1', color: 'green' }] },
+        out: 'None',
+      },
+    },
   ],
 };
 
@@ -71,6 +99,78 @@ describe('DetailTable', () => {
     const lead = screen.getAllByRole('cell')[0];
     expect(lead).toHaveClass('col-start-1');
     expect(lead?.style.gridRow).toBe('1 / span 2');
+  });
+
+  it('heads each result of the columns layout with its mark, name and count (WCAG 1.3.1)', () => {
+    render(<DetailTable {...results} />);
+    const table = screen.getByRole('table', { name: results.caption });
+    const headers = within(table).getAllByRole('columnheader');
+    expect(headers.map((header) => header.textContent)).toEqual([
+      'Goal met 2 habits',
+      'Missed 1 habit',
+      'Do not count 0 habits',
+    ]);
+    for (const header of headers) expect(header).toHaveAttribute('scope', 'col');
+    expect(within(headers[0]!).getByTestId('mark').closest('[aria-hidden="true"]')).not.toBeNull();
+    // No result heads the others: every one is a cell under its header.
+    expect(within(table).queryByRole('rowheader')).not.toBeInTheDocument();
+    expect(within(table).getAllByRole('cell')).toHaveLength(3);
+  });
+
+  it('hangs the names of a group from its chip, each with its dot (WCAG 1.3.1)', () => {
+    render(<DetailTable {...results} />);
+    const [met, missed] = screen.getAllByRole('cell');
+    const [groups, ...lists] = within(met!).getAllByRole('list');
+    expect([...groups!.children].map((group) => group.textContent)).toEqual([
+      'HealthRun',
+      'WorkPlan',
+    ]);
+    expect(lists.map((list) => list.textContent)).toEqual(['Run', 'Plan']);
+    expect(lists[0]).toHaveClass('border-s', 'border-border-control');
+    expect(lists[1]!.querySelector('[data-color]')).toHaveAttribute('data-color', 'indigo');
+    const item = within(missed!).getByRole('listitem');
+    expect(item).toHaveTextContent('Sleep 0 of 1');
+    expect(within(item).getByText('0 of 1')).toHaveClass('block', 'text-fg-muted');
+  });
+
+  it('gives every result the same width and stacks them below 768 px (WCAG 1.4.10)', () => {
+    render(<DetailTable {...results} />);
+    expect(screen.getByRole('table')).toHaveClass('block', '@tablet:table', '@tablet:table-fixed');
+    // Stacked, each result shows its own heading, which the column header already reads.
+    const heading = screen.getAllByRole('cell')[1]?.firstElementChild;
+    expect(heading).toHaveTextContent('Missed 1 habit');
+    expect(heading).toHaveClass('@tablet:hidden');
+    expect(heading).toHaveAttribute('aria-hidden', 'true');
+    // A long name wraps inside its chip instead of leaving the column.
+    expect(screen.getByText('Health')).toHaveClass('max-w-full', 'whitespace-normal', 'h-auto');
+    expect(screen.getByText('Health')).not.toHaveClass('whitespace-nowrap');
+  });
+
+  it('runs the action of a name from the keyboard, on a 44 px target (WCAG 2.1.1, 2.5.8)', async () => {
+    const onSelect = vi.fn();
+    render(
+      <DetailTable
+        {...results}
+        rows={[
+          {
+            id: 'habits',
+            cells: {
+              met: {
+                items: [{ id: 'run', text: 'Run', note: '30 min', color: 'green', onSelect }],
+              },
+              missed: 'None',
+              out: 'None',
+            },
+          },
+        ]}
+      />,
+    );
+    const name = screen.getByRole('button', { name: 'Run 30 min' });
+    expect(name).toHaveClass('min-h-tap');
+    await userEvent.tab();
+    expect(name).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(onSelect).toHaveBeenCalledOnce();
   });
 
   it('shows its caption only when asked, and is named by it either way', () => {

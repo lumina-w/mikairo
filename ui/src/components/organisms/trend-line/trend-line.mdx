@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A trend line shows a value over periods, such as the weekly total of a habit from the `series` of `GET /habits/{id}/stats`, or its monthly compliance. A 140 px chart, as wide as its column, draws the line over a soft area, with dashed reference lines such as the minimum and the target, each named on the Y axis with `onAxis` or else in a legend under the chart in [Text](?path=/docs/atoms-text--docs). A running period is reached by a dashed segment and drawn hollow. With `scale` a Y axis at the left names its values. Anywhere over the chart, the pointer, a touch or the arrow keys show the nearest period in a bubble. The period labels sit under the chart, and a visually hidden table repeats every period and every guide in words.
+A trend line shows a value over periods, such as the weekly total of a habit from the `series` of `GET /habits/{id}/stats`, or its monthly compliance. A 140 px chart, as wide as its column, draws the line over a soft area, with dashed reference lines such as the minimum and the target, each named on the Y axis with `onAxis` or else in a legend under the chart in [Text](?path=/docs/atoms-text--docs). A running period is reached by a dashed segment and drawn hollow. A period with no value keeps its place, and the line breaks there. With `scale` a Y axis at the left names its values. Anywhere over the chart, the pointer, a touch or the arrow keys show the nearest period in a bubble. The period labels sit under the chart, and a visually hidden table repeats every period and every guide in words.
 
 ## When to use
 
@@ -23,7 +23,7 @@ A trend line shows a value over periods, such as the weekly total of a habit fro
 1. **Area:** the soft fill under the line, in `action-subtle`.
 2. **Line:** 2.5 px in `action`, round joins; it keeps its width at any size.
 3. **Guides (optional):** dashed 2 px `fg` lines, each with its own dash, named on the Y axis with `onAxis` or else in a legend under the chart.
-4. **Last point:** filled for a closed period, hollow for a running one.
+4. **Last point:** on the newest period with a value, filled when it is closed, hollow when it is running. A value between two empty periods has its own point.
 5. **Labels:** the short names of the periods, every `labelEvery` counted from the newest.
 6. **Legend (with guides off the axis):** under the labels, a short key of each guide's dash and its name.
 7. **Y axis (with `scale`):** at the left of the chart, the name of each value with a faint `border` line across; the guides then cross over the area.
@@ -69,6 +69,29 @@ The last segment dashed, to a hollow point (`open`).
   rows={[
     { part: 'Running segment', token: '--mk-color-action', value: 'dashed' },
     { part: 'Hollow point', token: '--mk-color-surface', utility: 'bg-surface' },
+  ]}
+/>
+
+### Empty periods
+
+A period whose `value` is `null` keeps its place and its label, with no point. The line and the area break there, never drawn across, and a value with no neighbour shows as a point alone. The pointer and the arrow keys still reach it.
+
+**When to use:** a period with no result yet, or one in the past without any, so the chart always shows the same number of periods.
+
+**When not to use:** for a real 0; pass `0`, which draws its point.
+
+<ThemePreview of={TrendLineStories.EmptyPeriods} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Point alone', token: '--mk-color-action', utility: 'bg-action', value: 'filled' },
+    {
+      part: 'Line of the empty period',
+      token: '--mk-color-border-control',
+      utility: 'stroke-border-control',
+      value: 'under the pointer or the focus',
+    },
   ]}
 />
 
@@ -267,11 +290,11 @@ From 1024 px the chart keeps the width of its column; the line stretches, its st
 
 <PropsTable of={TrendLineStories} />
 
-Each point takes the period's `total_value` in the unit the person sees, or its compliance; `open` follows `is_open`. Pass the habit's minimum and target as `guides`, and a fixed `max` for percentages. A guide's `text` is its value in words for the table, such as 90 %; without it the table shows the bare `value`.
+Each point takes the period's `total_value` in the unit the person sees, or its compliance; `open` follows `is_open`, and `value` is `null` for a period with no result. Pass the habit's minimum and target as `guides`, and a fixed `max` for percentages. A guide's `text` is its value in words for the table, such as 90 %; without it the table shows the bare `value`.
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The chart is an image named by `label`, and a hidden table repeats every period and every guide with its value.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The chart is an image named by `label`, and a hidden table repeats every period and every guide with its value, or says in words that a period has none.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A running period differs by its dashed segment and its hollow point, and each guide has its own dash and its name, on the axis or in the legend.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphical objects reach 3:1. The line in `action` reaches 3:1 against `surface`, and the guides in `fg` reach it against `surface` and against the area, in both themes.
 - [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Extra content on hover or focus can be dismissed and stays visible. The bubble stays while the chart is hovered or focused, and Escape hides it.
@@ -317,7 +340,7 @@ Each point takes the period's `total_value` in the unit the person sees, or its 
 - **Label:** what the line measures and per what: Water per week; Compliance per month.
 - **Period labels:** short: W38, Nov.
 - **Scale and guides:** short, the axis takes the width of the longest: 50 %, Minimum.
-- **Text:** the period and its value with the unit: Week 38: 9.8 L; Week 45, running: 6.1 L so far.
+- **Text:** the period and its value with the unit: Week 38: 9.8 L; Week 45, running: 6.1 L so far. With no value, say so: No results yet.
 - **Detail:** the period in full and two or three short lines: Week 38; 9.8 L; 0.7 L under the minimum. Left out, the bubble shows `label` and `text`.
 - **Language:** every text comes in through props; the library ships no copy.
 

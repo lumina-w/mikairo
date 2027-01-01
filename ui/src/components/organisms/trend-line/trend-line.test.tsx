@@ -70,6 +70,105 @@ describe('TrendLine', () => {
     expect(container.querySelector('[data-part="point"]')).toHaveAttribute('data-open');
   });
 
+  describe('with periods that have no value', () => {
+    /** One point per value, 0 to 10; the last one still runs when `open`. */
+    const draw = (values: (number | null)[], open = false) => {
+      const { container } = render(
+        <TrendLine
+          {...props}
+          points={values.map((value, index) => ({
+            label: `W${index + 1}`,
+            open: open && index === values.length - 1,
+            text: value === null ? `Week ${index + 1}: no results` : `Week ${index + 1}: ${value}`,
+            value,
+          }))}
+        />,
+      );
+      const all = (part: string) => [...container.querySelectorAll(`[data-part="${part}"]`)];
+      return {
+        areas: all('area').map((node) => node.getAttribute('d')),
+        dashed: all('open').map((node) => node.getAttribute('points')),
+        lines: all('line').map((node) => node.getAttribute('points')),
+        points: all('point').map((node) => [
+          (node as HTMLElement).style.left,
+          node.hasAttribute('data-open') ? 'hollow' : 'filled',
+        ]),
+      };
+    };
+
+    it('breaks the line and the area at a gap in the middle', () => {
+      expect(draw([5, 10, null, 0, 5])).toEqual({
+        areas: ['M0,100 L0,50 L25,0 L25,100 Z', 'M75,100 L75,100 L100,50 L100,100 Z'],
+        dashed: [],
+        lines: ['0,50 25,0', '75,100 100,50'],
+        points: [['100%', 'filled']],
+      });
+    });
+
+    it('starts the line at the first value after a gap at the start', () => {
+      expect(draw([null, null, 5, 10, 0])).toMatchObject({
+        areas: ['M50,100 L50,50 L75,0 L100,100 L100,100 Z'],
+        lines: ['50,50 75,0 100,100'],
+        points: [['100%', 'filled']],
+      });
+    });
+
+    it('ends on the newest value, filled, while the running period is empty', () => {
+      expect(draw([5, 10, null], true)).toEqual({
+        areas: ['M0,100 L0,50 L50,0 L50,100 Z'],
+        dashed: [],
+        lines: ['0,50 50,0'],
+        points: [['50%', 'filled']],
+      });
+    });
+
+    it('draws a value with no neighbour as a point alone, hollow when it runs', () => {
+      expect(draw([null, 5, null])).toEqual({
+        areas: [],
+        dashed: [],
+        lines: [],
+        points: [['50%', 'filled']],
+      });
+      expect(draw([5, null, 10], true)).toEqual({
+        areas: [],
+        dashed: [],
+        lines: [],
+        points: [
+          ['0%', 'filled'],
+          ['100%', 'hollow'],
+        ],
+      });
+    });
+
+    it('draws no point at all with no value', () => {
+      expect(draw([null, null])).toEqual({ areas: [], dashed: [], lines: [], points: [] });
+    });
+
+    it('reaches an empty period with the pointer and the keys, with no point (WCAG 2.1.1)', async () => {
+      const user = userEvent.setup();
+      draw([5, null, 10]);
+      const chart = screen.getByRole('img');
+      const part = (name: string) => chart.querySelector(`[data-part="${name}"]`);
+      vi.spyOn(chart, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 140));
+      fireEvent.pointerMove(chart, { clientX: 100 });
+      expect(part('tooltip')).toHaveTextContent('Week 2: no results');
+      expect(part('active-line')).toHaveAttribute('x1', '50');
+      expect(part('active-point')).toBeNull();
+      fireEvent.pointerLeave(chart);
+      await user.tab();
+      expect(part('active-point')).not.toBeNull();
+      await user.keyboard('{ArrowLeft}');
+      expect(part('tooltip')).toHaveTextContent('Week 2: no results');
+      expect(part('active-point')).toBeNull();
+    });
+
+    it('keeps the label and the row of an empty period (WCAG 1.1.1)', () => {
+      draw([5, null, 10]);
+      expect(screen.getByText('W2', { selector: '[aria-hidden] span' })).toBeInTheDocument();
+      expect(screen.getByRole('row', { name: 'W2 Week 2: no results' })).toBeInTheDocument();
+    });
+  });
+
   it('shows every nth label from the newest', () => {
     render(<TrendLine {...props} labelEvery={2} />);
     const labels = screen.getAllByText(/^W\d$/, { selector: '[aria-hidden] span' });

@@ -96,6 +96,9 @@ export { DetailTable } from '@/components/molecules/detail-table';
 export type {
   DetailTableCell,
   DetailTableColumn,
+  DetailTableGroup,
+  DetailTableGroups,
+  DetailTableLayout,
   DetailTableList,
   DetailTableListItem,
   DetailTableProps,
