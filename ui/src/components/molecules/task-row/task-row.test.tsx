@@ -180,4 +180,46 @@ describe('TaskRow', () => {
     expect(button).toHaveClass('min-h-6');
     expect(button).not.toHaveClass('before:h-tap');
   });
+
+  it('puts the description and the day in the words of the checkbox, with the day at the end', () => {
+    render(
+      <TaskRow
+        title={title}
+        description="With the teacher of Ana"
+        datePlace="end"
+        dateLabel="Due on Feb 14"
+      />,
+    );
+    expect(screen.getByRole('checkbox')).toHaveAccessibleDescription(
+      'With the teacher of Ana Due on Feb 14',
+    );
+    expect(screen.getByText('Due on Feb 14').closest('[id]')).toHaveClass('@compact:col-start-2');
+  });
+
+  it('keeps the day under the title by default', () => {
+    render(<TaskRow title={title} dateLabel="Due on Feb 14" />);
+    expect(screen.getByText('Due on Feb 14').closest('[id]')).not.toHaveClass(
+      '@compact:col-start-2',
+    );
+  });
+
+  it('holds only the handle while the order cannot change, and says why (WCAG 4.1.2)', async () => {
+    const onMove = vi.fn();
+    const onDoneChange = vi.fn();
+    render(
+      <TaskRow
+        title={title}
+        move={{ ...move(onMove), disabledReason: 'Remove the filters to move it' }}
+        onDoneChange={onDoneChange}
+      />,
+    );
+    const handle = screen.getByRole('button', { name: `Move ${title}` });
+    expect(handle).toHaveAttribute('aria-disabled', 'true');
+    handle.focus();
+    expect(screen.getByText('Remove the filters to move it')).toBeInTheDocument();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(onMove).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('checkbox'));
+    expect(onDoneChange).toHaveBeenCalledWith(true);
+  });
 });

@@ -144,3 +144,24 @@ export const OpensDetail: Story = {
     titleHint: 'See the detail',
   },
 };
+
+export const WithDescription: Story = {
+  tags: ['!dev'],
+  args: {
+    datePlace: 'end',
+    description: 'The ones on 9th street, and the one Ana knows.',
+    lateLabel: 'Late',
+    onTitleClick: () => undefined,
+    titleHint: 'See the detail',
+  },
+};
+
+export const OrderBlocked: Story = {
+  tags: ['!dev'],
+  args: {
+    move: {
+      ...move('Ask three shops for a price'),
+      disabledReason: 'Remove the filters to change the order',
+    },
+  },
+};

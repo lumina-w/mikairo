@@ -27,9 +27,10 @@ It is built from a [Checkbox](?path=/docs/atoms-checkbox--docs), a [DragHandle](
 2. **Checkbox:** a [Checkbox](?path=/docs/atoms-checkbox--docs) with a 44 px hit area, described by the late mark and the day.
 3. **Title:** `title` in the `body` style, the label of the checkbox, or a button that opens the detail (`onTitleClick`); it wraps. Done, it turns `fg-muted` and is struck through.
 4. **Late mark (optional):** a [StatusPill](?path=/docs/atoms-statuspill--docs) in the warning tone, until the task is done.
-5. **Day (optional):** `dateLabel` in the `caption` style, inside a `time` element.
-6. **Belongs to (optional):** a [Link](?path=/docs/atoms-link--docs) to the objective or the goal.
-7. **Menu (optional):** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that opens a [Menu](?path=/docs/molecules-menu--docs) of `actions`.
+5. **Day (optional):** `dateLabel` in the `caption` style, inside a `time` element, under the title or at the end of its line (`datePlace`).
+6. **Description (optional):** `description` in the `caption` style, two lines at most.
+7. **Belongs to (optional):** a [Link](?path=/docs/atoms-link--docs) to the objective or the goal.
+8. **Menu (optional):** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that opens a [Menu](?path=/docs/molecules-menu--docs) of `actions`.
 
 <ThemePreview of={TaskRowStories.Playground} layout="light" />
 
@@ -169,6 +170,39 @@ The title is struck through and `dateLabel` says the day it was done.
   ]}
 />
 
+### With a description
+
+`description` under the title, and `datePlace="end"`: the day and the late mark go at the end of the line of the title, so the days of a list read as a column.
+
+**When to use:** the list of a checkpoint or a goal, where the person writes the tasks.
+
+**When not to use:** the whole text of a long description; the detail of the task shows it.
+
+<ThemePreview of={TaskRowStories.WithDescription} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Description', component: 'Atoms/Text', value: 'caption, muted, two lines' },
+    { part: 'Gap before the day', token: '--mk-space-3', utility: '@compact:gap-x-3' },
+  ]}
+/>
+
+### Order that cannot change
+
+`move.disabledReason` holds only the handle; the rest of the row works.
+
+**When to use:** while the list is filtered or sorted by day, so a new place would mean nothing.
+
+**When not to use:** a row that cannot change at all; use `disabled`.
+
+<ThemePreview of={TaskRowStories.OrderBlocked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Reason', component: 'Atoms/Tooltip', value: 'move.disabledReason' }]}
+/>
+
 ### In a list
 
 `as="li"` with `divider` inside a `ul`: a line separates each row from the one above.
@@ -297,7 +331,7 @@ The row fills its container; only the words take the room the controls leave.
 
 ### Phone
 
-The title wraps, and what it belongs to moves under the day when it does not fit.
+The title wraps, and what it belongs to moves under the day when it does not fit. With `datePlace="end"`, once the words have less than 360 px the day drops to the line of the description.
 
 **Applies:** container below 768 px.
 
