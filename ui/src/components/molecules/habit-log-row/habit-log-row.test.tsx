@@ -237,6 +237,18 @@ describe('HabitLogRow', () => {
     );
   });
 
+  it('keeps every word of the parts of the progress whole', () => {
+    const { container } = render(
+      <HabitLogRow
+        {...base}
+        progress={{ summary: '0 of 1', parts: ['0', 'minimum 1', 'target 1'] }}
+      />,
+    );
+    expect(container.querySelector('[data-part="progress"]')).toHaveClass(
+      '@wide:grid-cols-[minmax(0,3fr)_minmax(min-content,4fr)_minmax(min-content,4fr)]',
+    );
+  });
+
   it('is an item of a list with a divider (WCAG 1.3.1)', () => {
     render(
       <ul>

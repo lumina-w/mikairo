@@ -121,12 +121,13 @@ const rowColumns = {
     '@wide:grid-cols-[minmax(0,12fr)_minmax(0,9fr)_minmax(0,12fr)_minmax(0,3fr)_minmax(0,15fr)]',
   goal: '@wide:grid-cols-[minmax(0,10fr)_minmax(0,8fr)_minmax(0,20fr)_minmax(0,6fr)]',
   habit:
-    '@wide:grid-cols-[minmax(0,11fr)_minmax(0,8fr)_minmax(0,9fr)_minmax(0,3fr)_minmax(0,20fr)]',
+    '@wide:grid-cols-[minmax(0,19fr)_minmax(0,16fr)_minmax(0,23fr)_minmax(0,6fr)_minmax(0,42fr)]',
 } as const;
 
 const progressColumns = {
   goal: '@wide:grid-cols-[minmax(0,4fr)_minmax(0,4fr)_minmax(0,9fr)]',
-  habit: '@wide:grid-cols-3',
+  /** The words of a part never split, such as "target", however narrow the container is. */
+  habit: '@wide:grid-cols-[minmax(0,3fr)_minmax(min-content,4fr)_minmax(min-content,4fr)]',
 } as const;
 
 const actionsColumns = {
