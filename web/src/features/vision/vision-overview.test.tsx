@@ -135,7 +135,8 @@ describe('the board (flow 28, step 2)', () => {
     );
     answer(overview(), many);
     const { user } = open();
-    await board().findByRole('link', { name: 'Objetivo 5' });
+    await screen.findByRole('tab', { name: 'Tablero' });
+    expect(await board().findByRole('link', { name: 'Objetivo 5' })).toBeInTheDocument();
     expect(board().queryByRole('link', { name: 'Objetivo 6' })).not.toBeInTheDocument();
     await user.click(board().getByRole('button', { name: 'Ver más (2)' }));
     expect(board().getByRole('link', { name: 'Objetivo 7' })).toBeInTheDocument();
@@ -177,16 +178,17 @@ describe('the year at a glance (flow 28)', () => {
   it('leaves the main button of the cover to the balance once the year can close', async () => {
     answer(overview());
     open();
-    const edit = await screen.findByRole('button', { name: 'Editar portada' });
-    expect(edit).toHaveClass('bg-action');
-    expect(screen.queryByRole('button', { name: 'Ver balance del año' })).not.toBeInTheDocument();
+    // A notice over the page also leads to the balance.
+    const cover = async () => within(await screen.findByRole('region', { name: 'Mi visión para 2027' }));
+    const before = await cover();
+    expect(before.getByRole('button', { name: 'Editar portada' })).toHaveClass('bg-action');
+    expect(before.queryByRole('button', { name: 'Ver balance del año' })).not.toBeInTheDocument();
     cleanup();
     vi.setSystemTime(new Date('2027-12-10T12:00:00'));
     open();
-    expect(await screen.findByRole('button', { name: 'Ver balance del año' })).toHaveClass(
-      'bg-action',
-    );
-    expect(screen.getByRole('button', { name: 'Editar portada' })).not.toHaveClass('bg-action');
+    const after = await cover();
+    expect(after.getByRole('button', { name: 'Ver balance del año' })).toHaveClass('bg-action');
+    expect(after.getByRole('button', { name: 'Editar portada' })).not.toHaveClass('bg-action');
   });
 
   it('filters the board by how each objective is going, several at once', async () => {
@@ -319,7 +321,9 @@ describe('the year at a glance (flow 28)', () => {
     it('says what each objective expects, and leaves for its summary', async () => {
       answer(overview(), coming);
       const { user } = open();
-      await user.click((await list()).getByRole('button', { name: /Cierran 2 objetivos/ }));
+      // The second and the third quarter close with two objectives each.
+      const [june] = (await list()).getAllByRole('button', { name: /Cierran 2 objetivos/ });
+      await user.click(june!);
       const dialog = within(await screen.findByRole('dialog', { name: 'Cierran 2 objetivos' }));
       const guitarRow = dialog.getByRole('link', { name: /Comprar la guitarra/ });
       expect(guitarRow).toHaveTextContent(/Esperado .*2\.000\.000.* · Llevas .*1\.500\.000/);
