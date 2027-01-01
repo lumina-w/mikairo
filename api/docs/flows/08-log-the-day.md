@@ -290,13 +290,20 @@ none, only those entered on the device, and says so.
   limit does not count as met (owner, 31-12-2026).
 - Two columns where the content has 768 px, one below it.
 - Habits and tasks show their progress in the title, such as "2 of 7".
-- "Filter and organize", one button per section with 2 items or more (owner,
-  30-12-2026), opens a modal with the filters in one row, a dropdown each that
-  takes several values, and how to group and sort in another:
+- "Filter and organize", one button in each section of habits, tasks and
+  savings with 2 items or more (owner, 30-12-2026), opens a modal with the
+  filters in one row, a dropdown each that takes several values, and how to
+  group and sort in another. Blocks and measurements do not have it (owner,
+  01-01-2027):
 
   | Section | Filters | Group by (first is the default) | Sort by (first is the default) |
   |---|---|---|---|
   | Habits to build, habits to quit | Type, area, status | Area and category, type, status, frequency, none | Name, progress (highest first), streak (longest first) |
+  | Tasks | Area, date (late, of the day, no date), status | Area and objective or goal, objective or goal, date, none | Date, name |
+  | Savings | Area, status | Area and objective, objective, status, none | Date, name, progress |
+
+- The date of a task is read from the day on screen: on another day its tasks are
+  of that day, never late. The detail of a task still compares it with today.
 
 - The area filter lists every area of the tree, also those with no habit that
   day. Any of the values of a filter matches, and an item has to match every
@@ -304,8 +311,11 @@ none, only those entered on the device, and says so.
 - The filters that are on show as chips under the title, each with a button
   that removes it; the button counts the chosen values. With a filter on, every
   result shows.
-- The filters last while Today is open; the grouping and the order are
-  remembered on the device, per section, and clearing the filters keeps them.
+- An item that a filter takes away, such as a task once it is ticked, gives the
+  focus to the next one, or to the button of the filters when none is left.
+- The filters last while Today is open, also from one day to another; the
+  grouping and the order are remembered on the device, per section, and clearing
+  the filters keeps them.
 
 ### Components from `@mikairo/ui`
 
