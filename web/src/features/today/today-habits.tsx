@@ -14,7 +14,6 @@ import { useFocusAfterMove } from '@/features/today/use-focus-after-move';
 import type { TodayHabit } from '@/features/today/use-today';
 import { useMediaQuery } from '@/shared/hooks/use-media-query';
 import type { LocalDate } from '@/shared/lib/dates';
-import { areaColor } from '@/shared/lib/life-areas';
 
 /** How a section draws its habits: every part of each one, or a line per habit. */
 export type HabitsView = 'cards' | 'list';
@@ -147,8 +146,6 @@ export function TodayHabits({
                 {
                   key: branch.area.key,
                   label: nameIn(branch.area, locale),
-                  // The Stopwatch page keeps its groups with no dot.
-                  color: id === 'timed' ? undefined : areaColor[branch.area.key],
                   link: <Link to={habitsPath(id, branch.area.key)} />,
                 },
                 {

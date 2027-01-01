@@ -43,9 +43,7 @@ describe('the measures of Today (flow 27)', () => {
     expect(
       screen.getByRole('region', { name: 'Mediciones de tus objetivos · 0 de 1 esta semana' }),
     ).toBeInTheDocument();
-    const area = screen.getByRole('button', { name: 'Salud', expanded: true });
-    // The colour of the area goes in a dot before its name.
-    expect(area.closest('[data-group]')?.querySelector('[data-color="green"]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Salud', expanded: true })).toBeInTheDocument();
     expect(
       screen.getByText(/^58.000 gramos el 2 de noviembre · objetivo 62.000 gramos$/),
     ).toBeInTheDocument();

@@ -17,7 +17,6 @@ import type {
 } from '@/features/today/organize/organize';
 import { useAreaFilter } from '@/features/today/organize/use-area-filter';
 import type { LocalDate } from '@/shared/lib/dates';
-import { areaColor } from '@/shared/lib/life-areas';
 
 const STATUSES = ['pending', 'done'] as const;
 
@@ -43,7 +42,6 @@ export function useTaskOrganize(
   const areaLevel = ({ task }: TodayTaskRow) => ({
     key: task.area,
     label: areaName(task.area) ?? '',
-    color: areaColor[task.area],
     link: (
       <Link
         to={taskAreaPath(

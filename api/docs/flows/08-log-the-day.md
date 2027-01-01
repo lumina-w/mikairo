@@ -230,11 +230,13 @@ none, only those entered on the device, and says so.
 - A section menu to the left of the main button of the title line, at every
   width, goes to any section on the page (owner, 30-12-2026).
 - Areas open and close (owner, 30-12-2026); categories, objectives and goals
-  do not. Closing an area hides only its cards or rows: its colour, its name,
+  do not. Closing an area hides only its cards or rows: its name,
   its progress, such as "3 of 5", and the names of its categories or
   objectives stay, with a check when it is complete. An only category,
   objective or goal goes on the same line, with its link. Any other grouping
   of the habits opens and closes the same way.
+- The name of an area or a category is text only, with no dot of colour: the
+  dots belong to the habits inside it (owner, 01-01-2027).
 - Each section of habits has a selector, "Cards" (the default) or "List", which
   the device remembers. A line of the list has the status, the progress, the
   streak and the same buttons, without the bar and the week.

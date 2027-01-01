@@ -30,20 +30,8 @@ describe('nestGroups', () => {
       ['area/home', 'HOME', 0, 1],
     ]);
     expect(result[0]?.subgroups.map(({ heading }) => heading?.label)).toEqual(['FOOD', 'BODY']);
-    // A page that gives its areas no colour, such as Goals, has no dot.
+    // The dot is for the habits, never for the path of the group.
     expect(result[0]).not.toHaveProperty('color');
-  });
-
-  it('gives a group the colour of its outer level, once it has a name', () => {
-    const area = (label: string): OrganizedGroup<string> => ({
-      ...group(['health', 'food'], 'a'),
-      levels: [
-        { key: 'health', label, color: 'green' },
-        { key: 'food', label: 'FOOD', color: 'rose' },
-      ],
-    });
-    expect(nest([area('HEALTH')])[0]).toMatchObject({ label: 'HEALTH', color: 'green' });
-    expect(nest([area('')])[0]).not.toHaveProperty('color');
   });
 
   it('has one list inside a group with one level', () => {
