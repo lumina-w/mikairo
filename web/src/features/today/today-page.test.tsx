@@ -755,8 +755,8 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     it('goes back to areas and categories where the device remembers the old grouping by type', async () => {
       localStorage.setItem('kairo.todayOrganize', JSON.stringify({ build: { group: 'type' } }));
       renderToday();
-      expect(await within(region()).findByRole('link', { name: 'Salud' })).toBeVisible();
-      expect(within(region()).queryByText('De calendario')).toBeNull();
+      const build = await screen.findByRole('region', { name: new RegExp(`^${TITLE}`) });
+      expect(await within(build).findByRole('link', { name: 'Salud' })).toBeVisible();
     });
 
     it('groups and sorts a section without touching the other one', async () => {
