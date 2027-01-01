@@ -3,12 +3,35 @@ import { type ReactElement, type ReactNode, useId, useRef, useState } from 'reac
 import { Button } from '@/components/atoms/button/button';
 import { type CategoryColor, CategoryDot } from '@/components/atoms/category-dot/category-dot';
 import { Icon } from '@/components/atoms/icon/icon';
+import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import type { StackColumns, StackGap } from '@/components/atoms/stack/stack';
 import { Text } from '@/components/atoms/text/text';
 import { Breadcrumb, type BreadcrumbStep } from '@/components/molecules/breadcrumb/breadcrumb';
 import { cn } from '@/lib/cn';
+import type { InfoPopoverProps } from '@/lib/info-popover';
 import { type SectionFilter, SectionHeader, SectionLists } from '@/lib/section-parts';
 import { useSoftFold, useSoftHeight } from '@/lib/soft-changes';
+
+/** What hangs from an item, such as the months of a quarter. */
+export interface GroupedSectionDetails {
+  /** The list items, in order: each one an `li` with its `key`. */
+  items: readonly ReactElement[];
+  /** Names the chevron that opens them and their list, such as "Months of First quarter". */
+  label: string;
+  /** Runs when the person opens or closes them; pair it with `open`. */
+  onOpenChange?: (open: boolean) => void;
+  /** Whether they show, when the product owns the state; left out, they start closed. */
+  open?: boolean;
+}
+
+/** An item with more under it: its row and what a chevron at its end opens and closes. */
+export interface GroupedSectionItem {
+  details: GroupedSectionDetails;
+  /** A key unique within its subgroup. */
+  key: string;
+  /** The row, such as a ListRow; never an `li`, which the section draws around it. */
+  row: ReactElement;
+}
 
 /** Items that go together inside a group, such as the habits of a category. It closes with its group. */
 export interface GroupedSectionSubgroup {
@@ -17,8 +40,8 @@ export interface GroupedSectionSubgroup {
    * Without it the items follow the group's name.
    */
   heading?: BreadcrumbStep;
-  /** The list items, in order: each one an `li` with its `key`. */
-  items: readonly ReactElement[];
+  /** The list items, in order: an `li` with its `key`, or a row with `details` under it. */
+  items: readonly (GroupedSectionItem | ReactElement)[];
   /** A key unique within its group. */
   key: string;
 }
@@ -68,6 +91,8 @@ export interface GroupedSectionProps {
   groups: readonly GroupedSectionGroup[];
   /** The id of the section, for a menu of the page that scrolls to it and moves the focus to it. */
   id?: string;
+  /** Explains the section: an info button after the title opens it in a Popover. */
+  info?: InfoPopoverProps;
   /** Runs with the keys of the groups to open or close; pair it with `openKeys`. */
   onOpenChange?: (keys: readonly string[], open: boolean) => void;
   /** The keys of the open groups, when the product owns the state; left out, all start open. */
@@ -92,10 +117,47 @@ function GroupPanel({ children, id, open }: { children: ReactNode; id: string; o
   );
 }
 
+/** An item and what hangs from it, apart from the groups: one button for all never opens it. */
+function DetailedItem({ details, row }: Omit<GroupedSectionItem, 'key'>) {
+  const id = useId();
+  const [shown, setShown] = useState(false);
+  const open = details.open ?? shown;
+  const toggle = () => {
+    setShown(!open);
+    details.onOpenChange?.(!open);
+  };
+  return (
+    <li className="min-w-0 list-none">
+      <div className="flex min-w-0 items-center gap-1">
+        <div className="min-w-0 flex-1">{row}</div>
+        {details.items.length > 0 && (
+          <IconButton
+            type="button"
+            icon={ChevronDown}
+            aria-label={details.label}
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={toggle}
+            className={cn('flex-none [&_svg]:transition-control', open && '[&_svg]:rotate-180')}
+          />
+        )}
+      </div>
+      {details.items.length > 0 && (
+        <GroupPanel id={id} open={open}>
+          <ul aria-label={details.label} className="m-0 flex list-none flex-col gap-1 p-0">
+            {details.items}
+          </ul>
+        </GroupPanel>
+      )}
+    </li>
+  );
+}
+
 /**
  * A titled section of a long page whose items come in groups that open and close, each with its
  * progress in sight. A closed group hides its items and its smaller groups: only its name and its
- * progress stay. With two groups or more, one button opens or closes them all. Used by the habits,
+ * progress stay. With two groups or more, one button opens or closes them all. An item can hold more
+ * under it (`details`), which only its own chevron opens. Used by the habits,
  * tasks, savings and measurements of Today.
  */
 export function GroupedSection({
@@ -110,6 +172,7 @@ export function GroupedSection({
   gap = 3,
   groups,
   id: sectionId,
+  info,
   onOpenChange,
   openKeys,
   progress,
@@ -155,6 +218,7 @@ export function GroupedSection({
         progress={progress}
         filters={filters}
         filtersLabel={filtersLabel}
+        info={info}
         sectionRef={sectionRef}
       >
         {(collapsible.length > 1 || action) && (
@@ -204,7 +268,9 @@ export function GroupedSection({
                 const headingId = heading && !only ? `${id}-${key}` : undefined;
                 return {
                   key,
-                  items,
+                  items: items.map((item) =>
+                    'details' in item ? <DetailedItem {...item} key={item.key} /> : item,
+                  ),
                   labelledBy: [group.label && id, headingId].filter(Boolean).join(' ') || titleId,
                   heading: heading && headingId && (
                     <div

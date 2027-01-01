@@ -20,13 +20,13 @@ A grouped section is one part of a long page whose items come in groups that ope
 
 ## Anatomy
 
-1. **Title and progress:** an `h2` a [Text](?path=/docs/atoms-text--docs) in the `heading-2` style, with `progress` after it.
+1. **Title and progress:** an `h2` a [Text](?path=/docs/atoms-text--docs) in the `heading-2` style, with `progress` after it, and an info [IconButton](?path=/docs/atoms-iconbutton--docs) that explains the section when it has `info`.
 2. **All button:** a ghost [Button](?path=/docs/atoms-button--docs) that closes every group, or opens them when one is closed; only with two groups or more.
 3. **Action (optional):** the controls of the whole section, such as a view selector and Filter.
 4. **Filters (optional):** the filters on now, a static [Chip](?path=/docs/atoms-chip--docs) each with an X [IconButton](?path=/docs/atoms-iconbutton--docs), in a list named by `filtersLabel`.
 5. **Group line:** an `h3` with the button that opens the group, or a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) when the group has an address and the chevron is the button, after a [CategoryDot](?path=/docs/atoms-categorydot--docs) when it has a colour; then its progress, a `CircleCheck` [Icon](?path=/docs/atoms-icon--docs) when it is complete and a chevron.
 6. **Subgroup heading (optional):** an `h4` drawn by [Breadcrumb](?path=/docs/molecules-breadcrumb--docs). The only one of an open group with an address is the second step of the Breadcrumb of its line.
-7. **Items:** the `li` elements of the product, in a [Stack](?path=/docs/atoms-stack--docs) of one or two columns.
+7. **Items:** the `li` elements of the product, in a [Stack](?path=/docs/atoms-stack--docs) of one or two columns. One with `details` ends in a chevron, an [IconButton](?path=/docs/atoms-iconbutton--docs), which opens what hangs from it.
 
 <ThemePreview of={GroupedSectionStories.Playground} layout="light" />
 
@@ -121,6 +121,39 @@ Each filter that is on shows as a chip under the title, with a button that remov
   ]}
 />
 
+### With an info button
+
+A button after the title that explains the section in a Popover (`info`).
+
+**When to use:** the order or the figures of the section need an explanation.
+
+**When not to use:** for what the person must read to go on; write it in the section.
+
+<ThemePreview of={GroupedSectionStories.WithInfo} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Info button', component: 'Atoms/IconButton', value: 'Info, ghost' }]}
+/>
+
+### With details
+
+An item with more under it, such as a quarter and its months: a chevron at its end opens them.
+
+**When to use:** a third level that few people need at once.
+
+**When not to use:** for what the person must see; the all button never opens it.
+
+<ThemePreview of={GroupedSectionStories.WithDetails} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Chevron', component: 'Atoms/IconButton', value: 'ChevronDown, ghost' },
+    { part: 'Line of the details', token: '--mk-color-border-control', utility: 'border-s' },
+  ]}
+/>
+
 ## Sizes
 
 GroupedSection has one size.
@@ -172,6 +205,21 @@ Only the line shows, with its name and progress; the names of its subgroups clos
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Progress', component: 'Atoms/Text', value: 'bodySm, muted' }]}
+/>
+
+### Details closed
+
+The chevron of an item points down and what hangs from it stays hidden.
+
+**When to use:** always at first.
+
+**When not to use:** for an item with nothing under it; it shows no chevron.
+
+<ThemePreview of={GroupedSectionStories.DetailsClosed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chevron', component: 'Atoms/IconButton', value: 'aria-expanded false' }]}
 />
 
 ### Complete
@@ -306,6 +354,7 @@ Two columns with `columns={2}`, beside the side menu too.
 
 - **Open state:** leave it to the section, which starts with every group open, or own it with `openKeys` and `onOpenChange` together. `onOpenChange` gets only the keys that change.
 - **Place:** `id` lets a [SectionMenu](?path=/docs/molecules-sectionmenu--docs) scroll to the section, or to a group by its `data-group`. The section can take the focus.
+- **Details:** pass an item as `key`, `row` and `details` instead of an `li`. They start closed, or the product owns them with `open` and `onOpenChange` together.
 - **Order:** the product sorts the groups, the subgroups and the items.
 - **Closed groups:** their items stay mounted and hidden, so they keep their state.
 - **Items with a heading:** under an `h4` subgroup, the title of a card goes one level down.
@@ -337,7 +386,10 @@ Two columns with `columns={2}`, beside the side menu too.
       <td>
         <kbd>Enter</kbd> or <kbd>Space</kbd>
       </td>
-      <td>On a group line, opens or closes it; on the all button, every group.</td>
+      <td>
+        On a group line, opens or closes it; on the all button, every group; on the chevron of an
+        item, its details.
+      </td>
     </tr>
   </tbody>
 </table>

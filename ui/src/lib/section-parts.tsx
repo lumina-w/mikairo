@@ -5,6 +5,7 @@ import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Stack, type StackColumns, type StackGap } from '@/components/atoms/stack/stack';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { InfoPopover, type InfoPopoverProps } from '@/lib/info-popover';
 
 /** A filter that narrows the items now, shown as a chip the person can remove. */
 export interface SectionFilter {
@@ -27,6 +28,7 @@ export function SectionHeader({
   description,
   filters = [],
   filtersLabel,
+  info,
   progress,
   sectionRef,
   title,
@@ -38,6 +40,8 @@ export function SectionHeader({
   description?: string | undefined;
   filters?: readonly SectionFilter[] | undefined;
   filtersLabel?: string | undefined;
+  /** Explains the section: an info button after the title opens it in a Popover. */
+  info?: InfoPopoverProps | undefined;
   progress?: string | undefined;
   /** The section, which takes the focus when no filter and no control is left. */
   sectionRef: RefObject<HTMLElement | null>;
@@ -61,19 +65,29 @@ export function SectionHeader({
     next?.focus();
   }, [filterKeys, sectionRef]);
 
+  const heading = (
+    <Text as="h2" id={titleId} variant="heading2">
+      {title}
+      {progress && ' '}
+      {progress && (
+        <Text as="span" variant="body" tone="muted" className="tabular-nums">
+          {`· ${progress}`}
+        </Text>
+      )}
+    </Text>
+  );
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex min-w-0 flex-col gap-1">
-          <Text as="h2" id={titleId} variant="heading2">
-            {title}
-            {progress && ' '}
-            {progress && (
-              <Text as="span" variant="body" tone="muted" className="tabular-nums">
-                {`· ${progress}`}
-              </Text>
-            )}
-          </Text>
+          {info ? (
+            <div data-part="info" className="flex min-w-0 items-center gap-1">
+              {heading}
+              <InfoPopover {...info} />
+            </div>
+          ) : (
+            heading
+          )}
           {description && (
             <Text as="p" variant="bodySm" tone="muted" data-part="description">
               {description}

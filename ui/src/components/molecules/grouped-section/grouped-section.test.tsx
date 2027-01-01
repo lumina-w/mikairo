@@ -2,7 +2,12 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { GroupedSection, type GroupedSectionProps } from '@/components/molecules/grouped-section';
+import {
+  GroupedSection,
+  type GroupedSectionDetails,
+  type GroupedSectionGroup,
+  type GroupedSectionProps,
+} from '@/components/molecules/grouped-section';
 
 const items = (...titles: string[]) => titles.map((title) => <li key={title}>{title}</li>);
 const base: GroupedSectionProps = {
@@ -168,6 +173,68 @@ describe('GroupedSection', () => {
     );
     expect(screen.getByRole('list', { name: 'Habits · 1 of 4' })).toBeInTheDocument();
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('explains itself with an info button beside the title, outside its name', async () => {
+    const info = { label: 'How this works', content: <p>Late things go first.</p> };
+    const { rerender } = render(<GroupedSection {...base} info={info} />);
+    expect(screen.getByRole('region', { name: 'Habits · 1 of 4' })).toBeInTheDocument();
+    await userEvent.click(button('How this works'));
+    expect(
+      within(screen.getByRole('dialog', { name: 'How this works' })).getByText(/Late things/),
+    ).toBeInTheDocument();
+    rerender(<GroupedSection {...base} />);
+    expect(screen.queryByRole('button', { name: 'How this works' })).toBeNull();
+  });
+
+  const quarter = (details: Partial<GroupedSectionDetails> = {}): GroupedSectionGroup => ({
+    key: 'money',
+    label: 'Money',
+    subgroups: [
+      {
+        key: 'trip',
+        items: [
+          {
+            key: 'first',
+            row: <span>First quarter</span>,
+            details: { label: 'Months', items: items('January', 'February'), ...details },
+          },
+        ],
+      },
+    ],
+  });
+
+  it('keeps what hangs from an item closed until its chevron opens it (WCAG 2.1.1, 4.1.2)', async () => {
+    const user = userEvent.setup();
+    render(<GroupedSection {...base} groups={[quarter(), ...base.groups]} />);
+    const months = button('Months');
+    expect(months).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText('January')).not.toBeVisible();
+    // The button for every group leaves it as it is.
+    await user.click(button('Collapse all'));
+    await user.click(button('Expand all'));
+    expect(screen.getByText('January')).not.toBeVisible();
+    months.focus();
+    await user.keyboard('{Enter}');
+    expect(months).toHaveAttribute('aria-expanded', 'true');
+    expect(months).toHaveFocus();
+    const list = screen.getByRole('list', { name: 'Months' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    expect(document.getElementById(months.getAttribute('aria-controls')!)).toContainElement(list);
+  });
+
+  it('leaves the state of the details to the product with `open`, and has no chevron without any', async () => {
+    const onOpenChange = vi.fn();
+    const { rerender } = render(
+      <GroupedSection {...base} groups={[quarter({ open: true, onOpenChange })]} />,
+    );
+    expect(screen.getByText('January')).toBeVisible();
+    await userEvent.click(button('Months'));
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    expect(screen.getByText('January')).toBeVisible();
+    rerender(<GroupedSection {...base} groups={[quarter({ items: [] })]} />);
+    expect(screen.getByText('First quarter')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Months' })).toBeNull();
   });
 
   it('leaves out a group with no items, and says so when there is nothing', () => {

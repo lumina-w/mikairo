@@ -4,6 +4,7 @@ import { Button } from '@/components/atoms/button';
 import { Card } from '@/components/atoms/card';
 import { Text } from '@/components/atoms/text';
 import { GroupedSection, type GroupedSectionGroup } from '@/components/molecules/grouped-section';
+import { ListRow } from '@/components/molecules/list-row';
 
 const item = (title: string) => (
   <Card as="li" key={title} padding="sm" className="list-none">
@@ -125,6 +126,52 @@ export const Filtered: Story = {
       onRemove: () => undefined,
     })),
   },
+};
+
+export const WithInfo: Story = {
+  tags: ['!dev'],
+  args: {
+    info: {
+      label: 'How this list works',
+      content: <Text as="p">Each area opens and closes, with what is late first.</Text>,
+    },
+  },
+};
+
+const quarter = (open: boolean): GroupedSectionGroup => ({
+  key: 'money',
+  label: 'Money',
+  color: 'amber',
+  progress: '1 objective · 15%',
+  subgroups: [
+    {
+      key: 'trip',
+      heading: { label: 'Travel to the coast', href: '#trip' },
+      items: [
+        {
+          key: 'first',
+          row: <ListRow title="First quarter" description="$600,000 of $4,000,000" value="15%" />,
+          details: {
+            label: 'Months of First quarter',
+            ...(open ? { open } : {}),
+            items: ['January', 'February', 'March'].map((month) => (
+              <ListRow as="li" key={month} title={month} />
+            )),
+          },
+        },
+      ],
+    },
+  ],
+});
+
+export const WithDetails: Story = {
+  tags: ['!dev'],
+  args: { title: 'Objectives of the quarter', progress: '1', columns: 1, groups: [quarter(true)] },
+};
+
+export const DetailsClosed: Story = {
+  tags: ['!dev'],
+  args: { ...WithDetails.args, groups: [quarter(false)] },
 };
 
 export const Empty: Story = {

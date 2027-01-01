@@ -110,7 +110,9 @@ export { Disclosure } from '@/components/molecules/disclosure';
 export type { DisclosureHeadingLevel, DisclosureProps } from '@/components/molecules/disclosure';
 export { GroupedSection } from '@/components/molecules/grouped-section';
 export type {
+  GroupedSectionDetails,
   GroupedSectionGroup,
+  GroupedSectionItem,
   GroupedSectionProps,
   GroupedSectionSubgroup,
 } from '@/components/molecules/grouped-section';
@@ -225,10 +227,10 @@ export type {
   ListRowControlProps,
   ListRowElement,
   ListRowLeadingProps,
+  ListRowProgress,
   ListRowProps,
 } from '@/components/molecules/list-row';
 export { ListSection } from '@/components/molecules/list-section';
-  ListRowProgress,
 export type {
   ListSectionHeadingLevel,
   ListSectionProps,
