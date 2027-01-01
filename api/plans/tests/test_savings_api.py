@@ -7,6 +7,7 @@ import pytest
 from accounts.tests.factories import UserFactory
 from core.models import SyncTombstone
 from gamification.models import CoinTransaction
+from goals.models import Goal
 from plans.models import SavingsMovement, SavingsPlan
 from plans.services.export import export_savings_movements, export_savings_plans
 from plans.services.savings import MAX_PLANS
@@ -517,17 +518,29 @@ class TestGoals:
         metric = ok(auth_client.get(f"{API}/goals/{goal['id']}"))["metrics"][0]
         assert (metric["current_value"], metric["progress_pct"]) == (150_000, 25)
 
-    def test_a_sub_goal_reads_them_too(self, saving, auth_client):
-        target, plan = saving
-        goal = ok(self.goal(auth_client, target), 201)
+    def sub_goal(self, client, goal):
         body = goal_body("", metrics=[self.METRIC], subgoal_of=goal["id"], title="Enero")
         body.pop("checkpoint")
         category = in_area("leisure").category.key
         body |= {"horizon": "monthly", "period_start": "2027-01-01", "category": category}
-        sub = ok(auth_client.post(f"{API}/goals", body, headers=key()), 201)
+        return ok(client.post(f"{API}/goals", body, headers=key()), 201)
+
+    def saved(self, client, goal):
+        return ok(client.get(f"{API}/goals/{goal['id']}"))["metrics"][0]["current_value"]
+
+    def test_a_sub_goal_reads_them_too(self, saving, auth_client):
+        target, plan = saving
+        sub = self.sub_goal(auth_client, ok(self.goal(auth_client, target), 201))
         ok(move(auth_client, plan, 60_000, "2027-01-10"), 201)
-        metric = ok(auth_client.get(f"{API}/goals/{sub['id']}"))["metrics"][0]
-        assert metric["current_value"] == 60_000
+        assert self.saved(auth_client, sub) == 60_000
+
+    def test_a_goal_linked_without_a_checkpoint_reads_them(self, saving, auth_client):
+        target, plan = saving
+        goal = ok(self.goal(auth_client, target), 201)
+        sub = self.sub_goal(auth_client, goal)
+        Goal.objects.filter(id=goal["id"]).update(objective=target, checkpoint=None)
+        ok(move(auth_client, plan, 60_000, "2027-01-10"), 201)
+        assert [self.saved(auth_client, row) for row in (goal, sub)] == [60_000, 60_000]
 
 
 class TestPrivacy:

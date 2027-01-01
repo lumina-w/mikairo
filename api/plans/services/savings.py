@@ -10,7 +10,7 @@ from datetime import date, datetime
 from typing import Any
 
 from django.db import transaction
-from django.db.models import QuerySet, Sum
+from django.db.models import Q, QuerySet, Sum
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -211,10 +211,11 @@ def _refresh(objective: Objective) -> None:
 
 
 def _goals_of(objective: Objective) -> list[Any]:
-    """The goals its checkpoints became and their sub-goals."""
+    """The goals linked to it or to its checkpoints, and their sub-goals."""
     from goals.models import Goal
 
-    parents = Goal.objects.live().filter(checkpoint__objective=objective).values_list("id")
+    linked = Q(objective=objective) | Q(checkpoint__objective=objective)
+    parents = Goal.objects.live().filter(linked).values_list("id")
     children = Goal.objects.live().filter(subgoal_of__in=parents).values_list("id", flat=True)
     return [*(row[0] for row in parents), *children]
 
