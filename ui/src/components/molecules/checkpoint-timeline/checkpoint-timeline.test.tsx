@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   CheckpointTimeline,
   type CheckpointTimelineItem,
@@ -90,6 +91,109 @@ describe('CheckpointTimeline', () => {
     expect(menu.previousElementSibling).toHaveTextContent('Open');
   });
 
+  describe('by periods', () => {
+    const half: CheckpointTimelineItem = {
+      id: 'h1',
+      level: 'half_year',
+      period: 'First half',
+      expected: '20,000 followers',
+      state: 'open',
+      stateLabel: 'Open',
+      items: [
+        {
+          ...quarter,
+          items: [{ ...quarter, id: 'jan', level: 'month', period: 'January', expected: '9,000' }],
+        },
+        {
+          ...quarter,
+          id: 'q2',
+          period: 'Second quarter',
+          lockedReason: 'You can plan it from 29 March',
+          state: 'locked',
+          stateLabel: 'Locked',
+          children: <a href="#habit">Publish</a>,
+          menu: <button type="button">More actions</button>,
+        },
+      ],
+    };
+
+    it('holds the quarters under the heading of their half-year, and the months in theirs (WCAG 1.3.1)', () => {
+      render(<CheckpointTimeline label="Year" items={[half]} headingLevel={4} />);
+      expect(screen.getByRole('heading', { level: 4, name: 'First half' })).toBeVisible();
+      const quarters = screen.getByRole('list', { name: 'First half' });
+      const months = within(quarters).getByRole('list', { name: 'First quarter' });
+      expect(within(months).getByRole('listitem')).toHaveTextContent('January');
+    });
+
+    it('always shows everything when nothing opens or closes', () => {
+      render(<CheckpointTimeline label="Year" items={[half]} />);
+      expect(screen.queryByRole('button', { name: 'First quarter' })).not.toBeInTheDocument();
+      expect(screen.getByText('January')).toBeVisible();
+    });
+
+    it('opens and closes each quarter with a named button that says its state (WCAG 4.1.2)', async () => {
+      const user = userEvent.setup();
+      const onOpenChange = vi.fn();
+      render(
+        <CheckpointTimeline
+          label="Year"
+          items={[half]}
+          defaultOpenIds={['q1']}
+          onOpenChange={onOpenChange}
+        />,
+      );
+      const first = screen.getByRole('button', { name: 'First quarter' });
+      const second = screen.getByRole('button', { name: 'Second quarter' });
+      expect(first).toHaveAttribute('aria-expanded', 'true');
+      expect(second).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.queryByRole('link', { name: 'Publish' })).not.toBeInTheDocument();
+      await user.click(second);
+      expect(onOpenChange).toHaveBeenLastCalledWith('q2', true);
+      expect(screen.getByRole('link', { name: 'Publish' })).toBeVisible();
+      await user.click(first);
+      expect(onOpenChange).toHaveBeenLastCalledWith('q1', false);
+      expect(screen.getByText('January')).not.toBeVisible();
+    });
+
+    it('keeps the amount, the state, the reason and the menu of a closed quarter in sight', () => {
+      render(<CheckpointTimeline label="Year" items={[half]} defaultOpenIds={[]} />);
+      const closed = screen.getByRole('button', { name: 'Second quarter' }).closest('li');
+      expect(closed).toHaveTextContent('12,000 followers');
+      expect(screen.getByText('Locked')).toBeVisible();
+      expect(screen.getByText('You can plan it from 29 March')).toBeVisible();
+      expect(screen.getByRole('button', { name: 'More actions' })).toBeVisible();
+    });
+
+    it('follows the product when it owns the state', async () => {
+      const user = userEvent.setup();
+      const onOpenChange = vi.fn();
+      render(
+        <CheckpointTimeline label="Year" items={[half]} openIds={[]} onOpenChange={onOpenChange} />,
+      );
+      const first = screen.getByRole('button', { name: 'First quarter' });
+      await user.click(first);
+      expect(onOpenChange).toHaveBeenCalledWith('q1', true);
+      expect(first).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('opens with the keyboard and is 44 px high (WCAG 2.5.8)', async () => {
+      const user = userEvent.setup();
+      render(<CheckpointTimeline label="Year" items={[half]} defaultOpenIds={[]} />);
+      await user.tab();
+      const first = screen.getByRole('button', { name: 'First quarter' });
+      expect(first).toHaveFocus();
+      expect(first).toHaveClass('min-h-tap');
+      await user.keyboard('{Enter}');
+      expect(first).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('has no button on a quarter with nothing inside', () => {
+      render(<CheckpointTimeline label="Year" items={[quarter]} defaultOpenIds={[]} />);
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      expect(screen.getByText('First quarter')).toBeVisible();
+    });
+  });
+
   it('keeps the period, the figures and the pills at 4.5:1, in light and dark (WCAG 1.4.3)', () => {
     for (const mode of ['light', 'dark'] as const) {
       const color = tokens.color[mode];
@@ -98,6 +202,8 @@ describe('CheckpointTimeline', () => {
         ['fg-muted', 'surface'],
         ['fg', 'bg'],
         ['fg-muted', 'bg'],
+        ['fg', 'action-subtle'],
+        ['fg-muted', 'action-subtle'],
         ['info-text', 'info-subtle'],
         ['success-text', 'success-subtle'],
         ['warning-text', 'warning-subtle'],

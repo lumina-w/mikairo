@@ -10,24 +10,24 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A checkpoint timeline shows the checkpoints of an objective along the year: each half-year and quarter, what is expected at its end and its state in words. What hangs from a checkpoint, such as its goal and its habits, and what can be done with it sit under it.
+A checkpoint timeline shows the checkpoints of an objective along the year: each half-year, quarter and month, what is expected at its end and its state in words. What hangs from a checkpoint, such as its goal and its habits, and what can be done with it sit under it.
 
-It is built from [Text](?path=/docs/atoms-text--docs) for its words and a [StatusPill](?path=/docs/atoms-statuspill--docs) for each state.
+It is built from [Text](?path=/docs/atoms-text--docs) for its words, a [StatusPill](?path=/docs/atoms-statuspill--docs) for each state and an [Icon](?path=/docs/atoms-icon--docs) for the chevron of a quarter.
 
 ## When to use
 
-- **The checkpoints of an objective:** the half-years and quarters of the year, on the detail of the objective.
+- **The checkpoints of an objective:** the half-years, quarters and months of the year, on the detail of the objective.
 - **The progress of an objective:** Use the [ProgressBar](?path=/docs/atoms-progressbar--docs).
 - **The goals of a report:** Use the [GoalPaceRow](?path=/docs/molecules-goalpacerow--docs).
 
 ## Anatomy
 
 1. **Marker:** a dot on the line of the year, its colour from the state; decorative.
-2. **Period:** the half-year or the quarter in words, in the `label` style.
+2. **Period:** the period in words, in the `label` style; a half-year is a heading in `title`, without a marker. With a chevron it opens and closes its quarter.
 3. **Expected:** what the objective should have reached at its end, in `bodySm`.
-4. **Note (optional):** when it opens or how it ended, in the `caption` style.
+4. **Note and reason (optional):** how it ended (`note`) and why it cannot be planned yet (`lockedReason`), in the `caption` style.
 5. **State:** a [StatusPill](?path=/docs/atoms-statuspill--docs) with its icon and its words.
-6. **Content (optional):** what hangs from the checkpoint, such as its goal and its habits.
+6. **Content (optional):** the shorter periods inside it (`items`), then what hangs from the checkpoint, such as its goal and its habits.
 7. **Actions (optional):** what can be done with it, such as a Button that plans it.
 8. **Menu (optional):** its actions in one [Menu](?path=/docs/molecules-menu--docs), after the state (`menu`).
 
@@ -35,7 +35,27 @@ It is built from [Text](?path=/docs/atoms-text--docs) for its words and a [Statu
 
 ## Variants
 
-Half-years with their quarters, or quarters alone.
+The year by periods, half-years with their quarters, or quarters alone.
+
+### By periods
+
+Half-years that hold their quarters, and quarters that hold their months (`items` and `level`). With `defaultOpenIds` or `openIds` each quarter opens and closes, on its own white card.
+
+**When to use:** the detail of an objective, with the current quarter open.
+
+**When not to use:** a short summary; use the flat list.
+
+<ThemePreview of={CheckpointTimelineStories.Months} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Half-year', component: 'Atoms/Text', token: '--mk-text-style-title', value: 'title' },
+    { part: 'Quarter card', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Quarter radius', token: '--mk-radius-card', utility: 'rounded-card' },
+    { part: 'Line between months', token: '--mk-color-border', utility: 'border-border' },
+  ]}
+/>
 
 ### Nested
 
@@ -88,7 +108,45 @@ The full width of its container, with 24 px between checkpoints.
 
 ## States
 
-One per `state` of the API: its marker, its icon and its tone.
+One per `state` of the API: its marker, its icon and its tone; and a quarter open, closed or waiting.
+
+### Closed
+
+Its months and what hangs from it are hidden; its period, its amount, its state and its menu stay.
+
+**When to use:** every quarter but the current one.
+
+**When not to use:** the only quarter of the list.
+
+<ThemePreview of={CheckpointTimelineStories.Closed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Chevron',
+      component: 'Atoms/Icon',
+      token: '--mk-color-fg-muted',
+      value: 'ChevronDown',
+    },
+    { part: 'Button', token: '--mk-size-tap', utility: 'min-h-tap' },
+  ]}
+/>
+
+### Waiting
+
+It can be written and changed, but not planned yet: its texts go muted and the reason is always in sight (`lockedReason`).
+
+**When to use:** a period whose planning window has not opened, with the same words in the `disabledReason` of what its menu cannot do yet.
+
+**When not to use:** a period that ended; say how in `note`.
+
+<ThemePreview of={CheckpointTimelineStories.Waiting} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Texts', token: '--mk-color-fg-muted', utility: 'text-fg-muted' }]}
+/>
 
 ### Locked
 
@@ -188,7 +246,7 @@ The timeline fills its container; its words wrap.
 
 ### Phone
 
-The words wrap beside the pill, which keeps to the first line.
+The words wrap beside the pill, which keeps to the first line. The months take the whole width of their quarter, with no third indent.
 
 **Applies:** container below 768 px.
 
@@ -253,13 +311,15 @@ Nothing changes.
 
 <PropsTable of={CheckpointTimelineStories} />
 
-`label` and `items` are required. Each item takes `id`, `period`, `expected`, `state` and `stateLabel`, and optionally `nested`, `note`, `children`, `actions` and `menu`.
+`label` and `items` are required. Each item takes `id`, `period`, `expected`, `state` and `stateLabel`, and optionally `level`, `items`, `lockedReason`, `nested`, `note`, `children`, `actions` and `menu`.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The timeline is an ordered list with a name, and each checkpoint is one item with its period first.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The timeline is an ordered list with a name, and each checkpoint is one item with its period first. The quarters of a half-year and the months of a quarter are lists inside it, named by their period.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. Each state has an icon and its name in words; the marker only repeats it.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The pill uses the `-text` colour of its tone on its `-subtle` background.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 px. The button of a quarter is 44 px high.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Each control has a name, a role and a state. The button of a quarter is named by its period and says whether it is open.
 
 <table>
   <thead>
@@ -274,9 +334,15 @@ Nothing changes.
         <kbd>Tab</kbd>
       </td>
       <td>
-        Moves to the actions and links the product passes, in the order of the year; the timeline
-        itself has nothing to focus.
+        Moves to the button of each quarter and to the actions and links the product passes, in the
+        order of the year; it skips what a closed quarter hides.
       </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Opens or closes the quarter.</td>
     </tr>
   </tbody>
 </table>
