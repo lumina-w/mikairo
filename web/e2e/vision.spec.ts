@@ -58,6 +58,23 @@ test.describe('plan the year (flow 21)', () => {
     await expectAccessible(page);
   });
 
+  test('adds an image to an objective with its title and its description', async ({ page }) => {
+    await page.goto('/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6');
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Añadir imagen' }).click();
+    await (await chooser).setFiles('public/brands/icon-192.png');
+    const dialog = page.getByRole('dialog', { name: 'Añadir imagen' });
+    await dialog.getByRole('button', { name: 'Añadir', exact: true }).click();
+    await expect(dialog.getByText('Escribe el título de la imagen.')).toBeVisible();
+    await expectAccessible(page);
+    await dialog.getByRole('textbox', { name: /^Título/ }).fill('Mi rincón');
+    await dialog.getByRole('textbox', { name: /^Descripción/ }).fill('Con la luz de la tarde');
+    await dialog.getByRole('button', { name: 'Añadir', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#main').getByText('Con la luz de la tarde')).toBeVisible();
+    await expectAccessible(page);
+  });
+
   test('moves an objective from its menu and by dragging it (flow 27)', async ({ page }) => {
     await page.goto('/vision?year=2027');
     const column = (name: string) => page.getByRole('region', { name, exact: true });

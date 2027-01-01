@@ -51,6 +51,38 @@ const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Prom
     (page) => page.getByRole('main').getByRole('link', { name: 'Comprar una guitarra' }).click(),
   ],
   ['objective', `${GUITAR}/edit`],
+  [
+    'new image of an objective',
+    GUITAR,
+    async (page) => {
+      const chooser = page.waitForEvent('filechooser');
+      await page.getByRole('button', { name: /^(Añadir imagen|Add image)$/ }).click();
+      await (await chooser).setFiles('public/brands/icon-192.png');
+      await page.getByRole('dialog', { name: /^(Añadir imagen|Add image)$/ }).waitFor();
+    },
+  ],
+  [
+    'cover of a new objective',
+    '/vision/objectives/new?year=2027',
+    async (page) => {
+      const dialog = page.getByRole('dialog', { name: /^(Nuevo objetivo|New objective)$/ });
+      const next = dialog.getByRole('button', { name: /^(Siguiente|Next)$/ });
+      await dialog.getByRole('textbox', { name: /^(Título|Title)/ }).fill('Viajar');
+      await dialog.getByRole('combobox', { name: /(Área|Area)/ }).click();
+      await page.getByRole('option').first().click();
+      // A phone asks the type and the image in parts of their own.
+      const phone = (page.viewportSize()?.width ?? 0) < 768;
+      if (phone) await next.click();
+      await dialog.getByRole('radio', { name: /^Material/ }).check({ force: true });
+      await next.click();
+      if (phone) await next.click();
+      const add = dialog.getByRole('button', { name: /^(Añadir imagen|Add image)$/ });
+      const chooser = page.waitForEvent('filechooser');
+      await add.click();
+      await (await chooser).setFiles('public/brands/icon-192.png');
+      await dialog.getByRole('textbox', { name: /^(Descripción|Description)/ }).waitFor();
+    },
+  ],
   ['checkpoint', GUITAR, press(/^(Añadir objetivo de un periodo|Add an objective of a period)$/)],
   ['profile', '/settings/profile'],
   ['answers', '/settings', row(/^(Mis respuestas|My answers)$/)],

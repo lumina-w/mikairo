@@ -8,6 +8,7 @@ from PIL import Image
 
 from core.errors import ApiError, ErrorCode
 from core.images import MAX_UPLOAD_BYTES, flat_image, to_webp
+from habits.services.rules import Errors
 from vision.models import Objective, Vision, VisionImage
 from vision.services.periods import ensure_year_open
 
@@ -60,7 +61,7 @@ def remove_cover(vision: Vision) -> Vision:
     return vision
 
 
-def add_image(objective: Objective, upload: Any) -> Objective:
+def add_image(objective: Objective, upload: Any, title: str, description: str) -> Objective:
     ensure_year_open(objective.vision)
     content = _content(upload)
     with transaction.atomic():
@@ -73,7 +74,12 @@ def add_image(objective: Objective, upload: Any) -> Objective:
                 extra={"limit": MAX_IMAGES},
             )
         VisionImage.objects.create(
-            user=objective.user, vision=objective.vision, objective=objective, content=content
+            user=objective.user,
+            vision=objective.vision,
+            objective=objective,
+            content=content,
+            title=title,
+            description=description,
         )
     return objective
 
@@ -91,13 +97,20 @@ def image_for(user: Any, image_id: Any) -> VisionImage:
 
 @transaction.atomic
 def describe_image(image: VisionImage, data: dict[str, Any]) -> Objective:
-    """What an image of an objective is for. The cover says it with the phrase of the year."""
+    """What an image of an objective is for. The cover says it with the phrase of the year.
+
+    An image saved before both texts were mandatory takes the two at once.
+    """
     if image.objective is None:
         raise ApiError(404, ErrorCode.NOT_FOUND, _("Not found."))
     ensure_year_open(image.vision)
+    errors = Errors()
     for name in ("title", "description"):
         if name in data:
-            setattr(image, name, data[name] or None)
+            setattr(image, name, data[name])
+        if not getattr(image, name):
+            errors.add(name, "required", _("This field is required."))
+    errors.raise_if_any()
     image.save(update_fields=["title", "description", "updated_at"])
     image.objective.save(update_fields=["updated_at"])
     return image.objective

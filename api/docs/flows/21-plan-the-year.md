@@ -39,8 +39,10 @@ R34 of `api/docs/product/business-rules.md`, item 19 of
      optional, up to 500.
    - Deadline: any day of the year, 31 December by default.
    - Priority: high, normal or low. A high one is marked on its card.
-   - Up to 3 images; the first one is the card's image. Each takes an optional
-     title and description, written in the detail.
+   - Up to 3 images; the first one is the card's image. Each one carries a title
+     (up to 80 characters) and a description (up to 280), both mandatory. The
+     form takes the first one and the detail the other two. An image saved
+     before this rule stays, and its card says what it lacks.
 4. **Measure**, by type:
 
    | Type | Measure |
@@ -133,7 +135,7 @@ Every write of this flow is online (R30), and is refused with
 | Achieving one that is not met | `422 objective_not_met` |
 | Recording a value on an achievement, or when a habit counts it | `422 objective_computed` |
 | Deleting an objective with a calendar habit or an active goal | `409 objective_in_use`, whose `detail` names the goals |
-| A fourth image, a wrong file or one too large | `422 image_limit_reached`, `400 validation_error`, `413 payload_too_large` |
+| A fourth image, a wrong file, one too large or one without its title or description | `422 image_limit_reached`, `400 validation_error`, `413 payload_too_large`, `400 validation_error` on `title` or `description` |
 
 ### Jobs and notices
 
@@ -169,7 +171,9 @@ Every write of this flow is online (R30), and is refused with
   save for it in "More actions". The cover carries the reason, the pace and the
   deadline. Below: "Cuánto llevas" beside its values, "Cómo avanza", the
   checkpoints by half-year, the details that have text and up to 3 reference
-  images, each with its title and description. On a computer they use two
+  images, each with its title and description: three columns on a computer, two
+  on a tablet and one on a phone. Adding one opens a dialog with its preview and
+  both texts, and nothing is saved until "Add". On a computer the details use two
   columns. A year that ended has no actions.
 - **States:** no vision, empty area, checkpoint locked, open or closed, no
   image (area colour and icon), offline (read only).

@@ -1,4 +1,13 @@
-import { Banner, Button, ImagesField, StepDialog, Text, toast } from '@mikairo/ui';
+import {
+  Banner,
+  Button,
+  ImagesField,
+  Stack,
+  StepDialog,
+  StepDialogFields,
+  Text,
+  toast,
+} from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowRight, Check } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -10,9 +19,9 @@ import { METRIC_COPY, metricProblems, ORDER_COPY } from '@/features/goals/goal-d
 import { unitScale } from '@/features/goals/goal-metric-format';
 import { WIDE_DIALOG } from '@/features/habits/habit-form/habit-dialog-frame';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
+import { type ImageWords, ImageWordsFields } from '@/features/vision/image-words-fields';
 import {
   draftUnit,
-  MAX_IMAGES,
   MAX_PER_AREA,
   MEASURE_FIRST,
   measureLeft,
@@ -111,6 +120,9 @@ function ObjectiveForm({
   const create = useCreateObjective();
   const update = useUpdateObjective();
   const images = useImageDrafts();
+  // The last one chosen takes the place of the others.
+  const image = images.drafts.at(-1);
+  const [words, setWords] = useState<ImageWords>({ title: '', description: '' });
   // A refetch while the form is open never replaces what it started from.
   const [objective] = useState(given);
   const [start] = useState<ObjectiveDraft>(() =>
@@ -150,8 +162,13 @@ function ObjectiveForm({
   const missing = (
     item: ObjectiveStep,
     counts: (problem: ObjectiveProblem) => boolean = () => true,
+    asksImage = true,
   ): string | undefined => {
     if (item === 'specific' && blocked) return blocked;
+    if (item === 'specific' && image && asksImage) {
+      if (!words.title.trim()) return t('images.titleMissing');
+      if (!words.description.trim()) return t('images.descriptionMissing');
+    }
     const problem = problems.find((value) => PROBLEM_STEPS[value] === item && counts(value));
     if (!problem) return undefined;
     if (problem !== 'measure' && problem !== 'target') return t(`form.problems.${problem}`);
@@ -168,14 +185,20 @@ function ObjectiveForm({
     return t(`goals:${METRIC_COPY[first]}`);
   };
   // A phone asks the first step in parts, so nothing scrolls; the wide card joins the short ones.
-  const extras = draft.type === 'material' || !objective;
+  const material = draft.type === 'material';
   const partsOf = (item: ObjectiveStep): readonly (readonly FormPart[])[] =>
     item === 'specific'
       ? [
           ...(wide || objective
             ? [['what', 'type'] as const]
             : [['what'] as const, ['type'] as const]),
-          ...(extras ? [['extras'] as const] : []),
+          // With its image the model takes more than the height of a phone.
+          ...(material && !objective && wide
+            ? [['model', 'image'] as const]
+            : [
+                ...(material ? [['model'] as const] : []),
+                ...(objective ? [] : [['image'] as const]),
+              ]),
         ]
       : item === 'timebound' && !objective
         ? // The long answers of an achievement take more parts than numbers.
@@ -197,7 +220,7 @@ function ObjectiveForm({
   // A part before the last one asks only for what it holds, and the last one for the whole step.
   const asked = (problem: ObjectiveProblem) =>
     part === parts.length - 1 || !PROBLEM_PARTS[problem] || only.includes(PROBLEM_PARTS[problem]);
-  const here = missing(step, asked);
+  const here = missing(step, asked, only.includes('image'));
   const goBack = () => {
     if (part > 0) setPlace({ step, part: part - 1 });
     else if (previous) setPlace({ step: previous, part: partsOf(previous).length - 1 });
@@ -207,9 +230,8 @@ function ObjectiveForm({
 
   const save = () => {
     if (blocked || images.reading || steps.some((item) => missing(item))) return;
-    const saved = (failedImages = 0) => {
-      if (failedImages > 0)
-        toast(t('form.savedWithoutImages', { count: failedImages }), { tone: 'info' });
+    const saved = (imageFailed = false) => {
+      if (imageFailed) toast(t('form.savedWithoutImage'), { tone: 'info' });
       else toast(t('form.saved'), { tone: 'success' });
       onSaved();
     };
@@ -223,32 +245,41 @@ function ObjectiveForm({
         {
           year,
           body: toObjectiveCreate(draft, rules),
-          images: images.drafts.map(({ blob }) => blob),
+          image: image && {
+            blob: image.blob,
+            title: words.title.trim(),
+            description: words.description.trim(),
+          },
         },
-        { onSuccess: ({ failedImages }) => saved(failedImages) },
+        { onSuccess: ({ imageFailed }) => saved(imageFailed) },
       );
   };
 
   const pictures = objective ? null : (
-    <ImagesField
-      label={t('images.label')}
-      optionalLabel={t('optionalMark')}
-      addLabel={t('images.add')}
-      help={t('images.formHelp')}
-      max={MAX_IMAGES}
-      maxReason={t('images.max')}
-      images={images.drafts.map(({ url }, index) => ({
-        id: url,
-        src: url,
-        removeLabel: t('images.remove', { number: index + 1 }),
-      }))}
-      onAdd={images.pick}
-      onRemove={images.remove}
-      {...(images.unreadable ? { error: t('images.unreadable') } : {})}
-      {...(images.reading
-        ? { loading: true as const, loadingReason: t('images.reading') }
-        : { loading: false as const })}
-    />
+    <StepDialogFields>
+      <ImagesField
+        layout="single"
+        label={t('images.preview')}
+        optionalLabel={t('optionalMark')}
+        addLabel={t('images.add')}
+        changeLabel={t('cover.changeImage')}
+        images={
+          image ? [{ id: image.url, src: image.url, removeLabel: t('cover.removeImage') }] : []
+        }
+        onAdd={images.pick}
+        onRemove={() => images.drafts.forEach((draft) => images.remove(draft.url))}
+        {...(image ? {} : { help: t('images.formHelp') })}
+        {...(images.unreadable ? { error: t('images.unreadable') } : {})}
+        {...(images.reading
+          ? { loading: true as const, loadingReason: t('images.reading') }
+          : { loading: false as const })}
+      />
+      {image ? (
+        <Stack gap={4}>
+          <ImageWordsFields words={words} onChange={setWords} rows={2} />
+        </Stack>
+      ) : null}
+    </StepDialogFields>
   );
   // What it has now only says how much is left while it is counted in the same unit.
   const same = objective && draftUnit(draft).unit === objective.unit;

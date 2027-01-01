@@ -21,14 +21,22 @@ export type CheckpointInput = Schemas['CheckpointInput'];
 export type CheckpointUpdate = Schemas['CheckpointUpdate'];
 
 /** What a multipart body of the vision sends; the contract types its binary part as a string. */
-const imageBody = (image: Blob) => ({
-  body: { image: '' },
+const imageBody = <Words extends Record<string, string>>(image: Blob, words: Words) => ({
+  body: { image: '', ...words },
   bodySerializer: () => {
     const form = new FormData();
     form.append('image', image, 'image.jpg');
+    for (const [name, text] of Object.entries(words)) form.append(name, text);
     return form;
   },
 });
+
+/** An image of an objective not saved yet: both texts are mandatory (flow 21). */
+export interface NewImage {
+  blob: Blob;
+  title: string;
+  description: string;
+}
 
 /**
  * The vision of a year, `null` when there is none. Without a connection it is the last one read, or
@@ -135,7 +143,7 @@ export function useSaveVision() {
       if (cover === undefined) return vision;
       return unwrap(
         cover
-          ? api.PUT('/visions/{year}/cover', { params, ...imageBody(cover) })
+          ? api.PUT('/visions/{year}/cover', { params, ...imageBody(cover, {}) })
           : api.DELETE('/visions/{year}/cover', { params }),
       );
     },
@@ -144,15 +152,15 @@ export function useSaveVision() {
   });
 }
 
-function addImage(id: string, image: Blob): Promise<Objective> {
+function addImage(id: string, { blob, ...words }: NewImage): Promise<Objective> {
   return unwrap(
-    api.POST('/objectives/{id}/images', { params: { path: { id } }, ...imageBody(image) }),
+    api.POST('/objectives/{id}/images', { params: { path: { id } }, ...imageBody(blob, words) }),
   );
 }
 
 /**
- * Creates an objective with its checkpoints, then sends its images one by one. An image that fails
- * does not undo the objective: `failedImages` says how many are missing.
+ * Creates an objective with its checkpoints, then sends its cover. A cover that fails does not undo
+ * the objective: `imageFailed` says so.
  */
 export function useCreateObjective() {
   const client = useQueryClient();
@@ -160,11 +168,11 @@ export function useCreateObjective() {
     mutationFn: async ({
       year,
       body,
-      images,
+      image,
     }: {
       year: number;
       body: ObjectiveCreate;
-      images: readonly Blob[];
+      image: NewImage | undefined;
     }) => {
       const objective = await unwrap(
         api.POST('/visions/{year}/objectives', {
@@ -172,15 +180,14 @@ export function useCreateObjective() {
           body,
         }),
       );
-      let failedImages = 0;
-      for (const image of images) {
+      let imageFailed = false;
+      if (image)
         try {
           await addImage(objective.id, image);
         } catch {
-          failedImages += 1;
+          imageFailed = true;
         }
-      }
-      return { objective, failedImages };
+      return { objective, imageFailed };
     },
     onSuccess: () => refreshVision(client),
   });
@@ -259,7 +266,7 @@ export const useMoveObjective = () =>
   });
 
 export const useAddObjectiveImage = () =>
-  useObjectiveWrite(({ id, image }: { id: string; image: Blob }) => addImage(id, image));
+  useObjectiveWrite(({ id, image }: { id: string; image: NewImage }) => addImage(id, image));
 
 export const useAddCheckpoint = () =>
   useObjectiveWrite(({ id, body }: { id: string; body: CheckpointInput }) =>
@@ -329,7 +336,7 @@ export const useDeleteVisionImage = () =>
 export const useDeleteObjectiveReading = () =>
   useRemoval((id) => unwrap(api.DELETE('/objective-readings/{id}', { params: { path: { id } } })));
 
-/** Saves what an image of an objective is for; an empty text takes it out. */
+/** Saves what an image of an objective is for. */
 export function useDescribeVisionImage() {
   const client = useQueryClient();
   return useMutation({

@@ -196,8 +196,9 @@ Approved on 28-12-2026:
   measure in money chooses "Money (COP)" or "Money (USD)" in the list of units,
   as the metrics of a goal do. Amounts are typed in whole units and dollars are
   stored in cents (`unitScale` in `goal-metric-format.ts`).
-- **Images** are asked for only when the objective is created; later they are in
-  its page, as before.
+- **Images:** the form that creates an objective takes one, its cover, and asks
+  for its title and description once it is chosen. The other two are added in its
+  page (owner, 01-01-2027).
 - **Same size for every card** (owner, 31-12-2026): the image is 16:9, the title
   and the next checkpoint keep two lines and the figure one, also when empty.
   Priority no longer changes the size; a high one says so over the image, and

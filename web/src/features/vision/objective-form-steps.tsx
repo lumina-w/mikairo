@@ -60,11 +60,11 @@ function FieldRow({ children, keepColumns }: { children: ReactNode; keepColumns?
   );
 }
 
-/** The parts of the first step (title and area, type, model and images) and of the last one. */
+/** The parts of the first step (title and area, type, model and image) and of the last one. */
 export type FormPart =
-  'what' | 'type' | 'extras' | 'deadline' | 'halves' | 'firstQuarters' | 'lastQuarters';
+  'what' | 'type' | 'model' | 'image' | 'deadline' | 'halves' | 'firstQuarters' | 'lastQuarters';
 
-/** What exactly the person wants: its title, area and type, the model of something bought, images. */
+/** What exactly the person wants: its title, area and type, the model of something bought, its image. */
 export function SpecificStep({
   draft,
   change,
@@ -77,7 +77,7 @@ export function SpecificStep({
   only: readonly FormPart[];
   problems: readonly ObjectiveProblem[];
   editing: boolean;
-  /** The images, while it is created; later they are in its page. */
+  /** The image, while it is created; later they are in its page. */
   children: ReactNode;
 }) {
   const { t } = useTranslation('vision');
@@ -139,7 +139,7 @@ export function SpecificStep({
           }))}
         />
       )}
-      {only.includes('extras') && draft.type === 'material' ? (
+      {only.includes('model') ? (
         <FormField
           label={t('form.itemModel')}
           optionalLabel={t('optionalMark')}
@@ -151,7 +151,7 @@ export function SpecificStep({
           onChange={(event) => change({ itemModel: event.target.value })}
         />
       ) : null}
-      {only.includes('extras') ? children : null}
+      {only.includes('image') ? children : null}
     </>
   );
 }

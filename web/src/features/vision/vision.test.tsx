@@ -1,5 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
@@ -232,9 +232,10 @@ describe('the board of the vision (flow 21)', () => {
     await user.click(await screen.findByRole('option', { name: 'Ocio' }));
     await next();
     await user.click(within(dialog).getByRole('radio', { name: /Material/ }));
-    // A phone asks the model and the images after the type.
+    // A phone asks the model and then the image after the type.
     await next();
-    expect(within(dialog).getByText('Paso 1 de 5: Específico · Parte 3 de 3')).toBeInTheDocument();
+    expect(within(dialog).getByText('Paso 1 de 5: Específico · Parte 3 de 4')).toBeInTheDocument();
+    await next();
     await next();
     expect(within(dialog).getByText('¿Cómo lo mides?')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('radio', { name: 'USD' }));
@@ -262,6 +263,33 @@ describe('the board of the vision (flow 21)', () => {
     });
     expect(sent?.resources).toBe('Mis primas');
     expect(sent?.checkpoints).toHaveLength(5);
+  });
+
+  it('asks for the words of the cover of a new objective once it is chosen', async () => {
+    vi.mocked(pickImage).mockImplementation((onPick) => onPick(new File(['x'], 'a.png')));
+    const { user } = renderAt('/vision/objectives/new?year=2027');
+    const dialog = await screen.findByRole('dialog', { name: 'Nuevo objetivo' });
+    const next = () => within(dialog).getByRole('button', { name: 'Siguiente' });
+    await user.type(within(dialog).getByRole('textbox', { name: /^Título/ }), 'Ver el mar');
+    await user.click(within(dialog).getByRole('combobox', { name: /Área/ }));
+    await user.click(await screen.findByRole('option', { name: 'Ocio' }));
+    await user.click(next());
+    await user.click(within(dialog).getByRole('radio', { name: /Experiencia o logro/ }));
+    await user.click(next());
+    // Without an image nothing else is asked.
+    expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument();
+    expect(next()).not.toHaveAttribute('aria-disabled', 'true');
+    await user.click(within(dialog).getByRole('button', { name: 'Añadir imagen' }));
+    const title = await within(dialog).findByRole('textbox', { name: /^Título/ });
+    expect(next()).toHaveAccessibleDescription('Escribe el título de la imagen.');
+    await user.type(title, 'La playa');
+    expect(next()).toHaveAccessibleDescription('Escribe la descripción de la imagen.');
+    await user.type(within(dialog).getByRole('textbox', { name: /^Descripción/ }), 'Al amanecer');
+    expect(next()).not.toHaveAttribute('aria-disabled', 'true');
+    // It takes one: the other two are added from the objective.
+    expect(within(dialog).queryByRole('button', { name: 'Añadir imagen' })).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Quitar imagen' }));
+    expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument();
   });
 
   it('marks every field of an objective as required or optional', async () => {
@@ -609,6 +637,117 @@ describe('an objective (flow 21)', () => {
         `${detail}/checkpoints/${guitar.checkpoints[0]!.id}`,
       ),
     );
+  });
+
+  const choosesImage = () =>
+    vi.mocked(pickImage).mockImplementation((onPick) => onPick(new File(['x'], 'a.png')));
+  const addsImage = async (user: ReturnType<typeof userEvent.setup>) => {
+    choosesImage();
+    await user.click(await screen.findByRole('button', { name: 'Añadir imagen' }));
+    return screen.findByRole('dialog', { name: 'Añadir imagen' });
+  };
+  const uploads = () => {
+    const seen = vi.fn();
+    server.events.on('request:start', ({ request }) => {
+      if (request.method === 'POST' && request.url.endsWith('/images')) seen();
+    });
+    return seen;
+  };
+
+  it('adds an image only with its title and its description', async () => {
+    const sent = uploads();
+    // The server of the tests cannot read a multipart body; the browser specs send a real one.
+    server.use(
+      http.post('/objectives/{id}/images', () => HttpResponse.json(guitar, { status: 201 })),
+    );
+    const append = vi.spyOn(FormData.prototype, 'append');
+    onTestFinished(() => append.mockRestore());
+    const { user } = renderAt(detail);
+    const dialog = await addsImage(user);
+    expect(dialog.querySelector('img')).toBeInTheDocument();
+    const confirm = () => user.click(within(dialog).getByRole('button', { name: 'Añadir' }));
+    await confirm();
+    const title = within(dialog).getByRole('textbox', { name: /^Título/ });
+    const description = within(dialog).getByRole('textbox', { name: /^Descripción/ });
+    expect(title).toHaveAccessibleDescription(/Escribe el título de la imagen/);
+    expect(description).toHaveAccessibleDescription(/Escribe la descripción de la imagen/);
+    await user.type(title, 'Mi rincón');
+    await user.type(description, '   ');
+    await confirm();
+    expect(sent).not.toHaveBeenCalled();
+    await user.type(description, 'Con la luz de la tarde');
+    await confirm();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(sent).toHaveBeenCalledOnce();
+    expect(append).toHaveBeenCalledWith('title', 'Mi rincón');
+    expect(append).toHaveBeenCalledWith('description', 'Con la luz de la tarde');
+  });
+
+  it('saves nothing when the dialog of a new image is closed', async () => {
+    const sent = uploads();
+    const { user } = renderAt(detail);
+    const dialog = await addsImage(user);
+    await user.type(within(dialog).getByRole('textbox', { name: /^Título/ }), 'Mi rincón');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.queryByText('Mi rincón')).not.toBeInTheDocument();
+    expect(sent).not.toHaveBeenCalled();
+  });
+
+  it('keeps the words of an image that could not be saved', async () => {
+    server.use(
+      http.post('/objectives/{id}/images', () =>
+        HttpResponse.json(problem(413, 'payload_too_large', 'Too large'), { status: 413 }),
+      ),
+    );
+    const { user } = renderAt(detail);
+    const dialog = await addsImage(user);
+    const title = within(dialog).getByRole('textbox', { name: /^Título/ });
+    await user.type(title, 'Mi rincón');
+    await user.type(within(dialog).getByRole('textbox', { name: /^Descripción/ }), 'De tarde');
+    await user.click(within(dialog).getByRole('button', { name: 'Añadir' }));
+    expect(
+      await within(dialog).findByText('La imagen pesa demasiado. Prueba con otra.'),
+    ).toBeInTheDocument();
+    expect(title).toHaveValue('Mi rincón');
+  });
+
+  it('keeps the dialog of an image without a connection, and does not save it', async () => {
+    const { user } = renderAt(detail);
+    const dialog = await addsImage(user);
+    const title = within(dialog).getByRole('textbox', { name: /^Título/ });
+    await user.type(title, 'Mi rincón');
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    onTestFinished(() => {
+      online.mockRestore();
+      // The page is gone by then, so the query client no longer hears the event.
+      onlineManager.setOnline(true);
+    });
+    act(() => void window.dispatchEvent(new Event('offline')));
+    expect(title).toHaveValue('Mi rincón');
+    expect(within(dialog).getByRole('button', { name: 'Añadir' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
+  it('completes an image saved before its words were mandatory', async () => {
+    const old = { ...guitar.images[0]!, title: null, description: null };
+    server.use(
+      http.get('/objectives/{id}', () => HttpResponse.json({ ...guitar, images: [old] }), {
+        once: true,
+      }),
+    );
+    const { user } = renderAt(detail);
+    await user.click(await screen.findByRole('button', { name: 'Describir la imagen 1' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Describir la imagen 1' });
+    await user.type(within(dialog).getByRole('textbox', { name: /^Título/ }), 'Mi guitarra');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    const description = within(dialog).getByRole('textbox', { name: /^Descripción/ });
+    expect(description).toHaveAccessibleDescription(/Escribe la descripción de la imagen/);
+    await user.type(description, 'La primera');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText('La primera')).toBeInTheDocument();
   });
 
   it('describes a reference image', async () => {

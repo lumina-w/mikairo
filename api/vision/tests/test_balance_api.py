@@ -178,7 +178,9 @@ class TestCarry:
             "El registro",
             "high",
         )
-        assert (len(new["images"]), new["checkpoints"]) == (1, [])
+        # An image saved before its texts were mandatory is carried as it is.
+        assert [(i["title"], i["description"]) for i in new["images"]] == [(None, None)]
+        assert new["checkpoints"] == []
         # The next vision did not exist: it has no phrase or cover.
         created = Vision.objects.get(user=row.user, year=2028)
         assert created.phrase is None

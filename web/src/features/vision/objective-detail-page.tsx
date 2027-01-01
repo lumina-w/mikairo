@@ -240,9 +240,7 @@ export function ObjectiveDetailPage() {
             </Stack>
           </Stack>
         ) : null}
-        {online && (active || data.images.length > 0) ? (
-          <ObjectiveImages objective={data} readOnly={!active} />
-        ) : null}
+        <ObjectiveImages objective={data} readOnly={!active} online={online} />
       </Stack>
     </PageTemplate>
   );

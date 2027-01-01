@@ -28,6 +28,7 @@ from vision.serializers import (
     ObjectiveCarrySerializer,
     ObjectiveCreateSerializer,
     ObjectiveDropSerializer,
+    ObjectiveImageUploadSerializer,
     ObjectiveMoveSerializer,
     ObjectiveProgressSerializer,
     ObjectiveReadingInputSerializer,
@@ -401,13 +402,14 @@ class ObjectiveImageListView(ImageUploadView):
     @extend_schema(
         operation_id="addObjectiveImage",
         tags=["vision"],
-        request={"multipart/form-data": VisionImageUploadSerializer},
+        request={"multipart/form-data": ObjectiveImageUploadSerializer},
         responses={201: ObjectiveSerializer},
     )
     @requires_sensitive_consent
     def post(self, request: Request, id: str) -> Response:
         objective = objective_for(request.user, id)
-        add_image(objective, _valid(VisionImageUploadSerializer, request)["image"])
+        data = _valid(ObjectiveImageUploadSerializer, request)
+        add_image(objective, data["image"], data["title"], data["description"])
         return Response(_objective_out(request.user, objective.id), status=201)
 
 

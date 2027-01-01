@@ -26,6 +26,8 @@ export const MAX_PER_AREA = 5;
 export const MAX_IMAGES = 3;
 export const PHRASE_MAX = 160;
 export const COVER_TITLE_MAX = 60;
+export const IMAGE_TITLE_MAX = 80;
+export const IMAGE_DESCRIPTION_MAX = 280;
 export const EXPECTED_TEXT_MAX = 280;
 
 /** An objective as its form edits it: numbers stay text until saved. */

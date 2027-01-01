@@ -191,8 +191,8 @@ deletion answers `sensitive_consent_required` while that consent is withdrawn.
 | POST | `/objectives/{id}/achieve`, `/drop`, `/reopen` | | Change its state; `/achieve` only when it is met | `validation_error`, `objective_limit_reached`, `objective_not_met`, `vision_year_closed` | R32 |
 | GET, POST | `/objectives/{id}/readings` | none | List or record values, one per day; the one that reaches the target achieves the objective | `validation_error`, `objective_not_active`, `objective_computed`, `vision_year_closed` | R32 |
 | DELETE | `/objective-readings/{id}` | | Remove a value | `objective_not_active`, `vision_year_closed` | |
-| POST | `/objectives/{id}/images` | | Add an image, up to three | `validation_error`, `payload_too_large`, `image_limit_reached`, `vision_year_closed` | |
-| GET, PATCH, DELETE | `/vision-images/{id}` | | The WebP bytes, its title and description (only an image of an objective), or remove it | `validation_error`, `not_found`, `vision_year_closed` | |
+| POST | `/objectives/{id}/images` | | Add an image (multipart `image`, `title` and `description`, all mandatory), up to three | `validation_error`, `payload_too_large`, `image_limit_reached`, `vision_year_closed` | |
+| GET, PATCH, DELETE | `/vision-images/{id}` | | The WebP bytes, its title and description (only an image of an objective, never left empty), or remove it | `validation_error`, `not_found`, `vision_year_closed` | |
 | POST | `/objectives/{id}/checkpoints` | | Add a half-year or a quarter | `validation_error`, `objective_not_active`, `checkpoint_period_invalid`, `checkpoint_period_taken` | R33 |
 | PATCH, DELETE | `/checkpoints/{id}` | | Until its period ends | `validation_error`, `checkpoint_closed`, `objective_in_use` | R33 |
 

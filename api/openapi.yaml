@@ -7122,7 +7122,7 @@ paths:
       operationId: addObjectiveImage
       summary: Add an image
       description: |-
-        Up to three per objective (`image_limit_reached` with `limit`); same rules as the cover.
+        Up to three per objective (`image_limit_reached` with `limit`); the file follows the rules of the cover. Its title and its description are mandatory.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -7134,7 +7134,7 @@ paths:
         content:
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/VisionImageUpload'
+              $ref: '#/components/schemas/ObjectiveImageUpload'
       responses:
         '201':
           description: Added
@@ -7264,7 +7264,7 @@ paths:
       operationId: updateVisionImage
       summary: Describe an image
       description: |-
-        The title and the description of an image of an objective, both optional; `null` or an empty text takes one out. The cover has none (`not_found`). Answers the objective.
+        The title and the description of an image of an objective. One that is not sent keeps its value, and neither can end up empty (`validation_error`): an image saved before they were mandatory takes both at once. The cover has none (`not_found`). Answers the objective.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -15263,6 +15263,26 @@ components:
           - string
           - 'null'
           maxLength: 280
+    ObjectiveImageUpload:
+      type: object
+      required:
+      - image
+      - title
+      - description
+      properties:
+        image:
+          type: string
+          format: binary
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+          description: What the image is.
+        description:
+          type: string
+          minLength: 1
+          maxLength: 280
+          description: Why it is there.
     ObjectivePriority:
       type: string
       enum:
@@ -16634,14 +16654,12 @@ components:
       type: object
       properties:
         title:
-          type:
-          - string
-          - 'null'
+          type: string
+          minLength: 1
           maxLength: 80
         description:
-          type:
-          - string
-          - 'null'
+          type: string
+          minLength: 1
           maxLength: 280
     VisionImageUpload:
       type: object

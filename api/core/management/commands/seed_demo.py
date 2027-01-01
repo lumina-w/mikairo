@@ -659,11 +659,15 @@ class Command(BaseCommand):
             if not created or "id" not in created:
                 continue
             self.objectives[key] = created
-            for number in range(spec.get("images", 1)):
+            for number, (title, description) in enumerate(data.OBJECTIVE_IMAGES[key]):
                 self.call(
                     "post",
                     f"/objectives/{created['id']}/images",
-                    {"image": picture(key, (1200, 900), year + index * 3 + number)},
+                    {
+                        "image": picture(key, (1200, 900), year + index * 3 + number),
+                        "title": title,
+                        "description": description,
+                    },
                     format="multipart",
                 )
 

@@ -710,11 +710,14 @@ class VisionImageUploadSerializer(serializers.Serializer):
     image = serializers.FileField()
 
 
+class ObjectiveImageUploadSerializer(VisionImageUploadSerializer):
+    title = serializers.CharField(max_length=80)
+    description = serializers.CharField(max_length=280)
+
+
 class VisionImageUpdateSerializer(serializers.Serializer):
-    title = serializers.CharField(max_length=80, required=False, allow_null=True, allow_blank=True)
-    description = serializers.CharField(
-        max_length=280, required=False, allow_null=True, allow_blank=True
-    )
+    title = serializers.CharField(max_length=80, required=False)
+    description = serializers.CharField(max_length=280, required=False)
 
 
 class ReviewInputSerializer(serializers.Serializer):

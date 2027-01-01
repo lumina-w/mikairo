@@ -678,8 +678,9 @@ One per user and `year` (unique), with an optional `title` (60) and `phrase`
 ### VisionImage
 
 `vision_id`, `objective_id` (null for the cover, one per vision), `content`, a
-WebP of at most 300 KB, and the optional `title` (80) and `description` (280) of
-an image of an objective. In the database, so backups and the purge cover it.
+WebP of at most 300 KB, and the `title` (80) and `description` (280) of an image
+of an objective: mandatory when it is added, null in the cover and in an image
+saved before that. In the database, so backups and the purge cover it.
 
 ### Checkpoint
 

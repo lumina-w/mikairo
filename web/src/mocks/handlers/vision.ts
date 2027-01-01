@@ -471,8 +471,8 @@ function checkpointOf(objective: string, input: Schemas['CheckpointInput']): Che
 }
 
 /** The image of a multipart body as an address the page can show. */
-async function imageUrl(request: Request): Promise<string> {
-  const image = (await request.formData()).get('image');
+async function imageUrl(form: FormData): Promise<string> {
+  const image = form.get('image');
   if (!(image instanceof Blob)) return '';
   const bytes = new Uint8Array(await image.arrayBuffer());
   return `data:${image.type};base64,${btoa(bytes.reduce((text, byte) => text + String.fromCharCode(byte), ''))}`;
@@ -605,7 +605,7 @@ export const visionHandlers = [
   http.put('/visions/{year}/cover', async ({ params, request }) => {
     const vision = visions.get(Number(params.year));
     if (!vision) return missing();
-    const next = { ...vision, cover_url: await imageUrl(request) };
+    const next = { ...vision, cover_url: await imageUrl(await request.formData()) };
     visions.set(vision.year, next);
     return HttpResponse.json(shown(next));
   }),
@@ -741,12 +741,16 @@ export const visionHandlers = [
   http.post('/objectives/{id}/images', async ({ params, request }) => {
     const objective = objectiveOf(params.id);
     if (!objective) return missing();
-    const image = {
-      id: crypto.randomUUID(),
-      url: await imageUrl(request),
-      title: null,
-      description: null,
-    };
+    const form = await request.formData();
+    const [title, description] = ['title', 'description'].map((name) => {
+      const text = form.get(name);
+      return typeof text === 'string' ? text.trim() : '';
+    });
+    if (!title || !description)
+      return HttpResponse.json(problem(400, 'validation_error', 'Missing words'), {
+        status: 400,
+      }) as never;
+    const image = { id: crypto.randomUUID(), url: await imageUrl(form), title, description };
     return save({ ...objective, images: [...objective.images, image] }, 201);
   }),
   http.patch('/vision-images/{id}', async ({ params, request }) => {
@@ -754,8 +758,8 @@ export const visionHandlers = [
     if (!objective) return missing();
     const body = await request.json();
     const words = {
-      ...(body?.title === undefined ? {} : { title: body.title || null }),
-      ...(body?.description === undefined ? {} : { description: body.description || null }),
+      ...(body?.title ? { title: body.title } : {}),
+      ...(body?.description ? { description: body.description } : {}),
     };
     return save({
       ...objective,

@@ -876,10 +876,52 @@ def half(start: date, value: int | None = None, text: str | None = None) -> dict
 H1, H2, Q1, Q2 = date(2027, 1, 1), date(2027, 7, 1), date(2027, 1, 1), date(2027, 4, 1)
 Q3_27, Q4_27 = date(2027, 7, 1), date(2027, 10, 1)
 
+# What each image of an objective is, by its key: the first one is its cover.
+OBJECTIVE_IMAGES: dict[str, list[tuple[str, str]]] = {
+    "laptop": [
+        ("El que quiero", "Liviano y con buena batería, para trabajar fuera de casa."),
+        ("Mi escritorio nuevo", "Así quiero que se vea cuando llegue."),
+    ],
+    "weight": [("Subir sin cansarme", "La loma de la casa, sin parar a mitad de camino.")],
+    "books": [("Mi rincón de lectura", "La silla junto a la ventana, con el libro de turno.")],
+    "store": [
+        ("La vitrina", "Así imagino la página de inicio de la tienda."),
+        ("El primer pedido", "La caja lista para enviar, con una nota escrita a mano."),
+        ("Las fotos del producto", "Luz de mañana y fondo claro."),
+    ],
+    "english": [("El certificado", "El que voy a colgar al lado del escritorio.")],
+    "anniversary": [("La mesa larga", "Toda la familia junta, como en la casa de antes.")],
+    "studio": [("El estudio", "El cuarto de atrás, con la pared blanca y la lámpara.")],
+    "surf": [("Mi primera ola", "De pie en la tabla, aunque sea tres segundos.")],
+    "trip": [
+        ("Kioto en otoño", "El camino de hojas rojas que queremos recorrer."),
+        ("El tren", "De Tokio a Kioto, con ventana del lado de la montaña."),
+        ("La cena", "Un sitio pequeño, de barra, sin reserva."),
+    ],
+    "sales": [
+        ("El tablero de ventas", "La línea que quiero ver subir cada mes."),
+        ("El taller", "Más espacio para empacar los pedidos."),
+    ],
+    "race": [("La meta", "Cruzar la línea corriendo, no caminando.")],
+    "sleep_well": [("El cuarto sin pantallas", "El celular se queda cargando en la sala.")],
+    "sister": [("Las dos en la playa", "Tres días sin trabajo y sin afanes.")],
+    "ceramics": [("Mi primera vajilla", "Cuatro platos hechos por mí, aunque no queden iguales.")],
+    "fund_year": [("Tranquilidad", "Saber que un mes difícil no me desordena la vida.")],
+    "library": [("La mesa del fondo", "La que siempre está libre en la tarde.")],
+    "balcony": [("El balcón verde", "Helechos arriba y suculentas donde pega el sol.")],
+    "songs": [("La guitarra", "Doce canciones de principio a fin, sin mirar los acordes.")],
+    "workshop": [("La mesa del taller", "Ocho puestos, cera, mechas y café para todos.")],
+    "english_talk": [("La videollamada", "Responder tranquila, sin traducir en la cabeza.")],
+    "parents": [("El almuerzo del domingo", "La sopa de mi mamá y la sobremesa larga.")],
+    "debts": [("La última cuota", "El recibo que voy a guardar de recuerdo.")],
+    "home_kitchen": [("La cocina", "Mesón claro y repisas abiertas.")],
+    "mentor": [("La primera reunión", "Un café y su cuaderno de ideas.")],
+    "strong": [("La barra del parque", "La barbilla por encima, una sola vez, bien hecha.")],
+}
+
 OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
     2026: {
         "laptop": {
-            "images": 2,
             "body": {
                 "area": "money",
                 "type": "material",
@@ -930,7 +972,6 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
             },
         },
         "store": {
-            "images": 3,
             "body": {
                 "area": "work",
                 "type": "achievement",
@@ -994,7 +1035,6 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
     },
     2027: {
         "trip": {
-            "images": 3,
             "body": {
                 "area": "leisure",
                 "type": "material",
@@ -1017,7 +1057,6 @@ OBJECTIVES: dict[int, dict[str, dict[str, Any]]] = {
             },
         },
         "sales": {
-            "images": 2,
             "body": {
                 "area": "work",
                 "type": "measurable",

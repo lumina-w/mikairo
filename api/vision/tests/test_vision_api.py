@@ -695,9 +695,12 @@ def picture(size=(2000, 1000), noise=False, **options) -> SimpleUploadedFile:
     return SimpleUploadedFile("photo.jpg", output.getvalue())
 
 
+WORDS = {"title": "My guitar", "description": "The one I tried"}
+
+
 class TestImages:
-    def add(self, client, url, **options):
-        return client.post(url, {"image": picture(**options)}, format="multipart")
+    def add(self, client, url, words=WORDS, **options):
+        return client.post(url, {"image": picture(**options), **words}, format="multipart")
 
     def test_up_to_three_without_metadata(self, vision, auth_client):
         url = f"{API}/objectives/{objective(auth_client)['id']}/images"
@@ -719,17 +722,49 @@ class TestImages:
     def test_its_title_and_description(self, vision, auth_client, api_client, other_user):
         made = self.add(auth_client, f"{API}/objectives/{objective(auth_client)['id']}/images")
         image = made.json()["images"][0]
-        assert (image["title"], image["description"]) == (None, None)
-        both = {"title": "My guitar", "description": "The one I tried"}
-        saved = auth_client.patch(image["url"], both, format="json")
+        assert {k: image[k] for k in WORDS} == WORDS
+        saved = auth_client.patch(image["url"], {"title": "My first guitar"}, format="json")
         assert saved.status_code == 200
-        assert {k: saved.json()["images"][0][k] for k in both} == both
-        emptied = auth_client.patch(image["url"], {"title": ""}, format="json").json()["images"][0]
-        assert (emptied["title"], emptied["description"]) == (None, "The one I tried")
-        long = auth_client.patch(image["url"], {"title": "x" * 81}, format="json")
-        assert "title" in long.json()["errors"]
+        changed = {**WORDS, "title": "My first guitar"}
+        assert {k: saved.json()["images"][0][k] for k in WORDS} == changed
+        for field, size in (("title", 80), ("description", 280)):
+            for wrong in ("", "   ", None, "x" * (size + 1)):
+                refused = auth_client.patch(image["url"], {field: wrong}, format="json")
+                assert (refused.status_code, list(refused.json()["errors"])) == (400, [field])
+        kept = VisionImage.objects.get(id=image["id"])
+        assert {k: getattr(kept, k) for k in WORDS} == changed
         api_client.force_login(other_user)
-        assert api_client.patch(image["url"], both, format="json").status_code == 404
+        assert api_client.patch(image["url"], WORDS, format="json").status_code == 404
+
+    def test_an_image_is_not_added_without_both_texts(self, vision, auth_client):
+        url = f"{API}/objectives/{objective(auth_client)['id']}/images"
+        missing = self.add(auth_client, url, words={})
+        assert missing.status_code == 400
+        assert set(missing.json()["errors"]) == {"title", "description"}
+        for field, size in (("title", 80), ("description", 280)):
+            for wrong in ("", "   ", "x" * (size + 1)):
+                refused = self.add(auth_client, url, words={**WORDS, field: wrong})
+                assert (refused.status_code, list(refused.json()["errors"])) == (400, [field])
+        assert not VisionImage.objects.exists()
+
+    def test_another_user_adds_no_image(self, vision, auth_client, api_client, other_user):
+        url = f"{API}/objectives/{objective(auth_client)['id']}/images"
+        api_client.force_login(other_user)
+        assert self.add(api_client, url).status_code == 404
+
+    def test_an_old_image_without_texts_stays_and_takes_both(self, vision, auth_client):
+        row = Objective.objects.get(id=objective(auth_client)["id"])
+        old = VisionImage.objects.create(
+            user=row.user, vision=row.vision, objective=row, content=b"image"
+        )
+        shown = auth_client.get(f"{API}/objectives/{row.id}").json()["images"][0]
+        assert (shown["title"], shown["description"]) == (None, None)
+        half = auth_client.patch(shown["url"], {"title": "My guitar"}, format="json")
+        assert (half.status_code, list(half.json()["errors"])) == (400, ["description"])
+        old.refresh_from_db()
+        assert old.title is None
+        full = auth_client.patch(shown["url"], WORDS, format="json").json()["images"][0]
+        assert {k: full[k] for k in WORDS} == WORDS
 
     def test_the_cover_takes_no_title(self, vision, auth_client):
         cover = auth_client.put(
@@ -770,7 +805,7 @@ class TestDataRights:
     def test_the_export_has_the_vision_and_its_images(self, vision, auth_client, user):
         data = objective(auth_client)
         url = f"{API}/objectives/{data['id']}/images"
-        auth_client.post(url, {"image": picture()}, format="multipart")
+        auth_client.post(url, {"image": picture(), **WORDS}, format="multipart")
         export = build_export(DataExport.objects.create(user=user).id)
         with zipfile.ZipFile(export.file_path) as archive:
             names = archive.namelist()
