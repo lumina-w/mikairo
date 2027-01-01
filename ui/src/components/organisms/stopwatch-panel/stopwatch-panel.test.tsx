@@ -124,6 +124,16 @@ describe('StopwatchPanel', () => {
     expect(bar).toHaveAttribute('aria-valuetext', '20 of 30 minutes');
   });
 
+  it('shows the figure of the progress under the bar, read only once (WCAG 1.3.1)', () => {
+    const progress = { label: 'Read today', value: 20, max: 30, valueText: '20 of 30 minutes' };
+    const { rerender } = render(<StopwatchPanel {...base} progress={progress} />);
+    const figure = screen.getByText('20 of 30 minutes');
+    expect(figure).toBeVisible();
+    expect(figure).toHaveAttribute('aria-hidden', 'true');
+    rerender(<StopwatchPanel {...base} />);
+    expect(screen.queryByText('20 of 30 minutes')).toBeNull();
+  });
+
   it('pauses, stops and discards from the keyboard (WCAG 2.1.1)', async () => {
     const onPause = vi.fn();
     const onStop = vi.fn();

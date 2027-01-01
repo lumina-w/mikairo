@@ -18,7 +18,7 @@ export interface StopwatchProgress {
   max: number;
   /** What is logged today, in the habit's unit. */
   value: number;
-  /** The value in words, such as "20 of 30 minutes". */
+  /** The value in words, shown under the bar and read as its value, such as "20 of 30 minutes". */
   valueText: string;
 }
 
@@ -129,13 +129,23 @@ export function StopwatchPanel({
         )}
       </div>
       {progress && (
-        <div className="w-full">
+        <div className="flex w-full flex-col gap-1">
           <ProgressBar
             label={progress.label}
             max={progress.max}
             value={progress.value}
             valueText={progress.valueText}
           />
+          {/* The bar reads the same words as its value, so the visible copy is not read twice. */}
+          <Text
+            as="span"
+            variant="caption"
+            tone="muted"
+            aria-hidden="true"
+            className="tabular-nums"
+          >
+            {progress.valueText}
+          </Text>
         </div>
       )}
       <div className="flex w-full flex-col gap-3">

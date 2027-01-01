@@ -27,7 +27,7 @@ StopwatchPanel renders a [Card](?path=/docs/atoms-card--docs), a [Text](?path=/d
 2. **Habit:** a [Text](?path=/docs/atoms-text--docs) `h2` in the `heading-3` style, the name of the habit, with its category under it when `category` is set: a [CategoryDot](?path=/docs/atoms-categorydot--docs) and its path.
 3. **Time:** a [TimeDisplay](?path=/docs/atoms-timedisplay--docs) at 60 px, a `timer` region named by `elapsedLabel`.
 4. **Paused:** a neutral [StatusPill](?path=/docs/atoms-statuspill--docs) under the time, only while paused.
-5. **Progress:** an optional [ProgressBar](?path=/docs/atoms-progressbar--docs) of the habit today.
+5. **Progress:** an optional [ProgressBar](?path=/docs/atoms-progressbar--docs) of the habit today, with its value in words under it (`valueText`).
 6. **Main action:** Start before the run, then Pause or Resume in the same place.
 7. **Stop:** a primary [Button](?path=/docs/atoms-button--docs) beside the main action once the run started.
 8. **Discard:** a `dangerGhost` [Button](?path=/docs/atoms-button--docs) under the actions once the run started.
@@ -40,7 +40,7 @@ With or without the habit's progress today.
 
 ### With progress
 
-The habit's progress today under the time, as in its card in Today.
+The habit's progress today under the time, the bar and its figure, as in its card in Today.
 
 **When to use:** a habit with a goal for the day.
 
@@ -56,6 +56,12 @@ The habit's progress today under the time, as in its card in Today.
       component: 'Atoms/ProgressBar',
       token: '--mk-color-action',
       value: 'label, valueText',
+    },
+    {
+      part: 'Progress figure',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      value: 'caption, muted',
     },
   ]}
 />
@@ -292,11 +298,11 @@ From 1024 px the panel keeps the width of its column; a long name wraps.
   requiredWhen={{ startDisabledReason: 'When startDisabled is true' }}
 />
 
-`status` picks the actions. `elapsed` is the time without the pauses in seconds, and `elapsedLabel` says it in words. `category` adds the colour of the area and the path of the habit under its name. `progress` adds the bar of the day. Each action has its label and its handler. `startDisabled` blocks Start with a required `startDisabledReason`.
+`status` picks the actions. `elapsed` is the time without the pauses in seconds, and `elapsedLabel` says it in words. `category` adds the colour of the area and the path of the habit under its name. `progress` adds the bar of the day and its figure. Each action has its label and its handler. `startDisabled` blocks Start with a required `startDisabledReason`.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The habit is a heading, the time a `timer` region named in words, and the progress a `progressbar` with its value in words.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The habit is a heading, the time a `timer` region named in words, and the progress a `progressbar` with its value in words; the visible figure is hidden from assistive technology, so it is read once.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A paused run says Paused in text.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Every action is a native button.
 - [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving, updating content can be paused. The timer does not announce each second: it is read on demand.
