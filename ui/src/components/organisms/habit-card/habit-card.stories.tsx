@@ -3,11 +3,14 @@ import {
   CalendarClock,
   Check,
   CircleCheck,
+  Hourglass,
   Pencil,
   Play,
   Plus,
   Repeat,
   RotateCcw,
+  Target,
+  Telescope,
   X,
 } from 'lucide-react';
 import type { ComponentProps } from 'react';
@@ -289,4 +292,35 @@ export const NotSynced: Story = {
 export const OpensDetail: Story = {
   tags: ['!dev'],
   args: { href: undefined, onTitleClick: () => undefined, titleHint: 'See the detail' },
+};
+
+export const Goal: Story = {
+  tags: ['!dev'],
+  args: {
+    actions: (
+      <Button icon={Pencil} size="sm" variant="secondary">
+        Record
+      </Button>
+    ),
+    color: 'indigo',
+    controlLabel: 'Read more: in progress',
+    kind: {
+      label: 'Monthly goal',
+      icon: Target,
+      frequency: 'January',
+      due: { icon: Hourglass, label: '6 days left', tone: 'warning' },
+    },
+    meta: 'Mind · Learning',
+    objective: { icon: Telescope, label: 'For: Learn every week' },
+    progress: {
+      max: 100,
+      minimum: 60,
+      summary: '40% progress · 60% expected',
+      value: 40,
+      valueText: '40% progress',
+    },
+    streak: undefined,
+    title: 'Read more',
+    week: undefined,
+  },
 };

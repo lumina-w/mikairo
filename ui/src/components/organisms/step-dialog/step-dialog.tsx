@@ -49,7 +49,7 @@ export interface StepDialogProps {
    * on one page.
    */
   inline?: boolean | 'sheet';
-  /** A smaller card, 640 px wide and lower, for a form whose tallest step fits in it. */
+  /** A smaller card, 640 px wide and with a lower limit, for a form whose tallest step fits in it. */
   compact?: boolean;
   /**
    * Runs when the person closes it: the X, Escape or, on a phone, a swipe down on the handle; the
@@ -119,11 +119,11 @@ export function StepDialogFields({
 /**
  * A form split in steps over the current screen, such as creating a goal: the step in words over a
  * progress bar, the fields of the step, and a footer with Back and the primary action, which the
- * product keeps disabled until the step is complete. From 768 px it is a centred card of a fixed
- * size, so it never jumps between steps; below it rises from the bottom edge with a handle, as
- * BottomSheet does, 48 px short of the screen. Each
- * step is written to fit: only when the person enlarges the text or an answer is long does the
- * content go in parts, or scroll without a PartsProvider. A click on the scrim does nothing.
+ * product keeps disabled until the step is complete. The card is as tall as its step, up to a limit,
+ * and goes softly to the height of the next one. From 768 px it is centred; below it rises from the
+ * bottom edge with a handle, as BottomSheet does, up to 8 px short of the screen. Each step is
+ * written to fit: only when the person enlarges the text or an answer is long does the content go
+ * in parts, or scroll without a PartsProvider. A click on the scrim does nothing.
  */
 export function StepDialog({
   actions,
@@ -145,7 +145,7 @@ export function StepDialog({
   const scrimRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  const parts = useFitParts(panelRef, progress.label);
+  const parts = useFitParts(panelRef, progress.label, contentRef);
   const position = stepProgressValue(progress);
   const shownPosition = useRef(position);
   const titleId = useId();
@@ -173,7 +173,7 @@ export function StepDialog({
   const card = (
     <div
       className={cn(
-        'flex h-full flex-col bg-surface-elevated text-fg shadow-lg forced-colors:border forced-colors:border-[CanvasText]',
+        'flex min-h-0 flex-auto flex-col bg-surface-elevated text-fg shadow-lg forced-colors:border forced-colors:border-[CanvasText]',
         // The fields keep the height the padding of a short sheet would take.
         shape === 'modal' ? 'gap-4 rounded-sheet p-6' : 'gap-3 rounded-t-sheet px-5 pb-4',
         !shape && 'md:gap-4 md:rounded-sheet md:p-6',
@@ -204,7 +204,7 @@ export function StepDialog({
         noValidate
         onSubmit={onSubmit}
         className={cn(
-          'flex min-h-0 flex-1 flex-col',
+          'flex min-h-0 flex-auto flex-col',
           shape === 'modal' ? 'gap-4' : 'gap-3',
           !shape && 'md:gap-4',
         )}
@@ -218,7 +218,7 @@ export function StepDialog({
           aria-busy={busy || undefined}
           inert={busy || undefined}
           className={cn(
-            'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain scrollbar-brand py-1 outline-none',
+            'flex min-h-0 flex-auto flex-col gap-4 overflow-y-auto overscroll-contain scrollbar-brand py-1 outline-none',
             shape === 'modal' ? '-mx-6 px-6' : '-mx-5 px-5',
             !shape && 'md:-mx-6 md:px-6',
           )}
@@ -252,10 +252,10 @@ export function StepDialog({
         role="dialog"
         aria-labelledby={titleId}
         className={cn(
-          '@container w-full',
+          '@container flex w-full flex-col',
           compact
-            ? 'h-(--mk-size-step-dialog-height-compact) max-w-(--mk-size-dialog-lg)'
-            : 'h-(--mk-size-step-dialog-height) max-w-(--mk-size-dialog-xl)',
+            ? 'max-h-(--mk-size-step-dialog-height-compact) max-w-(--mk-size-dialog-lg)'
+            : 'max-h-(--mk-size-step-dialog-height) max-w-(--mk-size-dialog-xl)',
         )}
       >
         {card}
@@ -298,15 +298,15 @@ export function StepDialog({
         className={cn(
           sheetPlace,
           modalPlace,
-          // Taller than a short sheet: a step of a form fits without splitting in parts.
-          '@container fixed z-(--mk-z-index-modal) h-[calc(100dvh-var(--mk-space-2))] outline-none',
+          // The limit is higher than a short sheet's: a step fits without splitting in parts.
+          '@container fixed z-(--mk-z-index-modal) flex max-h-[calc(100dvh-var(--mk-space-2))] flex-col outline-none',
           compact
-            ? 'md:h-[min(var(--mk-size-step-dialog-height-compact),calc(100dvh-2*var(--mk-space-12)))] md:max-w-(--mk-size-dialog-lg)'
-            : 'md:h-[min(var(--mk-size-step-dialog-height),calc(100dvh-2*var(--mk-space-12)))] md:max-w-(--mk-size-dialog-xl)',
+            ? 'md:max-h-[min(var(--mk-size-step-dialog-height-compact),calc(100dvh-2*var(--mk-space-12)))] md:max-w-(--mk-size-dialog-lg)'
+            : 'md:max-h-[min(var(--mk-size-step-dialog-height),calc(100dvh-2*var(--mk-space-12)))] md:max-w-(--mk-size-dialog-xl)',
         )}
       >
         {card}
-        <SoftChanges bodyRef={panelRef} />
+        <SoftChanges bodyRef={panelRef} cardRef={contentRef} />
         <SoftExit cardRef={contentRef} scrimRef={scrimRef} />
       </RadixDialog.Content>
     </RadixDialog.Root>

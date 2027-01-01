@@ -255,6 +255,8 @@ export type {
   MultiSelectFieldDisabledProps,
   MultiSelectFieldOption,
   MultiSelectFieldProps,
+  MultiSelectFieldSearchLabels,
+  MultiSelectFieldSearchProps,
 } from '@/components/molecules/multi-select-field';
 export { NavItem, NavItemLayoutProvider } from '@/components/molecules/nav-item';
 export type {

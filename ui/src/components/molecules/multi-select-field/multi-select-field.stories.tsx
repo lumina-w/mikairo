@@ -11,6 +11,17 @@ const areas: MultiSelectFieldOption[] = [
   { value: 'home', label: 'Home', color: 'cyan' },
 ];
 
+const habits: MultiSelectFieldOption[] = [
+  'Drink water',
+  'Morning stretch',
+  'Meditation',
+  'Read before bed',
+  'Run 5 km',
+  'Sleep eight hours',
+  'Strength training',
+  'Walk after lunch',
+].map((label) => ({ value: label, label }));
+
 // A field is as wide as its column. Typed on its own: inferred inline, the unions of the props
 // collapse the story args to never.
 const inColumn: Decorator = (Story) => (
@@ -82,5 +93,30 @@ export const DisabledOption: Story = {
       { value: 'money', label: 'Money', disabled: true, disabledReason: 'Not available yet' },
     ],
   },
+  decorators: [withRoom],
+};
+
+/** The text field of a form, in place of the all row and the count of a filter. */
+const search = {
+  allLabel: undefined,
+  countLabel: undefined,
+  label: 'Habits',
+  options: habits,
+  searchable: true,
+  searchLabels: {
+    chosen: 'Chosen habits',
+    empty: 'No habit matches',
+    placeholder: 'Search a habit',
+    remove: (label: string) => `Remove ${label}`,
+    results: (count: number) => `${String(count)} habits`,
+  },
+} as const;
+export const Searchable: Story = {
+  tags: ['!dev'],
+  args: { ...search, defaultValue: ['Drink water', 'Run 5 km'] },
+};
+export const SearchableOpen: Story = {
+  tags: ['!dev'],
+  args: { ...search, defaultOpen: true, defaultValue: ['Drink water'] },
   decorators: [withRoom],
 };

@@ -108,9 +108,14 @@ function slidePart(body: HTMLElement | null, direction: -1 | 1): void {
 /**
  * Splits the content of a dialog in parts when it does not fit, by hiding the rows of the other
  * ones. Returns the Pagination to draw under the body, or null when everything fits. Another `step`,
- * or another first element, starts on its first part.
+ * or another first element, starts on its first part. `cardRef` is the box SoftChanges resizes, when
+ * it is not the parent of the body, so nothing is measured at a height it is only passing through.
  */
-export function useFitParts(ref: RefObject<HTMLElement | null>, step?: string): ReactNode {
+export function useFitParts(
+  ref: RefObject<HTMLElement | null>,
+  step?: string,
+  cardRef?: RefObject<HTMLElement | null>,
+): ReactNode {
   const words = useContext(PartsContext);
   const enabled = words !== undefined;
   const [count, setCount] = useState(1);
@@ -214,8 +219,8 @@ export function useFitParts(ref: RefObject<HTMLElement | null>, step?: string): 
   }, [enabled, ref, step]);
 
   const layout = useCallback(() => {
-    atFinalHeight(ref.current?.parentElement ?? null, measure);
-  }, [measure, ref]);
+    atFinalHeight(cardRef?.current ?? ref.current?.parentElement ?? null, measure);
+  }, [cardRef, measure, ref]);
 
   useLayoutEffect(layout);
 

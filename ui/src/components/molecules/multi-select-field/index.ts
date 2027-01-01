@@ -3,4 +3,6 @@ export type {
   MultiSelectFieldDisabledProps,
   MultiSelectFieldOption,
   MultiSelectFieldProps,
+  MultiSelectFieldSearchLabels,
+  MultiSelectFieldSearchProps,
 } from '@/components/molecules/multi-select-field/multi-select-field';

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Check } from 'lucide-react';
+import { Check, Hourglass, Telescope } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from '@/components/atoms/button';
@@ -179,6 +179,48 @@ describe('HabitLogRow', () => {
       />,
     );
     expect(screen.getByText('Log').parentElement).toHaveClass('@wide:col-start-3');
+  });
+
+  it('lines up the goals: no streak, one action and an empty place for a missing part', () => {
+    const { container } = render(
+      <HabitLogRow
+        {...base}
+        columns="goal"
+        actions={<button type="button">Record</button>}
+        progress={{ summary: '90% · 9 of 10', parts: ['90%', '', '9 of 10'] }}
+        streak={{ count: 5, label: '5 day streak' }}
+      />,
+    );
+    const progress = container.querySelector('[data-part="progress"]');
+    expect(progress?.children).toHaveLength(3);
+    expect(progress?.children[1]).toBeEmptyDOMElement();
+    // In lines, nothing separates the empty part.
+    expect(progress).toHaveTextContent('90% · 9 of 10');
+    expect(screen.queryByText('5 day streak')).not.toBeInTheDocument();
+    expect(screen.getByText('Record').parentElement).toHaveClass('@wide:col-start-4');
+  });
+
+  it('says how close the date of a goal is and what it is for, in words (WCAG 1.4.1)', () => {
+    const due = { icon: Hourglass, label: '3 days left', tone: 'danger' as const };
+    const { container, rerender } = render(
+      <HabitLogRow
+        {...base}
+        columns="goal"
+        kind={{ label: 'Monthly goal', frequency: 'December', due }}
+        objective={{ icon: Telescope, label: 'For: Run a marathon' }}
+      />,
+    );
+    expect(screen.getByText('3 days left')).toHaveAttribute('data-tone', 'danger');
+    const line = container.querySelector('[data-part="objective"]');
+    expect(line).toHaveTextContent('For: Run a marathon');
+    expect(line).toHaveClass('text-action-text');
+    rerender(<HabitLogRow {...base} />);
+    expect(container.querySelector('[data-part="objective"]')).toBeNull();
+  });
+
+  it('keeps the first column for the only part of a goal', () => {
+    render(<HabitLogRow {...base} columns="goal" progress={{ summary: '90%' }} />);
+    expect(screen.getByText('90%')).not.toHaveClass('@wide:col-span-3');
   });
 
   it('gives the title a 44 px target (WCAG 2.5.8)', () => {

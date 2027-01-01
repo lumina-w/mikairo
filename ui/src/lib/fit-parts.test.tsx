@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Tabs } from '@/components/molecules/tabs';
 import { Dialog } from '@/components/organisms/dialog/dialog';
+import { StepDialog } from '@/components/organisms/step-dialog/step-dialog';
 import { partsOf } from '@/lib/fit-parts';
 import { PartsProvider, type PartsWords } from '@/lib/parts-words';
 
@@ -191,6 +192,46 @@ describe('a dialog split in parts', () => {
     await act(async () => Promise.resolve());
     expect(isOff('Day')).toBe(false);
     expect(screen.getByText('Part 3 of 3')).toBeInTheDocument();
+  });
+
+  it('measures a step at the height its card is going to, not half way', () => {
+    const resizing = {
+      currentTime: 10,
+      effect: { getComputedTiming: () => ({ endTime: 250 }) },
+      id: 'soft-resize',
+      playState: 'running',
+    };
+    HTMLElement.prototype.animate = () => ({ finished: Promise.resolve() }) as unknown as Animation;
+    HTMLElement.prototype.getAnimations = function (this: HTMLElement) {
+      return this.getAttribute('role') === 'dialog' ? [resizing as unknown as Animation] : [];
+    };
+    // The card is still low for its 150 px of fields, which fit once it has grown.
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() =>
+      resizing.currentTime === 250 ? 150 : 50,
+    );
+    render(
+      <PartsProvider words={words}>
+        <StepDialog
+          open
+          title="New goal"
+          closeLabel="Close"
+          onClose={() => undefined}
+          onSubmit={() => undefined}
+          actions={null}
+          progress={{ label: 'Step 1 of 2', name: 'Steps', step: 1, total: 2 }}
+        >
+          <div data-height="75">
+            <input aria-label="Name" />
+          </div>
+          <div data-height="75">
+            <input aria-label="Total" />
+          </div>
+        </StepDialog>
+      </PartsProvider>,
+    );
+    expect(screen.queryByText(/^Part 1 of/)).toBeNull();
+    expect(isOff('Total')).toBe(false);
+    expect(resizing.currentTime).toBe(10);
   });
 
   it('scrolls as before when the product gives no words', () => {

@@ -12,14 +12,17 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A multi-select field narrows a list by several values at once, such as the areas of the habits on Today. It is a label and a control that says what is chosen and opens a list of options. A choice toggles its option and the list stays open, so the person picks as many as they want in one go. Nothing chosen means all, which is also the first row of the list and clears the choices. It follows the ARIA select-only combobox pattern with a multiselectable listbox: the focus stays on the control, which points at the active option with `aria-activedescendant`.
 
-MultiSelectField is built from library components: the [Label](?path=/docs/atoms-label--docs) above the control, a [Popover](?path=/docs/atoms-popover--docs) for the floating list, an [Option](?path=/docs/atoms-option--docs) for each row, a [CategoryDot](?path=/docs/atoms-categorydot--docs) for the colour of an area, an [Icon](?path=/docs/atoms-icon--docs) for the chevron and a [Tooltip](?path=/docs/atoms-tooltip--docs) that says why a disabled field is disabled. The [FilterSheet](?path=/docs/organisms-filtersheet--docs) puts one per filter in a row with its `dropdowns` layout.
+With `searchable` it chooses from a long list inside a form, such as the habits of a goal: the control is a text field that narrows the list, and each chosen option shows under it with a ✕ that removes it. Nothing chosen then means none, so there is no all row.
+
+MultiSelectField is built from library components: the [Label](?path=/docs/atoms-label--docs) above the control, a [Popover](?path=/docs/atoms-popover--docs) for the floating list, an [Option](?path=/docs/atoms-option--docs) for each row, a [CategoryDot](?path=/docs/atoms-categorydot--docs) for the colour of an area, an [Icon](?path=/docs/atoms-icon--docs) for the chevron and a [Tooltip](?path=/docs/atoms-tooltip--docs) that says why a disabled field is disabled. The search adds an [Input](?path=/docs/atoms-input--docs), and a static [Chip](?path=/docs/atoms-chip--docs) with an [IconButton](?path=/docs/atoms-iconbutton--docs) for each choice. The [FilterSheet](?path=/docs/organisms-filtersheet--docs) puts one per filter in a row with its `dropdowns` layout.
 
 ## When to use
 
 - **Several values from a list, where none means all:** the areas, the types or the status of a filter.
+- **Several values from a long list in a form:** the same field with `searchable`.
 - **One value from a list:** Use a [SelectField](?path=/docs/molecules-selectfield--docs).
 - **A few short options with room to show them:** Use a [ChipGroup](?path=/docs/molecules-chipgroup--docs) with `selectionMode="multiple"`.
-- **Several answers of a form, all visible:** Use a [CheckboxGroup](?path=/docs/molecules-checkboxgroup--docs).
+- **A few answers of a form, all visible:** Use a [CheckboxGroup](?path=/docs/molecules-checkboxgroup--docs).
 
 ## Anatomy
 
@@ -27,13 +30,14 @@ MultiSelectField is built from library components: the [Label](?path=/docs/atoms
 2. **Control:** a `combobox` 44 px high (`control-md`), with the `control` radius and a `border-control` border, that shows `allLabel`, the label of the one choice with its [CategoryDot](?path=/docs/atoms-categorydot--docs), or the text of several.
 3. **Chevron:** a 20 px ChevronDown [Icon](?path=/docs/atoms-icon--docs) in `fg-muted`, turned up while the list is open.
 4. **List:** a [Popover](?path=/docs/atoms-popover--docs) at least as wide as the control, 4 px from it, with a `listbox` of [Option](?path=/docs/atoms-option--docs) rows (`sm`, 44 px), at most 288 px high before it scrolls.
-5. **All row:** the first row, `allLabel`, checked while nothing is chosen; it clears the choices.
+5. **All row:** the first row, `allLabel`, checked while nothing is chosen; it clears the choices. Not in a search.
+6. **Chosen options, only in a search:** a row of static [Chip](?path=/docs/atoms-chip--docs) under the field, in the order they were chosen, each with a ✕.
 
 <ThemePreview of={MultiSelectFieldStories.Playground} layout="light" />
 
 ## Variants
 
-The control reads several choices as a count or as their labels.
+The control reads several choices as a count or as their labels, or searches the list.
 
 ### Count
 
@@ -63,6 +67,27 @@ Without `countLabel` the control lists the chosen labels in the order of the opt
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Text', token: '--mk-text-style-body', utility: 'truncate' }]}
+/>
+
+### Search
+
+`searchable` with `searchLabels`: a press on the field opens the whole list, and typing narrows it, ignoring case and accents. The list and the text stay while the person chooses; closing the list clears the text. Below 768 px the list is a sheet over the field, so it has a text field of its own.
+
+**When to use:** a form with more options than fit as checks, such as the habits of a goal.
+
+**When not to use:** a filter, where nothing chosen means all.
+
+<ThemePreview of={MultiSelectFieldStories.Searchable} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Field', component: 'Atoms/Input', token: '--mk-size-control-md' },
+    { part: 'Search icon', component: 'Atoms/Icon', token: '--mk-size-icon-md', value: 'Search' },
+    { part: 'Choice', component: 'Atoms/Chip', token: '--mk-size-control-sm', value: 'static, sm' },
+    { part: 'Remove', component: 'Atoms/IconButton', token: '--mk-size-tap', value: 'field, X' },
+    { part: 'Gap between choices', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
 />
 
 ## Sizes
@@ -137,6 +162,24 @@ The list over the content: the chosen options carry a check mark and the option 
     { part: 'List', component: 'Atoms/Popover', value: 'as wide as the control or its content' },
     { part: 'Active option', component: 'Atoms/Option', token: '--mk-color-action-subtle' },
     { part: 'Check', component: 'Atoms/Option', token: '--mk-color-action-text' },
+  ]}
+/>
+
+### Open search
+
+The field keeps the focus and the caret; the list shows every option until the person types. When nothing matches, `searchLabels.empty` takes the place of the list.
+
+**When to use:** shown by itself on a press, Enter, an arrow key or a typed letter.
+
+**When not to use:** a preview that should stay closed.
+
+<ThemePreview of={MultiSelectFieldStories.SearchableOpen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'List', component: 'Atoms/Popover', value: 'as wide as the field or its content' },
+    { part: 'No match', token: '--mk-text-style-body-sm', value: 'searchLabels.empty' },
   ]}
 />
 
@@ -286,7 +329,7 @@ The list's panel and its rows keep the tokens of the [Popover](?path=/docs/atoms
 
 <PropsTable of={MultiSelectFieldStories} />
 
-`label`, `allLabel` and `options` are required. Each option has a `value` and a `label`, and may have a `color`, `disabled` and a `disabledReason`; a disabled option needs its reason. Use `value` with `onValueChange` when the product owns the values, or `defaultValue` when the field does. `defaultOpen` opens the list on mount without moving the focus, for previews.
+`label` and `options` are required, with `allLabel` in a filter or `searchable` and `searchLabels` in a search. Each option has a `value` and a `label`, and may have a `color`, `disabled` and a `disabledReason`; a disabled option needs its reason. Use `value` with `onValueChange` when the product owns the values, or `defaultValue` when the field does. `defaultOpen` opens the list on mount without moving the focus, for previews.
 
 ## Accessibility
 
@@ -294,11 +337,12 @@ The list's panel and its rows keep the tokens of the [Popover](?path=/docs/atoms
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A chosen option shows a check mark and a semibold label, and the dot of an area always sits next to its name.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The control and the options, in both themes.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Every key is in the table below.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. The control is one tab stop and keeps the focus while the list is open; Escape closes the list and not the dialog around it.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. The control is one tab stop and keeps the focus while the list is open; Escape closes the list and not the dialog around it. Removing a choice moves the focus to the one beside it, or to the field.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Keyboard focus is visible. The control shows a 2 px `action` outline.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The control and every option are 44 px high.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The control, every option and the ✕ of a choice are 44 px high.
 - [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided. A visible label always.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The control is a `combobox` with `aria-expanded`, `aria-controls`, `aria-haspopup="listbox"`, `aria-activedescendant` and what is chosen as its text; each option carries `aria-selected`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The control is a `combobox` with `aria-expanded`, `aria-controls`, `aria-haspopup="listbox"`, `aria-activedescendant` and what is chosen as its text; each option carries `aria-selected`. In a search it is an editable `combobox` with `aria-autocomplete="list"`, and each ✕ is named by `searchLabels.remove`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). A status is announced without moving the focus. A search says how many options match, or that none does.
 
 <table>
   <thead>
@@ -358,11 +402,14 @@ The list's panel and its rows keep the tokens of the [Popover](?path=/docs/atoms
   </tbody>
 </table>
 
+In a search, Space, Home, End and the letters stay with the text, Enter toggles the active option, or opens the list, and never sends the form, and Escape and Tab also clear the text.
+
 ## Content
 
 - **Label:** a noun for what is chosen, in the singular, no final period: Area, Type, Status.
 - **All:** one word that agrees with the label in its language: All, Todas (Área), Todos (Tipo).
 - **Count:** the number and its noun: 2 areas.
+- **Search:** the verb and the noun: Search a habit. When nothing matches, say what: No habit matches.
 - **Options:** the name of the value, one to three words.
 
 ## Do and don't

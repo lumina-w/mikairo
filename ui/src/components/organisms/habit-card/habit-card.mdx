@@ -30,9 +30,9 @@ Every habit has the same parts in the same order, whatever it measures. Logging 
 ## Anatomy
 
 1. **Title:** a heading at `headingLevel` that names the card and leads to the detail: a link, or a button that opens it in a dialog (`onTitleClick`). An info button (`kind.info`) right after its last word explains how the habit is measured. The 44 px status circle before it is a display.
-2. **Meta line (optional):** the category dot, then the category and the block.
+2. **Meta line (optional):** the category dot, then the category and the block; on a goal, what it is for on the line below (`objective`).
 3. **Streak (optional):** the flame at the end of the header.
-4. **Kind (optional):** how it is measured, in a chip, and how often it is due.
+4. **Kind (optional):** how it is measured, in a chip, and how often it is due; on a goal, a pill with how close its date is (`kind.due`).
 5. **Status:** the status in words, then at risk and not synced.
 6. **Progress (optional):** the bar, its tone from the status or `progress.tone`, and the line in words.
 7. **Week (optional):** the dots of the seven days and the count.
@@ -164,6 +164,30 @@ Start session in place of the log actions, blocked with its reason outside the h
   rows={[
     { part: 'Title height', token: '--mk-space-6', utility: 'min-h-6' },
     { part: 'Title hit area', token: '--mk-size-tap', utility: 'before:h-tap' },
+  ]}
+/>
+
+### Goal
+
+`kind.due` says how close the date is, in a [StatusPill](?path=/docs/atoms-statuspill--docs), and `objective` what the goal is for, on its own line. Both are text, never a link.
+
+**When to use:** a goal of the Goals page, with a period that starts or ends. Without an objective, say so with `muted`.
+
+**When not to use:** a habit; it has no last day and no objective.
+
+<ThemePreview of={HabitCardStories.Goal} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Date', component: 'Atoms/StatusPill', value: 'tone from the days left' },
+    { part: 'Objective colour', token: '--mk-color-action-text', utility: 'text-action-text' },
+    {
+      part: 'Objective weight',
+      token: '--mk-font-weight-semibold',
+      utility: 'font-(weight:--mk-font-weight-semibold)',
+    },
+    { part: 'No objective', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
   ]}
 />
 
@@ -452,7 +476,7 @@ The product works out `status` from `today.day_state` and `period`: `min-met` an
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. The card is an `article` named by its title heading, at the level its place in the page needs.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The kind, the status, the sync wait and the risk are words.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The kind, the date of a goal, the status, the sync wait and the risk are words.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Enter and Space open the dialog of the title.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The hit area of a title that opens a dialog is 44 px; the actions keep the size of their Button.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The circle is an image named by the habit and its status; the bar reads its value in words. A title that opens a dialog is a button named by the title, described by `titleHint` and marked with `aria-haspopup`.
@@ -483,6 +507,8 @@ The product works out `status` from `today.day_state` and `period`: `min-met` an
 ## Content
 
 - **Kind:** the way it is measured in one to four words, then the frequency: Yes or no, 3 times a week; Several times a day, Daily.
+- **Date of a goal:** the days in words, never only the colour: Starts in 5 days, 3 days left, Ends today.
+- **Objective:** what the goal is for, or that it has none: For: Run a marathon, No objective.
 - **Meta line:** the category, then the block when it has one: Health; Work · Today 8:00 to 12:00.
 - **Progress line:** the total, the minimum and the target with their unit: 1.2 L · min 1.5 L · target 2 L.
 - **Status:** what happened that day, in a few words: Not logged yet, In progress, Minimum met, Target met, You did not do it, Clean day, Starts at 3:00 PM.

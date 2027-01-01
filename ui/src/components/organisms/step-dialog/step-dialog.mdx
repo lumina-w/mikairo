@@ -24,7 +24,7 @@ StepDialog renders a [Text](?path=/docs/atoms-text--docs) title, a ghost [IconBu
 ## Anatomy
 
 1. **Scrim:** `scrim` over the whole screen; a click on it does nothing, so a half-filled form is never lost.
-2. **Card:** `surface-elevated`, centred, 720 by 580 px; below 768 px it sits on the bottom edge at the full width, with a handle, 8 px short of the screen.
+2. **Card:** `surface-elevated`, centred, 720 px wide and as tall as its step, up to 580 px; below 768 px it sits on the bottom edge at the full width, with a handle, up to 8 px short of the screen.
 3. **Title:** a [Text](?path=/docs/atoms-text--docs) in the `heading-3` style, an `h2`, the dialog's name.
 4. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X, named by `closeLabel`.
 5. **Steps:** a [StepProgress](?path=/docs/molecules-stepprogress--docs), such as Step 2 of 5: Goal over its bar; never tabs, because the steps go in order.
@@ -69,15 +69,15 @@ No `back`: the primary action stays at the end.
 
 ## Sizes
 
-One size, the same on every step, so the card never jumps. The next step slides in from the end and the previous one from the start, over `motion-duration-sheet`; with reduced motion they only fade in.
+One width for every step; the height follows the step on screen, up to a limit. The card goes to the height of the next step over `motion-duration-sheet` instead of jumping, and at once with reduced motion. The next step slides in from the end and the previous one from the start, over `motion-duration-sheet`; with reduced motion they only fade in.
 
 ### Card
 
-Up to 720 px wide and 580 px high, the height of the tallest step of the product, less 48 px above and below on a low window. `compact` makes it 640 px wide and lower, for a form whose tallest step fits in that.
+Up to 720 px wide and as tall as its step, 580 px at most, or 48 px short of a low window above and below. At the limit the footer stays in place and the content goes in parts or scrolls. `compact` makes it 640 px wide with a limit of 548 px, for a form whose tallest step fits in that.
 
 **When to use:** always.
 
-**When not to use:** a form of one or two fields; a Dialog follows its content.
+**When not to use:** a form with a single step; use a Dialog.
 
 <ThemePreview of={StepDialogStories.Playground} layout="rows" />
 
@@ -85,9 +85,28 @@ Up to 720 px wide and 580 px high, the height of the tallest step of the product
   componentColumn
   rows={[
     { part: 'Width', token: '--mk-size-dialog-xl', utility: 'md:max-w-(--mk-size-dialog-xl)' },
-    { part: 'Height', token: '--mk-size-step-dialog-height' },
+    { part: 'Height, at most', token: '--mk-size-step-dialog-height' },
     { part: 'Width, compact', token: '--mk-size-dialog-lg' },
-    { part: 'Height, compact', token: '--mk-size-step-dialog-height-compact' },
+    { part: 'Height, compact, at most', token: '--mk-size-step-dialog-height-compact' },
+  ]}
+/>
+
+### Short step
+
+A step with less to ask makes a lower card, with the footer right under its fields.
+
+**When to use:** shown by itself with a short step.
+
+**When not to use:** to fit more steps in one; keep one question per step.
+
+<ThemePreview of={StepDialogStories.Short} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', value: 'height of the step' },
+    { part: 'Resize', token: '--mk-motion-duration-sheet' },
+    { part: 'Easing', token: '--mk-motion-easing-standard' },
   ]}
 />
 
@@ -146,7 +165,7 @@ The columns read the width of the card; the card itself reads the window.
 
 ### Phone
 
-Below 768 px the card rises from the bottom edge, 8 px short of the screen, with a handle and the sheet corner on top only, as in [BottomSheet](?path=/docs/organisms-bottomsheet--docs). A swipe down on the handle closes it like the X. The fields stack and the two footer buttons share the row.
+Below 768 px the card rises from the bottom edge only as far as its step needs, up to 8 px short of the screen, with a handle and the sheet corner on top only, as in [BottomSheet](?path=/docs/organisms-bottomsheet--docs). A swipe down on the handle closes it like the X. The fields stack and the two footer buttons share the row.
 
 **Applies:** container below 768 px; the fields stack below 480 px.
 
@@ -166,7 +185,7 @@ Below 768 px the card rises from the bottom edge, 8 px short of the screen, with
 
 ### Tablet
 
-From 768 px the card is centred at its full width, with two columns.
+From 768 px the card is centred at its full width and as tall as its step, with two columns.
 
 **Applies:** container from 768 to 1023 px.
 

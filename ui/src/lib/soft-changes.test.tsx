@@ -225,6 +225,45 @@ describe('StepDialog', () => {
   });
 });
 
+describe('the height of a StepDialog', () => {
+  const draw = (step: number) => (
+    <StepDialog
+      open
+      title="New goal"
+      closeLabel="Close"
+      onClose={() => {}}
+      onSubmit={() => {}}
+      actions={null}
+      progress={{ label: `Step ${String(step)} of 2`, name: 'Steps', step, total: 2 }}
+    >
+      <p key={step}>{`Fields ${String(step)}`}</p>
+    </StepDialog>
+  );
+  const heights = () =>
+    played
+      .filter(({ element, id }) => id === 'soft-resize' && element === screen.getByRole('dialog'))
+      .map(({ frames }) => frames.map((frame) => frame.height));
+  const changeStep = async () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() =>
+      screen.queryByText('Fields 2') ? 300 : 500,
+    );
+    const { rerender } = render(draw(1));
+    rerender(draw(2));
+    await act(async () => {});
+  };
+
+  it('goes from the one of a step to the one of the next', async () => {
+    await changeStep();
+    expect(heights()).toEqual([['500px', '300px']]);
+  });
+
+  it('changes at once under reduced motion (WCAG 2.3.3)', async () => {
+    motion('0ms');
+    await changeStep();
+    expect(heights()).toEqual([]);
+  });
+});
+
 describe('TreePicker', () => {
   it('slides into an area and back out of it', async () => {
     const user = userEvent.setup();

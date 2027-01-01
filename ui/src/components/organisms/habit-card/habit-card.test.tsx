@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Check } from 'lucide-react';
+import { Check, Hourglass, Telescope } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -75,6 +75,40 @@ describe('HabitCard', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     rerender(<HabitCard {...base} />);
     expect(screen.queryByText('Yes or no')).toBeNull();
+  });
+
+  it('says how close the date of a goal is in words, with an icon and a tone (WCAG 1.4.1)', () => {
+    const due = { icon: Hourglass, label: '3 days left', tone: 'danger' as const };
+    const { container } = render(
+      <HabitCard {...base} kind={{ label: 'Monthly goal', frequency: 'December', due }} />,
+    );
+    const pill = screen.getByText('3 days left');
+    expect(pill).toHaveAttribute('data-tone', 'danger');
+    expect(pill.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('[data-part="kind"]')).toHaveClass('gap-y-1');
+  });
+
+  it('writes what a goal is for on its own line, as text and not as a link', () => {
+    const { container, rerender } = render(
+      <HabitCard {...base} objective={{ icon: Telescope, label: 'For: Run a marathon' }} />,
+    );
+    const line = container.querySelector('[data-part="objective"]');
+    expect(line).toHaveTextContent('For: Run a marathon');
+    expect(line).toHaveClass('text-action-text');
+    expect(line).not.toHaveClass('text-fg');
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    rerender(<HabitCard {...base} objective={{ label: 'No objective', muted: true }} />);
+    expect(container.querySelector('[data-part="objective"]')).toHaveClass('text-fg-muted');
+  });
+
+  it('draws neither the date nor the objective of a habit', () => {
+    const { container } = render(
+      <HabitCard {...base} kind={{ label: 'Yes or no', frequency: 'Daily' }} />,
+    );
+    const kind = container.querySelector('[data-part="kind"]');
+    expect(kind).not.toHaveClass('gap-y-1');
+    expect(kind?.querySelector('[data-tone]')).toBeNull();
+    expect(container.querySelector('[data-part="objective"]')).toBeNull();
   });
 
   it('renders the title as the router link it is given', () => {

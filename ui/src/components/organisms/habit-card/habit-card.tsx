@@ -30,7 +30,14 @@ import { StatusPill, type StatusPillTone } from '@/components/atoms/status-pill/
 import { StreakFlame, type StreakFlameUnit } from '@/components/atoms/streak-flame/streak-flame';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
-import { type HabitCardKind, HabitKindInfo, HabitKindLine, titleInfoRoom } from '@/lib/habit-kind';
+import {
+  type HabitCardKind,
+  type HabitCardObjective,
+  HabitKindInfo,
+  HabitKindLine,
+  HabitObjectiveLine,
+  titleInfoRoom,
+} from '@/lib/habit-kind';
 import { type TitleActionProps, TitleButton } from '@/lib/title-button';
 
 /** Where the habit stands today; it sets the control, the pill and the bar. */
@@ -127,6 +134,8 @@ export type HabitCardProps = HabitCardTitleProps & {
   meta?: string;
   /** A last line, such as why the day cannot be logged yet or "A freeze kept your streak". */
   note?: string;
+  /** What a goal is for, on its own line under the meta line; a habit has none. */
+  objective?: HabitCardObjective;
   /** Says the last logs wait to sync, such as "Not synced"; an info pill. */
   pendingSyncLabel?: string;
   /** The progress of the open period; Today passes it for every habit, also once complete. */
@@ -176,6 +185,7 @@ export function HabitCard(props: HabitCardProps) {
     kind,
     meta,
     note,
+    objective,
     pendingSyncLabel,
     progress,
     status,
@@ -237,6 +247,7 @@ export function HabitCard(props: HabitCardProps) {
                 </Text>
               </span>
             )}
+            {objective && <HabitObjectiveLine objective={objective} />}
           </div>
           {streak && (
             <span className="flex-none">

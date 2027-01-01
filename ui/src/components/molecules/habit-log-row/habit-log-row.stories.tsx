@@ -1,5 +1,18 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
-import { Check, CircleCheck, Pencil, Play, Plus, Repeat, RotateCcw, X } from 'lucide-react';
+import {
+  AlarmClock,
+  Check,
+  CircleCheck,
+  Hourglass,
+  Pencil,
+  Play,
+  Plus,
+  Repeat,
+  RotateCcw,
+  Target,
+  Telescope,
+  X,
+} from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { HabitLogRow, HabitLogRowAction } from '@/components/molecules/habit-log-row';
 import { ListRow } from '@/components/molecules/list-row';
@@ -244,6 +257,68 @@ const list = () => (
     />
   </ul>
 );
+
+const goalKind = { label: 'Monthly goal', icon: Target };
+
+export const Goals: Story = {
+  tags: ['!dev'],
+  parameters: { desktop: true },
+  render: () => (
+    <ul className="m-0 p-0">
+      <HabitLogRow
+        {...detail}
+        as="li"
+        divider
+        columns="goal"
+        actions={
+          <Button fullWidth icon={Pencil} size="sm" variant="secondary">
+            Record
+          </Button>
+        }
+        atRiskLabel="Behind"
+        color="indigo"
+        kind={{
+          ...goalKind,
+          frequency: 'January',
+          due: { icon: Hourglass, label: '12 days left', tone: 'success' },
+        }}
+        objective={{ icon: Telescope, label: 'For: Learn every week' }}
+        progress={{
+          summary: '40% progress · 60% expected · Pages: 120 of 300',
+          parts: ['40% progress', '60% expected', 'Pages: 120 of 300'],
+        }}
+        status="in-progress"
+        statusLabel="In progress"
+        title="Read more"
+      />
+      <HabitLogRow
+        {...detail}
+        as="li"
+        divider
+        columns="goal"
+        actions={
+          <Button fullWidth icon={Check} size="sm">
+            Close
+          </Button>
+        }
+        color="blue"
+        kind={{
+          ...goalKind,
+          frequency: 'December',
+          due: { icon: AlarmClock, label: 'Closes on its own on Jan 3', tone: 'danger' },
+        }}
+        objective={{ label: 'No objective', muted: true }}
+        progress={{
+          summary: '90% progress · Savings: $900 of $1,000',
+          parts: ['90% progress', '', 'Savings: $900 of $1,000'],
+        }}
+        status="min-met"
+        statusLabel="To close"
+        title="Save"
+      />
+    </ul>
+  ),
+};
 
 export const InList: Story = { tags: ['!dev'], render: list };
 

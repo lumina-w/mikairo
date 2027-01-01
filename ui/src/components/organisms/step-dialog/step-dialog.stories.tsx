@@ -77,6 +77,22 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+/** A step with less to ask makes a lower card. */
+export const Short: Story = {
+  tags: ['!dev'],
+  args: {
+    children: (
+      <FormField
+        label="Title"
+        placeholder="Launch the online store"
+        required
+        maxLength={80}
+        counterLabel={counter}
+        errorMessages={{ valueMissing: 'Write a title.' }}
+      />
+    ),
+  },
+};
 export const Incomplete: Story = {
   tags: ['!dev'],
   args: {

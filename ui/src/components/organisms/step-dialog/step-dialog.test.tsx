@@ -132,14 +132,25 @@ describe('StepDialog', () => {
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
   });
 
-  it('makes the card smaller when it is compact', () => {
+  it('limits the height of the card, lower when it is compact', () => {
     const { rerender } = render(<StepDialog {...base} inline />);
-    expect(screen.getByRole('dialog')).toHaveClass('h-(--mk-size-step-dialog-height)');
+    expect(screen.getByRole('dialog')).toHaveClass('max-h-(--mk-size-step-dialog-height)');
     rerender(<StepDialog {...base} inline compact />);
     expect(screen.getByRole('dialog')).toHaveClass(
-      'h-(--mk-size-step-dialog-height-compact)',
+      'max-h-(--mk-size-step-dialog-height-compact)',
       'max-w-(--mk-size-dialog-lg)',
     );
+  });
+
+  it('is as tall as its step, with no fixed height at any width', async () => {
+    const { dialog } = await openDialog();
+    expect(dialog).toHaveClass('flex', 'flex-col', 'max-h-[calc(100dvh-var(--mk-space-2))]');
+    expect(dialog.className).not.toMatch(/(^|[\s:])h-/);
+    // Every box from the card to the fields starts at its content and gives way at the limit.
+    const body = dialog.querySelector('[data-part="body"]');
+    for (let box = body; box && box !== dialog; box = box.parentElement)
+      expect(box).toHaveClass('min-h-0', 'flex-auto');
+    expect(dialog.querySelector('[data-part="footer"]')).toHaveClass('shrink-0');
   });
 
   it('blocks closing and the fields while it saves', async () => {
