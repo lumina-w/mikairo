@@ -143,6 +143,15 @@ export type {
   LogSheetSaveProps,
   LogSheetShortcutField,
 } from '@/components/organisms/log-sheet';
+export { MainObjectiveCard } from '@/components/organisms/main-objective-card';
+export type {
+  MainObjectiveCardArea,
+  MainObjectiveCardElement,
+  MainObjectiveCardHeadingLevel,
+  MainObjectiveCardMonth,
+  MainObjectiveCardNotice,
+  MainObjectiveCardProps,
+} from '@/components/organisms/main-objective-card';
 export { MilestoneDialog } from '@/components/organisms/milestone-dialog';
 export type {
   MilestoneDialogHeadingLevel,

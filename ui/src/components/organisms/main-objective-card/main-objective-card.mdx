@@ -1,0 +1,410 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as MainObjectiveCardStories from './main-objective-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={MainObjectiveCardStories} />
+
+# MainObjectiveCard
+
+## Overview
+
+**Status:** `beta`
+
+A main objective card shows one of the up to three main objectives of a quarter. The image of its objective of the year leads it, or the colour and the icon of its area, which also tints the card. It gives why it matters, how far it is beside how much today expects, and a bar for each month of the quarter. The whole card opens the objective, except its action.
+
+It is a [Card](?path=/docs/atoms-card--docs) with a [CategoryDot](?path=/docs/atoms-categorydot--docs) for the area, [Text](?path=/docs/atoms-text--docs) for its words, an [Icon](?path=/docs/atoms-icon--docs) in place of a missing image, a [ProgressRing](?path=/docs/atoms-progressring--docs), and a [StatusPill](?path=/docs/atoms-statuspill--docs) for what it is and for each notice.
+
+## When to use
+
+- **The main objectives of a quarter:** up to three cards, in the Quarter view of Vision.
+- **An objective of the year:** Use the [ObjectiveCard](?path=/docs/organisms-objectivecard--docs).
+- **The other objectives of the quarter:** Use a [ListRow](?path=/docs/molecules-listrow--docs) in a [GroupedSection](?path=/docs/molecules-groupedsection--docs).
+
+## Anatomy
+
+1. **Image:** the image of its objective of the year at 16:9, or its area: its colour with its icon in white.
+2. **Area:** its dot and its name, on a pill of its own over the image.
+3. **Badge:** what the card is (`badge`), in the opposite corner of the image.
+4. **Title:** a heading at `headingLevel` that holds the link, cut after two lines; the link covers the card.
+5. **Description (optional):** why it matters, up to two lines.
+6. **Objective of the year (optional):** the one it belongs to, in words.
+7. **Ring:** the progress, with the percentage in its centre.
+8. **Expected (optional):** how much should be done today, beside the ring.
+9. **Notices (optional):** a pill each, such as its late tasks or how it ended.
+10. **Months:** a bar for each month, with its name and its figure in words.
+11. **Action (optional):** what can be done with it, over the link of the card.
+
+<ThemePreview of={MainObjectiveCardStories.Playground} layout="light" />
+
+## Variants
+
+With the image of its objective of the year, or with its area in its place.
+
+### With an image
+
+The image across the card, over the tint of the area.
+
+**When to use:** its objective of the year has one.
+
+**When not to use:** to say something only the image says; it is decorative.
+
+<ThemePreview of={MainObjectiveCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Area pill', token: '--mk-color-surface', utility: 'bg-surface' }]}
+/>
+
+### Without an image
+
+The colour of the area with its icon.
+
+**When to use:** it has no objective of the year, that one has no image, or it cannot load.
+
+**When not to use:** as a warning; an objective does not need an image.
+
+<ThemePreview of={MainObjectiveCardStories.WithoutImage} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill', token: '--mk-color-category-indigo', utility: 'bg-category-indigo' },
+    {
+      part: 'Icon',
+      component: 'Atoms/Icon',
+      token: '--mk-color-on-category',
+      utility: 'text-on-category',
+      value: 'lg',
+    },
+  ]}
+/>
+
+### With an action
+
+A control at the end of the card, over its link.
+
+**When to use:** something can be done now, such as recording a value.
+
+**When not to use:** for opening the objective; the card does it.
+
+<ThemePreview of={MainObjectiveCardStories.WithAction} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Action', component: 'Atoms/Button', value: 'secondary, sm' }]}
+/>
+
+## Sizes
+
+One. In a row every card takes the height of the tallest, and the ring and the months line up at the bottom.
+
+### Long texts
+
+The title and the description are cut after two lines; the objective shows them whole.
+
+**When to use:** nothing to do; the card cuts them.
+
+**When not to use:** to shorten them in the product; a screen reader would lose the rest.
+
+<ThemePreview of={MainObjectiveCardStories.LongTexts} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-title',
+      utility: 'text-style-title',
+    },
+    { part: 'Cut', utility: 'line-clamp-2' },
+    { part: 'Image ratio', utility: 'aspect-video' },
+  ]}
+/>
+
+### Few words
+
+Without a description or an objective of the year, nothing takes their place.
+
+**When to use:** the objective has none.
+
+**When not to use:** to fill the room with invented words.
+
+<ThemePreview of={MainObjectiveCardStories.FewWords} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Ring line', utility: 'mt-auto', value: 'kept at the bottom' }]}
+/>
+
+## States
+
+Before the quarter starts, while it runs and how it ended.
+
+### To start
+
+No month has a figure and today expects nothing yet.
+
+**When to use:** the quarter has not started.
+
+**When not to use:** for one that is behind.
+
+<ThemePreview of={MainObjectiveCardStories.ToStart} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Empty bar', token: '--mk-color-track', utility: 'bg-track' }]}
+/>
+
+### In progress
+
+The ring and the bars in `action`, with what today expects beside the ring.
+
+**When to use:** the quarter runs.
+
+**When not to use:** once it ended.
+
+<ThemePreview of={MainObjectiveCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ring', component: 'Atoms/ProgressRing', token: '--mk-color-action', value: 'action' },
+    { part: 'Bar', token: '--mk-color-action', utility: 'bg-action' },
+  ]}
+/>
+
+### Needs a look
+
+A warning pill for each thing that needs a look.
+
+**When to use:** it is under its pace, or has late tasks.
+
+**When not to use:** to blame the person; the words only say what there is.
+
+<ThemePreview of={MainObjectiveCardStories.Behind} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Notice',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning, TriangleAlert',
+    },
+  ]}
+/>
+
+### Reached
+
+The ring and the bars turn green (`reached`), with a pill that says so.
+
+**When to use:** the objective was met.
+
+**When not to use:** for one at 100% that is still open.
+
+<ThemePreview of={MainObjectiveCardStories.Reached} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Ring',
+      component: 'Atoms/ProgressRing',
+      token: '--mk-color-success',
+      value: 'success',
+    },
+    { part: 'Bar', token: '--mk-color-success', utility: 'bg-success' },
+  ]}
+/>
+
+## Responsive
+
+The card fills its column; the page decides how many there are: three, two or one.
+
+### Phone
+
+One card per row, as wide as the phone.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={MainObjectiveCardStories.Playground} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Image ratio', utility: 'aspect-video' }]} />
+
+### Tablet
+
+As wide as its column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={MainObjectiveCardStories.WithAction} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of its column' }]}
+/>
+
+### Desktop
+
+The same as on a tablet.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={MainObjectiveCardStories.WithoutImage} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of its cell' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Surface',
+      component: 'Atoms/Card',
+      token: '--mk-color-surface',
+      utility: 'bg-surface',
+    },
+    {
+      part: 'Tint',
+      token: '--mk-color-category-indigo',
+      utility: 'bg-category-indigo/10',
+      value: '10% of the area colour',
+    },
+    {
+      part: 'Border on hover and focus',
+      token: '--mk-color-action',
+      utility: 'hover:border-action',
+    },
+    { part: 'Shadow', component: 'Atoms/Card', token: '--mk-shadow-sm', value: 'raised' },
+    { part: 'Padding', token: '--mk-space-3', utility: 'p-3' },
+    { part: 'Bar', token: '--mk-space-12', utility: 'h-12' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={MainObjectiveCardStories} />
+
+`area`, `badge`, `title`, `link`, `progress`, `progressText`, `months` and `monthsLabel` are required. `link` is the router link or anchor of the product; the card gives it the title and its look. A month without a figure takes `value: null` and says why in `valueText`.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The title is a heading and the months are a list named by `monthsLabel`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. What today expects, each notice and each month are also words.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. Every text keeps it on the tint of every area; the area has a surface of its own over the image.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of a link is clear from its text. One link per card, named by the title.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The outline goes around the whole card, inside its edge.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The ring is named by the title and gives its value in words.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves to the link of the card, then to its action when it has one.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Opens the objective.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Badge:** two words (Main objective).
+- **Description:** why it matters, as the person wrote it.
+- **Objective of the year:** its title after what joins them (For: Open my own shop).
+- **Expected:** the percentage and today (50% expected today).
+- **Months:** short names (Jan), and a figure or why there is none (80%, No objective, To come).
+- **Notices:** two or three words each (Behind, 2 late tasks, Achieved).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the link of the router.
+        <PracticeExample>
+          <code>{'link={<RouterLink to={path} />}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Open the card with a click handler.
+        <PracticeExample>
+          <code>{'<div onClick={open} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say why a month has no figure.
+        <PracticeExample>
+          <code>{"{ value: null, valueText: t('toCome') }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Invent one.
+        <PracticeExample>
+          <code>{"{ value: 0, valueText: '0%' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give what today expects in words.
+        <PracticeExample>
+          <code>{"expectedText={t('expected', { value })}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave being behind to the colour.
+        <PracticeExample>
+          <code>{'expectedText={undefined}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use it for the main objectives.
+        <PracticeExample>
+          <code>{'up to three in a quarter'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use it for every objective.
+        <PracticeExample>
+          <code>{'a grid of twelve cards'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
