@@ -32,7 +32,10 @@ values are recorded.
    columns, the pace and "to decide".
 2. **Move.** The user drags a card to another column or to another place in its
    column. Each card also has a "Move to" menu, which is the way on a phone and
-   with a keyboard. Dropping it on Achieved asks to confirm.
+   with a keyboard. Achieved takes only an objective that is met; any other goes
+   back to its place and a toast says what is missing. An achievement asks to
+   confirm. A measured one moves there by itself when a record reaches its
+   target (decision 3).
 3. **Define.** The form of an objective has five steps, named after SMART (a
    step that does not fit the screen goes in parts, never in tabs):
 
@@ -105,11 +108,20 @@ Rules that change:
 | `before` is not in that column | `400 validation_error` on `before` |
 | Another user's objective | `404 not_found` |
 | An achieved objective goes back while its area is full | `422 objective_limit_reached` |
+| To `achieved` without being met, here, in `/achieve` or in the review | `422 objective_not_met`, whose `detail` says how far it is |
+
+`met` of an objective says it before asking: true or false for a measure
+(against its target) or for an achievement with tasks, and null for an
+achievement without tasks, which only the user can tell.
 
 ### Tests
 
 - Moving inside a column and between columns keeps every other card in order.
 - Achieved sets its date, and leaving it takes the date away.
+- Only a met objective is achieved, upwards and downwards; the minimum is not
+  enough. A value, a contribution, a habit and the offline queue achieve it on
+  the day of the record; editing the target, a taken back one and an
+  achievement do not move by themselves.
 - The days of a habit match the ones of its own page.
 - A measure recorded offline arrives once; the section counts the ones with a
   value since the first day of the user's week.
@@ -134,8 +146,13 @@ Approved on 28-12-2026:
 1. **Columns by status:** To start, In progress, Achieved. The quarter stays in
    Plan.
 2. **Dropped has no column.** It is in the menu of the card and in the filters.
-3. **Moving is by hand.** A percentage never moves a card, not even at 100 %:
-   the app only offers it.
+3. **Achieved only when it is met** (owner, 01-01-2027; before, a percentage
+   never moved a card). To start and In progress are free by hand. Achieved
+   refuses what is not met. A measured objective moves there by itself when a new
+   record reaches its target, dated on the day of that record and last in the
+   column. An achievement never moves by itself: with tasks it needs them all
+   done, and the user confirms. Once achieved it stays, even if its value
+   changes, and the user can take it back: it waits for the next record.
 4. **One exception:** creating its first habit, goal or savings plan moves it
    to In progress.
 5. **Order:** the one the user gives. A new card goes last in To start.

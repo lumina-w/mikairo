@@ -68,7 +68,7 @@ export function PlanDialog({
   today: LocalDate;
   onClose: () => void;
 }) {
-  const { t, i18n } = useTranslation(['savings', 'habitForm', 'goals']);
+  const { t, i18n } = useTranslation(['savings', 'habitForm', 'goals', 'vision']);
   const currency = objective.currency ?? 'cop';
   const { money, day, explain } = useSavingsText(currency);
   const { checkpointName } = useVisionText();
@@ -107,7 +107,18 @@ export function PlanDialog({
     if (plan) {
       const { name, total, deadline, frequency, day } = body;
       update.mutate({ id: plan.id, body: { name, total, deadline, frequency, day } }, done);
-    } else create.mutate({ ...body, fill_checkpoints: fill }, done);
+    } else
+      create.mutate(
+        { ...body, fill_checkpoints: fill },
+        {
+          onSuccess: (list) => {
+            done.onSuccess();
+            // What was already saved reached the target, which closes the objective.
+            if (!list.editable)
+              toast(t('vision:closing.byItself', { title: objective.title }), { tone: 'success' });
+          },
+        },
+      );
   };
 
   const steps: readonly PlanStep[] = plan ? ['money', 'when'] : ['money', 'when', 'review'];

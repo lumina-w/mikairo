@@ -1,5 +1,5 @@
 import type { components } from '@/shared/api/schema.gen';
-import { paceOf, yearProgress } from '@/features/vision/vision-pace';
+import { metOf, paceOf, yearProgress } from '@/features/vision/vision-pace';
 import type { LocalDate } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
@@ -16,19 +16,21 @@ export async function localObjectives(today: LocalDate): Promise<Schemas['Object
     db.routines.toArray(),
     db.savings_plans.toArray(),
   ]);
-  /** Whether it has tasks, of its checkpoints or of the goals that come from them. */
-  const hasTasks = (id: string) => {
+  /** Its tasks, of its checkpoints or of the goals that come from them. */
+  const tasksOf = (id: string) => {
     const own = new Set(checkpoints.filter((row) => row.objective === id).map((row) => row.id));
     const goalsOf = new Set(
       goals.filter((goal) => goal.checkpoint && own.has(goal.checkpoint)).map((goal) => goal.id),
     );
-    return tasks.some((task) =>
+    const found = tasks.filter((task) =>
       task.goal ? goalsOf.has(task.goal) : own.has(task.checkpoint ?? ''),
     );
+    return { all: found.length, done: found.filter((task) => task.done_at).length };
   };
   return objectives.map((objective) => ({
     ...objective,
-    ...paceOf(objective, hasTasks(objective.id), today),
+    ...paceOf(objective, tasksOf(objective.id).all > 0, today),
+    met: metOf(objective, tasksOf(objective.id)),
     savings_plans: plans.filter((plan) => plan.objective === objective.id).length,
     checkpoints: checkpoints
       .filter((checkpoint) => checkpoint.objective === objective.id)

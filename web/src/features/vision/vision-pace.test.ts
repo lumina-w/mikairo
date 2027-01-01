@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { matchesBoard } from '@/features/vision/filter-matches';
 import type { Vision } from '@/features/vision/use-vision';
-import { paceOf, yearExpected, yearProgress } from '@/features/vision/vision-pace';
+import { metOf, paceOf, yearExpected, yearProgress } from '@/features/vision/vision-pace';
 import { example } from '@/mocks/examples';
 
 const guitar = example<Vision>('getVision').objectives[0]!;
@@ -43,6 +43,20 @@ describe('the pace of an objective (R32, flow 28)', () => {
 });
 
 describe('the year', () => {
+  it('is met at its target, up or down, or with every task done', () => {
+    const none = { all: 0, done: 0 };
+    const up = { direction: 'up' as const, target: 12 };
+    const down = { direction: 'down' as const, target: 80 };
+    expect(metOf({ ...up, current_value: 11 }, none)).toBe(false);
+    expect(metOf({ ...up, current_value: 12 }, none)).toBe(true);
+    expect(metOf({ ...down, current_value: 81 }, none)).toBe(false);
+    expect(metOf({ ...down, current_value: 80 }, none)).toBe(true);
+    const achievement = { current_value: null, direction: null, target: null };
+    expect(metOf(achievement, none)).toBeNull();
+    expect(metOf(achievement, { all: 2, done: 1 })).toBe(false);
+    expect(metOf(achievement, { all: 2, done: 2 })).toBe(true);
+  });
+
   it('averages only what is in progress or achieved', () => {
     const rows = [
       { status: 'active' as const, progress_pct: 20, expected_pct: 40 },

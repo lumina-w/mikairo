@@ -156,8 +156,8 @@ Approved on 28-12-2026, with the component:
 6. **Limits:** 100 tasks and 10 sections per list.
 7. **Progress of an achievement:** tasks done over all the tasks of its
    checkpoints and their goals. With no tasks it stays at 0 % until it is
-   achieved, as today. Finishing them never marks it as achieved. Tasks do not
-   move the other three types, which have their own measure.
+   achieved, as today. Finishing them never marks it as achieved, but it cannot
+   be marked with tasks pending (flow 27, decision 3). Tasks do not move the other three types, which have their own measure.
 8. **Goal metric "Tasks done" (%)**, so a goal with no numbers can be
    evaluated. It reads the tasks of that goal and counts only what was done
    from its first counted day to its deadline, like plan progress.

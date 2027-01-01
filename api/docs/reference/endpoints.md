@@ -182,14 +182,14 @@ deletion answers `sensitive_consent_required` while that consent is withdrawn.
 | GET | `/visions/{year}/plan?quarter=` | none | Each objective with its checkpoints of the quarter and what each has: goal, tasks, routine and savings (flow 26) | `not_found`, `validation_error` | R33 |
 | GET | `/vision-reviews/current` | | The quarterly review that can be done now and how far it is, or null (flow 25) | | R38 |
 | GET | `/visions/{year}/reviews/{quarter}` | none | The review of a closed quarter | `not_found`, `review_not_open` | R38 |
-| PUT | `/objectives/{id}/reviews/{quarter}` | | Decide about an objective `{decision, missing, target_period_start, note}` | `validation_error`, `review_not_open`, `review_closed`, `objective_not_active` | R38 |
+| PUT | `/objectives/{id}/reviews/{quarter}` | | Decide about an objective `{decision, missing, target_period_start, note}` | `validation_error`, `review_not_open`, `review_closed`, `objective_not_active`, `objective_not_met` | R38 |
 | POST | `/visions/{year}/objectives` | | Create an objective with its measure and checkpoints; `Idempotency-Key` | `validation_error`, `vision_year_invalid`, `objective_limit_reached`, `checkpoint_period_invalid`, `checkpoint_period_taken` | R32, R33 |
 | GET, PATCH | `/objectives/{id}` | | Read or edit while active | `validation_error`, `stale_update`, `objective_not_active`, `objective_limit_reached`, `objective_in_use`, `vision_year_closed` | R32 |
 | DELETE | `/objectives/{id}` | | Without an active goal or a calendar habit | `objective_in_use`, `vision_year_closed` | R32 |
-| POST | `/objectives/{id}/move` | | Take a card to a column of the board, before another one or last `{status, before}`; answers the vision (flow 27) | `validation_error`, `objective_limit_reached`, `vision_year_closed` | R32 |
+| POST | `/objectives/{id}/move` | | Take a card to a column of the board, before another one or last `{status, before}`; answers the vision. `achieved` only when it is met (flow 27) | `validation_error`, `objective_limit_reached`, `objective_not_met`, `vision_year_closed` | R32 |
 | GET | `/objectives/{id}/progress` | none | Its habits, goals, tasks, savings and last record, only to read (flow 27) | | R32 |
-| POST | `/objectives/{id}/achieve`, `/drop`, `/reopen` | | Change its state | `validation_error`, `objective_limit_reached`, `vision_year_closed` | R32 |
-| GET, POST | `/objectives/{id}/readings` | none | List or record values, one per day | `validation_error`, `objective_not_active`, `objective_computed`, `vision_year_closed` | R32 |
+| POST | `/objectives/{id}/achieve`, `/drop`, `/reopen` | | Change its state; `/achieve` only when it is met | `validation_error`, `objective_limit_reached`, `objective_not_met`, `vision_year_closed` | R32 |
+| GET, POST | `/objectives/{id}/readings` | none | List or record values, one per day; the one that reaches the target achieves the objective | `validation_error`, `objective_not_active`, `objective_computed`, `vision_year_closed` | R32 |
 | DELETE | `/objective-readings/{id}` | | Remove a value | `objective_not_active`, `vision_year_closed` | |
 | POST | `/objectives/{id}/images` | | Add an image, up to three | `validation_error`, `payload_too_large`, `image_limit_reached`, `vision_year_closed` | |
 | GET, PATCH, DELETE | `/vision-images/{id}` | | The WebP bytes, its title and description (only an image of an objective), or remove it | `validation_error`, `not_found`, `vision_year_closed` | |
@@ -241,7 +241,7 @@ objective.
 | POST | `/objectives/{id}/savings-plans/preview` | | The numbers of a plan without saving it | As creating, `vision_year_closed` | R36 |
 | POST | `/objectives/{id}/savings-plans/checkpoints` | | The open checkpoints take the proposed amounts | `objective_not_active`, `vision_year_closed` | R36 |
 | PATCH, DELETE | `/savings-plans/{id}` | | Edit, or delete with its movements | `validation_error`, `objective_not_active`, `vision_year_closed` | R36 |
-| GET, POST | `/savings-plans/{id}/movements` | none | List, or record a contribution or a withdrawal (`Idempotency-Key`) | `validation_error`, `savings_balance_negative`, `objective_not_active`, `vision_year_closed` | R36 |
+| GET, POST | `/savings-plans/{id}/movements` | none | List, or record a contribution or a withdrawal (`Idempotency-Key`); the one that reaches the target achieves the objective | `validation_error`, `savings_balance_negative`, `objective_not_active`, `vision_year_closed` | R36 |
 | PATCH, DELETE | `/savings-movements/{id}` | | Correct or remove one | `validation_error`, `savings_balance_negative`, `objective_not_active`, `vision_year_closed` | R36 |
 
 ## Goals

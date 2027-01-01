@@ -119,7 +119,7 @@ One reason per objective, the first that applies. Only objectives in progress.
 
 | Order | Reason | When | Leads to |
 |---|---|---|---|
-| 1 | Its deadline passed | The day after it | The objective: achieve, change the date or drop |
+| 1 | Its deadline passed | The day after it | The objective: achieve it if it is met, change the date or drop |
 | 2 | It missed its checkpoint | While the review of that quarter is open and the objective has no decision in it | The review, at that objective |
 | 3 | It is behind | As defined above | The objective |
 | 4 | Nothing recorded for four weeks | Since the last record, or since it started | The objective |

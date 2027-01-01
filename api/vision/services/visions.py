@@ -25,7 +25,7 @@ from habits.services.rules import Errors
 from vision.models import Objective, ObjectiveReading, Vision
 from vision.services.checkpoints import add_checkpoint, ensure_free, live_checkpoints, remove
 from vision.services.periods import ensure_year_open
-from vision.services.progress import refresh_objective
+from vision.services.progress import is_met, reached, refresh_objective, task_counts
 
 MAX_ACTIVE_PER_AREA = 5
 MAX_PERCENT = 100
@@ -327,14 +327,50 @@ def _achieved_day(objective: Objective, achieved_on: date | None) -> date:
     return day
 
 
+def _ensure_met(objective: Objective) -> None:
+    """Only what is met is achieved (R32). One that is achieved already stays."""
+    if objective.status == ObjectiveStatus.ACHIEVED or is_met(objective) is not False:
+        return
+    if objective.is_measured:
+        # A value just under the target rounds to 100.
+        detail = _("It is not met yet: it is at %(progress)s%%.") % {
+            "progress": min(int(objective.progress_pct), 99)
+        }
+    else:
+        done, total = task_counts(objective)
+        detail = _("It is not met yet: tasks done, %(done)s of %(total)s.") % {
+            "done": done,
+            "total": total,
+        }
+    raise ApiError(422, ErrorCode.OBJECTIVE_NOT_MET, detail)
+
+
+@transaction.atomic
+def achieve_recorded(objective: Objective, day: date) -> bool:
+    """What a new record does to an open measured objective whose value is at its target: it is
+    achieved on the day of that value (R32). Only a record calls it, so one the user took back
+    stays open until the next. An achievement never moves by itself, nor does a year that ended."""
+    if (
+        not objective.is_open
+        or not is_met(objective)
+        or not objective.is_measured
+        or objective.vision.year < local_today(objective.user).year
+    ):
+        return False
+    lock_change_seq()
+    _set_status(objective, ObjectiveStatus.ACHIEVED, achieved_on=day)
+    return True
+
+
 @transaction.atomic
 def achieve_objective(
     objective: Objective, achieved_on: date | None, reviewing: bool = False
 ) -> Objective:
-    """Its active goal keeps running until it closes (flow 21, decision 11). Only the review of
+    """Only when it is met. Its active goal keeps running until it closes (flow 21, decision 11). Only the review of
     the last quarter changes the state of an objective of a year that ended (R32)."""
     if not reviewing:
         ensure_year_open(objective.vision)
+    _ensure_met(objective)
     day = _achieved_day(objective, achieved_on)
     return _set_status(objective, ObjectiveStatus.ACHIEVED, achieved_on=day)
 
@@ -375,6 +411,7 @@ def move_objective(objective: Objective, status: str, before: Any = None) -> Obj
     objective.refresh_from_db()
     if objective.status != status:
         if status == ObjectiveStatus.ACHIEVED:
+            _ensure_met(objective)
             _set_status(
                 objective, ObjectiveStatus.ACHIEVED, achieved_on=_achieved_day(objective, None)
             )
@@ -437,8 +474,14 @@ def _savings_of(objective: Objective) -> Any:
     return plans_of(objective)
 
 
-def _check_recordable(objective: Objective) -> None:
-    if not objective.is_open:
+def takes_records(objective: Objective, at: datetime | None) -> bool:
+    """An open one. What a device recorded (`at`) also enters an achieved one: an earlier record
+    of the same queue may have just achieved it."""
+    return objective.is_open or (at is not None and objective.status == ObjectiveStatus.ACHIEVED)
+
+
+def _check_recordable(objective: Objective, at: datetime | None) -> None:
+    if not takes_records(objective, at):
         raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
     if not objective.is_measured or objective.habit_id is not None:
         raise ApiError(
@@ -469,9 +512,10 @@ def record_reading(
     """One value per day: the same day replaces it. True when created. `at` is when a device
     recorded it: one made before the year ended is kept even when it arrives later."""
     ensure_year_open(objective.vision, at)
-    _check_recordable(objective)
     lock_change_seq()
     Objective.objects.select_for_update().get(id=objective.id)
+    objective.refresh_from_db()
+    _check_recordable(objective, at)
     _check_reading(objective, data)
     reading, created = ObjectiveReading.objects.update_or_create(
         objective=objective,
@@ -483,6 +527,8 @@ def record_reading(
         },
     )
     refresh_objective(objective)
+    if reached(objective, reading.value, objective.target):
+        achieve_recorded(objective, reading.local_date)
     return reading, created
 
 

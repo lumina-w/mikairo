@@ -49,8 +49,9 @@ never moves money and never advises where to keep it. Rules: R36 of
    complete at the current pace.
 8. **Several funds.** An objective may have more than one plan. Its value is
    the sum of what they have.
-9. **Complete.** At the total the plan says so and asks for nothing more. The
-   user decides when the objective is achieved.
+9. **Complete.** At the total the plan says so and asks for nothing more. When
+   what is saved reaches the target of the objective, the objective is achieved
+   (flow 27, decision 3).
 10. **Change or delete.** The name, the total, the deadline, the frequency and
     the day can change at any time. Deleting a plan deletes its movements, after
     a confirmation.
@@ -122,7 +123,7 @@ and movements join the sync pull; `savings_movement` joins the push.
 | A movement of zero, in the future or before the plan | `400 validation_error` on the field |
 | A withdrawal that leaves less than zero | `422 savings_balance_negative` |
 | Recording a value by hand on an objective with a plan | `422 objective_computed`, as with a habit |
-| Any change when the objective is not active | `422 objective_not_active` |
+| Any change when the objective is not active, except a movement from the offline queue on an achieved one | `422 objective_not_active` |
 
 ### Tests
 
@@ -183,7 +184,9 @@ Approved on 28-12-2026, with the component:
    gains the metric "Saved", so nothing is typed twice.
 10. **Projection** from the average of the closed periods, only after two of
     them. With nothing saved it says no date.
-11. **Complete is not achieved.** The app never marks the objective by itself.
+11. **A complete plan is not an achieved objective.** What counts is the target
+    of the objective: the contribution that reaches it achieves it (owner,
+    01-01-2027; before, the app never did).
 12. **Offline:** recording movements. Creating and editing plans is online.
 13. **Up to 5 plans** per objective, all in its currency. No interest, no
     conversion and no connection with banks.

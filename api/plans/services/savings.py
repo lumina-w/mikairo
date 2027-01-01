@@ -30,6 +30,7 @@ from plans.models import SavingsMovement, SavingsPlan
 from plans.savings import Figures, Terms, expected_on, figures
 from vision.models import Checkpoint, Objective
 from vision.services.periods import ensure_year_open
+from vision.services.progress import reached
 
 MAX_PLANS = 5
 LAST_DAY = {
@@ -224,11 +225,13 @@ def _goals_of(objective: Objective) -> list[Any]:
 def _editable(objective: Objective, at: datetime | None = None) -> Objective:
     """Lock the objective after the change_seq lock and refuse one that is not active or whose
     year ended before `at`, when a device made the change."""
+    from vision.services.visions import takes_records
+
     ensure_year_open(objective.vision, at)
     lock_change_seq()
     Objective.objects.select_for_update().get(id=objective.id)
     objective.refresh_from_db()
-    if not objective.is_open:
+    if not takes_records(objective, at):
         raise ApiError(422, ErrorCode.OBJECTIVE_NOT_ACTIVE, _("Reopen the objective first."))
     return objective
 
@@ -309,7 +312,7 @@ def preview(objective: Objective, data: dict[str, Any]) -> dict[str, Any]:
 
 @transaction.atomic
 def create_plan(objective: Objective, data: dict[str, Any]) -> dict[str, Any]:
-    from vision.services.visions import start_objective
+    from vision.services.visions import achieve_recorded, start_objective
 
     objective = _editable(objective)
     _new_plan(objective, data, local_today(objective.user)).save(force_insert=True)
@@ -318,6 +321,9 @@ def create_plan(objective: Objective, data: dict[str, Any]) -> dict[str, Any]:
     body = savings_list(objective)
     if data.get("fill_checkpoints"):
         _fill(body["checkpoints"])
+        body = savings_list(objective)
+    # What was already saved can be the whole target.
+    if data.get("starting_amount") and achieve_recorded(objective, local_today(objective.user)):
         body = savings_list(objective)
     return body
 
@@ -405,6 +411,8 @@ def _check_balance(plan: SavingsPlan) -> None:
 def _write(
     plan: SavingsPlan, movement: SavingsMovement, data: dict[str, Any], at: datetime
 ) -> None:
+    from vision.services.visions import achieve_recorded
+
     for name in ("amount", "local_date"):
         if name in data:
             setattr(movement, name, data[name])
@@ -414,7 +422,28 @@ def _write(
     movement.updated_at = at
     movement.save()
     _check_balance(plan)
-    _refresh(plan.objective)
+    objective = plan.objective
+    before = objective.current_value or 0
+    _refresh(objective)
+    if (objective.current_value or 0) > before:
+        achieve_recorded(objective, _day_of_saving(objective, movement.local_date))
+
+
+def _day_of_saving(objective: Objective, since: date) -> date:
+    """The first day, from the one of the movement, on which the target was saved: a movement of
+    the past can complete it on the day of a later one."""
+    later = (
+        SavingsMovement.objects.filter(
+            plan__objective=objective, plan__deleted_at__isnull=True, local_date__gte=since
+        )
+        .order_by("local_date")
+        .values_list("local_date", flat=True)
+        .distinct()
+    )
+    for day in later:
+        if reached(objective, saved_on(objective, day), objective.target):
+            return day
+    return since
 
 
 def movements_of(plan: SavingsPlan) -> QuerySet[SavingsMovement]:

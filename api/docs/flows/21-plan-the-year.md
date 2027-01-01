@@ -70,8 +70,8 @@ R34 of `api/docs/product/business-rules.md`, item 19 of
    module goes, the checkpoints, the details and the reference images.
 9. **Checkpoint ends.** The day after its last day it closes as reached or not
    reached, with its value, and pays nothing.
-10. **Achieve, drop or delete.** The user marks an objective as achieved, or
-    drops it with an optional note. Both leave the count of five and stay
+10. **Achieve, drop or delete.** An objective is achieved once it is met (flow
+    27, decision 3), or the user drops it with an optional note. Both leave the count of five and stay
     visible under a filter.
 
 ## What exists and what changes
@@ -129,7 +129,8 @@ Every write of this flow is online (R30), and is refused with
 | The quarter already has 3 parent goals | `422 goal_limit_reached` (R34) |
 | `goal` and `checkpoint` on the same habit | `400 validation_error` on `checkpoint` |
 | Changing or deleting a checkpoint that has ended | `409 checkpoint_closed` |
-| Editing or recording a value on an objective that is not active | `422 objective_not_active` |
+| Editing or recording a value on an objective that is not active, except a value from the offline queue on an achieved one | `422 objective_not_active` |
+| Achieving one that is not met | `422 objective_not_met` |
 | Recording a value on an achievement, or when a habit counts it | `422 objective_computed` |
 | Deleting an objective with a calendar habit or an active goal | `409 objective_in_use`, whose `detail` names the goals |
 | A fourth image, a wrong file or one too large | `422 image_limit_reached`, `400 validation_error`, `413 payload_too_large` |

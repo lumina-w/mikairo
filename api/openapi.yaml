@@ -4743,6 +4743,7 @@ paths:
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
                   pace: on_pace
+                  met: false
                   savings_plans: 0
                   checkpoints:
                   - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -4852,6 +4853,7 @@ paths:
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
                   pace: on_pace
+                  met: false
                   savings_plans: 0
                   checkpoints:
                   - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -4926,6 +4928,7 @@ paths:
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
                   pace: on_pace
+                  met: false
                   savings_plans: 0
                   checkpoints:
                   - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -5038,6 +5041,7 @@ paths:
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
                   pace: on_pace
+                  met: false
                   savings_plans: 0
                   checkpoints:
                   - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -5154,6 +5158,7 @@ paths:
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
                   pace: on_pace
+                  met: false
                   savings_plans: 0
                   checkpoints:
                   - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -5701,6 +5706,7 @@ paths:
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
                 pace: on_pace
+                met: false
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -5804,6 +5810,7 @@ paths:
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
                 pace: on_pace
+                met: false
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -5900,6 +5907,7 @@ paths:
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
                 pace: on_pace
+                met: false
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -5980,7 +5988,7 @@ paths:
       operationId: moveObjective
       summary: Move a card of the board
       description: |-
-        Flow 27 (`api/docs/flows/27-vision-board.md`). Takes the objective to a column and puts it before another card of that column, or last. `achieved` sets today as its date, and leaving it takes the date away; an open one counts for the limit of its area. Nothing else changes: no coins, goals or habits.
+        Flow 27 (`api/docs/flows/27-vision-board.md`). Takes the objective to a column and puts it before another card of that column, or last. `achieved` takes only an objective that is met (`met`; `objective_not_met`, whose `detail` says how far it is) or that only the user can tell, and sets today as its date; leaving it takes the date away; an open one counts for the limit of its area. Nothing else changes: no coins, goals or habits.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -6049,6 +6057,7 @@ paths:
                   updated_at: '2027-02-10T12:00:00Z'
                   expected_pct: 11.23
                   pace: on_pace
+                  met: false
                   savings_plans: 0
                   checkpoints:
                   - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -6088,6 +6097,7 @@ paths:
       - vision_year_closed
       - validation_error
       - not_found
+      - objective_not_met
       - objective_limit_reached
   /objectives/{id}/progress:
     get:
@@ -6158,7 +6168,7 @@ paths:
       operationId: achieveObjective
       summary: Mark an objective as achieved
       description: |-
-        On `achieved_on`, today by default. Its active goal keeps running until it closes.
+        Only when it is met or only the user can tell (`met`), otherwise `objective_not_met`. On `achieved_on`, today by default. Its active goal keeps running until it closes.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -6216,6 +6226,7 @@ paths:
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
                 pace: on_pace
+                met: false
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -6255,6 +6266,7 @@ paths:
       - vision_year_closed
       - validation_error
       - not_found
+      - objective_not_met
       - sensitive_consent_required
   /objectives/{id}/carry:
     post:
@@ -6324,6 +6336,7 @@ paths:
                 updated_at: '2027-12-10T12:00:00Z'
                 expected_pct: 0
                 pace: null
+                met: false
                 savings_plans: 0
                 checkpoints: []
         '400':
@@ -6414,6 +6427,7 @@ paths:
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
                 pace: on_pace
+                met: false
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -6512,6 +6526,7 @@ paths:
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
                 pace: on_pace
+                met: false
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -6596,7 +6611,7 @@ paths:
       operationId: recordObjectiveReading
       summary: Record a value
       description: |-
-        One per day, up to today and the deadline: the same day replaces it (`200`). Refused on an achievement and when a habit counts the value (`objective_computed`).
+        One per day, up to today and the deadline: the same day replaces it (`200`). Refused on an achievement and when a habit counts the value (`objective_computed`). The value that reaches the target achieves the objective on its day.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -7065,6 +7080,7 @@ paths:
       - review_not_open
       - review_closed
       - objective_not_active
+      - objective_not_met
       - objective_limit_reached
       - sensitive_consent_required
   /objective-readings/{id}:
@@ -7163,6 +7179,7 @@ paths:
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
                 pace: on_pace
+                met: false
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -7306,6 +7323,7 @@ paths:
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
                 pace: on_pace
+                met: false
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -7442,6 +7460,7 @@ paths:
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
                 pace: on_pace
+                met: false
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -7549,6 +7568,7 @@ paths:
                 updated_at: '2027-02-10T12:00:00Z'
                 expected_pct: 11.23
                 pace: on_pace
+                met: false
                 savings_plans: 0
                 checkpoints:
                 - id: c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f
@@ -9020,7 +9040,7 @@ paths:
       operationId: createSavingsMovement
       summary: Record a contribution or a withdrawal
       description: |-
-        On a day of the plan up to today. A negative amount is a withdrawal, and never leaves less than zero on any day (`savings_balance_negative`). The app only records it: no money is moved.
+        On a day of the plan up to today. A negative amount is a withdrawal, and never leaves less than zero on any day (`savings_balance_negative`). The app only records it: no money is moved. The one that reaches the target of the objective achieves it on its day.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -13510,6 +13530,7 @@ components:
       - vision_year_closed
       - objective_limit_reached
       - objective_not_active
+      - objective_not_met
       - objective_in_use
       - objective_computed
       - checkpoint_period_invalid
@@ -14943,6 +14964,7 @@ components:
       - id
       - images
       - item_model
+      - met
       - minimum
       - pace
       - priority
@@ -15128,6 +15150,14 @@ components:
           - type: 'null'
           readOnly: true
           description: Null unless it is in progress and has a measure or tasks.
+        met:
+          type:
+          - boolean
+          - 'null'
+          readOnly: true
+          description: |-
+            Whether it can be achieved: its value is at the target, or all its tasks are done. Null
+            for an achievement without tasks, which only the user can tell.
         checkpoints:
           type: array
           items:

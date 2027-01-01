@@ -18,8 +18,9 @@ import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
 import type { LocalDate } from '@/shared/lib/dates';
 
 /**
- * The objectives of a year by status (flow 27, steps 1 and 2): the person moves each card by hand,
- * and achieving one asks first. The dropped ones, when the filter brings them, stay under the board.
+ * The objectives of a year by status (flow 27, steps 1 and 2): the person moves each card by hand.
+ * Achieved takes only what is met, and asks first when it has no measure. The dropped ones, when
+ * the filter brings them, stay under the board.
  */
 export function VisionColumns({
   vision,
@@ -45,11 +46,11 @@ export function VisionColumns({
   const move = useMoveCard(vision.year);
   const [achieving, setAchieving] = useState<CardMove>();
   const [dropping, setDropping] = useState<Objective>();
-  const send = (card: CardMove) =>
+  const send = (card: CardMove, achieves = false) =>
     move.mutate(card, {
       onError: (error) => toast(explain(error)),
       onSuccess: () => {
-        if (card === achieving) toast(t('closing.done.achieve'), { tone: 'success' });
+        if (achieves) toast(t('closing.done.achieve'), { tone: 'success' });
       },
     });
   const blocked = !online ? t('offlineReason') : editable ? undefined : t('board.past');
@@ -125,9 +126,15 @@ export function VisionColumns({
         {...blockedBy(blocked)}
         onMove={(id, column, before) => {
           const to = { id, status: column as BoardStatus, before };
-          const from = objectives.find((objective) => objective.id === id)?.status;
-          if (to.status === 'achieved' && from !== 'achieved') setAchieving(to);
-          else send(to);
+          const objective = objectives.find((item) => item.id === id);
+          if (!objective || to.status !== 'achieved' || objective.status === 'achieved') {
+            send(to);
+            return;
+          }
+          const missing = text.notMet(objective);
+          if (missing) toast(missing);
+          else if (objective.target === null) setAchieving(to);
+          else send(to, true);
         }}
       />
       {dropped.length > 0 ? (
@@ -145,7 +152,7 @@ export function VisionColumns({
         loading={false}
         onCancel={() => setAchieving(undefined)}
         onConfirm={() => {
-          if (achieving) send(achieving);
+          if (achieving) send(achieving, true);
           setAchieving(undefined);
         }}
       />

@@ -70,15 +70,32 @@ def _tasks_of(objective: Objective) -> Any:
     )
 
 
-def _task_progress(objective: Objective) -> Decimal:
-    """An achievement moves with the tasks of its checkpoints and of the goals that
-    come from them (flow 22, decision 7)."""
+def task_counts(objective: Objective) -> tuple[int, int]:
+    """Done and all the tasks of its checkpoints and of the goals that come from them."""
     counts = _tasks_of(objective).aggregate(
         all=Count("id"), done=Count("id", filter=Q(done_at__isnull=False))
     )
-    if not counts["all"]:
-        return ZERO
-    return _pct(Decimal(counts["done"]) * HUNDRED / Decimal(counts["all"]))
+    return counts["done"], counts["all"]
+
+
+def _task_progress(objective: Objective) -> Decimal:
+    """An achievement moves with its tasks (flow 22, decision 7)."""
+    done, total = task_counts(objective)
+    return _pct(Decimal(done) * HUNDRED / Decimal(total)) if total else ZERO
+
+
+def is_met(objective: Objective) -> bool | None:
+    """Whether the objective can be achieved (R32): its value reached the target, or all its
+    tasks are done. None for an achievement without tasks, which only the user can tell."""
+    if objective.is_measured:
+        return reached(objective, objective.current_value, objective.target)
+    if not has_pace(objective):
+        return None
+    # Annotated by `objectives_with_details`, as `has_tasks`.
+    pending = getattr(objective, "has_pending_tasks", None)
+    if pending is None:
+        pending = _tasks_of(objective).filter(done_at__isnull=True).exists()
+    return not pending
 
 
 def objective_progress(objective: Objective) -> Decimal:
@@ -166,9 +183,30 @@ def refresh_for_tasks(checkpoint: Any) -> None:
 
 
 def refresh_for_habit(habit: Any) -> None:
+    """A total that grew comes from a new log or session, so it can achieve the objective."""
+    from vision.services.visions import achieve_recorded
+
     for objective in (
         Objective.objects.live()
         .filter(habit=habit, status__in=OPEN_OBJECTIVE)
-        .select_related("user", "habit")
+        .select_related("user", "habit", "vision__user")
     ):
+        before = objective.current_value or 0
         refresh_objective(objective)
+        if (objective.current_value or 0) > before:
+            achieve_recorded(objective, _day_of_total(objective))
+
+
+def _day_of_total(objective: Objective) -> date:
+    """The day the total of its habit reached the target, or today when it has not."""
+    from tracking.services.evaluation import day_values
+
+    today = local_today(objective.user)
+    habit: Any = objective.habit
+    total = objective.start_value or 0
+    values = day_values(habit, objective.first_day, min(today, objective.deadline))
+    for day in sorted(values):
+        total += values[day]
+        if reached(objective, total, objective.target):
+            return day
+    return today

@@ -43,12 +43,13 @@ def _routine_lists() -> Coalesce:
     return Coalesce(Subquery(latest.annotate(n=length).values("n")[:1]), 0)
 
 
-def _has_tasks() -> Exists:
+def _has_tasks(**extra: Any) -> Exists:
     """Whether a checkpoint of the objective, or a goal that comes from one, has a live task."""
     return Exists(
         Task.objects.filter(
             Q(checkpoint__objective=OuterRef("pk")) | Q(goal__checkpoint__objective=OuterRef("pk")),
             deleted_at__isnull=True,
+            **extra,
         )
     )
 
@@ -83,6 +84,7 @@ def objectives_with_details(queryset: QuerySet[Objective]) -> QuerySet[Objective
         .annotate(
             savings_count=Count("savings_plans", filter=Q(savings_plans__deleted_at__isnull=True)),
             has_tasks=_has_tasks(),
+            has_pending_tasks=_has_tasks(done_at__isnull=True),
         )
         .order_by("sort_order", "created_at")  # an aggregate drops the model's own order
         .prefetch_related(checkpoints, images_prefetch())

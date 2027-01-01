@@ -113,6 +113,13 @@ export interface RejectedChange {
   code: string | null;
 }
 
+/** Fired on `window` when a record of this device achieved a measured objective (flow 27). */
+export const OBJECTIVE_ACHIEVED = 'kairo:objective-achieved';
+
+export interface AchievedObjective {
+  title: string;
+}
+
 /** The entities whose refused row was never true for the server, so the device drops it. */
 const LEAVES_ON_REJECT: ReadonlySet<string> = new Set([
   'metric_reading',
@@ -203,11 +210,12 @@ async function applyResult(
   return state.edited ? 'edited' : 'done';
 }
 
+/** Sends the outbox; answers whether it had something to send. */
 async function push(): Promise<boolean> {
   const device = await deviceId();
-  for (;;) {
+  for (let sent = false; ; sent = true) {
     const batch = await db.outbox.orderBy('seq').limit(SYNC_MAX_OPERATIONS).toArray();
-    if (batch.length === 0) return true;
+    if (batch.length === 0) return sent;
     const response = await unwrap(
       api.POST('/sync/push', {
         params: { header: { 'Idempotency-Key': newIdempotencyKey() } },
@@ -260,7 +268,17 @@ async function applyChange(change: SyncChange): Promise<void> {
   else await table.put({ ...(change.data as object), change_seq: change.change_seq } as never);
 }
 
-async function pull(): Promise<void> {
+/** The objective a change takes to achieved, when it has a measure and was open here. */
+async function achievedBy({ entity, id, op, data }: SyncChange): Promise<AchievedObjective[]> {
+  if (entity !== 'objective' || op === 'delete') return [];
+  const before = await db.objectives.get(id);
+  const after = data as unknown as { status: string; title: string; unit: string | null };
+  const open = before?.status === 'planned' || before?.status === 'active';
+  return open && after.unit !== null && after.status === 'achieved' ? [{ title: after.title }] : [];
+}
+
+/** Brings the changes; `recorded` is whether this device has just sent some. */
+async function pull(recorded: boolean): Promise<void> {
   let cursor = await getState<string>('cursor');
   // The cursor is already past the rows an older build skipped: once this build
   // has their table, only a full pull brings them.
@@ -277,14 +295,18 @@ async function pull(): Promise<void> {
           params: { query: cursor ? { cursor, limit: 500 } : { limit: 500 } },
         }),
       );
+      const achieved: AchievedObjective[] = [];
       await db.transaction('rw', db.tables, async () => {
         for (const change of page.changes) {
+          if (recorded) achieved.push(...(await achievedBy(change)));
           if (isKnown(change.entity)) await applyChange(change);
           else if (!skipped.includes(change.entity)) skipped = [...skipped, change.entity];
         }
         if (skipped.length > 0) await setState('skipped_entities', skipped);
         await setState('cursor', page.next_cursor);
       });
+      for (const detail of achieved)
+        window.dispatchEvent(new CustomEvent<AchievedObjective>(OBJECTIVE_ACHIEVED, { detail }));
       // A server that repeats the cursor while reporting more pages would loop forever: stop.
       if (!page.has_more || page.next_cursor === cursor) return;
       cursor = page.next_cursor;
@@ -319,8 +341,7 @@ export function runSync(): Promise<void> {
         return;
       }
       store.set({ state: 'syncing' });
-      await push();
-      await pull();
+      await pull(await push());
       attempts = 0;
       backoffMs = BACKOFF_START_MS;
       const now = new Date().toISOString();

@@ -92,6 +92,7 @@ Reviews join the export, the deletion and the sync pull.
 | A choice that does not fit the objective, such as `spread` on an achievement | `400 validation_error` on `missing` |
 | `spread` without a later open checkpoint | `400 validation_error` on `missing` |
 | An objective that is not active and has no decision yet | `422 objective_not_active` |
+| `achieve` for an objective that is not met | `422 objective_not_met` (flow 27, decision 3) |
 
 A new notice, `review_open`, once per quarter.
 

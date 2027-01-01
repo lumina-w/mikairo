@@ -131,7 +131,7 @@ class TestYear:
         record(auth_client, half, "2027-01-10", 50)
         counted(auth_client, start=False)
         done = counted(auth_client, area="money")
-        move(auth_client, done, "achieved")
+        record(auth_client, done, "2027-01-10", 100)
         dropped = counted(auth_client)
         ok(auth_client.post(f"{API}/objectives/{dropped}/drop", {}))
         found = overview(auth_client)
@@ -156,7 +156,7 @@ class TestAttention:
         counted(auth_client, title="Atrasado")
         quiet = counted(auth_client, title="Quieto")
         clock(2027, 2, 10)
-        record(auth_client, quiet, "2027-02-10", 100)
+        record(auth_client, quiet, "2027-02-10", 99)
         clock(2027, 1, 10)
         missed = counted(
             auth_client,
@@ -194,7 +194,7 @@ class TestAttention:
 
     def test_four_weeks_in_the_timezone_of_the_user(self, vision, auth_client, clock):
         item = counted(auth_client)
-        record(auth_client, item, "2027-01-10", 100)
+        record(auth_client, item, "2027-01-10", 99)
         clock(2027, 2, 7, 4)  # 23:00 of the 6th in Bogota: 27 days
         assert reasons(auth_client) == []
         clock(2027, 2, 7)

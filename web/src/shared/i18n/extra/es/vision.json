@@ -60,7 +60,7 @@
     "help": {
       "title": "Cómo leer el tablero",
       "columns": "Columnas",
-      "columnsText": "Mueve cada tarjeta según en qué va. Pasa sola a En curso con su primer hábito, meta o plan de ahorro. Marcarla como lograda lo decides tú.",
+      "columnsText": "Mueve cada tarjeta según en qué va. Pasa sola a En curso con su primer hábito, meta o plan de ahorro. Pasa sola a Logrado cuando un registro llega a la meta; si no tiene cifra, la marcas tú con sus tareas hechas.",
       "pace": "Ritmo",
       "paceText": "Compara lo que llevas con lo que deberías llevar hoy. Bajo el ritmo es ir más de 10 puntos por debajo.",
       "pending": "Por decidir",
@@ -352,6 +352,13 @@
       "achieve": "Objetivo logrado.",
       "drop": "Objetivo descartado.",
       "reopen": "Objetivo retomado."
+    },
+    "byItself": "Cumpliste «{{title}}»: pasó a Logrado.",
+    "notMet": {
+      "progress": "Todavía no se cumple: va en {{value}}.",
+      "up": "Todavía no se cumple: llevas {{value}} de {{target}}.",
+      "down": "Todavía no se cumple: vas en {{value}} y la meta es {{target}}.",
+      "tasks": "Todavía no se cumple: le quedan tareas por hacer."
     }
   },
   "views": {
@@ -535,6 +542,7 @@
     "vision_year_invalid": "Solo puedes planear el año actual y el siguiente.",
     "objective_limit_reached": "Esa área ya tiene cinco objetivos en curso. Logra o descarta uno primero.",
     "objective_not_active": "Retoma el objetivo para poder cambiarlo.",
+    "objective_not_met": "Todavía no se cumple, así que no puede pasar a Logrado.",
     "objective_in_use": "Tiene una meta activa o un hábito de calendario. Ciérrala o muévelo primero.",
     "objective_computed": "Un hábito cuenta este avance: no recibe valores a mano.",
     "checkpoint_period_invalid": "Ese periodo ya pasó o es posterior a la fecha límite.",

@@ -8,7 +8,8 @@ import { i18n } from '@/shared/i18n/i18n';
 import { setupMockServer } from '@/test/msw';
 import { useAccountPreferences } from '@/app/layout/use-account-preferences';
 import { useRejectedChanges } from '@/app/layout/use-rejected-changes';
-import { CHANGE_REJECTED } from '@/shared/offline/sync-engine';
+import { useAchievedObjectives } from '@/app/layout/use-achieved-objectives';
+import { CHANGE_REJECTED, OBJECTIVE_ACHIEVED } from '@/shared/offline/sync-engine';
 import { HttpResponse } from 'msw';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
@@ -34,6 +35,15 @@ describe('layout hooks', () => {
     renderHook(() => useRejectedChanges());
     act(() => void window.dispatchEvent(new CustomEvent(CHANGE_REJECTED, { detail })));
     expect(await screen.findByText(message)).toBeInTheDocument();
+  });
+
+  it('says that a record achieved an objective', async () => {
+    dismissToast();
+    render(<Toaster label="Notificaciones" />);
+    renderHook(() => useAchievedObjectives());
+    const detail = { title: 'Leer libros' };
+    act(() => void window.dispatchEvent(new CustomEvent(OBJECTIVE_ACHIEVED, { detail })));
+    expect(await screen.findByText('Cumpliste «Leer libros»: pasó a Logrado.')).toBeInTheDocument();
   });
 
   it('builds the R12 week label from the account timezone and week start', async () => {

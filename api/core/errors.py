@@ -57,6 +57,7 @@ class ErrorCode:
     VISION_YEAR_CLOSED = "vision_year_closed"
     OBJECTIVE_LIMIT_REACHED = "objective_limit_reached"
     OBJECTIVE_NOT_ACTIVE = "objective_not_active"
+    OBJECTIVE_NOT_MET = "objective_not_met"
     OBJECTIVE_IN_USE = "objective_in_use"
     OBJECTIVE_ALREADY_CARRIED = "objective_already_carried"
     BALANCE_CLOSED = "balance_closed"
@@ -171,6 +172,7 @@ TITLES: dict[str, Any] = {
     ErrorCode.VISION_YEAR_CLOSED: _("The year has ended"),
     ErrorCode.OBJECTIVE_LIMIT_REACHED: _("Objective limit reached"),
     ErrorCode.OBJECTIVE_NOT_ACTIVE: _("The objective is not active"),
+    ErrorCode.OBJECTIVE_NOT_MET: _("The objective is not met yet"),
     ErrorCode.OBJECTIVE_IN_USE: _("The objective has open work"),
     ErrorCode.OBJECTIVE_COMPUTED: _("The value comes from a habit"),
     ErrorCode.CHECKPOINT_PERIOD_INVALID: _("Checkpoint period not available"),

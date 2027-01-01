@@ -267,7 +267,10 @@ describe('the quarterly review (flow 25)', { timeout: 20000 }, () => {
     answer({ ...base, quarter: 4, period_start: '2027-10-01', period_end: '2027-12-31' });
     const { user, router } = open(`/vision/review/2027/4?objective=${guitar.objective.id}`);
     expect(await screen.findByRole('radio', { name: 'Dejarlo como está' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Marcar como logrado' })).toBeInTheDocument();
+    // It is not met, so achieving it says why it cannot be chosen.
+    expect(screen.getByRole('radio', { name: 'Marcar como logrado' })).toHaveAccessibleDescription(
+      /Todavía no se cumple: va en 25/,
+    );
     expect(screen.queryByRole('radio', { name: 'Ajustarlo' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Ver resumen' }));
     await user.click(await screen.findByRole('button', { name: 'Ver balance del año' }));

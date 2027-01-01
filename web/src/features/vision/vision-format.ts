@@ -90,6 +90,22 @@ export function useVisionText() {
             value: amount(objective, objective.current_value ?? objective.start_value ?? 0),
             target: amount(objective, objective.target),
           }),
+    /** Why it cannot be achieved yet; undefined when it is met or only the person can tell. */
+    notMet: (objective: Objective) => {
+      if (objective.met !== false) return undefined;
+      if (objective.target === null) return t('closing.notMet.tasks');
+      return t(objective.direction === 'down' ? 'closing.notMet.down' : 'closing.notMet.up', {
+        value: amount(objective, objective.current_value ?? objective.start_value ?? 0),
+        target: amount(objective, objective.target),
+      });
+    },
+    /** The same from its progress alone, all a review has: it cannot tell if it lacks tasks at 0 %. */
+    notMetAt: ({ progress_pct: done, unit }: Pick<Objective, 'progress_pct' | 'unit'>) => {
+      if (done >= 100 || (unit === null && done === 0)) return undefined;
+      return unit === null
+        ? t('closing.notMet.tasks')
+        : t('closing.notMet.progress', { value: percent(done) });
+    },
     /** What an open objective expects next and by when, while its year has not ended. */
     next: (objective: Objective, today: LocalDate) => {
       if (!isOpen(objective.status) || `${objective.year}-12-31` < today) return undefined;

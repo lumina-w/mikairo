@@ -37,6 +37,25 @@ export function paceOf(
   };
 }
 
+/**
+ * Whether an objective can be achieved, as the API works it out (flow 27, decision 3): its value is
+ * at the target or all its tasks are done; null when only the person can tell.
+ */
+export function metOf(
+  {
+    current_value: value,
+    target,
+    direction,
+  }: Pick<Objective, 'current_value' | 'direction' | 'target'>,
+  tasks: { all: number; done: number },
+): boolean | null {
+  if (target !== null) {
+    if (value === null) return false;
+    return direction === 'down' ? value <= target : value >= target;
+  }
+  return tasks.all === 0 ? null : tasks.done === tasks.all;
+}
+
 /** The ones a year counts: in progress and achieved (flow 28, decision 4). */
 const started = <T extends Pick<Objective, 'status'>>(objectives: readonly T[]) =>
   objectives.filter(({ status }) => status === 'active' || status === 'achieved');

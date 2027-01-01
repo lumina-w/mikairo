@@ -60,7 +60,7 @@
     "help": {
       "title": "How to read the board",
       "columns": "Columns",
-      "columnsText": "Move each card as things change. It goes to In progress by itself with its first habit, goal or savings plan. You decide when it is achieved.",
+      "columnsText": "Move each card as things change. It goes to In progress by itself with its first habit, goal or savings plan. It goes to Achieved by itself when a record reaches the target; without a figure, you mark it once its tasks are done.",
       "pace": "Pace",
       "paceText": "It compares what you have with what you should have today. Behind means more than 10 points under it.",
       "pending": "To decide",
@@ -352,6 +352,13 @@
       "achieve": "Objective achieved.",
       "drop": "Objective dropped.",
       "reopen": "Objective taken up again."
+    },
+    "byItself": "You met “{{title}}”: it moved to Achieved.",
+    "notMet": {
+      "progress": "It is not met yet: it is at {{value}}.",
+      "up": "It is not met yet: you have {{value}} of {{target}}.",
+      "down": "It is not met yet: you are at {{value}} and the target is {{target}}.",
+      "tasks": "It is not met yet: it still has tasks to do."
     }
   },
   "views": {
@@ -535,6 +542,7 @@
     "vision_year_invalid": "You can only plan this year and the next one.",
     "objective_limit_reached": "That area already has five objectives in progress. Achieve or drop one first.",
     "objective_not_active": "Take the objective up again to change it.",
+    "objective_not_met": "It is not met yet, so it cannot move to Achieved.",
     "objective_in_use": "It has an active goal or a calendar habit. Close it or move it first.",
     "objective_computed": "A habit counts this progress: it takes no values by hand.",
     "checkpoint_period_invalid": "That period is over or comes after the deadline.",

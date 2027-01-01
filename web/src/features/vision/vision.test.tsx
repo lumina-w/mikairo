@@ -325,7 +325,57 @@ describe('the columns of the board (flow 27)', () => {
     expect(screen.getByRole('button', { name: `Mover ${guitar.title}` })).toHaveFocus();
   });
 
-  it('asks before an objective is achieved', async () => {
+  /** Answers the board with the guitar changed; the moves it receives go to the list. */
+  const withGuitar = (patch: Partial<typeof guitar>) => {
+    const vision = example<Vision>('getVision');
+    const sent: unknown[] = [];
+    let objectives = vision.objectives.map((item) =>
+      item.id === guitar.id ? { ...item, ...patch } : item,
+    );
+    server.use(
+      http.get('/visions/{year}', () => HttpResponse.json({ ...vision, objectives })),
+      http.post('/objectives/{id}/move', async ({ params, request }) => {
+        const body = await request.json();
+        sent.push(body);
+        objectives = objectives.map((item) =>
+          item.id === params.id ? { ...item, status: body.status } : item,
+        );
+        return HttpResponse.json({ ...vision, objectives });
+      }),
+    );
+    return sent;
+  };
+
+  it('refuses at once what is not met, and says how far it is', async () => {
+    const sent = withGuitar({});
+    const { user } = renderAt('/vision?year=2027');
+    await moveTo(user, 'Mover a Logrado');
+    expect(
+      await screen.findByText(/Todavía no se cumple: llevas 600\.000.* de 2\.400\.000/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(within(column('En curso')).getByRole('link', { name: guitar.title })).toBeVisible();
+    expect(sent).toEqual([]);
+  });
+
+  it('refuses an achievement with tasks to do', async () => {
+    withGuitar({ type: 'achievement', unit: null, target: null, met: false });
+    const { user } = renderAt('/vision?year=2027');
+    await moveTo(user, 'Mover a Logrado');
+    expect(await screen.findByText(/le quedan tareas por hacer/)).toBeInTheDocument();
+  });
+
+  it('achieves without asking what its measure proves', async () => {
+    const sent = withGuitar({ current_value: 2_400_000, met: true });
+    const { user } = renderAt('/vision?year=2027');
+    await moveTo(user, 'Mover a Logrado');
+    expect(await screen.findByText('Objetivo logrado.')).toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(sent).toMatchObject([{ status: 'achieved' }]);
+  });
+
+  it('asks before an achievement is achieved', async () => {
+    withGuitar({ type: 'achievement', unit: null, target: null, met: null });
     const { user } = renderAt('/vision?year=2027');
     await moveTo(user, 'Mover a Logrado');
     const dialog = await screen.findByRole('alertdialog', { name: '¿Lo lograste?' });

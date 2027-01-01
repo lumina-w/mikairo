@@ -2561,6 +2561,7 @@
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
             "pace": "on_pace",
+            "met": false,
             "savings_plans": 0,
             "checkpoints": [
               {
@@ -2644,6 +2645,7 @@
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
             "pace": "on_pace",
+            "met": false,
             "savings_plans": 0,
             "checkpoints": [
               {
@@ -2721,6 +2723,7 @@
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
             "pace": "on_pace",
+            "met": false,
             "savings_plans": 0,
             "checkpoints": [
               {
@@ -2804,6 +2807,7 @@
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
             "pace": "on_pace",
+            "met": false,
             "savings_plans": 0,
             "checkpoints": [
               {
@@ -2887,6 +2891,7 @@
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
             "pace": "on_pace",
+            "met": false,
             "savings_plans": 0,
             "checkpoints": [
               {
@@ -3278,6 +3283,7 @@
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
         "pace": "on_pace",
+        "met": false,
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -3349,6 +3355,7 @@
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
         "pace": "on_pace",
+        "met": false,
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -3420,6 +3427,7 @@
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
         "pace": "on_pace",
+        "met": false,
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -3506,6 +3514,7 @@
             "updated_at": "2027-02-10T12:00:00Z",
             "expected_pct": 11.23,
             "pace": "on_pace",
+            "met": false,
             "savings_plans": 0,
             "checkpoints": [
               {
@@ -3628,6 +3637,7 @@
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
         "pace": "on_pace",
+        "met": false,
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -3699,6 +3709,7 @@
         "updated_at": "2027-12-10T12:00:00Z",
         "expected_pct": 0,
         "pace": null,
+        "met": false,
         "savings_plans": 0,
         "checkpoints": []
       }
@@ -3748,6 +3759,7 @@
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
         "pace": "on_pace",
+        "met": false,
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -3819,6 +3831,7 @@
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
         "pace": "on_pace",
+        "met": false,
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -4175,6 +4188,7 @@
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
         "pace": "on_pace",
+        "met": false,
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -4251,6 +4265,7 @@
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
         "pace": "on_pace",
+        "met": false,
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -4327,6 +4342,7 @@
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
         "pace": "on_pace",
+        "met": false,
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -4398,6 +4414,7 @@
         "updated_at": "2027-02-10T12:00:00Z",
         "expected_pct": 11.23,
         "pace": "on_pace",
+        "met": false,
         "savings_plans": 0,
         "checkpoints": [
           {
@@ -6113,6 +6130,26 @@
         "created_at": "2026-12-10T23:00:00Z",
         "updated_at": "2026-12-10T23:00:00Z"
       }
+    }
+  },
+  "listMetricHistory": {
+    "method": "GET",
+    "path": "/goal-metrics/{id}/history",
+    "responses": {
+      "200": [
+        {
+          "local_date": "2026-12-01",
+          "value": 0
+        },
+        {
+          "local_date": "2026-12-02",
+          "value": 25
+        },
+        {
+          "local_date": "2026-12-03",
+          "value": 50
+        }
+      ]
     }
   },
   "deleteMetricReading": {

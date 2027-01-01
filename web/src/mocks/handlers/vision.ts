@@ -2,7 +2,13 @@ import { HttpResponse } from 'msw';
 import { placeObjective } from '@/features/vision/board-order';
 import { isOpen } from '@/features/vision/objective-status';
 import { countTasks, savingsIn } from '@/features/vision/plan-summary';
-import { paceBetween, paceOf, yearExpected, yearProgress } from '@/features/vision/vision-pace';
+import {
+  metOf,
+  paceBetween,
+  paceOf,
+  yearExpected,
+  yearProgress,
+} from '@/features/vision/vision-pace';
 import { periodsOf, quarterEndOf, quarterNumber } from '@/features/vision/vision-periods';
 import { example } from '@/mocks/examples';
 import { mockDb } from '@/mocks/handlers/habits';
@@ -74,10 +80,15 @@ const closedNow = (objective: Objective, checkpoint: Checkpoint) => ({
 
 function objectiveShown(objective: Objective): Objective {
   const now = measured(objective);
-  const hasTasks = objective.checkpoints.some((row) => mockCountsOf(row.id).tasks_count > 0);
+  const counts = objective.checkpoints.map((row) => mockCountsOf(row.id));
+  const tasks = {
+    all: counts.reduce((sum, row) => sum + row.tasks_count, 0),
+    done: counts.reduce((sum, row) => sum + row.tasks_done, 0),
+  };
   return {
     ...now,
-    ...paceOf(now, hasTasks, today()),
+    ...paceOf(now, tasks.all > 0, today()),
+    met: metOf(now, tasks),
     savings_plans: savingsPlans.get(objective.id)?.length ?? 0,
     checkpoints: [...objective.checkpoints]
       .sort(
@@ -632,6 +643,7 @@ export const visionHandlers = [
       progress_pct: 0,
       expected_pct: 0,
       pace: null,
+      met: false,
       started_on: null,
       savings_plans: 0,
       status: 'planned',

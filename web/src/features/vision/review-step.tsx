@@ -12,6 +12,7 @@ import {
 import { CircleSlash, ListChecks, Play, SlidersHorizontal, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { blockedBy } from '@/features/habits/habit-form/form-helpers';
 import { isOpen } from '@/features/vision/objective-status';
 import { usePlanGroups } from '@/features/vision/plan-groups';
 import {
@@ -86,6 +87,9 @@ export function ReviewDecision({ review, item, draft, onChange }: StepProps & { 
         options={decisionsOf(review, item).map((value): RadioCardOption => ({
           value,
           icon: icons[value],
+          ...(value === 'achieve' && draft.decision !== 'achieve'
+            ? blockedBy(text.notMetAt(objective))
+            : {}),
           label: t(last && value === 'keep' ? 'review.decision.leave' : `review.decision.${value}`),
           description: t(
             last && value === 'keep' ? 'review.decision.leaveHelp' : `review.decision.${value}Help`,

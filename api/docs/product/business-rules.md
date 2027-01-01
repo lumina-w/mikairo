@@ -722,9 +722,15 @@ to 25). Each rule gets its edge cases in its flow
   (R21) and has one type: material, physical, measurable, or experience or
   achievement.
 - An objective starts as planned (To start) and the user moves it to active
-  (In progress) or achieved; no percentage moves it. Its first habit, goal or
-  savings plan makes it active. A planned one takes the same plans and values,
+  (In progress). Its first habit, goal or savings plan makes it active. A planned one takes the same plans and values,
   is never late, and enters the quarterly review (flow 27).
+- Only a met objective is achieved, from the board, its page or the review
+  (owner, 01-01-2027). A measured one is met at its target, its minimum is not
+  enough, and it is achieved by itself on the day of the value, the contribution
+  or the habit record that reaches it. An achievement is met when all its tasks
+  are done and the user marks it; without tasks only the user can tell. Once
+  achieved it stays, even if its value changes. The user can take it back, and
+  then only a new record moves it again; editing its target never does.
 - At most five planned or active objectives per area; achieved and dropped ones
   do not count.
 - Progress is computed from habits, readings, contributions and tasks. The
@@ -802,7 +808,8 @@ that day is due from 1 July.
 - An achieved or dropped objective makes the tasks of its checkpoints read
   only and takes them out of Today, until it is reopened.
 - An achievement's progress is its done tasks over all of them, 0 % with none;
-  finishing them never marks it as achieved. A goal may measure "Tasks done".
+  finishing them lets the user mark it as achieved and never does it alone
+  (R32). A goal may measure "Tasks done".
 - Tasks have no streaks or coins and never change a habit's result.
 
 ### R36. Savings plan
@@ -824,8 +831,8 @@ that day is due from 1 July.
 - Open checkpoints take the amounts of the plans only when the user asks.
 - The projected date uses the average of the closed periods, once there are
   two of them. With nothing put aside there is none.
-- Reaching the total never marks the objective as achieved. A goal that comes
-  from a checkpoint of the objective, and its sub-goals, may measure "Saved":
+- The objective is achieved when what is saved reaches its target (R32), not
+  when one plan reaches its total. A goal that comes from a checkpoint of the objective, and its sub-goals, may measure "Saved":
   what was put aside in its days, withdrawals taken off.
 - No coins, streaks, reports or notifications. Amounts are integers in minor
   units (R25). The app records amounts, never moves money and never advises
@@ -857,8 +864,8 @@ for 200,000 a month. If the first month has nothing, the next ones ask for
   have closed, and lasts until the end of the next quarter. Later it can only
   be read. The one of the fourth quarter is done the next year.
 - It covers the objectives that existed in the quarter and are still active.
-  Each one is kept, adjusted, achieved or dropped, on its own; the decision can
-  change while the review is open, and what the last one changed stays.
+  Each one is kept, adjusted, achieved (only if it is met, R32) or dropped, on its own; the
+  decision can change while the review is open, and what the last one changed stays.
 - The value a checkpoint expects adds up from the start of the year, so later
   ones already contain what is missing: it is never added again. To adjust,
   the user catches up (later checkpoints stay as they are), spreads it (they

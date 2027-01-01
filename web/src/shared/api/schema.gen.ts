@@ -1907,7 +1907,7 @@ export interface paths {
     put?: never;
     /**
      * Move a card of the board
-     * @description Flow 27 (`api/docs/flows/27-vision-board.md`). Takes the objective to a column and puts it before another card of that column, or last. `achieved` sets today as its date, and leaving it takes the date away; an open one counts for the limit of its area. Nothing else changes: no coins, goals or habits.
+     * @description Flow 27 (`api/docs/flows/27-vision-board.md`). Takes the objective to a column and puts it before another card of that column, or last. `achieved` takes only an objective that is met (`met`; `objective_not_met`, whose `detail` says how far it is) or that only the user can tell, and sets today as its date; leaving it takes the date away; an open one counts for the limit of its area. Nothing else changes: no coins, goals or habits.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -1955,7 +1955,7 @@ export interface paths {
     put?: never;
     /**
      * Mark an objective as achieved
-     * @description On `achieved_on`, today by default. Its active goal keeps running until it closes.
+     * @description Only when it is met or only the user can tell (`met`), otherwise `objective_not_met`. On `achieved_on`, today by default. Its active goal keeps running until it closes.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -2059,7 +2059,7 @@ export interface paths {
     put?: never;
     /**
      * Record a value
-     * @description One per day, up to today and the deadline: the same day replaces it (`200`). Refused on an achievement and when a habit counts the value (`objective_computed`).
+     * @description One per day, up to today and the deadline: the same day replaces it (`200`). Refused on an achievement and when a habit counts the value (`objective_computed`). The value that reaches the target achieves the objective on its day.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -2667,7 +2667,7 @@ export interface paths {
     put?: never;
     /**
      * Record a contribution or a withdrawal
-     * @description On a day of the plan up to today. A negative amount is a withdrawal, and never leaves less than zero on any day (`savings_balance_negative`). The app only records it: no money is moved.
+     * @description On a day of the plan up to today. A negative amount is a withdrawal, and never leaves less than zero on any day (`savings_balance_negative`). The app only records it: no money is moved. The one that reaches the target of the objective achieves it on its day.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -3046,6 +3046,32 @@ export interface paths {
      *     **Rate limit scope:** `user`.
      */
     post: operations['recordMetricReading'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/goal-metrics/{id}/history': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    /**
+     * List the value of a computed metric on each day
+     * @description Flow 14, step 3. The value a process metric had at the end of each day, oldest first, from the goal's first counted day to today or its deadline, derived from the habit logs, plan items, tasks or savings movements that exist now, with the rules of `current_value`: the last value is `current_value`. Empty before the first counted day, for an outcome metric (its values are its readings) and when what it was computed from changed after the goal closed, so it no longer adds up to its final value. Nothing is stored. Online only (R30).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['listMetricHistory'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -4268,6 +4294,7 @@ export interface components {
       | 'vision_year_closed'
       | 'objective_limit_reached'
       | 'objective_not_active'
+      | 'objective_not_met'
       | 'objective_in_use'
       | 'objective_computed'
       | 'checkpoint_period_invalid'
@@ -4904,6 +4931,11 @@ export interface components {
       readonly expected_pct: number;
       /** @description Null unless it is in progress and has a measure or tasks. */
       readonly pace: components['schemas']['ObjectivePace'] | null;
+      /**
+       * @description Whether it can be achieved: its value is at the target, or all its tasks are done. Null
+       *     for an achievement without tasks, which only the user can tell.
+       */
+      readonly met: boolean | null;
       readonly checkpoints: components['schemas']['Checkpoint'][];
     };
     ObjectiveAchieve: {
@@ -6191,6 +6223,12 @@ export interface components {
       readonly created_at: string;
       /** Format: date-time */
       readonly updated_at: string;
+    };
+    /** @description The value of a computed metric at the end of a day (flow 14). */
+    MetricDayValue: {
+      /** Format: date */
+      local_date: string;
+      value: number;
     };
     ReadingInput: {
       /**
@@ -12625,6 +12663,7 @@ export interface operations {
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
            *           "pace": "on_pace",
+           *           "met": false,
            *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
@@ -12741,6 +12780,7 @@ export interface operations {
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
            *           "pace": "on_pace",
+           *           "met": false,
            *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
@@ -12831,6 +12871,7 @@ export interface operations {
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
            *           "pace": "on_pace",
+           *           "met": false,
            *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
@@ -12942,6 +12983,7 @@ export interface operations {
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
            *           "pace": "on_pace",
+           *           "met": false,
            *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
@@ -13053,6 +13095,7 @@ export interface operations {
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
            *           "pace": "on_pace",
+           *           "met": false,
            *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
@@ -13613,6 +13656,7 @@ export interface operations {
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
            *       "pace": "on_pace",
+           *       "met": false,
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -13710,6 +13754,7 @@ export interface operations {
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
            *       "pace": "on_pace",
+           *       "met": false,
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -13840,6 +13885,7 @@ export interface operations {
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
            *       "pace": "on_pace",
+           *       "met": false,
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -13957,6 +14003,7 @@ export interface operations {
            *           "updated_at": "2027-02-10T12:00:00Z",
            *           "expected_pct": 11.23,
            *           "pace": "on_pace",
+           *           "met": false,
            *           "savings_plans": 0,
            *           "checkpoints": [
            *             {
@@ -14135,6 +14182,7 @@ export interface operations {
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
            *       "pace": "on_pace",
+           *       "met": false,
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -14245,6 +14293,7 @@ export interface operations {
            *       "updated_at": "2027-12-10T12:00:00Z",
            *       "expected_pct": 0,
            *       "pace": null,
+           *       "met": false,
            *       "savings_plans": 0,
            *       "checkpoints": []
            *     }
@@ -14327,6 +14376,7 @@ export interface operations {
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
            *       "pace": "on_pace",
+           *       "met": false,
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -14424,6 +14474,7 @@ export interface operations {
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
            *       "pace": "on_pace",
+           *       "met": false,
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -15054,6 +15105,7 @@ export interface operations {
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
            *       "pace": "on_pace",
+           *       "met": false,
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -15212,6 +15264,7 @@ export interface operations {
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
            *       "pace": "on_pace",
+           *       "met": false,
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -15320,6 +15373,7 @@ export interface operations {
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
            *       "pace": "on_pace",
+           *       "met": false,
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -15450,6 +15504,7 @@ export interface operations {
            *       "updated_at": "2027-02-10T12:00:00Z",
            *       "expected_pct": 11.23,
            *       "pace": "on_pace",
+           *       "met": false,
            *       "savings_plans": 0,
            *       "checkpoints": [
            *         {
@@ -18354,6 +18409,47 @@ export interface operations {
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
       422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  listMetricHistory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description One value per day */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example [
+           *       {
+           *         "local_date": "2026-12-01",
+           *         "value": 0
+           *       },
+           *       {
+           *         "local_date": "2026-12-02",
+           *         "value": 25
+           *       },
+           *       {
+           *         "local_date": "2026-12-03",
+           *         "value": 50
+           *       }
+           *     ]
+           */
+          'application/json': components['schemas']['MetricDayValue'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
       429: components['responses']['TooManyRequests'];
     };
   };

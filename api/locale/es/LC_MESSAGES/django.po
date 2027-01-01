@@ -518,6 +518,20 @@ msgstr "Límite de objetivos alcanzado"
 msgid "The objective is not active"
 msgstr "El objetivo no está activo"
 
+#: core/errors.py:175
+msgid "The objective is not met yet"
+msgstr "El objetivo todavía no se cumple"
+
+#: vision/services/visions.py
+#, python-format
+msgid "It is not met yet: it is at %(progress)s%%."
+msgstr "Todavía no se cumple: va en %(progress)s%%."
+
+#: vision/services/visions.py
+#, python-format
+msgid "It is not met yet: tasks done, %(done)s of %(total)s."
+msgstr "Todavía no se cumple: tareas hechas, %(done)s de %(total)s."
+
 #: core/errors.py:174
 msgid "The objective has open work"
 msgstr "El objetivo tiene trabajo en curso"

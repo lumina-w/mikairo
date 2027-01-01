@@ -352,8 +352,7 @@ class TestMovements:
 
     def test_closed_objective_is_read_only(self, saving, auth_client):
         target, plan = saving
-        moved = ok(move(auth_client, plan, 100, "2027-01-10"), 201)["id"]
-        ok(auth_client.post(f"{API}/objectives/{target}/achieve", {}))
+        moved = ok(move(auth_client, plan, 2_400_000, "2027-01-10"), 201)["id"]
         assert not read(auth_client, target)["editable"]
         for response in (
             move(auth_client, plan, 100, "2027-01-10"),
@@ -364,11 +363,11 @@ class TestMovements:
         ):
             assert code(response) == "objective_not_active"
 
-    def test_complete_does_not_achieve_the_objective(self, saving, auth_client):
+    def test_complete_achieves_the_objective(self, saving, auth_client):
         target, plan = saving
         ok(move(auth_client, plan, 2_400_000, "2027-01-10"), 201)
         assert read(auth_client, target)["plans"][0]["state"] == "complete"
-        assert Objective.objects.get(id=target).status == "active"
+        assert Objective.objects.get(id=target).status == "achieved"
         assert not CoinTransaction.objects.exists()
 
 

@@ -122,6 +122,12 @@ class TestWindow:
 
     def test_the_last_quarter_is_reviewed_the_next_year(self, vision, auth_client, clock):
         target = guitar(auth_client)
+        url = f"{API}/objectives/{target}"
+        ok(
+            auth_client.post(f"{url}/readings", {"local_date": "2027-01-10", "value": 2_400_000}),
+            201,
+        )
+        ok(auth_client.post(f"{url}/reopen"))
         clock(2028, 1, 2)
         assert (current(auth_client)["year"], current(auth_client)["quarter"]) == (2027, 4)
         item = ok(read(auth_client, 4))["objectives"][0]

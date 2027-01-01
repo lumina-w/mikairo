@@ -14,6 +14,7 @@ import {
   useMoveObjective,
 } from '@/features/vision/use-vision';
 import { useVisionError } from '@/features/vision/vision-error';
+import { useVisionText } from '@/features/vision/vision-format';
 import type { LocalDate } from '@/shared/lib/dates';
 
 /** Whether its menu offers a savings plan: money to gather, not something to buy, with no plan yet. */
@@ -42,6 +43,7 @@ export function ObjectiveActions({
   const { t } = useTranslation(['vision', 'savings']);
   const navigate = useNavigate();
   const explain = useVisionError();
+  const text = useVisionText();
   const move = useMoveObjective();
   const remove = useDeleteObjective();
   const [asking, setAsking] = useState<'achieve' | 'delete' | 'drop' | 'save'>();
@@ -74,8 +76,9 @@ export function ObjectiveActions({
             value: 'achieve',
             label: t('closing.achieve'),
             icon: Trophy,
-            ...offline,
-            onSelect: () => setAsking('achieve'),
+            ...blockedBy(online ? text.notMet(objective) : t('offlineReason')),
+            // What its measure already proves is not asked.
+            onSelect: () => (objective.target === null ? setAsking('achieve') : go('achieve')),
           },
           {
             value: 'drop',

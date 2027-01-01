@@ -39,7 +39,7 @@ from vision.selectors.following import RECORD_KINDS
 from vision.selectors.visions import cover_id
 from vision.services.checkpoints import state_of
 from vision.services.periods import opens_on
-from vision.services.progress import expected_pct, pace_of, vision_progress
+from vision.services.progress import expected_pct, is_met, pace_of, vision_progress
 
 
 def _value(**kwargs: Any) -> serializers.IntegerField:
@@ -195,6 +195,7 @@ class ObjectiveSyncSerializer(serializers.ModelSerializer):
 class ObjectiveSerializer(ObjectiveSyncSerializer):
     expected_pct = serializers.SerializerMethodField()
     pace = serializers.SerializerMethodField()
+    met = serializers.SerializerMethodField()
     savings_plans = serializers.IntegerField(source="savings_count", min_value=0)
     checkpoints = serializers.SerializerMethodField()
 
@@ -203,6 +204,7 @@ class ObjectiveSerializer(ObjectiveSyncSerializer):
             *ObjectiveSyncSerializer.Meta.fields,
             "expected_pct",
             "pace",
+            "met",
             "savings_plans",
             "checkpoints",
         ]
@@ -215,6 +217,10 @@ class ObjectiveSerializer(ObjectiveSyncSerializer):
     @extend_schema_field(serializers.ChoiceField(choices=ObjectivePace.choices, allow_null=True))
     def get_pace(self, obj: Objective) -> str | None:
         return pace_of(obj, local_today(obj.user))
+
+    @extend_schema_field(serializers.BooleanField(allow_null=True))
+    def get_met(self, obj: Objective) -> bool | None:
+        return is_met(obj)
 
     @extend_schema_field(CheckpointSerializer(many=True))
     def get_checkpoints(self, obj: Objective) -> list[dict]:
