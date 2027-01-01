@@ -77,7 +77,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-/** A step with less to ask makes a lower card. */
+/** A step with less to ask keeps the size of the card. */
 export const Short: Story = {
   tags: ['!dev'],
   args: {

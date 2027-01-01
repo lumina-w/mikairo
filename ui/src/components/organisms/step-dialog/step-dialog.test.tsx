@@ -132,21 +132,38 @@ describe('StepDialog', () => {
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
   });
 
-  it('limits the height of the card, lower when it is compact', () => {
-    const { rerender } = render(<StepDialog {...base} inline />);
-    expect(screen.getByRole('dialog')).toHaveClass('max-h-(--mk-size-step-dialog-height)');
-    rerender(<StepDialog {...base} inline compact />);
-    expect(screen.getByRole('dialog')).toHaveClass(
-      'max-h-(--mk-size-step-dialog-height-compact)',
-      'max-w-(--mk-size-dialog-lg)',
+  it('has one size from 768 px, lower only in a low window, and follows its step on a phone', async () => {
+    const { dialog } = await openDialog();
+    expect(dialog).toHaveClass(
+      'md:max-w-(--mk-size-dialog-lg)',
+      'md:h-[min(var(--mk-size-step-dialog-height),calc(100dvh-2*var(--mk-space-12)))]',
+      'inset-x-0',
+      'max-h-[calc(100dvh-var(--mk-space-2))]',
     );
+    // No height without the breakpoint: the sheet is as tall as its step.
+    expect(dialog.className).not.toMatch(/(^|\s)h-/);
   });
 
-  it('is as tall as its step, with no fixed height at any width', async () => {
+  it('keeps the same size on every step', async () => {
+    const { dialog, user } = await openDialog();
+    const size = dialog.className;
+    await user.type(screen.getByRole('textbox', { name: 'Title' }), 'Run{Enter}');
+    expect(screen.getByRole('group', { name: 'Step 2 of 3: Goal' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog').className).toBe(size);
+  });
+
+  it('draws the preview at the same size, and the one of a phone as tall as its step', () => {
+    const { rerender } = render(<StepDialog {...base} inline />);
+    expect(screen.getByRole('dialog')).toHaveClass(
+      'h-(--mk-size-step-dialog-height)',
+      'max-w-(--mk-size-dialog-lg)',
+    );
+    rerender(<StepDialog {...base} inline="sheet" />);
+    expect(screen.getByRole('dialog')).not.toHaveClass('h-(--mk-size-step-dialog-height)');
+  });
+
+  it('gives the free room to the fields, so the footer stays at the bottom', async () => {
     const { dialog } = await openDialog();
-    expect(dialog).toHaveClass('flex', 'flex-col', 'max-h-[calc(100dvh-var(--mk-space-2))]');
-    expect(dialog.className).not.toMatch(/(^|[\s:])h-/);
-    // Every box from the card to the fields starts at its content and gives way at the limit.
     const body = dialog.querySelector('[data-part="body"]');
     for (let box = body; box && box !== dialog; box = box.parentElement)
       expect(box).toHaveClass('min-h-0', 'flex-auto');
@@ -193,6 +210,16 @@ describe('StepDialogFields', () => {
       </StepDialogFields>,
     );
     expect(container.firstElementChild).toHaveClass(name);
+  });
+
+  it('keeps a field alone in its column, half the row', () => {
+    const { container } = render(
+      <StepDialogFields>
+        <input aria-label="Deadline" />
+      </StepDialogFields>,
+    );
+    expect(container.firstElementChild).toHaveClass('grid', '@regular:grid-cols-2');
+    expect(screen.getByRole('textbox').className).not.toContain('col-span');
   });
 
   it('is a list when its children are list items (WCAG 1.3.1)', () => {

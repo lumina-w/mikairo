@@ -37,7 +37,7 @@ export interface StepDialogProps {
   banner?: ReactNode;
   /** Keeps the fields and the back button out of reach while the form saves. */
   busy?: boolean;
-  /** The fields of the current step: short enough to fit, or split into one more step. */
+  /** The fields of the current step: few enough to fit the fixed height, or split into one more step. */
   children: ReactNode;
   /** Blocks the X and Escape with this reason while it is set, such as "Saving the goal". */
   closeDisabledReason?: string;
@@ -49,8 +49,6 @@ export interface StepDialogProps {
    * on one page.
    */
   inline?: boolean | 'sheet';
-  /** A smaller card, 640 px wide and with a lower limit, for a form whose tallest step fits in it. */
-  compact?: boolean;
   /**
    * Runs when the person closes it: the X, Escape or, on a phone, a swipe down on the handle; the
    * product asks first over unsaved text.
@@ -95,7 +93,7 @@ const fixedColumns: Record<StepDialogFieldColumns, string> = {
 
 /**
  * A row of short fields of a StepDialog: side by side on the wide card, so no field takes its whole
- * width, and stacked on a phone.
+ * width, and stacked on a phone. A field alone in it keeps the width of its column.
  */
 export function StepDialogFields({
   as: Element = 'div',
@@ -119,11 +117,12 @@ export function StepDialogFields({
 /**
  * A form split in steps over the current screen, such as creating a goal: the step in words over a
  * progress bar, the fields of the step, and a footer with Back and the primary action, which the
- * product keeps disabled until the step is complete. The card is as tall as its step, up to a limit,
- * and goes softly to the height of the next one. From 768 px it is centred; below it rises from the
- * bottom edge with a handle, as BottomSheet does, up to 8 px short of the screen. Each step is
- * written to fit: only when the person enlarges the text or an answer is long does the content go
- * in parts, or scroll without a PartsProvider. A click on the scrim does nothing.
+ * product keeps disabled until the step is complete. From 768 px the card is centred and has one
+ * size on every step, lower only in a low window, so the footer never moves. Below, it rises from the
+ * bottom edge with a handle, as BottomSheet does, as tall as its step up to 8 px short of the screen,
+ * and goes softly to the height of the next one. Each step is written to fit: only when the person
+ * enlarges the text or an answer is long does the content go in parts, or scroll without a
+ * PartsProvider. A click on the scrim does nothing.
  */
 export function StepDialog({
   actions,
@@ -133,7 +132,6 @@ export function StepDialog({
   children,
   closeDisabledReason,
   closeLabel,
-  compact = false,
   inline = false,
   onClose,
   onSubmit,
@@ -252,10 +250,8 @@ export function StepDialog({
         role="dialog"
         aria-labelledby={titleId}
         className={cn(
-          '@container flex w-full flex-col',
-          compact
-            ? 'max-h-(--mk-size-step-dialog-height-compact) max-w-(--mk-size-dialog-lg)'
-            : 'max-h-(--mk-size-step-dialog-height) max-w-(--mk-size-dialog-xl)',
+          '@container flex w-full max-w-(--mk-size-dialog-lg) flex-col',
+          shape === 'modal' && 'h-(--mk-size-step-dialog-height)',
         )}
       >
         {card}
@@ -298,14 +294,13 @@ export function StepDialog({
         className={cn(
           sheetPlace,
           modalPlace,
-          // The limit is higher than a short sheet's: a step fits without splitting in parts.
+          // The limit of the sheet is higher than a short one's: a step fits without splitting in parts.
           '@container fixed z-(--mk-z-index-modal) flex max-h-[calc(100dvh-var(--mk-space-2))] flex-col outline-none',
-          compact
-            ? 'md:max-h-[min(var(--mk-size-step-dialog-height-compact),calc(100dvh-2*var(--mk-space-12)))] md:max-w-(--mk-size-dialog-lg)'
-            : 'md:max-h-[min(var(--mk-size-step-dialog-height),calc(100dvh-2*var(--mk-space-12)))] md:max-w-(--mk-size-dialog-xl)',
+          'md:h-[min(var(--mk-size-step-dialog-height),calc(100dvh-2*var(--mk-space-12)))] md:max-w-(--mk-size-dialog-lg)',
         )}
       >
         {card}
+        {/* Only the sheet changes height: from 768 px the card is fixed, so nothing plays. */}
         <SoftChanges bodyRef={panelRef} cardRef={contentRef} />
         <SoftExit cardRef={contentRef} scrimRef={scrimRef} />
       </RadixDialog.Content>

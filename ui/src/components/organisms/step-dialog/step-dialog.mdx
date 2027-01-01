@@ -24,12 +24,12 @@ StepDialog renders a [Text](?path=/docs/atoms-text--docs) title, a ghost [IconBu
 ## Anatomy
 
 1. **Scrim:** `scrim` over the whole screen; a click on it does nothing, so a half-filled form is never lost.
-2. **Card:** `surface-elevated`, centred, 720 px wide and as tall as its step, up to 580 px; below 768 px it sits on the bottom edge at the full width, with a handle, up to 8 px short of the screen.
+2. **Card:** `surface-elevated`, centred, 640 px wide and 560 px high on every step; below 768 px it sits on the bottom edge at the full width, with a handle, as tall as its step up to 8 px short of the screen.
 3. **Title:** a [Text](?path=/docs/atoms-text--docs) in the `heading-3` style, an `h2`, the dialog's name.
 4. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X, named by `closeLabel`.
 5. **Steps:** a [StepProgress](?path=/docs/molecules-stepprogress--docs), such as Step 2 of 5: Goal over its bar; never tabs, because the steps go in order.
-6. **Fields:** what the product passes. `StepDialogFields` lays short fields side by side.
-7. **Footer:** Back at the start and the primary action at the end.
+6. **Fields:** what the product passes. `StepDialogFields` lays short fields side by side, and a field alone in it takes half the row.
+7. **Footer:** Back at the start and the primary action at the end, in the same place on every step.
 
 <ThemePreview of={StepDialogStories.Playground} layout="light" />
 
@@ -69,11 +69,11 @@ No `back`: the primary action stays at the end.
 
 ## Sizes
 
-One width for every step; the height follows the step on screen, up to a limit. The card goes to the height of the next step over `motion-duration-sheet` instead of jumping, and at once with reduced motion. The next step slides in from the end and the previous one from the start, over `motion-duration-sheet`; with reduced motion they only fade in.
+One size for every form and every step (owner, 01-01-2027), so neither the card nor its footer moves. Only the sheet of a phone follows its step: it goes to the height of the next one over `motion-duration-sheet` instead of jumping, and at once with reduced motion. The next step slides in from the end and the previous one from the start, over `motion-duration-sheet`; with reduced motion they only fade in.
 
 ### Card
 
-Up to 720 px wide and as tall as its step, 580 px at most, or 48 px short of a low window above and below. At the limit the footer stays in place and the content goes in parts or scrolls. `compact` makes it 640 px wide with a limit of 548 px, for a form whose tallest step fits in that.
+640 px wide and 560 px high, or 48 px short of a low window above and below. The fields take the room between the steps and the footer. A step that does not fit is split in two; its content goes in parts or scrolls only as the last resort.
 
 **When to use:** always.
 
@@ -84,29 +84,25 @@ Up to 720 px wide and as tall as its step, 580 px at most, or 48 px short of a l
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Width', token: '--mk-size-dialog-xl', utility: 'md:max-w-(--mk-size-dialog-xl)' },
-    { part: 'Height, at most', token: '--mk-size-step-dialog-height' },
-    { part: 'Width, compact', token: '--mk-size-dialog-lg' },
-    { part: 'Height, compact, at most', token: '--mk-size-step-dialog-height-compact' },
+    { part: 'Width', token: '--mk-size-dialog-lg', utility: 'md:max-w-(--mk-size-dialog-lg)' },
+    { part: 'Height', token: '--mk-size-step-dialog-height', value: '560 px' },
   ]}
 />
 
 ### Short step
 
-A step with less to ask makes a lower card, with the footer right under its fields.
+A step with less to ask keeps the same card: the free room stays under its fields and the footer does not move.
 
-**When to use:** shown by itself with a short step.
+**When to use:** a step that asks one thing that needs its own question.
 
-**When not to use:** to fit more steps in one; keep one question per step.
+**When not to use:** a step almost empty that belongs with the one beside it; join them.
 
 <ThemePreview of={StepDialogStories.Short} layout="rows" />
 
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Card', value: 'height of the step' },
-    { part: 'Resize', token: '--mk-motion-duration-sheet' },
-    { part: 'Easing', token: '--mk-motion-easing-standard' },
+    { part: 'Height', token: '--mk-size-step-dialog-height', value: '560 px' },
   ]}
 />
 
@@ -180,12 +176,14 @@ Below 768 px the card rises from the bottom edge only as far as its step needs, 
     { part: 'Corner', token: '--mk-radius-sheet', utility: 'rounded-t-sheet' },
     { part: 'Sheet enter', token: '--mk-motion-duration-sheet', utility: 'animate-sheet-in' },
     { part: 'Gap', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Resize', token: '--mk-motion-duration-sheet' },
+    { part: 'Easing', token: '--mk-motion-easing-standard' },
   ]}
 />
 
 ### Tablet
 
-From 768 px the card is centred at its full width and as tall as its step, with two columns.
+From 768 px the card is centred at its one size, 640 by 560 px, with two columns.
 
 **Applies:** container from 768 to 1023 px.
 
@@ -195,7 +193,10 @@ From 768 px the card is centred at its full width and as tall as its step, with 
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Width', token: '--mk-size-dialog-xl', value: '720 px' }]}
+  rows={[
+    { part: 'Width', token: '--mk-size-dialog-lg', value: '640 px' },
+    { part: 'Height', token: '--mk-size-step-dialog-height', value: '560 px' },
+  ]}
 />
 
 ### Desktop
@@ -210,7 +211,10 @@ The same card, centred.
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Width', token: '--mk-size-dialog-xl', value: '720 px' }]}
+  rows={[
+    { part: 'Width', token: '--mk-size-dialog-lg', value: '640 px' },
+    { part: 'Height', token: '--mk-size-step-dialog-height', value: '560 px' },
+  ]}
 />
 
 ## Shared tokens
