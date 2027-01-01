@@ -14,19 +14,19 @@ export const TASK_TIMES = ['late', 'day', 'undated'] as const;
 export type TaskTime = (typeof TASK_TIMES)[number];
 
 /**
- * When a task is for. It looks at its day and never at whether it is done, so a tick moves
- * nothing.
+ * When a task is for, seen from `day`, the day on screen: a task of a past day is of that day, not
+ * late. It never looks at whether it is done, so a tick moves nothing.
  */
-export const timeOf = ({ due }: TodayTaskRow, today: LocalDate): TaskTime =>
-  due === undefined ? 'undated' : due < today ? 'late' : 'day';
+export const timeOf = ({ due }: TodayTaskRow, day: LocalDate): TaskTime =>
+  due === undefined ? 'undated' : due < day ? 'late' : 'day';
 
 export const taskRows = (
   tasks: readonly TodayTask[],
   undated: readonly TodayTask[],
-  today: LocalDate,
+  day: LocalDate,
 ): TodayTaskRow[] => [
-  // The contract lets a task of the day have no date: it counts as due today.
-  ...tasks.map((task) => ({ task, due: task.due_date ?? today })),
+  // The contract lets a task of the day have no date: it counts as due that day.
+  ...tasks.map((task) => ({ task, due: task.due_date ?? day })),
   ...undated.map((task) => ({ task, due: undefined })),
 ];
 

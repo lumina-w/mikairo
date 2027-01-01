@@ -4,12 +4,18 @@ import { useTranslation } from 'react-i18next';
 import { TaskDetailDialog } from '@/features/tasks/task-detail-dialog';
 import { useTaskText } from '@/features/tasks/task-text';
 import type { TodayTask } from '@/features/tasks/task-ticks';
-import { countTasks, taskRows } from '@/features/tasks/today-task-groups';
+import {
+  countTasks,
+  taskRows,
+  timeOf,
+  type TodayTaskRow,
+} from '@/features/tasks/today-task-groups';
 import { useTaskOrganize } from '@/features/tasks/use-task-organize';
 import { useTickTask } from '@/features/tasks/use-tasks';
 import { nestGroups } from '@/features/today/organize/nested-groups';
 import { useOrganize } from '@/features/today/organize/use-organize';
 import { TodayGroupedSection } from '@/features/today/today-section';
+import { useFocusAfterLeave } from '@/features/today/use-focus-after-leave';
 import type { LocalDate } from '@/shared/lib/dates';
 
 /**
@@ -37,19 +43,20 @@ export function TodayTasks({
   const { dateOf } = useTaskText(today, timeZone);
   const tick = useTickTask();
   const [openId, setOpenId] = useState<string>();
-  const rows = taskRows(tasks, undated, today);
+  const rows = taskRows(tasks, undated, day);
   const { groups, grouping, section, sheet } = useOrganize({
     id: 'tasks',
     title: t('title'),
     items: rows,
     nameOf: ({ task }) => task.title,
     emptyText: t('organize.empty'),
-    ...useTaskOrganize(rows, today),
+    ...useTaskOrganize(rows, day),
   });
+  useFocusAfterLeave('tasks');
   if (tasks.length === 0 && undated.length === 0) return null;
   const detail = [...tasks, ...undated].find(({ id }) => id === openId);
   const withoutDate = new Set(undated.map((task) => task.id));
-  const row = (task: TodayTask) => (
+  const row = ({ task, due }: TodayTaskRow) => (
     <TaskRow
       key={task.id}
       as="li"
@@ -58,7 +65,10 @@ export function TodayTasks({
       titleHint={t('today:detail.open')}
       done={Boolean(task.done_at)}
       onDoneChange={(next) => void tick(task, next)}
-      {...(withoutDate.has(task.id) && !task.done_at ? { dateLabel: t('undated') } : dateOf(task))}
+      {...(withoutDate.has(task.id) && !task.done_at
+        ? { dateLabel: t('undated') }
+        : // Late on the day on screen, as the filter says it; the detail looks at the real today.
+          dateOf(task, timeOf({ task, due }, day) === 'late'))}
     />
   );
   return (
@@ -73,7 +83,7 @@ export function TodayTasks({
         groups={nestGroups(groups, {
           grouping,
           count: countTasks,
-          render: ({ task }) => row(task),
+          render: row,
         })}
       />
       {sheet}

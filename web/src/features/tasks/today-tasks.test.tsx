@@ -38,6 +38,13 @@ describe('the tasks of Today as rows', () => {
     expect(rows.map((row) => timeOf(row, TODAY))).toEqual(['late', 'day', 'day', 'undated']);
   });
 
+  it('looks from the day on screen: a task of a past or a coming day is of that day', () => {
+    for (const day of ['2026-11-06', '2026-11-12']) {
+      const rows = taskRows([task('A', { due_date: day }), task('B', { due_date: null })], [], day);
+      expect(rows.map((row) => timeOf(row, day))).toEqual(['day', 'day']);
+    }
+  });
+
   it('links the list of the goal or the checkpoint, and the objective for several checkpoints', () => {
     expect(taskListPath([goal('Hoy')])).toBe('/goals/g1?tab=plan');
     const objective = `/vision/objectives/${base!.objective}`;
@@ -61,12 +68,12 @@ describe('the tasks of Today (flow 22)', () => {
     await wipeLocalData();
     mockSession.signedIn = true;
   });
-  const show = (tasks: TodayTask[], undated: TodayTask[] = []) =>
+  const show = (tasks: TodayTask[], undated: TodayTask[] = [], day = TODAY) =>
     renderUi(
       <TodayTasks
         tasks={tasks}
         undated={undated}
-        day={TODAY}
+        day={day}
         today={TODAY}
         timeZone="America/Bogota"
       />,
@@ -119,6 +126,22 @@ describe('the tasks of Today (flow 22)', () => {
     await user.click(screen.getByRole('button', { name: 'Quitar el filtro Fecha: Atrasadas' }));
     expect(order('Ayer', 'Cotizar')).toEqual(['Ayer', 'Cotizar']);
   });
+
+  it.each(['2026-11-06', '2026-11-12'])(
+    'calls no task of %s late, neither in its row nor in the filter',
+    async (day) => {
+      const { user } = show([task('A', { due_date: day }), task('B', { due_date: day })], [], day);
+      await screen.findByRole('button', { name: 'Ocio' });
+      expect(screen.queryByText('Atrasada')).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Filtrar y organizar: Tareas' }));
+      await user.click(await screen.findByRole('combobox', { name: 'Fecha' }));
+      await user.click(screen.getByRole('option', { name: 'Del día' }));
+      await user.keyboard('{Escape}');
+      await user.click(screen.getByRole('button', { name: 'Aplicar' }));
+      await screen.findByRole('button', { name: 'Quitar el filtro Fecha: Del día' });
+      expect(order('A', 'B')).toEqual(['A', 'B']);
+    },
+  );
 
   it('names each area, how far it is and the owner of its tasks, whose link is outside the button', async () => {
     show([task('Cotizar', { done_at: '2026-11-09T12:00:00Z' }), task('Comprar')]);

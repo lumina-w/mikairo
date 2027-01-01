@@ -13,6 +13,7 @@ import { nestGroups } from '@/features/today/organize/nested-groups';
 import { useOrganize } from '@/features/today/organize/use-organize';
 import type { DayOnScreen } from '@/features/today/today-habit-progress';
 import { TodayGroupedSection } from '@/features/today/today-section';
+import { useFocusAfterLeave } from '@/features/today/use-focus-after-leave';
 import type { SavingsClock, TodaySaving } from '@/features/savings/use-savings';
 import { db } from '@/shared/offline/db';
 
@@ -44,6 +45,7 @@ export function TodaySavings({
     emptyText: t('organize.empty'),
     ...useSavingOrganize(savings, clock.today),
   });
+  useFocusAfterLeave('savings');
   const detail = savings.find(({ plan }) => plan === openId);
   const starts = useLiveQuery(
     async () => new Map((await db.savings_plans.toArray()).map((row) => [row.id, row.first_day])),

@@ -2,6 +2,10 @@ import { useEffect, useRef } from 'react';
 import { sectionElementId } from '@/features/today/section-registry';
 import type { TodaySectionId } from '@/features/today/section-state';
 
+/** Whether the focus fell to the page because the element that had it left it. */
+export const wasFocusLost = (last: Element | null) =>
+  document.activeElement === document.body && last !== null && !last.isConnected;
+
 /**
  * A habit that changes group takes the focused button with it. The focus goes then to the line of
  * the group it went to, or to the section when it went back to its place. `aside` are the ids of
@@ -29,8 +33,7 @@ export function useFocusAfterMove(
     before.current = key;
     const added = key.split(' ').some((habit) => habit && !known.includes(habit));
     // Only when the focus was lost with what moved: anywhere else it stays.
-    if (document.activeElement !== document.body || !last.current || last.current.isConnected)
-      return;
+    if (!wasFocusLost(last.current)) return;
     const section = document.getElementById(sectionElementId(id));
     const line = [...(section?.querySelectorAll<HTMLElement>('[data-group]') ?? [])]
       .find(({ dataset }) => dataset.group === group)

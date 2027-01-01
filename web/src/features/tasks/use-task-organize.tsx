@@ -17,16 +17,18 @@ import type {
 } from '@/features/today/organize/organize';
 import { useAreaFilter } from '@/features/today/organize/use-area-filter';
 import type { LocalDate } from '@/shared/lib/dates';
+import { areaColor } from '@/shared/lib/life-areas';
 
 const STATUSES = ['pending', 'done'] as const;
 
 /**
  * How the tasks of Today can be filtered, grouped and sorted; the first of each is the default: by
  * area and objective or goal, what holds a late task first and what holds only undated ones last.
+ * `day` is the day on screen, which is what a late task is late for.
  */
 export function useTaskOrganize(
   rows: readonly TodayTaskRow[],
-  today: LocalDate,
+  day: LocalDate,
 ): {
   filters: OrganizeFilter<TodayTaskRow>[];
   groupings: OrganizeGrouping<TodayTaskRow>[];
@@ -35,12 +37,13 @@ export function useTaskOrganize(
   const { t } = useTranslation(['tasks', 'today']);
   const areaName = useAreaName();
   const area = useAreaFilter<TodayTaskRow>(({ task }) => task.area);
-  const orderOf = (row: TodayTaskRow) => TASK_TIMES.indexOf(timeOf(row, today));
+  const orderOf = (row: TodayTaskRow) => TASK_TIMES.indexOf(timeOf(row, day));
   // The links look at every task, so a filter does not change where a heading leads.
   const all = rows.map(({ task }) => task);
   const areaLevel = ({ task }: TodayTaskRow) => ({
     key: task.area,
     label: areaName(task.area) ?? '',
+    color: areaColor[task.area],
     link: (
       <Link
         to={taskAreaPath(
@@ -64,7 +67,7 @@ export function useTaskOrganize(
         allLabel: t('organize.allTimes'),
         countLabel: (count) => t('organize.times', { count }),
         options: TASK_TIMES.map((value) => ({ value, label: t(`organize.${value}`) })),
-        valueOf: (row) => timeOf(row, today),
+        valueOf: (row) => timeOf(row, day),
       },
       {
         id: 'status',
@@ -90,7 +93,7 @@ export function useTaskOrganize(
         value: 'time',
         label: t('organize.time'),
         groupOf: (row) => {
-          const time = timeOf(row, today);
+          const time = timeOf(row, day);
           return { levels: [{ key: time, label: t(`organize.${time}`) }], order: orderOf(row) };
         },
       },
