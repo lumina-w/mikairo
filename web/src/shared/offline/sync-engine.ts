@@ -341,6 +341,8 @@ export function runSync(): Promise<void> {
           queryKeys.routines.all,
           queryKeys.savings.all,
           queryKeys.vision.all,
+          // A pushed log moves the open period, and a late one rebuilds closed reports (flow 17).
+          queryKeys.reports.all,
         ]) {
           void queryClient.invalidateQueries({ queryKey: key });
         }

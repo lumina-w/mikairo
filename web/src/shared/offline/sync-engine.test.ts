@@ -1,5 +1,7 @@
+import { QueryClient } from '@tanstack/react-query';
 import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
 import { setupMockServer } from '@/test/msw';
 import { db, wipeLocalData } from '@/shared/offline/db';
@@ -10,6 +12,7 @@ import {
   localOwner,
   runSync,
   setLocalOwner,
+  startSyncEngine,
 } from '@/shared/offline/sync-engine';
 import { useSyncStore } from '@/shared/offline/sync-store';
 
@@ -470,6 +473,29 @@ describe('sync engine', () => {
     );
     await runSync();
     expect(useSyncStore.getState()).toMatchObject({ state: 'synced', pendingCount: 0 });
+  });
+
+  it('refreshes the reports after a run (flow 17)', async () => {
+    server.use(
+      http.get(`${base}/sync/pull`, () =>
+        HttpResponse.json({ changes: [], next_cursor: 'n', has_more: false }),
+      ),
+    );
+    const client = new QueryClient();
+    const keys = [
+      queryKeys.reports.list('week'),
+      queryKeys.reports.current('week'),
+      queryKeys.reports.detail('week', '2026-11-09'),
+    ];
+    for (const key of keys) client.setQueryData(key, {});
+    const stop = startSyncEngine(client);
+    try {
+      await vi.waitFor(() => {
+        for (const key of keys) expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+      });
+    } finally {
+      stop();
+    }
   });
 
   it('keeps a stable device id and the local owner', async () => {

@@ -158,6 +158,8 @@ The session of a page in progress updates its row when its work is pushed.
   - `api`: the `reports`, `habits` and contract tests, the coverage gate, mypy,
     ruff, `pnpm run db:check` and migration `reports/0004` over stored reports.
   - `docs`: `docs_check.py` and the build of the guide.
+  - A sync refreshes the reports (01-01-2027): its test in `sync-engine.test.ts`
+    was never run.
   - Look at the page on a computer and a phone. Only a first version of the
     weekly and quarterly Summary was seen, on a computer: Habits, Areas, Time,
     the trend, the year and its vision were never seen on screen.
@@ -199,10 +201,9 @@ The session of a page in progress updates its row when its work is pushed.
 - [ ] `ui`, `web`: check the soft transitions and the create habit dialog
   (640 by 548 px), pushed without their tests. `soft-changes.spec.ts` has
   never run and `habit-dialog.no-scroll.spec.ts` is missing on both projects.
-- [ ] `web`: what the acceptance check of 30-12-2026 found open: a sync does
-  not refresh the reports; the Week view does not show an offline log; no
-  notice when a session or a block ends, no "See full plan" link and no start
-  of a session offline.
+- [ ] `web`: what the acceptance check of 30-12-2026 found open: the
+  Week view does not show an offline log; no notice when a session or a block
+  ends, no "See full plan" link and no start of a session offline.
 - [ ] `web`, `api`, `ui`: **test the new Goals page** (30-12-2026), pushed
   without its tests by owner decision. Never run on this version: types, lint,
   unit, end-to-end and build of `web`; the `GoalPaceRow` test of `ui`; and, on
