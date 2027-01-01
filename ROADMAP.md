@@ -92,7 +92,7 @@ already built or tested:
 | Sessions | Not reviewed |
 | Stopwatch | Not reviewed |
 | Reports | In progress: reviewed on 01-01-2027 and its changes built, not tested; the owner still has to try it |
-| Shop | Not reviewed |
+| Shop | In progress: reviewed on 01-01-2027 and its changes built (flow 19, decision 10), not tested; the owner still has to try it |
 | Profile | Not reviewed |
 | Settings | Not reviewed |
 | Notifications | Not reviewed |
@@ -346,17 +346,16 @@ The session of a page in progress updates its row when its work is pushed.
   - Run the two tests of "Today's times" in the history format, written on
     1-1-2027 and never run: ten on a page, the filter by source, a row that opens
     the logs of its habit, and the text without times.
-- [ ] `web`, `api`, `docs`, `ui`: **test the new Shop** (flow 19, decisions 8 and
-  9, 30-12-2026), pushed without its tests by owner decision. The code and its
+- [ ] `web`, `api`, `docs`, `ui`: **test the new Shop** (flow 19, decisions 8 to
+  10, 30-12-2026 and 01-01-2027), pushed without its tests by owner decision. The code and its
   docs are complete; to close it:
-  - `web`: run its types, lint, unit tests and build. Two tests were fixed and
-    not run again: the detail of a movement in `shop-page.test.tsx` and the
-    disabled "Proteger" in `e2e/gamification.spec.ts`, which never ran on a
-    phone size.
-  - `web`: add the movement detail and the protect dialog to `DIALOGS` in
-    `e2e/dialogs.no-scroll.spec.ts` and run it.
-  - `api`: run the vision, plans, categories and integrations tests, the
-    contract test on the branch as pushed and the coverage gate.
+  - `web`: run its types, lint, unit tests and build, and of `e2e/`,
+    `gamification.spec.ts` and the four dialogs of the Shop in
+    `dialogs.no-scroll.spec.ts`, on a computer and a phone. None ran on this
+    version.
+  - `api`: run the gamification tests (the history of freezes is new), the
+    vision, plans, categories and integrations tests, the contract test on the
+    branch as pushed and the coverage gate.
   - `docs`, `ui`: run their checks, builds and `docs_check.py`; the shield pages
     of the guide and `FreezeCard` and `StreakShieldSlots` of `ui` changed.
   - **Owner:** try the three tabs with real data, on a computer and a phone.
