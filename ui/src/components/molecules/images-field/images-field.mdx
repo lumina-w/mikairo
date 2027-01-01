@@ -23,11 +23,12 @@ It is built from [Text](?path=/docs/atoms-text--docs) for its label, [IconButton
 ## Anatomy
 
 1. **Label:** what the field is, in the `label` style; it names the group.
-2. **Images (optional):** a grid of three columns, each image cropped to 16 by 9.
+2. **Images (optional):** a grid of up to three columns, each image cropped to 16 by 9.
 3. **Remove button:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with a bin under each image.
 4. **Add button:** a small secondary [Button](?path=/docs/atoms-button--docs) with a picture and a plus.
 5. **Words (optional):** the title and the description of an image, with a pencil that edits them.
-6. **Message (optional):** the help, or the error in its place, in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs).
+6. **What is missing (optional):** a warning [StatusPill](?path=/docs/atoms-statuspill--docs) under an image without its words.
+7. **Message (optional):** the help, or the error in its place, in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs).
 
 <ThemePreview of={ImagesFieldStories.Playground} layout="light" />
 
@@ -99,6 +100,28 @@ Each image with its title and description, and a button that edits them (`onEdit
       component: 'Atoms/Text',
       token: '--mk-text-style-body-sm',
       utility: 'text-style-body-sm',
+    },
+  ]}
+/>
+
+### Missing words
+
+`missing` says in a warning pill what an image still lacks.
+
+**When to use:** an image saved before its title and description were asked for.
+
+**When not to use:** for the error of a form; its fields say it.
+
+<ThemePreview of={ImagesFieldStories.MissingWords} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Missing',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning',
     },
   ]}
 />
@@ -253,7 +276,7 @@ The field blocks its add button while it reads an image and once it is full.
 
 ## Responsive
 
-The images grow with the field, three to a row; with words under them, one to a row on a phone.
+The images grow with the field, three to a row. With words under them, or with `onEdit`, there is one to a row below 480 px of the field, two from 480 px and three from 768 px.
 
 ### Phone
 
@@ -323,6 +346,7 @@ Nothing changes.
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The images and their buttons are a `group` named by the label and described by the message, and the images are a list.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Nothing is told by colour alone. The pill of an image without its words has an icon and says what is missing.
 - [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An error is identified in text. The message says what is wrong with the file.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name. Each remove button names the image it takes out, by its place, such as "Remove image 2".
 
@@ -354,6 +378,7 @@ Nothing changes.
 - **Label:** one word (Images).
 - **Add:** the action and what it adds (Add image).
 - **Remove:** the action and the place of the image (Remove image 1).
+- **Missing:** what to add, short (Title and description missing).
 - **Limit:** the number in words (Up to three images).
 - **Error:** what happened and what to do (We could not read this image. Try another one.).
 

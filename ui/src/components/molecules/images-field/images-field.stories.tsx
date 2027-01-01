@@ -67,6 +67,14 @@ export const Described: Story = {
   },
 };
 
+export const MissingWords: Story = {
+  tags: ['!dev'],
+  args: {
+    images: [{ ...lake, editLabel: 'Describe image 1', missing: 'Title and description missing' }],
+    onEdit: () => undefined,
+  },
+};
+
 const cover = { ...lake, removeLabel: 'Remove image' };
 const single = {
   label: 'Cover image',

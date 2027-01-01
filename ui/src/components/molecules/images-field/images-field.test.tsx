@@ -62,6 +62,35 @@ describe('ImagesField', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
+  it('says in words which image lacks its title or description (WCAG 1.4.1)', () => {
+    const missing = 'Title and description missing';
+    render(
+      <ImagesField
+        {...field}
+        images={[
+          { ...image(1), missing },
+          { ...image(2), title: 'My guitar' },
+        ]}
+      />,
+    );
+    const [first, second] = screen.getAllByRole('listitem');
+    expect(first).toHaveTextContent(missing);
+    expect(second).not.toHaveTextContent(missing);
+  });
+
+  it('lays described images in one, two and three columns with its width', () => {
+    const { rerender } = render(<ImagesField {...field} onEdit={() => undefined} />);
+    // Its own container: the page around it may have none.
+    expect(screen.getByRole('list').parentElement).toHaveClass('@container');
+    expect(screen.getByRole('list')).toHaveClass(
+      'grid-cols-1',
+      '@regular:grid-cols-2',
+      '@tablet:grid-cols-3',
+    );
+    rerender(<ImagesField {...field} />);
+    expect(screen.getByRole('list')).toHaveClass('grid-cols-3');
+  });
+
   it('asks the product for another image', () => {
     const onAdd = vi.fn();
     render(<ImagesField {...field} onAdd={onAdd} />);

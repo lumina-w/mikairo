@@ -1,4 +1,4 @@
-import { ImagePlus, ImageUp, Pencil, Trash2 } from 'lucide-react';
+import { ImagePlus, ImageUp, Pencil, Trash2, TriangleAlert } from 'lucide-react';
 import { useId } from 'react';
 import {
   Button,
@@ -6,6 +6,7 @@ import {
   type ButtonLoadingProps,
 } from '@/components/atoms/button/button';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
+import { StatusPill } from '@/components/atoms/status-pill/status-pill';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
 import { FieldMark } from '@/lib/field-mark';
@@ -19,6 +20,11 @@ export interface ImagesFieldImage {
   editLabel?: string;
   /** Identifies the image for `onRemove`. */
   id: string;
+  /**
+   * What the image still lacks, such as "Title and description missing", in a warning pill under the
+   * words it has; short, since a pill keeps one line.
+   */
+  missing?: string;
   /** Names the button that takes the image out, such as "Remove image 1"; its words in `single`. */
   removeLabel: string;
   /** The address of the image. */
@@ -117,9 +123,10 @@ export function ImagesField({
     : max !== undefined && images.length >= max
       ? { disabled: true, disabledReason: maxReason ?? '' }
       : {};
-  // With words under them the images need more width than three to a row on a phone.
+  // With words under them the images need more width than three to a row on a phone or a tablet.
   const described =
-    onEdit !== undefined || images.some((image) => image.title ?? image.description);
+    onEdit !== undefined ||
+    images.some((image) => image.title ?? image.description ?? image.missing);
   const waiting: ButtonDisabledProps = loading
     ? { disabled: true, disabledReason: loadingReason }
     : {};
@@ -163,55 +170,66 @@ export function ImagesField({
         </div>
       )}
       {!single && images.length > 0 && (
-        <ul
-          className={cn(
-            'm-0 grid list-none gap-2 p-0',
-            described ? 'grid-cols-1 @regular:grid-cols-3' : 'grid-cols-3',
-          )}
-        >
-          {images.map((image) => (
-            <li
-              key={image.id}
-              className="flex flex-col overflow-hidden rounded-control border border-border bg-surface-sunken"
-            >
-              <img src={image.src} alt="" className="aspect-video w-full object-cover" />
-              {(image.title ?? image.description) && (
-                <span className="flex min-w-0 flex-col gap-0.5 p-3">
-                  {image.title && (
-                    <Text as="span" variant="label" className="break-words">
-                      {image.title}
-                    </Text>
-                  )}
-                  {image.description && (
-                    <Text as="span" variant="bodySm" className="break-words">
-                      {image.description}
-                    </Text>
-                  )}
-                </span>
-              )}
-              {!readOnly && (
-                <span className={cn('flex', described ? 'mt-auto justify-end' : 'justify-center')}>
-                  {onEdit && image.editLabel && (
+        <div className="@container">
+          <ul
+            className={cn(
+              'm-0 grid list-none gap-2 p-0',
+              described ? 'grid-cols-1 @regular:grid-cols-2 @tablet:grid-cols-3' : 'grid-cols-3',
+            )}
+          >
+            {images.map((image) => (
+              <li
+                key={image.id}
+                className="flex flex-col overflow-hidden rounded-control border border-border bg-surface-sunken"
+              >
+                <img src={image.src} alt="" className="aspect-video w-full object-cover" />
+                {(image.title ?? image.description ?? image.missing) && (
+                  <span className="flex min-w-0 flex-col gap-0.5 p-3">
+                    {image.title && (
+                      <Text as="span" variant="label" className="break-words">
+                        {image.title}
+                      </Text>
+                    )}
+                    {image.description && (
+                      <Text as="span" variant="bodySm" className="break-words">
+                        {image.description}
+                      </Text>
+                    )}
+                    {image.missing && (
+                      <span className="flex">
+                        <StatusPill icon={TriangleAlert} tone="warning">
+                          {image.missing}
+                        </StatusPill>
+                      </span>
+                    )}
+                  </span>
+                )}
+                {!readOnly && (
+                  <span
+                    className={cn('flex', described ? 'mt-auto justify-end' : 'justify-center')}
+                  >
+                    {onEdit && image.editLabel && (
+                      <IconButton
+                        type="button"
+                        variant="ghost"
+                        icon={Pencil}
+                        aria-label={image.editLabel}
+                        onClick={() => onEdit(image.id)}
+                      />
+                    )}
                     <IconButton
                       type="button"
                       variant="ghost"
-                      icon={Pencil}
-                      aria-label={image.editLabel}
-                      onClick={() => onEdit(image.id)}
+                      icon={Trash2}
+                      aria-label={image.removeLabel}
+                      onClick={() => onRemove(image.id)}
                     />
-                  )}
-                  <IconButton
-                    type="button"
-                    variant="ghost"
-                    icon={Trash2}
-                    aria-label={image.removeLabel}
-                    onClick={() => onRemove(image.id)}
-                  />
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {!single && !readOnly && (
         <div className="flex">
