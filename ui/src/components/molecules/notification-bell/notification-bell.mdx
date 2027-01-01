@@ -26,7 +26,7 @@ NotificationBell renders two other components of the library: an [Icon](?path=/d
 
 1. **Target:** a 44 px square link or button (`size-tap`) with the `control` radius, transparent at rest.
 2. **Icon:** the Bell glyph at 20 px (`icon-md`) in `fg-muted`, only seen.
-3. **Badge:** a [CountBadge](?path=/docs/atoms-countbadge--docs) of the unread count, placed 8 px in from the top end corner of the target, over the corner of the icon, only seen; it leaves at 0.
+3. **Badge:** a [CountBadge](?path=/docs/atoms-countbadge--docs) of the unread count, 4 px from the top of the target and 24 px from its start, over the corner of the icon, only seen; a wider 9+ grows away from the bell; it leaves at 0.
 4. **Name:** `label`, with the count in it, as text inside the link: the CountBadge's hidden text, or a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text without unread notices. It is never an `aria-label`, so the name always contains what the badge shows.
 
 <ThemePreview of={NotificationBellStories.Playground} layout="light" />
@@ -49,7 +49,12 @@ A muted bell in a transparent 44 px target, with the unread count over its top e
   componentColumn
   rows={[
     { part: 'Icon', component: 'Atoms/Icon', token: '--mk-color-fg-muted', value: 'Bell' },
-    { part: 'Badge', component: 'Atoms/CountBadge', token: '--mk-space-2', utility: 'end-2 top-2' },
+    {
+      part: 'Badge',
+      component: 'Atoms/CountBadge',
+      token: '--mk-space-6',
+      utility: 'start-6 top-1',
+    },
   ]}
 />
 

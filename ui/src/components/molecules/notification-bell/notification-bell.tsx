@@ -52,8 +52,8 @@ export type NotificationBellProps = NotificationBellLinkProps & {
 
 /**
  * The bell of the header: a 44 px link or button that opens Notifications, with the Bell icon and a
- * CountBadge of the unread notices over its top end corner. Its name says the count, since a
- * screen reader on it reads only the name.
+ * CountBadge of the unread notices over its top end corner, which grows away from the bell. Its name
+ * says the count, since a screen reader on it reads only the name.
  */
 export function NotificationBell({
   asChild = false,
@@ -71,7 +71,7 @@ export function NotificationBell({
       {/* The name is text inside the link, never an aria-label, so it never contradicts the
           visible count: the CountBadge says it, and without unread notices a hidden text does. */}
       {count >= 1 ? (
-        <span data-part="badge" className="absolute end-2 top-2 inline-flex">
+        <span data-part="badge" className="absolute start-6 top-1 inline-flex">
           <CountBadge count={count} label={label} locale={locale} />
         </span>
       ) : (

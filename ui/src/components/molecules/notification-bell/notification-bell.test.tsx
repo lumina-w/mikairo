@@ -17,7 +17,12 @@ describe('NotificationBell', () => {
       <NotificationBell href="/notifications" count={3} label="Notifications, 3 unread" />,
     );
     expect(container.querySelector('[data-part="count"]')).toHaveTextContent(/^3$/);
-    expect(container.querySelector('[data-part="badge"]')?.className).toContain('absolute');
+    // Placed from the start, so a wider 9+ grows away from the bell instead of over it.
+    expect(container.querySelector('[data-part="badge"]')).toHaveClass(
+      'absolute',
+      'start-6',
+      'top-1',
+    );
     rerender(
       <NotificationBell href="/notifications" count={14} label="Notifications, 14 unread" />,
     );
