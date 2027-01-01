@@ -169,13 +169,18 @@ describe('savings plans (flow 24)', () => {
     const { user } = renderUi(pages, { route: `${detail}/savings/${plan.id}` });
     const list = await screen.findByRole('list', { name: 'Movimientos' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(2);
-    await user.click(screen.getByRole('combobox', { name: 'Mostrar' }));
+    await user.click(screen.getByRole('button', { name: 'Filtrar' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Filtrar' });
+    await user.click(within(dialog).getByRole('combobox', { name: /^Tipo/ }));
     await user.click(await screen.findByRole('option', { name: 'Retiros' }));
+    await user.keyboard('{Escape}');
+    await user.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
+    expect(screen.getByRole('button', { name: 'Tipo: Retiros' })).toBeInTheDocument();
     expect(within(list).getAllByRole('listitem')).toHaveLength(1);
     await user.click(within(list).getByRole('button', { name: /^Eliminar el movimiento/ }));
     // Only contributions are left, so there is nothing to choose.
     expect(await screen.findByText(/^2 de enero de 2027/)).toBeInTheDocument();
-    expect(screen.queryByRole('combobox', { name: 'Mostrar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Filtrar/ })).not.toBeInTheDocument();
   });
 
   it('edits a plan from its title line', async () => {

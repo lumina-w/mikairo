@@ -1,4 +1,4 @@
-import { IconButton, ListRow, Pagination, SelectField, Stack, Text, toast } from '@mikairo/ui';
+import { IconButton, ListRow, Pagination, Stack, Text, toast } from '@mikairo/ui';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,10 +11,11 @@ import {
   useMovementActions,
   useMovements,
 } from '@/features/savings/use-savings';
+import { HistoryFilter } from '@/shared/filters/history-filter';
 import { usePages } from '@/shared/hooks/use-pages';
 
 const PAGE_SIZE = 10;
-const KINDS = ['all', 'in', 'out'] as const;
+const KINDS = ['in', 'out'] as const;
 type Kind = (typeof KINDS)[number];
 
 const isTaken = (row: SavingsMovement) => row.amount < 0;
@@ -41,14 +42,12 @@ export function PlanMovements({
   const movementRow = useMovementRow(currency);
   const { data, waiting } = useMovements(plan, online);
   const { remove } = useMovementActions(clock);
-  const [kind, setKind] = useState<Kind>('all');
+  const [kind, setKind] = useState<Kind>();
   const taken = data?.some(isTaken) ?? false;
   const both = taken && (data?.some((row) => !isTaken(row)) ?? false);
   // Deleting the last one of a kind leaves nothing to choose.
-  const chosen = both ? kind : 'all';
-  const rows = (data ?? []).filter(
-    (row) => chosen === 'all' || isTaken(row) === (chosen === 'out'),
-  );
+  const chosen = both ? kind : undefined;
+  const rows = (data ?? []).filter((row) => !chosen || isTaken(row) === (chosen === 'out'));
   const { shown, pagination, goTo } = usePages(rows, PAGE_SIZE, t('movements.pages'));
   if (!data) return null;
   if (data.length === 0) return <Text tone="muted">{t('movements.none')}</Text>;
@@ -61,14 +60,13 @@ export function PlanMovements({
   return (
     <>
       {both ? (
-        <SelectField
+        <HistoryFilter
           label={t('movements.filter.label')}
-          placeholder={t('movements.filter.all')}
-          labels={{ empty: t('movements.filter.empty') }}
+          allLabel={t('movements.filter.all')}
           options={KINDS.map((value) => ({ value, label: t(`movements.filter.${value}`) }))}
           value={chosen}
-          onValueChange={(value) => {
-            setKind(KINDS.find((item) => item === value) ?? 'all');
+          onChange={(value) => {
+            setKind(value);
             goTo(1);
           }}
         />

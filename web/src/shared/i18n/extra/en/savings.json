@@ -151,11 +151,10 @@
     "deleted": "Movement deleted.",
     "pages": "Pages of movements",
     "filter": {
-      "label": "Show",
+      "label": "Type",
       "all": "All",
       "in": "Contributions",
-      "out": "Withdrawals",
-      "empty": "No options"
+      "out": "Withdrawals"
     }
   },
   "facts": {

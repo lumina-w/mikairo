@@ -151,11 +151,10 @@
     "deleted": "Movimiento eliminado.",
     "pages": "Páginas de movimientos",
     "filter": {
-      "label": "Mostrar",
+      "label": "Tipo",
       "all": "Todos",
       "in": "Aportes",
-      "out": "Retiros",
-      "empty": "Sin opciones"
+      "out": "Retiros"
     }
   },
   "facts": {
