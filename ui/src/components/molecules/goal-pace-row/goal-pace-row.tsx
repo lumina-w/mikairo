@@ -4,6 +4,7 @@ import { ProgressBar, type ProgressBarTone } from '@/components/atoms/progress-b
 import { StatusPill, type StatusPillTone } from '@/components/atoms/status-pill/status-pill';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { type TitleActionProps, TitleButton } from '@/lib/title-button';
 
 export type GoalPaceRowElement = 'div' | 'li';
 
@@ -18,7 +19,7 @@ export interface GoalPaceRowLabels {
   progress: string;
 }
 
-export interface GoalPaceRowProps {
+export type GoalPaceRowProps = TitleActionProps & {
   /** `li` inside a list (`ul`) of goals, `div` elsewhere. */
   as?: GoalPaceRowElement;
   /** Extra classes for layout, such as a margin or the indent of a shorter goal; never to restyle the row. */
@@ -53,7 +54,7 @@ export interface GoalPaceRowProps {
   statusLabel: string;
   /** The goal's title, passed by the product, such as "Run a 10 km race". */
   title: string;
-}
+};
 
 const statusStyles: Record<GoalPaceRowStatus, { icon: LucideIcon; tone: StatusPillTone }> = {
   active: { icon: CircleDot, tone: 'neutral' },
@@ -79,24 +80,26 @@ function toneOf(status: GoalPaceRowStatus, behind: boolean): ProgressBarTone {
 /**
  * One goal of a report: its title and horizon, its status in words and a bar of its progress with
  * the expected pace marked on it, with both percentages under the bar. Whether the goal is behind
- * its pace is read from the two numbers; the bar's colour only repeats it.
+ * its pace is read from the two numbers; the bar's colour only repeats it. With `onTitleClick` its
+ * title is a button that opens the detail of the goal.
  */
-export function GoalPaceRow({
-  as: Root = 'div',
-  className,
-  color,
-  divider = false,
-  expected,
-  horizonLabel,
-  labels,
-  locale,
-  minimumReached = false,
-  progress,
-  progressText,
-  status,
-  statusLabel,
-  title,
-}: GoalPaceRowProps) {
+export function GoalPaceRow(props: GoalPaceRowProps) {
+  const {
+    as: Root = 'div',
+    className,
+    color,
+    divider = false,
+    expected,
+    horizonLabel,
+    labels,
+    locale,
+    minimumReached = false,
+    progress,
+    progressText,
+    status,
+    statusLabel,
+    title,
+  } = props;
   const { icon, tone } = statusStyles[status];
   const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
   const progressPercent = percent.format(clamp(progress) / 100);
@@ -126,7 +129,11 @@ export function GoalPaceRow({
           )}
           <div className="flex min-w-0 flex-col gap-0.5">
             <Text as="span" variant="label" className="break-words">
-              {title}
+              {props.onTitleClick ? (
+                <TitleButton title={title} hint={props.titleHint} onClick={props.onTitleClick} />
+              ) : (
+                title
+              )}
             </Text>
             <Text as="span" variant="caption" tone="muted">
               {horizonLabel}

@@ -95,6 +95,11 @@ export const NotEvaluated: Story = {
   },
 };
 
+export const OpensDetail: Story = {
+  tags: ['!dev'],
+  args: { onTitleClick: () => undefined, titleHint: 'See the detail' },
+};
+
 export const NotEvaluatedDescribed: Story = {
   tags: ['!dev'],
   args: {

@@ -37,6 +37,11 @@ export const Behind: Story = {
   args: { progress: 30, expected: 55 },
 };
 
+export const OpensDetail: Story = {
+  tags: ['!dev'],
+  args: { onTitleClick: () => undefined, titleHint: 'See the detail' },
+};
+
 export const Weekly: Story = {
   tags: ['!dev'],
   args: {

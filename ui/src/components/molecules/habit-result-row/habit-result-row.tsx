@@ -11,6 +11,7 @@ import { ProgressBar, type ProgressBarTone } from '@/components/atoms/progress-b
 import { StatusPill, type StatusPillTone } from '@/components/atoms/status-pill/status-pill';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { type TitleActionProps, TitleButton } from '@/lib/title-button';
 
 export type HabitResultRowElement = 'div' | 'li';
 
@@ -92,7 +93,8 @@ export type HabitResultRowResultProps =
     };
 
 export type HabitResultRowProps = HabitResultRowFreezeProps &
-  HabitResultRowResultProps & {
+  HabitResultRowResultProps &
+  TitleActionProps & {
     /** `li` inside a list (`ul`) of habits, `div` elsewhere. */
     as?: HabitResultRowElement;
     /** Extra classes for layout, such as a margin; never to restyle the row. */
@@ -131,7 +133,8 @@ const resultStyles: Record<
 /**
  * One habit of a report: its name, its result for the period in words, the compliance bar and the
  * due, met, at target, total, average and best streak figures. A habit whose frequency is longer
- * than the report is not evaluated, so it shows only its name and its result.
+ * than the report is not evaluated, so it shows only its name and its result. With `onTitleClick`
+ * its name is a button that opens the detail of the habit.
  */
 export function HabitResultRow(props: HabitResultRowProps) {
   const {
@@ -193,7 +196,11 @@ export function HabitResultRow(props: HabitResultRowProps) {
           )}
           <div className="flex min-w-0 flex-col gap-0.5">
             <Text as="span" variant="label" className="break-words">
-              {title}
+              {props.onTitleClick ? (
+                <TitleButton title={title} hint={props.titleHint} onClick={props.onTitleClick} />
+              ) : (
+                title
+              )}
             </Text>
             {description && (
               <Text as="span" variant="caption" tone="muted">

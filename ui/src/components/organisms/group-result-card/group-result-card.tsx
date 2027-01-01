@@ -15,6 +15,7 @@ import { Card } from '@/components/atoms/card/card';
 import { StatusPill, type StatusPillTone } from '@/components/atoms/status-pill/status-pill';
 import { Text } from '@/components/atoms/text/text';
 import { KpiCard } from '@/components/molecules/kpi-card/kpi-card';
+import { InfoPopover, type InfoPopoverProps } from '@/lib/info-popover';
 
 /** The group's result by the R29 rule, as the API's `GroupResult.result`. */
 export type GroupResultCardResult = 'approved' | 'approved_target' | 'failed';
@@ -26,6 +27,8 @@ export interface GroupResultCardProps {
   averageLabel: string;
   /** A line under the average, such as "Of the habits' percentages". */
   averageDetail?: string;
+  /** Explains how the average is worked out: an info button in its figure opens it. */
+  averageInfo?: InfoPopoverProps;
   /** The average of the habits' compliance percentages (`average_pct`), from 0 to 100. */
   averagePct: number;
   /** The longest streak of the group's habits in the period (`best_streak`), in days. */
@@ -49,6 +52,8 @@ export interface GroupResultCardProps {
    * (`met`, `due`, `required`, `at_target`).
    */
   complianceDetail?: string;
+  /** Explains how the compliance is worked out: an info button in its figure opens it. */
+  complianceInfo?: InfoPopoverProps;
   /** What the compliance measures, such as "Compliance". */
   complianceLabel: string;
   /** The share of the due occurrences met (`compliance_pct`), from 0 to 100. */
@@ -76,6 +81,8 @@ export interface GroupResultCardProps {
   locale: string;
   /** The group's result. */
   result: GroupResultCardResult;
+  /** Explains what each result means: an info button beside the result opens it. */
+  resultInfo?: InfoPopoverProps;
   /** The result in words, such as "Approved at target", "Approved" or "Failed". */
   resultLabel: string;
   /** What the group is, such as "All habits" or "Health, build"; it names the card. */
@@ -98,10 +105,11 @@ const count = (value: number) => (Number.isFinite(value) ? Math.max(value, 0) : 
  * result by pooled occurrences (R29) in a pill, then a grid of KpiCards with the compliance, the
  * average of the habits' percentages, the habits approved, the best streak, the freezes used and
  * the coins earned. It is information only: a group pays no coins and changes no habit, so the
- * card has no actions and takes no focus.
+ * card has no actions, and only its optional info buttons take the focus.
  */
 export function GroupResultCard({
   averageDetail,
+  averageInfo,
   averageLabel,
   averagePct,
   bestStreak,
@@ -113,6 +121,7 @@ export function GroupResultCard({
   coinsDetail,
   coinsLabel,
   complianceDetail,
+  complianceInfo,
   complianceLabel,
   compliancePct,
   description,
@@ -125,6 +134,7 @@ export function GroupResultCard({
   headingLevel = 2,
   locale,
   result,
+  resultInfo,
   resultLabel,
   title,
 }: GroupResultCardProps) {
@@ -135,9 +145,12 @@ export function GroupResultCard({
     <Card as="section" aria-labelledby={titleId} padding="md" className={className}>
       <div data-result={result} className="flex flex-col gap-4">
         <header className="flex flex-col items-start gap-2">
-          <StatusPill icon={icon} tone={tone}>
-            {resultLabel}
-          </StatusPill>
+          <div className="flex items-center gap-1">
+            <StatusPill icon={icon} tone={tone}>
+              {resultLabel}
+            </StatusPill>
+            {resultInfo && <InfoPopover {...resultInfo} />}
+          </div>
           <Text as={headingLevel === 2 ? 'h2' : 'h3'} id={titleId} variant="heading3">
             {title}
           </Text>
@@ -152,6 +165,7 @@ export function GroupResultCard({
             <KpiCard
               icon={Target}
               iconTone="action"
+              info={complianceInfo}
               label={complianceLabel}
               locale={locale}
               numberFormat={percentFormat}
@@ -160,6 +174,7 @@ export function GroupResultCard({
             />
             <KpiCard
               icon={Percent}
+              info={averageInfo}
               label={averageLabel}
               locale={locale}
               numberFormat={percentFormat}

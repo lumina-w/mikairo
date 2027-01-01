@@ -141,5 +141,23 @@ export const NotEvaluated: Story = {
   },
 };
 
+export const WithInfo: Story = {
+  tags: ['!dev'],
+  args: {
+    resultInfo: {
+      label: 'What the result means',
+      content: <Text variant="bodySm">Approved from 90% of the due occurrences met.</Text>,
+    },
+    complianceInfo: {
+      label: 'How the compliance is worked out',
+      content: <Text variant="bodySm">The occurrences met out of the due ones.</Text>,
+    },
+    averageInfo: {
+      label: 'How the average is worked out',
+      content: <Text variant="bodySm">The mean of the compliance of each habit.</Text>,
+    },
+  },
+};
+
 // From 512 px of content the figures take three columns.
 export const Wide: Story = { tags: ['!dev'], parameters: { wide: true } };

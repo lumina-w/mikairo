@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { HabitResultRow, type HabitResultRowProps } from '@/components/molecules/habit-result-row';
 import { contrastRatio } from '@/foundations/contrast';
 import tokens from '@/tokens/tokens.json';
@@ -144,6 +145,18 @@ describe('HabitResultRow', () => {
   it('has nothing to focus', () => {
     const { container } = render(<HabitResultRow {...reading} />);
     expect(container.querySelector('a, button, input, [tabindex]')).toBeNull();
+  });
+
+  it('opens the detail from its title, by pointer and keyboard (WCAG 2.1.1, 4.1.2)', async () => {
+    const user = userEvent.setup();
+    const onTitleClick = vi.fn();
+    render(<HabitResultRow {...reading} onTitleClick={onTitleClick} titleHint="See the detail" />);
+    const title = screen.getByRole('button', { name: 'Read 20 pages' });
+    expect(title).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(title).toHaveAccessibleDescription('See the detail');
+    await user.click(title);
+    await user.keyboard('{Enter}');
+    expect(onTitleClick).toHaveBeenCalledTimes(2);
   });
 
   it('renders as a list item with a divider', () => {

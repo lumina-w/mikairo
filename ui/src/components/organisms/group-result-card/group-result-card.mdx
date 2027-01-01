@@ -10,7 +10,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A group result card shows how a group of habits did in a report period, on the Reports screen (`/reports`): the summary of all habits, or of the group the current filters form. Its result follows R29: approved when the met occurrences reach 90 % of the due ones, approved at target when the target occurrences do, failed otherwise; the API computes it and the card shows it in a pill. Under it, a grid of six figures: the compliance percentage, the average of the habits' percentages (information only), the habits approved, the best streak, the freezes used and the coins earned. A group pays no coins and changes no habit, goal or streak, so the card has no actions and takes no focus.
+A group result card shows how a group of habits did in a report period, on the Reports screen (`/reports`): the summary of all habits, or of the group the current filters form. Its result follows R29: approved when the met occurrences reach 90 % of the due ones, approved at target when the target occurrences do, failed otherwise; the API computes it and the card shows it in a pill. Under it, a grid of six figures: the compliance percentage, the average of the habits' percentages (information only), the habits approved, the best streak, the freezes used and the coins earned. A group pays no coins and changes no habit, goal or streak, so the card has no actions, and only its optional info buttons take the focus.
 
 GroupResultCard renders four other components of the library: a [Card](?path=/docs/atoms-card--docs) as its surface, a [StatusPill](?path=/docs/atoms-statuspill--docs) for the result, [Text](?path=/docs/atoms-text--docs) for the title and the description, and six [KpiCards](?path=/docs/molecules-kpicard--docs) for the figures.
 
@@ -261,6 +261,10 @@ The card keeps three columns and fills its column of the report.
 
 `title`, `result`, `resultLabel`, `locale` and every figure with its label are required: `compliancePct` and `complianceLabel`, `averagePct` and `averageLabel`, `habitsApproved` and `habitsLabel`, `bestStreak` and `bestStreakLabel`, `freezesUsed` and `freezesLabel`, `coins` and `coinsLabel`. Percentages go from 0 to 100, as the API's `compliance_pct` and `average_pct`. The counts the figures do not show (`due`, `met`, `required`, `at_target`, `habits`, `habits_not_evaluated`) reach the person through the detail lines the product writes.
 
+`resultInfo`, `complianceInfo` and `averageInfo` each add an info button that opens its explanation in a [Popover](?path=/docs/atoms-popover--docs): the first beside the result, the others in their figure.
+
+<ThemePreview of={GroupResultCardStories.WithInfo} />
+
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `section` named by its title heading, and each figure keeps its label next to its value.
@@ -280,7 +284,8 @@ The card keeps three columns and fills its column of the report.
         <kbd>Tab</kbd>
       </td>
       <td>
-        Skips the card's text and moves to any control the product passes in <code>children</code>.
+        Skips the card's text and moves to its info buttons, when it has them, and to any control
+        the product passes in <code>children</code>.
       </td>
     </tr>
   </tbody>

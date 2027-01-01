@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import {
   GroupResultCard,
@@ -86,6 +87,27 @@ describe('GroupResultCard', () => {
     );
     expect(screen.getByText('One habit is not evaluated this week.')).toBeInTheDocument();
     expect(container.querySelector('button, a, [tabindex]')).not.toBeInTheDocument();
+  });
+
+  it('explains the result, the compliance and the average from info buttons (WCAG 2.1.1)', async () => {
+    const user = userEvent.setup();
+    render(
+      <GroupResultCard
+        {...base}
+        resultInfo={{ label: 'What the result means', content: 'From 90% it is approved.' }}
+        complianceInfo={{ label: 'About the compliance', content: 'Met out of due.' }}
+        averageInfo={{ label: 'About the average', content: 'The mean of every habit.' }}
+      />,
+    );
+    for (const [name, text] of [
+      ['What the result means', 'From 90% it is approved.'],
+      ['About the compliance', 'Met out of due.'],
+      ['About the average', 'The mean of every habit.'],
+    ] as const) {
+      await user.click(screen.getByRole('button', { name }));
+      expect(await screen.findByText(text)).toBeInTheDocument();
+      await user.keyboard('{Escape}');
+    }
   });
 
   it('writes each result in words with its own icon, not only in a colour (WCAG 1.4.1)', () => {
