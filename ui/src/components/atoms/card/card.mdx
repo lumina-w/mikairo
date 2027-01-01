@@ -69,13 +69,31 @@ The `sunken` tone: `surface-sunken` with a `border` edge.
   ]}
 />
 
+### Highlight
+
+The `highlight` tone: `action-subtle` with a `border` edge.
+
+**When to use:** the one section of a page that should stand out, such as the periods of an objective.
+
+**When not to use:** two sections of the same page, or a chosen option; use `selected` for the choice.
+
+<ThemePreview of={CardStories.Highlight} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Surface fill', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+    { part: 'Border colour', token: '--mk-color-border', utility: 'border-border' },
+  ]}
+/>
+
 ### Selected
 
 The `selected` tone: `action-subtle` with an `action` border.
 
 **When to use:** a chosen option card, always with its [Radio](?path=/docs/atoms-radio--docs) checked inside a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs), so the choice never rests on colour alone.
 
-**When not to use:** to highlight content that is not a choice; use a [Banner](?path=/docs/molecules-banner--docs).
+**When not to use:** content that is not a choice; use `highlight`, or a [Banner](?path=/docs/molecules-banner--docs) for a message.
 
 <ThemePreview of={CardStories.Selected} />
 

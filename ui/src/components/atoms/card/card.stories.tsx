@@ -26,6 +26,7 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 export const Sunken: Story = { tags: ['!dev'], args: { tone: 'sunken' } };
+export const Highlight: Story = { tags: ['!dev'], args: { tone: 'highlight' } };
 export const Selected: Story = { tags: ['!dev'], args: { tone: 'selected' } };
 export const Raised: Story = { tags: ['!dev'], args: { elevation: 'raised' } };
 export const PaddingSmall: Story = { tags: ['!dev'], args: { padding: 'sm' } };

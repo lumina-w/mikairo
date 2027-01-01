@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 export type CardElement = 'article' | 'div' | 'li' | 'section';
 export type CardElevation = 'flat' | 'raised';
 export type CardPadding = 'lg' | 'md' | 'sm';
-export type CardTone = 'default' | 'selected' | 'sunken';
+export type CardTone = 'default' | 'highlight' | 'selected' | 'sunken';
 
 export interface CardProps {
   /** The id of the heading that names the card, so a `section` becomes a named region. */
@@ -23,8 +23,9 @@ export interface CardProps {
   /** The inner spacing: `sm` 12 px, `md` 16 px, `lg` 24 px. */
   padding?: CardPadding;
   /**
-   * The fill and border: `default` on `surface`, `sunken` on `surface-sunken`, and `selected` for
-   * a chosen option card, on `action-subtle` with an `action` border.
+   * The fill and border: `default` on `surface`, `sunken` on `surface-sunken`, `highlight` on
+   * `action-subtle` for the section of a page that matters most, and `selected` for a chosen
+   * option card, on `action-subtle` with an `action` border.
    */
   tone?: CardTone;
 }
@@ -37,6 +38,7 @@ const paddings: Record<CardPadding, string> = {
 
 const tones: Record<CardTone, string> = {
   default: 'border-border bg-surface',
+  highlight: 'border-border bg-action-subtle',
   selected: 'border-action bg-action-subtle',
   sunken: 'border-border bg-surface-sunken',
 };

@@ -35,6 +35,8 @@ describe('Card', () => {
   it('gives each tone its fill and border, and `selected` the action pair', () => {
     const { rerender } = render(<Card tone="sunken">Card</Card>);
     expect(screen.getByText('Card').className).toContain('bg-surface-sunken');
+    rerender(<Card tone="highlight">Card</Card>);
+    expect(screen.getByText('Card')).toHaveClass('bg-action-subtle', 'border-border');
     rerender(<Card tone="selected">Card</Card>);
     const card = screen.getByText('Card');
     expect(card).toHaveAttribute('data-tone', 'selected');
