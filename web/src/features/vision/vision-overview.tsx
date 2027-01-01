@@ -74,7 +74,8 @@ export function YearCover({
             {editable ? (
               <Button
                 type="button"
-                variant="secondary"
+                // The balance, when it shows, is the main action of the cover.
+                variant={closing ? 'secondary' : 'primary'}
                 size="sm"
                 icon={Pencil}
                 {...blockedBy(online ? undefined : t('offlineReason'))}
@@ -135,12 +136,11 @@ function Decisions({ overview: { attention }, onFilter, onOpen }: OverviewProps)
       <Text as="h2" id="vision-decisions" variant="eyebrow" tone="muted">
         {t('overview.decisions')}
       </Text>
-      <Stack as="ul" gap={1} aria-labelledby="vision-decisions">
+      <Stack as="ul" columns={2} gap={2} aria-labelledby="vision-decisions">
         {attention.slice(0, SHOWN).map((item) => (
           <ListRow
             key={item.objective}
             as="li"
-            divider
             leading={<CategoryDot color={areaOf(item.area).color} />}
             title={item.title}
             description={reason(item)}
@@ -198,7 +198,7 @@ export function YearOverview({
   const next = events.length > 0;
   if (!decide && !next) return null;
   return (
-    <Stack gap={5} columns={decide && next ? 2 : 1}>
+    <Stack gap={5}>
       {decide ? <Decisions overview={overview} onFilter={onFilter} onOpen={onOpen} /> : null}
       {next ? <ComingUp events={events} today={today} onOpen={onOpen} onPlan={onPlan} /> : null}
     </Stack>

@@ -17,6 +17,9 @@ import { useVisionError } from '@/features/vision/vision-error';
 import { useVisionAreas, useVisionText } from '@/features/vision/vision-format';
 import type { LocalDate } from '@/shared/lib/dates';
 
+/** How many cards a column shows before "Show more". */
+const SHOWN = 5;
+
 /**
  * The objectives of a year by status (flow 27, steps 1 and 2): the person moves each card by hand.
  * Achieved takes only what is met, and asks first when it has no measure. The dropped ones, when
@@ -110,6 +113,7 @@ export function VisionColumns({
       <VisionBoard
         aria-label={t('board.list')}
         columns={columns}
+        limit={SHOWN}
         // What is going on comes first on a phone, when there is something.
         defaultColumn={
           (['active', 'planned', 'achieved'] as const).find((column) =>
@@ -122,6 +126,8 @@ export function VisionColumns({
           moveUp: t('board.moveUp'),
           moveDown: t('board.moveDown'),
           moved: (name, column, place, total) => t('board.moved', { name, column, place, total }),
+          more: (hidden) => t('board.more', { hidden }),
+          less: t('board.less'),
         }}
         {...blockedBy(blocked)}
         onMove={(id, column, before) => {

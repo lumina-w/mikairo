@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse } from 'msw';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
@@ -129,6 +129,19 @@ describe('the board (flow 28, step 2)', () => {
     expect(screen.getAllByText('Sin objetivos por periodo')).toHaveLength(1);
   });
 
+  it('shows five cards of a column and the rest on request', async () => {
+    const many = Array.from({ length: 7 }, (_, index) =>
+      objective(`many-${index}`, `Objetivo ${index + 1}`, { sort_order: index }),
+    );
+    answer(overview(), many);
+    const { user } = open();
+    await board().findByRole('link', { name: 'Objetivo 5' });
+    expect(board().queryByRole('link', { name: 'Objetivo 6' })).not.toBeInTheDocument();
+    await user.click(board().getByRole('button', { name: 'Ver más (2)' }));
+    expect(board().getByRole('link', { name: 'Objetivo 7' })).toBeInTheDocument();
+    expect(board().getByRole('button', { name: 'Ver menos' })).toBeInTheDocument();
+  });
+
   it('explains how to read it only when asked', async () => {
     answer(overview());
     const { user } = open();
@@ -159,6 +172,21 @@ describe('the year at a glance (flow 28)', () => {
     answer(overview());
     open();
     expect(await screen.findByText('30 % de avance, 45 % esperado a hoy')).toBeInTheDocument();
+  });
+
+  it('leaves the main button of the cover to the balance once the year can close', async () => {
+    answer(overview());
+    open();
+    const edit = await screen.findByRole('button', { name: 'Editar portada' });
+    expect(edit).toHaveClass('bg-action');
+    expect(screen.queryByRole('button', { name: 'Ver balance del año' })).not.toBeInTheDocument();
+    cleanup();
+    vi.setSystemTime(new Date('2027-12-10T12:00:00'));
+    open();
+    expect(await screen.findByRole('button', { name: 'Ver balance del año' })).toHaveClass(
+      'bg-action',
+    );
+    expect(screen.getByRole('button', { name: 'Editar portada' })).not.toHaveClass('bg-action');
   });
 
   it('filters the board by how each objective is going, several at once', async () => {
@@ -276,11 +304,11 @@ describe('the year at a glance (flow 28)', () => {
     ];
     const list = async () => within(await screen.findByRole('list', { name: 'Lo que viene' }));
 
-    it('has a row per event, three at most, with how long is left', async () => {
+    it('has a row per event, four at most, with how long is left', async () => {
       answer(overview(), coming);
       const { user } = open();
       const rows = await list();
-      expect(rows.getAllByRole('listitem')).toHaveLength(3);
+      expect(rows.getAllByRole('listitem')).toHaveLength(4);
       expect(rows.getByText('11 de mayo · Mañana')).toBeInTheDocument();
       expect(rows.getByText('1 de junio · Faltan 22 días')).toBeInTheDocument();
       // One objective needs no list: its summary opens at once.

@@ -27,7 +27,7 @@ import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 import { capitalizeFirst } from '@/shared/lib/format';
 
 /** How many events show on the page; the others are in "See everything coming up". */
-const SHOWN = 3;
+const SHOWN = 4;
 const ICON = {
   checkpoints_close: Flag,
   quarter_opens: LockOpen,
@@ -60,11 +60,14 @@ function useEventText(today: LocalDate) {
 
 /** An event: one objective leads to its summary, several to the list of them. */
 function EventRow({
+  divider = false,
   event,
   today,
   onDetail,
   onOpen,
 }: {
+  /** A line over the row, for a list of one column. */
+  divider?: boolean;
   event: UpcomingEvent;
   today: LocalDate;
   onDetail: (event: UpcomingEvent) => void;
@@ -73,7 +76,7 @@ function EventRow({
   const text = useEventText(today);
   const row = {
     as: 'li',
-    divider: true,
+    divider,
     leading: (
       <Icon icon={ICON[event.kind]} tone={isSoon(event.date, today) ? 'warning' : 'muted'} />
     ),
@@ -198,7 +201,7 @@ export function ComingUp({
       <Text as="h2" id="vision-upcoming" variant="eyebrow" tone="muted">
         {t('overview.upcoming')}
       </Text>
-      <Stack as="ul" gap={1} aria-labelledby="vision-upcoming">
+      <Stack as="ul" columns={2} gap={2} aria-labelledby="vision-upcoming">
         {events.slice(0, SHOWN).map((item) => (
           <EventRow
             key={item.key}
@@ -249,6 +252,7 @@ export function ComingUp({
                   {items.map((item) => (
                     <EventRow
                       key={item.key}
+                      divider
                       event={item}
                       today={today}
                       onDetail={(next) => setShown({ event: next, fromAll: true })}

@@ -29,7 +29,9 @@ values are recorded.
    each objective. The card shows its image, area, title, key figure, progress, next
    checkpoint with its last day (or that it has none) and deadline. Every
    card has the same size, and a high priority is a label over its image. "How to read the board", closed at first, explains the
-   columns, the pace and "to decide".
+   columns, the pace and "to decide". A column shows its first five cards;
+   "Show more" opens the rest in place, and it opens by itself when a card the
+   user moves lands among them.
 2. **Move.** The user drags a card to another column or to another place in its
    column. Each card also has a "Move to" menu, which is the way on a phone and
    with a keyboard. Achieved takes only an objective that is met; any other goes

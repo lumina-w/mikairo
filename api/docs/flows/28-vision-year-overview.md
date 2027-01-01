@@ -56,13 +56,13 @@ First delivery, steps 1 to 6; second delivery, steps 7 and 8.
 3. **Needs a decision.** Up to two objectives, each with its reason and a link
    to where it is decided. "See all" opens the board with them. With none, the
    section does not show.
-4. **Coming up.** The next three events of the year, one row each: checkpoints
+4. **Coming up.** The next four events of the year, in two columns from a tablet on: checkpoints
    that close (flag), quarters that open for planning (open lock) and deadlines
    (calendar). A row says its date and how long is left: "31 December · Today",
    "Tomorrow" or "12 days left"; from seven days before, its icon has the warning
    colour. A row with one objective opens its summary. With several, it opens a
    dialog with each one, its area and what it expects against what it has; a
-   quarter to plan also leads to the Quarter view. With more than three events,
+   quarter to plan also leads to the Quarter view. With more than four events,
    "See everything coming up" opens all of them by month. A dialog closes before
    the summary of an objective opens.
 5. **Areas.** In the Year view: the heading of each area says its progress
@@ -225,8 +225,9 @@ New columns in `vision`:
 
 - **Routes:** `/vision?view=board|year|plan`; `plan` keeps its address and
   changes its name. `/vision/:year/balance` in the second delivery.
-- **Order on a phone:** cover, needs a decision, coming up, views. From a tablet on, "Needs a decision" and "Coming up"
-  go side by side.
+- **Order on a phone:** cover, needs a decision, coming up, views. From a tablet on the order
+  is the same, and the rows of "Needs a decision" and "Coming up" go in two
+  columns.
 - **Year on a phone:** the title over its four cells, and areas that open and
   close, so 40 objectives stay readable.
 - **States:** no vision and no objectives (only the cover and the way to start),

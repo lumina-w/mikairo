@@ -71,6 +71,8 @@
     "moveUp": "Subir",
     "moveDown": "Bajar",
     "moved": "{{name}}: {{column}}, {{place}} de {{total}}",
+    "more": "Ver más ({{hidden}})",
+    "less": "Ver menos",
     "dropped": "Descartados",
     "past": "Ese año ya pasó.",
     "column": {
