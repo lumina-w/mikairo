@@ -25,8 +25,8 @@ export interface VisionCoverProps {
   /**
    * `cover` for the year, its words on a panel over the image; `split` for one objective in a dialog,
    * its words beside the 16 by 9 image from a tablet on; `overlay` for the page of an objective, only
-   * the image, with all its words and the bar on a dark gradient on hover and focus. They always show
-   * where there is no pointer to hover with and without an image.
+   * the image, with all its words and the bar on a dark gradient that slides up from its foot on hover
+   * and focus. They always show where there is no pointer to hover with and without an image.
    */
   layout?: VisionCoverLayout;
   /** The title or the phrase the person wrote for the year, in large text. */
@@ -57,9 +57,9 @@ const areaClasses: Record<CategoryColor, string> = {
   violet: 'bg-category-violet',
 };
 
-/** Hidden only while a pointer that can hover is elsewhere and the cover has no focus. */
+/** Below the edge only while a pointer that can hover is elsewhere and the cover has no focus. */
 const revealClasses =
-  'transition-opacity duration-base ease-standard [@media(hover:hover)]:group-[:not(:hover):not(:focus-within)]:opacity-0';
+  'transition-transform duration-sheet ease-standard [@media(hover:hover)]:group-[:not(:hover):not(:focus-within)]:translate-y-full';
 
 const clamp = (value: number) => (Number.isFinite(value) ? Math.min(Math.max(value, 0), 100) : 0);
 
@@ -96,7 +96,8 @@ export function VisionCover({
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         className={cn(
-          'group relative grid overflow-hidden rounded-sheet',
+          // Clipped, not hidden: the focus inside the words below the edge must not scroll it.
+          'group relative grid overflow-clip rounded-sheet',
           !shown && areaClasses[areaColor],
           className,
         )}
@@ -115,45 +116,54 @@ export function VisionCover({
           data-part="frame"
           className="col-start-1 row-start-1 aspect-video w-full @tablet:aspect-auto @tablet:min-h-72"
         />
-        {/* The dark theme on any page theme: its scrim keeps the words legible over any photo. */}
+        {/* The dark theme on any page theme: its scrim keeps the words legible over any photo. They
+            stand on the gradient from its colour to the scrim; above them it fades out, at least up
+            to the middle of the image. */}
         <div
           data-theme="dark"
           data-part="words"
           className={cn(
-            'relative col-start-1 row-start-1 flex min-w-0 flex-col gap-3 self-end bg-[linear-gradient(to_top,var(--mk-color-bg),var(--mk-color-scrim)_calc(100%-var(--mk-space-12)),transparent)] px-inset-card pt-12 pb-inset-card @tablet:px-6 @tablet:pb-6',
+            'relative col-start-1 row-start-1 flex min-h-1/2 min-w-0 flex-col self-end',
             shown && revealClasses,
           )}
         >
-          <div className="flex flex-col gap-1">
-            <Text as={headingLevel === 2 ? 'h2' : 'h3'} id={titleId} variant="bodySm">
-              {title}
-            </Text>
-            {phrase && (
-              <Text variant="heading3" className="break-words">
-                {phrase}
-              </Text>
-            )}
-            {description && (
-              <Text variant="bodySm" className="break-words">
-                {description}
-              </Text>
-            )}
-          </div>
-          {detail && (
-            <Text variant="label" className="tabular-nums">
-              {detail}
-            </Text>
-          )}
-          <ProgressBar
-            label={progressLabel}
-            value={clamp(progress)}
-            max={100}
-            valueText={progressText}
+          <div
+            aria-hidden
+            data-part="fade"
+            className="min-h-12 flex-1 bg-linear-to-t from-scrim to-transparent"
           />
-          <Text as="span" variant="caption" className="tabular-nums">
-            {progressText}
-          </Text>
-          {actions}
+          <div className="flex min-w-0 flex-col gap-3 bg-linear-to-t from-bg to-scrim px-inset-card pb-inset-card @tablet:px-6 @tablet:pb-6">
+            <div className="flex flex-col gap-1">
+              <Text as={headingLevel === 2 ? 'h2' : 'h3'} id={titleId} variant="bodySm">
+                {title}
+              </Text>
+              {phrase && (
+                <Text variant="heading3" className="break-words">
+                  {phrase}
+                </Text>
+              )}
+              {description && (
+                <Text variant="bodySm" className="break-words">
+                  {description}
+                </Text>
+              )}
+            </div>
+            {detail && (
+              <Text variant="label" className="tabular-nums">
+                {detail}
+              </Text>
+            )}
+            <ProgressBar
+              label={progressLabel}
+              value={clamp(progress)}
+              max={100}
+              valueText={progressText}
+            />
+            <Text as="span" variant="caption" className="tabular-nums">
+              {progressText}
+            </Text>
+            {actions}
+          </div>
         </div>
       </section>
     );

@@ -80,7 +80,7 @@ The image on one half, always 16 by 9, and the words on the other, both centred 
 
 ### Overlay
 
-Only the image at rest (`overlay`). On hover and focus every word appears with the bar, on a dark gradient at its foot; on a touch screen they always show. Without an image the colour of the area takes its place (`areaColor`), with the words in sight. It is 16 by 9 on a phone and at least 288 px high from a tablet on; a long text makes it taller.
+Only the image at rest (`overlay`). On hover and focus every word slides up from its foot with the bar, and slides back down after; the image does not move. They stand on a dark gradient that reaches at least the middle of the image. On a touch screen they always show, and with reduced motion nothing slides. Without an image the colour of the area takes its place (`areaColor`), with the words in sight. It is 16 by 9 on a phone and at least 288 px high from a tablet on; a long text makes it taller.
 
 **When to use:** the page of one objective.
 
@@ -93,7 +93,7 @@ Only the image at rest (`overlay`). On hover and focus every word appears with t
   rows={[
     { part: 'Frame', utility: 'aspect-video @tablet:min-h-72' },
     { part: 'Gradient', token: '--mk-color-scrim', value: 'dark theme, to transparent' },
-    { part: 'Fade', token: '--mk-motion-duration-base', utility: 'duration-base' },
+    { part: 'Slide', token: '--mk-motion-duration-sheet', utility: 'duration-sheet' },
     { part: 'Words', token: '--mk-color-fg', utility: 'text-fg', value: 'dark theme' },
   ]}
 />

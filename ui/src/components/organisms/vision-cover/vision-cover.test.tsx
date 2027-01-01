@@ -92,9 +92,10 @@ describe('VisionCover', () => {
     );
     const words = container.querySelector('[data-part="words"]');
     expect(words).toHaveAttribute('data-theme', 'dark');
-    expect(words?.className).toContain('group-[:not(:hover):not(:focus-within)]:opacity-0');
+    expect(words?.className).toContain('group-[:not(:hover):not(:focus-within)]:translate-y-full');
+    expect(words).toHaveClass('transition-transform', 'duration-sheet');
     // Only where there is a pointer to hover with.
-    expect(words?.className).not.toMatch(/(^| )(group-\S+:)?opacity-0/);
+    expect(words?.className).not.toMatch(/(^| )(group-\S+:)?translate-y-full/);
     expect(words).toHaveTextContent('To play again');
     expect(words).toContainElement(screen.getByRole('progressbar'));
     expect(container.querySelector('[data-part="frame"]')).toHaveClass(
@@ -103,16 +104,31 @@ describe('VisionCover', () => {
     );
   });
 
+  it('reaches at least the middle of the image with its gradient, which fades above the words', () => {
+    const { container } = render(<VisionCover {...vision} layout="overlay" image="/a.jpg" />);
+    expect(container.querySelector('section')).toHaveClass('overflow-clip');
+    expect(container.querySelector('[data-part="words"]')).toHaveClass('min-h-1/2', 'self-end');
+    const fade = container.querySelector('[data-part="fade"]');
+    expect(fade).toHaveClass('flex-1', 'from-scrim', 'to-transparent');
+    // The words never stand on less than the scrim.
+    expect(fade?.nextElementSibling).toHaveClass('from-bg', 'to-scrim');
+    expect(fade?.nextElementSibling).toContainElement(screen.getByRole('heading'));
+  });
+
   it('shows the colour of the area in place of a missing image', () => {
     const { container } = render(<VisionCover {...vision} layout="overlay" areaColor="teal" />);
     expect(container.querySelector('section')).toHaveClass('bg-category-teal');
-    expect(container.querySelector('[data-part="words"]')?.className).not.toContain('opacity-0');
+    expect(container.querySelector('[data-part="words"]')?.className).not.toContain(
+      'translate-y-full',
+    );
   });
 
   it('keeps the words of the overlay in sight when its image fails', () => {
     const { container } = render(<VisionCover {...vision} layout="overlay" image="/gone.jpg" />);
     fireEvent.error(container.querySelector('img') as HTMLImageElement);
-    expect(container.querySelector('[data-part="words"]')?.className).not.toContain('opacity-0');
+    expect(container.querySelector('[data-part="words"]')?.className).not.toContain(
+      'translate-y-full',
+    );
   });
 
   it('keeps the words of the overlay at 4.5:1 on its scrim over a white photo (WCAG 1.4.3)', () => {
