@@ -34,12 +34,15 @@ reference. Rules: R15, R16, R17, R27 and R30 of
 
 1. **Open.** Sidebar **Sessions** (`/sessions`), or "Start" on a calendar
    block or a calendar habit in Today, which opens the same steps in a dialog
-   over Today (owner, 30-12-2026). The screen has three parts (owner, 30-12-2026):
+   over Today (owner, 30-12-2026). The screen has four parts (owner, 30-12-2026 and
+   01-01-2027):
    **Now**, the calendar habits whose block is in progress or starts within
    5 minutes (a block that overlaps an earlier one names it and cannot
    start); **Today**, every block of the day as done, in progress, pending or
    without a session, with its focused minutes against the planned ones, and
-   the day's sessions; and **Upcoming**, the next block of the other habits. A
+   the day's closed sessions; **Upcoming**, the next block of the other habits;
+   and **History**, the sessions of the days before, ten a page with a filter by
+   status, from the copy of the device. A running session is only in a notice on top. A
    habit that fails a precondition of R15 shows the reason and how to fix it.
 2. **Prepare.** Choosing a habit opens the session setup: the timer preset
    (25/5, 50/10 or the user's own) and the plan. The preset is already the
@@ -58,7 +61,8 @@ reference. Rules: R15, R16, R17, R27 and R30 of
    backlog, and online a new item can be written: it goes to the backlog and
    to this plan (R27). A progress line shows items done over items planned.
 5. **Block end.** Counting stops when the block ends (decision 3). The user
-   is told a few minutes before; to work longer they extend the event in
+   is told 5 minutes before, also by a notice of the device when the app is hidden
+   and the focus alerts are on, once per end of the block; to work longer they extend the event in
    Google Calendar and sync, also from that notice. The running session
    follows the new end of its block. At the end the session closes as
    `completed`. With the app hidden, the device shows a notice when the
@@ -68,7 +72,7 @@ reference. Rules: R15, R16, R17, R27 and R30 of
 7. **Summary.** Focused time, cycles, plan progress (done over planned, or
    "no plan"), the items left pending (they move to the next session) and an
    optional note. The habit's period updates with the new time.
-8. **History.** The day's sessions in Sessions; the habit's past session
+8. **History.** The sessions of today and of the days before in Sessions; the habit's past session
    plans in its Plan tab (flow 15); the goal's Plan tab counts done and moved
    items.
 
@@ -159,7 +163,7 @@ rows. Pulled with the session and read by reports (flow 17).
 
 ## Web
 
-- **Sessions** (`/sessions`): Now, Today and Upcoming, from
+- **Sessions** (`/sessions`): Now, Today, Upcoming and History; the blocks from
   `GET /calendar/events` (today every minute, the next 60 days every 15); the
   last answer stays on the device, so the blocks show offline.
 - **Block of a running session** (`useFollowBlock`): takes the block's new end

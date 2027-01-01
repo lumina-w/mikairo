@@ -3,12 +3,19 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
-import { alertEnabled, showLocalNotification } from '@/features/notifications/local-notifications';
+import {
+  alertEnabled,
+  closeLocalNotification,
+  showLocalNotification,
+} from '@/features/notifications/local-notifications';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { useFollowBlock } from '@/features/sessions/use-follow-block';
-import { useRunningSession } from '@/features/sessions/use-running-session';
+import { BLOCK_WARNING_MS, useRunningSession } from '@/features/sessions/use-running-session';
 import { useMiniTimerShown } from '@/app/layout/use-mini-timer-shown';
 import { MiniTimer, toast } from '@mikairo/ui';
+
+/** Apart from the alerts of the phases, so a break does not replace the warning. */
+const BLOCK_NOTIFICATION = 'kairo-session-block';
 
 /** On screen the toast is enough; the tag makes each alert of the session replace the last one. */
 function notifyIfHidden(habitTitle: string, message: string): void {
@@ -20,7 +27,8 @@ function notifyIfHidden(habitTitle: string, message: string): void {
  * Keeps the session going on every screen: restores it after a reload,
  * announces phase changes and its end (toast, and a local notification when the page is
  * hidden and the account's `notify_focus_phase_end` is on) and closes it as completed when the
- * planned cycles or its block end.
+ * planned cycles or its block end. With the page hidden, it also warns shortly before the block
+ * ends.
  */
 export function SessionRunner() {
   const { t } = useTranslation('sessions');
@@ -30,7 +38,9 @@ export function SessionRunner() {
   const restore = useSessionStore((store) => store.restore);
   const restored = useSessionStore((store) => store.restored);
   const end = useSessionStore((store) => store.end);
-  const { state, habitTitle, blockEnded } = useRunningSession();
+  const { state, habitTitle, blockEnded, blockLeftMs } = useRunningSession();
+  const blockEnd = useSessionStore((store) => store.active?.blockEnd ?? null);
+  const warnedEnd = useRef<number | null>(null);
   const endChecked = useFollowBlock();
   const lastPhase = useRef<string | null>(null);
   const me = useMe();
@@ -45,13 +55,28 @@ export function SessionRunner() {
     () =>
       useSessionStore.subscribe((store, before) => {
         const ended = store.active ? undefined : before.active?.id;
-        if (ended)
-          void import('@/features/today/session-in-today').then((today) =>
-            today.addSessionToToday(client, ended),
-          );
+        if (!ended) return;
+        void closeLocalNotification(BLOCK_NOTIFICATION);
+        void import('@/features/today/session-in-today').then((today) =>
+          today.addSessionToToday(client, ended),
+        );
       }),
     [client],
   );
+
+  // Once per end: a block made longer in the calendar warns again before its new one.
+  useEffect(() => {
+    if (!phaseAlerts || blockLeftMs === null || blockEnd === warnedEnd.current) return;
+    if (blockLeftMs <= 0 || blockLeftMs > BLOCK_WARNING_MS) return;
+    if (document.visibilityState !== 'hidden') return;
+    warnedEnd.current = blockEnd;
+    const minutes = Math.ceil(blockLeftMs / 60_000);
+    void showLocalNotification(
+      habitTitle,
+      t('run.blockEnding', { count: minutes, minutes }),
+      BLOCK_NOTIFICATION,
+    );
+  }, [phaseAlerts, blockLeftMs, blockEnd, habitTitle, t]);
 
   // Counting stops at the block's end (flow 16, decision 3); a session whose block ended while
   // the app was closed closes on the next open, with the time counted until then. The calendar is

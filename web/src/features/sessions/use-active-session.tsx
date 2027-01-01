@@ -28,15 +28,12 @@ import {
   tickPlanRow,
 } from '@/features/sessions/session-plan';
 import { useSessionStore } from '@/features/sessions/session-store';
-import { useRunningSession } from '@/features/sessions/use-running-session';
+import { BLOCK_WARNING_MS, useRunningSession } from '@/features/sessions/use-running-session';
 import { durationWords } from '@/features/stopwatch/duration-words';
 import { describeError } from '@/shared/api/describe-error';
 import { isApiError } from '@/shared/api/problem';
 import { useOnline } from '@/shared/hooks/use-online';
 import { db } from '@/shared/offline/db';
-
-/** The warning before the block ends, so the person can extend it in the calendar (step 5). */
-const BLOCK_WARNING_MS = 5 * 60_000;
 
 export interface ActiveSessionView {
   /** The block is about to end. */

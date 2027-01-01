@@ -47,6 +47,7 @@ import {
   type StartableBlock,
   startableBlock,
 } from '@/features/sessions/session-blocks';
+import { SessionHistory } from '@/features/sessions/session-history';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { useNow } from '@/features/sessions/use-now';
 import {
@@ -68,7 +69,8 @@ const stateMarks: Record<BlockState, { icon: LucideIcon; tone: StatusPillTone }>
 
 /**
  * `/sessions` (flow 16): what can start now, every block of today with its minutes focused
- * against the planned ones, its sessions, and the next block of the other habits.
+ * against the planned ones, its closed sessions, the next block of the other habits, and the
+ * sessions of the days before. The running one is only in the notice on top.
  */
 export function SessionsPage() {
   const { t, i18n } = useTranslation(['sessions', 'common']);
@@ -94,7 +96,8 @@ export function SessionsPage() {
     [],
   );
   const titleOf = (id: string) => titles?.get(id) ?? '';
-  const sessions = useLiveQuery(() => db.focus_sessions.toArray(), []) ?? [];
+  const storedSessions = useLiveQuery(() => db.focus_sessions.toArray(), []);
+  const sessions = storedSessions ?? [];
   // The blocks turn live, and end, while the page is open.
   const now = useNow(habits.length > 0);
   const locale = i18n.language;
@@ -182,18 +185,14 @@ export function SessionsPage() {
   };
   const hours = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone });
 
-  const todaySessions = sessions
-    .filter(
-      (session) =>
-        !session.is_deleted &&
-        formatInstant(session.started_at, timeZone, 'en-CA', {
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-        }) === today,
-    )
-    .sort((a, b) => b.started_at.localeCompare(a.started_at));
-  if (stored?.length === 0 && todaySessions.length === 0 && !active)
+  const closed = sessions
+    .filter((session) => !session.is_deleted && session.status !== 'in_progress')
+    .sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at));
+  const dayOf = (session: (typeof closed)[number]) =>
+    todayIn(timeZone, new Date(session.started_at));
+  const todaySessions = closed.filter((session) => dayOf(session) === today);
+  const pastSessions = closed.filter((session) => dayOf(session) < today);
+  if (stored?.length === 0 && storedSessions && closed.length === 0 && !active)
     return (
       <MainPage
         title={t('title')}
@@ -330,10 +329,12 @@ export function SessionsPage() {
               })}
             </ListSection>
           ) : null}
-          <Text as="h3" variant="label" id="sessions-done">
-            {t('blocks.sessions')}
-          </Text>
-          {todaySessions.length === 0 ? (
+          {todaySessions.length > 0 || !active ? (
+            <Text as="h3" variant="label" id="sessions-done">
+              {t('blocks.sessions')}
+            </Text>
+          ) : null}
+          {todaySessions.length === 0 && active ? null : todaySessions.length === 0 ? (
             <EmptyState
               size="card"
               headingLevel={3}
@@ -363,13 +364,7 @@ export function SessionsPage() {
                   timeZone={timeZone}
                   asChild
                 >
-                  <RouterLink
-                    to={
-                      session.status === 'in_progress'
-                        ? '/sessions/active'
-                        : `/sessions/${session.id}/summary`
-                    }
-                  />
+                  <RouterLink to={`/sessions/${session.id}/summary`} />
                 </SessionRow>
               ))}
             </Stack>
@@ -416,6 +411,9 @@ export function SessionsPage() {
               />
             ))}
           </ListSection>
+        ) : null}
+        {storedSessions && me.data ? (
+          <SessionHistory sessions={pastSessions} titleOf={titleOf} timeZone={timeZone} />
         ) : null}
       </Stack>
     </MainPage>

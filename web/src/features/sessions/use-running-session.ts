@@ -2,6 +2,9 @@ import { countedNow, useSessionStore } from '@/features/sessions/session-store';
 import { computeTimer, type TimerState } from '@/features/sessions/timer';
 import { useNow } from '@/features/sessions/use-now';
 
+/** The warning before the block ends, so the person can extend it in the calendar (step 5). */
+export const BLOCK_WARNING_MS = 5 * 60_000;
+
 /** Current state of the running session, recomputed every second from timestamps. */
 export function useRunningSession(): {
   state: TimerState | null;

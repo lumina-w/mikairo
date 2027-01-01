@@ -163,5 +163,30 @@
       "missed": "Sin sesión",
       "pending": "Pendiente"
     }
+  },
+  "past": {
+    "title": "Historial",
+    "filter": "Estado",
+    "all": "Todas",
+    "noOptions": "Sin opciones",
+    "status": {
+      "completed": "Completadas",
+      "interrupted": "Interrumpidas"
+    },
+    "count_one": "{{count}} sesión",
+    "count_other": "{{count}} sesiones",
+    "empty": "Aquí verás las sesiones de días anteriores.",
+    "none": "No hay sesiones con ese estado.",
+    "plan": "Plan al {{percent}} %",
+    "minutes": "{{minutes}} min",
+    "pages": {
+      "label": "Páginas del historial de sesiones",
+      "page": "Página {{page}}",
+      "status": "Página {{page}} de {{total}}",
+      "previous": "Página anterior",
+      "next": "Página siguiente",
+      "first": "Estás en la primera página",
+      "last": "Estás en la última página"
+    }
   }
 }

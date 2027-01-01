@@ -1,4 +1,4 @@
-import { waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SessionRunner } from '@/app/layout/session-runner';
 import { showLocalNotification } from '@/features/notifications/local-notifications';
@@ -16,8 +16,8 @@ vi.mock('@/features/notifications/local-notifications', async (original) => ({
 
 const server = setupMockServer();
 
-/** A session whose block ended a second ago. */
-async function endedBlock(visibility: DocumentVisibilityState) {
+/** A session whose block ends in the given time. */
+async function runningBlock(visibility: DocumentVisibilityState, leftMs: number) {
   vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(visibility);
   server.use(http.get('/calendar/events', ({ response }) => response(200).json([])));
   await useSessionStore.getState().start({
@@ -26,9 +26,14 @@ async function endedBlock(visibility: DocumentVisibilityState) {
     config: { work_minutes: 25, break_minutes: 5, long_break_minutes: null, cycles: 4 },
     presetId: null,
     eventInstance: 'block',
-    blockEnd: Date.now() - 1000,
+    blockEnd: Date.now() + leftMs,
   });
   renderUi(<SessionRunner />);
+}
+
+/** A session whose block ended a second ago. */
+async function endedBlock(visibility: DocumentVisibilityState) {
+  await runningBlock(visibility, -1000);
   await waitFor(() => expect(useSessionStore.getState().active).toBeNull());
 }
 
@@ -58,5 +63,36 @@ describe('the end of a session (flow 16, step 5)', () => {
   it('leaves it to the toast while the app is on screen', async () => {
     await endedBlock('visible');
     expect(showLocalNotification).not.toHaveBeenCalled();
+  });
+});
+
+describe('the warning before the block ends (flow 16, step 5)', () => {
+  const warning = ['Escribir', expect.stringContaining('alarga el bloque'), 'kairo-session-block'];
+
+  it('reaches the device once per end with the app hidden', async () => {
+    await runningBlock('hidden', 4 * 60_000);
+    await waitFor(() => expect(showLocalNotification).toHaveBeenCalledWith(...warning));
+    // The clock of the session ticks every second.
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    expect(showLocalNotification).toHaveBeenCalledTimes(1);
+    await act(() =>
+      useSessionStore.getState().followBlock('block', Date.now() + 5 * 60_000 - 1000),
+    );
+    await waitFor(() => expect(showLocalNotification).toHaveBeenCalledTimes(2));
+  });
+
+  it.each([
+    ['the app is on screen', 'visible', 4 * 60_000],
+    ['there is more time left', 'hidden', 20 * 60_000],
+  ] as const)('stays quiet while %s', async (_, visibility, leftMs) => {
+    await runningBlock(visibility, leftMs);
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    expect(showLocalNotification).not.toHaveBeenCalled();
+  });
+
+  it('only tells the end when the block was already over', async () => {
+    await endedBlock('hidden');
+    await waitFor(() => expect(showLocalNotification).toHaveBeenCalledTimes(1));
+    expect(showLocalNotification).not.toHaveBeenCalledWith(...warning);
   });
 });

@@ -163,5 +163,30 @@
       "missed": "No session",
       "pending": "Pending"
     }
+  },
+  "past": {
+    "title": "History",
+    "filter": "Status",
+    "all": "All",
+    "noOptions": "No options",
+    "status": {
+      "completed": "Completed",
+      "interrupted": "Interrupted"
+    },
+    "count_one": "{{count}} session",
+    "count_other": "{{count}} sessions",
+    "empty": "Sessions from earlier days will show here.",
+    "none": "No sessions with that status.",
+    "plan": "Plan {{percent}}%",
+    "minutes": "{{minutes}} min",
+    "pages": {
+      "label": "Pages of the session history",
+      "page": "Page {{page}}",
+      "status": "Page {{page}} of {{total}}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "first": "You are on the first page",
+      "last": "You are on the last page"
+    }
   }
 }
