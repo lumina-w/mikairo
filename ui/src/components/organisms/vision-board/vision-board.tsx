@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowRight, ArrowUp, type LucideIcon, Move } from 'lucide-react';
 import { type DragEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { Button } from '@/components/atoms/button/button';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
@@ -9,6 +10,7 @@ import {
   type SegmentedControlOptions,
 } from '@/components/molecules/segmented-control/segmented-control';
 import { cn } from '@/lib/cn';
+import { useSoftItems } from '@/lib/soft-changes';
 
 /** A card of the board. */
 export interface VisionBoardItem {
@@ -58,19 +60,45 @@ export type VisionBoardDisabledProps =
       disabledReason: string;
     };
 
-export type VisionBoardProps = VisionBoardDisabledProps & {
-  /** Names the board, such as "Objectives of the year". */
-  'aria-label': string;
-  /** Extra classes for layout, such as a margin; never to restyle the board. */
-  className?: string;
-  /** The columns, two to four, in their order. */
-  columns: readonly VisionBoardColumn[];
-  /** The column a phone starts on; the first one by default. */
-  defaultColumn?: string;
-  labels: VisionBoardLabels;
-  /** Takes a card to a column, before another card of it, or last without one. */
-  onMove: (id: string, column: string, before: string | undefined) => void;
-};
+/** The words of the button that opens and closes a column with a `limit`. */
+export interface VisionBoardLimitLabels {
+  /** Hides the rest again, such as "Show less". */
+  less: string;
+  /** Shows the rest, from how many it hides, such as "Show more (3)". */
+  more: (hidden: number) => string;
+}
+
+/** A board with a limit has the words of its button. */
+export type VisionBoardLimitProps =
+  | {
+      labels: VisionBoardLabels;
+      /** How many cards a column shows before its button; left out, every card shows. */
+      limit?: undefined;
+    }
+  | {
+      /** The words of the board, with `more` and `less` for the button of a column. */
+      labels: VisionBoardLabels & VisionBoardLimitLabels;
+      /**
+       * How many cards a column shows; a longer one keeps the rest behind a button at its end. Every
+       * column starts closed and opens on its own, also when a card the person moves lands among
+       * the ones it hides.
+       */
+      limit: number;
+    };
+
+export type VisionBoardProps = VisionBoardDisabledProps &
+  VisionBoardLimitProps & {
+    /** Names the board, such as "Objectives of the year". */
+    'aria-label': string;
+    /** Extra classes for layout, such as a margin; never to restyle the board. */
+    className?: string;
+    /** The columns, two to four, in their order. */
+    columns: readonly VisionBoardColumn[];
+    /** The column a phone starts on; the first one by default. */
+    defaultColumn?: string;
+    /** Takes a card to a column, before another card of it, or last without one. */
+    onMove: (id: string, column: string, before: string | undefined) => void;
+  };
 
 interface Target {
   before: string | undefined;
@@ -129,10 +157,84 @@ function MoveMenu({ column, columns, disabledReason, index, item, labels, onGo }
   );
 }
 
+interface ColumnCardsProps {
+  /** Draws a card in its `li`; `leaving` while the column closes over it. */
+  card: (item: VisionBoardItem, index: number, leaving: boolean) => ReactNode;
+  column: VisionBoardColumn;
+  /** The line of a card that would land after the last one shown. */
+  end: ReactNode;
+  headingId: string;
+  /** How many cards stay while the column is closed; every one without it. */
+  limit: number | undefined;
+  onOpenChange: (open: boolean) => void;
+  open: boolean;
+  words: VisionBoardLimitLabels | undefined;
+}
+
+/** The cards of a column and, when it has more than its limit, the button that shows the rest. */
+function ColumnCards({
+  card,
+  column: { items, title },
+  end,
+  headingId,
+  limit = Infinity,
+  onOpenChange,
+  open,
+  words,
+}: ColumnCardsProps) {
+  const listId = useId();
+  const list = useRef<HTMLUListElement>(null);
+  const closing = useRef<HTMLButtonElement | null>(null);
+  const long = items.length > limit;
+  const expanded = !long || open;
+  const everything = useSoftItems(list, expanded, {
+    itemSelector: ':scope > [data-card]',
+    keep: Math.min(limit, items.length),
+  });
+  // Closing shortens the page above the button, which keeps the focus: it comes back into view.
+  useEffect(() => {
+    if (everything) return;
+    closing.current?.scrollIntoView({ block: 'nearest' });
+    closing.current = null;
+  }, [everything]);
+  return (
+    <>
+      <ul
+        ref={list}
+        id={listId}
+        aria-label={title}
+        className="m-0 flex list-none flex-col gap-3 p-0"
+      >
+        {(everything ? items : items.slice(0, limit)).map((item, index) =>
+          card(item, index, !expanded && index >= limit),
+        )}
+        {end}
+      </ul>
+      {long && words && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-describedby={headingId}
+          onClick={(event) => {
+            closing.current = open ? event.currentTarget : null;
+            onOpenChange(!open);
+          }}
+        >
+          {open ? words.less : words.more(items.length - limit)}
+        </Button>
+      )}
+    </>
+  );
+}
+
 /**
  * A board of columns whose cards the person moves: with the pointer, or with the menu of each card,
  * which does all the pointer does from a keyboard or a phone. The product saves each move; the
  * board says where the card landed and keeps the focus on it. A phone shows one column at a time.
+ * With a `limit`, a long column keeps its last cards behind a button.
  */
 export function VisionBoard({
   'aria-label': label,
@@ -142,6 +244,7 @@ export function VisionBoard({
   disabled = false,
   disabledReason,
   labels,
+  limit,
   onMove,
 }: VisionBoardProps) {
   const id = useId();
@@ -151,6 +254,14 @@ export function VisionBoard({
   const [dragged, setDragged] = useState<string>();
   const [target, setTarget] = useState<Target>();
   const [moved, setMoved] = useState<string>();
+  const [opened, setOpened] = useState<readonly string[]>([]);
+  const [landing, setLanding] = useState<{ id: string; from: string | undefined }>();
+  const words = 'more' in labels ? labels : undefined;
+  const setOpen = (column: string, open: boolean) =>
+    setOpened((before) => [
+      ...before.filter((value) => value !== column),
+      ...(open ? [column] : []),
+    ]);
 
   const placeOf = (card: string) => {
     for (const column of columns) {
@@ -159,6 +270,19 @@ export function VisionBoard({
     }
     return undefined;
   };
+
+  // The card the person moves stays in sight: its column opens when it lands among the hidden ones,
+  // which can come after a question of the product.
+  if (landing && placeOf(landing.id) !== landing.from) {
+    setLanding(undefined);
+    const column = columns.find(({ items }) => items.some(({ id: card }) => card === landing.id));
+    const index = column?.items.findIndex((item) => item.id === landing.id) ?? -1;
+    if (column && limit !== undefined && index >= limit) setOpen(column.value, true);
+  }
+
+  /** The first card a closed column hides: what lands at its end goes before it. */
+  const firstHidden = (column: VisionBoardColumn) =>
+    limit === undefined || opened.includes(column.value) ? undefined : column.items[limit]?.id;
 
   // A card moved from its menu keeps the focus once it is in its new place, which can come after
   // a question of the product.
@@ -175,6 +299,7 @@ export function VisionBoard({
     refocus.current = { id: item.id, from: placeOf(item.id) ?? '' };
     if (to !== from) setShown(to);
     setMoved(item.id);
+    setLanding({ id: item.id, from: placeOf(item.id) });
     onMove(item.id, to, before);
   };
 
@@ -189,6 +314,7 @@ export function VisionBoard({
     // Dropped where it already was.
     if (index >= 0 && column.items[index + 1]?.id === before) return;
     setMoved(item.id);
+    setLanding({ id: item.id, from: placeOf(item.id) });
     onMove(item.id, column.value, before);
   };
 
@@ -197,7 +323,7 @@ export function VisionBoard({
     if (!dragged) return;
     event.preventDefault();
     event.stopPropagation();
-    let before: string | undefined;
+    let before = firstHidden(column);
     if (index !== undefined) {
       const box = event.currentTarget.getBoundingClientRect();
       const after = event.clientY > box.top + box.height / 2;
@@ -255,11 +381,23 @@ export function VisionBoard({
                   </Text>
                 </div>
                 {column.items.length > 0 ? (
-                  <ul aria-label={column.title} className="m-0 flex list-none flex-col gap-3 p-0">
-                    {column.items.map((item, index) => (
+                  <ColumnCards
+                    column={column}
+                    headingId={`${id}-${column.value}`}
+                    limit={limit}
+                    open={opened.includes(column.value)}
+                    onOpenChange={(open) => setOpen(column.value, open)}
+                    words={words}
+                    end={
+                      here &&
+                      target.before === firstHidden(column) && <li aria-hidden="true">{line}</li>
+                    }
+                    card={(item, index, leaving) => (
                       // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
                       <li
                         key={item.id}
+                        data-card=""
+                        inert={leaving}
                         draggable={!disabled}
                         data-dragged={dragged === item.id || undefined}
                         onDragStart={(event) => {
@@ -278,7 +416,7 @@ export function VisionBoard({
                           dragged === item.id && 'opacity-(--mk-opacity-disabled)',
                         )}
                       >
-                        {here && target.before === item.id && line}
+                        {here && !leaving && target.before === item.id && line}
                         {item.render(
                           <MoveMenu
                             column={column}
@@ -291,9 +429,8 @@ export function VisionBoard({
                           />,
                         )}
                       </li>
-                    ))}
-                    {here && !target.before && <li aria-hidden="true">{line}</li>}
-                  </ul>
+                    )}
+                  />
                 ) : (
                   <Text
                     tone="muted"

@@ -4,5 +4,7 @@ export type {
   VisionBoardDisabledProps,
   VisionBoardItem,
   VisionBoardLabels,
+  VisionBoardLimitLabels,
+  VisionBoardLimitProps,
   VisionBoardProps,
 } from '@/components/organisms/vision-board/vision-board';

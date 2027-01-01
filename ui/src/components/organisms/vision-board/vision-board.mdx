@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A vision board holds the objectives of a year in columns, one per status, and lets the person move them: with the pointer, or with the menu of each card, which does the same from a keyboard or a phone. The product draws the cards and saves each move.
 
-It is a named group of sections with [Text](?path=/docs/atoms-text--docs) for their headings, a [Menu](?path=/docs/molecules-menu--docs) on an [IconButton](?path=/docs/atoms-iconbutton--docs) per card, and a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) that picks the column on a phone. A [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) status says where a card landed.
+It is a named group of sections with [Text](?path=/docs/atoms-text--docs) for their headings, a [Menu](?path=/docs/molecules-menu--docs) on an [IconButton](?path=/docs/atoms-iconbutton--docs) per card, and a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) that picks the column on a phone. A long column ends with a [Button](?path=/docs/atoms-button--docs) that shows the rest. A [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) status says where a card landed.
 
 ## When to use
 
@@ -28,6 +28,7 @@ It is a named group of sections with [Text](?path=/docs/atoms-text--docs) for th
 4. **Move button:** opens the menu: the other columns, one place up or down, and what the product adds.
 5. **Drop line:** where the card will land while it is dragged.
 6. **Empty text:** what an empty column says.
+7. **More button:** with a `limit`, shows and hides the rest of a long column.
 
 <ThemePreview of={VisionBoardStories.Playground} layout="light" />
 
@@ -77,7 +78,7 @@ Columns that share the width, with 16 px between them and 12 px between cards.
 
 ## States
 
-Empty, moving and blocked.
+Empty, moving, long and blocked.
 
 ### Empty column
 
@@ -110,6 +111,28 @@ The column under the pointer is tinted, a line marks the place and the card dims
     { part: 'Column', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
     { part: 'Line', token: '--mk-color-action', utility: 'bg-action' },
     { part: 'Card', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+### Long column
+
+The first cards show and a button opens the rest in place (`limit`, with `more` and `less` in `labels`). Each column opens on its own, and opens by itself when a card the person moves lands among the hidden ones. The count is always the total.
+
+**When to use:** a column can grow past what fits a screen or two.
+
+**When not to use:** to hide the cards that matter; the first ones are the first of the order.
+
+<ThemePreview of={VisionBoardStories.Limited} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Button',
+      component: 'Atoms/Button',
+      token: '--mk-color-action-text',
+      utility: 'text-action-text',
+    },
   ]}
 />
 
@@ -205,13 +228,14 @@ The same, with wider columns.
 
 <PropsTable of={VisionBoardStories} />
 
-`aria-label`, `columns`, `labels` and `onMove` are required. `onMove(id, column, before)` gives the place of the card: before another card, or last without one. Update `columns` at once, so the card stays where it was dropped; put it back if the server refuses.
+`aria-label`, `columns`, `labels` and `onMove` are required. `onMove(id, column, before)` gives the place of the card: before another card, or last without one. Update `columns` at once, so the card stays where it was dropped; put it back if the server refuses. A `limit` needs `more` and `less` in `labels`; a card dropped at the end of a closed column goes after the last one it shows.
 
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The board is a named group and each column a section with its heading and its list.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality works from a keyboard. The menu of a card moves it to any column and up or down.
 - [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). What is done by dragging can be done without it. The menu does all that dragging does.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls have a name, a role and a state. The button of a long column says whether it is open, which list it controls and the column it belongs to.
 - [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving the focus. A live region says where the card landed.
 
 <table>
@@ -232,7 +256,7 @@ The same, with wider columns.
       <td>
         <kbd>Enter</kbd> <kbd>Space</kbd>
       </td>
-      <td>Opens the menu of the card, or runs its item.</td>
+      <td>Opens the menu of the card, or runs its item; shows and hides the rest of a column.</td>
     </tr>
     <tr>
       <td>
@@ -254,6 +278,7 @@ The same, with wider columns.
 - **Column:** the status in one or two words (In progress).
 - **Empty text:** what to do (Drag an objective here).
 - **Move button:** the verb and the card (Move Buy a guitar).
+- **More button:** the verb and how many it hides (Show more (3)), then Show less.
 - **Announcement:** the card, its column and its place (Buy a guitar: In progress, 1 of 3).
 
 ## Do and don't

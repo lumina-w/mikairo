@@ -46,9 +46,13 @@ const board = {
 /** Keeps the moves, as the product does. */
 function Board({
   onMove,
+  start = columns,
   ...props
-}: Partial<VisionBoardProps> & { onMove: VisionBoardProps['onMove'] }) {
-  const [current, setCurrent] = useState(columns);
+}: Partial<VisionBoardProps> & {
+  onMove: VisionBoardProps['onMove'];
+  start?: VisionBoardColumn[];
+}) {
+  const [current, setCurrent] = useState(start);
   return (
     <VisionBoard
       {...board}
@@ -88,6 +92,12 @@ const dragOver = (element: Element, clientY: number) => {
   Object.defineProperty(event, 'clientY', { value: clientY });
   fireEvent(element, event);
 };
+
+/** Three cards with room for two: the last one waits behind the button. */
+const limited = {
+  limit: 2,
+  labels: { ...board.labels, more: (hidden: number) => `More (${hidden})`, less: 'Less' },
+} as const;
 
 describe('VisionBoard', () => {
   it('renders on the server', () => {
@@ -222,5 +232,104 @@ describe('VisionBoard', () => {
     await user.click(blocked);
     expect(onMove).not.toHaveBeenCalled();
     expect(screen.getByRole('menuitem', { name: 'Open' })).not.toHaveAttribute('aria-disabled');
+  });
+
+  describe('with a limit', () => {
+    it('shows the first cards of a long column and the rest with its button (WCAG 4.1.2)', async () => {
+      const user = userEvent.setup();
+      const { container } = render(<Board {...limited} onMove={vi.fn()} />);
+      const list = screen.getByRole('list', { name: 'To start' });
+      const button = screen.getByRole('button', { name: 'More (1)' });
+      expect(button).toHaveAttribute('aria-expanded', 'false');
+      expect(button).toHaveAttribute('aria-controls', list.id);
+      expect(button).toHaveAccessibleDescription('To start');
+      // Not drawn, so nobody reaches it with the keyboard.
+      expect(screen.queryByText('House')).not.toBeInTheDocument();
+      expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+      expect(columnOf(container, 'planned').querySelector('span')).toHaveTextContent('3');
+      await user.click(button);
+      expect(screen.getByText('House')).toBeInTheDocument();
+      expect(button).toHaveAttribute('aria-expanded', 'true');
+      expect(button).toHaveFocus();
+      // jsdom has no layout to scroll.
+      button.scrollIntoView = vi.fn();
+      await user.click(screen.getByRole('button', { name: 'Less' }));
+      expect(screen.queryByText('House')).not.toBeInTheDocument();
+      expect(button.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+    });
+
+    it('has no button at the limit, and opens each column on its own', async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(
+        <VisionBoard {...board} {...limited} limit={3} onMove={vi.fn()} />,
+      );
+      expect(screen.queryByRole('button', { name: /^More/ })).not.toBeInTheDocument();
+      rerender(
+        <VisionBoard
+          {...board}
+          {...limited}
+          limit={1}
+          columns={[
+            columns[0] as VisionBoardColumn,
+            {
+              value: 'active',
+              title: 'In progress',
+              emptyLabel: 'Drag one here',
+              items: [
+                { id: 'a', name: 'First', render: () => 'First' },
+                { id: 'b', name: 'Second', render: () => 'Second' },
+              ],
+            },
+          ]}
+          onMove={vi.fn()}
+        />,
+      );
+      await user.click(screen.getByRole('button', { name: 'More (1)' }));
+      expect(screen.getByText('Second')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'More (2)' })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      );
+    });
+
+    it('opens the column where a card moved with its menu would hide, and keeps the focus', async () => {
+      const user = userEvent.setup();
+      render(<Board {...limited} onMove={vi.fn()} />);
+      await user.click(screen.getByRole('button', { name: 'Move Travel' }));
+      await user.click(await screen.findByRole('menuitem', { name: 'Move down' }));
+      expect(screen.getByRole('button', { name: 'Less' })).toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getByRole('button', { name: 'Move Travel' })).toHaveFocus();
+    });
+
+    it('stays closed when the moved card lands in sight', async () => {
+      const user = userEvent.setup();
+      render(<Board {...limited} onMove={vi.fn()} />);
+      await user.click(screen.getByRole('button', { name: 'Move Travel' }));
+      await user.click(await screen.findByRole('menuitem', { name: 'Move up' }));
+      expect(screen.getByRole('button', { name: 'More (1)' })).toBeInTheDocument();
+    });
+
+    it('drops a card after the last one a closed column shows, in sight', () => {
+      const onMove = vi.fn();
+      const start = [
+        columns[0] as VisionBoardColumn,
+        {
+          value: 'active',
+          title: 'In progress',
+          emptyLabel: 'Drag one here',
+          items: [{ id: 'new', name: 'New', render: () => 'New' }],
+        },
+      ];
+      names.new = 'New';
+      const { container } = render(<Board {...limited} start={start} onMove={onMove} />);
+      const column = columnOf(container, 'planned');
+      fireEvent.dragStart(cardOf('new'), { dataTransfer });
+      dragOver(column, 1);
+      expect(column.querySelectorAll('[data-part="line"]')).toHaveLength(1);
+      fireEvent.drop(column, { dataTransfer });
+      expect(onMove).toHaveBeenLastCalledWith('new', 'planned', 'house');
+      expect(screen.getByRole('button', { name: 'Less' })).toBeInTheDocument();
+      expect(screen.getByText('New')).toBeInTheDocument();
+    });
   });
 });

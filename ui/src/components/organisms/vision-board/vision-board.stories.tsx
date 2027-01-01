@@ -131,6 +131,31 @@ export const Disabled: Story = {
   args: { disabled: true, disabledReason: 'Connect to move your objectives' },
 };
 
+/** A column longer than its limit keeps the rest behind its button. */
+export const Limited: Story = {
+  tags: ['!dev'],
+  args: {
+    limit: 2,
+    labels: {
+      ...meta.args.labels,
+      more: (hidden) => `Show more (${hidden})`,
+      less: 'Show less',
+    },
+    columns: columns.map((column) =>
+      column.value === 'planned'
+        ? {
+            ...column,
+            items: [
+              ...column.items,
+              card('book', 'Read twelve books', planned),
+              card('garden', 'Plant a garden', planned),
+            ],
+          }
+        : column,
+    ),
+  },
+};
+
 export const InProgressFirst: Story = {
   tags: ['!dev'],
   args: { defaultColumn: 'active' },
