@@ -11820,6 +11820,84 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
+  /store/streak-freezes/events:
+    get:
+      tags:
+      - gamification
+      operationId: listStreakFreezeEvents
+      summary: History of the freezes
+      description: |-
+        Flow 19 decision 10: what happened to the freezes of the user, newest first, by page. A freeze has one event when it was obtained (`purchase` or `bonus`) and another once it is `used`. These are not coin movements: what a purchase cost is in `GET /wallet/transactions`.
+
+        **Permission:** Authenticated user.
+
+        **Rules:** R19.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Page
+          content:
+            application/json:
+              schema:
+                type: object
+                description: Page-number pagination (`page`, `page_size`).
+                required:
+                - count
+                - next
+                - previous
+                - results
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  next:
+                    type:
+                    - string
+                    - 'null'
+                    format: uri
+                  previous:
+                    type:
+                    - string
+                    - 'null'
+                    format: uri
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StreakFreezeEvent'
+                additionalProperties: false
+              example:
+                count: 3
+                next: null
+                previous: null
+                results:
+                - freeze: 5b1f0c7e-2d3a-4b6c-8e9f-0a1b2c3d4e5f
+                  event: used
+                  occurred_at: '2026-11-08T23:40:00Z'
+                  habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                  date: '2026-11-08'
+                - freeze: 6c2a1d8f-3e4b-4c7d-9fa0-1b2c3d4e5f6a
+                  event: bonus
+                  occurred_at: '2026-11-07T05:05:10Z'
+                  habit: null
+                  date: null
+                - freeze: 5b1f0c7e-2d3a-4b6c-8e9f-0a1b2c3d4e5f
+                  event: purchase
+                  occurred_at: '2026-11-05T14:00:00Z'
+                  habit: null
+                  date: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
   /habits/{id}/streak-freeze:
     post:
       tags:
@@ -13076,6 +13154,13 @@ components:
       - freeze_week_used
       - freeze_consecutive_day
       - freeze_day_taken
+    FreezeEvent:
+      type: string
+      description: 'What happened to a freeze: bought, earned as the bonus of an approved implementation horizon, or used (flow 19 decision 10).'
+      enum:
+      - purchase
+      - bonus
+      - used
     FreezeSource:
       type: string
       description: 'How a freeze was obtained: bought, or the bonus of an approved implementation horizon (flow 19).'
@@ -21663,6 +21748,36 @@ components:
           oneOf:
           - $ref: '#/components/schemas/FreezeRefusal'
           - type: 'null'
+      additionalProperties: false
+    StreakFreezeEvent:
+      type: object
+      required:
+      - freeze
+      - event
+      - occurred_at
+      - habit
+      - date
+      properties:
+        freeze:
+          type: string
+          format: uuid
+        event:
+          $ref: '#/components/schemas/FreezeEvent'
+        occurred_at:
+          type: string
+          format: date-time
+        habit:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The protected habit of a `used` event; null once it is deleted.
+        date:
+          type:
+          - string
+          - 'null'
+          format: date
+          description: The protected day of a `used` event.
       additionalProperties: false
     StreakFreezeApply:
       type: object

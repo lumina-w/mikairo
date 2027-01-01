@@ -3690,6 +3690,32 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/store/streak-freezes/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * History of the freezes
+     * @description Flow 19 decision 10: what happened to the freezes of the user, newest first, by page. A freeze has one event when it was obtained (`purchase` or `bonus`) and another once it is `used`. These are not coin movements: what a purchase cost is in `GET /wallet/transactions`.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rules:** R19.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['listStreakFreezeEvents'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/habits/{id}/streak-freeze': {
     parameters: {
       query?: never;
@@ -4022,6 +4048,11 @@ export interface components {
       | 'freeze_week_used'
       | 'freeze_consecutive_day'
       | 'freeze_day_taken';
+    /**
+     * @description What happened to a freeze: bought, earned as the bonus of an approved implementation horizon, or used (flow 19 decision 10).
+     * @enum {string}
+     */
+    FreezeEvent: 'purchase' | 'bonus' | 'used';
     /**
      * @description How a freeze was obtained: bought, or the bonus of an approved implementation horizon (flow 19).
      * @enum {string}
@@ -7411,6 +7442,23 @@ export interface components {
       can_protect: boolean;
       /** @description Null when it can be protected. */
       reason: components['schemas']['FreezeRefusal'] | null;
+    };
+    StreakFreezeEvent: {
+      /** Format: uuid */
+      freeze: string;
+      event: components['schemas']['FreezeEvent'];
+      /** Format: date-time */
+      occurred_at: string;
+      /**
+       * Format: uuid
+       * @description The protected habit of a `used` event; null once it is deleted.
+       */
+      habit: string | null;
+      /**
+       * Format: date
+       * @description The protected day of a `used` event.
+       */
+      date: string | null;
     };
     StreakFreezeApply: {
       /** Format: date */
@@ -19997,6 +20045,69 @@ export interface operations {
         };
       };
       401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  listStreakFreezeEvents: {
+    parameters: {
+      query?: {
+        page?: components['parameters']['Page'];
+        page_size?: components['parameters']['PageSize'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Page */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "count": 3,
+           *       "next": null,
+           *       "previous": null,
+           *       "results": [
+           *         {
+           *           "freeze": "5b1f0c7e-2d3a-4b6c-8e9f-0a1b2c3d4e5f",
+           *           "event": "used",
+           *           "occurred_at": "2026-11-08T23:40:00Z",
+           *           "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *           "date": "2026-11-08"
+           *         },
+           *         {
+           *           "freeze": "6c2a1d8f-3e4b-4c7d-9fa0-1b2c3d4e5f6a",
+           *           "event": "bonus",
+           *           "occurred_at": "2026-11-07T05:05:10Z",
+           *           "habit": null,
+           *           "date": null
+           *         },
+           *         {
+           *           "freeze": "5b1f0c7e-2d3a-4b6c-8e9f-0a1b2c3d4e5f",
+           *           "event": "purchase",
+           *           "occurred_at": "2026-11-05T14:00:00Z",
+           *           "habit": null,
+           *           "date": null
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components['schemas']['StreakFreezeEvent'][];
+          };
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
       429: components['responses']['TooManyRequests'];
     };
   };

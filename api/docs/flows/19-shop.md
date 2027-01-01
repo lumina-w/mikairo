@@ -1,8 +1,9 @@
 # Flow 19. Shop
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
-recommended) and on 30-12-2026 (decisions 8 and 9, built the same day); API
-built on 19-12-2026; web built on 23-12-2026 with `@mikairo/ui`.
+recommended), on 30-12-2026 (decisions 8 and 9, built the same day) and on
+01-01-2027 (decision 10, built the same day); API built on 19-12-2026; web
+built on 23-12-2026 with `@mikairo/ui`.
 
 How the user earns and spends coins: habit coins by frequency and result,
 the horizon bonus, streak freezes with the rules of ADR 0019 section 6, the
@@ -40,13 +41,13 @@ the lock come from flow 14; period results and horizons from flow 10.
    Goals pay and deduct as flow 14 says.
 2. **Open the Shop** (`/shop`, secondary navigation): balance, how coins are
    earned, the freezes held (x of 3) with "Buy", the locked goal horizons
-   with "Repurchase", and the activity list (decision 7), in three tabs
-   (decision 9).
+   with "Unlock", and the activity list (decision 7), in three tabs
+   (decisions 9 and 10).
 3. **Buy a freeze.** 100 coins, at most three held; online, with an
    `Idempotency-Key`.
 4. **Protect today.** A daily habit that is due today and not met yet can be
-   protected until local midnight (decision 8). The Shop lists every active
-   habit; one that cannot be protected is disabled and says why.
+   protected until local midnight (decision 8). The Shop lists the habits
+   that can be protected and folds the rest, each with its reason (decision 10).
 5. **Repurchase a horizon.** A monthly or quarterly horizon locked by an
    uncovered goal penalty is unlocked by paying that penalty (decision 6);
    then a goal of that horizon can be created or rescheduled again.
@@ -146,12 +147,13 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 | `GET /wallet` | `coins_per_minimum` and `coins_per_target` give way to `habit_coins` (by frequency: `minimum`, `partial`, `target`, `failed`) and `horizon_bonus_coins`; `goal_coins` by goal horizon (decision 9) |
 | `GET /wallet/transactions` | New reasons (decision 2); `horizon` (implementation horizon id) on `horizon_bonus`; numbered pages with `count` and the filter `kind` (`habits`, `goals`, `purchases`, `bonuses`) (decision 9) |
 | `GET /store/streak-freezes/today` | New (decision 8): today, when it closes, and every active habit with `can_protect` and the `reason` when it cannot |
+| `GET /store/streak-freezes/events` | New (decision 10): numbered pages of what happened to the freezes, `purchase`, `bonus` or `used`, with the habit and the day of a used one |
 | `POST /store/streak-freezes/purchase` | Unchanged (reason `freeze_purchase`) |
 | `POST /habits/{id}/streak-freeze` | Rules of decisions 4 and 8; answers the freeze and the current streak |
 | `POST /store/goal-locks/{horizon}/repurchase` | New (decision 6); answers the wallet |
 | `GET /goals/locks` | Unchanged |
 | `GET /meta/enums` | `gamification` carries `habit_coins` and `horizon_bonus_coins` instead of the two old amounts |
-| `GET /sync/pull` | Period results keep `protected_by_freeze`; the latest protected days of the Shop read it |
+| `GET /sync/pull` | Period results keep `protected_by_freeze` |
 
 ### Validation and errors
 
@@ -185,26 +187,35 @@ failure is twice the minimum. `STREAK_FREEZE_PRICE` and
 - Freezes: eligible habit, the week, consecutive days, one per day across
   habits, only today, only when due; the frozen day keeps the week approved, the day
   streak unchanged and still deducts.
+- The history of freezes: one event when obtained and one when used, newest
+  first, paged, never those of another user.
 - Repurchase: pays the sum, lifts every lock of the horizon, allows a new
   goal, refuses without coins, replays with the same key.
 
 ## Web
 
-- **Shop** (`/shop`): the balance over three tabs, kept in the address
+- **Shop** (`/shop`): the balance, with the coins missing for the next freeze
+  or that no more can be held, over three tabs kept in the address
   (`?tab=earn`, `?tab=history`).
-  - **Shop:** the freeze card (held of three, price, Buy) with the habits of
-    today, five a page: the ones that can be protected first, the rest
-    disabled with the reason in a tooltip; the locked horizons with their
-    price and "Repurchase"; how a freeze works; the latest protected days.
-  - **How to earn:** the coin table of habits, what a goal and its sub-goals
-    pay or deduct (`goal_coins`), and the rules of the balance.
-  - **History:** the filter by kind, ten movements a page and, for each one,
+  - **Shop:** the locked goals first, when there are any, with their price and
+    "Unlock", and a notice with a retry when they cannot be read; the freeze
+    card (held of three, price, Buy) with the habits that can be protected
+    today; the other habits folded, each with its reason; how a freeze works.
+    Buying and unlocking ask first and show the balance before and after.
+  - **How to earn:** the coin table of habits, what a goal pays and deducts as
+    two amounts, its sub-goals in words (`goal_coins`), and the rules of the
+    balance.
+  - **History:** the filter by kind, ten rows a page and, for each movement,
     a dialog with what happened, why, the start of the period, when it was
     recorded, the balance before and after, and the link to the habit or goal.
+    The filter "Shields" lists the freezes bought, earned and used, with no
+    coins, and its dialog links to the protected habit.
 - **Habit detail:** offers no freeze; a closed day can no longer be protected.
 - Offline: the Shop reads the last wallet and the last pages read from the persisted
   query cache; buying, protecting and repurchasing need the network and say
   so.
+- The app says "locked goals" and "unlock"; the API keeps `goal-locks` and
+  `repurchase`.
 - Components from `@mikairo/ui`, proposed after this flow is approved:
   coin table (frequency by result), freeze card with the protectable days,
   locked horizon row with its price, activity row by reason.
@@ -282,3 +293,10 @@ failure is twice the minimum. `STREAK_FREEZE_PRICE` and
 9. **Three tabs** (30-12-2026): Shop, How to earn and History under the
    balance. The history has numbered pages of ten, a filter by kind and a
    detail of each movement, in place of the endless list.
+10. **Review of the Shop** (01-01-2027): the balance says how far the next
+    freeze is; locked goals go first and say when they cannot be read; buying
+    and unlocking ask first, with the balance before and after; only the
+    habits that can be protected stay in sight; a goal shows what it pays and
+    what it deducts; the latest protected days move to the History as a filter
+    of the freezes bought, earned and used; "locked goals" and "unlock"
+    replace "locked horizons" and "repurchase" in the app.

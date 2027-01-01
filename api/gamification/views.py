@@ -9,13 +9,15 @@ from rest_framework.views import APIView
 from core.idempotency import idempotent
 from core.pagination import PagePagination
 from core.schema import IDEMPOTENCY_KEY
-from gamification.models import CoinTransaction, TransactionKind
+from gamification.models import CoinTransaction, StreakFreeze, TransactionKind
+from gamification.selectors.freezes import freeze_events
 from gamification.selectors.transactions import transactions_of
 from gamification.serializers import (
     CoinTransactionSerializer,
     FreezeDaySerializer,
     StreakFreezeAppliedSerializer,
     StreakFreezeApplySerializer,
+    StreakFreezeEventSerializer,
     StreakFreezePurchaseSerializer,
     TransactionQuerySerializer,
     WalletSerializer,
@@ -103,6 +105,20 @@ class FreezeDayView(APIView):
     def get(self, request: Request) -> Response:
         """R19: what a freeze can protect today, habit by habit."""
         return Response(FreezeDaySerializer(freeze_day(request.user)).data)
+
+
+class FreezeEventListView(generics.ListAPIView):
+    serializer_class = StreakFreezeEventSerializer
+    queryset = StreakFreeze.objects.none()  # schema model; get_queryset scopes by user
+    pagination_class = PagePagination
+
+    def get_queryset(self):
+        return freeze_events(self.request.user)
+
+    @extend_schema(operation_id="listStreakFreezeEvents", tags=["gamification"])
+    def get(self, request: Request, *args, **kwargs) -> Response:
+        """Flow 19 decision 10: the freezes bought, earned and used."""
+        return super().get(request, *args, **kwargs)
 
 
 class ApplyFreezeView(APIView):

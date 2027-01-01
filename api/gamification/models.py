@@ -40,6 +40,14 @@ class FreezeRefusal(models.TextChoices):
     DAY_TAKEN = "freeze_day_taken", "freeze_day_taken"
 
 
+class FreezeEvent(models.TextChoices):
+    """What happened to a freeze, in its history (flow 19 decision 10)."""
+
+    PURCHASE = "purchase", "purchase"
+    BONUS = "bonus", "bonus"
+    USED = "used", "used"
+
+
 class TransactionKind(models.TextChoices):
     """The groups the coin history filters by; each reason belongs to one."""
 

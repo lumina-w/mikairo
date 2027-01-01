@@ -6958,6 +6958,40 @@
       }
     }
   },
+  "listStreakFreezeEvents": {
+    "method": "GET",
+    "path": "/store/streak-freezes/events",
+    "responses": {
+      "200": {
+        "count": 3,
+        "next": null,
+        "previous": null,
+        "results": [
+          {
+            "freeze": "5b1f0c7e-2d3a-4b6c-8e9f-0a1b2c3d4e5f",
+            "event": "used",
+            "occurred_at": "2026-11-08T23:40:00Z",
+            "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+            "date": "2026-11-08"
+          },
+          {
+            "freeze": "6c2a1d8f-3e4b-4c7d-9fa0-1b2c3d4e5f6a",
+            "event": "bonus",
+            "occurred_at": "2026-11-07T05:05:10Z",
+            "habit": null,
+            "date": null
+          },
+          {
+            "freeze": "5b1f0c7e-2d3a-4b6c-8e9f-0a1b2c3d4e5f",
+            "event": "purchase",
+            "occurred_at": "2026-11-05T14:00:00Z",
+            "habit": null,
+            "date": null
+          }
+        ]
+      }
+    }
+  },
   "applyStreakFreeze": {
     "method": "POST",
     "path": "/habits/{id}/streak-freeze",

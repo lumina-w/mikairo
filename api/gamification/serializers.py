@@ -4,6 +4,7 @@ from core.serializers import HabitCoinsSerializer
 from gamification.models import (
     CoinReason,
     CoinTransaction,
+    FreezeEvent,
     FreezeRefusal,
     FreezeSource,
     FreezeStatus,
@@ -89,6 +90,14 @@ class StreakFreezeSerializer(serializers.ModelSerializer):
 class StreakFreezePurchaseSerializer(serializers.Serializer):
     freeze = StreakFreezeSerializer()
     wallet = WalletSerializer()
+
+
+class StreakFreezeEventSerializer(serializers.Serializer):
+    freeze = serializers.UUIDField()
+    event = serializers.ChoiceField(choices=FreezeEvent.choices)
+    occurred_at = serializers.DateTimeField()
+    habit = serializers.UUIDField(allow_null=True)
+    date = serializers.DateField(allow_null=True)
 
 
 class FreezeOptionSerializer(serializers.Serializer):

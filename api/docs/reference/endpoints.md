@@ -335,6 +335,7 @@ user, instants from the device.
 | GET | `/wallet` | none | Balance, available freezes and their maximum, prices, the coin table by frequency and result (`habit_coins`), the coins of a goal by horizon (`goal_coins`) and `horizon_bonus_coins` | | R18, R19 |
 | GET | `/wallet/transactions` | page | Coin transactions, newest first (with `horizon` on a horizon bonus); filter `kind`: `habits`, `goals`, `purchases`, `bonuses` | | R18 |
 | GET | `/store/streak-freezes/today` | none | Today, when it closes, and every active habit with whether a freeze can protect it and the reason when not | | R19 |
+| GET | `/store/streak-freezes/events` | page | What happened to the freezes, newest first: `purchase`, `bonus` and `used` (with its habit and day); no coin amounts | | R19 |
 | POST | `/store/streak-freezes/purchase` | | Buy a freeze (`Idempotency-Key`), at most `STREAK_FREEZE_MAX_AVAILABLE` (3) available | `insufficient_coins`, `freeze_limit_reached` | R19 |
 | POST | `/habits/{id}/streak-freeze` | | Protect today on a daily habit due and not met yet | `freeze_not_available`, `freeze_not_today`, `freeze_day_not_due`, `period_not_failed`, `period_already_protected`, `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken` | R19 |
 | POST | `/store/goal-locks/{horizon}/repurchase` | | Pay the sum of the open locks of a horizon and lift them all (`Idempotency-Key`); answers the wallet | `insufficient_coins`, `not_found` | R18 |

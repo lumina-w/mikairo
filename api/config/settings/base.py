@@ -347,6 +347,7 @@ SPECTACULAR_SETTINGS = {
         "FreezeStatus": "gamification.models.FreezeStatus",
         "FreezeSource": "gamification.models.FreezeSource",
         "FreezeRefusal": "gamification.models.FreezeRefusal",
+        "FreezeEvent": "gamification.models.FreezeEvent",
         "TransactionKind": "gamification.models.TransactionKind",
         "SurfaceKind": "catalog.models.SurfaceKind",
         "LinkKind": "catalog.models.LinkKind",

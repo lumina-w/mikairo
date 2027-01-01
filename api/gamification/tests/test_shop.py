@@ -1,7 +1,7 @@
 """Flow 19: coins by frequency and result, the horizon bonus, the freeze rules
 of ADR 0019 section 6 and the goal lock repurchase."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 
@@ -217,3 +217,62 @@ class TestRepurchase:
             lock.user = other_user
             lock.save()
         assert self.post(auth_client, "monthly").status_code == 404
+
+
+class TestFreezeHistory:
+    """Flow 19 decision 10: the freezes bought, earned and used, apart from the coins."""
+
+    URL = "/api/v1/store/streak-freezes/events"
+
+    def freeze(self, user, day, source=FreezeSource.PURCHASE, **values):
+        freeze = StreakFreeze.objects.create(user=user, source=source, **values)
+        at = datetime(2026, 11, day, 15, tzinfo=NOW.tzinfo)
+        StreakFreeze.objects.filter(pk=freeze.pk).update(purchased_at=at)
+        return freeze
+
+    def test_lists_each_freeze_when_obtained_and_when_used(self, auth_client, user):
+        habit = make_habit(user, days_before(7))
+        spent = self.freeze(
+            user,
+            1,
+            status=FreezeStatus.USED,
+            used_on_habit=habit,
+            used_on_date=date(2026, 11, 3),
+            used_at=datetime(2026, 11, 3, 20, tzinfo=NOW.tzinfo),
+        )
+        bonus = self.freeze(user, 2, source=FreezeSource.BONUS)
+        body = auth_client.get(self.URL).json()
+        assert body["count"] == 3
+        assert [(row["event"], row["freeze"]) for row in body["results"]] == [
+            ("used", str(spent.id)),
+            ("bonus", str(bonus.id)),
+            ("purchase", str(spent.id)),
+        ]
+        used, earned, _bought = body["results"]
+        assert (used["habit"], used["date"]) == (str(habit.id), "2026-11-03")
+        assert (earned["habit"], earned["date"]) == (None, None)
+        assert not CoinTransaction.objects.exists()
+
+    def test_pages_by_number(self, auth_client, user):
+        for day in range(1, 13):
+            self.freeze(user, day)
+        first = auth_client.get(self.URL, {"page_size": 10}).json()
+        last = auth_client.get(self.URL, {"page_size": 10, "page": 2}).json()
+        assert (first["count"], len(first["results"]), len(last["results"])) == (12, 10, 2)
+        seen = {row["freeze"] for row in first["results"] + last["results"]}
+        assert len(seen) == 12
+        assert auth_client.get(self.URL, {"page": 9}).status_code == 404
+
+    def test_never_lists_the_freezes_of_another_user(self, auth_client, other_user):
+        habit = make_habit(other_user, days_before(7))
+        self.freeze(
+            other_user,
+            1,
+            status=FreezeStatus.USED,
+            used_on_habit=habit,
+            used_on_date=date(2026, 11, 3),
+        )
+        assert auth_client.get(self.URL).json()["results"] == []
+
+    def test_needs_a_session(self, client):
+        assert client.get(self.URL).status_code == 401

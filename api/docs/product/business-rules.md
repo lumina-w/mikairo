@@ -527,7 +527,9 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
   Never a past day, a future day or a day the habit is not due. At most one
   frozen day per habit and week (the user's week start), never two due days in
   a row of a habit, and one habit per day. `GET /store/streak-freezes/today`
-  lists every active habit with the reason when it cannot be protected.
+  lists every active habit with the reason when it cannot be protected, and
+  `GET /store/streak-freezes/events` what happened to each freeze (bought,
+  earned, used).
 - The freeze becomes `used` with `used_on_date` at once and is not returned
   when the habit is met later. If the day closes unmet, its period gets
   `protected_by_freeze = true`.
