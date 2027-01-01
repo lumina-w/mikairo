@@ -1,7 +1,8 @@
 # Flow 17. Reports
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
-recommended) and on 30-12-2026 (decisions 8 and 9); API built on 19-12-2026. The Reports screen is
+recommended), on 30-12-2026 (decisions 8 and 9) and on 01-01-2027
+(decision 10); API built on 19-12-2026. The Reports screen is
 built on `@mikairo/ui` by 24-12-2026 (`web/src/features/reports/`).
 
 Reports tell the user how a week, a month, a quarter or a year went: habits, branches
@@ -30,10 +31,11 @@ of `api/docs/product/navigation.md`. Period results come from flow 10.
 
 ## Journey
 
-1. **Open.** Sidebar **Reports** (`/reports`), tabs **Weekly**, **Monthly**,
-   **Quarterly** and **Yearly**, each with a period navigator ("Week 46 · Nov 9
-   to 15", "November 2026", "Q4 2026", "2026"). It opens on the latest closed period; the
-   current period is a live preview marked "In progress" (decision 4).
+1. **Open.** Sidebar **Reports** (`/reports`), a menu for **Weekly**,
+   **Monthly**, **Quarterly** or **Yearly** and a period navigator ("Week 46"
+   with "Nov 9 to 15" under it, "November 2026", "Q4 2026", "2026"). It opens
+   on the latest closed period; the current period is a live preview marked
+   "in progress" (decision 4).
 2. **Notified.** When a period closes, the job builds its report and a
    `report_ready` notification announces it (decision 7); with the device
    alert on, the PWA also alerts at 09:00 local time the next day.
@@ -140,11 +142,14 @@ day of a week of the user (R12) or of a calendar month, quarter or year.
 
 ## Web
 
-- **Reports** (`/reports/:horizon?/:periodStart?`): tabs, period navigator
-  with unread dots, the "In progress" preview and the filters, with the button,
-  window and chips of every page (owner, 31-12-2026); the category shows
-  once an area is chosen and the subcategory once a category is.
-- The report shows one part at a time, kept in the address (`?section=`):
+- **Reports** (`/reports/:horizon?/:periodStart?`): the horizon is a menu in
+  the title line. The tabs, the period navigator with its unread dots and the
+  filter button share one row, as in Calendar (decision 10).
+- The filters use the button, window and chips of every page (owner,
+  31-12-2026); the category shows once an area is chosen and the subcategory
+  once a category is. They and the part stay when the horizon changes.
+- The report shows one part at a time, a tab each, kept in the address
+  (`?section=`):
   **Summary** (group result, days, goals and the breakdown links), **Habits**
   (by area and category in groups that open and close, and the extra unit),
   **Areas** (compliance of each area with its branches) and **Time** (focused
@@ -241,3 +246,7 @@ day of a week of the user (R12) or of a calendar month, quarter or year.
 9. **Comparison and trend** (30-12-2026): a closed report says how much its
    compliance changed since the one before it. The open period does not: its
    days ahead count as not met, so it would always look worse.
+10. **One row of tabs** (01-01-2027): the parts of the report are the only tabs
+    and the horizon is a menu. The period shows its name and dates, with "in
+    progress" when it is open and no generation date. Areas carry no colour
+    dot; habits do.

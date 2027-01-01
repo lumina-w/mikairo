@@ -2,14 +2,15 @@ import {
   Banner,
   Button,
   EmptyState,
+  Menu,
   PeriodNavigator,
   type PeriodNavigatorCurrentProps,
-  SegmentedControl,
   Stack,
   Tabs,
+  TabsActions,
 } from '@mikairo/ui';
-import { CalendarCheck, RefreshCw } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { CalendarCheck, Check, RefreshCw } from 'lucide-react';
+import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { MainPage } from '@/app/layout/main-page';
@@ -18,7 +19,7 @@ import { useMe } from '@/features/account/use-me';
 import { localizedName, useLifeTree } from '@/features/categories/use-life-tree';
 import { useLabels } from '@/features/habits/habit-form/use-habit-form-data';
 import { type NameOf, ReportBody } from '@/features/reports/report-body';
-import { type ReportFilterChoice, ReportFiltersBar } from '@/features/reports/report-filters';
+import { type ReportFilterChoice, useReportFilters } from '@/features/reports/report-filters';
 import { quarterParts, reportStartOf, yearOf } from '@/features/reports/report-periods';
 import { ReportProgress } from '@/features/reports/report-progress';
 import { type ReportFilters } from '@/features/reports/r29-group';
@@ -42,7 +43,6 @@ import { usePlanItem } from '@/features/vision/use-plan-item';
 import { isApiError } from '@/shared/api/problem';
 import { useOnline } from '@/shared/hooks/use-online';
 import {
-  formatInstant,
   formatLocalDate,
   todayIn,
   weekRuleOf,
@@ -51,31 +51,56 @@ import {
   weekRangeParts,
 } from '@/shared/lib/dates';
 import { capitalizeFirst } from '@/shared/lib/format';
-import { areaColor } from '@/shared/lib/life-areas';
 
-/** Reports (flow 17): weekly, monthly, quarterly and yearly tabs over the stored reports and the live preview. */
+/** Reports (flow 17): the parts of a stored report or of the live preview, and the menu of its horizon. */
 export function ReportsPage() {
   const { t } = useTranslation('report');
   const navigate = useNavigate();
   const { search } = useLocation();
   const { horizon: rawHorizon, periodStart } = useParams();
+  const [params, setParams] = useSearchParams();
+  // Here, over the horizons and the parts, so changing either keeps them.
+  const [filters, setFilters] = useState<ReportFilters>({});
+  const [toggled, setToggled] = useState<ToggledAreas>({});
   if (rawHorizon !== undefined && !isReportHorizon(rawHorizon))
     return <Navigate to="/reports" replace />;
   const horizon: ReportHorizon = rawHorizon ?? 'week';
+  const section: ReportSection =
+    REPORT_SECTIONS.find((item) => item === params.get('section')) ?? 'summary';
 
   return (
-    <MainPage title={t('title')} description={t('description')}>
+    <MainPage
+      title={t('title')}
+      description={t('description')}
+      actions={
+        <ReportHorizonMenu
+          horizon={horizon}
+          onHorizon={(next) => void navigate(`/reports/${next}${search}`)}
+        />
+      }
+    >
       <Tabs
-        aria-label={t('tabs.label')}
-        invalidLabel={t('tabs.invalid')}
-        value={horizon}
-        onValueChange={(value) => void navigate(`/reports/${value}${search}`)}
-        items={REPORT_HORIZONS.map((item) => ({
+        aria-label={t('sections.label')}
+        invalidLabel={t('sections.invalid')}
+        value={section}
+        onValueChange={(value) =>
+          setParams(value === 'summary' ? {} : { section: value }, { replace: true })
+        }
+        items={REPORT_SECTIONS.map((item) => ({
           value: item,
-          label: t(`tabs.${item}`),
+          label: t(`sections.${item}`),
           panel:
-            item === horizon ? (
-              <HorizonReports key={item} horizon={item} periodStart={periodStart ?? null} />
+            item === section ? (
+              <HorizonReports
+                key={horizon}
+                horizon={horizon}
+                periodStart={periodStart ?? null}
+                section={section}
+                filters={filters}
+                onFilters={setFilters}
+                toggled={toggled}
+                onToggled={setToggled}
+              />
             ) : null,
         }))}
       />
@@ -83,14 +108,60 @@ export function ReportsPage() {
   );
 }
 
+/** The areas of habits opened or closed by hand, by report. */
+type ToggledAreas = Record<string, Record<string, boolean>>;
+
+/** The horizon on screen and the menu that changes it. */
+function ReportHorizonMenu({
+  horizon,
+  onHorizon,
+}: {
+  horizon: ReportHorizon;
+  onHorizon: (horizon: ReportHorizon) => void;
+}) {
+  const { t } = useTranslation('report');
+  const name = t(`horizon.${horizon}`);
+  return (
+    <Menu
+      label={t('horizon.label')}
+      items={REPORT_HORIZONS.map((item) => ({
+        value: item,
+        label: t(`horizon.${item}`),
+        ...(item === horizon ? { icon: Check } : {}),
+        onSelect: () => onHorizon(item),
+      }))}
+      trigger={
+        <Button
+          type="button"
+          variant="secondary"
+          menu
+          aria-label={t('horizon.open', { horizon: name })}
+        >
+          {name}
+        </Button>
+      }
+    />
+  );
+}
+
 function HorizonReports({
   horizon,
   periodStart,
+  section,
+  filters,
+  onFilters,
+  toggled,
+  onToggled,
 }: {
   horizon: ReportHorizon;
   periodStart: string | null;
+  section: ReportSection;
+  filters: ReportFilters;
+  onFilters: (filters: ReportFilters) => void;
+  toggled: ToggledAreas;
+  onToggled: Dispatch<SetStateAction<ToggledAreas>>;
 }) {
-  const { t, i18n } = useTranslation('report');
+  const { t, i18n } = useTranslation(['report', 'common']);
   const locale = i18n.language;
   const navigate = useNavigate();
   const online = useOnline();
@@ -98,12 +169,8 @@ function HorizonReports({
   const list = useReportList(horizon);
   const tree = useLifeTree();
   const labels = useLabels();
-  const [filters, setFilters] = useState<ReportFilters>({});
   const { openItem, summary } = usePlanItem();
   const { search } = useLocation();
-  const [params, setParams] = useSearchParams();
-  const section: ReportSection =
-    REPORT_SECTIONS.find((item) => item === params.get('section')) ?? 'summary';
 
   const latest = list.data ? (list.data[0]?.period_start ?? 'current') : undefined;
   const selected = periodStart ?? (list.isError ? 'current' : latest);
@@ -111,6 +178,56 @@ function HorizonReports({
     enabled: selected !== undefined,
   });
   useMarkRead(report.data, online);
+
+  const nameOf: NameOf = (kind, key) => {
+    if (kind === 'goal')
+      return (
+        report.data?.payload.goals.find((goal) => goal.goal === key)?.title ?? t('filters.goal')
+      );
+    if (kind === 'label')
+      return labels.data?.find((label) => label.id === key)?.name ?? t('filters.label');
+    for (const area of tree.data ?? []) {
+      if (kind === 'area' && area.key === key) return localizedName(area, locale);
+      for (const category of area.categories) {
+        if (kind === 'category' && category.key === key) return localizedName(category, locale);
+        const sub = category.subcategories.find((item) => item.id === key);
+        if (kind === 'subcategory' && sub)
+          return localizedName({ name_es: sub.name_es ?? '', name_en: sub.name_en ?? '' }, locale);
+      }
+    }
+    return t(`filters.${kind}`);
+  };
+
+  const habits = report.data?.payload.habits ?? [];
+  // A value that is no option of this period, such as a goal of another month, filters nothing.
+  const chosen = offeredFilters(habits, filters);
+  const choicesOf = (value: ReportFilters): ReportFilterChoice[] => {
+    const offered = offeredValues(habits, offeredFilters(habits, value));
+    return [
+      {
+        key: 'polarity' as const,
+        options: [
+          { value: 'build', label: t('filters.build') },
+          { value: 'quit', label: t('filters.quit') },
+        ],
+      },
+      {
+        key: 'result' as const,
+        options: [
+          { value: 'approved', label: t('filters.approved') },
+          { value: 'failed', label: t('filters.failed') },
+        ],
+      },
+      ...(['area', 'category', 'subcategory', 'goal', 'label'] as const).map((key) => ({
+        key,
+        options: offered[key].map((item) => ({
+          value: item,
+          label: nameOf(key, item),
+        })),
+      })),
+    ].filter((choice) => choice.options.length > 0);
+  };
+  const filterTools = useReportFilters({ choicesOf, value: chosen, onChange: onFilters });
 
   if (!me.data || selected === undefined) return <PageLoader />;
   const today = todayIn(me.data.timezone);
@@ -141,58 +258,43 @@ function HorizonReports({
       ? {}
       : { currentLabel: t('nav.current'), onCurrent: () => go('current') };
 
-  const navigator = (
-    <PeriodNavigator
-      aria-label={t('nav.label')}
-      label={labelOf(selected)}
-      description={
-        selected === 'current'
-          ? t('nav.inProgress')
-          : report.data
-            ? t('nav.generated', {
-                date: formatInstant(report.data.generated_at, me.data.timezone, locale, {
-                  day: 'numeric',
-                  month: 'long',
-                }),
-              })
-            : undefined
-      }
-      previousLabel={t('nav.previous')}
-      nextLabel={t('nav.next')}
-      onPrevious={() => {
-        const target = older.at(-1);
-        if (target) go(target.periodStart);
-      }}
-      onNext={() => {
-        const target = newer[0];
-        if (target) go(target.periodStart);
-      }}
-      previousDisabledReason={older.length ? undefined : t('nav.noOlder')}
-      nextDisabledReason={newer.length ? undefined : t('nav.noNewer')}
-      previousUnreadLabel={older.some((step) => step.unread) ? t('nav.unreadOlder') : undefined}
-      nextUnreadLabel={newer.some((step) => step.unread) ? t('nav.unreadNewer') : undefined}
-      {...current}
-    />
-  );
+  const shownStart = startOf(selected);
+  const shownWeek = weekInfo(shownStart, weekRule);
+  const details = [
+    ...(horizon === 'week'
+      ? [t('common:header.weekRange', weekRangeParts(shownStart, shownWeek.end, locale))]
+      : []),
+    ...(selected === 'current' ? [t('nav.inProgress')] : []),
+  ].join(' · ');
 
-  const nameOf: NameOf = (kind, key) => {
-    if (kind === 'goal')
-      return (
-        report.data?.payload.goals.find((goal) => goal.goal === key)?.title ?? t('filters.goal')
-      );
-    if (kind === 'label')
-      return labels.data?.find((label) => label.id === key)?.name ?? t('filters.label');
-    for (const area of tree.data ?? []) {
-      if (kind === 'area' && area.key === key) return localizedName(area, locale);
-      for (const category of area.categories) {
-        if (kind === 'category' && category.key === key) return localizedName(category, locale);
-        const sub = category.subcategories.find((item) => item.id === key);
-        if (kind === 'subcategory' && sub)
-          return localizedName({ name_es: sub.name_es ?? '', name_en: sub.name_en ?? '' }, locale);
-      }
-    }
-    return t(`filters.${kind}`);
-  };
+  const navigator = (
+    <TabsActions {...(habits.length > 0 ? { end: filterTools.button } : {})}>
+      <PeriodNavigator
+        aria-label={t('nav.label')}
+        label={
+          horizon === 'week'
+            ? t('common:header.week', { number: shownWeek.number })
+            : labelOf(selected)
+        }
+        {...(details ? { description: capitalizeFirst(details, locale) } : {})}
+        previousLabel={t('nav.previous')}
+        nextLabel={t('nav.next')}
+        onPrevious={() => {
+          const target = older.at(-1);
+          if (target) go(target.periodStart);
+        }}
+        onNext={() => {
+          const target = newer[0];
+          if (target) go(target.periodStart);
+        }}
+        previousDisabledReason={older.length ? undefined : t('nav.noOlder')}
+        nextDisabledReason={newer.length ? undefined : t('nav.noNewer')}
+        previousUnreadLabel={older.some((step) => step.unread) ? t('nav.unreadOlder') : undefined}
+        nextUnreadLabel={newer.some((step) => step.unread) ? t('nav.unreadNewer') : undefined}
+        {...current}
+      />
+    </TabsActions>
+  );
 
   if (report.isPending)
     return (
@@ -253,63 +355,19 @@ function HorizonReports({
     );
   }
 
-  const habits = report.data.payload.habits;
-  // A value that is no option of this period, such as a goal of another month, filters nothing.
-  const chosen = offeredFilters(habits, filters);
-  const choicesOf = (value: ReportFilters): ReportFilterChoice[] => {
-    const offered = offeredValues(habits, offeredFilters(habits, value));
-    return [
-      {
-        key: 'polarity' as const,
-        options: [
-          { value: 'build', label: t('filters.build') },
-          { value: 'quit', label: t('filters.quit') },
-        ],
-      },
-      {
-        key: 'result' as const,
-        options: [
-          { value: 'approved', label: t('filters.approved') },
-          { value: 'failed', label: t('filters.failed') },
-        ],
-      },
-      ...(['area', 'category', 'subcategory', 'goal', 'label'] as const).map((key) => ({
-        key,
-        options: offered[key].map((item) => ({
-          value: item,
-          label: nameOf(key, item),
-          ...(key === 'area' ? { color: areaColor[item] ?? ('slate' as const) } : {}),
-        })),
-      })),
-    ].filter((choice) => choice.options.length > 0);
-  };
+  const reportKey = `${horizon}:${report.data.period_start}`;
 
   return (
     <Stack gap={4}>
       {navigator}
+      {habits.length > 0 ? filterTools.chips : null}
       {!online ? (
         <Banner tone="info" title={t('state.offlineTitle')} action={null}>
           {t('state.offlineCached')}
         </Banner>
       ) : null}
-      {habits.length > 0 ? (
-        <ReportFiltersBar choicesOf={choicesOf} value={chosen} onChange={setFilters} />
-      ) : null}
-      <SegmentedControl
-        aria-label={t('sections.label')}
-        value={section}
-        onValueChange={(value) =>
-          setParams(value === 'summary' ? {} : { section: value }, { replace: true })
-        }
-        options={[
-          { value: 'summary', label: t('sections.summary') },
-          { value: 'habits', label: t('sections.habits') },
-          { value: 'areas', label: t('sections.areas') },
-          { value: 'time', label: t('sections.time') },
-        ]}
-      />
       <ReportBody
-        // The groups of habits that open and close start over with each report.
+        // The page of the goals starts over with each report.
         key={report.data.period_start}
         report={report.data}
         section={section}
@@ -322,11 +380,21 @@ function HorizonReports({
             labelOf={labelOf}
           />
         }
-        onClearFilters={() => setFilters({})}
+        onClearFilters={() => onFilters({})}
+        toggledAreas={toggled[reportKey] ?? {}}
+        onToggleAreas={(areas, open) =>
+          onToggled((before) => ({
+            ...before,
+            [reportKey]: {
+              ...before[reportKey],
+              ...Object.fromEntries(areas.map((area) => [area, open])),
+            },
+          }))
+        }
         onOpen={openItem}
         nameOf={nameOf}
         locale={locale}
-        weekStartDay={weekStartDayOn(startOf(selected), weekRule)}
+        weekStartDay={weekStartDayOn(shownStart, weekRule)}
       />
       {summary}
     </Stack>

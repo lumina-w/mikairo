@@ -11,7 +11,7 @@ test.describe('reports (flow 17)', () => {
       timeout: 30_000,
     });
     await expectAccessible(page);
-    await page.getByRole('radio', { name: 'Hábitos' }).click();
+    await page.getByRole('tab', { name: 'Hábitos' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Hábitos' })).toBeVisible();
     await expect(page.getByText('Revisión trimestral')).toBeVisible();
     await expect(page.getByText('Sin evaluar').first()).toBeVisible();
@@ -26,24 +26,25 @@ test.describe('reports (flow 17)', () => {
     await filters.getByRole('button', { name: 'Aplicar' }).click();
     await expect(page.getByText('Tomar agua')).toBeHidden();
     await expect(page.getByText('No fumar').first()).toBeVisible();
-    await page.getByRole('radio', { name: 'Resumen' }).click();
+    await page.getByRole('tab', { name: 'Resumen' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Resumen del filtro' })).toBeVisible();
-    await page.getByRole('radio', { name: 'Hábitos' }).click();
+    await page.getByRole('tab', { name: 'Hábitos' }).click();
     await page.getByRole('button', { name: 'Tipo: A dejar' }).click();
     await expect(page.getByText('Tomar agua').first()).toBeVisible();
     for (const part of ['Áreas', 'Tiempo', 'Resumen']) {
-      await page.getByRole('radio', { name: part }).click();
+      await page.getByRole('tab', { name: part }).click();
       await expectAccessible(page);
     }
 
     // The live preview of the open period (decision 4).
     await page.getByRole('button', { name: 'Ir al periodo en curso' }).click();
     await expect(page).toHaveURL(/\/reports\/week\/current$/);
-    await expect(page.getByText('En curso: se actualiza cada día hasta el cierre.')).toBeVisible();
+    await expect(page.getByText(/· en curso$/)).toBeVisible();
     await expectAccessible(page);
 
     // A quarter breaks down into its months and weeks (decision 5).
-    await page.getByRole('tab', { name: 'Trimestral' }).click();
+    await page.getByRole('button', { name: 'Tipo de reporte: Semanal' }).click();
+    await page.getByRole('menuitem', { name: 'Trimestral' }).click();
     await expect(page).toHaveURL(/\/reports\/quarter$/);
     await expect(page.getByRole('heading', { name: 'Meses del trimestre' })).toBeVisible({
       timeout: 30_000,

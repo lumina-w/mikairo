@@ -1,6 +1,5 @@
 import type { FilterSheetFilter, FilterSheetValue, MultiSelectFieldOption } from '@mikairo/ui';
-import { Stack } from '@mikairo/ui';
-import { useState } from 'react';
+import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FILTER_KEYS, type FilterKey, type ReportFilters } from '@/features/reports/r29-group';
 import { activeFilters } from '@/shared/filters/active-filters';
@@ -8,10 +7,10 @@ import { FilterButton, FilterChips, FilterWindow } from '@/shared/filters/filter
 
 export interface ReportFilterChoice {
   key: FilterKey;
-  options: Pick<MultiSelectFieldOption, 'color' | 'label' | 'value'>[];
+  options: Pick<MultiSelectFieldOption, 'label' | 'value'>[];
 }
 
-interface ReportFiltersBarProps {
+interface ReportFiltersOptions {
   /** The filters to show for some chosen values: a category only shows once it has an area. */
   choicesOf: (value: ReportFilters) => ReportFilterChoice[];
   value: ReportFilters;
@@ -24,8 +23,11 @@ function toFilters(value: FilterSheetValue): ReportFilters {
   );
 }
 
-/** The filters of a report (flow 17): the button, the window and the chips of every page. */
-export function ReportFiltersBar({ choicesOf, value, onChange }: ReportFiltersBarProps) {
+/** The filters of a report (flow 17): the button with its window, and the chips of what is on. */
+export function useReportFilters({ choicesOf, value, onChange }: ReportFiltersOptions): {
+  button: ReactElement;
+  chips: ReactElement | null;
+} {
   const { t } = useTranslation('report');
   const [open, setOpen] = useState(false);
   const filtersOf = (draft: FilterSheetValue): FilterSheetFilter[] =>
@@ -38,22 +40,27 @@ export function ReportFiltersBar({ choicesOf, value, onChange }: ReportFiltersBa
     }));
   const active = activeFilters(filtersOf(value), value);
 
-  return (
-    <Stack direction="horizontal" gap={2} wrap align="center">
-      <FilterButton count={active.length} onClick={() => setOpen(true)} />
-      <FilterChips active={active} value={value} onChange={(next) => onChange(toFilters(next))} />
-      <FilterWindow
-        open={open}
-        title={t('filters.title')}
-        description={t('filters.description')}
-        filters={filtersOf}
-        value={value}
-        onApply={(next) => {
-          onChange(toFilters(next));
-          setOpen(false);
-        }}
-        onClose={() => setOpen(false)}
-      />
-    </Stack>
-  );
+  return {
+    chips:
+      active.length > 0 ? (
+        <FilterChips active={active} value={value} onChange={(next) => onChange(toFilters(next))} />
+      ) : null,
+    button: (
+      <>
+        <FilterButton count={active.length} onClick={() => setOpen(true)} />
+        <FilterWindow
+          open={open}
+          title={t('filters.title')}
+          description={t('filters.description')}
+          filters={filtersOf}
+          value={value}
+          onApply={(next) => {
+            onChange(toFilters(next));
+            setOpen(false);
+          }}
+          onClose={() => setOpen(false)}
+        />
+      </>
+    ),
+  };
 }

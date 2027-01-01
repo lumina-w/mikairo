@@ -1,9 +1,9 @@
 {
   "title": "Reportes",
   "description": "Cómo te fue en la semana, el mes, el trimestre o el año.",
-  "tabs": {
-    "label": "Horizonte del reporte",
-    "invalid": "Con errores",
+  "horizon": {
+    "label": "Tipo de reporte",
+    "open": "Tipo de reporte: {{horizon}}",
     "week": "Semanal",
     "month": "Mensual",
     "quarter": "Trimestral",
@@ -22,11 +22,11 @@
     "noNewer": "Ya estás en el periodo en curso",
     "unreadOlder": "Hay reportes anteriores sin leer",
     "unreadNewer": "Hay reportes más recientes sin leer",
-    "inProgress": "En curso: se actualiza cada día hasta el cierre.",
-    "generated": "Generado el {{date}}."
+    "inProgress": "en curso"
   },
   "sections": {
     "label": "Parte del reporte",
+    "invalid": "Con errores",
     "summary": "Resumen",
     "habits": "Hábitos",
     "areas": "Áreas",

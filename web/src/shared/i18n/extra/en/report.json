@@ -1,9 +1,9 @@
 {
   "title": "Reports",
   "description": "How your week, month, quarter or year went.",
-  "tabs": {
-    "label": "Report horizon",
-    "invalid": "Has errors",
+  "horizon": {
+    "label": "Type of report",
+    "open": "Type of report: {{horizon}}",
     "week": "Weekly",
     "month": "Monthly",
     "quarter": "Quarterly",
@@ -22,11 +22,11 @@
     "noNewer": "You are on the period in progress",
     "unreadOlder": "There are unread older reports",
     "unreadNewer": "There are unread newer reports",
-    "inProgress": "In progress: it updates every day until it closes.",
-    "generated": "Generated on {{date}}."
+    "inProgress": "in progress"
   },
   "sections": {
     "label": "Part of the report",
+    "invalid": "Has errors",
     "summary": "Summary",
     "habits": "Habits",
     "areas": "Areas",

@@ -49,7 +49,7 @@ describe('reports (flow 17)', () => {
     const router = renderReports('/reports/week/current');
     await screen.findByRole('heading', { name: 'Resumen' });
     expect(screen.queryByText('Tomar agua')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('radio', { name: 'Hábitos' }));
+    await user.click(screen.getByRole('tab', { name: 'Hábitos' }));
     expect(await screen.findByText('Tomar agua')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Resumen' })).not.toBeInTheDocument();
     expect(router.state.location.search).toBe('?section=habits');
@@ -74,6 +74,37 @@ describe('reports (flow 17)', () => {
     expect(screen.getByText('No fumar')).toBeInTheDocument();
     expect(screen.queryByText('Tomar agua')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tipo: A dejar' })).toBeInTheDocument();
+  });
+
+  it('keeps the part and the filters when the menu changes the horizon', async () => {
+    const user = userEvent.setup();
+    const router = renderReports('/reports/week/current?section=habits');
+    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
+    const filters = within(await screen.findByRole('dialog', { name: 'Filtrar el reporte' }));
+    await user.click(filters.getByRole('combobox', { name: 'Tipo' }));
+    await user.click(await screen.findByRole('option', { name: 'A dejar' }));
+    await user.keyboard('{Escape}');
+    await user.click(filters.getByRole('button', { name: 'Aplicar' }));
+
+    await user.click(screen.getByRole('button', { name: 'Tipo de reporte: Semanal' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Trimestral' }));
+    expect(
+      await screen.findByRole('button', { name: 'Tipo de reporte: Trimestral' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/reports/quarter');
+    expect(router.state.location.search).toBe('?section=habits');
+    expect(await screen.findByRole('button', { name: 'Tipo: A dejar' })).toBeInTheDocument();
+  });
+
+  it('names the week with its dates under it, and says when it is the open one', async () => {
+    const user = userEvent.setup();
+    renderReports('/reports/week');
+    const period = within(await screen.findByRole('group', { name: 'Periodo del reporte' }));
+    expect(period.getByText(/^Semana \d+$/)).toBeInTheDocument();
+    expect(period.queryByText(/· en curso$/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ir al periodo en curso' }));
+    expect(await screen.findByText(/ al .+ · en curso$/)).toBeInTheDocument();
+    expect(screen.queryByText(/Generado el/)).not.toBeInTheDocument();
   });
 
   it('compares a closed report with the one before and draws the trend', async () => {

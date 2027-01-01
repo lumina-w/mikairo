@@ -21,7 +21,7 @@ import {
   TrendLine,
 } from '@mikairo/ui';
 import { FilterX } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 import {
@@ -77,6 +77,9 @@ interface ReportBodyProps {
   section: ReportSection;
   filters: ReportFilters;
   onClearFilters: () => void;
+  /** The areas of habits the person opened or closed in this report. */
+  toggledAreas: Record<string, boolean>;
+  onToggleAreas: (areas: readonly string[], open: boolean) => void;
   /** Opens the summary of a habit or a goal over the page. */
   onOpen: (item: PlanItem) => void;
   nameOf: NameOf;
@@ -126,6 +129,8 @@ export function ReportBody({
   section,
   filters,
   onClearFilters,
+  toggledAreas,
+  onToggleAreas,
   onOpen,
   nameOf,
   locale,
@@ -133,7 +138,6 @@ export function ReportBody({
 }: ReportBodyProps) {
   const { t } = useTranslation(['report', 'onboarding', 'common']);
   const { payload } = report;
-  const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const view = filtered(payload, filters);
   const active = hasFilters(filters);
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
@@ -185,7 +189,7 @@ export function ReportBody({
   if (section === 'habits') {
     const areas = habitAreas(payload.groups, view.habits);
     const isOpen = (area: string) =>
-      toggled[area] ?? (view.habits.length <= OPEN_HABITS || area === areas[0]?.area);
+      toggledAreas[area] ?? (view.habits.length <= OPEN_HABITS || area === areas[0]?.area);
     const approvedOf = (lines: readonly ReportHabit[]) => {
       const group = groupOf(lines);
       return group.habits === 0
@@ -202,12 +206,7 @@ export function ReportBody({
           collapseAllLabel={t('habits.collapseAll')}
           completeLabel={t('habits.allApproved')}
           openKeys={areas.flatMap(({ area }) => (isOpen(area) ? [area] : []))}
-          onOpenChange={(keys, open) =>
-            setToggled((before) => ({
-              ...before,
-              ...Object.fromEntries(keys.map((key) => [key, open])),
-            }))
-          }
+          onOpenChange={onToggleAreas}
           groups={areas.map(({ area, habits, categories }) => {
             const progress = approvedOf(habits);
             const group = groupOf(habits);
@@ -215,7 +214,6 @@ export function ReportBody({
               key: area,
               label: nameOf('area', area),
               link: <RouterLink to={`/habits?view=area&area=${area}`} />,
-              color: areaColor[area] ?? ('slate' as const),
               ...(progress ? { progress } : {}),
               complete: group.habits > 0 && group.habits_approved === group.habits,
               subgroups: categories.map(({ category, habits: lines }) => ({
@@ -317,9 +315,6 @@ export function ReportBody({
                     value: branch.compliance_pct ?? 0,
                     tone: RESULT_TONE[branch.result ?? 'failed'],
                     statusLabel: t(`result.${branch.result ?? 'failed'}`),
-                    ...(branch.kind === 'area'
-                      ? { color: areaColor[branch.key] ?? ('slate' as const) }
-                      : {}),
                   }))}
                 />
               </Card>

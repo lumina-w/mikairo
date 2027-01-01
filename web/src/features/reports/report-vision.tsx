@@ -5,7 +5,6 @@ import { Link } from 'react-router';
 import { useVisionOverview } from '@/features/vision/use-vision';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatPercent } from '@/shared/lib/format';
-import { areaColor } from '@/shared/lib/life-areas';
 
 /** How the vision of a year went, next to its yearly report; nothing for a year without one. */
 export function ReportVision({
@@ -30,7 +29,6 @@ export function ReportVision({
           {
             id: area.area,
             label: areaName(area.area),
-            color: areaColor[area.area] ?? ('slate' as const),
             value: area.progress_pct,
           },
         ],
