@@ -166,8 +166,9 @@ for (const lang of ['es', 'en'] as const) {
     await fitsInEveryPart(page, 'log time, habit');
     await dialog.getByRole('combobox', { name: /^(Hábito a medir|Habit to time)/ }).click();
     await page.getByRole('option').first().click();
-    await dialog.getByRole('button', { name: /^(Siguiente|Next)$/ }).click();
     await dialog.getByRole('radio', { name: /^(Ya lo hice|Already done)$/ }).click();
+    await dialog.getByRole('button', { name: /^(Siguiente|Next)$/ }).click();
+    await dialog.getByRole('textbox', { name: /^(Minutos a registrar|Minutes to log)/ }).waitFor();
     await fitsInEveryPart(page, 'log time, minutes');
   });
 

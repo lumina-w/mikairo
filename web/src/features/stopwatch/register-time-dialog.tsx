@@ -1,4 +1,12 @@
-import { Button, NumberWithUnit, RadioCardGroup, SelectField, StepDialog, Text } from '@mikairo/ui';
+import {
+  Button,
+  NumberWithUnit,
+  RadioCardGroup,
+  SelectField,
+  StepDialog,
+  StepDialogFields,
+  Text,
+} from '@mikairo/ui';
 import { ArrowRight, Check, PencilLine, Play, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -22,8 +30,8 @@ const validMinutes = (minutes: number | null) =>
   minutes !== null && Number.isInteger(minutes) && minutes >= 1 && minutes <= MAX_RUN_MINUTES;
 
 /**
- * "Log time" (flow 09): first the habit, which is required, then either the stopwatch from now or
- * the minutes already done, logged on today.
+ * "Log time" (flow 09): the habit, which is required, and how to log it. Timing it now starts from
+ * there; the minutes already done take a second step and go on today.
  */
 export function RegisterTimeDialog({
   habits,
@@ -57,7 +65,9 @@ export function RegisterTimeDialog({
 
   const habit = habits.find(({ id }) => id === picked);
   const category = habit && categoryOf(branches.get(habit.subcategory), locale);
-  const mode: Mode = running ? 'done' : chosen;
+  // Only the minutes already done reach the second step. The run this dialog starts shows as open
+  // before it closes, and must not change the mode.
+  const mode: Mode = step === 'time' || (running && !saving) ? 'done' : chosen;
 
   const problemOf = (item: Habit | undefined) => {
     if (!item) return t('register.pickFirst');
@@ -73,7 +83,7 @@ export function RegisterTimeDialog({
 
   const submit = async () => {
     if (!habit || problem || saving) return;
-    if (step === 'habit') {
+    if (step === 'habit' && mode === 'done') {
       setStep('time');
       return;
     }
@@ -102,6 +112,8 @@ export function RegisterTimeDialog({
   };
 
   const position = STEPS.indexOf(step) + 1;
+  const total = mode === 'now' ? 1 : STEPS.length;
+  const goesOn = step === 'habit' && mode === 'done';
   return createPortal(
     <StepDialog
       open
@@ -114,11 +126,11 @@ export function RegisterTimeDialog({
         name: t('register.steps.name'),
         label: t('register.steps.progress', {
           step: position,
-          total: STEPS.length,
+          total,
           name: t(`register.steps.${step}`),
         }),
         step: position,
-        total: STEPS.length,
+        total,
       }}
       {...(step === 'time'
         ? { back: { label: t('register.back'), onBack: () => setStep('habit') } }
@@ -131,49 +143,41 @@ export function RegisterTimeDialog({
       actions={
         <Button
           type="submit"
-          icon={step === 'habit' ? ArrowRight : mode === 'now' ? Play : Check}
+          icon={goesOn ? ArrowRight : mode === 'now' ? Play : Check}
           {...(saving
             ? { loading: true as const, loadingReason: t('stopSheet.saving') }
             : problem
               ? { disabled: true as const, disabledReason: problem }
               : {})}
         >
-          {step === 'habit'
-            ? t('register.next')
-            : mode === 'now'
-              ? t('panel.start')
-              : t('stopSheet.save')}
+          {goesOn ? t('register.next') : mode === 'now' ? t('panel.start') : t('stopSheet.save')}
         </Button>
       }
     >
       {step === 'habit' || !habit ? (
-        <SelectField
-          label={t('picker.legend')}
-          placeholder={t('picker.placeholder')}
-          required
-          value={picked}
-          onValueChange={pick}
-          options={habits.map((item) => {
-            const place = categoryOf(branches.get(item.subcategory), locale);
-            return {
-              value: item.id,
-              label: item.title,
-              ...(place ? { description: place.path } : {}),
-              ...disabledBy(blockOf(item)),
-            };
-          })}
-          filterable
-          labels={{
-            empty: t('register.search.empty'),
-            filter: t('register.search.label'),
-            results: (count) => t('register.search.results', { count }),
-          }}
-        />
-      ) : (
         <>
-          <Text as="p" variant="bodySm" tone="muted">
-            {[habit.title, category?.path].filter(Boolean).join(' · ')}
-          </Text>
+          <SelectField
+            label={t('picker.legend')}
+            placeholder={t('picker.placeholder')}
+            required
+            value={picked}
+            onValueChange={pick}
+            options={habits.map((item) => {
+              const place = categoryOf(branches.get(item.subcategory), locale);
+              return {
+                value: item.id,
+                label: item.title,
+                ...(place ? { description: place.path } : {}),
+                ...disabledBy(blockOf(item)),
+              };
+            })}
+            filterable
+            labels={{
+              empty: t('register.search.empty'),
+              filter: t('register.search.label'),
+              results: (count) => t('register.search.results', { count }),
+            }}
+          />
           <RadioCardGroup
             legend={t('register.mode.legend')}
             size="sm"
@@ -196,8 +200,15 @@ export function RegisterTimeDialog({
               },
             ]}
           />
-          {mode === 'done' ? (
-            <>
+        </>
+      ) : (
+        <>
+          <Text as="p" variant="bodySm" tone="muted">
+            {[habit.title, category?.path].filter(Boolean).join(' · ')}
+          </Text>
+          <LogFields
+            habit={habit}
+            minutes={
               <NumberWithUnit
                 label={t('stopSheet.minutes')}
                 helper={t('register.minutesHelper')}
@@ -217,17 +228,14 @@ export function RegisterTimeDialog({
                   rangeOverflow: t('register.minutesMissing'),
                 }}
               />
-              <LogFields
-                habit={habit}
-                value={value}
-                moment={moment}
-                note={note}
-                onValueChange={setValue}
-                onMomentChange={setMoment}
-                onNoteChange={setNote}
-              />
-            </>
-          ) : null}
+            }
+            value={value}
+            moment={moment}
+            note={note}
+            onValueChange={setValue}
+            onMomentChange={setMoment}
+            onNoteChange={setNote}
+          />
         </>
       )}
     </StepDialog>,

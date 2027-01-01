@@ -122,8 +122,8 @@
     "steps": {
       "name": "Pasos del registro",
       "progress": "Paso {{step}} de {{total}}: {{name}}",
-      "habit": "Hábito",
-      "time": "Tiempo"
+      "habit": "Hábito y forma de registro",
+      "time": "Minutos y detalles"
     },
     "search": {
       "label": "Buscar un hábito",

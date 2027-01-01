@@ -1,4 +1,5 @@
-import { ChipGroup, FormField, NumberWithUnit } from '@mikairo/ui';
+import { ChipGroup, FormField, NumberWithUnit, StepDialogFields } from '@mikairo/ui';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { asksAmount } from '@/features/stopwatch/stopwatch-time';
 import type { components } from '@/shared/api/schema.gen';
@@ -12,6 +13,7 @@ type Moment = components['schemas']['Moment'];
  */
 export function LogFields({
   habit,
+  minutes,
   value,
   moment,
   note,
@@ -20,6 +22,8 @@ export function LogFields({
   onNoteChange,
 }: {
   habit: Habit;
+  /** The field of the minutes, side by side with the amount; left out where they go elsewhere. */
+  minutes?: ReactNode;
   value: number | null;
   moment: Moment | null;
   note: string;
@@ -29,28 +33,36 @@ export function LogFields({
 }) {
   const { t, i18n } = useTranslation('stopwatch');
   const locale = i18n.language;
+  const amount = asksAmount(habit) ? (
+    <NumberWithUnit
+      label={t('stopSheet.value')}
+      helper={t('stopSheet.valueHelper')}
+      placeholder={t('stopSheet.valuePlaceholder')}
+      unit={t(`onboarding:firstHabit.units.${habit.unit}.short`)}
+      locale={locale}
+      decimals={0}
+      min={0}
+      required
+      value={value}
+      onValueChange={onValueChange}
+      errorMessages={{
+        valueMissing: t('stopSheet.valueMissing'),
+        badInput: t('stopSheet.valueMissing'),
+        rangeUnderflow: t('stopSheet.valueMissing'),
+        rangeOverflow: t('stopSheet.valueMissing'),
+      }}
+    />
+  ) : null;
   return (
     <>
-      {asksAmount(habit) ? (
-        <NumberWithUnit
-          label={t('stopSheet.value')}
-          helper={t('stopSheet.valueHelper')}
-          placeholder={t('stopSheet.valuePlaceholder')}
-          unit={t(`onboarding:firstHabit.units.${habit.unit}.short`)}
-          locale={locale}
-          decimals={0}
-          min={0}
-          required
-          value={value}
-          onValueChange={onValueChange}
-          errorMessages={{
-            valueMissing: t('stopSheet.valueMissing'),
-            badInput: t('stopSheet.valueMissing'),
-            rangeUnderflow: t('stopSheet.valueMissing'),
-            rangeOverflow: t('stopSheet.valueMissing'),
-          }}
-        />
-      ) : null}
+      {minutes ? (
+        <StepDialogFields>
+          {minutes}
+          {amount}
+        </StepDialogFields>
+      ) : (
+        amount
+      )}
       {habit.repeatable && habit.moments?.length ? (
         <ChipGroup
           label={t('stopSheet.moment')}

@@ -58,8 +58,9 @@ and R30 of `api/docs/product/business-rules.md`, item 18 of
 5. **Discard.** A running or paused run can be thrown away; nothing is
    logged.
 6. **Log minutes already done.** "Log time" also takes minutes without a
-   run: the habit first, then the minutes (1 to 1440), the main value when the
-   minutes are the extra unit, and an optional moment and note. It is a normal
+   run: the habit and "Already done" first, then the minutes (1 to 1440), the
+   main value when the minutes are the extra unit, and an optional moment and
+   note. "Time it now" starts the run from the first step instead. It is a normal
    manual log of today (flow 08).
 7. **Away from the app.** The run keeps counting with the app closed or
    offline, because the time comes from timestamps. A local notification
@@ -165,10 +166,13 @@ times it says so.
 
 ### States
 
-- "Log time" (`RegisterTimeDialog`) has two steps, the habit and the time. The
-  habit is a dropdown with a search box, which also looks in the area, category
-  and subcategory, and a list that scrolls. Next stays disabled until a habit is
-  picked; a habit that takes no time today shows disabled with the reason.
+- "Log time" (`RegisterTimeDialog`) asks first for the habit and how to log it.
+  "Time it now" starts the run from there, with no second step (the progress
+  says 1 of 1); "Already done" goes on to a second step with the minutes and
+  the amount side by side, then the moment and the note. The habit is a
+  dropdown with a search box, which also looks in the area, category and
+  subcategory, and a list that scrolls. The button stays disabled until a habit
+  is picked; a habit that takes no time today shows disabled with the reason.
   With a run open it only logs minutes already done.
 - The run lives in Dexie with its outbox entries; the elapsed time is
   `now - started_at - paused_seconds` (minus the current pause), redrawn

@@ -39,8 +39,8 @@ test.describe('stopwatch (flow 09)', () => {
     await expectAccessible(page);
     await dialog.getByRole('combobox', { name: /^Hábito a medir/ }).click();
     await page.getByRole('option', { name: /^Read/ }).click();
-    await dialog.getByRole('button', { name: 'Siguiente' }).click();
     await dialog.getByRole('radio', { name: 'Ya lo hice' }).click();
+    await dialog.getByRole('button', { name: 'Siguiente' }).click();
     await expectAccessible(page);
     await dialog.getByRole('textbox', { name: /Minutos a registrar/ }).fill('25');
     await dialog.getByRole('button', { name: 'Guardar' }).click();

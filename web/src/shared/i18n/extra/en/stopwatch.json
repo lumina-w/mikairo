@@ -122,8 +122,8 @@
     "steps": {
       "name": "Steps to log time",
       "progress": "Step {{step}} of {{total}}: {{name}}",
-      "habit": "Habit",
-      "time": "Time"
+      "habit": "Habit and how to log it",
+      "time": "Minutes and details"
     },
     "search": {
       "label": "Search habits",

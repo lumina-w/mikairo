@@ -390,19 +390,21 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       await user.click(await screen.findByRole('option', { name }));
     };
 
-    it('needs a habit, then starts the stopwatch on it', async () => {
+    it('needs a habit, then starts the stopwatch from the first step', async () => {
       const { user } = renderStopwatch();
       const dialog = await openDialog(user);
-      const next = within(dialog).getByRole('button', { name: 'Siguiente' });
-      expect(next).toHaveAttribute('aria-disabled', 'true');
-      expect(next).toHaveAccessibleDescription('Elige un hábito para continuar');
+      const begin = within(dialog).getByRole('button', { name: 'Iniciar' });
+      expect(begin).toHaveAttribute('aria-disabled', 'true');
+      expect(begin).toHaveAccessibleDescription('Elige un hábito para continuar');
+      // Timing it now has no second step to promise.
+      expect(within(dialog).getByRole('group', { name: /^Paso 1 de 1:/ })).toBeInTheDocument();
+      expect(within(dialog).queryByRole('button', { name: 'Siguiente' })).toBeNull();
 
       await openHabits(user, dialog);
       const option = await screen.findByRole('option', { name: /^Leer/ });
       expect(screen.queryByRole('option', { name: /^Drink water/ })).toBeNull();
       await user.click(option);
-      await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
-      await user.click(await within(dialog).findByRole('button', { name: 'Iniciar' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Iniciar' }));
       await waitFor(async () =>
         expect(await runEntries()).toEqual([
           expect.objectContaining({ habit: read.id, status: 'running' }),
@@ -424,7 +426,7 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       expect(blocked).toHaveAttribute('aria-disabled', 'true');
       expect(blocked).toHaveTextContent(/^Estirar.*Este hábito empieza el \d+ de /);
       await user.click(blocked);
-      expect(within(dialog).getByRole('button', { name: 'Siguiente' })).toHaveAccessibleDescription(
+      expect(within(dialog).getByRole('button', { name: 'Iniciar' })).toHaveAccessibleDescription(
         'Elige un hábito para continuar',
       );
 
@@ -438,8 +440,13 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       const { user } = renderStopwatch();
       const dialog = await openDialog(user);
       await pickHabit(user, dialog, /^Guitarra/);
+      await user.click(within(dialog).getByRole('radio', { name: 'Ya lo hice' }));
+      expect(within(dialog).getByRole('group', { name: /^Paso 1 de 2:/ })).toBeInTheDocument();
       await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
-      await user.click(await within(dialog).findByRole('radio', { name: 'Ya lo hice' }));
+      expect(
+        await within(dialog).findByRole('group', { name: /^Paso 2 de 2:/ }),
+      ).toBeInTheDocument();
+      expect(within(dialog).queryByRole('radio', { name: 'Medir ahora' })).toBeNull();
       // Queried each time: the button mounts again when it stops being disabled.
       const save = () => within(dialog).getByRole('button', { name: 'Guardar' });
       expect(save()).toHaveAccessibleDescription('Escribe entre 1 y 1440 minutos');
@@ -468,13 +475,16 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       await openRun();
       const { user } = renderStopwatch();
       const dialog = await openDialog(user);
-      await pickHabit(user, dialog, /^Guitarra/);
-      await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
-      expect(await within(dialog).findByRole('radio', { name: 'Medir ahora' })).toHaveAttribute(
+      expect(within(dialog).getByRole('radio', { name: 'Medir ahora' })).toHaveAttribute(
         'aria-disabled',
         'true',
       );
       expect(within(dialog).getByRole('radio', { name: 'Ya lo hice' })).toBeChecked();
+      await pickHabit(user, dialog, /^Guitarra/);
+      await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
+      expect(
+        await within(dialog).findByRole('textbox', { name: /Minutos a registrar/ }),
+      ).toBeInTheDocument();
     });
   });
 
