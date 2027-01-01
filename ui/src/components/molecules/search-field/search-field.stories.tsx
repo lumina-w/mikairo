@@ -45,6 +45,7 @@ export const Calendar: Story = {
     resultsLabel: '2 series found',
   },
 };
+export const LabelHidden: Story = { tags: ['!dev'], args: { labelHidden: true } };
 export const Large: Story = { tags: ['!dev'], args: { size: 'lg' } };
 export const Disabled: Story = {
   tags: ['!dev'],

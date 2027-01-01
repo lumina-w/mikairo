@@ -19,6 +19,16 @@ describe('SearchField', () => {
     expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
   });
 
+  it('hides the label on screen, still names the field and adds no height (WCAG 1.3.1, 4.1.2)', () => {
+    const { rerender } = render(<SearchField {...base} />);
+    expect(screen.getByText('Search habits')).not.toHaveClass('sr-only');
+    rerender(<SearchField {...base} labelHidden />);
+    expect(screen.getByRole('searchbox', { name: 'Search habits' })).toBeInTheDocument();
+    expect(screen.getByText('Search habits')).toHaveClass('sr-only');
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(screen.getByRole('status')).toHaveClass('empty:sr-only');
+  });
+
   it('reports every keystroke at once and shows the clear button once there is text', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
@@ -115,7 +125,7 @@ describe('SearchField', () => {
     // Only the types are checked: the elements are created, never rendered.
     // @ts-expect-error The clear button needs a name.
     expect(<SearchField label="Search habits" placeholder="Reading" />).toBeTruthy();
-    // @ts-expect-error The field needs a visible label.
+    // @ts-expect-error The field needs a label.
     expect(<SearchField placeholder="Reading" clearLabel="Clear search" />).toBeTruthy();
     // @ts-expect-error A disabled field says why.
     expect(<SearchField {...base} disabled />).toBeTruthy();

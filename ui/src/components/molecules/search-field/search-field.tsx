@@ -20,8 +20,10 @@ export type SearchFieldProps = InputDisabledProps & {
   defaultValue?: string;
   /** The control's id; generated when left out. */
   id?: string;
-  /** The visible label above the field, such as "Search habits", passed by the product. */
+  /** The label above the field, which names it, such as "Search habits", passed by the product. */
   label: string;
+  /** Hides the label on screen and keeps it as the name of the field, such as beside the tabs of its list. */
+  labelHidden?: boolean;
   /** The field's name in the form data. */
   name?: string;
   /**
@@ -56,6 +58,7 @@ export function SearchField({
   disabledReason,
   id,
   label,
+  labelHidden = false,
   name,
   onValueChange,
   placeholder,
@@ -85,7 +88,12 @@ export function SearchField({
 
   return (
     <div className={cn('flex flex-col gap-1', className)}>
-      <Label htmlFor={controlId} disabled={disabled}>
+      <Label
+        htmlFor={controlId}
+        disabled={disabled}
+        // Out of the flow, so it leaves no gap above the field.
+        className={labelHidden ? 'sr-only' : undefined}
+      >
         {label}
       </Label>
       <div className="relative flex w-full">
