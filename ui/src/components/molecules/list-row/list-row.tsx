@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { Checkbox } from '@/components/atoms/checkbox/checkbox';
 import { Icon } from '@/components/atoms/icon/icon';
+import { ProgressBar, type ProgressBarProps } from '@/components/atoms/progress-bar/progress-bar';
 import { Switch } from '@/components/atoms/switch/switch';
 import { Text } from '@/components/atoms/text/text';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
@@ -19,6 +20,12 @@ import { type TitleActionProps, TitleButton } from '@/lib/title-button';
 
 export type ListRowControl = 'none' | 'chevron' | 'external' | 'switch' | 'checkbox' | 'button';
 export type ListRowElement = 'div' | 'li';
+
+/** The bar under the title: a ProgressBar of the small size, named by the title of the row. */
+export type ListRowProgress = Pick<
+  ProgressBarProps,
+  'disabled' | 'max' | 'pace' | 'tone' | 'value' | 'valueText'
+>;
 
 /** What leads the row: an Icon on a tile, or another element such as a CategoryDot. */
 export type ListRowLeadingProps =
@@ -143,6 +150,12 @@ export type ListRowProps = ListRowLeadingProps &
      * group of rows has a line between each two.
      */
     divider?: boolean;
+    /**
+     * How far what the row names has come, as a thin bar under its text: the `value` and the `max`
+     * of a ProgressBar with its `valueText`, and optionally its `tone`, its `pace` and `disabled`
+     * once it can no longer change. Left out when there is nothing to measure.
+     */
+    progress?: ListRowProgress;
     /** The main text of the row, passed by the product in its language. */
     title: string;
   };
@@ -158,7 +171,16 @@ const interactiveClasses =
  * static and the title names its control. Every row is at least 44 px high.
  */
 export function ListRow(props: ListRowProps) {
-  const { as: Root = 'div', className, description, divider = false, icon, leading, title } = props;
+  const {
+    as: Root = 'div',
+    className,
+    description,
+    divider = false,
+    icon,
+    leading,
+    progress,
+    title,
+  } = props;
   const control = props.control ?? 'none';
   const generatedId = useId();
   const controlId = `${generatedId}-control`;
@@ -213,6 +235,21 @@ export function ListRow(props: ListRowProps) {
         <Text as="span" variant="caption" tone="muted" id={descriptionId}>
           {description}
         </Text>
+      )}
+      {progress && (
+        <span data-part="progress" className="block pt-1.5">
+          {/* A link or a button reads its words as its name, so there the bar is only drawn. */}
+          {control === 'chevron' || control === 'external' ? (
+            <>
+              <span aria-hidden="true" className="block">
+                <ProgressBar {...progress} size="sm" label={title} />
+              </span>{' '}
+              <VisuallyHidden>{progress.valueText}</VisuallyHidden>
+            </>
+          ) : (
+            <ProgressBar {...progress} size="sm" label={title} />
+          )}
+        </span>
       )}
     </span>
   );

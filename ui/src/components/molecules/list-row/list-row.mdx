@@ -19,6 +19,7 @@ A list row is one line of a settings group or a list: the language, a connected 
 - [Text](?path=/docs/atoms-text--docs): the title in the `label` variant, the description in the `caption` variant and the value in the `bodySm` variant, each as a `span`.
 - [Switch](?path=/docs/atoms-switch--docs): the control of `control="switch"`, named by the title with its own label hidden.
 - [Checkbox](?path=/docs/atoms-checkbox--docs): the control of `control="checkbox"`, at the start of the row, named by the title.
+- [ProgressBar](?path=/docs/atoms-progressbar--docs): the thin bar of `progress`, in its `sm` size and named by the title.
 - [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): the `externalLabel` after the title of a link to another site.
 - [Button](?path=/docs/atoms-button--docs), passed by the product in `action` with `control="button"`, usually small and secondary or ghost.
 - [CoinAmount](?path=/docs/atoms-coinamount--docs), passed by the product in `trailing`, such as the coins of an activity row or the price of a locked horizon.
@@ -36,8 +37,9 @@ A list row is one line of a settings group or a list: the language, a connected 
 1. **Leading:** with `icon`, an [Icon](?path=/docs/atoms-icon--docs) on a 36 px `surface-sunken` tile; with `leading`, any other element, such as a [CategoryDot](?path=/docs/atoms-categorydot--docs).
 2. **Title:** the main text, in a [Text](?path=/docs/atoms-text--docs) of the `label` text style. In a static row or a row with a button it can be a button that opens the detail (`onTitleClick`).
 3. **Description:** an optional second line, in the `caption` text style and `fg-muted`.
-4. **Value or trailing:** an optional short value at the end, in the `body-sm` text style and `fg-muted`, with tabular figures; or, in its place, the `trailing` element the product passes, such as a [CoinAmount](?path=/docs/atoms-coinamount--docs).
-5. **Control:** the chevron, the external mark, the [Switch](?path=/docs/atoms-switch--docs), the [Checkbox](?path=/docs/atoms-checkbox--docs) (at the start) or the `action`.
+4. **Progress (optional):** a thin [ProgressBar](?path=/docs/atoms-progressbar--docs) under the text, as wide as it (`progress`).
+5. **Value or trailing:** an optional short value at the end, in the `body-sm` text style and `fg-muted`, with tabular figures; or, in its place, the `trailing` element the product passes, such as a [CoinAmount](?path=/docs/atoms-coinamount--docs).
+6. **Control:** the chevron, the external mark, the [Switch](?path=/docs/atoms-switch--docs), the [Checkbox](?path=/docs/atoms-checkbox--docs) (at the start) or the `action`.
 
 <ThemePreview of={ListRowStories.Playground} layout="light" />
 
@@ -197,6 +199,29 @@ One variant per `control`: a static row, a row that navigates inside the app or 
   ]}
 />
 
+### With progress
+
+`progress`: a thin bar under the text, with the same words for assistive technology in `valueText`. It goes with any `control`; the percentage goes in `value` or `trailing`.
+
+**When to use:** rows of things that advance, such as the tasks, the savings and the habits of an objective.
+
+**When not to use:** a row with nothing to measure, where an empty bar would read as 0 %; leave `progress` out.
+
+<ThemePreview of={ListRowStories.WithProgress} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Bar',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-size-progress-track-sm',
+      value: 'size sm',
+    },
+    { part: 'Gap above', utility: 'pt-1.5' },
+  ]}
+/>
+
 ### Button with a trailing element
 
 `control="button"` with `trailing`: the element sits before the `action`, such as the price of a locked goal horizon before its Repurchase button. A switch, a checkbox or an external link takes no `trailing`.
@@ -346,6 +371,56 @@ The switch or the checkbox of the row is off.
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Checkbox', component: 'Atoms/Checkbox', value: 'unchecked' }]}
+/>
+
+### Behind
+
+The bar in the `warning` tone, with the mark of where it should be (`tone`, `pace`).
+
+**When to use:** what has come less far than expected by today; say it in `valueText` too.
+
+**When not to use:** something without an expected pace.
+
+<ThemePreview of={ListRowStories.ProgressBehind} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill', token: '--mk-color-warning', utility: 'bg-warning' },
+    { part: 'Pace mark', token: '--mk-color-action', utility: 'bg-action' },
+  ]}
+/>
+
+### Reached
+
+The bar full, in the `success` tone.
+
+**When to use:** what got to its target.
+
+**When not to use:** what only reached its minimum.
+
+<ThemePreview of={ListRowStories.ProgressReached} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fill', token: '--mk-color-success', utility: 'bg-success' }]}
+/>
+
+### Closed
+
+The bar dimmed (`disabled`); the row itself keeps working.
+
+**When to use:** what ended and can no longer advance; say it in `valueText` too.
+
+**When not to use:** what is only paused.
+
+<ThemePreview of={ListRowStories.ProgressClosed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar', token: '--mk-opacity-disabled', utility: 'opacity-(--mk-opacity-disabled)' },
+  ]}
 />
 
 ## Responsive

@@ -4,5 +4,6 @@ export type {
   ListRowControlProps,
   ListRowElement,
   ListRowLeadingProps,
+  ListRowProgress,
   ListRowProps,
 } from '@/components/molecules/list-row/list-row';

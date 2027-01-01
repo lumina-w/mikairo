@@ -209,6 +209,52 @@ export const ButtonWithTrailing: Story = {
     trailing: <CoinAmount amount={-120} label="Costs 120 coins" />,
   },
 };
+export const WithProgress: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Publish three videos a month',
+    description: 'First quarter',
+    icon: undefined,
+    value: '40 %',
+    progress: { value: 40, max: 100, pace: 55, valueText: '40 %, 55 % expected by today' },
+  },
+};
+export const ProgressBehind: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Publish three videos a month',
+    description: 'First quarter',
+    icon: undefined,
+    value: '20 %',
+    progress: {
+      value: 20,
+      max: 100,
+      pace: 55,
+      tone: 'warning',
+      valueText: '20 %, behind the 55 % expected by today',
+    },
+  },
+};
+export const ProgressReached: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Publish three videos a month',
+    description: 'First quarter',
+    icon: undefined,
+    value: '100 %',
+    progress: { value: 100, max: 100, tone: 'success', valueText: '100 %, reached' },
+  },
+};
+export const ProgressClosed: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Publish three videos a month',
+    description: 'First quarter',
+    icon: undefined,
+    value: '70 %',
+    progress: { value: 70, max: 100, disabled: true, valueText: '70 %, closed' },
+  },
+};
 export const Wrapping: Story = {
   tags: ['!dev'],
   args: {

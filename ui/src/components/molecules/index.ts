@@ -227,6 +227,7 @@ export type {
   ListRowProps,
 } from '@/components/molecules/list-row';
 export { ListSection } from '@/components/molecules/list-section';
+  ListRowProgress,
 export type {
   ListSectionHeadingLevel,
   ListSectionProps,

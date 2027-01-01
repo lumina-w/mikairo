@@ -38,6 +38,40 @@ describe('ListRow', () => {
     expect(container.querySelector('[data-control] > div')).toHaveClass('min-h-tap');
   });
 
+  describe('with progress', () => {
+    const progress = { value: 40, max: 100, pace: 55, valueText: '40 %, 55 % expected' };
+
+    it('draws a small bar named by the title, with its words (WCAG 1.3.1)', () => {
+      render(<ListRow title="Publish videos" value="40 %" progress={progress} />);
+      const bar = screen.getByRole('progressbar', { name: 'Publish videos' });
+      expect(bar).toHaveAttribute('aria-valuetext', '40 %, 55 % expected');
+      expect(bar).toHaveClass('h-(--mk-size-progress-track-sm)');
+      expect(bar.querySelector('[data-part="pace"]')).toBeInTheDocument();
+    });
+
+    it('puts its words in the name of a row that navigates, without a second bar', () => {
+      render(
+        <ListRow title="Savings" control="chevron" onClick={() => undefined} progress={progress} />,
+      );
+      expect(screen.getByRole('button', { name: /^Savings ?40 %, 55 % expected$/ })).toBeVisible();
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    });
+
+    it('passes the tone and the closed state to the bar', () => {
+      render(
+        <ListRow title="Savings" progress={{ ...progress, disabled: true, tone: 'warning' }} />,
+      );
+      const bar = screen.getByRole('progressbar');
+      expect(bar).toHaveAttribute('data-tone', 'warning');
+      expect(bar).toHaveAttribute('data-disabled', 'true');
+    });
+
+    it('draws nothing when there is nothing to measure', () => {
+      const { container } = render(<ListRow title="Savings" />);
+      expect(container.querySelector('[data-part="progress"]')).toBeNull();
+    });
+  });
+
   it('draws the icon on a tile, hidden from assistive technology', () => {
     const { container } = render(<ListRow title="Language" icon={Globe} />);
     const tile = container.querySelector('[data-part="icon"]');
