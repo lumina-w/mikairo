@@ -263,4 +263,39 @@ describe('HabitCard', () => {
       'before:h-tap',
     );
   });
+
+  it('leaves the day out and shows the rule, what it feeds, the horizon and the notices (WCAG 1.4.1)', async () => {
+    const onOpen = vi.fn();
+    render(
+      <HabitCard
+        color="blue"
+        feeds={{ label: 'Goal: Sleep better', hint: 'See the goal', onOpen }}
+        horizon="Horizon until March 31"
+        notices={[
+          { label: 'Calendar unlinked', tone: 'warning' },
+          { label: 'Changes on Monday', tone: 'info' },
+        ]}
+        rules={['Minimum 1.5 L', 'Target 2 L']}
+        title="Drink water"
+      />,
+    );
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByText('Minimum 1.5 L · Target 2 L')).toBeVisible();
+    expect(screen.getByText('Horizon until March 31')).toBeVisible();
+    for (const [text, tone] of [
+      ['Calendar unlinked', 'warning'],
+      ['Changes on Monday', 'info'],
+    ] as const)
+      expect(screen.getByText(text).closest('[data-tone]')).toHaveAttribute('data-tone', tone);
+    const goal = screen.getByRole('button', { name: 'Goal: Sleep better' });
+    expect(goal).toHaveAccessibleDescription('See the goal');
+    await userEvent.click(goal);
+    expect(onOpen).toHaveBeenCalledOnce();
+  });
+
+  it('says what it feeds in words when there is nothing to open', () => {
+    render(<HabitCard color="blue" feeds={{ label: 'No goal' }} title="Drink water" />);
+    expect(screen.getByText('No goal')).toBeVisible();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
 });

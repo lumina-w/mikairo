@@ -31,6 +31,14 @@ import { StreakFlame, type StreakFlameUnit } from '@/components/atoms/streak-fla
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
 import {
+  type HabitCardFacts,
+  type HabitCardFeeds,
+  type HabitCardNotice,
+  HabitFeedsLine,
+  HabitNotices,
+  HabitRulesLine,
+} from '@/lib/habit-facts';
+import {
   type HabitCardKind,
   type HabitCardObjective,
   HabitKindInfo,
@@ -99,58 +107,70 @@ export type HabitCardTitleProps =
       titleHint?: never;
     };
 
-export type { HabitCardKind };
+export type { HabitCardFacts, HabitCardFeeds, HabitCardKind, HabitCardNotice };
 
-export type HabitCardProps = HabitCardTitleProps & {
-  /**
-   * The ways to log the day, always Buttons with a visible text and never two of one variant: the
-   * main one last, at the right, such as "Log" and "+250 ml", or "Start session" for a calendar habit.
-   */
-  actions?: ReactNode;
-  /** `li` inside a list (`ul`) of habits, `article` elsewhere. */
-  as?: 'article' | 'li';
-  /** Says the period is at risk (`at_risk`), such as "At risk this week"; a warning pill. */
-  atRiskLabel?: string;
-  /** Plays the control's pop when a log has just reached the minimum or the target. */
-  celebrate?: boolean;
-  /** Extra classes for layout, such as a grid cell; never to restyle the component. */
-  className?: string;
-  /** The colour of the habit's category, drawn as a dot in the meta line. */
-  color: CategoryColor;
-  /** The name of the status circle: the habit and its status, such as "Drink water: in progress". */
-  controlLabel: string;
-  /** The heading level of the title, from its place in the page; 3 by default. */
-  headingLevel?: 2 | 3 | 4;
-  /**
-   * What sort of habit it is, under the title: a chip that says how it is measured, such as "Yes or
-   * no" or "Time", and how often it is due, such as "3 times a week". Its `info` goes right after
-   * the title.
-   */
-  kind?: HabitCardKind;
-  /**
-   * The meta line after the category dot, such as "Health · Today 8:00 to 12:00": the category,
-   * the calendar block and the description, joined by the product.
-   */
-  meta?: string;
-  /** A last line, such as why the day cannot be logged yet or "A freeze kept your streak". */
-  note?: string;
-  /** What a goal is for, on its own line under the meta line; a habit has none. */
-  objective?: HabitCardObjective;
-  /** Says the last logs wait to sync, such as "Not synced"; an info pill. */
-  pendingSyncLabel?: string;
-  /** The progress of the open period; Today passes it for every habit, also once complete. */
-  progress?: HabitCardProgress;
-  /** Where the habit stands today. */
-  status: HabitCardStatus;
-  /** The status in words, such as "Not logged yet", "Minimum met" or "Starts at 3:00 PM". */
-  statusLabel: string;
-  /** The current streak; Today passes it for every habit, unlit at 0. */
-  streak?: HabitCardStreak;
-  /** The name of the habit, such as "Drink water". */
-  title: string;
-  /** The seven days of the week, with the count, such as "2 of 3 this week". */
-  week?: { days: HabitCardDay[]; summary: string };
-};
+/** Where the habit stands on a day: all of it, or nothing on a page that is not about a day. */
+export type HabitCardStatusProps =
+  | {
+      /** The name of the status circle: the habit and its status, such as "Drink water: in progress". */
+      controlLabel: string;
+      /** Where the habit stands today; left out with its words where the page is not about a day. */
+      status: HabitCardStatus;
+      /** The status in words, such as "Not logged yet", "Minimum met" or "Starts at 3:00 PM". */
+      statusLabel: string;
+    }
+  | {
+      controlLabel?: never;
+      status?: never;
+      statusLabel?: never;
+    };
+
+export type HabitCardProps = HabitCardTitleProps &
+  HabitCardStatusProps &
+  HabitCardFacts & {
+    /**
+     * The ways to log the day, always Buttons with a visible text and never two of one variant: the
+     * main one last, at the right, such as "Log" and "+250 ml", or "Start session" for a calendar habit.
+     */
+    actions?: ReactNode;
+    /** `li` inside a list (`ul`) of habits, `article` elsewhere. */
+    as?: 'article' | 'li';
+    /** Says the period is at risk (`at_risk`), such as "At risk this week"; a warning pill. */
+    atRiskLabel?: string;
+    /** Plays the control's pop when a log has just reached the minimum or the target. */
+    celebrate?: boolean;
+    /** Extra classes for layout, such as a grid cell; never to restyle the component. */
+    className?: string;
+    /** The colour of the habit's category, drawn as a dot in the meta line. */
+    color: CategoryColor;
+    /** The heading level of the title, from its place in the page; 3 by default. */
+    headingLevel?: 2 | 3 | 4;
+    /**
+     * What sort of habit it is, under the title: a chip that says how it is measured, such as "Yes or
+     * no" or "Time", and how often it is due, such as "3 times a week". Its `info` goes right after
+     * the title.
+     */
+    kind?: HabitCardKind;
+    /**
+     * The meta line after the category dot, such as "Health · Today 8:00 to 12:00": the category,
+     * the calendar block and the description, joined by the product.
+     */
+    meta?: string;
+    /** A last line, such as why the day cannot be logged yet or "A freeze kept your streak". */
+    note?: string;
+    /** What a goal is for, on its own line under the meta line; a habit has none. */
+    objective?: HabitCardObjective;
+    /** Says the last logs wait to sync, such as "Not synced"; an info pill. */
+    pendingSyncLabel?: string;
+    /** The progress of the open period; Today passes it for every habit, also once complete. */
+    progress?: HabitCardProgress;
+    /** The current streak; Today passes it for every habit, unlit at 0. */
+    streak?: HabitCardStreak;
+    /** The name of the habit, such as "Drink water". */
+    title: string;
+    /** The seven days of the week, with the count, such as "2 of 3 this week". */
+    week?: { days: HabitCardDay[]; summary: string };
+  };
 
 const statusStyles: Record<
   HabitCardStatus,
@@ -168,9 +188,11 @@ const statusStyles: Record<
 const titleLinkClasses = 'rounded-sm text-fg no-underline hover:underline hover:text-fg';
 
 /**
- * One habit on Today, with the same parts in the same order whatever it measures: the title that
+ * One habit, with the same parts in the same order whatever it measures: the title that
  * leads to its detail with its category line and streak, the status in words, the progress against
- * the minimum and the target, the days of the week and the ways to log the day.
+ * the minimum and the target, the days of the week and the ways to log the day. A page
+ * that is not about a day leaves the status out and shows the rule of the habit, what it feeds, its
+ * horizon and its notices.
  */
 export function HabitCard(props: HabitCardProps) {
   const {
@@ -181,13 +203,17 @@ export function HabitCard(props: HabitCardProps) {
     className,
     color,
     controlLabel,
+    feeds,
     headingLevel = 3,
+    horizon,
     kind,
     meta,
     note,
+    notices = [],
     objective,
     pendingSyncLabel,
     progress,
+    rules = [],
     status,
     statusLabel,
     streak,
@@ -195,7 +221,7 @@ export function HabitCard(props: HabitCardProps) {
     week,
   } = props;
   const titleId = useId();
-  const { bar, icon, tone } = statusStyles[status];
+  const statusStyle = status && statusStyles[status];
 
   let titleContent: ReactNode = title;
   if (props.link) {
@@ -224,7 +250,7 @@ export function HabitCard(props: HabitCardProps) {
     <Card as={as} aria-labelledby={titleId} padding="md" className={cn('list-none', className)}>
       <div data-slot="habit-card" data-status={status} className="flex flex-col gap-3">
         <div className="flex items-start gap-3">
-          <StatusControl celebrate={celebrate} label={controlLabel} status={status} />
+          {status && <StatusControl celebrate={celebrate} label={controlLabel} status={status} />}
           <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
             {/* The heading is inline, so its info button follows the last word when it wraps, and
                 stays out of the name of the card. */}
@@ -256,21 +282,33 @@ export function HabitCard(props: HabitCardProps) {
           )}
         </div>
         {kind && <HabitKindLine kind={kind} />}
-        <div data-part="status" className="flex flex-wrap gap-1">
-          <StatusPill icon={icon} tone={tone}>
-            {statusLabel}
-          </StatusPill>
-          {atRiskLabel && (
-            <StatusPill icon={TriangleAlert} tone="warning">
-              {atRiskLabel}
-            </StatusPill>
-          )}
-          {pendingSyncLabel && (
-            <StatusPill icon={CloudOff} tone="info">
-              {pendingSyncLabel}
-            </StatusPill>
-          )}
-        </div>
+        {(statusStyle || atRiskLabel || pendingSyncLabel) && (
+          <div data-part="status" className="flex flex-wrap gap-1">
+            {statusStyle && (
+              <StatusPill icon={statusStyle.icon} tone={statusStyle.tone}>
+                {statusLabel}
+              </StatusPill>
+            )}
+            {atRiskLabel && (
+              <StatusPill icon={TriangleAlert} tone="warning">
+                {atRiskLabel}
+              </StatusPill>
+            )}
+            {pendingSyncLabel && (
+              <StatusPill icon={CloudOff} tone="info">
+                {pendingSyncLabel}
+              </StatusPill>
+            )}
+          </div>
+        )}
+        {rules.length > 0 && <HabitRulesLine rules={rules} />}
+        {feeds && <HabitFeedsLine feeds={feeds} />}
+        {horizon && (
+          <Text as="span" variant="caption" tone="muted">
+            {horizon}
+          </Text>
+        )}
+        {notices.length > 0 && <HabitNotices notices={notices} />}
         {progress && (
           <div className="flex flex-col gap-1">
             <ProgressBar
@@ -278,7 +316,7 @@ export function HabitCard(props: HabitCardProps) {
               label={title}
               max={progress.max}
               minimum={progress.minimum}
-              tone={progress.tone ?? bar}
+              tone={progress.tone ?? statusStyle?.bar}
               value={progress.value}
               valueText={progress.valueText}
             />

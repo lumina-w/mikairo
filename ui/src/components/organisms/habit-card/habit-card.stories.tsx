@@ -324,3 +324,30 @@ export const Goal: Story = {
     week: undefined,
   },
 };
+
+export const OutsideDay: Story = {
+  tags: ['!dev'],
+  render: () => (
+    <HabitCard
+      color="blue"
+      feeds={{
+        icon: Target,
+        label: 'Goal: Sleep and eat better',
+        hint: 'See the goal',
+        onOpen: () => undefined,
+      }}
+      horizon="Horizon until March 31"
+      kind={{ label: 'Several times a day', icon: Repeat, frequency: 'Daily' }}
+      meta="Health · Water"
+      notices={[
+        { label: 'Calendar unlinked', tone: 'warning' },
+        { label: 'Changes on January 4', tone: 'info' },
+      ]}
+      onTitleClick={() => undefined}
+      rules={['Minimum 1.5 L', 'Target 2 L']}
+      streak={{ count: 14, label: '14 day streak' }}
+      title="Drink water"
+      titleHint="See the detail"
+    />
+  ),
+};

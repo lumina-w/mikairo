@@ -24,6 +24,7 @@ Every habit has the same parts in the same order, whatever it measures. Logging 
 ## When to use
 
 - **Today:** every active habit due or loggable today.
+- **The Habits page:** every habit with its rule and what it feeds, without a status; see [Outside a day](#outside-a-day).
 - **A habit in a list:** Use the [HabitRow](?path=/docs/molecules-habitrow--docs).
 - **A habit in a report:** Use the [HabitResultRow](?path=/docs/molecules-habitresultrow--docs).
 
@@ -33,11 +34,12 @@ Every habit has the same parts in the same order, whatever it measures. Logging 
 2. **Meta line (optional):** the category dot, then the category and the block; on a goal, what it is for on the line below (`objective`).
 3. **Streak (optional):** the flame at the end of the header.
 4. **Kind (optional):** how it is measured, in a chip, and how often it is due; on a goal, a pill with how close its date is (`kind.due`).
-5. **Status:** the status in words, then at risk and not synced.
-6. **Progress (optional):** the bar, its tone from the status or `progress.tone`, and the line in words.
-7. **Week (optional):** the dots of the seven days and the count.
-8. **Actions (optional):** the main way to log, then the second one, with no variant repeated.
-9. **Note (optional):** a last line, such as why the day takes no logs.
+5. **Status (optional):** the status in words, then at risk and not synced; left out with the circle outside a day.
+6. **Facts (optional):** outside a day, the rule, what it feeds with its [Icon](?path=/docs/atoms-icon--docs), the end of the horizon and the notices.
+7. **Progress (optional):** the bar, its tone from the status or `progress.tone`, and the line in words.
+8. **Week (optional):** the dots of the seven days and the count.
+9. **Actions (optional):** the main way to log, then the second one, with no variant repeated.
+10. **Note (optional):** a last line, such as why the day takes no logs.
 
 <ThemePreview of={HabitCardStories.Playground} layout="light" />
 
@@ -188,6 +190,31 @@ Start session in place of the log actions, blocked with its reason outside the h
       utility: 'font-(weight:--mk-font-weight-semibold)',
     },
     { part: 'No objective', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
+### Outside a day
+
+No `status`: the circle and the pill go, and `rules`, `feeds`, `horizon` and `notices` say the rule, the goal or objective it feeds, the end of its horizon and what to know about it.
+
+**When to use:** the Habits page, which lists every habit whatever the day.
+
+**When not to use:** Today; there the status and the ways to log lead.
+
+<ThemePreview of={HabitCardStories.OutsideDay} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Rule and horizon', component: 'Atoms/Text', token: '--mk-color-fg-muted' },
+    { part: 'Icon of what it feeds', component: 'Atoms/Icon', token: '--mk-size-icon-sm' },
+    { part: 'Button of what it feeds', token: '--mk-size-tap', utility: 'before:h-tap' },
+    {
+      part: 'Notice',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning or info',
+    },
   ]}
 />
 
@@ -512,6 +539,9 @@ The product works out `status` from `today.day_state` and `period`: `min-met` an
 - **Meta line:** the category, then the block when it has one: Health; Work · Today 8:00 to 12:00.
 - **Progress line:** the total, the minimum and the target with their unit: 1.2 L · min 1.5 L · target 2 L.
 - **Status:** what happened that day, in a few words: Not logged yet, In progress, Minimum met, Target met, You did not do it, Clean day, Starts at 3:00 PM.
+- **Rule:** the minimum and the target, or the limit: Minimum 1.5 L, Target 2 L.
+- **What it feeds:** its kind, then its name: Goal: Sleep better; or No goal.
+- **Notices:** two to six words: Calendar unlinked, Changes on January 4.
 - **Actions:** what the press records, in words: I did it, I did not do it, Log, +250 ml.
 - **Control label:** the habit and its status: Drink water: in progress.
 - **Language:** every text comes in through props; the library ships no copy.

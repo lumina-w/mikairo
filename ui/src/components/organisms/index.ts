@@ -95,6 +95,9 @@ export type {
 export { HabitCard } from '@/components/organisms/habit-card';
 export type {
   HabitCardDay,
+  HabitCardFacts,
+  HabitCardFeeds,
+  HabitCardNotice,
   HabitCardProgress,
   HabitCardProps,
   HabitCardStatus,

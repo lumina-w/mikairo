@@ -323,3 +323,43 @@ export const Goals: Story = {
 export const InList: Story = { tags: ['!dev'], render: list };
 
 export const Desktop: Story = { tags: ['!dev'], parameters: { desktop: true }, render: list };
+
+const inventory = () => (
+  <ul className="m-0 p-0">
+    <HabitLogRow
+      {...detail}
+      as="li"
+      divider
+      color="blue"
+      feeds={{
+        icon: Target,
+        label: 'Goal: Sleep and eat better',
+        hint: 'See the goal',
+        onOpen: () => undefined,
+      }}
+      horizon="Horizon until March 31"
+      kind={{ label: 'Several times a day', icon: Repeat, frequency: 'Daily' }}
+      notices={[{ label: 'Changes on January 4', tone: 'info' }]}
+      rules={['Minimum 1.5 L', 'Target 2 L']}
+      streak={{ count: 14, label: '14 day streak' }}
+      title="Drink water"
+    />
+    <HabitLogRow
+      {...detail}
+      as="li"
+      divider
+      color="violet"
+      feeds={{ icon: Target, label: 'No goal' }}
+      kind={{ label: 'Yes or no', icon: CircleCheck, frequency: 'Daily' }}
+      title="Meditate"
+    />
+  </ul>
+);
+
+export const OutsideDay: Story = { tags: ['!dev'], render: inventory };
+
+export const OutsideDayDesktop: Story = {
+  tags: ['!dev'],
+  parameters: { desktop: true },
+  render: inventory,
+};

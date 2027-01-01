@@ -24,6 +24,7 @@ It is built from a [CategoryDot](?path=/docs/atoms-categorydot--docs), [Text](?p
 
 - **The list view of Today:** one row per habit in a `ul`, under the name of its category.
 - **The list view of Goals:** one row per goal, with `columns="goal"`.
+- **The list view of Habits:** the rule and what each habit feeds, without a status; see [Outside a day](#outside-a-day).
 - **A habit with its week, its list of the day or its linked block:** Use the [HabitCard](?path=/docs/organisms-habitcard--docs).
 - **The habits list of an area:** Use the [HabitRow](?path=/docs/molecules-habitrow--docs).
 - **A task of the day:** Use the [TaskRow](?path=/docs/molecules-taskrow--docs).
@@ -33,7 +34,7 @@ It is built from a [CategoryDot](?path=/docs/atoms-categorydot--docs), [Text](?p
 1. **Category dot:** a [CategoryDot](?path=/docs/atoms-categorydot--docs) in the colour of the category; decorative.
 2. **Title:** the habit's name in the `label` style: a button that opens the detail (`onTitleClick`), a link (`href` or `link`) or plain text. An info button (`kind.info`) right after its last word explains how the habit is measured.
 3. **Kind (optional):** a [Chip](?path=/docs/atoms-chip--docs) with how it is measured, and how often it is due. A goal adds a [StatusPill](?path=/docs/atoms-statuspill--docs) with how close its date is (`kind.due`) and, on the line below, what it is for (`objective`).
-4. **Status:** a [StatusPill](?path=/docs/atoms-statuspill--docs) with the icon of `status` and `statusLabel`, always visible; it never logs.
+4. **Status:** a [StatusPill](?path=/docs/atoms-statuspill--docs) with the icon of `status` and `statusLabel`, always visible; it never logs. Outside a day the rule takes its place, and what the habit feeds, with its [Icon](?path=/docs/atoms-icon--docs), the one of the progress.
 5. **Warnings (optional):** over the limit in danger, at risk in warning, not synced in info, each a [StatusPill](?path=/docs/atoms-statuspill--docs).
 6. **Progress (optional):** `progress.summary` in the `caption` style and `fg-muted`; from the wide container on, each of `progress.parts` has a column of its own.
 7. **Streak (optional):** a [StreakFlame](?path=/docs/atoms-streakflame--docs), unlit at 0.
@@ -180,6 +181,33 @@ The title goes to the page of the habit with `href`, or with `link` inside a rou
     { part: 'Objective colour', token: '--mk-color-action-text', utility: 'text-action-text' },
     { part: 'No objective', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
     { part: 'Action', component: 'Atoms/Button', value: 'sm, fullWidth' },
+  ]}
+/>
+
+### Outside a day
+
+No `status`: in the places of the status and the progress, `rules`, `feeds`, `horizon` and `notices` say the rule, the goal or objective it feeds, the end of its horizon and what to know about it.
+
+**When to use:** the Habits page, which lists every habit whatever the day.
+
+**When not to use:** Today; there the status and the ways to log lead.
+
+<ThemePreview of={HabitLogRowStories.OutsideDay} />
+
+<DesktopPreview of={HabitLogRowStories.OutsideDayDesktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Rule and horizon', component: 'Atoms/Text', token: '--mk-color-fg-muted' },
+    { part: 'Icon of what it feeds', component: 'Atoms/Icon', token: '--mk-size-icon-sm' },
+    { part: 'Button of what it feeds', token: '--mk-size-tap', utility: 'before:h-tap' },
+    {
+      part: 'Notice',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning or info',
+    },
   ]}
 />
 
@@ -461,7 +489,7 @@ Nothing changes; every column grows with the container.
 
 <PropsTable of={HabitLogRowStories} requiredWhen={{ titleHint: 'When onTitleClick is set' }} />
 
-`status`, `statusLabel`, `streak`, `atRiskLabel`, `pendingSyncLabel` and the props of the title mean the same as on the [HabitCard](?path=/docs/organisms-habitcard--docs). `progress` takes that of the card and shows its `summary`, or its `parts` in columns, so pass a short one. An empty part (`''`) keeps its column. `columns="goal"` never draws `streak`. `kind.due` and `objective` are for goals. The week, the note and the line of the category stay on the card. `href`, `link` and `onTitleClick` are exclusive.
+`status`, `statusLabel`, `streak`, `atRiskLabel`, `pendingSyncLabel` and the props of the title mean the same as on the [HabitCard](?path=/docs/organisms-habitcard--docs). `progress` takes that of the card and shows its `summary`, or its `parts` in columns, so pass a short one. An empty part (`''`) keeps its column. `columns="goal"` never draws `streak`. `kind.due` and `objective` are for goals. The week, the note and the line of the category stay on the card. `rules`, `feeds`, `horizon` and `notices` go only without a `status`, and then without `progress` or `actions`, whose columns they take. `href`, `link` and `onTitleClick` are exclusive.
 
 ## Accessibility
 
