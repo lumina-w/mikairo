@@ -149,6 +149,9 @@ day of a week of the user (R12) or of a calendar month, quarter or year.
   (by area and category in groups that open and close, and the extra unit),
   **Areas** (compliance of each area with its branches) and **Time** (focused
   against scheduled, and session plans). Every part recomputes for the filters.
+- The name of a habit or a goal opens its summary dialog over the report. Goals
+  are plain rows, the newest first, 10 a page. The result, the compliance and
+  the average each have an info button that explains them (owner, 01-01-2027).
 - The Summary of a closed report compares its compliance with the report before
   it, in points and with the same filters, and draws the compliance of the last
   12 closed reports (decision 9). The trend reads the summaries of

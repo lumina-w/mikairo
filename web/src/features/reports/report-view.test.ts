@@ -5,6 +5,7 @@ import {
   branchesByArea,
   branchesOf,
   closedUpTo,
+  goalsNewestFirst,
   goalsOf,
   habitAreas,
   heatLevel,
@@ -90,6 +91,38 @@ describe('report view', () => {
     expect(goalsOf([goal, sub], { goal: ['g'] })).toEqual([goal, sub]);
     expect(goalsOf([goal, sub], { area: ['work'] })).toEqual([]);
     expect(goalsOf([goal, sub], { category: ['health.physical'] })).toEqual([sub]);
+  });
+
+  it('orders goals from the last to end, the longest first when they end together', () => {
+    const goal = (
+      id: string,
+      horizon: 'monthly' | 'quarterly' | 'weekly',
+      period_end: string,
+    ): components['schemas']['ReportGoal'] => ({
+      goal: id,
+      title: id,
+      horizon,
+      period_start: '2026-10-01',
+      period_end,
+      subgoal_of: null,
+      area: 'health',
+      category: null,
+      status: 'active',
+      progress_pct: 40,
+      expected_pct: 50,
+    });
+    const goals = [
+      goal('october', 'monthly', '2026-10-31'),
+      goal('december', 'monthly', '2026-12-31'),
+      goal('quarter', 'quarterly', '2026-12-31'),
+      goal('week', 'weekly', '2026-12-06'),
+    ];
+    expect(goalsNewestFirst(goals).map((item) => item.goal)).toEqual([
+      'quarter',
+      'december',
+      'week',
+      'october',
+    ]);
   });
 
   it('lists distinct filter values and walks periods oldest first with the open one last', () => {

@@ -1,4 +1,4 @@
-import { GroupResultCard } from '@mikairo/ui';
+import { GroupResultCard, Stack, Text } from '@mikairo/ui';
 import { useTranslation } from 'react-i18next';
 import type { components } from '@/shared/api/schema.gen';
 
@@ -29,6 +29,10 @@ export function GroupSummary({
   freezesUsed?: number;
 }) {
   const { t, i18n } = useTranslation('report');
+  const infoOf = (figure: 'average' | 'compliance') => ({
+    label: t(`summary.guide.${figure}.title`),
+    content: <Text variant="bodySm">{t(`summary.guide.${figure}.text`)}</Text>,
+  });
   return (
     <GroupResultCard
       headingLevel={2}
@@ -36,7 +40,20 @@ export function GroupSummary({
       title={title}
       description={t('summary.description')}
       result={group.result}
+      resultInfo={{
+        label: t('summary.guide.result.title'),
+        content: (
+          <Stack gap={2}>
+            {(['approved', 'approved_target', 'failed'] as const).map((result) => (
+              <Text key={result} variant="bodySm">
+                {t(`summary.guide.result.${result}`)}
+              </Text>
+            ))}
+          </Stack>
+        ),
+      }}
       resultLabel={t(`result.${group.result}`)}
+      complianceInfo={infoOf('compliance')}
       complianceLabel={t('summary.compliance')}
       compliancePct={group.compliance_pct ?? 0}
       complianceDetail={t('summary.complianceDetail', {
@@ -44,6 +61,7 @@ export function GroupSummary({
         due: group.due,
         required: group.required,
       })}
+      averageInfo={infoOf('average')}
       averageLabel={t('summary.average')}
       averagePct={group.average_pct ?? 0}
       averageDetail={t('summary.averageDetail')}

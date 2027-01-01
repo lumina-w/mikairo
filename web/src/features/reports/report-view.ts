@@ -83,6 +83,18 @@ export function goalsOf(goals: readonly ReportGoal[], filters: ReportFilters): R
   );
 }
 
+const GOAL_ORDER: Record<ReportGoal['horizon'], number> = { quarterly: 0, monthly: 1, weekly: 2 };
+
+/** The goals that end last first; those that end together, from the longest to the shortest. */
+export function goalsNewestFirst(goals: readonly ReportGoal[]): ReportGoal[] {
+  return [...goals].sort(
+    (a, b) =>
+      b.period_end.localeCompare(a.period_end) ||
+      GOAL_ORDER[a.horizon] - GOAL_ORDER[b.horizon] ||
+      a.title.localeCompare(b.title),
+  );
+}
+
 /** The distinct non-null values of a dimension over the habit lines, in their first order. */
 export function valuesOf(
   habits: readonly ReportHabit[],

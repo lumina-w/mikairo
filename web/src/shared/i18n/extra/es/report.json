@@ -54,9 +54,9 @@
   "summary": {
     "title": "Resumen",
     "titleFiltered": "Resumen del filtro",
-    "description": "Aprobado si las ocurrencias cumplidas llegan al 90 % de las programadas.",
+    "description": "Aprobado si cumples al menos el 90 % de las veces programadas.",
     "compliance": "Cumplimiento",
-    "complianceDetail": "{{met}} de {{due}} ocurrencias; se necesitaban {{required}}",
+    "complianceDetail": "{{met}} de {{due}} veces; se necesitaban {{required}}",
     "average": "Promedio de hábitos",
     "averageDetail": "Informativo, no decide el resultado",
     "habits": "Hábitos aprobados",
@@ -66,7 +66,23 @@
     "freezes": "Protectores usados",
     "bestStreak": "Mejor racha",
     "nothingDueTitle": "Nada programado",
-    "nothingDue": "Este periodo no tuvo ocurrencias programadas para evaluar."
+    "nothingDue": "Este periodo no tuvo nada programado para evaluar.",
+    "guide": {
+      "result": {
+        "title": "Qué significa el resultado",
+        "approved": "Aprobado: llegaste al mínimo en al menos el 90 % de las veces programadas.",
+        "approved_target": "Aprobado en objetivo: además llegaste al objetivo, no solo al mínimo, en al menos el 90 % de las veces.",
+        "failed": "No aprobado: llegaste al mínimo en menos del 90 % de las veces."
+      },
+      "compliance": {
+        "title": "Cómo se calcula el cumplimiento",
+        "text": "Las veces que llegaste al mínimo, divididas entre las veces programadas de todos los hábitos juntos. Un hábito de todos los días pesa más que uno de una vez por semana."
+      },
+      "average": {
+        "title": "Cómo se calcula el promedio",
+        "text": "El promedio del cumplimiento de cada hábito. Aquí todos los hábitos pesan lo mismo, por eso puede ser distinto del cumplimiento."
+      }
+    }
   },
   "progress": {
     "title": "Evolución",
@@ -110,11 +126,12 @@
     "approved_other": "{{approved}} de {{count}} aprobados",
     "expandAll": "Abrir todas",
     "collapseAll": "Cerrar todas",
-    "allApproved": "Todos aprobados"
+    "allApproved": "Todos aprobados",
+    "open": "Ver el resumen del hábito"
   },
   "branches": {
     "title": "Cumplimiento por área",
-    "label": "Cumplimiento de {{area}} y sus ramas",
+    "label": "Cumplimiento de {{area}} y sus categorías",
     "row": "{{branch}} · {{met}} de {{due}}",
     "emptyTitle": "Sin áreas para evaluar"
   },
@@ -134,8 +151,8 @@
     "focused": "Enfoque",
     "scheduled": "Programado",
     "name": "Hábito",
-    "branchesLabel": "Minutos de enfoque frente a los programados, por rama",
-    "branch": "Rama",
+    "branchesLabel": "Minutos de enfoque frente a los programados, por área y categoría",
+    "branch": "Área o categoría",
     "value": "{{focused}} de {{scheduled}}",
     "byHabit": "Por hábito",
     "byBranch": "Por área",
@@ -159,9 +176,8 @@
       "monthly": "Mensual",
       "quarterly": "Trimestral"
     },
-    "more_one": "Ver {{count}} meta más",
-    "more_other": "Ver {{count}} metas más",
-    "less": "Ver menos"
+    "open": "Ver el resumen de la meta",
+    "pages": "Páginas de las metas"
   },
   "plans": {
     "title": "Planes de sesión",
@@ -169,7 +185,7 @@
     "planned": "Planeados",
     "done": "Hechos",
     "moved": "Movidos",
-    "backlogDone": "Del backlog",
+    "backlogDone": "De pendientes",
     "doneText": "{{done}} de {{planned}} hechos"
   },
   "extra": {

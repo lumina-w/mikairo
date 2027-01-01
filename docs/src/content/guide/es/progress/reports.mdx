@@ -1,6 +1,6 @@
 ---
 title: 'Reportes'
-summary: 'Cómo te fue en la semana, el mes, el trimestre o el año: resumen, hábitos, ramas del árbol, días, tiempo, metas y planes, con filtros.'
+summary: 'Cómo te fue en la semana, el mes, el trimestre o el año: resumen, hábitos, áreas, días, tiempo, metas y planes, con filtros.'
 icon: chart-column
 ---
 
@@ -26,12 +26,12 @@ icon: chart-column
 
 ## El resumen
 
-El resumen evalúa tus hábitos como un solo grupo: "Aprobado si las ocurrencias cumplidas llegan al 90 % de las programadas."
+El resumen evalúa tus hábitos como un solo grupo: "Aprobado si cumples al menos el 90 % de las veces programadas."
 
 <Cards>
   <Card title="Cumplimiento" icon="percent">
-    Las ocurrencias con el mínimo cumplido frente a las programadas: "18 de 20 ocurrencias; se
-    necesitaban 18". El resultado es **Aprobado**, **Aprobado en objetivo** o **No aprobado**.
+    Las veces que llegaste al mínimo frente a las programadas: "18 de 20 veces; se necesitaban 18".
+    El resultado es **Aprobado**, **Aprobado en objetivo** o **No aprobado**.
   </Card>
   <Card title="Promedio de hábitos" icon="sigma">
     El promedio del cumplimiento de cada hábito. "Informativo, no decide el resultado".
@@ -43,6 +43,8 @@ El resumen evalúa tus hábitos como un solo grupo: "Aprobado si las ocurrencias
     Las monedas del periodo, con los **Protectores usados** y tu **Mejor racha**.
   </Card>
 </Cards>
+
+El botón de información junto al resultado, el cumplimiento y el promedio explica cómo se calcula cada uno.
 
 El resultado del grupo es solo informativo: no paga monedas ni cambia tus hábitos, metas o rachas.
 
@@ -60,13 +62,13 @@ El reporte anual suma tus cuatro trimestres y muestra también cómo va tu [visi
 
 El botón **Filtrar** abre los filtros, cada uno con su lista. Combina los que quieras:
 
-| Filtro                                    | Opciones                                   |
-| ----------------------------------------- | ------------------------------------------ |
-| **Tipo**                                  | **Todos**, **A implementar** o **A dejar** |
-| **Resultado**                             | **Todos**, **Aprobado** o **No aprobado**  |
-| **Área**, **Categoría**, **Subcategoría** | Una rama de tu árbol; la **Categoría** aparece al elegir un área y la **Subcategoría**, al elegir una categoría |
-| **Meta**                                  | Los hábitos vinculados a una meta          |
-| **Etiqueta**                              | Los hábitos con esa etiqueta               |
+| Filtro                                    | Opciones                                                                                                         |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Tipo**                                  | **Todos**, **A implementar** o **A dejar**                                                                       |
+| **Resultado**                             | **Todos**, **Aprobado** o **No aprobado**                                                                        |
+| **Área**, **Categoría**, **Subcategoría** | Una parte de tu árbol; la **Categoría** aparece al elegir un área y la **Subcategoría**, al elegir una categoría |
+| **Meta**                                  | Los hábitos vinculados a una meta                                                                                |
+| **Etiqueta**                              | Los hábitos con esa etiqueta                                                                                     |
 
 "Los hábitos elegidos forman un solo grupo, evaluado con la regla del 90 %." Todo el reporte se recalcula para ese grupo al instante, también sin conexión. El resumen pasa a llamarse **Resumen del filtro**. Si ningún hábito cumple los filtros verás "Ningún hábito con estos filtros" y **Quitar filtros**.
 
@@ -74,15 +76,17 @@ El botón **Filtrar** abre los filtros, cada uno con su lista. Combina los que q
 
 El reporte se lee por partes: **Resumen** (con los días, las metas y el desglose), **Hábitos** (por área y categoría, con la unidad extra), **Áreas** y **Tiempo** (con los planes de sesión). Los filtros valen para todas.
 
-| Sección              | Qué muestra                                                                                                                                                           |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Hábitos**          | Cada hábito con su resultado, su cumplimiento, sus ocurrencias **Programadas**, **Con mínimo** y **En objetivo**, su **Total**, su **Promedio** y su **Mejor racha**. |
-| **Cumplimiento por área** | El resultado de cada área, categoría y subcategoría con hábitos en el periodo.                                                                                        |
-| **Días**             | En la semana, una barra por día. En el mes, el trimestre y el año, un mapa de calor con un cuadro por día, de **Menos** a **Más** cumplimiento.                                                                     |
-| **Tiempo**           | Para tus hábitos de calendario, los minutos de **Enfoque** frente a los **Programado** en sus bloques.                                                                |
-| **Metas**            | Las metas del periodo y las de horizontes más cortos que terminan dentro de él, con su **Avance** frente al **Esperado**.                                             |
-| **Planes de sesión** | Por hábito de calendario: **Sesiones**, elementos **Planeados**, **Hechos** y **Movidos**, y los hechos **Del backlog**.                                              |
-| **Unidad extra**     | Para los hábitos con unidad extra, su total y su promedio, con el ritmo en min/km cuando miden tiempo y distancia.                                                    |
+| Sección                   | Qué muestra                                                                                                                                                     |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Hábitos**               | Cada hábito con su resultado, su cumplimiento, sus veces **Programadas**, **Con mínimo** y **En objetivo**, su **Total**, su **Promedio** y su **Mejor racha**. |
+| **Cumplimiento por área** | El resultado de cada área, categoría y subcategoría con hábitos en el periodo.                                                                                  |
+| **Días**                  | En la semana, una barra por día. En el mes, el trimestre y el año, un mapa de calor con un cuadro por día, de **Menos** a **Más** cumplimiento.                 |
+| **Tiempo**                | Para tus hábitos de calendario, los minutos de **Enfoque** frente a los **Programado** en sus bloques.                                                          |
+| **Metas**                 | Las metas del periodo y las de horizontes más cortos que terminan dentro de él, con su **Avance** frente al **Esperado**.                                       |
+| **Planes de sesión**      | Por hábito de calendario: **Sesiones**, elementos **Planeados**, **Hechos** y **Movidos**, y los hechos **De pendientes**.                                      |
+| **Unidad extra**          | Para los hábitos con unidad extra, su total y su promedio, con el ritmo en min/km cuando miden tiempo y distancia.                                              |
+
+Toca el nombre de un hábito o de una meta para abrir su resumen sin salir del reporte. Las metas van de la más reciente a la más antigua, diez por página.
 
 Un hábito cuya frecuencia es más larga que el reporte (un hábito trimestral en un reporte semanal) aparece como **Sin evaluar**: "Su frecuencia es más larga que este reporte." No cuenta en el grupo.
 

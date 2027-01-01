@@ -1,6 +1,6 @@
 ---
 title: 'Reports'
-summary: 'How your week, month, quarter or year went: summary, habits, tree branches, days, time, goals and plans, with filters.'
+summary: 'How your week, month, quarter or year went: summary, habits, areas, days, time, goals and plans, with filters.'
 icon: chart-column
 ---
 
@@ -26,12 +26,12 @@ icon: chart-column
 
 ## The summary
 
-The summary evaluates your habits as one group: "Approved when the met occurrences reach 90% of the due ones."
+The summary evaluates your habits as one group: "Approved when you meet at least 90% of the scheduled times."
 
 <Cards>
   <Card title="Compliance" icon="percent">
-    The occurrences that met the minimum against the due ones: "18 of 20 occurrences; 18 were
-    needed". The result is **Approved**, **Approved at target** or **Not approved**.
+    The times you reached the minimum against the scheduled ones: "18 of 20 times; 18 were needed".
+    The result is **Approved**, **Approved at target** or **Not approved**.
   </Card>
   <Card title="Habits' average" icon="sigma">
     The average of each habit's compliance. "Informational, it does not decide the result".
@@ -43,6 +43,8 @@ The summary evaluates your habits as one group: "Approved when the met occurrenc
     The coins of the period, with the **Shields used** and your **Best streak**.
   </Card>
 </Cards>
+
+The info button next to the result, the compliance and the average explains how each one is worked out.
 
 The group result is information only: it pays no coins and changes none of your habits, goals or streaks.
 
@@ -60,13 +62,13 @@ The yearly report adds your four quarters and also shows how your [vision](/en/v
 
 The **Filter** button opens the filters, each one with its list. Combine any of them:
 
-| Filter                                  | Options                                   |
-| --------------------------------------- | ----------------------------------------- |
-| **Type**                                | **All**, **To build** or **To quit**      |
-| **Result**                              | **All**, **Approved** or **Not approved** |
-| **Area**, **Category**, **Subcategory** | A branch of your tree; **Category** shows once you choose an area and **Subcategory** once you choose a category |
-| **Goal**                                | The habits linked to a goal               |
-| **Label**                               | The habits with that label                |
+| Filter                                  | Options                                                                                                        |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Type**                                | **All**, **To build** or **To quit**                                                                           |
+| **Result**                              | **All**, **Approved** or **Not approved**                                                                      |
+| **Area**, **Category**, **Subcategory** | A part of your tree; **Category** shows once you choose an area and **Subcategory** once you choose a category |
+| **Goal**                                | The habits linked to a goal                                                                                    |
+| **Label**                               | The habits with that label                                                                                     |
 
 "The chosen habits form one group, evaluated with the 90% rule." The whole report is recomputed for that group at once, offline too. The summary becomes **Filter summary**. If no habit matches the filters you see "No habits with these filters" and **Clear filters**.
 
@@ -74,15 +76,17 @@ The **Filter** button opens the filters, each one with its list. Combine any of 
 
 The report is read in parts: **Summary** (with the days, the goals and the breakdown), **Habits** (by area and category, with the extra unit), **Areas** and **Time** (with the session plans). The filters apply to all of them.
 
-| Section           | What it shows                                                                                                                                                  |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Habits**        | Each habit with its result, its compliance, its **Due**, **At minimum** and **At target** occurrences, its **Total**, its **Average** and its **Best streak**. |
-| **Compliance by area** | The result of every area, category and subcategory with habits in the period.                                                                                  |
-| **Days**          | In a week, one bar per day. In a month, a quarter and a year, a heatmap with one square per day, from **Less** to **More** compliance.                                                            |
-| **Time**          | For your calendar habits, the **Focused** minutes against the **Scheduled** ones in their blocks.                                                              |
-| **Goals**         | The goals of the period and those of shorter horizons that end inside it, with their **Progress** against the **Expected** one.                                |
-| **Session plans** | Per calendar habit: **Sessions**, items **Planned**, **Done** and **Moved**, and those done **From the backlog**.                                              |
-| **Extra unit**    | For habits with an extra unit, its total and its average, with the pace in min/km when they measure time and distance.                                         |
+| Section                | What it shows                                                                                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Habits**             | Each habit with its result, its compliance, its **Due**, **At minimum** and **At target** times, its **Total**, its **Average** and its **Best streak**. |
+| **Compliance by area** | The result of every area, category and subcategory with habits in the period.                                                                            |
+| **Days**               | In a week, one bar per day. In a month, a quarter and a year, a heatmap with one square per day, from **Less** to **More** compliance.                   |
+| **Time**               | For your calendar habits, the **Focused** minutes against the **Scheduled** ones in their blocks.                                                        |
+| **Goals**              | The goals of the period and those of shorter horizons that end inside it, with their **Progress** against the **Expected** one.                          |
+| **Session plans**      | Per calendar habit: **Sessions**, items **Planned**, **Done** and **Moved**, and those done **From pending items**.                                      |
+| **Extra unit**         | For habits with an extra unit, its total and its average, with the pace in min/km when they measure time and distance.                                   |
+
+Tap the name of a habit or a goal to open its summary without leaving the report. Goals go from the newest to the oldest, ten a page.
 
 A habit whose frequency is longer than the report (a quarterly habit in a weekly report) shows as **Not evaluated**: "Its frequency is longer than this report." It does not count in the group.
 

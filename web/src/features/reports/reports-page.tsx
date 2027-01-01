@@ -38,6 +38,7 @@ import {
   useReport,
   useReportList,
 } from '@/features/reports/use-reports';
+import { usePlanItem } from '@/features/vision/use-plan-item';
 import { isApiError } from '@/shared/api/problem';
 import { useOnline } from '@/shared/hooks/use-online';
 import {
@@ -98,6 +99,7 @@ function HorizonReports({
   const tree = useLifeTree();
   const labels = useLabels();
   const [filters, setFilters] = useState<ReportFilters>({});
+  const { openItem, summary } = usePlanItem();
   const { search } = useLocation();
   const [params, setParams] = useSearchParams();
   const section: ReportSection =
@@ -321,10 +323,12 @@ function HorizonReports({
           />
         }
         onClearFilters={() => setFilters({})}
+        onOpen={openItem}
         nameOf={nameOf}
         locale={locale}
         weekStartDay={weekStartDayOn(startOf(selected), weekRule)}
       />
+      {summary}
     </Stack>
   );
 }

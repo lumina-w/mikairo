@@ -36,10 +36,12 @@ describe('reports (flow 17)', () => {
     renderReports('/reports/week/current?section=time');
     const time = (await screen.findByRole('heading', { name: 'Tiempo' })).closest('section')!;
     const byBranch = within(time).getByRole('table', {
-      name: 'Minutos de enfoque frente a los programados, por rama',
+      name: 'Minutos de enfoque frente a los programados, por área y categoría',
     });
     expect(within(byBranch).getAllByRole('row').length).toBeGreaterThan(1);
-    expect(within(byBranch).getByRole('columnheader', { name: 'Rama' })).toBeInTheDocument();
+    expect(
+      within(byBranch).getByRole('columnheader', { name: 'Área o categoría' }),
+    ).toBeInTheDocument();
   });
 
   it('shows one part of the report at a time and keeps it in the address', async () => {
@@ -87,6 +89,35 @@ describe('reports (flow 17)', () => {
     renderReports('/reports/week/current');
     const progress = within(await screen.findByRole('region', { name: 'Evolución' }));
     expect(progress.queryByText(/que el periodo anterior/)).not.toBeInTheDocument();
+  });
+
+  it('opens the summary of a habit over the report', async () => {
+    const user = userEvent.setup();
+    renderReports('/reports/week/current?section=habits');
+    await user.click(await screen.findByRole('button', { name: 'Tomar agua' }));
+    expect(await screen.findByRole('dialog', { name: 'Tomar agua' })).toBeInTheDocument();
+  });
+
+  it('opens the summary of a goal over the report', async () => {
+    const user = userEvent.setup();
+    renderReports('/reports/quarter/current');
+    const goals = (await screen.findByRole('heading', { name: 'Metas' })).closest('section')!;
+    await user.click(within(goals).getAllByRole('button')[0]!);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('explains the result, the compliance and the average', async () => {
+    const user = userEvent.setup();
+    renderReports('/reports/week');
+    for (const [name, text] of [
+      ['Qué significa el resultado', /^Aprobado en objetivo:/],
+      ['Cómo se calcula el cumplimiento', /divididas entre las veces programadas/],
+      ['Cómo se calcula el promedio', /todos los hábitos pesan lo mismo/],
+    ] as const) {
+      await user.click(await screen.findByRole('button', { name }));
+      expect(await screen.findByText(text)).toBeInTheDocument();
+      await user.keyboard('{Escape}');
+    }
   });
 
   it('tells a year with its vision, quarters and months', async () => {

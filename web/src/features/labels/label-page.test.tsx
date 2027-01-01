@@ -102,7 +102,7 @@ describe('the label page (R23)', () => {
       'href',
       `/sessions/${session.id}/summary`,
     );
-    expect(await screen.findByText(/9 de 10 ocurrencias/)).toBeInTheDocument();
+    expect(await screen.findByText(/9 de 10 veces/)).toBeInTheDocument();
     expect(asked).toEqual({ habits: 'casa', sessions: 'casa' });
   });
 

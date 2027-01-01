@@ -4,10 +4,8 @@ import {
   type BarListTone,
   Button,
   Card,
-  CollapsibleSection,
   Disclosure,
   EmptyState,
-  GoalPaceRow,
   GroupedSection,
   HabitResultRow,
   type HabitResultRowProps,
@@ -34,6 +32,7 @@ import {
   type ReportHabit,
 } from '@/features/reports/r29-group';
 import { GroupSummary } from '@/features/reports/group-summary';
+import { ReportGoals } from '@/features/reports/report-goals';
 import { quarterParts, yearOf } from '@/features/reports/report-periods';
 import {
   type Branch,
@@ -47,6 +46,7 @@ import {
 } from '@/features/reports/report-view';
 import { ReportVision } from '@/features/reports/report-vision';
 import type { Report } from '@/features/reports/use-reports';
+import type { PlanItem } from '@/features/vision/objective-link';
 import type { components } from '@/shared/api/schema.gen';
 import { formatLocalDate, weekRangeParts } from '@/shared/lib/dates';
 import { capitalizeFirst } from '@/shared/lib/format';
@@ -56,9 +56,6 @@ type MeasureUnit = components['schemas']['MeasureUnit'];
 
 /** With more habits than these, only the first area starts open. */
 const OPEN_HABITS = 6;
-
-/** The goals on screen before the person asks for the rest. */
-const SHOWN_GOALS = 4;
 
 const BRANCH_LEVEL: Record<BranchKind, BarListLevel> = { area: 0, category: 1, subcategory: 2 };
 const RESULT_TONE: Record<NonNullable<Branch['result']>, BarListTone> = {
@@ -80,6 +77,8 @@ interface ReportBodyProps {
   section: ReportSection;
   filters: ReportFilters;
   onClearFilters: () => void;
+  /** Opens the summary of a habit or a goal over the page. */
+  onOpen: (item: PlanItem) => void;
   nameOf: NameOf;
   locale: string;
   /** Contract numbering, 0 = Monday (R12). */
@@ -127,6 +126,7 @@ export function ReportBody({
   section,
   filters,
   onClearFilters,
+  onOpen,
   nameOf,
   locale,
   weekStartDay,
@@ -558,34 +558,7 @@ export function ReportBody({
           ) : null}
         </Stack>
         {goals.length > 0 ? (
-          <CollapsibleSection
-            title={t('goals.title')}
-            limit={SHOWN_GOALS}
-            moreLabel={(count) => t('goals.more', { count })}
-            lessLabel={t('goals.less')}
-            groups={[
-              {
-                key: 'goals',
-                items: goals.map((goal) => (
-                  <Card key={goal.goal} as="li" padding="sm">
-                    <GoalPaceRow
-                      locale={locale}
-                      title={goal.title}
-                      horizonLabel={t(`goals.horizon.${goal.horizon}`)}
-                      status={goal.status}
-                      statusLabel={t(`goals.status.${goal.status}`)}
-                      progress={goal.progress_pct}
-                      expected={goal.expected_pct}
-                      labels={{ progress: t('goals.progress'), expected: t('goals.expected') }}
-                      progressText={(progress, expected) =>
-                        t('goals.progressText', { progress, expected })
-                      }
-                    />
-                  </Card>
-                )),
-              },
-            ]}
-          />
+          <ReportGoals goals={goals} onOpen={(id) => onOpen({ kind: 'goal', id })} />
         ) : null}
       </Stack>
     </Stack>
@@ -597,6 +570,8 @@ export function ReportBody({
       title: line.title,
       description: nameOf('subcategory', line.subcategory),
       unit: unitShort(line.unit),
+      onTitleClick: () => onOpen({ kind: 'habit', id: line.habit }),
+      titleHint: t('habits.open'),
     };
     const freeze = line.protected_by_freeze
       ? { protectedByFreeze: true as const, freezeLabel: t('habits.freeze') }

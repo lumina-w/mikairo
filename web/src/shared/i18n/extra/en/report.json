@@ -54,9 +54,9 @@
   "summary": {
     "title": "Summary",
     "titleFiltered": "Filter summary",
-    "description": "Approved when the met occurrences reach 90% of the due ones.",
+    "description": "Approved when you meet at least 90% of the scheduled times.",
     "compliance": "Compliance",
-    "complianceDetail": "{{met}} of {{due}} occurrences; {{required}} were needed",
+    "complianceDetail": "{{met}} of {{due}} times; {{required}} were needed",
     "average": "Habits' average",
     "averageDetail": "Informational, it does not decide the result",
     "habits": "Habits approved",
@@ -66,7 +66,23 @@
     "freezes": "Shields used",
     "bestStreak": "Best streak",
     "nothingDueTitle": "Nothing due",
-    "nothingDue": "This period had no due occurrences to evaluate."
+    "nothingDue": "This period had nothing scheduled to evaluate.",
+    "guide": {
+      "result": {
+        "title": "What the result means",
+        "approved": "Approved: you reached the minimum at least 90% of the scheduled times.",
+        "approved_target": "Approved at target: you also reached the target, not only the minimum, at least 90% of the times.",
+        "failed": "Not approved: you reached the minimum less than 90% of the times."
+      },
+      "compliance": {
+        "title": "How compliance is worked out",
+        "text": "The times you reached the minimum, divided by the scheduled times of all the habits together. A daily habit weighs more than one you do once a week."
+      },
+      "average": {
+        "title": "How the average is worked out",
+        "text": "The average of each habit's compliance. Every habit weighs the same here, so it can differ from the compliance."
+      }
+    }
   },
   "progress": {
     "title": "Progress",
@@ -110,11 +126,12 @@
     "approved_other": "{{approved}} of {{count}} approved",
     "expandAll": "Expand all",
     "collapseAll": "Collapse all",
-    "allApproved": "All approved"
+    "allApproved": "All approved",
+    "open": "See the summary of the habit"
   },
   "branches": {
     "title": "Compliance by area",
-    "label": "Compliance of {{area}} and its branches",
+    "label": "Compliance of {{area}} and its categories",
     "row": "{{branch}} · {{met}} of {{due}}",
     "emptyTitle": "No areas to evaluate"
   },
@@ -134,8 +151,8 @@
     "focused": "Focused",
     "scheduled": "Scheduled",
     "name": "Habit",
-    "branchesLabel": "Focused minutes against the scheduled ones, by branch",
-    "branch": "Branch",
+    "branchesLabel": "Focused minutes against the scheduled ones, by area and category",
+    "branch": "Area or category",
     "value": "{{focused}} of {{scheduled}}",
     "byHabit": "By habit",
     "byBranch": "By area",
@@ -159,9 +176,8 @@
       "monthly": "Monthly",
       "quarterly": "Quarterly"
     },
-    "more_one": "Show {{count}} more goal",
-    "more_other": "Show {{count}} more goals",
-    "less": "Show less"
+    "open": "See the summary of the goal",
+    "pages": "Pages of the goals"
   },
   "plans": {
     "title": "Session plans",
@@ -169,7 +185,7 @@
     "planned": "Planned",
     "done": "Done",
     "moved": "Moved",
-    "backlogDone": "From the backlog",
+    "backlogDone": "From pending items",
     "doneText": "{{done}} of {{planned}} done"
   },
   "extra": {
