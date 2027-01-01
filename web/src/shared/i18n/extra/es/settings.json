@@ -273,8 +273,6 @@
     "close": "Cerrar",
     "filter": {
       "label": "Tipo de aviso",
-      "placeholder": "Elige un tipo",
-      "empty": "No hay tipos",
       "none": "No tienes avisos de este tipo.",
       "all": "Todos"
     },

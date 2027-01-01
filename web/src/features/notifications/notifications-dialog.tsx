@@ -4,14 +4,14 @@ import {
   type ButtonLoadingProps,
   Dialog,
   EmptyState,
+  Menu,
   NoticeRow,
   type NoticeRowReadProps,
   Pagination,
-  SelectField,
   Stack,
   Text,
 } from '@mikairo/ui';
-import { CalendarCheck, CheckCheck } from 'lucide-react';
+import { CalendarCheck, Check, CheckCheck, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -24,6 +24,7 @@ import {
   type AppNotification,
   KIND_OF,
   NOTICE_KINDS,
+  type NoticeKind,
   noticePayload,
   useLocalNotices,
 } from '@/features/notifications/use-notifications';
@@ -31,7 +32,6 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { deviceTimeZone } from '@/shared/lib/dates';
 
 const PAGE_SIZE = 6;
-const ALL = 'all';
 
 /**
  * Notifications over any page (flow 18, decision 9): the history in pages, newest first, by kind,
@@ -46,13 +46,13 @@ export function NotificationsDialog({ onClose }: { onClose: () => void }) {
   const timeZone = me.data?.timezone ?? deviceTimeZone();
   const notices = useLocalNotices();
   const words = useNoticeWords(timeZone);
-  const [kind, setKind] = useState<string>(ALL);
+  const [kind, setKind] = useState<NoticeKind>();
   const [asked, setAsked] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
   const [readingAll, setReadingAll] = useState(false);
 
   const unread = notices?.filter((notice) => notice.read_at === null) ?? [];
-  const shown = notices?.filter((notice) => kind === ALL || KIND_OF[notice.type] === kind) ?? [];
+  const shown = notices?.filter((notice) => !kind || KIND_OF[notice.type] === kind) ?? [];
   const pageCount = Math.ceil(shown.length / PAGE_SIZE);
   // A notice deleted by a sync may take the last page away.
   const page = Math.max(1, Math.min(asked, pageCount));
@@ -116,20 +116,15 @@ export function NotificationsDialog({ onClose }: { onClose: () => void }) {
             </EmptyState>
           ) : (
             <>
-              <SelectField
-                label={t('notices.filter.label')}
-                placeholder={t('notices.filter.placeholder')}
-                labels={{ empty: t('notices.filter.empty') }}
-                options={[
-                  { value: ALL, label: t('notices.filter.all') },
-                  ...NOTICE_KINDS.map((value) => ({ value, label: t(`notices.kinds.${value}`) })),
-                ]}
-                value={kind}
-                onValueChange={(value) => {
-                  setKind(value);
-                  setAsked(1);
-                }}
-              />
+              <Stack direction="horizontal" justify="end">
+                <KindMenu
+                  kind={kind}
+                  onKind={(next) => {
+                    setKind(next);
+                    setAsked(1);
+                  }}
+                />
+              </Stack>
               {shown.length === 0 ? (
                 <Text as="p" tone="muted">
                   {t('notices.filter.none')}
@@ -199,5 +194,48 @@ export function NotificationsDialog({ onClose }: { onClose: () => void }) {
         />
       ) : null}
     </>
+  );
+}
+
+/**
+ * The filter of the history: a button that says the kind on screen and a menu with one choice. The
+ * filters of a page open a window, which here would cover the dialog they are in.
+ */
+function KindMenu({
+  kind,
+  onKind,
+}: {
+  /** The kind on screen; every notice without it. */
+  kind: NoticeKind | undefined;
+  onKind: (kind: NoticeKind | undefined) => void;
+}) {
+  const { t } = useTranslation(['settings', 'common']);
+  const filter = t('notices.filter.label');
+  const label = kind ? t(`notices.kinds.${kind}`) : t('common:filters.filter');
+  return (
+    <Menu
+      label={filter}
+      items={[undefined, ...NOTICE_KINDS].map((item) => ({
+        value: item ?? 'all',
+        label: item ? t(`notices.kinds.${item}`) : t('notices.filter.all'),
+        ...(item === kind ? { icon: Check } : {}),
+        onSelect: () => onKind(item),
+      }))}
+      trigger={
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          icon={SlidersHorizontal}
+          aria-label={
+            kind
+              ? t('common:filters.chip', { filter, value: label })
+              : t('common:filters.of', { label, section: filter })
+          }
+        >
+          {label}
+        </Button>
+      }
+    />
   );
 }

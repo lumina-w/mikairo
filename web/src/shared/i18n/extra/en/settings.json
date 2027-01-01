@@ -273,8 +273,6 @@
     "close": "Close",
     "filter": {
       "label": "Kind of notice",
-      "placeholder": "Pick a kind",
-      "empty": "No kinds",
       "none": "You have no notices of this kind.",
       "all": "All"
     },

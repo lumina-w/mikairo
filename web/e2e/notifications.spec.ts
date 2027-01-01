@@ -30,6 +30,24 @@ test.describe('notifications (flow 18)', () => {
     await expect(page.getByRole('button', { name: 'Notificaciones', exact: true })).toBeVisible();
   });
 
+  test('the filter opens a menu that fits the screen of a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto('/notifications');
+    const list = page.getByRole('dialog', { name: 'Notificaciones' });
+    const filter = list.getByRole('button', { name: 'Filtrar: Tipo de aviso' });
+    await expect(filter).toBeVisible({ timeout: 30_000 });
+    await filter.click();
+    const menu = page.getByRole('menu', { name: 'Tipo de aviso' });
+    await expect(menu.getByRole('menuitem', { name: 'Todos' })).toBeInViewport({ ratio: 1 });
+    await expect(menu.getByRole('menuitem').last()).toBeInViewport({ ratio: 1 });
+    await expectAccessible(page);
+
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(list).toBeVisible();
+    await expect(filter).toBeFocused();
+  });
+
   test('its address opens it over Today', async ({ page }) => {
     await page.goto('/notifications');
     await expect(page.getByRole('dialog', { name: 'Notificaciones' })).toBeVisible();

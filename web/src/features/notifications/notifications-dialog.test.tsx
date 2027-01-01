@@ -127,14 +127,34 @@ describe('Notifications dialog (flow 18, decision 9)', { timeout: 20_000 }, () =
     expect(screen.getByRole('status')).toHaveTextContent('Página 2 de 3');
     expect(await rows()).toHaveLength(6);
 
-    await user.click(screen.getByRole('combobox', { name: 'Tipo de aviso' }));
-    await user.click(await screen.findByRole('option', { name: 'Hitos de racha' }));
+    await user.click(screen.getByRole('button', { name: 'Filtrar: Tipo de aviso' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Hitos de racha' }));
     expect(await rows()).toHaveLength(1);
     expect(screen.queryByRole('navigation', { name: 'Páginas de notificaciones' })).toBeNull();
+    const chosen = screen.getByRole('button', { name: 'Tipo de aviso: Hitos de racha' });
+    await waitFor(() => expect(chosen).toHaveFocus());
 
-    await user.click(screen.getByRole('combobox', { name: 'Tipo de aviso' }));
-    await user.click(await screen.findByRole('option', { name: 'Metas' }));
+    await user.click(chosen);
+    await user.click(await screen.findByRole('menuitem', { name: 'Metas' }));
     expect(await screen.findByText('No tienes avisos de este tipo.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Tipo de aviso: Metas' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Todos' }));
+    expect(await rows()).toHaveLength(6);
+    expect(screen.getByRole('status')).toHaveTextContent('Página 1 de 3');
+  });
+
+  it('closes only the menu of the filter with Escape', async () => {
+    const onClose = vi.fn();
+    const { user } = show(onClose);
+    await list();
+    const filter = await screen.findByRole('button', { name: 'Filtrar: Tipo de aviso' });
+    await user.click(filter);
+    expect(await screen.findByRole('menu', { name: 'Tipo de aviso' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    expect(onClose).not.toHaveBeenCalled();
+    await waitFor(() => expect(filter).toHaveFocus());
   });
 
   it('keeps a limit proposal unread until it is answered', async () => {
