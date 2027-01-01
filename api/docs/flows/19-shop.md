@@ -2,7 +2,7 @@
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
 recommended), on 30-12-2026 (decisions 8 and 9, built the same day) and on
-01-01-2027 (decision 10, built the same day); API built on 19-12-2026; web
+01-01-2027 (decisions 10 and 11, built the same day); API built on 19-12-2026; web
 built on 23-12-2026 with `@mikairo/ui`.
 
 How the user earns and spends coins: habit coins by frequency and result,
@@ -214,8 +214,9 @@ failure is twice the minimum. `STREAK_FREEZE_PRICE` and
 - Offline: the Shop reads the last wallet and the last pages read from the persisted
   query cache; buying, protecting and repurchasing need the network and say
   so.
-- The app says "locked goals" and "unlock"; the API keeps `goal-locks` and
-  `repurchase`.
+- The app says "locked goals and objectives" and "unlock", and calls the
+  quarterly goal a main objective (decision 11); the API keeps `goal-locks`,
+  `repurchase` and `quarterly`.
 - Components from `@mikairo/ui`, proposed after this flow is approved:
   coin table (frequency by result), freeze card with the protectable days,
   locked horizon row with its price, activity row by reason.
@@ -300,3 +301,8 @@ failure is twice the minimum. `STREAK_FREEZE_PRICE` and
     what it deducts; the latest protected days move to the History as a filter
     of the freezes bought, earned and used; "locked goals" and "unlock"
     replace "locked horizons" and "repurchase" in the app.
+11. **The quarterly goal is the main objective** (01-01-2027): the Shop says
+    "Objetivo principal del trimestre" where it pays and "Objetivos principales
+    bloqueados" when it is locked, under "Metas y objetivos bloqueados". Each
+    horizon has its own full texts. The filter "Goals" of the History covers
+    both. Only words change, never coins, rules or the API.

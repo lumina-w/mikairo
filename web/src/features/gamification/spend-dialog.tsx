@@ -31,11 +31,7 @@ export function SpendDialog({
     <ConfirmDialog
       open={spending !== null}
       icon={icon}
-      title={
-        horizon
-          ? t('spend.unlockTitle', { horizon: t(`locks.horizon.${horizon}`) })
-          : t('spend.buyTitle')
-      }
+      title={horizon ? t(`spend.unlockTitle.${horizon}`) : t('spend.buyTitle')}
       confirmIcon={icon}
       confirmLabel={horizon ? t('locks.unlock') : t('freeze.buy')}
       cancelLabel={t('protect.cancel')}

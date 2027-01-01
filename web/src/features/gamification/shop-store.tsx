@@ -201,9 +201,7 @@ export function ShopStore({
                       variant="secondary"
                       size="sm"
                       icon={LockOpen}
-                      aria-label={t('locks.unlockNamed', {
-                        horizon: t(`locks.horizon.${row.horizon}`),
-                      })}
+                      aria-label={t(`locks.unlockNamed.${row.horizon}`)}
                       onClick={() => onUnlock(row.horizon, row.price)}
                       {...(reason ? { disabled: true, disabledReason: reason } : {})}
                     >

@@ -103,7 +103,7 @@ export function ShopEarn({ wallet, format }: { wallet: Wallet; format: ShopForma
                 key={horizon}
                 as="li"
                 divider
-                title={t(`locks.horizon.${horizon}`)}
+                title={t(`earn.goal.${horizon}`)}
                 description={t('earn.goalLine', {
                   subgoal: coins.subgoal_approved,
                   subgoalFailed: Math.abs(coins.subgoal_failed),

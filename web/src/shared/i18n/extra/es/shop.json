@@ -4,7 +4,12 @@
     "habitsIntro": "Cada hábito suma al cerrar un periodo de su frecuencia, según el resultado. Parcial es pasar del mínimo sin llegar al objetivo. Si no llegas al mínimo, descuenta.",
     "goals": "Con tus metas",
     "goalLine": "Cada submeta suma {{subgoal}} o descuenta {{subgoalFailed}}.",
-    "goalsFooter": "El primer valor es lo que suma si se aprueba y el segundo, lo que descuenta si falla. Las monedas llegan cuando la meta cierra. Una meta mensual o trimestral que falla sin monedas suficientes bloquea las metas nuevas de esa duración hasta que las desbloquees en la Tienda."
+    "goalsFooter": "El primer valor es lo que suma si se aprueba y el segundo, lo que descuenta si falla. Las monedas llegan al cierre. Una meta mensual o un objetivo principal que falla sin monedas suficientes bloquea los nuevos de su tipo hasta que los desbloquees en la Tienda.",
+    "goal": {
+      "weekly": "Metas semanales",
+      "monthly": "Metas mensuales",
+      "quarterly": "Objetivo principal del trimestre"
+    }
   },
   "history": {
     "empty": "Todavía no hay movimientos."
@@ -19,7 +24,7 @@
     "freeze_week_used": "Ya protegiste un día de este hábito esta semana. Podrás proteger otro la próxima semana.",
     "freeze_consecutive_day": "Protegiste el día anterior en que tocaba este hábito. No se pueden proteger dos seguidos.",
     "freeze_day_taken": "Ya protegiste otro hábito hoy. Solo se puede proteger uno por día.",
-    "lock_not_found": "Esas metas ya no están bloqueadas.",
+    "lock_not_found": "Ese bloqueo ya no está activo.",
     "freeze_not_today": "Solo puedes proteger el día de hoy, y ese día ya no es hoy.",
     "freeze_day_not_due": "Este hábito no toca hoy. Solo puedes protegerlo en los días que elegiste para hacerlo."
   },
@@ -30,11 +35,11 @@
     "tryAgain": "Intentar de nuevo",
     "dismiss": "Cerrar aviso",
     "protectTitle": "No pudimos proteger el día",
-    "repurchaseTitle": "No pudimos desbloquear las metas"
+    "repurchaseTitle": "No pudimos completar el desbloqueo"
   },
   "offline": {
     "title": "Sin conexión",
-    "body": "Ves el último saldo y las últimas páginas del historial guardadas. Comprar, proteger un día y desbloquear metas necesitan conexión.",
+    "body": "Ves el último saldo y las últimas páginas del historial guardadas. Comprar, proteger un día y desbloquear metas u objetivos necesitan conexión.",
     "firstVisit": "La tienda necesita conexión la primera vez que la abres. Vuelve cuando tengas internet."
   },
   "amount": {
@@ -93,27 +98,30 @@
     "done": "Día protegido. Tu racha de {{habit}} sigue en {{count}}."
   },
   "locks": {
-    "title": "Metas bloqueadas",
-    "footer": "Una meta mensual o trimestral que falló sin monedas para cubrir su penalización bloquea las metas nuevas de esa duración. Al pagarla puedes volver a crearlas.",
-    "horizon": {
-      "weekly": "Metas semanales",
-      "monthly": "Metas mensuales",
-      "quarterly": "Metas trimestrales"
-    },
-    "since": "Bloqueadas desde el {{date}}",
+    "title": "Metas y objetivos bloqueados",
+    "footer": "Una meta mensual o un objetivo principal que falló sin monedas para cubrir su penalización bloquea los nuevos de su tipo. Al pagarla puedes volver a crearlos.",
+    "since": "Desde el {{date}}",
     "price_one": "Cuesta {{count}} moneda",
     "price_other": "Cuesta {{count}} monedas",
-    "running": "Desbloqueando las metas",
-    "done": "{{horizon}} desbloqueadas.",
+    "running": "Desbloqueando",
+    "done": {
+      "weekly": "Metas semanales desbloqueadas.",
+      "monthly": "Metas mensuales desbloqueadas.",
+      "quarterly": "Objetivos principales desbloqueados."
+    },
     "locked": {
       "weekly": "Metas semanales bloqueadas",
       "monthly": "Metas mensuales bloqueadas",
-      "quarterly": "Metas trimestrales bloqueadas"
+      "quarterly": "Objetivos principales bloqueados"
     },
     "unlock": "Desbloquear",
-    "unlockNamed": "Desbloquear {{horizon}}",
-    "failed": "No pudimos revisar si tienes metas bloqueadas",
-    "failedBody": "Puede que falte alguna en esta página. Inténtalo de nuevo."
+    "unlockNamed": {
+      "weekly": "Desbloquear metas semanales",
+      "monthly": "Desbloquear metas mensuales",
+      "quarterly": "Desbloquear objetivos principales"
+    },
+    "failed": "No pudimos revisar si tienes metas u objetivos bloqueados",
+    "failedBody": "Puede que falten en esta página. Inténtalo de nuevo."
   },
   "activity": {
     "loading": "Cargando los movimientos",
@@ -194,7 +202,7 @@
     "someHabit": "Un hábito eliminado",
     "someGoal": "Una meta eliminada",
     "freeze_purchase": "Protector de racha",
-    "goal_lock_repurchase": "Metas desbloqueadas"
+    "goal_lock_repurchase": "Metas u objetivos desbloqueados"
   },
   "reason": {
     "habit_minimum": "Mínimo cumplido",
@@ -215,7 +223,7 @@
     "habit_failed": "El periodo cerró sin llegar al mínimo. Descuenta el doble de lo que suma el mínimo, sin bajar tu saldo de 0.",
     "horizon_bonus": "Se aprobó un horizonte de implementación. Como ya tenías el máximo de protectores, el bono llegó en monedas.",
     "freeze_purchase": "Compraste un protector para cubrir un día en que no alcances a cumplir un hábito.",
-    "goal_lock_repurchase": "Pagaste la penalización pendiente de una meta, y puedes volver a crear metas de esa duración.",
+    "goal_lock_repurchase": "Pagaste la penalización pendiente de una meta mensual o de un objetivo principal, y puedes volver a crear los de ese tipo.",
     "adjustment": "Cambió el resultado de un periodo ya cerrado, por ejemplo al corregir un registro. Este movimiento es la diferencia.",
     "goal_approved": "La meta cerró con todas sus métricas en el mínimo o más, y suma las monedas de su duración.",
     "goal_failed": "La meta cerró sin llegar al mínimo. Descuenta el doble de lo que habría sumado, sin bajar tu saldo de 0."
@@ -241,7 +249,11 @@
   },
   "spend": {
     "buyTitle": "¿Comprar un protector?",
-    "unlockTitle": "¿Desbloquear {{horizon}}?",
+    "unlockTitle": {
+      "weekly": "¿Desbloquear tus metas semanales?",
+      "monthly": "¿Desbloquear tus metas mensuales?",
+      "quarterly": "¿Desbloquear tus objetivos principales?"
+    },
     "body_one": "Pagas {{count}} moneda. Tu saldo pasa de {{before}} a {{after}}.",
     "body_other": "Pagas {{count}} monedas. Tu saldo pasa de {{before}} a {{after}}."
   },

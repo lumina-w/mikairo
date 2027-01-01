@@ -4,7 +4,12 @@
     "habitsIntro": "Each habit earns when a period of its frequency closes, by its result. Partial is past the minimum without reaching the target. Below the minimum it takes coins.",
     "goals": "With your goals",
     "goalLine": "Each sub-goal earns {{subgoal}} or takes {{subgoalFailed}}.",
-    "goalsFooter": "The first amount is what it earns when approved and the second, what it takes when it fails. Coins arrive when the goal closes. A monthly or quarterly goal that fails without enough coins locks new goals of that length until you unlock them in the Shop."
+    "goalsFooter": "The first amount is what it earns when approved and the second, what it takes when it fails. Coins arrive when it closes. A monthly goal or a main objective that fails without enough coins locks new ones of its kind until you unlock them in the Shop.",
+    "goal": {
+      "weekly": "Weekly goals",
+      "monthly": "Monthly goals",
+      "quarterly": "Main objective of the quarter"
+    }
   },
   "history": {
     "empty": "No activity yet."
@@ -19,7 +24,7 @@
     "freeze_week_used": "You already protected a day of this habit this week. You can protect another one next week.",
     "freeze_consecutive_day": "You protected the last day this habit was due. Two in a row cannot be protected.",
     "freeze_day_taken": "You already protected another habit today. Only one a day can be protected.",
-    "lock_not_found": "Those goals are no longer locked.",
+    "lock_not_found": "That lock is no longer active.",
     "freeze_not_today": "You can only protect today, and that day is no longer today.",
     "freeze_day_not_due": "This habit is not due today. You can only protect it on the days you chose for it."
   },
@@ -30,11 +35,11 @@
     "tryAgain": "Try again",
     "dismiss": "Dismiss alert",
     "protectTitle": "We could not protect the day",
-    "repurchaseTitle": "We could not unlock the goals"
+    "repurchaseTitle": "We could not complete the unlock"
   },
   "offline": {
     "title": "Offline",
-    "body": "You see the last balance and the last pages of the history saved. Buying, protecting a day and unlocking goals need a connection.",
+    "body": "You see the last balance and the last pages of the history saved. Buying, protecting a day and unlocking goals or objectives need a connection.",
     "firstVisit": "The shop needs a connection the first time you open it. Come back when you are online."
   },
   "amount": {
@@ -93,26 +98,29 @@
     "done": "Day protected. Your {{habit}} streak stays at {{count}}."
   },
   "locks": {
-    "title": "Locked goals",
-    "footer": "A failed monthly or quarterly goal without the coins to cover its penalty locks new goals of that length. Paying it lets you create them again.",
-    "horizon": {
-      "weekly": "Weekly goals",
-      "monthly": "Monthly goals",
-      "quarterly": "Quarterly goals"
-    },
-    "since": "Locked since {{date}}",
+    "title": "Locked goals and objectives",
+    "footer": "A monthly goal or a main objective that failed without the coins to cover its penalty locks new ones of its kind. Paying it lets you create them again.",
+    "since": "Since {{date}}",
     "price_one": "Costs {{count}} coin",
     "price_other": "Costs {{count}} coins",
-    "running": "Unlocking the goals",
-    "done": "{{horizon}} unlocked.",
+    "running": "Unlocking",
+    "done": {
+      "weekly": "Weekly goals unlocked.",
+      "monthly": "Monthly goals unlocked.",
+      "quarterly": "Main objectives unlocked."
+    },
     "locked": {
       "weekly": "Weekly goals locked",
       "monthly": "Monthly goals locked",
-      "quarterly": "Quarterly goals locked"
+      "quarterly": "Main objectives locked"
     },
     "unlock": "Unlock",
-    "unlockNamed": "Unlock {{horizon}}",
-    "failed": "We could not check whether you have locked goals",
+    "unlockNamed": {
+      "weekly": "Unlock weekly goals",
+      "monthly": "Unlock monthly goals",
+      "quarterly": "Unlock main objectives"
+    },
+    "failed": "We could not check whether you have locked goals or objectives",
     "failedBody": "Some may be missing from this page. Try again."
   },
   "activity": {
@@ -194,7 +202,7 @@
     "someHabit": "A deleted habit",
     "someGoal": "A deleted goal",
     "freeze_purchase": "Streak shield",
-    "goal_lock_repurchase": "Goals unlocked"
+    "goal_lock_repurchase": "Goals or objectives unlocked"
   },
   "reason": {
     "habit_minimum": "Minimum met",
@@ -215,7 +223,7 @@
     "habit_failed": "The period closed below the minimum. It takes twice what the minimum earns, and never leaves your balance below 0.",
     "horizon_bonus": "An implementation horizon was approved. You already held the most shields, so the bonus came in coins.",
     "freeze_purchase": "You bought a shield to cover a day when you cannot meet a habit.",
-    "goal_lock_repurchase": "You paid the pending penalty of a goal, and can create goals of that length again.",
+    "goal_lock_repurchase": "You paid the pending penalty of a monthly goal or a main objective, and can create new ones of that kind again.",
     "adjustment": "The result of a closed period changed, such as when you correct a log. This is the difference.",
     "goal_approved": "The goal closed with every metric at the minimum or more, and earns the coins of its length.",
     "goal_failed": "The goal closed below the minimum. It takes twice what it would have earned, and never leaves your balance below 0."
@@ -241,7 +249,11 @@
   },
   "spend": {
     "buyTitle": "Buy a shield?",
-    "unlockTitle": "Unlock {{horizon}}?",
+    "unlockTitle": {
+      "weekly": "Unlock your weekly goals?",
+      "monthly": "Unlock your monthly goals?",
+      "quarterly": "Unlock your main objectives?"
+    },
     "body_one": "You pay {{count}} coin. Your balance goes from {{before}} to {{after}}.",
     "body_other": "You pay {{count}} coins. Your balance goes from {{before}} to {{after}}."
   },

@@ -109,8 +109,7 @@ export function ShopPage() {
 
   const unlock = (horizon: GoalHorizon, cost: number) => {
     repurchase.mutate(horizon, {
-      onSuccess: () =>
-        toast(t('locks.done', { horizon: t(`locks.horizon.${horizon}`) }), { tone: 'success' }),
+      onSuccess: () => toast(t(`locks.done.${horizon}`), { tone: 'success' }),
       onSettled: () => setSpending(null),
       onError: (error) => {
         setFailure({ action: 'repurchase', horizon, price: cost, error });

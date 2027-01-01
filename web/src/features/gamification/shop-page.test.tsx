@@ -117,6 +117,7 @@ describe('the Shop (flow 19)', () => {
     const goals = screen.getByRole('region', { name: 'Con tus metas' });
     expect(within(goals).getByRole('img', { name: '300 monedas ganadas' })).toBeInTheDocument();
     expect(within(goals).getByRole('img', { name: '600 monedas descontadas' })).toBeInTheDocument();
+    expect(within(goals).getByText('Objetivo principal del trimestre')).toBeInTheDocument();
     expect(within(goals).getByText('Cada submeta suma 90 o descuenta 180.')).toBeInTheDocument();
     expect(screen.getByText('Tu saldo nunca baja de 0')).toBeInTheDocument();
   });
@@ -130,7 +131,7 @@ describe('the Shop (flow 19)', () => {
     const asked = serveHistory(rows);
     const { user } = renderShop('/shop?tab=history');
     expect(await screen.findByText('Leer 12 libros')).toBeInTheDocument();
-    expect(screen.getByText('Metas desbloqueadas')).toBeInTheDocument();
+    expect(screen.getByText('Metas u objetivos desbloqueados')).toBeInTheDocument();
     expect(screen.queryByText(/Bono de horizonte/)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
     expect(await screen.findByText(/Bono de horizonte/)).toBeInTheDocument();
@@ -195,10 +196,10 @@ describe('the Shop (flow 19)', () => {
       window.dispatchEvent(new Event('offline'));
     });
     expect(
-      await screen.findByText(/Comprar, proteger un día y desbloquear metas/),
+      await screen.findByText(/Comprar, proteger un día y desbloquear metas u objetivos/),
     ).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '300 monedas' })).toBeInTheDocument();
-    for (const name of ['Comprar', 'Proteger', 'Desbloquear Metas mensuales']) {
+    for (const name of ['Comprar', 'Proteger', 'Desbloquear metas mensuales']) {
       const button = screen.getByRole('button', { name });
       expect(button).toHaveAttribute('aria-disabled', 'true');
       expect(button).toHaveAccessibleDescription('Necesita conexión a internet.');
@@ -248,9 +249,9 @@ describe('the Shop (flow 19)', () => {
     expect(
       within(row as HTMLElement).getByRole('img', { name: 'Cuesta 150 monedas' }),
     ).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Desbloquear Metas mensuales' }));
+    await user.click(screen.getByRole('button', { name: 'Desbloquear metas mensuales' }));
     const dialog = await screen.findByRole('alertdialog', {
-      name: '¿Desbloquear Metas mensuales?',
+      name: '¿Desbloquear tus metas mensuales?',
     });
     expect(dialog).toHaveTextContent('Pagas 150 monedas. Tu saldo pasa de 300 a 150.');
     expect(paid).toBe(false);
@@ -267,11 +268,40 @@ describe('the Shop (flow 19)', () => {
     );
   });
 
+  it('names the main objectives in every text of their lock', async () => {
+    let locks = example<S['GoalLock'][]>('listGoalLocks').map((lock) => ({
+      ...lock,
+      horizon: 'quarterly' as const,
+    }));
+    server.use(
+      http.get('/goals/locks', () => HttpResponse.json(locks)),
+      http.post('/store/goal-locks/{horizon}/repurchase', () => {
+        locks = [];
+        return HttpResponse.json(wallet);
+      }),
+    );
+    const { user } = renderShop();
+    const list = await screen.findByRole('region', { name: 'Metas y objetivos bloqueados' });
+    expect(within(list).getByText('Objetivos principales bloqueados')).toBeInTheDocument();
+    await user.click(
+      within(list).getByRole('button', { name: 'Desbloquear objetivos principales' }),
+    );
+    const dialog = await screen.findByRole('alertdialog', {
+      name: '¿Desbloquear tus objetivos principales?',
+    });
+    await user.click(within(dialog).getByRole('button', { name: 'Desbloquear' }));
+    await waitFor(() =>
+      expect(screen.getByRole('region', { name: 'Notificaciones' })).toHaveTextContent(
+        'Objetivos principales desbloqueados.',
+      ),
+    );
+  });
+
   it('keeps Unlock with its reason when the balance is short', async () => {
     wallet = { ...wallet, balance: 40 };
     server.use(http.get('/goals/locks', () => HttpResponse.json(example('listGoalLocks'))));
     renderShop();
-    const button = await screen.findByRole('button', { name: 'Desbloquear Metas mensuales' });
+    const button = await screen.findByRole('button', { name: 'Desbloquear metas mensuales' });
     expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(button).toHaveAccessibleDescription('No te alcanzan las monedas: tienes 40 de 150.');
   });
@@ -298,7 +328,9 @@ describe('the review of the Shop (flow 19, decision 10)', () => {
       ),
     );
     const { user } = renderShop();
-    const title = await screen.findByText('No pudimos revisar si tienes metas bloqueadas');
+    const title = await screen.findByText(
+      'No pudimos revisar si tienes metas u objetivos bloqueados',
+    );
     fail = false;
     await user.click(screen.getByRole('button', { name: 'Intentar de nuevo' }));
     expect(await screen.findByText('Metas mensuales bloqueadas')).toBeInTheDocument();
