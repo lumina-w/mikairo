@@ -4,6 +4,11 @@
     "description": "Time a free habit counted in minutes.",
     "loading": "Loading the stopwatch"
   },
+  "summary": {
+    "label": "Your time today",
+    "minutes": "You have logged {{minutes}} today.",
+    "nothingDue": "No habit to time is due today."
+  },
   "empty": {
     "title": "No habits to time yet",
     "body": "The stopwatch times free habits counted in minutes.",
@@ -90,22 +95,13 @@
     "title": "Habits to time"
   },
   "times": {
-    "title": "Today's times · {{total}}",
+    "title": "Today's times",
     "count_one": "{{count}} log",
     "count_other": "{{count}} logs",
     "empty": "You have not logged any time today.",
     "filter": "Source",
     "all": "All",
-    "noOptions": "There are no options.",
-    "pages": {
-      "label": "Pages of today's times",
-      "page": "Page {{page}}",
-      "status": "Page {{page}} of {{total}}",
-      "previous": "Previous page",
-      "next": "Next page",
-      "first": "You are on the first page",
-      "last": "You are on the last page"
-    }
+    "pages": "Pages of today's times"
   },
   "card": {
     "pick": "Stopwatch",

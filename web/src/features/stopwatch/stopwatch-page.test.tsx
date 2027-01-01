@@ -2,7 +2,7 @@ import { dismissToast, Toaster } from '@mikairo/ui';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { StopwatchPage } from '@/features/stopwatch/stopwatch-page';
 import type { StopwatchRun } from '@/features/stopwatch/stopwatch-time';
 import type { components } from '@/shared/api/schema.gen';
@@ -65,6 +65,15 @@ function renderStopwatch(route = '/stopwatch') {
     </>,
     { route },
   );
+}
+
+async function filterBySource(user: ReturnType<typeof renderStopwatch>['user'], source: string) {
+  await user.click(screen.getByRole('button', { name: /^Filtrar/ }));
+  const dialog = await screen.findByRole('dialog', { name: 'Filtrar' });
+  await user.click(within(dialog).getByRole('combobox', { name: /^Origen/ }));
+  await user.click(await screen.findByRole('option', { name: source }));
+  await user.keyboard('{Escape}');
+  await user.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
 }
 
 const runEntries = async () =>
@@ -313,8 +322,7 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
       expect(within(list).getAllByRole('listitem')).toHaveLength(1);
 
-      await user.click(screen.getByRole('combobox', { name: 'Origen' }));
-      await user.click(await screen.findByRole('option', { name: 'Cronómetro' }));
+      await filterBySource(user, 'Cronómetro');
       expect(within(list).getAllByRole('listitem')).toHaveLength(1);
       await user.click(within(list).getByRole('button', { name: /Leer/ }));
       expect(await screen.findByRole('dialog', { name: /Leer/ })).toBeInTheDocument();
@@ -323,7 +331,21 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
     it('says there is no time yet before the first log', async () => {
       renderStopwatch();
       expect(await screen.findByText('Aún no has registrado tiempo hoy.')).toBeInTheDocument();
-      expect(screen.queryByRole('combobox', { name: 'Origen' })).toBeNull();
+      const section = screen.getByRole('region', { name: /^Tiempos de hoy · 0/ });
+      expect(within(section).queryByRole('button', { name: /^Filtrar/ })).toBeNull();
+    });
+
+    it('says that a delete failed, and keeps the log', async () => {
+      await logToday(read, 10);
+      const { user } = renderStopwatch();
+      const list = await screen.findByRole('region', { name: /^Tiempos de hoy/ });
+      await user.click(await within(list).findByRole('button', { name: /Leer/ }));
+      await user.click(await screen.findByRole('button', { name: /^Opciones del registro/ }));
+      vi.spyOn(db.outbox, 'put').mockRejectedValueOnce(new Error('full'));
+      await user.click(await screen.findByRole('menuitem', { name: 'Eliminar' }));
+      expect(await screen.findByText(/^No pudimos eliminar el registro/)).toBeInTheDocument();
+      expect(screen.queryByText('Registro eliminado.')).toBeNull();
+      expect((await db.habit_logs.toArray())[0]).toMatchObject({ is_deleted: false });
     });
 
     it('times a measured habit again and adds both up', async () => {
@@ -485,6 +507,80 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       expect(
         await within(dialog).findByRole('textbox', { name: /Minutos a registrar/ }),
       ).toBeInTheDocument();
+    });
+  });
+
+  describe('the sum of the day', () => {
+    const todayWith = (...habits: [Habit, Partial<Today['habits'][number]>][]) => {
+      const today = example<Today>('getToday');
+      const [item] = today.habits;
+      server.use(
+        http.get('/today', () =>
+          HttpResponse.json({
+            ...today,
+            date: localToday,
+            habits: habits.map(([habit, patch]) => ({
+              ...item!,
+              ...patch,
+              today: { ...item!.today, day_state: null },
+              habit: {
+                ...item!.habit,
+                id: habit.id,
+                title: habit.title,
+                kind: 'positive',
+                unit: habit.unit,
+                extra_unit: habit.extra_unit,
+                repeatable: habit.repeatable,
+              },
+              period: { ...item!.period, ...patch.period },
+            })),
+          }),
+        ),
+      );
+    };
+    const period = example<Today>('getToday').habits[0]!.period;
+
+    it('counts the habits due and only minutes, also those of an extra unit', async () => {
+      todayWith(
+        [read, { is_due_today: true, period: { ...period, met_minimum: true } }],
+        [guitar, { is_due_today: true, period: { ...period, met_minimum: false } }],
+      );
+      const now = new Date().toISOString();
+      const log: HabitLog = {
+        id: crypto.randomUUID(),
+        habit: read.id,
+        local_date: localToday,
+        value: 20,
+        extra_value: null,
+        moment: null,
+        source: 'manual',
+        note: null,
+        client_created_at: now,
+        is_deleted: false,
+        created_at: now,
+        updated_at: now,
+      };
+      await db.habit_logs.bulkPut([
+        log,
+        { ...log, id: crypto.randomUUID(), habit: guitar.id, value: 3, extra_value: 15 },
+        { ...log, id: crypto.randomUUID(), habit: water.id, value: 500 },
+      ]);
+      renderStopwatch();
+      const card = await screen.findByRole('region', { name: 'Tu tiempo de hoy' });
+      expect(within(card).getByText('1 de 2 con el mínimo cumplido')).toBeInTheDocument();
+      expect(await within(card).findByText('Llevas 35 min hoy.')).toBeInTheDocument();
+    });
+
+    it('says how the month of a monthly habit goes in its card', async () => {
+      todayWith([
+        read,
+        {
+          is_due_today: true,
+          period: { ...period, horizon: 'month', met_occurrences: 2, due_occurrences: 8 },
+        },
+      ]);
+      renderStopwatch();
+      expect(await screen.findByText(/2 de 8 este mes/)).toBeInTheDocument();
     });
   });
 

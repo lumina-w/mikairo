@@ -18,7 +18,9 @@ import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
 import { disabledBy } from '@/features/stopwatch/disabled-by';
 import { RegisterTimeDialog } from '@/features/stopwatch/register-time-dialog';
 import { startBlock } from '@/features/stopwatch/start-block';
+import { StopwatchSummary } from '@/features/stopwatch/stopwatch-summary';
 import { withoutProgress } from '@/features/stopwatch/timed-items';
+import { timedLogsOf, totalMinutes } from '@/features/stopwatch/timed-logs';
 import { TodayTimes } from '@/features/stopwatch/today-times';
 import { useTimedHabits } from '@/features/stopwatch/use-stopwatch';
 import { useStopwatchRun } from '@/features/stopwatch/use-stopwatch-run';
@@ -38,9 +40,10 @@ import { deviceTimeZone, todayIn } from '@/shared/lib/dates';
 
 /**
  * The stopwatch (flow 09): the free habits counted in minutes by area and category, as Today shows
- * them. The time shows only for a picked habit or an open run, over the list. "Log time" picks the
- * habit in a dialog and times it or logs minutes already done. The run lives in Dexie and the
- * outbox, so it keeps its time with the app closed or offline.
+ * them, after the sum of the day and before the times of today. The time shows only for a picked
+ * habit or an open run, over the list. "Log time" picks the habit in a dialog and times it or logs
+ * minutes already done. The run lives in Dexie and the outbox, so it keeps its time with the app
+ * closed or offline.
  */
 export function StopwatchPage() {
   const { t, i18n } = useTranslation(['stopwatch', 'today', 'onboarding']);
@@ -123,6 +126,17 @@ export function StopwatchPage() {
       ? week.data.habits.map((row) => [row.habit.id, row.cells] as const)
       : [],
   );
+  const times = timedLogsOf(habits, logs);
+  const metaOf = ({ habit, period }: TodayHabit) => {
+    const branch = branches.get(habit.subcategory);
+    const { horizon, met_occurrences: met, due_occurrences: due } = period;
+    return [
+      branch ? nameIn(branch.subcategory, locale) : undefined,
+      horizon === 'month' && due > 0 ? t('today:card.month', { met, due }) : undefined,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  };
   const blockOf = (habit: Pick<TodayHabit['habit'], 'id' | 'repeatable' | 'start_date'>) =>
     startBlock(
       habit,
@@ -177,6 +191,7 @@ export function StopwatchPage() {
       }
     >
       <Stack gap={6}>
+        <StopwatchSummary items={items} minutes={totalMinutes(times)} known={data !== undefined} />
         {run || timed ? <Stack id={timerId}>{panel}</Stack> : null}
         <TodayHabits
           id="timed"
@@ -185,29 +200,25 @@ export function StopwatchPage() {
           branches={branches}
           day={localToday}
           closed={false}
-          habit={(item, view, headingLevel) => {
-            const branch = branches.get(item.habit.subcategory);
-            return (
-              <TodayHabitCard
-                key={item.habit.id}
-                item={item}
-                meta={branch ? nameIn(branch.subcategory, locale) : ''}
-                week={cells.get(item.habit.id)}
-                day={localToday}
-                when="today"
-                headingLevel={headingLevel}
-                view={view}
-                action={actionOf(item, view)}
-                notSynced={pending.has(item.habit.id)}
-                onServing={(next) => void logServing(next)}
-                onOpenSheet={setSheetFor}
-              />
-            );
-          }}
+          habit={(item, view, headingLevel) => (
+            <TodayHabitCard
+              key={item.habit.id}
+              item={item}
+              meta={metaOf(item)}
+              week={cells.get(item.habit.id)}
+              day={localToday}
+              when="today"
+              headingLevel={headingLevel}
+              view={view}
+              action={actionOf(item, view)}
+              notSynced={pending.has(item.habit.id)}
+              onServing={(next) => void logServing(next)}
+              onOpenSheet={setSheetFor}
+            />
+          )}
         />
         <TodayTimes
-          habits={habits}
-          logs={logs}
+          times={times}
           branches={branches}
           timeZone={timeZone}
           onOpen={(habit) => setSheetFor(items.find((item) => item.habit.id === habit.id) ?? null)}
@@ -248,8 +259,10 @@ export function StopwatchPage() {
           void saveLog(item, entry, edited);
         }}
         onDelete={(item, log) => {
-          void removeLog(item, log);
-          toast(t('today:sheet.logs.deleted'));
+          removeLog(item, log).then(
+            () => toast(t('today:sheet.logs.deleted')),
+            () => toast(t('today:sheet.logs.deleteFailed'), { tone: 'info' }),
+          );
         }}
       />
       <TodayTimer />

@@ -4,6 +4,11 @@
     "description": "Mide el tiempo de un hábito libre que se cuenta en minutos.",
     "loading": "Cargando el cronómetro"
   },
+  "summary": {
+    "label": "Tu tiempo de hoy",
+    "minutes": "Llevas {{minutes}} hoy.",
+    "nothingDue": "Hoy no te toca ningún hábito para medir."
+  },
   "empty": {
     "title": "Aún no tienes hábitos para medir",
     "body": "El cronómetro mide hábitos libres que se cuentan en minutos.",
@@ -90,22 +95,13 @@
     "title": "Hábitos para medir"
   },
   "times": {
-    "title": "Tiempos de hoy · {{total}}",
+    "title": "Tiempos de hoy",
     "count_one": "{{count}} registro",
     "count_other": "{{count}} registros",
     "empty": "Aún no has registrado tiempo hoy.",
     "filter": "Origen",
     "all": "Todos",
-    "noOptions": "No hay opciones.",
-    "pages": {
-      "label": "Páginas de los tiempos de hoy",
-      "page": "Página {{page}}",
-      "status": "Página {{page}} de {{total}}",
-      "previous": "Página anterior",
-      "next": "Página siguiente",
-      "first": "Estás en la primera página",
-      "last": "Estás en la última página"
-    }
+    "pages": "Páginas de los tiempos de hoy"
   },
   "card": {
     "pick": "Cronómetro",
