@@ -46,7 +46,7 @@ describe('AppHeader', () => {
     const header = screen.getByRole('banner');
     expect(within(header).getByRole('img', { name: 'Mi Kairo' })).toBeVisible();
     expect(header.className).toContain('h-header');
-    expect(header.querySelector('[data-part="week"]')?.className).toContain('flex-col');
+    expect(header.querySelector('[data-part="lines"]')?.className).toContain('flex-col');
   });
 
   it('drops the mark and adds the border on a desktop', () => {
@@ -55,7 +55,7 @@ describe('AppHeader', () => {
     expect(header.className).toContain('h-header-lg');
     expect(header.className).toContain('border-b');
     expect(within(header).getByRole('img', { name: 'Mi Kairo' }).className).toContain('hidden');
-    expect(header.querySelector('[data-part="week"]')?.className).toContain('items-baseline');
+    expect(header.querySelector('[data-part="lines"]')?.className).toContain('items-baseline');
   });
 
   it('switches by the screen width by default', () => {
@@ -80,13 +80,17 @@ describe('AppHeader', () => {
     expect(screen.getByRole('link', { name: 'Notifications' })).toHaveFocus();
   });
 
-  it('gives the week the line of the dates when it does not fit in one, below 768 px', () => {
+  it('never cuts the week below 768 px: the lines show whole or leave together', () => {
     renderHeader('responsive', true);
     const week = screen.getByRole('banner').querySelector('[data-part="week"]');
-    expect(week).toHaveClass('max-h-10', 'overflow-hidden', 'md:max-h-none');
-    expect(week?.firstElementChild).toHaveClass('line-clamp-2', 'shrink-0', 'md:line-clamp-1');
-    // The dates stay in the page for a screen reader.
-    expect(week?.lastElementChild).toHaveClass('truncate', 'shrink-0');
+    expect(week).toHaveClass('h-10', 'flex-wrap', 'overflow-hidden', 'md:flex-nowrap');
+    // The strut opens the first line, so lines that do not fit beside it wrap out of the box.
+    expect(week?.firstElementChild).toHaveAttribute('data-part', 'week-strut');
+    expect(week?.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    expect(week?.firstElementChild).toHaveClass('h-full', 'md:hidden');
+    // Both stay in the page for a screen reader.
+    expect(screen.getByText('Week 51')).toHaveClass('whitespace-nowrap');
+    expect(screen.getByText('15 to 21 December')).toHaveClass('w-0', 'min-w-full', 'truncate');
   });
 
   it('truncates the dates and drops the timer below 1024 px, so the bar fits 320 px (WCAG 1.4.10)', () => {

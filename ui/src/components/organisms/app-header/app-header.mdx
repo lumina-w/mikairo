@@ -31,7 +31,7 @@ AppHeader renders a [Logo](?path=/docs/atoms-logo--docs). The controls at the en
 
 1. **Bar:** 56 px on `header-bg` with a blur below 768 px; 64 px on `surface` with a 1 px `border` at the bottom from 768 px.
 2. **Mark:** the [Logo](?path=/docs/atoms-logo--docs) isotype, named by `productName`, below 768 px only.
-3. **Week:** `heading` at 14 px `semibold` in `fg`; `subheading` at 12 px `medium` in `fg-muted`, under it below 768 px and on the same baseline from 768 px. Below 768 px a `heading` too long for one line takes the line of the dates; the dates truncate.
+3. **Week:** `heading` at 14 px `semibold` in `fg`; `subheading` at 12 px `medium` in `fg-muted`, under it below 768 px and on the same baseline from 768 px. Below 768 px the `heading` is never cut: when the controls leave no room for it whole, both lines leave together and stay for a screen reader; the dates truncate.
 4. **Timer:** the optional [MiniTimer](?path=/docs/organisms-minitimer--docs) in its `header` layout, from 1024 px only, before the controls.
 5. **Controls:** what the product passes, 4 px apart: the [SyncIndicator](?path=/docs/molecules-syncindicator--docs), the [NotificationBell](?path=/docs/molecules-notificationbell--docs), the [CoinCounter](?path=/docs/molecules-coincounter--docs) and the [AccountMenu](?path=/docs/molecules-accountmenu--docs).
 
@@ -181,6 +181,21 @@ No `subheading`: the week alone.
   rows={[{ part: 'Week', token: '--mk-color-fg', utility: 'text-fg' }]}
 />
 
+### Without room for the week
+
+A phone whose controls fill the bar: the week and its dates leave together, and a screen reader still reads them.
+
+**When to use:** shown by itself when the week does not fit whole.
+
+**When not to use:** to hide the week on purpose; the bar always gets its `heading`.
+
+<ThemePreview of={AppHeaderStories.NoRoomForTheWeek} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Lines', utility: 'flex-wrap overflow-hidden', value: 'out of sight' }]}
+/>
+
 ### Timer running
 
 From 1024 px a session or a stopwatch runs: the MiniTimer pill sits before the controls.
@@ -205,7 +220,7 @@ From 1024 px a session or a stopwatch runs: the MiniTimer pill sits before the c
 
 ### Phone
 
-Below 768 px the bar is 56 px on the translucent `header-bg`, with the mark and the two lines stacked. When the week does not fit in one line, such as at 360 px, it wraps onto the line of the dates, which hide.
+Below 768 px the bar is 56 px on the translucent `header-bg`, with the mark and the two lines stacked. When the week does not fit whole beside the controls, such as at 360 px with a streak and the coins, both lines leave together.
 
 **Applies:** container below 768 px.
 
@@ -215,7 +230,7 @@ Below 768 px the bar is 56 px on the translucent `header-bg`, with the mark and 
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Lines', utility: 'flex-col truncate', value: 'stacked' }]}
+  rows={[{ part: 'Lines', utility: 'flex-col flex-wrap', value: 'stacked, whole or out' }]}
 />
 
 ### Tablet
@@ -278,7 +293,7 @@ From 1024 px the MiniTimer of a running session or stopwatch shows before the co
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `header`, the `banner` landmark, with the week as text.
 - [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the week, the timer, then the controls.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. `fg` and `fg-muted` on `header-bg` and `surface` in both themes.
-- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two directions. The week wraps, the dates truncate and the timer leaves below 1024 px, so the bar fits a 320 px screen.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two directions. The week shows whole or leaves, the dates truncate and the timer leaves below 1024 px, so the bar fits a 320 px screen.
 
 AppHeader takes no keyboard input of its own. Tab reaches the timer and then each control, in order; their keys are in their own pages.
 

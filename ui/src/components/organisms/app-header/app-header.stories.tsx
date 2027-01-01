@@ -4,6 +4,7 @@ import { fn } from 'storybook/test';
 import { AccountMenu } from '@/components/molecules/account-menu';
 import { CoinCounter } from '@/components/molecules/coin-counter';
 import { NotificationBell } from '@/components/molecules/notification-bell';
+import { StreakFlame } from '@/components/atoms/streak-flame';
 import { SyncIndicator } from '@/components/molecules/sync-indicator';
 import { AppHeader } from '@/components/organisms/app-header';
 import { MiniTimer } from '@/components/organisms/mini-timer';
@@ -89,6 +90,18 @@ export const Desktop: Story = {
 export const Offline: Story = { tags: ['!dev'], args: { children: controls({ offline: true }) } };
 export const NothingUnread: Story = { tags: ['!dev'], args: { children: controls({ unread: 0 }) } };
 export const WithoutDates: Story = { tags: ['!dev'], args: { subheading: undefined } };
+export const NoRoomForTheWeek: Story = {
+  tags: ['!dev'],
+  args: {
+    heading: 'Week 53',
+    children: (
+      <>
+        <StreakFlame count={4} unit="months" unitLabel="4 mo." label="4 months" locale="en-US" />
+        {controls({ unread: 14, offline: true })}
+      </>
+    ),
+  },
+};
 export const DesktopWithTimer: Story = {
   tags: ['!dev'],
   args: {

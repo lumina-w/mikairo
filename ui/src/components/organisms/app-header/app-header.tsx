@@ -42,19 +42,39 @@ const markClasses: Record<AppHeaderLayout, string> = {
   responsive: 'md:hidden',
 };
 
-// Stacked, the box is two heading lines high: a week too long for one line takes the second one and
-// pushes the dates out of sight, so its number never gets cut.
-const linesClasses: Record<AppHeaderLayout, string> = {
-  mobile: 'max-h-10 flex-col overflow-hidden',
-  desktop: 'flex-row items-baseline gap-2',
+// Stacked, the box is one line of a wrapping flex, opened by the strut: the two lines go whole beside
+// it or, when the controls leave too little room for the week, wrap out of sight together.
+const weekClasses: Record<AppHeaderLayout, string> = {
+  mobile: 'h-10 flex-wrap content-start overflow-hidden',
+  desktop: '',
   responsive:
-    'max-h-10 flex-col overflow-hidden md:max-h-none md:flex-row md:items-baseline md:gap-2',
+    'h-10 flex-wrap content-start overflow-hidden md:h-auto md:flex-nowrap md:overflow-visible',
+};
+
+const strutClasses: Record<AppHeaderLayout, string> = {
+  mobile: '',
+  desktop: 'hidden',
+  responsive: 'md:hidden',
+};
+
+const linesClasses: Record<AppHeaderLayout, string> = {
+  mobile: 'h-full flex-col justify-center',
+  desktop: 'min-w-0 flex-row items-baseline gap-2',
+  responsive:
+    'h-full flex-col justify-center md:h-auto md:min-w-0 md:flex-row md:items-baseline md:justify-start md:gap-2',
 };
 
 const headingClasses: Record<AppHeaderLayout, string> = {
-  mobile: 'line-clamp-2 shrink-0',
+  mobile: 'whitespace-nowrap',
   desktop: 'truncate',
-  responsive: 'line-clamp-2 shrink-0 md:line-clamp-1 md:shrink',
+  responsive: 'whitespace-nowrap md:truncate',
+};
+
+// Stacked, the dates take the room the week has and never ask for more.
+const datesClasses: Record<AppHeaderLayout, string> = {
+  mobile: 'w-0 min-w-full',
+  desktop: '',
+  responsive: 'w-0 min-w-full md:w-auto md:min-w-0',
 };
 
 const timerClasses: Record<AppHeaderLayout, string> = {
@@ -66,8 +86,9 @@ const timerClasses: Record<AppHeaderLayout, string> = {
 /**
  * The top bar of every page of the AppShell: the current week and its dates at the start, and the
  * sync state, the notification bell, the coins and the account at the end. Below 768 px it shows the
- * product's mark and stacks the two lines; from 768 px it sits on `surface` with a bottom border,
- * and from 1024 px it holds the MiniTimer of a running session.
+ * product's mark and stacks the two lines, which leave together when the week does not fit whole;
+ * from 768 px it sits on `surface` with a bottom border, and from 1024 px it holds the MiniTimer of a
+ * running session.
  */
 export function AppHeader({
   children,
@@ -84,13 +105,24 @@ export function AppHeader({
       className={cn('flex w-full shrink-0 items-center gap-3', rootClasses[layout], className)}
     >
       <Logo label={productName} size="sm" className={markClasses[layout]} />
-      <div data-part="week" className={cn('flex min-w-0', linesClasses[layout])}>
-        <p className={cn('m-0 text-sm font-semibold text-fg', headingClasses[layout])}>{heading}</p>
-        {subheading && (
-          <p className="m-0 shrink-0 truncate text-xs font-medium text-fg-muted md:shrink">
-            {subheading}
+      <div data-part="week" className={cn('flex min-w-0 grow', weekClasses[layout])}>
+        <span
+          aria-hidden="true"
+          data-part="week-strut"
+          className={cn('h-full w-px', strutClasses[layout])}
+        />
+        <div data-part="lines" className={cn('flex grow', linesClasses[layout])}>
+          <p className={cn('m-0 text-sm font-semibold text-fg', headingClasses[layout])}>
+            {heading}
           </p>
-        )}
+          {subheading && (
+            <p
+              className={cn('m-0 truncate text-xs font-medium text-fg-muted', datesClasses[layout])}
+            >
+              {subheading}
+            </p>
+          )}
+        </div>
       </div>
       <div className="ms-auto flex shrink-0 items-center gap-1">
         {timer && (
