@@ -22,6 +22,7 @@ where it could be read, against GitHub.
 <!-- toc -->
 - [1. Where the product stands](#1-where-the-product-stands)
 - [2. On the branch, before the pull request](#2-on-the-branch-before-the-pull-request)
+  - [Shop](#shop)
 - [3. After the merge into dev](#3-after-the-merge-into-dev)
 - [4. Release of the MVP](#4-release-of-the-mvp)
   - [4.1 Privacy and legal](#41-privacy-and-legal)
@@ -92,7 +93,7 @@ already built or tested:
 | Sessions | Not reviewed |
 | Stopwatch | Not reviewed |
 | Reports | In progress: reviewed on 01-01-2027 and its changes built, not tested; the owner still has to try it |
-| Shop | In progress: reviewed on 01-01-2027 and its changes built (flow 19, decision 10), not tested; the owner still has to try it |
+| Shop | In progress: second redesign of 01-01-2027 on the branch, not tested; what is left is under [Shop](#shop) |
 | Profile | Not reviewed |
 | Settings | Not reviewed |
 | Notifications | Not reviewed |
@@ -267,6 +268,51 @@ the lock.
     `today-page.test.tsx` and, of `e2e/`, `today`, `tasks` and `savings`. Look at
     both windows at 360x640. The groups left closed on a device open once again,
     since their keys now say how the section is grouped.
+- [ ] `web`, `ui`, `api`: **finish what the owner asked for in Today**
+  (01-01-2027). Everything below is pushed unless it says "to write", and none of
+  it ran: no types, lint, tests, build or end-to-end, only Prettier.
+  - **One size for every create and edit dialog with steps** (approved): 640 px
+    wide and 560 px high, fixed on every step from 768 px; a sheet in one column
+    on a phone. Title, steps and buttons never move, with no scroll on a computer.
+    Short fields in pairs, a lone one in half the row; the full row only for
+    names, long texts and search; option cards in two columns of one height (the
+    7, 30 and 90 days of a habit in three); required first with the asterisk,
+    optional last; a step that does not fit is split and one almost empty is
+    joined, asking the owner first. A dialog without steps is 640 px wide
+    (`size="lg"`) and as tall as its content.
+    - Done in `StepDialog`, without its `compact` prop, and its token.
+    - To write: this rule in `web/docs/frontend-architecture.md`.
+    - To do, each session its own form: Habits, Goals, Vision (objective, savings
+      plan, tasks), Stopwatch (log time) and Sessions. `compact` leaves
+      `habit-dialog-frame.tsx`, `habit-form-dialog.tsx`,
+      `register-time-dialog.tsx` and `objective-form-dialog.tsx` right before the
+      build, or the types of `web` fail after it.
+    - To measure on screen: that the tallest step of each form fits in 560 px.
+  - **Info popovers** of one standard width, 480 px (`info-popover.tsx`,
+    `habit-kind.tsx`); the tables of Calendar keep their own. Done; look at them on
+    a phone and check that none scrolls sideways.
+  - **Lists as wide as their input**, also date, time and number (`b748dcbf`).
+    Done; look at every kind after the build.
+  - **Areas and categories are text only**, the dots go on the habits
+    (`e206b10a`), and habits are no longer grouped by type, only filtered
+    (`a358bd97`, `e89fc529`).
+  - The ten corrections of the review (approved): list columns at 1280 px, whole
+    week in the header, badge of the bell, singular units, "Keep mine", filters
+    kept between days, tasks read from the day on screen, names of the streak and
+    coins links and the theme without repeated tokens. Done but for one.
+    To write: in `web/src/shared/offline/sync-engine.ts`, a log created offline
+    that the server rejects with `day_already_logged` also deletes its local row
+    (entity `habit_log`, op `upsert`, created on the device), with two tests, in
+    flow 08 and in `web/docs/offline.md`.
+  - To write: the filters of Today in flows 22 and 24.
+  - In the test turn of Today: types, lint, the unit tests, and `today`, `tasks`,
+    `savings`, `soft-changes`, `breadcrumbs` and `dialogs.no-scroll` of `e2e/`.
+    Look first at the header at 360 and 390 px, the list at 1280 and 1440 px and
+    the casts of `keep-mine.ts`.
+  - To finish: the review on screen, about a quarter done (light, Spanish). Left:
+    most dialogs, dark, English, other days, keyboard, zoom, animations, the new
+    filters and performance. Not checked against the backend: Google blocks, focus
+    sessions, connecting Google and the deployed servers.
 - [ ] `api`, `web`: **test the new Reports page and the yearly report**
   (30-12-2026, flow 17 decisions 8 and 9), pushed without tests by owner
   decision. Only Prettier, Black and the type generation ran:
@@ -507,25 +553,98 @@ the lock.
   - Run the two tests of "Today's times" in the history format, written on
     1-1-2027 and never run: ten on a page, the filter by source, a row that opens
     the logs of its habit, and the text without times.
-- [ ] `web`, `api`, `docs`, `ui`: **test the new Shop** (flow 19, decisions 8 to
-  10, 30-12-2026 and 01-01-2027), pushed without its tests by owner decision. The code and its
-  docs are complete; to close it:
-  - `web`: run its types, lint, unit tests and build, and of `e2e/`,
-    `gamification.spec.ts` and the four dialogs of the Shop in
-    `dialogs.no-scroll.spec.ts`, on a computer and a phone. None ran on this
-    version.
-  - `api`: run the gamification tests (the history of freezes is new), the
-    vision, plans, categories and integrations tests, the contract test on the
-    branch as pushed and the coverage gate.
-  - `docs`, `ui`: run their checks, builds and `docs_check.py`; the shield pages
-    of the guide and `FreezeCard` and `StreakShieldSlots` of `ui` changed.
-  - **Owner:** try the three tabs with real data, on a computer and a phone.
 - [ ] `repo`: with everything on the branch, run the end-to-end tests, the
   coverage gate, the builds and a code review.
 - [ ] **Owner:** try the board of the vision and the dragging of tasks on a
   touch tablet and with a screen reader. They were only tested in Chrome, with
   a mouse and an emulated finger.
 - [ ] **Owner:** approve the pull request into `dev`.
+
+### Shop
+
+Flow 19. Paused on 01-01-2027 at the request of the owner. All the work is on
+`feature/app-improvements`, pushed without its tests.
+
+**What the owner asked (01-01-2027).** The first redesign (three tabs) is
+better than the old page, but the page still scrolls too much: the habits that
+can be protected and those that cannot take too much room. Show about five
+habits with a search, as in the Habits page; redesign "Cómo ganar"; and in the
+History put the filter behind a button, as in the other pages. The tabs, the
+explanation of a shield and the pages of the History stay.
+
+**Approved proposal (01-01-2027), in full.**
+
+- **Top, in the three tabs:** two cards side by side, also on a phone. Saldo
+  (coins variant) with how far the next shield is, in the texts of
+  `nextFreeze`; Protectores with "de 3 como máximo". The balance is also said
+  in words to a screen reader.
+- **Tienda**, in this order: the short purchase card (`FreezeCard` with no
+  days); the locks, only when there are any; "Tus hábitos de hoy", one list of
+  five a page with a search over all of them that ignores case and accents,
+  those that can be protected first, the reason of a refusal in its row, a new
+  search back on page 1, and a text each for no habits, no match, loading,
+  failed and offline; and "Cómo funciona un protector", beside the list on a
+  computer and folded at the end on a phone, never twice for a screen reader.
+  The confirmation and the limit of one a day stay. The list keeps its place
+  when a search starts.
+- **Cómo ganar:** a segmented control, Hábitos, Metas or Reglas. Hábitos picks
+  a frequency (daily first) and Metas a length (monthly first), always one
+  chosen. Four cards with signed amounts, two a row on a phone, each with a
+  line that says when it applies: objetivo, parcial, mínimo and sin cumplir
+  for a habit (+6, +4, +2 and -4 a day); approved, not met, sub-goal approved
+  and sub-goal not met for a goal (+100, -200, +30 and -60 a month). Every
+  amount comes from `GET /wallet`. When coins arrive and what a failed monthly
+  goal or main objective locks stay in short texts.
+- **Historial:** the dropdown becomes the "Filtrar" button; rows and pages do
+  not change.
+- Only components of `@mikairo/ui`, no style of its own and no API change.
+
+**Done, not run:** the top cards, Tienda and Cómo ganar, with their texts in
+`es` and `en`, the unit tests and `gamification.spec.ts`. Files, in
+`web/src/features/gamification/`: `shop-page.tsx`, `shop-store.tsx`,
+`protect-today.tsx` (new, the list), `shop-earn.tsx` and `shop-page.test.tsx`;
+and `web/src/shared/i18n/extra/{es,en}/shop.json`. The mocks did not need a
+change.
+
+**Left:**
+
+- [ ] `web`: the filter button of the History, approved. It uses
+  `HistoryFilter`, and waits for Goals to commit
+  `web/src/shared/filters/history-filter.tsx`, which is never edited from
+  here. In `shop-history.tsx` it replaces the `SelectField`, returns to page 1
+  on a change and leaves the text `filter.empty` unused; the unit and
+  end-to-end tests open that filter as a combobox today.
+- [ ] `web`: the approved rule for Reglas in `shop-earn.tsx`. It waits for the
+  commit of Stopwatch with the field `focus_leave_coins` of `GET /wallet`; the
+  amount comes from that field. Title: "Salir sin guardar descuenta". Text: "Si
+  sales de un cronómetro o de una sesión de enfoque y confirmas que pierdes el
+  tiempo, se descuentan 2 monedas, salvo en el primer minuto. Cerrar la app o
+  bloquear el teléfono no descuenta. Tu saldo nunca baja de 0." Its movement
+  (`focus_left`) goes in the kind "Hábitos" of the History and needs its words
+  in `reason` and `why` of `shop.json` and its kind in the mocks.
+- [ ] `api`, `docs`: the documents still describe the first redesign. In
+  `api/docs/flows/19-shop.md`, the status line, "Web" and a new owner decision
+  13 (12 is the one of Stopwatch, in its own pending commit). In the guide, in
+  `es` and `en`: `coins.mdx` ("La Tienda de monedas") and `streak-shield.mdx`
+  ("Usar un protector" still names the folded "Hábitos que no puedes proteger
+  hoy", which is gone).
+- [ ] `web`: no test of the Shop has ever run on this version or the one
+  before. Run the types, lint, unit tests and build, and of `e2e/`,
+  `gamification.spec.ts` and the four dialogs of the Shop in
+  `dialogs.no-scroll.spec.ts`, on a computer and a phone.
+- [ ] `web`: look at the page in a browser, never done: long labels such as
+  "Submeta no cumplida" may be cut in a card on a phone of 360 px, and the list
+  gets shorter when a search finds fewer than five habits.
+- [ ] `api`: run the gamification tests (the history of freezes is new), the
+  vision, plans, categories and integrations tests, the contract test and the
+  coverage gate. `test_pending_operations` of `core/tests/test_contract.py`
+  failed in a run of Vision for `GET /store/streak-freezes/events`, maybe
+  because it loaded before the endpoint was saved: run it again.
+- [ ] `docs`, `ui`: run their checks, builds and `docs_check.py`; the shield
+  pages of the guide and `FreezeCard` and `StreakShieldSlots` of `ui` changed.
+- [ ] `repo`: this clone has no git hooks installed (`pnpm run setup`), so
+  nothing checks the format or the commit messages before a push.
+- [ ] **Owner:** try the three tabs with real data, on a computer and a phone.
 
 ## 3. After the merge into dev
 
