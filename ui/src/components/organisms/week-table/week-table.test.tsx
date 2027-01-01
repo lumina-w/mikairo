@@ -178,7 +178,7 @@ describe('WeekTable', () => {
       </>,
     );
     const marks = [...container.children];
-    for (const mark of marks) expect(mark).toHaveClass('rounded-full', 'bg-surface-sunken');
+    for (const mark of marks) expect(mark).toHaveClass('rounded-full', 'bg-track');
     // The word needs the 44 px circle, also in the small size.
     expect(marks.map((mark) => mark.classList.contains('size-tap'))).toEqual([
       true,
@@ -188,7 +188,7 @@ describe('WeekTable', () => {
     ]);
     for (const mode of ['light', 'dark'] as const) {
       const c = tokens.color[mode];
-      expect(contrastRatio(c['fg-muted'], c['surface-sunken'])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(c['fg-muted'], c.track)).toBeGreaterThanOrEqual(4.5);
     }
   });
 

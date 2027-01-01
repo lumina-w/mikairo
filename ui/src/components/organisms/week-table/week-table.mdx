@@ -31,7 +31,7 @@ The WeekTable is the grid of the Week tab of Calendar: one row per habit and one
 2. **Caption:** `caption`, read and not shown, which names the table and its scroll region.
 3. **Day headers:** the day name in `fg-muted`, one letter below a 768 px column and a short word from it, over the day number, from `weekOf`, `weekStartDay` and `locale`; the full date is read. With `onSelectDay` each header is a button named by `dayLabel`. Today's header is filled with `action-subtle`.
 4. **Habit header:** a [CategoryDot](?path=/docs/atoms-categorydot--docs) and the name, or the product's link to the habit around it, cut with an ellipsis past 96 px (240 px from a 768 px column, 320 px from 1024 px), fixed on the left while the table scrolls. With `rows[].onSelect` the name is a button instead, such as to open the detail in place.
-5. **Day cell:** a [StatusControl](?path=/docs/atoms-statuscontrol--docs), a 2 px dashed 44 px ring in `fg-subtle`, with no fill, for a scheduled day still to come, a `fg-muted` Minus [Icon](?path=/docs/atoms-icon--docs) in a `surface-sunken` circle for a day that does not apply, a word in `2xs` `fg-muted` in the same circle for a free day (each reads its `label` through [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs)), or the product's own content.
+5. **Day cell:** a [StatusControl](?path=/docs/atoms-statuscontrol--docs), a 2 px dashed 44 px ring in `fg-subtle`, with no fill, for a scheduled day still to come, a `fg-muted` Minus [Icon](?path=/docs/atoms-icon--docs) in a `track` circle for a day that does not apply, a word in `2xs` `fg-muted` in the same circle for a free day (each reads its `label` through [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs)), or the product's own content.
 6. **Counter:** `met/scheduled` in `success-text` once every scheduled day is met, otherwise in `fg`; `labels.counter` is read in its place.
 7. **Quit separator:** a row with `labels.quit` and a top border, shown only when there are habits to quit.
 8. **Group line:** with `groups`, the name of the group, a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) heading of [Link](?path=/docs/atoms-link--docs) steps when it has an address, over its `progress`, with an [Icon](?path=/docs/atoms-icon--docs) chevron at its end; the shares of the group fill the day columns and Total, so a closed group still says how its week goes. Pressing anywhere on the header but its links unfolds or folds its rows; with reduced motion they only fade in.
@@ -322,8 +322,8 @@ A scheduled day still to come is a 2 px dashed ring in `fg-subtle`, with no fill
     { part: 'Ring width', token: '--mk-border-width-strong', value: '2 px' },
     {
       part: 'Dash and free circle',
-      token: '--mk-color-surface-sunken',
-      utility: 'bg-surface-sunken',
+      token: '--mk-color-track',
+      utility: 'bg-track',
     },
     { part: 'Dash', token: '--mk-color-fg-muted', component: 'Atoms/Icon' },
     { part: 'Free word', token: '--mk-color-fg-muted', utility: 'text-2xs text-fg-muted' },

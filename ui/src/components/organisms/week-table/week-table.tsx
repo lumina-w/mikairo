@@ -297,7 +297,7 @@ const scheduledRing =
 
 // The marks with no status of their own: the dash of a day that does not apply and the word of a free one.
 const softCircle =
-  'inline-flex shrink-0 items-center justify-center rounded-full bg-surface-sunken text-fg-muted';
+  'inline-flex shrink-0 items-center justify-center rounded-full bg-track text-fg-muted';
 
 // The tree of an open group, as GroupedSection draws it: one line that every first cell continues,
 // so it stays whole through headings and rows. A phone gives it 14 px, so the names keep their room.
