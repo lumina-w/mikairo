@@ -448,7 +448,8 @@ function GoalForm({
 
   const rules = {
     needsArea: creatingParent && !parentId && !checkpoint && !subgoal && !draft.objective,
-    needsCategory: asSubgoal,
+    // An objective of the quarter may leave it empty.
+    needsCategory: asSubgoal || !quarterly,
     firstDay: started && editGoal ? editGoal.deadline : firstDay,
     lastDay,
   };
@@ -692,7 +693,7 @@ function GoalForm({
             : undefined
         }
         category={{
-          required: asSubgoal,
+          required: rules.needsCategory,
           value: draft.category,
           options: optionsOf(areaNode?.categories ?? [], locale),
           onChange: (value) =>

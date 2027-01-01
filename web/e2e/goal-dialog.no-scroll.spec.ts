@@ -92,6 +92,8 @@ for (const lang of ['es', 'en'] as const) {
     await dialogOf(page).getByRole('combobox').first().waitFor();
     await fits(page, 'place');
     await choose(page, 1, 0);
+    await fits(page, 'place, no category');
+    await choose(page, 2, 0);
     await submit(page);
 
     const title = dialogOf(page).locator('input:not([type=date])').first();

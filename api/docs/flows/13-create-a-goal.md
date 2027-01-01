@@ -178,12 +178,14 @@ them offline.
   - "Create goal" opens the form with the horizon and the period on screen, or
     with the current period from a past one.
   - History lists the closed goals as every history of the app does
-    (`web/docs/frontend-architecture.md`, "History"), filtered by result.
+    (`web/docs/frontend-architecture.md`, "History"), filtered by result with
+    the filter button.
   - `?area=`, `?category=` and `?horizon=` start the filters of Month or Week.
     The older `?view=now`, `next` and `archived` still work.
 - `/goals/new?horizon=&period_start=&parent_id=&subgoal_of_id=`: the form, a
   dialog over the screen the person is on; its address opens it over `/goals`.
-  Five steps that never scroll: period and area (the category for a sub-goal),
+  Five steps that never scroll: period, area and category (only the
+  category for a sub-goal; an objective of the quarter may leave it empty),
   goal (title and deadline), reason (why, verification and the optional
   notes), habits (optional) and metrics, one metric at a time. The habits are
   found by name in one list, and the chosen ones stay under the field, each
@@ -239,5 +241,7 @@ session once this flow is approved.
 8. **Three per period (30-12-2026).** Each period of a horizon takes up to 3
    parent goals instead of one, and each pays and deducts its full coins. A
    goal may have a category of its area and be for an objective of the vision;
-   both can change while it is open. Names: a quarter is a quarterly objective,
+   both can change while it is open. The app asks for the category of a month
+   or a week (01-01-2027); the API keeps it optional, and an older goal without
+   one is asked when it is edited. Names: a quarter is a quarterly objective,
    of Vision; Goals keeps months and weeks (R34).

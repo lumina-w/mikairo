@@ -10,7 +10,13 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 
 from core.management.commands.seed_demo import free_spans
-from core.management.commands.seed_demo_data import EXTRA_GOALS, MONTHLY, SERIES, WEEKLY
+from core.management.commands.seed_demo_data import (
+    EXTRA_GOALS,
+    MONTHLY,
+    NEXT_WEEK_GOAL,
+    SERIES,
+    WEEKLY,
+)
 
 
 @pytest.mark.django_db
@@ -44,6 +50,14 @@ def test_demo_periods_have_several_goals_and_never_more_than_three():
         ("monthly", "2027-01-01"),
         ("weekly", "2026-12-28"),
     }
+
+
+def test_demo_goals_have_a_category_of_their_area():
+    goals = [spec["body"] for spec in MONTHLY.values()] + [body for *_, body, _ in EXTRA_GOALS]
+    goals += [*WEEKLY.values(), NEXT_WEEK_GOAL]
+    for goal in goals:
+        area = goal["category"].split(".")[0]
+        assert goal.get("area", area) == area, goal["title"]
 
 
 def test_open_blocks_fill_only_the_free_hours():

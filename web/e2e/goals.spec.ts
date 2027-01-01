@@ -34,6 +34,9 @@ test.describe('create a goal (flow 13)', () => {
     await expectAccessible(page);
     await dialog.getByRole('combobox', { name: /Área/ }).click();
     await page.getByRole('option', { name: 'Salud' }).click();
+    await expect(next).toHaveAttribute('aria-disabled', 'true');
+    await dialog.getByRole('combobox', { name: /Categoría/ }).click();
+    await page.getByRole('option').first().click();
     await next.click();
     await dialog.getByRole('textbox', { name: /^Título/ }).fill('Dormir mejor cada noche');
     await expectAccessible(page);

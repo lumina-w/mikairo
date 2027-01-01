@@ -93,6 +93,12 @@ describe('goal fields (flow 13, step 4)', () => {
     ).toEqual(['titleDigits', 'why', 'verification', 'deadline']);
   });
 
+  it('asks for the category where the goal needs one', () => {
+    const needed = { ...rules, needsCategory: true };
+    expect(goalProblems(draft, needed)).toEqual(['category']);
+    expect(goalProblems({ ...draft, category: 'work.career' }, needed)).toEqual([]);
+  });
+
   it('builds a parent goal and a sub-goal body', () => {
     const goal = toGoalCreate(draft, {
       kind: 'goal',

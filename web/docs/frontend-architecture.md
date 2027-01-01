@@ -119,16 +119,25 @@ as movements, notices or closed goals, has the same format:
 - plain rows with a divider (`ListRow` in a `ListSection`, or `NoticeRow`): the
   name on top, the detail and the date under it, the result at the end;
 - the newest first, in one column;
-- one `SelectField` on top when there are several kinds, with no "Filter and
+- one filter on top when there are several kinds: `HistoryFilter`
+  (`src/shared/filters/history-filter.tsx`), the filter button with its window
+  and a chip that takes the choice off. It holds one choice and goes back to
+  page 1. Inside a dialog (`notifications/notifications-dialog.tsx`) the filter
+  button opens a `Menu` with one choice, not the filter window, and shows the
+  active kind. Never a dropdown on the page (owner, 01-01-2027), "Filter and
   organize", groups or cards;
 - `Pagination` below, 10 rows on a page and 6 in a dialog, never "See more" nor
   an endless list;
 - a row opens its detail when it has more to show;
 - a text of its own when it is empty, and another when the filter finds nothing.
 
-Models: `gamification/shop-history.tsx`, `notifications/notifications-dialog.tsx`,
-`goals/goal-history.tsx` and, for the values of a metric,
-`goals/goal-metric-block.tsx`.
+Models: `goals/goal-history.tsx`, `notifications/notifications-dialog.tsx` in a
+dialog and, for the values of a metric, `goals/goal-metric-block.tsx`.
+
+Still with the dropdown, to change to `HistoryFilter`: the Shop
+(`gamification/shop-history.tsx`), Sessions, the movements of a savings plan
+(`savings/plan-movements.tsx`) and the results, logs and sessions of a habit and
+the sessions of a label (`habits/habit-detail/use-history-filter.tsx`).
 
 ## State management
 

@@ -1613,9 +1613,10 @@ def done_tasks() -> Iterator[tuple[str, date]]:
                     yield title, done
 
 
-def month(start: date, area: str | None = None) -> dict[str, Any]:
-    out = {"horizon": "monthly", "period_start": str(start)}
-    return {**out, "area": area} if area else out
+def month(start: date, category: str, *, own_area: bool = True) -> dict[str, Any]:
+    """The period and place of a goal; the goal or objective above it may give the area."""
+    out = {"horizon": "monthly", "period_start": str(start), "category": category}
+    return {**out, "area": category.split(".")[0]} if own_area else out
 
 
 MONTHLY_ON = {
@@ -1629,7 +1630,7 @@ MONTHLY: dict[str, dict[str, Any]] = {
     "september": {
         "habits": ["meditation", "journal"],
         "body": {
-            **month(date(2026, 9, 1), "health"),
+            **month(date(2026, 9, 1), "health.mental"),
             "title": "Empezar el día con calma",
             "why": "Septiembre viene pesado y no quiero arrancar corriendo.",
             "verification": "Mis registros de meditación y diario.",
@@ -1642,7 +1643,7 @@ MONTHLY: dict[str, dict[str, Any]] = {
     "october": {
         "under_quarter": True,
         "body": {
-            **month(date(2026, 10, 1)),
+            **month(date(2026, 10, 1), "work.entrepreneurship", own_area=False),
             "title": "Catálogo listo para publicar",
             "why": "Sin catálogo no hay tienda.",
             "verification": "Productos con foto, precio y descripción.",
@@ -1652,7 +1653,7 @@ MONTHLY: dict[str, dict[str, Any]] = {
     "november": {
         "under_quarter": True,
         "body": {
-            **month(date(2026, 11, 1)),
+            **month(date(2026, 11, 1), "work.entrepreneurship", own_area=False),
             "title": "Mis primeras ventas",
             "why": "Quiero comprobar que a alguien más le gusta.",
             "verification": "Pedidos pagados en noviembre.",
@@ -1662,7 +1663,7 @@ MONTHLY: dict[str, dict[str, Any]] = {
     "december": {
         "habits": ["training", "sleep", "walk"],
         "body": {
-            **month(date(2026, 12, 1), "health"),
+            **month(date(2026, 12, 1), "health.physical"),
             "title": "Cerrar el año con energía",
             "why": "Diciembre siempre me descuadra y este año no quiero.",
             "verification": "Entrenos, descanso y cómo me siento.",
@@ -1677,7 +1678,7 @@ MONTHLY: dict[str, dict[str, Any]] = {
     "january": {
         "habits": ["budget"],
         "body": {
-            **month(date(2027, 1, 1), "money"),
+            **month(date(2027, 1, 1), "money.spending"),
             "title": "Ordenar mis finanzas",
             "why": "Enero es el mes de poner las cuentas en su lugar.",
             "verification": "Presupuesto del año escrito y deudas al día.",
@@ -1730,7 +1731,7 @@ FAILED_WEEK, RETRY_WEEK = date(2026, 12, 14), date(2026, 12, 28)
 
 
 def _week(
-    area: str,
+    category: str,
     title: str,
     metric: str,
     levels: tuple[int, int],
@@ -1740,7 +1741,8 @@ def _week(
     check: str = "La cuenta que llevo aquí mismo.",
 ) -> dict[str, Any]:
     return {
-        "area": area,
+        "area": category.split(".")[0],
+        "category": category,
         "title": title,
         "metric": metric,
         "levels": levels,
@@ -1752,26 +1754,32 @@ def _week(
 
 
 _WEEKS = [
-    _week("home", "Sacar lo que no uso", "Cajas donadas", (2, 4), 4),
-    _week("work", "Hablar con posibles clientes", "Conversaciones", (3, 5), 5),
-    _week("relationships", "Ver a mis amigos", "Planes con amigos", (1, 2), 2),
-    _week("money", "Semana sin domicilios", "Comidas en casa", (10, 14), 12),
-    _week("work", "Fotos del primer lote", "Productos fotografiados", (6, 10), 10),
-    _week("education", "Avanzar el curso de fotografía", "Lecciones vistas", (3, 5), 4),
-    _week("work", "Escribir el catálogo", "Descripciones", (8, 12), 12),
-    _week("health", "Cocinar para toda la semana", "Almuerzos preparados", (3, 5), 5),
-    _week("leisure", "Volver a tocar en público", "Canciones ensayadas", (2, 3), 3),
-    _week("work", "Abrir la tienda", "Pruebas de compra", (3, 5), 5),
+    _week("home.order", "Sacar lo que no uso", "Cajas donadas", (2, 4), 4),
+    _week("work.entrepreneurship", "Hablar con posibles clientes", "Conversaciones", (3, 5), 5),
+    _week("relationships.friendships", "Ver a mis amigos", "Planes con amigos", (1, 2), 2),
+    _week("money.spending", "Semana sin domicilios", "Comidas en casa", (10, 14), 12),
+    _week("work.entrepreneurship", "Fotos del primer lote", "Productos fotografiados", (6, 10), 10),
     _week(
-        "relationships", "Organizar la fiesta de mis papás", "Invitados confirmados", (15, 25), 22
+        "education.complementary", "Avanzar el curso de fotografía", "Lecciones vistas", (3, 5), 4
     ),
-    _week("work", "Atender los primeros pedidos", "Pedidos enviados", (5, 8), 8),
-    _week("home", "Armar el árbol y la casa", "Cuartos listos", (2, 3), 3),
-    _week("work", "Pedidos de Navidad", "Pedidos despachados", (6, 10), 9),
-    _week("education", "Preparar el examen de inglés", "Simulacros", (3, 5), 1),
-    _week("relationships", "Tiempo en familia", "Comidas juntos", (3, 5), 5),
+    _week("work.entrepreneurship", "Escribir el catálogo", "Descripciones", (8, 12), 12),
+    _week("health.physical", "Cocinar para toda la semana", "Almuerzos preparados", (3, 5), 5),
+    _week("leisure.creativity", "Volver a tocar en público", "Canciones ensayadas", (2, 3), 3),
+    _week("work.entrepreneurship", "Abrir la tienda", "Pruebas de compra", (3, 5), 5),
     _week(
-        "education",
+        "relationships.family",
+        "Organizar la fiesta de mis papás",
+        "Invitados confirmados",
+        (15, 25),
+        22,
+    ),
+    _week("work.entrepreneurship", "Atender los primeros pedidos", "Pedidos enviados", (5, 8), 8),
+    _week("home.order", "Armar el árbol y la casa", "Cuartos listos", (2, 3), 3),
+    _week("work.entrepreneurship", "Pedidos de Navidad", "Pedidos despachados", (6, 10), 9),
+    _week("education.complementary", "Preparar el examen de inglés", "Simulacros", (3, 5), 1),
+    _week("relationships.family", "Tiempo en familia", "Comidas juntos", (3, 5), 5),
+    _week(
+        "education.complementary",
         "Preparar el examen de inglés",
         "Simulacros",
         (2, 3),
@@ -1789,7 +1797,7 @@ EXTRA_GOALS: list[tuple[str, date, str | None, dict[str, Any], list[tuple[date, 
         date(2026, 11, 30),
         "english",
         {
-            **month(date(2026, 12, 1)),
+            **month(date(2026, 12, 1), "education.complementary", own_area=False),
             "title": "Llegar lista al examen",
             "why": "Es el último mes para practicar.",
             "verification": "Los simulacros con su nota.",
@@ -1802,7 +1810,7 @@ EXTRA_GOALS: list[tuple[str, date, str | None, dict[str, Any], list[tuple[date, 
         date(2026, 11, 30),
         None,
         {
-            **month(date(2026, 12, 1), "money"),
+            **month(date(2026, 12, 1), "money.spending"),
             "title": "Regalos sin endeudarme",
             "why": "En enero siempre pago los regalos de diciembre.",
             "verification": "Los regalos comprados de contado.",
@@ -1817,6 +1825,7 @@ EXTRA_GOALS: list[tuple[str, date, str | None, dict[str, Any], list[tuple[date, 
         {
             "horizon": "weekly",
             "period_start": "2026-12-28",
+            "category": "work.entrepreneurship",
             "title": "Cerrar el año de la tienda",
             "why": "Quiero empezar enero sin pendientes.",
             "verification": "Pedidos entregados y reseñas respondidas.",
@@ -1832,6 +1841,7 @@ EXTRA_GOALS: list[tuple[str, date, str | None, dict[str, Any], list[tuple[date, 
             "horizon": "weekly",
             "period_start": "2026-12-28",
             "area": "home",
+            "category": "home.order",
             "title": "Recibir el año con la casa en orden",
             "why": "Vienen mis papás el 31.",
             "verification": "Los cuartos que ya quedaron listos.",
@@ -1844,7 +1854,7 @@ EXTRA_GOALS: list[tuple[str, date, str | None, dict[str, Any], list[tuple[date, 
         date(2026, 12, 29),
         "race",
         {
-            **month(date(2027, 1, 1)),
+            **month(date(2027, 1, 1), "health.physical", own_area=False),
             "title": "Empezar a correr sin afán",
             "why": "La carrera se prepara desde enero.",
             "verification": "Las salidas de cada semana.",
@@ -1861,7 +1871,7 @@ MISSED_YESTERDAY = "walk"
 
 # The goal of next week, planned ahead.
 NEXT_WEEK = date(2027, 1, 4)
-NEXT_WEEK_GOAL = _week("health", "Volver a la rutina", "Entrenos hechos", (2, 3), 0)
+NEXT_WEEK_GOAL = _week("health.physical", "Volver a la rutina", "Entrenos hechos", (2, 3), 0)
 
 # Sub-goals of the months that already have their goal: month, category, title, metric, levels.
 MONTH_SUBGOALS = {

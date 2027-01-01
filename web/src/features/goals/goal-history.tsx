@@ -3,7 +3,6 @@ import {
   ListRow,
   ListSection,
   Pagination,
-  SelectField,
   Stack,
   StatusPill,
   type StatusPillTone,
@@ -14,11 +13,11 @@ import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
 import { periodEndOf } from '@/features/goals/goal-periods';
 import type { Goal } from '@/features/goals/use-goals';
+import { HistoryFilter } from '@/shared/filters/history-filter';
 import { formatLocalDate, type LocalDate, weekRuleOf } from '@/shared/lib/dates';
 import { capitalizeFirst } from '@/shared/lib/format';
 
 const PAGE_SIZE = 10;
-const ALL = 'all';
 
 const RESULTS = ['approved', 'failed', 'rescheduled', 'archived'] as const;
 export type GoalResult = (typeof RESULTS)[number];
@@ -84,17 +83,13 @@ export function GoalHistory({
 
   return (
     <Stack gap={4}>
-      <SelectField
+      <HistoryFilter
         label={t('history.filter')}
-        placeholder={t('history.all')}
-        labels={{ empty: t('history.noOptions') }}
-        options={[
-          { value: ALL, label: t('history.all') },
-          ...RESULTS.map((value) => ({ value, label: t(`history.results.${value}`) })),
-        ]}
-        value={result ?? ALL}
-        onValueChange={(value) => {
-          setResult(RESULTS.find((item) => item === value));
+        allLabel={t('history.all')}
+        options={RESULTS.map((value) => ({ value, label: t(`history.results.${value}`) }))}
+        value={result}
+        onChange={(value) => {
+          setResult(value);
           setAsked(1);
         }}
       />
