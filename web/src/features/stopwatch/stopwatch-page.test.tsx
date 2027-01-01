@@ -308,7 +308,8 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       }
       const { user } = renderStopwatch();
       const list = await screen.findByRole('region', { name: /^Tiempos de hoy/ });
-      expect(within(list).getAllByRole('listitem')).toHaveLength(10);
+      // The section shows before the logs of this device load.
+      await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(10));
       await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
       expect(within(list).getAllByRole('listitem')).toHaveLength(1);
 

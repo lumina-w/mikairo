@@ -84,28 +84,27 @@ export function TodayTimes({
         ) : (
           shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(({ habit, log, minutes }) => {
             const area = branches.get(habit.subcategory)?.area.key;
-            return (
-              <ListRow
-                key={log.id}
-                as="li"
-                divider
-                leading={<CategoryDot color={(area && areaColor[area]) ?? 'slate'} />}
-                title={habit.title}
-                description={[
-                  formatInstant(log.client_created_at, timeZone, locale, {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  }),
-                  t(`habitDetail:page.source.${log.source}`),
-                  log.note,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-                value={amount(minutes)}
-                {...(habit.repeatable
-                  ? { control: 'chevron' as const, onClick: () => onOpen(habit) }
-                  : {})}
-              />
+            const row = {
+              as: 'li' as const,
+              divider: true,
+              leading: <CategoryDot color={(area && areaColor[area]) ?? 'slate'} />,
+              title: habit.title,
+              description: [
+                formatInstant(log.client_created_at, timeZone, locale, {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                }),
+                t(`habitDetail:page.source.${log.source}`),
+                log.note,
+              ]
+                .filter(Boolean)
+                .join(' · '),
+              value: amount(minutes),
+            };
+            return habit.repeatable ? (
+              <ListRow key={log.id} {...row} control="chevron" onClick={() => onOpen(habit)} />
+            ) : (
+              <ListRow key={log.id} {...row} />
             );
           })
         )}
