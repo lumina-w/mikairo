@@ -11,7 +11,7 @@
   },
   "picker": {
     "legend": "Hábito a medir",
-    "empty": "No tienes hábitos libres que se cuenten en minutos."
+    "placeholder": "Elige un hábito"
   },
   "panel": {
     "start": "Iniciar",
@@ -127,8 +127,6 @@
     },
     "search": {
       "label": "Buscar un hábito",
-      "placeholder": "Lectura",
-      "clear": "Borrar la búsqueda",
       "empty": "Ningún hábito coincide con la búsqueda.",
       "results_one": "{{count}} hábito encontrado",
       "results_other": "{{count}} hábitos encontrados"

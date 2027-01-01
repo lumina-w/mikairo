@@ -378,6 +378,17 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       await user.click(await screen.findByRole('button', { name: 'Registrar tiempo' }));
       return screen.findByRole('dialog', { name: 'Registrar tiempo' });
     };
+    const openHabits = (user: ReturnType<typeof renderStopwatch>['user'], dialog: HTMLElement) =>
+      user.click(within(dialog).getByRole('combobox', { name: /^Hábito a medir/ }));
+    // The list opens over the dialog, outside it.
+    const pickHabit = async (
+      user: ReturnType<typeof renderStopwatch>['user'],
+      dialog: HTMLElement,
+      name: RegExp,
+    ) => {
+      await openHabits(user, dialog);
+      await user.click(await screen.findByRole('option', { name }));
+    };
 
     it('needs a habit, then starts the stopwatch on it', async () => {
       const { user } = renderStopwatch();
@@ -385,9 +396,11 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       const next = within(dialog).getByRole('button', { name: 'Siguiente' });
       expect(next).toHaveAttribute('aria-disabled', 'true');
       expect(next).toHaveAccessibleDescription('Elige un hábito para continuar');
-      expect(within(dialog).queryByRole('radio', { name: /Drink water/ })).toBeNull();
 
-      await user.click(within(dialog).getByRole('radio', { name: 'Leer' }));
+      await openHabits(user, dialog);
+      const option = await screen.findByRole('option', { name: /^Leer/ });
+      expect(screen.queryByRole('option', { name: /^Drink water/ })).toBeNull();
+      await user.click(option);
       await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
       await user.click(await within(dialog).findByRole('button', { name: 'Iniciar' }));
       await waitFor(async () =>
@@ -398,10 +411,33 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       expect(await screen.findByRole('button', { name: 'Pausar' })).toBeInTheDocument();
     });
 
+    it('narrows the habits by search, and says why a blocked one cannot be picked', async () => {
+      await db.habits.put({ ...stretch, start_date: addDaysLocal(localToday, 3) });
+      const { user } = renderStopwatch();
+      const dialog = await openDialog(user);
+      await openHabits(user, dialog);
+      const search = await screen.findByRole('combobox', { name: 'Buscar un hábito' });
+      expect(screen.getAllByRole('option')).toHaveLength(3);
+
+      await user.type(search, 'estirar');
+      const blocked = screen.getByRole('option');
+      expect(blocked).toHaveAttribute('aria-disabled', 'true');
+      expect(blocked).toHaveTextContent(/^Estirar.*Este hábito empieza el \d+ de /);
+      await user.click(blocked);
+      expect(within(dialog).getByRole('button', { name: 'Siguiente' })).toHaveAccessibleDescription(
+        'Elige un hábito para continuar',
+      );
+
+      await user.clear(search);
+      await user.type(search, 'nada así');
+      expect(screen.queryByRole('option')).toBeNull();
+      expect(screen.getByText('Ningún hábito coincide con la búsqueda.')).toBeInTheDocument();
+    });
+
     it('logs minutes already done with the main value of the habit', async () => {
       const { user } = renderStopwatch();
       const dialog = await openDialog(user);
-      await user.click(within(dialog).getByRole('radio', { name: 'Guitarra' }));
+      await pickHabit(user, dialog, /^Guitarra/);
       await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
       await user.click(await within(dialog).findByRole('radio', { name: 'Ya lo hice' }));
       // Queried each time: the button mounts again when it stops being disabled.
@@ -432,7 +468,7 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
       await openRun();
       const { user } = renderStopwatch();
       const dialog = await openDialog(user);
-      await user.click(within(dialog).getByRole('radio', { name: 'Guitarra' }));
+      await pickHabit(user, dialog, /^Guitarra/);
       await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
       expect(await within(dialog).findByRole('radio', { name: 'Medir ahora' })).toHaveAttribute(
         'aria-disabled',

@@ -11,7 +11,7 @@
   },
   "picker": {
     "legend": "Habit to time",
-    "empty": "You have no free habits counted in minutes."
+    "placeholder": "Pick a habit"
   },
   "panel": {
     "start": "Start",
@@ -127,8 +127,6 @@
     },
     "search": {
       "label": "Search habits",
-      "placeholder": "Reading",
-      "clear": "Clear search",
       "empty": "No habit matches the search.",
       "results_one": "{{count}} habit found",
       "results_other": "{{count}} habits found"

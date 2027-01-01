@@ -165,9 +165,11 @@ times it says so.
 
 ### States
 
-- "Log time" (`RegisterTimeDialog`) has two steps, the habit and the time. Next
-  stays disabled until a habit is picked; a habit that takes no time today shows
-  disabled with the reason. With a run open it only logs minutes already done.
+- "Log time" (`RegisterTimeDialog`) has two steps, the habit and the time. The
+  habit is a dropdown with a search box, which also looks in the area, category
+  and subcategory, and a list that scrolls. Next stays disabled until a habit is
+  picked; a habit that takes no time today shows disabled with the reason.
+  With a run open it only logs minutes already done.
 - The run lives in Dexie with its outbox entries; the elapsed time is
   `now - started_at - paused_seconds` (minus the current pause), redrawn
   each second while visible, never counted with intervals.
@@ -186,7 +188,8 @@ times it says so.
 
 Large time display, start, pause, resume and stop buttons, a minutes
 stepper for the confirmation, number field with unit for the main value,
-moment chips, habit picker list, step dialog, habit cards and rows, banner. Requested once the owner approves.
+moment chips, select field with search, step dialog, habit cards and rows,
+banner. Requested once the owner approves.
 
 ## Owner decisions (approved on 18-12-2026)
 

@@ -1,12 +1,4 @@
-import {
-  Button,
-  type HabitPickerItem,
-  HabitPickerList,
-  NumberWithUnit,
-  RadioCardGroup,
-  StepDialog,
-  Text,
-} from '@mikairo/ui';
+import { Button, NumberWithUnit, RadioCardGroup, SelectField, StepDialog, Text } from '@mikairo/ui';
 import { ArrowRight, Check, PencilLine, Play, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -155,29 +147,27 @@ export function RegisterTimeDialog({
       }
     >
       {step === 'habit' || !habit ? (
-        <HabitPickerList
-          mode="single"
-          legend={t('picker.legend')}
-          emptyLabel={t('picker.empty')}
-          searchLabel={t('register.search.label')}
-          searchPlaceholder={t('register.search.placeholder')}
-          searchClearLabel={t('register.search.clear')}
-          noMatchesLabel={t('register.search.empty')}
-          searchResultsLabel={(count) => t('register.search.results', { count })}
-          locale={locale}
+        <SelectField
+          label={t('picker.legend')}
+          placeholder={t('picker.placeholder')}
+          required
           value={picked}
           onValueChange={pick}
-          habits={habits.map((item): HabitPickerItem => {
+          options={habits.map((item) => {
             const place = categoryOf(branches.get(item.subcategory), locale);
-            const reason = blockOf(item);
             return {
-              id: item.id,
-              name: item.title,
-              color: place?.color ?? 'slate',
-              ...(place ? { meta: place.path } : {}),
-              ...disabledBy(reason),
+              value: item.id,
+              label: item.title,
+              ...(place ? { description: place.path } : {}),
+              ...disabledBy(blockOf(item)),
             };
           })}
+          filterable
+          labels={{
+            empty: t('register.search.empty'),
+            filter: t('register.search.label'),
+            results: (count) => t('register.search.results', { count }),
+          }}
         />
       ) : (
         <>
