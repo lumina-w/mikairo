@@ -22,6 +22,7 @@ where it could be read, against GitHub.
 <!-- toc -->
 - [1. Where the product stands](#1-where-the-product-stands)
 - [2. On the branch, before the pull request](#2-on-the-branch-before-the-pull-request)
+  - [Vision](#vision)
   - [Shop](#shop)
 - [3. After the merge into dev](#3-after-the-merge-into-dev)
 - [4. Release of the MVP](#4-release-of-the-mvp)
@@ -87,7 +88,7 @@ already built or tested:
 |---|---|
 | Today | In progress; its last changes are not tested |
 | Calendar | In progress: everything approved up to 01-01-2027 is written; part of it waits outside the repository, and nothing is tested |
-| Vision | In progress: the main page is under review; the detail of an objective, tasks, savings, quarterly review, balance and weekly routine wait their turn |
+| Vision | In progress: the main page, the detail of an objective and its tasks are reviewed and being built ([Vision](#vision)); savings, quarterly review, balance and weekly routine wait their turn |
 | Goals | In progress; its new page, its form, the redesigned goal detail and the changes approved on 01-01-2027 are on the branch or listed below, not tested |
 | Habits | In progress: the page, the detail and the create and edit dialogs were redesigned and approved on 01-01-2027; written outside the repository, not tested |
 | Sessions | Not reviewed |
@@ -201,6 +202,55 @@ the lock.
   `features/sessions` and `app/layout/session-runner.test.tsx` (its two lint errors,
   found by Vision, were lines 74 and 96 of an earlier version: check them), end-to-end
   and a look at 1280 and 360 px.
+
+### Vision
+
+What the owner approved on 01-01-2027 and is not finished. Nothing waits for
+the owner. Drafts that are not on the branch are only on the owner's computer,
+in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
+`handoff/`; they wait because they need a new `ui/dist`, built once at the end.
+
+| Work | On the branch | Left |
+|---|---|---|
+| Achieved only when it is met | `0bb19b75`, `d8557369` | Run the `web` tests, types, lint and `vision.spec.ts` |
+| Images of an objective with title and description | `19a35372`, `140a053f` | Two browser tests; the notice of old images with the new `ui/dist` |
+| New names (objective of the month, quarter, half-year; main objective) | `c06d1399` | Run its unit and end-to-end tests |
+| Library pieces of the detail (`Card`, `ListRow`, `CheckpointTimeline`) | `6de3dc63`, `397ea3f7`, `ee4bf958` | 8 failing tests, cause unknown |
+| Year as the table of Calendar | `2d94a36c` (`ui`) | `year-web/year-web.patch`, flow 28 and the guide |
+| Board: five cards per column, "Coming up" in two columns, main button of the cover | Board and cover in `ui` | The `web` part |
+
+- [ ] `api`, `web`: **monthly objectives and the minimum**. Checkpoints get a
+  `month` span (`vision/0008_month_checkpoints`, `month.patch`, never run). At
+  least one objective in each quarter and month that has not ended, of any
+  objective: saving is never blocked, the page says which are missing and offers
+  to complete them, and the last one cannot be deleted. Until 3 days before a
+  period starts only its objective can be edited; its tasks, habits, routine and
+  goals wait, with the date in a hint (`lock.patch`). Goals of the month keep
+  hanging from the quarter. The review counts quarters and half-years.
+- [ ] `web`: **detail of an objective**, nine points: order of the header, the
+  current value big with its ring, where each plan button lives, a bar and a
+  percentage in "How it moves", dialogs of tasks and savings, the periods in a
+  coloured card that opens and closes, "What you defined", and the line of the
+  progress; bars per area on the main page.
+- [ ] `ui`, `web`: **Quarter view**: a card for each main objective (image or
+  colour of its area, reason, ring, three bars of its months), and the others in
+  a list by area, objective, quarter and months, with a menu per row, a dialog
+  with its tasks, habits, savings and goals of the month and the week, and the
+  late ones first. `GroupedSection` gets `info` and `details`. Just started.
+- [ ] `ui`, `web`: **tasks page, and the plan of a goal with the same list**: no
+  subtasks; header with the image and a ring, one column of sections that open
+  and close, tasks indented under their section, a soft move by drag, keys and
+  menu, done ones at the end, "Add task" in each section, the detail in a dialog,
+  filters and order. `TaskRow` and the soft move are in `eadb02ce`; `Card`
+  gets an optional `image`.
+- [ ] `web`: **create and edit dialogs at 640 x 560**: the objective form
+  (Specific in 3 parts, the date with the half-years, and the priority with the
+  date when editing), the savings plan and the task dialogs. Not started.
+  `compact` leaves the objective form when `StepDialog` drops it.
+- [ ] `web`: the history of savings filters with the button of Today, as the one
+  of Goals.
+- [ ] The owner has not reviewed yet: savings, quarterly review, balance and
+  weekly routine.
 
 ### Other pages
 
