@@ -61,7 +61,8 @@ reference. Rules: R15, R16, R17, R27 and R30 of
    is told a few minutes before; to work longer they extend the event in
    Google Calendar and sync, also from that notice. The running session
    follows the new end of its block. At the end the session closes as
-   `completed`.
+   `completed`. With the app hidden, the device shows a notice when the
+   session ends, if the account keeps the focus alerts on.
 6. **Close early.** "Finish" closes it as `interrupted` (or `completed` when
    the cycles ended); both keep their focused time (R16).
 7. **Summary.** Focused time, cycles, plan progress (done over planned, or
@@ -168,7 +169,8 @@ rows. Pulled with the session and read by reports (flow 17).
   backlog picker, reorder, remove).
 - **Running session:** the timer with cycles and pause, the plan with
   checkboxes, add from the backlog, "new item" (online only), plan progress,
-  the block-end warning and "Finish".
+  the block-end warning, "Finish" and "See full plan", which opens the Plan tab
+  of the habit's goal.
 - **Summary:** time, cycles, plan progress, pending items, note.
 - **Dialog over Today** (`SessionDialog`): prepare, focus and summary as steps
   of one StepDialog, with a first step that asks for the habit when a block has

@@ -98,6 +98,7 @@
   },
   "run": {
     "documentTitle": "Sesión en curso",
+    "fullPlan": "Ver plan completo",
     "blockEndingTitle": "El bloque está por terminar",
     "blockEnding_one": "Queda {{minutes}} minuto. Si necesitas más, alarga el bloque en tu calendario y sincroniza.",
     "blockEnding_other": "Quedan {{minutes}} minutos. Si necesitas más, alarga el bloque en tu calendario y sincroniza.",

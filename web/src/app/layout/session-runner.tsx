@@ -10,11 +10,17 @@ import { useRunningSession } from '@/features/sessions/use-running-session';
 import { useMiniTimerShown } from '@/app/layout/use-mini-timer-shown';
 import { MiniTimer, toast } from '@mikairo/ui';
 
+/** On screen the toast is enough; the tag makes each alert of the session replace the last one. */
+function notifyIfHidden(habitTitle: string, message: string): void {
+  if (document.visibilityState === 'hidden')
+    void showLocalNotification(habitTitle, message, 'kairo-session');
+}
+
 /**
  * Keeps the session going on every screen: restores it after a reload,
- * announces phase changes (toast, and a local notification when the page is
- * hidden and the account's `notify_focus_phase_end` is on) and closes it as completed when the planned
- * cycles end.
+ * announces phase changes and its end (toast, and a local notification when the page is
+ * hidden and the account's `notify_focus_phase_end` is on) and closes it as completed when the
+ * planned cycles or its block end.
  */
 export function SessionRunner() {
   const { t } = useTranslation('sessions');
@@ -54,11 +60,13 @@ export function SessionRunner() {
     if (!blockEnded || !endChecked) return;
     void end().then((result) => {
       if (!result) return;
-      toast(t('blockClosed', { habit: habitTitle }), { tone: 'info' });
+      const message = t('blockClosed', { habit: habitTitle });
+      toast(message, { tone: 'info' });
+      if (phaseAlerts) notifyIfHidden(habitTitle, message);
       if (location.pathname === '/sessions/active')
         void navigate(`/sessions/${result.id}/summary`, { replace: true });
     });
-  }, [blockEnded, endChecked, end, habitTitle, location.pathname, navigate, t]);
+  }, [blockEnded, endChecked, end, habitTitle, location.pathname, navigate, t, phaseAlerts]);
 
   useEffect(() => {
     if (!state) {
@@ -71,7 +79,12 @@ export function SessionRunner() {
     if (previous === null || previous === key) return;
     if (state.phase === 'done') {
       void end().then((result) => {
-        toast(t('done', { minutes: Math.round(state.focusedSec / 60), habit: habitTitle }));
+        const message = t('done', {
+          minutes: Math.round(state.focusedSec / 60),
+          habit: habitTitle,
+        });
+        toast(message);
+        if (phaseAlerts) notifyIfHidden(habitTitle, message);
         if (result && location.pathname === '/sessions/active')
           void navigate(`/sessions/${result.id}/summary`, { replace: true });
       });
@@ -80,8 +93,7 @@ export function SessionRunner() {
     const message =
       state.phase === 'break' ? t('phaseBreak') : t('phaseFocus', { cycle: state.cycle });
     toast(message, { tone: 'info' });
-    if (phaseAlerts && document.visibilityState === 'hidden')
-      void showLocalNotification(habitTitle, message, 'kairo-session');
+    if (phaseAlerts) notifyIfHidden(habitTitle, message);
   }, [state, end, habitTitle, location.pathname, navigate, t, phaseAlerts]);
 
   return null;

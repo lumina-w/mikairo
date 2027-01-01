@@ -98,6 +98,7 @@
   },
   "run": {
     "documentTitle": "Session in progress",
+    "fullPlan": "See full plan",
     "blockEndingTitle": "The block is about to end",
     "blockEnding_one": "{{minutes}} minute left. If you need more, extend the block in your calendar and sync.",
     "blockEnding_other": "{{minutes}} minutes left. If you need more, extend the block in your calendar and sync.",
