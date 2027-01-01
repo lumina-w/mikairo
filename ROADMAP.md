@@ -128,11 +128,81 @@ The session of a page in progress updates its row when its work is pushed.
     calendario" in the notice of a block that ends (`use-active-session.tsx`),
     and the block of an offline start (`use-session-setup.tsx`).
   - Written on 01-01-2027 and never run: the device notice when a session or its
-    block ends with the app hidden (`session-runner.test.tsx`) and "See full plan"
-    in the running session (`active-session-page.test.tsx`).
+    block ends, and 5 minutes before the block does, with the app hidden
+    (`session-runner.test.tsx`), "See full plan" in the running session
+    (`active-session-page.test.tsx`), and the history of earlier days, with the
+    running session out of "Sesiones hechas" (`sessions-page.test.tsx`).
   - Run `seed_demo --open-blocks` on the local account, then see the page in the
     browser, phone and computer: a block in progress, two that overlap, one made
     longer while the session runs, a start offline and a broken link.
+### Sessions: what the owner asked for and is not finished (01-01-2027)
+
+Working rules of the owner: this branch only, no worktree, no pull request, agents
+do the work, and tests run only in the turn given by the session of Today. Ui pieces
+come from `@mikairo/ui`; nothing here needs a new one or a change of the API beyond
+the lock.
+
+- [x] `web`: history of earlier days, device notice 5 minutes before the block ends
+  and the running session out of "Sesiones hechas". Written, never run: see "test the
+  new Sessions page" above. The redesign replaces the layout and the dropdown filter.
+- [ ] `web`: **redesign of `/sessions`** (approved), not started. Files:
+  `features/sessions/*`, `sessions.json` (es, en), flow 16 and the guide pages
+  `sessions/start` and `sessions/timer`.
+  - Two tabs, `Tabs` as in Goals and Shop, the tab in the address: "Sesiones" and
+    "Historial".
+  - "Sesiones", on top: "Esta semana", only the week of the account (month and
+    quarter stay in Reports): a ring with the sessions done of the scheduled ones,
+    the focused time of the planned one, and the blocks that ended without a session.
+    The blocks come from `GET /calendar/events` (30 days back), the sessions from Dexie.
+  - Under it two charts side by side, `PlannedVsLogged`, by habit and by day. Its bars
+    cannot be pressed: each card has a "Ver detalle" button that opens a dialog with the
+    blocks of the week and their state, with a link to the habit or to Calendar.
+  - "Hoy" joins "Ahora", "Bloques" and "Sesiones hechas": one `CalendarBlockCard` per
+    block, two columns on a computer and one on a phone, the live one first, with its
+    state and its minutes.
+  - "Próximos": short cards in two columns, 4 and "Ver más".
+  - Every block card, of today or upcoming, always has "Iniciar sesión", as in
+    `today/today-blocks.tsx`. Outside its time the button is disabled and says why
+    (starts at, already over, overlaps with another).
+  - Everything opens in a dialog with a link to its page, as `DetailDialog` and
+    `BlockDetailDialog` of Today: a block (hour, state, minutes, sessions, plan, same
+    button; link to the plan of the habit), start and the running session
+    (`SessionDialog`; link to its page), and a past session (time, cycles, plan,
+    pending, note; link to its full summary).
+  - Keep the cases of today: calendar not connected, broken link, offline, calendar
+    unreadable, habits not measured in time, no habits.
+  - "Historial": only closed sessions of the days before today, rows, latest first, 10
+    a page, footer count, one text when empty and another when the filter finds
+    nothing; `HistoryFilter` (Completadas, Interrumpidas) as in
+    `goals/goal-history.tsx`, in place of the dropdown of `session-history.tsx`. The
+    History tab of Stopwatch (`4150e2b7`) is its twin: both must look the same.
+- [ ] `web`: **session dialog at the standard of forms** (approved), not started:
+  `session-dialog.tsx` and `use-session-setup.tsx`. 640 by 560 px fixed from 768 px up,
+  the bottom sheet on a phone; the same four steps. Habit: cards in two columns of the
+  same height. Prepare: the timer in a row and the plan under it; presets in two
+  columns, own times in pairs (focus and break, cycles in half a row). Focus: the clock
+  and the plan under it. Summary: figures, pending, and the note last, full width. A
+  long plan splits in parts, never scrolls. Waits for the `StepDialog` change of the
+  session of Today.
+- [ ] `web`: **plug the session dialog into the focus lock** (approved by the owner in
+  the chat of Stopwatch), not started here. Stopwatch builds the API (coin reason,
+  charge, a session state that keeps no time), the shared lock in `web/src/app` and
+  the warning dialog, and sends its hash and use. Here: while a session runs its dialog
+  covers every route, with no mini timer and no "See full plan"; "Terminar y guardar"
+  always saves at no cost; X, Esc, back and log out warn ("Seguir" or "Salir y perder
+  el tiempo", 2 coins, free in the first minute). What ends alone (cycles or block)
+  saves and is free; breaks stay locked; prepare and summary are free to leave; ticked
+  plan items stay done after leaving; "Sincronizar calendario" and adding plan items
+  stay; closing or reloading the app is not leaving. Keep `useFollowBlock` and the
+  notices of `session-runner.tsx`. The text "the session keeps running if you close"
+  goes away.
+- [ ] `web`: in the test turn of Sessions: types, lint, the unit tests of
+  `features/sessions` and `app/layout/session-runner.test.tsx` (its two lint errors,
+  found by Vision, were lines 74 and 96 of an earlier version: check them), end-to-end
+  and a look at 1280 and 360 px.
+
+### Other pages
+
 - [ ] `web`, `ui`: **test the fixed breadcrumb and the info button of a habit**
   (31-12-2026), pushed without all their tests by owner decision:
   `inner-pages.test.ts`, `e2e/breadcrumbs.spec.ts` and `today.spec.ts` on a
@@ -171,6 +241,41 @@ The session of a page in progress updates its row when its work is pushed.
     open their summary, goals in pages of 10, the info buttons of the Summary and
     the plainer texts. Build `ui/dist` first; then the tests of `HabitResultRow`,
     `GoalPaceRow`, `GroupResultCard`, `features/reports` and `features/labels`.
+  - The header approved on 01-01-2027 (decision 10), never run nor seen: one row
+    with the tabs, the period and the filter button, and the horizon as a menu.
+    Run `main-pages.test.tsx` too, and look at the row at 768 and 1024 px, where
+    four tabs leave less room for the period than in Calendar.
+  - **Not finished: the new look of the four tabs** (asked and approved by the owner,
+    01-01-2027). The `ui` part is on the branch (`0785b045`), only Prettier run;
+    the page does not use it yet. Nothing below is written:
+    - Colours in every page: red not approved once the period closed, amber an
+      open period under the minimum, green approved at the minimum. At the target
+      the library draws the bar dark green and the pill gold; the owner was asked
+      whether that stays and has not answered.
+    - Summary (`group-summary.tsx`, `report-progress.tsx`, `report-body.tsx`): the
+      group result, then the `KpiCard` of Calendar for Build, Quit and Habits
+      approved, the first two against the period before when it closed; coins,
+      freezes and best streak in a second row. The trend and the day bars take the
+      scale, the 90% line, the bubbles and the info button of
+      `calendar/period-insights.tsx`. `GroupSummary` also serves the label page.
+    - Habits: cards stay by area and category. Pass `HabitResultRow` `period` (from
+      `report.in_progress`), a `resultLabel` such as "En curso" for a failed habit
+      of an open report, `minimum`, `metText` ("12 de 13"), and `labels.met` and
+      `labels.atTarget` in lower case; drop `labels.due`. The minimum is 90% or
+      every time, by R3: a week and some monthly habits need them all.
+    - Areas: `BarList` with `period`, `minimum: 90`, `minimumHeader`, and the times
+      at target in `note` with `noteHeader`; `RESULT_TONE.failed` is `danger` when
+      closed and `warning` when open; an info button on each card, and cards as
+      tall as their content (`Stack columns={2} align="start"`).
+    - Time: three cards (focus, scheduled, percentage) over `PlannedVsLogged`, now
+      one blue bar with a mark at the scheduled time.
+    - Filters: one filter for the four tabs, whose shared window also organizes:
+      habits by area, result or type and by lowest compliance, areas with or
+      without categories and subcategories, time by habit or by area.
+    - Then the texts in `es` and `en`, the tests, flow 17 and the guide. Calendar
+      passes `period` to its own bars (`period-insights.tsx`).
+    - Run the tests of `HabitResultRow`, `BarList` and `PlannedVsLogged`, and the
+      types, lint and build of `ui`.
   - Look at the page on a computer and a phone. Only a first version of the
     weekly and quarterly Summary was seen, on a computer: Habits, Areas, Time,
     the trend, the year and its vision were never seen on screen.
@@ -244,6 +349,14 @@ The session of a page in progress updates its row when its work is pushed.
     `goal-follow-close`, `habit-plan` and `shell`. Look at the arrows on a phone, the empty month and a
     full one, each section keeping its own filters and look, and the rows of
     History (`goal-history.tsx`) at 360 px with a long title.
+  - **Test the filter button of History and the required category** (owner,
+    01-01-2027), written and not run: types, lint, `history-filter.test.tsx`,
+    `goals-page.test.tsx`, `goal-draft.test.ts`, `test_seed_demo.py` and, of
+    `e2e/`, `goals` and `goal-dialog.no-scroll`. Look at the button and its chip
+    at 360 px, and at the form of an older goal without a category.
+  - **Add "Goals of this month" to the tab Week**, closed until it is opened
+    (approved by the owner, 01-01-2027). It waits for an id of its own, after
+    `goalsWeek`, in `section-state.ts` and `section-registry.ts` of Today.
   - **Test the goal form with the notes in the Reason step** (owner, 31-12-2026),
     written and not run: types, lint, `goals-page.test.tsx` and, of `e2e/`,
     `goal-dialog.no-scroll`. Look at that step at 360x640, with both messages:
@@ -259,6 +372,13 @@ The session of a page in progress updates its row when its work is pushed.
     `soft-changes`, `tasks`, `drag-order` and `breadcrumbs`. Look at each state on
     a computer and at 360 px, and at the summary of an archived goal. The lock
     texts use the wording of the Shop ("Metas mensuales bloqueadas").
+  - **Test the metrics of a goal summary and the chart of computed metrics**
+    (owner, 01-01-2027), written and not run: in `api`, `test_metric_history.py`,
+    the goals, tracking and contract tests, types and lint; in `web`, types, lint,
+    `goal-detail-page.test.tsx`, `goals-page.test.tsx`, `goals-texts.test.tsx` and,
+    of `e2e/`, `goal-follow-close` and `dialogs.no-scroll`. Look at the Metrics tab
+    at 360x640, which has to fit in one part with the selector, a sentence of two
+    lines and the chart.
   - **Test the breadcrumb of a goal** (`useGoalTrail`), written and not run: the
     page and the summary dialog, with no "Volver" and with "Editar".
   - The quarterly form test of `goals-page.test.tsx` needs a fixed date: with
@@ -300,8 +420,10 @@ The session of a page in progress updates its row when its work is pushed.
   order. Left: `vision.spec.ts`, corrected and not run again, and
   `dialogs.no-scroll`; and everything again over the changes made after that
   run. Look at every screen at 1280 and 360 px:
-  card heights, each step of the objective dialog, the image that reveals its
-  text on hover and the fixed breadcrumb.
+  card heights, each step of the objective dialog, the image whose text slides up
+  on hover and the fixed breadcrumb. Added on 01-01-2027: five cards per column
+  with "Show more", "Coming up" in two columns and "Edit cover" as the main
+  button when it is alone.
 - [ ] `web`: redesign the weekly routine of a checkpoint (flow 23): the proposal
   waits for the owner, after the other pages of Vision.
 - [ ] `web`: **test the base of the new Habits page** (flow 07), pushed without
