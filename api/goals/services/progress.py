@@ -10,6 +10,7 @@ progress reads the backlogs of the goal's calendar habits (flow 15, decision
 own metrics.
 """
 
+from collections.abc import Callable
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from functools import partial
@@ -87,12 +88,14 @@ def _latest_reading(metric: GoalMetric) -> int | None:
     )
 
 
-def _compliance(habit: Any, first_day: date, deadline: date) -> int:
+def compliance_slots(
+    habit: Any, first_day: date, deadline: date
+) -> tuple[list[Any], dict[date, int], Callable[[Any, dict[date, int]], Any]]:
+    """The habit's slots inside the counted days, its values and how a slot is scored with some
+    values."""
     from tracking import scoring
     from tracking.services.evaluation import _allowed, plan_for
 
-    if habit.start_date > deadline:
-        return 0
     plan = plan_for(habit, deadline)
     items = [
         i
@@ -101,17 +104,25 @@ def _compliance(habit: Any, first_day: date, deadline: date) -> int:
         and i.slot.end <= deadline
         and not plan.touches_archive(i.slot.start, i.slot.end)
     ]
-    outcomes = [
-        scoring.slot_outcome(
+
+    def outcome(item: Any, values: dict[date, int]) -> Any:
+        return scoring.slot_outcome(
             habit.kind,
-            i.version.minimum,
-            i.version.target,
-            i.slot,
-            plan.values,
-            partial(_allowed, i.schedule),
+            item.version.minimum,
+            item.version.target,
+            item.slot,
+            values,
+            partial(_allowed, item.schedule),
         )
-        for i in items
-    ]
+
+    return items, plan.values, outcome
+
+
+def _compliance(habit: Any, first_day: date, deadline: date) -> int:
+    if habit.start_date > deadline:
+        return 0
+    items, values, outcome = compliance_slots(habit, first_day, deadline)
+    outcomes = [outcome(item, values) for item in items]
     due = sum(o.required for o in outcomes)
     if due == 0:
         return 0
@@ -140,7 +151,7 @@ def _done_share(goal: Goal, rows: Any) -> int:
     return int(counts["done"] * 100 // counts["counted"])
 
 
-def _plan_progress(goal: Goal) -> int:
+def plan_rows(goal: Goal) -> Any:
     """The backlog items of the goal; deleted ones leave both counts.
 
     The habits are the live calendar habits of the goal and, for a parent
@@ -150,31 +161,33 @@ def _plan_progress(goal: Goal) -> int:
     from focus.models import BacklogItem
 
     goal_ids = [goal.id, *goal.subgoals.live().values_list("id", flat=True)]
-    return _done_share(
-        goal,
-        BacklogItem.objects.filter(
-            habit__goal_id__in=goal_ids,
-            habit__deleted_at__isnull=True,
-            habit__link_type=LinkType.CALENDAR,
-            deleted_at__isnull=True,
-        ),
+    return BacklogItem.objects.filter(
+        habit__goal_id__in=goal_ids,
+        habit__deleted_at__isnull=True,
+        habit__link_type=LinkType.CALENDAR,
+        deleted_at__isnull=True,
     )
 
 
-def _task_progress(goal: Goal) -> int:
+def task_rows(goal: Goal) -> Any:
     """The goal's own tasks, counted as the plan progress counts items (flow 22,
     decision 8)."""
     from plans.models import Task
 
-    return _done_share(goal, Task.objects.filter(goal=goal, deleted_at__isnull=True))
+    return Task.objects.filter(goal=goal, deleted_at__isnull=True)
+
+
+def savings_objective(goal: Goal) -> Any:
+    """The objective whose savings plans the goal reads; a sub-goal, the one of its goal."""
+    return (goal.subgoal_of or goal).objective
 
 
 def _savings_total(goal: Goal) -> int:
     """What the savings plans of its objective put aside in the counted days (flow 24,
-    decision 9). A sub-goal reads the ones of its goal."""
+    decision 9)."""
     from plans.services.savings import saved_between
 
-    objective = (goal.subgoal_of or goal).objective
+    objective = savings_objective(goal)
     if objective is None:
         return 0
     return saved_between(objective, goal.first_day, goal.deadline)
@@ -184,9 +197,9 @@ def metric_value(metric: GoalMetric) -> int | None:
     if metric.kind == MetricKind.OUTCOME:
         return _latest_reading(metric)
     if metric.process_source == ProcessSource.PLAN_PROGRESS:
-        return _plan_progress(metric.goal)
+        return _done_share(metric.goal, plan_rows(metric.goal))
     if metric.process_source == ProcessSource.TASK_PROGRESS:
-        return _task_progress(metric.goal)
+        return _done_share(metric.goal, task_rows(metric.goal))
     if metric.process_source == ProcessSource.SAVINGS_TOTAL:
         return _savings_total(metric.goal)
     if metric.habit_id is None:

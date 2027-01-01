@@ -44,7 +44,8 @@ of `api/docs/product/navigation.md`.
    metric and day: a second one that day replaces it (decision 4). The
    latest day's value is the current value.
 3. **Process metrics** update by themselves when the linked habits are
-   logged (decision 3). They are never typed.
+   logged (decision 3). They are never typed. Each one has a chart of its value
+   day by day (owner, 01-01-2027).
 4. **Deadline passes.** From the next day the goal enters its **closing
    window** (decision 1): its Closing tab shows "Record your final values"
    and how each metric would end today, and its title line "Close goal".
@@ -88,6 +89,7 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 | Operation | Purpose |
 |---|---|
 | `GET /goal-metrics/{id}/readings` | Readings of an outcome metric, newest day first |
+| `GET /goal-metrics/{id}/history` | Value of a computed metric on each counted day, oldest first |
 | `POST /goal-metrics/{id}/readings` | Record `{local_date, value, note}`; the same day replaces the earlier value |
 | `DELETE /metric-readings/{id}` | Remove a reading, never the starting value |
 | `POST /goals/{id}/close` | Close during the closing window (decision 1) |
@@ -132,6 +134,9 @@ for each user:
 - Progress: outcome up and down from the starting value, capped at 100%;
   process compliance and total over the counted days only; the expected
   pace on the first and the last day.
+- History of a computed metric: each source, the last value equal to
+  `current_value`, nothing past the deadline, none once a closed goal no longer
+  adds up, a fixed number of queries; scoping.
 - Readings: one per day, the range rules, the starting value protected,
   readings refused once closed; scoping (another user's metric is 404).
 - Closing: not before the deadline, by the user inside the window, by the
@@ -160,10 +165,18 @@ for each user:
   | Archived | Restore | |
 
   Its tabs are Summary (why, state, figures, what it leads to, facts), Metrics
-  (each metric with its chart and its values, ten a page), Habits, Plan (parts,
+  (each metric with its chart and its values, ten a page; a computed one with its
+  chart and where it comes from), Habits, Plan (parts,
   steps, tasks, routine, habit plans) and Closing (how it would end today; once
   closed, the result, the coins and what comes next). Goals, habits and
   objectives open in their summary.
+- **Metrics in the summary dialog** (owner, 01-01-2027): one metric at a time,
+  with a selector when the goal and its parts have several. A sentence says its
+  value, its target and whether it reached its minimum; under it, its chart as
+  wide as the dialog, with the minimum and the target on the axis, and a line
+  with where the value comes from. With a single value there is no chart, and
+  the sentence is enough. The list of values and deleting one are only on the
+  page.
 - **Goals** (`/goals`): each goal shows its progress bar and a
   "To close" badge during its window.
 - States: offline (readings and closing disabled, R30), window open,
@@ -184,6 +197,13 @@ for each user:
 - Compliance counts every due occurrence of the counted days in its
   denominator, so it grows as the days go by and equals the final value on
   the deadline.
+- The history of a computed metric is derived on read
+  (`goals/selectors/history.py`), never stored: each day applies the same rules to
+  what was known by its end. The due occurrences are always those of every counted
+  day; the plan items and tasks, the ones already added. It reads today's data, so
+  a deleted log, item or task leaves every day. When the last day is not
+  `current_value`, as after a change to the habits of a closed goal, it answers
+  an empty list and the screen shows no chart.
 - The closing window follows the latest deadline of the goal and its
   sub-goals, so a sub-goal never closes before its own deadline.
 - Readings are never dated after today. The starting value is a reading with

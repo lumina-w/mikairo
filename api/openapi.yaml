@@ -10139,6 +10139,45 @@ paths:
       - metric_not_outcome
       - goal_not_open
       - sensitive_consent_required
+  /goal-metrics/{id}/history:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - goals
+      operationId: listMetricHistory
+      summary: List the value of a computed metric on each day
+      description: |-
+        Flow 14, step 3. The value a process metric had at the end of each day, oldest first, from the goal's first counted day to today or its deadline, derived from the habit logs, plan items, tasks or savings movements that exist now, with the rules of `current_value`: the last value is `current_value`. Empty before the first counted day, for an outcome metric (its values are its readings) and when what it was computed from changed after the goal closed, so it no longer adds up to its final value. Nothing is stored. Online only (R30).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: One value per day
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MetricDayValue'
+              example:
+              - local_date: '2026-12-01'
+                value: 0
+              - local_date: '2026-12-02'
+                value: 25
+              - local_date: '2026-12-03'
+                value: 50
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
   /metric-readings/{id}:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -18550,6 +18589,21 @@ components:
           type: string
           format: date-time
           readOnly: true
+      additionalProperties: false
+    MetricDayValue:
+      type: object
+      description: The value of a computed metric at the end of a day (flow 14).
+      required:
+      - local_date
+      - value
+      properties:
+        local_date:
+          type: string
+          format: date
+        value:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
       additionalProperties: false
     ReadingInput:
       type: object

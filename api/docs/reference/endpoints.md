@@ -266,6 +266,7 @@ closes those whose closing window (3 days after the deadline) ended, with a
 | PATCH | `/goal-metrics/{id}` | | Title while open; values, unit and direction before start | `validation_error`, `goal_started`, `goal_not_open`, `subgoal_category_invalid`, `goal_branch_mismatch`, `stale_update`, `sensitive_consent_required` | R26 |
 | DELETE | `/goal-metrics/{id}` | | Before start, never the last one | `goal_started`, `goal_metric_required` | R26 |
 | GET | `/goal-metrics/{id}/readings` | none | Readings of a metric, newest day first, the starting value included | `not_found` | |
+| GET | `/goal-metrics/{id}/history` | none | Value of a computed metric on each counted day, oldest first, up to today or the deadline; derived, never stored. Empty for an outcome metric and when its data no longer adds up to the final value of a closed goal | `not_found` | R30 |
 | POST | `/goal-metrics/{id}/readings` | | Record a value of an outcome metric, one per day (the same day replaces it, `200`), from the goal's first counted day to its deadline, never after today | `validation_error`, `metric_not_outcome`, `goal_not_open` | |
 | DELETE | `/metric-readings/{id}` | | Remove a reading, never the starting value | `reading_is_start`, `goal_not_open` | R26 |
 

@@ -15,6 +15,7 @@ from core.time import local_today
 from gamification.models import GoalLock
 from goals.models import Goal, GoalMetric, MetricReading
 from goals.selectors.goals import goals_for
+from goals.selectors.history import metric_history
 from goals.serializers import (
     GoalArchiveSerializer,
     GoalCreateSerializer,
@@ -22,6 +23,7 @@ from goals.serializers import (
     GoalMetricSerializer,
     GoalSerializer,
     GoalUpdateSerializer,
+    MetricDayValueSerializer,
     MetricInputSerializer,
     MetricReadingSerializer,
     MetricUpdateSerializer,
@@ -253,6 +255,20 @@ class GoalUnarchiveView(generics.GenericAPIView):
     def post(self, request: Request, id: str) -> Response:
         goal = unarchive_goal(goal_for(request.user, id))
         return Response(_goal_out(request.user, goal))
+
+
+class MetricHistoryView(generics.GenericAPIView):
+    serializer_class = MetricDayValueSerializer
+    pagination_class = None
+
+    @extend_schema(
+        operation_id="listMetricHistory",
+        tags=["goals"],
+        responses={200: MetricDayValueSerializer(many=True)},
+    )
+    def get(self, request: Request, id: str) -> Response:
+        rows = metric_history(metric_for(request.user, id))
+        return Response(MetricDayValueSerializer(rows, many=True).data)
 
 
 class MetricReadingListView(generics.GenericAPIView):

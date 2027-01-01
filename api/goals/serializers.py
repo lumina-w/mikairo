@@ -88,6 +88,13 @@ class MetricReadingSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class MetricDayValueSerializer(serializers.Serializer):
+    """The value of a computed metric at the end of a day."""
+
+    local_date = serializers.DateField()
+    value = _value()
+
+
 class ReadingInputSerializer(serializers.Serializer):
     local_date = serializers.DateField()
     value = _value()
