@@ -189,5 +189,13 @@
     "savings_balance_negative": "It cannot be done: the plan would have less than zero.",
     "objective_computed": "A habit counts this objective. Remove it from the objective first.",
     "objective_not_active": "Reopen the objective first."
+  },
+  "organize": {
+    "date": "Contribution date",
+    "toContribute": "To contribute",
+    "upToDate": "Up to date",
+    "areaObjective": "Area and objective",
+    "objective": "Objective",
+    "empty": "No savings plans were found with these filters."
   }
 }

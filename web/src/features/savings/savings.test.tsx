@@ -8,7 +8,7 @@ import { localSavings } from '@/features/savings/local-savings';
 import { newPlanDraft, planBody, planProblem } from '@/features/savings/plan-draft';
 import { recordLocally } from '@/features/savings/savings-movements';
 import { SavingsPlanPage } from '@/features/savings/savings-plan-page';
-import { groupTodaySavings, isUpToDate } from '@/features/savings/today-saving-groups';
+import { isUpToDate } from '@/features/savings/today-saving-groups';
 import { TodaySavings } from '@/features/savings/today-savings';
 import { formatMoney } from '@/features/savings/savings-text';
 import { withSaved } from '@/features/savings/use-savings';
@@ -303,7 +303,9 @@ describe('savings plans (flow 24)', () => {
     expect(isUpToDate(plan(10, null), '2027-01-20')).toBe(true);
   });
 
-  it('puts the plans of Today by area and objective, the nearest date first', () => {
+  it('puts the plans of Today by area and objective, the nearest date first, and filters them', async () => {
+    localStorage.removeItem('kairo.todayGroups');
+    localStorage.removeItem('kairo.todayOrganize');
     const [line] = example<Schemas['Today']>('getToday').savings;
     const of = (
       name: string,
@@ -319,27 +321,33 @@ describe('savings plans (flow 24)', () => {
       objective_title: objective,
       due_on,
     });
-    const areas = groupTodaySavings(
-      [
-        of('Fondo', 'money', 'Ahorrar', null),
-        of('Vuelos', 'leisure', 'Viajar', '2027-02-01'),
-        of('Hotel', 'leisure', 'Viajar', '2027-01-25'),
-        of('Guitarra', 'leisure', 'Tocar', '2027-01-15'),
-      ],
-      { today: '2027-01-20', areaName: (key) => key, locale: 'es' },
+    const { user } = renderUi(
+      <TodaySavings
+        savings={[
+          of('Fondo', 'money', 'Ahorrar', '2027-03-01'),
+          of('Vuelos', 'leisure', 'Viajar', '2027-02-01'),
+          of('Hotel', 'leisure', 'Viajar', '2027-01-25'),
+          of('Guitarra', 'leisure', 'Tocar', '2027-01-15'),
+        ]}
+        clock={{ today: '2027-01-20', weekRule: 0 }}
+      />,
     );
-    expect(areas).toMatchObject([
-      {
-        key: 'leisure',
-        done: 2,
-        total: 3,
-        objectives: [
-          { key: 'Tocar', plans: [{ name: 'Guitarra' }] },
-          { key: 'Viajar', plans: [{ name: 'Hotel' }, { name: 'Vuelos' }] },
-        ],
-      },
-      { key: 'money', done: 1, total: 1 },
-    ]);
+    const leisure = await screen.findByRole('button', { name: 'Ocio' });
+    expect(leisure).toHaveAccessibleDescription('2 de 3');
+    // An area with nothing to put aside starts closed.
+    await user.click(screen.getByRole('button', { name: 'Dinero' }));
+    const plans = () =>
+      screen
+        .getAllByRole('button', { name: /^Aportar a / })
+        .map((button) => button.getAttribute('aria-label')?.replace('Aportar a ', ''));
+    expect(plans()).toEqual(['Guitarra', 'Hotel', 'Vuelos', 'Fondo']);
+
+    await user.click(screen.getByRole('button', { name: 'Filtrar y organizar: Ahorro' }));
+    await user.click(await screen.findByRole('combobox', { name: 'Estado' }));
+    await user.click(screen.getByRole('option', { name: 'Por aportar' }));
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Aplicar' }));
+    await waitFor(() => expect(plans()).toEqual(['Guitarra']));
   });
 
   it('works out a plan of Today once a movement is recorded', () => {

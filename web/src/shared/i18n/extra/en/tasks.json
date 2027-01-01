@@ -123,5 +123,19 @@
     "undo": "Mark as not done",
     "goal": "See the goal",
     "checkpoint": "See the checkpoint"
+  },
+  "organize": {
+    "time": "Date",
+    "allTimes": "All",
+    "times_one": "{{count}} date",
+    "times_other": "{{count}} dates",
+    "late": "Late",
+    "day": "Of the day",
+    "undated": "No date",
+    "pending": "To do",
+    "done": "Done",
+    "areaOwner": "Area and objective or goal",
+    "owner": "Objective or goal",
+    "empty": "No tasks were found with these filters."
   }
 }

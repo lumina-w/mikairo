@@ -3,23 +3,25 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Plus, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
-import { useAreaName } from '@/features/categories/use-area-name';
 import { MovementSheet } from '@/features/savings/movement-sheet';
 import type { MovementTarget } from '@/features/savings/movement-target';
 import { SavingDetailDialog } from '@/features/savings/saving-detail-dialog';
 import { formatMoney } from '@/features/savings/savings-text';
-import { countUpToDate, groupTodaySavings } from '@/features/savings/today-saving-groups';
+import { countUpToDate } from '@/features/savings/today-saving-groups';
+import { useSavingOrganize } from '@/features/savings/use-saving-organize';
+import { nestGroups } from '@/features/today/organize/nested-groups';
+import { useOrganize } from '@/features/today/organize/use-organize';
 import type { DayOnScreen } from '@/features/today/today-habit-progress';
 import { TodayGroupedSection } from '@/features/today/today-section';
 import type { SavingsClock, TodaySaving } from '@/features/savings/use-savings';
-import { visionAreaPath } from '@/features/vision/vision-area-path';
 import { db } from '@/shared/offline/db';
 
 /**
  * Every savings plan that runs, under the tasks of Today, with what its period still asks for
- * (flow 24, step 3, and flow 27, decision 10), by area, which opens and closes, and
- * objective, the nearest date first. The title counts the ones that ask for nothing by today. The day's counter does not include them.
+ * (flow 24, step 3, and flow 27, decision 10), filtered, grouped and sorted on their own: by area,
+ * which opens and closes, and objective, the nearest date first, until the person chooses
+ * otherwise. The title counts the ones that ask for nothing by today. The day's counter does not
+ * include them.
  */
 export function TodaySavings({
   savings,
@@ -32,9 +34,16 @@ export function TodaySavings({
   when?: DayOnScreen;
 }) {
   const { t, i18n } = useTranslation(['savings', 'today']);
-  const areaName = useAreaName();
   const [target, setTarget] = useState<MovementTarget>();
   const [openId, setOpenId] = useState<string>();
+  const { groups, grouping, section, sheet } = useOrganize({
+    id: 'savings',
+    title: t('title'),
+    items: savings,
+    nameOf: (line) => line.name,
+    emptyText: t('organize.empty'),
+    ...useSavingOrganize(savings, clock.today),
+  });
   const detail = savings.find(({ plan }) => plan === openId);
   const starts = useLiveQuery(
     async () => new Map((await db.savings_plans.toArray()).map((row) => [row.id, row.first_day])),
@@ -92,31 +101,22 @@ export function TodaySavings({
   return (
     <>
       {savings.length > 0 ? (
-        <TodayGroupedSection
-          id="savings"
-          day={clock.today}
-          title={t('title')}
-          progress={t('today.progress', countUpToDate(savings, clock.today))}
-          gap={1}
-          groups={groupTodaySavings(savings, {
-            today: clock.today,
-            areaName,
-            locale: i18n.language,
-          }).map(({ key, name, done, total, objectives }) => ({
-            key,
-            ...(name ? { label: name, link: <Link to={visionAreaPath(key)} /> } : {}),
-            done,
-            total,
-            subgroups: objectives.map((objective) => ({
-              key: objective.key,
-              heading: {
-                label: objective.title,
-                link: <Link to={`/vision/objectives/${objective.key}`} />,
-              },
-              items: objective.plans.map(row),
-            })),
-          }))}
-        />
+        <>
+          <TodayGroupedSection
+            id="savings"
+            day={clock.today}
+            title={t('title')}
+            progress={t('today.progress', countUpToDate(savings, clock.today))}
+            {...section}
+            gap={1}
+            groups={nestGroups(groups, {
+              grouping,
+              count: (lines) => countUpToDate(lines, clock.today),
+              render: row,
+            })}
+          />
+          {sheet}
+        </>
       ) : null}
       {detail ? (
         <SavingDetailDialog

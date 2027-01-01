@@ -1,25 +1,5 @@
-import type { AreaName } from '@/features/categories/use-area-name';
 import type { TodaySaving } from '@/features/savings/use-savings';
 import type { LocalDate } from '@/shared/lib/dates';
-
-/** The savings plans of Today of one objective. */
-export interface TodaySavingGroup {
-  /** The objective. */
-  key: string;
-  title: string;
-  plans: TodaySaving[];
-}
-
-/** The savings plans of Today of one life area. */
-export interface TodaySavingArea {
-  key: string;
-  /** The name of the area, when the tree is known. */
-  name: string | undefined;
-  /** How many of its plans ask for nothing by today. */
-  done: number;
-  total: number;
-  objectives: TodaySavingGroup[];
-}
 
 /**
  * Whether a plan asks for nothing by today: its period has its amount, or the day to put it aside
@@ -36,28 +16,6 @@ export const countUpToDate = (savings: readonly TodaySaving[], today: LocalDate)
   total: savings.length,
 });
 
-/** The plans of Today by area and objective, the nearest date first, then by name. */
-export function groupTodaySavings(
-  savings: readonly TodaySaving[],
-  { today, areaName, locale }: { today: LocalDate; areaName: AreaName; locale: string },
-): TodaySavingArea[] {
-  const { compare } = new Intl.Collator(locale);
-  // A plan with nothing due goes last.
-  const dueOf = (line: TodaySaving) => line.due_on ?? '9999';
-  const inOrder = [...savings].sort(
-    (a, b) => dueOf(a).localeCompare(dueOf(b)) || compare(a.name, b.name),
-  );
-  // Each group takes the place of its first plan.
-  return [...new Set(inOrder.map((line) => line.area))].map((area) => {
-    const ofArea = inOrder.filter((line) => line.area === area);
-    return {
-      key: area,
-      name: areaName(area),
-      ...countUpToDate(ofArea, today),
-      objectives: [...new Set(ofArea.map((line) => line.objective))].map((key) => {
-        const plans = ofArea.filter((line) => line.objective === key);
-        return { key, title: plans[0]?.objective_title ?? '', plans };
-      }),
-    };
-  });
-}
+/** The nearest date first; a plan with nothing due goes last. */
+export const byDueOn = (a: TodaySaving, b: TodaySaving) =>
+  (a.due_on ?? '9999').localeCompare(b.due_on ?? '9999');

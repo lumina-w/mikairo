@@ -123,5 +123,19 @@
     "undo": "Marcar como pendiente",
     "goal": "Ver la meta",
     "checkpoint": "Ver la etapa"
+  },
+  "organize": {
+    "time": "Fecha",
+    "allTimes": "Todas",
+    "times_one": "{{count}} fecha",
+    "times_other": "{{count}} fechas",
+    "late": "Atrasadas",
+    "day": "Del día",
+    "undated": "Sin fecha",
+    "pending": "Pendiente",
+    "done": "Hecha",
+    "areaOwner": "Área y objetivo o meta",
+    "owner": "Objetivo o meta",
+    "empty": "No se encontraron tareas con estos filtros."
   }
 }

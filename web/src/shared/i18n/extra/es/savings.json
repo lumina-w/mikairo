@@ -189,5 +189,13 @@
     "savings_balance_negative": "No se puede: el plan quedaría con menos de cero.",
     "objective_computed": "Un hábito cuenta este objetivo. Quítalo primero del objetivo.",
     "objective_not_active": "Reabre primero el objetivo."
+  },
+  "organize": {
+    "date": "Fecha del aporte",
+    "toContribute": "Por aportar",
+    "upToDate": "Al día",
+    "areaObjective": "Área y objetivo",
+    "objective": "Objetivo",
+    "empty": "No se encontraron planes de ahorro con estos filtros."
   }
 }

@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TodayTask } from '@/features/tasks/task-ticks';
-import { countTasks, groupTodayTasks } from '@/features/tasks/today-task-groups';
+import { countTasks, taskListPath, taskRows, timeOf } from '@/features/tasks/today-task-groups';
 import { TodayTasks } from '@/features/tasks/today-tasks';
 import { example } from '@/mocks/examples';
 import { mockSession } from '@/mocks/state';
@@ -24,60 +24,32 @@ const task = (id: string, change: Partial<TodayTask> = {}): TodayTask => ({
 const goal = (id: string, change: Partial<TodayTask> = {}) =>
   task(id, { goal: 'g1', checkpoint: null, objective: null, owner_title: 'Correr 10K', ...change });
 
-const names: Record<string, string> = { health: 'Salud', leisure: 'Ocio', work: 'Trabajo' };
-const group = (tasks: TodayTask[], undated: TodayTask[] = []) =>
-  groupTodayTasks(tasks, undated, { today: TODAY, areaName: (key) => names[key], locale: 'es' });
-
-describe('the order of the tasks of Today', () => {
-  it('puts the area and the owner with a late task first, those with no dates last, then by name', () => {
-    const areas = group(
+describe('the tasks of Today as rows', () => {
+  it('reads when a task is for from its day, whether it is done or not', () => {
+    const rows = taskRows(
       [
-        goal('Hoy', { area: 'health' }),
-        task('Curso', { area: 'work', objective: 'o2', owner_title: 'Ascender' }),
-        task('Cotizar'),
-        task('Ayer', { due_date: '2026-11-08', objective: 'o3', owner_title: 'Viajar' }),
+        task('Antes', { due_date: '2026-11-02', done_at: '2026-11-09T12:00:00Z' }),
+        task('Hoy'),
+        task('Sin día del contrato', { due_date: null }),
       ],
-      [task('Algún día', { due_date: null, area: 'home', objective: 'o4' })],
+      [task('Algún día', { due_date: null })],
+      TODAY,
     );
-    expect(areas.map((area) => area.key)).toEqual(['leisure', 'health', 'work', 'home']);
-    expect(areas[0]?.owners.map((owner) => owner.title)).toEqual(['Viajar', base!.owner_title]);
-  });
-
-  it('puts the latest task first and the undated last inside its owner', () => {
-    const [area] = group(
-      [task('Hoy B'), task('Hoy A'), task('Antes', { due_date: '2026-11-02' })],
-      [task('Sin día', { due_date: null })],
-    );
-    expect(area?.owners[0]?.tasks.map((item) => item.title)).toEqual([
-      'Antes',
-      'Hoy A',
-      'Hoy B',
-      'Sin día',
-    ]);
-  });
-
-  it('moves nothing when a task is done', () => {
-    const rows = [task('Antes', { due_date: '2026-11-02' }), goal('Hoy', { area: 'health' })];
-    const keys = (tasks: TodayTask[]) => group(tasks).map((area) => area.key);
-    expect(
-      keys(rows.map((row) => ({ ...row, late: false, done_at: '2026-11-09T12:00:00Z' }))),
-    ).toEqual(keys(rows));
+    expect(rows.map((row) => timeOf(row, TODAY))).toEqual(['late', 'day', 'day', 'undated']);
   });
 
   it('links the list of the goal or the checkpoint, and the objective for several checkpoints', () => {
-    const [ofGoal] = group([goal('Hoy')]);
-    expect(ofGoal?.owners[0]?.to).toBe('/goals/g1?tab=plan');
+    expect(taskListPath([goal('Hoy')])).toBe('/goals/g1?tab=plan');
     const objective = `/vision/objectives/${base!.objective}`;
-    expect(group([task('A')])[0]?.owners[0]?.to).toBe(
-      `${objective}/checkpoints/${base!.checkpoint}`,
-    );
-    expect(group([task('A'), task('B', { checkpoint: 'c2' })])[0]?.owners[0]?.to).toBe(objective);
+    expect(taskListPath([task('A')])).toBe(`${objective}/checkpoints/${base!.checkpoint}`);
+    expect(taskListPath([task('A'), task('B', { checkpoint: 'c2' })])).toBe(objective);
   });
 
   it('counts the undated only when there is nothing else', () => {
     const done = task('A', { done_at: '2026-11-09T12:00:00Z' });
-    expect(countTasks([done, task('B')], [task('C')])).toEqual({ done: 1, total: 2 });
-    expect(countTasks([], [task('C')])).toEqual({ done: 0, total: 1 });
+    const undated = [task('C', { due_date: null })];
+    expect(countTasks(taskRows([done, task('B')], undated, TODAY))).toEqual({ done: 1, total: 2 });
+    expect(countTasks(taskRows([], undated, TODAY))).toEqual({ done: 0, total: 1 });
   });
 });
 
@@ -85,6 +57,7 @@ describe('the tasks of Today (flow 22)', () => {
   beforeEach(async () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${TODAY}T15:00:00Z`) });
     localStorage.removeItem('kairo.todayGroups');
+    localStorage.removeItem('kairo.todayOrganize');
     await wipeLocalData();
     mockSession.signedIn = true;
   });
@@ -98,6 +71,54 @@ describe('the tasks of Today (flow 22)', () => {
         timeZone="America/Bogota"
       />,
     );
+
+  /** The titles of the tasks on screen, in their order. */
+  const order = (...titles: string[]) => {
+    const boxes = titles.flatMap((title) =>
+      screen.queryAllByRole('checkbox', { name: title }).map((box) => ({ title, box })),
+    );
+    return screen
+      .queryAllByRole('checkbox')
+      .map((box) => boxes.find((item) => item.box === box)?.title);
+  };
+
+  it('puts the area and the owner with a late task first, those with no dates last, then by name', async () => {
+    show(
+      [
+        goal('Hoy', { area: 'health' }),
+        task('Curso', { area: 'work', objective: 'o2', owner_title: 'Ascender' }),
+        task('Cotizar B'),
+        task('Cotizar A'),
+        task('Ayer', { due_date: '2026-11-08', objective: 'o3', owner_title: 'Viajar' }),
+      ],
+      [task('Algún día', { due_date: null, area: 'home', objective: 'o4' })],
+    );
+    await screen.findByRole('button', { name: 'Ocio' });
+    const sorted = ['Ayer', 'Cotizar A', 'Cotizar B', 'Hoy', 'Curso', 'Algún día'];
+    expect(order(...sorted)).toEqual(sorted);
+  });
+
+  it('filters by date and leaves the links of the headings as they were', async () => {
+    const { user } = show([
+      task('Ayer', { due_date: '2026-11-08' }),
+      task('Cotizar', { checkpoint: 'c2' }),
+    ]);
+    await screen.findByRole('button', { name: 'Ocio' });
+    await user.click(screen.getByRole('button', { name: 'Filtrar y organizar: Tareas' }));
+    await user.click(await screen.findByRole('combobox', { name: 'Fecha' }));
+    await user.click(screen.getByRole('option', { name: 'Atrasadas' }));
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Aplicar' }));
+    await waitFor(() => expect(order('Ayer', 'Cotizar')).toEqual(['Ayer']));
+    // The title still counts every task of the day.
+    expect(screen.getByRole('region', { name: 'Tareas · 0 de 2' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: base!.owner_title })).toHaveAttribute(
+      'href',
+      `/vision/objectives/${base!.objective}`,
+    );
+    await user.click(screen.getByRole('button', { name: 'Quitar el filtro Fecha: Atrasadas' }));
+    expect(order('Ayer', 'Cotizar')).toEqual(['Ayer', 'Cotizar']);
+  });
 
   it('names each area, how far it is and the owner of its tasks, whose link is outside the button', async () => {
     show([task('Cotizar', { done_at: '2026-11-09T12:00:00Z' }), task('Comprar')]);
