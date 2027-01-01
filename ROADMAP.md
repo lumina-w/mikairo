@@ -698,8 +698,8 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
 
 ### Shop
 
-Flow 19. Paused on 01-01-2027 at the request of the owner. All the work is on
-`feature/app-improvements`, pushed without its tests.
+Flow 19. All the work is on `feature/app-improvements`, pushed without its
+tests. One rule of Reglas waits for the commit of Stopwatch.
 
 **What the owner asked (01-01-2027).** The first redesign (three tabs) is
 better than the old page, but the page still scrolls too much: the habits that
@@ -735,21 +735,15 @@ explanation of a shield and the pages of the History stay.
   not change.
 - Only components of `@mikairo/ui`, no style of its own and no API change.
 
-**Done, not run:** the top cards, Tienda and Cómo ganar, with their texts in
-`es` and `en`, the unit tests and `gamification.spec.ts`. Files, in
-`web/src/features/gamification/`: `shop-page.tsx`, `shop-store.tsx`,
-`protect-today.tsx` (new, the list), `shop-earn.tsx` and `shop-page.test.tsx`;
-and `web/src/shared/i18n/extra/{es,en}/shop.json`. The mocks did not need a
-change.
+**Done, not run:** the three tabs and the top cards, with their texts in `es`
+and `en`, the unit tests, `gamification.spec.ts` and the two pages of the
+guide. Files, in `web/src/features/gamification/`: `shop-page.tsx`,
+`shop-store.tsx`, `protect-today.tsx` (new, the list), `shop-earn.tsx`,
+`shop-history.tsx` and `shop-page.test.tsx`; and
+`web/src/shared/i18n/extra/{es,en}/shop.json`. The mocks did not need a change.
 
 **Left:**
 
-- [ ] `web`: the filter button of the History, approved. It uses
-  `HistoryFilter`, and waits for Goals to commit
-  `web/src/shared/filters/history-filter.tsx`, which is never edited from
-  here. In `shop-history.tsx` it replaces the `SelectField`, returns to page 1
-  on a change and leaves the text `filter.empty` unused; the unit and
-  end-to-end tests open that filter as a combobox today.
 - [ ] `web`: the approved rule for Reglas in `shop-earn.tsx`. It waits for the
   commit of Stopwatch with the field `focus_leave_coins` of `GET /wallet`; the
   amount comes from that field. Title: "Salir sin guardar descuenta". Text: "Si
@@ -758,12 +752,9 @@ change.
   bloquear el teléfono no descuenta. Tu saldo nunca baja de 0." Its movement
   (`focus_left`) goes in the kind "Hábitos" of the History and needs its words
   in `reason` and `why` of `shop.json` and its kind in the mocks.
-- [ ] `api`, `docs`: the documents still describe the first redesign. In
-  `api/docs/flows/19-shop.md`, the status line, "Web" and a new owner decision
-  13 (12 is the one of Stopwatch, in its own pending commit). In the guide, in
-  `es` and `en`: `coins.mdx` ("La Tienda de monedas") and `streak-shield.mdx`
-  ("Usar un protector" still names the folded "Hábitos que no puedes proteger
-  hoy", which is gone).
+- [ ] `api`: `api/docs/flows/19-shop.md` still describes the first redesign:
+  the status line, "Web" and a new owner decision 13. It waits for Stopwatch to
+  commit its own changes to that file, decision 12 among them.
 - [ ] `web`: no test of the Shop has ever run on this version or the one
   before. Run the types, lint, unit tests and build, and of `e2e/`,
   `gamification.spec.ts` and the four dialogs of the Shop in
