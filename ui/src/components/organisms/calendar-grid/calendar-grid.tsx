@@ -67,8 +67,8 @@ export interface CalendarGridProps {
   days: CalendarGridDay[];
   /** Explains the shares: an info button in the top start corner of the card opens it in a Popover. */
   info?: InfoPopoverProps;
-  /** The headers and the empty text of the list view. */
-  labels: CalendarGridLabels;
+  /** The headers of the list view; the grid needs none. */
+  labels?: CalendarGridLabels;
   /**
    * The page's button to switch the view, such as "View as list": at the end of the legend row in
    * the grid view, below the table in the list view.
@@ -250,10 +250,10 @@ export function CalendarGrid({
             <thead>
               <tr className="border-b border-border">
                 <th scope="col" className="py-2 pr-4 text-xs font-semibold text-fg-muted">
-                  {labels.date}
+                  {labels?.date}
                 </th>
                 <th scope="col" className="py-2 text-right text-xs font-semibold text-fg-muted">
-                  {labels.completion}
+                  {labels?.completion}
                 </th>
               </tr>
             </thead>

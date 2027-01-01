@@ -659,4 +659,127 @@ describe('WeekTable', () => {
     const panel = screen.getByRole('dialog', { name: 'How it is worked out' });
     expect(panel).toHaveTextContent('3 times count over 3');
   });
+
+  describe('with weeks as groups', () => {
+    const weekDates = (from: number) =>
+      Array.from({ length: 7 }, (_, index) =>
+        from + index > 0 ? `2026-11-${String(from + index).padStart(2, '0')}` : undefined,
+      );
+    const weekGroup = (key: string, from: number): WeekTableGroup => ({
+      key,
+      label: `Week ${key}`,
+      days: weekDates(from),
+      dayPercents: weekDates(from).map((date) =>
+        date === undefined ? undefined : date > '2026-11-08' ? 'Not here yet' : 50,
+      ),
+      totalPercent: 60,
+      subgroups: [
+        {
+          key: 'linked',
+          label: 'With a calendar',
+          rows: [
+            {
+              ...row(`r${key}`, `Reading ${key}`, 'build'),
+              cells: weekDates(from).map((date) =>
+                date ? shown(`Reading, ${date}: met`) : undefined,
+              ),
+            },
+          ],
+        },
+      ],
+    });
+    const weeks: Partial<WeekTableProps> = {
+      rows: undefined,
+      groups: [weekGroup('44', -5), weekGroup('45', 2), weekGroup('46', 9)],
+      openKeys: ['44'],
+      dayPercents: [],
+      labels: { ...labels, day: 'Month total' },
+      dayLabel: (date) => `See ${date}`,
+    };
+    const line = (name: RegExp) => screen.getByRole('row', { name });
+
+    it('names the weekdays alone in the header and keeps the total of them all (WCAG 1.3.1)', () => {
+      renderTable({ ...weeks, onSelectDay: vi.fn() });
+      const headers = screen.getAllByRole('columnheader');
+      expect(headers[1]).toHaveTextContent(/Monday$/);
+      expect(headers[1]).not.toHaveTextContent('9');
+      expect(headers[1]).not.toHaveAttribute('aria-current');
+      expect(within(headers[1]!).queryByRole('button')).toBeNull();
+      const total = within(line(/^Month total/)).getAllByRole('cell');
+      expect(total.slice(0, 7).every((cell) => cell.textContent === '')).toBe(true);
+      expect(total[7]).toHaveTextContent('71%');
+    });
+
+    it('opens a day from its number and share, one button (WCAG 2.1.1, 4.1.2)', async () => {
+      const user = userEvent.setup();
+      const onSelectDay = vi.fn();
+      renderTable({ ...weeks, onSelectDay });
+      const day = screen.getByRole('button', { name: 'See 2026-11-02, 50%' });
+      expect(within(day).getByText('2')).toHaveAttribute('aria-hidden', 'true');
+      expect(within(day).getByText('50%')).toHaveAttribute('data-level', '2');
+      expect(day).toHaveClass('min-w-tap');
+      day.focus();
+      await user.keyboard('{Enter}');
+      expect(onSelectDay).toHaveBeenCalledWith('2026-11-02');
+    });
+
+    it('marks today and reads why a day has no share, still a button (WCAG 1.1.1)', () => {
+      renderTable({ ...weeks, onSelectDay: vi.fn() });
+      const today = screen.getByRole('button', { name: 'See 2026-11-09, Not here yet' });
+      expect(today).toHaveAttribute('aria-current', 'date');
+      expect(today.querySelector('[data-level]')).toBeNull();
+    });
+
+    it('leaves empty the days a week does not have, in its line and its rows', () => {
+      renderTable({ ...weeks, onSelectDay: vi.fn() });
+      for (const name of [/^Week 44/, /^Reading 44/]) {
+        const cells = within(line(name)).getAllByRole('cell');
+        expect(cells).toHaveLength(8);
+        expect(cells.slice(0, 6).every((cell) => cell.textContent === '')).toBe(true);
+        expect(cells[6]!.querySelector('button, [role="img"]')).not.toBeNull();
+      }
+      expect(screen.queryByText('Reading 45')).toBeNull();
+    });
+
+    it('keeps a week with no habit, as its days still open', () => {
+      renderTable({
+        ...weeks,
+        groups: [weekGroup('44', -5), { ...weekGroup('45', 2), subgroups: [] }],
+        onSelectDay: vi.fn(),
+      });
+      expect(line(/^Week 45/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'See 2026-11-02, 50%' })).toBeInTheDocument();
+    });
+
+    it('asks for the hint of a day and the detail of a total', async () => {
+      const user = userEvent.setup();
+      const onClick = vi.fn();
+      const onSelectDay = vi.fn();
+      renderTable({
+        ...weeks,
+        onSelectDay,
+        shareInfo: ({ date, group }) => ({
+          label: `Week ${group}`,
+          hint: date ? '1 of 2 met.' : 'So far',
+          onClick,
+        }),
+      });
+      const day = screen.getByRole('button', { name: 'See 2026-11-02, 50%' });
+      expect(day).toHaveAccessibleDescription('1 of 2 met.');
+      await user.click(day);
+      expect(onSelectDay).toHaveBeenCalledOnce();
+      expect(onClick).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: 'Week 45, 60%' }));
+      expect(onClick).toHaveBeenCalledOnce();
+    });
+
+    it('shows the days as text when they open nothing, and heads rows with no address in text', () => {
+      renderTable(weeks);
+      expect(screen.queryByRole('button', { name: /^See/ })).toBeNull();
+      expect(screen.getByText('See 2026-11-02, 50%')).toHaveClass('sr-only');
+      expect(
+        screen.getByRole('heading', { level: 4, name: 'With a calendar' }),
+      ).toBeInTheDocument();
+    });
+  });
 });

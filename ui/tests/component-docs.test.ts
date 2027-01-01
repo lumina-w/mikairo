@@ -171,24 +171,30 @@ describe('component docs', () => {
       );
   });
 
-  it.each(withTooltip)('%s shows its tooltips outside the component', (base) => {
-    const folder = base.slice(0, base.lastIndexOf('/'));
-    for (const file of readdirSync(folder).filter((name) => /^[^.]+\.tsx$/.test(name)))
-      expect(tooltipSourceProblems(readFileSync(join(folder, file), 'utf8'))).toEqual([]);
+  // It renders every story of the component, so on a loaded machine a component with many of them,
+  // such as the WeekTable, needs more than the 5 s of one test.
+  it.each(withTooltip)(
+    '%s shows its tooltips outside the component',
+    { timeout: 20_000 },
+    (base) => {
+      const folder = base.slice(0, base.lastIndexOf('/'));
+      for (const file of readdirSync(folder).filter((name) => /^[^.]+\.tsx$/.test(name)))
+        expect(tooltipSourceProblems(readFileSync(join(folder, file), 'utf8'))).toEqual([]);
 
-    const module = storyModules[`../${base}.stories.tsx`];
-    if (!module) throw new Error(`no stories module for ${base}`);
-    let opened = 0;
-    for (const [name, Story] of Object.entries(composeStories(module))) {
-      const { container, baseElement } = render(createElement(Story as ComponentType));
-      // A floating component (Menu) portals its items, and their triggers, out of the story root.
-      for (const trigger of baseElement.querySelectorAll('[data-tooltip-trigger]')) {
-        fireEvent.focusIn(trigger);
-        opened += document.querySelectorAll('[data-tooltip-content]').length > 0 ? 1 : 0;
-        expect(tooltipContainmentProblems(container), `${base} ${name}`).toEqual([]);
+      const module = storyModules[`../${base}.stories.tsx`];
+      if (!module) throw new Error(`no stories module for ${base}`);
+      let opened = 0;
+      for (const [name, Story] of Object.entries(composeStories(module))) {
+        const { container, baseElement } = render(createElement(Story as ComponentType));
+        // A floating component (Menu) portals its items, and their triggers, out of the story root.
+        for (const trigger of baseElement.querySelectorAll('[data-tooltip-trigger]')) {
+          fireEvent.focusIn(trigger);
+          opened += document.querySelectorAll('[data-tooltip-content]').length > 0 ? 1 : 0;
+          expect(tooltipContainmentProblems(container), `${base} ${name}`).toEqual([]);
+        }
+        cleanup();
       }
-      cleanup();
-    }
-    expect(opened, `${base} has no story whose tooltip opens`).toBeGreaterThan(0);
-  });
+      expect(opened, `${base} has no story whose tooltip opens`).toBeGreaterThan(0);
+    },
+  );
 });

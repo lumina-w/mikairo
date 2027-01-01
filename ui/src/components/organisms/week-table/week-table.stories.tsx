@@ -361,6 +361,64 @@ export const Grouped: Story = { tags: ['!dev'], args: grouped };
 
 export const GroupsClosed: Story = { tags: ['!dev'], args: { ...grouped, openKeys: [] } };
 
+/** November 2026: its first week has one day of it, and week 46 is the one open. */
+const monthWeeks: WeekTableGroup[] = [
+  { number: 44, range: 'Oct 26 to Nov 1', first: -5, shares: [100], total: 100 },
+  { number: 45, range: 'Nov 2 to 8', first: 2, shares: [67, 100, 33, 67, 100, 50, 100], total: 74 },
+  { number: 46, range: 'Nov 9 to 15', first: 9, shares: [], total: 50 },
+].map(({ number, range, first, shares: values, total }) => {
+  const dates = weekdays.map((_, index) =>
+    first + index > 0 ? `2026-11-${String(first + index).padStart(2, '0')}` : undefined,
+  );
+  const own = (row: WeekTableRow) => ({
+    ...row,
+    cells: row.cells.map((item, index) => (dates[index] ? item : undefined)),
+  });
+  return {
+    key: String(number),
+    label: `Week ${number} · ${range}`,
+    progress: dates.includes(undefined) ? '3 habits · Only the days of November' : '3 habits',
+    days: dates,
+    dayPercents: dates.map((date, index) =>
+      date ? (values[first > 0 ? index : 0] ?? 'Not here yet') : undefined,
+    ),
+    totalPercent: total,
+    subgroups: [
+      {
+        key: 'health',
+        heading: { label: 'Health', link: areaLink('health') },
+        rows: [own(workout!), own(water!)],
+      },
+      {
+        key: 'education',
+        heading: { label: 'Education', link: areaLink('education') },
+        rows: [own(reading!)],
+      },
+    ],
+  };
+});
+
+const month = {
+  ...grouped,
+  overall: undefined,
+  caption: 'Completion by week, November 2026',
+  labels: { ...labels, day: 'Month total' },
+  groups: monthWeeks,
+  openKeys: ['46'],
+  dayPercents: [],
+  totalPercent: 72,
+  dayLabel: (date: string) => `See ${date}`,
+  onSelectDay: fn(),
+};
+
+export const Weeks: Story = { tags: ['!dev'], args: month };
+
+export const NarrowWeeks: Story = {
+  tags: ['!dev'],
+  args: month,
+  decorators: Narrow.decorators,
+};
+
 export const FilteredEmpty: Story = {
   tags: ['!dev'],
   args: {

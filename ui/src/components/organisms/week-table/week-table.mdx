@@ -36,7 +36,7 @@ The WeekTable is the grid of the Week tab of Calendar: one row per habit and one
 7. **Quit separator:** a row with `labels.quit` and a top border, shown only when there are habits to quit.
 8. **Group line:** with `groups`, the name of the group, a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) heading of [Link](?path=/docs/atoms-link--docs) steps when it has an address, over its `progress`, with an [Icon](?path=/docs/atoms-icon--docs) chevron at its end; the shares of the group fill the day columns and Total, so a closed group still says how its week goes. Pressing anywhere on the header but its links unfolds or folds its rows; with reduced motion they only fade in.
 9. **Tree line:** what an open group holds hangs from one line in `border-control`, the one of the [GroupedSection](?path=/docs/molecules-groupedsection--docs), with a branch to each subgroup heading. It is drawn inside the first cells, so it stays in place while the table scrolls.
-10. **Subgroup heading:** the category as a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) heading; when a linked group holds only one, it is the second step of the group's line while it is open. `rows[].detail`, such as the subcategory, sits under the habit name in `2xs` `fg-muted`.
+10. **Subgroup heading:** the category as a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) heading, or a [Text](?path=/docs/atoms-text--docs) one when it has no address; when a linked group holds only one, it is the second step of the group's line while it is open. `rows[].detail`, such as the subcategory, sits under the habit name in `2xs` `fg-muted`.
 11. **Section header:** with `title`, an `h2` over the card, its `description` in one line under it, and a ghost [Button](?path=/docs/atoms-button--docs) that closes every group while any is open and opens them all once every one is closed, the `action` slot and the active filters as removable chips.
 12. **Day shares:** the first row under the headers: `labels.day`, the share of each day and, at the end, the share of the week, in bold. `overall` adds a second line for more habits than the ones shown. Every share, those of the groups and the totals of the week included, sits on the fill of its level, from `heatmap-0` to `heatmap-4`, the same levels as the [Heatmap](?path=/docs/organisms-heatmap--docs) and the [CalendarGrid](?path=/docs/organisms-calendargrid--docs); a 0 % sits on the fill of the first level. A day or a total with no share is a blank cell that reads why. The counter of a habit, such as 5/7, is no share and has no fill. With `shareInfo` a share is a button with a hint in a [Tooltip](?path=/docs/atoms-tooltip--docs) that opens its detail.
 13. **Note:** with `note`, a line in `xs` `fg-muted` under the table, such as how many habits it leaves out.
@@ -168,6 +168,26 @@ Each `rows[].link` wraps the habit name: the product's router link to the habit,
       utility: 'w-24 @tablet:w-60 @desktop:w-80',
       value: 'fixed, so the days stay still',
     },
+  ]}
+/>
+
+### Weeks as groups
+
+A group with `days` is a week of its own, such as the weeks of a month: its line shows each day number over its share, in one button that opens the day with `onSelectDay`, and its total. The header of the table then only names the weekdays, and its first row holds the total of them all. A day left out, such as one of another month, leaves its column empty. `subgroups[].label` heads the habits in plain text when their group has no address.
+
+**When to use:** the list of a month, with the detail of the Week tab one week at a time.
+
+**When not to use:** one week; its days go in the header of the table.
+
+<ThemePreview of={WeekTableStories.Weeks} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day number', token: '--mk-color-fg', utility: 'text-sm font-semibold' },
+    { part: 'Number of today', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+    { part: 'Day target', utility: 'w-full min-w-tap', value: 'the number and its 32 px share' },
+    { part: 'Plain heading', component: 'Atoms/Text', value: 'bodySm' },
   ]}
 />
 
@@ -401,6 +421,8 @@ Below a 768 px column the table scrolls sideways inside its card: the day names 
 <ThemePreview of={WeekTableStories.NarrowWithLegend} />
 
 <ThemePreview of={WeekTableStories.NarrowGrouped} />
+
+<ThemePreview of={WeekTableStories.NarrowWeeks} />
 
 <ComponentTokens
   componentColumn

@@ -14,6 +14,7 @@ import { Card } from '@/components/atoms/card';
 import { CategoryDot, type CategoryColor } from '@/components/atoms/category-dot';
 import { Icon } from '@/components/atoms/icon';
 import { StatusControl, type StatusControlProps } from '@/components/atoms/status-control';
+import { Text } from '@/components/atoms/text';
 import { Tooltip } from '@/components/atoms/tooltip';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden';
 import { Breadcrumb, type BreadcrumbStep } from '@/components/molecules/breadcrumb';
@@ -99,8 +100,8 @@ export interface WeekTableCustomCell {
 export type WeekTableCell = WeekTableCustomCell | WeekTableMarkProps | WeekTableStatusCell;
 
 export interface WeekTableRow {
-  /** Seven cells, one per day column, in the order of the columns. */
-  cells: WeekTableCell[];
+  /** Seven cells, one per day column, in the order of the columns; `undefined` leaves one empty. */
+  cells: (WeekTableCell | undefined)[];
   /** The category colour of the habit, shown as a dot before its name. */
   color: CategoryColor;
   /** A few words under the name, such as the subcategory of the habit. */
@@ -133,14 +134,26 @@ export interface WeekTableSubgroup {
   heading?: BreadcrumbStep;
   /** A key unique within its group. */
   key: string;
+  /** Its name as plain text, when it has no address; `heading` takes its place. */
+  label?: string;
   /** The habits, in order. */
   rows: readonly WeekTableRow[];
 }
 
 /** A group of rows that opens and closes, such as a life area, with its own shares in sight. */
 export interface WeekTableGroup {
-  /** The share of its habits met on each day, as in `dayPercents` of the table. */
-  dayPercents: WeekTableShare[];
+  /**
+   * The share of its habits met on each day, as in `dayPercents` of the table; with `days`,
+   * `undefined` for a day that is not in it.
+   */
+  dayPercents: (WeekTableShare | undefined)[];
+  /**
+   * For a group that is a week of its own, such as the weeks of a month: its seven days as
+   * `YYYY-MM-DD`, one per column, `undefined` for one left empty, such as a day of another month. Its
+   * line then shows each day number over its share, one button to the day with `onSelectDay`, and the
+   * header of the table only names the weekdays.
+   */
+  days?: readonly (string | undefined)[];
   /** A key unique within the table. */
   key: string;
   /** The name of the group; without it the rows always show, with nothing to collapse. */
@@ -169,7 +182,10 @@ export interface WeekTableOverall {
 export interface WeekTableLabels {
   /** Read with each row counter, such as `(5, 7) => "5 of 7 met"`; the visible text is `5/7`. */
   counter: (met: number, scheduled: number) => string;
-  /** The header of the first row, with the share of each day: what it covers, such as "Day total". */
+  /**
+   * The header of the first row, with the share of each day: what it covers, such as "Day total", or
+   * "Month total" when the groups are weeks.
+   */
   day: string;
   /** The header of the habit column, read and not shown, such as "Habit". */
   habit: string;
@@ -216,7 +232,7 @@ export interface WeekTableProps {
   collapseAllLabel?: string;
   /**
    * The share of habits met on each day, one per column: from 0 to 100, or the reason a day shows
-   * none, read in its blank cell.
+   * none, read in its blank cell. Empty when the groups are weeks, as a column is then no single day.
    */
   dayPercents: WeekTableShare[];
   /** What shows in place of the table when it has no habit, such as after filtering. */
@@ -255,7 +271,8 @@ export interface WeekTableProps {
   rows?: WeekTableRow[];
   /**
    * The detail of a share: when it returns something, the share is a button named by its `label`
-   * and the figure, with its `hint` in a Tooltip, and a press runs its `onClick`.
+   * and the figure, with its `hint` in a Tooltip, and a press runs its `onClick`. For a day of a group
+   * with `days` only the `hint` is used: its button opens the day.
    */
   shareInfo?: (share: WeekTableShareTarget) => WeekTableShareInfo | undefined;
   /** What the table holds, such as "Habits to build"; an `h2` over the card. */
@@ -333,10 +350,7 @@ const legendMarks: {
 function SmallMark({ label, status }: { label: string; status: LegendStatus }) {
   if (status === 'free')
     return (
-      <span
-        data-free=""
-        className={cn(softCircle, 'size-tap text-2xs')}
-      >
+      <span data-free="" className={cn(softCircle, 'size-tap text-2xs')}>
         {label}
       </span>
     );
@@ -413,10 +427,7 @@ export function WeekTableMark({ size = 'md', ...props }: WeekTableMarkProps) {
     );
   if (props.type === 'unscheduled')
     return (
-      <span
-        data-unscheduled=""
-        className={cn(softCircle, box)}
-      >
+      <span data-unscheduled="" className={cn(softCircle, box)}>
         <Icon icon={Minus} size="sm" tone="muted" />
         {name}
       </span>
@@ -459,7 +470,8 @@ function Cell({ cell }: { cell: WeekTableCell | undefined }) {
  * With `shareInfo` a share is a button with a Tooltip that opens its detail.
  * With `groups` the habits come in groups that unfold and fold, such as the life areas: the line of a
  * group shows its own shares, so a closed group still says how its week goes, and what an open one
- * holds hangs from a tree line, as in GroupedSection. With `title` the table
+ * holds hangs from a tree line, as in GroupedSection. A group with `days` is a week of its own, such
+ * as the weeks of a month, and its line also has its day numbers. With `title` the table
  * is a section with its name, its controls and its filters over the card.
  * Below 768 px of its own width the table scrolls sideways inside its card, the day names are one
  * letter and the habit names, cut at 96 px, stay in place. From 768 px the whole week fits, the day
@@ -496,6 +508,7 @@ export function WeekTable({
   weekOf,
   weekStartDay = 0,
 }: WeekTableProps) {
+  const byWeek = (groups ?? []).some((group) => group.days);
   const captionId = useId();
   const titleId = useId();
   const sectionRef = useRef<HTMLElement>(null);
@@ -510,7 +523,10 @@ export function WeekTable({
       ]);
     onOpenChange?.(keys, open);
   };
-  const filled = (groups ?? []).filter((group) => group.subgroups.some((sub) => sub.rows.length));
+  // A week stays with no habit in it, as its days still open.
+  const filled = (groups ?? []).filter(
+    (group) => group.days ?? group.subgroups.some((sub) => sub.rows.length),
+  );
   const collapsible = filled.filter((group) => group.label).map((group) => group.key);
   const anyOpen = collapsible.some(isOpen);
   const folding = useSoftRows(
@@ -643,8 +659,93 @@ export function WeekTable({
       </Tooltip>
     );
   };
+  // A day of a group that is a week: its number over its share, both in one button to the day.
+  const renderWeekDay = (date: string, value: WeekTableShare | undefined, group: string) => {
+    const time = parseUtc(date);
+    const isToday = today === date;
+    const share = typeof value === 'number' ? percent.format(value / 100) : undefined;
+    const level = typeof value === 'number' ? heatmapLevel(value / 100) : undefined;
+    const name = [
+      dayLabel?.(date) ?? format({ weekday: 'long', day: 'numeric', month: 'long' }, time),
+      share ?? value,
+    ]
+      .filter(Boolean)
+      .join(', ');
+    const classes = 'mx-auto flex w-full min-w-tap flex-col items-center gap-0.5 rounded-control';
+    const content = (
+      <>
+        <span
+          aria-hidden="true"
+          className={cn(
+            'rounded-control px-1.5 text-sm font-semibold',
+            isToday ? 'bg-action-subtle text-action-text' : 'text-fg',
+          )}
+        >
+          {format({ day: 'numeric' }, time)}
+        </span>
+        {/* A blank share keeps its room, so the numbers of a week stay in one line. */}
+        <span
+          aria-hidden="true"
+          data-level={level}
+          className={cn(
+            'flex h-8 w-full items-center justify-center rounded-control px-1',
+            level !== undefined && 'forced-colors:border forced-colors:border-[CanvasText]',
+            level !== undefined && heatClasses[level],
+          )}
+        >
+          {share}
+        </span>
+      </>
+    );
+    const current = isToday ? ('date' as const) : undefined;
+    if (!onSelectDay)
+      return (
+        <span aria-current={current} className={classes}>
+          {content}
+          <VisuallyHidden>{name}</VisuallyHidden>
+        </span>
+      );
+    const button = (
+      <button
+        type="button"
+        aria-current={current}
+        aria-haspopup="dialog"
+        aria-label={name}
+        onClick={() => onSelectDay(date)}
+        className={cn(classes, 'cursor-pointer hover:underline')}
+      >
+        {content}
+      </button>
+    );
+    const hint = share === undefined ? undefined : shareInfo?.({ date, group })?.hint;
+    return hint ? (
+      <Tooltip content={hint} className="flex w-full">
+        {button}
+      </Tooltip>
+    ) : (
+      button
+    );
+  };
+  const weekDayCells = (
+    { key, dayPercents: values }: WeekTableGroup,
+    dates: readonly (string | undefined)[],
+  ) =>
+    days.map((time, index) => {
+      const date = dates[index];
+      return (
+        <td
+          key={time}
+          className={cn(
+            dayPadding,
+            'py-1 text-center align-bottom text-xs font-medium tabular-nums',
+          )}
+        >
+          {date && renderWeekDay(date, values[index], key)}
+        </td>
+      );
+    });
   const shareCells = (
-    values: readonly WeekTableShare[],
+    values: readonly (WeekTableShare | undefined)[],
     target: Omit<WeekTableShareTarget, 'date'> = {},
     classes = 'font-medium',
   ) =>
@@ -720,8 +821,15 @@ export function WeekTable({
                 )}
               </span>
             </th>
-            {shareCells(group.dayPercents, { group: key })}
-            <td className="py-1 pl-2 text-right text-caption font-semibold text-fg tabular-nums">
+            {group.days
+              ? weekDayCells(group, group.days)
+              : shareCells(group.dayPercents, { group: key })}
+            <td
+              className={cn(
+                'py-1 pl-2 text-right text-caption font-semibold text-fg tabular-nums',
+                group.days && 'align-bottom',
+              )}
+            >
               {renderShare(group.totalPercent, { group: key })}
             </td>
           </tr>
@@ -729,7 +837,7 @@ export function WeekTable({
         {(open || leaving) &&
           subgroups.map((sub) => (
             <Fragment key={sub.key}>
-              {sub.heading && !only && (
+              {(sub.heading ?? sub.label) && !only && (
                 <tr inert={leaving}>
                   <th scope="rowgroup" colSpan={9} className="text-left font-normal">
                     {/* The space is inside, so the line runs the whole height of the row. */}
@@ -743,7 +851,13 @@ export function WeekTable({
                       )}
                     >
                       <div className={label && treeBranch}>
-                        <Breadcrumb headingLevel={label ? 4 : 3} items={[sub.heading]} />
+                        {sub.heading ? (
+                          <Breadcrumb headingLevel={label ? 4 : 3} items={[sub.heading]} />
+                        ) : (
+                          <Text as={label ? 'h4' : 'h3'} variant="bodySm">
+                            {sub.label}
+                          </Text>
+                        )}
                       </div>
                     </div>
                   </th>
@@ -784,6 +898,22 @@ export function WeekTable({
                   <VisuallyHidden>{labels.habit}</VisuallyHidden>
                 </th>
                 {days.map((time) => {
+                  if (byWeek)
+                    return (
+                      <th
+                        key={time}
+                        scope="col"
+                        className={cn(dayPadding, 'pb-1 text-2xs font-semibold text-fg-muted')}
+                      >
+                        <span aria-hidden="true" className="@tablet:hidden">
+                          {capitalize(format({ weekday: 'narrow' }, time))}
+                        </span>
+                        <span aria-hidden="true" className="hidden @tablet:inline">
+                          {capitalize(format({ weekday: 'short' }, time))}
+                        </span>
+                        <VisuallyHidden>{format({ weekday: 'long' }, time)}</VisuallyHidden>
+                      </th>
+                    );
                   const isToday = today === toIso(time);
                   const fullDay = format({ weekday: 'long', day: 'numeric', month: 'long' }, time);
                   return (
