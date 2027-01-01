@@ -82,7 +82,13 @@ export const Failed: Story = {
 
 export const InProgress: Story = {
   tags: ['!dev'],
-  args: { ...Failed.args, period: 'open', resultLabel: 'In progress' },
+  args: {
+    result: 'failed',
+    resultLabel: 'In progress',
+    period: 'open',
+    compliance: 42.9,
+    figures: { due: 7, met: 3, atTarget: 1, total: 70, average: 10, bestStreak: 2 },
+  },
 };
 
 export const FreezeUsed: Story = {
