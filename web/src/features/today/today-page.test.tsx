@@ -752,6 +752,13 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
       await waitFor(() => expect(cards(region())).toEqual(['Revisar']));
     });
 
+    it('goes back to areas and categories where the device remembers the old grouping by type', async () => {
+      localStorage.setItem('kairo.todayOrganize', JSON.stringify({ build: { group: 'type' } }));
+      renderToday();
+      expect(await within(region()).findByRole('link', { name: 'Salud' })).toBeVisible();
+      expect(within(region()).queryByText('De calendario')).toBeNull();
+    });
+
     it('groups and sorts a section without touching the other one', async () => {
       const quit = (id: string, title: string) =>
         habitLike(id, title, { kind: 'negative', unit: 'yes_no', serving: null });

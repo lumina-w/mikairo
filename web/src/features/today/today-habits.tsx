@@ -158,7 +158,6 @@ export function TodayHabits({
           );
         },
       },
-      ...(id === 'timed' ? [] : [{ value: 'type', label: type.label, groupOf: byOption(type) }]),
       { value: 'status', label: status.label, groupOf: byOption(status) },
       { value: 'frequency', label: frequency.label, groupOf: byOption(frequency) },
       { value: 'none', label: t('organize.none') },

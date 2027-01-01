@@ -300,13 +300,15 @@ none, only those entered on the device, and says so.
 
   | Section | Filters | Group by (first is the default) | Sort by (first is the default) |
   |---|---|---|---|
-  | Habits to build, habits to quit | Type, area, status | Area and category, type, status, frequency, none | Name, progress (highest first), streak (longest first) |
+  | Habits to build, habits to quit | Type, area, status | Area and category, status, frequency, none | Name, progress (highest first), streak (longest first) |
   | Tasks | Area, date (late, of the day, no date), status | Area and objective or goal, objective or goal, date, none | Date, name |
   | Savings | Area, status | Area and objective, objective, status, none | Date, name, progress |
 
 - The date of a task is read from the day on screen: on another day its tasks are
   of that day, never late. The detail of a task still compares it with today.
 
+- The type of a habit, calendar or free, only filters: grouping by it hid the
+  tree of areas and categories (owner, 01-01-2027).
 - The area filter lists every area of the tree, also those with no habit that
   day. Any of the values of a filter matches, and an item has to match every
   filter; with nothing found, the section says so.
