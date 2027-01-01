@@ -16,6 +16,7 @@ import { renderUi } from '@/test/render';
 import { expectNoAxeViolations } from '@/test/axe';
 
 type Habit = components['schemas']['Habit'];
+type HabitLog = components['schemas']['HabitLog'];
 type Today = components['schemas']['Today'];
 
 const server = setupMockServer();
@@ -278,7 +279,7 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
   });
 
   describe('with a log of today', () => {
-    const logToday = (habit: Habit, value: number) => {
+    const logToday = (habit: Habit, value: number, patch: Partial<HabitLog> = {}) => {
       const now = new Date().toISOString();
       return db.habit_logs.put({
         id: '7c6d5e4f-3a2b-4c1d-8e9f-0a1b2c3d4e5f',
@@ -293,8 +294,36 @@ describe('Stopwatch (flow 09)', { timeout: 20000 }, () => {
         is_deleted: false,
         created_at: now,
         updated_at: now,
+        ...patch,
       });
     };
+
+    it('shows ten times a page, filters them by source and opens the logs of a habit', async () => {
+      for (let index = 0; index < 11; index += 1) {
+        await logToday(read, index + 1, {
+          id: crypto.randomUUID(),
+          source: index === 0 ? 'stopwatch' : 'manual',
+          client_created_at: new Date(Date.now() - (11 - index) * 1000).toISOString(),
+        });
+      }
+      const { user } = renderStopwatch();
+      const list = await screen.findByRole('region', { name: /^Tiempos de hoy/ });
+      expect(within(list).getAllByRole('listitem')).toHaveLength(10);
+      await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
+      expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+
+      await user.click(screen.getByRole('combobox', { name: 'Origen' }));
+      await user.click(await screen.findByRole('option', { name: 'Cronómetro' }));
+      expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+      await user.click(within(list).getByRole('button', { name: /Leer/ }));
+      expect(await screen.findByRole('dialog', { name: /Leer/ })).toBeInTheDocument();
+    });
+
+    it('says there is no time yet before the first log', async () => {
+      renderStopwatch();
+      expect(await screen.findByText('Aún no has registrado tiempo hoy.')).toBeInTheDocument();
+      expect(screen.queryByRole('combobox', { name: 'Origen' })).toBeNull();
+    });
 
     it('times a measured habit again and adds both up', async () => {
       await logToday(read, 10);

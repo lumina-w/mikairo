@@ -90,7 +90,22 @@
     "title": "Hábitos para medir"
   },
   "times": {
-    "title": "Tiempos de hoy · {{total}}"
+    "title": "Tiempos de hoy · {{total}}",
+    "count_one": "{{count}} registro",
+    "count_other": "{{count}} registros",
+    "empty": "Aún no has registrado tiempo hoy.",
+    "filter": "Origen",
+    "all": "Todos",
+    "noOptions": "No hay opciones.",
+    "pages": {
+      "label": "Páginas de los tiempos de hoy",
+      "page": "Página {{page}}",
+      "status": "Página {{page}} de {{total}}",
+      "previous": "Página anterior",
+      "next": "Página siguiente",
+      "first": "Estás en la primera página",
+      "last": "Estás en la última página"
+    }
   },
   "card": {
     "pick": "Cronómetro",

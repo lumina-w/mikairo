@@ -90,7 +90,22 @@
     "title": "Habits to time"
   },
   "times": {
-    "title": "Today's times · {{total}}"
+    "title": "Today's times · {{total}}",
+    "count_one": "{{count}} log",
+    "count_other": "{{count}} logs",
+    "empty": "You have not logged any time today.",
+    "filter": "Source",
+    "all": "All",
+    "noOptions": "There are no options.",
+    "pages": {
+      "label": "Pages of today's times",
+      "page": "Page {{page}}",
+      "status": "Page {{page}} of {{total}}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "first": "You are on the first page",
+      "last": "You are on the last page"
+    }
   },
   "card": {
     "pick": "Stopwatch",

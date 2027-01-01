@@ -157,6 +157,12 @@ the filters and the groups of Today (`TodayHabits`, section `timed`), and "Today
 times", the minutes logged today with their total. `/stopwatch?habit=<id>` opens
 with that habit picked.
 
+"Today's times" has the format of every history (`web/docs/frontend-architecture.md`,
+"History"): rows, the latest first, ten on a page, with a filter by source when
+there are several. A row opens the log sheet of its habit, to edit or delete its
+logs; the row of a yes or no habit, with one log a day, opens nothing. Without
+times it says so.
+
 ### States
 
 - "Log time" (`RegisterTimeDialog`) has two steps, the habit and the time. Next

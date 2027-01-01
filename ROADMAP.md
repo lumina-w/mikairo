@@ -127,6 +127,9 @@ The session of a page in progress updates its row when its work is pushed.
     are inside new files of that work and go up with them: "Sincronizar
     calendario" in the notice of a block that ends (`use-active-session.tsx`),
     and the block of an offline start (`use-session-setup.tsx`).
+  - Written on 01-01-2027 and never run: the device notice when a session or its
+    block ends with the app hidden (`session-runner.test.tsx`) and "See full plan"
+    in the running session (`active-session-page.test.tsx`).
   - Run `seed_demo --open-blocks` on the local account, then see the page in the
     browser, phone and computer: a block in progress, two that overlap, one made
     longer while the session runs, a start offline and a broken link.
@@ -148,7 +151,11 @@ The session of a page in progress updates its row when its work is pushed.
     deleting in "Registros de hoy". Their unit tests pass.
   - The shared filter button and window (`use-organize.tsx`, 31-12-2026):
     `today.spec` on a computer and a phone.
-  - Filters in tasks and savings are not built.
+  - **Test the filters of Tasks and Savings in Today** (01-01-2027), written and not
+    run: types, lint, `today-tasks.test.tsx`, `savings.test.tsx`,
+    `today-page.test.tsx` and, of `e2e/`, `today`, `tasks` and `savings`. Look at
+    both windows at 360x640. The groups left closed on a device open once again,
+    since their keys now say how the section is grouped.
 - [ ] `api`, `web`: **test the new Reports page and the yearly report**
   (30-12-2026, flow 17 decisions 8 and 9), pushed without tests by owner
   decision. Only Prettier, Black and the type generation ran:
@@ -202,8 +209,7 @@ The session of a page in progress updates its row when its work is pushed.
   (640 by 548 px), pushed without their tests. `soft-changes.spec.ts` has
   never run and `habit-dialog.no-scroll.spec.ts` is missing on both projects.
 - [ ] `web`: what the acceptance check of 30-12-2026 found open: the
-  Week view does not show an offline log; no notice when a session or a block
-  ends, no "See full plan" link and no start of a session offline.
+  Week view does not show an offline log.
 - [ ] `web`, `api`, `ui`: **test the new Goals page** (30-12-2026), pushed
   without its tests by owner decision. Never run on this version: types, lint,
   unit, end-to-end and build of `web`; the `GoalPaceRow` test of `ui`; and, on
@@ -337,6 +343,9 @@ The session of a page in progress updates its row when its work is pushed.
     same day adds to the first, a yes or no habit stays blocked once logged, and
     it logs a yes without asking for an amount; and the stop sheet says what the
     day already has.
+  - Run the two tests of "Today's times" in the history format, written on
+    1-1-2027 and never run: ten on a page, the filter by source, a row that opens
+    the logs of its habit, and the text without times.
 - [ ] `web`, `api`, `docs`, `ui`: **test the new Shop** (flow 19, decisions 8 and
   9, 30-12-2026), pushed without its tests by owner decision. The code and its
   docs are complete; to close it:

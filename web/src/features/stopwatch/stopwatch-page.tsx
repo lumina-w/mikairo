@@ -205,7 +205,13 @@ export function StopwatchPage() {
             );
           }}
         />
-        <TodayTimes habits={habits} logs={logs} branches={branches} timeZone={timeZone} />
+        <TodayTimes
+          habits={habits}
+          logs={logs}
+          branches={branches}
+          timeZone={timeZone}
+          onOpen={(habit) => setSheetFor(items.find((item) => item.habit.id === habit.id) ?? null)}
+        />
       </Stack>
       {overlays}
       {registering ? (
