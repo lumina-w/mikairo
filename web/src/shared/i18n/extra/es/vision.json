@@ -512,7 +512,7 @@
     "carry": {
       "title": "Pasar a {{year}}",
       "action": "Pasar a {{year}}",
-      "of": "Pasar {{title}} a {{year}}",
+      "of": "Pasar a {{year}}: {{title}}",
       "help": "Se copian su definición, su medida y sus imágenes. Las etapas, metas, tareas, rutinas y planes de ahorro no se copian, y tus hábitos siguen por su cuenta.",
       "start": "Empieza desde {{value}}, su valor de hoy.",
       "targetBeyond": "Escribe a dónde quieres llegar desde {{value}}.",

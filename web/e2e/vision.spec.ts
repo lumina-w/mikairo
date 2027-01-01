@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 const GUITAR = '/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6';
@@ -15,29 +16,36 @@ test.describe('plan the year (flow 21)', () => {
 
     await page.getByRole('button', { name: 'Añadir objetivo' }).click();
     const dialog = page.getByRole('dialog', { name: 'Nuevo objetivo' });
-    const next = dialog.getByRole('button', { name: 'Siguiente' });
+    const next = dialog.getByRole('button', { name: 'Siguiente', exact: true });
+    const nextPart = dialog.getByRole('button', { name: 'Parte siguiente' });
+    // A step that does not fit goes in parts, which are more on a phone.
+    const reach = async (field: Locator) => {
+      await expect(async () => {
+        if (await field.isVisible()) return;
+        const part = (await nextPart.isVisible()) && (await nextPart.isEnabled());
+        await (part ? nextPart : next).click();
+        await expect(field).toBeVisible({ timeout: 1000 });
+      }).toPass();
+      return field;
+    };
     await dialog.getByRole('textbox', { name: /^Título/ }).fill('Conocer el mar');
     await dialog.getByRole('combobox', { name: /Área/ }).click();
     await page.getByRole('option', { name: 'Ocio' }).click();
-    // A phone asks the type after the title, and both ask the images before the measure.
-    const type = dialog.getByRole('radio', { name: /Experiencia o logro/ });
-    if (!(await type.isVisible())) await next.click();
-    await type.check({ force: true });
+    await (
+      await reach(dialog.getByRole('radio', { name: /Experiencia o logro/ }))
+    ).check({
+      force: true,
+    });
     await expectAccessible(page);
-    await next.click();
-    await next.click();
-    await dialog.getByRole('textbox', { name: /^Cómo lo verificas/ }).fill('Una foto en la playa');
-    await expectAccessible(page);
-    await next.click();
-    await dialog.getByRole('textbox', { name: /^Con qué cuentas/ }).fill('Dos semanas libres');
-    await expectAccessible(page);
-    await next.click();
-    await dialog.getByRole('textbox', { name: /^Por qué importa/ }).fill('Nunca lo he visto');
-    for (let part = 1; part < 4; part += 1) await next.click();
-    await dialog.getByRole('textbox', { name: 'Primer trimestre' }).fill('Reserva confirmada');
-    await expectAccessible(page);
-    if (await next.isVisible()) await next.click();
-    await dialog.getByRole('button', { name: 'Guardar objetivo' }).click();
+    const write = async (name: string | RegExp, text: string) => {
+      await (await reach(dialog.getByRole('textbox', { name }))).fill(text);
+      await expectAccessible(page);
+    };
+    await write(/^Cómo lo verificas/, 'Una foto en la playa');
+    await write(/^Con qué cuentas/, 'Dos semanas libres');
+    await write(/^Por qué importa/, 'Nunca lo he visto');
+    await write('Primer trimestre', 'Reserva confirmada');
+    await (await reach(dialog.getByRole('button', { name: 'Guardar objetivo' }))).click();
     await expect(dialog).toBeHidden();
     // It starts in the first column, which a phone shows once chosen.
     const column = page.getByRole('radio', { name: /^Por empezar/ });
@@ -53,7 +61,9 @@ test.describe('plan the year (flow 21)', () => {
   test('moves an objective from its menu and by dragging it (flow 27)', async ({ page }) => {
     await page.goto('/vision?year=2027');
     const column = (name: string) => page.getByRole('region', { name, exact: true });
-    const card = page.getByRole('link', { name: 'Comprar una guitarra' });
+    const card = page
+      .getByRole('tabpanel', { name: 'Tablero' })
+      .getByRole('link', { name: 'Comprar una guitarra' });
     await page.getByRole('button', { name: 'Mover Comprar una guitarra' }).click();
     await expectAccessible(page);
     await page.getByRole('menuitem', { name: 'Mover a Por empezar' }).click();
@@ -72,6 +82,8 @@ test.describe('plan the year (flow 21)', () => {
   });
 
   test('plans an open quarter with its goal', async ({ page }) => {
+    // An objective of a quarter is created at least 48 hours before it starts (R34).
+    await page.clock.setFixedTime(new Date('2026-12-28T15:00:00Z'));
     await page.goto(GUITAR);
     await expect(
       page.getByRole('heading', { level: 1, name: 'Comprar una guitarra' }),
@@ -95,7 +107,7 @@ test.describe('plan the year (flow 21)', () => {
     const table = page.getByRole('table');
     await expect(table.getByRole('link', { name: 'Comprar una guitarra' })).toBeVisible();
     await expectAccessible(page);
-    await table.getByRole('link', { name: /1 etapa/ }).click();
+    await table.getByRole('link', { name: 'T1, Primer trimestre' }).click();
     await expect(page).toHaveURL(/view=plan&quarter=1/);
   });
 
@@ -195,7 +207,7 @@ test.describe('the balance of the year (flow 28)', () => {
     await learned.getByRole('button', { name: 'Guardar' }).click();
     await expect(page.getByText('Balance guardado.')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Pasar Comprar una guitarra a 2028' }).click();
+    await page.getByRole('button', { name: 'Pasar a 2028: Comprar una guitarra' }).click();
     await expect(page.getByRole('dialog', { name: 'Pasar a 2028' })).toBeVisible();
     await expectAccessible(page);
   });

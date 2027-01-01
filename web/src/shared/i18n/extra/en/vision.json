@@ -512,7 +512,7 @@
     "carry": {
       "title": "Take to {{year}}",
       "action": "Take to {{year}}",
-      "of": "Take {{title}} to {{year}}",
+      "of": "Take to {{year}}: {{title}}",
       "help": "Its definition, measure and images are copied. Its checkpoints, goals, tasks, routines and savings plans are not, and your habits go on by themselves.",
       "start": "It starts from {{value}}, its value today.",
       "targetBeyond": "Write where you want to get to from {{value}}.",

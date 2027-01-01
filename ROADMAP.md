@@ -273,11 +273,10 @@ The session of a page in progress updates its row when its work is pushed.
 - [ ] `ui`, `web`: **test the first delivery of the year at a glance in Vision**
   (flow 28), pushed without its tests by owner decision (30-12-2026). Its api
   part ran 366 tests before its commit. Of `YearGrid` and `ObjectiveCard`, their
-  tests, the docs rules and the types passed, but lint found 3 errors in the
-  test of `YearGrid`, fixed and not run again. Never run: types, lint, unit,
-  end-to-end and build of `web`; the coverage gate and the full suite of `api`;
-  `docs_check.py`. Build `ui/dist` first. Then try the page on a phone and a
-  computer, in both themes.
+  tests, the docs rules and the types passed. On 01-01-2027 the lint, unit tests
+  and build of `web`, the `api` tests and the coverage gate passed for it.
+  Left: `vision.spec.ts` once more, then try the page on a phone and a computer,
+  in both themes.
 - [ ] `web`: open objectives, goals and habits from Vision in their summary
   dialog, with a link to the full detail (owner, 30-12-2026). Objectives do it
   from the board, the Year and Quarter views and "Needs a decision"
@@ -286,20 +285,21 @@ The session of a page in progress updates its row when its work is pushed.
   other pages that link to an objective.
 - [ ] `api`, `web`: **test the second delivery of the year at a glance in
   Vision** (flow 28): the projection, the balance of the year and carrying
-  objectives, written on 31-12-2026 with their tests and not run. It has a
-  migration (`vision/0005_balance_and_carrying`). With it go the filters of Vision
-  as in Today and Calendar and the menu of years (`GET /visions`), also not run:
-  the types of `web` have to be generated from the contract again.
+  objectives. It has a migration (`vision/0005_balance_and_carrying`). With it go
+  the filters of Vision as in Today and Calendar and the menu of years
+  (`GET /visions`). On 01-01-2027 its unit and `api` tests passed; left,
+  `vision.spec.ts` once more.
 - [ ] `api`, `ui`, `web`: **test the redesign of the main page of Vision**
   (flows 21, 24, 27 and 28, 31-12-2026). It holds the filter "How it is going",
   "Coming up" with its detail, the title of the cover (migration
   `vision/0007_vision_title`), the cover and objective dialogs, "(optional)" on
   the fields of `@mikairo/ui`, cards of one size, the help of the board and one
-  format for every history. Passed: the api tests of vision and contract, and
-  part of the unit tests. Left to run, on the final checkout: the full `ui`
-  suite, types, lint and unit tests of `web`, its build, the coverage gate,
-  `docs_check.py`, and the end-to-end specs of vision, tasks, savings, routines,
-  drag order and `dialogs.no-scroll`. Look at every screen at 1280 and 360 px:
+  format for every history. Passed on 01-01-2027: the unit tests, lint and build
+  of `web` for it, its part of the full `ui` suite, its `api` tests and the
+  coverage gate, and the end-to-end specs of tasks, savings, routines and drag
+  order. Left: `vision.spec.ts`, corrected and not run again, and
+  `dialogs.no-scroll`; and everything again over the changes made after that
+  run. Look at every screen at 1280 and 360 px:
   card heights, each step of the objective dialog, the image that reveals its
   text on hover and the fixed breadcrumb.
 - [ ] `web`: redesign the weekly routine of a checkpoint (flow 23): the proposal

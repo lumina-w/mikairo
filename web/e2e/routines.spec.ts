@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from '@e2e/fixtures';
+import { EXAMPLE_NOW, expect, expectAccessible, test } from '@e2e/fixtures';
 
 const ROUTINE =
   '/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6/checkpoints/c0d1e2f3-a4b5-4c6d-8e7f-9a0b1c2d3e4f';
@@ -38,12 +38,15 @@ test.describe('weekly routine (flow 23)', () => {
   });
 
   test('shows the list of the day on the card of its habit', async ({ page }) => {
+    await page.clock.setFixedTime(EXAMPLE_NOW);
     await page.goto('/today');
-    await page.getByRole('button', { name: 'Mano izquierda, 0 de 2' }).click();
+    await page.getByRole('button', { name: 'Rutina: 0 de 2, Mano izquierda' }).click();
     const sheet = page.getByRole('dialog', { name: 'Mano izquierda' });
     await sheet.getByRole('checkbox').first().click({ force: true });
     await expectAccessible(page);
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'Mano izquierda, 1 de 2' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Rutina: 1 de 2, Mano izquierda' }),
+    ).toBeVisible();
   });
 });

@@ -41,7 +41,8 @@ test.describe('ordering by dragging (flow 15, flow 22 step 4)', () => {
     await page.goto('/goals');
     await page.goto(GOAL_PLAN);
     await addTasks(page, ['Primera', 'Segunda', 'Tercera']);
-    const boxes = page.getByRole('checkbox');
+    // The tab also lists the plans of the habits of the goal, below its own tasks.
+    const boxes = page.getByRole('checkbox', { name: /^(Primera|Segunda|Tercera)$/ });
     const names = () =>
       boxes.evaluateAll((all) =>
         all.map((box) => (box as HTMLInputElement).labels?.[0]?.textContent.trim()),

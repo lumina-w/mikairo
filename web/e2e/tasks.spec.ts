@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from '@e2e/fixtures';
+import { EXAMPLE_NOW, expect, expectAccessible, test } from '@e2e/fixtures';
 
 const GUITAR = '/vision/objectives/7d1e2f3a-4b5c-4d6e-8f70-819203a4b5c6';
 
@@ -47,6 +47,7 @@ test.describe('tasks of a checkpoint and a goal (flow 22)', () => {
   });
 
   test('ticks a late task from Today', async ({ page }) => {
+    await page.clock.setFixedTime(EXAMPLE_NOW);
     await page.goto('/today');
     const section = page.getByRole('region', { name: 'Tareas' });
     await expect(section.getByText('Atrasada', { exact: true })).toBeVisible();

@@ -179,7 +179,7 @@ describe('the balance of a year (flow 28)', () => {
   it('takes an open objective to the next year and says where it went', async () => {
     const sent = answer();
     const { user } = open();
-    await user.click(await screen.findByRole('button', { name: `Pasar ${guitar.title} a 2028` }));
+    await user.click(await screen.findByRole('button', { name: `Pasar a 2028: ${guitar.title}` }));
     const dialog = within(await screen.findByRole('dialog', { name: 'Pasar a 2028' }));
     expect(dialog.getByText(/Las etapas, metas, tareas, rutinas/)).toBeInTheDocument();
     const target = dialog.getByRole('spinbutton');
