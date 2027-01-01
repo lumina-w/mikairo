@@ -25,7 +25,7 @@ the canonical document wins and this file is fixed.
 
 ```
 src/
-  app/               # bootstrap, providers, router and guards, layout containers and nav items, error pages, theme, styles (app.css, tokens.css)
+  app/               # bootstrap, providers, router and guards, layout containers and nav items, error pages, theme, styles (app.css)
   shared/
     api/             # typed client (openapi-fetch), generated types, CSRF, RFC 9457 errors, query keys
     offline/         # Dexie database, outbox, sync engine and state, persisted query cache
