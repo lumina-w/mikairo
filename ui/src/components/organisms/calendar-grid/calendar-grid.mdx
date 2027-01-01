@@ -119,7 +119,12 @@ Every day has its summary, and the day whose detail is open is ringed.
   componentColumn
   rows={[
     { part: 'Info button', component: 'Atoms/IconButton', value: '44 px' },
-    { part: 'Panel', component: 'Atoms/Popover', token: '--mk-size-message-column', value: '384 px; more with `width`' },
+    {
+      part: 'Panel',
+      component: 'Atoms/Popover',
+      token: '--mk-size-dialog-md',
+      value: '480 px; more with `width`',
+    },
   ]}
 />
 
@@ -225,9 +230,7 @@ The CalendarGrid has no loading or disabled state of its own: the page shows a s
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'No share', utility: 'bg-transparent text-fg', value: 'number alone' },
-  ]}
+  rows={[{ part: 'No share', utility: 'bg-transparent text-fg', value: 'number alone' }]}
 />
 
 ### Hover

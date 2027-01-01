@@ -11,7 +11,7 @@ import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Popover } from '@/components/atoms/popover/popover';
 import { useKeyboardScroll } from '@/lib/use-keyboard-scroll';
 
-/** 384, 640, 720 and 960 px. */
+/** 480, 640, 720 and 960 px; on a phone every one is a sheet as wide as the screen. */
 export type InfoPopoverWidth = 'sm' | 'lg' | 'xl' | '2xl';
 
 /** An explanation an info button opens in a Popover, both named by `label`. */
@@ -21,8 +21,9 @@ export interface InfoPopoverProps {
   /** Names the button and its panel, such as "How the week is worked out". */
   label: string;
   /**
-   * The width of the panel, chosen so its content fits without scrolling: `sm` for a paragraph,
-   * `lg` for a short table, `xl` for a table of several rows, `2xl` for one of five columns.
+   * The width of the panel, chosen so its content fits without scrolling: `sm`, the standard of
+   * every explanation in words, `lg` for a short table, `xl` for a table of several rows, `2xl` for
+   * one of five columns.
    */
   width?: InfoPopoverWidth;
 }
@@ -30,7 +31,7 @@ export interface InfoPopoverProps {
 const widthClasses: Record<InfoPopoverWidth, string> = {
   '2xl': 'w-(--mk-size-popover-wide)',
   lg: 'w-(--mk-size-dialog-lg)',
-  sm: 'w-(--mk-size-message-column)',
+  sm: 'w-(--mk-size-dialog-md)',
   xl: 'w-(--mk-size-dialog-xl)',
 };
 
@@ -104,7 +105,7 @@ function Measured({
     <div
       ref={ref}
       {...(scrollable ? { 'aria-label': label, role: 'region', tabIndex: 0 } : {})}
-      className="rounded-control focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-action focus-visible:outline-solid"
+      className="rounded-control break-words focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-action focus-visible:outline-solid"
     >
       {children}
     </div>

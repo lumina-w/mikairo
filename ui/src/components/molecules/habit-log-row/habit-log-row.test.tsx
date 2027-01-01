@@ -138,6 +138,9 @@ describe('HabitLogRow', () => {
     expect(screen.queryByText('20 pages or more')).toBeNull();
     await user.click(screen.getByRole('button', { name: 'How Read is measured' }));
     expect(await screen.findByText('20 pages or more')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'How Read is measured' })).toHaveClass(
+      'w-(--mk-size-dialog-md)',
+    );
   });
 
   it('keeps the title a button of its own beside the info button (WCAG 2.4.6, 4.1.2)', async () => {

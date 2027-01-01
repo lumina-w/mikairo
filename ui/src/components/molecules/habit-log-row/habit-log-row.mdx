@@ -111,7 +111,7 @@ The status says when the block starts and one button starts it.
 
 ### Explained kind
 
-An info button right after the last word of the title says when the day is met, in a Popover.
+An info button right after the last word of the title says when the day is met, in a Popover 480 px wide, or a sheet on a phone.
 
 **When to use:** the minimum and the target of the habit are not obvious from its progress.
 
@@ -123,7 +123,7 @@ An info button right after the last word of the title says when the day is met, 
   componentColumn
   rows={[
     { part: 'Info button', component: 'Atoms/IconButton', value: 'ghost, md' },
-    { part: 'Panel', component: 'Atoms/Popover', utility: 'w-80', value: '320px' },
+    { part: 'Panel', component: 'Atoms/Popover', token: '--mk-size-dialog-md', value: '480 px' },
   ]}
 />
 

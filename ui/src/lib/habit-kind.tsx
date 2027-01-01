@@ -3,10 +3,10 @@ import type { ReactNode } from 'react';
 import { Chip } from '@/components/atoms/chip/chip';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Icon } from '@/components/atoms/icon/icon';
-import { Popover } from '@/components/atoms/popover/popover';
 import { StatusPill, type StatusPillTone } from '@/components/atoms/status-pill/status-pill';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { InfoPopover } from '@/lib/info-popover';
 
 /** How a habit is measured and how often it is due, as its card and its row in a list show it. */
 export interface HabitCardKind {
@@ -52,9 +52,9 @@ export const titleInfoRoom = 'inline pr-7';
  */
 export function HabitKindInfo({ content, label }: NonNullable<HabitCardKind['info']>) {
   return (
-    <Popover
+    <InfoPopover
+      content={content}
       label={label}
-      className="w-80"
       trigger={
         <IconButton
           type="button"
@@ -64,9 +64,7 @@ export function HabitKindInfo({ content, label }: NonNullable<HabitCardKind['inf
           className="relative -my-3 -mr-2 -ml-9 align-middle"
         />
       }
-    >
-      {content}
-    </Popover>
+    />
   );
 }
 

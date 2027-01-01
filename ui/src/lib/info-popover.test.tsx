@@ -19,6 +19,14 @@ describe('InfoPopover', () => {
     expect(panel).toHaveClass('w-(--mk-size-popover-wide)');
   });
 
+  it('takes the standard width and wraps long words without a width of its own', async () => {
+    const user = userEvent.setup();
+    render(<InfoPopover label="How it works" content="By days" />);
+    await user.click(screen.getByRole('button', { name: 'How it works' }));
+    expect(await screen.findByRole('dialog')).toHaveClass('w-(--mk-size-dialog-md)');
+    expect(screen.getByText('By days')).toHaveClass('break-words');
+  });
+
   it('gives the focus back to its button when it closes (WCAG 2.4.3)', async () => {
     const user = userEvent.setup();
     render(<InfoPopover label="How it works" content="By days" />);

@@ -208,7 +208,7 @@ A group with `days` is a week of its own, such as the weeks of a month: its line
 
 ### With info
 
-`info` puts an info [IconButton](?path=/docs/atoms-iconbutton--docs) in the top start corner of the card, which opens the explanation in a [Popover](?path=/docs/atoms-popover--docs); it sits over the empty corner of the header, so nothing moves. Its `width` makes the panel wide enough to show the whole explanation: `sm` (384 px), `lg` (640 px), `xl` (720 px) or `2xl` (960 px). `WeekTableMark` and `WeekTableFigure` draw the marks and the shares of the table in it, and a [DetailTable](?path=/docs/molecules-detailtable--docs) sets each one beside its meaning.
+`info` puts an info [IconButton](?path=/docs/atoms-iconbutton--docs) in the top start corner of the card, which opens the explanation in a [Popover](?path=/docs/atoms-popover--docs); it sits over the empty corner of the header, so nothing moves. Its `width` makes the panel wide enough to show the whole explanation: `sm` (480 px), `lg` (640 px), `xl` (720 px) or `2xl` (960 px). `WeekTableMark` and `WeekTableFigure` draw the marks and the shares of the table in it, and a [DetailTable](?path=/docs/molecules-detailtable--docs) sets each one beside its meaning.
 
 **When to use:** to explain how the shares are worked out without taking room from the table.
 
@@ -220,7 +220,12 @@ A group with `days` is a week of its own, such as the weeks of a month: its line
   componentColumn
   rows={[
     { part: 'Info button', component: 'Atoms/IconButton', value: '44 px' },
-    { part: 'Panel', component: 'Atoms/Popover', token: '--mk-size-message-column', value: '384 px; more with `width`' },
+    {
+      part: 'Panel',
+      component: 'Atoms/Popover',
+      token: '--mk-size-dialog-md',
+      value: '480 px; more with `width`',
+    },
   ]}
 />
 
