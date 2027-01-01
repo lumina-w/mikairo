@@ -23,6 +23,10 @@ import { CalendarConnectResult } from '@/features/integrations/calendar-connect-
 import { InstallOffer } from '@/features/pwa/install-offer';
 import { dayBreakdown, daySummary, unansweredIn } from '@/features/today/day-progress';
 import { MissedReminders } from '@/features/today/missed-reminders';
+import {
+  createOrganizeMemory,
+  OrganizeMemoryContext,
+} from '@/features/today/organize/organize-memory';
 import { TodaySavings } from '@/features/savings/today-savings';
 import { TodayTasks } from '@/features/tasks/today-tasks';
 import { TodayBlocks } from '@/features/today/today-blocks';
@@ -80,9 +84,13 @@ const capitalized = (text: string, locale: string) =>
  * `?date=` shows another day of the week in the same page.
  */
 export function TodayPage() {
+  // The filters of each section outlive the skeleton of another day (flow 08).
+  const [memory] = useState(createOrganizeMemory);
   return (
     <TodaySections>
-      <TodayView />
+      <OrganizeMemoryContext value={memory}>
+        <TodayView />
+      </OrganizeMemoryContext>
     </TodaySections>
   );
 }
@@ -137,7 +145,6 @@ function TodayView() {
         <Banner
           tone="error"
           title={t(other ? 'page.failedDay' : 'page.failedTitle')}
-          dismissLabel={t('page.dismiss')}
           action={
             <Button
               type="button"
@@ -259,17 +266,19 @@ function TodayView() {
     quit: t('sections.quit'),
     tasks: t('summary.tasks'),
   };
+  const nothingYet =
+    !other &&
+    data.habits.length === 0 &&
+    data.tasks.length === 0 &&
+    data.undated_tasks.length === 0 &&
+    data.savings.length === 0 &&
+    data.measures.length === 0;
   return (
     <MainPage
       {...header}
       sectionMenu={<TodaySectionMenu />}
       actions={create}
-      {...(!other &&
-      data.habits.length === 0 &&
-      data.tasks.length === 0 &&
-      data.undated_tasks.length === 0 &&
-      data.savings.length === 0 &&
-      data.measures.length === 0
+      {...(nothingYet
         ? {
             emptyState: {
               illustration: 'empty-today',
@@ -290,6 +299,7 @@ function TodayView() {
           // While `loading` the card draws no figure: these are still those of the day before.
           <SummaryCard
             loading={loading}
+            headingLevel={2}
             title={t('summary.label')}
             value={t('summary.title', { done: summary.met, total: summary.due })}
             detail={
@@ -325,7 +335,7 @@ function TodayView() {
           </SkeletonRegion>
         ) : (
           <>
-            {data.habits.length > 0 && due.length === 0 ? (
+            {due.length === 0 && !nothingYet ? (
               <Text as="p" tone="muted">
                 {t(other ? 'page.nothingDueOther' : 'page.nothingDue')}
               </Text>
@@ -393,8 +403,10 @@ function TodayView() {
             void saveLog(item, entry, edited);
           }}
           onDelete={(item, log) => {
-            void removeLog(item, log);
-            toast(t('sheet.logs.deleted'));
+            removeLog(item, log).then(
+              () => toast(t('sheet.logs.deleted')),
+              () => toast(t('sheet.logs.deleteFailed'), { tone: 'info' }),
+            );
           }}
         />
       ) : null}

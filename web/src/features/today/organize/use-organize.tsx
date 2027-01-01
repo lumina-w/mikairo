@@ -1,8 +1,4 @@
-import {
-  type CollapsibleSectionFilter,
-  type CollapsibleSectionProps,
-  Text,
-} from '@mikairo/ui';
+import { type CollapsibleSectionFilter, type CollapsibleSectionProps, Text } from '@mikairo/ui';
 import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -15,6 +11,7 @@ import {
   type OrganizeSort,
   sortItems,
 } from '@/features/today/organize/organize';
+import { useChosenValues } from '@/features/today/organize/organize-memory';
 import { useOrganizePreferences } from '@/features/today/organize/organize-preferences';
 import type { TodaySectionId } from '@/features/today/section-state';
 import { FilterButton, FilterWindow } from '@/shared/filters/filters';
@@ -71,7 +68,7 @@ export function useOrganize<Item>({
   const { t, i18n } = useTranslation('today');
   const locale = i18n.language;
   const [open, setOpen] = useState(false);
-  const [values, setValues] = useState(initial);
+  const [values, setValues] = useChosenValues(id, initial);
   const [preferences, setPreferences] = useOrganizePreferences(id);
   const grouping = groupings.find(({ value }) => value === preferences.group) ?? groupings[0];
   const sort = sorts.find(({ value }) => value === preferences.sort) ?? sorts[0];

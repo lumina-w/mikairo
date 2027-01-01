@@ -166,6 +166,7 @@
       "edit": "Editar",
       "delete": "Eliminar",
       "deleted": "Registro eliminado.",
+      "deleteFailed": "No pudimos eliminar el registro. Inténtalo de nuevo.",
       "pages": "Páginas de los registros de hoy",
       "result": "Con este: {{total}}",
       "resultEdit": "El día quedaría en {{total}}",

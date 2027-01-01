@@ -166,6 +166,7 @@
       "edit": "Edit",
       "delete": "Delete",
       "deleted": "Log deleted.",
+      "deleteFailed": "We could not delete the log. Try again.",
       "pages": "Pages of today's logs",
       "result": "With this one: {{total}}",
       "resultEdit": "The day would end at {{total}}",

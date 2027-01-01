@@ -1,6 +1,10 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  createOrganizeMemory,
+  OrganizeMemoryContext,
+} from '@/features/today/organize/organize-memory';
 import { useOrganize } from '@/features/today/organize/use-organize';
 import { TodaySection } from '@/features/today/today-section';
 import { renderUi } from '@/test/render';
@@ -86,6 +90,34 @@ const apply = () => screen.getByRole('button', { name: 'Aplicar' });
 beforeEach(() => localStorage.clear());
 
 describe('useOrganize', () => {
+  it('keeps its filters after leaving the screen only where the page remembers them', async () => {
+    const user = userEvent.setup();
+    const pick = async () => {
+      await user.click(openButton());
+      await user.click(field('Área'));
+      await user.click(option('Hogar'));
+      await user.keyboard('{Escape}');
+      await user.click(apply());
+    };
+    const memory = createOrganizeMemory();
+    const page = (on: boolean, kept: boolean) =>
+      kept ? (
+        <OrganizeMemoryContext value={memory}>{on ? <Section /> : null}</OrganizeMemoryContext>
+      ) : on ? (
+        <Section />
+      ) : null;
+    for (const kept of [true, false]) {
+      const { rerender, unmount } = renderUi(page(true, kept));
+      await pick();
+      expect(shown()).toEqual(['Casa', 'Mudanza']);
+      rerender(page(false, kept));
+      expect(shown()).toEqual([]);
+      rerender(page(true, kept));
+      expect(shown()).toHaveLength(kept ? 2 : 3);
+      unmount();
+    }
+  });
+
   it('filters with several values, shows them as chips and removes them one by one', async () => {
     const user = userEvent.setup();
     renderUi(<Section />);

@@ -1,12 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TodayPage } from '@/features/today/today-page';
-import type { Today, TodayHabit } from '@/features/today/use-today';
+import { newLog, type Today, type TodayHabit } from '@/features/today/use-today';
 import type { components } from '@/shared/api/schema.gen';
 import { example } from '@/mocks/examples';
-import { http } from '@/mocks/http';
+import { http, problem } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
 import { db, wipeLocalData } from '@/shared/offline/db';
 import { onDay } from '@/test/clock';
@@ -440,6 +440,56 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     expect(screen.queryByText('Tu día')).toBeNull();
   });
 
+  it('says so also with no habit at all, while the day has something else', async () => {
+    today = { ...base, habits: [] };
+    renderToday();
+    expect(await screen.findByText('Hoy no te toca ningún hábito.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Aún no tienes hábitos' })).toBeNull();
+  });
+
+  it('names the summary of the day with the first heading under the title', async () => {
+    renderToday();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Tu día' })).toBeInTheDocument();
+  });
+
+  it('keeps the notice of a failed load, with its retry, until the day loads', async () => {
+    server.use(
+      http.get('/today', () =>
+        HttpResponse.json(problem(500, 'server_error', 'Server error'), { status: 500 }),
+      ),
+    );
+    renderToday();
+    expect(await screen.findByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cerrar aviso' })).toBeNull();
+  });
+
+  describe('deleting a log', () => {
+    const remove = async () => {
+      await db.habit_logs.put(newLog(water.habit.id, base.date, { value: 250 }));
+      const { user } = renderToday();
+      await user.click(await screen.findByRole('button', { name: 'Registrar Drink water' }));
+      await user.click(await screen.findByRole('button', { name: /^Opciones del registro/ }));
+      return async () => user.click(await screen.findByRole('menuitem', { name: 'Eliminar' }));
+    };
+    afterEach(() => void vi.restoreAllMocks());
+
+    it('says it is deleted once it is written', async () => {
+      await (
+        await remove()
+      )();
+      expect(await screen.findByText('Registro eliminado.')).toBeInTheDocument();
+      expect(await db.outbox.toArray()).toMatchObject([{ entity: 'habit_log', op: 'delete' }]);
+    });
+
+    it('says it could not when the write fails', async () => {
+      const confirm = await remove();
+      vi.spyOn(db.outbox, 'put').mockRejectedValue(new Error('full'));
+      await confirm();
+      expect(await screen.findByText(/^No pudimos eliminar el registro/)).toBeInTheDocument();
+      expect(screen.queryByText('Registro eliminado.')).toBeNull();
+    });
+  });
+
   it('invites to create a first habit when there is none', async () => {
     today = {
       ...base,
@@ -671,6 +721,35 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
       await user.click(screen.getByRole('button', { name: 'Quitar filtros' }));
       await apply(user);
       await waitFor(() => expect(cards(region())).toHaveLength(2));
+    });
+
+    it('keeps the filters of a section when the day on screen changes and comes back', async () => {
+      const moved = habitLike('w1', 'Revisar', { area: 'work' });
+      today = { ...base, habits: [water, moved] };
+      server.use(
+        http.get('/today', ({ request }) => {
+          const date = new URL(request.url).searchParams.get('date');
+          return HttpResponse.json(date ? { ...today, date } : today);
+        }),
+      );
+      const { user } = renderToday();
+      await openFilters(user);
+      await choose(user, 'Área', 'Trabajo');
+      await apply(user);
+      await waitFor(() => expect(cards(region())).toEqual(['Revisar']));
+      const go = async (name: RegExp) =>
+        user.click(
+          within(screen.getByRole('list', { name: 'Esta semana' })).getByRole('link', { name }),
+        );
+      await go(/miércoles/);
+      await screen.findByRole('heading', { level: 1, name: 'Miércoles 11 de noviembre' });
+      expect(
+        await screen.findByRole('button', { name: 'Quitar el filtro Área: Trabajo' }),
+      ).toBeInTheDocument();
+      expect(cards(region())).toEqual(['Revisar']);
+      await go(/lunes/);
+      await screen.findByRole('heading', { level: 1, name: 'Hoy' });
+      await waitFor(() => expect(cards(region())).toEqual(['Revisar']));
     });
 
     it('groups and sorts a section without touching the other one', async () => {
