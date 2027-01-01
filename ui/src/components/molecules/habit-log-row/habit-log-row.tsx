@@ -119,7 +119,7 @@ const rowColumns = {
   /** A row outside a day, with no status. */
   facts:
     '@wide:grid-cols-[minmax(0,12fr)_minmax(0,9fr)_minmax(0,12fr)_minmax(0,3fr)_minmax(0,15fr)]',
-  goal: '@wide:grid-cols-[minmax(0,10fr)_minmax(0,8fr)_minmax(0,20fr)_minmax(0,6fr)]',
+  goal: '@wide:grid-cols-[minmax(0,15fr)_minmax(0,8fr)_minmax(0,17fr)_minmax(0,6fr)]',
   habit:
     '@wide:grid-cols-[minmax(0,19fr)_minmax(0,16fr)_minmax(0,23fr)_minmax(0,6fr)_minmax(0,42fr)]',
 } as const;
