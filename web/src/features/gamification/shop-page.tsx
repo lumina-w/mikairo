@@ -1,6 +1,6 @@
-import { Banner, Button, Stack, Tabs, Text, toast, WalletBalanceCard } from '@mikairo/ui';
+import { Banner, Button, KpiCard, Stack, Tabs, toast, VisuallyHidden } from '@mikairo/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { Coins, RotateCw } from 'lucide-react';
+import { Coins, RotateCw, Shield } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
@@ -40,7 +40,7 @@ function retryable(error: unknown): boolean {
 }
 
 /**
- * The Shop (flow 19): the balance over three tabs. Store buys and uses streak freezes and lifts
+ * The Shop (flow 19): the balance and the freezes held over three tabs. Store buys and uses streak freezes and lifts
  * the locked goal horizons, How to earn explains every way to win or lose coins, and History
  * pages every movement. The tab lives in the address (`?tab=`). Offline it reads the last wallet
  * and pages from the persisted cache; every purchase needs the network and says so.
@@ -163,13 +163,28 @@ export function ShopPage() {
               : shopFailureText(failure.error, t)}
           </Banner>
         ) : null}
-        <WalletBalanceCard
-          title={t('balance')}
-          balance={data.balance}
-          balanceLabel={t('amount.balance', { count: data.balance })}
-          locale={format.locale}
-          waysToEarn={<Text variant="bodySm">{nextFreeze}</Text>}
-        />
+        {/* The card draws the figure alone; this says it with its unit. */}
+        <VisuallyHidden>{t('amount.balance', { count: data.balance })}</VisuallyHidden>
+        <Stack direction="horizontal" gap={3}>
+          <KpiCard
+            fill
+            variant="coins"
+            icon={Coins}
+            label={t('balance')}
+            value={data.balance}
+            delta={nextFreeze}
+            locale={format.locale}
+          />
+          <KpiCard
+            fill
+            icon={Shield}
+            iconTone="streak"
+            label={t('held.label')}
+            value={data.available_freezes}
+            delta={t('held.max', { max: data.streak_freeze_max_available })}
+            locale={format.locale}
+          />
+        </Stack>
         <Tabs
           aria-label={t('tabs.label')}
           invalidLabel={t('tabs.invalid')}

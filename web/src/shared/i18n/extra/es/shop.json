@@ -1,15 +1,54 @@
 {
   "earn": {
-    "habits": "Con tus hábitos",
-    "habitsIntro": "Cada hábito suma al cerrar un periodo de su frecuencia, según el resultado. Parcial es pasar del mínimo sin llegar al objetivo. Si no llegas al mínimo, descuenta.",
-    "goals": "Con tus metas",
-    "goalLine": "Cada submeta suma {{subgoal}} o descuenta {{subgoalFailed}}.",
-    "goalsFooter": "El primer valor es lo que suma si se aprueba y el segundo, lo que descuenta si falla. Las monedas llegan al cierre. Una meta mensual o un objetivo principal que falla sin monedas suficientes bloquea los nuevos de su tipo hasta que los desbloquees en la Tienda.",
+    "sections": {
+      "label": "Qué quieres ver",
+      "habits": "Hábitos",
+      "goals": "Metas",
+      "rules": "Reglas"
+    },
+    "habitsIntro": "Monedas que suma o descuenta un hábito al cerrar un periodo de su frecuencia, según el resultado.",
+    "frequencyLabel": "Frecuencia del hábito",
+    "frequency": {
+      "daily": "Diario",
+      "weekly": "Semanal",
+      "biweekly": "Quincenal",
+      "monthly": "Mensual",
+      "quarterly": "Trimestral"
+    },
+    "result": {
+      "target": "Objetivo",
+      "partial": "Parcial",
+      "minimum": "Mínimo",
+      "failed": "Sin cumplir"
+    },
+    "resultWhen": {
+      "target": "Llegas al objetivo",
+      "partial": "Pasas del mínimo sin llegar al objetivo",
+      "minimum": "Cumples el mínimo",
+      "failed": "No llegas al mínimo"
+    },
+    "goalsIntro": "Monedas que suma o descuenta una meta cuando cierra, según su duración.",
+    "horizonLabel": "Duración de la meta",
     "goal": {
       "weekly": "Metas semanales",
       "monthly": "Metas mensuales",
       "quarterly": "Objetivo principal del trimestre"
-    }
+    },
+    "closed": {
+      "goalApproved": "Meta aprobada",
+      "goalFailed": "Meta no cumplida",
+      "objectiveApproved": "Objetivo aprobado",
+      "objectiveFailed": "Objetivo no cumplido",
+      "subgoalApproved": "Submeta aprobada",
+      "subgoalFailed": "Submeta no cumplida"
+    },
+    "closedWhen": {
+      "approved": "Cierra con todas sus métricas en el mínimo o más",
+      "failed": "Cierra sin llegar al mínimo",
+      "subgoalApproved": "Por cada submeta que cierra en el mínimo o más",
+      "subgoalFailed": "Por cada submeta que cierra sin llegar al mínimo"
+    },
+    "goalsLock": "Una meta mensual o un objetivo principal que falla sin monedas suficientes bloquea los nuevos de su tipo hasta que los desbloquees en la Tienda."
   },
   "history": {
     "empty": "Todavía no hay movimientos."
@@ -51,19 +90,6 @@
     "balance_other": "{{count}} monedas"
   },
   "notEnough": "No te alcanzan las monedas: tienes {{balance}} de {{price}}.",
-  "coinTable": {
-    "caption": "Monedas por frecuencia y resultado",
-    "frequency": "Frecuencia",
-    "minimum": "Mínimo",
-    "partial": "Parcial",
-    "target": "Objetivo",
-    "failed": "Sin cumplir",
-    "daily": "Diario",
-    "weekly": "Semanal",
-    "biweekly": "Quincenal",
-    "monthly": "Mensual",
-    "quarterly": "Trimestral"
-  },
   "freeze": {
     "title": "Protectores de racha",
     "description": "Protege hoy un hábito que no alcanzas a cumplir, para que no pierda su racha.",
@@ -84,9 +110,16 @@
     "daysFailed": "No pudimos revisar tus hábitos de hoy. Vuelve a abrir la tienda en un momento.",
     "daysOffline": "Con conexión verás qué hábitos puedes proteger hoy.",
     "open": "Falta cumplirlo. Puedes protegerlo hoy hasta la medianoche",
-    "rest": "Hábitos que no puedes proteger hoy",
-    "nothingToProtect": "Hoy no hay hábitos por proteger.",
-    "protectedToday": "Hoy ya protegiste {{habit}}. Solo se puede proteger un hábito por día."
+    "protectedToday": "Hoy ya protegiste {{habit}}. Solo se puede proteger un hábito por día.",
+    "search": {
+      "label": "Buscar hábitos",
+      "placeholder": "Busca por nombre",
+      "clear": "Borrar la búsqueda",
+      "none": "Ningún hábito coincide con la búsqueda.",
+      "results_one": "{{count}} hábito",
+      "results_other": "{{count}} hábitos"
+    },
+    "pages": "Páginas de tus hábitos de hoy"
   },
   "protect": {
     "title": "¿Proteger el día de {{habit}}?",
@@ -240,6 +273,10 @@
       "habit": "Ver el hábito",
       "goal": "Ver su página"
     }
+  },
+  "held": {
+    "label": "Protectores",
+    "max": "de {{max}} como máximo"
   },
   "nextFreeze": {
     "missing_one": "Te falta {{count}} moneda para el próximo protector.",

@@ -6,7 +6,6 @@ import {
   Disclosure,
   FeatureList,
   FreezeCard,
-  type FreezeCardDay,
   ListRow,
   ListSection,
   SplitTemplate,
@@ -16,10 +15,12 @@ import {
 import { CalendarClock, Flame, LockOpen, Repeat, RotateCw, Target } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ProtectableDay } from '@/features/gamification/protect-day-dialog';
+import { ProtectToday } from '@/features/gamification/protect-today';
 import type { ShopFormat } from '@/features/gamification/shop-format';
-import { type GoalHorizon, useFreezeDay } from '@/features/gamification/use-gamification';
+import type { GoalHorizon } from '@/features/gamification/use-gamification';
 import type { Wallet } from '@/features/gamification/use-wallet';
 import type { GoalLock } from '@/features/goals/use-goals';
+import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
 
 const HORIZON_ORDER: GoalHorizon[] = ['monthly', 'quarterly', 'weekly'];
 
@@ -52,9 +53,47 @@ function lockedHorizons(locks: GoalLock[]): LockedHorizon[] {
   });
 }
 
+/** How a freeze works: beside the list on a computer, folded after it on a smaller screen. */
+function HowFreezesWork() {
+  const { t } = useTranslation('shop');
+  const desktop = useMediaQuery(DESKTOP_QUERY);
+  const points = (
+    <FeatureList
+      density="compact"
+      items={[
+        { icon: CalendarClock, title: t('how.today.title'), description: t('how.today.body') },
+        { icon: Target, title: t('how.due.title'), description: t('how.due.body') },
+        { icon: Repeat, title: t('how.limit.title'), description: t('how.limit.body') },
+        {
+          icon: Flame,
+          tone: 'streak',
+          title: t('how.effect.title'),
+          description: t('how.effect.body'),
+        },
+      ]}
+    />
+  );
+  if (!desktop)
+    return (
+      <Disclosure tone="info" label={t('how.title')} headingLevel={2}>
+        {points}
+      </Disclosure>
+    );
+  return (
+    <Card padding="md">
+      <Stack gap={3}>
+        <Text as="h2" variant="heading3">
+          {t('how.title')}
+        </Text>
+        {points}
+      </Stack>
+    </Card>
+  );
+}
+
 /**
- * What coins buy: the locked goals first, when there are any, then streak freezes with the habits
- * they can protect today, the rest folded with their reason, and how a freeze works.
+ * What coins buy: a streak freeze, the locked goals when there are any, then the habits of today
+ * a freeze can protect, and how a freeze works.
  */
 export function ShopStore({
   wallet,
@@ -79,7 +118,6 @@ export function ShopStore({
   onUnlock: (horizon: GoalHorizon, price: number) => void;
 }) {
   const { t } = useTranslation(['shop', 'common']);
-  const today = useFreezeDay(online);
   const { balance, available_freezes: held, streak_freeze_price: price } = wallet;
   const max = wallet.streak_freeze_max_available;
   const notEnough = (cost: number) => t('notEnough', { balance, price: cost });
@@ -92,73 +130,28 @@ export function ShopStore({
         ? notEnough(price)
         : undefined;
 
-  const day = today.data;
-  const options = day?.habits ?? [];
-  const blockedReason = !online
-    ? t('common:onlineOnly')
-    : held === 0
-      ? t('freeze.noneHeld')
-      : undefined;
-  const days: FreezeCardDay[] = day
-    ? options
-        .filter((option) => option.can_protect)
-        .map((option) => ({
-          id: option.habit,
-          title: option.title,
-          description: t('freeze.open'),
-          ...(blockedReason ? { disabledReason: blockedReason } : {}),
-          onProtect: () =>
-            onProtect({ habitId: option.habit, habitTitle: option.title, periodStart: day.date }),
-        }))
-    : [];
-  const rest = options.filter((option) => !option.can_protect);
-  const protectedToday = rest.find((option) => option.reason === 'period_already_protected');
-  const daysEmpty = day
-    ? protectedToday
-      ? t('freeze.protectedToday', { habit: protectedToday.title })
-      : options.length > 0
-        ? t('freeze.nothingToProtect')
-        : t('freeze.daysEmpty')
-    : today.isError
-      ? t('freeze.daysFailed')
-      : online
-        ? t('freeze.daysLoading')
-        : t('freeze.daysOffline');
   const locked = lockedHorizons(locks);
 
   return (
-    <SplitTemplate
-      align="start"
-      asideWidth="md"
-      aside={
-        <Card padding="md">
-          <Stack gap={3}>
-            <Text as="h2" variant="heading3">
-              {t('how.title')}
-            </Text>
-            <FeatureList
-              density="compact"
-              items={[
-                {
-                  icon: CalendarClock,
-                  title: t('how.today.title'),
-                  description: t('how.today.body'),
-                },
-                { icon: Target, title: t('how.due.title'), description: t('how.due.body') },
-                { icon: Repeat, title: t('how.limit.title'), description: t('how.limit.body') },
-                {
-                  icon: Flame,
-                  tone: 'streak',
-                  title: t('how.effect.title'),
-                  description: t('how.effect.body'),
-                },
-              ]}
-            />
-          </Stack>
-        </Card>
-      }
-    >
+    <SplitTemplate align="start" asideWidth="md" aside={<HowFreezesWork />}>
       <Stack gap={6}>
+        <FreezeCard
+          held={held}
+          max={max}
+          price={price}
+          locale={format.locale}
+          onBuy={onBuy}
+          {...(buyDisabledReason ? { buyDisabledReason } : {})}
+          labels={{
+            title: t('freeze.title'),
+            description: t('freeze.description'),
+            held: t('freeze.held', { count: held, max }),
+            price: t('freeze.price', { count: price }),
+            buy: t('freeze.buy'),
+            days: t('freeze.days'),
+            protect: t('freeze.protect'),
+          }}
+        />
         {locksFailed ? (
           <Banner
             tone="error"
@@ -213,45 +206,7 @@ export function ShopStore({
             })}
           </ListSection>
         ) : null}
-        <FreezeCard
-          held={held}
-          max={max}
-          price={price}
-          locale={format.locale}
-          days={days}
-          onBuy={onBuy}
-          {...(buyDisabledReason ? { buyDisabledReason } : {})}
-          labels={{
-            title: t('freeze.title'),
-            description: t('freeze.description'),
-            held: t('freeze.held', { count: held, max }),
-            price: t('freeze.price', { count: price }),
-            buy: t('freeze.buy'),
-            days: day ? t('freeze.daysOf', { day: format.day(day.date) }) : t('freeze.days'),
-            daysEmpty,
-            protect: t('freeze.protect'),
-          }}
-        />
-        {rest.length > 0 ? (
-          <Disclosure
-            label={t('freeze.rest')}
-            count={rest.length}
-            locale={format.locale}
-            headingLevel={2}
-          >
-            <Stack as="ul" gap={1} aria-label={t('freeze.rest')}>
-              {rest.map((option) => (
-                <ListRow
-                  key={option.habit}
-                  as="li"
-                  divider
-                  title={option.title}
-                  {...(option.reason ? { description: t(`errors.${option.reason}`) } : {})}
-                />
-              ))}
-            </Stack>
-          </Disclosure>
-        ) : null}
+        <ProtectToday online={online} held={held} format={format} onProtect={onProtect} />
       </Stack>
     </SplitTemplate>
   );
