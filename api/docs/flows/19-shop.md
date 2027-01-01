@@ -305,4 +305,5 @@ failure is twice the minimum. `STREAK_FREEZE_PRICE` and
     "Objetivo principal del trimestre" where it pays and "Objetivos principales
     bloqueados" when it is locked, under "Metas y objetivos bloqueados". Each
     horizon has its own full texts. The filter "Goals" of the History covers
-    both. Only words change, never coins, rules or the API.
+    both, and a closed one reads "Cierre aprobado" or "Cierre no cumplido".
+    Only words change, never coins, rules or the API.

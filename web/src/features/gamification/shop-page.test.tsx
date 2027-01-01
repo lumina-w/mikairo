@@ -153,6 +153,22 @@ describe('the Shop (flow 19)', () => {
     expect(within(dialog).getByRole('button', { name: 'Ver el hábito' })).toBeInTheDocument();
   });
 
+  it('words a closed goal and a closed main objective the same way', async () => {
+    await db.goals.put({ id: 'g1', title: 'Leer 12 libros' } as GoalRow);
+    serveHistory([
+      tx(1, { reason: 'goal_approved', goal: 'g1', amount: 300 }),
+      tx(2, { reason: 'goal_failed', amount: -200 }),
+    ]);
+    const { user } = renderShop('/shop?tab=history');
+    const gone = (await screen.findByText('Una meta u objetivo eliminado')).closest('li');
+    expect(gone).toHaveTextContent('Cierre no cumplido');
+    await user.click(await screen.findByRole('button', { name: /Leer 12 libros/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Leer 12 libros' });
+    expect(dialog).toHaveTextContent('Cierre aprobado');
+    expect(dialog).toHaveTextContent('Cerró con todas sus métricas en el mínimo o más');
+    expect(within(dialog).getByRole('button', { name: 'Ver su página' })).toBeInTheDocument();
+  });
+
   it('filters the history by kind from the first page', async () => {
     const asked = serveHistory(Array.from({ length: 12 }, (_, index) => tx(index + 1)));
     const { user } = renderShop('/shop?tab=history');

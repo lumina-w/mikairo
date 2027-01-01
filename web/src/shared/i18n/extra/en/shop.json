@@ -200,7 +200,7 @@
   },
   "subject": {
     "someHabit": "A deleted habit",
-    "someGoal": "A deleted goal",
+    "someGoal": "A deleted goal or objective",
     "freeze_purchase": "Streak shield",
     "goal_lock_repurchase": "Goals or objectives unlocked"
   },
@@ -213,8 +213,8 @@
     "freeze_purchase": "Purchase",
     "goal_lock_repurchase": "Unlock",
     "adjustment": "Adjustment",
-    "goal_approved": "Goal approved",
-    "goal_failed": "Goal not met"
+    "goal_approved": "Closed as approved",
+    "goal_failed": "Closed as not met"
   },
   "why": {
     "habit_minimum": "The period closed with the minimum met, and earns the coins of the habit's frequency.",
@@ -225,8 +225,8 @@
     "freeze_purchase": "You bought a shield to cover a day when you cannot meet a habit.",
     "goal_lock_repurchase": "You paid the pending penalty of a monthly goal or a main objective, and can create new ones of that kind again.",
     "adjustment": "The result of a closed period changed, such as when you correct a log. This is the difference.",
-    "goal_approved": "The goal closed with every metric at the minimum or more, and earns the coins of its length.",
-    "goal_failed": "The goal closed below the minimum. It takes twice what it would have earned, and never leaves your balance below 0."
+    "goal_approved": "It closed with every metric at the minimum or more, and earns the coins of its length.",
+    "goal_failed": "It closed below the minimum. It takes twice what it would have earned, and never leaves your balance below 0."
   },
   "detail": {
     "title": "Details",
@@ -238,7 +238,7 @@
     "after": "Balance after",
     "open": {
       "habit": "See the habit",
-      "goal": "See the goal"
+      "goal": "See its page"
     }
   },
   "nextFreeze": {
