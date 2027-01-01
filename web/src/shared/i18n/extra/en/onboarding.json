@@ -3,6 +3,20 @@
     "part": "Part {{current}} of {{total}}"
   },
   "firstHabit": {
+    "units": {
+      "times": {
+        "short_one": "time"
+      },
+      "steps": {
+        "short_one": "step"
+      },
+      "pages": {
+        "short_one": "page"
+      },
+      "words": {
+        "short_one": "word"
+      }
+    },
     "search": {
       "label": "Search the tree",
       "placeholder": "Water",

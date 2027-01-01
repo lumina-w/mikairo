@@ -3,6 +3,20 @@
     "part": "Parte {{current}} de {{total}}"
   },
   "firstHabit": {
+    "units": {
+      "times": {
+        "short_one": "vez"
+      },
+      "steps": {
+        "short_one": "paso"
+      },
+      "pages": {
+        "short_one": "pág."
+      },
+      "words": {
+        "short_one": "palabra"
+      }
+    },
     "search": {
       "label": "Buscar en el árbol",
       "placeholder": "Agua",
