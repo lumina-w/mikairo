@@ -14,6 +14,7 @@ import {
   offeredValues,
   periodSteps,
   pointsBetween,
+  reportBefore,
   valuesOf,
 } from '@/features/reports/report-view';
 import type { components } from '@/shared/api/schema.gen';
@@ -211,5 +212,15 @@ describe('report view', () => {
       '2026-11-09',
     ]);
     expect(pointsBetween(82.6, 90.2)).toBe(7);
+  });
+
+  it('compares a closed report with the stored one before it, and an open one with none', () => {
+    const reports = ['2026-11-16', '2026-11-02', '2026-11-09'].map((start) => ({
+      period_start: start,
+    }));
+    const closed = { in_progress: false, period_start: '2026-11-16' };
+    expect(reportBefore(closed, reports)).toBe('2026-11-09');
+    expect(reportBefore({ ...closed, in_progress: true }, reports)).toBeUndefined();
+    expect(reportBefore({ ...closed, period_start: '2026-11-02' }, reports)).toBeUndefined();
   });
 });

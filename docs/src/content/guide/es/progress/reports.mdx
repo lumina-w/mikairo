@@ -29,22 +29,26 @@ icon: chart-column
 El resumen evalúa tus hábitos como un solo grupo: "Aprobado si cumples al menos el 90 % de las veces programadas."
 
 <Cards>
-  <Card title="Cumplimiento" icon="percent">
-    Las veces que llegaste al mínimo frente a las programadas: "18 de 20 veces; se necesitaban 18".
-    El resultado es **Aprobado**, **Aprobado en objetivo** o **No aprobado**.
+  <Card title="Resultado" icon="percent">
+    **Aprobado**, **Aprobado en objetivo** o **No aprobado**, con las veces que llegaste al mínimo:
+    "18 de 20 veces; se necesitaban 18". Mientras el periodo está abierto y no llegas al mínimo dice
+    **En curso**. Debajo, el **Promedio de hábitos**, que no decide el resultado.
   </Card>
-  <Card title="Promedio de hábitos" icon="sigma">
-    El promedio del cumplimiento de cada hábito. "Informativo, no decide el resultado".
+  <Card title="A implementar y A dejar" icon="target">
+    El cumplimiento de cada tipo de hábito. Cuando el periodo cerró, también cuánto subió o bajó:
+    "+5 puntos frente al periodo anterior".
   </Card>
   <Card title="Hábitos aprobados" icon="list-checks">
     Cuántos hábitos aprobaron, de los evaluados en el periodo.
   </Card>
   <Card title="Monedas ganadas" icon="coins">
-    Las monedas del periodo, con los **Protectores usados** y tu **Mejor racha**.
+    En una línea debajo de las tarjetas, con los **Protectores usados** y tu **Mejor racha**.
   </Card>
 </Cards>
 
-El botón de información junto al resultado, el cumplimiento y el promedio explica cómo se calcula cada uno.
+El botón de información junto a cada dato explica cómo se calcula.
+
+Los colores dicen lo mismo en todo el reporte: verde es aprobado, rojo es no aprobado en un periodo cerrado y ámbar es un periodo en curso que todavía no llega al mínimo.
 
 El resultado del grupo es solo informativo: no paga monedas ni cambia tus hábitos, metas o rachas.
 
@@ -52,7 +56,7 @@ El resultado del grupo es solo informativo: no paga monedas ni cambia tus hábit
 
 - Un reporte cerrado se compara con el anterior: "5 puntos más que el periodo anterior (T3 2026)." Con filtros, compara los mismos hábitos elegidos.
 - El periodo en curso no se compara, porque sus días por venir cuentan como no cumplidos.
-- Sin filtros, una línea muestra el cumplimiento de tus últimos 12 reportes cerrados.
+- Sin filtros, una línea muestra el cumplimiento de tus últimos 12 reportes cerrados, con el mínimo del 90 % marcado. Toca un punto para ver su resultado, cuánto le faltó para el mínimo y cuánto cambió.
 
 ## El año
 
@@ -60,7 +64,7 @@ El reporte anual suma tus cuatro trimestres y muestra también cómo va tu [visi
 
 ## Filtrar
 
-El botón **Filtrar** abre los filtros, cada uno con su lista. Combina los que quieras:
+El botón **Filtrar** abre los filtros, cada uno con su lista. En **Hábitos**, **Áreas** y **Tiempo** se llama **Filtrar y organizar**. Combina los que quieras:
 
 | Filtro                                    | Opciones                                                                                                         |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -72,19 +76,27 @@ El botón **Filtrar** abre los filtros, cada uno con su lista. Combina los que q
 
 "Los hábitos elegidos forman un solo grupo, evaluado con la regla del 90 %." Todo el reporte se recalcula para ese grupo al instante, también sin conexión. El resumen pasa a llamarse **Resumen del filtro**. Si ningún hábito cumple los filtros verás "Ningún hábito con estos filtros" y **Quitar filtros**.
 
+## Organizar
+
+Debajo de los filtros, la misma ventana cambia cómo se ve la pestaña en la que estás. Tu elección queda guardada en el dispositivo.
+
+- **Hábitos**: **Agrupar por** área, resultado o tipo, y **Ordenar por** orden habitual o **Menor cumplimiento primero**, dentro de cada grupo.
+- **Áreas**: **Áreas, categorías y subcategorías** o **Solo áreas**.
+- **Tiempo**: **Por hábito y por área**, **Por hábito** o **Por área**.
+
 ## Las secciones
 
-El reporte se lee por pestañas: **Resumen** (con los días, las metas y el desglose), **Hábitos** (por área y categoría, con la unidad extra), **Áreas** y **Tiempo** (con los planes de sesión). Los filtros valen para todas.
+El reporte se lee por pestañas: **Resumen** (con los días, las metas y el desglose), **Hábitos** (con la unidad extra), **Áreas** y **Tiempo** (con los planes de sesión). Los filtros valen para todas.
 
-| Sección                   | Qué muestra                                                                                                                                                     |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Hábitos**               | Cada hábito con su resultado, su cumplimiento, sus veces **Programadas**, **Con mínimo** y **En objetivo**, su **Total**, su **Promedio** y su **Mejor racha**. |
-| **Cumplimiento por área** | El resultado de cada área, categoría y subcategoría con hábitos en el periodo.                                                                                  |
-| **Días**                  | En la semana, una barra por día. En el mes, el trimestre y el año, un mapa de calor con un cuadro por día, de **Menos** a **Más** cumplimiento.                 |
-| **Tiempo**                | Para tus hábitos de calendario, los minutos de **Enfoque** frente a los **Programado** en sus bloques.                                                          |
-| **Metas**                 | Las metas del periodo y las de horizontes más cortos que terminan dentro de él, con su **Avance** frente al **Esperado**.                                       |
-| **Planes de sesión**      | Por hábito de calendario: **Sesiones**, elementos **Planeados**, **Hechos** y **Movidos**, y los hechos **De pendientes**.                                      |
-| **Unidad extra**          | Para los hábitos con unidad extra, su total y su promedio, con el ritmo en min/km cuando miden tiempo y distancia.                                              |
+| Sección                   | Qué muestra                                                                                                                                                                                           |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Hábitos**               | Cada hábito con su resultado, su cumplimiento con una rayita en el mínimo que necesita, su **Total**, las veces cumplidas ("12 de 13 cumplidas") y en objetivo, su **Promedio** y su **Mejor racha**. |
+| **Cumplimiento por área** | El resultado de cada área, categoría y subcategoría con hábitos en el periodo, con el mínimo del 90 % marcado y las veces que llegaste al objetivo.                                                   |
+| **Días**                  | En la semana, una barra por día con el mínimo del 90 % marcado. En el mes, el trimestre y el año, un mapa de calor con un cuadro por día, de **Menos** a **Más** cumplimiento.                        |
+| **Tiempo**                | Para tus hábitos de calendario, el total de **Enfoque**, el **Programado** y el **Porcentaje**, y una barra por hábito y por área con una rayita en el tiempo programado.                             |
+| **Metas**                 | Las metas del periodo y las de horizontes más cortos que terminan dentro de él, con su **Avance** frente al **Esperado**.                                                                             |
+| **Planes de sesión**      | Por hábito de calendario: **Sesiones**, elementos **Planeados**, **Hechos** y **Movidos**, y los hechos **De pendientes**.                                                                            |
+| **Unidad extra**          | Para los hábitos con unidad extra, su total y su promedio, con el ritmo en min/km cuando miden tiempo y distancia.                                                                                    |
 
 Toca el nombre de un hábito o de una meta para abrir su resumen sin salir del reporte. Las metas van de la más reciente a la más antigua, diez por página.
 

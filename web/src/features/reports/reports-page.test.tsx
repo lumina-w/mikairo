@@ -14,7 +14,19 @@ onDay('2027-03-17');
 
 beforeEach(() => {
   mockSession.signedIn = true;
+  localStorage.removeItem('kairo.reportOrganize');
 });
+
+/** Changes one dropdown of the organizing part of the window and applies it. */
+async function organize(user: ReturnType<typeof userEvent.setup>, field: string, option: string) {
+  await user.click(await screen.findByRole('button', { name: 'Filtrar y organizar' }));
+  const sheet = within(
+    await screen.findByRole('dialog', { name: 'Filtrar y organizar el reporte' }),
+  );
+  await user.click(sheet.getByRole('combobox', { name: field }));
+  await user.click(await screen.findByRole('option', { name: option }));
+  await user.click(sheet.getByRole('button', { name: 'Aplicar' }));
+}
 
 function renderReports(route: string) {
   const router = createMemoryRouter(
@@ -58,8 +70,10 @@ describe('reports (flow 17)', () => {
   it('filters with one dropdown each, the category only after its area', async () => {
     const user = userEvent.setup();
     renderReports('/reports/week/current?section=habits');
-    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
-    const filters = within(await screen.findByRole('dialog', { name: 'Filtrar el reporte' }));
+    await user.click(await screen.findByRole('button', { name: 'Filtrar y organizar' }));
+    const filters = within(
+      await screen.findByRole('dialog', { name: 'Filtrar y organizar el reporte' }),
+    );
     expect(filters.queryByRole('combobox', { name: 'Categoría' })).not.toBeInTheDocument();
     await user.click(filters.getByRole('combobox', { name: 'Área' }));
     const [, area] = await screen.findAllByRole('option');
@@ -76,11 +90,45 @@ describe('reports (flow 17)', () => {
     expect(screen.getByRole('button', { name: 'Tipo: A dejar' })).toBeInTheDocument();
   });
 
+  it('groups the habits by their result and remembers it on the device', async () => {
+    const user = userEvent.setup();
+    renderReports('/reports/week?section=habits');
+    await organize(user, 'Agrupar por', 'Resultado');
+    expect(screen.getByRole('heading', { level: 3, name: 'No aprobado' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Aprobado' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Sin evaluar' })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('kairo.reportOrganize') ?? '{}')).toMatchObject({
+      group: 'result',
+    });
+  });
+
+  it('shows only the areas, each with its minimum and its times at target', async () => {
+    const user = userEvent.setup();
+    renderReports('/reports/week?section=areas');
+    await organize(user, 'Mostrar', 'Solo áreas');
+    const areas = within(screen.getByRole('table', { name: 'Cumplimiento por área' }));
+    expect(areas.getByRole('columnheader', { name: 'Mínimo' })).toBeInTheDocument();
+    expect(areas.getByText(/^\d+ veces en objetivo$/)).toBeInTheDocument();
+  });
+
+  it('organizes each part with its own choices, and the Summary with none', async () => {
+    const user = userEvent.setup();
+    renderReports('/reports/week?section=time');
+    await organize(user, 'Mostrar', 'Por hábito');
+    expect(screen.getByRole('heading', { level: 3, name: 'Por hábito' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 3, name: 'Por área' })).not.toBeInTheDocument();
+    expect(screen.getByText('del tiempo programado')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Resumen' }));
+    expect(await screen.findByRole('button', { name: 'Filtrar' })).toBeInTheDocument();
+  });
+
   it('keeps the part and the filters when the menu changes the horizon', async () => {
     const user = userEvent.setup();
     const router = renderReports('/reports/week/current?section=habits');
-    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
-    const filters = within(await screen.findByRole('dialog', { name: 'Filtrar el reporte' }));
+    await user.click(await screen.findByRole('button', { name: 'Filtrar y organizar' }));
+    const filters = within(
+      await screen.findByRole('dialog', { name: 'Filtrar y organizar el reporte' }),
+    );
     await user.click(filters.getByRole('combobox', { name: 'Tipo' }));
     await user.click(await screen.findByRole('option', { name: 'A dejar' }));
     await user.keyboard('{Escape}');
@@ -120,6 +168,17 @@ describe('reports (flow 17)', () => {
     renderReports('/reports/week/current');
     const progress = within(await screen.findByRole('region', { name: 'Evolución' }));
     expect(progress.queryByText(/que el periodo anterior/)).not.toBeInTheDocument();
+  });
+
+  it('compares each type of habit with the report before, only once the period closed', async () => {
+    const user = userEvent.setup();
+    renderReports('/reports/week');
+    // The mocked weeks follow the same pattern.
+    expect(await screen.findAllByText('Igual que el periodo anterior')).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: 'Ir al periodo en curso' }));
+    expect(await screen.findByText(/· en curso$/)).toBeInTheDocument();
+    expect(await screen.findByText('Hábitos aprobados')).toBeInTheDocument();
+    expect(screen.queryByText('Igual que el periodo anterior')).not.toBeInTheDocument();
   });
 
   it('opens the summary of a habit over the report', async () => {

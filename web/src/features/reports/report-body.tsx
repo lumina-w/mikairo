@@ -7,6 +7,7 @@ import {
   Disclosure,
   EmptyState,
   GroupedSection,
+  type GroupedSectionGroup,
   HabitResultRow,
   type HabitResultRowProps,
   Heatmap,
@@ -14,8 +15,6 @@ import {
   ListRow,
   ListSection,
   PlanCountsRow,
-  PlannedVsLogged,
-  type PlannedVsLoggedProps,
   Stack,
   Text,
   TrendLine,
@@ -24,6 +23,7 @@ import { FilterX } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
+import { GROUP_MINIMUM } from '@/features/calendar/period-model';
 import {
   filtered,
   groupOf,
@@ -31,9 +31,19 @@ import {
   type ReportFilters,
   type ReportHabit,
 } from '@/features/reports/r29-group';
-import { GroupSummary } from '@/features/reports/group-summary';
+import { GuideText, ReportBlock, ReportCard } from '@/features/reports/report-card';
 import { ReportGoals } from '@/features/reports/report-goals';
+import {
+  habitsByPolarity,
+  habitsByResult,
+  neededOf,
+  type ReportOrganize,
+  resultKey,
+  sortedHabits,
+} from '@/features/reports/report-organize';
 import { quarterParts, yearOf } from '@/features/reports/report-periods';
+import { ReportSummary } from '@/features/reports/report-summary';
+import { TimeCard, TimeTotals } from '@/features/reports/report-time';
 import {
   type Branch,
   branchesByArea,
@@ -45,23 +55,24 @@ import {
   type ReportSection,
 } from '@/features/reports/report-view';
 import { ReportVision } from '@/features/reports/report-vision';
-import type { Report } from '@/features/reports/use-reports';
+import type { Report, ReportListItem } from '@/features/reports/use-reports';
 import type { PlanItem } from '@/features/vision/objective-link';
 import type { components } from '@/shared/api/schema.gen';
 import { formatLocalDate, weekRangeParts } from '@/shared/lib/dates';
-import { capitalizeFirst } from '@/shared/lib/format';
+import { capitalizeFirst, formatPercent } from '@/shared/lib/format';
 import { areaColor } from '@/shared/lib/life-areas';
 
 type MeasureUnit = components['schemas']['MeasureUnit'];
 
-/** With more habits than these, only the first area starts open. */
+/** With more habits than these, only the first group starts open. */
 const OPEN_HABITS = 6;
 
 const BRANCH_LEVEL: Record<BranchKind, BarListLevel> = { area: 0, category: 1, subcategory: 2 };
-const RESULT_TONE: Record<NonNullable<Branch['result']>, BarListTone> = {
+const RESULT_TONE: Record<NonNullable<Branch['result']> | 'pending', BarListTone> = {
   approved_target: 'achievement',
   approved: 'success',
-  failed: 'warning',
+  failed: 'danger',
+  pending: 'warning',
 };
 
 export type NameOf = (
@@ -71,13 +82,17 @@ export type NameOf = (
 
 interface ReportBodyProps {
   report: Report;
+  /** The stored reports of the horizon, to compare with the one before. */
+  reports: readonly ReportListItem[];
+  /** How each part is grouped and ordered, and how much of it shows. */
+  organize: ReportOrganize;
   /** How the compliance changes over the periods, for the summary. */
   progress: ReactNode;
   /** The part of the report on screen; each one recomputes for the filters. */
   section: ReportSection;
   filters: ReportFilters;
   onClearFilters: () => void;
-  /** The areas of habits the person opened or closed in this report. */
+  /** The groups of habits the person opened or closed in this report. */
   toggledAreas: Record<string, boolean>;
   onToggleAreas: (areas: readonly string[], open: boolean) => void;
   /** Opens the summary of a habit or a goal over the page. */
@@ -88,43 +103,11 @@ interface ReportBodyProps {
   weekStartDay: number;
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Stack as="section" gap={3}>
-      <Text as="h2" variant="heading3">
-        {title}
-      </Text>
-      {children}
-    </Stack>
-  );
-}
-
-/** The focused against the scheduled time of some habits or branches. */
-function TimeCard({
-  title,
-  ...chart
-}: { title: string } & Pick<PlannedVsLoggedProps, 'items' | 'label' | 'locale' | 'nameHeader'>) {
-  const { t } = useTranslation('report');
-  return (
-    <Card>
-      <Stack gap={3}>
-        <Text as="h3" variant="title">
-          {title}
-        </Text>
-        <PlannedVsLogged
-          {...chart}
-          focusedLabel={t('time.focused')}
-          scheduledLabel={t('time.scheduled')}
-          valueText={(focused, scheduled) => t('time.value', { focused, scheduled })}
-        />
-      </Stack>
-    </Card>
-  );
-}
-
 /** One section of a report for the chosen filters (flow 17): summary, habits, areas or time. */
 export function ReportBody({
   report,
+  reports,
+  organize,
   progress,
   section,
   filters,
@@ -138,9 +121,12 @@ export function ReportBody({
 }: ReportBodyProps) {
   const { t } = useTranslation(['report', 'onboarding', 'common']);
   const { payload } = report;
+  const open = report.in_progress;
+  const period = open ? 'open' : 'closed';
   const view = filtered(payload, filters);
   const active = hasFilters(filters);
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const minimumPercent = formatPercent(GROUP_MINIMUM / 100, locale);
   const unitShort = (unit: MeasureUnit) => t(`onboarding:firstHabit.units.${unit}.short`);
   const shortDate = (date: string) =>
     formatLocalDate(date, locale, { day: 'numeric', month: 'short' }).replace('.', '');
@@ -187,15 +173,58 @@ export function ReportBody({
   const quarters = yearly ? payload.breakdown.quarters : [];
 
   if (section === 'habits') {
-    const areas = habitAreas(payload.groups, view.habits);
-    const isOpen = (area: string) =>
-      toggledAreas[area] ?? (view.habits.length <= OPEN_HABITS || area === areas[0]?.area);
     const approvedOf = (lines: readonly ReportHabit[]) => {
       const group = groupOf(lines);
       return group.habits === 0
         ? undefined
         : t('habits.approved', { approved: group.habits_approved, count: group.habits });
     };
+    const itemsOf = (lines: readonly ReportHabit[]) =>
+      sortedHabits(lines, organize.sort).map((line) => (
+        <Card key={line.habit} as="li">
+          <HabitResultRow {...habitRow(line)} />
+        </Card>
+      ));
+    const approvalOf = (lines: readonly ReportHabit[]) => {
+      const progress = approvedOf(lines);
+      const group = groupOf(lines);
+      return {
+        ...(progress ? { progress } : {}),
+        complete: group.habits > 0 && group.habits_approved === group.habits,
+      };
+    };
+    const byArea = (): GroupedSectionGroup[] =>
+      habitAreas(payload.groups, view.habits).map(({ area, habits, categories }) => ({
+        key: area,
+        label: nameOf('area', area),
+        link: <RouterLink to={`/habits?view=area&area=${area}`} />,
+        ...approvalOf(habits),
+        subgroups: categories.map(({ category, habits: lines }) => ({
+          key: category,
+          heading: {
+            label: nameOf('category', category),
+            link: <RouterLink to={`/habits?area=${area}&category=${category}`} />,
+          },
+          items: itemsOf(lines),
+        })),
+      }));
+    const byResult = (): GroupedSectionGroup[] =>
+      habitsByResult(view.habits).map(({ value, habits }) => ({
+        key: `result-${value}`,
+        label: t(`result.${resultKey(value, open)}`),
+        progress: t('habits.count', { count: habits.length }),
+        subgroups: [{ key: 'all', items: itemsOf(habits) }],
+      }));
+    const byPolarity = (): GroupedSectionGroup[] =>
+      habitsByPolarity(view.habits).map(({ value, habits }) => ({
+        key: `polarity-${value}`,
+        label: t(`filters.${value}`),
+        ...approvalOf(habits),
+        subgroups: [{ key: 'all', items: itemsOf(habits) }],
+      }));
+    const groups = { area: byArea, result: byResult, polarity: byPolarity }[organize.group]();
+    const isOpen = (key: string) =>
+      toggledAreas[key] ?? (view.habits.length <= OPEN_HABITS || key === groups[0]?.key);
     return (
       <Stack gap={6}>
         <GroupedSection
@@ -205,34 +234,12 @@ export function ReportBody({
           expandAllLabel={t('habits.expandAll')}
           collapseAllLabel={t('habits.collapseAll')}
           completeLabel={t('habits.allApproved')}
-          openKeys={areas.flatMap(({ area }) => (isOpen(area) ? [area] : []))}
+          openKeys={groups.flatMap(({ key }) => (isOpen(key) ? [key] : []))}
           onOpenChange={onToggleAreas}
-          groups={areas.map(({ area, habits, categories }) => {
-            const progress = approvedOf(habits);
-            const group = groupOf(habits);
-            return {
-              key: area,
-              label: nameOf('area', area),
-              link: <RouterLink to={`/habits?view=area&area=${area}`} />,
-              ...(progress ? { progress } : {}),
-              complete: group.habits > 0 && group.habits_approved === group.habits,
-              subgroups: categories.map(({ category, habits: lines }) => ({
-                key: category,
-                heading: {
-                  label: nameOf('category', category),
-                  link: <RouterLink to={`/habits?area=${area}&category=${category}`} />,
-                },
-                items: lines.map((line) => (
-                  <Card key={line.habit} as="li">
-                    <HabitResultRow {...habitRow(line)} />
-                  </Card>
-                )),
-              })),
-            };
-          })}
+          groups={groups}
         />
         {habitsWithExtra.length > 0 ? (
-          <Section title={t('extra.title')}>
+          <ReportBlock title={t('extra.title')}>
             <Stack gap={3} columns={2}>
               {habitsWithExtra.map(({ line, extra }) => {
                 const unit = unitShort(extra.unit);
@@ -274,7 +281,7 @@ export function ReportBody({
                 );
               })}
             </Stack>
-          </Section>
+          </ReportBlock>
         ) : null}
       </Stack>
     );
@@ -291,37 +298,42 @@ export function ReportBody({
         {t('summary.nothingDue')}
       </EmptyState>
     ) : (
-      <Section title={t('branches.title')}>
-        <Stack gap={3} columns={2}>
-          {branchesByArea(branches).map((area) => {
-            const [first] = area;
-            if (!first) return null;
-            return (
-              <Card key={`${first.kind}:${first.key}`}>
-                <BarList
-                  label={t('branches.label', { area: nameOf(first.kind, first.key) })}
-                  locale={locale}
-                  nameHeader={t('time.branch')}
-                  valueHeader={t('summary.compliance')}
-                  statusHeader={t('filters.result')}
-                  items={area.map((branch) => ({
-                    id: `${branch.kind}:${branch.key}`,
-                    label: t('branches.row', {
-                      branch: nameOf(branch.kind, branch.key),
-                      met: branch.met,
-                      due: branch.due,
-                    }),
-                    level: BRANCH_LEVEL[branch.kind],
-                    value: branch.compliance_pct ?? 0,
-                    tone: RESULT_TONE[branch.result ?? 'failed'],
-                    statusLabel: t(`result.${branch.result ?? 'failed'}`),
-                  }))}
-                />
-              </Card>
-            );
-          })}
-        </Stack>
-      </Section>
+      <ReportBlock
+        title={t('branches.title')}
+        info={{
+          label: t('branches.guide.title'),
+          content: (
+            <GuideText
+              lines={[
+                t('branches.guide.progress'),
+                t('minimum.mark', { percent: minimumPercent }),
+                t('branches.guide.target'),
+              ]}
+            />
+          ),
+        }}
+      >
+        {organize.areas === 'area' ? (
+          <Card>
+            {branchBars(
+              t('branches.title'),
+              branches.filter(({ kind }) => kind === 'area'),
+            )}
+          </Card>
+        ) : (
+          <Stack gap={3} columns={2} align="start">
+            {branchesByArea(branches).map((area) => {
+              const [first] = area;
+              if (!first) return null;
+              return (
+                <Card key={`${first.kind}:${first.key}`}>
+                  {branchBars(t('branches.label', { area: nameOf(first.kind, first.key) }), area)}
+                </Card>
+              );
+            })}
+          </Stack>
+        )}
+      </ReportBlock>
     );
 
   if (section === 'time')
@@ -337,38 +349,46 @@ export function ReportBody({
     ) : (
       <Stack gap={6}>
         {habitsWithTime.length > 0 ? (
-          <Section title={t('time.title')}>
-            <Stack gap={3} columns={2}>
-              <TimeCard
-                title={t('time.byHabit')}
-                label={t('time.label')}
-                nameHeader={t('time.name')}
-                locale={locale}
-                items={habitsWithTime.map(({ line, time }) => ({
-                  id: line.habit,
-                  label: line.title,
-                  color: areaColor[line.area] ?? ('slate' as const),
-                  focusedMinutes: time.focused_minutes,
-                  scheduledMinutes: time.scheduled_minutes,
-                }))}
-              />
-              <TimeCard
-                title={t('time.byBranch')}
-                label={t('time.branchesLabel')}
-                nameHeader={t('time.branch')}
-                locale={locale}
-                items={branchesWithTime.map((branch) => ({
-                  id: `${branch.kind}:${branch.key}`,
-                  label: nameOf(branch.kind, branch.key),
-                  focusedMinutes: branch.focused_minutes,
-                  scheduledMinutes: branch.scheduled_minutes,
-                }))}
-              />
+          <ReportBlock title={t('time.title')}>
+            <TimeTotals
+              focused={habitsWithTime.reduce((sum, { time }) => sum + time.focused_minutes, 0)}
+              scheduled={habitsWithTime.reduce((sum, { time }) => sum + time.scheduled_minutes, 0)}
+            />
+            <Stack gap={3} columns={organize.time === 'both' ? 2 : 1} align="start">
+              {organize.time === 'branch' ? null : (
+                <TimeCard
+                  title={t('time.byHabit')}
+                  label={t('time.label')}
+                  nameHeader={t('time.name')}
+                  locale={locale}
+                  items={habitsWithTime.map(({ line, time }) => ({
+                    id: line.habit,
+                    label: line.title,
+                    color: areaColor[line.area] ?? ('slate' as const),
+                    focusedMinutes: time.focused_minutes,
+                    scheduledMinutes: time.scheduled_minutes,
+                  }))}
+                />
+              )}
+              {organize.time === 'habit' ? null : (
+                <TimeCard
+                  title={t('time.byBranch')}
+                  label={t('time.branchesLabel')}
+                  nameHeader={t('time.branch')}
+                  locale={locale}
+                  items={branchesWithTime.map((branch) => ({
+                    id: `${branch.kind}:${branch.key}`,
+                    label: nameOf(branch.kind, branch.key),
+                    focusedMinutes: branch.focused_minutes,
+                    scheduledMinutes: branch.scheduled_minutes,
+                  }))}
+                />
+              )}
             </Stack>
-          </Section>
+          </ReportBlock>
         ) : null}
         {habitsWithPlan.length > 0 ? (
-          <Section title={t('plans.title')}>
+          <ReportBlock title={t('plans.title')}>
             <Card>
               <Stack as="ul" gap={1}>
                 {habitsWithPlan.map(({ line, plan }, index) => (
@@ -397,7 +417,7 @@ export function ReportBody({
                 ))}
               </Stack>
             </Card>
-          </Section>
+          </ReportBlock>
         ) : null}
       </Stack>
     );
@@ -417,52 +437,70 @@ export function ReportBody({
   ));
 
   const dayMap = heatmap.some((day) => day.due > 0) ? (
-    <Section title={t('heatmap.title')}>
-      <Card>
-        {report.horizon === 'week' ? (
-          <BarList
-            label={t('heatmap.label')}
-            locale={locale}
-            nameHeader={t('heatmap.date')}
-            valueHeader={t('summary.compliance')}
-            items={heatmap
-              .filter((day) => day.due > 0)
-              .map((day) => ({
-                id: day.date,
-                label: t('branches.row', {
-                  branch: capitalizeFirst(
-                    formatLocalDate(day.date, locale, { weekday: 'long', day: 'numeric' }),
-                    locale,
-                  ),
-                  met: day.met,
-                  due: day.due,
-                }),
-                value: (day.met * 100) / day.due,
-              }))}
-          />
-        ) : (
-          <Heatmap
-            size="md"
-            label={t('heatmap.label')}
-            days={heatmap.map((day) => ({
-              ...day,
-              level: day.level as HeatmapDay['level'],
-            }))}
-            weekStart={(weekStartDay + 1) % 7}
-            legend={{ less: t('heatmap.less'), more: t('heatmap.more') }}
-            tableHeaders={{ date: t('heatmap.date'), value: t('heatmap.value') }}
-            describe={(day) => ({
-              date: formatLocalDate(day.date, locale, {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
+    <ReportCard
+      title={t('heatmap.title')}
+      {...(report.horizon === 'week'
+        ? {
+            info: {
+              label: t('heatmap.guide.title'),
+              content: (
+                <GuideText
+                  lines={[
+                    t('heatmap.guide.progress'),
+                    t('minimum.mark', { percent: minimumPercent }),
+                  ]}
+                />
+              ),
+            },
+          }
+        : {})}
+    >
+      {report.horizon === 'week' ? (
+        <BarList
+          label={t('heatmap.label')}
+          locale={locale}
+          nameHeader={t('heatmap.date')}
+          valueHeader={t('summary.compliance')}
+          minimumHeader={t('minimum.name')}
+          period={period}
+          items={heatmap
+            .filter((day) => day.due > 0)
+            .map((day) => ({
+              id: day.date,
+              label: t('branches.row', {
+                branch: capitalizeFirst(
+                  formatLocalDate(day.date, locale, { weekday: 'long', day: 'numeric' }),
+                  locale,
+                ),
+                met: day.met,
+                due: day.due,
               }),
-              value: day.due ? t('heatmap.day', { met: day.met, due: day.due }) : t('heatmap.none'),
-            })}
-          />
-        )}
-      </Card>
-    </Section>
+              value: (day.met * 100) / day.due,
+              minimum: GROUP_MINIMUM,
+            }))}
+        />
+      ) : (
+        <Heatmap
+          size="md"
+          label={t('heatmap.label')}
+          days={heatmap.map((day) => ({
+            ...day,
+            level: day.level as HeatmapDay['level'],
+          }))}
+          weekStart={(weekStartDay + 1) % 7}
+          legend={{ less: t('heatmap.less'), more: t('heatmap.more') }}
+          tableHeaders={{ date: t('heatmap.date'), value: t('heatmap.value') }}
+          describe={(day) => ({
+            date: formatLocalDate(day.date, locale, {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+            }),
+            value: day.due ? t('heatmap.day', { met: day.met, due: day.due }) : t('heatmap.none'),
+          })}
+        />
+      )}
+    </ReportCard>
   ) : null;
 
   return (
@@ -479,11 +517,11 @@ export function ReportBody({
           </Stack>
         </Card>
       ) : (
-        <GroupSummary
-          group={{ ...summary, result: summary.result }}
-          title={active ? t('summary.titleFiltered') : t('summary.title')}
-          coins={active ? summary.coins : payload.coins.earned}
-          freezesUsed={active ? summary.freezes_used : payload.coins.freezes_used}
+        <ReportSummary
+          report={report}
+          reports={reports}
+          filters={filters}
+          result={summary.result}
         />
       )}
 
@@ -559,11 +597,51 @@ export function ReportBody({
     </Stack>
   );
 
+  function branchBars(label: string, rows: readonly Branch[]) {
+    return (
+      <BarList
+        label={label}
+        locale={locale}
+        nameHeader={t('time.branch')}
+        valueHeader={t('summary.compliance')}
+        minimumHeader={t('minimum.name')}
+        noteHeader={t('branches.target')}
+        statusHeader={t('filters.result')}
+        period={period}
+        items={rows.map((branch) => {
+          const result = resultKey(branch.result ?? 'failed', open);
+          return {
+            id: `${branch.kind}:${branch.key}`,
+            label: t('branches.row', {
+              branch: nameOf(branch.kind, branch.key),
+              met: branch.met,
+              due: branch.due,
+            }),
+            level: BRANCH_LEVEL[branch.kind],
+            value: branch.compliance_pct ?? 0,
+            minimum: GROUP_MINIMUM,
+            note: t('branches.atTarget', { count: branch.at_target }),
+            tone: RESULT_TONE[result],
+            statusLabel: t(`result.${result}`),
+          };
+        })}
+      />
+    );
+  }
+
   function habitRow(line: ReportHabit): HabitResultRowProps {
     const shared = {
       locale,
       title: line.title,
-      description: nameOf('subcategory', line.subcategory),
+      // Under its category the subcategory is enough.
+      description:
+        organize.group === 'area'
+          ? nameOf('subcategory', line.subcategory)
+          : t('habits.branch', {
+              category: nameOf('category', line.category),
+              subcategory: nameOf('subcategory', line.subcategory),
+            }),
+      color: areaColor[line.area] ?? ('slate' as const),
       unit: unitShort(line.unit),
       onTitleClick: () => onOpen({ kind: 'habit', id: line.habit }),
       titleHint: t('habits.open'),
@@ -579,11 +657,22 @@ export function ReportBody({
         result: 'not_evaluated',
         resultLabel: t('result.not_evaluated'),
       };
+    const needed = neededOf(line, report.horizon);
     return {
       ...shared,
       ...freeze,
+      period,
+      ...(needed === null
+        ? {}
+        : {
+            minimum: {
+              value: (needed * 100) / line.due,
+              text: t('habits.needed', { needed, due: line.due }),
+            },
+          }),
+      metText: (met, due) => t('habits.metOf', { met, due }),
       result: line.result,
-      resultLabel: t(`result.${line.result}`),
+      resultLabel: t(`result.${resultKey(line.result, open)}`),
       compliance: line.compliance_pct ?? 0,
       complianceText: (value) => t('habits.compliance', { percent: value }),
       figures: {
@@ -595,7 +684,6 @@ export function ReportBody({
         bestStreak: line.best_streak,
       },
       labels: {
-        due: t('habits.due'),
         met: t('habits.met'),
         atTarget: t('habits.atTarget'),
         total: t('habits.total'),

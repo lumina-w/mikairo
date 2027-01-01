@@ -196,6 +196,20 @@ export function closedUpTo(
     .slice(-limit);
 }
 
+/** The stored report before a closed one; none for the open period, which is not compared (flow 17). */
+export function reportBefore(
+  report: { in_progress: boolean; period_start: string },
+  reports: readonly { period_start: string }[],
+): string | undefined {
+  // The days ahead of an open period count as not met, so it would always look worse.
+  if (report.in_progress) return undefined;
+  return reports
+    .map(({ period_start: start }) => start)
+    .filter((start) => start < report.period_start)
+    .sort()
+    .at(-1);
+}
+
 /** The change between two percentages in the whole points the person reads. */
 export function pointsBetween(before: number, after: number): number {
   return Math.round(after) - Math.round(before);

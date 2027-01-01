@@ -51,6 +51,20 @@
     "chosen_one": "{{count}} opción",
     "chosen_other": "{{count}} opciones"
   },
+  "organize": {
+    "title": "Filtrar y organizar el reporte",
+    "show": "Mostrar",
+    "tree": "Orden habitual",
+    "compliance": "Menor cumplimiento primero",
+    "allLevels": "Áreas, categorías y subcategorías",
+    "onlyAreas": "Solo áreas",
+    "both": "Por hábito y por área"
+  },
+  "minimum": {
+    "name": "Mínimo",
+    "of": "Mínimo {{percent}}",
+    "mark": "La rayita de la barra marca el mínimo del {{percent}}. Si la barra llega a la rayita, cumpliste el mínimo."
+  },
   "summary": {
     "title": "Resumen",
     "titleFiltered": "Resumen del filtro",
@@ -72,7 +86,8 @@
         "title": "Qué significa el resultado",
         "approved": "Aprobado: llegaste al mínimo en al menos el 90 % de las veces programadas.",
         "approved_target": "Aprobado en objetivo: además llegaste al objetivo, no solo al mínimo, en al menos el 90 % de las veces.",
-        "failed": "No aprobado: llegaste al mínimo en menos del 90 % de las veces."
+        "failed": "No aprobado: llegaste al mínimo en menos del 90 % de las veces.",
+        "pending": "En curso: todavía no llegas al mínimo, pero el periodo no ha cerrado y aún puede cambiar."
       },
       "compliance": {
         "title": "Cómo se calcula el cumplimiento",
@@ -81,8 +96,27 @@
       "average": {
         "title": "Cómo se calcula el promedio",
         "text": "El promedio del cumplimiento de cada hábito. Aquí todos los hábitos pesan lo mismo, por eso puede ser distinto del cumplimiento."
+      },
+      "build": {
+        "title": "Cómo se calcula a implementar",
+        "text": "Las veces que cumpliste tus hábitos a implementar, divididas entre las programadas. Los puntos comparan con el periodo anterior y solo salen cuando este ya cerró."
+      },
+      "quit": {
+        "title": "Cómo se calcula a dejar",
+        "text": "Las veces que te mantuviste dentro del límite de tus hábitos a dejar, divididas entre las programadas. Los puntos comparan con el periodo anterior y solo salen cuando este ya cerró."
+      },
+      "habits": {
+        "title": "Qué es un hábito aprobado",
+        "text": "Un hábito aprobado llegó a las veces que necesita según su propia regla. Cada hábito se evalúa por separado, así que puede aprobar aunque el grupo no apruebe. No cuentan los hábitos sin evaluar."
       }
-    }
+    },
+    "figure": "{{label}}: {{value}}",
+    "up_one": "+{{count}} punto frente al periodo anterior",
+    "up_other": "+{{count}} puntos frente al periodo anterior",
+    "down_one": "-{{count}} punto frente al periodo anterior",
+    "down_other": "-{{count}} puntos frente al periodo anterior",
+    "same": "Igual que el periodo anterior",
+    "noComparison": "Sin comparación con el periodo anterior"
   },
   "progress": {
     "title": "Evolución",
@@ -91,7 +125,16 @@
     "down_one": "{{count}} punto menos que el periodo anterior ({{period}}).",
     "down_other": "{{count}} puntos menos que el periodo anterior ({{period}}).",
     "same": "Igual que el periodo anterior ({{period}}).",
-    "trend": "Cumplimiento de los últimos periodos"
+    "trend": "Cumplimiento de los últimos periodos",
+    "description": "Qué porcentaje cumpliste en cada reporte cerrado, frente al mínimo del {{percent}}.",
+    "minimumMet": "Mínimo de {{percent}} cumplido",
+    "underMinimum_one": "Falta {{count}} punto para el mínimo",
+    "underMinimum_other": "Faltan {{count}} puntos para el mínimo",
+    "guide": {
+      "title": "Cómo se lee la evolución",
+      "points": "Cada punto es un reporte cerrado, hasta los últimos {{count}}, con todos tus hábitos juntos. El periodo en curso no aparece porque aún puede cambiar. Toca un punto para ver su detalle.",
+      "minimum": "La línea punteada marca el mínimo: el {{percent}} de las veces programadas."
+    }
   },
   "vision": {
     "title": "Visión {{year}}",
@@ -109,13 +152,13 @@
     "approved": "Aprobado",
     "approved_target": "Aprobado en objetivo",
     "failed": "No aprobado",
-    "not_evaluated": "Sin evaluar"
+    "not_evaluated": "Sin evaluar",
+    "pending": "En curso"
   },
   "habits": {
     "title": "Hábitos",
-    "due": "Programadas",
-    "met": "Con mínimo",
-    "atTarget": "En objetivo",
+    "met": "cumplidas",
+    "atTarget": "en objetivo",
     "total": "Total",
     "average": "Promedio",
     "bestStreak": "Mejor racha",
@@ -127,13 +170,26 @@
     "expandAll": "Abrir todas",
     "collapseAll": "Cerrar todas",
     "allApproved": "Todos aprobados",
-    "open": "Ver el resumen del hábito"
+    "open": "Ver el resumen del hábito",
+    "metOf": "{{met}} de {{due}}",
+    "needed": "se necesitan {{needed}} de {{due}}",
+    "count_one": "{{count}} hábito",
+    "count_other": "{{count}} hábitos",
+    "branch": "{{category}} · {{subcategory}}"
   },
   "branches": {
     "title": "Cumplimiento por área",
     "label": "Cumplimiento de {{area}} y sus categorías",
     "row": "{{branch}} · {{met}} de {{due}}",
-    "emptyTitle": "Sin áreas para evaluar"
+    "emptyTitle": "Sin áreas para evaluar",
+    "target": "En objetivo",
+    "atTarget_one": "{{count}} vez en objetivo",
+    "atTarget_other": "{{count}} veces en objetivo",
+    "guide": {
+      "title": "Cómo se calcula cada área",
+      "progress": "Se juntan los hábitos del área y se divide lo cumplido entre lo programado. Cada categoría y subcategoría se calcula igual, con sus hábitos.",
+      "target": "Debajo de cada barra ves cuántas veces llegaste al objetivo, no solo al mínimo."
+    }
   },
   "heatmap": {
     "title": "Días",
@@ -143,7 +199,11 @@
     "date": "Fecha",
     "value": "Cumplidas",
     "day": "{{met}} de {{due}} cumplidas",
-    "none": "Nada programado"
+    "none": "Nada programado",
+    "guide": {
+      "title": "Cómo se calcula cada día",
+      "progress": "Se juntan los hábitos que tocaban ese día y se divide lo cumplido entre lo programado."
+    }
   },
   "time": {
     "title": "Tiempo",
@@ -157,7 +217,9 @@
     "byHabit": "Por hábito",
     "byBranch": "Por área",
     "emptyTitle": "Sin tiempo de enfoque",
-    "empty": "Aquí ves el tiempo y los planes de tus hábitos de calendario. Este periodo no tiene."
+    "empty": "Aquí ves el tiempo y los planes de tus hábitos de calendario. Este periodo no tiene.",
+    "percent": "Porcentaje",
+    "percentDetail": "del tiempo programado"
   },
   "goals": {
     "title": "Metas",

@@ -29,22 +29,27 @@ icon: chart-column
 The summary evaluates your habits as one group: "Approved when you meet at least 90% of the scheduled times."
 
 <Cards>
-  <Card title="Compliance" icon="percent">
-    The times you reached the minimum against the scheduled ones: "18 of 20 times; 18 were needed".
-    The result is **Approved**, **Approved at target** or **Not approved**.
+  <Card title="Result" icon="percent">
+    **Approved**, **Approved at target** or **Not approved**, with the times you reached the
+    minimum: "18 of 20 times; 18 were needed". While the period is open and you are under the
+    minimum it says **In progress**. Under it, the **Habits' average**, which does not decide the
+    result.
   </Card>
-  <Card title="Habits' average" icon="sigma">
-    The average of each habit's compliance. "Informational, it does not decide the result".
+  <Card title="To build and To quit" icon="target">
+    The compliance of each type of habit. Once the period closed, also how much it went up or down:
+    "+5 points against the previous period".
   </Card>
   <Card title="Habits approved" icon="list-checks">
     How many habits were approved, out of those evaluated in the period.
   </Card>
   <Card title="Coins earned" icon="coins">
-    The coins of the period, with the **Shields used** and your **Best streak**.
+    In a line under the cards, with the **Shields used** and your **Best streak**.
   </Card>
 </Cards>
 
-The info button next to the result, the compliance and the average explains how each one is worked out.
+The info button next to each figure explains how it is worked out.
+
+The colours say the same in the whole report: green is approved, red is not approved in a closed period and amber is a period in progress still under the minimum.
 
 The group result is information only: it pays no coins and changes none of your habits, goals or streaks.
 
@@ -52,7 +57,7 @@ The group result is information only: it pays no coins and changes none of your 
 
 - A closed report is compared with the one before: "5 points more than the previous period (Q3 2026)." With filters, it compares the same chosen habits.
 - The period in progress is not compared, because its days ahead count as not met.
-- Without filters, a line shows the compliance of your last 12 closed reports.
+- Without filters, a line shows the compliance of your last 12 closed reports, with the 90% minimum marked. Tap a point to see its result, how far it was from the minimum and how much it changed.
 
 ## The year
 
@@ -60,7 +65,7 @@ The yearly report adds your four quarters and also shows how your [vision](/en/v
 
 ## Filter
 
-The **Filter** button opens the filters, each one with its list. Combine any of them:
+The **Filter** button opens the filters, each one with its list. In **Habits**, **Areas** and **Time** it is called **Filter and organize**. Combine any of them:
 
 | Filter                                  | Options                                                                                                        |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -72,19 +77,27 @@ The **Filter** button opens the filters, each one with its list. Combine any of 
 
 "The chosen habits form one group, evaluated with the 90% rule." The whole report is recomputed for that group at once, offline too. The summary becomes **Filter summary**. If no habit matches the filters you see "No habits with these filters" and **Clear filters**.
 
+## Organize
+
+Under the filters, the same window changes how the tab you are on looks. Your choice is saved on the device.
+
+- **Habits**: **Group by** area, result or type, and **Sort by** usual order or **Lowest compliance first**, inside each group.
+- **Areas**: **Areas, categories and subcategories** or **Only areas**.
+- **Time**: **By habit and by area**, **By habit** or **By area**.
+
 ## The sections
 
-The report is read in tabs: **Summary** (with the days, the goals and the breakdown), **Habits** (by area and category, with the extra unit), **Areas** and **Time** (with the session plans). The filters apply to all of them.
+The report is read in tabs: **Summary** (with the days, the goals and the breakdown), **Habits** (with the extra unit), **Areas** and **Time** (with the session plans). The filters apply to all of them.
 
-| Section                | What it shows                                                                                                                                            |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Habits**             | Each habit with its result, its compliance, its **Due**, **At minimum** and **At target** times, its **Total**, its **Average** and its **Best streak**. |
-| **Compliance by area** | The result of every area, category and subcategory with habits in the period.                                                                            |
-| **Days**               | In a week, one bar per day. In a month, a quarter and a year, a heatmap with one square per day, from **Less** to **More** compliance.                   |
-| **Time**               | For your calendar habits, the **Focused** minutes against the **Scheduled** ones in their blocks.                                                        |
-| **Goals**              | The goals of the period and those of shorter horizons that end inside it, with their **Progress** against the **Expected** one.                          |
-| **Session plans**      | Per calendar habit: **Sessions**, items **Planned**, **Done** and **Moved**, and those done **From pending items**.                                      |
-| **Extra unit**         | For habits with an extra unit, its total and its average, with the pace in min/km when they measure time and distance.                                   |
+| Section                | What it shows                                                                                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Habits**             | Each habit with its result, its compliance with a small line at the minimum it needs, its **Total**, the times met ("12 of 13 met") and at target, its **Average** and its **Best streak**. |
+| **Compliance by area** | The result of every area, category and subcategory with habits in the period, with the 90% minimum marked and the times you reached the target.                                             |
+| **Days**               | In a week, one bar per day with the 90% minimum marked. In a month, a quarter and a year, a heatmap with one square per day, from **Less** to **More** compliance.                          |
+| **Time**               | For your calendar habits, the total **Focused** and **Scheduled** time and the **Percentage**, and a bar per habit and per area with a small line at the scheduled time.                    |
+| **Goals**              | The goals of the period and those of shorter horizons that end inside it, with their **Progress** against the **Expected** one.                                                             |
+| **Session plans**      | Per calendar habit: **Sessions**, items **Planned**, **Done** and **Moved**, and those done **From pending items**.                                                                         |
+| **Extra unit**         | For habits with an extra unit, its total and its average, with the pace in min/km when they measure time and distance.                                                                      |
 
 Tap the name of a habit or a goal to open its summary without leaving the report. Goals go from the newest to the oldest, ten a page.
 

@@ -18,14 +18,17 @@ test.describe('reports (flow 17)', () => {
     await expectAccessible(page);
 
     // Filters pool the chosen habits on the device (decision 3); each filter is a dropdown.
-    await page.getByRole('button', { name: 'Filtrar' }).click();
-    const filters = page.getByRole('dialog', { name: 'Filtrar el reporte' });
+    await page.getByRole('button', { name: 'Filtrar y organizar' }).click();
+    const filters = page.getByRole('dialog', { name: 'Filtrar y organizar el reporte' });
+    await filters.getByRole('combobox', { name: 'Agrupar por' }).click();
+    await page.getByRole('option', { name: 'Resultado' }).click();
     await filters.getByRole('combobox', { name: 'Tipo' }).click();
     await page.getByRole('option', { name: 'A dejar' }).click();
     await page.keyboard.press('Escape');
     await filters.getByRole('button', { name: 'Aplicar' }).click();
     await expect(page.getByText('Tomar agua')).toBeHidden();
     await expect(page.getByText('No fumar').first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'Aprobado' })).toBeVisible();
     await page.getByRole('tab', { name: 'Resumen' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Resumen del filtro' })).toBeVisible();
     await page.getByRole('tab', { name: 'Hábitos' }).click();

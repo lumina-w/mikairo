@@ -51,6 +51,20 @@
     "chosen_one": "{{count}} option",
     "chosen_other": "{{count}} options"
   },
+  "organize": {
+    "title": "Filter and organize the report",
+    "show": "Show",
+    "tree": "Usual order",
+    "compliance": "Lowest compliance first",
+    "allLevels": "Areas, categories and subcategories",
+    "onlyAreas": "Only areas",
+    "both": "By habit and by area"
+  },
+  "minimum": {
+    "name": "Minimum",
+    "of": "Minimum {{percent}}",
+    "mark": "The small line on the bar marks the {{percent}} minimum. If the bar reaches it, you met the minimum."
+  },
   "summary": {
     "title": "Summary",
     "titleFiltered": "Filter summary",
@@ -72,7 +86,8 @@
         "title": "What the result means",
         "approved": "Approved: you reached the minimum at least 90% of the scheduled times.",
         "approved_target": "Approved at target: you also reached the target, not only the minimum, at least 90% of the times.",
-        "failed": "Not approved: you reached the minimum less than 90% of the times."
+        "failed": "Not approved: you reached the minimum less than 90% of the times.",
+        "pending": "In progress: you are still under the minimum, but the period has not closed and it can still change."
       },
       "compliance": {
         "title": "How compliance is worked out",
@@ -81,8 +96,27 @@
       "average": {
         "title": "How the average is worked out",
         "text": "The average of each habit's compliance. Every habit weighs the same here, so it can differ from the compliance."
+      },
+      "build": {
+        "title": "How to build is worked out",
+        "text": "The times you met your habits to build, divided by the scheduled ones. The points compare with the previous period and only show once this one has closed."
+      },
+      "quit": {
+        "title": "How to quit is worked out",
+        "text": "The times you stayed within the limit of your habits to quit, divided by the scheduled ones. The points compare with the previous period and only show once this one has closed."
+      },
+      "habits": {
+        "title": "What an approved habit is",
+        "text": "An approved habit reached the times it needs by its own rule. Each habit is evaluated on its own, so it can be approved even when the group is not. Habits not evaluated do not count."
       }
-    }
+    },
+    "figure": "{{label}}: {{value}}",
+    "up_one": "+{{count}} point against the previous period",
+    "up_other": "+{{count}} points against the previous period",
+    "down_one": "-{{count}} point against the previous period",
+    "down_other": "-{{count}} points against the previous period",
+    "same": "Same as the previous period",
+    "noComparison": "No comparison with the previous period"
   },
   "progress": {
     "title": "Progress",
@@ -91,7 +125,16 @@
     "down_one": "{{count}} point less than the previous period ({{period}}).",
     "down_other": "{{count}} points less than the previous period ({{period}}).",
     "same": "Same as the previous period ({{period}}).",
-    "trend": "Compliance of the last periods"
+    "trend": "Compliance of the last periods",
+    "description": "The share you met in each closed report, against the {{percent}} minimum.",
+    "minimumMet": "{{percent}} minimum met",
+    "underMinimum_one": "{{count}} point left to the minimum",
+    "underMinimum_other": "{{count}} points left to the minimum",
+    "guide": {
+      "title": "How to read the progress",
+      "points": "Each point is a closed report, up to the last {{count}}, with all your habits together. The period in progress is left out because it can still change. Tap a point to see its detail.",
+      "minimum": "The dotted line marks the minimum: {{percent}} of the scheduled times."
+    }
   },
   "vision": {
     "title": "Vision {{year}}",
@@ -109,13 +152,13 @@
     "approved": "Approved",
     "approved_target": "Approved at target",
     "failed": "Not approved",
-    "not_evaluated": "Not evaluated"
+    "not_evaluated": "Not evaluated",
+    "pending": "In progress"
   },
   "habits": {
     "title": "Habits",
-    "due": "Due",
-    "met": "At minimum",
-    "atTarget": "At target",
+    "met": "met",
+    "atTarget": "at target",
     "total": "Total",
     "average": "Average",
     "bestStreak": "Best streak",
@@ -127,13 +170,26 @@
     "expandAll": "Expand all",
     "collapseAll": "Collapse all",
     "allApproved": "All approved",
-    "open": "See the summary of the habit"
+    "open": "See the summary of the habit",
+    "metOf": "{{met}} of {{due}}",
+    "needed": "{{needed}} of {{due}} needed",
+    "count_one": "{{count}} habit",
+    "count_other": "{{count}} habits",
+    "branch": "{{category}} · {{subcategory}}"
   },
   "branches": {
     "title": "Compliance by area",
     "label": "Compliance of {{area}} and its categories",
     "row": "{{branch}} · {{met}} of {{due}}",
-    "emptyTitle": "No areas to evaluate"
+    "emptyTitle": "No areas to evaluate",
+    "target": "At target",
+    "atTarget_one": "{{count}} time at target",
+    "atTarget_other": "{{count}} times at target",
+    "guide": {
+      "title": "How each area is worked out",
+      "progress": "The habits of the area are added up and what you met is divided by what was scheduled. Each category and subcategory is worked out the same way, with its habits.",
+      "target": "Under each bar you see how many times you reached the target, not only the minimum."
+    }
   },
   "heatmap": {
     "title": "Days",
@@ -143,7 +199,11 @@
     "date": "Date",
     "value": "Met",
     "day": "{{met}} of {{due}} met",
-    "none": "Nothing due"
+    "none": "Nothing due",
+    "guide": {
+      "title": "How each day is worked out",
+      "progress": "The habits due that day are added up and what you met is divided by what was scheduled."
+    }
   },
   "time": {
     "title": "Time",
@@ -157,7 +217,9 @@
     "byHabit": "By habit",
     "byBranch": "By area",
     "emptyTitle": "No focus time",
-    "empty": "The time and the plans of your calendar habits show here. This period has none."
+    "empty": "The time and the plans of your calendar habits show here. This period has none.",
+    "percent": "Percentage",
+    "percentDetail": "of the scheduled time"
   },
   "goals": {
     "title": "Goals",

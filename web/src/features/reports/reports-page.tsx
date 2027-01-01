@@ -20,6 +20,7 @@ import { localizedName, useLifeTree } from '@/features/categories/use-life-tree'
 import { useLabels } from '@/features/habits/habit-form/use-habit-form-data';
 import { type NameOf, ReportBody } from '@/features/reports/report-body';
 import { type ReportFilterChoice, useReportFilters } from '@/features/reports/report-filters';
+import type { ReportOrganize } from '@/features/reports/report-organize';
 import { quarterParts, reportStartOf, yearOf } from '@/features/reports/report-periods';
 import { ReportProgress } from '@/features/reports/report-progress';
 import { type ReportFilters } from '@/features/reports/r29-group';
@@ -30,6 +31,7 @@ import {
   REPORT_SECTIONS,
   type ReportSection,
 } from '@/features/reports/report-view';
+import { useReportOrganize } from '@/features/reports/use-report-organize';
 import {
   isReportHorizon,
   REPORT_HORIZONS,
@@ -61,6 +63,7 @@ export function ReportsPage() {
   const [params, setParams] = useSearchParams();
   // Here, over the horizons and the parts, so changing either keeps them.
   const [filters, setFilters] = useState<ReportFilters>({});
+  const [organize, setOrganize] = useReportOrganize();
   const [toggled, setToggled] = useState<ToggledAreas>({});
   if (rawHorizon !== undefined && !isReportHorizon(rawHorizon))
     return <Navigate to="/reports" replace />;
@@ -98,6 +101,8 @@ export function ReportsPage() {
                 section={section}
                 filters={filters}
                 onFilters={setFilters}
+                organize={organize}
+                onOrganize={setOrganize}
                 toggled={toggled}
                 onToggled={setToggled}
               />
@@ -108,7 +113,7 @@ export function ReportsPage() {
   );
 }
 
-/** The areas of habits opened or closed by hand, by report. */
+/** The groups of habits opened or closed by hand, by report. */
 type ToggledAreas = Record<string, Record<string, boolean>>;
 
 /** The horizon on screen and the menu that changes it. */
@@ -150,6 +155,8 @@ function HorizonReports({
   section,
   filters,
   onFilters,
+  organize,
+  onOrganize,
   toggled,
   onToggled,
 }: {
@@ -158,6 +165,8 @@ function HorizonReports({
   section: ReportSection;
   filters: ReportFilters;
   onFilters: (filters: ReportFilters) => void;
+  organize: ReportOrganize;
+  onOrganize: (organize: ReportOrganize) => void;
   toggled: ToggledAreas;
   onToggled: Dispatch<SetStateAction<ToggledAreas>>;
 }) {
@@ -227,7 +236,14 @@ function HorizonReports({
       })),
     ].filter((choice) => choice.options.length > 0);
   };
-  const filterTools = useReportFilters({ choicesOf, value: chosen, onChange: onFilters });
+  const filterTools = useReportFilters({
+    choicesOf,
+    value: chosen,
+    onChange: onFilters,
+    section,
+    organize,
+    onOrganize,
+  });
 
   if (!me.data || selected === undefined) return <PageLoader />;
   const today = todayIn(me.data.timezone);
@@ -370,6 +386,8 @@ function HorizonReports({
         // The page of the goals starts over with each report.
         key={report.data.period_start}
         report={report.data}
+        reports={list.data ?? []}
+        organize={organize}
         section={section}
         filters={chosen}
         progress={

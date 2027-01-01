@@ -382,37 +382,22 @@ in `.git/vision-drafts/drafts-2027-01-01.tgz`, with a note for each in
     with the tabs, the period and the filter button, and the horizon as a menu.
     Run `main-pages.test.tsx` too, and look at the row at 768 and 1024 px, where
     four tabs leave less room for the period than in Calendar.
-  - **Not finished: the new look of the four tabs** (asked and approved by the owner,
-    01-01-2027). The `ui` part is on the branch (`0785b045`), only Prettier run;
-    the page does not use it yet. Nothing below is written:
-    - Colours in every page: red not approved once the period closed, amber an
-      open period under the minimum, green approved at the minimum. At the target
-      the library draws the bar dark green and the pill gold; the owner was asked
-      whether that stays and has not answered.
-    - Summary (`group-summary.tsx`, `report-progress.tsx`, `report-body.tsx`): the
-      group result, then the `KpiCard` of Calendar for Build, Quit and Habits
-      approved, the first two against the period before when it closed; coins,
-      freezes and best streak in a second row. The trend and the day bars take the
-      scale, the 90% line, the bubbles and the info button of
-      `calendar/period-insights.tsx`. `GroupSummary` also serves the label page.
-    - Habits: cards stay by area and category. Pass `HabitResultRow` `period` (from
-      `report.in_progress`), a `resultLabel` such as "En curso" for a failed habit
-      of an open report, `minimum`, `metText` ("12 de 13"), and `labels.met` and
-      `labels.atTarget` in lower case; drop `labels.due`. The minimum is 90% or
-      every time, by R3: a week and some monthly habits need them all.
-    - Areas: `BarList` with `period`, `minimum: 90`, `minimumHeader`, and the times
-      at target in `note` with `noteHeader`; `RESULT_TONE.failed` is `danger` when
-      closed and `warning` when open; an info button on each card, and cards as
-      tall as their content (`Stack columns={2} align="start"`).
-    - Time: three cards (focus, scheduled, percentage) over `PlannedVsLogged`, now
-      one blue bar with a mark at the scheduled time.
-    - Filters: one filter for the four tabs, whose shared window also organizes:
-      habits by area, result or type and by lowest compliance, areas with or
-      without categories and subcategories, time by habit or by area.
-    - Then the texts in `es` and `en`, the tests, flow 17 and the guide. Calendar
-      passes `period` to its own bars (`period-insights.tsx`).
-    - Run the tests of `HabitResultRow`, `BarList` and `PlannedVsLogged`, and the
-      types, lint and build of `ui`.
+  - **The new look of the four tabs** (approved on 01-01-2027, flow 17 decision
+    11): the library (`0785b045`) and the page are written, only Prettier run.
+    - Build `ui/dist` first: until then the types of `web` do not know the new
+      props of `HabitResultRow`, `BarList` and `PlannedVsLogged`.
+    - Run the tests of those three, the types, lint and build of `ui`, and
+      `features/reports` (with the new `report-organize.test.ts`),
+      `features/labels`, `i18n` and `e2e/reports.spec.ts` of `web`.
+    - Look at the three cards in a row at 768 px, the 12 points of the trend on a
+      phone, and the filter window with its organizing part at 360x640.
+    - The owner was asked whether the target keeps its dark green bar and gold
+      pill, and has not answered.
+    - To decide: a monthly habit due 10 times or more has no minimum marked in a
+      monthly report, since `ReportHabit` does not say whether it asks for some
+      times on any day. It needs a new field in the contract.
+    - `GroupResultCard`, now only in the page of a label, draws not approved in
+      amber: red once the period closed is a change of the library.
   - Look at the page on a computer and a phone. Only a first version of the
     weekly and quarterly Summary was seen, on a computer: Habits, Areas, Time,
     the trend, the year and its vision were never seen on screen.

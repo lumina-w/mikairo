@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { reportBefore } from '@/features/reports/report-view';
 import { api, unwrap } from '@/shared/api/client';
 import { isApiError } from '@/shared/api/problem';
 import { queryKeys } from '@/shared/api/query-keys';
@@ -47,6 +48,23 @@ export function useReport(
     staleTime: periodStart === null ? 60 * 1000 : 30 * 60 * 1000,
     retry: (count, error) => count < 2 && !(isApiError(error) && error.status === 404),
   });
+}
+
+/**
+ * The stored report before a closed one, to compare them: its start, and the report once it loads.
+ * Nothing for the open period.
+ */
+export function usePreviousReport(
+  report: Report,
+  reports: readonly ReportListItem[],
+  options: { enabled?: boolean } = {},
+): { start: string | undefined; report: Report | undefined } {
+  const start = reportBefore(report, reports);
+  const query = useReport(report.horizon, start ?? null, {
+    enabled: (options.enabled ?? true) && start !== undefined,
+  });
+  // Without a start the query points at the open period, which is no report to compare with.
+  return { start, report: start === undefined ? undefined : query.data };
 }
 
 /** Marks a stored report read (idempotent) and clears its unread dot in the cached list. */

@@ -2,7 +2,7 @@
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
 recommended), on 30-12-2026 (decisions 8 and 9) and on 01-01-2027
-(decision 10); API built on 19-12-2026. The Reports screen is
+(decisions 10 and 11); API built on 19-12-2026. The Reports screen is
 built on `@mikairo/ui` by 24-12-2026 (`web/src/features/reports/`).
 
 Reports tell the user how a week, a month, a quarter or a year went: habits, branches
@@ -147,13 +147,20 @@ day of a week of the user (R12) or of a calendar month, quarter or year.
   filter button share one row, as in Calendar (decision 10).
 - The filters use the button, window and chips of every page (owner,
   31-12-2026); the category shows once an area is chosen and the subcategory
-  once a category is. They and the part stay when the horizon changes.
+  once a category is. They and the part stay when the horizon changes. In
+  Habits, Areas and Time the same window also organizes the part (decision 11),
+  remembered on the device.
 - The report shows one part at a time, a tab each, kept in the address
   (`?section=`):
-  **Summary** (group result, days, goals and the breakdown links), **Habits**
-  (by area and category in groups that open and close, and the extra unit),
+  **Summary** (group result, build, quit and approved habits, days, goals and
+  the breakdown links), **Habits** (by area and category, or by result or type,
+  in groups that open and close, and the extra unit),
   **Areas** (compliance of each area with its branches) and **Time** (focused
   against scheduled, and session plans). Every part recomputes for the filters.
+- The minimum marked on a habit follows R3: every time for the result of a week,
+  90% rounded up elsewhere. The payload does not say whether a monthly habit asks
+  for some times on any day, which needs them all, so a monthly habit due 10 times
+  or more carries no mark in a monthly report.
 - The name of a habit or a goal opens its summary dialog over the report. Goals
   are plain rows, the newest first, 10 a page. The result, the compliance and
   the average each have an info button that explains them (owner, 01-01-2027).
@@ -250,3 +257,13 @@ day of a week of the user (R12) or of a calendar month, quarter or year.
     and the horizon is a menu. The period shows its name and dates, with "in
     progress" when it is open and no generation date. Areas carry no colour
     dot; habits do.
+11. **Look and order of the four parts** (01-01-2027). Red is not approved once
+    the period closed, amber is under the minimum while it is open ("in
+    progress"), green is approved. The Summary shows build, quit and the habits
+    approved in cards, the first two against the report before when the period
+    closed; the trend and the days of a week mark the 90% minimum. Areas count
+    the times at target. Time has no red or green: one bar with a mark at the
+    scheduled time, under its totals. The filter window groups habits by area,
+    result or type and sorts them by the lowest compliance inside each group,
+    shows areas with or without their branches, and time by habit, by area or
+    both.
