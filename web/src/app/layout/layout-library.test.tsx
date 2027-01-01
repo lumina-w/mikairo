@@ -1,9 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import { HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppBottomNav } from '@/app/layout/app-bottom-nav';
 import { AppSideNav } from '@/app/layout/app-side-nav';
 import { Header } from '@/app/layout/header';
 import { example } from '@/mocks/examples';
+import { http } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
 import type { components } from '@/shared/api/schema.gen';
 import { db } from '@/shared/offline/db';
@@ -12,7 +14,7 @@ import { useSyncStore } from '@/shared/offline/sync-store';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
 
-setupMockServer();
+const server = setupMockServer();
 
 type Habit = components['schemas']['Habit'];
 type Page<T> = { results: T[] };
@@ -56,13 +58,24 @@ describe('header', () => {
     ]);
     renderUi(<Header onSyncClick={() => undefined} />, { route: '/today' });
     expect(
-      await screen.findByRole('link', { name: 'Racha más larga: 3 semanas, Correr' }),
+      await screen.findByRole('link', { name: '3 sem. · Racha más larga: 3 semanas, Correr' }),
     ).toHaveAttribute('href', '/habits/h-week');
     await db.habits.clear();
     expect(await screen.findByRole('link', { name: 'Racha activa: 0' })).toHaveAttribute(
       'href',
       '/habits',
     );
+  });
+
+  it('names the coins with the figure it shows (WCAG 2.5.3)', async () => {
+    server.use(
+      http.get('/wallet', () =>
+        HttpResponse.json({ ...example<object>('getWallet'), balance: 10_402 }),
+      ),
+    );
+    renderUi(<Header onSyncClick={() => undefined} />, { route: '/today' });
+    const link = await screen.findByRole('link', { name: '10.402 monedas' });
+    expect(link).toHaveTextContent('10.402');
   });
 
   it('asks for a review when the sync report has a new entry', async () => {

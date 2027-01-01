@@ -116,6 +116,8 @@
     "hours_other": "en {{count}} horas"
   },
   "header": {
+    "coins_one": "{{amount}} moneda",
+    "coins_other": "{{amount}} monedas",
     "notifications_zero": "Notificaciones",
     "notifications_one": "Notificaciones, {{count}} sin leer",
     "notifications_other": "Notificaciones, {{count}} sin leer",

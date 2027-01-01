@@ -15,6 +15,7 @@ import { useWallet } from '@/features/gamification/use-wallet';
 import { useUnreadNoticeCount } from '@/features/notifications/use-notifications';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
+import { formatNumber } from '@/shared/lib/format';
 import { useUnreadSyncReport } from '@/shared/offline/sync-report';
 import { useSyncStore } from '@/shared/offline/sync-store';
 import { useTopStreak } from '@/app/layout/use-top-streak';
@@ -42,11 +43,24 @@ export function Header({
   const openForm = useOpenForm();
   const { t, i18n } = useTranslation('common');
   const coins = wallet.data?.balance ?? 0;
-  const coinsLabel = t('header.coins', { count: coins });
+  const coinsLabel = t('header.coins', {
+    count: coins,
+    amount: formatNumber(coins, i18n.language),
+  });
 
   const streakLabel = streak
     ? t(`header.streak.${streak.unit}`, { count: streak.count, habit: streak.habitTitle })
     : t('header.streak.none');
+  // A bare number reads as days; weeks and months say so.
+  const streakUnit =
+    streak && streak.unit !== 'days'
+      ? t(`header.streakUnit.${streak.unit}`, { count: streak.count })
+      : undefined;
+  // The name of the link holds what it shows, such as "4 wks" (WCAG 2.5.3).
+  const streakName =
+    streak && streakUnit
+      ? `${formatNumber(streak.count, i18n.language)} ${streakUnit} · ${streakLabel}`
+      : streakLabel;
 
   // Offline wins, then a run in progress, then "Review" when the sync report has something new
   // (flow 20, decision 6); the library has no review state, so it takes the error state's look.
@@ -101,14 +115,11 @@ export function Header({
       />
       {streak === undefined ? null : (
         <Tooltip content={streakLabel}>
-          <Link to={streak ? `/habits/${streak.habitId}` : '/habits'} aria-label={streakLabel}>
+          <Link to={streak ? `/habits/${streak.habitId}` : '/habits'} aria-label={streakName}>
             <StreakFlame
               count={streak?.count ?? 0}
               unit={streak?.unit ?? 'days'}
-              // A bare number reads as days; weeks and months say so.
-              {...(streak && streak.unit !== 'days'
-                ? { unitLabel: t(`header.streakUnit.${streak.unit}`, { count: streak.count }) }
-                : {})}
+              {...(streakUnit ? { unitLabel: streakUnit } : {})}
               label={streakLabel}
               locale={i18n.language}
             />

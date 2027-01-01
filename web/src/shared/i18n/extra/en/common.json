@@ -117,6 +117,8 @@
     "hours_other": "in {{count}} hours"
   },
   "header": {
+    "coins_one": "{{amount}} coin",
+    "coins_other": "{{amount}} coins",
     "notifications_zero": "Notifications",
     "notifications_one": "Notifications, {{count}} unread",
     "notifications_other": "Notifications, {{count}} unread",
