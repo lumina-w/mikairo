@@ -18,7 +18,7 @@ export function nestGroups<Item>(
     count,
     render,
   }: {
-    /** The `value` of the grouping in force; only `area` has colours. */
+    /** The `value` of the grouping in force. */
     grouping: string;
     /** How far the items of a group are. */
     count: (items: readonly Item[]) => Pick<TodayGroup, 'done' | 'progress' | 'total'>;
@@ -37,6 +37,7 @@ export function nestGroups<Item>(
       // An area whose name is not known yet shows its items with no name.
       ...(outer?.label ? { label: outer.label } : {}),
       ...(outer?.label && outer.link ? { link: outer.link } : {}),
+      ...(outer?.label && outer.color ? { color: outer.color } : {}),
       ...count(inside.flatMap(({ items }) => items)),
       subgroups: inside.map((group) => {
         const inner = group.levels[1];

@@ -12,6 +12,7 @@ import {
 import { useAreaFilter } from '@/features/today/organize/use-area-filter';
 import { visionAreaPath } from '@/features/vision/vision-area-path';
 import type { LocalDate } from '@/shared/lib/dates';
+import { areaColor } from '@/shared/lib/life-areas';
 
 const STATUSES = ['toContribute', 'upToDate'] as const;
 
@@ -72,6 +73,7 @@ export function useSavingOrganize(
             {
               key: line.area,
               label: areaName(line.area) ?? '',
+              color: areaColor[line.area],
               link: <Link to={visionAreaPath(line.area)} />,
             },
             objectiveLevel(line),

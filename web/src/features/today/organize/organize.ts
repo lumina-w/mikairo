@@ -23,6 +23,8 @@ export interface OrganizeFilter<Item> {
 export interface OrganizeLevel {
   key: string;
   label: string;
+  /** A dot before the label of the outer level, such as the colour of a life area. */
+  color?: CategoryColor | undefined;
   /** A link the label renders in. */
   link?: ReactElement;
 }

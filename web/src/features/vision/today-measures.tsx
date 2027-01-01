@@ -20,6 +20,10 @@ import { visionAreaPath } from '@/features/vision/vision-area-path';
 import { useVisionText } from '@/features/vision/vision-format';
 import { queryKeys } from '@/shared/api/query-keys';
 import { formatLocalDate, type LocalDate, type WeekRule, weekStartDayOn } from '@/shared/lib/dates';
+import { areaColor } from '@/shared/lib/life-areas';
+
+/** The colour of an area, for the dot of its group. */
+const areaDot = (key: string) => (areaColor[key] ? { color: areaColor[key] } : {});
 
 /**
  * The objectives whose value nobody counts, such as a weight (flow 27, decision 9), by
@@ -93,7 +97,9 @@ export function TodayMeasures({
         groups={groupTodayMeasures(measures, { week, areaName, locale: i18n.language }).map(
           ({ key, name, done, total, measures: items }) => ({
             key,
-            ...(name ? { label: name, link: <Link to={visionAreaPath(key)} /> } : {}),
+            ...(name
+              ? { label: name, link: <Link to={visionAreaPath(key)} />, ...areaDot(key) }
+              : {}),
             done,
             total,
             subgroups: [{ key: 'all', items: items.map(measure) }],
