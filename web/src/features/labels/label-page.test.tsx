@@ -106,6 +106,31 @@ describe('the label page (R23)', () => {
     expect(asked).toEqual({ habits: 'casa', sessions: 'casa' });
   });
 
+  it('reads every page of its sessions and shows ten at a time', async () => {
+    const all = Array.from({ length: 12 }, (_, index) => ({
+      ...session,
+      id: `s${index}`,
+      habit: 'h1',
+      status: 'completed' as const,
+    }));
+    server.use(
+      http.get('/focus/sessions', ({ request }) => {
+        const second = new URL(request.url).searchParams.get('cursor') === 'two';
+        return HttpResponse.json({
+          next: second ? null : 'https://app.mikairo.co/api/v1/focus/sessions?cursor=two',
+          previous: null,
+          results: second ? all.slice(6) : all.slice(0, 6),
+        });
+      }),
+    );
+    const { user } = renderAt('/labels/casa');
+    const sessions = await screen.findByRole('region', { name: 'Últimas sesiones' });
+    expect(within(sessions).getAllByRole('link')).toHaveLength(10);
+    const pages = screen.getByRole('navigation', { name: 'Páginas de las sesiones' });
+    await user.click(within(pages).getByRole('button', { name: /siguiente/i }));
+    expect(within(sessions).getAllByRole('link')).toHaveLength(2);
+  });
+
   it('renames the label and shows a taken name in the field', async () => {
     let taken = true;
     server.use(

@@ -95,6 +95,33 @@ describe('the habit detail (flow 07)', { timeout: 20000 }, () => {
     expect(await screen.findByText(/Porción/)).toBeInTheDocument();
   });
 
+  it('shows ten results a page and filters them by result', async () => {
+    const [result] = example<{ results: S['PeriodResult'][] }>('getHabitHistory').results;
+    if (!result) throw new Error('The contract lacks an example');
+    const results = Array.from({ length: 12 }, (_, index): S['PeriodResult'] => ({
+      ...result,
+      id: `r${index}`,
+      habit: base.id,
+      state: index === 11 ? 'failed' : 'target',
+    }));
+    server.use(
+      http.get('/habits/{id}/history', () =>
+        HttpResponse.json({ count: 12, next: null, previous: null, results }),
+      ),
+    );
+    const { user } = renderDetail();
+    await user.click(await screen.findByRole('tab', { name: 'Historial' }));
+    const list = await screen.findByRole('region', { name: 'Resultados' });
+    await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(10));
+    const pages = screen.getByRole('navigation', { name: 'Páginas de los resultados' });
+    await user.click(within(pages).getByRole('button', { name: /siguiente/i }));
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+
+    await user.click(screen.getByRole('combobox', { name: 'Resultado' }));
+    await user.click(await screen.findByRole('option', { name: 'No cumplido' }));
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+  });
+
   it('offers no freeze on a closed failed day: only today can be protected (R19)', async () => {
     const history = example<{ results: S['PeriodResult'][] }>('getHabitHistory');
     const failed: S['PeriodResult'] = {

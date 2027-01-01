@@ -6,6 +6,7 @@ import {
   ListRow,
   ListSection,
   PageTemplate,
+  Pagination,
   SegmentedControl,
   SessionRow,
   SkeletonRegion,
@@ -18,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { useLifeTree } from '@/features/categories/use-life-tree';
+import { useHistoryFilter } from '@/features/habits/habit-detail/use-history-filter';
 import {
   type Label,
   useDeleteLabel,
@@ -27,9 +29,13 @@ import {
 import { branchesOf } from '@/features/habits/habit-list/habit-groups';
 import { HabitLinkRow } from '@/features/habits/habit-list/habit-link-row';
 import { NameActions } from '@/features/habits/habit-list/name-actions';
+import type { FocusSession } from '@/features/habits/use-habit-detail';
 import { useGoalsOf, useLabelHabits, useLabelSessions } from '@/features/labels/use-label-page';
 import { GroupSummary } from '@/features/reports/group-summary';
 import { type ReportHorizon, useReport } from '@/features/reports/use-reports';
+import { usePages } from '@/shared/hooks/use-pages';
+
+const SESSION_ROWS = 10;
 
 /** The compliance of the label's habits in the open week, month or quarter (R29). */
 function Compliance({ label }: { label: Label }) {
@@ -66,11 +72,68 @@ function Compliance({ label }: { label: Label }) {
   );
 }
 
-function LabelContent({ label }: { label: Label }) {
-  const { t, i18n } = useTranslation(['categories', 'goals', 'sessions']);
-  const locale = i18n.language;
-  const tree = useLifeTree();
+/** The sessions of the label, as every history of the app: ten a page, with one filter. */
+function LabelSessions({
+  sessions,
+  titleOf,
+}: {
+  sessions: readonly FocusSession[];
+  titleOf: (habit: string) => string;
+}) {
+  const { t, i18n } = useTranslation(['categories', 'sessions', 'habitDetail']);
   const me = useMe();
+  const { filtered, filter } = useHistoryFilter({
+    rows: sessions,
+    kindOf: ({ status }) => status,
+    label: t('habitDetail:history.byStatus'),
+    nameOf: (status) => t(`sessions:list.status.${status}`),
+    onChange: () => goTo(1),
+  });
+  const { shown, pagination, goTo } = usePages(
+    filtered,
+    SESSION_ROWS,
+    t('habitDetail:history.sessionPages'),
+  );
+  return (
+    <Stack gap={4}>
+      {filter}
+      <ListSection title={t('labels.sessions')}>
+        {shown.map((session, index) => (
+          <SessionRow
+            key={session.id}
+            as="li"
+            divider={index > 0}
+            habit={titleOf(session.habit)}
+            startedAt={session.started_at}
+            endedAt={session.ended_at}
+            focusedSeconds={session.focused_seconds}
+            status={session.status}
+            statusLabel={t(`sessions:list.status.${session.status}`)}
+            planProgress={session.plan_progress_pct}
+            planLabel={(percent) => t('sessions:list.planPercent', { percent })}
+            noPlanLabel={t('sessions:list.noPlan')}
+            locale={i18n.language}
+            timeZone={me.data?.timezone ?? 'UTC'}
+            asChild
+          >
+            <Link
+              to={
+                session.status === 'in_progress'
+                  ? '/sessions/active'
+                  : `/sessions/${session.id}/summary`
+              }
+            />
+          </SessionRow>
+        ))}
+      </ListSection>
+      <Pagination {...pagination} />
+    </Stack>
+  );
+}
+
+function LabelContent({ label }: { label: Label }) {
+  const { t } = useTranslation(['categories', 'goals']);
+  const tree = useLifeTree();
   const habits = useLabelHabits(label.id);
   const sessions = useLabelSessions(label.id);
   const branches = useMemo(() => branchesOf(tree.data ?? []), [tree.data]);
@@ -145,35 +208,10 @@ function LabelContent({ label }: { label: Label }) {
       {sessions.isError ? (
         <Text tone="muted">{t('labels.sessionsFailed')}</Text>
       ) : sessions.data && sessions.data.length > 0 ? (
-        <ListSection title={t('labels.sessions')}>
-          {sessions.data.map((session, index) => (
-            <SessionRow
-              key={session.id}
-              as="li"
-              divider={index > 0}
-              habit={rows.find((habit) => habit.id === session.habit)?.title ?? ''}
-              startedAt={session.started_at}
-              endedAt={session.ended_at}
-              focusedSeconds={session.focused_seconds}
-              status={session.status}
-              statusLabel={t(`sessions:list.status.${session.status}`)}
-              planProgress={session.plan_progress_pct}
-              planLabel={(percent) => t('sessions:list.planPercent', { percent })}
-              noPlanLabel={t('sessions:list.noPlan')}
-              locale={locale}
-              timeZone={me.data?.timezone ?? 'UTC'}
-              asChild
-            >
-              <Link
-                to={
-                  session.status === 'in_progress'
-                    ? '/sessions/active'
-                    : `/sessions/${session.id}/summary`
-                }
-              />
-            </SessionRow>
-          ))}
-        </ListSection>
+        <LabelSessions
+          sessions={sessions.data}
+          titleOf={(habit) => rows.find(({ id }) => id === habit)?.title ?? ''}
+        />
       ) : sessions.data ? (
         <Text tone="muted">{t('labels.noSessions')}</Text>
       ) : null}

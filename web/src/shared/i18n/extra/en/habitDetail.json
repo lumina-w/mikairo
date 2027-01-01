@@ -188,5 +188,15 @@
       "planPercent": "Plan at {{percent}}%",
       "noPlan": "No plan"
     }
+  },
+  "history": {
+    "all": "All",
+    "noOptions": "No options.",
+    "byResult": "Result",
+    "bySource": "Source",
+    "byStatus": "Status",
+    "resultPages": "Pages of the results",
+    "logPages": "Pages of the logs",
+    "sessionPages": "Pages of the sessions"
   }
 }

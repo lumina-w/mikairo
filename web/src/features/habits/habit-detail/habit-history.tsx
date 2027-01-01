@@ -27,8 +27,8 @@ export function HabitHistory({ habit, today }: { habit: Habit; today: string }) 
 
   return (
     <>
-      {history.isPending ? loading : <HabitResults habit={habit} results={results} />}
-      {logs.isPending ? loading : <HabitLogs habit={habit} logs={entries} />}
+      {history.isPending ? loading : <HabitResults habit={habit} results={results} full />}
+      {logs.isPending ? loading : <HabitLogs habit={habit} logs={entries} full />}
     </>
   );
 }

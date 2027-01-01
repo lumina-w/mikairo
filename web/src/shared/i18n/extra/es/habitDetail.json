@@ -188,5 +188,15 @@
       "planPercent": "Plan al {{percent}} %",
       "noPlan": "Sin plan"
     }
+  },
+  "history": {
+    "all": "Todos",
+    "noOptions": "No hay opciones.",
+    "byResult": "Resultado",
+    "bySource": "Origen",
+    "byStatus": "Estado",
+    "resultPages": "Páginas de los resultados",
+    "logPages": "Páginas de los registros",
+    "sessionPages": "Páginas de las sesiones"
   }
 }
