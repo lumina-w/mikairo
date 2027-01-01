@@ -4,6 +4,12 @@
     "description": "Time a free habit counted in minutes.",
     "loading": "Loading the stopwatch"
   },
+  "tabs": "Stopwatch views",
+  "tabsInvalid": "Check this view",
+  "views": {
+    "stopwatch": "Stopwatch",
+    "past": "History"
+  },
   "summary": {
     "label": "Your time today",
     "minutes": "You have logged {{minutes}} today.",
@@ -102,6 +108,20 @@
     "filter": "Source",
     "all": "All",
     "pages": "Pages of today's times"
+  },
+  "history": {
+    "pages": "Pages of the time history",
+    "empty": "The times of earlier days show here.",
+    "none": "There are no times with that source.",
+    "time": "Time",
+    "day": "Day",
+    "loggedAt": "Logged at",
+    "seeHabit": "See the habit",
+    "archived": "The habit is archived: you can delete this log, but not edit it.",
+    "sessions": "This habit is now timed with focus sessions: you can delete this log, but not edit it.",
+    "editing": "It is from {{date}}. The total of that day is worked out again.",
+    "saved": "Log updated.",
+    "saveFailed": "We could not save the log. Try again."
   },
   "card": {
     "pick": "Stopwatch",

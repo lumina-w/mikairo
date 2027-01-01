@@ -32,6 +32,15 @@ test.describe('stopwatch (flow 09)', () => {
     await expect(page.getByRole('heading', { name: /^Tiempos de hoy/ })).toBeVisible();
   });
 
+  test('keeps the history in a tab of its own, in the address', async ({ page }) => {
+    await page.goto('/stopwatch');
+    await page.getByRole('tab', { name: 'Historial' }).click();
+    await expect(page).toHaveURL(/\/stopwatch\?view=past$/);
+    await expect(page.getByRole('heading', { name: 'Historial' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^Tiempos de hoy/ })).toBeHidden();
+    await expectAccessible(page);
+  });
+
   test('logs minutes already done after picking the habit', async ({ page }) => {
     await page.goto('/stopwatch');
     await page.getByRole('button', { name: 'Registrar tiempo' }).click();

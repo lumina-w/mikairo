@@ -23,13 +23,51 @@ interface StopSheetProps {
  * the moment and a note. Mounted on each opening, so it proposes what the run measured until then.
  */
 export function StopSheet({ habit, elapsed, logged, onClose, onSave }: StopSheetProps) {
+  const { t } = useTranslation('stopwatch');
+  const measured = measuredMinutes(elapsed);
+  return (
+    <TimeSheet
+      habit={habit}
+      title={t('stopSheet.title')}
+      about={[
+        t('stopSheet.measured', { count: measured, habit: habit.title }),
+        logged ? t('stopSheet.logged', { progress: logged }) : undefined,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      cancelLabel={t('stopSheet.back')}
+      initial={{ minutes: measured, value: null, moment: null, note: '' }}
+      onClose={onClose}
+      onSave={onSave}
+    />
+  );
+}
+
+/** The sheet of a timed log: of a run that stops, or of a log to edit. It starts on `initial`. */
+export function TimeSheet({
+  habit,
+  title,
+  about,
+  cancelLabel,
+  initial,
+  onClose,
+  onSave,
+}: {
+  habit: Habit;
+  title: string;
+  /** What the time is, over the fields. */
+  about: string;
+  cancelLabel: string;
+  initial: StopInput;
+  onClose: () => void;
+  onSave: (input: StopInput) => Promise<void>;
+}) {
   const { t, i18n } = useTranslation('stopwatch');
   const locale = i18n.language;
-  const measured = measuredMinutes(elapsed);
-  const [minutes, setMinutes] = useState(measured);
-  const [value, setValue] = useState<number | null>(null);
-  const [moment, setMoment] = useState<Moment | null>(null);
-  const [note, setNote] = useState('');
+  const [minutes, setMinutes] = useState(initial.minutes);
+  const [value, setValue] = useState<number | null>(initial.value);
+  const [moment, setMoment] = useState<Moment | null>(initial.moment);
+  const [note, setNote] = useState(initial.note);
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
@@ -45,16 +83,11 @@ export function StopSheet({ habit, elapsed, logged, onClose, onSave }: StopSheet
   return (
     <StopwatchStopSheet
       open
-      title={t('stopSheet.title')}
+      title={title}
       closeLabel={t('stopSheet.close')}
-      cancelLabel={t('stopSheet.back')}
+      cancelLabel={cancelLabel}
       saveLabel={t('stopSheet.save')}
-      measured={[
-        t('stopSheet.measured', { count: measured, habit: habit.title }),
-        logged ? t('stopSheet.logged', { progress: logged }) : undefined,
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      measured={about}
       minutes={minutes}
       minutesLabel={t('stopSheet.minutes')}
       minutesLabels={{

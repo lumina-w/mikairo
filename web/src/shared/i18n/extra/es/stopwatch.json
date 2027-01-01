@@ -4,6 +4,12 @@
     "description": "Mide el tiempo de un hábito libre que se cuenta en minutos.",
     "loading": "Cargando el cronómetro"
   },
+  "tabs": "Vistas del cronómetro",
+  "tabsInvalid": "Revisa esta vista",
+  "views": {
+    "stopwatch": "Cronómetro",
+    "past": "Historial"
+  },
   "summary": {
     "label": "Tu tiempo de hoy",
     "minutes": "Llevas {{minutes}} hoy.",
@@ -102,6 +108,20 @@
     "filter": "Origen",
     "all": "Todos",
     "pages": "Páginas de los tiempos de hoy"
+  },
+  "history": {
+    "pages": "Páginas del historial de tiempos",
+    "empty": "Aquí verás los tiempos de días anteriores.",
+    "none": "No hay tiempos con ese origen.",
+    "time": "Tiempo",
+    "day": "Día",
+    "loggedAt": "Hora del registro",
+    "seeHabit": "Ver el hábito",
+    "archived": "El hábito está archivado: puedes eliminar este registro, pero no editarlo.",
+    "sessions": "Este hábito ahora se mide con sesiones de enfoque: puedes eliminar este registro, pero no editarlo.",
+    "editing": "Es del {{date}}. El total de ese día se recalcula.",
+    "saved": "Registro actualizado.",
+    "saveFailed": "No pudimos guardar el registro. Inténtalo de nuevo."
   },
   "card": {
     "pick": "Cronómetro",

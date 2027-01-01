@@ -152,17 +152,33 @@ from `useStopwatchRun`. Closing the dialog leaves the run going; logging the tim
 of its habit closes it. With a run of another habit open, the dialog shows that
 run and says so.
 
-The page shows no time until a habit is picked or a run is open; after saving or
-discarding, the time goes away. Under it: the habits with the cards, the list,
-the filters and the groups of Today (`TodayHabits`, section `timed`), and "Today's
-times", the minutes logged today with their total. `/stopwatch?habit=<id>` opens
-with that habit picked.
+The page has two tabs, kept in the address: Stopwatch and History
+(`?view=past`). An open run shows in both, since the shell hides its small timer
+on this page.
 
-"Today's times" has the format of every history (`web/docs/frontend-architecture.md`,
-"History"): rows, the latest first, ten on a page, with a filter by source when
-there are several. A row opens the log sheet of its habit, to edit or delete its
-logs; the row of a yes or no habit, with one log a day, opens nothing. Without
-times it says so.
+**Stopwatch.** It shows no time until a habit is picked or a run is open; after
+saving or discarding, the time goes away. `/stopwatch?habit=<id>` opens with that
+habit picked. From the top:
+
+- The sum of the day: how many of the habits due are met and the minutes logged
+  today. Only minutes count, as the unit of the habit or as its extra unit.
+- The time of the picked habit or the open run.
+- The habits with the cards, the list, the filters and the groups of Today
+  (`TodayHabits`, section `timed`). The card of a monthly habit says how its
+  month goes.
+- "Today's times", the minutes logged today with their total. A row opens the log
+  sheet of its habit, to edit or delete its logs; the row of a yes or no habit,
+  with one log a day, opens nothing.
+
+**History.** The times of the days before today, from Dexie, also those of
+archived habits. A row opens the detail of its log (`TimeDetailDialog`), to edit
+or delete it, with a link to its habit. The log of an archived habit (R8), or of
+one that now takes its time from sessions (R16), can be deleted but not edited. A
+past day takes no new log (R1).
+
+Both lists (`useTimeList`) have the format of every history
+(`web/docs/frontend-architecture.md`, "History"): rows, the latest first, ten on a
+page, with a filter by source. Each says so when it has no times.
 
 ### States
 
