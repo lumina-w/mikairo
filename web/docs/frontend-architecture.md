@@ -105,9 +105,10 @@ A summary dialog:
   owner first.
 
 Still to build: the summary of an objective outside Vision and the page of a
-goal, the one of a goal outside Goals, and the one of a habit outside Today,
-Calendar and the page of a goal. Until then those open the page. The page of a
-goal takes its links from `useGoalLinks`. In Vision the title stays a link (`ObjectiveLink`): a press
+goal, the one of a goal outside Goals, Vision and Reports, and the one of a
+habit outside Today, Calendar, Vision, Reports and the page of a goal. Until
+then those open the page. The page of a goal takes its links from
+`useGoalLinks`. In Vision the title stays a link (`ObjectiveLink`): a press
 opens the dialog, and Ctrl or the middle button opens the page apart.
 
 ## History
