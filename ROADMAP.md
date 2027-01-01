@@ -91,7 +91,7 @@ already built or tested:
 | Habits | Not reviewed |
 | Sessions | Not reviewed |
 | Stopwatch | Not reviewed |
-| Reports | Not reviewed |
+| Reports | In progress: reviewed on 01-01-2027 and its changes built, not tested; the owner still has to try it |
 | Shop | Not reviewed |
 | Profile | Not reviewed |
 | Settings | Not reviewed |
@@ -167,6 +167,10 @@ The session of a page in progress updates its row when its work is pushed.
   - `docs`: `docs_check.py` and the build of the guide.
   - A sync refreshes the reports (01-01-2027): its test in `sync-engine.test.ts`
     was never run.
+  - Approved and written on 01-01-2027, never run nor seen: habits and goals that
+    open their summary, goals in pages of 10, the info buttons of the Summary and
+    the plainer texts. Build `ui/dist` first; then the tests of `HabitResultRow`,
+    `GoalPaceRow`, `GroupResultCard`, `features/reports` and `features/labels`.
   - Look at the page on a computer and a phone. Only a first version of the
     weekly and quarterly Summary was seen, on a computer: Habits, Areas, Time,
     the trend, the year and its vision were never seen on screen.
