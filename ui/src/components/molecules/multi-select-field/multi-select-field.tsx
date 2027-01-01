@@ -2,7 +2,10 @@ import { ChevronDown, Search, X } from 'lucide-react';
 import { type KeyboardEvent, type ReactElement, useEffect, useId, useRef, useState } from 'react';
 import { CategoryDot, type CategoryColor } from '@/components/atoms/category-dot/category-dot';
 import { Chip } from '@/components/atoms/chip/chip';
-import { IconButton } from '@/components/atoms/icon-button/icon-button';
+import {
+  IconButton,
+  type IconButtonDisabledProps,
+} from '@/components/atoms/icon-button/icon-button';
 import { Icon } from '@/components/atoms/icon/icon';
 import { Input, type InputDisabledProps } from '@/components/atoms/input/input';
 import { Label } from '@/components/atoms/label/label';
@@ -656,6 +659,9 @@ function SearchMultiSelect({
         >
           {chosen.map((option, position) => {
             const reason = disabled ? disabledReason : option.disabled && option.disabledReason;
+            const removeProps: IconButtonDisabledProps = reason
+              ? { disabled: true, disabledReason: reason }
+              : {};
             return (
               <li key={option.value} className="flex max-w-full min-w-0">
                 <Chip kind="static" className="max-w-full min-w-0 shrink pe-0">
@@ -669,7 +675,7 @@ function SearchMultiSelect({
                     aria-label={searchLabels.remove(option.label)}
                     className="-my-1 -ms-3 shrink-0"
                     onClick={() => remove(option, position)}
-                    {...(reason ? { disabled: true, disabledReason: reason } : {})}
+                    {...removeProps}
                   />
                 </Chip>
               </li>
