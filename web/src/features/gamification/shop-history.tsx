@@ -5,7 +5,6 @@ import {
   ListRow,
   ListSection,
   Pagination,
-  SelectField,
   Skeleton,
   SkeletonRegion,
   Stack,
@@ -26,11 +25,17 @@ import {
   useCoinTransactions,
   useFreezeEvents,
 } from '@/features/gamification/use-gamification';
+import { HistoryFilter } from '@/shared/filters/history-filter';
 
-const ALL = 'all';
-const KINDS: TransactionKind[] = ['habits', 'goals', 'purchases', 'bonuses'];
+const KINDS = [
+  'habits',
+  'goals',
+  'purchases',
+  'bonuses',
+] as const satisfies readonly TransactionKind[];
 /** The freezes bought, earned and used: they move no coins, so they have a list of their own. */
 const FREEZES = 'freezes';
+const CHOICES = [...KINDS, FREEZES] as const;
 
 /**
  * Every movement of coins by kind, or what happened to the freezes (flow 19 decisions 9 and 10):
@@ -38,7 +43,7 @@ const FREEZES = 'freezes';
  */
 export function ShopHistory({ online, format }: { online: boolean; format: ShopFormat }) {
   const { t } = useTranslation('shop');
-  const [kind, setKind] = useState<TransactionKind | typeof FREEZES | undefined>(undefined);
+  const [kind, setKind] = useState<(typeof CHOICES)[number] | undefined>(undefined);
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<CoinTransaction | null>(null);
   const [openEvent, setOpenEvent] = useState<FreezeEvent | null>(null);
@@ -58,17 +63,13 @@ export function ShopHistory({ online, format }: { online: boolean; format: ShopF
 
   return (
     <Stack gap={4}>
-      <SelectField
+      <HistoryFilter
         label={t('filter.label')}
-        placeholder={t('filter.all')}
-        labels={{ empty: t('filter.empty') }}
-        options={[
-          { value: ALL, label: t('filter.all') },
-          ...[...KINDS, FREEZES].map((value) => ({ value, label: t(`filter.${value}`) })),
-        ]}
-        value={kind ?? ALL}
-        onValueChange={(value) => {
-          setKind(value === FREEZES ? FREEZES : KINDS.find((item) => item === value));
+        allLabel={t('filter.all')}
+        options={CHOICES.map((value) => ({ value, label: t(`filter.${value}`) }))}
+        value={kind}
+        onChange={(value) => {
+          setKind(value);
           setPage(1);
         }}
       />

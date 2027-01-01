@@ -34,8 +34,12 @@ test.describe('shop and streak freeze', () => {
 
     // The history of the freezes lists the purchase and the protected day.
     await page.getByRole('tab', { name: 'Historial' }).click();
-    await page.getByRole('combobox', { name: 'Mostrar' }).click();
+    await page.getByRole('button', { name: 'Filtrar', exact: true }).click();
+    const filters = page.getByRole('dialog', { name: 'Filtrar' });
+    await filters.getByRole('combobox', { name: /^Mostrar/ }).click();
     await page.getByRole('option', { name: 'Protectores' }).click();
+    await page.keyboard.press('Escape');
+    await filters.getByRole('button', { name: 'Aplicar' }).click();
     const shields = page.getByRole('region', { name: 'Protectores' });
     await expect(shields.getByRole('listitem').first()).toContainText('Deep work');
     await expect(shields.getByRole('listitem').nth(1)).toContainText('Comprado');

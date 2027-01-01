@@ -101,6 +101,16 @@ function serveHistory(rows: S['CoinTransaction'][]) {
   return asked;
 }
 
+/** Chooses one kind in the filter window of the history and applies it. */
+async function filterHistory(user: ReturnType<typeof renderShop>['user'], kind: string) {
+  await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Filtrar' });
+  await user.click(within(dialog).getByRole('combobox', { name: /^Mostrar/ }));
+  await user.click(await screen.findByRole('option', { name: kind }));
+  await user.keyboard('{Escape}');
+  await user.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
+}
+
 describe('the Shop (flow 19)', () => {
   it('shows the loader until the wallet arrives', async () => {
     server.use(http.get('/wallet', () => new Promise<never>(() => undefined)));
@@ -196,9 +206,14 @@ describe('the Shop (flow 19)', () => {
     const asked = serveHistory(Array.from({ length: 12 }, (_, index) => tx(index + 1)));
     const { user } = renderShop('/shop?tab=history');
     await user.click(await screen.findByRole('button', { name: 'Página siguiente' }));
-    await user.click(screen.getByRole('combobox', { name: 'Mostrar' }));
-    await user.click(await screen.findByRole('option', { name: 'Compras' }));
+    await filterHistory(user, 'Compras');
     await waitFor(() => expect(asked.at(-1)).toBe('purchases:1'));
+    // The chip of the choice takes it off.
+    await user.click(screen.getByRole('button', { name: 'Mostrar: Compras' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Mostrar: Compras' })).not.toBeInTheDocument(),
+    );
+    expect(await screen.findByRole('button', { name: 'Página siguiente' })).toBeInTheDocument();
   });
 
   it('says when there is no activity', async () => {
@@ -469,8 +484,7 @@ describe('the review of the Shop (flow 19, decision 10)', () => {
       ),
     );
     const { user } = renderShop('/shop?tab=history');
-    await user.click(await screen.findByRole('combobox', { name: 'Mostrar' }));
-    await user.click(await screen.findByRole('option', { name: 'Protectores' }));
+    await filterHistory(user, 'Protectores');
     const list = await screen.findByRole('region', { name: 'Protectores' });
     const rows = await within(list).findAllByRole('listitem');
     expect(rows).toHaveLength(3);
