@@ -157,6 +157,9 @@ describe('NumberWithUnit', () => {
     await user.click(trigger);
     const listbox = screen.getByRole('listbox', { name: 'Unit' });
     expect(listbox).toHaveFocus();
+    expect(screen.getByRole('dialog', { name: 'Unit' })).toHaveClass(
+      'w-(--radix-popover-trigger-width)',
+    );
     expect(screen.getByRole('option', { name: /ml/ })).toHaveAttribute('aria-selected', 'true');
     await user.keyboard('{ArrowDown}{Enter}');
     expect(onUnitChange).toHaveBeenLastCalledWith('l');

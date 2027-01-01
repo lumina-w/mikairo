@@ -333,6 +333,15 @@ describe('SelectField', () => {
     }
   });
 
+  it('opens a list exactly as wide as the control', async () => {
+    const { combobox } = renderDays();
+    await userEvent.click(combobox);
+    const panel = screen.getByRole('dialog', { name: 'Week starts on' });
+    expect(panel).toHaveClass('w-(--radix-popover-trigger-width)');
+    expect(panel).not.toHaveClass('w-max');
+    expect(panel).not.toHaveClass('min-w-0');
+  });
+
   it('takes the focus with Tab and keeps the shared 2 px action outline (WCAG 2.4.7)', async () => {
     const { combobox } = renderDays();
     await userEvent.tab();

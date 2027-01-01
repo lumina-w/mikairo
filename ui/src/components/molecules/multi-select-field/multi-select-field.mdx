@@ -29,7 +29,7 @@ MultiSelectField is built from library components: the [Label](?path=/docs/atoms
 1. **Label:** a [Label](?path=/docs/atoms-label--docs) that names the control and the list.
 2. **Control:** a `combobox` 44 px high (`control-md`), with the `control` radius and a `border-control` border, that shows `allLabel`, the label of the one choice with its [CategoryDot](?path=/docs/atoms-categorydot--docs), or the text of several.
 3. **Chevron:** a 20 px ChevronDown [Icon](?path=/docs/atoms-icon--docs) in `fg-muted`, turned up while the list is open.
-4. **List:** a [Popover](?path=/docs/atoms-popover--docs) at least as wide as the control, 4 px from it, with a `listbox` of [Option](?path=/docs/atoms-option--docs) rows (`sm`, 44 px), at most 288 px high before it scrolls.
+4. **List:** a [Popover](?path=/docs/atoms-popover--docs) as wide as the control, 4 px from it, with a `listbox` of [Option](?path=/docs/atoms-option--docs) rows (`sm`, 44 px), at most 288 px high before it scrolls.
 5. **All row:** the first row, `allLabel`, checked while nothing is chosen; it clears the choices. Not in a search.
 6. **Chosen options, only in a search:** a row of static [Chip](?path=/docs/atoms-chip--docs) under the field, in the order they were chosen, each with a ✕.
 
@@ -159,7 +159,7 @@ The list over the content: the chosen options carry a check mark and the option 
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'List', component: 'Atoms/Popover', value: 'as wide as the control or its content' },
+    { part: 'List', component: 'Atoms/Popover', value: 'as wide as the control' },
     { part: 'Active option', component: 'Atoms/Option', token: '--mk-color-action-subtle' },
     { part: 'Check', component: 'Atoms/Option', token: '--mk-color-action-text' },
   ]}
@@ -178,7 +178,7 @@ The field keeps the focus and the caret; the list shows every option until the p
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'List', component: 'Atoms/Popover', value: 'as wide as the field or its content' },
+    { part: 'List', component: 'Atoms/Popover', value: 'as wide as the field' },
     { part: 'No match', token: '--mk-text-style-body-sm', value: 'searchLabels.empty' },
   ]}
 />
@@ -256,7 +256,7 @@ An option that cannot be chosen now stays listed; the keys stop on it without ch
 
 ## Responsive
 
-The field fills the width of its column; its list is never narrower than the control nor wider than the screen.
+The field fills the width of its column; its list is as wide as the control, and a longer option is cut with an ellipsis.
 
 ### Phone
 

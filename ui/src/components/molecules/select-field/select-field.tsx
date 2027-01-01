@@ -408,7 +408,7 @@ export function SelectField({
           label={label}
           open={open}
           matchAnchorWidth
-          className="min-w-0 p-1"
+          className="w-(--radix-popover-trigger-width) p-1"
           onOpenChange={(next) => {
             openedByPerson.current = next;
             show(next);

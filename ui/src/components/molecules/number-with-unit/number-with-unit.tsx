@@ -218,6 +218,7 @@ export function NumberWithUnit({
   }
   const [touched, setTouched] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const check: Check = { decimals, max, min, required };
   const reason = failure(text, check);
   const message = error ?? (touched && reason ? errorMessages[reason] : undefined);
@@ -281,13 +282,14 @@ export function NumberWithUnit({
   const trailing = picker ? (
     <Popover
       label={picker.unitLabel}
-      align="end"
+      anchorRef={boxRef}
+      matchAnchorWidth
       open={menuOpen}
       onOpenChange={(open) => {
         if (open) setActive(chosen?.value);
         setMenuOpen(open);
       }}
-      className="p-1"
+      className="w-(--radix-popover-trigger-width) p-1"
       trigger={
         <button
           type="button"
@@ -346,45 +348,47 @@ export function NumberWithUnit({
       <Label id={labelId} htmlFor={controlId} disabled={disabled} required={required}>
         {label}
       </Label>
-      <Input
-        {...disabledProps}
-        {...readOnlyProps}
-        ref={setInputRef}
-        id={controlId}
-        aria-labelledby={`${labelId} ${unitId}`}
-        aria-describedby={messageId}
-        aria-required={required || undefined}
-        required={required}
-        type="text"
-        inputMode={decimals > 0 ? 'decimal' : 'numeric'}
-        autoComplete="off"
-        placeholder={placeholder}
-        size={size}
-        invalid={Boolean(message)}
-        value={text}
-        className="items-stretch"
-        trailing={trailing}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          const next = event.currentTarget.value;
-          setText(next);
-          const parsed = parse(next);
-          onValueChange?.(parsed === undefined ? null : parsed);
-        }}
-        onBlur={(event: FocusEvent<HTMLInputElement>) => {
-          setTouched(true);
-          if (typed !== undefined && failure(text, check) !== 'badInput') {
-            const rounded = round(typed, decimals);
-            setText(format(rounded, decimals, locale));
-            if (rounded !== typed) onValueChange?.(rounded);
-          }
-          onBlur?.(event);
-        }}
-        // Submitting the form fires `invalid`; the field shows its own message, not the browser's bubble.
-        onInvalid={(event: FormEvent<HTMLInputElement>) => {
-          event.preventDefault();
-          setTouched(true);
-        }}
-      />
+      <div ref={boxRef} className="flex w-full">
+        <Input
+          {...disabledProps}
+          {...readOnlyProps}
+          ref={setInputRef}
+          id={controlId}
+          aria-labelledby={`${labelId} ${unitId}`}
+          aria-describedby={messageId}
+          aria-required={required || undefined}
+          required={required}
+          type="text"
+          inputMode={decimals > 0 ? 'decimal' : 'numeric'}
+          autoComplete="off"
+          placeholder={placeholder}
+          size={size}
+          invalid={Boolean(message)}
+          value={text}
+          className="items-stretch"
+          trailing={trailing}
+          onChange={(event: ChangeEvent<HTMLInputElement>) => {
+            const next = event.currentTarget.value;
+            setText(next);
+            const parsed = parse(next);
+            onValueChange?.(parsed === undefined ? null : parsed);
+          }}
+          onBlur={(event: FocusEvent<HTMLInputElement>) => {
+            setTouched(true);
+            if (typed !== undefined && failure(text, check) !== 'badInput') {
+              const rounded = round(typed, decimals);
+              setText(format(rounded, decimals, locale));
+              if (rounded !== typed) onValueChange?.(rounded);
+            }
+            onBlur?.(event);
+          }}
+          // Submitting the form fires `invalid`; the field shows its own message, not the browser's bubble.
+          onInvalid={(event: FormEvent<HTMLInputElement>) => {
+            event.preventDefault();
+            setTouched(true);
+          }}
+        />
+      </div>
       <FieldMessage
         key={message ? 'error' : 'helper'}
         id={messageId}

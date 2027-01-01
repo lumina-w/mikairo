@@ -234,6 +234,15 @@ describe('MultiSelectField', () => {
     }
   });
 
+  it('opens a list exactly as wide as the control', async () => {
+    const { combobox } = renderAreas();
+    await userEvent.click(combobox);
+    const panel = screen.getByRole('dialog', { name: 'Area' });
+    expect(panel).toHaveClass('w-(--radix-popover-trigger-width)');
+    expect(panel).not.toHaveClass('w-max');
+    expect(panel).not.toHaveClass('min-w-0');
+  });
+
   it('takes the focus with Tab and keeps the shared 2 px action outline (WCAG 2.4.7)', async () => {
     const { combobox } = renderAreas();
     await userEvent.tab();
@@ -293,6 +302,15 @@ describe('MultiSelectField with a search', () => {
     // Every option and no all row.
     expect(within(listbox).getAllByRole('option')).toHaveLength(4);
     expect(input).toHaveFocus();
+  });
+
+  it('opens a list exactly as wide as the field', async () => {
+    const { input } = renderSearch();
+    await userEvent.click(input);
+    const panel = screen.getByRole('dialog', { name: 'Habits' });
+    expect(panel).toHaveClass('w-(--radix-popover-trigger-width)');
+    expect(panel).not.toHaveClass('w-max');
+    expect(panel).not.toHaveClass('min-w-0');
   });
 
   it('stays open on another press on the text', async () => {

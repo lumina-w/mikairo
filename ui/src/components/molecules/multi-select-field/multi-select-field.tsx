@@ -309,7 +309,7 @@ function FilterMultiSelect({
           label={label}
           open={open}
           matchAnchorWidth
-          className="min-w-0 p-1"
+          className="w-(--radix-popover-trigger-width) p-1"
           onOpenChange={show}
           // The focus stays on the control.
           onOpenAutoFocus={(event) => event.preventDefault()}
@@ -561,7 +561,7 @@ function SearchMultiSelect({
           label={label}
           open={open}
           matchAnchorWidth
-          className="min-w-0 p-1"
+          className="w-(--radix-popover-trigger-width) p-1"
           onOpenChange={show}
           // The focus stays on the field, or goes to the one of the sheet when a person opened it.
           onOpenAutoFocus={(event) => {
