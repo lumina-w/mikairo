@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { YearGrid, type YearGridProps } from '@/components/organisms/year-grid';
@@ -12,9 +13,10 @@ const linkTo = (href: string) => <a href={href} />;
 const props: YearGridProps = {
   caption: 'Objectives of 2027 by quarter',
   labels: {
-    empty: 'No checkpoint',
-    halfYear: 'Half-year',
+    empty: 'Nothing expected',
     objective: 'Objective',
+    share: 'Quarter total',
+    total: 'Total',
     states: { locked: 'Pending', missed: 'Missed', open: 'In progress', reached: 'Reached' },
   },
   quarters: ['First', 'Second', 'Third', 'Fourth'].map((name, index) => ({
@@ -34,7 +36,8 @@ const props: YearGridProps = {
         {
           id: 'fund',
           title: 'Emergency fund',
-          note: '25%, expected 30%',
+          note: 'On pace',
+          total: 25,
           link: linkTo('/objectives/fund'),
           cells: [
             {
@@ -77,7 +80,7 @@ describe('YearGrid', () => {
   it('is a named table with a header per quarter, area and objective (WCAG 1.3.1)', () => {
     render(<YearGrid {...props} />);
     const table = screen.getByRole('table', { name: 'Objectives of 2027 by quarter' });
-    expect(within(table).getAllByRole('columnheader')).toHaveLength(5);
+    expect(within(table).getAllByRole('columnheader')).toHaveLength(6);
     expect(within(table).getByRole('rowheader', { name: /^Emergency fund/ })).toHaveAttribute(
       'scope',
       'row',
@@ -86,10 +89,10 @@ describe('YearGrid', () => {
     expect(within(table).getByRole('heading', { level: 3, name: /Money/ })).toBeInTheDocument();
   });
 
-  it('reads each cell in full and says its state with an icon and words (WCAG 1.4.1)', () => {
+  it('names each cell in full, with the mark of its state and its value (WCAG 1.4.1)', () => {
     const { container } = render(<YearGrid {...props} />);
     const row = screen.getByRole('row', { name: /Emergency fund, first quarter/ });
-    const cells = within(row).getAllByRole('cell');
+    const cells = within(row).getAllByRole('cell').slice(0, 4);
     expect(cells.map((cell) => cell.getAttribute('data-state'))).toEqual([
       'reached',
       'open',
@@ -97,14 +100,10 @@ describe('YearGrid', () => {
       'locked',
     ]);
     expect(cells[0]).toHaveAccessibleName('Emergency fund, first quarter: $500 of $500, reached');
-    expect(cells[2]).toHaveAccessibleName('No checkpoint');
-    expect(within(row).getByText('Reached')).toBeInTheDocument();
+    expect(cells[2]).toHaveAccessibleName('Nothing expected');
     expect(within(row).getByText('$500 of $500')).toHaveClass('line-clamp-2');
-    // Two checkpoints that end in the same quarter both show and are both read.
-    expect(cells[3]).toHaveAccessibleName(
-      'Emergency fund, fourth quarter: pending. Emergency fund, second half: pending',
-    );
-    expect(cells[3]).toHaveTextContent('Half-year');
+    // The half-year is told in the detail, not in the table.
+    expect(cells[3]).toHaveAccessibleName('Emergency fund, fourth quarter: pending');
     expect(container.querySelectorAll('td button, td a')).toHaveLength(0);
     // A quarter the row does not send is empty too.
     expect(container.querySelectorAll('[data-area="leisure"] [data-state="empty"]')).toHaveLength(
@@ -112,37 +111,147 @@ describe('YearGrid', () => {
     );
   });
 
-  it('lists the quarters with a checkpoint under the title on a phone (WCAG 1.4.10)', () => {
-    const { container } = render(<YearGrid {...props} />);
-    const row = screen.getByRole('row', { name: /Emergency fund, first quarter/ });
-    expect(row).toHaveClass('flex', 'flex-col', '@tablet:table-row');
-    const cells = within(row).getAllByRole('cell');
-    expect(cells[0]).toHaveTextContent('Q1');
-    expect(cells[0]).toHaveClass('flex', '@tablet:table-cell');
-    expect(cells[2]).toHaveClass('hidden', '@tablet:table-cell');
-    expect(container.querySelector('[class*="overflow-x"]')).not.toBeInTheDocument();
+  it('opens the detail of a cell, whose hint shows on focus (WCAG 1.4.13, 2.1.1)', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <YearGrid
+        {...props}
+        areas={[
+          {
+            key: 'money',
+            label: 'Money',
+            color: 'green',
+            rows: [
+              {
+                id: 'fund',
+                title: 'Emergency fund',
+                link: linkTo('/objectives/fund'),
+                cells: [
+                  {
+                    state: 'open',
+                    label: 'Emergency fund, first quarter: in progress',
+                    detail: { hint: '$600 of $1,000', onClick },
+                  },
+                ],
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    const cell = screen.getByRole('button', { name: 'Emergency fund, first quarter: in progress' });
+    expect(cell).toHaveAccessibleDescription('$600 of $1,000');
+    expect(cell).toHaveClass('min-h-tap');
+    while (document.activeElement !== cell) await user.tab();
+    const bubble = { selector: '[data-side]' };
+    expect(await screen.findByText('$600 of $1,000', bubble)).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByText('$600 of $1,000', bubble)).not.toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it('opens the objective from its title and the quarter from its heading (WCAG 2.4.4)', () => {
-    render(<YearGrid {...props} />);
-    expect(screen.getByRole('link', { name: 'Emergency fund' })).toHaveAttribute(
-      'href',
-      '/objectives/fund',
+  it('paints each share by its level and reads why one is blank', () => {
+    const open = vi.fn();
+    const { container } = render(
+      <YearGrid
+        {...props}
+        locale="en"
+        total={25}
+        quarters={props.quarters.map((quarter, index) => ({
+          ...quarter,
+          share: index < 2 ? 100 * index : 'Still to come',
+        }))}
+        shareInfo={({ area, quarter }) =>
+          area === undefined && quarter === 1
+            ? { label: 'All areas, second quarter', hint: '1 of 1', onClick: open }
+            : undefined
+        }
+      />,
     );
-    expect(screen.getByRole('link', { name: 'Q2, Second quarter' })).toHaveAttribute(
-      'href',
-      '/quarter/2',
+    const line = container.querySelector<HTMLElement>('[data-part="shares"]');
+    if (!line) throw new Error('No line of shares');
+    expect(
+      [...line.querySelectorAll('[data-level]')].map((item) => [
+        item.textContent,
+        item.getAttribute('data-level'),
+      ]),
+    ).toEqual([
+      ['0%', '0'],
+      ['100%', '4'],
+      ['25%', expect.any(String)],
+    ]);
+    expect(within(line).getAllByText('Still to come')).toHaveLength(2);
+    fireEvent.click(within(line).getByRole('button', { name: 'All areas, second quarter, 100%' }));
+    expect(open).toHaveBeenCalledOnce();
+  });
+
+  it('shows no line of shares and no total without them', () => {
+    const { container } = render(
+      <YearGrid {...props} labels={{ ...props.labels, total: undefined as never }} />,
+    );
+    expect(container.querySelector('[data-part="shares"]')).toBeNull();
+    expect(screen.getAllByRole('columnheader')).toHaveLength(5);
+  });
+
+  it('shows the total of an objective in the last column', () => {
+    render(<YearGrid {...props} locale="en" />);
+    expect(screen.getByRole('columnheader', { name: 'Total' })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('row', { name: /Emergency fund, first quarter/ })).getByText('25%'),
+    ).toBeInTheDocument();
+  });
+
+  it('opens its help and names its marks in the legend', () => {
+    const { container } = render(
+      <YearGrid {...props} legend info={{ label: 'How to read it', content: 'Like this' }} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'How to read it' }));
+    expect(screen.getByRole('dialog', { name: 'How to read it' })).toHaveTextContent('Like this');
+    expect(
+      [...container.querySelectorAll('[data-part="legend"] li')].map((item) => item.textContent),
+    ).toEqual(
+      ['Reached', 'In progress', 'Missed', 'Pending', 'Nothing expected'].map(
+        (name) => expect.stringContaining(name) as string,
+      ),
     );
   });
 
-  it('marks only the quarter of today', () => {
+  it('opens and closes every area from its title', () => {
+    render(
+      <YearGrid
+        {...props}
+        title="Objectives of 2027"
+        collapseAllLabel="Collapse all"
+        expandAllLabel="Expand all"
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Objectives of 2027' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+    expect(screen.queryByText('Emergency fund')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+    expect(screen.getByText('Emergency fund')).toBeInTheDocument();
+    expect(screen.getByText('Travel to the coast')).toBeInTheDocument();
+  });
+
+  it('scrolls sideways by keyboard inside its card, with the names in place (WCAG 1.4.10, 2.1.1)', () => {
     render(<YearGrid {...props} />);
-    const current = screen
-      .getAllByRole('columnheader')
-      .filter((header) => header.getAttribute('aria-current') === 'date');
-    expect(current).toHaveLength(1);
-    expect(current[0]).toHaveTextContent('Q2');
-    expect(current[0]).toHaveClass('bg-action-subtle');
+    const region = screen.getByRole('region', { name: 'Objectives of 2027 by quarter' });
+    expect(region).toHaveAttribute('tabindex', '0');
+    expect(region).toHaveClass('overflow-x-auto');
+    expect(screen.getByRole('rowheader', { name: /^Emergency fund/ })).toHaveClass('sticky');
+  });
+
+  it('names the link of each quarter and marks the one of today (WCAG 2.4.4)', () => {
+    render(<YearGrid {...props} />);
+    expect(screen.getByRole('link', { name: 'Q1, First quarter' })).toHaveAttribute(
+      'href',
+      '/quarter/1',
+    );
+    const current = screen.getByRole('columnheader', { name: /Second quarter/ });
+    expect(current).toHaveAttribute('aria-current', 'date');
+    expect(current.querySelector('.bg-action-subtle')).not.toBeNull();
   });
 
   it('opens and closes an area with a button that says its state (WCAG 2.1.1, 4.1.2)', () => {
@@ -175,8 +284,9 @@ describe('YearGrid', () => {
 
   it('gives each area and each title a target of 44 px (WCAG 2.5.8)', () => {
     render(<YearGrid {...props} />);
-    expect(screen.getByRole('button', { name: /Money/ })).toHaveClass('min-h-tap');
-    expect(screen.getByRole('link', { name: 'Emergency fund' })).toHaveClass('min-h-tap');
+    // The button of an area takes its whole cell; a title reaches 12 px over and under its line.
+    expect(screen.getByRole('button', { name: 'Money' })).toHaveClass('after:inset-0');
+    expect(screen.getByRole('link', { name: 'Emergency fund' })).toHaveClass('before:-inset-y-3');
   });
 
   it('keeps its words at 4.5:1, in light and dark (WCAG 1.4.3)', () => {
@@ -186,9 +296,6 @@ describe('YearGrid', () => {
         ['fg', 'surface'],
         ['fg-muted', 'surface'],
         ['fg-muted', 'surface-sunken'],
-        ['success-text', 'surface'],
-        ['warning-text', 'surface'],
-        ['info-text', 'surface'],
         ['action-text', 'surface'],
         ['action-text', 'action-subtle'],
         ['fg', 'action-subtle'],

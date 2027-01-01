@@ -16,7 +16,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-The YearGrid shows the year of a vision in one table: a row per objective, grouped by life area, and a column per quarter with what its checkpoint expects and its state. It answers how the year is spread, such as too much loaded into one quarter. It is a real `<table>` inside a [Card](?path=/docs/atoms-card--docs), built from [CategoryDot](?path=/docs/atoms-categorydot--docs), [Icon](?path=/docs/atoms-icon--docs), [Text](?path=/docs/atoms-text--docs), [Link](?path=/docs/atoms-link--docs) and [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs), with the icons and tones of the [CheckpointTimeline](?path=/docs/molecules-checkpointtimeline--docs).
+The YearGrid shows the year of a vision in one table, drawn as the [WeekTable](?path=/docs/organisms-weektable--docs): a row per objective, grouped by life areas that open and close, and a column per quarter with the mark of its state over what it expects, then the total of the year. It answers how the year is spread and how much of it is done. It is a real `<table>` inside a [Card](?path=/docs/atoms-card--docs), built from [StatusControl](?path=/docs/atoms-statuscontrol--docs), [CategoryDot](?path=/docs/atoms-categorydot--docs), [Icon](?path=/docs/atoms-icon--docs), [Text](?path=/docs/atoms-text--docs), [Link](?path=/docs/atoms-link--docs), [Button](?path=/docs/atoms-button--docs), [Tooltip](?path=/docs/atoms-tooltip--docs) and [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs).
 
 ## When to use
 
@@ -27,12 +27,15 @@ The YearGrid shows the year of a vision in one table: a row per objective, group
 
 ## Anatomy
 
-1. **Card:** a [Card](?path=/docs/atoms-card--docs) with the `sm` padding around the table.
-2. **Caption:** `caption`, read and not shown.
-3. **Quarter heading:** the short name, a [Link](?path=/docs/atoms-link--docs) that opens the quarter, over how many checkpoints it has. The quarter of today is filled with `action-subtle`.
-4. **Area line:** a [CategoryDot](?path=/docs/atoms-categorydot--docs), the name of the area, its `summary` and a chevron; the whole line opens and closes its objectives.
-5. **Objective:** its title, a [Link](?path=/docs/atoms-link--docs) that opens it, with an optional `note` in [Text](?path=/docs/atoms-text--docs) `caption`.
-6. **Cell:** what the checkpoint expects (`value`, optional) over an [Icon](?path=/docs/atoms-icon--docs) and the state in words, with the half-year mark when it is one; several checkpoints of a quarter go one under the other; a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text reads it in full. It is not a control.
+1. **Title:** `title` and `description`, with the button that opens and closes every area, `action` and the `filters` (optional).
+2. **Info button:** `info`, in the top start corner of the [Card](?path=/docs/atoms-card--docs), opens how to read the table (optional).
+3. **Quarter heading:** the short name, a [Link](?path=/docs/atoms-link--docs) that opens the quarter, over its `count`. The quarter of today is filled with `action-subtle`.
+4. **Line of shares:** the `share` of each quarter and the `total` of the year, each on the fill of its level (optional).
+5. **Area line:** a [CategoryDot](?path=/docs/atoms-categorydot--docs), the name of the area, its `summary`, a chevron and its own shares; its first cell opens and closes its objectives.
+6. **Objective:** its title, a link that opens it, with an optional `note`, hung from the line of its area.
+7. **Cell:** the mark of the state over the `value`, centred. With `detail` it is a button with a [Tooltip](?path=/docs/atoms-tooltip--docs).
+8. **Total:** how far each objective is in the year, with `labels.total`.
+9. **Legend:** each mark with its name, with `legend`.
 
 <ThemePreview of={YearGridStories.Playground} layout="light" />
 
@@ -59,7 +62,7 @@ The quarter of today is highlighted.
 
 ### Past year
 
-Every checkpoint is closed and no quarter is highlighted.
+Every quarter is closed and no quarter is highlighted.
 
 **When to use:** to read a year that ended.
 
@@ -72,28 +75,13 @@ Every checkpoint is closed and no quarter is highlighted.
   rows={[{ part: 'Quarter heading', component: 'Atoms/Link', value: 'standalone' }]}
 />
 
-### Half-year checkpoint
-
-A checkpoint of six months shows in the last quarter of its half, with its mark.
-
-**When to use:** an objective with a half-year checkpoint; pass a list when the quarter has its own too.
-
-**When not to use:** for a checkpoint of a single quarter.
-
-<ThemePreview of={YearGridStories.NarrowHalfYear} />
-
-<ComponentTokens
-  componentColumn
-  rows={[{ part: 'Mark', token: '--mk-color-fg-muted', utility: 'text-fg-muted' }]}
-/>
-
 ## Sizes
 
 One size; the grid takes the width of its container.
 
 ### Default
 
-Full width, with lines at least 44 px high.
+Full width, with every target at least 44 px high.
 
 **When to use:** every year.
 
@@ -104,7 +92,7 @@ Full width, with lines at least 44 px high.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Area line and titles', token: '--mk-size-tap', utility: 'min-h-tap' },
+    { part: 'Area line and cells', token: '--mk-size-tap', utility: 'min-h-tap' },
     { part: 'Card padding', component: 'Atoms/Card', token: '--mk-space-3', value: 'padding sm' },
   ]}
 />
@@ -115,9 +103,9 @@ One per `state` of the API, plus the lines that open and close.
 
 ### Reached
 
-A check in green (`reached`).
+The mark of a goal met (`reached`).
 
-**When to use:** a checkpoint that ended with what was expected.
+**When to use:** a quarter that ended with what was expected.
 
 **When not to use:** for one still running.
 
@@ -125,17 +113,14 @@ A check in green (`reached`).
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Icon', component: 'Atoms/Icon', value: 'CircleCheck' },
-    { part: 'Icon and words', token: '--mk-color-success-text', utility: 'text-success-text' },
-  ]}
+  rows={[{ part: 'Mark', component: 'Atoms/StatusControl', value: 'goal-met' }]}
 />
 
 ### Missed
 
-A cross in the warning tone (`missed`).
+The mark of a missed day (`missed`).
 
-**When to use:** a checkpoint that ended below what was expected.
+**When to use:** a quarter that ended below what was expected.
 
 **When not to use:** to blame the person; the words only state it.
 
@@ -143,17 +128,14 @@ A cross in the warning tone (`missed`).
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Icon', component: 'Atoms/Icon', value: 'CircleX' },
-    { part: 'Icon and words', token: '--mk-color-warning-text', utility: 'text-warning-text' },
-  ]}
+  rows={[{ part: 'Mark', component: 'Atoms/StatusControl', value: 'missed' }]}
 />
 
 ### In progress
 
-An hourglass in the info tone (`open`).
+The mark of something in progress (`open`).
 
-**When to use:** a checkpoint whose quarter is open.
+**When to use:** an objective whose quarter is open.
 
 **When not to use:** before its planning window opens.
 
@@ -161,41 +143,60 @@ An hourglass in the info tone (`open`).
 
 <ComponentTokens
   componentColumn
-  rows={[
-    { part: 'Icon', component: 'Atoms/Icon', value: 'Hourglass' },
-    { part: 'Icon and words', token: '--mk-color-info-text', utility: 'text-info-text' },
-  ]}
+  rows={[{ part: 'Mark', component: 'Atoms/StatusControl', value: 'in-progress' }]}
 />
 
 ### Pending
 
-A padlock in the muted tone (`locked`).
+A dashed ring, as a day still to come (`locked`).
 
-**When to use:** a checkpoint whose quarter has not opened.
+**When to use:** an objective whose quarter has not opened.
 
-**When not to use:** for a quarter without a checkpoint; leave it empty.
+**When not to use:** for a quarter with nothing expected; leave it empty.
+
+<ThemePreview of={YearGridStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Ring', token: '--mk-color-fg-subtle', utility: 'border-fg-subtle' }]}
+/>
+
+### Empty
+
+A dash in a soft circle, and `labels.empty` is read.
+
+**When to use:** a quarter with nothing expected, `null` in `cells`.
+
+**When not to use:** for a missed one.
+
+<ThemePreview of={YearGridStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Circle', token: '--mk-color-track', utility: 'bg-track' }]}
+/>
+
+### Shares
+
+A percentage on the fill of its level; one given as words is blank and read.
+
+**When to use:** how much of what a quarter, an area or the year expected is done. Give a quarter still to come as words.
+
+**When not to use:** a 0 for a quarter that has not started.
 
 <ThemePreview of={YearGridStories.Playground} layout="rows" />
 
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Icon', component: 'Atoms/Icon', value: 'Lock' },
-    { part: 'Icon and words', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    {
+      part: 'Fill',
+      token: '--mk-color-heatmap-0',
+      utility: 'bg-heatmap-0',
+      value: 'up to heatmap-4',
+    },
   ]}
 />
-
-### Empty
-
-Nothing shows and `labels.empty` is read.
-
-**When to use:** a quarter without a checkpoint, `null` in `cells`.
-
-**When not to use:** for a missed one.
-
-<ThemePreview of={YearGridStories.Playground} layout="rows" />
-
-<ComponentTokens componentColumn rows={[{ part: 'Words', component: 'Atoms/VisuallyHidden' }]} />
 
 ### Closed area
 
@@ -231,29 +232,29 @@ The line of an area or a link has keyboard focus: the shared `action` outline.
 
 ## Responsive
 
-The grid adapts to its own column, not the window. Nothing scrolls sideways.
+The grid adapts to its own column, not the window. It scrolls sideways only inside its card, as the WeekTable.
 
 ### Phone
 
-Each title sits over a line per quarter that has a checkpoint, with the short name of the quarter; the empty ones do not show.
+The names take 96 px and stay in place while the quarters scroll sideways under them.
 
 **Applies:** container below 768 px.
 
-**Behaviour:** `reflow`.
+**Behaviour:** `scroll`.
 
 <ThemePreview of={YearGridStories.Narrow} />
 
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Row', utility: 'flex flex-col' },
-    { part: 'Name of the quarter', component: 'Atoms/Text', utility: '@tablet:hidden' },
+    { part: 'Names', utility: 'sticky left-0' },
+    { part: 'Quarter', utility: 'w-24' },
   ]}
 />
 
 ### Tablet
 
-The title takes its own column and each quarter another.
+The whole year fits: the names take 240 px and the quarters share the rest.
 
 **Applies:** container from 768 to 1023 px (`@tablet`).
 
@@ -264,14 +265,14 @@ The title takes its own column and each quarter another.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Row', utility: '@tablet:table-row' },
-    { part: 'Objective column', utility: '@tablet:w-2/5' },
+    { part: 'Names', utility: '@tablet:w-60' },
+    { part: 'Table', utility: '@tablet:table-fixed' },
   ]}
 />
 
 ### Desktop
 
-Nothing changes but the width.
+The names take 320 px, with more space around each quarter.
 
 **Applies:** container from 1024 px (`@desktop`).
 
@@ -279,7 +280,7 @@ Nothing changes but the width.
 
 <DesktopPreview of={YearGridStories.Desktop} />
 
-<ComponentTokens componentColumn rows={[{ part: 'Table', utility: 'w-full table-fixed' }]} />
+<ComponentTokens componentColumn rows={[{ part: 'Names', utility: '@desktop:w-80' }]} />
 
 ## Shared tokens
 
@@ -289,12 +290,12 @@ Nothing changes but the width.
     { part: 'Card', component: 'Atoms/Card', token: '--mk-color-surface', utility: 'bg-surface' },
     { part: 'Lines', token: '--mk-color-border', utility: 'border-border' },
     {
-      part: 'Area line, hover',
+      part: 'Cell, hover',
       token: '--mk-color-surface-sunken',
       utility: 'hover:bg-surface-sunken',
     },
     {
-      part: 'Titles and quarters',
+      part: 'Quarters',
       component: 'Atoms/Link',
       token: '--mk-color-action-text',
       utility: 'text-action-text',
@@ -307,18 +308,19 @@ Nothing changes but the width.
 
 <PropsTable of={YearGridStories} />
 
-`link` is the router link or anchor of the product, without content: the grid gives it the title or the name of the quarter. The grid never works out a state, a count or the quarter of today; they come from the product. Without `openKeys` it keeps which areas are open by itself, from `defaultOpenKeys`.
+`link` is the router link or anchor of the product, without content: the grid gives it the title or the name of the quarter. The grid never works out a state, a share or the quarter of today; they come from the product. `halfYear`, and a list in `cells`, are still taken and the half-year is left out: tell it in the detail of the quarter. Without `openKeys` it keeps which areas are open by itself, from `defaultOpenKeys`.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a table with a caption and a header for each quarter, area and objective; each part keeps its role when a phone lays it out as blocks.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. Each state has its own icon and its words.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1, over the card and over the quarter of today.
-- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. The cells go under the title, so nothing scrolls sideways.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The areas are buttons; the titles and the quarters, links.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a table with a caption and a header for each quarter, area and objective.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. Each state has its own mark and its words, and each share its figure.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1, over the card, the quarter of today and every level.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. A data table may scroll sideways, and it does so inside its card.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). The hint also shows on focus and closes with Escape; a touch opens the detail, which says the same.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The areas, the cells and the shares are buttons; the titles and the quarters, links; the table takes the focus to scroll.
 - [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of a link is clear from its text. Each one is named by its objective or its quarter.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The lines of the areas and the links are 44 px high.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button of an area has `aria-expanded`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Areas, cells and links reach 44 px high.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button of an area has `aria-expanded`, and those that open a detail, `aria-haspopup`.
 
 <table>
   <thead>
@@ -332,13 +334,19 @@ Nothing changes but the width.
       <td>
         <kbd>Tab</kbd>
       </td>
-      <td>Moves through the quarters, the areas and the objectives in reading order.</td>
+      <td>
+        Moves through the table, the quarters, the shares, the areas, the objectives and their cells
+        in reading order.
+      </td>
     </tr>
     <tr>
       <td>
         <kbd>Enter</kbd> <kbd>Space</kbd>
       </td>
-      <td>Open and close the focused area; Enter also opens a link.</td>
+      <td>
+        Open and close the focused area, or open the detail of a cell or a share; Enter also opens a
+        link.
+      </td>
     </tr>
   </tbody>
 </table>
@@ -348,8 +356,10 @@ Nothing changes but the width.
 - **Caption:** what the table shows and its year (Objectives of 2027 by quarter).
 - **Value:** what is expected, or how it ended (20 books, 18 of 20 books).
 - **Cell:** the objective, the quarter, the value and the state (Emergency fund, first quarter: $500 of $500, reached).
+- **Hint:** one sentence with what is done and until when ($600 of $1,000. Ends on 30 June).
+- **Shares still to come:** why they are blank (Still to come).
 - **States:** one or two neutral words (Reached, Missed, In progress, Pending).
-- **Quarter:** its short name (Q1) and how many checkpoints it has (4 checkpoints).
+- **Quarter:** its short name (Q1) and a few words (4 objectives).
 - **Language:** every text comes in through props, translated by the product.
 
 ## Do and don't
@@ -378,21 +388,21 @@ Nothing changes but the width.
     </tr>
     <tr>
       <td>
-        Say how many checkpoints each quarter has.
+        Leave a share still to come blank.
         <PracticeExample>
-          <code>{"count: '4 checkpoints'"}</code>
+          <code>{"share: 'Still to come'"}</code>
         </PracticeExample>
       </td>
       <td>
-        Leave the person to count them.
+        Show it as 0 %.
         <PracticeExample>
-          <code>{"count: ''"}</code>
+          <code>{'share: 0'}</code>
         </PracticeExample>
       </td>
     </tr>
     <tr>
       <td>
-        Leave a quarter without a checkpoint empty.
+        Leave a quarter with nothing expected empty.
         <PracticeExample>
           <code>{'cells: [cell, null, null, cell]'}</code>
         </PracticeExample>
@@ -412,9 +422,9 @@ Nothing changes but the width.
         </PracticeExample>
       </td>
       <td>
-        Turn the cells into buttons.
+        Give a cell a hint that no press explains.
         <PracticeExample>
-          <code>{'<button onClick={openCell} />'}</code>
+          <code>{"label: 'Reached. Ended on 31 March'"}</code>
         </PracticeExample>
       </td>
     </tr>
