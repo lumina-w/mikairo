@@ -20,7 +20,8 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant } from '@/shared/lib/dates';
 import { formatNumber } from '@/shared/lib/format';
 import { db, type SyncEntity, type SyncRejection } from '@/shared/offline/db';
-import { TICKED, writeLocal } from '@/shared/offline/outbox';
+import { canKeepMine, keepMine } from '@/shared/offline/keep-mine';
+import { TICKED } from '@/shared/offline/outbox';
 import { runSync } from '@/shared/offline/sync-engine';
 import { markSyncReportSeen } from '@/shared/offline/sync-report';
 import { useSyncStore } from '@/shared/offline/sync-store';
@@ -52,8 +53,9 @@ const kinds: SyncEntity[] = [
  * Settings › Sync (flow 20, decision 6): the pending changes by kind, the last
  * successful sync and "Sync now", then the sync report (changes that were not
  * applied), composed from the library:
- * conflicts show both versions and "keep mine", which re-queues the local
- * version with a fresh `updated_at` (offline doc: sync report).
+ * conflicts show both versions and, where the server can still take it, "keep
+ * mine", which re-queues the local version with a fresh `updated_at` (offline
+ * doc: sync report).
  */
 export function SettingsSync() {
   const { t, i18n } = useTranslation(['settings', 'common']);
@@ -104,11 +106,8 @@ export function SettingsSync() {
       ? t(rejection.local.done ? 'sync.tick.done' : 'sync.tick.pending')
       : describe(rejection.local, locale);
 
-  async function keepMine(rejection: SyncRejection) {
-    const updated = { ...rejection.local, updated_at: new Date().toISOString() } as never;
-    if (rejection.entity === 'habit_log') await writeLocal('habit_log', 'upsert', updated);
-    else await writeLocal('focus_session', 'upsert', updated);
-    await db.sync_rejections.delete(rejection.seq ?? -1);
+  async function keep(rejection: SyncRejection) {
+    await keepMine(rejection);
     toast(t('sync.kept'));
   }
   const dismiss = (rejection: SyncRejection) => db.sync_rejections.delete(rejection.seq ?? -1);
@@ -208,13 +207,13 @@ export function SettingsSync() {
                   >
                     {t('sync.dismiss')}
                   </Button>
-                  {rejection.status === 'conflict' ? (
+                  {canKeepMine(rejection) ? (
                     <Button
                       type="button"
                       variant="secondary"
                       size="sm"
                       icon={Undo2}
-                      onClick={() => void keepMine(rejection)}
+                      onClick={() => void keep(rejection)}
                     >
                       {t('sync.keepMine')}
                     </Button>
