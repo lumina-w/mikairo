@@ -86,7 +86,9 @@ describe('savings plans (flow 24)', () => {
     // What it asks for shows before it can be saved.
     expect(await within(dialog).findByText(says(/al mes$/))).toBeInTheDocument();
     await user.click(
-      within(dialog).getByRole('checkbox', { name: 'Usar estos montos en las etapas' }),
+      within(dialog).getByRole('checkbox', {
+        name: 'Usar estos montos en los objetivos por periodo',
+      }),
     );
     await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByRole('link', { name: 'Guitarra' })).toBeInTheDocument();
@@ -94,7 +96,9 @@ describe('savings plans (flow 24)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     // The values are no longer typed.
     expect(screen.queryByRole('button', { name: /Añadir valor/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Actualizar etapas' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Actualizar objetivos por periodo' }),
+    ).not.toBeInTheDocument();
   });
 
   it('contributes from the page of the plan, shows it at once and syncs it', async () => {

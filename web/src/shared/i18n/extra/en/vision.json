@@ -25,7 +25,7 @@
   },
   "empty": {
     "title": "You have no vision for {{year}} yet",
-    "body": "Gather in images what you want from the year, split it into checkpoints and create your goals and habits from there.",
+    "body": "Gather in images what you want from the year, split it into objectives by period and create your goals and habits from there.",
     "create": "Create my vision",
     "past": "That year is over."
   },
@@ -64,7 +64,7 @@
       "pace": "Pace",
       "paceText": "It compares what you have with what you should have today. Behind means more than 10 points under it.",
       "pending": "To decide",
-      "pendingText": "Objectives past their deadline, with a missed checkpoint, behind, or with no records for a while."
+      "pendingText": "Objectives past their deadline, with a missed period, behind, or with no records for a while."
     },
     "move": "Move {{name}}",
     "moveTo": "Move to {{column}}",
@@ -93,7 +93,7 @@
     "status": "Status",
     "area": "Area",
     "type": "Type",
-    "quarter": "Checkpoint in",
+    "quarter": "With an objective in",
     "plans": "Plan",
     "plansTasks": "With tasks",
     "plansRoutine": "With a routine",
@@ -111,7 +111,7 @@
     "planned": "Not started",
     "deadline": "By {{month}}",
     "next": "Next: {{what}}, by {{date}}",
-    "noCheckpoints": "No checkpoints"
+    "noCheckpoints": "No objectives by period"
   },
   "status": {
     "planned": "To start",
@@ -204,9 +204,9 @@
     "habitPlaceholder": "Choose a habit",
     "habitHelp": "Its total adds to the objective. Otherwise you record the values.",
     "habitNone": "No, I record it",
-    "checkpointsHelp": "How much you should have by the end of each checkpoint to reach {{target}}. Change it, or leave empty the ones you do not want.",
-    "checkpointsText": "What should be ready by the end of each checkpoint. Leave empty the ones you do not want.",
-    "expectedPlaceholder": "No checkpoint",
+    "checkpointsHelp": "How much you should have by the end of each period to reach {{target}}. Change it, or leave empty the ones you do not want.",
+    "checkpointsText": "What should be ready by the end of each period. Leave empty the ones you do not want.",
+    "expectedPlaceholder": "No objective",
     "expectedInvalid": "A number between the start and the target.",
     "expectedTextPlaceholder": "Have the booking confirmed",
     "problems": {
@@ -216,7 +216,7 @@
       "titleDigits": "The title takes no numbers; put them in the measure.",
       "deadline": "Choose a day of the year, from today on.",
       "why": "Say why it matters.",
-      "checkpoints": "Check the checkpoints: each figure goes between the start and the target."
+      "checkpoints": "Check the objectives by period: each figure goes between the start and the target."
     },
     "steps": {
       "name": "Steps of the objective",
@@ -251,7 +251,7 @@
   "summary": {
     "title": "Summary of the objective",
     "tab": "Summary",
-    "checkpoints": "Checkpoints",
+    "checkpoints": "By period",
     "expected": "By the end: {{value}}"
   },
   "detail": {
@@ -282,19 +282,19 @@
     "yesOrNo": "It happens or it does not",
     "addTasks": "Add tasks",
     "addTasksHelp": "It has no number to measure. Add tasks to see how it advances.",
-    "needsCheckpoint": "It has no number to measure. Add a checkpoint and its tasks to see how it advances."
+    "needsCheckpoint": "It has no number to measure. Add an objective of a period and its tasks to see how it advances."
   },
   "checkpoint": {
-    "title": "Checkpoints of the year",
-    "empty": "This objective has no checkpoints. Add one to plan a half-year or a quarter.",
-    "add": "Add checkpoint",
+    "title": "Objectives by period",
+    "empty": "It has no objectives by period yet. Add one to plan a half-year or a quarter.",
+    "add": "Add an objective of a period",
     "period": "Half-year or quarter",
     "noneFree": "No free periods left.",
     "expectedValue": "Value expected at its end",
     "expectedText": "What should be ready at its end",
     "textRequired": "Write what should be ready.",
     "range": "A number between {{start}} and {{target}}.",
-    "saved": "Checkpoint saved.",
+    "saved": "Objective saved.",
     "opensOn": "You can plan it from {{date}}",
     "until": "Until {{date}}",
     "done": "Marked as reached",
@@ -305,26 +305,26 @@
       "reached": "Reached",
       "missed": "Missed"
     },
-    "plan": "Plan of the checkpoint",
-    "goal": "Goal of the quarter",
+    "plan": "Plan of the period",
+    "goal": "Main objective of the quarter",
     "habit": "Habit",
     "createHabit": "Create habit",
     "link": "Link habits",
-    "linkHelp": "Your active habits without a goal or a checkpoint, of any area.",
+    "linkHelp": "Your active habits without a goal or an objective, of any area.",
     "linkEmpty": "You have no free habits to link.",
     "linkCount_one": "{{count}} chosen",
     "linkCount_other": "{{count}} chosen",
     "linkNothing": "You have not changed anything.",
-    "linked": "Habits of the checkpoint saved.",
-    "makeGoal": "Make it an objective of the quarter",
+    "linked": "Habits saved.",
+    "makeGoal": "Make it a main objective",
     "markDone": "Mark as reached",
     "undo": "Remove the mark",
     "editNamed": "Edit: {{period}}",
     "moreNamed": "More actions: {{period}}",
     "deleteNamed": "Delete: {{period}}",
-    "deleteTitle": "Delete the checkpoint?",
+    "deleteTitle": "Delete the objective of this period?",
     "deleteBody": "Its habits are set free and its tasks are deleted. This cannot be undone.",
-    "deleted": "Checkpoint deleted.",
+    "deleted": "Objective deleted.",
     "tasks": "Tasks",
     "tasksNone": "Write down what you will do to reach it",
     "tasksDone": "{{done}} of {{total}} done",
@@ -332,8 +332,8 @@
     "routineNone": "Set up your typical week",
     "routineLists_one": "{{count}} list",
     "routineLists_other": "{{count}} lists",
-    "edit": "Edit checkpoint",
-    "delete": "Delete checkpoint"
+    "edit": "Edit this period",
+    "delete": "Delete this period"
   },
   "closing": {
     "achieve": "Mark as achieved",
@@ -346,7 +346,7 @@
     "notePlaceholder": "It is not a priority this year",
     "reopen": "Take it up again",
     "deleteTitle": "Delete the objective?",
-    "deleteBody": "Its images, values and checkpoints with their tasks are deleted, and its habits become free. It cannot be undone.",
+    "deleteBody": "Its images, its values and its objectives by period with their tasks are deleted, and its habits become free. It cannot be undone.",
     "deleted": "Objective deleted.",
     "done": {
       "achieve": "Objective achieved.",
@@ -370,10 +370,10 @@
     "lastQuarter": "It is the last quarter of the year.",
     "list": "Plans of the quarter",
     "failed": "We could not load the plan.",
-    "empty": "No objective has a checkpoint in this quarter.",
-    "withoutTitle": "Without a checkpoint this quarter",
+    "empty": "This quarter has no objectives yet.",
+    "withoutTitle": "Without an objective this quarter",
     "othersHint": "What your objectives of the year ask for in this quarter. They never give or take coins.",
-    "allAbove": "The checkpoints of this quarter are already objectives of the quarter.",
+    "allAbove": "All of this quarter are already main objectives.",
     "time": {
       "range": "{{from}} to {{to}}: {{when}}",
       "ended": "it has ended",
@@ -383,7 +383,7 @@
       "left_other": "{{count}} days left",
       "create": "You can create objectives for this quarter until {{date}}."
     },
-    "add": "Add a checkpoint",
+    "add": "Add an objective of a period",
     "addHint": "Split the objective to plan this quarter",
     "nothing": "No goal, tasks or routine",
     "goal": "Goal, {{progress}}",
@@ -419,16 +419,16 @@
     "progressLabel": "Objectives decided",
     "progress": "{{decided}} of {{total}} decided",
     "howItWent": "How it ended",
-    "reached": "Checkpoints reached",
-    "missed": "Checkpoints missed",
+    "reached": "Periods reached",
+    "missed": "Periods missed",
     "expected": "{{expected}} expected",
-    "checkpoints_one": "{{count}} checkpoint",
-    "checkpoints_other": "{{count}} checkpoints",
+    "checkpoints_one": "{{count}} objective",
+    "checkpoints_other": "{{count}} objectives",
     "result": "{{period}}: {{result}}",
     "withNote": "{{result}}. {{note}}",
     "amount": "{{period}}: {{value}}",
-    "noCheckpoint": "This objective had no checkpoint in the quarter.",
-    "noCheckpointShort": "No checkpoint in the quarter",
+    "noCheckpoint": "It had no objective for this quarter.",
+    "noCheckpointShort": "No objective in the quarter",
     "undecided": "Undecided",
     "decided": {
       "keep": "Kept",
@@ -438,7 +438,7 @@
     },
     "pendingTasks_one": "{{count}} task is still pending.",
     "pendingTasks_other": "{{count}} tasks are still pending.",
-    "moveTasks": "Move to another checkpoint",
+    "moveTasks": "Move to another period",
     "question": "What is next for this objective?",
     "howQuestion": "How do you adjust it?",
     "decision": {
@@ -455,11 +455,11 @@
     },
     "how": {
       "catch_up": "Catch up",
-      "catch_upHelp": "The checkpoints left stay the same. {{amounts}}",
+      "catch_upHelp": "The periods left stay the same. {{amounts}}",
       "spread": "Spread what is missing",
-      "spreadHelp": "The checkpoints left change. {{amounts}}",
+      "spreadHelp": "The periods left change. {{amounts}}",
       "copy_text": "Take it to another quarter",
-      "copy_textHelp": "What was not reached goes to a later checkpoint.",
+      "copy_textHelp": "What was not reached goes to a later period.",
       "edit": "Change the objective",
       "editHelp": "Its form opens to change the figure, the date or the reason."
     },
@@ -513,7 +513,7 @@
       "title": "Take to {{year}}",
       "action": "Take to {{year}}",
       "of": "Take to {{year}}: {{title}}",
-      "help": "Its definition, measure and images are copied. Its checkpoints, goals, tasks, routines and savings plans are not, and your habits go on by themselves.",
+      "help": "Its definition, measure and images are copied. Its objectives by period, goals, tasks, routines and savings plans are not, and your habits go on by themselves.",
       "start": "It starts from {{value}}, its value today.",
       "targetBeyond": "Write where you want to get to from {{value}}.",
       "done": "The objective is in {{year}}, to start."
@@ -538,10 +538,10 @@
     "objective_in_use": "It has an active goal or a calendar habit. Close it or move it first.",
     "objective_computed": "A habit counts this progress: it takes no values by hand.",
     "checkpoint_period_invalid": "That period is over or comes after the deadline.",
-    "checkpoint_period_taken": "That period already has a checkpoint.",
-    "checkpoint_not_open": "That checkpoint cannot be planned yet.",
-    "checkpoint_not_plannable": "That checkpoint no longer takes changes to its plan.",
-    "checkpoint_closed": "That checkpoint has ended and does not change.",
+    "checkpoint_period_taken": "That period already has its objective.",
+    "checkpoint_not_open": "That period cannot be planned yet.",
+    "checkpoint_not_plannable": "That period no longer takes changes to its plan.",
+    "checkpoint_closed": "That period has ended and does not change.",
     "image_limit_reached": "An objective takes up to three images.",
     "payload_too_large": "The image is too large. Try another one.",
     "stale_update": "This objective changed somewhere else. Close it and open it again.",
@@ -570,7 +570,7 @@
   "follow": {
     "title": "How it is going",
     "about": "It comes by itself from Today, Goals, Habits and Sessions. Here you only look.",
-    "nothing": "It has no habits, goals, tasks or savings yet. Create them from an open checkpoint and their progress will come here.",
+    "nothing": "It has no habits, goals, tasks or savings yet. Create them from an open period and their progress will come here.",
     "habit": "{{met}} of {{due}} met",
     "habitNew": "No finished periods yet",
     "streak": "streak of {{streak}}",
@@ -584,23 +584,23 @@
     "seeAll_other": "See all {{count}}",
     "reason": {
       "deadline_passed": "Its deadline was {{date}}",
-      "checkpoint_missed": "Checkpoint not reached: {{period}}",
+      "checkpoint_missed": "Not reached: {{period}}",
       "behind": "{{progress}} done, {{expected}} expected",
       "quiet": "Nothing recorded since {{date}}"
     },
     "upcoming": "Coming up",
     "event": {
-      "checkpoints_close_one": "{{count}} checkpoint closes",
-      "checkpoints_close_other": "{{count}} checkpoints close",
-      "quarter_opens_one": "{{period}}: {{count}} checkpoint opens for planning",
-      "quarter_opens_other": "{{period}}: {{count}} checkpoints open for planning",
+      "checkpoints_close_one": "{{count}} objective closes",
+      "checkpoints_close_other": "{{count}} objectives close",
+      "quarter_opens_one": "{{period}}: {{count}} objective opens for planning",
+      "quarter_opens_other": "{{period}}: {{count}} objectives open for planning",
       "deadline_one": "{{count}} deadline",
       "deadline_other": "{{count}} deadlines"
     },
     "eventOf": {
-      "checkpoints_close": "The checkpoint of {{title}} closes",
+      "checkpoints_close": "The period of {{title}} closes",
       "deadline": "Deadline of {{title}}",
-      "quarter_opens": "{{period}}: the checkpoint of {{title}} opens for planning"
+      "quarter_opens": "{{period}}: {{title}} opens for planning"
     },
     "when": {
       "today": "Today",
@@ -625,21 +625,21 @@
     }
   },
   "yearGrid": {
-    "caption": "Checkpoints of the objectives of {{year}} by quarter",
+    "caption": "Objectives of {{year}} by quarter",
     "short": "Q{{quarter}}",
-    "count_one": "{{count}} checkpoint",
-    "count_other": "{{count}} checkpoints",
+    "count_one": "{{count}} objective",
+    "count_other": "{{count}} objectives",
     "cell": "{{title}}, {{period}}: {{state}}",
-    "empty": "No checkpoint",
+    "empty": "No objective",
     "halfYear": "Half-year",
     "help": {
       "title": "How to read the year",
       "rows": "Rows",
       "rowsText": "Each row is an objective, inside its area, with its progress today. Tap its name to see the summary.",
       "cells": "Cells",
-      "cellsText": "They say what you expect by the end of that quarter and how it is going. Once the quarter ends, they show how you closed it. An empty cell means there is no checkpoint.",
+      "cellsText": "They say what you expect by the end of that quarter and how it is going. Once the quarter ends, they show how you closed it. An empty cell means there is no objective for that quarter.",
       "quarters": "Quarters",
-      "quartersText": "Under each quarter is its number of checkpoints, to see whether you loaded one too much. Tap its name to open its plan."
+      "quartersText": "Under each quarter is its number of objectives, to see whether you loaded one too much. Tap its name to open its plan."
     },
     "objective": "Objective",
     "state": {

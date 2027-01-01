@@ -107,17 +107,17 @@
     },
     "body_one": "{{count}} contribution, on {{day}}.",
     "body_other": "{{count}} contributions. The first one, on {{day}}.",
-    "checkpoints": "What you would have at each checkpoint",
-    "fill": "Use these amounts in the checkpoints",
+    "checkpoints": "What you would have at each period",
+    "fill": "Use these amounts in the objectives by period",
     "fillHelp": "They replace the ones they have now."
   },
   "checkpoints": {
     "now": "Now: {{amount}}",
-    "update": "Update checkpoints",
+    "update": "Update objectives by period",
     "confirm": "Update",
-    "about": "The open checkpoints take the amounts of your plans. {{changes}}.",
+    "about": "The open periods take the amounts of your plans. {{changes}}.",
     "change": "{{period}}: from {{from}} to {{to}}",
-    "done": "Checkpoints updated."
+    "done": "Objectives by period updated."
   },
   "sheet": {
     "amount": "Amount",

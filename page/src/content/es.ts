@@ -475,7 +475,7 @@ export const privacy: LegalContent = {
         `${A}: tu cuenta, tus hábitos, registros, sesiones de enfoque y reportes.`,
         'Foto de perfil: solo si decides subirla. La guardamos recortada y sin metadatos, como la ubicación; solo tú la ves en la app y puedes quitarla cuando quieras.',
         'Fecha de nacimiento: para confirmar que eres mayor de edad.',
-        'Visión: los objetivos, etapas, tareas y notas que escribes. Las imágenes son opcionales: las guardamos reducidas y sin metadatos, como la ubicación; solo tú las ves en la app y puedes quitarlas cuando quieras.',
+        'Visión: los objetivos, tareas y notas que escribes. Las imágenes son opcionales: las guardamos reducidas y sin metadatos, como la ubicación; solo tú las ves en la app y puedes quitarlas cuando quieras.',
         `Montos: los precios, ahorros, aportes y retiros que anotas. ${A} no se conecta con tu banco ni mueve tu dinero.`,
         'Datos sensibles: los hábitos y las medidas que pueden revelar tu salud, como tu peso. Solo los tratamos con tu autorización, que es voluntaria y puedes retirar en Ajustes. Retirarla no borra lo que ya guardaste; puedes borrarlo tú o eliminar tu cuenta.',
         'Calendario: solo lectura de tus eventos, si decides conectarlo.',

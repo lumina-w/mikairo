@@ -54,8 +54,8 @@ describe('the summary of an objective', () => {
 
   it('lists its checkpoints with how each one stands', async () => {
     const { user } = open();
-    await user.click(await screen.findByRole('tab', { name: 'Etapas' }));
-    const list = within(await screen.findByRole('list', { name: 'Etapas del año' }));
+    await user.click(await screen.findByRole('tab', { name: 'Por periodo' }));
+    const list = within(await screen.findByRole('list', { name: 'Objetivos por periodo' }));
     expect(list.getAllByRole('listitem')).toHaveLength(guitar.checkpoints.length);
   });
 

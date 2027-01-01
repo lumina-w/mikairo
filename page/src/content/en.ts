@@ -465,7 +465,7 @@ export const privacy: LegalContent = {
         `${A}: your account, habits, entries, focus sessions and reports.`,
         'Profile photo: only if you choose to upload it. We store it cropped and without metadata, such as the location; only you see it in the app and you can remove it at any time.',
         'Date of birth: to confirm that you are an adult.',
-        'Vision: the objectives, checkpoints, tasks and notes you write. Images are optional: we store them reduced and without metadata, such as the location; only you see them in the app and you can remove them at any time.',
+        'Vision: the objectives, tasks and notes you write. Images are optional: we store them reduced and without metadata, such as the location; only you see them in the app and you can remove them at any time.',
         `Amounts: the prices, savings, contributions and withdrawals you write down. ${A} does not connect to your bank or move your money.`,
         'Sensitive data: the habits and measures that can reveal your health, such as your weight. We only process them with your authorization, which is voluntary and can be withdrawn in Settings. Withdrawing it does not delete what you already saved; you can delete it yourself or delete your account.',
         'Calendar: read-only access to your events, if you choose to connect it.',

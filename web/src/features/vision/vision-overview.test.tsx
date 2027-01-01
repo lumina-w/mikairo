@@ -126,7 +126,7 @@ describe('the board (flow 28, step 2)', () => {
     expect(
       await screen.findByText('Sigue: Correr 21 km, hasta el 30 de junio'),
     ).toBeInTheDocument();
-    expect(screen.getAllByText('Sin etapas')).toHaveLength(1);
+    expect(screen.getAllByText('Sin objetivos por periodo')).toHaveLength(1);
   });
 
   it('explains how to read it only when asked', async () => {
@@ -206,7 +206,7 @@ describe('the year at a glance (flow 28)', () => {
     const { user, router } = open('/vision?year=2027&view=year');
     const list = within(await screen.findByRole('list', { name: 'Necesita una decisión' }));
     expect(list.getAllByRole('listitem')).toHaveLength(2);
-    expect(list.getByText('Etapa no lograda: Primer trimestre')).toBeInTheDocument();
+    expect(list.getByText('No se logró: Primer trimestre')).toBeInTheDocument();
     expect(list.getByText('10 % de avance, 50 % esperado')).toBeInTheDocument();
     expect(list.getByRole('link', { name: /^B/ })).toHaveAttribute(
       'href',
@@ -291,8 +291,8 @@ describe('the year at a glance (flow 28)', () => {
     it('says what each objective expects, and leaves for its summary', async () => {
       answer(overview(), coming);
       const { user } = open();
-      await user.click((await list()).getByRole('button', { name: /Cierran 2 etapas/ }));
-      const dialog = within(await screen.findByRole('dialog', { name: 'Cierran 2 etapas' }));
+      await user.click((await list()).getByRole('button', { name: /Cierran 2 objetivos/ }));
+      const dialog = within(await screen.findByRole('dialog', { name: 'Cierran 2 objetivos' }));
       const guitarRow = dialog.getByRole('link', { name: /Comprar la guitarra/ });
       expect(guitarRow).toHaveTextContent(/Esperado .*2\.000\.000.* · Llevas .*1\.500\.000/);
       await user.click(guitarRow);
@@ -303,7 +303,9 @@ describe('the year at a glance (flow 28)', () => {
     it('takes a quarter to plan to its view', async () => {
       answer(overview(), coming);
       const { user, router } = open();
-      await user.click((await list()).getByRole('button', { name: /ya podrás planear 2 etapas/ }));
+      await user.click(
+        (await list()).getByRole('button', { name: /ya podrás planear 2 objetivos/ }),
+      );
       await user.click(await screen.findByRole('button', { name: 'Ver el trimestre' }));
       await waitFor(() => expect(router.state.location.search).toContain('view=plan&quarter=3'));
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -383,11 +385,11 @@ describe('the Year view (flow 28)', () => {
     expect(cells[0]).toHaveTextContent(/400\.000.* de .*600\.000/);
     // Both checkpoints that end in June show, the one of the quarter first.
     expect(cells[1]).toHaveTextContent(/Correr 21 km.*Semestre/);
-    expect(cells[2]).toHaveAccessibleName('Sin etapa');
+    expect(cells[2]).toHaveAccessibleName('Sin objetivo');
     expect(screen.getByRole('button', { name: 'Cómo leer el año' })).toBeInTheDocument();
     // The second quarter closes its own checkpoint and the one of the half-year.
     const quarter = within(table).getByRole('columnheader', { name: /Segundo trimestre/ });
-    expect(within(quarter).getByText('2 etapas')).toBeInTheDocument();
+    expect(within(quarter).getByText('2 objetivos')).toBeInTheDocument();
     expect(within(quarter).getByRole('link')).toHaveAttribute(
       'href',
       '/vision?year=2027&view=plan&quarter=2',

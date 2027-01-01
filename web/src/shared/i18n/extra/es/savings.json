@@ -107,17 +107,17 @@
     },
     "body_one": "{{count}} aporte, el {{day}}.",
     "body_other": "{{count}} aportes. El primero, el {{day}}.",
-    "checkpoints": "Lo que tendrías en cada etapa",
-    "fill": "Usar estos montos en las etapas",
+    "checkpoints": "Lo que tendrías en cada periodo",
+    "fill": "Usar estos montos en los objetivos por periodo",
     "fillHelp": "Reemplaza los que tienen ahora."
   },
   "checkpoints": {
     "now": "Ahora: {{amount}}",
-    "update": "Actualizar etapas",
+    "update": "Actualizar objetivos por periodo",
     "confirm": "Actualizar",
-    "about": "Las etapas abiertas tomarán los montos de tus planes. {{changes}}.",
+    "about": "Los periodos abiertos tomarán los montos de tus planes. {{changes}}.",
     "change": "{{period}}: de {{from}} a {{to}}",
-    "done": "Etapas actualizadas."
+    "done": "Objetivos por periodo actualizados."
   },
   "sheet": {
     "amount": "Monto",

@@ -103,7 +103,7 @@
       "calendarDescription": "Follows a series of events of your calendar and counts minutes.",
       "noConnection": "Connect your calendar in Settings to create calendar habits.",
       "noTime": "This subcategory is not measured in time.",
-      "noGoal": "You need an open goal or checkpoint of this area. Create it first.",
+      "noGoal": "You need an open goal, or an objective of an open period, of this area. Create it first.",
       "series": "Event series",
       "seriesHint": "One active habit holds each series.",
       "seriesEmptyTitle": "No series in your calendars",
@@ -114,7 +114,7 @@
       "goalHint": "Open goals of this area.",
       "goalOptional": "Goal (optional)",
       "goalNone": "No goal",
-      "checkpoint": "Plans a checkpoint of {{objective}}: from {{start}} to {{end}}.",
+      "checkpoint": "It is for {{objective}}: from {{start}} to {{end}}.",
       "goalRequired": "Choose a goal.",
       "goalPeriod": "From {{start}} to {{end}}",
       "seriesNext": "Next: {{when}}",
@@ -256,7 +256,7 @@
       "start": "Starting when?",
       "today": "From today",
       "nextMonth": "From the first day of next month",
-      "checkpoint": "This habit follows the period of the checkpoint: from {{start}} to {{end}}.",
+      "checkpoint": "This habit follows the period of its objective: from {{start}} to {{end}}.",
       "goal": "This habit follows its goal's period: from {{start}} to {{end}}."
     },
     "reminders": {

@@ -220,7 +220,7 @@
       "limit_proposal": "Podrías bajar tu máximo",
       "checkpoint_window_open": "Ya puedes planear tu próximo trimestre",
       "review_open": "Terminó el trimestre: revisa cómo va tu visión",
-      "checkpoint_unplanned": "Tu trimestre empieza mañana y tiene etapas sin plan",
+      "checkpoint_unplanned": "Tu trimestre empieza mañana y tiene objetivos sin plan",
       "goal_progress": "Tu meta va por detrás de su ritmo",
       "export_ready": "Tu exportación de datos está lista"
     },
@@ -319,8 +319,8 @@
       "calendarLink": "El evento de calendario de {{habit}} ya no existe. Sin él no podemos medir sus sesiones.",
       "exportReady": "Ya puedes descargar la copia de tus datos.",
       "exportReadyUntil": "Ya puedes descargar la copia de tus datos, hasta el {{date}}.",
-      "windowOpen": "Ya puedes definir las metas y los hábitos de las etapas de {{quarter}}.",
-      "unplanned": "Las etapas de {{quarter}} todavía no tienen un plan.",
+      "windowOpen": "Ya puedes definir los hábitos y las tareas de tus objetivos de {{quarter}}.",
+      "unplanned": "Tus objetivos de {{quarter}} todavía no tienen un plan.",
       "review": "Repasa cada objetivo de {{quarter}} y decide si sigue, se ajusta o se cierra.",
       "goneHabit": "El hábito de este aviso ya no existe.",
       "goneGoal": "La meta de este aviso ya no existe."

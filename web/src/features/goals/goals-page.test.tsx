@@ -539,7 +539,9 @@ describe('the Goals page (flow 13)', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-02-10T15:00:00Z') });
     listing();
     const { user } = renderAt('/goals/new?horizon=quarterly');
-    const dialog = await screen.findByRole('dialog', { name: 'Nuevo objetivo trimestral' });
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Nuevo objetivo principal del trimestre',
+    });
     expect(within(dialog).queryByText('Horizonte')).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
     expect(await within(dialog).findByText('Área')).toBeInTheDocument();

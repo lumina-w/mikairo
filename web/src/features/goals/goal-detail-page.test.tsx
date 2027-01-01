@@ -180,7 +180,9 @@ describe('the tabs of a goal', () => {
     expect(screen.getByRole('list', { name: 'Datos de la meta' })).toHaveTextContent(
       base.verification,
     );
-    await user.click(await screen.findByRole('link', { name: /Correr más.*Objetivo trimestral/ }));
+    await user.click(
+      await screen.findByRole('link', { name: /Correr más.*Objetivo principal del trimestre/ }),
+    );
     expect(await screen.findByRole('dialog', { name: 'Correr más' })).toBeInTheDocument();
   });
 

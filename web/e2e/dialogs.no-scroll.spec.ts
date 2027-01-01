@@ -51,7 +51,7 @@ const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Prom
     (page) => page.getByRole('main').getByRole('link', { name: 'Comprar una guitarra' }).click(),
   ],
   ['objective', `${GUITAR}/edit`],
-  ['checkpoint', GUITAR, press(/^(Añadir etapa|Add checkpoint)$/)],
+  ['checkpoint', GUITAR, press(/^(Añadir objetivo de un periodo|Add an objective of a period)$/)],
   ['profile', '/settings/profile'],
   ['answers', '/settings', row(/^(Mis respuestas|My answers)$/)],
   ['preferences', '/settings', row(/^(Preferencias|Preferences)$/)],

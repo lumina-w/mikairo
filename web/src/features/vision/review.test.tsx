@@ -110,9 +110,9 @@ describe('the quarterly review (flow 25)', { timeout: 20000 }, () => {
     answer({ ...base, reached: 3, missed: 1, objectives: [guitar, other] });
     const { user, router } = open();
     const dialog = within(await reviewWindow());
-    expect(await dialog.findByText('Etapas logradas')).toBeInTheDocument();
+    expect(await dialog.findByText('Periodos logrados')).toBeInTheDocument();
     expect(dialog.getByText('3')).toBeInTheDocument();
-    expect(dialog.getByText('Etapas no logradas')).toBeInTheDocument();
+    expect(dialog.getByText('Periodos no logrados')).toBeInTheDocument();
     expect(dialog.getByText(/^25\s?% esperado$/)).toBeInTheDocument();
     expect(dialog.getAllByText('Sin decidir')).toHaveLength(2);
     expect(router.state.location).toMatchObject({ pathname: '/vision', search: '?year=2027' });
@@ -248,7 +248,7 @@ describe('the quarterly review (flow 25)', { timeout: 20000 }, () => {
       }),
     );
     const { user } = open(`/vision/review/2027/1?objective=${guitar.objective.id}`);
-    await user.click(await screen.findByRole('button', { name: 'Mover a otra etapa' }));
+    await user.click(await screen.findByRole('button', { name: 'Mover a otro periodo' }));
     expect(
       await screen.findByRole('heading', { name: 'Mover tareas pendientes' }),
     ).toBeInTheDocument();

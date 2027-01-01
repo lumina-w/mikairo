@@ -220,7 +220,7 @@
       "limit_proposal": "You could lower your maximum",
       "checkpoint_window_open": "You can plan your next quarter now",
       "review_open": "The quarter ended: review how your vision is going",
-      "checkpoint_unplanned": "Your quarter starts tomorrow and has checkpoints with no plan",
+      "checkpoint_unplanned": "Your quarter starts tomorrow and has objectives with no plan",
       "goal_progress": "Your goal is behind its pace",
       "export_ready": "Your data export is ready"
     },
@@ -319,8 +319,8 @@
       "calendarLink": "The calendar event of {{habit}} no longer exists. Without it we cannot measure its sessions.",
       "exportReady": "You can download the copy of your data now.",
       "exportReadyUntil": "You can download the copy of your data until {{date}}.",
-      "windowOpen": "You can set the goals and habits of the checkpoints of {{quarter}} now.",
-      "unplanned": "The checkpoints of {{quarter}} have no plan yet.",
+      "windowOpen": "You can set the habits and tasks of your objectives of {{quarter}} now.",
+      "unplanned": "Your objectives of {{quarter}} have no plan yet.",
       "review": "Go over each objective of {{quarter}} and decide whether it goes on, changes or closes.",
       "goneHabit": "The habit of this notice no longer exists.",
       "goneGoal": "The goal of this notice no longer exists."

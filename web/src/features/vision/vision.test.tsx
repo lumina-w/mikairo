@@ -426,7 +426,7 @@ describe('an objective (flow 21)', () => {
     renderAt(detail);
     expect(await screen.findByText('Solo lectura')).toBeInTheDocument();
     expect(await screen.findByRole('list', { name: 'Cómo avanza' })).toBeInTheDocument();
-    for (const name of ['Editar', 'Más acciones', 'Añadir etapa', 'Añadir imagen'])
+    for (const name of ['Editar', 'Más acciones', 'Añadir objetivo de un periodo', 'Añadir imagen'])
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^(Planear|Describir)/ })).not.toBeInTheDocument();
     const refused = await fetch(`${env.apiBaseUrl}/objectives/${guitar.id}`, { method: 'DELETE' });
@@ -438,7 +438,7 @@ describe('an objective (flow 21)', () => {
 
   it('keeps a checkpoint closed until its window and says when it opens', async () => {
     renderAt(detail);
-    expect(await screen.findByText('Podrás planearla desde el 29 de diciembre')).toBeVisible();
+    expect(await screen.findByText('Podrás planearlo desde el 29 de diciembre')).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Planear: / })).not.toBeInTheDocument();
   });
 
@@ -491,12 +491,12 @@ describe('an objective (flow 21)', () => {
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
     ).toEqual([
-      'Marcar lograda',
+      'Marcar como logrado',
       'Crear hábito',
       'Vincular hábitos',
-      'Hacerla objetivo del trimestre',
-      'Editar etapa',
-      'Eliminar etapa',
+      'Hacerlo principal',
+      'Editar este periodo',
+      'Eliminar este periodo',
     ]);
     await user.click(within(menu).getByRole('menuitem', { name: 'Crear hábito' }));
     expect(await screen.findByRole('dialog', { name: 'Crear un hábito' })).toBeInTheDocument();
@@ -513,11 +513,13 @@ describe('an objective (flow 21)', () => {
     const { user } = renderAt(detail);
     server.use(http.get('/goals/locks', () => HttpResponse.json([])));
     await user.click(await screen.findByRole('button', { name: 'Planear: Primer trimestre' }));
-    await user.click(
-      await screen.findByRole('menuitem', { name: 'Hacerla objetivo del trimestre' }),
-    );
-    const dialog = await screen.findByRole('dialog', { name: 'Nuevo objetivo trimestral' });
-    expect(within(dialog).getByText(/Planea una etapa de Comprar una guitarra/)).toBeVisible();
+    await user.click(await screen.findByRole('menuitem', { name: 'Hacerlo principal' }));
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Nuevo objetivo principal del trimestre',
+    });
+    expect(
+      within(dialog).getByText(/Viene de tu objetivo del trimestre: Comprar una guitarra/),
+    ).toBeVisible();
     expect(within(dialog).queryByRole('combobox', { name: /Área/ })).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
     await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));

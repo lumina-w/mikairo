@@ -193,7 +193,7 @@ describe('the tasks of Today (flow 22)', () => {
   it('links the checkpoint of the task and its objective', async () => {
     const objective = `/vision/objectives/${base!.objective}`;
     const { dialog } = await open(task('Cotizar'));
-    expect(within(dialog).getByRole('link', { name: 'Ver la etapa' })).toHaveAttribute(
+    expect(within(dialog).getByRole('link', { name: 'Ver el objetivo' })).toHaveAttribute(
       'href',
       `${objective}/checkpoints/${base!.checkpoint}`,
     );

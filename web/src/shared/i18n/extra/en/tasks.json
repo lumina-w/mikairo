@@ -2,7 +2,7 @@
   "title": "Tasks",
   "loading": "Loading the tasks",
   "failed": "We could not load the tasks.",
-  "missing": "This checkpoint no longer exists.",
+  "missing": "This objective no longer exists.",
   "retry": "Try again",
   "dismiss": "Close",
   "save": "Save",
@@ -97,9 +97,9 @@
   "move": {
     "open": "Move pending tasks",
     "title": "Move pending tasks",
-    "help": "They go to a later checkpoint of the same objective.",
-    "target": "Checkpoint",
-    "noTarget": "There are no later checkpoints.",
+    "help": "They go to a later period of the same objective.",
+    "target": "Period",
+    "noTarget": "There are no later periods.",
     "which": "Tasks",
     "count_one": "{{count}} chosen",
     "count_other": "{{count}} chosen",
@@ -113,7 +113,7 @@
     "task_limit_reached": "You reached the limit of {{limit}} in this list.",
     "tasks_closed": "This list is closed.",
     "tasks_need_parent_goal": "The tasks of a sub-goal go in its goal.",
-    "checkpoint_not_plannable": "This checkpoint is your goal of the quarter: its tasks are there."
+    "checkpoint_not_plannable": "This is already a main objective of the quarter: its tasks are there."
   },
   "undated": "No date",
   "detail": {
@@ -122,7 +122,7 @@
     "markDone": "Mark as done",
     "undo": "Mark as not done",
     "goal": "See the goal",
-    "checkpoint": "See the checkpoint"
+    "checkpoint": "See the objective"
   },
   "organize": {
     "time": "Date",

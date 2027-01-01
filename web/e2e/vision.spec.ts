@@ -96,8 +96,10 @@ test.describe('plan the year (flow 21)', () => {
     await expectAccessible(page);
     await page.keyboard.press('Escape');
     await plan.click();
-    await page.getByRole('menuitem', { name: 'Hacerla objetivo del trimestre' }).click();
-    await expect(page.getByText(/Planea una etapa de Comprar una guitarra/)).toBeVisible();
+    await page.getByRole('menuitem', { name: 'Hacerlo principal' }).click();
+    await expect(
+      page.getByText(/Viene de tu objetivo del trimestre: Comprar una guitarra/),
+    ).toBeVisible();
     await expectAccessible(page);
   });
 
@@ -146,7 +148,7 @@ test.describe('review the quarter (flow 25)', () => {
     await page.goto('/vision');
     await page.getByRole('button', { name: 'Empezar la revisión' }).click();
     const dialog = page.getByRole('dialog', { name: 'Revisión del trimestre' });
-    await expect(dialog.getByText('Etapas no logradas')).toBeVisible();
+    await expect(dialog.getByText('Periodos no logrados')).toBeVisible();
     await expectAccessible(page);
     await dialog.getByRole('button', { name: 'Empezar la revisión' }).click();
     // What does not fit goes in parts, more of them on a phone.

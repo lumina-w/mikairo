@@ -13,7 +13,7 @@
     "weekly": "Week"
   },
   "horizonGoal": {
-    "quarterly": "Quarterly objective",
+    "quarterly": "Main objective of the quarter",
     "monthly": "Monthly goal",
     "weekly": "Weekly goal"
   },
@@ -33,14 +33,14 @@
     "text": "{{progress}} progress, {{expected}} expected"
   },
   "locked": {
-    "title": "{{goals}} locked",
-    "body": "{{horizon}}: a failed goal left a penalty unpaid. Unlock it for {{price}} coins in the shop.",
+    "title": "{{goals}}",
+    "body": "{{horizon}}: a penalty was left unpaid. Unlock it for {{price}} coins in the shop.",
     "shop": "Go to the shop",
-    "reason": "{{goals}} locked: unlock them in the shop.",
+    "reason": "{{goals}}: unlock them in the shop.",
     "goals": {
-      "weekly": "Weekly goals",
-      "monthly": "Monthly goals",
-      "quarterly": "Quarterly goals"
+      "weekly": "Weekly goals locked",
+      "monthly": "Monthly goals locked",
+      "quarterly": "Main objectives locked"
     }
   },
   "offline": "Goals need an internet connection.",
@@ -72,7 +72,7 @@
     "periodCurrent": "Current period",
     "periodNext": "Next period",
     "parent": "Hangs from {{goal}}",
-    "fromCheckpoint": "Plans a checkpoint of {{objective}}",
+    "fromCheckpoint": "Comes from your objective of the quarter: {{objective}}",
     "subgoalOf": "Part of {{goal}}",
     "area": "Area",
     "areaPlaceholder": "Choose an area",
@@ -156,7 +156,7 @@
       "percent": "Percent"
     },
     "errors": {
-      "goal_period_invalid": "A goal is created for the current period or the next one, and an objective of the quarter at least 48 hours before it starts.",
+      "goal_period_invalid": "A goal is created for the current period or the next one, and a main objective of the quarter at least 48 hours before it starts.",
       "goal_parent_invalid": "The goal above no longer takes this goal.",
       "subgoal_category_invalid": "That category is not of the goal's area.",
       "goal_limit_reached": "You reached the maximum.",
@@ -297,7 +297,7 @@
     "coins": "Coins",
     "coinsWon": "{{count}} coins earned",
     "coinsLost": "{{count}} coins deducted",
-    "lockedBody": "The penalty was not covered. {{goals}} locked: unlock them in the shop.",
+    "lockedBody": "The penalty was not covered. {{goals}}: unlock them in the shop.",
     "archiveTitle": "Archive the goal and its habits",
     "archiveHint": "Choose the habits to archive with it and use Archive the goal, above. Nothing is archived by itself.",
     "archive": "Archive the goal",
@@ -311,7 +311,7 @@
     "results": "Result per metric",
     "subgoals": "Parts",
     "offlineReason": "You need a connection for this.",
-    "lockedReason": "{{goals}} locked: unlock them in the shop first.",
+    "lockedReason": "{{goals}}: unlock them in the shop first.",
     "backlog": {
       "title": "Habit plans",
       "edit": "Edit",
@@ -374,20 +374,20 @@
   "count_one": "{{count}} goal",
   "count_other": "{{count}} goals",
   "quarter": {
-    "title": "Objectives of the quarter",
+    "title": "Main objectives of the quarter",
     "count": "{{count}} of {{limit}}",
-    "create": "Create quarterly objective",
+    "create": "Create main objective",
     "hint": "Up to three. They give or take coins when they close.",
     "empty": "It has no objectives yet.",
     "none": "This quarter has no objectives.",
     "full": "This quarter already has three objectives",
     "fullOpen": "See the objectives",
-    "newTitle": "New quarterly objective",
-    "saved": "Quarterly objective saved.",
-    "others": "Checkpoints of your objectives of the year",
-    "closed": "An objective of the quarter is created at least 48 hours before it starts. The last day for this one is {{date}}.",
+    "newTitle": "New main objective of the quarter",
+    "saved": "Main objective saved.",
+    "others": "Other objectives of the quarter",
+    "closed": "A main objective of the quarter is created at least 48 hours before it starts. The last day for this one is {{date}}.",
     "closedTitle": "That quarter takes no more objectives",
-    "make": "Make it an objective of the quarter",
+    "make": "Make it a main objective",
     "makeHint": "It gives or takes coins when it closes",
     "late_one": "{{count}} late task",
     "late_other": "{{count}} late tasks"

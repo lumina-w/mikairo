@@ -2,7 +2,7 @@
   "title": "Rutina semanal",
   "loading": "Cargando la rutina",
   "failed": "No pudimos cargar la rutina.",
-  "missing": "Esta etapa ya no existe.",
+  "missing": "Este objetivo ya no existe.",
   "retry": "Reintentar",
   "close": "Cerrar",
   "save": "Guardar",
@@ -93,8 +93,8 @@
     "routine_limit_reached": "Llegaste al máximo de {{limit}} en ese día.",
     "routine_closed": "Esta rutina ya no se puede cambiar.",
     "routine_needs_parent_goal": "La rutina de una submeta va en su meta.",
-    "checkpoint_not_open": "Esta etapa aún no abre su planeación.",
-    "checkpoint_not_plannable": "Esta etapa no admite una rutina: si ya es tu meta, está allí."
+    "checkpoint_not_open": "Este periodo aún no abre su planeación.",
+    "checkpoint_not_plannable": "Este objetivo no admite una rutina: si ya es principal, está allí."
   },
   "past": "Ya no se puede marcar: ese día ya pasó."
 }

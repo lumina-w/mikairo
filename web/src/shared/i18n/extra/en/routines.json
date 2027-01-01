@@ -2,7 +2,7 @@
   "title": "Weekly routine",
   "loading": "Loading the routine",
   "failed": "We could not load the routine.",
-  "missing": "This checkpoint no longer exists.",
+  "missing": "This objective no longer exists.",
   "retry": "Try again",
   "close": "Close",
   "save": "Save",
@@ -93,8 +93,8 @@
     "routine_limit_reached": "You reached the limit of {{limit}} on that day.",
     "routine_closed": "This routine can no longer change.",
     "routine_needs_parent_goal": "The routine of a sub-goal goes in its goal.",
-    "checkpoint_not_open": "This checkpoint cannot be planned yet.",
-    "checkpoint_not_plannable": "This checkpoint takes no routine: if it is your goal, it is there."
+    "checkpoint_not_open": "This period cannot be planned yet.",
+    "checkpoint_not_plannable": "This objective takes no routine: if it is a main one, it is there."
   },
   "past": "You can no longer tick it: that day is over."
 }

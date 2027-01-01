@@ -111,8 +111,8 @@ describe('the balance of a year (flow 28)', () => {
       'aria-valuenow',
       '25',
     );
-    expect(within(figures).getByText('Etapas logradas')).toBeInTheDocument();
-    expect(within(figures).getByText('Etapas no logradas')).toBeInTheDocument();
+    expect(within(figures).getByText('Periodos logrados')).toBeInTheDocument();
+    expect(within(figures).getByText('Periodos no logrados')).toBeInTheDocument();
     const rowOf = (name: string) => screen.getByRole('region', { name }).parentElement;
     expect(figures.parentElement).toHaveAttribute('data-columns', '2');
     expect(rowOf('Lo que aprendiste')).toBe(figures.parentElement);
@@ -181,7 +181,9 @@ describe('the balance of a year (flow 28)', () => {
     const { user } = open();
     await user.click(await screen.findByRole('button', { name: `Pasar a 2028: ${guitar.title}` }));
     const dialog = within(await screen.findByRole('dialog', { name: 'Pasar a 2028' }));
-    expect(dialog.getByText(/Las etapas, metas, tareas, rutinas/)).toBeInTheDocument();
+    expect(
+      dialog.getByText(/Los objetivos por periodo, metas, tareas, rutinas/),
+    ).toBeInTheDocument();
     const target = dialog.getByRole('spinbutton');
     expect(target).toHaveValue(2_400_000);
     const carry = () => dialog.getByRole('button', { name: 'Pasar a 2028' });

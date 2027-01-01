@@ -2,7 +2,7 @@
   "title": "Tareas",
   "loading": "Cargando las tareas",
   "failed": "No pudimos cargar las tareas.",
-  "missing": "Esta etapa ya no existe.",
+  "missing": "Este objetivo ya no existe.",
   "retry": "Reintentar",
   "dismiss": "Cerrar",
   "save": "Guardar",
@@ -97,9 +97,9 @@
   "move": {
     "open": "Mover tareas pendientes",
     "title": "Mover tareas pendientes",
-    "help": "Pasan a una etapa posterior del mismo objetivo.",
-    "target": "Etapa",
-    "noTarget": "No hay etapas posteriores.",
+    "help": "Pasan a un periodo posterior del mismo objetivo.",
+    "target": "Periodo",
+    "noTarget": "No hay periodos posteriores.",
     "which": "Tareas",
     "count_one": "{{count}} elegida",
     "count_other": "{{count}} elegidas",
@@ -113,7 +113,7 @@
     "task_limit_reached": "Llegaste al máximo de {{limit}} en esta lista.",
     "tasks_closed": "Esta lista ya está cerrada.",
     "tasks_need_parent_goal": "Las tareas de una submeta van en su meta.",
-    "checkpoint_not_plannable": "Esta etapa ya es tu meta del trimestre: sus tareas están allí."
+    "checkpoint_not_plannable": "Este ya es un objetivo principal del trimestre: sus tareas están allí."
   },
   "undated": "Sin fecha",
   "detail": {
@@ -122,7 +122,7 @@
     "markDone": "Marcar como hecha",
     "undo": "Marcar como pendiente",
     "goal": "Ver la meta",
-    "checkpoint": "Ver la etapa"
+    "checkpoint": "Ver el objetivo"
   },
   "organize": {
     "time": "Fecha",

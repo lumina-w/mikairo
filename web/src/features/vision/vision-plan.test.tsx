@@ -158,11 +158,13 @@ describe('the plan of a quarter (flow 26)', () => {
     const { user } = open();
     expect(await screen.findByText('Sin meta, tareas ni rutina')).toBeInTheDocument();
     // What has none waits closed, with how many there are.
-    const toggle = screen.getByRole('button', { name: 'Sin etapa este trimestre 1' });
+    const toggle = screen.getByRole('button', { name: 'Sin objetivo este trimestre 1' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await user.click(toggle);
-    const without = screen.getByRole('region', { name: /^Sin etapa este trimestre/ });
-    expect(within(without).getByRole('link', { name: /Añadir etapa/ })).toBeInTheDocument();
+    const without = screen.getByRole('region', { name: /^Sin objetivo este trimestre/ });
+    expect(
+      within(without).getByRole('link', { name: /Añadir objetivo de un periodo/ }),
+    ).toBeInTheDocument();
   });
 
   it.each([
@@ -179,7 +181,7 @@ describe('the plan of a quarter (flow 26)', () => {
     expect(await screen.findByText(text)).toBeInTheDocument();
     expect(screen.queryAllByText(/^Puedes crear objetivos/)).toHaveLength(creates ? 1 : 0);
     // The button filters the list whose title it is beside, not the objectives of the quarter.
-    const section = screen.getByRole('region', { name: 'Etapas de tus objetivos del año' });
+    const section = screen.getByRole('region', { name: 'Otros objetivos del trimestre' });
     expect(within(section).getByRole('button', { name: 'Filtrar' })).toBeInTheDocument();
   });
 
@@ -196,7 +198,9 @@ describe('the plan of a quarter (flow 26)', () => {
       }),
     );
     open();
-    const section = await screen.findByRole('region', { name: 'Objetivos del trimestre' });
+    const section = await screen.findByRole('region', {
+      name: 'Objetivos principales del trimestre',
+    });
     expect(within(section).getByText('2 de 3')).toBeInTheDocument();
     const card = within(section).getByRole('listitem', { name: /Con objetivo/ });
     expect(card).toHaveTextContent('Para: Con meta');
@@ -221,11 +225,11 @@ describe('the plan of a quarter (flow 26)', () => {
     });
     answer(planned);
     const { user } = open();
-    await user.click(await screen.findByRole('button', { name: 'Crear objetivo trimestral' }));
+    await user.click(await screen.findByRole('button', { name: 'Crear objetivo principal' }));
     expect(screen.getByRole('status')).toHaveTextContent(
       '/goals/new?horizon=quarterly&period_start=2027-01-01',
     );
-    await user.click(screen.getByRole('link', { name: /Hacerla objetivo del trimestre/ }));
+    await user.click(screen.getByRole('link', { name: /Hacerlo principal/ }));
     expect(screen.getByRole('status')).toHaveTextContent(
       `objective=${planned.objective.id}&checkpoint=${line.checkpoint.id}`,
     );
@@ -248,11 +252,9 @@ describe('the plan of a quarter (flow 26)', () => {
     open();
     expect(await screen.findByText(/29 de diciembre/)).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Crear objetivo trimestral' }),
+      screen.queryByRole('button', { name: 'Crear objetivo principal' }),
     ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('link', { name: /Hacerla objetivo del trimestre/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Hacerlo principal/ })).not.toBeInTheDocument();
   });
 
   it('opens the summary of a goal over the page', async () => {
@@ -284,12 +286,11 @@ describe('the plan of a quarter (flow 26)', () => {
       }),
     );
     open();
-    expect(
-      await screen.findByRole('button', { name: 'Crear objetivo trimestral' }),
-    ).toHaveAttribute('aria-disabled', 'true');
-    expect(
-      screen.queryByRole('link', { name: /Hacerla objetivo del trimestre/ }),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Crear objetivo principal' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(screen.queryByRole('link', { name: /Hacerlo principal/ })).not.toBeInTheDocument();
   });
 
   it('filters by kind of plan and keeps the shared filters in the board', async () => {

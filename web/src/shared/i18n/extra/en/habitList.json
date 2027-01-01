@@ -10,7 +10,7 @@
   "review": {
     "brokenLink": "Calendar unlinked",
     "goalClosed": "Goal closed",
-    "checkpointClosed": "Checkpoint closed",
+    "checkpointClosed": "Objective of the period closed",
     "archiveOffer": "Horizon approved: you can archive it"
   },
   "none": {
