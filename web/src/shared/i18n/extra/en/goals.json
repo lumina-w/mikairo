@@ -255,7 +255,46 @@
       "noValuesYet": "No metrics.",
       "historyPages": "Pages of the values of {{metric}}",
       "trend": "How {{metric}} has moved",
-      "historyOffline": "Its values are shown when you are online."
+      "historyOffline": "Its values are shown when you are online.",
+      "chartLater": "Its chart appears once it has two values.",
+      "chartGone": "There is no chart: what this metric is computed from changed after it closed.",
+      "choose": "Metric",
+      "chooseOf": "Metric of {{part}}",
+      "ofGoal": "Of the goal",
+      "ofPart": "Of the part {{part}}",
+      "origin": {
+        "manual": "You record it",
+        "habit": "Computed from your habit {{habit}}",
+        "someHabit": "Computed from a habit",
+        "plan_progress": "Computed from the plan of its habits",
+        "task_progress": "Computed from its tasks",
+        "savings_total": "Computed from the savings of its objective"
+      },
+      "sentence": {
+        "active": {
+          "up": "You are at {{value}} of {{target}}.",
+          "down": "You are at {{value}} and the target is to go down to {{target}}.",
+          "target": "You reached the target.",
+          "minimum": "You reached the minimum ({{minimum}}).",
+          "missing": "You have not reached the minimum yet ({{minimum}})."
+        },
+        "closed": {
+          "up": "It ended at {{value}} of {{target}}.",
+          "down": "It ended at {{value}} and the target was to go down to {{target}}.",
+          "target": "It reached the target.",
+          "minimum": "It reached the minimum ({{minimum}}).",
+          "missing": "It did not reach the minimum ({{minimum}})."
+        },
+        "none": {
+          "active": "It has no value yet.",
+          "closed": "It closed with no value.",
+          "next": "It has not started yet."
+        },
+        "aims": {
+          "up": "Minimum: {{minimum}}. Target: {{target}}.",
+          "down": "Minimum: down to {{minimum}}. Target: down to {{target}}."
+        }
+      }
     },
     "sheet": {
       "title": "Add a value to {{metric}}",
@@ -567,7 +606,6 @@
   "history": {
     "filter": "Result",
     "all": "All",
-    "noOptions": "There are no options.",
     "none": "No goals with this result.",
     "results": {
       "approved": "Approved",

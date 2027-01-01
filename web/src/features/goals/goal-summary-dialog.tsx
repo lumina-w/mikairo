@@ -13,7 +13,11 @@ import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
-import { MetricBlock } from '@/features/goals/goal-metric-block';
+import {
+  GoalMetricSummary,
+  metricsOf,
+  type OwnedMetric,
+} from '@/features/goals/goal-metric-summary';
 import { GoalCover, GoalState } from '@/features/goals/goal-overview';
 import { inClosingWindow } from '@/features/goals/goal-periods';
 import { recordable } from '@/features/goals/goal-standing';
@@ -21,7 +25,6 @@ import { RecordValue } from '@/features/goals/record-value';
 import {
   type Goal,
   type GoalMetric,
-  type Subgoal,
   useAllGoals,
   useUnarchiveGoal,
 } from '@/features/goals/use-goals';
@@ -38,14 +41,9 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { deviceTimeZone, todayIn, weekRuleOf, weekStartDayOn } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
-/** Six a page, as every history of a dialog. */
-const PAGE_SIZE = 6;
-
-type Recording = { metric: GoalMetric; owner: Goal | Subgoal };
-
 /**
  * The summary of a goal over the page (flow 14): why it matters and its pace, the objective it is
- * for, its metrics with their values and its plan, with one action: closing it while it waits for
+ * for, how each of its metrics moves and its plan, with one action: closing it while it waits for
  * it, editing it while it is open, restoring it once archived. Opened by id from any page; a sub-goal shows its goal. A
  * step or the goal above takes the place of the one on screen, and so does the sheet that records a
  * value: nothing opens on top of it.
@@ -56,7 +54,7 @@ export function GoalSummaryDialog({
   onClose,
 }: {
   goalId: string;
-  /** Goes straight to recording a value; with several metrics, to the tab that lists them. */
+  /** Goes straight to recording a value; with several metrics, to the tab where one is chosen. */
   record?: boolean;
   onClose: () => void;
 }) {
@@ -70,8 +68,10 @@ export function GoalSummaryDialog({
   const placesOf = useGoalPlaces();
   const trailOf = useGoalTrail();
   const [shown, setShown] = useState(goalId);
-  const [recording, setRecording] = useState<Recording>();
+  const [recording, setRecording] = useState<OwnedMetric>();
   const [asked, setAsked] = useState(record);
+  /** The metric chosen in its tab, which is the one on screen again once its value is saved. */
+  const [chosen, setChosen] = useState<string>();
   const habits = useLiveQuery(() => db.habits.toArray(), []);
   const today = todayIn(me.data?.timezone ?? deviceTimeZone());
   const period = useGoalPeriod(today);
@@ -150,6 +150,7 @@ export function GoalSummaryDialog({
           aria-label={t('actions.openNamed', { goal: item.title })}
           onClick={() => {
             setAsked(false);
+            setChosen(undefined);
             setShown(item.id);
           }}
         >
@@ -180,35 +181,13 @@ export function GoalSummaryDialog({
     </ListRow>
   );
   /** Where the value of a computed metric comes from, in the page that has it. */
-  const originLink = ({ habit, process_source: source }: GoalMetric) => {
-    const to = habit
-      ? `/habits/${habit}`
-      : source === 'savings_total'
-        ? goal.objective && `/vision/objectives/${goal.objective.id}`
-        : source === 'plan_progress' || source === 'task_progress'
-          ? `/goals/${goal.id}?tab=plan`
-          : undefined;
-    return to ? <Link to={to} onClick={onClose} /> : undefined;
-  };
-  const metricList = (owner: Goal | Subgoal) => {
-    const open = recordable(owner, today);
-    return (
-      <Stack as="ul" gap={6}>
-        {owner.metrics.map((metric) => (
-          <MetricBlock
-            key={metric.id}
-            metric={metric}
-            owner={owner}
-            online={online}
-            habitTitle={metric.habit ? titles.get(metric.habit) : undefined}
-            pageSize={PAGE_SIZE}
-            addLabel={t('actions.record')}
-            onAdd={open.includes(metric) ? () => setRecording({ metric, owner }) : undefined}
-            originLink={originLink(metric)}
-          />
-        ))}
-      </Stack>
-    );
+  const originOf = ({ habit, process_source: source }: GoalMetric) => {
+    if (habit) return `/habits/${habit}`;
+    if (source === 'savings_total')
+      return goal.objective ? `/vision/objectives/${goal.objective.id}` : undefined;
+    return source === 'plan_progress' || source === 'task_progress'
+      ? `/goals/${goal.id}?tab=plan`
+      : undefined;
   };
   const offline = online ? undefined : t('offline');
   // The dialog is closed by then, so a failure is told in a toast.
@@ -275,22 +254,31 @@ export function GoalSummaryDialog({
       </Stack>
     ),
   };
+  const everyMetric = metricsOf(goal);
+  const metric =
+    everyMetric.find((item) => item.metric.id === chosen) ??
+    (asked ? everyMetric.find((item) => own.includes(item.metric)) : undefined) ??
+    everyMetric[0];
   const metrics = {
     value: 'metrics',
     label: t('detail.metrics'),
-    panel: (
-      <Stack gap={5}>
-        {metricList(goal)}
-        {goal.subgoals.map((sub) => (
-          <Stack as="section" key={sub.id} gap={3}>
-            <Text as="h3" variant="label" tone="muted">
-              {sub.title}
-            </Text>
-            {metricList(sub)}
-          </Stack>
-        ))}
-      </Stack>
-    ),
+    empty: !metric,
+    panel: metric ? (
+      <GoalMetricSummary
+        goal={goal}
+        shown={metric}
+        today={today}
+        online={online}
+        habitTitles={titles}
+        originOf={originOf}
+        onLeave={onClose}
+        onShow={setChosen}
+        onRecord={(next) => {
+          setChosen(next.metric.id);
+          setRecording(next);
+        }}
+      />
+    ) : null,
   };
   const plan = {
     value: 'plan',
@@ -340,7 +328,7 @@ export function GoalSummaryDialog({
       path={trailOf(goal, today)}
       detailTo={`/goals/${goal.id}`}
       onClose={onClose}
-      defaultTab={asked ? 'metrics' : 'summary'}
+      defaultTab={asked || chosen ? 'metrics' : 'summary'}
       action={action}
       tabs={[summary, metrics, plan]}
     />

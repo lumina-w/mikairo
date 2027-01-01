@@ -255,7 +255,46 @@
       "noValuesYet": "Sin métricas.",
       "historyPages": "Páginas de los valores de {{metric}}",
       "trend": "Evolución de {{metric}}",
-      "historyOffline": "Sus valores se ven con conexión."
+      "historyOffline": "Sus valores se ven con conexión.",
+      "chartLater": "Su gráfica aparece cuando tenga dos valores.",
+      "chartGone": "No hay gráfica: lo que calcula esta métrica cambió después del cierre.",
+      "choose": "Métrica",
+      "chooseOf": "Métrica de {{part}}",
+      "ofGoal": "De la meta",
+      "ofPart": "De la parte {{part}}",
+      "origin": {
+        "manual": "Lo registras tú",
+        "habit": "Se calcula con tu hábito {{habit}}",
+        "someHabit": "Se calcula con un hábito",
+        "plan_progress": "Se calcula con el plan de sus hábitos",
+        "task_progress": "Se calcula con sus tareas",
+        "savings_total": "Se calcula con los ahorros de su objetivo"
+      },
+      "sentence": {
+        "active": {
+          "up": "Vas en {{value}} de {{target}}.",
+          "down": "Vas en {{value}} y el objetivo es bajar a {{target}}.",
+          "target": "Ya llegaste al objetivo.",
+          "minimum": "Ya llegaste al mínimo ({{minimum}}).",
+          "missing": "Aún no llegas al mínimo ({{minimum}})."
+        },
+        "closed": {
+          "up": "Quedó en {{value}} de {{target}}.",
+          "down": "Quedó en {{value}} y el objetivo era bajar a {{target}}.",
+          "target": "Llegó al objetivo.",
+          "minimum": "Llegó al mínimo ({{minimum}}).",
+          "missing": "No llegó al mínimo ({{minimum}})."
+        },
+        "none": {
+          "active": "Aún no tiene valor.",
+          "closed": "Se cerró sin valor.",
+          "next": "Todavía no empieza."
+        },
+        "aims": {
+          "up": "Mínimo: {{minimum}}. Objetivo: {{target}}.",
+          "down": "Mínimo: bajar a {{minimum}}. Objetivo: bajar a {{target}}."
+        }
+      }
     },
     "sheet": {
       "title": "Añadir un valor a {{metric}}",
@@ -567,7 +606,6 @@
   "history": {
     "filter": "Resultado",
     "all": "Todas",
-    "noOptions": "No hay opciones.",
     "none": "No hay metas con este resultado.",
     "results": {
       "approved": "Aprobadas",

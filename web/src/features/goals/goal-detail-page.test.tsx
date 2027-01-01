@@ -56,6 +56,16 @@ const answering = (goal: Goal, others: Goal[] = []) =>
     ),
   );
 
+/** The values of a computed metric from the first day of December on. */
+const daily = (...values: number[]) =>
+  server.use(
+    http.get('/goal-metrics/{id}/history', () =>
+      HttpResponse.json(
+        values.map((value, index) => ({ local_date: `2026-12-0${index + 1}`, value })),
+      ),
+    ),
+  );
+
 function mount(element: ReactNode, path = '/', route = path) {
   const router = createMemoryRouter([{ path, element }], { initialEntries: [route] });
   const client = new QueryClient({
@@ -209,8 +219,10 @@ describe('the tabs of a goal', () => {
     expect(items()[1]).toHaveTextContent('Valor inicial');
   });
 
-  it('leads from a computed metric to what computes it', async () => {
+  it('leads from a computed metric, with its chart, to what computes it', async () => {
+    daily(0, 25, 50);
     await openPage(goalWith({ metrics: [computed] }), 'metrics');
+    expect(await screen.findByRole('img', { name: 'Evolución de Tareas hechas' })).toBeVisible();
     expect(screen.getByRole('link', { name: /Sale de sus tareas/ })).toHaveAttribute(
       'href',
       `/goals/${base.id}?tab=plan`,
@@ -237,6 +249,130 @@ describe('the tabs of a goal', () => {
     const levels = within(screen.getByRole('region', { name: 'Si se cerrara hoy' }));
     expect(levels.getByText(metric.title)).toBeInTheDocument();
     expect(levels.getByText('Falta')).toBeInTheDocument();
+  });
+});
+
+describe('the metrics in the summary of a goal (owner, 01-01-2027)', () => {
+  const pages = metricWith({
+    title: 'Lectura',
+    unit: 'pages',
+    current_value: 6,
+    minimum: 5,
+    target: 10,
+    reached_minimum: true,
+    reached_target: false,
+  });
+  async function openMetrics(goal: Goal) {
+    answering(goal);
+    const onClose = vi.fn();
+    const opened = mount(<GoalSummaryDialog goalId={goal.id} onClose={onClose} />);
+    await opened.user.click(await screen.findByRole('tab', { name: 'Métricas' }));
+    return { ...opened, onClose };
+  }
+  const recorded = (...days: number[]) =>
+    server.use(
+      http.get('/goal-metrics/{id}/readings', () =>
+        HttpResponse.json([...days].reverse().map(reading)),
+      ),
+    );
+
+  it('says where it stands over its chart, without the list of values', async () => {
+    recorded(1, 2, 3);
+    await openMetrics(goalWith({ metrics: [pages] }));
+    expect(
+      screen.getByText('Vas en 6 páginas de 10 páginas. Ya llegaste al mínimo (5 páginas).'),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: 'Evolución de Lectura' })).toBeVisible();
+    expect(screen.getByText('Lo registras tú')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: /^Valores de/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Métrica' })).not.toBeInTheDocument();
+  });
+
+  it.each<[string, Partial<GoalMetric>, Partial<Goal>, string]>([
+    [
+      'one that goes down',
+      { direction: 'down', minimum: 8, target: 5, reached_minimum: true },
+      {},
+      'Vas en 6 páginas y el objetivo es bajar a 5 páginas. Ya llegaste al mínimo (8 páginas).',
+    ],
+    [
+      'one with no value',
+      { current_value: null, reached_minimum: false },
+      {},
+      'Aún no tiene valor. Mínimo: 5 páginas. Objetivo: 10 páginas.',
+    ],
+    [
+      'one of a goal that failed',
+      { current_value: 4, reached_minimum: false },
+      { status: 'failed' },
+      'Quedó en 4 páginas de 10 páginas. No llegó al mínimo (5 páginas).',
+    ],
+    [
+      'one of a goal that starts later',
+      {},
+      { first_day: '2026-12-20' },
+      'Todavía no empieza. Mínimo: 5 páginas. Objetivo: 10 páginas.',
+    ],
+  ])('puts in words %s', async (_name, change, over, sentence) => {
+    await openMetrics(goalWith({ ...over, metrics: [{ ...pages, ...change }] }));
+    expect(screen.getByText(sentence)).toBeInTheDocument();
+  });
+
+  it('says when the chart appears while there is a single value', async () => {
+    recorded(1);
+    await openMetrics(goalWith({ metrics: [pages] }));
+    expect(
+      await screen.findByText('Su gráfica aparece cuando tenga dos valores.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /^Evolución de/ })).not.toBeInTheDocument();
+  });
+
+  it('draws a computed metric and leads to what computes it', async () => {
+    daily(0, 50);
+    const { user, onClose } = await openMetrics(goalWith({ metrics: [computed] }));
+    expect(await screen.findByRole('img', { name: 'Evolución de Tareas hechas' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Registrar avance' })).not.toBeInTheDocument();
+    const origin = screen.getByRole('link', { name: 'Se calcula con sus tareas' });
+    expect(origin).toHaveAttribute('href', `/goals/${base.id}?tab=plan`);
+    await user.click(origin);
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('tells why a closed goal has no chart of a computed metric', async () => {
+    daily();
+    await openMetrics(goalWith({ status: 'approved', metrics: [computed] }));
+    expect(await screen.findByText(/^No hay gráfica/)).toBeInTheDocument();
+  });
+
+  it('shows one metric at a time, the ones of its parts included', async () => {
+    daily(0, 50);
+    const part = {
+      ...goalWith(),
+      id: 'part',
+      title: 'Fortalecer piernas',
+      subgoals: [],
+      metrics: [computed],
+    };
+    const { user } = await openMetrics(goalWith({ metrics: [pages], subgoals: [part] }));
+    await user.click(screen.getByRole('combobox', { name: 'Métrica' }));
+    await user.click(await screen.findByRole('option', { name: 'Tareas hechas' }));
+    expect(
+      screen.getByRole('combobox', { name: 'Métrica de Fortalecer piernas' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^Vas en 6 páginas/)).not.toBeInTheDocument();
+  });
+
+  it('comes back to the metric whose value was being recorded', async () => {
+    const { user } = await openMetrics(goalWith({ metrics: [pages] }));
+    await user.click(screen.getByRole('button', { name: 'Registrar avance' }));
+    expect(
+      await screen.findByRole('dialog', { name: 'Añadir un valor a Lectura' }),
+    ).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(await screen.findByRole('tab', { name: 'Métricas' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 });
 

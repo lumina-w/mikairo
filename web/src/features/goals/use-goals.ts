@@ -21,6 +21,7 @@ export type MetricInput = components['schemas']['MetricInput'];
 export type Subgoal = components['schemas']['Subgoal'];
 export type GoalMetric = components['schemas']['GoalMetric'];
 export type MetricReading = components['schemas']['MetricReading'];
+export type MetricDayValue = components['schemas']['MetricDayValue'];
 export type ReadingInput = components['schemas']['ReadingInput'];
 
 /** What a goal can be: running, or in the history of any period. */
@@ -118,7 +119,23 @@ export function useMetricReadings(metricId: string, online = true) {
   );
   const pulled = local?.pulled.filter((row) => !(row as { is_deleted?: boolean }).is_deleted);
   const base = query.data ?? (pulled && pulled.length > 0 ? pulled : undefined);
-  return { data: mergePendingReadings(base, local?.pending ?? [], metricId) };
+  const { error, isPending, refetch } = query;
+  return {
+    data: mergePendingReadings(base, local?.pending ?? [], metricId),
+    error,
+    isPending,
+    refetch,
+  };
+}
+
+/** The value of a computed metric on each counted day, oldest first; the server derives it. */
+export function useMetricHistory(metricId: string, online = true) {
+  return useQuery({
+    queryKey: queryKeys.goals.history(metricId),
+    queryFn: () =>
+      unwrap(api.GET('/goal-metrics/{id}/history', { params: { path: { id: metricId } } })),
+    enabled: online,
+  });
 }
 
 /**

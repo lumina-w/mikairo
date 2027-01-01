@@ -1,6 +1,27 @@
 import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('follow and close a goal (flow 14)', () => {
+  test('shows a metric with its chart in one part of the summary', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.clock.setFixedTime(new Date('2026-12-10T15:00:00Z'));
+    await page.goto('/goals');
+    await page
+      .getByRole('button', { name: 'Correr una carrera de diez kilómetros', exact: true })
+      .click();
+    const summary = page.getByRole('dialog', { name: 'Correr una carrera de diez kilómetros' });
+    await summary.getByRole('tab', { name: 'Métricas' }).click();
+    await summary.getByRole('combobox', { name: /^Métrica/ }).click();
+    await page.getByRole('option', { name: 'Plan de entrenamiento' }).click();
+    await expect(
+      summary.getByRole('img', { name: 'Evolución de Plan de entrenamiento' }),
+    ).toBeVisible();
+    await expect(
+      summary.getByRole('link', { name: 'Se calcula con el plan de sus hábitos' }),
+    ).toBeVisible();
+    await expect(summary.getByRole('button', { name: 'Parte siguiente' })).toHaveCount(0);
+    await expectAccessible(page);
+  });
+
   test('records a value on an outcome metric', async ({ page }) => {
     // The month of the example goal.
     await page.clock.setFixedTime(new Date('2026-12-10T15:00:00Z'));

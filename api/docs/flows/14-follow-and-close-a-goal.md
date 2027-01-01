@@ -174,9 +174,9 @@ for each user:
   with a selector when the goal and its parts have several. A sentence says its
   value, its target and whether it reached its minimum; under it, its chart as
   wide as the dialog, with the minimum and the target on the axis, and a line
-  with where the value comes from. With a single value there is no chart, and
-  the sentence is enough. The list of values and deleting one are only on the
-  page.
+  with where the value comes from. With a single value there is no chart: a line
+  says when it appears or, on a closed goal, the sentence is enough. The list of
+  values and deleting one are only on the page.
 - **Goals** (`/goals`): each goal shows its progress bar and a
   "To close" badge during its window.
 - States: offline (readings and closing disabled, R30), window open,

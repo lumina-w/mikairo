@@ -372,15 +372,23 @@ describe('the Goals page (flow 13)', () => {
     expect(within(rows[1]!).getByRole('img', { name: '20 monedas ganadas' })).toBeInTheDocument();
     expect(rows[2]).toHaveTextContent('Meta mensual · Diciembre de 2026');
     expect(screen.queryByText('La de este mes')).not.toBeInTheDocument();
-    for (const name of ['Mes anterior', /^Filtrar/])
+    for (const name of ['Mes anterior', /^Filtrar y organizar/])
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
     expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('combobox', { name: 'Resultado' }));
-    await user.click(await screen.findByRole('option', { name: 'Archivadas' }));
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    const filterBy = async (result: string) => {
+      await user.click(screen.getByRole('button', { name: /^Filtrar/ }));
+      const dialog = await screen.findByRole('dialog', { name: 'Filtrar' });
+      await user.click(within(dialog).getByRole('combobox', { name: /^Resultado/ }));
+      await user.click(await screen.findByRole('option', { name: result }));
+      await user.keyboard('{Escape}');
+      await user.click(within(dialog).getByRole('button', { name: 'Aplicar' }));
+    };
+    await filterBy('Archivadas');
     expect(screen.getByText('No hay metas con este resultado.')).toBeInTheDocument();
-    await user.click(screen.getByRole('combobox', { name: 'Resultado' }));
-    await user.click(await screen.findByRole('option', { name: 'Fallidas' }));
+    await filterBy('Fallidas');
+    expect(screen.queryByRole('button', { name: /^La semanal/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^La mensual/ }));
     expect(await screen.findByRole('dialog', { name: 'La mensual' })).toBeInTheDocument();
   });
@@ -397,6 +405,10 @@ describe('the Goals page (flow 13)', () => {
     expect(screen.queryByText('La fallida')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
     expect(screen.getAllByRole('button', { name: /^Archivada \d/ })).toHaveLength(1);
+
+    await user.click(screen.getByRole('button', { name: 'Resultado: Archivadas' }));
+    expect(screen.getAllByRole('button', { name: /^(Archivada \d|La fallida)/ })).toHaveLength(10);
+    expect(screen.getByText('12 metas')).toBeInTheDocument();
   });
 
   it('restores an archived goal from the card of its period', async () => {
@@ -546,6 +558,27 @@ describe('the Goals page (flow 13)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
     expect(await within(dialog).findByText('Área')).toBeInTheDocument();
     expect(within(dialog).queryByText('Objetivo')).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('combobox', { name: /Área/ }));
+    await user.click(screen.getAllByRole('option')[0]!);
+    // Its category can stay empty.
+    expect(within(dialog).getByRole('button', { name: 'Siguiente' })).not.toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
+  it('asks an older goal for its category when it is edited', async () => {
+    const goal = goalNow({ category: null });
+    listing(goal);
+    server.use(http.get('/goals/{id}', () => HttpResponse.json(goal)));
+    const { user } = renderAt(`/goals/${goal.id}/edit`);
+    const dialog = await screen.findByRole('dialog', { name: 'Editar meta' });
+    for (let step = 0; step < 2; step += 1)
+      await user.click(within(dialog).getByRole('button', { name: 'Siguiente' }));
+    expect(within(dialog).getAllByText('Elige una categoría.')).not.toHaveLength(0);
+    await user.click(within(dialog).getByRole('combobox', { name: /Categoría/ }));
+    await user.click(screen.getAllByRole('option')[0]!);
+    expect(within(dialog).queryByText('Elige una categoría.')).not.toBeInTheDocument();
   });
 
   it('opens each step once the one before is complete', async () => {
@@ -557,6 +590,11 @@ describe('the Goals page (flow 13)', () => {
     expect(within(dialog).queryByRole('tab')).not.toBeInTheDocument();
 
     await user.click(within(dialog).getByRole('combobox', { name: /Área/ }));
+    await user.click(screen.getAllByRole('option')[0]!);
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
+    expect(within(dialog).getAllByText('Elige una categoría.')).not.toHaveLength(0);
+    await user.click(within(dialog).getByRole('combobox', { name: /Categoría/ }));
+    expect(screen.queryByRole('option', { name: 'Sin categoría' })).not.toBeInTheDocument();
     await user.click(screen.getAllByRole('option')[0]!);
     await user.click(next());
     const title = within(dialog).getByRole('textbox', { name: /^Título/ });
@@ -573,6 +611,8 @@ describe('the Goals page (flow 13)', () => {
     const next = () => within(dialog).getByRole('button', { name: 'Siguiente' });
     await user.click(next());
     await user.click(within(dialog).getByRole('combobox', { name: /Área/ }));
+    await user.click(screen.getAllByRole('option')[0]!);
+    await user.click(within(dialog).getByRole('combobox', { name: /Categoría/ }));
     await user.click(screen.getAllByRole('option')[0]!);
     await user.click(next());
     await user.type(within(dialog).getByRole('textbox', { name: /^Título/ }), 'Dormir mejor');
@@ -719,6 +759,7 @@ describe('a closed goal (flow 14)', () => {
     const sub = { ...failed, category: 'sleep', subgoals: [], habits: [], period_habits: [] };
     const goal: Goal = {
       ...failed,
+      category: 'health.physical',
       habits: [],
       period_habits: [],
       subgoals: [

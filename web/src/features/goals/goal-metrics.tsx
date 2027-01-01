@@ -9,9 +9,6 @@ import type { GoalLinks } from '@/features/goals/use-goal-links';
 import type { Goal, GoalMetric, Subgoal } from '@/features/goals/use-goals';
 import type { LocalDate, WeekStartDay } from '@/shared/lib/dates';
 
-/** Ten a page, as every history of a page. */
-const PAGE_SIZE = 10;
-
 /**
  * The Metrics tab (flow 14, steps 1 to 3): each metric of the goal and of its parts with its value
  * and its history; an outcome metric takes values here, a process one leads to what computes it.
@@ -64,9 +61,6 @@ export function GoalMetrics({
                     owner={owner}
                     online={online}
                     habitTitle={metric.habit ? habitTitles.get(metric.habit) : undefined}
-                    pageSize={PAGE_SIZE}
-                    deletable
-                    addLabel={t('detail.metric.add')}
                     onAdd={open.includes(metric) ? () => setAdding({ metric, owner }) : undefined}
                     originLink={originLink(metric)}
                   />
