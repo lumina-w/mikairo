@@ -648,7 +648,8 @@ function GoalForm({
           change({ deadline });
           changeSubgoals(() => ({ deadline }));
         }}
-        notice={notice}
+        // Offline the dialog already says why nothing can be saved.
+        notice={online ? notice : undefined}
       />
     ),
     place: () => (
@@ -739,6 +740,7 @@ function GoalForm({
         tasksAvailable={!asSubgoal}
         savingsAvailable={savingsCurrency !== undefined}
         savingsCurrency={savingsCurrency ?? 'cop'}
+        failed={saveError !== undefined}
         openKey={openMetric}
         onOpen={(key) => {
           setSaveError(undefined);

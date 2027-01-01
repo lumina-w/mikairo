@@ -184,7 +184,8 @@ them offline.
     The older `?view=now`, `next` and `archived` still work.
 - `/goals/new?horizon=&period_start=&parent_id=&subgoal_of_id=`: the form, a
   dialog over the screen the person is on; its address opens it over `/goals`.
-  Five steps that never scroll: period, area and category (only the
+  Five steps that never scroll, in a card of 640 by 560 px on every one (a
+  sheet as tall as its step on a phone): period, area and category (only the
   category for a sub-goal; an objective of the quarter may leave it empty),
   goal (title and deadline), reason (why, verification and the optional
   notes), habits (optional) and metrics, one metric at a time. The habits are

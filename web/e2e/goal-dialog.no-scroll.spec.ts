@@ -5,8 +5,8 @@ import examples from '../src/mocks/examples.gen.json' with { type: 'json' };
 
 /**
  * No step of the goal form scrolls, in both languages: 360x640 in the mobile project, where it
- * rises from the bottom edge, and 1280x720 in the desktop one, where it is a centered card. Its
- * height is the one of the step, up to a limit.
+ * rises from the bottom edge, and 1280x720 in the desktop one, where it is a centered card of
+ * 640 by 560 px on every step, so its buttons never move.
  */
 
 const dialogOf = (page: Page) => page.getByRole('dialog');
@@ -29,6 +29,12 @@ async function fits(page: Page, step: string): Promise<void> {
     ),
   );
   expect.soft(past, step).toBeLessThanOrEqual(0);
+  // On the card nothing goes in parts either: a step that needs them has to be split.
+  if ((page.viewportSize()?.width ?? 0) < 768) return;
+  const box = await dialogOf(page).boundingBox();
+  const size = [Math.round(box?.width ?? 0), Math.round(box?.height ?? 0)];
+  expect.soft(size, `${step}, size`).toEqual([640, 560]);
+  await expect.soft(dialogOf(page).locator('[data-part=parts]'), `${step}, parts`).toHaveCount(0);
 }
 
 const submit = (page: Page) => dialogOf(page).locator('button[type=submit]').click();
@@ -77,17 +83,13 @@ test.beforeEach(async ({ page }, info) => {
 });
 
 for (const lang of ['es', 'en'] as const) {
-  test(`a new goal fits ${lang}`, async ({ page }, info) => {
+  test(`a new goal fits ${lang}`, async ({ page }) => {
     await start(page, lang, { responses: goalHabits });
     await page.goto('/goals/new?horizon=monthly');
     await dialogOf(page).locator('button:has(.lucide-shopping-bag)').waitFor();
     await fits(page, 'period, locked');
     await dialogOf(page).getByRole('radio').nth(0).click();
     await fits(page, 'period');
-    if (info.project.name === 'desktop') {
-      const box = await dialogOf(page).boundingBox();
-      expect(box?.width).toBeLessThanOrEqual(720);
-    }
     await submit(page);
     await dialogOf(page).getByRole('combobox').first().waitFor();
     await fits(page, 'place');

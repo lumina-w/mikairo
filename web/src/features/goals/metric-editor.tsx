@@ -244,7 +244,7 @@ export function MetricEditor({
   return (
     <Stack gap={4}>
       <StepDialogFields>
-        <Labeled id={`${ids}-kind`} label={t('form.kind')}>
+        <Labeled id={`${ids}-kind`} label={t('form.kind')} required>
           <SegmentedControl
             aria-labelledby={`${ids}-kind`}
             value={metric.kind}
@@ -270,7 +270,7 @@ export function MetricEditor({
       </StepDialogFields>
       <StepDialogFields keepColumns>
         {outcome ? (
-          <OutcomeUnit metric={metric} onChange={onChange} />
+          <OutcomeUnit metric={metric} required onChange={onChange} />
         ) : (
           <>
             <SelectField

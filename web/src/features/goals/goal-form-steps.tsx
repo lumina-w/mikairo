@@ -3,6 +3,7 @@ import {
   Checkbox,
   FormField,
   IconButton,
+  Label,
   ListRow,
   MultiSelectField,
   RadioCardGroup,
@@ -30,7 +31,7 @@ import { creatablePeriods, type GoalHorizon, isHorizon } from '@/features/goals/
 import { usePeriodRange } from '@/features/goals/use-period-range';
 import { type LinkedHabit, MetricEditor } from '@/features/goals/metric-editor';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
-import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
+import { PHONE_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
 import type { WeekRule } from '@/shared/lib/dates';
 import { formatNumber } from '@/shared/lib/format';
 
@@ -77,9 +78,9 @@ export function PeriodStep({
       {about ? <Text>{about}</Text> : null}
       {horizonFixed ? null : (
         <Stack gap={2}>
-          <Text as="p" id={`${ids}-horizon`} variant="label">
+          <Label id={`${ids}-horizon`} required>
             {t('form.horizon')}
-          </Text>
+          </Label>
           <SegmentedControl
             aria-labelledby={`${ids}-horizon`}
             value={horizon}
@@ -96,6 +97,7 @@ export function PeriodStep({
       {periodFixed ? null : (
         <RadioCardGroup
           legend={t('form.period')}
+          required
           columns={2}
           size="sm"
           value={periodStart}
@@ -183,7 +185,7 @@ export function PlaceStep({
   );
 }
 
-/** The title and the deadline. */
+/** The title, in a row of its own, and the deadline. */
 export function GoalStepFields({
   draft,
   change,
@@ -205,19 +207,19 @@ export function GoalStepFields({
   return (
     <>
       {about ? <Text tone="muted">{about}</Text> : null}
+      <FormField
+        label={t('form.name')}
+        placeholder={t('form.namePlaceholder')}
+        helper={t('form.nameHelper')}
+        required
+        maxLength={80}
+        counterLabel={counterLabel}
+        errorMessages={{ valueMissing: t('form.nameShort') }}
+        error={problems.includes('titleDigits') ? t('form.nameDigits') : undefined}
+        value={draft.title}
+        onChange={(event) => change({ title: event.target.value })}
+      />
       <StepDialogFields>
-        <FormField
-          label={t('form.name')}
-          placeholder={t('form.namePlaceholder')}
-          helper={t('form.nameHelper')}
-          required
-          maxLength={80}
-          counterLabel={counterLabel}
-          errorMessages={{ valueMissing: t('form.nameShort') }}
-          error={problems.includes('titleDigits') ? t('form.nameDigits') : undefined}
-          value={draft.title}
-          onChange={(event) => change({ title: event.target.value })}
-        />
         <FormField
           type="date"
           calendar={{
@@ -317,8 +319,25 @@ export function HabitsStep({
   );
 }
 
-/** A name in one line of a phone, so five metrics fit; its actions keep the whole name. */
-const shortened = (name: string) => (name.length > 26 ? `${name.slice(0, 25).trimEnd()}…` : name);
+/**
+ * A name in one line of a phone or of a column of the card, so five fit; its actions keep the whole
+ * name.
+ */
+const shortened = (name: string, card: boolean) => {
+  const most = card ? 22 : 26;
+  return name.length > most ? `${name.slice(0, most - 1).trimEnd()}…` : name;
+};
+
+/** The rows of a list: two columns on the card, where five do not fit in one, and one on a phone. */
+function Rows({ card, children }: { card: boolean; children: ReactNode }) {
+  return card ? (
+    <StepDialogFields as="ul">{children}</StepDialogFields>
+  ) : (
+    <Stack as="ul" gap={1}>
+      {children}
+    </Stack>
+  );
+}
 
 /** Of a reschedule: the sub-goals of the failed goal, each carried over or not, and its editor. */
 export function SubgoalsStep({
@@ -333,18 +352,18 @@ export function SubgoalsStep({
   onEdit: (id: string) => void;
 }) {
   const { t } = useTranslation('goals');
-  const wide = useMediaQuery(DESKTOP_QUERY);
+  const card = !useMediaQuery(PHONE_QUERY);
   return (
     <>
       <Text tone="muted">{t('form.subgoalsHint')}</Text>
-      <Stack as="ul" gap={1} aria-label={t('form.steps.subgoals')}>
+      <Rows card={card}>
         {subgoals.map((sub) => {
           const name = sub.draft.title;
           return (
             <ListRow
               key={sub.id}
               as="li"
-              title={wide ? name : shortened(name)}
+              title={shortened(name, card)}
               description={
                 sub.included && incomplete(sub)
                   ? t('form.subgoalIncomplete')
@@ -372,7 +391,7 @@ export function SubgoalsStep({
             />
           );
         })}
-      </Stack>
+      </Rows>
     </>
   );
 }
@@ -386,6 +405,7 @@ export function MetricsStep({
   tasksAvailable,
   savingsAvailable,
   savingsCurrency,
+  failed,
   openKey,
   onOpen,
 }: {
@@ -399,12 +419,14 @@ export function MetricsStep({
   /** Whether "Saved in the period" is offered: its objective has savings plans. */
   savingsAvailable: boolean;
   savingsCurrency: Currency;
+  /** The notice of a failed save takes the room of the one about the limit. */
+  failed: boolean;
   /** The metric being edited; the list shows without one. */
   openKey: string | undefined;
   onOpen: (key: string | undefined) => void;
 }) {
   const { t, i18n } = useTranslation('goals');
-  const wide = useMediaQuery(DESKTOP_QUERY);
+  const card = !useMediaQuery(PHONE_QUERY);
   const index = metrics.findIndex((metric) => metric.key === openKey);
   const open = metrics[index];
   const pending = metrics.some((metric) => metricProblems(metric).length > 0);
@@ -464,14 +486,14 @@ export function MetricsStep({
     );
   return (
     <>
-      <Stack as="ul" gap={1} aria-label={t('form.metrics')}>
+      <Rows card={card}>
         {metrics.map((metric, position) => {
           const name = metric.title.trim() || t('form.metricUntitled', { n: position + 1 });
           return (
             <ListRow
               key={metric.key}
               as="li"
-              title={wide ? name : shortened(name)}
+              title={shortened(name, card)}
               description={
                 metricProblems(metric).length > 0
                   ? t('form.metricIncomplete')
@@ -504,10 +526,10 @@ export function MetricsStep({
             />
           );
         })}
-      </Stack>
+      </Rows>
       {metrics.length < MAX_METRICS ? (
         <Stack direction="horizontal">{add}</Stack>
-      ) : (
+      ) : failed ? null : (
         <Text variant="caption" tone="muted">
           {t('form.metricsMax')}
         </Text>
