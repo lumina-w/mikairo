@@ -1,39 +1,52 @@
-import { Button, GoalPaceRow, ListRow, ListSection, MetricRow, Stack, Text } from '@mikairo/ui';
+import { Button, ListRow, ListSection, Stack, Text, toast } from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Check, CornerDownRight, ListChecks, Pencil, Target, Telescope } from 'lucide-react';
+import {
+  ArchiveRestore,
+  Check,
+  CornerDownRight,
+  ListChecks,
+  Pencil,
+  Target,
+  Telescope,
+} from 'lucide-react';
 import { type ReactElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
-import { useMetricRowProps } from '@/features/goals/goal-metric-format';
+import { MetricBlock } from '@/features/goals/goal-metric-block';
+import { GoalCover, GoalState } from '@/features/goals/goal-overview';
 import { inClosingWindow } from '@/features/goals/goal-periods';
-import { minimumReached, recordable } from '@/features/goals/goal-standing';
+import { recordable } from '@/features/goals/goal-standing';
 import { RecordValue } from '@/features/goals/record-value';
-import { type Goal, type GoalMetric, type Subgoal, useAllGoals } from '@/features/goals/use-goals';
+import {
+  type Goal,
+  type GoalMetric,
+  type Subgoal,
+  useAllGoals,
+  useUnarchiveGoal,
+} from '@/features/goals/use-goals';
 import { useGoalPeriod } from '@/features/goals/use-goal-period';
 import { useGoalPlaces, useGoalTrail } from '@/features/goals/use-goal-places';
-import { DetailDialog, DetailPanel } from '@/features/today/detail/detail-dialog';
+import {
+  type DetailAction,
+  DetailDialog,
+  DetailPanel,
+} from '@/features/today/detail/detail-dialog';
+import { describeError } from '@/shared/api/describe-error';
 import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
 import { deviceTimeZone, todayIn, weekRuleOf, weekStartDayOn } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
+/** Six a page, as every history of a dialog. */
+const PAGE_SIZE = 6;
+
 type Recording = { metric: GoalMetric; owner: Goal | Subgoal };
 
-function Fact({ label, children }: { label: string; children: string }) {
-  return (
-    <Stack gap={1}>
-      <Text as="h3" variant="label" tone="muted">
-        {label}
-      </Text>
-      <Text>{children}</Text>
-    </Stack>
-  );
-}
-
 /**
- * The summary of a goal over the page (flow 14): its pace, the objective it is for, its metrics and
- * its plan, with Edit as its one action. Opened by id from any page; a sub-goal shows its goal. A
+ * The summary of a goal over the page (flow 14): why it matters and its pace, the objective it is
+ * for, its metrics with their values and its plan, with one action: closing it while it waits for
+ * it, editing it while it is open, restoring it once archived. Opened by id from any page; a sub-goal shows its goal. A
  * step or the goal above takes the place of the one on screen, and so does the sheet that records a
  * value: nothing opens on top of it.
  */
@@ -47,13 +60,13 @@ export function GoalSummaryDialog({
   record?: boolean;
   onClose: () => void;
 }) {
-  const { t, i18n } = useTranslation('goals');
+  const { t } = useTranslation('goals');
   const me = useMe();
   const online = useOnline();
   const openForm = useOpenForm();
   const navigate = useNavigate();
   const goals = useAllGoals();
-  const rowProps = useMetricRowProps();
+  const restore = useUnarchiveGoal();
   const placesOf = useGoalPlaces();
   const trailOf = useGoalTrail();
   const [shown, setShown] = useState(goalId);
@@ -166,50 +179,73 @@ export function GoalSummaryDialog({
       {link}
     </ListRow>
   );
+  /** Where the value of a computed metric comes from, in the page that has it. */
+  const originLink = ({ habit, process_source: source }: GoalMetric) => {
+    const to = habit
+      ? `/habits/${habit}`
+      : source === 'savings_total'
+        ? goal.objective && `/vision/objectives/${goal.objective.id}`
+        : source === 'plan_progress' || source === 'task_progress'
+          ? `/goals/${goal.id}?tab=plan`
+          : undefined;
+    return to ? <Link to={to} onClick={onClose} /> : undefined;
+  };
   const metricList = (owner: Goal | Subgoal) => {
     const open = recordable(owner, today);
     return (
-      <Stack as="ul" gap={4}>
-        {owner.metrics.map((metric, index) => {
-          const base = rowProps(metric, metric.habit ? titles.get(metric.habit) : undefined);
-          const add = open.includes(metric)
-            ? {
-                addValueLabel: t('actions.record'),
-                onAddValue: () => setRecording({ metric, owner }),
-              }
-            : {};
-          return (
-            <MetricRow
-              key={metric.id}
-              as="li"
-              divider={index > 0}
-              {...base}
-              {...add}
-              closed={owner.status !== 'active'}
-            />
-          );
-        })}
+      <Stack as="ul" gap={6}>
+        {owner.metrics.map((metric) => (
+          <MetricBlock
+            key={metric.id}
+            metric={metric}
+            owner={owner}
+            online={online}
+            habitTitle={metric.habit ? titles.get(metric.habit) : undefined}
+            pageSize={PAGE_SIZE}
+            addLabel={t('actions.record')}
+            onAdd={open.includes(metric) ? () => setRecording({ metric, owner }) : undefined}
+            originLink={originLink(metric)}
+          />
+        ))}
       </Stack>
     );
   };
+  const offline = online ? undefined : t('offline');
+  // The dialog is closed by then, so a failure is told in a toast.
+  const bringBack = () =>
+    void restore.mutateAsync(goal.id).then(
+      () => toast(t('archived.restored'), { tone: 'success' }),
+      (reason: unknown) => toast(describeError(reason)),
+    );
+  let action: DetailAction | undefined;
+  if (inClosingWindow(goal, today))
+    action = {
+      label: t('card.close'),
+      icon: Check,
+      onSelect: () => void navigate(`/goals/${goal.id}?tab=closing`),
+    };
+  else if (goal.status === 'active' && goal.period_end >= today)
+    action = {
+      label: t('actions.edit'),
+      icon: Pencil,
+      onSelect: () => openForm(`/goals/${goal.id}/edit`),
+      disabledReason: offline,
+    };
+  else if (goal.status === 'archived')
+    action = {
+      label: t('archived.restore'),
+      icon: ArchiveRestore,
+      onSelect: bringBack,
+      disabledReason: offline,
+    };
 
   const summary = {
     value: 'summary',
     label: t('detail.summary'),
     panel: (
       <Stack gap={4}>
-        <GoalPaceRow
-          title={t(`horizonGoal.${goal.horizon}`)}
-          horizonLabel={period.line(goal)}
-          progress={goal.progress_pct}
-          expected={goal.expected_pct}
-          minimumReached={minimumReached(goal)}
-          status={goal.status}
-          statusLabel={t(`status.${goal.status}`)}
-          labels={{ progress: t('pace.progress'), expected: t('pace.expected') }}
-          progressText={(progress, expected) => t('pace.text', { progress, expected })}
-          locale={i18n.language}
-        />
+        <GoalState goal={goal} today={today} />
+        <GoalCover goal={goal} today={today} layout="split" headingLevel={3} />
         <ListSection title={t('detail.leads')}>
           {goal.objective ? (
             pageRow(
@@ -230,8 +266,12 @@ export function GoalSummaryDialog({
           )}
           {above.map((item, index) => goalRow(item, index + 1, CornerDownRight))}
         </ListSection>
-        <Fact label={t('detail.why')}>{goal.why}</Fact>
-        <Fact label={t('detail.verification')}>{goal.verification}</Fact>
+        <Stack gap={1}>
+          <Text as="h3" variant="label" tone="muted">
+            {t('detail.verification')}
+          </Text>
+          <Text>{goal.verification}</Text>
+        </Stack>
       </Stack>
     ),
   };
@@ -301,22 +341,7 @@ export function GoalSummaryDialog({
       detailTo={`/goals/${goal.id}`}
       onClose={onClose}
       defaultTab={asked ? 'metrics' : 'summary'}
-      action={
-        inClosingWindow(goal, today)
-          ? {
-              label: t('card.close'),
-              icon: Check,
-              onSelect: () => void navigate(`/goals/${goal.id}?tab=closing`),
-            }
-          : goal.status === 'active' && goal.period_end >= today
-            ? {
-                label: t('actions.edit'),
-                icon: Pencil,
-                onSelect: () => openForm(`/goals/${goal.id}/edit`),
-                disabledReason: online ? undefined : t('offline'),
-              }
-            : undefined
-      }
+      action={action}
       tabs={[summary, metrics, plan]}
     />
   );

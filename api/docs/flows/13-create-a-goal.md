@@ -185,9 +185,10 @@ them offline.
   dialog over the screen the person is on; its address opens it over `/goals`.
   Five steps that never scroll: period and area (the category for a sub-goal),
   goal (title and deadline), reason (why, verification and the optional
-  notes), habits (optional) and metrics, one metric at a time. A step opens
-  once the earlier ones are complete, and closing with something filled in
-  asks first.
+  notes), habits (optional) and metrics, one metric at a time. The habits are
+  found by name in one list, and the chosen ones stay under the field, each
+  with a button that removes it. A step opens once the earlier ones are
+  complete, and closing with something filled in asks first.
 - `/goals/:id/edit`: the same dialog over the goal, with only what an edit can
   change (goal and reason) and a note that says why once the period started.
 

@@ -1,11 +1,18 @@
-import { CoinAmount, ListRow, ListSection, Stack, Text } from '@mikairo/ui';
+import {
+  CoinAmount,
+  ListRow,
+  ListSection,
+  type ListSectionHeadingLevel,
+  Stack,
+  Text,
+} from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { useWallet } from '@/features/gamification/use-wallet';
 import { useMetricAmount } from '@/features/goals/goal-metric-format';
 import { inClosingWindow } from '@/features/goals/goal-periods';
 import { BEHIND_POINTS, isBehind, minimumReached } from '@/features/goals/goal-standing';
-import type { Goal, GoalMetric } from '@/features/goals/use-goals';
+import type { Goal, GoalMetric, Subgoal } from '@/features/goals/use-goals';
 import { useHabit } from '@/features/habits/use-habits';
 import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 import { capitalizeFirst } from '@/shared/lib/format';
@@ -30,6 +37,67 @@ function MetricSource({ metric, divider }: { metric: GoalMetric; divider: boolea
 }
 
 /**
+ * The metrics of a goal or of one of its parts: the value of each, what it has to reach (one that
+ * goes down has to come down to it) and whether it reached its minimum.
+ */
+export function GoalLevels({
+  owner,
+  started,
+  title,
+  footer,
+  headingLevel = 'h3',
+}: {
+  owner: Goal | Subgoal;
+  /** Before its first day there is nothing to read yet. */
+  started: boolean;
+  title: string;
+  footer?: string;
+  headingLevel?: ListSectionHeadingLevel;
+}) {
+  const { t, i18n } = useTranslation('goals');
+  const locale = i18n.language;
+  const amountOf = useMetricAmount();
+  const active = owner.status === 'active';
+  const read = !active || started;
+  const levels = (metric: GoalMetric) => {
+    const way = metric.direction === 'down' ? 'down' : 'up';
+    const value = !read
+      ? undefined
+      : metric.current_value === null
+        ? t('measure.noValue')
+        : t(active ? 'measure.current' : 'measure.final', {
+            value: amountOf(metric, metric.current_value),
+          });
+    const words = [
+      value,
+      t(`measure.minimum.${way}`, { value: amountOf(metric, metric.minimum) }),
+      t(`measure.target.${way}`, { value: amountOf(metric, metric.target) }),
+    ];
+    return capitalizeFirst(words.filter(Boolean).join(' · '), locale);
+  };
+  return (
+    <ListSection title={title} headingLevel={headingLevel} {...(footer ? { footer } : {})}>
+      {owner.metrics.map((metric, index) => (
+        <ListRow
+          key={metric.id}
+          as="li"
+          divider={index < owner.metrics.length - 1}
+          title={metric.title}
+          description={levels(metric)}
+          {...(read
+            ? {
+                value: t(
+                  `measure.${active ? 'now' : 'ended'}.${metric.reached_minimum ? 'met' : 'missing'}`,
+                ),
+              }
+            : {})}
+        />
+      ))}
+    </ListSection>
+  );
+}
+
+/**
  * What the info button of a goal explains (flow 14, decisions 1 to 5): what approves it, how its
  * progress is worked out, where each value comes from and what closing it means. Once it is closed,
  * how each metric ended and its coins.
@@ -37,7 +105,6 @@ function MetricSource({ metric, divider }: { metric: GoalMetric; divider: boolea
 export function GoalMeasureInfo({ goal, today }: { goal: Goal; today: LocalDate }) {
   const { t, i18n } = useTranslation('goals');
   const locale = i18n.language;
-  const amountOf = useMetricAmount();
   const active = goal.status === 'active';
   const wallet = useWallet({ enabled: active });
   const { metrics } = goal;
@@ -48,47 +115,10 @@ export function GoalMeasureInfo({ goal, today }: { goal: Goal; today: LocalDate 
   const date = (value: LocalDate) => formatLocalDate(value, locale, longDate);
   const percent = (value: number) => t('card.percent', { progress: Math.round(value) });
 
-  /** Its value and what it has to reach; one that goes down has to come down to it. */
-  const levels = (metric: GoalMetric) => {
-    const way = metric.direction === 'down' ? 'down' : 'up';
-    const value =
-      active && !started
-        ? undefined
-        : metric.current_value === null
-          ? t('measure.noValue')
-          : t(active ? 'measure.current' : 'measure.final', {
-              value: amountOf(metric, metric.current_value),
-            });
-    const words = [
-      value,
-      t(`measure.minimum.${way}`, { value: amountOf(metric, metric.minimum) }),
-      t(`measure.target.${way}`, { value: amountOf(metric, metric.target) }),
-    ];
-    return capitalizeFirst(words.filter(Boolean).join(' · '), locale);
-  };
-  const levelRows = metrics.map((metric, index) => (
-    <ListRow
-      key={metric.id}
-      as="li"
-      divider={index < count - 1}
-      title={metric.title}
-      description={levels(metric)}
-      {...(active && !started
-        ? {}
-        : {
-            value: t(
-              `measure.${active ? 'now' : 'ended'}.${metric.reached_minimum ? 'met' : 'missing'}`,
-            ),
-          })}
-    />
-  ));
-
   if (!active)
     return (
       <Stack gap={3}>
-        <ListSection title={t('measure.result', { context })} headingLevel="h3">
-          {levelRows}
-        </ListSection>
+        <GoalLevels owner={goal} started={started} title={t('measure.result', { context })} />
         <Text variant="bodySm" tone="muted">
           {t(minimumReached(goal) ? 'detail.approvedBody' : 'detail.failedBody')}
         </Text>
@@ -113,9 +143,7 @@ export function GoalMeasureInfo({ goal, today }: { goal: Goal; today: LocalDate 
   const coins = wallet.data?.goal_coins[goal.horizon];
   return (
     <Stack gap={3}>
-      <ListSection title={t('measure.approval', { context })} headingLevel="h3">
-        {levelRows}
-      </ListSection>
+      <GoalLevels owner={goal} started={started} title={t('measure.approval', { context })} />
       <Text variant="bodySm" tone="muted">
         {t('measure.rule', { count })}
       </Text>

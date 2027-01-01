@@ -1,13 +1,11 @@
 import {
   Button,
   Checkbox,
-  CheckboxGroup,
   FormField,
   IconButton,
   ListRow,
-  PeriodNavigator,
+  MultiSelectField,
   RadioCardGroup,
-  SearchField,
   SegmentedControl,
   SelectField,
   Stack,
@@ -15,7 +13,7 @@ import {
   Text,
 } from '@mikairo/ui';
 import { List, Pencil, Plus, Trash2 } from 'lucide-react';
-import { type ReactNode, useId, useState } from 'react';
+import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   type CarriedSubgoal,
@@ -286,13 +284,7 @@ export function ReasonStep({ draft, change }: { draft: GoalDraft; change: Change
   );
 }
 
-const plain = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
-
-/** Optional: the active habits of the area that count, in pages that fit the dialog. */
+/** Optional: the active habits of the area that count, found by name in one list. */
 export function HabitsStep({
   habits,
   value,
@@ -303,65 +295,24 @@ export function HabitsStep({
   onChange: (habits: string[]) => void;
 }) {
   const { t } = useTranslation('goals');
-  const ids = useId();
-  const pageSize = useMediaQuery(DESKTOP_QUERY) ? 6 : 4;
-  const [query, setQuery] = useState('');
-  const [page, setPage] = useState(0);
-  const found = habits.filter((habit) => plain(habit.title).includes(plain(query.trim())));
-  const last = Math.max(0, Math.ceil(found.length / pageSize) - 1);
-  const current = Math.min(page, last);
-  const first = current * pageSize;
-  const shown = found.slice(first, first + pageSize);
   if (habits.length === 0) return <Text tone="muted">{t('form.habitsEmpty')}</Text>;
   return (
     <>
       <Text tone="muted">{t('form.habitsHint')}</Text>
-      {habits.length > pageSize ? (
-        <SearchField
-          label={t('form.habitSearch')}
-          placeholder={t('form.habitSearchPlaceholder')}
-          clearLabel={t('form.habitSearchClear')}
-          value={query}
-          onValueChange={(text) => {
-            setQuery(text);
-            setPage(0);
-          }}
-        />
-      ) : null}
-      {found.length === 0 ? (
-        <Text tone="muted">{t('form.habitSearchNone')}</Text>
-      ) : (
-        <CheckboxGroup
-          name={`${ids}-habits`}
-          legend={t('form.habits')}
-          legendHidden
-          columns={2}
-          labels={{
-            counter: (count, max) => t('form.counter', { count, max }),
-            maxReached: t('form.habitsMax'),
-          }}
-          value={value}
-          onValueChange={onChange}
-          options={shown.map((habit) => ({ value: habit.id, label: habit.title }))}
-        />
-      )}
-      {last > 0 ? (
-        <PeriodNavigator
-          aria-label={t('form.habitPages')}
-          label={t('form.habitRange', {
-            from: first + 1,
-            to: first + shown.length,
-            total: found.length,
-          })}
-          description={t('form.habitsChosen', { count: value.length })}
-          previousLabel={t('form.habitPrevious')}
-          nextLabel={t('form.habitNext')}
-          previousDisabledReason={current === 0 ? t('form.habitFirstPage') : undefined}
-          nextDisabledReason={current === last ? t('form.habitLastPage') : undefined}
-          onPrevious={() => setPage(current - 1)}
-          onNext={() => setPage(current + 1)}
-        />
-      ) : null}
+      <MultiSelectField
+        searchable
+        label={t('form.habits')}
+        searchLabels={{
+          placeholder: t('form.habitSearchPlaceholder'),
+          empty: t('form.habitSearchNone'),
+          chosen: t('form.habitsChosen'),
+          remove: (habit) => t('form.habitRemove', { habit }),
+          results: (count) => t('form.habitsFound', { count }),
+        }}
+        value={value}
+        onValueChange={onChange}
+        options={habits.map((habit) => ({ value: habit.id, label: habit.title }))}
+      />
     </>
   );
 }

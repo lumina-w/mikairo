@@ -87,7 +87,7 @@ already built or tested:
 | Today | In progress; its last changes are not tested |
 | Calendar | In progress; its last changes are not tested |
 | Vision | In progress: the main page is under review; the detail of an objective, tasks, savings, quarterly review, balance and weekly routine wait their turn |
-| Goals | In progress; its new page is not tested, and the redesign of the goal detail is half written, outside the branch |
+| Goals | In progress; its new page, its form and the redesigned goal detail are on the branch, not tested |
 | Habits | Not reviewed |
 | Sessions | Not reviewed |
 | Stopwatch | Not reviewed |
@@ -224,11 +224,11 @@ The session of a page in progress updates its row when its work is pushed.
   translations of `api` and `ui/dist` built again.
 - [ ] `ui`, `web`: **test the list view of Goals** (owner, 31-12-2026), written and
   not run: cards or a list from 1280 px in each section of Week and
-  Month (`goals-page.tsx`, `goal-card.tsx`). Its own columns
-  (`columns="goal"` of `HabitLogRow`) are a patch, not applied: until then the
-  list uses the columns of the habits. It needs `ui/dist` built again. Look at
-  the columns at 1280 px with a long metric title, and check that the list of
-  Today did not change.
+  Month (`goals-page.tsx`, `goal-card.tsx`), with its own columns
+  (`columns="goal"` of `HabitLogRow`), the days left in colour and the objective
+  on its own line. It needs `ui/dist` built again. Look at the columns at 1280 px
+  with a long goal title and a long metric title, at the cards at 360 px, and
+  check that the list of Today did not change.
 - [ ] `web`: what Goals has open since 31-12-2026, besides its tests:
   - **Test the info button of a goal** (owner, 31-12-2026), written and not run:
     types, lint, `goal-measure-info.test.tsx`, `goals-page.test.tsx`, the tests of
@@ -243,22 +243,18 @@ The session of a page in progress updates its row when its work is pushed.
   - **Test the goal form with the notes in the Reason step** (owner, 31-12-2026),
     written and not run: types, lint, `goals-page.test.tsx` and, of `e2e/`,
     `goal-dialog.no-scroll`. Look at that step at 360x640, with both messages:
-    its three fields have to fit in one part. The rest of the approved change is
-    three patches, not applied: each step as tall as its content (`StepDialog`),
-    the search of `MultiSelectField` and the habits step made with it. They go in
-    that order and need `ui/dist` built again.
-  - **Finish the redesign of the goal detail** (approved by the owner, 31-12-2026),
-    only started, outside the branch: the title line with its buttons in order, the
-    tabs Resumen, Métricas, Hábitos, Plan and Cierre, the values of a metric in
-    pages, and "Restaurar" in the summary dialog of an archived goal
-    (`goal-summary-dialog.tsx`), which the rows of History open.
-  - **Apply the patches of Goals**, kept outside the repository in
-    `mikairo-goals-patch-2026-12-31`, beside the products folder. For the form:
-    `step-height`, `multi-select-search`, `habits-step`, in that order. For the
-    cards and the list: `goal-columns`, then `goal-marks` (the days left in
-    colour and the objective on its own line), which need a rebase on the new
-    title of `HabitCard` and `HabitLogRow`. Tell the other sessions before the
-    change of `StepDialog`: every form in steps uses it.
+    its three fields have to fit in one part. With it go each step as tall as its
+    content (`StepDialog`, so every form in steps changes), the search of
+    `MultiSelectField` and the habits step made with it
+    (`goal-form-habits.test.tsx`, `habit-dialog.no-scroll`, `soft-changes`). They
+    need `ui/dist` built again.
+  - **Test the redesign of the goal detail** (approved by the owner, 31-12-2026
+    and 01-01-2027), written and not run: types, lint, `goal-detail-page.test.tsx`,
+    `goals-page.test.tsx`, `goals-texts.test.tsx`, `goal-measure-info.test.tsx`
+    and, of `e2e/`, `goals`, `goal-follow-close`, `dialogs.no-scroll`,
+    `soft-changes`, `tasks`, `drag-order` and `breadcrumbs`. Look at each state on
+    a computer and at 360 px, and at the summary of an archived goal. The lock
+    texts use the wording of the Shop ("Metas mensuales bloqueadas").
   - **Test the breadcrumb of a goal** (`useGoalTrail`), written and not run: the
     page and the summary dialog, with no "Volver" and with "Editar".
   - The quarterly form test of `goals-page.test.tsx` needs a fixed date: with

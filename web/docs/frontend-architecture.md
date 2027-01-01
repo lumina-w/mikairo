@@ -104,9 +104,10 @@ A summary dialog:
 - is made only of `@mikairo/ui` components. A missing one is proposed to the
   owner first.
 
-Still to build: the summary of an objective outside Vision, the one of a goal
-outside Goals, and the one of a habit outside Today and Calendar. Until then
-those open the page. In Vision the title stays a link (`ObjectiveLink`): a press
+Still to build: the summary of an objective outside Vision and the page of a
+goal, the one of a goal outside Goals, and the one of a habit outside Today,
+Calendar and the page of a goal. Until then those open the page. The page of a
+goal takes its links from `useGoalLinks`. In Vision the title stays a link (`ObjectiveLink`): a press
 opens the dialog, and Ctrl or the middle button opens the page apart.
 
 ## History
@@ -124,8 +125,9 @@ as movements, notices or closed goals, has the same format:
 - a row opens its detail when it has more to show;
 - a text of its own when it is empty, and another when the filter finds nothing.
 
-Models: `gamification/shop-history.tsx`, `notifications/notifications-dialog.tsx`
-and `goals/goal-history.tsx`.
+Models: `gamification/shop-history.tsx`, `notifications/notifications-dialog.tsx`,
+`goals/goal-history.tsx` and, for the values of a metric,
+`goals/goal-metric-block.tsx`.
 
 ## State management
 

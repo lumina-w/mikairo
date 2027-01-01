@@ -5,7 +5,8 @@ import examples from '../src/mocks/examples.gen.json' with { type: 'json' };
 
 /**
  * No step of the goal form scrolls, in both languages: 360x640 in the mobile project, where it
- * takes the whole screen, and 1280x720 in the desktop one, where it is a centered card.
+ * rises from the bottom edge, and 1280x720 in the desktop one, where it is a centered card. Its
+ * height is the one of the step, up to a limit.
  */
 
 const dialogOf = (page: Page) => page.getByRole('dialog');
@@ -13,8 +14,11 @@ const dialogOf = (page: Page) => page.getByRole('dialog');
 /** How far a box of the dialog goes past what it shows, down or to the side. */
 async function fits(page: Page, step: string): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
-  // A late layout, such as a message that fades in, still counts.
-  await page.waitForTimeout(150);
+  // Past the change of height of the card; a late layout, such as a message that fades in, counts.
+  await page.waitForTimeout(300);
+  await dialogOf(page).evaluate((dialog) =>
+    Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished)),
+  );
   const past = await dialogOf(page).evaluate((dialog) =>
     Math.max(
       ...[dialog, ...dialog.querySelectorAll('*')]
@@ -35,6 +39,22 @@ const long = 'Correr una carrera de diez kilómetros sin parar antes de que term
 async function choose(page: Page, field: number, option: number): Promise<void> {
   await dialogOf(page).getByRole('combobox').nth(field).click();
   await page.getByRole('option').nth(option).click();
+}
+
+/** Opens the search of habits, tries a name that no habit has and chooses three of the list. */
+async function chooseHabits(page: Page): Promise<void> {
+  await dialogOf(page).getByRole('combobox').click();
+  // On a phone the list is a sheet over the form, with a field of its own.
+  const search = page.getByRole('combobox').last();
+  const options = page.getByRole('option');
+  await options.first().waitFor();
+  await search.fill('zzz');
+  await expect(options).toHaveCount(0);
+  await search.fill('');
+  for (const index of [0, 1, 2]) await options.nth(index).click();
+  await search.press('Escape');
+  await expect(options).toHaveCount(0);
+  await expect(dialogOf(page)).toHaveCount(1);
 }
 
 async function fillGoal(page: Page): Promise<void> {
@@ -85,12 +105,11 @@ for (const lang of ['es', 'en'] as const) {
     await fillGoal(page);
     await submit(page);
 
-    await dialogOf(page).getByRole('checkbox').first().waitFor();
+    await dialogOf(page).getByRole('combobox').waitFor();
     await fits(page, 'habits');
-    await dialogOf(page).getByRole('checkbox').first().click();
-    await dialogOf(page).getByRole('searchbox').fill('zzz');
-    await fits(page, 'habits, no match');
-    await dialogOf(page).getByRole('searchbox').fill('');
+    await chooseHabits(page);
+    await expect(dialogOf(page).getByRole('button', { name: /^(Quitar|Remove) / })).toHaveCount(3);
+    await fits(page, 'habits, three chosen');
     await submit(page);
 
     // A metric of the result, then one of a habit, then the list of five.

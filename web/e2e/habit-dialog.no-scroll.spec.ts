@@ -5,8 +5,8 @@ import examples from '../src/mocks/examples.gen.json' with { type: 'json' };
 
 /**
  * No page of the habit form scrolls, in both languages: 360x640 in the mobile project, where it
- * takes the whole screen, and 1280x720 in the desktop one, where it is a centered card. Next stays
- * disabled until the page is complete.
+ * rises from the bottom edge, and 1280x720 in the desktop one, where it is a centered card. Its
+ * height is the one of the page, up to a limit. Next stays disabled until the page is complete.
  */
 
 const habit = examples.getHabit.responses['200'];
@@ -18,7 +18,11 @@ const nextPart = (page: Page) =>
 /** How far a box of the dialog goes past what it shows, down or to the side. */
 async function fits(page: Page, step: string): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(150);
+  // Past the change of height of the card, and any late layout.
+  await page.waitForTimeout(300);
+  await dialogOf(page).evaluate((dialog) =>
+    Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished)),
+  );
   const past = await dialogOf(page).evaluate((dialog) =>
     Math.max(
       ...[dialog, ...dialog.querySelectorAll('*')]
@@ -46,7 +50,7 @@ async function pickWater(page: Page): Promise<void> {
   await submit(page).click();
 }
 
-/** On the wide card a page is never split in parts: its height is the one of the tallest page. */
+/** On the wide card a page is never split in parts: the tallest one fits in its limit. */
 async function whole(page: Page, step: string): Promise<void> {
   if (test.info().project.name !== 'mobile') await expect.soft(nextPart(page), step).toHaveCount(0);
 }

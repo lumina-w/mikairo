@@ -33,10 +33,15 @@
     "text": "{{progress}} de avance, {{expected}} esperado"
   },
   "locked": {
-    "title": "Horizonte bloqueado",
+    "title": "{{goals}} bloqueadas",
     "body": "{{horizon}}: una meta fallida dejó una penalización sin cubrir. Desbloquéala por {{price}} monedas en la tienda.",
     "shop": "Ir a la tienda",
-    "reason": "Este horizonte está bloqueado hasta que lo desbloquees en la tienda."
+    "reason": "{{goals}} bloqueadas: desbloquéalas en la tienda.",
+    "goals": {
+      "weekly": "Metas semanales",
+      "monthly": "Metas mensuales",
+      "quarterly": "Metas trimestrales"
+    }
   },
   "offline": "Las metas necesitan conexión a internet.",
   "actions": {
@@ -49,7 +54,8 @@
     "subgoalLimit": "Ya tiene cinco partes.",
     "openNamed": "Abrir {{goal}}",
     "record": "Registrar avance",
-    "see": "Ver"
+    "see": "Ver",
+    "recordNamed": "Registrar avance: {{metric}}"
   },
   "subgoals": "Partes de esta meta",
   "form": {
@@ -154,7 +160,7 @@
       "goal_parent_invalid": "La meta de arriba ya no admite esta meta.",
       "subgoal_category_invalid": "Esa categoría no es del área de la meta.",
       "goal_limit_reached": "Llegaste al máximo.",
-      "goal_creation_locked": "Este horizonte está bloqueado.",
+      "goal_creation_locked": "Estas metas están bloqueadas: desbloquéalas en la tienda.",
       "goal_started": "El periodo ya empezó: ese cambio no se puede hacer.",
       "stale_update": "Alguien cambió esta meta. Recarga para ver la versión actual.",
       "habit_feeds_metric": "Ese hábito alimenta una métrica de otra meta en curso.",
@@ -190,18 +196,12 @@
     "metricSummary": "Mínimo {{minimum}}, objetivo {{target}}",
     "metricFirst": "Completa primero esta métrica.",
     "metricsPending": "Completa todas las métricas.",
-    "habitSearch": "Buscar hábitos",
-    "habitSearchPlaceholder": "Leer",
-    "habitSearchClear": "Borrar la búsqueda",
+    "habitSearchPlaceholder": "Busca un hábito",
     "habitSearchNone": "Ningún hábito coincide.",
-    "habitPages": "Páginas de hábitos",
-    "habitRange": "{{from}} a {{to}} de {{total}}",
-    "habitPrevious": "Hábitos anteriores",
-    "habitNext": "Hábitos siguientes",
-    "habitFirstPage": "Son los primeros.",
-    "habitLastPage": "No hay más.",
-    "habitsChosen_one": "{{count}} elegido",
-    "habitsChosen_other": "{{count}} elegidos",
+    "habitsFound_one": "{{count}} hábito",
+    "habitsFound_other": "{{count}} hábitos",
+    "habitsChosen": "Hábitos elegidos",
+    "habitRemove": "Quitar {{habit}}",
     "close": "Cancelar",
     "lockedBody": "Desbloquéalo por {{price}} monedas en la tienda.",
     "numberMissing": "Escríbelo.",
@@ -231,7 +231,7 @@
     "summary": "Resumen",
     "metrics": "Métricas",
     "habits": "Hábitos",
-    "closing": "Cerrando la meta",
+    "closing": "Cierre",
     "why": "Por qué importa",
     "verification": "Cómo se verifica",
     "deadline": "Fecha límite",
@@ -252,7 +252,10 @@
       "historyEmpty": "Aún no hay valores.",
       "delete": "Borrar el valor del {{date}}",
       "deleting": "Borrando el valor",
-      "noValuesYet": "Sin métricas."
+      "noValuesYet": "Sin métricas.",
+      "historyPages": "Páginas de los valores de {{metric}}",
+      "trend": "Evolución de {{metric}}",
+      "historyOffline": "Sus valores se ven con conexión."
     },
     "sheet": {
       "title": "Añadir un valor a {{metric}}",
@@ -294,21 +297,21 @@
     "coins": "Monedas",
     "coinsWon": "{{count}} monedas ganadas",
     "coinsLost": "{{count}} monedas descontadas",
-    "lockedBody": "La penalización no se cubrió: este horizonte quedó bloqueado. Desbloquéalo en la tienda.",
+    "lockedBody": "La penalización no se cubrió. {{goals}} bloqueadas: desbloquéalas en la tienda.",
     "archiveTitle": "Archivar la meta y sus hábitos",
-    "archiveHint": "Elige los hábitos que quieres archivar con ella. Nada se archiva solo.",
+    "archiveHint": "Elige los hábitos que quieres archivar con ella y usa Archivar la meta, arriba. Nada se archiva solo.",
     "archive": "Archivar la meta",
     "archiving": "Archivando la meta",
     "archived": "Meta archivada.",
-    "archivedBody": "Esta meta está archivada.",
+    "archivedBody": "Esta meta está archivada. Restaurar, arriba, la devuelve como aprobada, con sus monedas.",
     "reschedule": "Reprogramar",
-    "rescheduleHint": "Abre el formulario en el siguiente periodo libre, con todo lo de esta meta para editar antes de guardar.",
+    "rescheduleHint": "Reprogramar, arriba, abre el formulario en el siguiente periodo libre, con todo lo de esta meta para editar antes de guardar.",
     "rescheduled": "Reprogramada en otra meta.",
     "openNew": "Abrir la nueva meta",
     "results": "Resultado por métrica",
     "subgoals": "Partes",
     "offlineReason": "Necesitas conexión para esto.",
-    "lockedReason": "El horizonte está bloqueado: desbloquéalo primero en la tienda.",
+    "lockedReason": "{{goals}} bloqueadas: desbloquéalas primero en la tienda.",
     "backlog": {
       "title": "Planes de los hábitos",
       "edit": "Editar",
@@ -343,7 +346,22 @@
     "noObjectiveHint": "Al editarla puedes unirla a un objetivo de tu visión.",
     "steps": "Pasos",
     "stepsHint": "Metas de menor plazo que llevan a esta.",
-    "stepLine": "{{horizon}} · {{period}} · {{progress}} %"
+    "stepLine": "{{horizon}} · {{period}} · {{progress}} %",
+    "closingNow": "Cerrando la meta",
+    "more": "Más acciones",
+    "facts": "Datos de la meta",
+    "ifClosed": "Si se cerrara hoy",
+    "next": "Qué sigue",
+    "archiveAlone": "Usa Archivar la meta, arriba. Puedes restaurarla cuando quieras.",
+    "figures": {
+      "expected": "Ritmo esperado",
+      "progress": "Llevas {{progress}} %",
+      "left": "Tiempo restante",
+      "closes": "Para cerrarla",
+      "until": "Hasta el {{date}}",
+      "minimum": "En su mínimo",
+      "of": "de {{total}}"
+    }
   },
   "description": "Lo que te comprometes a lograr este mes y esta semana.",
   "archived": {

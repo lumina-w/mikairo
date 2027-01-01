@@ -3,181 +3,184 @@ import {
   Button,
   CheckboxGroup,
   CoinAmount,
-  ConfirmDialog,
   GoalPaceRow,
   Link,
   MetricRow,
   Stack,
   Text,
-  toast,
 } from '@mikairo/ui';
-import { Archive, CalendarClock, CircleCheck, RotateCcw, ShoppingBag } from 'lucide-react';
-import { useId, useState } from 'react';
+import { ShoppingBag } from 'lucide-react';
+import { type ReactNode, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate } from 'react-router';
-import { busy } from '@/features/auth/field-copy';
+import { GoalLevels } from '@/features/goals/goal-measure-info';
 import { useMetricRowProps } from '@/features/goals/goal-metric-format';
+import { GoalFigures } from '@/features/goals/goal-overview';
 import { inClosingWindow } from '@/features/goals/goal-periods';
-import { minimumReached } from '@/features/goals/goal-standing';
-import { RestoreGoalButton } from '@/features/goals/restore-goal-button';
-import {
-  type Goal,
-  type Subgoal,
-  useArchiveGoal,
-  useCloseGoal,
-  useGoalLocks,
-} from '@/features/goals/use-goals';
-import { blockedBy } from '@/features/habits/habit-form/form-helpers';
-import { useOpenForm } from '@/shared/hooks/use-form-dialog';
-import { describeError } from '@/shared/api/describe-error';
-import { formatLocalDate } from '@/shared/lib/dates';
+import { archivableHabits, minimumReached } from '@/features/goals/goal-standing';
+import { type Goal, type Subgoal, useGoalLocks } from '@/features/goals/use-goals';
+import { formatLocalDate, type LocalDate } from '@/shared/lib/dates';
 
 const longDate = { day: 'numeric', month: 'long' } as const;
 
-/** The final value of each metric of a closed goal or sub-goal against its minimum and target. */
-function Results({ owner, heading }: { owner: Goal | Subgoal; heading?: string }) {
-  const { t, i18n } = useTranslation('goals');
+/** The final value of each metric of a closed goal or part against its minimum and target. */
+function Results({
+  owner,
+  habitTitles,
+}: {
+  owner: Goal | Subgoal;
+  habitTitles: ReadonlyMap<string, string>;
+}) {
   const rowProps = useMetricRowProps();
   return (
-    <Stack as="section" gap={3}>
-      {heading ? (
-        <Text as="h3" variant="heading3">
-          {heading}
-        </Text>
-      ) : null}
-      {owner.coins !== null ? (
-        <CoinAmount
-          amount={owner.coins}
-          locale={i18n.language}
-          label={
-            owner.coins >= 0
-              ? t('detail.coinsWon', { count: owner.coins })
-              : t('detail.coinsLost', { count: Math.abs(owner.coins) })
-          }
+    <Stack as="ul" gap={4} columns={2}>
+      {owner.metrics.map((metric) => (
+        <MetricRow
+          key={metric.id}
+          as="li"
+          closed
+          {...rowProps(metric, metric.habit ? habitTitles.get(metric.habit) : undefined)}
         />
-      ) : null}
-      <Stack as="ul" gap={4}>
-        {owner.metrics.map((metric) => (
-          <MetricRow key={metric.id} as="li" closed {...rowProps(metric)} />
-        ))}
-      </Stack>
+      ))}
+    </Stack>
+  );
+}
+
+/** What each metric has now against its minimum: how the goal would end if it closed today. */
+function IfClosedToday({ goal }: { goal: Goal }) {
+  const { t } = useTranslation('goals');
+  return (
+    <>
+      <GoalLevels
+        owner={goal}
+        started
+        headingLevel="h2"
+        title={t('detail.ifClosed')}
+        footer={t('measure.rule', { count: goal.metrics.length })}
+      />
+      {goal.subgoals.map((sub) => (
+        <GoalLevels key={sub.id} owner={sub} started title={sub.title} />
+      ))}
+    </>
+  );
+}
+
+function PartResults({
+  goal,
+  habitTitles,
+}: {
+  goal: Goal;
+  habitTitles: ReadonlyMap<string, string>;
+}) {
+  const { t, i18n } = useTranslation('goals');
+  const locale = i18n.language;
+  if (goal.subgoals.length === 0) return null;
+  return (
+    <Stack as="section" gap={4} aria-labelledby="goal-part-results">
+      <Text as="h2" id="goal-part-results" variant="heading3">
+        {t('detail.subgoals')}
+      </Text>
+      {goal.subgoals.map((sub) => (
+        <Stack key={sub.id} gap={3}>
+          <GoalPaceRow
+            title={sub.title}
+            horizonLabel={t(`horizonGoal.${goal.horizon}`)}
+            progress={sub.progress_pct}
+            expected={sub.expected_pct}
+            minimumReached={minimumReached(sub)}
+            status={sub.status}
+            statusLabel={t(`status.${sub.status}`)}
+            labels={{ progress: t('pace.progress'), expected: t('pace.expected') }}
+            progressText={(progress, expected) => t('pace.text', { progress, expected })}
+            locale={locale}
+          />
+          {sub.coins !== null ? (
+            <CoinAmount
+              amount={sub.coins}
+              locale={locale}
+              label={t(sub.coins >= 0 ? 'detail.coinsWon' : 'detail.coinsLost', {
+                count: Math.abs(sub.coins),
+              })}
+            />
+          ) : null}
+          <Results owner={sub} habitTitles={habitTitles} />
+        </Stack>
+      ))}
+    </Stack>
+  );
+}
+
+/** What comes after the close; its button is in the title line of the page. */
+function NextStep({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <Stack as="section" gap={3} aria-labelledby={id}>
+      <Text as="h2" id={id} variant="heading3">
+        {title}
+      </Text>
+      {children}
     </Stack>
   );
 }
 
 /**
- * The Closing tab (flow 14, steps 4 to 7): when the goal closes, "Close now" in its window, the
- * result with its coins, then the archive offer (approved) or Reschedule (failed).
+ * The Closing tab (flow 14, steps 4 to 7): how the goal would end today while it is open, its
+ * result with its coins once it is closed and what comes next. Closing, archiving, rescheduling and
+ * restoring are in the title line of the page.
  */
 export function GoalClosing({
   goal,
   today,
   online,
   habitTitles,
+  chosen,
+  onChoose,
 }: {
   goal: Goal;
-  today: string;
+  today: LocalDate;
   online: boolean;
   habitTitles: ReadonlyMap<string, string>;
+  /** The habits to archive with the goal. */
+  chosen: string[];
+  onChoose: (habits: string[]) => void;
 }) {
   const { t, i18n } = useTranslation('goals');
-  const locale = i18n.language;
-  const ids = useId();
   const navigate = useNavigate();
-  const openForm = useOpenForm();
-  const close = useCloseGoal();
-  const archive = useArchiveGoal();
+  const ids = useId();
   const locks = useGoalLocks(online);
-  const [confirming, setConfirming] = useState(false);
-  const [chosen, setChosen] = useState<string[]>([]);
-  const [error, setError] = useState<string>();
-  const offline = online ? undefined : t('detail.offlineReason');
-  const date = (value: string) => formatLocalDate(value, locale, longDate);
-  // Closing unlinks the free habits, so the offer reads the ones each approved goal had.
-  const linked = [
-    ...new Set(
-      [goal, ...goal.subgoals.filter((sub) => sub.status === 'approved')].flatMap(
-        (item) => item.period_habits,
-      ),
-    ),
-  ];
-  const locked = locks.data?.some((lock) => lock.horizon === goal.horizon) ?? false;
-
-  const errorBanner = error ? (
-    <Banner tone="error" title={t('form.failedTitle')} dismissLabel={t('dismiss')} action={null}>
-      {error}
-    </Banner>
-  ) : null;
-
-  if (goal.status === 'active' && !inClosingWindow(goal, today))
-    return (
-      <Text>
-        {t('detail.closingSoon', {
-          deadline: date(goal.deadline),
-          ends: date(goal.closing_ends_on),
-        })}
-      </Text>
-    );
+  const date = (value: string) => formatLocalDate(value, i18n.language, longDate);
 
   if (goal.status === 'active')
     return (
-      <Stack gap={4}>
-        {errorBanner}
-        <Banner
-          tone="warning"
-          title={t('detail.windowTitle')}
-          dismissLabel={t('dismiss')}
-          action={
-            <Button
-              type="button"
-              size="sm"
-              icon={CircleCheck}
-              onClick={() => setConfirming(true)}
-              {...blockedBy(offline)}
-            >
-              {t('detail.closeNow')}
-            </Button>
-          }
-        >
-          {t('detail.windowBody', { ends: date(goal.closing_ends_on) })}
-        </Banner>
-        <ConfirmDialog
-          open={confirming}
-          icon={CalendarClock}
-          title={t('detail.closeTitle')}
-          confirmIcon={CircleCheck}
-          confirmLabel={t('detail.closeNow')}
-          cancelLabel={t('form.close')}
-          closeLabel={t('detail.sheet.close')}
-          {...busy(close.isPending, t('detail.closing'))}
-          onCancel={() => setConfirming(false)}
-          onConfirm={() =>
-            void close.mutateAsync(goal.id).then(
-              () => {
-                setConfirming(false);
-                toast(t('detail.closed'), { tone: 'success' });
-              },
-              (reason: unknown) => {
-                setConfirming(false);
-                setError(describeError(reason));
-              },
-            )
-          }
-        >
-          {t('detail.closeBody')}
-        </ConfirmDialog>
+      <Stack gap={6}>
+        {inClosingWindow(goal, today) ? (
+          <Banner
+            tone="warning"
+            title={t('detail.windowTitle')}
+            dismissLabel={t('dismiss')}
+            action={null}
+          >
+            {t('detail.windowBody', { ends: date(goal.closing_ends_on) })}
+          </Banner>
+        ) : (
+          <Text>
+            {t('detail.closingSoon', {
+              deadline: date(goal.deadline),
+              ends: date(goal.closing_ends_on),
+            })}
+          </Text>
+        )}
+        {goal.first_day <= today ? <IfClosedToday goal={goal} /> : null}
       </Stack>
     );
 
   const approved = goal.status === 'approved';
   const failed = goal.status === 'failed';
-  const subResults = goal.subgoals.map((sub) => (
-    <Results key={sub.id} owner={sub} heading={sub.title} />
-  ));
+  const locked = locks.data?.some((lock) => lock.horizon === goal.horizon) ?? false;
+  const linked = archivableHabits(goal);
 
   return (
     <Stack gap={6}>
-      {errorBanner}
       {approved || failed ? (
         <Banner
           tone={approved ? 'success' : 'error'}
@@ -198,65 +201,24 @@ export function GoalClosing({
           }
         >
           {failed && locked
-            ? t('detail.lockedBody')
+            ? t('detail.lockedBody', { goals: t(`locked.goals.${goal.horizon}`) })
             : t(approved ? 'detail.approvedBody' : 'detail.failedBody')}
         </Banner>
       ) : null}
-      {goal.status === 'archived' ? (
-        <Stack gap={3}>
-          <Text>{t('detail.archivedBody')}</Text>
-          <Stack direction="horizontal">
-            <RestoreGoalButton goal={goal} online={online} onError={setError} />
-          </Stack>
-        </Stack>
-      ) : null}
-      {goal.status === 'rescheduled' && goal.rescheduled_to ? (
-        <Stack gap={2}>
-          <Text>{t('detail.rescheduled')}</Text>
-          <Link asChild variant="standalone">
-            <RouterLink to={`/goals/${goal.rescheduled_to}`}>{t('detail.openNew')}</RouterLink>
-          </Link>
-        </Stack>
-      ) : null}
-
-      <Stack as="section" gap={4}>
-        <Text as="h2" variant="heading2">
+      <GoalFigures goal={goal} today={today} />
+      <Stack as="section" gap={4} aria-labelledby={`${ids}-results`}>
+        <Text as="h2" id={`${ids}-results`} variant="heading3">
           {t('detail.results')}
         </Text>
-        <Results owner={goal} />
+        <Results owner={goal} habitTitles={habitTitles} />
       </Stack>
-      {subResults.length > 0 ? (
-        <Stack as="section" gap={4}>
-          <Text as="h2" variant="heading2">
-            {t('detail.subgoals')}
-          </Text>
-          {goal.subgoals.map((sub) => (
-            <GoalPaceRow
-              key={sub.id}
-              title={sub.title}
-              horizonLabel={t(`horizonGoal.${goal.horizon}`)}
-              progress={sub.progress_pct}
-              expected={sub.expected_pct}
-              minimumReached={minimumReached(sub)}
-              status={sub.status}
-              statusLabel={t(`status.${sub.status}`)}
-              labels={{ progress: t('pace.progress'), expected: t('pace.expected') }}
-              progressText={(progress, expected) => t('pace.text', { progress, expected })}
-              locale={locale}
-            />
-          ))}
-          {subResults}
-        </Stack>
-      ) : null}
+      <PartResults goal={goal} habitTitles={habitTitles} />
 
       {approved ? (
-        <Stack as="section" gap={4} aria-labelledby={`${ids}-archive`}>
-          <Stack gap={1}>
-            <Text as="h2" id={`${ids}-archive`} variant="heading2">
-              {t('detail.archiveTitle')}
-            </Text>
-            <Text tone="muted">{t('detail.archiveHint')}</Text>
-          </Stack>
+        <NextStep title={t('detail.archiveTitle')}>
+          <Text tone="muted">
+            {t(linked.length > 0 ? 'detail.archiveHint' : 'detail.archiveAlone')}
+          </Text>
           {linked.length > 0 ? (
             <CheckboxGroup
               name={`${ids}-habits`}
@@ -267,43 +229,29 @@ export function GoalClosing({
                 maxReached: t('form.habitsMax'),
               }}
               value={chosen}
-              onValueChange={setChosen}
+              onValueChange={onChoose}
               options={linked.map((id) => ({ value: id, label: habitTitles.get(id) ?? id }))}
             />
           ) : null}
-          <Stack direction="horizontal">
-            <Button
-              type="button"
-              variant="secondary"
-              icon={Archive}
-              {...(offline ? blockedBy(offline) : busy(archive.isPending, t('detail.archiving')))}
-              onClick={() =>
-                void archive.mutateAsync({ id: goal.id, habits: chosen }).then(
-                  () => toast(t('detail.archived'), { tone: 'success' }),
-                  (reason: unknown) => setError(describeError(reason)),
-                )
-              }
-            >
-              {t('detail.archive')}
-            </Button>
-          </Stack>
-        </Stack>
+        </NextStep>
       ) : null}
-
       {failed && !goal.rescheduled_to ? (
-        <Stack as="section" gap={3}>
+        <NextStep title={t('detail.next')}>
           <Text tone="muted">{t('detail.rescheduleHint')}</Text>
-          <Stack direction="horizontal">
-            <Button
-              type="button"
-              icon={RotateCcw}
-              {...blockedBy(offline ?? (locked ? t('detail.lockedReason') : undefined))}
-              onClick={() => openForm(`/goals/new?rescheduled_from=${goal.id}`)}
-            >
-              {t('detail.reschedule')}
-            </Button>
-          </Stack>
-        </Stack>
+        </NextStep>
+      ) : null}
+      {goal.status === 'archived' ? (
+        <NextStep title={t('detail.next')}>
+          <Text tone="muted">{t('detail.archivedBody')}</Text>
+        </NextStep>
+      ) : null}
+      {goal.rescheduled_to ? (
+        <NextStep title={t('detail.next')}>
+          <Text tone="muted">{t('detail.rescheduled')}</Text>
+          <Link asChild variant="standalone">
+            <RouterLink to={`/goals/${goal.rescheduled_to}`}>{t('detail.openNew')}</RouterLink>
+          </Link>
+        </NextStep>
       ) : null}
     </Stack>
   );

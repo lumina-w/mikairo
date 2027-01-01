@@ -28,6 +28,12 @@ const reached = ({ metrics }: Pick<Goal, 'metrics'>, level: 'minimum' | 'target'
 /** Whether a goal has every metric at its minimum, which stops it from being behind. */
 export const minimumReached = (goal: Pick<Goal, 'metrics'>) => reached(goal, 'minimum');
 
+/** Whether the days of a goal count now, so its progress is read against its pace. */
+export const isRunning = (
+  goal: Pick<Goal, 'deadline' | 'first_day' | 'status'>,
+  today: LocalDate,
+) => goal.status === 'active' && goal.first_day <= today && !inClosingWindow(goal, today);
+
 /** Behind: more than ten points under the pace, with its minimum still ahead (30-12-2026). */
 export const isBehind = (goal: Followed, today: LocalDate) =>
   goal.status === 'active' &&
@@ -69,3 +75,21 @@ export const recordable = (
   goal.status === 'active' && goal.first_day <= today
     ? goal.metrics.filter((metric) => metric.kind === 'outcome')
     : [];
+
+/** The metrics of a goal and of its parts that take a value now, each with the one it belongs to. */
+export const recordings = (
+  goal: Goal,
+  today: LocalDate,
+): { metric: Goal['metrics'][number]; owner: Goal | Subgoal }[] =>
+  [goal, ...goal.subgoals].flatMap((owner) =>
+    recordable(owner, today).map((metric) => ({ metric, owner })),
+  );
+
+/** The habits an approved goal can be archived with: closing unlinks the free ones, so the ones each approved part had. */
+export const archivableHabits = (goal: Goal): string[] => [
+  ...new Set(
+    [goal, ...goal.subgoals.filter((sub) => sub.status === 'approved')].flatMap(
+      (item) => item.period_habits,
+    ),
+  ),
+];

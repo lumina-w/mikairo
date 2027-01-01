@@ -251,7 +251,7 @@ function Goals() {
           <Banner
             key={lock.horizon}
             tone="warning"
-            title={t('locked.title')}
+            title={t('locked.title', { goals: t(`locked.goals.${lock.horizon}`) })}
             dismissLabel={t('dismiss')}
             action={
               <Button

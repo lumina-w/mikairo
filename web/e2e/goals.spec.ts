@@ -7,7 +7,7 @@ test.describe('create a goal (flow 13)', () => {
     await page.goto('/goals');
     await expect(page.getByRole('heading', { level: 1, name: 'Metas' })).toBeVisible();
     await expect(page.getByText('Correr una carrera de diez kilómetros')).toBeVisible();
-    await expect(page.getByText('Horizonte bloqueado')).toBeVisible();
+    await expect(page.getByText('Metas mensuales bloqueadas')).toBeVisible();
     await expectAccessible(page);
 
     await page.getByRole('tab', { name: 'Historial' }).click();

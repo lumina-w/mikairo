@@ -94,13 +94,17 @@ as a dialog over the vision of that year, so it has no breadcrumb.
 - A breadcrumb: see [Breadcrumbs](#breadcrumbs). The area and the category open
   the tab of Goals the goal is in.
 - Tabs:
-  - **Summary:** SMART fields, why it matters, progress against the
-    expected pace.
-  - **Plan:** the backlogs of its calendar habits, with done and moved
-    items (R27).
+  - **Summary:** why it matters, its state, its figures, what it leads to and
+    its facts.
+  - **Metrics:** outcome and process metrics with their minimum and target, and
+    their values or what computes them.
   - **Habits:** the habits linked to it and to its sub-goals.
-  - **Metrics:** outcome and process metrics with their minimum and target.
-  - **Closing:** the result when the period ends, archive or reschedule.
+  - **Plan:** its parts, its steps, its tasks, its routine and the backlogs of
+    its calendar habits, with done and moved items (R27).
+  - **Closing:** how it would end today; once closed, its result and what comes
+    next.
+- What can be done with the whole goal (record, edit, close, archive,
+  reschedule, restore) is in the title line, one main action per state (flow 14).
 
 ## Habit detail
 

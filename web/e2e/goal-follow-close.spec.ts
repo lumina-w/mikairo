@@ -46,12 +46,12 @@ test.describe('follow and close a goal (flow 14)', () => {
 
     await expect(page.getByText('Registra tus valores finales')).toBeVisible();
     await expectAccessible(page);
-    await page.getByRole('button', { name: 'Cerrar ahora' }).click();
+    await page.getByRole('button', { name: 'Cerrar meta' }).click();
     const dialog = page.getByRole('alertdialog');
     await dialog.getByRole('button', { name: 'Cerrar ahora' }).click();
 
     await expect(page.getByText('Meta aprobada')).toBeVisible();
-    await expect(page.getByRole('img', { name: '20 monedas ganadas' })).toBeVisible();
+    await expect(page.getByText('20 monedas ganadas')).toBeVisible();
     await page.getByRole('checkbox', { name: 'Drink water' }).check();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Archivar la meta' }).click();

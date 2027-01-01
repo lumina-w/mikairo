@@ -33,10 +33,15 @@
     "text": "{{progress}} progress, {{expected}} expected"
   },
   "locked": {
-    "title": "Horizon locked",
+    "title": "{{goals}} locked",
     "body": "{{horizon}}: a failed goal left a penalty unpaid. Unlock it for {{price}} coins in the shop.",
     "shop": "Go to the shop",
-    "reason": "This horizon stays locked until you unlock it in the shop."
+    "reason": "{{goals}} locked: unlock them in the shop.",
+    "goals": {
+      "weekly": "Weekly goals",
+      "monthly": "Monthly goals",
+      "quarterly": "Quarterly goals"
+    }
   },
   "offline": "Goals need an internet connection.",
   "actions": {
@@ -49,7 +54,8 @@
     "subgoalLimit": "It already has five parts.",
     "openNamed": "Open {{goal}}",
     "record": "Record progress",
-    "see": "See"
+    "see": "See",
+    "recordNamed": "Record progress: {{metric}}"
   },
   "subgoals": "Parts of this goal",
   "form": {
@@ -154,7 +160,7 @@
       "goal_parent_invalid": "The goal above no longer takes this goal.",
       "subgoal_category_invalid": "That category is not of the goal's area.",
       "goal_limit_reached": "You reached the maximum.",
-      "goal_creation_locked": "This horizon is locked.",
+      "goal_creation_locked": "These goals are locked: unlock them in the shop.",
       "goal_started": "The period started: that change is not possible.",
       "stale_update": "Someone changed this goal. Reload to see the current version.",
       "habit_feeds_metric": "That habit feeds a metric of another goal in progress.",
@@ -190,18 +196,12 @@
     "metricSummary": "Minimum {{minimum}}, target {{target}}",
     "metricFirst": "Complete this metric first.",
     "metricsPending": "Complete every metric.",
-    "habitSearch": "Search habits",
-    "habitSearchPlaceholder": "Reading",
-    "habitSearchClear": "Clear the search",
+    "habitSearchPlaceholder": "Search a habit",
     "habitSearchNone": "No habit matches.",
-    "habitPages": "Habit pages",
-    "habitRange": "{{from}} to {{to}} of {{total}}",
-    "habitPrevious": "Previous habits",
-    "habitNext": "Next habits",
-    "habitFirstPage": "These are the first ones.",
-    "habitLastPage": "There are no more.",
-    "habitsChosen_one": "{{count}} chosen",
-    "habitsChosen_other": "{{count}} chosen",
+    "habitsFound_one": "{{count}} habit",
+    "habitsFound_other": "{{count}} habits",
+    "habitsChosen": "Chosen habits",
+    "habitRemove": "Remove {{habit}}",
     "close": "Cancel",
     "lockedBody": "Unlock it for {{price}} coins in the shop.",
     "numberMissing": "Write it.",
@@ -231,7 +231,7 @@
     "summary": "Summary",
     "metrics": "Metrics",
     "habits": "Habits",
-    "closing": "Closing the goal",
+    "closing": "Closing",
     "why": "Why it matters",
     "verification": "How it is verified",
     "deadline": "Deadline",
@@ -252,7 +252,10 @@
       "historyEmpty": "No values yet.",
       "delete": "Delete the value of {{date}}",
       "deleting": "Deleting the value",
-      "noValuesYet": "No metrics."
+      "noValuesYet": "No metrics.",
+      "historyPages": "Pages of the values of {{metric}}",
+      "trend": "How {{metric}} has moved",
+      "historyOffline": "Its values are shown when you are online."
     },
     "sheet": {
       "title": "Add a value to {{metric}}",
@@ -294,21 +297,21 @@
     "coins": "Coins",
     "coinsWon": "{{count}} coins earned",
     "coinsLost": "{{count}} coins deducted",
-    "lockedBody": "The penalty was not covered: this horizon is locked. Unlock it in the shop.",
+    "lockedBody": "The penalty was not covered. {{goals}} locked: unlock them in the shop.",
     "archiveTitle": "Archive the goal and its habits",
-    "archiveHint": "Choose the habits to archive with it. Nothing is archived by itself.",
+    "archiveHint": "Choose the habits to archive with it and use Archive the goal, above. Nothing is archived by itself.",
     "archive": "Archive the goal",
     "archiving": "Archiving the goal",
     "archived": "Goal archived.",
-    "archivedBody": "This goal is archived.",
+    "archivedBody": "This goal is archived. Restore, above, brings it back as approved, with its coins.",
     "reschedule": "Reschedule",
-    "rescheduleHint": "Opens the form on the next free period, with everything of this goal to edit before saving.",
+    "rescheduleHint": "Reschedule, above, opens the form in the next free period, with everything from this goal to edit before saving.",
     "rescheduled": "Rescheduled into another goal.",
     "openNew": "Open the new goal",
     "results": "Result per metric",
     "subgoals": "Parts",
     "offlineReason": "You need a connection for this.",
-    "lockedReason": "The horizon is locked: unlock it in the shop first.",
+    "lockedReason": "{{goals}} locked: unlock them in the shop first.",
     "backlog": {
       "title": "Habit plans",
       "edit": "Edit",
@@ -343,7 +346,22 @@
     "noObjectiveHint": "When you edit it you can link it to an objective of your vision.",
     "steps": "Steps",
     "stepsHint": "Goals of a shorter period that lead to this one.",
-    "stepLine": "{{horizon}} · {{period}} · {{progress}}%"
+    "stepLine": "{{horizon}} · {{period}} · {{progress}}%",
+    "closingNow": "Closing the goal",
+    "more": "More actions",
+    "facts": "Goal details",
+    "ifClosed": "If it closed today",
+    "next": "What comes next",
+    "archiveAlone": "Use Archive the goal, above. You can restore it whenever you want.",
+    "figures": {
+      "expected": "Expected pace",
+      "progress": "You are at {{progress}}%",
+      "left": "Time left",
+      "closes": "Left to close it",
+      "until": "Until {{date}}",
+      "minimum": "At their minimum",
+      "of": "of {{total}}"
+    }
   },
   "description": "What you commit to achieve this month and this week.",
   "archived": {

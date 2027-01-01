@@ -130,7 +130,8 @@ describe('the Goals page (flow 13)', () => {
     renderAt('/goals');
     const section = await screen.findByRole('region', { name: /^Metas del mes/ });
     const card = await within(section).findByRole('listitem', { name: /diez kilómetros/ });
-    expect(card).toHaveTextContent('Salud · Para: Correr una maratón');
+    expect(card).toHaveTextContent('Salud');
+    expect(card).toHaveTextContent('Para: Correr una maratón');
     expect(card).toHaveTextContent('Paso de: Correr más');
     expect(card).toHaveTextContent('20 % de avance');
     expect(card).toHaveTextContent('Atrasada');
@@ -149,9 +150,9 @@ describe('the Goals page (flow 13)', () => {
     );
   });
 
-  it('names the locked horizon and leads to the shop', async () => {
+  it('names the locked goals and leads to the shop', async () => {
     renderAt('/goals');
-    expect(await screen.findByText('Horizonte bloqueado')).toBeInTheDocument();
+    expect(await screen.findByText('Metas mensuales bloqueadas')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ir a la tienda' })).toBeInTheDocument();
   });
 
@@ -706,7 +707,7 @@ describe('a closed goal (flow 14)', () => {
     );
     const { user, router } = renderAt(`/goals/${failed.id}`);
     expect(await screen.findByText('Meta fallida')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '200 monedas descontadas' })).toBeInTheDocument();
+    expect(screen.getByText('200 monedas descontadas')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reprogramar' }));
     expect(await screen.findByRole('dialog', { name: 'Reprogramar meta' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(`/goals/${failed.id}`);
@@ -780,7 +781,9 @@ describe('a closed goal (flow 14)', () => {
       http.get('/goals/{id}', () => HttpResponse.json(failed)),
     );
     renderAt(`/goals/${failed.id}`);
-    expect(await screen.findByText(/este horizonte quedó bloqueado/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/^La penalización no se cubrió. Metas mensuales bloqueadas/),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reprogramar' })).toHaveAttribute(
       'aria-disabled',
       'true',

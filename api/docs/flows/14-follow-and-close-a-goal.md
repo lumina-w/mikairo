@@ -34,7 +34,7 @@ of `api/docs/product/navigation.md`.
    current value, the minimum and the target, and for the goal its progress
    next to the **expected pace**: the share of the goal's days already
    gone (from its first counted day to the deadline). Sub-goals show their
-   own progress. The info button next to the title of a goal, on its card
+   own progress in the Plan tab. The info button next to the title of a goal, on its card
    and on its line of a list, explains what approves it, how its progress is
    worked out, where each value comes from and what closing it pays or takes;
    once closed, how each metric ended and its coins (owner, 31-12-2026).
@@ -46,15 +46,17 @@ of `api/docs/product/navigation.md`.
 3. **Process metrics** update by themselves when the linked habits are
    logged (decision 3). They are never typed.
 4. **Deadline passes.** From the next day the goal enters its **closing
-   window** (decision 1): it shows "Record your final values" and
-   "Close now". Only values dated up to the deadline are accepted.
-5. **Close.** By the user ("Close now") or by the evaluation job when the
-   window ends. The parent goal and its sub-goals close together, each with
+   window** (decision 1): its Closing tab shows "Record your final values"
+   and how each metric would end today, and its title line "Close goal".
+   Only values dated up to the deadline are accepted.
+5. **Close.** By the user ("Close goal", then "Close now" in the
+   confirmation) or by the evaluation job when the window ends. The parent goal and its sub-goals close together, each with
    its own result (decision 2). The Closing tab shows each metric's final
    value against its minimum and target, the result and the coins.
 6. **Approved.** Coins are paid (decision 5) and the app offers "Archive
    the goal and its habits", listing the linked habits with a checkbox
-   each. Nothing is archived by itself.
+   each in the Closing tab; the button is in the title line. Nothing is
+   archived by itself.
 7. **Failed.** Coins are deducted (decision 5); when a monthly or quarterly
    goal's penalty cannot be covered, its horizon locks (flow 19 repurchases
    it). The app offers "Reschedule": the goal form (flow 13) opens on the
@@ -62,8 +64,8 @@ of `api/docs/product/navigation.md`.
    metrics, sub-goals and habits, all editable before saving (decision 7).
 8. **Linked habits** leave a closed goal as decision 6 says.
 9. **Archived goals.** The History tab of Goals lists them, of every period,
-   the newest first. "Restore" on the goal in its week or month, or in its
-   Closing tab, brings the goal and its archived sub-goals back as approved: the result and the coins
+   the newest first. "Restore" on the goal in its week or month, in its
+   summary or in the title line of its page brings the goal and its archived sub-goals back as approved: the result and the coins
    stay, and the habits archived with it stay archived (owner, 30-12-2026).
 
 ## What exists and what changes
@@ -145,10 +147,23 @@ for each user:
 
 ## Web
 
-- **Goal detail** (`/goals/:id`): Summary (progress against the expected
-  pace), Metrics ("Add value" on outcome metrics, a history of readings),
-  Habits, and Closing (the window, "Close now", the result, the coins, and
-  the archive or reschedule offer).
+- **Goal detail** (`/goals/:id`, approved by the owner on 31-12-2026). The
+  title line has one main action per state, with the rest in a menu:
+
+  | State | Main action | Menu |
+  |---|---|---|
+  | In progress, with a metric to record | Record progress | Edit, Add a part, Add a weekly goal |
+  | Only computed metrics, or not started | Edit | Add a part, Add a weekly goal |
+  | To close | Close goal | Record progress |
+  | Approved | Archive the goal | |
+  | Failed | Reschedule | |
+  | Archived | Restore | |
+
+  Its tabs are Summary (why, state, figures, what it leads to, facts), Metrics
+  (each metric with its chart and its values, ten a page), Habits, Plan (parts,
+  steps, tasks, routine, habit plans) and Closing (how it would end today; once
+  closed, the result, the coins and what comes next). Goals, habits and
+  objectives open in their summary.
 - **Goals** (`/goals`): each goal shows its progress bar and a
   "To close" badge during its window.
 - States: offline (readings and closing disabled, R30), window open,

@@ -3,44 +3,32 @@ import {
   Breadcrumb,
   type BreadcrumbItem,
   Button,
-  GoalPaceRow,
   HabitCardSkeleton,
-  ListRow,
-  ListSection,
   PageTemplate,
   SkeletonRegion,
   Stack,
-  StatusPill,
   Tabs,
-  Text,
 } from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Clock, Pencil, Plus, RefreshCw, Telescope } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { RefreshCw } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
+import { GoalActions } from '@/features/goals/goal-actions';
 import { GoalClosing } from '@/features/goals/goal-closing';
-import { minimumReached } from '@/features/goals/goal-standing';
-import { childHorizonOf, creatablePeriods, inClosingWindow } from '@/features/goals/goal-periods';
-import { MAX_SUBGOALS } from '@/features/goals/goal-draft';
-import { useGoalPeriod } from '@/features/goals/use-goal-period';
-import { blockedBy } from '@/features/habits/habit-form/form-helpers';
-import { useGoalTrail } from '@/features/goals/use-goal-places';
-import { GoalPlan } from '@/features/goals/goal-plan';
+import { GoalHabits } from '@/features/goals/goal-habits';
 import { GoalMetrics } from '@/features/goals/goal-metrics';
-import { type Goal, useAllGoals, useGoal } from '@/features/goals/use-goals';
+import { inClosingWindow } from '@/features/goals/goal-periods';
+import { GoalPlan } from '@/features/goals/goal-plan';
+import { archivableHabits } from '@/features/goals/goal-standing';
+import { GoalSummary } from '@/features/goals/goal-summary';
+import { useGoalLinks } from '@/features/goals/use-goal-links';
+import { useGoalTrail } from '@/features/goals/use-goal-places';
+import { useGoal } from '@/features/goals/use-goals';
 import { describeError } from '@/shared/api/describe-error';
-import { useOpenForm } from '@/shared/hooks/use-form-dialog';
 import { useOnline } from '@/shared/hooks/use-online';
-import {
-  formatLocalDate,
-  type LocalDate,
-  todayIn,
-  type WeekRule,
-  weekRuleOf,
-  weekStartDayOn,
-} from '@/shared/lib/dates';
+import { formatLocalDate, todayIn, weekRuleOf, weekStartDayOn } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
 const TABS = ['summary', 'metrics', 'habits', 'plan', 'closing'] as const;
@@ -51,191 +39,39 @@ function isTab(value: string | null): value is Tab {
   return TABS.some((tab) => tab === value);
 }
 
-/** One labelled fact of the summary, such as "Why it matters". */
-function Fact({ label, children }: { label: string; children: string }) {
-  return (
-    <Stack gap={1}>
-      <Text as="h3" variant="label" tone="muted">
-        {label}
-      </Text>
-      <Text>{children}</Text>
-    </Stack>
-  );
-}
-
-/** The goals of a shorter horizon under this one, its parts, and the way to add either. */
-function Steps({ goal, today, weekRule }: { goal: Goal; today: LocalDate; weekRule: WeekRule }) {
-  const { t } = useTranslation('goals');
-  const openForm = useOpenForm();
-  const online = useOnline();
-  const all = useAllGoals(online);
-  const period = useGoalPeriod(today);
-  const steps = (all.data ?? []).filter(({ parent }) => parent === goal.id);
-  const open = goal.status === 'active' && goal.period_end >= today;
-  const child = childHorizonOf(goal.horizon);
-  const start = child
-    ? [creatablePeriods(child, today, weekRule)[0], goal.period_start].sort().at(-1)
-    : undefined;
-  const offline = online ? undefined : t('offline');
-  return (
-    <>
-      {steps.length > 0 ? (
-        <ListSection title={t('detail.steps')} footer={t('detail.stepsHint')}>
-          {steps.map((step, index) => (
-            <ListRow
-              key={step.id}
-              as="li"
-              divider={index > 0}
-              title={step.title}
-              description={t('detail.stepLine', {
-                horizon: t(`horizonGoal.${step.horizon}`),
-                period: period.name(step),
-                progress: Math.round(step.progress_pct),
-              })}
-              control="chevron"
-              asChild
-            >
-              <RouterLink to={`/goals/${step.id}`} />
-            </ListRow>
-          ))}
-        </ListSection>
-      ) : null}
-      {open ? (
-        <Stack direction="horizontal" gap={2} wrap justify="end">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            {...blockedBy(
-              offline ??
-                (goal.subgoals.length >= MAX_SUBGOALS ? t('actions.subgoalLimit') : undefined),
-            )}
-            onClick={() => openForm(`/goals/new?subgoal_of_id=${goal.id}`)}
-          >
-            {t('actions.addSubgoal')}
-          </Button>
-          {child && start && start <= goal.period_end ? (
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              icon={Plus}
-              {...blockedBy(offline)}
-              onClick={() =>
-                openForm(`/goals/new?horizon=${child}&period_start=${start}&parent_id=${goal.id}`)
-              }
-            >
-              {t(`actions.addChild.${goal.horizon}`)}
-            </Button>
-          ) : null}
-        </Stack>
-      ) : null}
-    </>
-  );
-}
-
-function Summary({ goal, today, weekRule }: { goal: Goal; today: LocalDate; weekRule: WeekRule }) {
-  const { t, i18n } = useTranslation('goals');
-  const pace = (
-    title: string,
-    item: Pick<Goal, 'progress_pct' | 'expected_pct' | 'status' | 'metrics'>,
-  ) => (
-    <GoalPaceRow
-      title={title}
-      horizonLabel={t(`horizonGoal.${goal.horizon}`)}
-      progress={item.progress_pct}
-      expected={item.expected_pct}
-      minimumReached={minimumReached(item)}
-      status={item.status}
-      statusLabel={t(`status.${item.status}`)}
-      labels={{ progress: t('pace.progress'), expected: t('pace.expected') }}
-      progressText={(progress, expected) => t('pace.text', { progress, expected })}
-      locale={i18n.language}
-    />
-  );
-  return (
-    <Stack gap={6}>
-      {pace(goal.title, goal)}
-      {goal.objective ? (
-        <ListSection title={t('detail.leads')}>
-          <ListRow
-            as="li"
-            icon={Telescope}
-            title={goal.objective.title}
-            description={t('detail.objective')}
-            control="chevron"
-            asChild
-          >
-            <RouterLink to={`/vision/objectives/${goal.objective.id}`} />
-          </ListRow>
-        </ListSection>
-      ) : null}
-      <Stack gap={4}>
-        <Fact label={t('detail.why')}>{goal.why}</Fact>
-        <Fact label={t('detail.verification')}>{goal.verification}</Fact>
-        <Fact label={t('detail.deadline')}>
-          {formatLocalDate(goal.deadline, i18n.language, {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          })}
-        </Fact>
-        {goal.notes ? <Fact label={t('detail.notes')}>{goal.notes}</Fact> : null}
-      </Stack>
-      {goal.subgoals.length > 0 ? (
-        <Stack as="section" gap={3}>
-          <Text as="h2" variant="heading3">
-            {t('detail.subgoals')}
-          </Text>
-          {goal.subgoals.map((sub) => (
-            <Stack key={sub.id}>{pace(sub.title, sub)}</Stack>
-          ))}
-        </Stack>
-      ) : null}
-      <Steps goal={goal} today={today} weekRule={weekRule} />
-    </Stack>
-  );
-}
-
-function Habits({ goal, titles }: { goal: Goal; titles: ReadonlyMap<string, string> }) {
-  const { t } = useTranslation('goals');
-  const linked = [...new Set([...goal.habits, ...goal.subgoals.flatMap((sub) => sub.habits)])];
-  if (linked.length === 0) return <Text tone="muted">{t('detail.habitsEmpty')}</Text>;
-  return (
-    <ListSection title={t('detail.habitsTitle')}>
-      {linked.map((id, index) => (
-        <ListRow
-          key={id}
-          as="li"
-          divider={index > 0}
-          title={titles.get(id) ?? id}
-          control="chevron"
-          asChild
-        >
-          <RouterLink to={`/habits/${id}`} />
-        </ListRow>
-      ))}
-    </ListSection>
-  );
-}
-
 /**
- * `/goals/:id` (flow 14): Summary (pace against the expected one), Metrics (values and readings),
- * Habits and Closing (the window, the result, archive or reschedule). Goals need the network (R30).
+ * `/goals/:id` (flow 14): Summary, Metrics (values and their history), Habits, Plan and Closing (how
+ * it would end, its result and what comes next), with what can be done now in the title line. Its
+ * links open the summary of what they name over the page. Goals need the network (R30).
  */
 export function GoalDetailPage() {
-  const { t, i18n } = useTranslation(['goals', 'common']);
+  // The texts of the summaries and the sheets it opens too, so opening one never blanks the page.
+  const { t, i18n } = useTranslation([
+    'goals',
+    'categories',
+    'common',
+    'habitDetail',
+    'habitForm',
+    'habitList',
+    'onboarding',
+    'routines',
+    'tasks',
+    'today',
+    'vision',
+  ]);
   const { id } = useParams();
-  const openForm = useOpenForm();
   const [params, setParams] = useSearchParams();
   const me = useMe();
   const online = useOnline();
   const goal = useGoal(id);
   const trailOf = useGoalTrail();
+  const links = useGoalLinks();
   // A week hangs from a month and a month from a quarter, so there are two goals above at most.
   const parent = useGoal(goal.data?.parent ?? undefined);
   const grandparent = useGoal(parent.data?.parent ?? undefined);
   const habits = useLiveQuery(() => db.habits.toArray(), []);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [problem, setProblem] = useState<string>();
   const titles = new Map((habits ?? []).map((habit) => [habit.id, habit.title]));
   const user = me.data;
 
@@ -300,7 +136,7 @@ export function GoalDetailPage() {
     .filter((habit) => habit.link_type === 'calendar' && family.has(habit.id))
     .map((habit) => ({ id: habit.id, title: habit.title }));
   const panels: Record<Tab, () => ReactNode> = {
-    summary: () => <Summary goal={data} today={today} weekRule={weekRule} />,
+    summary: () => <GoalSummary goal={data} above={ancestors} today={today} links={links} />,
     metrics: () => (
       <GoalMetrics
         goal={data}
@@ -308,9 +144,10 @@ export function GoalDetailPage() {
         weekStartDay={weekStartDayOn(today, weekRule)}
         online={online}
         habitTitles={titles}
+        links={links}
       />
     ),
-    habits: () => <Habits goal={data} titles={titles} />,
+    habits: () => <GoalHabits goal={data} habits={habits} links={links} />,
     plan: () => (
       <GoalPlan
         goal={data}
@@ -319,9 +156,19 @@ export function GoalDetailPage() {
         timeZone={user.timezone}
         weekRule={weekRule}
         online={online}
+        links={links}
       />
     ),
-    closing: () => <GoalClosing goal={data} today={today} online={online} habitTitles={titles} />,
+    closing: () => (
+      <GoalClosing
+        goal={data}
+        today={today}
+        online={online}
+        habitTitles={titles}
+        chosen={chosen}
+        onChoose={setChosen}
+      />
+    ),
   };
 
   return (
@@ -330,17 +177,23 @@ export function GoalDetailPage() {
       sectionMenuLabel={t('common:actions.goToSection')}
       documentTitle={t('common:pageTitle', { page: data.title })}
       description={t('detail.period', { horizon: t(`horizonGoal.${data.horizon}`), range })}
+      wrapActions
       actions={
-        data.status === 'active' && data.period_end >= today ? (
-          <Button
-            type="button"
-            variant="secondary"
-            icon={Pencil}
-            onClick={() => openForm(`/goals/${data.id}/edit`)}
-          >
-            {t('actions.edit')}
-          </Button>
-        ) : undefined
+        <GoalActions
+          // Another goal starts with nothing open.
+          key={data.id}
+          goal={data}
+          today={today}
+          weekRule={weekRule}
+          online={online}
+          archiveHabits={chosen}
+          onChooseHabits={
+            tab !== 'closing' && archivableHabits(data).length > 0
+              ? () => setParams({ tab: 'closing' }, { replace: true })
+              : undefined
+          }
+          onError={setProblem}
+        />
       }
       breadcrumb={<Breadcrumb label={t('detail.breadcrumb')} items={crumbs} />}
     >
@@ -350,12 +203,16 @@ export function GoalDetailPage() {
             {t('offline')}
           </Banner>
         ) : null}
-        {inClosingWindow(data, today) ? (
-          <Stack direction="horizontal">
-            <StatusPill icon={Clock} tone="warning">
-              {t('toClose')}
-            </StatusPill>
-          </Stack>
+        {problem ? (
+          <Banner
+            tone="error"
+            title={t('form.failedTitle')}
+            dismissLabel={t('dismiss')}
+            onDismiss={() => setProblem(undefined)}
+            action={null}
+          >
+            {problem}
+          </Banner>
         ) : null}
         <Tabs
           aria-label={t('detail.tabs')}
@@ -371,6 +228,7 @@ export function GoalDetailPage() {
           }))}
         />
       </Stack>
+      {links.summary}
     </PageTemplate>
   );
 }

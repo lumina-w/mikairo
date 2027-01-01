@@ -292,7 +292,19 @@ export const routes: RouteObject[] = [
                         ...page(
                           () => import('@/features/goals/goal-detail-page'),
                           'GoalDetailPage',
-                          ['goals', 'habitForm', 'tasks', 'routines', 'vision'],
+                          // Also the texts of the summaries of a habit and of an objective.
+                          [
+                            'goals',
+                            'categories',
+                            'habitDetail',
+                            'habitForm',
+                            'habitList',
+                            'onboarding',
+                            'routines',
+                            'tasks',
+                            'today',
+                            'vision',
+                          ],
                         ),
                       },
                       { path: '/goals/:id/edit', element: <OpenForm over="/goals/:id" /> },

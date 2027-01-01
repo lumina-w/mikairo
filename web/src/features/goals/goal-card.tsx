@@ -1,5 +1,13 @@
 import { Button, HabitCard, HabitLogRow } from '@mikairo/ui';
-import { Check, Pencil, Target } from 'lucide-react';
+import {
+  AlarmClock,
+  CalendarClock,
+  Check,
+  Hourglass,
+  Pencil,
+  Target,
+  Telescope,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { GoalMeasureInfo } from '@/features/goals/goal-measure-info';
 import { useMetricAmount } from '@/features/goals/goal-metric-format';
@@ -12,12 +20,19 @@ import { RestoreGoalButton } from '@/features/goals/restore-goal-button';
 import type { LocalDate } from '@/shared/lib/dates';
 import { areaColor } from '@/shared/lib/life-areas';
 
+const momentIcon = {
+  starts: CalendarClock,
+  left: Hourglass,
+  today: Hourglass,
+  closes: AlarmClock,
+} as const;
+
 /** How the goals look: every part of each one, or a line per goal. */
 export type GoalLook = 'cards' | 'list';
 
 /**
  * A goal of the Goals page, drawn as a habit of Today: on a card, where it sits, how far it is and
- * what is left; on a line of a list, all but its bar, its place and what it is for.
+ * what is left; on a line of a list, all but its bar and its place.
  */
 export function GoalCard({
   goal,
@@ -52,6 +67,7 @@ export function GoalCard({
   const placesOf = useGoalPlaces();
   const amountOf = useMetricAmount();
   const period = useGoalPeriod(today);
+  const moment = period.moment(goal);
   const { status, key } = standingOf(goal, today);
   const label = t(`standing.${key}`);
   const due = inClosingWindow(goal, today);
@@ -59,7 +75,8 @@ export function GoalCard({
   const progress = Math.round(goal.progress_pct);
   const expected = Math.round(goal.expected_pct);
   const [metric] = goal.metrics;
-  const parts = [
+  // One place per part, empty when it is missing: each one is a column of the list.
+  const places = [
     t('card.progress', { progress }),
     running ? t('card.expected', { expected }) : '',
     metric && metric.current_value !== null
@@ -69,7 +86,8 @@ export function GoalCard({
           target: amountOf(metric, metric.target),
         })
       : '',
-  ].filter(Boolean);
+  ];
+  const parts = places.filter(Boolean);
   const summary = parts.join(' · ');
   const list = look === 'list';
   /** In the list a button fills its column with a short text, and its name says the rest. */
@@ -98,9 +116,7 @@ export function GoalCard({
       </Button>
     );
   else if (goal.status === 'archived')
-    action = (
-      <RestoreGoalButton goal={goal} online={online} fullWidth={list} onError={onError} />
-    );
+    action = <RestoreGoalButton goal={goal} online={online} fullWidth={list} onError={onError} />;
   const shared = {
     as: 'li' as const,
     title: goal.title,
@@ -110,27 +126,32 @@ export function GoalCard({
     kind: {
       icon: Target,
       label: t(`horizonGoal.${goal.horizon}`),
-      frequency: period.line(goal),
+      frequency: period.name(goal),
+      ...(moment
+        ? { due: { icon: momentIcon[moment.kind], label: moment.label, tone: moment.tone } }
+        : {}),
       info: {
         label: t('card.measure', { goal: goal.title }),
         content: <GoalMeasureInfo goal={goal} today={today} />,
       },
     },
+    objective: goal.objective
+      ? { icon: Telescope, label: t('card.for', { objective: goal.objective.title }) }
+      : { label: t('card.noObjective'), muted: true },
     status,
     statusLabel: label,
     ...(isBehind(goal, today) ? { atRiskLabel: t('card.behind') } : {}),
     actions: action,
   };
   if (list)
-    return <HabitLogRow {...shared} divider progress={{ summary, parts }} />;
+    return <HabitLogRow {...shared} columns="goal" divider progress={{ summary, parts: places }} />;
   return (
     <HabitCard
       {...shared}
       headingLevel={headingLevel}
-      meta={[
-        ...placesOf(goal).map((step) => step.label),
-        goal.objective ? t('card.for', { objective: goal.objective.title }) : t('card.noObjective'),
-      ].join(' · ')}
+      meta={placesOf(goal)
+        .map((step) => step.label)
+        .join(' · ')}
       controlLabel={t('card.status', { goal: goal.title, status: label })}
       progress={{
         value: progress,

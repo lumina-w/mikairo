@@ -52,7 +52,10 @@ describe('the next date of a goal', () => {
     expect(momentOf(quarter, '2026-12-24')?.tone).toBe('warning');
   });
 
-  it.each(['approved', 'failed', 'archived', 'rescheduled'] as const)('has none once the goal is %s', (status) => {
-    expect(momentOf({ ...goal, status }, '2026-12-28')).toBeUndefined();
-  });
+  it.each(['approved', 'failed', 'archived', 'rescheduled'] as const)(
+    'has none once the goal is %s',
+    (status) => {
+      expect(momentOf({ ...goal, status }, '2026-12-28')).toBeUndefined();
+    },
+  );
 });

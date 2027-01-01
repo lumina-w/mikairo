@@ -456,7 +456,7 @@ function GoalForm({
   const blocked = !online
     ? t('form.offlineReason')
     : lock
-      ? t('locked.reason')
+      ? t('locked.reason', { goals: t(`locked.goals.${lock.horizon}`) })
       : (closed ?? (full ? t(quarterly ? 'quarter.full' : 'form.fullTitle') : undefined));
 
   const opens = opensOn(horizon, periodStart);
@@ -577,7 +577,7 @@ function GoalForm({
   const notice = lock ? (
     <Banner
       tone="warning"
-      title={t('locked.title')}
+      title={t('locked.title', { goals: t(`locked.goals.${lock.horizon}`) })}
       dismissLabel={t('dismiss')}
       action={
         <Button

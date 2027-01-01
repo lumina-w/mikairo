@@ -29,7 +29,7 @@ const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Prom
   ['task detail', '/today', press(/^Pedir tres cotizaciones$/)],
   ['measure detail', '/today', press(/^Ganar masa muscular$/)],
   ['saving', '/today', press(/^(Aportar a|Contribute to) Guitar/)],
-  ['close goal', GOAL, press(/^(Cerrar ahora|Close now)$/)],
+  ['close goal', GOAL, press(/^(Cerrar meta|Close goal)$/)],
   ['reading', `${GOAL}?tab=metrics`, press(/^(Añadir valor|Add (a )?value)/)],
   ['task', RUNNING_PLAN, press(/^(Añadir tarea|Add task)$/)],
   ['routine list', `${GOAL}?tab=plan`, press(/^(Añadir lista|Add a list)$/)],
@@ -61,6 +61,16 @@ const DIALOGS: readonly [name: string, path: string, open?: (page: Page) => Prom
   ['notifications', '/notifications'],
   ['movement detail', '/shop?tab=history', press(/(Objetivo cumplido|Target met)/)],
   ['protect today', '/shop', press(/^(Proteger|Protect)$/)],
+  ['buy a shield', '/shop', press(/^(Comprar|Buy)$/)],
+  [
+    'shield detail',
+    '/shop?tab=history',
+    async (page) => {
+      await page.getByRole('combobox', { name: /^(Mostrar|Show)$/ }).click();
+      await page.getByRole('option', { name: /^(Protectores|Shields)$/ }).click();
+      await press(/(Usado|Used)/)(page);
+    },
+  ],
 ];
 
 async function fits(page: Page, screen: string): Promise<void> {
