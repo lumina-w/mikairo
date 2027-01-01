@@ -15,6 +15,7 @@ export { BarList } from '@/components/organisms/bar-list';
 export type {
   BarListItem,
   BarListLevel,
+  BarListPeriod,
   BarListProps,
   BarListTone,
 } from '@/components/organisms/bar-list';

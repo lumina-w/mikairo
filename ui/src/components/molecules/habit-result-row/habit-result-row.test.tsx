@@ -7,9 +7,8 @@ import { contrastRatio } from '@/foundations/contrast';
 import tokens from '@/tokens/tokens.json';
 
 const labels = {
-  due: 'Due',
-  met: 'Met',
-  atTarget: 'At target',
+  met: 'met',
+  atTarget: 'at target',
   total: 'Total',
   average: 'Average',
   bestStreak: 'Best streak',
@@ -23,6 +22,7 @@ const reading: HabitResultRowProps = {
   resultLabel: 'Approved',
   compliance: 85.7,
   complianceText: (percent) => `${percent} compliance`,
+  metText: (met, due) => `${met} of ${due}`,
   labels,
   figures: { due: 7, met: 6, atTarget: 4, total: 1240, average: 177.1, bestStreak: 5 },
 };
@@ -40,8 +40,8 @@ describe('HabitResultRow', () => {
     const { container } = render(<HabitResultRow {...reading} />);
     const terms = Array.from(container.querySelectorAll('dt'), (term) => term.textContent);
     const values = Array.from(container.querySelectorAll('dd'), (value) => value.textContent);
-    expect(terms).toEqual(['Due', 'Met', 'At target', 'Total', 'Average', 'Best streak']);
-    expect(values).toEqual(['7', '6', '4', '1,240 pages', '177.1 pages', '5']);
+    expect(terms).toEqual(['Total', 'met', 'at target', 'Average', 'Best streak']);
+    expect(values).toEqual(['1,240 pages', '6 of 7', '4', '177.1 pages', '5']);
   });
 
   it('formats the total and the average with the number format and the locale', () => {
@@ -71,7 +71,7 @@ describe('HabitResultRow', () => {
   it.each([
     ['approved_target', 'Approved at target', 'achievement'],
     ['approved', 'Approved', 'success'],
-    ['failed', 'Failed', 'warning'],
+    ['failed', 'Failed', 'danger'],
   ] as const)('shows the %s result in words with a matching bar', (result, label, tone) => {
     const { container } = render(
       <HabitResultRow {...reading} result={result} resultLabel={label} />,
@@ -79,6 +79,42 @@ describe('HabitResultRow', () => {
     expect(screen.getByText(label)).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', tone);
     expect(container.firstElementChild).toHaveAttribute('data-result', result);
+  });
+
+  it('keeps a habit under its minimum in warning while the period is open, pill and figure included', () => {
+    const { container } = render(
+      <HabitResultRow {...reading} result="failed" period="open" resultLabel="In progress" />,
+    );
+    expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'warning');
+    expect(screen.getByText('In progress').closest('.bg-warning-subtle')).not.toBeNull();
+    expect(container.querySelector('[data-part="met"]')).toHaveClass('text-warning-text');
+  });
+
+  it('keeps the approved colours in an open period', () => {
+    render(<HabitResultRow {...reading} period="open" />);
+    expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'success');
+  });
+
+  it('marks the minimum on the bar and says it in words (WCAG 1.4.1, 4.1.2)', () => {
+    const { container, rerender } = render(<HabitResultRow {...reading} />);
+    expect(container.querySelector('[data-part="mark"]')).toBeNull();
+    rerender(<HabitResultRow {...reading} minimum={{ text: 'minimum 90%', value: 90 }} />);
+    expect(container.querySelector('[data-part="mark"]')).toHaveStyle({ left: '90%' });
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuetext',
+      '86% compliance, minimum 90%',
+    );
+  });
+
+  it('makes the total the largest figure and gives the met one the colour of the result', () => {
+    const { container } = render(<HabitResultRow {...reading} result="failed" />);
+    expect(container.querySelector('[data-part="total"]')).toHaveClass('text-style-heading-3');
+    expect(container.querySelector('[data-part="met"]')).toHaveClass('text-danger-text');
+  });
+
+  it('writes the met over the due occurrences without metText', () => {
+    render(<HabitResultRow {...reading} metText={undefined} />);
+    expect(screen.getByText('6/7')).toBeInTheDocument();
   });
 
   it('says the result and the compliance in words, so colour is not the only cue (WCAG 1.4.1)', () => {
@@ -92,6 +128,10 @@ describe('HabitResultRow', () => {
       ['reward-text', 'reward-subtle'],
       ['success-text', 'success-subtle'],
       ['danger-text', 'danger-subtle'],
+      ['warning-text', 'warning-subtle'],
+      ['success-text', 'surface'],
+      ['danger-text', 'surface'],
+      ['warning-text', 'surface'],
       ['info-text', 'info-subtle'],
       ['fg-muted', 'surface-sunken'],
       ['fg', 'surface'],

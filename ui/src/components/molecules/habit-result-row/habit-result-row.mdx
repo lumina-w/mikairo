@@ -10,9 +10,9 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A habit result row shows one habit of a report, in the Habits section of a weekly, monthly or quarterly report: its name, its result for the period in words, a bar of its compliance and its figures (due, met and at target occurrences, the total and the average in its unit, and its best streak). A habit whose frequency is longer than the report, such as a quarterly habit in a weekly report, is not evaluated: it shows only its name and that result, and stays out of every group.
+A habit result row shows one habit of a report, in the Habits section of a weekly, monthly or quarterly report: its name, its result for the period in words, a bar of its compliance with the minimum marked, its total in large figures, the occurrences met and at target, and its average and best streak. The bar, the pill and the occurrences met share one colour: red when it was not approved, yellow while the period is open, green when approved. A habit whose frequency is longer than the report, such as a quarterly habit in a weekly report, is not evaluated: it shows only its name and that result, and stays out of every group.
 
-HabitResultRow renders four other components of the library: a [Text](?path=/docs/atoms-text--docs) name, description and compliance line, an optional [CategoryDot](?path=/docs/atoms-categorydot--docs), a [StatusPill](?path=/docs/atoms-statuspill--docs) for the result and another for a freeze, and a small [ProgressBar](?path=/docs/atoms-progressbar--docs) for the compliance.
+HabitResultRow renders three other components of the library: a [Text](?path=/docs/atoms-text--docs) name, description and compliance line, an optional [CategoryDot](?path=/docs/atoms-categorydot--docs), a [StatusPill](?path=/docs/atoms-statuspill--docs) for the result and another for a freeze. Its bar is the one of the [BarList](?path=/docs/organisms-barlist--docs).
 
 ## When to use
 
@@ -26,10 +26,12 @@ HabitResultRow renders four other components of the library: a [Text](?path=/doc
 1. **Category dot:** an optional [CategoryDot](?path=/docs/atoms-categorydot--docs) in the habit's category colour, aligned with the first line of the name.
 2. **Name:** a [Text](?path=/docs/atoms-text--docs) in the `label` style that wraps onto more lines; it also names the bar.
 3. **Description:** an optional second line in the `caption` style in `fg-muted`, such as the habit's branch, goal and label.
-4. **Result:** a [StatusPill](?path=/docs/atoms-statuspill--docs) at the end of the first line, or under the name when there is no room: `gold` with a trophy at target, `success` with a check when approved, `danger` with a cross when failed and `neutral` with a dashed circle when not evaluated, with `resultLabel` as its words.
+4. **Result:** a [StatusPill](?path=/docs/atoms-statuspill--docs) at the end of the first line, or under the name when there is no room: `gold` with a trophy at target, `success` with a check when approved, `danger` with a cross when failed, `warning` with an hourglass when it is still under the minimum in an open period and `neutral` with a dashed circle when not evaluated, with `resultLabel` as its words.
 5. **Freeze:** an `info` [StatusPill](?path=/docs/atoms-statuspill--docs) with a shield after the result when a streak freeze protected a day of the habit, with `freezeLabel` as its words.
-6. **Compliance:** a [ProgressBar](?path=/docs/atoms-progressbar--docs) 4 px high filled to `compliance` out of 100, followed by the line `complianceText` builds from the percentage, in the `body-sm` style with tabular figures.
-7. **Figures:** a description list in the `caption` style: each name in `fg-muted`, each value in `fg` with tabular figures, in the order due, met, at target, total, average and best streak. The average is left out when it is `null`.
+6. **Compliance:** an 8 px bar filled to `compliance` out of 100 in the colour of the result, with a mark in `fg` at `minimum`, followed by the line `complianceText` builds from the percentage, in the `body-sm` style with tabular figures.
+7. **Total:** the total in its unit, in the `heading-3` style, with its name under it in `caption`.
+8. **Occurrences:** `metText` from the met and due ones, in the `label` style and the colour of the result, with its name after it; under it, the ones at target in `caption`.
+9. **Average and best streak:** one muted line in `caption`. The average is left out when it is `null`.
 
 <ThemePreview of={HabitResultRowStories.Playground} layout="light" />
 
@@ -50,12 +52,10 @@ The habit has a result for the period, from its horizon or from its day results 
 <ComponentTokens
   componentColumn
   rows={[
-    {
-      part: 'Compliance bar',
-      component: 'Atoms/ProgressBar',
-      token: '--mk-size-progress-track-sm',
-      value: 'size sm',
-    },
+    { part: 'Compliance bar', token: '--mk-size-progress-track' },
+    { part: 'Mark height', token: '--mk-size-progress-marker-height' },
+    { part: 'Mark width', token: '--mk-size-progress-marker-width' },
+    { part: 'Mark', token: '--mk-color-fg', utility: 'bg-fg' },
     { part: 'Compliance line', token: '--mk-text-style-body-sm', utility: 'text-style-body-sm' },
     { part: 'Gap between figures', token: '--mk-space-4', utility: 'gap-x-4' },
   ]}
@@ -89,7 +89,7 @@ HabitResultRow has one size; its height follows the name and the figures.
 
 ### Default
 
-The full width of its container, with 12 px above and below and 12 px between its lines. The name wraps, the pills follow it on the first line and move under it when there is no room, and the figures wrap onto more lines. The row has no controls, so it has no tap targets.
+The full width of its container, with 12 px above and below and 12 px between its lines. The name wraps, the pills follow it on the first line and move under it when there is no room, the total and the occurrences sit in two equal columns, and the last line wraps. The row has no controls, so it has no tap targets.
 
 **When to use:** every habit of a report.
 
@@ -108,11 +108,11 @@ The full width of its container, with 12 px above and below and 12 px between it
 
 ## States
 
-One state per result, and one for a freeze. The row has no hover, focus or disabled state; only its title takes the focus when it opens the detail. The bar's fill moves to a new value with the `base` duration; under reduced motion the duration is 0, so the fill jumps to its new width.
+One state per result, one for an open period and one for a freeze. The row has no hover, focus or disabled state; only its title takes the focus when it opens the detail. The bar has no motion.
 
 ### Approved at target
 
-`result` is `approved_target`: the pill is `gold` with a trophy and the bar fills in `achievement`.
+`result` is `approved_target`: the pill is `gold` with a trophy and the bar fills in `achievement`, the green the library uses at the target.
 
 **When to use:** a habit met at its target, as the report computed it.
 
@@ -131,7 +131,6 @@ One state per result, and one for a freeze. The row has no hover, focus or disab
     },
     {
       part: 'Fill',
-      component: 'Atoms/ProgressBar',
       token: '--mk-color-achievement',
       utility: 'bg-achievement',
     },
@@ -157,17 +156,18 @@ One state per result, and one for a freeze. The row has no hover, focus or disab
       token: '--mk-color-success-subtle',
       value: 'success, CircleCheck',
     },
-    { part: 'Fill', component: 'Atoms/ProgressBar', token: '--mk-color-success' },
+    { part: 'Fill', token: '--mk-color-success' },
+    { part: 'Occurrences met', token: '--mk-color-success-text' },
   ]}
 />
 
 ### Failed
 
-`result` is `failed`: the pill is `danger` with a cross and the bar fills in `warning`.
+`result` is `failed`: the pill is `danger` with a cross, and the bar and the occurrences met are `danger` too.
 
 **When to use:** a habit that ended the period below the compliance the report asks for.
 
-**When not to use:** a habit not evaluated; it has no result.
+**When not to use:** a period still running; pass `period="open"`.
 
 <ThemePreview of={HabitResultRowStories.Failed} />
 
@@ -180,7 +180,32 @@ One state per result, and one for a freeze. The row has no hover, focus or disab
       token: '--mk-color-danger-subtle',
       value: 'danger, CircleX',
     },
-    { part: 'Fill', component: 'Atoms/ProgressBar', token: '--mk-color-warning' },
+    { part: 'Fill', token: '--mk-color-danger' },
+    { part: 'Occurrences met', token: '--mk-color-danger-text' },
+  ]}
+/>
+
+### In progress
+
+`result` is `failed` with `period` `open`: the habit can still reach its minimum, so the pill, with an hourglass, the bar and the occurrences met are `warning`. An approved habit keeps its own colours.
+
+**When to use:** the report of the week, month, quarter or year that is running, with `resultLabel` saying so, such as "In progress".
+
+**When not to use:** a closed period; leave `period` out.
+
+<ThemePreview of={HabitResultRowStories.InProgress} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning, Hourglass',
+    },
+    { part: 'Fill', token: '--mk-color-warning' },
+    { part: 'Occurrences met', token: '--mk-color-warning-text' },
   ]}
 />
 
@@ -230,11 +255,11 @@ One state per result, and one for a freeze. The row has no hover, focus or disab
 
 ## Responsive
 
-The row fills its container at every size; the name, the pills and the figures wrap.
+The row fills its container at every size; the name, the pills and the last line wrap.
 
 ### Phone
 
-Below 768 px a long name wraps, the pills move under it when there is no room, and the figures wrap onto more lines.
+Below 768 px a long name wraps, the pills move under it when there is no room, and the total keeps its column beside the occurrences.
 
 **Applies:** container below 768 px.
 
@@ -246,13 +271,13 @@ Below 768 px a long name wraps, the pills move under it when there is no room, a
   componentColumn
   rows={[
     { part: 'First line', utility: 'flex flex-wrap', value: 'pills under the name' },
-    { part: 'Figures', utility: 'flex flex-wrap gap-y-1', value: 'wrap onto more lines' },
+    { part: 'Total and occurrences', utility: 'grid grid-cols-2', value: 'two equal columns' },
   ]}
 />
 
 ### Tablet
 
-From 768 px the name and the pills share the first line and the figures fit one line in a report column.
+From 768 px the name and the pills share the first line, and the average and the best streak fit one line.
 
 **Applies:** container from 768 to 1023 px.
 
@@ -278,7 +303,7 @@ From 1024 px nothing changes; the bar stretches with the row and the compliance 
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Bar', component: 'Atoms/ProgressBar', value: 'fills the line' },
+    { part: 'Bar', value: 'fills the line' },
     { part: 'Compliance line', utility: 'flex-none whitespace-nowrap' },
   ]}
 />
@@ -295,7 +320,7 @@ From 1024 px nothing changes; the bar stretches with the row and the compliance 
       utility: 'text-style-label',
     },
     {
-      part: 'Description, figures',
+      part: 'Description, figure names, last line',
       token: '--mk-text-style-caption',
       utility: 'text-style-caption',
     },
@@ -304,7 +329,9 @@ From 1024 px nothing changes; the bar stretches with the row and the compliance 
       token: '--mk-color-fg-muted',
       utility: 'text-fg-muted',
     },
-    { part: 'Figure values', token: '--mk-color-fg', utility: 'text-fg tabular-nums' },
+    { part: 'Total', token: '--mk-text-style-heading-3', utility: 'text-style-heading-3' },
+    { part: 'Total', token: '--mk-color-fg', utility: 'text-fg tabular-nums' },
+    { part: 'Occurrences met', token: '--mk-text-style-label', utility: 'text-style-label' },
     {
       part: 'Dot alignment',
       component: 'Atoms/CategoryDot',
@@ -312,8 +339,7 @@ From 1024 px nothing changes; the bar stretches with the row and the compliance 
     },
     { part: 'Gap after the dot', token: '--mk-space-2', utility: 'gap-2' },
     { part: 'Divider', token: '--mk-color-border', utility: 'border-border' },
-    { part: 'Track', component: 'Atoms/ProgressBar', token: '--mk-color-track' },
-    { part: 'Fill motion', component: 'Atoms/ProgressBar', token: '--mk-motion-duration-base' },
+    { part: 'Track', token: '--mk-color-track' },
     { part: 'Pill height', component: 'Atoms/StatusPill', token: '--mk-size-status-pill' },
   ]}
 />
@@ -332,14 +358,14 @@ From 1024 px nothing changes; the bar stretches with the row and the compliance 
 
 <PropsTable of={HabitResultRowStories} requiredWhen={{ titleHint: 'When onTitleClick is set' }} />
 
-`title`, `locale`, `result` and `resultLabel` are required. Unless `result` is `not_evaluated`, `compliance`, `complianceText`, `figures` and `labels` are required too; with `not_evaluated` they are not accepted. `freezeLabel` is required when `protectedByFreeze` is set. `numberFormat` and `unit` format the total and the average only; the counts and the streak are plain numbers in `locale`. `onTitleClick` needs `titleHint`.
+`title`, `locale`, `result` and `resultLabel` are required. Unless `result` is `not_evaluated`, `compliance`, `complianceText`, `figures` and `labels` are required too; with `not_evaluated` they are not accepted, nor are `metText`, `minimum` and `period`. Without `metText` the occurrences read "6/7". `labels.due` is deprecated and ignored: the due occurrences show with the ones met. `freezeLabel` is required when `protectedByFreeze` is set. `numberFormat` and `unit` format the total and the average only; the counts and the streak are plain numbers in `locale`. `onTitleClick` needs `titleHint`.
 
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The figures are a description list of names and values, and the compliance is a `progressbar` named by the habit.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The result is said in words in the pill, and the compliance in words next to the bar; their colours only repeat them.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The result is said in words in the pill, and the compliance in words next to the bar; their colours only repeat them. The mark of the minimum is said in the value of the bar, with `minimum.text`.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The pills use the `-text` colour of each tone on its `-subtle` background.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The bar is named by the habit and gives its value in words with `complianceText`, such as "86% compliance". A title that opens a dialog is a button described by `titleHint`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The bar is named by the habit and gives its value in words with `complianceText` and `minimum.text`, such as "86% compliance, minimum 90%". A title that opens a dialog is a button described by `titleHint`.
 
 <table>
   <thead>
@@ -371,9 +397,10 @@ From 1024 px nothing changes; the bar stretches with the row and the compliance 
 
 - **Name:** the habit's title as the person wrote it (Read 20 pages).
 - **Description:** where the habit sits, in one line (Mind · Reading), or its goal or label.
-- **Result:** two or three words (Approved at target, Approved, Failed, Not evaluated).
+- **Result:** two or three words (Approved at target, Approved, Failed, In progress, Not evaluated).
 - **Compliance:** the percentage and what it measures (86% compliance).
-- **Figure names:** one or two words each (Due, Met, At target, Total, Average, Best streak).
+- **Figure names:** one or two words each (Total, Average, Best streak); the ones read after their number start in lowercase (met, at target).
+- **Occurrences:** the met over the due ones (12 of 13).
 - **Unit:** the habit's unit after the total and the average (pages); leave it out when `numberFormat` already writes it, as minutes do.
 - **Language:** every label comes in through props, translated by the product.
 

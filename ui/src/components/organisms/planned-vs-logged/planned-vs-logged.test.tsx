@@ -46,19 +46,20 @@ describe('PlannedVsLogged', () => {
     expect(within(rowOf('Gym')).getByText('45 min of 30 min')).toBeInTheDocument();
   });
 
-  it('draws both bars on one scale per row', () => {
+  it('draws the focused fill and the scheduled mark on one scale per row', () => {
     render(<PlannedVsLogged {...base} />);
     const work = rowOf('Deep work');
-    expect(work.querySelector('[data-part="scheduled"]')).toHaveStyle({ width: '100%' });
-    expect(work.querySelector('[data-part="focused"]')).toHaveStyle({ width: '85%' });
+    expect(work.querySelector('[data-part="mark"]')).toHaveStyle({ left: '100%' });
+    expect(work.querySelector('[data-part="fill"]')).toHaveStyle({ width: '85%' });
+    expect(work.querySelector('[data-part="fill"]')).toHaveClass('bg-action');
     const gym = rowOf('Gym');
-    expect(gym.querySelector('[data-part="focused"]')).toHaveStyle({ width: '100%' });
+    expect(gym.querySelector('[data-part="fill"]')).toHaveStyle({ width: '100%' });
     expect(
-      Number.parseFloat((gym.querySelector('[data-part="scheduled"]') as HTMLElement).style.width),
+      Number.parseFloat((gym.querySelector('[data-part="mark"]') as HTMLElement).style.left),
     ).toBeCloseTo(66.67, 1);
   });
 
-  it('leaves the dashed bar out when nothing was scheduled and reads bad values as zero', () => {
+  it('leaves the mark out when nothing was scheduled and reads bad values as zero', () => {
     render(
       <PlannedVsLogged
         {...base}
@@ -66,14 +67,14 @@ describe('PlannedVsLogged', () => {
       />,
     );
     const walk = rowOf('Walk');
-    expect(walk.querySelector('[data-part="scheduled"]')).not.toBeInTheDocument();
-    expect(walk.querySelector('[data-part="focused"]')).toHaveStyle({ width: '0%' });
+    expect(walk.querySelector('[data-part="mark"]')).not.toBeInTheDocument();
+    expect(walk.querySelector('[data-part="fill"]')).toHaveStyle({ width: '0%' });
     expect(within(walk).getByText('0 min of 0 min')).toBeInTheDocument();
   });
 
-  it('names the two bars in the legend', () => {
+  it('names the fill and the mark in the legend', () => {
     const { container } = render(<PlannedVsLogged {...base} />);
-    expect(container.querySelector('[data-part="legend"]')).toHaveTextContent('ScheduledFocused');
+    expect(container.querySelector('[data-part="legend"]')).toHaveTextContent('FocusedScheduled');
   });
 
   it('draws the category dot', () => {
@@ -96,11 +97,13 @@ describe('PlannedVsLogged', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('tells the bars apart by shape and says both times in words, not by colour alone (WCAG 1.4.1)', () => {
+  it('tells the two times apart by shape and says both times in words, not by colour alone (WCAG 1.4.1)', () => {
     render(<PlannedVsLogged {...base} />);
     const work = rowOf('Deep work');
-    expect(work.querySelector('[data-part="scheduled"]')).toHaveClass('border-dashed');
-    expect(work.querySelector('[data-part="focused"]')).not.toHaveClass('border-dashed');
+    expect(work.querySelector('[data-part="mark"]')).toHaveClass(
+      'h-(--mk-size-progress-marker-height)',
+    );
+    expect(work.querySelectorAll('[data-part="fill"]')).toHaveLength(1);
     expect(within(work).getByText('17 hr of 20 hr')).toBeVisible();
   });
 });

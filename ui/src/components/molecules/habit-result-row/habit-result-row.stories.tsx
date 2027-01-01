@@ -18,22 +18,25 @@ const meta = {
     unit: 'pages',
     result: 'approved',
     resultLabel: 'Approved',
-    compliance: 85.7,
+    compliance: 92.3,
+    minimum: { text: 'minimum 90%', value: 90 },
+    metText: (met: string, due: string) => `${met} of ${due}`,
     complianceText: (percent: string) => `${percent} compliance`,
     labels: {
-      due: 'Due',
-      met: 'Met',
-      atTarget: 'At target',
+      met: 'met',
+      atTarget: 'at target',
       total: 'Total',
       average: 'Average',
       bestStreak: 'Best streak',
     },
-    figures: { due: 7, met: 6, atTarget: 4, total: 140, average: 20, bestStreak: 5 },
+    figures: { due: 13, met: 12, atTarget: 8, total: 140, average: 10.8, bestStreak: 9 },
   },
   argTypes: {
     complianceText: { control: false },
     figures: { control: false },
     labels: { control: false },
+    metText: { control: false },
+    minimum: { control: false },
     numberFormat: { control: false },
   },
   decorators: [inColumn],
@@ -77,6 +80,11 @@ export const Failed: Story = {
   },
 };
 
+export const InProgress: Story = {
+  tags: ['!dev'],
+  args: { ...Failed.args, period: 'open', resultLabel: 'In progress' },
+};
+
 export const FreezeUsed: Story = {
   tags: ['!dev'],
   args: { protectedByFreeze: true, freezeLabel: 'Freeze used' },
@@ -92,6 +100,8 @@ export const NotEvaluated: Story = {
     complianceText: undefined,
     figures: undefined,
     labels: undefined,
+    metText: undefined,
+    minimum: undefined,
   },
 };
 

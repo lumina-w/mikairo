@@ -96,7 +96,7 @@ export const ProductTone: Story = {
         id: 'quit',
         label: 'Quit habits',
         value: 92,
-        tone: 'warning',
+        tone: 'danger',
         statusLabel: 'Failed',
       },
     ],
@@ -113,6 +113,21 @@ export const Minimum: Story = {
       { id: 'mon', label: 'Monday', value: 94, minimum: 92 },
       { id: 'tue', label: 'Tuesday', value: 81, minimum: 90 },
       { id: 'wed', label: 'Wednesday', value: 100, minimum: 100 },
+    ],
+  },
+};
+
+export const ClosedPeriod: Story = {
+  tags: ['!dev'],
+  args: {
+    ...Minimum.args,
+    label: 'Compliance by area',
+    nameHeader: 'Area',
+    noteHeader: 'At the target',
+    period: 'closed',
+    items: [
+      { id: 'health', label: 'Health', value: 94, minimum: 90, note: '11 of 18 at the target' },
+      { id: 'mind', label: 'Mind', value: 71, minimum: 90, note: '3 of 7 at the target' },
     ],
   },
 };

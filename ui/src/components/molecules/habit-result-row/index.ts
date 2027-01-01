@@ -4,6 +4,8 @@ export type {
   HabitResultRowFigures,
   HabitResultRowFreezeProps,
   HabitResultRowLabels,
+  HabitResultRowMinimum,
+  HabitResultRowPeriod,
   HabitResultRowProps,
   HabitResultRowResult,
   HabitResultRowResultProps,

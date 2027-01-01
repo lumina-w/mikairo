@@ -10,7 +10,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-PlannedVsLogged is a static chart of time in the Time section of a report (`/reports`): for each calendar habit, or each group of habits, the minutes its series scheduled in the period against the minutes focused (R17, R29), past manual minutes included. The scheduled time is a dashed outline bar and the focused time a filled bar under it, both on the row's own scale, so a habit that focused more than it scheduled shows the longer filled bar. A line beside the name says both times in words, and a legend under the rows names the two bars. As every chart of the library, the drawing is hidden from assistive technology, which reads a visually hidden table of the same data instead. It takes no focus.
+PlannedVsLogged is a static chart of time in the Time section of a report (`/reports`): for each calendar habit, or each group of habits, the minutes its series scheduled in the period against the minutes focused (R17, R29), past manual minutes included. Each row is one bar filled with the focused time, with a mark where the scheduled time falls, both on the row's own scale, so a habit that focused more than it scheduled fills the bar past its mark. The fill is always `action`: time is neither approved nor failed. A line beside the name says both times in words, and a legend under the rows names the fill and the mark. As every chart of the library, the drawing is hidden from assistive technology, which reads a visually hidden table of the same data instead. It takes no focus.
 
 PlannedVsLogged renders one other component of the library: a [CategoryDot](?path=/docs/atoms-categorydot--docs) before the name of a row with a colour.
 
@@ -26,9 +26,9 @@ PlannedVsLogged renders one other component of the library: a [CategoryDot](?pat
 1. **Dot:** an optional decorative [CategoryDot](?path=/docs/atoms-categorydot--docs) in the item's `color`.
 2. **Name:** the item's `label` in 12 px medium `fg`, on one line with an ellipsis.
 3. **Times:** `valueText(focused, scheduled)` from the formatted times, in 12 px `fg-muted` tabular figures.
-4. **Scheduled bar:** an 8 px outline with a 1.5 px dashed `fg-subtle` border, as wide as the scheduled share of the row's scale; left out when nothing was scheduled.
-5. **Focused bar:** an 8 px `action` fill under it, as wide as the focused share of the row's scale.
-6. **Legend:** a dashed swatch with `scheduledLabel` and a filled swatch with `focusedLabel`, in 12 px `fg-muted`.
+4. **Focused time:** an 8 px `track` filled in `action` up to the focused share of the row's scale.
+5. **Scheduled time:** a mark in `fg` where the scheduled share falls; left out when nothing was scheduled.
+6. **Legend:** a filled swatch with `focusedLabel` and the mark with `scheduledLabel`, in 12 px `fg-muted`.
 7. **Data table:** a visually hidden `table` captioned by `label`, with a row header per name and the scheduled and focused times.
 
 <ThemePreview of={PlannedVsLoggedStories.Playground} layout="light" />
@@ -80,7 +80,7 @@ PlannedVsLogged has one size.
 
 ### Default
 
-The full width of its container, with 16 px between rows and between the rows and the legend, and 6 px between a row's text and its bars. The name takes the free width and ends in an ellipsis; the times never wrap. The legend wraps onto a new line when it does not fit.
+The full width of its container, with 16 px between rows and between the rows and the legend, and 6 px between a row's text and its bar. The name takes the free width and ends in an ellipsis; the times never wrap. The legend wraps onto a new line when it does not fit.
 
 **When to use:** every chart, from one total row to a row per habit.
 
@@ -93,7 +93,7 @@ The full width of its container, with 16 px between rows and between the rows an
   rows={[
     { part: 'Bar height', token: '--mk-size-progress-track' },
     { part: 'Gap between rows', token: '--mk-space-4', utility: 'gap-4' },
-    { part: 'Text to bars', utility: 'gap-1.5', value: '6 px' },
+    { part: 'Text to bar', utility: 'gap-1.5', value: '6 px' },
     { part: 'Gap beside the name', token: '--mk-space-2', utility: 'gap-2' },
   ]}
 />
@@ -104,7 +104,7 @@ The chart is static: it has no hover, focus or pressed state and no motion. With
 
 ### Under schedule
 
-The focused time is below the scheduled time: the dashed bar is the full width.
+The focused time is below the scheduled time: the mark is at the end of the bar.
 
 **When to use:** shown by itself when less time was focused than scheduled.
 
@@ -114,27 +114,27 @@ The focused time is below the scheduled time: the dashed bar is the full width.
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Scheduled bar', token: '--mk-color-fg-subtle', value: 'full width, dashed' }]}
+  rows={[{ part: 'Mark', token: '--mk-color-fg', value: 'at the end of the bar' }]}
 />
 
 ### Over schedule
 
-The focused time is above the scheduled time: the filled bar is the full width and the dashed bar is shorter.
+The focused time is above the scheduled time: the bar is full and the mark falls inside it.
 
 **When to use:** shown by itself when more time was focused than scheduled.
 
-**When not to use:** to cheer the person on; the bars only show the numbers.
+**When not to use:** to cheer the person on; the bar only shows the numbers.
 
 <ThemePreview of={PlannedVsLoggedStories.OverSchedule} />
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Focused bar', token: '--mk-color-action', value: 'full width, filled' }]}
+  rows={[{ part: 'Fill', token: '--mk-color-action', value: 'the whole bar' }]}
 />
 
 ### Nothing focused or scheduled
 
-No focused time leaves only the dashed bar; no scheduled time leaves the dashed bar out.
+No focused time leaves the track empty with its mark; no scheduled time leaves the mark out.
 
 **When to use:** a habit with a series and no session, or a session with no series.
 
@@ -142,7 +142,7 @@ No focused time leaves only the dashed bar; no scheduled time leaves the dashed 
 
 <ThemePreview of={PlannedVsLoggedStories.NothingFocused} />
 
-<ComponentTokens componentColumn rows={[{ part: 'Scheduled bar', value: 'left out at 0' }]} />
+<ComponentTokens componentColumn rows={[{ part: 'Mark', value: 'left out at 0' }]} />
 
 ### Own format
 
@@ -161,7 +161,7 @@ No focused time leaves only the dashed bar; no scheduled time leaves the dashed 
 
 ## Responsive
 
-The chart fills its container at every size; the bars stretch with it.
+The chart fills its container at every size; the bar of each row stretches with it.
 
 ### Phone
 
@@ -207,12 +207,10 @@ From 1024 px nothing changes; the chart stretches with its column.
 <ComponentTokens
   componentColumn
   rows={[
-    {
-      part: 'Scheduled border',
-      token: '--mk-color-fg-subtle',
-      utility: 'border-dashed border-fg-subtle',
-    },
-    { part: 'Scheduled border width', token: '--mk-border-width-emphasis' },
+    { part: 'Track', token: '--mk-color-track', utility: 'bg-track' },
+    { part: 'Mark', token: '--mk-color-fg', utility: 'bg-fg' },
+    { part: 'Mark height', token: '--mk-size-progress-marker-height' },
+    { part: 'Mark width', token: '--mk-size-progress-marker-width' },
     { part: 'Focused fill', token: '--mk-color-action', utility: 'bg-action' },
     { part: 'Times and legend', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
     { part: 'Text', token: '--mk-font-size-xs', utility: 'text-xs' },
@@ -229,7 +227,7 @@ From 1024 px nothing changes; the chart stretches with its column.
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). All non-text content has a text alternative. The drawing and its legend are `aria-hidden`, and a visually hidden table captioned by `label` holds the same names and times.
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The table has a column header for the scheduled and the focused time and a row header per habit.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The two bars differ by shape (a dashed outline and a fill), and both times are in words beside the name.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The two times differ by shape (a fill and a mark), and both times are in words beside the name.
 
 <table>
   <thead>
@@ -251,7 +249,7 @@ From 1024 px nothing changes; the chart stretches with its column.
 ## Content
 
 - **Times:** focused first, then scheduled (17 h of 20 h).
-- **Legend:** one word per bar (Scheduled, Focused).
+- **Legend:** one word each (Focused, Scheduled).
 - **Label:** what the chart compares (Focused against scheduled time).
 - **Language:** every string comes in through props, translated by the product; times are formatted with `locale` or `formatMinutes`.
 

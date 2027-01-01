@@ -2,15 +2,16 @@ import {
   CircleCheck,
   CircleDashed,
   CircleX,
+  Hourglass,
   type LucideIcon,
   ShieldCheck,
   Trophy,
 } from 'lucide-react';
 import { CategoryDot, type CategoryColor } from '@/components/atoms/category-dot/category-dot';
-import { ProgressBar, type ProgressBarTone } from '@/components/atoms/progress-bar/progress-bar';
 import { StatusPill, type StatusPillTone } from '@/components/atoms/status-pill/status-pill';
-import { Text } from '@/components/atoms/text/text';
+import { Text, type TextTone, toneClasses } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { MarkedBar, type MarkedBarTone } from '@/lib/marked-bar';
 import { type TitleActionProps, TitleButton } from '@/lib/title-button';
 
 export type HabitResultRowElement = 'div' | 'li';
@@ -18,17 +19,31 @@ export type HabitResultRowElement = 'div' | 'li';
 /** The `result` of a habit in a report, as the API's `ReportHabitResult` sends it. */
 export type HabitResultRowResult = 'approved' | 'approved_target' | 'failed' | 'not_evaluated';
 
-/** The names of the facts under the bar, in the product's language. */
+/** Whether the period of the report is over, so a habit under its minimum can no longer reach it. */
+export type HabitResultRowPeriod = 'closed' | 'open';
+
+/** The share of the due occurrences the habit needs to be approved. */
+export interface HabitResultRowMinimum {
+  /** The minimum in words, read after the compliance as the bar's value, such as "minimum 90%". */
+  text: string;
+  /** Where the mark falls on the bar, from 0 to 100. */
+  value: number;
+}
+
+/** The names of the figures under the bar, in the product's language. */
 export interface HabitResultRowLabels {
-  /** Names the occurrences met at the target, such as "At target". */
+  /** Read after the occurrences met at the target, such as "at target". */
   atTarget: string;
   /** Names the average per due occurrence, such as "Average". */
   average: string;
   /** Names the longest run of the period, such as "Best streak". */
   bestStreak: string;
-  /** Names the occurrences that were due, such as "Due". */
-  due: string;
-  /** Names the occurrences met, such as "Met". */
+  /**
+   * @deprecated The due occurrences show with the ones met (`metText`), so this name is ignored; it
+   * goes once the product stops passing it.
+   */
+  due?: string;
+  /** Read after the occurrences met, such as "met". */
   met: string;
   /** Names the total in the habit's unit, such as "Total". */
   total: string;
@@ -77,6 +92,18 @@ export type HabitResultRowResultProps =
       figures: HabitResultRowFigures;
       /** The names of the figures, in the product's language. Required with `figures`. */
       labels: HabitResultRowLabels;
+      /**
+       * The met over the due occurrences from their formatted numbers, such as
+       * `(met, due) => \`${met} of ${due}\``; "6/7" by default.
+       */
+      metText?: (met: string, due: string) => string;
+      /** Marks on the bar the share the habit needs to be approved. */
+      minimum?: HabitResultRowMinimum;
+      /**
+       * `open` while the period runs: a habit still under its minimum is `warning`, not `danger`, and
+       * `resultLabel` says so in words, such as "In progress". `closed` by default.
+       */
+      period?: HabitResultRowPeriod;
       /** The habit's result in the period. */
       result: 'approved' | 'approved_target' | 'failed';
     }
@@ -85,6 +112,9 @@ export type HabitResultRowResultProps =
       complianceText?: never;
       figures?: never;
       labels?: never;
+      metText?: never;
+      minimum?: never;
+      period?: never;
       /**
        * `not_evaluated`: the habit's frequency is longer than the report, so it has no compliance,
        * no figures and stays out of every group.
@@ -122,17 +152,26 @@ export type HabitResultRowProps = HabitResultRowFreezeProps &
 
 const resultStyles: Record<
   HabitResultRowResult,
-  { bar: ProgressBarTone; icon: LucideIcon; tone: StatusPillTone }
+  { bar: MarkedBarTone; icon: LucideIcon; text: TextTone; tone: StatusPillTone }
 > = {
-  approved: { bar: 'success', icon: CircleCheck, tone: 'success' },
-  approved_target: { bar: 'achievement', icon: Trophy, tone: 'gold' },
-  failed: { bar: 'warning', icon: CircleX, tone: 'danger' },
-  not_evaluated: { bar: 'action', icon: CircleDashed, tone: 'neutral' },
+  approved: { bar: 'success', icon: CircleCheck, text: 'success', tone: 'success' },
+  approved_target: { bar: 'achievement', icon: Trophy, text: 'success', tone: 'gold' },
+  failed: { bar: 'danger', icon: CircleX, text: 'danger', tone: 'danger' },
+  not_evaluated: { bar: 'action', icon: CircleDashed, text: 'muted', tone: 'neutral' },
 };
 
+/** A habit under its minimum while the period still runs. */
+const pendingStyle = {
+  bar: 'warning',
+  icon: Hourglass,
+  text: 'warning',
+  tone: 'warning',
+} as const;
+
 /**
- * One habit of a report: its name, its result for the period in words, the compliance bar and the
- * due, met, at target, total, average and best streak figures. A habit whose frequency is longer
+ * One habit of a report: its name, its result for the period in words, the compliance bar with the
+ * minimum marked, its total in large figures, the occurrences met in the colour of the result with the
+ * ones at target under them, and its average and best streak in a muted line. A habit whose frequency is longer
  * than the report is not evaluated, so it shows only its name and its result. With `onTitleClick`
  * its name is a button that opens the detail of the habit.
  */
@@ -150,7 +189,8 @@ export function HabitResultRow(props: HabitResultRowProps) {
     title,
     unit,
   } = props;
-  const { bar, icon, tone } = resultStyles[result];
+  const { bar, icon, text, tone } =
+    result === 'failed' && props.period === 'open' ? pendingStyle : resultStyles[result];
   const count = new Intl.NumberFormat(locale);
   const measure = new Intl.NumberFormat(locale, numberFormat);
   const format = (value: number) => {
@@ -164,20 +204,6 @@ export function HabitResultRow(props: HabitResultRowProps) {
       : new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(
           Math.min(Math.max(props.compliance, 0), 100) / 100,
         );
-  const facts =
-    props.result === 'not_evaluated'
-      ? []
-      : [
-          { label: props.labels.due, value: count.format(props.figures.due) },
-          { label: props.labels.met, value: count.format(props.figures.met) },
-          { label: props.labels.atTarget, value: count.format(props.figures.atTarget) },
-          { label: props.labels.total, value: format(props.figures.total) },
-          ...(props.figures.average === null
-            ? []
-            : [{ label: props.labels.average, value: format(props.figures.average) }]),
-          { label: props.labels.bestStreak, value: count.format(props.figures.bestStreak) },
-        ];
-
   return (
     <Root
       data-result={result}
@@ -223,13 +249,18 @@ export function HabitResultRow(props: HabitResultRowProps) {
       {props.result !== 'not_evaluated' && percent !== undefined && (
         <>
           <div className="flex items-center gap-stack">
-            <ProgressBar
-              label={title}
-              value={Math.min(Math.max(props.compliance, 0), 100)}
-              max={100}
-              size="sm"
+            <MarkedBar
+              role="progressbar"
+              aria-label={title}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.min(Math.max(props.compliance, 0), 100)}
+              aria-valuetext={[props.complianceText(percent), props.minimum?.text]
+                .filter(Boolean)
+                .join(', ')}
+              mark={props.minimum?.value}
               tone={bar}
-              valueText={props.complianceText(percent)}
+              value={props.compliance}
             />
             <Text
               as="span"
@@ -240,16 +271,60 @@ export function HabitResultRow(props: HabitResultRowProps) {
               {props.complianceText(percent)}
             </Text>
           </div>
-          <dl className="m-0 flex flex-wrap gap-x-4 gap-y-1">
-            {facts.map((fact) => (
-              <div key={fact.label} className="flex gap-1">
-                <dt className="text-style-caption text-fg-muted">{fact.label}</dt>
-                <dd className="m-0 text-style-caption text-fg tabular-nums">{fact.value}</dd>
+          <div className="grid grid-cols-2 items-start gap-x-4">
+            <dl className="m-0 flex flex-col-reverse justify-end">
+              <dt className="text-style-caption text-fg-muted">{props.labels.total}</dt>
+              <dd
+                data-part="total"
+                className="m-0 text-style-heading-3 break-words text-fg tabular-nums"
+              >
+                {format(props.figures.total)}
+              </dd>
+            </dl>
+            <dl className="m-0 flex flex-col gap-1">
+              <Count
+                name={props.labels.met}
+                value={(props.metText ?? ((met, due) => `${met}/${due}`))(
+                  count.format(props.figures.met),
+                  count.format(props.figures.due),
+                )}
+                tone={text}
+              />
+              <Count name={props.labels.atTarget} value={count.format(props.figures.atTarget)} />
+            </dl>
+          </div>
+          <dl className="m-0 flex flex-wrap gap-x-4 gap-y-1 text-style-caption text-fg-muted">
+            {props.figures.average !== null && (
+              <div className="flex gap-1">
+                <dt>{props.labels.average}</dt>
+                <dd className="m-0 tabular-nums">{format(props.figures.average)}</dd>
               </div>
-            ))}
+            )}
+            <div className="flex gap-1">
+              <dt>{props.labels.bestStreak}</dt>
+              <dd className="m-0 tabular-nums">{count.format(props.figures.bestStreak)}</dd>
+            </div>
           </dl>
         </>
       )}
     </Root>
+  );
+}
+
+/** A count with its name after it: bold in the colour of the result with `tone`, muted without. */
+function Count({ name, tone, value }: { name: string; tone?: TextTone; value: string }) {
+  return (
+    <div className="flex flex-row-reverse flex-wrap items-baseline justify-end gap-x-1">
+      <dt className="text-style-caption text-fg-muted">{name}</dt>
+      <dd
+        data-part={tone ? 'met' : undefined}
+        className={cn(
+          'm-0 tabular-nums',
+          tone ? cn('text-style-label', toneClasses[tone]) : 'text-style-caption text-fg',
+        )}
+      >
+        {value}
+      </dd>
+    </div>
   );
 }

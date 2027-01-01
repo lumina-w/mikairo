@@ -70,12 +70,45 @@ describe('BarList', () => {
     expect(rowOf('Monday')).toHaveAttribute('data-tone', 'success');
     expect(rowOf('Tuesday')).toHaveAttribute('data-tone', 'warning');
     expect(rowOf('Wednesday')).toHaveAttribute('data-tone', 'success');
-    expect(rowOf('Tuesday').querySelector('[data-part="minimum"]')).toHaveStyle({ left: '90%' });
+    expect(rowOf('Tuesday').querySelector('[data-part="mark"]')).toHaveStyle({ left: '90%' });
     expect(rowOf('Tuesday')).toHaveTextContent('81% · Minimum 90%');
-    expect(rowOf('Wednesday').querySelector('[data-part="minimum"]')).not.toBeInTheDocument();
+    expect(rowOf('Wednesday').querySelector('[data-part="mark"]')).not.toBeInTheDocument();
     expect(rowOf('Wednesday')).not.toHaveTextContent('Minimum');
     expect(screen.getByRole('columnheader', { name: 'Minimum' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '90%' })).toBeInTheDocument();
+  });
+
+  it('turns the rows below to danger with a cross only when the period is closed (WCAG 1.4.1)', () => {
+    const items = [
+      { id: 'a', label: 'Monday', value: 94, minimum: 90 },
+      { id: 'b', label: 'Tuesday', value: 81, minimum: 90 },
+      { id: 'c', label: 'Wednesday', value: 100, minimum: 90 },
+    ];
+    const { rerender } = render(<BarList {...base} items={items} period="open" />);
+    expect(rowOf('Tuesday')).toHaveAttribute('data-tone', 'warning');
+    rerender(<BarList {...base} items={items} />);
+    expect(rowOf('Tuesday')).toHaveAttribute('data-tone', 'warning');
+    rerender(<BarList {...base} items={items} period="closed" />);
+    expect(rowOf('Tuesday')).toHaveAttribute('data-tone', 'danger');
+    expect(rowOf('Tuesday').querySelector('.lucide-circle-x')).toBeInTheDocument();
+    expect(rowOf('Tuesday').querySelector('[data-part="fill"]')).toHaveClass('bg-danger');
+    expect(rowOf('Monday')).toHaveAttribute('data-tone', 'success');
+    expect(rowOf('Wednesday')).toHaveAttribute('data-tone', 'achievement');
+  });
+
+  it('shows the note of a row and reads it in its column (WCAG 1.3.1)', () => {
+    render(
+      <BarList
+        {...base}
+        noteHeader="At the target"
+        items={[{ id: 'a', label: 'Mind', value: 71, note: '3 of 7 at the target' }]}
+      />,
+    );
+    expect(rowOf('Mind').querySelector('[data-part="note"]')).toHaveTextContent(
+      '3 of 7 at the target',
+    );
+    expect(screen.getByRole('columnheader', { name: 'At the target' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: '3 of 7 at the target' })).toBeInTheDocument();
   });
 
   it('indents rows by level and draws the category dot', () => {

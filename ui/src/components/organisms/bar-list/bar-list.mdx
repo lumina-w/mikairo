@@ -10,9 +10,9 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A bar list is a static chart of percentages with one bar per group of habits, on the Reports screen (`/reports`): the compliance of build and quit habits, of every branch of the tree in tree order, of each goal or each label. Each row shows the group's name, its percentage and a bar whose fill says how it went: `achievement` at 100 %, `success` from 70 % and `warning` below, with an alert icon when it is at risk. A group with its own `minimum` takes that figure in place of the 70 %, marked on its bar. As every chart of the library, the drawing is hidden from assistive technology, which reads a visually hidden table of the same data instead. The chart is information only: it takes no focus and nothing in it is a control.
+A bar list is a static chart of percentages with one bar per group of habits, on the Reports screen (`/reports`): the compliance of build and quit habits, of every branch of the tree in tree order, of each goal or each label. Each row shows the group's name, its percentage and a bar whose fill says how it went: `achievement` at 100 %, `success` from 70 % and `warning` below, with an alert icon when it is at risk. In a `closed` period the rows below are `danger`, with a cross. A group with its own `minimum` takes that figure in place of the 70 %, marked on its bar. As every chart of the library, the drawing is hidden from assistive technology, which reads a visually hidden table of the same data instead. The chart is information only: it takes no focus and nothing in it is a control.
 
-BarList renders two other components of the library: a [CategoryDot](?path=/docs/atoms-categorydot--docs) before the name of a branch with a colour, and an [Icon](?path=/docs/atoms-icon--docs) for the alert of a row at risk.
+BarList renders two other components of the library: a [CategoryDot](?path=/docs/atoms-categorydot--docs) before the name of a branch with a colour, and an [Icon](?path=/docs/atoms-icon--docs) for the alert of a row at risk or the cross of a failed one.
 
 ## When to use
 
@@ -25,11 +25,12 @@ BarList renders two other components of the library: a [CategoryDot](?path=/docs
 
 1. **Dot:** an optional decorative [CategoryDot](?path=/docs/atoms-categorydot--docs) in the item's `color`.
 2. **Name:** the item's `label` in 12 px medium `fg`, on one line with an ellipsis.
-3. **Alert:** a decorative [Icon](?path=/docs/atoms-icon--docs) `CircleAlert` in `warning-text`, only on a row whose fill is `warning`.
+3. **Alert:** a decorative [Icon](?path=/docs/atoms-icon--docs) `CircleAlert` in `warning-text`, only on a row whose fill is `warning`; on a `danger` one, a `CircleX` in `danger-text`.
 4. **Value:** the percentage formatted with `Intl.NumberFormat` in `locale`, in 12 px `fg-muted` tabular figures.
-5. **Bar:** an 8 px `track` filled to the percentage, capped at the end, in `achievement`, `success` or `warning`.
+5. **Bar:** an 8 px `track` filled to the percentage, capped at the end, in `achievement`, `success`, `warning` or `danger`.
 6. **Minimum:** optional, a marker in `fg` where the item's `minimum` falls on the bar, with its figure beside the value after `minimumHeader`.
-7. **Data table:** a visually hidden `table` captioned by `label`, with a row header per name, the percentage, with a `minimumHeader` the minimum and, with a `statusHeader`, each item's `statusLabel`.
+7. **Note:** the item's optional `note` under the bar, in 12 px `fg-muted`.
+8. **Data table:** a visually hidden `table` captioned by `label`, with a row header per name, the percentage, with a `minimumHeader` the minimum, with a `noteHeader` the note and, with a `statusHeader`, each item's `statusLabel`.
 
 <ThemePreview of={BarListStories.Playground} layout="light" />
 
@@ -152,7 +153,7 @@ The item's `tone` overrides the percentage, such as a group that failed by the 9
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Fill, tone warning', token: '--mk-color-warning', value: 'tone over value' }]}
+  rows={[{ part: 'Fill, tone danger', token: '--mk-color-danger', value: 'tone over value' }]}
 />
 
 ### With a minimum
@@ -172,6 +173,30 @@ Each group has the percentage it needs: a marker on the bar and its figure besid
     { part: 'Marker height', token: '--mk-size-progress-marker-height' },
     { part: 'Marker width', token: '--mk-size-progress-marker-width' },
     { part: 'Marker edge', token: '--mk-color-surface', value: '2 px around the marker' },
+  ]}
+/>
+
+### Closed period
+
+`period` is `closed`: the rows under their minimum, or under 70 % with none, are `danger` with a cross, since nothing can change them. With `open` or without `period` they stay `warning`. A `note` adds a second figure under the bar.
+
+**When to use:** the product knows the period of the figures is over.
+
+**When not to use:** the week or month that is running; a group can still reach its minimum.
+
+<ThemePreview of={BarListStories.ClosedPeriod} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill under the minimum', token: '--mk-color-danger', utility: 'bg-danger' },
+    {
+      part: 'Cross',
+      component: 'Atoms/Icon',
+      token: '--mk-color-danger-text',
+      value: 'CircleX, xs',
+    },
+    { part: 'Note', token: '--mk-color-fg-muted', utility: 'text-xs text-fg-muted' },
   ]}
 />
 
@@ -256,13 +281,13 @@ From 1024 px the list keeps filling the width of its card in the report.
 
 <PropsTable of={BarListStories} />
 
-`items`, `label`, `locale`, `nameHeader` and `valueHeader` are required. Each item needs an `id`, a `label` and a `value` from 0 to 100, such as a group's `compliance_pct` or `average_pct`.
+`items`, `label`, `locale`, `nameHeader` and `valueHeader` are required. Each item needs an `id`, a `label` and a `value` from 0 to 100, such as a group's `compliance_pct` or `average_pct`. Pass `minimumHeader` when an item has a `minimum` and `noteHeader` when one has a `note`. An item's `tone` wins over `period`.
 
 ## Accessibility
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). All non-text content has a text alternative. The drawing is `aria-hidden` and a visually hidden table captioned by `label` holds the same names and percentages.
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The table has column headers and a row header per group.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. Every bar has its percentage in text, and a row at risk adds the alert icon. A minimum is a marker and a figure.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. Every bar has its percentage in text, and a row at risk adds the alert icon and a failed one the cross. A minimum is a marker and a figure.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The name in `fg` and the percentage in `fg-muted` on `bg` and `surface`, in both themes, so each fill is read from the figure beside it.
 
 <table>
@@ -318,7 +343,7 @@ From 1024 px the list keeps filling the width of its card in the report.
       <td>
         Pass the product's tone when the group's result says otherwise.
         <PracticeExample>
-          <code>{"tone: group.result === 'failed' ? 'warning' : undefined"}</code>
+          <code>{"tone: group.result === 'failed' ? 'danger' : undefined"}</code>
         </PracticeExample>
       </td>
       <td>

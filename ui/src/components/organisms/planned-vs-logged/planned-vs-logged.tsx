@@ -1,5 +1,6 @@
 import { CategoryDot, type CategoryColor } from '@/components/atoms/category-dot/category-dot';
 import { cn } from '@/lib/cn';
+import { BarMark, MarkedBar } from '@/lib/marked-bar';
 
 /** One row of the chart: a calendar habit or a group, with its focused and scheduled time. */
 export interface PlannedVsLoggedItem {
@@ -45,18 +46,14 @@ export interface PlannedVsLoggedProps {
 
 const minutesOf = (value: number) => (Number.isFinite(value) ? Math.max(value, 0) : 0);
 
-const share = (part: number, whole: number) => (whole > 0 ? `${(part / whole) * 100}%` : '0%');
-
-const swatch = 'inline-block h-2 w-4 shrink-0 rounded-full';
-const plannedClasses =
-  'border-(length:--mk-border-width-emphasis) border-dashed border-fg-subtle forced-colors:border-[CanvasText]';
-const focusedClasses = 'bg-action forced-colors:bg-[CanvasText]';
+const share = (part: number, whole: number) => (whole > 0 ? (part / whole) * 100 : 0);
 
 /**
- * A static chart of time per calendar habit or group in a report: the scheduled minutes of its
- * series as a dashed outline bar and the focused minutes as a filled bar under it, on one scale
- * per row, so a habit that focused more than it scheduled shows the longer bar. A line beside the
- * name says both in words and a legend names the two bars. The drawing is hidden from assistive
+ * A static chart of time per calendar habit or group in a report: one bar filled with the focused
+ * minutes and a mark where the scheduled minutes of its series fall, on one scale per row, so a
+ * habit that focused more than it scheduled fills the bar past its mark. The fill is always `action`:
+ * time is neither approved nor failed. A line beside the name says both in words and a legend names
+ * the fill and the mark. The drawing is hidden from assistive
  * technology, which reads a visually hidden table of the same data instead. It takes no focus.
  * With no items it renders nothing.
  */
@@ -95,10 +92,9 @@ export function PlannedVsLogged({
     return {
       ...item,
       focusedText: format(focused),
-      focusedWidth: share(focused, scale),
-      scheduled,
+      focusedShare: share(focused, scale),
       scheduledText: format(scheduled),
-      scheduledWidth: share(scheduled, scale),
+      scheduledShare: scheduled > 0 ? share(scheduled, scale) : undefined,
     };
   });
 
@@ -117,19 +113,7 @@ export function PlannedVsLogged({
                   {valueText(row.focusedText, row.scheduledText)}
                 </span>
               </div>
-              {/* With nothing scheduled the dashed outline would still draw its border, so it is left out. */}
-              {row.scheduled > 0 && (
-                <div
-                  data-part="scheduled"
-                  className={cn('h-(--mk-size-progress-track) rounded-full', plannedClasses)}
-                  style={{ width: row.scheduledWidth }}
-                />
-              )}
-              <div
-                data-part="focused"
-                className={cn('h-(--mk-size-progress-track) rounded-full', focusedClasses)}
-                style={{ width: row.focusedWidth }}
-              />
+              <MarkedBar mark={row.scheduledShare} tone="action" value={row.focusedShare} />
             </li>
           ))}
         </ul>
@@ -138,12 +122,12 @@ export function PlannedVsLogged({
           className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-fg-muted"
         >
           <span className="flex items-center gap-1.5">
-            <span className={cn(swatch, plannedClasses)} />
-            {scheduledLabel}
+            <span className="inline-block h-2 w-4 shrink-0 rounded-full bg-action forced-colors:bg-[CanvasText]" />
+            {focusedLabel}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className={cn(swatch, focusedClasses)} />
-            {focusedLabel}
+            <BarMark />
+            {scheduledLabel}
           </span>
         </div>
       </div>
