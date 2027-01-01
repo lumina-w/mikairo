@@ -8,18 +8,19 @@ test.describe('shop and streak freeze', () => {
     await expect(days).toBeVisible();
     await expectAccessible(page);
 
-    // A habit that is not due today is listed, disabled, with its reason in a tooltip.
-    const notDue = days.getByRole('listitem').filter({ hasText: 'Drink water' });
-    await expect(notDue).toContainText('No aplica: hoy no toca');
-    await notDue.getByRole('button', { name: 'Proteger' }).hover();
-    await expect(
-      page
-        .getByText(/^Este hábito no toca hoy\./)
-        .filter({ visible: true })
-        .first(),
-    ).toBeVisible();
+    // A habit that is not due today is folded, with its reason.
+    await page.getByRole('button', { name: /^Hábitos que no puedes proteger hoy/ }).click();
+    const rest = page.getByRole('list', { name: 'Hábitos que no puedes proteger hoy' });
+    await expect(rest.getByRole('listitem').filter({ hasText: 'Drink water' })).toContainText(
+      'Este hábito no toca hoy.',
+    );
+    await expectAccessible(page);
 
     await page.getByRole('button', { name: 'Comprar', exact: true }).click();
+    const purchase = page.getByRole('alertdialog', { name: '¿Comprar un protector?' });
+    await expect(purchase).toContainText('Tu saldo pasa de');
+    await expectAccessible(page);
+    await purchase.getByRole('button', { name: 'Comprar' }).click();
     await expect(toastWith(page, 'Protector comprado. Tienes 2.')).toBeAttached();
 
     const open = days.getByRole('listitem').filter({ hasText: 'Deep work' });
@@ -29,7 +30,16 @@ test.describe('shop and streak freeze', () => {
     await expectAccessible(page);
     await dialog.getByRole('button', { name: 'Proteger' }).click();
     await expect(toastWith(page, /Día protegido\. Tu racha de Deep work sigue en/)).toBeAttached();
-    await expect(open).toContainText('Protegido hoy');
+    await expect(page.getByText(/^Hoy ya protegiste Deep work\./)).toBeVisible();
+
+    // The history of the freezes lists the purchase and the protected day.
+    await page.getByRole('tab', { name: 'Historial' }).click();
+    await page.getByRole('combobox', { name: 'Mostrar' }).click();
+    await page.getByRole('option', { name: 'Protectores' }).click();
+    const shields = page.getByRole('region', { name: 'Protectores' });
+    await expect(shields.getByRole('listitem').first()).toContainText('Deep work');
+    await expect(shields.getByRole('listitem').nth(1)).toContainText('Comprado');
+    await expectAccessible(page);
   });
 
   test('explains how to earn and pages the history with its detail', async ({ page }) => {

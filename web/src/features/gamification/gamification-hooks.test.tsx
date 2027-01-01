@@ -18,7 +18,7 @@ import {
   useApplyFreeze,
   useCoinTransactions,
   useFreezeDay,
-  useProtectedDays,
+  useFreezeEvents,
   usePurchaseFreeze,
 } from '@/features/gamification/use-gamification';
 import {
@@ -78,21 +78,10 @@ describe('streak freeze (R19)', () => {
     );
   });
 
-  it('lists the latest protected days with the habit title', async () => {
-    const found = example<{ results: S['PeriodResult'][] }>('getHabitHistory').results[0];
-    const row = found as S['PeriodResult'];
-    await db.habits.put({ id: row.habit, title: 'Deep work' } as S['Habit']);
-    await db.period_results.bulkPut([
-      { ...row, id: 'a', period_start: '2026-12-01', protected_by_freeze: true },
-      { ...row, id: 'b', period_start: '2026-12-09', protected_by_freeze: true },
-      { ...row, id: 'c', period_start: '2026-12-10', protected_by_freeze: false },
-    ]);
-    const { result } = renderHook(() => useProtectedDays(5), { wrapper: wrapper() });
-    await waitFor(() => expect(result.current).toHaveLength(2));
-    expect(result.current?.[0]).toMatchObject({
-      habitTitle: 'Deep work',
-      period: { period_start: '2026-12-09' },
-    });
+  it('lists the protected day in the history of the freezes', async () => {
+    const { result } = renderHook(() => useFreezeEvents({ page: 1 }), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.data?.results[0]?.event).toBe('used'));
+    expect(result.current.data?.results[0]?.habit).not.toBeNull();
   });
 
   it('refuses a purchase at the maximum of available freezes without charging', async () => {

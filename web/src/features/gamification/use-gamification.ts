@@ -1,16 +1,14 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { api, unwrap } from '@/shared/api/client';
 import { newIdempotencyKey } from '@/shared/api/idempotency';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
-import { db } from '@/shared/offline/db';
 
 export type CoinTransaction = components['schemas']['CoinTransaction'];
 export type GoalHorizon = components['schemas']['GoalHorizon'];
 export type TransactionKind = components['schemas']['TransactionKind'];
 export type FreezeOption = components['schemas']['StreakFreezeOption'];
-type PeriodResult = components['schemas']['PeriodResult'];
+export type FreezeEvent = components['schemas']['StreakFreezeEvent'];
 
 /** The movements of one page of the history. */
 export const HISTORY_PAGE = 10;
@@ -31,6 +29,25 @@ export function useCoinTransactions(options: {
       unwrap(
         api.GET('/wallet/transactions', {
           params: { query: { page, page_size: HISTORY_PAGE, ...(kind ? { kind } : {}) } },
+        }),
+      ),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+/**
+ * One page of what happened to the freezes, newest first: bought, earned and used (flow 19
+ * decision 10). They move no coins, so they are not movements.
+ */
+export function useFreezeEvents(options: { enabled?: boolean; page: number }) {
+  const { enabled = true, page } = options;
+  return useQuery({
+    queryKey: queryKeys.wallet.freezeEventPage(page),
+    queryFn: () =>
+      unwrap(
+        api.GET('/store/streak-freezes/events', {
+          params: { query: { page, page_size: HISTORY_PAGE } },
         }),
       ),
     placeholderData: keepPreviousData,
@@ -113,24 +130,4 @@ export function useApplyFreeze() {
       ]);
     },
   });
-}
-
-export interface ProtectedDay {
-  period: PeriodResult;
-  habitTitle: string;
-}
-
-/** The latest closed days a freeze protected, newest first, from the synced local results. */
-export function useProtectedDays(limit: number): ProtectedDay[] | undefined {
-  return useLiveQuery(async () => {
-    const periods = (await db.period_results.toArray())
-      .filter((period) => period.protected_by_freeze)
-      .sort((a, b) => b.period_start.localeCompare(a.period_start))
-      .slice(0, limit);
-    const habits = await db.habits.bulkGet(periods.map((period) => period.habit));
-    return periods.flatMap((period, index) => {
-      const habit = habits[index];
-      return habit ? [{ period, habitTitle: habit.title }] : [];
-    });
-  }, [limit]);
 }

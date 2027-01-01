@@ -1,34 +1,27 @@
 import {
+  Banner,
   Button,
   Card,
   CoinAmount,
+  Disclosure,
   FeatureList,
   FreezeCard,
   type FreezeCardDay,
   ListRow,
   ListSection,
-  Pagination,
   SplitTemplate,
   Stack,
   Text,
 } from '@mikairo/ui';
-import { CalendarClock, Flame, LockOpen, Repeat, Target } from 'lucide-react';
-import { useState } from 'react';
+import { CalendarClock, Flame, LockOpen, Repeat, RotateCw, Target } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ProtectableDay } from '@/features/gamification/protect-day-dialog';
 import type { ShopFormat } from '@/features/gamification/shop-format';
-import {
-  type FreezeOption,
-  type GoalHorizon,
-  useFreezeDay,
-  useProtectedDays,
-} from '@/features/gamification/use-gamification';
+import { type GoalHorizon, useFreezeDay } from '@/features/gamification/use-gamification';
 import type { Wallet } from '@/features/gamification/use-wallet';
 import type { GoalLock } from '@/features/goals/use-goals';
 
 const HORIZON_ORDER: GoalHorizon[] = ['monthly', 'quarterly', 'weekly'];
-const HABITS_PAGE = 5;
-const PROTECTED_SHOWN = 5;
 
 interface LockedHorizon {
   horizon: GoalHorizon;
@@ -59,24 +52,17 @@ function lockedHorizons(locks: GoalLock[]): LockedHorizon[] {
   });
 }
 
-/** What can be protected first, then what already is, then the rest. */
-function byUse(options: FreezeOption[]): FreezeOption[] {
-  const rank = (option: FreezeOption) =>
-    option.can_protect ? 0 : option.reason === 'period_already_protected' ? 1 : 2;
-  return [...options].sort((a, b) => rank(a) - rank(b));
-}
-
 /**
- * What coins buy: streak freezes, with every habit of today and whether it can be protected, the
- * locked goal horizons, how a freeze works and the days it protected.
+ * What coins buy: the locked goals first, when there are any, then streak freezes with the habits
+ * they can protect today, the rest folded with their reason, and how a freeze works.
  */
 export function ShopStore({
   wallet,
   online,
   locks,
+  locksFailed,
   format,
-  buying,
-  unlocking,
+  onRetryLocks,
   onBuy,
   onProtect,
   onUnlock,
@@ -84,19 +70,16 @@ export function ShopStore({
   wallet: Wallet;
   online: boolean;
   locks: GoalLock[];
+  /** Whether the locks could not be read, so some may be missing. */
+  locksFailed: boolean;
   format: ShopFormat;
-  /** Whether a purchase of a freeze runs. */
-  buying: boolean;
-  /** The horizon whose repurchase runs. */
-  unlocking: GoalHorizon | undefined;
+  onRetryLocks: () => void;
   onBuy: () => void;
   onProtect: (day: ProtectableDay) => void;
-  onUnlock: (horizon: GoalHorizon) => void;
+  onUnlock: (horizon: GoalHorizon, price: number) => void;
 }) {
   const { t } = useTranslation(['shop', 'common']);
   const today = useFreezeDay(online);
-  const protectedDays = useProtectedDays(PROTECTED_SHOWN);
-  const [asked, setAsked] = useState(1);
   const { balance, available_freezes: held, streak_freeze_price: price } = wallet;
   const max = wallet.streak_freeze_max_available;
   const notEnough = (cost: number) => t('notEnough', { balance, price: cost });
@@ -110,30 +93,37 @@ export function ShopStore({
         : undefined;
 
   const day = today.data;
-  const options = byUse(day?.habits ?? []);
-  const pageCount = Math.ceil(options.length / HABITS_PAGE);
-  const page = Math.min(asked, Math.max(pageCount, 1));
+  const options = day?.habits ?? [];
+  const blockedReason = !online
+    ? t('common:onlineOnly')
+    : held === 0
+      ? t('freeze.noneHeld')
+      : undefined;
   const days: FreezeCardDay[] = day
-    ? options.slice((page - 1) * HABITS_PAGE, page * HABITS_PAGE).map((option) => {
-        const reason = option.reason
-          ? t(`errors.${option.reason}`)
-          : !online
-            ? t('common:onlineOnly')
-            : held === 0
-              ? t('freeze.noneHeld')
-              : undefined;
-        return {
+    ? options
+        .filter((option) => option.can_protect)
+        .map((option) => ({
           id: option.habit,
           title: option.title,
-          description: option.reason
-            ? t(`freeze.status.${option.reason}`)
-            : t('freeze.status.open'),
-          ...(reason ? { disabledReason: reason } : {}),
+          description: t('freeze.open'),
+          ...(blockedReason ? { disabledReason: blockedReason } : {}),
           onProtect: () =>
             onProtect({ habitId: option.habit, habitTitle: option.title, periodStart: day.date }),
-        };
-      })
+        }))
     : [];
+  const rest = options.filter((option) => !option.can_protect);
+  const protectedToday = rest.find((option) => option.reason === 'period_already_protected');
+  const daysEmpty = day
+    ? protectedToday
+      ? t('freeze.protectedToday', { habit: protectedToday.title })
+      : options.length > 0
+        ? t('freeze.nothingToProtect')
+        : t('freeze.daysEmpty')
+    : today.isError
+      ? t('freeze.daysFailed')
+      : online
+        ? t('freeze.daysLoading')
+        : t('freeze.daysOffline');
   const locked = lockedHorizons(locks);
 
   return (
@@ -141,98 +131,51 @@ export function ShopStore({
       align="start"
       asideWidth="md"
       aside={
-        <Stack gap={6}>
-          <Card padding="md">
-            <Stack gap={3}>
-              <Text as="h2" variant="heading3">
-                {t('how.title')}
-              </Text>
-              <FeatureList
-                density="compact"
-                items={[
-                  {
-                    icon: CalendarClock,
-                    title: t('how.today.title'),
-                    description: t('how.today.body'),
-                  },
-                  { icon: Target, title: t('how.due.title'), description: t('how.due.body') },
-                  { icon: Repeat, title: t('how.limit.title'), description: t('how.limit.body') },
-                  {
-                    icon: Flame,
-                    tone: 'streak',
-                    title: t('how.effect.title'),
-                    description: t('how.effect.body'),
-                  },
-                ]}
-              />
-            </Stack>
-          </Card>
-          <ListSection title={t('protectedDays.title')}>
-            {protectedDays && protectedDays.length > 0 ? (
-              protectedDays.map(({ period, habitTitle }) => (
-                <ListRow
-                  key={period.id}
-                  as="li"
-                  divider
-                  title={habitTitle}
-                  description={format.day(period.period_start)}
-                />
-              ))
-            ) : (
-              <ListRow as="li" title={t('protectedDays.empty')} />
-            )}
-          </ListSection>
-        </Stack>
+        <Card padding="md">
+          <Stack gap={3}>
+            <Text as="h2" variant="heading3">
+              {t('how.title')}
+            </Text>
+            <FeatureList
+              density="compact"
+              items={[
+                {
+                  icon: CalendarClock,
+                  title: t('how.today.title'),
+                  description: t('how.today.body'),
+                },
+                { icon: Target, title: t('how.due.title'), description: t('how.due.body') },
+                { icon: Repeat, title: t('how.limit.title'), description: t('how.limit.body') },
+                {
+                  icon: Flame,
+                  tone: 'streak',
+                  title: t('how.effect.title'),
+                  description: t('how.effect.body'),
+                },
+              ]}
+            />
+          </Stack>
+        </Card>
       }
     >
       <Stack gap={6}>
-        <Stack gap={3}>
-          <FreezeCard
-            held={held}
-            max={max}
-            price={price}
-            locale={format.locale}
-            days={days}
-            onBuy={onBuy}
-            {...(buying
-              ? { buyLoadingReason: t('freeze.buying') }
-              : buyDisabledReason
-                ? { buyDisabledReason }
-                : {})}
-            labels={{
-              title: t('freeze.title'),
-              description: t('freeze.description'),
-              held: t('freeze.held', { count: held, max }),
-              price: t('freeze.price', { count: price }),
-              buy: t('freeze.buy'),
-              days: day ? t('freeze.daysOf', { day: format.day(day.date) }) : t('freeze.days'),
-              daysEmpty: day
-                ? t('freeze.daysEmpty')
-                : today.isError
-                  ? t('freeze.daysFailed')
-                  : online
-                    ? t('freeze.daysLoading')
-                    : t('freeze.daysOffline'),
-              protect: t('freeze.protect'),
-            }}
-          />
-          <Pagination
-            label={t('freeze.pages')}
-            page={page}
-            pageCount={pageCount}
-            onPageChange={setAsked}
-            pageLabel={(number) => t('pages.page', { page: number })}
-            status={t('pages.status', { page, total: pageCount })}
-            previousLabel={t('pages.previous')}
-            nextLabel={t('pages.next')}
-            firstPageReason={t('pages.first')}
-            lastPageReason={t('pages.last')}
-          />
-        </Stack>
+        {locksFailed ? (
+          <Banner
+            tone="error"
+            title={t('locks.failed')}
+            action={
+              <Button variant="secondary" size="sm" icon={RotateCw} onClick={onRetryLocks}>
+                {t('failure.tryAgain')}
+              </Button>
+            }
+          >
+            {t('locks.failedBody')}
+          </Banner>
+        ) : null}
         {locked.length > 0 ? (
           <ListSection title={t('locks.title')} footer={t('locks.footer')}>
             {locked.map((row) => {
-              const name = t(`locks.horizon.${row.horizon}`);
+              const name = t(`locks.locked.${row.horizon}`);
               const reason = !online
                 ? t('common:onlineOnly')
                 : balance < row.price
@@ -258,21 +201,58 @@ export function ShopStore({
                       variant="secondary"
                       size="sm"
                       icon={LockOpen}
-                      aria-label={t('locks.repurchaseNamed', { horizon: name })}
-                      onClick={() => onUnlock(row.horizon)}
-                      {...(unlocking === row.horizon
-                        ? { loading: true, loadingReason: t('locks.running') }
-                        : reason
-                          ? { disabled: true, disabledReason: reason }
-                          : {})}
+                      aria-label={t('locks.unlockNamed', {
+                        horizon: t(`locks.horizon.${row.horizon}`),
+                      })}
+                      onClick={() => onUnlock(row.horizon, row.price)}
+                      {...(reason ? { disabled: true, disabledReason: reason } : {})}
                     >
-                      {t('locks.repurchase')}
+                      {t('locks.unlock')}
                     </Button>
                   }
                 />
               );
             })}
           </ListSection>
+        ) : null}
+        <FreezeCard
+          held={held}
+          max={max}
+          price={price}
+          locale={format.locale}
+          days={days}
+          onBuy={onBuy}
+          {...(buyDisabledReason ? { buyDisabledReason } : {})}
+          labels={{
+            title: t('freeze.title'),
+            description: t('freeze.description'),
+            held: t('freeze.held', { count: held, max }),
+            price: t('freeze.price', { count: price }),
+            buy: t('freeze.buy'),
+            days: day ? t('freeze.daysOf', { day: format.day(day.date) }) : t('freeze.days'),
+            daysEmpty,
+            protect: t('freeze.protect'),
+          }}
+        />
+        {rest.length > 0 ? (
+          <Disclosure
+            label={t('freeze.rest')}
+            count={rest.length}
+            locale={format.locale}
+            headingLevel={2}
+          >
+            <Stack as="ul" gap={1} aria-label={t('freeze.rest')}>
+              {rest.map((option) => (
+                <ListRow
+                  key={option.habit}
+                  as="li"
+                  divider
+                  title={option.title}
+                  {...(option.reason ? { description: t(`errors.${option.reason}`) } : {})}
+                />
+              ))}
+            </Stack>
+          </Disclosure>
         ) : null}
       </Stack>
     </SplitTemplate>

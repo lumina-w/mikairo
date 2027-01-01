@@ -1,4 +1,4 @@
-import { Banner, Button, Stack, Tabs, toast, WalletBalanceCard } from '@mikairo/ui';
+import { Banner, Button, Stack, Tabs, Text, toast, WalletBalanceCard } from '@mikairo/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { Coins, RotateCw } from 'lucide-react';
 import { useState } from 'react';
@@ -13,6 +13,7 @@ import { shopFailureText } from '@/features/gamification/shop-errors';
 import { useShopFormat } from '@/features/gamification/shop-format';
 import { ShopHistory } from '@/features/gamification/shop-history';
 import { ShopStore } from '@/features/gamification/shop-store';
+import { SpendDialog, type Spending } from '@/features/gamification/spend-dialog';
 import {
   type GoalHorizon,
   usePurchaseFreeze,
@@ -30,7 +31,7 @@ type ShopTab = (typeof TABS)[number];
 type Failure = { error: unknown } & (
   | { action: 'buy' }
   | { action: 'protect'; day: ProtectableDay }
-  | { action: 'repurchase'; horizon: GoalHorizon }
+  | { action: 'repurchase'; horizon: GoalHorizon; price: number }
 );
 
 /** A refusal of the server (a rule) is not retried; a network or server failure is. */
@@ -57,6 +58,7 @@ export function ShopPage() {
   const [params, setParams] = useSearchParams();
   const tab: ShopTab = TABS.find((item) => item === params.get('tab')) ?? 'store';
   const [protecting, setProtecting] = useState<ProtectableDay | null>(null);
+  const [spending, setSpending] = useState<Spending | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
 
   if (wallet.isError && !wallet.data) throw wallet.error;
@@ -74,11 +76,29 @@ export function ShopPage() {
   const setTab = (next: string) =>
     setParams(next === 'store' ? {} : { tab: next }, { replace: true });
 
-  const buy = () => {
+  const price = data.streak_freeze_price;
+  const nextFreeze =
+    data.available_freezes >= data.streak_freeze_max_available
+      ? t('nextFreeze.max')
+      : data.balance >= price
+        ? t('nextFreeze.enough')
+        : t('nextFreeze.missing', { count: price - data.balance });
+
+  // Coins are spent for good, so both purchases ask first, with the balance at that moment.
+  const askToBuy = () => {
     setFailure(null);
+    setSpending({ action: 'buy', price, balance: data.balance });
+  };
+  const askToUnlock = (horizon: GoalHorizon, cost: number) => {
+    setFailure(null);
+    setSpending({ action: 'repurchase', horizon, price: cost, balance: data.balance });
+  };
+
+  const buy = () => {
     purchase.mutate(undefined, {
       onSuccess: (result) =>
         toast(t('freeze.bought', { count: result.wallet.available_freezes }), { tone: 'success' }),
+      onSettled: () => setSpending(null),
       onError: (error) => {
         setFailure({ action: 'buy', error });
         // The wallet changed elsewhere (a purchase on another device): show the real count.
@@ -87,21 +107,21 @@ export function ShopPage() {
     });
   };
 
-  const unlock = (horizon: GoalHorizon) => {
-    setFailure(null);
+  const unlock = (horizon: GoalHorizon, cost: number) => {
     repurchase.mutate(horizon, {
       onSuccess: () =>
         toast(t('locks.done', { horizon: t(`locks.horizon.${horizon}`) }), { tone: 'success' }),
+      onSettled: () => setSpending(null),
       onError: (error) => {
-        setFailure({ action: 'repurchase', horizon, error });
+        setFailure({ action: 'repurchase', horizon, price: cost, error });
         if (isApiError(error) && error.code === 'not_found') void locks.refetch();
       },
     });
   };
 
   const retry = (current: Failure) => {
-    if (current.action === 'buy') buy();
-    else if (current.action === 'repurchase') unlock(current.horizon);
+    if (current.action === 'buy') askToBuy();
+    else if (current.action === 'repurchase') askToUnlock(current.horizon, current.price);
     else {
       setFailure(null);
       setProtecting(current.day);
@@ -149,6 +169,7 @@ export function ShopPage() {
           balance={data.balance}
           balanceLabel={t('amount.balance', { count: data.balance })}
           locale={format.locale}
+          waysToEarn={<Text variant="bodySm">{nextFreeze}</Text>}
         />
         <Tabs
           aria-label={t('tabs.label')}
@@ -165,15 +186,15 @@ export function ShopPage() {
                     wallet={data}
                     online={online}
                     locks={locks.data ?? []}
+                    locksFailed={online && locks.isError}
                     format={format}
-                    buying={purchase.isPending}
-                    unlocking={repurchase.isPending ? repurchase.variables : undefined}
-                    onBuy={buy}
+                    onRetryLocks={() => void locks.refetch()}
+                    onBuy={askToBuy}
                     onProtect={(day) => {
                       setFailure(null);
                       setProtecting(day);
                     }}
-                    onUnlock={unlock}
+                    onUnlock={askToUnlock}
                   />
                 ) : null,
             },
@@ -190,6 +211,14 @@ export function ShopPage() {
           ]}
         />
       </Stack>
+      <SpendDialog
+        spending={spending}
+        running={purchase.isPending || repurchase.isPending}
+        onClose={() => setSpending(null)}
+        onConfirm={(current) =>
+          current.action === 'buy' ? buy() : unlock(current.horizon, current.price)
+        }
+      />
       <ProtectDayDialog
         day={protecting}
         onClose={() => setProtecting(null)}

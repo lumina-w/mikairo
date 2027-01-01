@@ -3,8 +3,8 @@
     "habits": "With your habits",
     "habitsIntro": "Each habit earns when a period of its frequency closes, by its result. Partial is past the minimum without reaching the target. Below the minimum it takes coins.",
     "goals": "With your goals",
-    "goalLine": "If it fails, it takes {{failed}}. Each sub-goal earns {{subgoal}} or takes {{subgoalFailed}}.",
-    "goalsFooter": "Coins arrive when the goal closes. A monthly or quarterly goal that fails without enough coins locks new goals of that length until you repurchase it in the Shop."
+    "goalLine": "Each sub-goal earns {{subgoal}} or takes {{subgoalFailed}}.",
+    "goalsFooter": "The first amount is what it earns when approved and the second, what it takes when it fails. Coins arrive when the goal closes. A monthly or quarterly goal that fails without enough coins locks new goals of that length until you unlock them in the Shop."
   },
   "history": {
     "empty": "No activity yet."
@@ -19,7 +19,7 @@
     "freeze_week_used": "You already protected a day of this habit this week. You can protect another one next week.",
     "freeze_consecutive_day": "You protected the last day this habit was due. Two in a row cannot be protected.",
     "freeze_day_taken": "You already protected another habit today. Only one a day can be protected.",
-    "lock_not_found": "That horizon is no longer locked.",
+    "lock_not_found": "Those goals are no longer locked.",
     "freeze_not_today": "You can only protect today, and that day is no longer today.",
     "freeze_day_not_due": "This habit is not due today. You can only protect it on the days you chose for it."
   },
@@ -30,11 +30,11 @@
     "tryAgain": "Try again",
     "dismiss": "Dismiss alert",
     "protectTitle": "We could not protect the day",
-    "repurchaseTitle": "We could not repurchase the horizon"
+    "repurchaseTitle": "We could not unlock the goals"
   },
   "offline": {
     "title": "Offline",
-    "body": "You see the last balance and the last pages of the history saved. Buying, protecting a day and repurchasing need a connection.",
+    "body": "You see the last balance and the last pages of the history saved. Buying, protecting a day and unlocking goals need a connection.",
     "firstVisit": "The shop needs a connection the first time you open it. Come back when you are online."
   },
   "amount": {
@@ -78,17 +78,10 @@
     "daysLoading": "Checking your habits today.",
     "daysFailed": "We could not check your habits today. Open the shop again in a moment.",
     "daysOffline": "With a connection you will see which habits you can protect today.",
-    "pages": "Pages of your habits today",
-    "status": {
-      "open": "Not met yet. You can protect it today until midnight",
-      "freeze_day_not_due": "Does not apply: not due today",
-      "period_not_failed": "On track today",
-      "period_already_protected": "Protected today",
-      "freeze_habit_not_eligible": "Does not apply: no set days",
-      "freeze_week_used": "Already had a shield this week",
-      "freeze_consecutive_day": "The day before was protected",
-      "freeze_day_taken": "You already protected another habit today"
-    }
+    "open": "Not met yet. You can protect it today until midnight",
+    "rest": "Habits you cannot protect today",
+    "nothingToProtect": "There are no habits to protect today.",
+    "protectedToday": "You already protected {{habit}} today. Only one habit a day can be protected."
   },
   "protect": {
     "title": "Protect the {{habit}} day?",
@@ -100,8 +93,8 @@
     "done": "Day protected. Your {{habit}} streak stays at {{count}}."
   },
   "locks": {
-    "title": "Locked horizons",
-    "footer": "A failed monthly or quarterly goal without the coins to cover its penalty locks its horizon. Paying it lets you create goals of that horizon again.",
+    "title": "Locked goals",
+    "footer": "A failed monthly or quarterly goal without the coins to cover its penalty locks new goals of that length. Paying it lets you create them again.",
     "horizon": {
       "weekly": "Weekly goals",
       "monthly": "Monthly goals",
@@ -110,10 +103,17 @@
     "since": "Locked since {{date}}",
     "price_one": "Costs {{count}} coin",
     "price_other": "Costs {{count}} coins",
-    "repurchase": "Repurchase",
-    "repurchaseNamed": "Repurchase {{horizon}}",
-    "running": "Repurchasing the horizon",
-    "done": "{{horizon}} unlocked."
+    "running": "Unlocking the goals",
+    "done": "{{horizon}} unlocked.",
+    "locked": {
+      "weekly": "Weekly goals locked",
+      "monthly": "Monthly goals locked",
+      "quarterly": "Quarterly goals locked"
+    },
+    "unlock": "Unlock",
+    "unlockNamed": "Unlock {{horizon}}",
+    "failed": "We could not check whether you have locked goals",
+    "failedBody": "Some may be missing from this page. Try again."
   },
   "activity": {
     "loading": "Loading the activity",
@@ -151,10 +151,6 @@
       "body": "Your streak and your week go on, but the day adds nothing to the streak and still takes its coins."
     }
   },
-  "protectedDays": {
-    "title": "Latest protected days",
-    "empty": "No closed day with a shield yet."
-  },
   "rules": {
     "title": "Coin rules",
     "close": {
@@ -182,7 +178,8 @@
     "purchases": "Purchases",
     "bonuses": "Bonuses and adjustments",
     "empty": "No options.",
-    "none": "No activity of this kind."
+    "none": "No activity of this kind.",
+    "freezes": "Shields"
   },
   "pages": {
     "label": "Pages of the history",
@@ -206,7 +203,7 @@
     "habit_failed": "Missed",
     "horizon_bonus": "Horizon bonus",
     "freeze_purchase": "Purchase",
-    "goal_lock_repurchase": "Repurchase",
+    "goal_lock_repurchase": "Unlock",
     "adjustment": "Adjustment",
     "goal_approved": "Goal approved",
     "goal_failed": "Goal not met"
@@ -234,6 +231,40 @@
     "open": {
       "habit": "See the habit",
       "goal": "See the goal"
+    }
+  },
+  "nextFreeze": {
+    "missing_one": "You need {{count}} more coin for the next shield.",
+    "missing_other": "You need {{count}} more coins for the next shield.",
+    "enough": "You have enough for a shield.",
+    "max": "You already hold the most shields."
+  },
+  "spend": {
+    "buyTitle": "Buy a shield?",
+    "unlockTitle": "Unlock {{horizon}}?",
+    "body_one": "You pay {{count}} coin. Your balance goes from {{before}} to {{after}}.",
+    "body_other": "You pay {{count}} coins. Your balance goes from {{before}} to {{after}}."
+  },
+  "freezeEvents": {
+    "title": "Shields",
+    "empty": "No shields bought, earned or used yet.",
+    "shown_one": "{{count}} entry",
+    "shown_other": "{{count}} entries",
+    "day": "Protected day",
+    "line": {
+      "purchase": "In the Shop · {{day}}",
+      "bonus": "For an approved horizon · {{day}}",
+      "used": "Protected day: {{day}}"
+    },
+    "result": {
+      "purchase": "Bought",
+      "bonus": "Earned",
+      "used": "Used"
+    },
+    "why": {
+      "purchase": "You bought a shield to cover a day when you cannot meet a habit. What you paid is in Purchases.",
+      "bonus": "An implementation horizon was approved and the bonus came as a shield. It cost no coins.",
+      "used": "You used a shield on this habit. If the day closed missed, your streak and your week went on, but the day took its coins."
     }
   }
 }

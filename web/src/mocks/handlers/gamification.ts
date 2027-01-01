@@ -41,6 +41,8 @@ export const gamificationDb = {
   wallet: example<S['Wallet']>('getWallet'),
   transactions: example<Page<S['CoinTransaction']>>('listCoinTransactions').results,
   freezeOptions: seedFreezeOptions(),
+  /** Newest first, as the server lists them. */
+  freezeEvents: example<Page<S['StreakFreezeEvent']>>('listStreakFreezeEvents').results,
   milestones: example<Page<S['Milestone']>>('listMilestones').results.map((m) => ({
     ...m,
     seen_at: mockSeenMilestones.has(m.id) ? m.achieved_at : m.seen_at,
@@ -83,6 +85,17 @@ export const gamificationHandlers = [
       habits: gamificationDb.freezeOptions,
     });
   }),
+  http.get('/store/streak-freezes/events', ({ query }) => {
+    const page = Number(query.get('page') ?? 1);
+    const size = Number(query.get('page_size') ?? 50);
+    const all = gamificationDb.freezeEvents;
+    return HttpResponse.json({
+      count: all.length,
+      next: null,
+      previous: null,
+      results: all.slice((page - 1) * size, page * size),
+    });
+  }),
   http.post('/store/streak-freezes/purchase', () => {
     const wallet = gamificationDb.wallet;
     if (wallet.available_freezes >= wallet.streak_freeze_max_available) {
@@ -106,6 +119,13 @@ export const gamificationHandlers = [
       used_on_date: null,
       used_at: null,
     };
+    gamificationDb.freezeEvents.unshift({
+      freeze: freeze.id,
+      event: 'purchase',
+      occurred_at: iso(),
+      habit: null,
+      date: null,
+    });
     gamificationDb.transactions.push({
       id: crypto.randomUUID(),
       amount: -wallet.streak_freeze_price,
@@ -162,9 +182,17 @@ export const gamificationHandlers = [
     gamificationDb.freezeOptions = gamificationDb.freezeOptions.map((item) =>
       item === option ? { ...item, can_protect: false, reason: 'period_already_protected' } : item,
     );
+    const freeze = crypto.randomUUID();
+    gamificationDb.freezeEvents.unshift({
+      freeze,
+      event: 'used',
+      occurred_at: iso(),
+      habit: option.habit,
+      date: body.period_start,
+    });
     return HttpResponse.json({
       freeze: {
-        id: crypto.randomUUID(),
+        id: freeze,
         status: 'used',
         source: 'purchase',
         purchased_at: iso(),

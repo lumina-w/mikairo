@@ -105,16 +105,22 @@ export function ShopEarn({ wallet, format }: { wallet: Wallet; format: ShopForma
                 divider
                 title={t(`locks.horizon.${horizon}`)}
                 description={t('earn.goalLine', {
-                  failed: Math.abs(coins.failed),
                   subgoal: coins.subgoal_approved,
                   subgoalFailed: Math.abs(coins.subgoal_failed),
                 })}
                 trailing={
-                  <CoinAmount
-                    amount={coins.approved}
-                    label={format.amount(coins.approved)}
-                    locale={format.locale}
-                  />
+                  <Stack direction="horizontal" gap={3}>
+                    <CoinAmount
+                      amount={coins.approved}
+                      label={format.amount(coins.approved)}
+                      locale={format.locale}
+                    />
+                    <CoinAmount
+                      amount={coins.failed}
+                      label={format.amount(coins.failed)}
+                      locale={format.locale}
+                    />
+                  </Stack>
                 }
               />
             );

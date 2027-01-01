@@ -116,9 +116,8 @@ describe('the Shop (flow 19)', () => {
     expect(within(quarterly).getByRole('img', { name: '216 monedas ganadas' })).toBeInTheDocument();
     const goals = screen.getByRole('region', { name: 'Con tus metas' });
     expect(within(goals).getByRole('img', { name: '300 monedas ganadas' })).toBeInTheDocument();
-    expect(
-      within(goals).getByText('Si falla, descuenta 600. Cada submeta suma 90 o descuenta 180.'),
-    ).toBeInTheDocument();
+    expect(within(goals).getByRole('img', { name: '600 monedas descontadas' })).toBeInTheDocument();
+    expect(within(goals).getByText('Cada submeta suma 90 o descuenta 180.')).toBeInTheDocument();
     expect(screen.getByText('Tu saldo nunca baja de 0')).toBeInTheDocument();
   });
 
@@ -170,21 +169,19 @@ describe('the Shop (flow 19)', () => {
 
   it('protects only what applies today and says why the rest does not', async () => {
     serveDay();
-    renderShop();
-    const run = (await screen.findByText('Correr')).closest('li') as HTMLElement;
-    expect(run).toHaveTextContent('No aplica: hoy no toca');
-    const blocked = within(run).getByRole('button', { name: 'Proteger' });
-    expect(blocked).toHaveAttribute('aria-disabled', 'true');
-    expect(blocked).toHaveAccessibleDescription(
-      'Este hábito no toca hoy. Solo puedes protegerlo en los días que elegiste para hacerlo.',
-    );
-    const read = screen.getByText('Leer').closest('li') as HTMLElement;
+    const { user } = renderShop();
+    const read = (await screen.findByText('Leer')).closest('li') as HTMLElement;
     expect(within(read).getByRole('button', { name: 'Proteger' })).not.toHaveAttribute(
       'aria-disabled',
       'true',
     );
-    // What can be protected goes first.
-    expect(read.compareDocumentPosition(run)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // The rest is folded, each habit with its reason and no button.
+    const fold = screen.getByRole('button', { name: /Hábitos que no puedes proteger hoy/ });
+    expect(fold).toHaveAttribute('aria-expanded', 'false');
+    await user.click(fold);
+    const run = screen.getByText('Correr').closest('li') as HTMLElement;
+    expect(run).toHaveTextContent('Este hábito no toca hoy.');
+    expect(within(run).queryByRole('button')).toBeNull();
   });
 
   it('reads the cached wallet offline and says why each purchase waits', async () => {
@@ -192,14 +189,16 @@ describe('the Shop (flow 19)', () => {
     serveDay([{ habit: READ, title: 'Leer', can_protect: true, reason: null }]);
     renderShop();
     expect(await screen.findByText('Leer')).toBeInTheDocument();
-    expect(await screen.findByText('Metas mensuales')).toBeInTheDocument();
+    expect(await screen.findByText('Metas mensuales bloqueadas')).toBeInTheDocument();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     act(() => {
       window.dispatchEvent(new Event('offline'));
     });
-    expect(await screen.findByText(/Comprar, proteger un día y recomprar/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Comprar, proteger un día y desbloquear metas/),
+    ).toBeInTheDocument();
     expect(screen.getByRole('img', { name: '300 monedas' })).toBeInTheDocument();
-    for (const name of ['Comprar', 'Proteger', 'Recomprar Metas mensuales']) {
+    for (const name of ['Comprar', 'Proteger', 'Desbloquear Metas mensuales']) {
       const button = screen.getByRole('button', { name });
       expect(button).toHaveAttribute('aria-disabled', 'true');
       expect(button).toHaveAccessibleDescription('Necesita conexión a internet.');
@@ -231,7 +230,7 @@ describe('the Shop (flow 19)', () => {
     expect(within(alert).queryByRole('button', { name: 'Intentar de nuevo' })).toBeNull();
   });
 
-  it('repurchases a locked horizon and confirms with a toast', async () => {
+  it('unlocks goals once confirmed and confirms with a toast', async () => {
     let locks = example<S['GoalLock'][]>('listGoalLocks');
     let paid = false;
     server.use(
@@ -244,12 +243,18 @@ describe('the Shop (flow 19)', () => {
       }),
     );
     const { user } = renderShop();
-    const row = (await screen.findByText('Metas mensuales')).closest('li');
+    const row = (await screen.findByText('Metas mensuales bloqueadas')).closest('li');
     expect(row).not.toBeNull();
     expect(
       within(row as HTMLElement).getByRole('img', { name: 'Cuesta 150 monedas' }),
     ).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Recomprar Metas mensuales' }));
+    await user.click(screen.getByRole('button', { name: 'Desbloquear Metas mensuales' }));
+    const dialog = await screen.findByRole('alertdialog', {
+      name: '¿Desbloquear Metas mensuales?',
+    });
+    expect(dialog).toHaveTextContent('Pagas 150 monedas. Tu saldo pasa de 300 a 150.');
+    expect(paid).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'Desbloquear' }));
     await waitFor(() =>
       expect(screen.getByRole('region', { name: 'Notificaciones' })).toHaveTextContent(
         'Metas mensuales desbloqueadas.',
@@ -257,18 +262,112 @@ describe('the Shop (flow 19)', () => {
     );
     expect(paid).toBe(true);
     expect(await screen.findByRole('img', { name: '150 monedas' })).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByText('Metas mensuales')).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByText('Metas mensuales bloqueadas')).not.toBeInTheDocument(),
+    );
   });
 
-  it('keeps Repurchase with its reason when the balance is short', async () => {
+  it('keeps Unlock with its reason when the balance is short', async () => {
     wallet = { ...wallet, balance: 40 };
     server.use(http.get('/goals/locks', () => HttpResponse.json(example('listGoalLocks'))));
     renderShop();
-    const button = await screen.findByRole('button', { name: 'Recomprar Metas mensuales' });
+    const button = await screen.findByRole('button', { name: 'Desbloquear Metas mensuales' });
     expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(button).toHaveAccessibleDescription('No te alcanzan las monedas: tienes 40 de 150.');
   });
 });
+
+describe('the review of the Shop (flow 19, decision 10)', () => {
+  it.each([
+    [{ balance: 60 }, 'Te faltan 40 monedas para el próximo protector.'],
+    [{ balance: 300 }, 'Te alcanza para un protector.'],
+    [{ balance: 60, available_freezes: 3 }, 'Ya tienes el máximo de protectores.'],
+  ])('says how far the next freeze is: %o', async (patch, text) => {
+    wallet = { ...wallet, ...patch };
+    renderShop();
+    expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+
+  it('says when the locked goals could not be read, and reads them again', async () => {
+    let fail = true;
+    server.use(
+      http.get('/goals/locks', () =>
+        fail
+          ? HttpResponse.json(problem(500, 'server_error', 'Server error'), { status: 500 })
+          : HttpResponse.json(example('listGoalLocks')),
+      ),
+    );
+    const { user } = renderShop();
+    const title = await screen.findByText('No pudimos revisar si tienes metas bloqueadas');
+    fail = false;
+    await user.click(screen.getByRole('button', { name: 'Intentar de nuevo' }));
+    expect(await screen.findByText('Metas mensuales bloqueadas')).toBeInTheDocument();
+    expect(title).not.toBeInTheDocument();
+  });
+
+  it('charges nothing when the purchase is cancelled', async () => {
+    let bought = false;
+    server.use(
+      http.post('/store/streak-freezes/purchase', () => {
+        bought = true;
+        return HttpResponse.json(problem(500, 'server_error', 'Server error'), { status: 500 });
+      }),
+    );
+    const { user } = renderShop();
+    await user.click(await screen.findByRole('button', { name: 'Comprar' }));
+    const dialog = await screen.findByRole('alertdialog', { name: '¿Comprar un protector?' });
+    expect(dialog).toHaveTextContent('Pagas 100 monedas. Tu saldo pasa de 300 a 200.');
+    await user.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(bought).toBe(false);
+  });
+
+  it('lists the freezes bought, earned and used, with no coins, and opens one', async () => {
+    await db.habits.put({ id: READ, title: 'Leer' } as S['Habit']);
+    serveHistory([]);
+    const at = '2026-12-20T15:00:00Z';
+    server.use(
+      http.get('/store/streak-freezes/events', () =>
+        HttpResponse.json({
+          count: 3,
+          next: null,
+          previous: null,
+          results: [
+            { freeze: RUN, event: 'used', occurred_at: at, habit: READ, date: '2026-12-19' },
+            { freeze: READ, event: 'bonus', occurred_at: at, habit: null, date: null },
+            { freeze: RUN, event: 'purchase', occurred_at: at, habit: null, date: null },
+          ],
+        }),
+      ),
+    );
+    const { user } = renderShop('/shop?tab=history');
+    await user.click(await screen.findByRole('combobox', { name: 'Mostrar' }));
+    await user.click(await screen.findByRole('option', { name: 'Protectores' }));
+    const list = await screen.findByRole('region', { name: 'Protectores' });
+    const rows = await within(list).findAllByRole('listitem');
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toHaveTextContent(/Leer.*Día protegido: sábado, 19 dic.*Usado/);
+    expect(rows[1]).toHaveTextContent('Ganado');
+    expect(rows[2]).toHaveTextContent('Comprado');
+    expect(within(list).queryByRole('img', { name: /monedas/ })).toBeNull();
+    await user.click(within(list).getByRole('button', { name: /Leer/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Leer' });
+    expect(dialog).toHaveTextContent('Usaste un protector en este hábito.');
+    expect(within(dialog).getByRole('button', { name: 'Ver el hábito' })).toBeInTheDocument();
+  });
+});
+
+type User = ReturnType<typeof renderShop>['user'];
+
+async function confirmPurchase(user: User) {
+  const dialog = await screen.findByRole('alertdialog', { name: '¿Comprar un protector?' });
+  await user.click(within(dialog).getByRole('button', { name: 'Comprar' }));
+}
+
+async function buyFreeze(user: User) {
+  await user.click(await screen.findByRole('button', { name: 'Comprar' }));
+  await confirmPurchase(user);
+}
 
 describe('freeze purchase failures', () => {
   it('points to the ways to earn coins when the balance is short', async () => {
@@ -280,7 +379,7 @@ describe('freeze purchase failures', () => {
       ),
     );
     const { user } = renderShop();
-    await user.click(await screen.findByRole('button', { name: 'Comprar' }));
+    await buyFreeze(user);
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('No pudimos comprar el protector');
     expect(within(alert).queryByRole('button', { name: 'Intentar de nuevo' })).toBeNull();
@@ -300,10 +399,11 @@ describe('freeze purchase failures', () => {
       ),
     );
     const { user } = renderShop();
-    await user.click(await screen.findByRole('button', { name: 'Comprar' }));
+    await buyFreeze(user);
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('No pudimos comprar el protector');
     await user.click(within(alert).getByRole('button', { name: 'Intentar de nuevo' }));
+    await confirmPurchase(user);
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
     await waitFor(() =>
       expect(screen.getByRole('region', { name: 'Notificaciones' })).toHaveTextContent(

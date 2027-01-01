@@ -3,8 +3,8 @@
     "habits": "Con tus hábitos",
     "habitsIntro": "Cada hábito suma al cerrar un periodo de su frecuencia, según el resultado. Parcial es pasar del mínimo sin llegar al objetivo. Si no llegas al mínimo, descuenta.",
     "goals": "Con tus metas",
-    "goalLine": "Si falla, descuenta {{failed}}. Cada submeta suma {{subgoal}} o descuenta {{subgoalFailed}}.",
-    "goalsFooter": "Las monedas llegan cuando la meta cierra. Una meta mensual o trimestral que falla sin monedas suficientes bloquea las metas nuevas de esa duración hasta que la recompres en la Tienda."
+    "goalLine": "Cada submeta suma {{subgoal}} o descuenta {{subgoalFailed}}.",
+    "goalsFooter": "El primer valor es lo que suma si se aprueba y el segundo, lo que descuenta si falla. Las monedas llegan cuando la meta cierra. Una meta mensual o trimestral que falla sin monedas suficientes bloquea las metas nuevas de esa duración hasta que las desbloquees en la Tienda."
   },
   "history": {
     "empty": "Todavía no hay movimientos."
@@ -19,7 +19,7 @@
     "freeze_week_used": "Ya protegiste un día de este hábito esta semana. Podrás proteger otro la próxima semana.",
     "freeze_consecutive_day": "Protegiste el día anterior en que tocaba este hábito. No se pueden proteger dos seguidos.",
     "freeze_day_taken": "Ya protegiste otro hábito hoy. Solo se puede proteger uno por día.",
-    "lock_not_found": "Ese horizonte ya no está bloqueado.",
+    "lock_not_found": "Esas metas ya no están bloqueadas.",
     "freeze_not_today": "Solo puedes proteger el día de hoy, y ese día ya no es hoy.",
     "freeze_day_not_due": "Este hábito no toca hoy. Solo puedes protegerlo en los días que elegiste para hacerlo."
   },
@@ -30,11 +30,11 @@
     "tryAgain": "Intentar de nuevo",
     "dismiss": "Cerrar aviso",
     "protectTitle": "No pudimos proteger el día",
-    "repurchaseTitle": "No pudimos recomprar el horizonte"
+    "repurchaseTitle": "No pudimos desbloquear las metas"
   },
   "offline": {
     "title": "Sin conexión",
-    "body": "Ves el último saldo y las últimas páginas del historial guardadas. Comprar, proteger un día y recomprar necesitan conexión.",
+    "body": "Ves el último saldo y las últimas páginas del historial guardadas. Comprar, proteger un día y desbloquear metas necesitan conexión.",
     "firstVisit": "La tienda necesita conexión la primera vez que la abres. Vuelve cuando tengas internet."
   },
   "amount": {
@@ -78,17 +78,10 @@
     "daysLoading": "Revisando tus hábitos de hoy.",
     "daysFailed": "No pudimos revisar tus hábitos de hoy. Vuelve a abrir la tienda en un momento.",
     "daysOffline": "Con conexión verás qué hábitos puedes proteger hoy.",
-    "pages": "Páginas de tus hábitos de hoy",
-    "status": {
-      "open": "Falta cumplirlo. Puedes protegerlo hoy hasta la medianoche",
-      "freeze_day_not_due": "No aplica: hoy no toca",
-      "period_not_failed": "Va cumplido hoy",
-      "period_already_protected": "Protegido hoy",
-      "freeze_habit_not_eligible": "No aplica: no tiene días fijos",
-      "freeze_week_used": "Ya tuvo un protector esta semana",
-      "freeze_consecutive_day": "Se protegió el día anterior",
-      "freeze_day_taken": "Ya protegiste otro hábito hoy"
-    }
+    "open": "Falta cumplirlo. Puedes protegerlo hoy hasta la medianoche",
+    "rest": "Hábitos que no puedes proteger hoy",
+    "nothingToProtect": "Hoy no hay hábitos por proteger.",
+    "protectedToday": "Hoy ya protegiste {{habit}}. Solo se puede proteger un hábito por día."
   },
   "protect": {
     "title": "¿Proteger el día de {{habit}}?",
@@ -100,20 +93,27 @@
     "done": "Día protegido. Tu racha de {{habit}} sigue en {{count}}."
   },
   "locks": {
-    "title": "Horizontes bloqueados",
-    "footer": "Una meta mensual o trimestral que falló sin monedas para cubrir su penalización bloquea su horizonte. Al pagarla puedes volver a crear metas de ese horizonte.",
+    "title": "Metas bloqueadas",
+    "footer": "Una meta mensual o trimestral que falló sin monedas para cubrir su penalización bloquea las metas nuevas de esa duración. Al pagarla puedes volver a crearlas.",
     "horizon": {
       "weekly": "Metas semanales",
       "monthly": "Metas mensuales",
       "quarterly": "Metas trimestrales"
     },
-    "since": "Bloqueado desde el {{date}}",
+    "since": "Bloqueadas desde el {{date}}",
     "price_one": "Cuesta {{count}} moneda",
     "price_other": "Cuesta {{count}} monedas",
-    "repurchase": "Recomprar",
-    "repurchaseNamed": "Recomprar {{horizon}}",
-    "running": "Recomprando el horizonte",
-    "done": "{{horizon}} desbloqueadas."
+    "running": "Desbloqueando las metas",
+    "done": "{{horizon}} desbloqueadas.",
+    "locked": {
+      "weekly": "Metas semanales bloqueadas",
+      "monthly": "Metas mensuales bloqueadas",
+      "quarterly": "Metas trimestrales bloqueadas"
+    },
+    "unlock": "Desbloquear",
+    "unlockNamed": "Desbloquear {{horizon}}",
+    "failed": "No pudimos revisar si tienes metas bloqueadas",
+    "failedBody": "Puede que falte alguna en esta página. Inténtalo de nuevo."
   },
   "activity": {
     "loading": "Cargando los movimientos",
@@ -151,10 +151,6 @@
       "body": "Tu racha y tu semana siguen, pero el día no suma a la racha y descuenta sus monedas."
     }
   },
-  "protectedDays": {
-    "title": "Últimos días protegidos",
-    "empty": "Todavía no hay días cerrados con protector."
-  },
   "rules": {
     "title": "Reglas de las monedas",
     "close": {
@@ -182,7 +178,8 @@
     "purchases": "Compras",
     "bonuses": "Bonos y ajustes",
     "empty": "No hay opciones.",
-    "none": "No hay movimientos de este tipo."
+    "none": "No hay movimientos de este tipo.",
+    "freezes": "Protectores"
   },
   "pages": {
     "label": "Páginas del historial",
@@ -206,7 +203,7 @@
     "habit_failed": "Sin cumplir",
     "horizon_bonus": "Bono de horizonte",
     "freeze_purchase": "Compra",
-    "goal_lock_repurchase": "Recompra",
+    "goal_lock_repurchase": "Desbloqueo",
     "adjustment": "Ajuste",
     "goal_approved": "Meta aprobada",
     "goal_failed": "Meta no cumplida"
@@ -234,6 +231,40 @@
     "open": {
       "habit": "Ver el hábito",
       "goal": "Ver la meta"
+    }
+  },
+  "nextFreeze": {
+    "missing_one": "Te falta {{count}} moneda para el próximo protector.",
+    "missing_other": "Te faltan {{count}} monedas para el próximo protector.",
+    "enough": "Te alcanza para un protector.",
+    "max": "Ya tienes el máximo de protectores."
+  },
+  "spend": {
+    "buyTitle": "¿Comprar un protector?",
+    "unlockTitle": "¿Desbloquear {{horizon}}?",
+    "body_one": "Pagas {{count}} moneda. Tu saldo pasa de {{before}} a {{after}}.",
+    "body_other": "Pagas {{count}} monedas. Tu saldo pasa de {{before}} a {{after}}."
+  },
+  "freezeEvents": {
+    "title": "Protectores",
+    "empty": "Todavía no hay protectores comprados, ganados ni usados.",
+    "shown_one": "{{count}} registro",
+    "shown_other": "{{count}} registros",
+    "day": "Día protegido",
+    "line": {
+      "purchase": "En la Tienda · {{day}}",
+      "bonus": "Por un horizonte aprobado · {{day}}",
+      "used": "Día protegido: {{day}}"
+    },
+    "result": {
+      "purchase": "Comprado",
+      "bonus": "Ganado",
+      "used": "Usado"
+    },
+    "why": {
+      "purchase": "Compraste un protector para cubrir un día en que no alcances a cumplir un hábito. Lo que pagaste está en Compras.",
+      "bonus": "Se aprobó un horizonte de implementación y el bono llegó como un protector. No costó monedas.",
+      "used": "Usaste un protector en este hábito. Si el día cerró sin cumplir, tu racha y tu semana siguieron, pero el día descontó sus monedas."
     }
   }
 }

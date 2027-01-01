@@ -13,29 +13,48 @@ import {
 import { RotateCw } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FreezeEventDialog } from '@/features/gamification/freeze-event-dialog';
+import { useFreezeEventWords } from '@/features/gamification/freeze-event-words';
 import { MovementDialog } from '@/features/gamification/movement-dialog';
 import { useMovementWords } from '@/features/gamification/movement-words';
 import type { ShopFormat } from '@/features/gamification/shop-format';
 import {
   type CoinTransaction,
+  type FreezeEvent,
   HISTORY_PAGE,
   type TransactionKind,
   useCoinTransactions,
+  useFreezeEvents,
 } from '@/features/gamification/use-gamification';
 
 const ALL = 'all';
 const KINDS: TransactionKind[] = ['habits', 'goals', 'purchases', 'bonuses'];
+/** The freezes bought, earned and used: they move no coins, so they have a list of their own. */
+const FREEZES = 'freezes';
 
-/** Every movement of coins (flow 19 decision 9): by kind, ten a page, each with its detail. */
+/**
+ * Every movement of coins by kind, or what happened to the freezes (flow 19 decisions 9 and 10):
+ * ten a page, each row with its detail.
+ */
 export function ShopHistory({ online, format }: { online: boolean; format: ShopFormat }) {
   const { t } = useTranslation('shop');
-  const [kind, setKind] = useState<TransactionKind | undefined>(undefined);
+  const [kind, setKind] = useState<TransactionKind | typeof FREEZES | undefined>(undefined);
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<CoinTransaction | null>(null);
-  const history = useCoinTransactions({ kind, page, enabled: online });
+  const [openEvent, setOpenEvent] = useState<FreezeEvent | null>(null);
+  const showsFreezes = kind === FREEZES;
+  const movements = useCoinTransactions({
+    kind: showsFreezes ? undefined : kind,
+    page,
+    enabled: online && !showsFreezes,
+  });
+  const events = useFreezeEvents({ page, enabled: online && showsFreezes });
+  const history = showsFreezes ? events : movements;
   const wordsOf = useMovementWords();
-  const data = history.data;
-  const pageCount = data ? Math.ceil(data.count / HISTORY_PAGE) : 0;
+  const eventWordsOf = useFreezeEventWords(format);
+  const count = history.data?.count ?? 0;
+  const pageCount = Math.ceil(count / HISTORY_PAGE);
+  const title = showsFreezes ? t('freezeEvents.title') : t('history.title');
 
   return (
     <Stack gap={4}>
@@ -45,11 +64,11 @@ export function ShopHistory({ online, format }: { online: boolean; format: ShopF
         labels={{ empty: t('filter.empty') }}
         options={[
           { value: ALL, label: t('filter.all') },
-          ...KINDS.map((value) => ({ value, label: t(`filter.${value}`) })),
+          ...[...KINDS, FREEZES].map((value) => ({ value, label: t(`filter.${value}`) })),
         ]}
         value={kind ?? ALL}
         onValueChange={(value) => {
-          setKind(KINDS.find((item) => item === value));
+          setKind(value === FREEZES ? FREEZES : KINDS.find((item) => item === value));
           setPage(1);
         }}
       />
@@ -71,12 +90,35 @@ export function ShopHistory({ online, format }: { online: boolean; format: ShopF
           {t('activity.failedBody')}
         </Banner>
       ) : null}
-      {data ? (
-        <ListSection title={t('history.title')} footer={t('activity.shown', { count: data.count })}>
-          {data.results.length === 0 ? (
+      {history.data ? (
+        <ListSection
+          title={title}
+          footer={t(showsFreezes ? 'freezeEvents.shown' : 'activity.shown', { count })}
+        >
+          {showsFreezes ? (
+            events.data?.results.length ? (
+              events.data.results.map((event) => {
+                const words = eventWordsOf(event);
+                return (
+                  <ListRow
+                    key={`${event.freeze}:${event.event}`}
+                    as="li"
+                    divider
+                    control="chevron"
+                    title={words.title}
+                    description={words.line}
+                    value={words.result}
+                    onClick={() => setOpenEvent(event)}
+                  />
+                );
+              })
+            ) : (
+              <ListRow as="li" title={t('freezeEvents.empty')} />
+            )
+          ) : !movements.data?.results.length ? (
             <ListRow as="li" title={kind ? t('filter.none') : t('history.empty')} />
           ) : (
-            data.results.map((movement) => {
+            movements.data.results.map((movement) => {
               const words = wordsOf(movement);
               return (
                 <ListRow
@@ -112,7 +154,7 @@ export function ShopHistory({ online, format }: { online: boolean; format: ShopF
           </SkeletonRegion>
         )
       ) : (
-        <ListSection title={t('history.title')}>
+        <ListSection title={title}>
           <ListRow as="li" title={t('activity.offline')} />
         </ListSection>
       )}
@@ -134,6 +176,14 @@ export function ShopHistory({ online, format }: { online: boolean; format: ShopF
           words={wordsOf(open)}
           format={format}
           onClose={() => setOpen(null)}
+        />
+      ) : null}
+      {openEvent ? (
+        <FreezeEventDialog
+          event={openEvent}
+          words={eventWordsOf(openEvent)}
+          format={format}
+          onClose={() => setOpenEvent(null)}
         />
       ) : null}
     </Stack>

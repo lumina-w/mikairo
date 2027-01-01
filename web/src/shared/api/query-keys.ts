@@ -119,6 +119,7 @@ export const queryKeys = {
     transactionPage: (kind: string, page: number) =>
       ['wallet', 'transactions', kind, page] as const,
     freezeDay: () => ['wallet', 'freeze-day'] as const,
+    freezeEventPage: (page: number) => ['wallet', 'freeze-events', page] as const,
   },
   notifications: {
     all: ['notifications'] as const,
