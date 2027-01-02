@@ -33,6 +33,8 @@ interface MainPageCase {
   title: string;
   /** The button in the title line; none in a page that only shows or measures. */
   creates?: string;
+  /** The menu in the title line that changes what the page shows. */
+  menu?: string;
 }
 
 const pages: MainPageCase[] = [
@@ -66,6 +68,7 @@ const pages: MainPageCase[] = [
     route: '/reports',
     Page: ReportsPage,
     title: 'Reportes',
+    menu: 'Tipo de reporte: Semanal',
   },
   { path: '/shop', route: '/shop', Page: ShopPage, title: 'Tienda de monedas' },
   { path: '/settings/*', route: '/settings', Page: SettingsPage, title: 'Ajustes' },
@@ -141,7 +144,7 @@ describe('every main page follows the page rules of PageTemplate', () => {
       const names = within(header)
         .queryAllByRole('button')
         .map((each) => each.getAttribute('aria-label') ?? each.textContent);
-      expect(names.filter((name) => name !== 'Ir a una sección')).toEqual([]);
+      expect(names.filter((name) => name !== 'Ir a una sección' && name !== page.menu)).toEqual([]);
     },
   );
 

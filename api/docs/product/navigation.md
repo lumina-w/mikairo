@@ -44,7 +44,7 @@ between groups instead of the titles, and no group folds.
 | **Sessions** | Focus sessions of calendar habits only: start, running timer, the session plan, history of the day | |
 | **Stopwatch** | The free habits that use Time (main or extra unit) by area and category, whose button opens the window of the stopwatch over the page, "Log time" and the times of today | |
 | **Calendar** | Tabs Week and Month: the week header, each day's compliance per habit, calendar blocks | Week |
-| **Reports** | Tabs Weekly, Monthly, Quarterly and Yearly, with filters: build or quit, approved or failed, area, category, subcategory, goal and label (R29) | Dashboard |
+| **Reports** | Tabs Summary, Habits, Areas and Time, a menu for weekly, monthly, quarterly or yearly, with filters: build or quit, approved or failed, area, category, subcategory, goal and label (R29) | Dashboard |
 
 Secondary item, after a line: **Shop** (streak freezes, goal repurchase).
 **Settings** opens from the avatar.
