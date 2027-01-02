@@ -2,8 +2,8 @@
 
 Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
 recommended), on 30-12-2026 (decisions 8 and 9, built the same day) and on
-01-01-2027 (decisions 10 to 12, built the same day; decision 12 only in the
-API); API built on 19-12-2026; web
+01-01-2027 (decisions 10 to 13, built the same day; of decision 12, the API
+and what the Shop says of it); API built on 19-12-2026; web
 built on 23-12-2026 with `@mikairo/ui`.
 
 How the user earns and spends coins: habit coins by frequency and result,
@@ -203,18 +203,23 @@ failure is twice the minimum. `STREAK_FREEZE_PRICE` and
 
 ## Web
 
-- **Shop** (`/shop`): the balance, with the coins missing for the next freeze
-  or that no more can be held, over three tabs kept in the address
+- **Shop** (`/shop`): two cards, the balance with the coins missing for the
+  next freeze or that no more can be held, and the freezes held of the most
+  allowed, over three tabs kept in the address
   (`?tab=earn`, `?tab=history`).
-  - **Shop:** the locked goals first, when there are any, with their price and
-    "Unlock", and a notice with a retry when they cannot be read; the freeze
-    card (held of three, price, Buy) with the habits that can be protected
-    today; the other habits folded, each with its reason; how a freeze works.
-    Buying and unlocking ask first and show the balance before and after.
-  - **How to earn:** the coin table of habits, what a goal pays and deducts as
-    two amounts, its sub-goals in words (`goal_coins`), and the rules of the
-    balance.
-  - **History:** the filter by kind, ten rows a page and, for each movement,
+  - **Shop:** the freeze card (held of three, price, Buy); the locked goals,
+    when there are any, with their price and "Unlock", and a notice with a retry
+    when they cannot be read; the habits of today, five a page, with a search
+    over all of them that ignores case and accents, those that can be protected
+    first and the others with their reason in the row; how a freeze works,
+    beside the list from 1024 px and folded after it below. Buying, protecting
+    and unlocking ask first; buying and unlocking show the balance before and
+    after.
+  - **How to earn:** one part at a time. Habits: what each result moves, for one
+    frequency. Goals: what a goal and its sub-goals move when they close
+    (`goal_coins`), for one length, and what a failure locks. Rules: those of
+    the balance, and what leaving without saving takes (`focus_leave_coins`).
+  - **History:** the filter button by kind, ten rows a page and, for each movement,
     a dialog with what happened, why, the start of the period, when it was
     recorded, the balance before and after, and the link to the habit or goal.
     The filter "Shields" lists the freezes bought, earned and used, with no
@@ -320,3 +325,12 @@ failure is twice the minimum. `STREAK_FREEZE_PRICE` and
     or focus session left after its first minute (flows 09 and 16). One
     `focus_left` movement per run or session, never below zero, in the
     "Habits" filter of the History and with its habit.
+13. **One thing at a time in the Shop** (01-01-2027): the page still scrolled
+    too much. The balance and the freezes held are two cards side by side, also
+    on a phone. The habits of today are one list of five a page with a search,
+    in place of the protectable ones in the freeze card and the rest folded
+    (decision 10), and the purchase goes before the locks. How to earn is split
+    in Habits, Goals and Rules, each amount in its own card for one frequency
+    (daily first) or one length (monthly first), in place of the coin table.
+    The filter of the History is the button of every history. Only components of
+    `@mikairo/ui`, and no change of the API.
