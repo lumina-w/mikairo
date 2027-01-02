@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A card is a surface that groups content that belongs together, such as the starting point at the end of onboarding: a box with the `card` radius, a 1 px border and an inner padding. It is static and has no slots: the product passes its content as children, usually [Text](?path=/docs/atoms-text--docs), as the previews on this page do.
 
-Card uses no other component of the library. The [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs) wraps it with a [Radio](?path=/docs/atoms-radio--docs) and adds its hover border and focus outline, using its `selected` tone once chosen; the [SummaryCard](?path=/docs/molecules-summarycard--docs) uses it as a `section` named by its heading through `aria-labelledby`. The product does not build option cards by hand.
+With an `image`, the card draws an [Icon](?path=/docs/atoms-icon--docs) on the colour of a [CategoryDot](?path=/docs/atoms-categorydot--docs) when there is no picture to show. The [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs) wraps it with a [Radio](?path=/docs/atoms-radio--docs) and adds its hover border and focus outline, using its `selected` tone once chosen; the [SummaryCard](?path=/docs/molecules-summarycard--docs) uses it as a `section` named by its heading through `aria-labelledby`. The product does not build option cards by hand.
 
 ## When to use
 
@@ -27,6 +27,7 @@ Card uses no other component of the library. The [RadioCardGroup](?path=/docs/mo
 2. **Border:** 1 px of `border`, a decorative edge that sets the card apart from the page.
 3. **Padding:** 16 px (`inset-card`) on every side at the default size.
 4. **Content:** the children, in `fg` unless the content sets its own tone.
+5. **Image:** optional, without padding: at the start edge, a quarter of the width, or on top at 16 by 9 in a card under 480 px.
 
 <ThemePreview of={CardStories.Playground} layout="light" />
 
@@ -120,6 +121,33 @@ The `raised` elevation adds the `sm` shadow to any tone.
   rows={[{ part: 'Shadow', token: '--mk-shadow-sm', utility: 'shadow-sm' }]}
 />
 
+### With an image
+
+`image` adds the picture of what the card is about. It takes the height of the content beside it.
+
+**When to use:** the header of a page about one thing that has a picture, such as the tasks of an objective.
+
+**When not to use:** a picture that says something the content does not; the image is decorative. An objective of the board; use an [ObjectiveCard](?path=/docs/organisms-objectivecard--docs).
+
+<ThemePreview of={CardStories.WithImage} layout="rows" />
+
+Without a picture, or if it fails, the colour and the icon of the area take its place:
+
+<ThemePreview of={CardStories.WithoutImage} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Image width', utility: '@regular:w-1/4', value: '25% of the card from 480 px' },
+    { part: 'Image ratio', utility: 'aspect-video', value: '16 by 9 under 480 px' },
+    {
+      part: 'Icon on the area colour',
+      token: '--mk-color-on-category',
+      utility: 'text-on-category',
+    },
+  ]}
+/>
+
 ## Sizes
 
 `padding` sets the inner spacing; the card's width comes from its place in the layout.
@@ -202,7 +230,7 @@ Set by the RadioCardGroup once its radio is checked: `tone="selected"`.
 
 ## Responsive
 
-A card does not change with the width of the screen; the layout around it sets its width.
+A card does not change with the width of the screen; the layout around it sets its width. Only its `image` moves, by the width of the card itself: on top under 480 px, at the start edge from there.
 
 ### Phone
 

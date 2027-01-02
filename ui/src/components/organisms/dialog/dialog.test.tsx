@@ -293,6 +293,11 @@ describe('Dialog', () => {
     height.mockRestore();
   });
 
+  it('is the container its pairs of fields measure', async () => {
+    const { dialog } = await openDialog();
+    expect(dialog).toHaveClass('@container');
+  });
+
   it('rises from the bottom edge on a phone and is centred from 768 px', async () => {
     const { dialog } = await openDialog();
     expect(dialog).toHaveClass('inset-x-0', 'bottom-0', 'rounded-t-sheet', 'animate-sheet-in');

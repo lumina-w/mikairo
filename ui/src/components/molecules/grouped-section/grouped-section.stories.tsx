@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { SlidersHorizontal } from 'lucide-react';
+import { ArrowDown, Pencil, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { Card } from '@/components/atoms/card';
 import { Text } from '@/components/atoms/text';
@@ -172,6 +172,68 @@ export const WithDetails: Story = {
 export const DetailsClosed: Story = {
   tags: ['!dev'],
   args: { ...WithDetails.args, groups: [quarter(false)] },
+};
+
+const plan = (label: string, titles: string[]): GroupedSectionGroup => ({
+  key: label,
+  label,
+  progress: `0 of ${String(titles.length)}`,
+  move: {
+    label: `Move ${label}`,
+    instructions: 'Press the up or down arrow key to move it.',
+    onMove: () => undefined,
+  },
+  actionsLabel: `Actions for ${label}`,
+  actions: [
+    { value: 'rename', label: 'Rename', icon: Pencil, onSelect: () => undefined },
+    { value: 'down', label: 'Move down', icon: ArrowDown, onSelect: () => undefined },
+  ],
+  empty: (
+    <Text as="p" tone="muted">
+      No tasks in this section yet.
+    </Text>
+  ),
+  footer: (
+    <Button variant="ghost" size="sm">
+      Add task
+    </Button>
+  ),
+  subgroups: [{ key: 'all', items: titles.map(item) }],
+});
+
+export const Ordered: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Tasks',
+    progress: '0 of 2',
+    columns: 1,
+    softOrder: true,
+    groups: [plan('To buy', ['Strings', 'A tuner']), plan('To learn', [])],
+  },
+};
+
+export const Renaming: Story = {
+  tags: ['!dev'],
+  args: {
+    ...Ordered.args,
+    groups: [
+      {
+        ...plan('To buy', ['Strings', 'A tuner']),
+        renaming: {
+          field: {
+            label: 'Rename To buy',
+            placeholder: 'Section name',
+            saveLabel: 'Save',
+            cancelLabel: 'Cancel',
+            tooShortMessage: 'Write a name.',
+            counterLabel: (length, max) => `${String(length)} of ${String(max)} characters`,
+          },
+          onCancel: () => undefined,
+          onRename: () => undefined,
+        },
+      },
+    ],
+  },
 };
 
 export const Empty: Story = {

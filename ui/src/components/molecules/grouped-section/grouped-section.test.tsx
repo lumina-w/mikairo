@@ -280,4 +280,98 @@ describe('GroupedSection', () => {
     expect(screen.queryByRole('list', { name: 'Active filters' })).toBeNull();
     expect(button('Filter')).toHaveFocus();
   });
+
+  describe('with groups the person orders', () => {
+    const rename = {
+      label: 'Rename To buy',
+      placeholder: 'Section name',
+      saveLabel: 'Save',
+      cancelLabel: 'Cancel',
+      tooShortMessage: 'Write a name.',
+      counterLabel: (length: number, max: number) => `${String(length)} of ${String(max)}`,
+    };
+    const group = (more: Partial<GroupedSectionGroup> = {}): GroupedSectionGroup => ({
+      key: 'buy',
+      label: 'To buy',
+      subgroups: [{ key: 'all', items: items('Strings') }],
+      ...more,
+    });
+
+    it('moves a group with its handle and its menu, without opening or closing it (WCAG 2.1.1, 2.5.7)', async () => {
+      const user = userEvent.setup();
+      const onMove = vi.fn();
+      const onSelect = vi.fn();
+      render(
+        <GroupedSection
+          {...base}
+          groups={[
+            group({
+              move: { label: 'Move To buy', instructions: 'Press an arrow key.', onMove },
+              actionsLabel: 'Actions for To buy',
+              actions: [{ value: 'down', label: 'Move down', onSelect }],
+            }),
+          ]}
+        />,
+      );
+      button('Move To buy').focus();
+      await user.keyboard('{ArrowDown}');
+      expect(onMove).toHaveBeenCalledWith('down');
+      await user.click(button('Actions for To buy'));
+      await user.click(screen.getByRole('menuitem', { name: 'Move down' }));
+      expect(onSelect).toHaveBeenCalledOnce();
+      expect(button('To buy')).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    it('says why a group cannot move now', async () => {
+      const user = userEvent.setup();
+      const onMove = vi.fn();
+      const move = { label: 'Move To buy', instructions: 'Press an arrow key.', onMove };
+      render(
+        <GroupedSection
+          {...base}
+          groups={[group({ move: { ...move, disabledReason: 'Remove the filters to move it' } })]}
+        />,
+      );
+      expect(button('Move To buy')).toHaveAttribute('aria-disabled', 'true');
+      button('Move To buy').focus();
+      await user.keyboard('{ArrowDown}');
+      expect(onMove).not.toHaveBeenCalled();
+    });
+
+    it('renames a group in place of its line', async () => {
+      const user = userEvent.setup();
+      const onRename = vi.fn();
+      const onCancel = vi.fn();
+      render(
+        <GroupedSection
+          {...base}
+          groups={[group({ renaming: { field: rename, onCancel, onRename } })]}
+        />,
+      );
+      expect(screen.queryByRole('button', { name: 'To buy' })).toBeNull();
+      const field = screen.getByRole('textbox', { name: 'Rename To buy' });
+      await user.clear(field);
+      await user.type(field, 'Shopping{Enter}');
+      expect(onRename).toHaveBeenCalledWith('Shopping');
+      expect(shown()).toEqual(['Strings']);
+    });
+
+    it('keeps an empty group that says so or takes a control', () => {
+      render(
+        <GroupedSection
+          {...base}
+          groups={[
+            group({
+              subgroups: [],
+              empty: <p>No tasks yet</p>,
+              footer: <button type="button">Add task</button>,
+            }),
+          ]}
+        />,
+      );
+      expect(button('To buy')).toBeInTheDocument();
+      expect(screen.getByText('No tasks yet')).toBeInTheDocument();
+      expect(button('Add task')).toBeInTheDocument();
+    });
+  });
 });

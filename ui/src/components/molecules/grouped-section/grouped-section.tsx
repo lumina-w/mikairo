@@ -1,16 +1,32 @@
-import { ChevronDown, CircleCheck } from 'lucide-react';
-import { type ReactElement, type ReactNode, useId, useRef, useState } from 'react';
+import { ChevronDown, CircleCheck, Ellipsis } from 'lucide-react';
+import {
+  type PointerEvent,
+  type ReactElement,
+  type ReactNode,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 import { Button } from '@/components/atoms/button/button';
 import { type CategoryColor, CategoryDot } from '@/components/atoms/category-dot/category-dot';
+import {
+  DragHandle,
+  type DragHandleDirection,
+  type DragHandleDisabledProps,
+} from '@/components/atoms/drag-handle/drag-handle';
 import { Icon } from '@/components/atoms/icon/icon';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import type { StackColumns, StackGap } from '@/components/atoms/stack/stack';
 import { Text } from '@/components/atoms/text/text';
 import { Breadcrumb, type BreadcrumbStep } from '@/components/molecules/breadcrumb/breadcrumb';
+import { InlineTextField } from '@/components/molecules/inline-text-field/inline-text-field';
+import { Menu, type MenuItem } from '@/components/molecules/menu/menu';
+import type { StageHeadingRenameField } from '@/components/molecules/stage-heading/stage-heading';
 import { cn } from '@/lib/cn';
 import type { InfoPopoverProps } from '@/lib/info-popover';
 import { type SectionFilter, SectionHeader, SectionLists } from '@/lib/section-parts';
 import { useSoftFold, useSoftHeight } from '@/lib/soft-changes';
+import { useSoftOrder } from '@/lib/soft-order';
 
 /** What hangs from an item, such as the months of a quarter. */
 export interface GroupedSectionDetails {
@@ -46,12 +62,44 @@ export interface GroupedSectionSubgroup {
   key: string;
 }
 
+/** The drag handle of a group the person orders, which moves it with a pointer or the arrow keys. */
+export interface GroupedSectionMove {
+  /** Why the order cannot change now, such as "Remove the filters to move it", in a tooltip. */
+  disabledReason?: string;
+  /** How to move the group with the keyboard, read as the handle's description. */
+  instructions: string;
+  /** The name of the handle, with the group in it, such as "Move To buy". */
+  label: string;
+  /** Runs with `up` or `down` when the person presses an arrow key on the handle. */
+  onMove: (direction: DragHandleDirection) => void;
+  /** Runs when a pointer presses the handle, so the product can start dragging the group. */
+  onPointerDown?: (event: PointerEvent<HTMLButtonElement>) => void;
+}
+
+/** The field that takes the place of the line of a group while the person renames it. */
+export interface GroupedSectionRenaming {
+  /** The texts of the field, the same as those of a StageHeading. */
+  field: StageHeadingRenameField;
+  /** Runs on Escape and on the cancel button; the product leaves the rename then. */
+  onCancel: () => void;
+  /** Runs on Enter and on the save button with the new name, trimmed. */
+  onRename: (name: string) => void;
+}
+
 /** A group that opens and closes, such as a life area, a day or a status. */
 export interface GroupedSectionGroup {
+  /** The menu of a group the person made, such as Rename, Move up and Delete. */
+  actions?: readonly MenuItem[];
+  /** Names the menu and its button, with the group in it, such as "Actions for To buy"; needed with `actions`. */
+  actionsLabel?: string;
   /** The colour of the dot before the name, when the group has one, such as a life area. */
   color?: CategoryColor;
   /** Whether nothing is left to do in it: a check shows, named by `completeLabel`. */
   complete?: boolean;
+  /** What its panel says with no items, such as "No tasks yet"; with it an empty group still shows. */
+  empty?: ReactNode;
+  /** A control under its items, such as "Add task"; with it an empty group still shows. */
+  footer?: ReactNode;
   /** The address its name leads to; the chevron still opens and closes the group. */
   href?: string;
   /** A key unique within the section. */
@@ -60,8 +108,12 @@ export interface GroupedSectionGroup {
   label?: string;
   /** A router link the name renders in, instead of `href`. */
   link?: ReactElement;
+  /** The drag handle of the group; left out, the group cannot be moved. */
+  move?: GroupedSectionMove;
   /** How far the group is, also shown while it is closed, such as "3 of 5". */
   progress?: string;
+  /** Set while the person renames the group: a field takes the place of its line. */
+  renaming?: GroupedSectionRenaming;
   subgroups: readonly GroupedSectionSubgroup[];
 }
 
@@ -99,8 +151,19 @@ export interface GroupedSectionProps {
   openKeys?: readonly string[];
   /** How far the section is, after the title, such as "2 of 7". */
   progress?: string;
+  /**
+   * Slides the items and the groups to their new place when their order changes, for a list the
+   * person orders; the `key` of an item is then unique in the whole section. One that goes to a
+   * closed group slides under its line.
+   */
+  softOrder?: boolean;
   /** What the section holds, such as "Tasks"; an `h2`. */
   title: string;
+}
+
+/** The props that stop a handle and say why, or none while the group can move. */
+function heldProps(reason: string | undefined): DragHandleDisabledProps {
+  return reason ? { disabled: true, disabledReason: reason } : {};
 }
 
 /** What a group holds, which unfolds under its line and folds back. */
@@ -158,7 +221,8 @@ function DetailedItem({ details, row }: Omit<GroupedSectionItem, 'key'>) {
  * progress in sight. A closed group hides its items and its smaller groups: only its name and its
  * progress stay. With two groups or more, one button opens or closes them all. An item can hold more
  * under it (`details`), which only its own chevron opens. Used by the habits,
- * tasks, savings and measurements of Today.
+ * tasks, savings and measurements of Today. The groups of a list the person orders, such as the
+ * sections of a plan, also take a drag handle, a menu, a new name in place and a control at the end.
  */
 export function GroupedSection({
   action,
@@ -176,6 +240,7 @@ export function GroupedSection({
   onOpenChange,
   openKeys,
   progress,
+  softOrder = false,
   title,
 }: GroupedSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -191,7 +256,11 @@ export function GroupedSection({
       ]);
     onOpenChange?.(keys, open);
   };
-  const filled = groups.filter((group) => group.subgroups.some((sub) => sub.items.length > 0));
+  const filled = groups.filter(
+    (group) =>
+      group.subgroups.some((sub) => sub.items.length > 0) ||
+      (group.label !== undefined && Boolean(group.empty ?? group.footer)),
+  );
   const collapsible = filled.filter((group) => group.label).map((group) => group.key);
   // With anything open the button closes: a complete group starts closed beside the open ones.
   const anyOpen = collapsible.some(isOpen);
@@ -202,6 +271,26 @@ export function GroupedSection({
     filled
       .map(({ key, subgroups }) => `${key} ${subgroups.map(({ items }) => items.length).join(' ')}`)
       .join('/'),
+  );
+  const keysOf = ({ subgroups }: GroupedSectionGroup) =>
+    subgroups.flatMap(({ items }) => items.map(({ key }) => String(key)));
+  useSoftOrder(
+    groupsRef,
+    softOrder ? JSON.stringify(filled.map((group) => [group.key, keysOf(group)])) : undefined,
+    (box) =>
+      filled.flatMap((group, index) => {
+        const element = box.children[index];
+        if (!(element instanceof HTMLElement)) return [];
+        const inside = `group ${group.key}`;
+        const rows = [...element.querySelectorAll<HTMLElement>('[data-part="group"] > ul > li')];
+        return [
+          { element, key: inside },
+          ...keysOf(group).flatMap((key, place) => {
+            const row = rows[place];
+            return row ? [{ cover: element.firstElementChild, element: row, inside, key }] : [];
+          }),
+        ];
+      }),
   );
 
   return (
@@ -291,7 +380,12 @@ export function GroupedSection({
               })}
             />
           );
-          if (!group.label) return <div key={group.key}>{lists}</div>;
+          if (!group.label)
+            return (
+              <div key={group.key} data-group={group.key}>
+                {lists}
+              </div>
+            );
           const status = Boolean(group.progress || group.complete);
           // Its target is the whole line; the links of the line lie over it.
           const toggle = {
@@ -311,51 +405,101 @@ export function GroupedSection({
           );
           return (
             <div key={group.key} data-part="collapsible" data-group={group.key}>
-              <div className="relative flex min-h-control-md items-center gap-2 rounded-control px-2 transition-control hover:bg-surface-sunken">
-                {group.color && <CategoryDot color={group.color} size="md" />}
-                {step ? (
-                  <Breadcrumb
-                    headingLevel={3}
-                    id={id}
-                    items={open && only ? [step, only] : [step]}
-                    className="relative z-1 min-h-6 min-w-0"
+              {group.renaming ? (
+                <div className="py-1">
+                  <h3 id={id} className="sr-only">
+                    {group.label}
+                  </h3>
+                  <InlineTextField
+                    {...group.renaming.field}
+                    mode="rename"
+                    defaultValue={group.label}
+                    maxLength={group.renaming.field.maxLength ?? 80}
+                    onSubmit={group.renaming.onRename}
+                    onCancel={group.renaming.onCancel}
                   />
-                ) : (
-                  <h3 id={id} className="m-0 min-w-0">
+                </div>
+              ) : (
+                <div className="relative flex min-h-control-md items-center gap-2 rounded-control px-2 transition-control hover:bg-surface-sunken">
+                  {group.move && (
+                    // Over the button of the group, which takes the whole line.
+                    <span className="relative z-1 -ms-2 flex flex-none">
+                      <DragHandle
+                        {...heldProps(group.move.disabledReason)}
+                        aria-label={group.move.label}
+                        instructions={group.move.instructions}
+                        onMove={group.move.onMove}
+                        onPointerDown={group.move.onPointerDown}
+                      />
+                    </span>
+                  )}
+                  {group.color && <CategoryDot color={group.color} size="md" />}
+                  {step ? (
+                    <Breadcrumb
+                      headingLevel={3}
+                      id={id}
+                      items={open && only ? [step, only] : [step]}
+                      className="relative z-1 min-h-6 min-w-0"
+                    />
+                  ) : (
+                    <h3 id={id} className="m-0 min-w-0">
+                      <button
+                        {...toggle}
+                        className="min-w-0 cursor-pointer rounded-sm text-start text-style-label break-words text-fg after:absolute after:inset-0 after:content-['']"
+                      >
+                        {group.label}
+                      </button>
+                    </h3>
+                  )}
+                  {status && (
+                    <span id={`${id}-status`} className="inline-flex flex-none items-center gap-1">
+                      {group.progress && (
+                        <Text as="span" variant="bodySm" tone="muted" className="tabular-nums">
+                          {group.progress}
+                        </Text>
+                      )}{' '}
+                      {group.complete && (
+                        <Icon icon={CircleCheck} size="sm" tone="success" label={completeLabel} />
+                      )}
+                    </span>
+                  )}
+                  {step ? (
                     <button
                       {...toggle}
-                      className="min-w-0 cursor-pointer rounded-sm text-start text-style-label break-words text-fg after:absolute after:inset-0 after:content-['']"
+                      aria-label={group.label}
+                      className="ms-auto flex flex-none cursor-pointer rounded-sm after:absolute after:inset-0 after:content-['']"
                     >
-                      {group.label}
+                      {chevron}
                     </button>
-                  </h3>
-                )}
-                {status && (
-                  <span id={`${id}-status`} className="inline-flex flex-none items-center gap-1">
-                    {group.progress && (
-                      <Text as="span" variant="bodySm" tone="muted" className="tabular-nums">
-                        {group.progress}
-                      </Text>
-                    )}{' '}
-                    {group.complete && (
-                      <Icon icon={CircleCheck} size="sm" tone="success" label={completeLabel} />
-                    )}
-                  </span>
-                )}
-                {step ? (
-                  <button
-                    {...toggle}
-                    aria-label={group.label}
-                    className="ms-auto flex flex-none cursor-pointer rounded-sm after:absolute after:inset-0 after:content-['']"
-                  >
-                    {chevron}
-                  </button>
-                ) : (
-                  <span className="ms-auto flex flex-none">{chevron}</span>
-                )}
-              </div>
+                  ) : (
+                    <span className="ms-auto flex flex-none">{chevron}</span>
+                  )}
+                  {group.actions && (
+                    <span className="relative z-1 -me-2 flex flex-none">
+                      <Menu
+                        label={group.actionsLabel ?? group.label}
+                        items={[...group.actions]}
+                        trigger={
+                          <IconButton
+                            type="button"
+                            icon={Ellipsis}
+                            aria-label={group.actionsLabel ?? group.label}
+                          />
+                        }
+                      />
+                    </span>
+                  )}
+                </div>
+              )}
               <GroupPanel id={`${id}-panel`} open={open}>
-                {lists}
+                {group.empty !== undefined || group.footer ? (
+                  <div className="flex flex-col items-start gap-2">
+                    {subgroups.length > 0 ? <div className="w-full">{lists}</div> : group.empty}
+                    {group.footer}
+                  </div>
+                ) : (
+                  lists
+                )}
               </GroupPanel>
             </div>
           );

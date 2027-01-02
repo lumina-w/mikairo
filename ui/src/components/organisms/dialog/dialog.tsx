@@ -109,8 +109,9 @@ const inlineSizes: Record<DialogSize, string> = {
   sm: 'max-w-(--mk-size-dialog-sm)',
 };
 
+// A container, so the StepDialogFields of a form pair its short fields by the width of the card.
 const cardClasses =
-  'flex flex-col bg-surface-elevated text-fg shadow-lg outline-none forced-colors:border forced-colors:border-[CanvasText]';
+  '@container flex flex-col bg-surface-elevated text-fg shadow-lg outline-none forced-colors:border forced-colors:border-[CanvasText]';
 
 /** The props that disable a control and say why, or none while nothing blocks it. */
 function blockedProps(reason: string | undefined) {

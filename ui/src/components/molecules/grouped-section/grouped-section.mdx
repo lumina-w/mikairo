@@ -27,6 +27,7 @@ A grouped section is one part of a long page whose items come in groups that ope
 5. **Group line:** an `h3` with the button that opens the group, or a [Breadcrumb](?path=/docs/molecules-breadcrumb--docs) when the group has an address and the chevron is the button, after a [CategoryDot](?path=/docs/atoms-categorydot--docs) when it has a colour; then its progress, a `CircleCheck` [Icon](?path=/docs/atoms-icon--docs) when it is complete and a chevron.
 6. **Subgroup heading (optional):** an `h4` drawn by [Breadcrumb](?path=/docs/molecules-breadcrumb--docs). The only one of an open group with an address is the second step of the Breadcrumb of its line.
 7. **Items:** the `li` elements of the product, in a [Stack](?path=/docs/atoms-stack--docs) of one or two columns. One with `details` ends in a chevron, an [IconButton](?path=/docs/atoms-iconbutton--docs), which opens what hangs from it.
+8. **Group controls (optional):** for groups the person made, a [DragHandle](?path=/docs/atoms-draghandle--docs) before the name, a [Menu](?path=/docs/molecules-menu--docs) at the end of the line and a control under the items.
 
 <ThemePreview of={GroupedSectionStories.Playground} layout="light" />
 
@@ -154,6 +155,25 @@ An item with more under it, such as a quarter and its months: a chevron at its e
   ]}
 />
 
+### Ordered by the person
+
+Groups the person made and orders: each has a handle (`move`), a menu (`actions`) and a control under its items (`footer`). With `softOrder` the items and the groups slide to their new place.
+
+**When to use:** the sections of a plan, such as the tasks of an objective.
+
+**When not to use:** groups the product sorts, such as areas or days.
+
+<ThemePreview of={GroupedSectionStories.Ordered} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Handle', component: 'Atoms/DragHandle' },
+    { part: 'Menu button', component: 'Atoms/IconButton', value: 'Ellipsis, ghost' },
+    { part: 'Move', token: '--mk-motion-duration-sheet', value: 'none under reduced motion' },
+  ]}
+/>
+
 ## Sizes
 
 GroupedSection has one size.
@@ -250,6 +270,21 @@ A check follows the progress, named by `completeLabel`.
 <ComponentTokens
   componentColumn
   rows={[{ part: 'Sentence', component: 'Atoms/Text', value: 'muted' }]}
+/>
+
+### Renaming
+
+An [InlineTextField](?path=/docs/molecules-inlinetextfield--docs) takes the place of the line of a group (`renaming`), with its name in it and the same texts as in a [StageHeading](?path=/docs/molecules-stageheading--docs).
+
+**When to use:** after Rename in the menu of the group.
+
+**When not to use:** for a group the person did not make.
+
+<ThemePreview of={GroupedSectionStories.Renaming} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Field', component: 'Molecules/InlineTextField', value: 'rename' }]}
 />
 
 ### Hover
@@ -356,6 +391,8 @@ Two columns with `columns={2}`, beside the side menu too.
 - **Place:** `id` lets a [SectionMenu](?path=/docs/molecules-sectionmenu--docs) scroll to the section, or to a group by its `data-group`. The section can take the focus.
 - **Details:** pass an item as `key`, `row` and `details` instead of an `li`. They start closed, or the product owns them with `open` and `onOpenChange` together.
 - **Order:** the product sorts the groups, the subgroups and the items.
+- **Empty groups:** a group without items is left out, unless it has `empty` or `footer`.
+- **Soft order:** with `softOrder` the `key` of an item is unique in the whole section, so it slides from one group to another. To drag, compare the pointer with `settledBox(element)`, the place a moving row goes to.
 - **Closed groups:** their items stay mounted and hidden, so they keep their state.
 - **Items with a heading:** under an `h4` subgroup, the title of a card goes one level down.
 
@@ -365,6 +402,7 @@ Two columns with `columns={2}`, beside the side menu too.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is never the only sign. The dot repeats the name beside it, and a complete group says so in words.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Everything works from the keyboard. Each group and the all button are native buttons.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus follows a meaningful order. The button keeps the focus after it opens or closes its group; a removed filter hands it to the next one, or to the action.
+- [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). Dragging has a single pointer alternative. The handle moves its group with the arrow keys, and the menu has Move up and Move down.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The whole line of a group, `control-md` (44 px) high, is the target.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button exposes `aria-expanded` and is described by the progress; no link sits inside it.
 

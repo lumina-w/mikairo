@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { Briefcase } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 import { Card } from '@/components/atoms/card';
 import { contrastRatio } from '@/foundations/contrast';
@@ -54,6 +55,31 @@ describe('Card', () => {
     );
     expect(screen.getByText('Card').className).toContain('p-6');
     expect(screen.getByText('Card').className).toContain('shadow-sm');
+  });
+
+  it('draws its image at the edge and pads only the content', () => {
+    const image = { color: 'orange', icon: Briefcase, src: '/guitar.jpg' } as const;
+    const { container } = render(<Card image={image}>Buy a guitar</Card>);
+    const picture = container.querySelector('[data-part="image"]');
+    expect(picture).toHaveAttribute('aria-hidden', 'true');
+    expect(picture).toHaveClass('aspect-video', '@regular:w-1/4');
+    expect(picture?.querySelector('img')).toHaveAttribute('alt', '');
+    expect(screen.getByText('Buy a guitar')).toHaveClass('p-inset-card');
+    expect(container.firstElementChild).not.toHaveClass('p-inset-card');
+  });
+
+  it('shows the colour and the icon of the area without an image or when it fails', () => {
+    const area = { color: 'orange', icon: Briefcase } as const;
+    const { container, rerender } = render(<Card image={area}>Card</Card>);
+    const picture = () => container.querySelector('[data-part="image"]');
+    expect(picture()).toHaveClass('bg-category-orange');
+    expect(picture()?.querySelector('svg')).toBeInTheDocument();
+    rerender(<Card image={{ ...area, src: '/gone.jpg' }}>Card</Card>);
+    const image = picture()?.querySelector('img');
+    expect(image).toBeInTheDocument();
+    if (image) fireEvent.error(image);
+    expect(picture()?.querySelector('img')).not.toBeInTheDocument();
+    expect(picture()).toHaveClass('bg-category-orange');
   });
 
   it('keeps its content at 4.5:1 on the fill of every tone, in both themes (WCAG 1.4.3)', () => {
